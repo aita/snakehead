@@ -730,7 +730,7 @@ WINDOWS_NOT_RUN = {
 
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
 # runs there)
-CHILDREN = {"std_subprocess", "std_subprocess_types", "threads_children"}
+CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "threads_children"}
 
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {

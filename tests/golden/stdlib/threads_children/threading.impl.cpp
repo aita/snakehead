@@ -357,9 +357,9 @@ snakehead::str _newname(snakehead::str target)
     snakehead::shadow::root<0>(snk_roots_, target);
     snakehead::shadow::root<1>(snk_roots_, n);
     {
-        auto snk_held_26 = snakehead::load_global(::snk::threading::_counter_lock);
-        snakehead::shadow::root<2>(snk_roots_, snk_held_26);
-        snakehead::with_(snk_fn_, 406, snk_held_26, [&](bool) {
+        auto snk_held_28 = snakehead::load_global(::snk::threading::_counter_lock);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_28);
+        snakehead::with_(snk_fn_, 406, snk_held_28, [&](bool) {
             snakehead::store_global(::snk::threading::_counter,
                                     snakehead::stored_global<snakehead::Int>(snakehead::load_global(::snk::threading::_counter) + 1));
             snakehead::shadow::root<1>(snk_roots_,

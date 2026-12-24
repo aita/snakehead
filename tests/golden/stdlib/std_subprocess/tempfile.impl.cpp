@@ -1306,9 +1306,9 @@ snakehead::list<snakehead::str> _candidate_tempdir_list()
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, dirlist);
     {
-        auto&& snk_held_32 = snakehead::list<snakehead::str>{"TMPDIR", "TEMP", "TMP"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_32);
-        for (snakehead::str envname : snk_held_32) {
+        auto&& snk_held_34 = snakehead::list<snakehead::str>{"TMPDIR", "TEMP", "TMP"};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_34);
+        for (snakehead::str envname : snk_held_34) {
             snakehead::shadow::root<2>(snk_roots_, envname);
             std::variant<snakehead::str, std::monostate> dirname = ::snk::os::getenv(envname,
                                                                                      std::variant<snakehead::str,

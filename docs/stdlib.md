@@ -510,7 +510,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     - Two hooks of the checker, for `stdlib/` alone: the overloaded function `_snk_new_Popen` is what a call of the
       generic class means, and `_snk_class_Popen_str` and `_snk_class_Popen_bytes` are the classes that `Popen[str]`
       and `Popen[bytes]` name (`Types.maker`, `given_class`).
-    - Tests: `tests/cases/std_subprocess.py`, `std_subprocess_types.py`, `threads_children.py`; `tests/io/interrupted_child.py`,
+    - Tests: `tests/cases/std_subprocess.py`, `std_subprocess_types.py`, `std_subprocess_failed.py`, `threads_children.py`; `tests/io/interrupted_child.py`,
       `reaped_child.py`, `many_children.py`.
   - `sys`: `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding()`,
     `getfilesystemencoding()` and `exit` as a value are `snakehead_sys`'s, imported as `open` is, in

@@ -1303,6 +1303,8 @@ const snakehead::Descriptor AllowMissing::descriptor{"snakehead_osbase.AllowMiss
                                                      snakehead::type_id("snakehead_osbase", "AllowMissing"),
                                                      snakehead::Kind::Class, 0,
                                                      snakehead::object_offset_of<AllowMissing>};
+static const bool AllowMissing_repr_registered_ = snakehead::register_object_repr(&AllowMissing::descriptor,
+                                                                                  [](snakehead::Object* o) -> snakehead::str { return static_cast<AllowMissing*>(o)->repr_(); });
 
 void Environ::trace_fields(snakehead::Tracer& t) const
 {
@@ -1316,6 +1318,8 @@ const snakehead::Descriptor Environ::descriptor{"snakehead_osbase.Environ", null
                                                 snakehead::type_id("snakehead_osbase", "Environ"),
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<Environ>};
+static const bool Environ_repr_registered_ = snakehead::register_object_repr(&Environ::descriptor,
+                                                                             [](snakehead::Object* o) -> snakehead::str { return static_cast<Environ*>(o)->repr_(); });
 
 Environ_ZuZuiter_Zu::Environ_ZuZuiter_Zu(Environ* self) : self(self) {}
 
