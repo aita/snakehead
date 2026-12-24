@@ -233,6 +233,8 @@ let rec stmt st (s : stmt) : F.stm =
   | AugLocal (_, op, e) -> seq (comps [ e ] @ [ aug op e ])
   | AugField (o, _, _, op, e) -> seq (comps [ o; e ] @ [ used o; aug op e ])
   | AugIndex (l, i, op, e) -> seq (comps [ l; i; e ] @ [ used l; used i; aug op e ])
+  | Unpack (vs, { e = TupleLit xs; _ }) when Ranges.separate_items vs xs ->
+    seq (comps xs @ List.map2 (fun v x -> if followed v then F.SAssign (id st v, exp st x) else used x) vs xs)
   | Unpack (vs, e) -> seq (comps [ e ] @ (used e :: anys vs))
   | ExprStmt ({ e = Call (Builtin { bk = AssertFail; _ }, _, _); _ } as e) -> seq (comps [ e ] @ [ used e; F.SExit F.XRaise0 ])
   | ExprStmt e -> seq (comps [ e ] @ [ used e ])
