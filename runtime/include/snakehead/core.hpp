@@ -2139,7 +2139,9 @@ bool asked(const A& a, const B& b, F op)
                 return reflected_first(a, b) ? b->MIRRORED_USER(a) : a->USER(b);            \
             else   /* @dataclass(order=True)'s, a NamedTuple's */                           \
                 return a->OWN(b);                                                           \
-        } else if constexpr (requires { a.OWN(b); })                                        \
+        } else if constexpr (requires { a.USER(b); })   /* a value class's own */           \
+            return a.USER(b);                                                               \
+        else if constexpr (requires { a.OWN(b); })                                          \
             return a.OWN(b);                                                                \
         else                                                                                \
             return a OP b;                                                                  \
