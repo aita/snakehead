@@ -470,6 +470,15 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool store(unsigned char* p, const python_t<T>
 SNAKEHEAD_INLINE bool released(const CData* c) { return c->lent && static_cast<const Lent*>(c->owner)->array == nullptr; }
 SNAKEHEAD_INLINE bool released(const Buffer* b) { return b->lent && static_cast<const Lent*>(b->owner)->array == nullptr; }
 
+// An argument of a C function: false with a RuntimeError of the host's kind when its memory was given back
+SNAKEHEAD_COLD void refuse_released();
+SNAKEHEAD_INLINE bool in_use(const CData* c)
+{
+    if (released(c)) [[unlikely]]
+        return refuse_released(), false;
+    return true;
+}
+
 // The address of item i of a pointer or an array, its items of `size` bytes: null with cffi's
 // error pending where cffi raises (an index out of an array, any but 0 of an owning pointer,
 // a null pointer).
