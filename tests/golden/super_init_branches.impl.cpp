@@ -610,12 +610,13 @@ void churn(snakehead::Int count)
     snakehead::shadow::root<8>(snk_roots_, t);
     for (Checked* p_item_1 : kept) {
         snakehead::shadow::root<9>(snk_roots_, p_item_1);
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<3>(snk_roots_, p = p_item_1);
         SNK_SAFEPOINT(153);
         if (snakehead::is<Lazy>(p)) {
             snakehead::shadow::root<8>(snk_roots_,
                                        t += snakehead::len(static_cast<Lazy*>(p)->mine));
+            snakehead::shadow::safe_point_big(t);
+            snakehead::shadow::root<8>(snk_roots_, t);
         } else {
             // L157: t += len(p.names) + len(p.tail)
             SNK_REQUIRE(snakehead::field_set_ok(p, &Checked::fields_set_, 1, "names"), 157);
@@ -625,6 +626,8 @@ void churn(snakehead::Int count)
             SNK_REQUIRE(snakehead::field_set_ok(p, &Checked::fields_set_, 2, "tail"), 157);
             snakehead::shadow::root<8>(snk_roots_,
                                        t += tmp_1.value() + snakehead::len(snakehead::get_field(p, &Checked::tail, &Checked::fields_set_, 2, "tail")).value());
+            snakehead::shadow::safe_point_big(t);
+            snakehead::shadow::root<8>(snk_roots_, t);
         }
     }
     snakehead::shadow::unroot<3>(snk_roots_);

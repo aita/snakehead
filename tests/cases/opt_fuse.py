@@ -147,6 +147,14 @@ TOTAL = sum([x * x for x in range(10)])
 WORDS = sorted([w.strip() for w in " b, a ,c".split(",")])
 
 
+def named(xs: list[int]) -> None:
+    """Assignment expressions: in the elements, and of the list itself."""
+    y = -1
+    print(len([(y := x) for x in xs]), y, sum([(y := x * 2) for x in xs], y), y)
+    print(max([(y := -x) for x in xs]), y, sum([x for x in xs if (y := x) > 1]) + y)
+    print(len(kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2, sum(kept3 := [x for x in xs]), kept3)
+
+
 def main() -> None:
     print(TOTAL, WORDS)
     lists: list[list[int]] = [[5, 3, 8, 1, 3, 9, 2], [4], []]
@@ -166,6 +174,8 @@ def main() -> None:
     print(list(running([2, 9, 4])))
     print(shared([1, 2, 3]))
     print(largest([3, 9, 4]), largest(["a", "c", "b"]))
+    named([3, 1, 2])
+    LOG.clear()
     print(min([x for x in LOG]))  # the report of the exception is the call's line
 
 

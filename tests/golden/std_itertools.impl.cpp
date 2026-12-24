@@ -353,9 +353,25 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_19_10);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Int>* some = ::snk::itertools::islice<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3, 4, 5, 6, 7, 8, 9}),
-                                                                                         snakehead::tuple_of<std::variant<snakehead::Int,
-                                                                                         std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 8}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}});
+    snakehead::Iterator<snakehead::Int>* some = ::snk::itertools::islice<snakehead::Int>(snakehead::iter_list([] {
+        static constexpr std::int32_t snk_rows_[] = {
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }()), snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<0>, 2},
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<0>, 8},
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<0>, 3}});
     snakehead::shadow::root<7>(snk_roots_, some);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();

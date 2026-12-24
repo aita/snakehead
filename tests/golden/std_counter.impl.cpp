@@ -558,10 +558,10 @@ void main()
     snakehead::Int n;
     snakehead::shadow::root<48>(snk_roots_, n);
     {
-        auto&& snk_held_33 = x->_dict().items_view();
-        snakehead::shadow::root<49>(snk_roots_, snk_held_33);
+        auto&& snk_held_51 = x->_dict().items_view();
+        snakehead::shadow::root<49>(snk_roots_, snk_held_51);
         snakehead::shadow::safe_point();
-        for (std::pair<snakehead::str, snakehead::Int> snk_h_item45_8 : snk_held_33) {
+        for (std::pair<snakehead::str, snakehead::Int> snk_h_item45_8 : snk_held_51) {
             snakehead::shadow::root<50>(snk_roots_, snk_h_item45_8);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(45);

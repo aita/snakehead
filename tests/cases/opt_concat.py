@@ -107,6 +107,32 @@ def total[T: (int, str)](xs: list[T]) -> str:
     return "(" + out + ")" + str(len(xs))
 
 
+def past(k: int, n: int) -> str:
+    """An int's text past 4300 digits is an error where it stands: what is after it does not run."""
+    LOG.clear()
+    try:
+        if k == 0:
+            return said("a") + str(n) + said("b")
+        if k == 1:
+            return "<" + f"{n}" + said("b") + ">"
+        if k == 2:
+            return str(1) + said("a") + str(n) + said("stop")
+        if k == 3:
+            return said("a") + said("stop") + str(n)
+        if k == 4:
+            return "=" + str(n) + (said("b") + str(n))
+        return "last " + str(n) + "."
+    except ValueError as e:
+        return str(e)[:30]
+
+
+def named(n: int) -> str:
+    """Assignment expressions among the pieces."""
+    s = "s"
+    text = s + str(n) + (s := "t") + s + str(n := n + 1) + str(n) + "."
+    return text + s + str(n)
+
+
 HEAD = "== " + str(6 * 7) + " " + "head" + " =="
 
 
@@ -120,6 +146,10 @@ def main() -> None:
     print(grown(["one", "two", "three", "four", "six"]))
     print(list(lines(4)), total([1, 2]), total(["a"]))
     print(long("x"), long(""))
+    for k in range(6):
+        print(k, past(k, 7), LOG, past(k, 10**5000), LOG)
+    print(named(8))
+    LOG.clear()
     print("last" + said("x") + said("stop") + "!")
 
 

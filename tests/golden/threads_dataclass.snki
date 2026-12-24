@@ -1,0 +1,18 @@
+snakehead-interface 1
+module threads_dataclass (threads_dataclass.py)
+imports threading
+class P: heap dataclass
+  field x: int
+  field y: int
+  field tags: list[str]
+  dataclass eq order repr; init(x: int, y: int, tags: list[str] = factory List(elts=[]))
+class Q: heap dataclass
+  field a: list[list[int]]
+  field b: dict[str, list[int]]
+  field p: P
+  dataclass eq repr; init(a: list[list[int]], b: dict[str, list[int]], p: P)
+def work(q: Q, r: Q, k: int, out: list[int]) -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, KeyError, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError, ValueError, OverflowError; may allocate
+cpp-interface 6761da28605acff0dcca1b5fe11e8173

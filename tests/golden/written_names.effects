@@ -1,2 +1,2 @@
 counter: noraise; may allocate: line 41 is a generator, whose call allocates its frame
-main: noraise; may allocate: line 58 allocates a list
+main: noraise; may allocate: line 50 makes the text it prints, which allocates

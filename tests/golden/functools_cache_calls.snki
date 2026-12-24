@@ -20,7 +20,7 @@ def $value_again(n: int) -> int: may raise IndexError, KeyError, ValueError, Rec
 def again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes n
 def $info_again() -> CacheInfo: may allocate
 def $clear_again() -> None: noalloc
-def _decorated_maybe(s: str | None, k: int | None) -> str | None: may raise RecursionError; noalloc; escapes s
+def _decorated_maybe(s: str | None, k: int | None) -> str | None: may raise RecursionError; may allocate; escapes s
 def $cached_maybe($how: int, s: str | None, k: int | None) -> str | None: may raise KeyError, RecursionError; may allocate; escapes $how, s, k
 def $value_maybe(s: str | None, k: int | None) -> str | None: may raise KeyError, RecursionError; may allocate; escapes s, k
 def maybe(s: str | None, k: int | None) -> str | None: may raise KeyError, RecursionError; may allocate; escapes s, k

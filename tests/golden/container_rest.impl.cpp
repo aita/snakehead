@@ -344,6 +344,7 @@ void chains()
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::str snk_h_v_c_112_18 : snk_held_1) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(112);
             snk_h_len_of_comp_112_18 += 1;
         }
@@ -362,6 +363,7 @@ void chains()
             snakehead::shadow::root<1>(snk_roots_, snk_held_2);
             snakehead::shadow::safe_point();
             for (snakehead::str snk_h_v_c_112_56 : snk_held_2) {
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(112);
                 snk_h_len_of_comp_112_56 += 1;
             }

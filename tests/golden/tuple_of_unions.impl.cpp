@@ -166,7 +166,7 @@ void main()
               std::pair<Base*, snakehead::list<std::variant<A, B*>>>, snakehead::str,
               snakehead::list<std::pair<snakehead::Int, Base*>>,
               snakehead::list<std::pair<snakehead::Int, std::variant<snakehead::str,
-              std::monostate>>>);
+              std::monostate>>>, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, pair_1);
     snakehead::shadow::root<1>(snk_roots_, pair_2);
     snakehead::str show_1 = ::snk::tuple_of_unions::show(std::pair<snakehead::str, std::variant<A,
@@ -317,8 +317,10 @@ void main()
     // L66: print([(n, None if b is None else b.name()) for n, b in ob])
     snakehead::list<std::pair<snakehead::Int, std::variant<snakehead::str, std::monostate>>> snk_h_comp_66_10;
     snakehead::shadow::root<17>(snk_roots_, snk_h_comp_66_10);
-    for (auto [snk_h_v_n_66_10, snk_h_v_b_66_10] : ob) {
+    for (auto snk_held_2 : ob) {
+        snakehead::shadow::root<18>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
+        auto& [snk_h_v_n_66_10, snk_h_v_b_66_10] = snk_held_2;
         SNK_SAFEPOINT(66);
         // L66: [(n, None if b is None else b.name()) for n, b in ob])
         std::variant<snakehead::str, std::monostate> value_2;
@@ -337,10 +339,12 @@ void main()
     snakehead::shadow::root<17>(snk_roots_, snk_h_comp_66_10);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
-    for (auto [a, c] : ys) {
-        snakehead::shadow::safe_point();
+    for (auto snk_held_3 : ys) {
+        snakehead::shadow::root<19>(snk_roots_, snk_held_3);
+        auto& [a, c] = snk_held_3;
         SNK_SAFEPOINT(67);
         if (c.index() == 1) {
+            snakehead::shadow::safe_point();
             snakehead::print(a, "none");
         }
     }

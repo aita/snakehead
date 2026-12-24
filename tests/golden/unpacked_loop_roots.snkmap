@@ -1,0 +1,182 @@
+snakehead-sourcemap 1
+file unpacked_loop_roots.cppm unpacked_loop_roots.py
+0 142 main()
+27 9 class Node:
+42 113 def nodes(xs: list[Node]) -> Iterator[Node]:
+file unpacked_loop_roots.impl.cpp unpacked_loop_roots.py
+0 142 main()
+25 10 def __init__(self, v: int) -> None:
+30 11 self.v = v
+31 12 self.twice = 2 * v
+35 13 self.name = f"n{v}"
+f 26 39 10 __init__
+71 114 waste(10)
+81 115 for i in range(len(xs)):
+94 116 yield xs[i]
+c 59 108 113 nodes
+153 16 def waste(n: int) -> int:
+158 17 junk = [[j, j + 1] for j in range(n)]
+211 18 more = [Node(-j) for j in range(n)]
+265 19 return len(junk) + len(more)
+f 154 266 16 waste
+269 22 def whole(n: Node, v: int) -> bool:
+276 23 return n.v == v and n.twice == 2 * v and n.name == f"n{v}"
+f 270 277 22 whole
+280 26 def items(rounds: int) -> tuple[int, int]:
+285 27 d = {f"k{i}": Node(i) for i in range(30)}
+313 28 bad = 0
+322 29 for _ in range(rounds):
+346 30 for k, v in d.items():
+354 31 was = v.v
+357 32 d[k] = Node(was + 1)
+360 33 waste(20)
+364 34 if not whole(v, was):
+367 35 bad += 1
+376 29 for _ in range(rounds):
+380 30 for k, v in d.items():
+388 31 was = v.v
+391 32 d[k] = Node(was + 1)
+394 33 waste(20)
+398 34 if not whole(v, was):
+401 35 bad += 1
+409 36 return bad, sum([n.v for n in d.values()])
+f 281 424 26 items
+427 39 def pairs(rounds: int) -> int:
+440 40 xs = [(Node(i), [i]) for i in range(30)]
+459 41 bad = 0
+474 42 for r in range(rounds):
+498 43 i = 0
+499 44 for a, b in xs:
+504 45 was = a.v
+507 46 xs[i] = (Node(was + 1), [was + 1])
+511 47 i += 1
+512 48 waste(20)
+516 49 if not whole(a, was) or b != [was]:
+519 50 bad += 1
+522 51 a = Node(r)
+525 52 waste(20)
+529 53 if not whole(a, r):
+532 54 bad += 1
+541 42 for r in range(rounds):
+545 43 i = 0
+546 44 for a, b in xs:
+551 45 was = a.v
+554 46 xs[i] = (Node(was + 1), [was + 1])
+558 47 i += 1
+559 48 waste(20)
+563 49 if not whole(a, was) or b != [was]:
+566 50 bad += 1
+569 51 a = Node(r)
+572 52 waste(20)
+576 53 if not whole(a, r):
+579 54 bad += 1
+586 55 return bad
+f 428 587 39 pairs
+590 58 def enumerated(rounds: int) -> int:
+595 59 xs = [Node(i) for i in range(30)]
+622 60 ys = [[i] for i in range(30)]
+631 61 bad = 0
+647 62 for _ in range(rounds):
+671 63 for i, x in enumerate(xs):
+686 64 was = x.v
+688 65 xs[i] = Node(was + 1)
+691 66 waste(20)
+695 67 if not whole(x, was):
+698 68 bad += 1
+711 69 for x, y in zip(xs, ys):
+725 70 was = x.v
+727 71 xs[was % 30] = Node(was)
+730 72 ys[y[0]] = [y[0]]
+731 73 waste(20)
+735 74 if not whole(x, was) or len(y) != 1:
+738 75 bad += 1
+747 69 for x, y in zip(xs, ys):
+753 62 for _ in range(rounds):
+757 63 for i, x in enumerate(xs):
+772 64 was = x.v
+774 65 xs[i] = Node(was + 1)
+777 66 waste(20)
+781 67 if not whole(x, was):
+784 68 bad += 1
+797 69 for x, y in zip(xs, ys):
+811 70 was = x.v
+813 71 xs[was % 30] = Node(was)
+816 72 ys[y[0]] = [y[0]]
+817 73 waste(20)
+821 74 if not whole(x, was) or len(y) != 1:
+824 75 bad += 1
+833 69 for x, y in zip(xs, ys):
+837 76 return bad
+f 591 838 58 enumerated
+841 79 def replaced(d: dict[int, Node], k: int, n: Node) -> int:
+852 80 d[k] = Node(n.v + 1)
+862 81 return waste(20)
+f 843 865 79 replaced
+868 84 def comprehended(rounds: int) -> int:
+873 85 d = {i: Node(i) for i in range(30)}
+900 86 bad = 0
+905 87 for r in range(rounds):
+929 88 got = [(replaced(d, k, n), n.v, n.name) for k, n in d.items()]
+952 89 bad += len([1 for _, v, s in got if s != f"n{v}"])
+972 87 for r in range(rounds):
+976 88 got = [(replaced(d, k, n), n.v, n.name) for k, n in d.items()]
+999 89 bad += len([1 for _, v, s in got if s != f"n{v}"])
+1017 90 return bad
+f 869 1018 84 comprehended
+1021 93 def many() -> tuple[str, str, str, str, str, str, str, str, str, str]:
+1030 94 a = str(waste(3))
+1038 95 return a, a + "b" * 9, a + "c" * 9, a + "d" * 9, a + "e" * 9, a + "f" * 9, a + "g", a + "h", a + "i", a + "j"
+f 1022 1041 93 many
+1044 98 def wide(rounds: int) -> int:
+1049 99 n = 0
+1060 100 for _ in range(rounds):
+1098 101 a, b, c, d, e, f, a2, b2, c2, d2 = many()
+1102 102 waste(20)
+1104 103 n += len(a + b + c + d + e + f + a2 + b2 + c2 + d2)
+1106 104 xs = [many() for _ in range(3)]
+1124 105 for g, h, i, j, k, m, g2, h2, i2, j2 in xs:
+1132 106 xs[0] = many()
+1136 107 xs[1] = many()
+1139 108 waste(20)
+1141 109 n += len(g + h + i + j + k + m + g2 + h2 + i2 + j2)
+1150 100 for _ in range(rounds):
+1154 101 a, b, c, d, e, f, a2, b2, c2, d2 = many()
+1158 102 waste(20)
+1160 103 n += len(a + b + c + d + e + f + a2 + b2 + c2 + d2)
+1162 104 xs = [many() for _ in range(3)]
+1180 105 for g, h, i, j, k, m, g2, h2, i2, j2 in xs:
+1188 106 xs[0] = many()
+1192 107 xs[1] = many()
+1195 108 waste(20)
+1197 109 n += len(g + h + i + j + k + m + g2 + h2 + i2 + j2)
+1204 110 return n
+f 1045 1205 98 wide
+1208 119 def generated(rounds: int) -> int:
+1213 120 xs = [Node(i) for i in range(8)]
+1237 121 bad = 0
+1246 122 for r in range(rounds):
+1271 123 for x in nodes(xs):
+1277 124 if x.name != f"n{x.v}":
+1278 125 bad += 1
+1285 123 for x in nodes(xs):
+1286 126 for i in range(8):
+1293 127 xs[i] = Node(r * 8 + i)
+1299 128 waste(20)
+1306 122 for r in range(rounds):
+1311 123 for x in nodes(xs):
+1317 124 if x.name != f"n{x.v}":
+1318 125 bad += 1
+1325 123 for x in nodes(xs):
+1326 126 for i in range(8):
+1333 127 xs[i] = Node(r * 8 + i)
+1339 128 waste(20)
+1344 129 return bad
+f 1209 1345 119 generated
+1348 132 def main() -> None:
+1355 133 print(items(60))
+1364 134 print(pairs(30))
+1369 135 print(enumerated(30))
+1374 136 print(comprehended(60))
+1379 137 print(wide(200))
+1384 138 print(generated(1000))
+f 1349 1388 132 main

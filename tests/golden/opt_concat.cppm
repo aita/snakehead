@@ -113,6 +113,7 @@ template <> inline snakehead::str total<snakehead::Int>(snakehead::list<snakehea
     for (snakehead::Int x : xs) {
         snakehead::shadow::root<2>(snk_roots_, x);
         snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(105);
         snakehead::shadow::root<1>(snk_roots_,
                                    out_ = snakehead::own::append(out_, out_room, snakehead::to_str(x), " "));
         snakehead::shadow::root<1>(snk_roots_, out_);
@@ -135,6 +136,7 @@ template <> inline snakehead::str total<snakehead::str>(snakehead::list<snakehea
     for (snakehead::str x : xs) {
         snakehead::shadow::root<2>(snk_roots_, x);
         snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(105);
         snakehead::shadow::root<1>(snk_roots_,
                                    out_ = snakehead::own::append(out_, out_room, x, " "));
         snakehead::shadow::root<1>(snk_roots_, out_);
@@ -143,7 +145,15 @@ template <> inline snakehead::str total<snakehead::str>(snakehead::list<snakehea
     return snakehead::format("(", out_, ")", snakehead::len(xs));
 }
 
-// L113: def main() -> None:
+// L110: def past(k: int, n: int) -> str:
+// An int's text past 4300 digits is an error where it stands: what is after it does not run.
+snakehead::str past(snakehead::Int k, snakehead::Int n);
+
+// L129: def named(n: int) -> str:
+// Assignment expressions among the pieces.
+snakehead::str named(snakehead::Int n);
+
+// L139: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -159,7 +169,7 @@ void snk_h_top();
 // The module's initialisation (opt_concat.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L113: def main() -> None:
+// L139: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::opt_concat

@@ -453,10 +453,21 @@ host, a host that embeds the VM, wherever clang or GCC is installed; never on a 
 ## 8. The REPL (tethered)
 
 As built (section 9.2 has the details): `snakehead repl [--device CMD] [--typed]`. What is
-typed is dynamic code (section 9.8: `x = 5` then `x = "s"` is fine), unless `--typed`. The host keeps the
-chunks typed so far as a Python module, definitions first and statements after, so that a
-definition typed again replaces the old one in place. Each chunk is checked against that module
-and compiled to an image of only what it adds. The device is any command that speaks the
+typed is dynamic code (section 9.8: `x = 5` then `x = "s"` is fine), unless `--typed`. The host's
+side is `compiler/bin/repl.ml`. It keeps the definitions typed so far (`def`, `class`, imports,
+annotated variables) as syntax trees and, of the statements that ran, the names of their variables.
+Each chunk is checked against those and compiled to an image of only what the device does not have:
+the chunk's own code, the modules it is the first to import, and the instances of generics it is
+the first to use.
+
+A name bound again leaves two definitions on the device, since objects of the first class or values
+made of the first function may live on. The second has a name of its own there (`mod.f$2`), and the
+host compiles again each earlier definition that mentions `f`, under the link it has. When an image
+has a function that an earlier image defined under the same link, the loader puts it in that one's
+place (`relink` in vm.cpp): in the earlier images' references, the classes' method tables, the
+caches, and the function values, which a collection finds. A refused image leaves nothing behind.
+
+The device is any command that speaks the
 protocol on its stdin and stdout: `shvm --repl` by default, QEMU with the board's serial line on
 stdio, or a serial port through `socat`. The design as first written:
 
@@ -547,7 +558,7 @@ section 9.14.
 | VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (vm.cpp is ~6,300 now) |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
 | Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines |
-| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`) | |
+| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`, `repl.ml`) | |
 | Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
 | Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/corpus_test.py` the VM compiles (section 9.5) | |
 
@@ -978,6 +989,10 @@ a typed module instead). Other modules keep today's checks.
   `Optional` is, a list copied into a `list[T]` element by element; otherwise `TypeError`
   ("expected int, got str"). A display (`[1, "a"]`, `{"k": v}`) with nothing expected holds
   `Any`s; a typed list flowing into an `Any` (`s.split()`) is copied into a `list[Any]`.
+  A typed field, a result or what a generator yields is boxed by its type when dynamic code reads
+  it, a list's tuples too; a typed dict that holds ints, floats or bools as plain words (a
+  `dict[int, int]`, a `dict[str, float]`) is a `TypeError` there, as storing one as an `Any` is
+  an error when compiling: make it a `dict[str, Any]`.
 - **The C++ path** (all five stages) lowers each `Dyn` to `snakehead::dyn::eval(Op, name,
   {operands})` in the shared runtime, its operands boxed (a typed list copied into a
   `list[Any]`, as the VM copies it) and a typed result read back (`as_bool`, `as_int`, ...; an
@@ -1038,11 +1053,12 @@ a typed module instead). Other modules keep today's checks.
     and gives CPython's output, exit status and report.
   What is left stops: when it compiles, with "... does not compile to C++ yet (snakehead vm
   runs it)" (an `Any` converted to a type the runtime has no conversion for), else when it runs,
-  with a TypeError "... does not run on the C++ path yet" (a parameter of a class type or
-  `*args` of a function or method called from dynamic code, a default that is a nested def's
-  local). Differences from the VM: a str, a dict, a set or a view is iterated over the values
-  it had when the iterator was made (CPython raises RuntimeError when a dict or a set changes
-  size during its loop; neither engine does). The set table is the VM's algorithm written
+  with a TypeError "... does not run on the C++ path yet" (a parameter of a class type of a
+  function or method called from dynamic code, a default that is a nested def's local). A str, a
+  dict, a set or a view is iterated over the values it had when the iterator was made, as on the
+  VM; a dict or a set whose size changes during its loop raises CPython's RuntimeError, on both. A
+  class's table also says what `@dataclass` generated for it (`DataclassInfo`: its `repr`, `==`,
+  order and hash, over the fields it names). The set table is the VM's algorithm written
   again over `Any` (the VM's is over its own words); the hashes are the same functions. A value
   only dynamic code makes reaches errors.cpp's report of an exception's args through a hook its
   first operation (or a class table) sets, so the VM's image does not link this engine (Pico
@@ -1063,6 +1079,17 @@ a typed module instead). Other modules keep today's checks.
   name, methods found up the base chain, bound methods, the dunder methods for operators,
   `len`, indexing and `in`), function values, generators (`next`, `for`), and str methods
   through the VM's natives. Then the shared runtime's error texts.
+- **What both engines share** of a str's methods (`dyn::str_call`), of `%` formatting, `pow(a, b, m)`,
+  `round`, `hex`, and of the TypeErrors for a built-in method's number of arguments
+  (`dyn::check_method_args`) is in the shared runtime too: an engine adds only what reads its own
+  containers. `hasattr` of a built-in value answers from CPython's `dir()` (`builtin_attribute`), and an
+  attribute CPython has that is not built here is a TypeError that says so, never CPython's
+  AttributeError.
+- **`x op= v`** has operations of its own (`iadd` ... `ixor`; image version 23), since a list, a set or
+  a dict changes in place and a class may have `__iadd__`. The checker evaluates the parts of the
+  target once, in hidden variables where they are not names (`Check.once`).
+- **An untyped `__exit__`** that returns values is compiled as `-> bool`, `return e` as
+  `return not not e` (a with statement asks only for its truth).
 - **Two opcodes** (image version 6; version 7 adds each parameter's name, kind and constant
   default, for calls with keywords, and starts each function's code on a 4-byte boundary, as a
   Cortex-M0+ needs: it has no unaligned loads, which QEMU's Cortex-M3 has): `DYN A B C + W` runs operation `W & 0xff` on the `Any`s in
@@ -1077,7 +1104,8 @@ a typed module instead). Other modules keep today's checks.
   `DynIter` over a list it reads the element at the index (so items appended during the loop are
   seen, as in CPython); over a generator it resumes the generator in the loop's own dispatch loop,
   with no nested C stack, in a mode (`M_FORANY`) where `YIELD` boxes the value by the function's
-  yield type. A str or a dict is snapshotted into a list first (its chars, its keys). An endless
+  yield type. A str is snapshotted into a list first (its chars); a dict or a set is walked as it stands, by the
+  position of its table, and one that changed size is a RuntimeError. An endless
   generator can be left with `break`; the loop borrows the generator, so `next()` after the loop
   goes on from where it stopped.
 
@@ -1086,9 +1114,11 @@ a typed module instead). Other modules keep today's checks.
 - Ints were 64-bit and wrapped then, as in typed code; both are arbitrary precision now (section 5).
 - A value of dynamic code crossing into an annotated parameter or field is checked there
   (CPython would not check). A list crossing either way is copied.
-- A `for` over a str, a dict or a dict's view walks a snapshot (CPython raises RuntimeError
-  when the dict changes size during the loop).
-- A function with `*args` is refused as a value, and `f(*xs)` and `f(**kw)` are refused. A call of a function value that leaves out a parameter whose default is
+- `d.keys()`, `d.values()` and `d.items()` kept as a value are lists, a snapshot, where the dict's
+  keys are not ints, bools or strs; a `for` over them, and `in`, use the dict itself.
+- `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in
+  CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
+  generic function with spread arguments of unknown length, which is a compile-time error. A call of a function value that leaves out a parameter whose default is
   not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only.
 - A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes
   are random per run otherwise, so its order is not fixed either). Sets of None, bools, ints,
@@ -1114,6 +1144,88 @@ sets; calls of function values and methods with keyword arguments and defaults (
 (an object of a class of dynamic code keeps them in one more field, a dict once one is set);
 dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 
+**What library code asked for.** Taking modules of CPython's Lib as dynamic code (docs/stdlib.md,
+"The dynamic tier") needed these, which both engines have now:
+
+- **Spread arguments.** A parameter has two more kinds, 3 (`*args`, a tuple) and 4 (`**kwargs`, a
+  `dict[str, Any]`), bound by both engines' `bind_args`. In the body an unannotated one is an Any
+  set from a hidden parameter. A call with `*xs` or `**kw` gives its positional arguments as one
+  list and those by keyword as one dict (`callmethod:m/*`, `call:/*`, `builtin:max/*`); the list
+  and the dict are made by `builtin:list*01` and `builtin:kwargs*10`, whose digits tell which
+  items are spread, as are the displays `[a, *xs]` and `{**d, "k": v}`.
+- **`(n := v)`**, as two assignments before the value.
+- **Generator expressions as values.** Each is a nested generator made where the expression is.
+  The locals it reads are passed to it, so it sees the values they have there (CPython reads them
+  when it runs). A nested generator in a method may read `self`, in typed code too.
+- **`yield from` any iterable**: a loop over it. Nothing is sent or thrown into the iterable.
+- **Methods of built-in values as values** (`add = xs.append`, `iter(xs).__next__`), and
+  `hasattr()` of them, by a table of CPython's method names (`has_builtin_method`).
+- **Built-in types as values**: `int`, `list`, ... are type objects (`type(x)` too), which are
+  called, compared, hashed (`{int: f}`) and given to `isinstance`, alone or in a tuple held by a
+  variable. `object()` makes an object of its own.
+- **`is` between two Anys**: objects by identity, and None, bools, ints, floats and type objects
+  by value, so `x is 1000` may be true where CPython's answer is false.
+- **Objects with `__iter__` and `__next__`** in loops and built-ins, `map` and `filter` (lazy).
+- **`with` on a manager known when it runs** (PEP 343). `__exit__`'s traceback argument is None.
+- **`f"{x=}"`**, in typed code too.
+- **Every method of str**, with CPython's checks and its keyword arguments, in one place for both
+  engines (`dyn::str_call` in `runtime/src/dynamic.cpp`; `maketrans` and `translate` in
+  `dynamic_str.cpp`), and `list.index` with bounds, `dict.update(k=v)`,
+  `dict.fromkeys`, `reversed()` of a dict, `d | e`, `id()`.
+- **An Any where a union is expected** (`str | None`): checked to be one of its members.
+- **bytes and bytearray** as `Any`s: their operators, indexing, slices and assignment, methods,
+  constructors, `int.from_bytes`, `to_bytes`, `fromhex`, `str.encode` and `str(b, encoding)`, with
+  CPython's results and errors, in one place for both engines (`runtime/src/dynamic_bytes.cpp`; what
+  walks an iterable or calls `__index__` asks the engine through `BytesHost`). A bytes is a key as
+  CPython's; a loop over a bytearray reads it as it is at each step. Not yet: `b % args`,
+  `bytes.maketrans`, `bytearray.resize`, `__bytes__`, memoryview. In the VM a typed bytes is an Any
+  word whose type says which of the two it is (type tag 20; image version 24), so that an Any is
+  checked where one is expected; both may be members of a union (`bytes | None`, what
+  `dict[bytes, bytes].get(k)` gives).
+- **Typed classes reached from dynamic code on the C++ path**: a program with dynamic code gives
+  every plain class a table of its names, not dynamic modules' classes alone.
+- **`Base.m(self, ...)`** in a method, as `super().m(...)`.
+- **Fields set in branches of `__init__`**: one set on every path is a field, declared before the
+  statement; one that some paths leave out is an attribute set when it runs, as those set after
+  `__init__` are, so that reading it where it was not set is CPython's AttributeError. (In a class
+  of exceptions, which has no such attributes, it is a field holding None.)
+- **Methods called on a type** (`dict.fromkeys(xs)`, `str.upper(s)`), and `str.maketrans`.
+- **A copy of an object**, for `copy` alone: two built-ins only the standard modules see,
+  `__clone__(x)`, an object of x's class with the values of its fields and its own dict of the
+  attributes set later, and `__fields__(x)`, the names of the fields a deep copy goes through (the
+  C++ tables leave out those of immutable types). `x.__class__` is `type(x)`.
+  A typed list in a field reads as a copy (`snakehead::FieldList`, the VM's `FieldListW`) with the
+  list it is of, by which `is` and `id()` compare and a change is refused; two more built-ins keep
+  two fields that hold one list so: `__alias__(y, f, z, g)` gives y's field f the list of z's g,
+  and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it).
+  A view that shares the field's list instead is a proposal. Reading through one is close: the VM's
+  operations already read lists of every storage. Writing needs the type of the element, which a
+  list of references does not carry (a `list[str]` and a `list[Node]` are stored alike), so the view
+  would have to hold the field's type, and typed code that narrows it to a `list[T]` compare the two.
+- **A module's function as a value** is one object, made where it is first read
+  (`snakehead::dyn::module_function`; the VM's `function_value`), so that `h is h`.
+- **`__eq__`, `__hash__` and `__repr__` that raise** exceptions of the program's, in dynamic code.
+- **`"%(name)s" % d`**, `self.x = x = {}` (one new container for several targets), `a, _, _, b = v`,
+  `range()` of a step known when it runs, a loop over a tuple of several types, typed strs, lists and tuples sliced by Anys, objects
+  with `__iter__` unpacked, generator functions as values, and defaults of `int | None`.
+- **`s.format(...)` and `s.format_map(d)`** of a format known when it runs, class attributes read
+  through the class (`C.x`, a module's `m.C.x`), and a class attribute's value that reads the ones
+  before it (`b = a`).
+- **`NotImplemented`**: a method that gives it leaves the operator to the other operand's
+  (reflected) method. A method whose result is typed bool (`__eq__`, `__lt__`) gives false and
+  tells the operators' dispatch by a flag (`snakehead::dyn::declined`).
+- **The dunder methods behind built-ins**: `__int__`, `__float__`, `__round__`, `__divmod__`,
+  `__pow__` of three arguments, `__format__` (with a spec made when it runs too), and `__floor__`,
+  `__ceil__` and `__trunc__` for `math`'s functions; `-x` and `abs(x)` of a typed object.
+- **The methods and attributes of numbers** (`as_integer_ratio()`, `is_integer()`,
+  `bit_length()`, `numerator`, ...), and ints past 64 bits in `round()` and `pow()`.
+- **Operators on a dynamic module's objects in typed code** (`Fraction(1, 3) + 1`): run as
+  dynamic code's, the result an Any.
+- **Typed lists of objects and of tuples** passed to typed code (`-> list[tuple[str, int]]`):
+  copies, each item converted, on the C++ path too.
+- **Dynamic values for the `Iterable` parameters of a typed standard module** (`itertools`): a list
+  of their items made at the call, so an endless iterator does not end there.
+
 **Checks.** `tests/vm/cases/dynamic_basics.py` (arithmetic, strs, lists, dicts, a class,
 isinstance, exceptions caught by class, f-strings), `dynamic_objects.py` (dunder methods,
 inheritance, bound methods, generators, function values, annotated functions in the same file),
@@ -1122,8 +1234,10 @@ generator left with `break`, a generator over a generator, `next()` after a `for
 inside its own loop, strs, dicts, `for ... else`), `dynamic_sequences.py` (slices, tuples,
 chained comparisons), `dynamic_builtins.py`, `dynamic_classes.py` (`and`/`or`, class attributes),
 `dynamic_dicts.py`, `dynamic_sets.py` (CPython's orders, and a run of 400 random set operations
-as CPython 3.14 runs them), `dynamic_calls.py` (keywords, defaults, their errors, attributes
-added later, `UnboundLocalError`), and the REPL's transcript
+as CPython 3.14 runs them), `dynamic_spread.py` and `dynamic_values.py` (what library code asked
+for, above), `dynamic_frozenset.py`, `dynamic_numbers.py` (operators, numbers), `dynamic_cycles.py` (containers that hold themselves), `dynamic_library.py` (branches of `__init__`, methods of types, `itertools`), `dynamic_calls.py` (keywords, defaults, their errors, attributes
+added later, `UnboundLocalError`), `dynamic_compat_*.py` (what running CPython's own tests found:
+[cpython-survey.md](../cpython-survey.md)), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,
 all as CPython). Text: Pico 436,840 B (+69 KB; the lazy `for` added 0.8 KB, the built-ins, dicts
@@ -1493,7 +1607,7 @@ member read out of the union checks the dict's storage (its keys strs, or ints),
 of a member held as an Any whatever its type (a set, a frozenset, a dict of objects) tests its kind
 (type tag 19).
 
-A bytes literal is a constant of the image (constant tag 3, image version 23): its object is made
+A bytes literal is a constant of the image (constant tag 3, image version 25): its object is made
 when the image is loaded, as a str's.
 
 A traceback is a value: `e.__traceback__`, `with_traceback()`, the `tb_*` attributes and the
@@ -1580,7 +1694,7 @@ types are `runtime/vm/vm_host.hpp`'s: `int` (with the C++ path's range check: Ov
 
 Host classes go through the glue as well: a constructor (`host:new:<class>`, `snakehead::make`
 with the constructor's parameters as the C++ path passes them), a method (`host:m:<method>`, the
-receiver first; a property's getter and setter are methods, the setter's fault raised as the
+receiver first; a container's `o[i]`, which tests the index before it calls `at`, is `host:i:<method>`; a property's getter and setter are methods, the setter's fault raised as the
 host reported it, a virtual method called through `host_method_virtual`) and a field of a value
 type (`host:get:` and `host:set:<class>.<field>`; `o.f op= v` reads, computes and writes, the
 object evaluated once). A host's object is a register of `Any` words: the pointer itself, traced

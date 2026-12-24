@@ -74,7 +74,34 @@ def nested() -> Callable[[int], int]:
     return twice
 
 
+def scaled[T: (int, float)](x: T, n: int) -> T:
+    """What only the second instance raises, after the first one's return."""
+    if not False:
+        return x * 2 + n
+    return x
+
+
+def filled[T: (int, float)](x: T, n: int) -> T:
+    y = x
+    for i in range(n):
+        while not False:
+            y = y + x
+            if i >= 0:
+                break
+    return y
+
+
+def instances() -> None:
+    print(scaled(1, 10**20), scaled(1.5, 3), filled(2, 3), filled(0.5, 3))
+    for n in (4, 10**400):
+        try:
+            print(scaled(0.5, n))
+        except OverflowError as e:
+            print("OverflowError", e)
+
+
 def main() -> None:
+    instances()
     print(conditions(1), "/", conditions(3))
     print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
     print(list(nothing()), list(one()), nested()(4))

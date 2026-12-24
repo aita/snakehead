@@ -8,6 +8,7 @@
 // CPython's.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -38,7 +39,19 @@ void main()
     static constexpr snakehead::Function fn_{"main", "std_functools_operator.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5, 9, 2, 6};
+    snakehead::list<snakehead::Int> xs = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            3,
+            1,
+            4,
+            1,
+            5,
+            9,
+            2,
+            6,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
     // L12: print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>, snakehead::Int,

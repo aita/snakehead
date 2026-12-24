@@ -50,8 +50,9 @@ type report = (string * Rewrite.verdict list) list
 (* A body's rewrites, one after another: the body, whether any changed it, and what they met. The
    facts a rewrite reads are kept for the lowering of the function they are of ([owner],
    Semantic.Facts.carry). *)
-let rewrite_body ~owner active (body : stmt list) =
+let rewrite_body ~owner ~params active (body : stmt list) =
   Semantic.Facts.carrying owner @@ fun () ->
+  Semantic.Effects.with_ranges params body @@ fun () ->
   List.fold_left (fun (b, changed, met) (r : Rewrite.t) ->
       let cx = { Rewrite.rule_ = r.name; changed = false; verdicts = [] } in
       let after = r.body cx b in
@@ -67,25 +68,43 @@ let run ?(vm = false) (p : program) : report =
     let any = ref false in
     Semantic.Facts.forget_carried ();
     let modules = List.map (fun (m : module_) -> (m.mod_name, (m, ref []))) p.modules in
-    let one ~md ~owner ~set body =
+    let one ~md ~owner ~params ~set body =
       match List.assoc_opt md modules with
-      | None -> ()
+      | None -> false
       | Some (m, met) ->
         enter_mod md;
-        let after, changed, found = rewrite_body ~owner active body in
+        let after, changed, found = rewrite_body ~owner ~params active body in
         met := !met @ found;
-        if changed then (any := true; set (Rewrite.renumber m.stmt_locs after)) in
+        if changed then (any := true; set (Rewrite.renumber m.stmt_locs after));
+        changed in
+    (* The body of a constrained generic function is its instances' bodies one after the other, each after
+       its parameters' assignments (Check.monomorphise), with their very statements: the analyses mark by them
+       what the lowering of an instance asks. So the instances alone are rewritten, and the body made again. *)
+    let instances ~at (params : param list) (gs : (param list * stmt list) list) =
+      List.concat_map (fun (ps, body) ->
+          List.map2 (fun (p : param) (q : param) ->
+              Semantic.Guards.mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty at)) at) params ps @ body) gs in
     (* each function once: an instance of a constrained generic function is beside it *)
     let seen = ref [] in
     let rec func (f : func) =
       if not (List.memq f !seen) then begin
         seen := f :: !seen;
-        one ~md:f.fmod ~owner:(func_key f) ~set:(fun b -> f.body <- b) f.body;
-        List.iter (fun (_, g) -> func g) f.mono
+        body_of f
+      end
+    and body_of (f : func) =
+      if f.mono = [] then ignore (one ~md:f.fmod ~owner:(func_key f) ~params:f.fsig.params ~set:(fun b -> f.body <- b) f.body)
+      else begin
+        let before = List.map (fun (_, (g : func)) -> g.body) f.mono in
+        List.iter (fun (_, g) -> func g) f.mono;
+        if not (List.for_all2 (fun b (_, (g : func)) -> b == g.body) before f.mono) then
+          f.body <- instances ~at:f.floc_ f.fsig.params (List.map (fun (_, (g : func)) -> (g.fsig.params, g.body)) f.mono)
       end in
-    let rec meth (me : meth) =
-      one ~md:me.mcls.cmod ~owner:(meth_key me) ~set:(fun b -> me.mbody <- b) me.mbody;
-      List.iter (fun (_, g) -> meth g) me.mmono in
+    let meth_body (me : meth) =
+      one ~md:me.mcls.cmod ~owner:(meth_key me) ~params:me.msig.params ~set:(fun b -> me.mbody <- b) me.mbody in
+    let meth (me : meth) =
+      if me.mmono = [] then ignore (meth_body me)
+      else if List.fold_left (fun any (_, g) -> meth_body g || any) false me.mmono then
+        me.mbody <- instances ~at:me.mloc me.msig.params (List.map (fun (_, (g : meth)) -> (g.msig.params, g.mbody)) me.mmono) in
     List.iter func (program_funcs p);
     List.iter meth (program_meths p);
     if !any then begin

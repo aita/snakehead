@@ -1,0 +1,562 @@
+# Sessions typed at `snakehead repl` and at CPython's prompt (python -i), whose output and errors
+# must be the same (tests/vm_test.py): each after a line `=== WHAT IT IS ABOUT` (`typed: ...` with --typed).
+=== a function typed again: its callers, and a value made before
+def f(n):
+    return n * 2
+
+def g():
+    return f(1) + 1
+
+h = g
+def f(n):
+    return n * 100
+
+g()
+h()
+=== a variable over a function, and a function over a variable
+def f():
+    return 1
+
+f = 5
+f
+f + 1
+f = 5
+def f():
+    return 1
+
+f()
+=== a class typed again: its objects keep theirs
+class P:
+    def __init__(self, a):
+        self.a = a
+    def get(self):
+        return self.a
+
+p = P(5)
+def make():
+    return P(7)
+
+class P:
+    def __init__(self, a):
+        self.b = a
+        self.a = a * 10
+    def get(self):
+        return -self.a
+
+p.a
+p.get()
+make().get()
+isinstance(p, P)
+type(p) is P
+P(1).get()
+=== a base class typed again
+class A:
+    x = 1
+    def m(self):
+        return "old"
+
+class B(A):
+    def n(self):
+        return self.m()
+
+b = B()
+class A:
+    x = 2
+    def m(self):
+        return "new"
+
+b.m()
+B().n()
+b.x
+A().x
+=== variables of any type
+x = 5
+x = "s"
+x
+def f():
+    return x
+
+f()
+x = [1, 2]
+f()
+c = 0
+def f():
+    global c
+    c += 1
+    return c
+
+f()
+f()
+c
+=== imports
+import math
+math.pi
+math.floor(2.5)
+from math import sqrt
+sqrt(4)
+=== a module of several
+import json
+json.dumps([1, {"a": 2}])
+json.loads("[1, 2]")
+import json
+json.dumps(1)
+=== collections
+import collections
+d = collections.deque([1, 2])
+d
+d.append(3)
+d
+len(d)
+=== a generic class of the library's in a variable
+from collections import Counter
+c = Counter("abca")
+c
+c["a"]
+=== open brackets
+x = [1,
+2,
+3]
+x
+def f(a,
+  b):
+    return a + b
+
+f(
+5
+, 3
+)
+=== an open triple-quoted string
+s = """abc
+
+def"""
+s
+=== a line that goes on
+x = 1 + \
+2
+x
+=== compound statements
+if True:
+    print("a")
+else:
+    print("b")
+
+for i in range(3):
+    if i == 1:
+        continue
+    print(i)
+
+i
+for i in range(3): print(i)
+
+for i in range(2):
+    i
+
+while False: pass
+else: print("done")
+
+=== several statements on a line
+x = 5; y = 6
+x + y
+x; y
+None
+=== a lambda typed before the function it calls was typed again
+def f(n):
+    return n
+
+h = lambda n: f(n) + 1
+def f(n):
+    return n * 10
+
+h(2)
+f = 5
+f
+h(1)
+=== a recursive function replaced
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+fib(20)
+old = fib
+def fib(n):
+    return 100
+
+old(5)
+fib(5)
+=== decorators
+def deco(g):
+    def inner(x):
+        return g(x) + 1
+    return inner
+
+@deco
+def f(x):
+    return x * 2
+
+f(4)
+def f(x):
+    return x
+
+f = deco(f)
+f(4)
+def f(x):
+    return x * 3
+
+f(4)
+=== a nested function typed before
+def k(x):
+    return x
+
+def mk(a):
+    def inner(x):
+        return k(x) + a
+    return inner
+
+c = mk(5)
+c(1)
+def k(x):
+    return x * 100
+
+c(1)
+mk(6)(1)
+=== a dataclass typed again
+from dataclasses import dataclass
+@dataclass
+class P:
+    x: int
+    y: int = 2
+
+p = P(1)
+p
+def mv(q):
+    return P(q.x + 1, q.y)
+
+mv(p)
+@dataclass
+class P:
+    x: int
+    y: int = 2
+    z: int = 9
+
+mv(p)
+p
+p == P(1)
+P(1) == P(1)
+=== an exception class typed again
+class E(Exception):
+    pass
+
+def r():
+    raise E("x")
+
+def t():
+    try:
+        r()
+    except E as e:
+        return "caught " + str(e)
+
+t()
+class E(Exception):
+    def __str__(self):
+        return "new"
+
+t()
+r()
+=== a generator function's callee typed again
+def f(i):
+    return i
+
+def gen():
+    for i in range(3):
+        yield f(i)
+
+list(gen())
+def f(i):
+    return i * 2
+
+list(gen())
+=== objects of the earlier class
+class Node:
+    def __init__(self, v, nxt=None):
+        self.v = v
+        self.nxt = nxt
+    def last(self):
+        return self if self.nxt is None else self.nxt.last()
+
+n = Node(1, Node(2))
+n.last().v
+class Node:
+    def __init__(self, v, nxt=None):
+        self.v = v
+        self.nxt = nxt
+        self.extra = 1
+    def last(self):
+        return "new"
+
+n.last().v
+Node(3).last()
+n.extra
+=== a variable with a type
+x: int = 5
+x
+x = 6
+x
+def f():
+    return x
+
+f()
+x = "s"
+x
+f()
+x: float = 2.5
+f()
+xs: list[int] = [1]
+def add(ys: list[int]) -> None:
+    ys.append(5)
+
+add(xs)
+xs
+=== what raised bound nothing
+def f():
+    return 1
+
+f = 1 // 0
+f()
+def g():
+    return f()
+
+f = 1 // 0
+g()
+=== a str on its own is shown
+"hello"
+"a" "b"
+=== comments and colons
+x = 5  # note:
+x
+def f(): # comment
+    return 3
+
+f()
+=== an import over a variable and back
+math = 5
+math
+import math
+math.pi
+math = 6
+math
+from math import sqrt
+def g():
+    return sqrt(16)
+
+g()
+def sqrt(x):
+    return "mine"
+
+g()
+=== class attributes
+class A:
+    n = 0
+    def inc(self):
+        A.n += 1
+        return A.n
+
+a = A()
+a.inc()
+A.n
+class A:
+    n = 100
+    def inc(self):
+        A.n += 1
+        return A.n
+
+a.inc()
+A.n
+a.n
+A().n
+=== super() and a base typed again
+class A:
+    def m(self):
+        return 1
+
+class B(A):
+    def m(self):
+        return super().m() + 1
+
+B().m()
+class A:
+    def m(self):
+        return 10
+
+B().m()
+class B(A):
+    def m(self):
+        return super().m() + 1
+
+B().m()
+=== a class over its own base
+class P:
+    def __init__(self):
+        self.x = 1
+
+class P(P):
+    def y(self):
+        return self.x
+
+P().y()
+=== a default that is the function before
+def f(x):
+    return x
+
+def f(x, g=f):
+    return g(x) * 2
+
+f(4)
+=== a built-in's name taken
+def g(x): return len(x)
+
+g([1])
+def len(x): return "mine"
+
+g([1])
+=== the main guard
+def main():
+    print("ran")
+
+if __name__ == "__main__":
+    main()
+
+=== a with statement shows nothing of its own
+class W:
+    def __enter__(self):
+        return 1
+    def __exit__(self, t, v, tb):
+        return True
+
+with W():
+    print("in")
+    raise ValueError("v")
+
+with W() as w: w
+
+=== type() and is
+class P: pass
+
+p = P()
+T = int
+type(5) is T, type(p) is P, type("a") is T
+=== print without a newline
+for i in range(3): print(i, end=" ")
+
+print()
+5
+=== typed: a function typed again with another result, a variable made by the first
+def g(n: int) -> int:
+    return n
+
+def twice(n: int) -> int:
+    return g(n) * 2
+
+x = g(1)
+def g(n: int) -> int:
+    return n + 10
+
+twice(1)
+def g(n: int) -> str:
+    return "s"
+
+x
+x + 1
+g(2)
+=== typed: a class typed again, a list of objects of the first
+from dataclasses import dataclass
+@dataclass
+class A:
+    x: int
+
+items = [A(1), A(2)]
+@dataclass
+class A:
+    y: str
+
+items[1].x
+items
+b = A("q")
+b
+for a in items: print(a)
+
+=== typed: a global variable changed by a function
+k = 3
+def add(n: int) -> None:
+    global k
+    k += n
+
+add(2)
+k
+
+=== generator expressions, == of a class typed again, sys.argv
+import sys
+sys.argv
+l = [1, 2, 3]
+n = 5
+sum(x * n for x in l)
+def f(y):
+    return max(x + y for x in l)
+
+f(1)
+n = 7
+sum(x * n for x in l)
+class P:
+    def __init__(self, x): self.x = x
+    def __eq__(self, o): return self.x == o.x
+    def __hash__(self): return hash(self.x)
+
+P(1) == P(1)
+len({P(1), P(1)})
+P(1) in [P(3), P(1)]
+class P:
+    def __init__(self, x): self.x = x
+
+P(1) == P(1)
+len({P(1), P(1)})
+
+=== a class or a def that raises leaves the earlier one
+class P:
+    v = 1
+
+def show(): return P.v
+
+show()
+class P:
+    v = 2
+    w = 1 / 0
+
+P.v, show()
+p = P()
+class P:
+    v = 3
+    z = [][1]
+
+class P:
+    v = 4
+
+P.v, show(), p.v
+class Q:
+    q = 1 / 0
+
+class Q:
+    q = 1
+    def m(self): return self.q
+
+Q().m()
+def deco(f): return 1 // 0
+
+def g(): return 1
+
+def h(): return g() + 1
+
+@deco
+def g(): return 5
+
+g(), h()
+def g(): return 7
+
+g(), h()

@@ -62,6 +62,7 @@ template <> snakehead::Int Joiner<snakehead::str>::length(snakehead::str x, snak
     snakehead::shadow::root<2>(snk_roots_, node);
     while (node != nullptr) {
         snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(36);
         snakehead::shadow::root<1>(snk_roots_,
                                    n = snakehead::own::add<1>(n, snakehead::len(node->text)));
         snakehead::shadow::root<2>(snk_roots_, node = node->next);
@@ -73,6 +74,7 @@ template <> snakehead::Int Joiner<snakehead::str>::length(snakehead::str x, snak
     for (snakehead::str snk_h_v_y_39_23 : out_) {
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_y_39_23);
         snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(39);
         snakehead::shadow::root<3>(snk_roots_,
                                    snk_h_sum_of_comp_39_23 = snakehead::own::add<1>(snk_h_sum_of_comp_39_23, snakehead::len(snk_h_v_y_39_23)));
     }
@@ -100,6 +102,7 @@ template <> snakehead::Int Joiner<snakehead::Int>::length(snakehead::Int x, snak
     snakehead::shadow::root<2>(snk_roots_, node);
     while (node != nullptr) {
         snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(36);
         snakehead::shadow::root<1>(snk_roots_,
                                    n = snakehead::own::add<1>(n, snakehead::len(node->text)));
         snakehead::shadow::root<2>(snk_roots_, node = node->next);
@@ -111,6 +114,7 @@ template <> snakehead::Int Joiner<snakehead::Int>::length(snakehead::Int x, snak
     for (snakehead::Int snk_h_v_y_39_23 : out_) {
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_y_39_23);
         snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(39);
         snakehead::shadow::root<3>(snk_roots_,
                                    snk_h_sum_of_comp_39_23 = snakehead::own::add<1>(snk_h_sum_of_comp_39_23, snakehead::len(snakehead::to_str(snk_h_v_y_39_23))));
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_y_39_23);

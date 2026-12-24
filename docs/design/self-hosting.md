@@ -16,8 +16,8 @@ the OCaml printer's, under CPython and compiled. The subset was enough for this 
 workarounds of a line or a few each. Compiled, the printer takes 2.1 times the OCaml's time and
 under half of CPython's; written with `s[i]` on strs, as one would first write it, it was no faster
 than CPython. For the rest of the compiler the costly gaps were `==` on unions of classes and `|`
-patterns with nested parts, both closed since; the recursion limit of 1000 and the parser generator
-are left.
+patterns with nested parts, both closed since, as is the recursion limit of 1000; the parser generator
+is left.
 
 ## What was built
 
@@ -58,9 +58,10 @@ reaches 93% of the port (coverage.py, lines and branches): 94 to 96% of `emit.py
 81% of `cycle_unit.py`. What it leaves out is mostly errors and texts the lowering seldom or never
 writes, so for those lines the port is only read, not proven, equal.
 
-**One known difference:** a tree nested deeper than the recursion limit. A sum of 400 terms and an
-`elif` chain of 300 print the same; a sum of 800 terms and a chain of 600 raise `RecursionError` in
-the port, compiled and under CPython, where the OCaml prints them.
+**The one known difference is gone:** a sum of 800 terms and an `elif` chain of 600 raised
+`RecursionError` in the port, compiled and under CPython. Its programs now begin with
+`sys.setrecursionlimit(100_000)`, and `tests/selfhost_test.py` prints the chain
+and a sum of 400 terms.
 
 ## How it reads against the OCaml
 
@@ -188,6 +189,42 @@ took the checker exponential time in `==`; a tuple with a union's member in an `
 rename; a local that may be None, assigned in `if n is None: n = ...`, is not narrowed after it; `f(x)
 in ("a", "b")` wants a local for `f(x)`; a display of a narrowed local, `[p, p]`, has its declared type.
 
+## The lexer
+
+`selfhost/lexer.py` is `syntax/lexer.ml` (680 lines; the port has 910 with its tables): the first piece of the front end, needed
+whatever makes the parser. One thing is another way: the tokens of an f-string's field stand in the f-string's token,
+where the OCaml has them parsed while it reads the string. So a parser on it must report an error in a field before an
+error of the lexer further on.
+
+**The same result.** `tests/lexer_test.py` compares each token with its place and its value, the comments, and the
+errors with their places: the files of the repository, 150 small cases, and programs damaged at random, which is where the
+errors are. With `--stdlib --damaged 20000`, 23,576 programs, 7,819 of them errors: the same under CPython and compiled.
+The port found a fault of the OCaml, copied at first: `x if"a"else y` was refused, `if` before a quote read as a name.
+
+**Speed**, over those programs: 5.3 s in OCaml, 2.5 s compiled (release), 23 s under CPython.
+
+## The passes over the syntax tree
+
+What `front.ml` runs on a module's tree right after the parse, before the checker. They need no parser to be ported: the OCaml's
+makes the trees, which a small text format hands over (`ast_text.py`).
+
+| Piece | What |
+|---|---|
+| `selfhost/pyast.py`, `ast_walk.py` | the tree's types (`ast.ml`), and the walkers the passes use |
+| `selfhost/cpython_warnings.py`, `walrus.py` | what CPython warns of and Snakehead rejects; where `:=` may stand |
+| `selfhost/suspend.py` | a `yield` or `await` inside a larger expression into statements |
+| `selfhost/mangle.py` | private names |
+| `selfhost/ctxmgr.py`, `threads.py`, `ast_map.py` | `@contextmanager` and `nullcontext()`; `Thread(target=..., args=...)`; the map over a tree both use |
+| not yet | `Decorate` with `Memo`, `Dynamic.module_` |
+
+**The same result.** `tests/syntax_passes_test.py` compares the tree after each pass, every place included, or the error and its
+place: 12,403 programs with `--stdlib --damaged 20000`, 918 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
+suspension into 38 statements, since few programs have one.
+
+One thing waits for the parser: `Suspend` makes names a function does not use, and a string that is an annotation uses names. The OCaml parses each string; the port
+takes the names among its tokens, so a string that is no expression can cost a temporary its number. And `Ctxmgr` says "not ported" where
+a `@contextmanager` function's annotation is a string.
+
 ## The gaps
 
 Found in the port ("met") or by small programs run for this note ("probed"). The counts are of the
@@ -195,9 +232,9 @@ OCaml outside `compiler/lib/cpp` and the generated `c_macros.ml` (50,700 lines w
 regular expression, so they give the size of a gap, not an exact number. Ordered by what each would
 cost in porting the rest.
 
-**Now:** 1, 2, 6, 8, 9, 11 and 12 are closed, in C++ and in the VM; 4 is decided in SPEC.md 4.3, so
-there is a proposal instead ([recursion-limit.md](recursion-limit.md)): the limit can be made settable
-safely with a test of the stack pointer, which cost nothing measurable. 3, 5, 7, 10, 13, 14 and 15 are as
+**Now:** 1, 2, 6, 8, 9, 11 and 12 are closed, in C++ and in the VM, and 4 in C++
+([recursion-limit.md](recursion-limit.md): `sys.setrecursionlimit`, with a test of the stack pointer, which
+cost nothing measurable; the VM has 1001 frames). 3, 5, 7, 10, 13, 14 and 15 are as
 they were. The table is the pilot's.
 
 - 1: a member whose class has an `__eq__` of its own is rejected; a key's members are frozen
@@ -235,10 +272,47 @@ of `RecursionError`, 26 for this port; a compiler is made of such functions. The
 
 ## What it suggests
 
-- **Before porting more**, a way to set the recursion limit, without which the port is a compiler
-  that refuses programs the present one takes: a decision on recursion-limit.md.
 - **The passes over the HIR carry over**, the printer and the effects pass say, at twice to two and a
   half times the OCaml's time. They can be ported and compared one by one, through the HIR's JSON.
-- **The next part to try** would be the end that has no such input yet, the lexer and the parser
-  (gap 3), whose output the tests can already compare with CPython's `ast`; then the checker, where
-  names of one type (gap 10) and stores into another module (gap 7) will cost most.
+- **The VM's generator next**: "The next pass", below. The lexer and the parser (gap 3) wait for the
+  parser's own way; the checker comes after them, where names of one type (gap 10) and stores into
+  another module (gap 7) will cost most.
+
+## The next pass: the VM's generator
+
+Written after the gaps above were closed (December 2026). The port run on itself first: its two
+programs (`print_cpp.py` and `check_effects.py`, 6,731 lines with their modules), as HIR and as C++ trees.
+
+| | Compiled (release) | CPython |
+|---|---|---|
+| the effects pass over both: 349 functions, 0 differ | 0.21 s | 2.0 s |
+| reading their HIR (3.0 MB of JSON) | 0.17 s | 0.55 s |
+| printing both in both forms: every file the same | 0.15 s | not measured |
+
+**Why `vmgen.ml`** (4,354 lines, 229 functions):
+
+- Its input exists: the HIR's JSON. Its output is bytes, `snakehead vm -o`'s image, so a comparison is
+  exact and says where the first difference is; every program of the corpus the VM takes is a test.
+- It needs little of the checker: `Unset` (430 lines), `Reflect_types`, the constant folding of `Types`
+  (ported with the effects pass) and small lookups of `Decl`, `Dynamic` and `Exceptions`.
+- `Ranges` (1,155 lines) or `Escape` (379) would be smaller, but nothing outside the compiler shows
+  their results: each would first need a dump to compare with.
+
+**What it needs, tried in small programs** on both paths. These work: a table keyed by types (a union of
+frozen dataclasses), a code buffer patched in place, closures that emit into it, an exception with a
+place, a generic table class, functions held in a dict.
+
+| Missing | Without it |
+|---|---|
+| a host function that writes bytes | one function in `hostio`, with its CPython twin |
+| a dict keyed by an object compared by identity (`@dataclass(eq=False)`) | the object's index in the HIR's tables, which each has |
+| a value from `x and y`, `sorted()` of tuples that hold a `tuple[T, ...]` | an `if`, a key |
+
+`int.to_bytes`, `[a, *xs]`, `next(... for ...)` and the keys of the records that `hir_json.py` did not
+read were in this table, and are done. None of the rest blocks. The work is in the size: 210 arms with a
+`when`, and 92 C++ names of runtime functions matched as strings (hir-json.md, "To decide" 1).
+
+**In what order.** First the image's writer and the types' table, tested on programs of a few functions;
+then statements and scalar expressions; then the built-ins, by the count of corpus programs each one
+opens. Dynamic code and hosts come last. The test counts the programs whose image is the same, and
+fails when one is lost.

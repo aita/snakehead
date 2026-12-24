@@ -27,26 +27,21 @@ snakehead::Int longest()
     // L9: return max(len(w) for w in WORDS) + sizes.SIZE
     snakehead::Int snk_h_max_of_comp_9_14 = 0;
     bool snk_h_seen_of_comp_9_14 = false;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_9_14);
     {
         auto&& snk_held_1 = ::snk::late::WORDS;
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         for (snakehead::str snk_h_v_w_9_14 : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_w_9_14);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(9);
             std::int64_t snk_h_item_of_comp_9_14 = snakehead::len(snk_h_v_w_9_14).value();
             if (!snk_h_seen_of_comp_9_14) {
-                snakehead::shadow::root<0>(snk_roots_,
-                                           snk_h_max_of_comp_9_14 = snakehead::small(snk_h_item_of_comp_9_14));
+                snk_h_max_of_comp_9_14 = snakehead::small(snk_h_item_of_comp_9_14);
                 snk_h_seen_of_comp_9_14 = true;
             } else if (snk_h_max_of_comp_9_14 < snakehead::small(snk_h_item_of_comp_9_14)) {
-                snakehead::shadow::root<0>(snk_roots_,
-                                           snk_h_max_of_comp_9_14 = snakehead::small(snk_h_item_of_comp_9_14));
+                snk_h_max_of_comp_9_14 = snakehead::small(snk_h_item_of_comp_9_14);
             }
         }
     }
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_9_14);
     if (!snk_h_seen_of_comp_9_14) {
         snakehead::shadow::root<0>(snk_roots_,
                                    snk_h_max_of_comp_9_14 = snakehead::list_max(snakehead::list<snakehead::Int>()));

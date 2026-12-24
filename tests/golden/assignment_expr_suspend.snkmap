@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file assignment_expr_suspend.cppm assignment_expr_suspend.py
+25 8 def g() -> Generator[int, int, None]:
+file assignment_expr_suspend.impl.cpp assignment_expr_suspend.py
+35 9 x = 1
+37 10 x = x + (x := 2) + (yield x) + x
+59 11 print("a", x)
+62 12 print((y := (yield 5)) + y, y)
+83 13 print(x, (x := 7), (yield x), x)
+108 14 if (z := (yield 6)) > 3 and z < 9:
+129 15 print("z", z)
+132 16 while (w := (yield 8)) < 3:
+159 17 print("w", w)
+161 18 print(w)
+163 19 print(x, (x := 3), (yield x), x, max(x, (x := 4) + (yield x)))
+211 20 x += (x := 5) + (yield x)
+235 21 xs = [1, 2, 3]
+236 22 i = 0
+237 23 xs[i] += (i := (yield i))
+261 24 print(xs, i, x)
+264 25 xs[i] = (i := (yield i))
+285 26 print(xs, i)
+c 24 290 8 g
+358 29 it = g()
+366 30 print(next(it))
+373 31 for v in (10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1):
+398 32 print(it.send(v))
+404 33 try:
+407 34 it.send(9)
+l 405 410
+412 36 print("end")
+l 411 414
+415 33 try:
+f 359 416 1 <module>
+419 29 it = g()

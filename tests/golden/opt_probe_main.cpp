@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "opt_probe.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::opt_probe::main, argc, argv, &snk_module_, 91);
+    return snakehead::run_main(snk::opt_probe::main, argc, argv, &snk_module_, 104);
 }

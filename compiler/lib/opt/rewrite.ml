@@ -123,27 +123,28 @@ let renumber (places : (int, loc) Hashtbl.t) (body : stmt list) =
   and expr x = map_children expr block x in
   block body
 
-(* Whether an expression makes a float or a text of an int whose size nothing shows: an OverflowError
-   past a double's range, a ValueError past 4300 digits, which the raise sets do not have.
-   [texts]: whether texts count. *)
-let converts_int ~texts (x : expr) =
-  let constant (y : expr) = Semantic.Types.const_value y <> None in
-  let rec holds_int = function
-    | TStr | TFloat | TBool | TNone | TFixed _ | TEnum _ -> false
-    | TInt -> true
-    | TTuple ts | TUnion ts -> List.exists holds_int ts
-    | _ -> true in
-  let text (y : expr) = texts && holds_int y.ty && not (constant y) in
-  let found = ref false in
-  iter_exprs (fun (x : expr) -> match x.e with
-      | ToFloat y when y.ty = TInt && not (constant y) -> found := true
-      | Arith (Syntax.Ast.Div, a, b) when a.ty = TInt || b.ty = TInt -> found := true
-      | Call (Builtin { bk = StrOf | ReprOf; _ }, ys, _) when List.exists text ys -> found := true
-      | Format ps when List.exists (function FValue y -> text y | FFixed (y, _) -> y.ty = TInt | FLit _ -> false) ps -> found := true
-      | _ -> ()) [ stmt_at x.loc (ExprStmt x) ];
-  !found
+(* Whether the text of an int that an expression makes may be CPython's ValueError past 4300 digits,
+   which is in no raise set (Effects.int_text_site). *)
+let text_raises (x : expr) =
+  !Syntax.Int_mode.bigint && Semantic.Effects.int_text_site ~params:[] [ stmt_at x.loc (ExprStmt x) ] <> None
 
 (* An expression whose evaluation does nothing but give its value. [texts] false: or raise the
    ValueError of an int's text, for a caller to whom one such error is as another. *)
 let quiet ?(texts = true) (x : expr) =
-  Semantic.Levels.expr_level x = Pure && Semantic.Effects.expr_raises x = [] && (not (Semantic.Effects.expr_fails x)) && not (converts_int ~texts x)
+  Semantic.Levels.expr_level x = Pure && Semantic.Effects.expr_raises x = [] && (not (Semantic.Effects.expr_fails x))
+  && not (texts && text_raises x)
+
+(* Whether an expression reads a place that another thread may store into: a field, an item, a module
+   variable, a closure's cell. In a program with threads two reads of one may differ, and so may the order
+   in which two are read. (What an analysis proved private to a thread is not asked for: yes is safe.) *)
+let reads_shared (x : expr) =
+  let found = ref false in
+  iter_exprs (fun (x : expr) -> match x.e with
+      | Local v ->
+        let scalar = match v.vty with TInt | TFloat | TBool | TStr | TFixed _ | TEnum _ | TNone | TBytes -> true | _ -> false in
+        if v.boxed || v.vglobal <> None || v.vforward <> None || not scalar then found := true   (* (or what a list holds) *)
+      | Int _ | BigInt _ | Float _ | Str _ | Bytes _ | Bool _ | None_ | Const _ | EnumMember _ | Self | Arith _ | Neg _ | Not _ | Compare _
+      | Chain _ | And _ | Or _ | IfExp _ | ToFloat _ | Widen _ | Truth _ | TupleLit _ | Format _ -> ()
+      | Call (Builtin { bk = StrOf; _ }, [ { ty = TInt | TFloat | TBool | TStr; _ } ], _) -> ()
+      | _ -> found := true) [ stmt_at x.loc (ExprStmt x) ];
+  !found

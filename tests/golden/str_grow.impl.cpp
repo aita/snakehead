@@ -771,6 +771,7 @@ void wide()
         snakehead::shadow::root<11>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         for (snakehead::str snk_h_v_c_188_14 : snk_held_2) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(188);
             snk_h_len_of_comp_188_14 += 1;
         }

@@ -1,0 +1,78 @@
+snakehead-sourcemap 1
+file dynamic_inplace.cppm dynamic_inplace.py
+19 55 class Holder:
+34 62 class V:
+file dynamic_inplace.impl.cpp dynamic_inplace.py
+17 56 def __init__(self):
+25 57 self.s = {1}
+32 58 self.xs = [1]
+35 59 self.first = self.xs
+f 18 36 56 __init__
+54 63 def __init__(self, x):
+59 64 self.x = x
+f 55 60 63 __init__
+63 66 def __isub__(self, n):
+68 67 self.x -= n
+80 68 return self
+f 64 81 66 __isub__
+84 70 def __or__(self, n):
+93 71 return V(self.x | n)
+f 85 102 70 __or__
+118 3 def main():
+132 4 s = {1, 2}
+192 5 a = s
+194 6 s |= {3}
+204 7 s &= {2, 3, 4}
+214 8 s -= {4}
+224 9 s ^= {9}
+234 10 print(a == s, sorted(a), sorted(s))
+249 11 d = {1: 2}
+253 12 e = d
+255 13 d |= {3: 4}
+264 14 print(e, d)
+268 15 xs = [1]
+271 16 ys = xs
+272 17 xs += [2]
+276 18 xs *= 2
+280 19 print(xs, ys)
+285 20 q = [{1}]
+293 21 r = q[0]
+297 22 q[0] |= {5}
+316 23 print(q, r)
+321 24 h = Holder()
+328 25 h.s |= {4}
+345 26 h.xs += [2]
+357 27 print(h.s, h.xs, h.first == h.xs)
+381 28 q[pick()] |= {6}
+402 29 n = 5
+404 30 n -= 2
+408 31 n *= 3
+412 32 n |= 8
+416 33 n ^= 1
+420 34 n &= 13
+424 35 print(q, n)
+429 36 v = V(1)
+436 37 w = v
+437 38 v -= 2
+441 39 v |= 7
+446 40 print(v.x, w.x)
+458 41 for bad in [1, "a", None]:
+469 42 try:
+473 43 t = {1}
+479 44 t |= bad
+484 45 print(t)
+l 470 486
+489 46 except TypeError as e:
+493 47 print("TypeError")
+l 490 494
+499 46 except TypeError as e:
+l 495 503
+l 487 505
+506 42 try:
+f 119 509 3 main
+512 50 def pick():
+517 51 print("pick")
+518 52 return 0
+f 513 519 50 pick
+522 74 main()
+f 523 530 1 <module>

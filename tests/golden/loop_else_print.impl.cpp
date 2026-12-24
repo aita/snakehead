@@ -152,6 +152,7 @@ void main()
                 auto&& snk_held_3 = snakehead::list<snakehead::Int>{10, 20};
                 snakehead::shadow::root<4>(snk_roots_, snk_held_3);
                 for (snakehead::Int b : snk_held_3) {
+                    snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(38);
                 }
             }

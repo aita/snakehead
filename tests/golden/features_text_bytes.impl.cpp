@@ -492,6 +492,7 @@ void bytearray_ops()
     snakehead::shadow::root<0>(snk_roots_, ba += snakehead::bytes_literal<"!">());
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, ba *= 2);
+    snakehead::shadow::safe_point();
     snakehead::print(ba);
     snakehead::shadow::root<0>(snk_roots_, ba);
     snakehead::shadow::safe_point();

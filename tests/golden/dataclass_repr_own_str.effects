@@ -1,0 +1,6 @@
+A.__str__: noraise; noalloc
+B.__str__: noraise; noalloc
+C.__str__: noraise; noalloc
+main: noraise; may allocate: line 31 allocates a str
+$init: noraise; may allocate: line 36 calls main, which allocates a str (line 31)
+$start: noraise; may allocate: line 36 calls $init, which calls main, which allocates a str (line 31)

@@ -148,6 +148,7 @@ template <> inline snakehead::Int largest<snakehead::Int>(snakehead::list<snakeh
     snakehead::Int snk_h_max_of_comp_143_15 = 0;
     bool snk_h_seen_of_comp_143_15 = false;
     for (snakehead::Int snk_h_v_x_143_15 : xs) {
+        SNK_SAFEPOINT(143);
         if (!snk_h_seen_of_comp_143_15) {
             snk_h_max_of_comp_143_15 = snk_h_v_x_143_15;
             snk_h_seen_of_comp_143_15 = true;
@@ -175,6 +176,7 @@ template <> inline snakehead::str largest<snakehead::str>(snakehead::list<snakeh
     snakehead::str snk_h_max_of_comp_143_15 = "";
     bool snk_h_seen_of_comp_143_15 = false;
     for (snakehead::str snk_h_v_x_143_15 : xs) {
+        SNK_SAFEPOINT(143);
         if (!snk_h_seen_of_comp_143_15) {
             snk_h_max_of_comp_143_15 = snk_h_v_x_143_15;
             snk_h_seen_of_comp_143_15 = true;
@@ -193,7 +195,11 @@ template <> inline snakehead::str largest<snakehead::str>(snakehead::list<snakeh
     return snk_h_max_of_comp_143_15;
 }
 
-// L150: def main() -> None:
+// L150: def named(xs: list[int]) -> None:
+// Assignment expressions: in the elements, and of the list itself.
+void named(snakehead::list<snakehead::Int> xs);
+
+// L158: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -210,7 +216,7 @@ void snk_h_top();
 // The module's initialisation (opt_fuse.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L150: def main() -> None:
+// L158: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::opt_fuse

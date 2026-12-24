@@ -1,7 +1,7 @@
-Shown.__init__: noraise; noalloc
+Shown.__init__: noraise; may allocate: line 12 calls Shown.__str__, which allocates a str (line 9)
 Shown.__repr__: noraise; noalloc
 Three.__str__: noraise; noalloc
-as_text: noraise; noalloc
+as_text: noraise; may allocate: line 24 calls Shown.__str__, which allocates a str (line 9)
 Named.__str__: noraise; noalloc
 Tagged.__repr__: noraise; noalloc
 Labelled.__str__: noraise; noalloc
@@ -10,19 +10,19 @@ tagged_text: noraise; may allocate: line 48 allocates a str
 Root.__repr__: noraise; noalloc
 Middle.__str__: noraise; noalloc
 Leaf.__repr__: noraise; noalloc
-root_text: noraise; may allocate: line 68 allocates a str
-show_root: noraise; may allocate: line 73 allocates a list
+root_text: noraise; may allocate: line 68 calls Root.__format__, which allocates a str (line 52)
+show_root: noraise; may allocate: line 72 calls Root.__str__, which allocates a str (line 52)
 Money.__init__: noraise; noalloc
 Money.__repr__: noraise; may allocate: line 82 allocates a str
-Euros.__format__: may raise ValueError; may allocate: line 88 calls Euros.__str__, which allocates a str (line 92)
+Euros.__format__: may raise OverflowError, ValueError; may allocate: line 88 calls Euros.__str__, which allocates a str (line 92)
 Euros.__str__: noraise; may allocate: line 92 allocates a str
-money_text: may raise ValueError; may allocate: line 96 calls Euros.__format__, which allocates a str (line 89)
-euros_text: may raise ValueError; may allocate: line 100 calls Euros.__format__, which allocates a str (line 89)
+money_text: may raise OverflowError, ValueError; may allocate: line 96 calls Money.__format__, which allocates a str (line 77)
+euros_text: may raise OverflowError, ValueError; may allocate: line 100 calls Euros.__format__, which allocates a str (line 89)
 Pixel.__str__: noraise; may allocate: line 112 allocates a str
-point_text: noraise; may allocate: line 116 calls Pixel.__str__, which allocates a str (line 112)
-maybe: noraise; may allocate: line 137 allocates a str
+point_text: noraise; may allocate: line 116 calls Point.__str__, which allocates a str (line 105)
+maybe: noraise; may allocate: line 136 makes the text it prints, which allocates
 maybe_named: noraise; may allocate: line 142 allocates a str
-either: noraise; may allocate: line 147 allocates a str
-main: may raise ValueError; may allocate: line 155 allocates a str
+either: noraise; may allocate: line 146 makes the text it prints, which allocates
+main: may raise OverflowError, ValueError; may allocate: line 152 calls Shown.__init__, which calls Shown.__str__, which allocates a str (line 9)
 Color_repr_: noraise; may allocate: line 125 allocates a str
 Shade_str_: noraise; noalloc

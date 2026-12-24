@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "opt_simplify.py", 
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::opt_simplify::snk_h_start, argc, argv, &snk_module_, 87);
+    return snakehead::run_main(snk::opt_simplify::snk_h_start, argc, argv, &snk_module_, 114);
 }

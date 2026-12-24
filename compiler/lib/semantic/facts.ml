@@ -104,6 +104,7 @@ let carrying key f =
     owners := [ key ];
     Fun.protect f ~finally:(fun () ->
         let reads = List.rev_map (fun ((_, kind, id) as k) -> (kind, id, Hashtbl.find values k)) !order in
-        if reads <> [] then Hashtbl.replace carried key reads;
+        (* (the instances of a constrained generic function have its key: all their reads) *)
+        if reads <> [] then Hashtbl.replace carried key (Option.value (Hashtbl.find_opt carried key) ~default:[] @ reads);
         stop ())
   end

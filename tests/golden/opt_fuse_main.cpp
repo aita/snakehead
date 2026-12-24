@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "opt_fuse.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::opt_fuse::snk_h_start, argc, argv, &snk_module_, 173);
+    return snakehead::run_main(snk::opt_fuse::snk_h_start, argc, argv, &snk_module_, 183);
 }

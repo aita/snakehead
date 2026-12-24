@@ -65,6 +65,9 @@ an error in each.
 - Its statements have the source places of the code they replace, so a traceback names the
   same line. After a change, the whole body's statements get fresh ids, in order: the
   placement of declarations compares the ids of siblings.
+- A constrained generic function is rewritten in its instances alone. Its own body, theirs one after the
+  other, is made of their new statements: the analyses mark statements by id, and what they mark there is asked
+  when an instance is lowered. A statement after one instance's `return` is another's, not a dead one.
 - It never touches a local the user wrote, except to read it.
 - A decision that reads a whole-program fact is recorded for the function it is made in
   (`Facts.note`), with the facts its lowering reads.
@@ -153,6 +156,9 @@ the first that fails.
   hidden locals. The last one holds by the type of the elements: `int`, `float`, `str`, and for `min`
   and `max` tuples of those.
   Where an element's evaluation raises, `C` had not begun, and the step's work is seen by no one.
+- **The other arguments** run where the call's order of evaluation has them. Where the elements come from an
+  iterator that is before they are taken: an argument that is not settled is then held in a hidden local before the
+  loops.
 - **sum of ints** is exact, or modulo 2\*\*64 with `--no-bigint`, so a start that is not settled (a literal,
   or a local nothing assigns meanwhile) is evaluated after the loops, as before, and added last.
 - **sum of floats** makes the operations of `snakehead::list_fsum` in its order: the compensated sum of
@@ -202,9 +208,11 @@ use these built-ins on comprehensions; the compiler's own port waits for the nex
   `str()` of a number gives its pieces where it stands; literals beside each other become one. It is
   done where two strs or more would be made. *Preconditions*: the text of a piece is made of a value
   that no longer changes and by no code of the program's, which holds by its type (`str`, `int`, `float`,
-  `bool`; an f-string holding anything else stays one operand); and after a piece that is an `int`'s
-  text, made earlier before, come only operands that do nothing but give their value, since the
-  text of an int past 4300 digits is a ValueError.
+  `bool`; an f-string holding anything else stays one operand).
+  The text of an int past 4300 digits is a ValueError. Where the chain made an `int`'s text before an
+  operand that does more than give its value, and nothing shows the int to be small, the piece is
+  `snakehead::int_text(n)`, the test the checker puts into such an f-string: the first error wins, and
+  nothing after it runs.
 - `s += a + b` and `s = s + a + b` of a local are left: their text goes into the object `s` holds
   (`Lowering.Eager`). A read of `s` as a piece of an f-string lends it now, as one in a `+` does.
 
@@ -216,7 +224,7 @@ the template only lists its parts.
 ### Literals (built, not a rewrite)
 
 A `bytes` literal is one object in the program's data (`snakehead::bytes_literal<"...">`), outside every
-heap, as the one-character strs are. In the VM it is a constant of the image (version 23), made when the
+heap, as the one-character strs are. In the VM it is a constant of the image (version 25), made when the
 image is loaded; it was made of hex digits at each evaluation. `str` literals of more than 64 bytes are
 still made each time: no program measured evaluates one often.
 
@@ -234,6 +242,11 @@ Instructions, each step on top of the one before:
 Again on 0.2 as it was at 731d4c82, whose compiler and programs had moved: with all the rewrites and the
 literals `print_cpp.py` goes from 721.3 M to 652.3 M (-9.6%), `check_effects.py` from 308.0 M to 285.3 M
 (-7.4%), `words.py` from 84.2 M to 75.6 M (-10.3%), `typed.py` from 590.8 M to 588.7 M (-0.3%).
+
+And on 0.3 at 9218c2ab6: `print_cpp.py` from 841.2 M to 746.6 M (-11.3%), `check_effects.py` from 309.0 M to
+275.5 M (-10.9%), `words.py` from 88.5 M to 82.7 M (-6.6%), `typed.py` from 602.5 M to 598.8 M (-0.6%). The loads of
+`bench/host_frames` hold nothing to rewrite: their instructions and times are the same (`churn` +0.3%, the
+others +0.0%).
 
 A chain of five pieces: 1174 instructions to 494 (-58%). `len(b"some bytes")` 200 times 200 times in the
 VM, start included: 59.5 M to 18.3 M.
@@ -300,14 +313,29 @@ chain is the sum of several.
 
 ## What "does nothing but give its value" means
 
-Several preconditions ask it of an expression: side-effect level `Pure`, an empty raise set, no fault. Two
-faults the raise sets do not have yet are tested apart (`Rewrite.converts_int`), so that no rewrite drops or
-moves them: an `int` made a `float` past a double's range (OverflowError: `float(n)`, `n * 1.0`, `n / 3`), and
-the text of an `int` past 4300 digits (ValueError). Once the effects have them, the test can go.
+Several preconditions ask it of an expression (`Rewrite.quiet`): side-effect level `Pure`, an empty raise set,
+no fault. An `int` made a `float` past a double's range (OverflowError) is in the raise sets, by the ranges of
+the function's ints. The text of an `int` past 4300 digits (ValueError) is in none, since it leaves at once
+(`Effects.int_text_site`): it is asked for apart. A comprehension, and so an assignment expression (`:=`), is
+never quiet: its level is `Heap`.
+
+## Threads
+
+In a program that imports `threading` another thread may store between any two operations, so two reads of a
+field, an item or a module variable may differ, and so may the order in which two are read. Each rewrite
+gives one of the runs the program had:
+
+- **simplify** drops what never ran.
+- **fuse** keeps every read of the comprehension, once and in its order, but for an element that `len()` does not
+  need. The list it does without was this thread's alone, as the consumer's locals are.
+- **concat** evaluates each operand once and in its order. Only texts are made later, of values read already.
+- **probe** makes one operation of two, atomic as `d[k] += x` is: the run in which no other thread came between.
+  `d` and `k` are read once, not twice. `x` is read before the lookup, not after it, so a store into `d`
+  could be seen without an earlier one into what `x` reads: *precondition* with threads, `x` reads
+  only the function's own locals and constants.
 
 ## Left
 
-- The text of an `int` past 4300 digits (`str(n)`, `f"{n}"`) is CPython's ValueError, which the analyses do not
-  know: the code after it runs on with the exception pending, with the rewrites and without. `concat` keeps
-  the order of what runs, and does not mend it.
 - `str` literals of more than 64 bytes are made at each evaluation.
+- The port of the VM's generator (`selfhost/vmgen.py`) is compared with `snakehead vm --no-opt`: the stage itself
+  is not ported.

@@ -1,0 +1,10 @@
+h: noraise; noalloc
+f: may raise TypeError; noalloc
+g: may raise TypeError; may allocate: line 40 makes an int that has no range (`x.v` is an int out of a union), which may be a big int, which allocates
+k: may raise AttributeError; noalloc
+r: may raise TypeError; may allocate: line 57 makes an int that has no range (`x.e.n` is a field of plain int), which may be a big int, which allocates
+pair: may raise TypeError; may allocate: line 73 makes an int that has no range (`x.e.n` is a field of plain int), which may be a big int, which allocates
+Y.__init__: noraise; noalloc
+Y.go: may raise TypeError; may allocate: line 91 allocates a B object (it escapes: stored in a field at line 91)
+$init: may raise TypeError, AttributeError; may allocate: line 65 allocates a A object (it escapes: passed to X(), which keeps it at line 65)
+$start: may raise TypeError, AttributeError; may allocate: line 65 calls $init, which allocates a A object (it escapes: passed to X(), which keeps it at line 65) (line 65)

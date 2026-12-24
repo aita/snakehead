@@ -1,9 +1,9 @@
 [../../stdlib/math.py]
 _bit_length: noraise; noalloc
-isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 686 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
+isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 721 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
 $init: may raise ValueError; noalloc
 [int_bits.py]
 bits: noraise; noalloc
-main: may raise ValueError, ZeroDivisionError; may allocate: line 14 may make an int outside the small range ([2**62, 2**62]), a big int, which allocates
-$init: may raise ValueError, ZeroDivisionError; may allocate: line 6 may make an int outside the small range ([2**70, 2**70]), a big int, which allocates
-$start: may raise ValueError, ZeroDivisionError; may allocate: line 4 calls $init, which may make an int outside the small range ([2**70, 2**70]), a big int, which allocates (line 6)
+main: may raise ValueError, ZeroDivisionError; may allocate: line 14 allocates a list
+$init: may raise ValueError, ZeroDivisionError; may allocate: line 22 calls main, which allocates a list (line 14)
+$start: may raise ValueError, ZeroDivisionError; may allocate: line 4 calls $init, which calls main, which allocates a list (line 14)

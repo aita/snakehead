@@ -1,0 +1,10 @@
+snakehead-interface 1
+module html (../../stdlib/html/__init__.py)
+imports html.entities
+def escape(s: str, quote: bool) -> str: may allocate; escapes s
+def _number(num: int) -> str: may raise KeyError, ValueError; may allocate; escapes num
+def _name(s: str) -> str: may raise KeyError; may allocate; escapes s
+def _digits(s: str, start: int, base: int) -> tuple[int, int]: may raise IndexError; may allocate; escapes start
+def unescape(s: str) -> str: may raise IndexError, KeyError, ValueError; may allocate; escapes s
+def $init() -> None: may raise RuntimeError, ValueError; may allocate
+cpp-interface aee1ee1476b091a835305d5aa04ff779

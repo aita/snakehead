@@ -66,7 +66,8 @@ bool Strict::ne_(snakehead::Any other)
         snakehead::Int tmp_2 = v;
         Strict* tmp_3 = snakehead::unbox_object<Strict>(other, nullptr);
         SNK_CHECK(21);
-        or_1 = tmp_2 != tmp_3->v;
+        snakehead::Int tmp_4 = tmp_3->v;
+        or_1 = tmp_2 != tmp_4;
     }
     return or_1;
 }

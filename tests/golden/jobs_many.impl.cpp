@@ -309,10 +309,11 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, snk_h_sum_of_comp_54_22);
     for (snakehead::list<snakehead::list<snakehead::str>> snk_h_v_g_54_22 : kept) {
         snakehead::shadow::root<15>(snk_roots_, snk_h_v_g_54_22);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(54);
         snakehead::shadow::root<14>(snk_roots_,
                                     snk_h_sum_of_comp_54_22 += snakehead::len(snk_h_v_g_54_22));
+        snakehead::shadow::safe_point_big(snk_h_sum_of_comp_54_22);
+        snakehead::shadow::root<14>(snk_roots_, snk_h_sum_of_comp_54_22);
     }
     snakehead::list<snakehead::str> snk_u_2 = kept[-1][-1];
     snakehead::shadow::root<16>(snk_roots_, snk_u_2);

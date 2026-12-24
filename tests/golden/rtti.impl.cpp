@@ -604,7 +604,7 @@ void main()
     SNK_CHECK(145);
     snakehead::print(held_1, held_2, held_3, held_4);
     snakehead::shadow::safe_point();
-    snakehead::print(true, snakehead::is<Square>(shapes[2]));
+    snakehead::print(shapes[2] != nullptr, snakehead::is<Square>(shapes[2]));
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     Point p{1, 2};

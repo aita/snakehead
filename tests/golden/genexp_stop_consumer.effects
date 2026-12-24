@@ -1,0 +1,19 @@
+[../../stdlib/contextlib.py]
+_GeneratorContextManager.__init__: noraise; noalloc
+_GeneratorContextManager.__enter__: may raise ValueError, RuntimeError; may allocate: line 51 resumes a generator, which may do anything
+_GeneratorContextManager.__exit__: may raise ValueError, RuntimeError, BaseException; may allocate: line 58 calls _GeneratorContextManager._finish, which resumes a generator, which may do anything (line 95)
+_GeneratorContextManager._finish: may raise ValueError, RuntimeError; may allocate: line 95 resumes a generator, which may do anything
+[genexp_stop_consumer.py]
+_contextmanager_swallow: noraise; may allocate: line 8 is a generator, whose call allocates its frame
+swallow: noraise; may allocate: line 9 creates a generator, which allocates its frame
+stop: may raise StopIteration; noalloc
+gen: noraise; may allocate: line 20 is a generator, whose call allocates its frame
+H.__init__: noraise; noalloc
+H.__hash__: may raise StopIteration; noalloc
+H.__eq__: may raise StopIteration; noalloc
+H.__bool__: may raise StopIteration; noalloc
+H.check: may raise StopIteration; noalloc
+runs: may raise StopIteration, RuntimeError, KeyError; may allocate: line 57 allocates a set
+main: may raise ValueError, RuntimeError, BaseException, StopIteration; may allocate: line 79 calls swallow, which creates a generator, which allocates its frame (line 9)
+$init: may raise ValueError, RuntimeError, BaseException, StopIteration; may allocate: line 98 calls main, which calls swallow, which creates a generator, which allocates its frame (line 9)
+$start: may raise ValueError, RuntimeError, BaseException, StopIteration; may allocate: line 1 calls $init, which calls main, which calls swallow, which creates a generator, which allocates its frame (line 9)

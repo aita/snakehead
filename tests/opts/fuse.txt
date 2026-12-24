@@ -10,7 +10,7 @@
 14: fuse: sorted() of a comprehension
 18: fuse: sum() of a comprehension: not rewritten: its start is evaluated after the elements
 19: fuse: min() of a comprehension: not rewritten: its default is not a constant or a local
-19: fuse: max() of a comprehension: not rewritten: its default is not a constant or a local
+19: fuse: max() of a comprehension
 20: fuse: max() of a comprehension: not rewritten: its key= runs code between the elements
 20: fuse: min() of a comprehension: not rewritten: its elements are not ints, floats, strs or tuples of those
 36: fuse: sum() of a comprehension

@@ -73,7 +73,7 @@ int main()
         const auto last = static_cast<std::int64_t>(static_cast<std::uint64_t>(top) - 3 * k);
         expect(range_last(t, l, Int(-3)).value() == last && last > low && last - low <= 3, "range_last of a negative step over the whole span");
     }
-    expect(range_count(Int(5), Int(5), Int(2)) == 0 && range_last(Int(5), Int(5), Int(2)).value() == 5, "an empty range runs not at all (its first value is start, never read)");
+    expect(range_count(Int(5), Int(5), Int(2)) == 0 && range_last(Int(5), Int(5), Int(2)).value() == 3, "an empty range runs not at all (its first value is the loop's stop, start - step)");
     // range(top - 5, top, 4) gives top - 5, top - 1 and stops: the step must not wrap
     std::int64_t steps = 0, i = top - 5;
     for (; i < top; i = range_step(i, 4, Int(top)))

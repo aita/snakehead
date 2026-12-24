@@ -128,55 +128,55 @@ f 456 479 179 truth_ifexp
 488 189 cur = N(5)
 492 190 if cur is not None:
 495 191 while bag:
-503 192 return cur.k
-507 193 return 0
-f 483 508 187 truth_while
-511 196 def truth_guard(w: int) -> int:
-517 198 cur = N(5)
-521 199 if cur is not None:
-523 201 case _ if bag:
-527 202 return cur.k
-531 203 return 0
-f 512 532 196 truth_guard
-535 206 def truth_assert(w: int) -> int:
-541 208 cur = N(5)
-545 209 if cur is not None:
-547 210 assert bag
-555 211 return cur.k
-558 212 return 0
-f 536 559 206 truth_assert
-562 215 def truth_len(w: int) -> int:
-568 217 cur = N(5)
-573 218 if cur is not None:
-576 219 if sized:
-584 220 return cur.k
-588 221 return 0
-f 563 589 215 truth_len
-592 224 def truth_bool(w: int) -> int:
-598 226 cur = N(5)
-602 227 if cur is not None:
-603 228 t = bool(bag)
-606 229 return cur.k + t
-609 230 return 0
-f 593 610 224 truth_bool
-613 233 def length(w: int) -> int:
-619 235 cur = N(5)
-624 236 if cur is not None:
-626 237 return len(bag) + cur.k
-635 238 return 0
-f 614 636 233 length
-639 241 def index(w: int) -> int:
-645 243 cur = N(5)
-649 244 if cur is not None:
-651 245 return bag[0] + cur.k
-656 246 return 0
-f 640 657 241 index
-660 249 def equal(w: int) -> int:
-666 251 cur = N(5)
-670 252 if cur is not None:
-672 253 return (1 if bag == bag else 0) + cur.k
+502 192 return cur.k
+506 193 return 0
+f 483 507 187 truth_while
+510 196 def truth_guard(w: int) -> int:
+516 198 cur = N(5)
+520 199 if cur is not None:
+522 201 case _ if bag:
+526 202 return cur.k
+530 203 return 0
+f 511 531 196 truth_guard
+534 206 def truth_assert(w: int) -> int:
+540 208 cur = N(5)
+544 209 if cur is not None:
+546 210 assert bag
+554 211 return cur.k
+557 212 return 0
+f 535 558 206 truth_assert
+561 215 def truth_len(w: int) -> int:
+567 217 cur = N(5)
+572 218 if cur is not None:
+575 219 if sized:
+583 220 return cur.k
+587 221 return 0
+f 562 588 215 truth_len
+591 224 def truth_bool(w: int) -> int:
+597 226 cur = N(5)
+601 227 if cur is not None:
+602 228 t = bool(bag)
+605 229 return cur.k + t
+608 230 return 0
+f 592 609 224 truth_bool
+612 233 def length(w: int) -> int:
+618 235 cur = N(5)
+623 236 if cur is not None:
+625 237 return len(bag) + cur.k
+634 238 return 0
+f 613 635 233 length
+638 241 def index(w: int) -> int:
+644 243 cur = N(5)
+648 244 if cur is not None:
+650 245 return bag[0] + cur.k
+655 246 return 0
+f 639 656 241 index
+659 249 def equal(w: int) -> int:
+665 251 cur = N(5)
+669 252 if cur is not None:
+671 253 return (1 if bag == bag else 0) + cur.k
 679 254 return 0
-f 661 680 249 equal
+f 660 680 249 equal
 683 257 def contains(w: int) -> int:
 689 259 cur = N(5)
 693 260 if cur is not None:

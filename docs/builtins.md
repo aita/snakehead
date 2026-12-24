@@ -27,7 +27,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a
   and C9c built"): every operation, conversion and constant gives CPython's value, a result
   past ±2**62 becoming a big integer on the heap (`tests/cases/int_big.py`); a literal or a
-  constant expression past 64 bits is folded exactly and written into the program's data.
+  constant expression past that is folded exactly and written into the program's data, once
+  (`snakehead::int_constant`), so evaluating it allocates nothing (`tests/cases/int_constants.py`).
   The rest of this item, and the folding below, describe `--no-bigint`
   (`tests/expect/no_bigint/`).
 - **With `--no-bigint`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
@@ -108,8 +109,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   rejected (`tests/rejects/raise_fault_*.py`, `builtin_exception_raised.py`).
 - An empty list, dict or set (`[]`, `{}`, `set()`, `dict()`) takes its type from where it goes,
   as mypy does: an annotated variable, a parameter, a field, a declared return type, or the other
-  branch of a conditional expression (`ys = [n] if n else []`). `x or []` is rejected: `and` and
-  `or` outside a condition give a bool only (write `x if x is not None else []`). `any()`,
+  branch of a conditional expression (`ys = [n] if n else []`). `x or y` and
+  `x and y` of values that are no bools give the operand that decides, as the conditional expression
+  that says so does (`x or []` of a `list[int] | None` is a `list[int]`; operands whose types a
+  conditional expression does not join are rejected). `any()`,
   `all()`, `len()` and `sum()` of an empty literal without a type give CPython's answer
   (`False`, `True`, `0`, `0`).
 - A comparison chain `a < b < c`: each operand evaluated once, a later one only if the
@@ -123,9 +126,38 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   loops come before the statement; elsewhere the HIR holds it as a `Comp` (its statements and
   the hidden local), lowered where it is among the statement's other operands, so Python's
   order of evaluation and short-circuiting (`and`, `or`, `if`-`else`, a `while` condition) hold.
+- An assignment expression `x := e` (PEP 572), wherever CPython's grammar takes one. `x` is an
+  ordinary local (a module variable under `global`, a cell under `nonlocal`), typed by its first
+  binding as any other; the expression has the type of `e`, as mypy gives it. In the HIR it is a
+  `Comp` that assigns `x` and gives it, so there is no node of its own.
+  - **Order.** Each operand has the value it has when CPython evaluates it: `x + (x := 2) + x` is 5
+    where `x` was 1, `x += (x := 5)` adds to the old `x`, and `xs[i] = (i := 2)` stores at 2. The
+    reads that a later `:=` of the statement overtakes are found on the syntax tree, in CPython's
+    order (`Ast_walk.overtaken`), and each is taken into a temporary where it stands
+    (`Narrow.held_read`), so a form the checker rewrites, which may read its operand again or in
+    another order, reads the temporary. `o.x op= v`, `o[k] op= v` and `o.x = v` whose `v` binds a name
+    the target reads are written out first. A read or a `:=` that a form would still run twice is
+    an error, never a wrong value (`semantic/hold.ml`). No other operand gets a temporary, and a program
+    without `:=` is as it was.
+  - **Scope.** In a comprehension it binds in the function around it, in a lambda in the lambda.
+    Rebinding a comprehension's variable, `:=` in a comprehension's iterable or in a comprehension
+    of a class body are CPython's SyntaxErrors, with its messages (`syntax/walrus.ml`).
+  - **Assigned or not.** The definite assignment follows the operands in their order, with one
+    answer where a condition holds and one where it does not: after `if a and (m := f()):`, `m` is
+    assigned in the body, not after the statement. A name bound only in a comprehension is not
+    assigned after it (the iterable may be empty).
+  - **Narrowing.** A test of `(x := e)` tells of `x` what a test of `x` does (`is not None`,
+    `isinstance()`, `==` of a Literal or an Enum). What a test before the statement told of `x` is
+    dropped where the statement binds it, unless every read of `x` there is in the value of its
+    only `:=` (`while (node := node.next) is not None`).
+  - Not supported yet: in a class body, a default value, a decorator or a class's bases.
 - A generator expression as the one argument of `sum`, `min`, `max`, `sorted`, `list`, `set` and
   `str.join`, which take all its elements before doing anything else, is the list (set)
-  comprehension it amounts to. `any()` and `all()` (of a generator expression, a list or any
+  comprehension it amounts to. A StopIteration raised inside one (and inside those below) becomes
+  `RuntimeError("generator raised StopIteration")`, as in a generator (`Check.genexp_body`; where nothing
+  in it may raise one, the code has no trace of it: `Effects.idle_handler`). One that the consumer's
+  work raises (a set's `__hash__` and `__eq__`, the `__bool__` that `any()` tests) leaves as it is.
+  `any()` and `all()` (of a generator expression, a list or any
   iterable) are a loop that stops at the first true (false) element, as CPython stops taking
   elements; with several `for`s the outer loops stop too. `min()` and `max()` of a generator
   expression with `key=` are rejected: CPython calls the key between the elements.
@@ -326,6 +358,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `range(256)` is a ValueError fault), `bytes(b)` of a bytes or a bytearray, `bytes(s, encoding)`
   and `bytes(s, encoding=..., errors="strict")`; `bytearray(...)` alike. `bytes.fromhex(s)` and
   `bytearray.fromhex(s)` (CPython's whitespace rules and messages).
+- **`n.to_bytes(length=1, byteorder="big", *, signed=False)`** of an int of any size (or a bool), with
+  CPython's errors (`snakehead::int_to_bytes`).
 - **Operations**: `len`, indexing (an `int`; IndexError fault), slicing with or without a step
   (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
   `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the
@@ -366,7 +400,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
     the codec meets an error, and an unsupported one is then the LookupError of an unknown
     handler (`unknown error handler name 'NAME'`), in place of the codec's error. Each is
     catchable.
-  - The handlers "strict" (the default), "ignore", "replace" and "backslashreplace" are applied,
+  - The handlers "strict" (the default), "ignore", "replace", "backslashreplace" and
+    "surrogatepass" (utf-8's: a lone surrogate is its three bytes) are applied,
     for a literal `errors` too (which is compiled to the named path): "ignore" drops
     the bytes or characters of the error range; "replace" writes one U+FFFD for a decode error,
     and one `?` per character for an encode error; "backslashreplace" writes the `\xNN` of each
@@ -446,6 +481,11 @@ supported yet. Dynamic code unpacks at run time (`unpack:1*2`: one target before
 after). `tests/cases/star_targets.py`, `tests/cases/star_targets_module.py`,
 `tests/vm/cases/dynamic_star_targets.py`, `tests/rejects/unpack_starred_*.py`.
 
+**Stars in a list display** (`[a, *xs, b]`): a new list of the first items, extended by each part where
+it is written (`Check.starred_list`): a list a star names as it is, what any other iterable a `for`
+loop takes gives. Without a type expected, every part must fit the element type of one of them (no int
+becomes a float: annotate the variable). A star in a set or tuple display is not supported.
+
 `tuple(x)` makes a tuple of a list's items as they are then (`snakehead::to_tuple`, which
 copies them: a later change to the list does not reach it), of another iterable's (below), and of
 a tuple itself (the same value, as CPython gives it); `tuple()` is `()`.
@@ -484,8 +524,8 @@ dummies and growth, how each operator builds its result, with `hash()`'s values
 (`detail::element_hash`). So `print(s)`, `str(s)`, `repr(s)` and f-strings show a set in CPython's
 order, `set()` and `frozenset()` when empty; an element's `__hash__` runs once an operation and
 its `__eq__` only against elements of the same hash that are not the same object. A display of
-three constants or more is one frozenset constant CPython merges into a new set, another order
-than adding them gives (`Check.set_display`, `snakehead::set_constant`). Equal constants of a
+three to thirty constants is one frozenset constant CPython merges into a new set, another order
+than adding them gives (`Check.set_display`, `snakehead::set_constant`; a longer one's are added in turn). Equal constants of a
 module are one object there, the first one compiled (a nested function's before those of the code
 around it), so `{1, 9, 17}` can show the order of a `{17, 9, 1}` elsewhere in the file:
 `Ast_walk.shared_sets` finds that one. Two are equal when what is left in them is: the first of
@@ -512,7 +552,8 @@ A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(
 `d.items()` in a `for`. Also `d.get(k)`, None when the key is absent (`snakehead::dict::
 get_or_none`: the value type's null pointer where it is an object, else a `T | None` union in a
 std::variant, so only a value type that `Types.union_ty` admits — a union value type needs a
-default), `d.update(other)` (another dict's entries copied in, in its order) and `d.copy()` (a
+default); `d.get(k, None)` is the same, and `d.pop(k, None)` gives that type too (`pop_or_none`), where the
+values may not be None themselves (`tests/cases/dict_pop_none.py`), `d.update(other)` (another dict's entries copied in, in its order) and `d.copy()` (a
 new dict). A set's are `s.add`, `s.remove`, `s.discard`, `s.clear`, `s | s2`, `s & s2`, `s - s2`
 and `sorted(s)`. A list, a set, a frozenset or a `tuple[T, ...]` makes a set (`set(xs)`, a copy
 for a set; `snakehead::set_of`), `set()` and `dict()` are empty where their type is annotated,
@@ -626,6 +667,13 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   with equality, Dicts and sets).
 - `issubclass(C, B)` of class names (a class is not a value in compiled code) is answered when
   the program is compiled; `issubclass(C, (B, D))` too. Anything else is rejected.
+- **`next(e for x in xs if c)`**, with a default or without: the loops, left at the first element
+  (a comprehension of its own kind, `Check.next_of_genexp`), StopIteration or the default where there
+  is none. CPython evaluates the first iterable, then the default, then runs the loops. Where the
+  default is neither a constant nor a local this function alone assigns, the iterable is held in a
+  hidden local first (`Check.hold_iterable`); an iterator made in the expression (a generator's
+  call, an object with `__iter__`) cannot be, and is a compile-time error: assign it to a variable.
+  Not in a module of dynamic code yet.
 - `iter(xs)`, `reversed(xs)`, `map(f, xs, ...)`, `filter(f, xs)`, `zip(xs, ...)` and
   `enumerate(xs, start)` give iterators: script-heap
   objects with a generator's protocol (`snakehead::Iterator<T>`), so they are `Iterator[T]` values

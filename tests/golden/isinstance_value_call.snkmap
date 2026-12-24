@@ -1,0 +1,19 @@
+snakehead-sourcemap 1
+file isinstance_value_call.cppm isinstance_value_call.py
+18 6 class F:
+file isinstance_value_call.impl.cpp isinstance_value_call.py
+25 10 def f() -> F:
+30 11 print("f")
+31 12 return F(1)
+f 26 32 10 f
+35 18 def test(n: int) -> int:
+42 19 if isinstance(f(), F) and n > 0:
+46 20 return 1
+52 21 while n < 0 and isinstance(f(), F):
+63 22 n += 1
+67 23 return n
+f 36 68 18 test
+71 15 print(isinstance(f(), F))
+84 26 print(test(1), test(-2))
+f 72 92 1 <module>
+95 15 print(isinstance(f(), F))

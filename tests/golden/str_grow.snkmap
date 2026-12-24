@@ -183,25 +183,25 @@ f 639 666 157 matched
 761 186 j = "・".join([t, "x", t])
 764 187 print(len(j), j[n], j[n + 1], j[n + 3], j[-2])
 768 188 print(len([c for c in t]), "".join([c for c in t]) == t, [c for c in "añb日"])
-812 189 print(("é" * 128)[127], ("é" * 127 + "b")[127], len("é" * 128))
-f 670 815 168 wide
-818 192 def small() -> None:
-827 193 print("".join([]) == "", ",".join(["a"]), "".join(["", "b", ""]), "--".join(["", ""]))
-833 194 print("a,b,,c".split(","), ",".split(","), " x  y ".split(), "é,日,a".split(","))
-859 195 print([c for c in "hello"], "a\0b".split("\0"), "a\0b"[1] == "\0", len("a\0b" + "\0"))
-885 196 print("abc"[1] == "b", "abc"[1] != "b", "b" == "abc"[1], "abc" == "ab" + "", "" == "abc"[3:])
-f 819 891 192 small
-894 13 kept: list[str] = []
-902 199 aliases()
-904 200 itself()
-906 201 calls()
-909 202 print(final(2), final(9))
-918 203 loops()
-920 204 closures()
-922 205 multiplied(20)
-924 206 matched("a")
-926 207 matched("z")
-928 208 wide()
-930 209 small()
-f 895 932 1 <module>
-935 13 kept: list[str] = []
+813 189 print(("é" * 128)[127], ("é" * 127 + "b")[127], len("é" * 128))
+f 670 816 168 wide
+819 192 def small() -> None:
+828 193 print("".join([]) == "", ",".join(["a"]), "".join(["", "b", ""]), "--".join(["", ""]))
+834 194 print("a,b,,c".split(","), ",".split(","), " x  y ".split(), "é,日,a".split(","))
+860 195 print([c for c in "hello"], "a\0b".split("\0"), "a\0b"[1] == "\0", len("a\0b" + "\0"))
+886 196 print("abc"[1] == "b", "abc"[1] != "b", "b" == "abc"[1], "abc" == "ab" + "", "" == "abc"[3:])
+f 820 892 192 small
+895 13 kept: list[str] = []
+903 199 aliases()
+905 200 itself()
+907 201 calls()
+910 202 print(final(2), final(9))
+919 203 loops()
+921 204 closures()
+923 205 multiplied(20)
+925 206 matched("a")
+927 207 matched("z")
+929 208 wide()
+931 209 small()
+f 896 933 1 <module>
+936 13 kept: list[str] = []

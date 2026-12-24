@@ -1,0 +1,8 @@
+gen: noraise; may allocate: line 8 is a generator, whose call allocates its frame
+d: noraise; may allocate: line 15 allocates a str
+bad: may raise ValueError; may allocate: line 20 appends to a list, which can allocate
+mx: noraise; may allocate: line 31 makes a function value, which allocates
+main: may raise ValueError; may allocate: line 40 creates a generator, which allocates its frame
+$init: may raise ValueError; may allocate: line 5 allocates a list
+$start: may raise ValueError; may allocate: line 5 calls $init, which allocates a list (line 5)
+lambda (line 31): noraise; may allocate: line 31 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

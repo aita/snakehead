@@ -23,7 +23,15 @@ SNK_SMALL void show(snakehead::str label, snakehead::bytes b)
     static constexpr snakehead::Function fn_{"show", "bytes_basics.py", 4};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(label), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, label);
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::print(label, b, snakehead::len(b));
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::root<0>(snk_roots_, label);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L8: def total(b: bytes) -> int:
@@ -262,7 +270,8 @@ void main()
     snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<23>(snk_roots_, ba);
     snakehead::shadow::safe_point();
-    snakehead::print(ba, snakehead::len(ba), ba[1], ba.slice(1, std::int64_t{9223372036854775807}),
+    snakehead::print(ba, snakehead::len(ba), ba[1],
+                     ba.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                      ba == snakehead::bytes_literal<"abc">(),
                      snakehead::bytes_literal<"abc">() == ba);
     snakehead::shadow::root<23>(snk_roots_, ba);
@@ -329,6 +338,7 @@ void main()
     snakehead::shadow::root<23>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<23>(snk_roots_, ba *= 2);
+    snakehead::shadow::safe_point();
     snakehead::print(ba);
     snakehead::shadow::root<23>(snk_roots_, ba);
     snakehead::shadow::safe_point();

@@ -1,0 +1,13 @@
+g: noraise; may allocate: line 8 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+t: noraise; may allocate: line 21 allocates a str
+comps: noraise; may allocate: line 28 allocates a list
+P.__init__: noraise; noalloc
+P.v: noraise; noalloc
+P.$set_v: noraise; noalloc
+make: noraise; may allocate: line 51 allocates a P object (it escapes: returned at line 51)
+num: noraise; noalloc
+Holder.__init__: noraise; may allocate: line 70 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+texts: may raise ValueError, OverflowError, IndexError; may allocate: line 77 allocates a str
+stores: may raise IndexError, KeyError; may allocate: line 97 makes an int that has no range (`a.v` is a call's result of plain int), which may be a big int, which allocates
+$init: may raise ValueError, OverflowError, IndexError, KeyError; may allocate: line 59 allocates a list
+$start: may raise ValueError, OverflowError, IndexError, KeyError; may allocate: line 59 calls $init, which allocates a list (line 59)

@@ -233,7 +233,8 @@ snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pa
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L52: total = sum(xs, 0.0) + sum(n for _, n in words)
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(words), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(words), snakehead::Int,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, words);
     double tmp_1 = snakehead::list_fsum(xs, 0.0);
@@ -241,10 +242,13 @@ snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pa
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_sum_of_comp_52_30 = 0;
     snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_52_30);
-    for (auto [snk_h_v_ZuZu52_30, snk_h_v_n_52_30] : words) {
-        snakehead::shadow::safe_point();
+    for (auto snk_held_1 : words) {
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        auto& [snk_h_v_ZuZu52_30, snk_h_v_n_52_30] = snk_held_1;
         SNK_SAFEPOINT(52);
         snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_52_30 += snk_h_v_n_52_30);
+        snakehead::shadow::safe_point_big(snk_h_sum_of_comp_52_30);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_52_30);
     }
     double tmp_2 = snakehead::to_float(snk_h_sum_of_comp_52_30);
     double total = tmp_1 + tmp_2;
@@ -356,9 +360,9 @@ void main()
             snakehead::list<snakehead::Future<snakehead::Int>*> snk_h_comp_65_13;
             snakehead::shadow::root<5>(snk_roots_, snk_h_comp_65_13);
             {
-                auto&& snk_held_1 = snakehead::list<snakehead::Int>{6, 7, 27, 97};
-                snakehead::shadow::root<6>(snk_roots_, snk_held_1);
-                for (snakehead::Int snk_h_v_s_65_13 : snk_held_1) {
+                auto&& snk_held_2 = snakehead::list<snakehead::Int>{6, 7, 27, 97};
+                snakehead::shadow::root<6>(snk_roots_, snk_held_2);
+                for (snakehead::Int snk_h_v_s_65_13 : snk_held_2) {
                     snakehead::shadow::root<7>(snk_roots_, snk_h_v_s_65_13);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(65);

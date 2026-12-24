@@ -1,0 +1,329 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+46 54 def sqrt(x: float, /) -> float:
+59 66 def exp(x: float, /) -> float:
+75 87 def _log(x: float, /) -> float: ...
+87 90 def _ln(x: int | float) -> float:
+90 93 if isinstance(x, int):
+92 94 return _log_int(x, 0)
+97 95 return _log(x)
+103 99 def _log2(x: float, /) -> float: ...
+113 103 def _log10(x: float, /) -> float: ...
+124 106 def _log_by(x: float, which: int) -> float:
+128 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+152 111 def _log_int(x: int, which: int) -> float:
+155 114 if x <= 0:
+157 115 raise ValueError("expected a positive input")
+160 116 e = _bit_length(x)
+161 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+164 118 return _log_by(float(x), which)
+169 119 m = x >> (e - 64)
+174 120 if m << (e - 64) != x:
+177 121 m |= 1   # (what is cut off, for the rounding of float(m))
+180 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+200 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+204 144 if base is None:
+206 145 return _ln(x)
+211 146 return _ln(x) / _ln(base)
+223 181 def pow(x: float, y: float, /) -> float:
+247 294 def hypot(*coordinates: float) -> float:
+249 308 vec: list[float] = []
+250 309 biggest = 0.0
+251 310 found_nan = False
+252 311 for c in coordinates:
+253 312 x = fabs(c)
+254 313 vec.append(x)
+255 314 found_nan = found_nan or isnan(x)
+256 315 if x > biggest:
+257 316 biggest = x
+260 317 return _vector_norm(vec, biggest, found_nan)
+268 346 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
+274 380 def _floor(x: float, /) -> int: ...
+291 399 def floor(x: int | float, /) -> int:
+294 404 if isinstance(x, int):
+295 405 return x
+298 406 return _floor(x)
+305 438 def fabs(x: float, /) -> float:
+314 454 def fmod(x: float, y: float, /) -> float:
+332 483 def ldexp(x: float, i: int, /) -> float:
+348 552 def isnan(x: float, /) -> bool:
+355 558 def isinf(x: float, /) -> bool:
+362 564 def isfinite(x: float, /) -> bool:
+371 598 def fsum(seq: Iterable[float], /) -> float:
+374 603 partials: list[float] = []
+375 604 special_sum = 0.0
+376 605 inf_sum = 0.0
+416 606 for item in seq:
+424 607 x = item
+425 608 xsave = x
+426 609 i = 0
+438 610 for j in range(len(partials)):
+458 611 y = partials[j]
+459 612 if fabs(x) < fabs(y):
+461 613 x, y = y, x
+465 614 hi = x + y
+466 615 yr = hi - x
+467 616 lo = y - yr
+468 617 if lo != 0.0:
+469 618 partials[i] = lo
+470 619 i += 1
+472 620 x = hi
+476 611 y = partials[j]
+477 612 if fabs(x) < fabs(y):
+479 613 x, y = y, x
+483 614 hi = x + y
+484 615 yr = hi - x
+485 616 lo = y - yr
+486 617 if lo != 0.0:
+487 618 partials[i] = lo
+488 619 i += 1
+490 620 x = hi
+493 621 n = i
+494 622 if x != 0.0:
+495 623 if not isfinite(x):
+496 625 if isfinite(xsave):
+498 626 raise OverflowError("intermediate overflow in fsum")
+501 627 if isinf(xsave):
+502 628 inf_sum += xsave
+504 629 special_sum += xsave
+505 630 n = 0
+507 632 if n < len(partials):
+508 633 partials[n] = x
+510 635 partials.append(x)
+512 636 n += 1
+515 637 del partials[n:]
+520 606 for item in seq:
+521 638 if special_sum != 0.0:
+522 639 if isnan(inf_sum):
+524 640 raise ValueError("-inf + inf in fsum")
+527 641 return special_sum
+529 642 n = len(partials)
+530 643 hi = 0.0
+531 644 if n > 0:
+532 645 n -= 1
+533 646 hi = partials[n]
+534 647 lo = 0.0
+535 649 while n > 0:
+536 650 x = hi
+537 651 n -= 1
+538 652 y = partials[n]
+539 653 hi = x + y
+540 654 yr = hi - x
+541 655 lo = y - yr
+542 656 if lo != 0.0:
+543 657 break
+546 659 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+547 660 y = lo * 2.0
+548 661 x = hi + y
+549 662 yr = x - hi
+550 663 if y == yr:
+551 664 hi = x
+555 665 return hi
+560 671 def factorial(n: int, /) -> int:
+566 673 if n < 0:
+568 674 raise ValueError("factorial() not defined for negative values")
+571 675 r = 1
+575 676 for i in range(2, n + 1):
+596 677 r *= i
+604 678 return r
+612 682 def _gcd2(a: int, b: int, /) -> int: ...
+623 685 def gcd(*integers: int) -> int:
+625 688 g = 0
+629 689 for a in integers:
+631 690 g = _gcd2(g, a)
+635 691 return g
+644 710 def _bit_length(n: int) -> int:
+646 712 return n.bit_length()
+655 715 def isqrt(n: int, /) -> int:
+662 717 if n < 0:
+664 718 raise ValueError("isqrt() argument must be nonnegative")
+667 719 if n == 0:
+668 720 return 0
+670 721 c = (_bit_length(n) - 1) // 2
+673 722 a = 1
+675 723 d = 0
+683 724 for s in reversed(range(_bit_length(c))):
+705 725 prev = d
+710 726 d = c >> s
+715 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+733 725 prev = d
+738 726 d = c >> s
+743 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+756 729 return a - 1 if a > n // a else a
+773 732 def comb(n: int, k: int, /) -> int:
+783 745 if n < 0:
+785 746 raise ValueError("n must be a non-negative integer")
+788 747 if k < 0:
+790 748 raise ValueError("k must be a non-negative integer")
+793 749 if k > n:
+794 750 return 0
+796 751 k = min(k, n - k)
+797 756 factors = [n - k + j for j in range(1, k + 1)]
+834 757 composite = [False] * (k + 1)
+836 758 first = n - k + 1
+859 759 for p in range(2, k + 1):
+879 760 if composite[p]:
+880 761 continue
+882 762 m = 2 * p
+883 763 while m <= k:
+884 764 composite[m] = True
+885 765 m += p
+887 766 e = 0
+889 767 q = k
+890 768 while q > 0:
+891 769 q //= p
+894 770 e += q
+897 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
+903 772 while e > 0:
+907 773 while e > 0 and factors[j] % p == 0:
+916 774 factors[j] //= p
+919 775 e -= 1
+922 776 j += p
+927 760 if composite[p]:
+928 761 continue
+930 762 m = 2 * p
+931 763 while m <= k:
+932 764 composite[m] = True
+933 765 m += p
+935 766 e = 0
+937 767 q = k
+938 768 while q > 0:
+939 769 q //= p
+942 770 e += q
+945 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
+951 772 while e > 0:
+955 773 while e > 0 and factors[j] % p == 0:
+964 774 factors[j] //= p
+967 775 e -= 1
+970 776 j += p
+974 777 r = 1
+975 778 for f in factors:
+976 779 r *= f
+978 780 return r
+982 46 inf: Final = float("inf")
+991 47 nan: Final = float("nan")
+998 46 inf: Final = float("inf")
+file raising_operations.cppm raising_operations.py
+file raising_operations.impl.cpp raising_operations.py
+23 9 def op(k: int, n: int, z: int, s: str, xs: list[int], f: float) -> str:
+29 11 r = "?"
+44 12 try:
+47 13 if k == 0: r = str(n / 3)
+53 14 elif k == 1: r = str(n / z)
+59 15 elif k == 2: r = str(float(n))
+63 16 elif k == 3: r = str(f * n)
+67 17 elif k == 4: r = str(xs.pop(n))
+77 18 elif k == 5: xs.insert(n, 1)
+81 19 elif k == 6: r = s.center(n)
+85 20 elif k == 7: r = str(s.split(",", n))
+96 21 elif k == 8: r = s.replace("a", "b", n)
+100 22 elif k == 9: r = f"{n:c}"
+105 23 elif k == 10: r = f"{n:.3f}"
+109 24 elif k == 11: r = "%f" % n
+113 25 elif k == 12: r = "%c" % n
+124 26 elif k == 13: r = str(bytes(n))
+135 27 elif k == 14: r = str(math.sqrt(n))
+141 28 elif k == 15: r = str(math.floor(f * math.inf))
+148 29 elif k == 16: r = str(int(f * math.nan) if z == 0 else 0)
+162 30 elif k == 17: r = str(round(f * math.inf))
+171 31 elif k == 18: r = str(math.pow(10.0, n if n < 1000 else 999))
+178 32 elif k == 19: r = str(10.0 ** 999)
+185 33 elif k == 20: r = str(math.exp(1000.0))
+191 34 elif k == 21: r = str(math.factorial(-5))
+200 35 elif k == 22: r = str(math.isqrt(-1))
+209 36 elif k == 23: r = str(math.log(0.0))
+218 37 elif k == 24: r = str(math.ldexp(1.0, 5000))
+225 38 elif k == 25: r = str([0] * n)
+229 39 elif k == 26: r = s * n
+232 40 elif k == 27: r = str(1 << (z - 1))
+238 41 elif k == 29: r = str(divmod(f, z * 1.0))
+250 42 elif k == 30: r = str(f % z)
+256 43 elif k == 31: r = str(f // z)
+262 44 elif k == 32: r = str(z ** -1)
+270 45 elif k == 33: r = str(xs[n])
+273 46 elif k == 34: r = str(xs[::z])
+284 47 elif k == 35: xs[::2] = [1]
+288 48 elif k == 36: r = s[n]
+290 49 elif k == 37: r = str(ord(s))
+296 50 elif k == 38: r = s.encode("ascii").decode()
+310 51 elif k == 39: r = str(int("9" * 5000))
+319 52 elif k == 40: r = str(n * 10**5000)
+323 53 elif k == 41: r = str(math.gcd(n, z)) + str(math.comb(3, -1))
+334 54 elif k == 42: r = str(s.index("Q"))
+343 55 elif k == 43: r = str(min([x for x in xs if x > 99]))
+373 56 elif k == 44: r = str(math.fsum([math.inf, -math.inf]))
+381 57 elif k == 45: r = s.ljust(5, "ab")
+389 58 elif k == 46: r = str(sum([f, 1.0], n * 1.0))
+393 59 elif k == 47: r = str(round(f * 1e308, -308))
+400 60 elif k == 48: r = str(math.fmod(math.inf, 1.0))
+407 61 elif k == 49: r = str(math.hypot(f, n))
+411 62 elif k == 50: r = str(math.floor(n / 1))
+420 63 elif k == 51: r = str(max(f, n * 1.0))
+424 64 elif k == 52: r = str(f > n) + str(f == n) + str(n < f)
+427 65 elif k == 53: r = str(xs.index(n))
+437 66 elif k == 54: xs.remove(n)
+442 67 elif k == 55: r = s.partition("")[0]
+452 68 elif k == 56: r = str(s.count("", n))
+456 69 elif k == 57: r = str(bytearray([n]))
+466 70 elif k == 58: r = s.expandtabs(n)
+475 71 elif k == 59: r = str(int(s, 99))
+l 45 486
+488 73 r = "wrong"
+l 487 489
+494 12 try:
+495 74 print("  after op", k)
+499 75 return r
+f 25 500 9 op
+503 78 def mid(k: int, n: int) -> str:
+508 79 xs = [1, 2, 3, 4]
+512 80 r = op(k, n, 0, "aé,b", xs, 1.5)
+516 81 print("  after mid", k, xs)
+522 82 return r + "."
+f 504 523 78 mid
+527 85 def direct(k: int, n: int, z: int) -> float:
+532 87 t = 0.0
+538 88 for i in range(3):
+544 89 try:
+547 90 if k == 0: t += n / 3
+552 91 elif k == 1: t = t + n * 0.5
+554 92 elif k == 2: t -= math.sqrt(n)
+559 93 elif k == 3: t += max(0.5, n / 7)
+564 94 elif k == 4: t = [n / 3, 1.0][0]
+569 95 elif k == 5: t = {1: n / 3}[1]
+574 96 elif k == 6: t = (n / 3, 2.0)[1]
+579 97 elif k == 7: t = abs(n / 3)
+584 98 elif k == 8: t = 1.0 if n / 3 > 5 else 2.0
+589 99 elif k == 9: t = float(n / 3 > 5 and z == 0)
+594 100 elif k == 10: t = -float(n)
+596 101 elif k == 11: t = sum([x / 3 for x in [1, n, 2]], 0.0)
+l 545 631
+633 103 t += 1.0
+634 104 print("  cleanup", i)
+l 632 635
+636 89 try:
+637 105 print("  next", i)
+640 106 return t
+f 528 641 85 direct
+644 109 def main() -> None:
+651 110 for k in range(60):
+657 111 try:
+661 112 print(k, mid(k, BIG)[:60])
+l 658 667
+669 115 print(k, type(e).__name__, "" if k == 19 else str(e)[:90])
+l 668 671
+672 111 try:
+675 116 for k in range(12):
+681 117 for n in (4, BIG):
+689 118 try:
+693 119 print(k, direct(k, n, 0))
+l 690 697
+699 121 print(k, e)
+l 698 700
+701 118 try:
+f 645 706 109 main
+709 4 import math
+716 6 BIG = 10**400
+720 124 main()
+f 710 723 1 <module>
+726 4 import math

@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file opt_probe.cppm opt_probe.py
-0 91 main()
+0 104 main()
 21 7 class Tally:
 51 62 def turn(k: int) -> int:
 file opt_probe.impl.cpp opt_probe.py
-0 91 main()
+0 104 main()
 g 30
 g 36
 42 11 def add(self, w: str, x: float) -> None:
@@ -28,9 +28,9 @@ f 43 56 11 add
 116 34 for w in ws[:2]:
 125 35 a[w] = a.get("fig", 0) + 1
 126 36 b[w + "s"] = b.get(w, 0) + 1
-130 37 print(a, b, c, e, f)
-137 38 del a["fig"]
-140 39 a["fig"] = a.get("fig", 0) + (1 << 70)
+131 37 print(a, b, c, e, f)
+142 38 del a["fig"]
+145 39 a["fig"] = a.get("fig", 0) + (1 << 70)
 148 40 a["fig"] = a.get("fig", 0) + 1
 150 41 print(a, list(a))
 f 73 154 16 counted
@@ -66,12 +66,23 @@ l 273 282
 l 283 286
 287 73 try:
 f 219 288 59 stepped
-291 80 def main() -> None:
-299 81 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
-303 82 tally = Tally()
-309 83 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
-322 84 tally.add(w, x)
-326 85 print(tally)
-329 86 paired(["a", "b", "a", "a", "b"])
-331 87 stepped()
-f 292 333 80 main
+292 80 def named(k: int) -> dict[int, int]:
+297 82 d = {1: 10, 2: 20}
+300 83 d[k] = d.get(k, 0) + (k := 2)
+312 84 d[k] = (k := 1) + d.get(k, 0)
+319 85 d[(k := 2)] = d.get(k, 0) + 5
+326 86 n = 0
+328 87 d[k] = d.get(k, 0) + (n := 7)
+335 88 d[n] = d.get(n, 1) + n
+337 89 return d
+f 293 338 80 named
+341 92 def main() -> None:
+352 93 print(named(1), named(2), named(3))
+367 94 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
+370 95 tally = Tally()
+376 96 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
+391 97 tally.add(w, x)
+395 98 print(tally)
+398 99 paired(["a", "b", "a", "a", "b"])
+400 100 stepped()
+f 342 402 92 main

@@ -670,6 +670,8 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
                                               snakehead::type_id("__main__", "Point"),
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Point>};
+static const bool Point_repr_registered_ = snakehead::register_object_repr(&Point::descriptor,
+                                                                           [](snakehead::Object* o) -> snakehead::str { return static_cast<Point*>(o)->repr_(); });
 
 // (the __init__ @dataclass generates)
 void Point3::init_(snakehead::Int x, snakehead::Int y, snakehead::list<snakehead::str> tags,
@@ -724,6 +726,8 @@ const snakehead::Descriptor Point3::descriptor{"Point3", &Point::descriptor, &Po
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Point3>, 1,
                                                snakehead::ancestors<Point>};
+static const bool Point3_repr_registered_ = snakehead::register_object_repr(&Point3::descriptor,
+                                                                            [](snakehead::Object* o) -> snakehead::str { return static_cast<Point3*>(o)->repr_(); });
 
 // (the __repr__ @dataclass generates)
 snakehead::str Vec::repr_() const

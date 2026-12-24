@@ -7,9 +7,8 @@
 // notice below. seed() follows that file's random_seed (the absolute value as 32-bit words for
 // init_by_array): Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under
 // the PSF License Agreement, with the rest of CPython's LICENSE (snakehead/runtime/
-// LICENSE-CPYTHON). Changes: the state and functions as a C++ struct, an unseeded generator
-// seeded with 5489, and seed() of a 64-bit int only. The original MT19937 notice, as CPython
-// keeps it:
+// LICENSE-CPYTHON). Changes: the state and functions as a C++ struct, and an unseeded generator
+// seeded from the clocks (CPython asks the OS). The original MT19937 notice, as CPython keeps it:
 /*
    A C-program for MT19937, with initialization improved 2002/1/26.
    Coded by Takuji Nishimura and Makoto Matsumoto.
@@ -56,11 +55,21 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <ctime>
+#include <string>
+#include <string_view>
 #include <thread>
+#include <vector>
+
+#if defined(_MSC_VER)
+#include <corecrt_startup.h>  // _configure_wide_argv
+#endif
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/modules.hpp"
+#include "snakehead/threads.hpp"
+#include "snakehead/os.hpp"
 #endif
 
 namespace snakehead::random {
@@ -141,7 +150,14 @@ MT& generator()
 {
     static MT mt = [] {
         MT m;
-        m.init_genrand(5489U);   // unseeded; CPython seeds from the OS, so unseeded runs never match anyway
+        // unseeded: seeded from the clocks and where the program was loaded, so that a run differs
+        // from the last, as CPython's (which asks the OS) does
+        const auto wall = static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
+        const auto tick = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count());
+        const auto here = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&m));
+        const std::uint32_t key[4] = {static_cast<std::uint32_t>(wall), static_cast<std::uint32_t>(wall >> 32),
+                                      static_cast<std::uint32_t>(tick), static_cast<std::uint32_t>(here >> 4)};
+        m.init_by_array(key, 4);
         return m;
     }();
     return mt;
@@ -149,22 +165,60 @@ MT& generator()
 
 }  // namespace
 
+#if defined(SNAKEHEAD_THREADS)
+static snakehead::os::mutex generator_lock;
+#endif
+
 void seed(Int seed_value)
 {
-    const std::int64_t n = seed_value.value();
-    // CPython: the absolute value, split into 32-bit words, least significant first.
-    std::uint64_t a = n < 0 ? static_cast<std::uint64_t>(-(n + 1)) + 1 : static_cast<std::uint64_t>(n);
-    std::uint32_t key[2];
-    std::size_t length = 0;
+    // CPython: the absolute value, of any size, split into 32-bit words, least significant first.
+    Int a = seed_value < Int(0) ? -seed_value : seed_value;
+    std::vector<std::uint32_t> key;
     do {
-        key[length++] = static_cast<std::uint32_t>(a & 0xffffffffU);
-        a >>= 32;
-    } while (a != 0);
-    generator().init_by_array(key, length);
+        key.push_back(static_cast<std::uint32_t>((a & Int(0xffffffffLL)).value()));
+        a = rshift(a, Int(32));
+    } while (a != Int(0));
+#if defined(SNAKEHEAD_THREADS)
+    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+#endif
+    generator().init_by_array(key.data(), key.size());
+}
+
+Int word()
+{
+#if defined(SNAKEHEAD_THREADS)
+    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+#endif
+    return Int(static_cast<std::int64_t>(generator().next()));
+}
+
+Int entropy()
+{
+    // the clocks alone are not enough: two calls within one of their steps (a millisecond on
+    // WebAssembly, 100ns on Windows) would give one seed. A count of the calls sets them apart.
+    static std::uint64_t calls = 0;
+    const auto wall = static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
+    const auto tick = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count());
+    std::uint64_t n;
+    {
+#if defined(SNAKEHEAD_THREADS)
+        std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+#endif
+        n = ++calls;
+    }
+    // (splitmix64's finalizer, which is one to one: with the same clocks, another count is another seed)
+    std::uint64_t x = wall + (tick << 32) + n * 0x9e3779b97f4a7c15ULL;
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+    return Int(static_cast<std::int64_t>((x ^ (x >> 31)) >> 1));
 }
 
 double random()
 {
+#if defined(SNAKEHEAD_THREADS)
+    // (one generator for the program: a number is one operation, as CPython's)
+    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+#endif
     MT& mt = generator();
     const std::uint32_t a = mt.next() >> 5;
     const std::uint32_t b = mt.next() >> 6;
@@ -199,18 +253,87 @@ Int time_ns()
     return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count());
 }
 
+#if !defined(SNAKEHEAD_MCU)
+static bool local_tm(std::int64_t t, std::tm& out)
+{
+    const std::time_t when = static_cast<std::time_t>(t);
+    if (static_cast<std::int64_t>(when) != t)
+        return false;
+#if defined(_WIN32)
+    return localtime_s(&out, &when) == 0;
+#else
+    return localtime_r(&when, &out) != nullptr;
+#endif
+}
+#endif
+
+bool local_offset_of(std::int64_t t, std::int64_t& offset)
+{
+#if defined(SNAKEHEAD_MCU)
+    (void)t;
+    offset = 0;   // (a microcontroller knows no time zone: UTC)
+    return true;
+#else
+    std::tm tm{};
+    if (!local_tm(t, tm))
+        return false;
+    // the days from 1970-01-01 to tm's date (the proleptic Gregorian calendar, years from March)
+    const std::int64_t y = static_cast<std::int64_t>(tm.tm_year) + 1900 - (tm.tm_mon < 2 ? 1 : 0);
+    const std::int64_t era = (y >= 0 ? y : y - 399) / 400;
+    const std::int64_t yoe = y - era * 400;
+    const std::int64_t doy = (153 * ((tm.tm_mon + 10) % 12) + 2) / 5 + tm.tm_mday - 1;
+    const std::int64_t days = era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468;
+    offset = days * 86400 + tm.tm_hour * 3600 + tm.tm_min * 60 + tm.tm_sec - t;
+    return true;
+#endif
+}
+
+str local_name_of(Int at)
+{
+    const std::int64_t t = at.value();
+#if defined(SNAKEHEAD_MCU)
+    (void)t;
+    return str("UTC");
+#else
+    std::tm tm{};
+    char name[64] = "";
+    if (local_tm(t, tm))
+        std::strftime(name, sizeof name, "%Z", &tm);
+    return str(std::string_view(name));
+#endif
+}
+
 #if defined(SNAKEHEAD_MCU)
 extern "C" void snakehead_os_sleep_micros(std::uint64_t micros);   // the OS's (runtime/mcu/freertos)
 #endif
 
-void sleep_seconds(double seconds)
+bool sleep_seconds(double seconds)
 {
     // a length already checked (sleep): its nanoseconds fit a 64-bit int
 #if defined(SNAKEHEAD_MCU)
     // (a microcontroller's C library has no sleep: the task waits on the OS's clock)
     snakehead_os_sleep_micros(static_cast<std::uint64_t>(seconds * 1e6));
+    return true;
 #else
-    std::this_thread::sleep_for(std::chrono::nanoseconds(static_cast<std::int64_t>(seconds * 1e9)));
+    const threading::Blocked waiting;   // (a thread that sleeps holds up no collection)
+    std::int64_t left = static_cast<std::int64_t>(seconds * 1e9);
+    if (!takes_interrupts()) {
+        std::this_thread::sleep_for(std::chrono::nanoseconds(left));
+        return true;
+    }
+    // Ctrl+C ends it, looked for as often as a wait for a lock does (threads.cpp)
+    constexpr std::int64_t slice = 50'000'000;
+    using clock = std::chrono::steady_clock;
+    const clock::time_point start = clock::now();
+    const std::int64_t all = left;
+    for (;;) {
+        if (interrupt_pending())
+            return false;
+        std::this_thread::sleep_for(std::chrono::nanoseconds(left < slice ? left : slice));
+        left = all - std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now() - start).count();
+        if (left <= 0)
+            return true;
+    }
 #endif
 }
 
@@ -222,18 +345,118 @@ snakehead::list<snakehead::str> argv{};
 
 namespace {
 // sys.argv is a root of the collector (a global)
+#if defined(SNAKEHEAD_THREADS)
+[[maybe_unused]] const bool argv_rooted = (snakehead::add_module_roots([](Tracer& t, void*) noexcept { trace(t, argv); }, nullptr), true);
+#else
 [[maybe_unused]] const bool argv_rooted = (snakehead::add_root_tracer([](Tracer& t, void*) noexcept { trace(t, argv); }, nullptr), true);
+#endif
 }  // namespace
 
 }  // namespace snakehead::sys
 
 namespace snakehead {
 
+namespace {
+
+#if defined(_MSC_VER)
+
+// A UTF-16 argument in UTF-8; a surrogate with no partner as its three bytes, as a str holds one.
+std::string utf8_of(const wchar_t* w)
+{
+    std::string out;
+    for (; *w != 0; w++) {
+        std::uint32_t c = static_cast<std::uint16_t>(*w);
+        if (c >= 0xD800 && c < 0xDC00 && w[1] >= 0xDC00 && w[1] < 0xE000) {
+            c = 0x10000 + ((c - 0xD800) << 10) + (static_cast<std::uint32_t>(w[1]) - 0xDC00);
+            w++;
+        }
+        if (c < 0x80)
+            out += static_cast<char>(c);
+        else {
+            if (c < 0x800)
+                out += static_cast<char>(0xC0 | (c >> 6));
+            else {
+                if (c < 0x10000)
+                    out += static_cast<char>(0xE0 | (c >> 12));
+                else {
+                    out += static_cast<char>(0xF0 | (c >> 18));
+                    out += static_cast<char>(0x80 | ((c >> 12) & 0x3F));
+                }
+                out += static_cast<char>(0x80 | ((c >> 6) & 0x3F));
+            }
+            out += static_cast<char>(0x80 | (c & 0x3F));
+        }
+    }
+    return out;
+}
+
+#else
+
+// The length of the UTF-8 character that starts s; 0 if none does.
+std::size_t utf8_char(std::string_view s)
+{
+    const auto at = [&](std::size_t i) { return static_cast<unsigned char>(s[i]); };
+    const unsigned char c = at(0);
+    if (c < 0x80)
+        return 1;
+    const std::size_t n = c >= 0xC2 && c < 0xE0 ? 2 : c >= 0xE0 && c < 0xF0 ? 3 : c >= 0xF0 && c < 0xF5 ? 4 : 0;
+    if (n == 0 || s.size() < n)
+        return 0;
+    for (std::size_t i = 1; i < n; i++)
+        if ((at(i) & 0xC0) != 0x80)
+            return 0;
+    if ((c == 0xE0 && at(1) < 0xA0) || (c == 0xED && at(1) >= 0xA0) || (c == 0xF0 && at(1) < 0x90) || (c == 0xF4 && at(1) >= 0x90))
+        return 0;
+    return n;
+}
+
+// An argument's bytes, those that are no UTF-8 as CPython's surrogateescape gives them: byte b is
+// the lone surrogate U+DC00 + b. (A str's bytes are taken to be well formed everywhere else.)
+std::string utf8_of(std::string_view s)
+{
+    std::string out;
+    while (!s.empty()) {
+        const std::size_t n = utf8_char(s);
+        if (n == 0) {
+            const auto b = static_cast<unsigned char>(s[0]);
+            out += static_cast<char>(0xED);
+            out += static_cast<char>(0xB0 | (b >> 6));
+            out += static_cast<char>(0x80 | (b & 0x3F));
+            s.remove_prefix(1);
+        }
+        else {
+            out += s.substr(0, n);
+            s.remove_prefix(n);
+        }
+    }
+    return out;
+}
+
+#endif
+
+}  // namespace
+
 void init_argv(int argc, char** argv)
 {
-    sys::argv = snakehead::list<snakehead::str>();
+#if defined(SNAKEHEAD_THREADS)
+    sys::argv = stored_global(snakehead::list<snakehead::str>());
+#else
+    sys::argv = snakehead::list<snakehead::str>();   // (a root of the program's one heap)
+#endif
+#if defined(_MSC_VER)
+    // main's own argv is in the system's code page, which has not every character: the arguments
+    // are read as Windows gives them. A host's own array is UTF-8 already.
+    if (argv == __argv && _configure_wide_argv(_crt_argv_unexpanded_arguments) == 0 && __wargv != nullptr) {
+        for (int i = 0; i < argc; i++)
+            sys::argv.append(snakehead::str(utf8_of(__wargv[i])));
+        return;
+    }
     for (int i = 0; i < argc; i++)
         sys::argv.append(snakehead::str(argv[i]));
+#else
+    for (int i = 0; i < argc; i++)
+        sys::argv.append(snakehead::str(utf8_of(argv[i])));
+#endif
 }
 
 

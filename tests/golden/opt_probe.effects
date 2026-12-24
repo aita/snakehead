@@ -2,5 +2,6 @@ Tally.add: noraise; may allocate: line 12 makes an int that has no range (`self.
 counted: may raise KeyError, IndexError, ValueError; may allocate: line 17 allocates a dict
 paired: may raise KeyError; may allocate: line 46 allocates a dict
 stepped: may raise RuntimeError; may allocate: line 60 allocates a dict
-main: may raise KeyError, IndexError, ValueError, RuntimeError; may allocate: line 81 allocates a list
+named: noraise; may allocate: line 82 allocates a dict
+main: may raise KeyError, IndexError, ValueError, RuntimeError; may allocate: line 93 calls named, which allocates a dict (line 82)
 turn (line 62): noraise; may allocate: line 63 stores into a dict, which can allocate

@@ -1,0 +1,18 @@
+"""The vectors test's host API (vectors.hpp) as the stub vectors.pyi: classes with operators, and the
+trace functions, collector types and descriptors as vectors_trace.cpp."""
+stubgen(
+    header="vectors.hpp",
+    namespace="vectors",
+    output="vectors.pyi",
+    trace_output="vectors_trace.cpp",
+    descriptors=True,
+    attributes=True,
+    module="vectors",
+    exclude=["vectors::compared"],
+    functions={
+        "vectors::Body::pos": function(property=True, setter="set_pos"),
+        "vectors::Body::sets": function(property=True),
+        "vectors::Track::init": function(allocates=True),
+        "vectors::Row::at": function(allocates=True),
+    },
+)

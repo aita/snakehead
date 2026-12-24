@@ -15,10 +15,19 @@ The effects pass (selfhost/effects.py: which exceptions each function may raise,
 of it may fail) is run on every program's HIR as JSON (`snakehead hir`, docs/design/hir-json.md) and
 compared with what the OCaml pass found, which the document holds.
 
+The VM's generator (selfhost/vmgen.py, docs/design/self-hosting-vm.md; all but the host glue is ported)
+makes the images of the same documents: each must be byte for byte the one `snakehead vm --from-hir`
+writes, or the port says what it does not generate yet (tests/selfhost_vm_same.txt has the programs
+whose images are the same: none may be lost), and refuses the programs the compiler refuses.
+The documents are the programs as written: both generate from them without the rewrites of the HIR (--no-opt).
+
     python tests/selfhost_test.py                # the port under CPython
     python tests/selfhost_test.py --compiled     # and compiled by Snakehead (the release profile)
     python tests/selfhost_test.py --compiled --profile dev
     python tests/selfhost_test.py --keep DIR     # leave the trees and the files in DIR
+    python tests/selfhost_test.py --update-same  # rewrite tests/selfhost_vm_same.txt, and with no image that
+                                                 # differs tests/selfhost_vmgen_blob.txt: the vmgen.ml the port
+                                                 # follows, whose diff to today's is what the port lacks
 
 The port itself: `snakehead check` accepts it, its stub is current, and mypy --strict passes when
 mypy is installed.
@@ -28,14 +37,17 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import corpus_test
+import vm_image
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,7 +55,7 @@ PORT = ROOT / "selfhost"
 FORMS = {"headers": "--no-modules", "modules": "--modules"}
 
 # what `snakehead cpp --modules` rejects, by design: a host header that includes the runtime's
-MODULES_REJECTED = {"meter", "host_values"}
+MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce"}
 
 
 def run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
@@ -57,6 +69,16 @@ def programs() -> list[tuple[str, str]]:
     for name, _, file, _ in corpus_test.PROGRAMS:
         seen.setdefault(file, name)
     return [(name, file) for file, name in seen.items()]
+
+
+def deep_tree(out: Path) -> tuple[str, str]:
+    """A program whose trees are nested deeper than the default recursion limit: an if with 600
+    elifs, and a sum of 400 terms."""
+    chain = "".join(f"    {'elif' if i else 'if'} n == {i}:\n        return {i * 7}\n" for i in range(600))
+    path = out / "deep.py"
+    path.write_text(f"def pick(n: int) -> int:\n{chain}    return -1\n\n\ndef total(n: int) -> int:\n    return {' + '.join(['n'] * 400)}\n\n\n"
+                    "if __name__ == \"__main__\":\n    print(pick(3), total(2))\n", encoding="utf-8")
+    return ("deep", str(path))
 
 
 def generate(snakehead: Path, out: Path, name: str, file: str, form: str) -> tuple[str, str]:
@@ -167,13 +189,10 @@ def no_order(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
 
 
 # Programs of snakehead.ffi, whose HIR the effects pass reads as well (C calls some of their functions)
-# Trees nested deeper than the 1000 calls Python allows, which the ports (recursive) cannot read before
-# Snakehead has sys.setrecursionlimit() (0.3)
-TOO_DEEP = {"tests/cases/long_chain.py"}
 FFI = [(f"ffi_{p.stem}", f"tests/ffi/{p.name}") for p in sorted((ROOT / "tests" / "ffi").glob("*.py")) if not p.stem.endswith("_build")]
 
 
-def effects(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
+def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: list[tuple[str, str]]) -> bool:
     """The effects pass: each function's and method's raise set, in order, and fail flag."""
     d = out / "hir"
     d.mkdir()
@@ -183,15 +202,161 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
         return "" if r.returncode == 0 else f"FAIL snakehead hir {program[0]}: {r.stderr.strip()}"
 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
-        errors = [e for e in pool.map(write, [p for p in programs() if p[1] not in TOO_DEEP] + FFI) if e]
+        errors = [e for e in pool.map(write, corpus + FFI) if e]
     print("".join(f"{e}\n" for e in errors), end="")
     listed = d / "list"
     listed.write_text("".join(f"{p}\n" for p in sorted(d.glob("*.json"))), encoding="utf-8")
-    ok = not errors
+    ok = not errors and reader_keys(d)
     for what, port in ports.items():
         r = run([*port, str(listed)], cwd=ROOT)
         ok &= r.returncode == 0
         print(f"{what}, effects: {r.stdout.strip()}{r.stderr.strip()}")
+    return ok
+
+
+# The keys of the HIR's records that the port's reader leaves out (selfhost/hir_json.py). No pass ported
+# or next to be reads one: they are of the C++ back end, the checker, the pages of documentation and
+# the claims' messages, or syntax as written.
+UNREAD = {
+    "classes": {"decorator_locs", "default_format_used", "default_str_used", "doc", "fields_done", "final_names", "host_export", "init_skipped",
+                "no_init", "printed", "self_type", "two_phase"},
+    "fields": {"factory_syntax", "loc", "metadata_syntax", "tags_syntax"},
+    "enums": {"doc", "loc"},
+    "functions": {"allocation", "cpp_name", "decorators", "doc", "noalloc", "noraise"},
+    "methods": {"allocation", "doc", "noalloc"},
+    "variables": set(),
+    "constants": set(),
+}
+
+
+def reader_keys(hir: Path) -> bool:
+    """Every key of a record is read by the port's reader or listed in UNREAD."""
+    sys.path[:0] = [str(PORT), str(ROOT / "cpython-compat")]
+    import hir_json  # type: ignore[import-not-found, unused-ignore]
+    import json_value  # type: ignore[import-not-found, unused-ignore]
+
+    class Recorded(dict[str, object]):
+        def __init__(self, values: dict[str, object]) -> None:
+            super().__init__(values)
+            self.read: set[str] = set()
+
+        def __getitem__(self, key: str) -> object:
+            self.read.add(key)
+            return super().__getitem__(key)
+
+    sys.setrecursionlimit(100_000)  # (deep_tree's)
+    rows: dict[str, list[Recorded]] = {table: [] for table in UNREAD}
+    for path in sorted(hir.glob("*.json")):
+        doc = json_value.parse(path.read_text(encoding="utf-8"))
+        for table, kept in rows.items():
+            for row in doc.values[table].items:
+                row.values = Recorded(row.values)
+                kept.append(row.values)
+        hir_json.read_document(doc)
+    ok = True
+    for table, kept in rows.items():
+        unread = {k for row in kept for k in row} - {k for row in kept for k in row.read}
+        if unread != UNREAD[table]:
+            ok = False
+            print(f"FAIL the reader's keys of {table}: not read {sorted(unread - UNREAD[table])}, read though listed {sorted(UNREAD[table] - unread)}")
+    print(f"the reader's keys: {sum(map(len, rows.values()))} records")
+    return ok
+
+
+SAME = ROOT / "tests" / "selfhost_vm_same.txt"
+# The version of vmgen.ml the port was last brought up to: its git blob
+FOLLOWS = ROOT / "tests" / "selfhost_vmgen_blob.txt"
+VMGEN = "compiler/lib/vm/vmgen.ml"
+
+
+def vmgen_blob() -> str:
+    r = run(["git", "hash-object", VMGEN], cwd=ROOT)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool) -> bool:
+    """The VM's generator, on the documents effects() wrote."""
+    hir = out / "hir"
+    threads = {name for name, path in programs() if corpus_test.uses_threads(path)}   # (the VM runs one thread)
+    threads |= {f"ffi_{p.stem}" for p in (ROOT / "tests" / "ffi").glob("*.py") if corpus_test.uses_threads(f"tests/ffi/{p.name}")}
+    docs = sorted(d for d in hir.glob("*.json") if d.stem not in threads)
+
+    def write(doc: Path) -> bool:
+        """The compiler's image, if it makes one."""
+        r = run([str(snakehead), "vm", "--no-opt", "--from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
+        if r.returncode != 0 and "not supported by the VM yet" not in r.stderr:
+            print(f"FAIL snakehead vm {doc.stem}: {r.stderr.strip()}")
+        return r.returncode == 0
+
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        made = {doc.stem for doc, image in zip(docs, pool.map(write, docs)) if image}
+    sys.path[:0] = [str(PORT)]
+    import vm_natives  # type: ignore[import-not-found, unused-ignore]
+    import vm_ops  # type: ignore[import-not-found, unused-ignore]
+
+    ok = {k: v for k, v in vars(vm_ops).items() if k.isupper()} == {k: i for i, k in enumerate(vm_image.opcodes())}
+    if not ok:
+        print("FAIL selfhost/vm_ops.py is not runtime/vm/opcodes.def")
+    # the tables copied from the OCaml: the natives of vmgen.ml and the dynamic operations of dynamic.ml
+    for what, table, file, start in (("NATIVES_KNOWN", set(vm_natives.NATIVES_KNOWN), "vm/vmgen.ml", r"let natives_known ="),
+                                     ("OPS", list(vm_natives.OPS), "semantic/dynamic.ml", r"let ops =\s*List\.mapi \(fun i n -> \(n, i\)\)")):
+        found = re.search(start + r"\s*\[(.*?)\]", (ROOT / "compiler" / "lib" / file).read_text(encoding="utf-8"), flags=re.S)
+        names = re.findall(r'"([^"]*)"', found.group(1)) if found else []
+        if not names or type(table)(names) != table:
+            ok = False
+            print(f"FAIL selfhost/vm_natives.py: the names of {what} are not those of compiler/lib/{file}")
+    listed = set(SAME.read_text(encoding="utf-8").split())
+    for what, port in ports.items():
+        jobs = hir / f"images.{what}.list"
+        jobs.write_text("".join(f"{d} {d.with_suffix('.' + what)}\n" for d in docs), encoding="utf-8")
+        r = run([*port, str(jobs)], cwd=ROOT)
+        same: set[str] = set()
+        differ = refused = 0
+        not_yet: Counter[str] = Counter()
+        for line in r.stdout.splitlines():
+            kind, _, rest = line.partition(" ")
+            path, _, why = rest.partition(" ")
+            name = Path(path).stem
+            if kind == "image":
+                if name not in made:
+                    error = "an image, where the compiler refuses the program"
+                else:
+                    doc = Path(path)
+                    error = vm_image.difference(doc.with_suffix(".want").read_bytes(),
+                                                bytes.fromhex(doc.with_suffix("." + what).read_text(encoding="utf-8")))
+            elif kind == "unsupported":
+                error = f"refused: {why}" if name in made else ""
+                refused += error == ""
+            elif kind == "not-ported":
+                not_yet[why] += 1
+                continue
+            else:
+                print(f"{what}: {line}")
+                continue
+            if error:
+                differ += 1
+                print(f"FAIL {what}, the image of {name}: {error}")
+            elif kind == "image":
+                same.add(name)
+        seen = len(same) + differ + refused + not_yet.total()
+        if update:
+            SAME.write_text("".join(f"{name}\n" for name in sorted(same)), encoding="utf-8", newline="\n")
+            listed = same
+        lost = sorted(listed - same)
+        if lost:
+            print(f"FAIL {what}: no longer the same: {' '.join(lost)}")
+        if same - listed:
+            print(f"{what}: the same, and not in {SAME.name} (--update-same): {' '.join(sorted(same - listed))}")
+        if r.returncode != 0 or seen != len(docs):
+            print(f"FAIL {what}, images: exit status {r.returncode}, {seen} of {len(docs)} programs\n{r.stderr[-3000:]}")
+        ok &= r.returncode == 0 and seen == len(docs) and differ == 0 and not lost
+        print(f"{what}, images: {len(same)} the same, {not_yet.total()} not ported yet, {refused} refused by both, {differ} differ")
+        if differ and vmgen_blob() not in ("", FOLLOWS.read_text(encoding="utf-8").strip()):
+            print(f"  the port follows an earlier {VMGEN}: what changed since is\n"
+                  f"    git diff {FOLLOWS.read_text(encoding='utf-8').strip()} {VMGEN}")
+        if update and not differ and vmgen_blob():
+            FOLLOWS.write_text(vmgen_blob() + "\n", encoding="utf-8", newline="\n")
+        print("  not yet: " + ", ".join(f"{n} {why}" for why, n in not_yet.most_common()))
     return ok
 
 
@@ -202,13 +367,15 @@ def main() -> int:
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     ap.add_argument("--profile", choices=["dev", "release"], default="release")
     ap.add_argument("--keep", type=Path, help="write the trees and the files here (an empty or new directory)")
+    ap.add_argument("--update-same", action="store_true", help="write the programs whose images are the same to tests/selfhost_vm_same.txt, and the vmgen.ml the port follows")
     args = ap.parse_args()
     require_oracle("tests/selfhost_test.py")
     ok = True
 
     main_py = str(PORT / "print_cpp.py")
     effects_py = str(PORT / "check_effects.py")
-    for file in (main_py, effects_py):
+    vmgen_py = str(PORT / "vmgen.py")
+    for file in (main_py, effects_py, vmgen_py):
         r = run([str(args.snakehead), "check", "--no-cpython-may-diff-warnings", file])
         ok &= r.returncode == 0
         print(f"snakehead check: {r.stdout.strip()}{r.stderr.strip()}")
@@ -228,13 +395,14 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         out = (args.keep or Path(tmp)).resolve()
         out.mkdir(parents=True, exist_ok=True)
+        corpus = [*programs(), deep_tree(out)]
         start = time.perf_counter()
         with ThreadPoolExecutor(os.cpu_count()) as pool:
-            tasks = [pool.submit(generate, args.snakehead.resolve(), out, name, file, form) for name, file in programs() for form in FORMS]
+            tasks = [pool.submit(generate, args.snakehead.resolve(), out, name, file, form) for name, file in corpus for form in FORMS]
             errors = {k: e for k, e in (t.result() for t in tasks) if e}
         jobs = []
         rejected = 0
-        for name, _ in programs():
+        for name, _ in corpus:
             for form in FORMS:
                 e = errors.get(f"{form} {name}")
                 if e is None:
@@ -248,9 +416,10 @@ def main() -> int:
         print(f"{len(jobs)} programs' trees ({rejected} rejected by design in one form) in {time.perf_counter() - start:.1f} s")
         ports = {"cpython": [sys.executable, main_py]}
         effects_ports = {"cpython": [sys.executable, effects_py]}
+        vmgen_ports = {"cpython": [sys.executable, vmgen_py]}
         if args.compiled:
             build = ROOT / "build" / "selfhost"
-            for file, built in ((main_py, ports), (effects_py, effects_ports)):
+            for file, built in ((main_py, ports), (effects_py, effects_ports), (vmgen_py, vmgen_ports)):
                 r = run([str(args.snakehead), "build", f"--{args.profile}", "--no-cpython-may-diff-warnings", "-o", str(build), file], cwd=ROOT)
                 if r.returncode != 0:
                     print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
@@ -268,7 +437,8 @@ def main() -> int:
                     for what, port in ports.items() for kind, options in (("want", []), ("trees", ["--trees"]))]
             ok &= all([c.result() for c in runs])
         ok &= no_order(args.snakehead.resolve(), ports, out)
-        ok &= effects(args.snakehead.resolve(), effects_ports, out)
+        ok &= effects(args.snakehead.resolve(), effects_ports, out, corpus)
+        ok &= images(args.snakehead.resolve(), vmgen_ports, out, args.update_same)
     print("selfhost: the same output" if ok else "selfhost: FAILED")
     return 0 if ok else 1
 

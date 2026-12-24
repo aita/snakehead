@@ -11,13 +11,18 @@
      or tuples of those), so that it is seen by no element evaluated after it;
    - reads only what the consumer alone writes (hidden locals).
    Where an element's evaluation raises, the consumer's result is dropped with it, as the list was.
+   An argument evaluated before the elements, as the call's order says, is evaluated before the loops.
    What the consumer does besides (its error on an empty list, the start and default values) stays
    after the loops, unless it is a constant.
 
    sum() of ints: exact (or modulo 2**64 with --no-bigint), so the start may be added last.
    sum() of floats: the operations of CPython's compensated sum (snakehead::list_fsum), in its
    order. min(), max(): the first element, replaced by one that compares less (greater), so the
-   same one among equals, and a nan only where it is first. *)
+   same one among equals, and a nan only where it is first.
+
+   With threads: every read of the comprehension stays, once and in its order, but for an element that
+   len() does not need, a read whose value nothing sees. The list was reached by this thread alone, and
+   the consumer's locals are, so what another thread stores between two elements is seen as before. *)
 
 open Hir
 open Rewrite
@@ -65,6 +70,7 @@ let rec settled (b : stmt list) (x : expr) =
   | Int _ | BigInt _ | Float _ | Str _ | Bool _ | None_ -> true
   | Neg y | ToFloat y -> (match y.e with Int _ | Float _ -> settled b y | _ -> false)
   | Local v -> plain v && not (writes v b)
+  | FuncRef _ -> true
   | _ -> false
 
 (* An element as a local the step may read twice: itself, or [item] and the statement that sets it *)
@@ -145,33 +151,61 @@ let sort_in_place (v : var) b (rest : expr list) order ~by loc =
       ~first:(fun at -> [ stmt_at at (Assign (v, mk (ListLit []) v.vty at)) ])
       ~step:(fun at x -> [ stmt_at at (ExprStmt (B.call Append TNone at [ local v at; x ])) ]) in
   let info =
-    if by then B.method_fact ~allocates:"sorts a list by a key, which allocates the keys" ~writes:true ~fails:true "sort_by"
-    else B.method_fact ~allocates:"sorts a list, which can allocate (the merge area)" ~writes:true ~fails:false "sort" in
+    if by then B.method_fact ~allocates:(Some "sorts a list by a key, which allocates the keys") ~writes:true ~fails:true "sort_by"
+    else B.method_fact ~allocates:(Some "sorts a list, which can allocate (the merge area)") ~writes:true ~fails:false "sort" in
   mk (Comp (b @ [ stmt_at loc (ExprStmt (B.call_rt_ info TNone loc (local v loc :: rest) order)) ], v)) v.vty loc
+
+(* The list a comprehension gives; not one the program names (len(xs := [...])) *)
+let anonymous (v : var) = not (Semantic.Hold.reads_as_local v)
+
+(* A consumer's call has an order of evaluation: where the source of the elements is an iterator, its other
+   arguments run before the elements are taken (Check.taken_after). Those of [args] that [order] puts before
+   the first, the list the statements [b] build: the statements that hold in locals what is not settled, and the
+   arguments after the first with those locals. *)
+let evaluated_first (b : stmt list) (v : var) (args : expr list) order =
+  let rec before = function [] | 0 :: _ -> [] | i :: rest -> i :: before rest in
+  let first = List.filter (fun i -> i < List.length args) (before order) in
+  let holds = List.filter_map (fun i ->
+      let x = List.nth args i in
+      if settled b x then None
+      else begin
+        (match x.ty with TFunc _ -> refuse "its key= is made before the elements" | _ -> ());
+        Some (i, x, hidden (Printf.sprintf "arg%d_of" i) ~of_:v x.ty)
+      end) first in
+  (List.map (fun (_, (x : expr), h) -> stmt_at x.loc (Assign (h, x))) holds,
+   List.tl (List.mapi (fun i (x : expr) ->
+       match List.find_opt (fun (j, _, _) -> i = j) holds with Some (_, _, h) -> local h x.loc | None -> x) args))
 
 let body cx (b : stmt list) =
   let rec expr (x : expr) =
     let x = map_children expr block x in
     let consumer what f = candidate cx ~at:x.loc ~what:(what ^ "() of a comprehension") ~keep:x f in
     match x.e with
-    | Call (Builtin { bk = Len; _ }, [ { e = Comp (b, ({ vty = TList _; _ } as v)); _ } ], _) -> consumer "len" (fun () -> count v b x.loc)
-    | Call ((Builtin { bk = Runtime; info = { bcall = CFunc name; _ } } as callee), ({ e = Comp (b, ({ vty = TList t; _ } as v)); _ } as list) :: rest, order) -> (
+    | Call (Builtin { bk = Len; _ }, [ { e = Comp (b, ({ vty = TList _; _ } as v)); _ } ], _) when anonymous v -> consumer "len" (fun () -> count v b x.loc)
+    | Call ((Builtin { bk = Runtime; info = { bcall = CFunc name; _ } } as callee), ({ e = Comp (b, ({ vty = TList t; _ } as v)); _ } as list) :: rest, order) when anonymous v -> (
+      let consumer what f = consumer what (fun () ->
+          let held, rest = evaluated_first b v (list :: rest) order in
+          let made = f rest in
+          match (held, made.e) with
+          | [], _ -> made
+          | _, Comp (b, res) -> { made with e = Comp (held @ b, res) }
+          | _ -> refuse "its start is evaluated before the elements") in
       let on_empty () = mk (Call (callee, [ { list with e = ListLit [] } ], order)) x.ty x.loc in
       let or_default which d =
         if not (equal_ty x.ty t) then refuse "its default is of another type than the elements";
         if not (settled b d) then refuse "its default is not a constant or a local";
         extreme ~least:(which = `Min) v b t ~empty:d x.loc in
       match (name, rest) with
-      | "snakehead::list_sum", ([] | [ _ ]) -> consumer "sum" (fun () -> sum_ints v b (List.nth_opt rest 0) x.loc)
-      | "snakehead::list_fsum", [ start ] -> consumer "sum" (fun () -> sum_floats v b start x.loc)
-      | "snakehead::list_min", [] -> consumer "min" (fun () -> extreme ~least:true v b t ~empty:(on_empty ()) x.loc)
-      | "snakehead::list_max", [] -> consumer "max" (fun () -> extreme ~least:false v b t ~empty:(on_empty ()) x.loc)
-      | "snakehead::list_min_or", [ d ] -> consumer "min" (fun () -> or_default `Min d)
-      | "snakehead::list_max_or", [ d ] -> consumer "max" (fun () -> or_default `Max d)
+      | "snakehead::list_sum", ([] | [ _ ]) -> consumer "sum" (fun rest -> sum_ints v b (List.nth_opt rest 0) x.loc)
+      | "snakehead::list_fsum", [ _ ] -> consumer "sum" (fun rest -> sum_floats v b (List.hd rest) x.loc)
+      | "snakehead::list_min", [] -> consumer "min" (fun _ -> extreme ~least:true v b t ~empty:(on_empty ()) x.loc)
+      | "snakehead::list_max", [] -> consumer "max" (fun _ -> extreme ~least:false v b t ~empty:(on_empty ()) x.loc)
+      | "snakehead::list_min_or", [ _ ] -> consumer "min" (fun rest -> or_default `Min (List.hd rest))
+      | "snakehead::list_max_or", [ _ ] -> consumer "max" (fun rest -> or_default `Max (List.hd rest))
       | ("snakehead::list_min_by" | "snakehead::list_max_by"), _ ->
-        consumer (if name = "snakehead::list_min_by" then "min" else "max") (fun () -> refuse "its key= runs code between the elements")
-      | "snakehead::sorted", [ _ ] -> consumer "sorted" (fun () -> sort_in_place v b rest order ~by:false x.loc)
-      | "snakehead::sorted_by", [ _; _ ] -> consumer "sorted" (fun () -> sort_in_place v b rest order ~by:true x.loc)
+        consumer (if name = "snakehead::list_min_by" then "min" else "max") (fun _ -> refuse "its key= runs code between the elements")
+      | "snakehead::sorted", [ _ ] -> consumer "sorted" (fun rest -> sort_in_place v b rest order ~by:false x.loc)
+      | "snakehead::sorted_by", [ _; _ ] -> consumer "sorted" (fun rest -> sort_in_place v b rest order ~by:true x.loc)
       | _ -> x)
     | _ -> x
   and block b = List.map (map_stmt expr block) b in

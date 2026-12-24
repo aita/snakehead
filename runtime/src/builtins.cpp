@@ -23,6 +23,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/builtins.hpp"
 #endif
+#include "float_text.hpp"
 
 namespace snakehead {
 
@@ -39,10 +40,10 @@ double round_digits(double x, std::int64_t n)
         return 0.0 * x;
     // x's exact decimal expansion: a double has at most 1074 digits after the point
     char buf[1500];
-    const auto r = std::to_chars(buf, buf + sizeof buf, std::fabs(x), std::chars_format::fixed, 1074);
+    const char* const end = detail::float_chars(buf, buf + sizeof buf, std::fabs(x), std::chars_format::fixed, 1074);
     std::string digits;
     std::int64_t point = 0;
-    for (const char* p = buf; p < r.ptr; ++p) {
+    for (const char* p = buf; p < end; ++p) {
         if (*p == '.')
             point = static_cast<std::int64_t>(digits.size());
         else
@@ -405,6 +406,22 @@ void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std:
     a = 0;
     if (!bigint::to_i64(end.word(), b))
         b = edge;
+}
+
+Int range_last_big(Int start, Int stop, Int step)
+{
+    const bool up = step > Int(0);
+    if (up ? !(start < stop) : !(stop < start))
+        return start - step;
+    return start + floordiv(up ? stop - start - Int(1) : start - stop - Int(1), up ? step : -step) * step;
+}
+
+bool range_past_big(Int start, Int stop, Int step)
+{
+    std::int64_t v = 0;
+    std::uint64_t n = 0;
+    return !bigint::to_i64(start.word(), v) || !bigint::to_i64(range_last_big(start, stop, step).word(), v)
+           || !bigint::to_u64((stop - start).word(), n) && !bigint::to_u64((start - stop).word(), n);
 }
 
 void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count)

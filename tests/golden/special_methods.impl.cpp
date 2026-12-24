@@ -110,13 +110,18 @@ bool Bag_ZuZuiter_Zu::snk_h_step(snakehead::Int& out)
                                                               28};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         x_seq_1 = self->xs;
         x_it_1 = x_seq_1.begin();
+        snakehead::shadow::safe_point();
         while (x_it_1 != x_seq_1.end()) {
+            snakehead::shadow::safe_point();
             x = *x_it_1;
             ++x_it_1;
             if (!SNK_POLL()) {
@@ -124,7 +129,7 @@ bool Bag_ZuZuiter_Zu::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             // L30: yield x
-            out = x;
+            snakehead::shadow::root<1>(snk_roots_, out = x);
             state = 1;
             return true;
         case 1:;
@@ -134,6 +139,7 @@ bool Bag_ZuZuiter_Zu::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -287,12 +293,12 @@ Bag* Bag::snk_u_ZuZuand_Zu(Bag* other)
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_39_19);
     for (snakehead::Int snk_h_v_x_39_19 : xs) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_39_19);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
         // L39: [x for x in self.xs if x in other])
         bool _contains_1 = other->snk_u_ZuZucontains_Zu(snk_h_v_x_39_19);
         SNK_CHECK(39);
         if (_contains_1) {
+            snakehead::shadow::safe_point();
             snk_h_comp_39_19.append(snk_h_v_x_39_19);
         }
     }
@@ -307,7 +313,12 @@ Bag* Bag::snk_u_ZuZuiadd_Zu(Bag* other)
     static constexpr snakehead::Function fn_{"__iadd__", "special_methods.py", 41};
     SNK_FRAME(Bag*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     xs += other->xs;
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     return this;
 }
 
@@ -708,6 +719,7 @@ void main()
     snakehead::shadow::root<38>(snk_roots_, Bag_iter_6);
     while (Bag_iter_6->snk_h_next(snk_h_v_x_101_46)) {
         snakehead::shadow::root<37>(snk_roots_, snk_h_v_x_101_46);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(101);
         if (snk_h_v_x_101_46 > 3) {
             snk_h_comp_101_46 = true;
@@ -726,6 +738,7 @@ void main()
     snakehead::shadow::root<41>(snk_roots_, Bag_iter_7);
     while (Bag_iter_7->snk_h_next(snk_h_elt_101_73)) {
         snakehead::shadow::root<40>(snk_roots_, snk_h_elt_101_73);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(101);
         if (!snk_h_seen_of_comp_101_73) {
             snakehead::shadow::root<39>(snk_roots_, snk_h_max_of_comp_101_73 = snk_h_elt_101_73);

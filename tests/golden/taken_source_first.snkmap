@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file taken_source_first.cppm taken_source_first.py
+17 14 class H:
+38 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
+52 35 def put() -> int:
+file taken_source_first.impl.cpp taken_source_first.py
+18 15 def __init__(self) -> None:
+23 16 self.xs = [1, 2, 3]
+f 19 25 15 __init__
+28 18 def swap(self) -> int:
+33 19 self.xs = [10, 20]
+35 20 return 0
+f 29 36 18 swap
+51 8 def set_n(v: int) -> int:
+56 10 N = v
+57 11 return 0
+f 52 58 8 set_n
+60 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
+f 61 66 32 <lambda>
+f 71 76 32 <lambda>
+80 35 def put() -> int:
+85 37 ys = [7]
+87 38 return 0
+f 81 88 35 put
+96 23 def main() -> None:
+122 24 h = H()
+127 25 print(sum((x for x in h.xs), h.swap()))
+146 26 print(max((x for x in range(N)), default=set_n(6)))
+215 27 h = H()
+219 28 print(sorted(iter(h.xs), reverse=h.swap() == 1))
+250 29 h = H()
+254 30 print(sorted(reversed(h.xs), reverse=h.swap() == 1))
+285 31 h = H()
+290 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
+327 33 ys = [1, 2]
+329 35 def put() -> int:
+332 40 print(sum((y for y in ys), put()))
+f 97 356 23 main
+359 45 def grow(d: dict[int, int]) -> int:
+364 46 d[9] = 9
+365 47 return 0
+f 360 366 45 grow
+369 5 N = 3
+379 43 main()
+382 50 d = {1: 1, 2: 2}
+384 51 try:
+388 52 print(sum((k for k in d.keys()), grow(d)))
+l 385 414
+416 54 print(e)
+l 415 418
+419 51 try:
+420 55 d = {1: 1, 2: 2}
+422 56 try:
+426 57 print(sum((k for k in d), grow(d)))
+l 423 452
+454 59 print(e)
+l 453 456
+457 56 try:
+f 370 458 1 <module>
+461 5 N = 3

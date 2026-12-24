@@ -1,0 +1,17 @@
+P.__init__: noraise; noalloc
+T.__init__: noraise; noalloc
+T.__bool__: noraise; noalloc
+truth: noraise; noalloc
+truth2: noraise; noalloc
+inst: noraise; may allocate: line 36 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
+inst2: noraise; may allocate: line 43 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
+mat: noraise; noalloc
+eq: noraise; may allocate: line 63 makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates
+tr: noraise; noalloc
+loop: noraise; may allocate: line 83 allocates a list
+lam: noraise; may allocate: line 97 allocates a list
+k: noraise; noalloc
+m: noraise; noalloc
+n: noraise; noalloc
+$init: noraise; may allocate: line 106 calls inst, which makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates (line 36)
+$start: noraise; may allocate: line 103 calls $init, which calls inst, which makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates (line 36)

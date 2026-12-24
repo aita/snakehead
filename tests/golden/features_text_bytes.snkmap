@@ -48,18 +48,18 @@ f 230 418 28 bytes_ops
 472 53 print(ba, ba.hex(), bytes(ba), ba.decode())
 492 54 ba += b"!"
 494 55 ba *= 2
-495 56 print(ba)
-498 57 del ba[1:3]
-501 58 print(ba)
-504 59 cp = ba.copy()
-507 60 cp.clear()
-509 61 print(ba, cp)
-516 62 print(bytearray("hé", "utf-8").decode("utf-8"), bytearray.fromhex("61 62"))
-f 422 536 40 bytearray_ops
-539 65 def main() -> None:
-544 66 str_ops()
-547 67 bytes_ops()
-549 68 bytearray_ops()
-f 540 551 65 main
-554 71 main()
-f 555 562 1 <module>
+496 56 print(ba)
+499 57 del ba[1:3]
+502 58 print(ba)
+505 59 cp = ba.copy()
+508 60 cp.clear()
+510 61 print(ba, cp)
+517 62 print(bytearray("hé", "utf-8").decode("utf-8"), bytearray.fromhex("61 62"))
+f 422 537 40 bytearray_ops
+540 65 def main() -> None:
+545 66 str_ops()
+548 67 bytes_ops()
+550 68 bytearray_ops()
+f 541 552 65 main
+555 71 main()
+f 556 563 1 <module>

@@ -115,8 +115,9 @@ void slices()
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, tmp_1, tmp_2, xs.slice(-2, std::int64_t{9223372036854775807}),
-                     xs.slice(10, std::int64_t{9223372036854775807}));
+    snakehead::print(snk_u, tmp_1, tmp_2,
+                     xs.slice(-2, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                     xs.slice(10, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);

@@ -1,7 +1,7 @@
-A.g: noraise; noalloc
-A.$dflt_g: noraise; noalloc
-D.g: noraise; noalloc
-D.$dflt_g: may raise TypeError; noalloc
-main: may raise TypeError; may allocate: line 23 allocates a str
-$init: may raise TypeError; may allocate: line 35 calls main, which allocates a str (line 23)
-$start: may raise TypeError; may allocate: line 35 calls $init, which calls main, which allocates a str (line 23)
+A.g: may raise OverflowError; noalloc
+A.$dflt_g: may raise OverflowError; noalloc
+D.g: may raise OverflowError; noalloc
+D.$dflt_g: may raise TypeError, OverflowError; noalloc
+main: may raise OverflowError, TypeError; may allocate: line 23 allocates a str
+$init: may raise OverflowError, TypeError; may allocate: line 35 calls main, which allocates a str (line 23)
+$start: may raise OverflowError, TypeError; may allocate: line 35 calls $init, which calls main, which allocates a str (line 23)

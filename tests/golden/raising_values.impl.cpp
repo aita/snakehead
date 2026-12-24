@@ -219,8 +219,10 @@ void flaky_closure_2::operator()()
     static constexpr snakehead::Function fn_{"flaky", "raising_values.py", 80};
     SNK_FRAME(void);
     SNK_ENTER();
-    attempts->value += 1;
-    if (attempts->value < 2) {
+    const bool snk_test_1 = snakehead::shadow::update_test<false, snakehead::shadow::Cmp::Lt, false>(attempts->value,
+                                                                                                     1,
+                                                                                                     2);
+    if (snk_test_1) {
         // L84: raise Retry()
         SNK_RAISE(snakehead::make<Retry>(), 84);
     }

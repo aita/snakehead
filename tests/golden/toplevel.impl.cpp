@@ -35,9 +35,13 @@ SNK_SMALL void main()
                      ::snk::toplevel::VAL,
                      snakehead::module_var(::snk::toplevel::i, ::snk::toplevel::snk_h_set_i, snakehead::FaultKind::NameError, "name 'i' is not defined"),
                      snakehead::module_var(::snk::toplevel::w, ::snk::toplevel::snk_h_set_w, snakehead::FaultKind::NameError, "name 'w' is not defined"));
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::counts::COUNTS, ::snk::counts::COUNTS);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::guarded::LAST, ::snk::guarded::TAG);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::stage::OPENED_AT, ::snk::stage::lights::BRIGHT);
+    snakehead::shadow::safe_point();
 }
 
 // toplevel.py's top, which the initialisation runs.
@@ -60,10 +64,10 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::toplevel::TOTAL = 0;
     for (std::int64_t i_i_1 = 0; i_i_1 < 4; i_i_1++) {
-        snakehead::shadow::safe_point();
         ::snk::toplevel::i = i_i_1;
         ::snk::toplevel::snk_h_set_i = true;
         ::snk::toplevel::TOTAL += ::snk::toplevel::i;
+        snakehead::shadow::safe_point_big(::snk::toplevel::TOTAL);
         ::snk::toplevel::TOTAL = snakehead::stored_global<snakehead::Int>(::snk::toplevel::TOTAL);
     }
     ::snk::toplevel::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
@@ -93,9 +97,9 @@ void snk_h_top()
     ::snk::toplevel::WORDS = snakehead::stored_global<snakehead::str>(::snk::toplevel::WORDS);
     ::snk::toplevel::k = 0;
     while (::snk::toplevel::k < 3) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(21);
         ::snk::toplevel::k += 1;
+        snakehead::shadow::safe_point_big(::snk::toplevel::k);
         ::snk::toplevel::k = snakehead::stored_global<snakehead::Int>(::snk::toplevel::k);
     }
     if (::snk::toplevel::TOTAL > 3) {

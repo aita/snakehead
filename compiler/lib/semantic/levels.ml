@@ -39,7 +39,11 @@ let rec callee_level = function
 
 and expr_level (e : expr) : level = Settled.ask level_answers e (fun () -> level_of_expr e)
 
+(* (what the runtime calls of the program's to evaluate it counts as calls written out do) *)
 and level_of_expr (e : expr) : level =
+  List.fold_left (fun acc m -> max_level acc (callee_level (Method m))) (level_written e) (Effects.runtime_methods e)
+
+and level_written (e : expr) : level =
   let sub xs = List.fold_left (fun acc x -> max_level acc (expr_level x)) Pure xs in
   match e.e with
   | Call (Builtin _, xs, _) when List.exists (fun (x : expr) -> match x.ty with TFunc _ -> true | _ -> false) xs ->
@@ -105,6 +109,7 @@ let reads_of (body : stmt list) =
      | Call (c, _, _) -> callee c
      | Operator (_, _, m, _, _) -> meth m
      | _ -> ());
+    List.iter meth (Effects.runtime_methods x);
     List.iter e (children x) in
   let rec st (s : stmt) =
     (match s.s with BaseInit (m, _, _) -> meth m | _ -> ());

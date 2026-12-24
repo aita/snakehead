@@ -33,29 +33,29 @@ file std_bisect.cppm std_bisect.py
 0 37 main()
 file std_bisect.impl.cpp std_bisect.py
 0 37 main()
-22 7 def grade(score: int) -> str:
-28 9 i = bisect.bisect([60, 70, 80, 90], score)
-34 10 return "FDCBA"[i]
-f 23 35 7 grade
-38 13 def main() -> None:
-43 14 xs = [1, 2, 2, 2, 3, 5, 8]
-52 15 for x in [0, 1, 2, 4, 8, 9]:
-60 16 print(x, bisect_left(xs, x), bisect_right(xs, x), bisect.bisect(xs, x))
-81 17 print(bisect_left(xs, 2, 2), bisect_right(xs, 2, 0, 3), bisect_left(xs, 5, hi=4), bisect_right(xs, 9, lo=7))
-107 18 print(bisect_left(xs, 2, 0, -1), bisect_right(xs, 2, 5, 2))
-121 19 print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
-140 20 ys: list[int] = []
-142 21 for v in [5, 1, 4, 1, 5, 9, 2, 6]:
-149 22 insort(ys, v)
-154 23 print(ys)
-157 24 bisect.insort_left(ys, 4)
-160 25 bisect.insort_right(ys, 4, 0, len(ys))
-163 26 print(ys)
-167 27 words = ["apple", "fig", "kiwi"]
-169 28 bisect.insort(words, "grape")
-173 29 print(words, bisect_left(words, "fig"), bisect_right(words, "zzz"))
-187 30 fs = [0.5, 1.5, 2.5]
-190 31 print(bisect_left(fs, 1.5), bisect_right(fs, -0.0))
-203 32 pairs = [(1, "a"), (2, "b"), (2, "d")]
-211 33 print(bisect_left(pairs, (2, "c")), bisect_right(pairs, (2, "b")))
-f 39 230 13 main
+23 7 def grade(score: int) -> str:
+29 9 i = bisect.bisect([60, 70, 80, 90], score)
+35 10 return "FDCBA"[i]
+f 24 36 7 grade
+39 13 def main() -> None:
+44 14 xs = [1, 2, 2, 2, 3, 5, 8]
+53 15 for x in [0, 1, 2, 4, 8, 9]:
+61 16 print(x, bisect_left(xs, x), bisect_right(xs, x), bisect.bisect(xs, x))
+82 17 print(bisect_left(xs, 2, 2), bisect_right(xs, 2, 0, 3), bisect_left(xs, 5, hi=4), bisect_right(xs, 9, lo=7))
+108 18 print(bisect_left(xs, 2, 0, -1), bisect_right(xs, 2, 5, 2))
+122 19 print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
+141 20 ys: list[int] = []
+143 21 for v in [5, 1, 4, 1, 5, 9, 2, 6]:
+162 22 insort(ys, v)
+167 23 print(ys)
+170 24 bisect.insort_left(ys, 4)
+173 25 bisect.insort_right(ys, 4, 0, len(ys))
+176 26 print(ys)
+180 27 words = ["apple", "fig", "kiwi"]
+182 28 bisect.insort(words, "grape")
+186 29 print(words, bisect_left(words, "fig"), bisect_right(words, "zzz"))
+200 30 fs = [0.5, 1.5, 2.5]
+203 31 print(bisect_left(fs, 1.5), bisect_right(fs, -0.0))
+216 32 pairs = [(1, "a"), (2, "b"), (2, "d")]
+224 33 print(bisect_left(pairs, (2, "c")), bisect_right(pairs, (2, "b")))
+f 40 243 13 main

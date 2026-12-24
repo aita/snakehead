@@ -873,6 +873,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (generator_2->next(snk_h_elt_179_32)) {
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(179);
                 if (!snk_h_seen_of_comp_179_32) {
                     snk_h_max_of_comp_179_32 = snk_h_elt_179_32;

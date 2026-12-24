@@ -6,4 +6,4 @@
 22: concat: 3 strs made one
 23: concat: 3 strs made one
 24: concat: 4 strs made one
-32: concat: 2 strs made one: not rewritten: an operand after an int's text runs code, and that text may be a ValueError
+32: concat: 2 strs made one

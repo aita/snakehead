@@ -7,6 +7,7 @@
 // Constant conditions and statements no path reaches (docs/design/hir-opt.md, simplify).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module opt_simplify;
@@ -80,7 +81,96 @@ struct twice_closure_0 {
 // L70: def nested() -> Callable[[int], int]:
 snakehead::fn<snakehead::Int(snakehead::Int)> nested();
 
-// L77: def main() -> None:
+template <class T> T scaled(T x, snakehead::Int n);
+
+template <> inline snakehead::Int scaled<snakehead::Int>(snakehead::Int x, snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"scaled", "opt_simplify.py", 77};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    return snakehead::own::add<1>(x * 2, n);
+}
+
+template <> inline double scaled<double>(double x, snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"scaled", "opt_simplify.py", 77};
+    SNK_FRAME(double);
+    SNK_ENTER();
+    return x * 2.0 + snakehead::to_float(n);
+}
+
+// L84: def filled[T: (int, float)](x: T, n: int) -> T:
+template <class T> T filled(T x, snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"filled", "opt_simplify.py", 84};
+    SNK_FRAME(T);
+    SNK_ENTER();
+    T y = x;
+    // L86: for i in range(n):
+    //          while not False:
+    //              y = y + x
+    //              if i >= 0:
+    //                  break
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    SNK_ROOTS(depth_.context(), decltype(x), T, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, y);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::root<4>(snk_roots_, i_range_1);
+        snakehead::shadow::root<2>(snk_roots_, i_from_1);
+        snakehead::shadow::root<3>(snk_roots_, i_to_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+            snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(86);
+            while (true) {
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(87);
+                snakehead::shadow::root<1>(snk_roots_, y = y + x);
+                if (i_big_1 >= 0) {
+                    break;
+                }
+            }
+        }
+        snakehead::shadow::safe_point();
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(86);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
+                while (true) {
+                    snakehead::shadow::safe_point();
+                    SNK_SAFEPOINT(87);
+                    snakehead::shadow::root<1>(snk_roots_, y = y + x);
+                    if (i >= 0) {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return y;
+}
+
+// L94: def instances() -> None:
+void instances();
+
+// L103: def main() -> None:
 void main();
 
 // opt_simplify.py's top, which the initialisation runs.
@@ -89,7 +179,7 @@ void snk_h_top();
 // The module's initialisation (opt_simplify.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L77: def main() -> None:
+// L103: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::opt_simplify

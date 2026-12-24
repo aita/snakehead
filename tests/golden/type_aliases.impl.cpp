@@ -188,9 +188,10 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_71_13);
     for (Box<snakehead::Int>* snk_h_v_b_71_13 : bs) {
         snakehead::shadow::root<6>(snk_roots_, snk_h_v_b_71_13);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(71);
         snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_71_13 += snk_h_v_b_71_13->item);
+        snakehead::shadow::safe_point_big(snk_h_sum_of_comp_71_13);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_71_13);
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::print(snk_h_sum_of_comp_71_13);

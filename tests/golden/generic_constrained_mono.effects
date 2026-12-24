@@ -1,8 +1,8 @@
 double: noraise; may allocate: line 8 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
-halve: noraise; noalloc
+halve: may raise OverflowError; noalloc
 shout: noraise; may allocate: line 16 allocates a str
 total: may raise IndexError; may allocate: line 20 makes an int that has no range where T is int, which may be a big int, which allocates
-scaled: noraise; may allocate: line 27 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+scaled: may raise OverflowError; may allocate: line 27 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 rem3: noraise; noalloc
 countdown: noraise; may allocate: line 37 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
-main: may raise IndexError; may allocate: line 41 calls double, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 8)
+main: may raise OverflowError, IndexError; may allocate: line 41 calls double, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 8)

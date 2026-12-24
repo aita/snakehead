@@ -44,32 +44,32 @@ f 124 168 39 sub
 176 70 V = "s"
 f 172 178 68 other
 181 73 def member() -> int:
-188 75 if isinstance(V, int):
-189 76 other()
-191 77 try:
-195 78 return V + 1
-l 192 199
-202 80 print("TypeError")
-l 200 203
-204 77 try:
-208 81 return 0
-f 182 209 73 member
-212 15 LAST: C | None = None
-218 16 U: int | str | None = 1
-221 52 print("start")
-224 53 print(kept())
-229 54 print(sub())
-234 55 LAST = C(2)
-238 56 if LAST is not None:
-239 57 print(LAST.n)
-241 58 clear()
-243 59 try:
-247 60 print(LAST.n)
-l 244 251
-253 62 print("top", e)
-l 252 255
-256 59 try:
-259 65 V: int | str = 1
-262 84 print(member())
-f 213 266 1 <module>
-269 15 LAST: C | None = None
+190 75 if isinstance(V, int):
+191 76 other()
+193 77 try:
+197 78 return V + 1
+l 194 203
+206 80 print("TypeError")
+l 204 208
+209 77 try:
+214 81 return 0
+f 182 215 73 member
+218 15 LAST: C | None = None
+224 16 U: int | str | None = 1
+227 52 print("start")
+230 53 print(kept())
+235 54 print(sub())
+240 55 LAST = C(2)
+244 56 if LAST is not None:
+245 57 print(LAST.n)
+247 58 clear()
+249 59 try:
+253 60 print(LAST.n)
+l 250 257
+259 62 print("top", e)
+l 258 261
+262 59 try:
+265 65 V: int | str = 1
+268 84 print(member())
+f 219 272 1 <module>
+275 15 LAST: C | None = None

@@ -1,0 +1,29 @@
+churn: noraise; may allocate: line 8 allocates a list
+Base.__init__: noraise; noalloc
+Base.__eq__: noraise; may allocate: line 18 appends to a list, which can allocate
+Base.__hash__: noraise; may allocate: line 23 appends to a list, which can allocate
+Base.__lt__: noraise; may allocate: line 27 appends to a list, which can allocate
+Base.__format__: noraise; may allocate: line 31 appends to a list, which can allocate
+Base.__str__: noraise; may allocate: line 35 allocates a str
+Base.name: noraise; noalloc
+Derived.__str__: noraise; may allocate: line 43 appends to a list, which can allocate
+Derived.name: noraise; may allocate: line 47 appends to a list, which can allocate
+eq: noraise; may allocate: line 52 allocates a Base object (it escapes: compared by an __eq__ or __ne__ that keeps it at line 52)
+ne: noraise; may allocate: line 56 allocates a Base object (it escapes: compared by an __eq__ or __ne__ that keeps it at line 56)
+hsh: noraise; may allocate: line 60 allocates a Base object (it escapes: passed to Base.__hash__, which keeps it at line 60)
+lt: noraise; noalloc
+fmt: noraise; may allocate: line 68 allocates a Base object (it escapes: passed to Base.__format__, which keeps it at line 68)
+fmt2: noraise; may allocate: line 72 allocates a Base object (it escapes: passed to Base.__str__, which keeps it at line 73)
+derived_str: noraise; may allocate: line 77 allocates a Derived object (it escapes: passed to Base.__str__, which keeps it at line 78)
+derived_print: noraise; may allocate: line 82 allocates a Derived object (it escapes: passed to Base.__str__, which keeps it at line 83)
+derived_name: noraise; may allocate: line 87 allocates a Derived object (it escapes: passed to Base.name, which keeps it at line 88)
+optional_str: noraise; may allocate: line 92 allocates a Derived object (it escapes: printed by a __str__ that keeps it at line 93)
+in_list: noraise; may allocate: line 97 allocates a Base object (it escapes: stored in a literal at line 97)
+look_up: may raise KeyError; may allocate: line 102 allocates a dict
+look_up_twice: may raise KeyError; may allocate: line 107 allocates a dict
+remove: may raise ValueError, KeyError; may allocate: line 113 allocates a set
+key_of: may raise ValueError, IndexError, TypeError, AttributeError; may allocate: line 120 calls look_up, which allocates a dict (line 102)
+show: noraise; may allocate: line 134 calls churn, which allocates a list (line 8)
+main: may raise ValueError, IndexError, TypeError, AttributeError; may allocate: line 141 calls eq, which allocates a Base object (it escapes: compared by an __eq__ or __ne__ that keeps it at line 52) (line 52)
+$init: may raise ValueError, IndexError, TypeError, AttributeError; may allocate: line 4 allocates a list
+$start: may raise ValueError, IndexError, TypeError, AttributeError; may allocate: line 4 calls $init, which allocates a list (line 4)

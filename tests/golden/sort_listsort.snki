@@ -7,9 +7,9 @@ class Lcg: heap
   def next() -> int: may raise RecursionError; may allocate
 def signature(xs: list[float]) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
 def index_signature(idx: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def make(kind: str, n: int, seed: int) -> list[float]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes seed
+def make(kind: str, n: int, seed: int) -> list[float]: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes seed
 def small_cases() -> None: may raise ValueError, KeyboardInterrupt, IndexError, RecursionError; may allocate
-def big_cases() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError, IndexError; may allocate
+def big_cases() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError; may allocate
 def heapq_cases() -> None: may raise ValueError, IndexError, KeyboardInterrupt, ZeroDivisionError, OverflowError, RecursionError; may allocate
 def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, ZeroDivisionError, OverflowError; may allocate
 cpp-interface eda3831530addf8dd0e55efe87b0da70

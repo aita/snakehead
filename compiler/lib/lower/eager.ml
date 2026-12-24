@@ -107,7 +107,7 @@ let uses (x : expr) =
      | Closure f -> List.iter (fun (v : var) -> acc := IS.add v.vid !acc) f.captures
      | _ -> ());
     List.iter go (children x);
-    List.iter (fun b -> List.iter go (block_exprs b)) (match x.e with Comp (b, _) -> [ b ] | _ -> [])
+    List.iter (fun b -> List.iter go (own_exprs b)) (match x.e with Comp (b, _) -> [ b ] | _ -> [])
   in
   go x;
   !acc
@@ -193,7 +193,9 @@ let compute ~(params : var list) ~generator (body : stmt list) =
     (* the reads: a local anywhere but where [ok] says is not exclusive *)
     let rec scan ok (x : expr) =
       (match x.e with
-       | Local v | Comp (_, v) -> if not ok then no v   (* (the local a comprehension gives is read) *)
+       | Local v -> if not ok then no v
+       | Comp (_, v) when Semantic.Hold.reads_as_local v -> no v   (* (v := e): v, read by what is around it *)
+       | Comp (_, v) -> if not ok then no v   (* (the local a comprehension gives is read) *)
        | Closure f -> List.iter no f.captures
        | _ -> ());
       let child_ok = match x.e with

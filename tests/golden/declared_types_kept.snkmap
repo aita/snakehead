@@ -1,0 +1,56 @@
+snakehead-sourcemap 1
+file declared_types_kept.cppm declared_types_kept.py
+48 4 class Grid:
+68 21 class Shape:
+76 25 class Sq(Shape):
+file declared_types_kept.impl.cpp declared_types_kept.py
+21 5 def __init__(self, w: int, h: int) -> None:
+26 6 self.rows: list[list[int]] = [[] for _ in range(h)]
+77 7 self.by: dict[str, list[int]] = {}
+81 8 self.fs: list[float] = []
+83 9 self.opt: list[int] | None = None
+86 10 self.sets: list[set[int]] = []
+89 11 self.w = w
+f 22 90 5 __init__
+93 13 def reset(self, n: int) -> None:
+98 14 self.rows = [[] for _ in range(n)]
+157 15 self.by = {str(i): [] for i in range(n)}
+208 16 self.fs = [i * 0.5 for i in range(n)]
+255 17 self.opt = [i for i in range(n)]
+304 18 self.sets = [set() for _ in range(n)]
+f 94 353 13 reset
+382 26 def area(self) -> int:
+387 27 return 4
+f 383 388 26 area
+404 30 def loops(v: str | None, x: int | str, s: Shape) -> None:
+417 31 for v in ["a", "b"]:
+426 32 if v == "a":
+428 33 continue
+432 34 print(v.upper())
+436 35 print(v)
+438 36 for x in [1, 2]:
+447 37 print(x + 1)
+449 38 if x == 2:
+451 39 break
+457 40 print(x)
+459 41 for s in [Sq(), Sq()]:
+467 42 print(isinstance(s, Sq))
+471 43 for v in {"k": 1}:
+480 44 for v in ["in"]:
+489 45 v = None
+493 46 print(v)
+497 47 for x in range(2):
+501 48 x = str(x)
+504 49 print(x + "!")
+f 406 507 30 loops
+510 52 g = Grid(1, 2)
+526 53 g.rows[0].append(5)
+527 54 print(g.rows)
+529 55 g.reset(3)
+531 56 g.rows[1].append(6)
+532 57 g.by["2"].append(7)
+533 58 g.sets[0].add(1)
+535 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
+540 60 loops(None, 5, Shape())
+f 511 546 1 <module>
+549 52 g = Grid(1, 2)

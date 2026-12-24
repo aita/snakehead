@@ -1,0 +1,8 @@
+one: noraise; may allocate: line 6 is a generator, whose call allocates its frame
+stop: may raise StopIteration; may allocate: line 13 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+keep: may raise StopIteration; noalloc
+main: may raise ValueError, StopIteration, IndexError; may allocate: line 23 allocates a list
+$init: may raise ValueError, StopIteration, IndexError; may allocate: line 46 calls main, which allocates a list (line 23)
+$start: may raise ValueError, StopIteration, IndexError; may allocate: line 46 calls $init, which calls main, which allocates a list (line 23)
+lambda (line 25): may raise StopIteration, ValueError; may allocate: line 25 resumes a generator, which may do anything
+lambda (line 43): noraise; may allocate: line 43 allocates a str

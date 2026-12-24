@@ -77,7 +77,20 @@ def stepped() -> None:
         print(e)
 
 
+def named(k: int) -> dict[int, int]:
+    """Assignment expressions of the key and of the operand."""
+    d = {1: 10, 2: 20}
+    d[k] = d.get(k, 0) + (k := 2)
+    d[k] = (k := 1) + d.get(k, 0)
+    d[(k := 2)] = d.get(k, 0) + 5
+    n = 0
+    d[k] = d.get(k, 0) + (n := 7)
+    d[n] = d.get(n, 1) + n
+    return d
+
+
 def main() -> None:
+    print(named(1), named(2), named(3))
     counted(["fig", "pear", "fig", "apple", "pear", "fig"])
     tally = Tally()
     for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:

@@ -1,0 +1,7 @@
+[threads.py]
+15: probe: a value got, added to and stored
+16: probe: a value got, added to and stored
+17: probe: a value got, added to and stored
+18: probe: a value got, added to and stored: not rewritten: its operand reads what another thread may change
+19: probe: a value got, added to and stored: not rewritten: its operand reads what another thread may change
+20: probe: a value got, added to and stored: not rewritten: its operand reads what another thread may change

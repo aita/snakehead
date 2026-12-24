@@ -55,6 +55,7 @@ template <class U> inline snakehead::Int snk_h_total_mono(snakehead::list<snakeh
     for (snakehead::Int x : xs) {
         snakehead::shadow::root<2>(snk_roots_, x);
         snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(16);
         snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, x));
     }
     return t;
@@ -67,6 +68,7 @@ template <class U> inline double snk_h_total_mono(snakehead::list<double> xs, U 
     SNK_ENTER();
     double t = xs[0] * 2.0;
     for (double x : xs) {
+        SNK_SAFEPOINT(16);
         t = t + x;
     }
     return t;

@@ -9,7 +9,12 @@
    it does not matter that an operand after it is evaluated first. That holds by the pieces' types:
    str, int, float and bool; an f-string holding anything else stays one operand. The text of an
    int past 4300 digits is a ValueError, though: where an int's text was made before an operand
-   whose evaluation does more than give its value, the chain is left.
+   whose evaluation does more than give its value, that int is tested in its place
+   (snakehead::int_text), as the checker has it in an f-string: the first error wins, and nothing
+   after it runs.
+
+   With threads: each operand is evaluated once and in its order, as before; a text is made later than
+   it was, of a value read already.
 
    Left as it is: `s += a + b` and `s = s + a + b` of a local s, whose text goes into the object s holds
    where nothing else holds it (Lowering.Eager), without a str for a + b. *)
@@ -20,8 +25,11 @@ module A = Syntax.Ast
 
 let plain_text (x : expr) = match x.ty with TStr | TInt | TFloat | TBool -> true | _ -> false
 
-(* A piece, and whether it is an int's text made before the operands after it were evaluated *)
+(* A piece, and whether it is an int whose text may be an error, made before the operands after it
+   were evaluated *)
 type piece = { part : fpart; early : bool }
+
+let text_of (y : expr) = mk (Format [ FValue y ]) TStr y.loc
 
 (* The pieces of [x], and how many strs its evaluation makes to join them *)
 let pieces (x : expr) : piece list * int =
@@ -40,21 +48,29 @@ let pieces (x : expr) : piece list * int =
           | FValue ({ ty = TStr; _ } as y) -> go ~root:false acc y
           | FLit "" -> acc
           (* (an f-string's own ints: their text is made after all its values, as before) *)
-          | FValue y -> { part = p; early = (not root) && y.ty = TInt } :: acc
+          | FValue y -> { part = p; early = (not root) && y.ty = TInt && text_raises (text_of y) } :: acc
           | _ -> { part = p; early = false } :: acc) acc ps
     | Call (Builtin { bk = StrOf; _ }, [ ({ ty = TInt | TFloat | TBool; _ } as y) ], _) ->
       incr made;
-      { part = FValue y; early = y.ty = TInt } :: acc
+      { part = FValue y; early = y.ty = TInt && text_raises x } :: acc
     | _ -> { part = FValue x; early = false } :: acc in
   let ps = List.rev (go ~root:true [] x) in
   (ps, !made)
 
-(* Whether an int's text was made before an operand that does more than give its value. (An operand
-   that may only fail to make an int's text too is none: the error and its message are the same.) *)
-let out_of_order (ps : piece list) =
-  let noisy p = match p.part with FValue y | FFixed (y, _) -> not (quiet ~texts:false y) | FLit _ -> false in
-  List.exists (fun p -> p.early) ps
-  && fst (List.fold_left (fun (found, early) p -> (found || (early && noisy p), early || p.early)) (false, false) ps)
+(* An int as an f-string's piece, tested where it stands *)
+let tested (y : expr) =
+  Semantic.Builtins.call_rt (Semantic.Builtins.runtime ~allocates:None ~fails:true (CFunc "snakehead::int_text")) TInt y.loc [ y ]
+
+(* The pieces' parts, with the ints tested whose text was made before an operand that does more than give
+   its value. (One that may only fail to make an int's text too does not count: the error and its message are
+   the same.) *)
+let in_order (ps : piece list) =
+  if not (List.exists (fun p -> p.early) ps) then List.map (fun p -> p.part) ps
+  else
+    let noisy p = match p.part with FValue y | FFixed (y, _) -> not (quiet ~texts:false y) | FLit _ -> false in
+    fst (List.fold_right (fun p (parts, after) ->
+        let part = match p.part with FValue y when p.early && after -> FValue (tested y) | part -> part in
+        (part :: parts, after || noisy p)) ps ([], false))
 
 (* Literals beside each other as one *)
 let rec merged = function
@@ -77,8 +93,7 @@ let body cx (b : stmt list) =
       match pieces x with
       | ps, made when made >= 2 -> (
         let whole = candidate cx ~at:x.loc ~what:(Printf.sprintf "%d strs made one" made) ~keep:None (fun () ->
-            if out_of_order ps then refuse "an operand after an int's text runs code, and that text may be a ValueError";
-            Some (merged (List.map (fun p -> p.part) ps))) in
+            Some (merged (in_order ps))) in
         match whole with
         | Some [] -> { x with e = Str "" }
         | Some [ FLit s ] -> { x with e = Str s }

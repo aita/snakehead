@@ -24,14 +24,14 @@ file late.cppm late.py
 file late.impl.cpp late.py
 22 8 def longest() -> int:
 28 9 return max(len(w) for w in WORDS) + sizes.SIZE
-f 23 57 8 longest
-60 12 def count() -> int:
-66 13 return len(WORDS) + longest()
-f 61 74 12 count
-77 3 import sizes
-84 5 WORDS: list[str] = ["one", "two"]
-f 78 86 1 <module>
-89 3 import sizes
+f 23 52 8 longest
+55 12 def count() -> int:
+61 13 return len(WORDS) + longest()
+f 56 69 12 count
+72 3 import sizes
+79 5 WORDS: list[str] = ["one", "two"]
+f 73 81 1 <module>
+84 3 import sizes
 file initorder.cppm initorder.py
 0 114 main()
 60 29 class Box:

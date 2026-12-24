@@ -3,8 +3,8 @@ module math (../../stdlib/math.py)
 imports 
 const e: float
 def factorial(n: int) -> int: may raise ValueError; may allocate
-def _gcd2(a: int, b: int) -> int: noalloc
-def gcd(integers: tuple[int, ...]) -> int: noalloc
+def _gcd2(a: int, b: int) -> int: may allocate
+def gcd(integers: tuple[int, ...]) -> int: may allocate
 def lcm(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; may allocate
 def _bit_length(n: int) -> int: noalloc; escapes n
 def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes n

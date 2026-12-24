@@ -58,7 +58,11 @@ struct turn_closure_0 {
 // L59: def stepped() -> None:
 void stepped();
 
-// L80: def main() -> None:
+// L80: def named(k: int) -> dict[int, int]:
+// Assignment expressions of the key and of the operand.
+snakehead::dict<snakehead::Int, snakehead::Int> named(snakehead::Int k);
+
+// L92: def main() -> None:
 void main();
 
 }  // namespace snk::opt_probe

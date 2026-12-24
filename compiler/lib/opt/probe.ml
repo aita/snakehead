@@ -10,7 +10,13 @@
    and x do nothing but give their values, and d and k are the same expressions both times;
    looking a key up runs none of the program's code (ints, strs, bools, Enums and tuples of those);
    the values are ints, floats or strs, whose + runs none either. In the second form the dict's
-   values are ints, for which 0 + x is x (a float's 0.0 + -0.0 is not -0.0). *)
+   values are ints, for which 0 + x is x (a float's 0.0 + -0.0 is not -0.0).
+
+   With threads: add_or() is one operation, atomic as d[k] += x is, so it does what the two would with no
+   other thread between them, one of the runs the program had. d and k are read once instead of twice, which
+   is the run where nobody stored between. x is read before the lookup instead of after it, though: another
+   thread's store into the dict could be seen without one it made before into what x reads. So x reads
+   nothing that is shared (a local, a constant, arithmetic of those). *)
 
 open Hir
 open Rewrite
@@ -35,7 +41,7 @@ let rec plain_key = function
   | TTuple ts -> List.for_all plain_key ts
   | _ -> false
 
-let fact = B.method_fact ~allocates:"stores into a dict, which can allocate" ~writes:true ~fails:false "add_or"
+let fact = B.method_fact ~allocates:(Some "stores into a dict, which can allocate") ~writes:true ~fails:false "add_or"
 
 (* A store d[k] = x, as either statement makes it *)
 let store (s : stmt) =
@@ -55,6 +61,7 @@ let one_lookup (d : expr) (k : expr) (c : expr) (x : expr) at =
   if not (List.mem vt [ TInt; TFloat; TStr ] && equal_ty c.ty vt && equal_ty x.ty vt) then refuse "its values are not ints, floats or strs";
   List.iter (fun (what, y) -> if not (quiet y) then refuse "its %s does more than give its value" what)
     [ ("dict", d); ("key", k); ("default", c); ("operand", x) ];
+  if !Syntax.Threads.on && reads_shared x then refuse "its operand reads what another thread may change";
   stmt_at at (ExprStmt (B.call_rt fact TNone at [ d; k; c; x ]))
 
 let int_values (d : expr) = match d.ty with TDict (_, TInt) -> true | _ -> false

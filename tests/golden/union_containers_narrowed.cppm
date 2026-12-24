@@ -42,6 +42,7 @@ struct A : snakehead::Object {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(A* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->x); }
+inline std::int64_t tuple_hash(A* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->x); }
 inline bool key_equal(A* a, A* b) { return snakehead::py_eq(a, b); }
 
 // L12: @dataclass

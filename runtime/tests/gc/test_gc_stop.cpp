@@ -1,0 +1,262 @@
+// SPDX-License-Identifier: MIT
+/*
+ * Collecting the shared heap while threads run (docs/design/threads-gc.md): the threads stopped at
+ * safe points, then the shared cycle and every region's mark run by one of them, with the
+ * collector's own entries as they are. The stop itself (World) is the test's: a model of the one
+ * the runtime would have, with its three states of a thread (running, stopped, blocked) and its
+ * withdrawal when a thread is blocked where its references are in no root.
+ */
+#include "check.hpp"
+#include "shared_test.hpp"
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <cstdint>
+#include <memory>
+#include <mutex>
+#include <thread>
+#include <vector>
+
+using namespace sharedtest;
+namespace gc = snakehead::gc;
+
+namespace {
+
+enum class At : std::uint8_t {
+    running,
+    stopped,          /* at a safe point, or blocked with every reference in a root */
+    blocked_unrooted, /* blocked under a frame of the runtime that holds references in no root */
+};
+
+struct World {
+    std::mutex lock;
+    std::condition_variable changed;
+    std::atomic<bool> stop{false};
+    std::vector<TestRegion *> regions;
+    std::vector<At> at;
+    bool collect = true;  /* false: as at the global idle point, never while threads run */
+    /* what the runs report */
+    int stops = 0, withdrawn = 0;
+    std::vector<double> pauses_us;
+
+    explicit World(std::size_t n) : at(n, At::running)
+    {
+        for (std::size_t i = 0; i < n; ++i)
+            regions.push_back(new TestRegion(static_cast<std::uint32_t>(i + 1)));
+    }
+    ~World()
+    {
+        for (TestRegion *r : regions)
+            delete r;
+    }
+    World(const World &) = delete;
+    World &operator=(const World &) = delete;
+
+    /* The calling thread i waits for ready() in state s; it goes on only once no stop is under way. */
+    template <class Ready>
+    void wait_as(std::size_t i, At s, Ready &&ready)
+    {
+        std::unique_lock<std::mutex> g(lock);
+        at[i] = s;
+        changed.notify_all();
+        changed.wait(g, [&] { return ready() && !stop.load(std::memory_order_relaxed); });
+        at[i] = At::running;
+    }
+    void safe_point(std::size_t i)
+    {
+        if (stop.load(std::memory_order_relaxed))
+            wait_as(i, At::stopped, [] { return true; });
+        else if (collect && gc::shared_pressure() > 1.0 / 3.0 && gc::shared_work())
+            collect_shared(i);
+    }
+    /* A shared cycle with every other thread stopped; false if the stop was withdrawn. */
+    bool collect_shared(std::size_t self)
+    {
+        const auto start = std::chrono::steady_clock::now();
+        std::unique_lock<std::mutex> g(lock);
+        if (stop.load(std::memory_order_relaxed))
+            return false;  /* another thread is stopping the world: the next safe point waits for it */
+        stop.store(true, std::memory_order_relaxed);
+        const auto all = [&](At s) {
+            for (std::size_t i = 0; i < at.size(); ++i)
+                if (i != self && at[i] != s)
+                    return false;
+            return true;
+        };
+        const auto any_unrooted = [&] {
+            return std::find(at.begin(), at.end(), At::blocked_unrooted) != at.end();
+        };
+        changed.wait(g, [&] { return all(At::stopped) || any_unrooted(); });
+        const bool ok = !any_unrooted();
+        if (ok) {
+            finish_shared_sweep();
+            gc::shared_boundary_begin(true);
+            for (int round = 0; round < 8 && gc::shared_marking(); ++round) {
+                for (TestRegion *r : regions)
+                    if (r->in([] { return gc::owes_shared_mark(); }))
+                        CHECK(r->collect() == Status::ok);
+                {
+                    Heap::Scope scope(gc::default_heap());
+                    if (gc::owes_shared_mark())
+                        CHECK(gc::collect() == Status::ok);
+                }
+                gc::shared_collect_until(INT64_MAX);
+                gc::shared_boundary_end();
+            }
+            CHECK(!gc::shared_marking());
+            finish_shared_sweep();
+            stops += 1;
+            pauses_us.push_back(std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - start).count());
+        } else {
+            withdrawn += 1;
+        }
+        stop.store(false, std::memory_order_relaxed);
+        changed.notify_all();
+        return ok;
+    }
+};
+
+constexpr int chain = 20;
+
+/* One thread's work: builds a chain in its own region, publishes it over what a module slot held
+ * (which is then garbage, but for a thread that still holds it), and reads what the others
+ * published. What it holds across a safe point is in its region's roots, as in its shadow stack. */
+void churn(World &w, Globals &globals, std::mutex &slots, std::size_t i, int rounds)
+{
+    TestRegion &r = *w.regions[i];
+    Heap::Scope scope(r.heap);
+    for (int n = 0; n < rounds; ++n) {
+        Thing *head = nullptr;
+        for (int k = 0; k < chain; ++k) {
+            Thing *t = make();
+            CHECK(set(t, 0, head) == Access::ok);
+            head = t;
+        }
+        r.locals = {head};
+        w.safe_point(i);
+        (void)gc::collect_step();
+        Thing *seen = nullptr;
+        {
+            /* (T7's lock of the holder: no safe point under it) */
+            std::lock_guard<std::mutex> g(slots);
+            CHECK(gc::promote_graph(head) == Access::ok);
+            CHECK(globals.set(static_cast<int>(i % 4), head) == Access::ok);
+            seen = static_cast<Thing *>(globals.raw(static_cast<int>((i + n) % 4)));
+        }
+        r.locals = {seen};
+        w.safe_point(i);
+        int length = 0;
+        for (Thing *t = seen; t != nullptr; t = static_cast<Thing *>(gc::detail::read_slot(
+                                                reinterpret_cast<Object *const *>(&t->f[0]), std::memory_order_acquire))) {
+            CHECK(t->magic == MAGIC);  /* (a freed cell is poisoned; its page's bitmap is its owner's to read) */
+            length += 1;
+        }
+        CHECK(seen == nullptr || length == chain);
+        r.locals.clear();
+    }
+    /* a thread that ends stays stopped (its region would be handed over: T1) */
+    std::lock_guard<std::mutex> g(w.lock);
+    w.at[i] = At::stopped;
+    w.changed.notify_all();
+}
+
+struct Result {
+    std::uint64_t pages;  /* of the regions, at the end */
+    int stops;
+    std::vector<double> pauses_us;
+};
+
+/* `threads` threads churning, beside one that is blocked all the while holding one shared object. */
+Result run(std::size_t threads, int rounds, bool collect)
+{
+    Settle settle;
+    Globals globals;
+    std::mutex slots;
+    World w(threads + 1);
+    w.collect = collect;
+    const gc::SharedStats before = gc::shared_stats();
+    Thing *held = nullptr;
+    w.regions[threads]->in([&] {
+        held = make();
+        CHECK(gc::promote_graph(held) == Access::ok);
+        w.regions[threads]->locals = {held};
+        return 0;
+    });
+    bool done = false;
+    std::thread blocked([&] { w.wait_as(threads, At::stopped, [&] { return done; }); });
+    std::vector<std::thread> all;
+    for (std::size_t i = 0; i < threads; ++i)
+        all.emplace_back([&, i] { churn(w, globals, slots, i, rounds); });
+    for (std::thread &t : all)
+        t.join();
+    CHECK(intact(held));
+    {
+        std::lock_guard<std::mutex> g(w.lock);
+        done = true;
+        w.changed.notify_all();
+    }
+    blocked.join();
+    const gc::SharedStats after = gc::shared_stats();
+    CHECK_EQ(after.violations - before.violations, 0);
+    Result out{0, w.stops, w.pauses_us};
+    for (TestRegion *r : w.regions)
+        out.pages += r->in([] { return gc::stats().pages; });
+    for (int k = 0; k < 4; ++k)
+        CHECK(globals.set(k, nullptr) == Access::ok);
+    for (TestRegion *r : w.regions)
+        r->locals.clear();
+    return out;
+}
+
+}  // namespace
+
+TEST(shared_heap_collected_with_threads_stopped_at_safe_points)
+{
+    const Result with = run(4, 6000, true);
+    CHECK(with.stops > 0);
+    /* the regions' pages: bounded by what is live, not by what was published */
+    const Result without = run(4, 6000, false);
+    CHECK_EQ(without.stops, 0);
+    CHECK(with.pages * 2 < without.pages);
+}
+
+/* A thread blocked where its references are in no root (a sort's key that waits for a lock) can
+ * not be stopped, and may wait for what a stopped thread holds: the stop is withdrawn. */
+TEST(shared_stop_is_withdrawn_for_a_thread_blocked_unrooted)
+{
+    Settle settle;
+    World w(2);
+    std::mutex state;
+    bool held = true;  /* a threading.Lock the first thread holds */
+    std::thread waiter([&] {
+        w.wait_as(1, At::blocked_unrooted, [&] {
+            std::lock_guard<std::mutex> g(state);
+            return !held;
+        });
+        std::lock_guard<std::mutex> g(w.lock);
+        w.at[1] = At::stopped;
+        w.changed.notify_all();
+    });
+    {
+        std::unique_lock<std::mutex> g(w.lock);
+        w.changed.wait(g, [&] { return w.at[1] == At::blocked_unrooted; });
+    }
+    {
+        Heap::Scope scope(w.regions[0]->heap);
+        CHECK(!w.collect_shared(0));
+    }
+    CHECK_EQ(w.withdrawn, 1);
+    {
+        std::lock_guard<std::mutex> g(state);
+        held = false;
+    }
+    {
+        std::lock_guard<std::mutex> g(w.lock);
+        w.changed.notify_all();
+    }
+    waiter.join();
+    Heap::Scope scope(w.regions[0]->heap);
+    CHECK(w.collect_shared(0));
+}

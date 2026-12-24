@@ -157,9 +157,10 @@ SNK_SMALL snakehead::Int by_class(std::variant<B*, snakehead::dict<A*, snakehead
     static constexpr snakehead::Function fn_{"by_class", "union_containers_narrowed.py", 49};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<A> a_obj;
+    SNK_ROOTS(depth_.context(), decltype(d));
+    snakehead::shadow::root<0>(snk_roots_, d);
     if (d.index() == 1) {
-        return (*std::get_if<1>(&d))[snakehead::init_rooted(a_obj.make(), 1)];
+        return (*std::get_if<1>(&d))[snakehead::init_rooted(snakehead::make<A>(), 1)];
     }
     if (d.index() == 0) {
         return -(*std::get_if<0>(&d))->x;

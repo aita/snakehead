@@ -45,7 +45,7 @@ f 153 174 43 kind
 177 51 def total(xs: list[int | str]) -> int:
 182 52 t = 0
 187 53 for x in xs:
-191 54 if isinstance(x, int):
+190 54 if isinstance(x, int):
 192 55 t += x
 197 56 return t
 f 178 198 51 total

@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file container_rest.cppm container_rest.py
 0 145 main()
 249 16 class Cell:
-268 22 class Tag:
-288 41 class Oops(Exception):
-317 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+270 22 class Tag:
+293 41 class Oops(Exception):
+322 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
 file container_rest.impl.cpp container_rest.py
 0 145 main()
 g 27
@@ -74,33 +74,33 @@ f 320 325 121 <lambda>
 330 110 def chains() -> None:
 335 111 n = 2
 337 112 print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
-374 113 print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
-409 114 print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
-449 115 for k in [2, -1, 5]:
-456 116 try:
-460 117 print(1 < middle(k) < 3, 9 < k < middle(k))
-l 457 476
-478 119 print("oops", k)
-l 477 480
-481 116 try:
-484 120 words = ["a", "bb"]
-487 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
-f 331 508 110 chains
-511 124 def flags() -> None:
-516 125 v = Color.BLUE | Color.RED
-522 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-537 127 for c in v:
-546 128 print(c)
-551 129 print([c for c in Color.PURPLE | Color.GREEN])
-569 130 p = Perm.R | Perm.X | 8
-582 131 print(len(p), [m for m in p])
-f 512 605 124 flags
-608 134 def main() -> None:
-613 135 equality()
-616 136 keys()
-618 137 fixed()
-620 138 no_key()
-622 139 empty()
-624 140 chains()
-626 141 flags()
-f 609 628 134 main
+376 113 print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
+411 114 print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
+451 115 for k in [2, -1, 5]:
+458 116 try:
+462 117 print(1 < middle(k) < 3, 9 < k < middle(k))
+l 459 478
+480 119 print("oops", k)
+l 479 482
+483 116 try:
+486 120 words = ["a", "bb"]
+489 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+f 331 510 110 chains
+513 124 def flags() -> None:
+518 125 v = Color.BLUE | Color.RED
+524 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
+539 127 for c in v:
+548 128 print(c)
+553 129 print([c for c in Color.PURPLE | Color.GREEN])
+571 130 p = Perm.R | Perm.X | 8
+584 131 print(len(p), [m for m in p])
+f 514 607 124 flags
+610 134 def main() -> None:
+615 135 equality()
+618 136 keys()
+620 137 fixed()
+622 138 no_key()
+624 139 empty()
+626 140 chains()
+628 141 flags()
+f 611 630 134 main

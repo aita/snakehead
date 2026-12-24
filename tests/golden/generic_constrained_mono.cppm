@@ -41,7 +41,10 @@ template <> inline double halve<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"halve", "generic_constrained_mono.py", 11};
     SNK_FRAME(double);
     SNK_ENTER();
-    return snakehead::truediv(x, 2);
+    // L12: return x / 2
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(x, 2, truediv_1), 12);
+    return truediv_1;
 }
 
 template <> inline double halve<double>(double x)

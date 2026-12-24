@@ -8,7 +8,9 @@
 
    Lemma (dead statement). After a return, raise, break or continue no statement of the same block
    runs. The same precondition. A comprehension's own block is left whole: its last statements may
-   be all that declares the local it gives. *)
+   be all that declares the local it gives.
+
+   With threads: what is dropped never ran, and what is left reads what it read. *)
 
 open Hir
 open Rewrite

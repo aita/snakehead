@@ -32,77 +32,77 @@ f 151 156 107 $get2_text
 f 176 188 40 __init__
 191 44 def describe(self) -> str:
 197 45 return f"{self.names[0]} {self.sides} {self.area_unit} {self.default_color.name} {self.note}"
-f 192 222 44 describe
-225 48 def info(cls) -> str:
-231 49 return cls.names[-1] + str(cls.sides) + cls.LABEL
-f 226 237 48 info
-240 52 def static() -> int:
-245 53 return Shape.sides + Shape.MASK
-f 241 246 52 static
-249 23 class Shape:
-f 250 255 23 $get0_SCALE
-f 259 264 23 $get0_area_unit
-f 268 273 23 $get0_default_color
-f 277 282 23 $get0_names
-f 286 291 23 $get0_note
-f 295 300 23 $get0_sides
-f 304 309 23 $get0_weights
-312 59 class Triangle(Shape):
-f 313 318 59 $get0_default_color
-f 322 327 59 $get0_names
-f 331 336 59 $get0_note
-f 340 345 59 $get0_sides
-f 349 354 59 $get1_note
-357 66 class Right(Triangle):
-f 358 363 66 $get0_area_unit
-f 367 372 66 $get0_names
-375 84 def ok(self) -> bool:
-380 85 return self.kind in self.KINDS and self.n < self.TOP
-f 376 381 84 ok
-384 76 class Item:
-f 385 390 76 $get0_names
-393 15 def noisy(what: str) -> list[int]:
-400 16 print("evaluated", what)
-403 17 return [len(what)]
-f 394 404 15 noisy
-407 112 def make(n: int) -> Shape:
-414 113 print("make", n)
-418 114 return Right() if n else Plain()
-f 408 429 112 make
-432 117 def main() -> None:
-457 118 print(Shape.sides, Shape.area_unit, Shape.names, Shape.SCALE, Shape.MASK, Shape.LABEL, Shape.made)
-461 119 print(Shape.weights, Shape.note, Shape.pair, Shape.big, Shape.double_sides, Shape.all_names, Shape.squares)
-468 120 shapes: list[Shape] = [Shape(), Triangle(), Right(), Plain()]
-478 121 for s in shapes:
-483 122 print(s.describe(), s.count, s.seen, s.info(), type(s).names, type(s).sides)
-505 123 print(Triangle.sides, Right.names, Right.sides, Right.area_unit, Triangle().note, Shape.static())
-517 124 Shape.names.append("more")
-519 125 print(Plain.names, len(Plain().names), Triangle.names)
-533 126 Triangle().weights["b"] = 2.0
-541 127 print(Shape.weights)
-544 128 print(make(1).names, make(0).sides, make(1).SCALE)
-563 129 i = Item("a")
-567 130 print(i, i.ok(), Item("c", 2).ok(), Item.rate, i.names, Item.KINDS)
-580 131 st: Stack[int] = Stack()
-585 132 print([st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
-605 133 errors: list[AppError] = [AppError("x"), NotFound("y")]
-609 134 for e in errors:
-614 135 print(type(e).__name__, e, e.code, e.text)
-f 433 632 117 main
-635 20 print("before")
-647 26 names = ["shape"]
-649 30 made = noisy("Shape")
-653 31 weights: ClassVar[dict[str, float]] = {"a": 1.0}
-655 32 note: ClassVar[str | None] = None
-657 33 pair = (1, "x")
-659 37 all_names = names + [area_unit]
-661 38 squares = [i * i for i in range(big // 5)]
-669 56 print("after")
-671 61 names = ["triangle", "tri"]
-673 67 names = Triangle.names + ["right"]
-675 77 KINDS: ClassVar[tuple[str, ...]] = ("a", "b")
-677 80 names = ["item"]
-678 138 main()
-681 139 print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
-f 636 717 1 <module>
-720 20 print("before")
+f 192 224 44 describe
+227 48 def info(cls) -> str:
+233 49 return cls.names[-1] + str(cls.sides) + cls.LABEL
+f 228 239 48 info
+242 52 def static() -> int:
+247 53 return Shape.sides + Shape.MASK
+f 243 248 52 static
+251 23 class Shape:
+f 252 257 23 $get0_SCALE
+f 261 266 23 $get0_area_unit
+f 270 275 23 $get0_default_color
+f 279 284 23 $get0_names
+f 288 293 23 $get0_note
+f 297 302 23 $get0_sides
+f 306 311 23 $get0_weights
+314 59 class Triangle(Shape):
+f 315 320 59 $get0_default_color
+f 324 329 59 $get0_names
+f 333 338 59 $get0_note
+f 342 347 59 $get0_sides
+f 351 356 59 $get1_note
+359 66 class Right(Triangle):
+f 360 365 66 $get0_area_unit
+f 369 374 66 $get0_names
+377 84 def ok(self) -> bool:
+382 85 return self.kind in self.KINDS and self.n < self.TOP
+f 378 383 84 ok
+386 76 class Item:
+f 387 392 76 $get0_names
+395 15 def noisy(what: str) -> list[int]:
+402 16 print("evaluated", what)
+405 17 return [len(what)]
+f 396 406 15 noisy
+409 112 def make(n: int) -> Shape:
+416 113 print("make", n)
+420 114 return Right() if n else Plain()
+f 410 431 112 make
+434 117 def main() -> None:
+459 118 print(Shape.sides, Shape.area_unit, Shape.names, Shape.SCALE, Shape.MASK, Shape.LABEL, Shape.made)
+463 119 print(Shape.weights, Shape.note, Shape.pair, Shape.big, Shape.double_sides, Shape.all_names, Shape.squares)
+470 120 shapes: list[Shape] = [Shape(), Triangle(), Right(), Plain()]
+480 121 for s in shapes:
+485 122 print(s.describe(), s.count, s.seen, s.info(), type(s).names, type(s).sides)
+507 123 print(Triangle.sides, Right.names, Right.sides, Right.area_unit, Triangle().note, Shape.static())
+519 124 Shape.names.append("more")
+521 125 print(Plain.names, len(Plain().names), Triangle.names)
+535 126 Triangle().weights["b"] = 2.0
+543 127 print(Shape.weights)
+546 128 print(make(1).names, make(0).sides, make(1).SCALE)
+565 129 i = Item("a")
+569 130 print(i, i.ok(), Item("c", 2).ok(), Item.rate, i.names, Item.KINDS)
+582 131 st: Stack[int] = Stack()
+587 132 print([st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
+607 133 errors: list[AppError] = [AppError("x"), NotFound("y")]
+611 134 for e in errors:
+616 135 print(type(e).__name__, e, e.code, e.text)
+f 435 634 117 main
+637 20 print("before")
+649 26 names = ["shape"]
+651 30 made = noisy("Shape")
+655 31 weights: ClassVar[dict[str, float]] = {"a": 1.0}
+657 32 note: ClassVar[str | None] = None
+659 33 pair = (1, "x")
+661 37 all_names = names + [area_unit]
+663 38 squares = [i * i for i in range(big // 5)]
+671 56 print("after")
+673 61 names = ["triangle", "tri"]
+675 67 names = Triangle.names + ["right"]
+677 77 KINDS: ClassVar[tuple[str, ...]] = ("a", "b")
+679 80 names = ["item"]
+680 138 main()
+683 139 print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
+f 638 719 1 <module>
+722 20 print("before")

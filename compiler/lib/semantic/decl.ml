@@ -76,6 +76,17 @@ let rec const_shape (e : A.expr) =
 (* A parameter's default of a shape that is not a constant: the error says why. A list, dict
    or set is one object CPython makes when the def runs, which every call shares and may
    change. Module_shape and the signature both check with it. *)
+(* (a built-in as a value is a lambda, which no function holds here) *)
+let check_builtin_default (d : A.expr) =
+  match d.desc with
+  | A.Name (("int" | "float" | "str" | "bool" | "len" | "abs" | "repr" | "hash" | "min" | "max" | "sum" | "sorted" | "list" | "tuple"
+            | "dict" | "set" | "reversed" | "iter" | "next" | "print" | "ord" | "chr" | "round" | "range" | "enumerate" | "zip") as n)
+    when dynamic_now () -> error d.loc "the built-in %s as a default value is not supported yet" n
+  | _ -> ()
+
+(* while a host's stub is read *)
+let host_stub = ref false
+
 let check_default (d : A.expr) =
   match d.desc with
   | A.List _ | A.Dict _ | A.Set _ | A.ListComp _ | A.DictComp _ | A.SetComp _ ->
@@ -252,6 +263,7 @@ let rec signature ~const ?(loc = A.no_loc) ?none_params menv (f : A.funcdef) ~is
 and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.funcdef) ~is_method : signature =
   let a = f.fargs in
   (match a.kwarg with
+   | Some _ when dynamic_now () -> ()   (* dynamic code: a dict[str, Any] (below) *)
    | Some k -> error k.aloc "**%s is not supported: name the keyword parameters (after * they can only be passed by keyword)" k.name
    | None -> ());
   (* by position: those before / only so; then *args, then the keyword-only ones *)
@@ -284,6 +296,12 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
     if ty = TNone && not none_params then error x.aloc "a parameter of type None is not supported";
     ty in
   let make (x : A.arg) ty kind (d : A.expr option) =
+    (* `[]` in a host's stub, a std::span's `{}`: no list is made (Host_spans) *)
+    let empty = match (d, ty) with
+      | Some { desc = A.List []; loc }, TUnion ts when !host_stub ->
+        Option.map (fun t -> expect_ty loc ~target:ty (mk (ListLit []) t loc)) (List.find_opt (function TList _ -> true | _ -> false) ts)
+      | _ -> None in
+    if empty <> None then { pname = x.name; pty = ty; pdefault = empty; pvar = new_var x.name ty; pkind = kind } else begin
     Option.iter check_default d;
     let pdefault = Option.map (fun d -> at_def_time (fun () ->
         if Implicit.is_placeholder ty then const menv d
@@ -299,7 +317,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
                   error d.A.loc "expected %s, got %s (the default of a parameter of type %s is a value of each of its constraints)" (ty_name c) (ty_name x.ty) n) cs;
             x
           | _ -> expect_ty d.A.loc ~target:ty (const menv d))) d in
-    { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } in
+    { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } end in
   let params =
     List.mapi (fun i ((x : A.arg), kind) ->
         let d = if i >= npos - ndefaults then Some (List.nth a.defaults (i - (npos - ndefaults))) else None in
@@ -314,7 +332,9 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
         error x.aloc "*%s: Unpack[...] is not supported: annotate *%s with the type of each argument" x.name x.name
       | _ -> [ make x (TTupleOf (param_ty npos x)) VarArgs None ]) in
   let kwonly = List.map2 (fun (x : A.arg) d -> make x (param_ty (-1) x) KwOnly d) a.kwonlyargs a.kw_defaults in
-  let params = params @ vararg @ kwonly in
+  let kwarg = List.map (fun (x : A.arg) -> make x (TDict (TStr, param_ty (-1) x)) KwArgs None) (Option.to_list a.kwarg) in
+  let params = params @ vararg @ kwonly @ kwarg in
+  if dynamic_now () then List.iter (fun p -> Hashtbl.replace dynamic_params p.pvar.vid ()) params;
   let ret =
     match f.returns with
     | Some r -> ann_ty menv r
@@ -449,6 +469,7 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
   let defaults (f : A.funcdef) =
     (* what would run at import time; the shapes pure_expr lets through are checked again with
        the signature *)
+    List.iter check_builtin_default (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
     List.iter (fun (d : A.expr) -> if not (pure d) then check_default d) f.fargs.defaults;
     List.iter (fun d -> match d with Some (d : A.expr) when not (pure d) -> check_default d | _ -> ()) f.fargs.kw_defaults
   in
@@ -874,6 +895,9 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if f.fname = "__init__" && (match f.returns with Some { desc = A.Constant A.None_; _ } -> false | _ -> true) then
     error s.sloc "__init__ must be annotated -> None";
   if f.fname = "__enter__" && List.length f.fargs.args <> 1 then error s.sloc "__enter__ takes only self";
+  (* compiled code reads and sets a field where it lies: these would never be called *)
+  if List.mem f.fname [ "__getattr__"; "__getattribute__"; "__setattr__"; "__delattr__" ] then
+    error s.sloc "%s is not supported: attributes are read and set directly, without calling it" f.fname;
   (* CPython calls __del__ when the last reference goes; compiled objects are freed by
      the collector, which runs no user code (specification 5) *)
   if f.fname = "__del__" then
@@ -965,10 +989,11 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   if claims.c_override <> None then Hashtbl.replace override_methods key ();
   (* `other: object` of __eq__ is the class, or, in an override of a base's __eq__ that took it
      so, that base's class: the override keeps its base's signature, so that a == through the
-     base calls it (an `other` of a subclass is then narrowed with isinstance) *)
-  fctx.eq_other <- Some (match Option.bind cls.base (fun b -> find_method b "__eq__") with
-      | Some { mcls; msig = { params = [ { pty = TClass c; _ } ]; _ }; _ } when mcls.chost = None && not mcls.cbuiltin && subclass cls c -> c
-      | _ -> cls);
+     base calls it (an `other` of a subclass is then narrowed with isinstance). In dynamic code it
+     is what `object` is anywhere else, an Any: == there has operands of every type *)
+  fctx.eq_other <- (match Option.bind cls.base (fun b -> find_method b "__eq__") with
+      | Some { mcls; msig = { params = [ { pty = TClass c; _ } ]; _ }; _ } when mcls.chost = None && not mcls.cbuiltin && subclass cls c -> Some c
+      | _ -> if Hashtbl.mem Types.dynamic_mods cls.cmod then None else Some cls);
   let msig = Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~const ~loc:s.sloc menv f ~is_method:true) in
   let whole = f in
   let mdoc = W.docstring f.body in
@@ -988,6 +1013,20 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
        { f with body = [ { A.s = A.Return (Some call); sloc = s.sloc } ]; is_async = false })
     end else (msig, f) in
   check_special_method cls s f msig;
+  (if List.mem f.fname Dunders.host_container_own then
+     match Option.bind cls.base (fun b -> Dunders.host_container (TClass b)) with
+     | Some (_, _, at) ->
+       error s.sloc "%s.%s: %s derives from the host container %s, whose items a loop reads through its C++: a %s of its own is not supported"
+         cls.cname f.fname cls.cname at.mcls.cname f.fname
+     | None -> ());
+  (match (cls.base, List.find_opt (List.mem f.fname) Dunders.host_groups) with
+   | Some b, Some group -> (
+     match List.find_map (Dunders.host_special (TClass b)) group with
+     | Some m when m.mname <> f.fname ->
+       error s.sloc "%s.%s: the host class %s has a %s, and a call through it would not come here: a %s in a class deriving from it is not supported"
+         cls.cname f.fname m.mcls.cname m.mname f.fname
+     | _ -> ())
+   | _ -> ());
   (* overriding a host class's function: only a virtual one, with the same signature *)
   (match Option.bind cls.base (fun b -> find_method b f.fname) with
    | Some bm when bm.mcls.chost <> None && f.fname <> "__init__" ->
@@ -1622,7 +1661,7 @@ let make_trampoline (m : meth) =
       | Some (d : A.expr) when p.pkind <> VarArgs -> [ st (A.If (masked i, [ st (A.Assign ([ name p.pname ], d)) ], [])) ]
       | _ -> []) (List.combine params defaults)) in
   (* those it has none for: CPython's TypeError, positional ones reported first *)
-  let lacking = List.filter_map (fun (i, ((p : param), d)) -> if d = None && p.pkind <> VarArgs then Some (i, p) else None)
+  let lacking = List.filter_map (fun (i, ((p : param), d)) -> if d = None && p.pkind <> VarArgs && p.pkind <> KwArgs then Some (i, p) else None)
       (List.mapi (fun i x -> (i, x)) (List.combine params defaults)) in
   if List.length lacking > 6 then error loc "an override leaving out the defaults of more than 6 parameters is not supported by Snakehead yet";
   let qual = m.mcls.cname ^ "." ^ m.mname in
@@ -1642,9 +1681,10 @@ let make_trampoline (m : meth) =
       match p.pkind with
       | Positional | PosOnly -> Some (name p.pname)
       | VarArgs -> Some (e (A.Starred (name p.pname)))
-      | KwOnly -> None) params in
+      | KwOnly | KwArgs -> None) params in
   let kw_args = List.filter_map (fun (p : param) ->
-      if p.pkind = KwOnly then Some { A.arg = Some p.pname; value = name p.pname; kloc = loc } else None) params in
+      if p.pkind = KwOnly then Some { A.arg = Some p.pname; value = name p.pname; kloc = loc }
+      else if p.pkind = KwArgs then Some { A.arg = None; value = name p.pname; kloc = loc } else None) params in
   let call = e (A.Call (e (A.Attribute (name "self", m.mname)), pos_args, kw_args)) in
   let last = if m.msig.ret = TNone then [ st (A.Expr call) ] else [ st (A.Return (Some call)) ] in
   let arg n = { A.name = n; annotation = None; aloc = loc } in

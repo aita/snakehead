@@ -105,6 +105,10 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::root<2>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::set_text::ops(snakehead::set_constant<snakehead::Int>({1, 9, 17, 25}),
                          snakehead::set_constant<snakehead::Int>({9, 100, 3, 4, 5, 6}));
@@ -146,6 +150,8 @@ void main()
     snakehead::shadow::safe_point();
     bool snk_u_3 = snakehead::py_eq(tmp_2, tmp_3.sorted());
     snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> tmp_4 = snakehead::set_of(s);
     snakehead::shadow::root<7>(snk_roots_, tmp_4);
@@ -155,6 +161,8 @@ void main()
     snakehead::print(s, snk_u_3, tmp_4);
     snakehead::shadow::root<4>(snk_roots_, s);
     snakehead::shadow::root<7>(snk_roots_, tmp_4);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::set_constant<double>({1.5, 2.0, -0.0, 1e300}),
                      snakehead::set_constant<bool>({true, false, true}),
@@ -194,10 +202,14 @@ void main()
         snk_h_comp_49_33.set(snk_h_v_k_49_33,
                              snakehead::set<snakehead::Int>{snk_h_v_k_49_33, snk_h_v_k_49_33 + 1});
     }
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::print(tmp_5, tmp_6, snk_h_comp_49_33);
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_49_33);
     snakehead::shadow::root<9>(snk_roots_, tmp_5);
     snakehead::shadow::root<10>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::frozenset<snakehead::Int> f = snakehead::frozenset_of(snakehead::list<snakehead::Int>{3,
                                                                                                      40,
@@ -234,6 +246,7 @@ void main()
     snakehead::frozenset<snakehead::Int> snk_u_4 = f |
             tmp_9;
     snakehead::shadow::root<17>(snk_roots_, snk_u_4);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::frozenset<snakehead::Int> tmp_10 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{3});
     snakehead::shadow::root<18>(snk_roots_, tmp_10);
@@ -245,6 +258,10 @@ void main()
             tmp_10);
     snakehead::shadow::root<13>(snk_roots_, f);
     snakehead::shadow::root<17>(snk_roots_, snk_u_4);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::frozenset<snakehead::Int> e = snakehead::frozenset_of(snakehead::set<snakehead::Int>());
     snakehead::shadow::root<19>(snk_roots_, e);
@@ -254,6 +271,7 @@ void main()
     snakehead::str snk_u_5 = snakehead::str(repr_text(f));
     snakehead::shadow::root<20>(snk_roots_, snk_u_5);
     snakehead::shadow::root<13>(snk_roots_, f);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::frozenset<snakehead::Int> tmp_11 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{1,
                                                                                                           2});
@@ -268,6 +286,10 @@ void main()
                      snakehead::set<snakehead::frozenset<snakehead::Int>>{tmp_11, tmp_12});
     snakehead::shadow::root<19>(snk_roots_, e);
     snakehead::shadow::root<20>(snk_roots_, snk_u_5);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::safe_point();
     // L61: print({x * x for x in range(12)}, set("hello world"), set(range(20, 0, -3)))
     snakehead::set<snakehead::Int> snk_h_comp_61_10;
@@ -290,6 +312,9 @@ void main()
     snakehead::shadow::root<23>(snk_roots_, snk_h_comp_61_10);
     snakehead::shadow::root<25>(snk_roots_, snk_h_comp_61_58);
     snakehead::shadow::root<24>(snk_roots_, tmp_13);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set<std::variant<snakehead::Int, snakehead::str, std::monostate>> u = snakehead::set_constant<std::variant<snakehead::Int, snakehead::str, std::monostate>>({std::variant<snakehead::Int,
                                                                                                                                                                             snakehead::str,
@@ -305,31 +330,6 @@ void main()
     snakehead::print(u,
                      snakehead::set_constant<snakehead::Int>({([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()), ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()), ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {167772160u, 407897377u, 8673617u}}; return snakehead::bigint::constant_int(k); }())}));
     snakehead::shadow::root<26>(snk_roots_, u);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t n = 5;

@@ -306,8 +306,9 @@ SNK_SMALL snakehead::str Euros::format_(snakehead::str spec)
         return _str_1;
     }
     // L89: return f"EUR {self.cents / 100:{spec}}"
-    snakehead::str tmp_1 = snakehead::format_float(snakehead::truediv(cents, 100),
-                                                   snakehead::format(spec));
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(cents, 100, truediv_1), 89);
+    snakehead::str tmp_1 = snakehead::format_float(truediv_1, snakehead::format(spec));
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, spec);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -623,10 +624,23 @@ SNK_SMALL void maybe_named(Named* x)
     static constexpr snakehead::Function fn_{"maybe_named", "str_repr_family.py", 141};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x));
+    // L142: print(x, str(x), f"{x}")
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::print(x, snakehead::to_str(x), snakehead::format(x));
+    snakehead::str snk_u = snakehead::to_str(x);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_u_1 = snakehead::format(x);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::safe_point();
+    snakehead::print(x, snk_u, snk_u_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }

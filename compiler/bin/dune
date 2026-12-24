@@ -1,4 +1,5 @@
 (executable
  (name main)
  (public_name snakehead)
- (libraries syntax formatter semantic opt cppgen lowering driver vmgen hir hirjson unix))
+ (package snakehead)
+ (libraries syntax formatter semantic opt cppgen lowering driver vmgen repl_chunk hir hirjson unix))

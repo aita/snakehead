@@ -10,10 +10,14 @@ def exp(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def exp2(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def expm1(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def _log(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def _ln(x: float | int) -> float: may raise ValueError, OverflowError; noalloc
-def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
-def log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _ln(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def _log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log_by(x: float, which: int) -> float: may raise ValueError, OverflowError; noalloc
+def _log_int(x: int, which: int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x, base
+def log2(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def log10(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
 def log1p(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def pow(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
 def sin(x: float) -> float: may raise ValueError, OverflowError; noalloc
@@ -40,12 +44,12 @@ def erf(x: float) -> float: noalloc
 def erfc(x: float) -> float: noalloc
 def gamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def lgamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def _floor(x: float) -> int: may raise ValueError, OverflowError; noalloc
-def _ceil(x: float) -> int: may raise ValueError, OverflowError; noalloc
-def _trunc(x: float) -> int: may raise ValueError, OverflowError; noalloc
-def floor(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
-def ceil(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
-def trunc(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
+def _floor(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def _ceil(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def _trunc(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def floor(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
+def ceil(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
+def trunc(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
 def fabs(x: float) -> float: noalloc
 def copysign(x: float, y: float) -> float: noalloc
 def fmod(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
@@ -67,12 +71,12 @@ def isfinite(x: float) -> bool: noalloc
 def isclose(a: float, b: float, rel_tol: float, abs_tol: float) -> bool: may raise ValueError; noalloc
 def fsum(seq: Iterator[float]) -> float: may raise ValueError, IndexError, OverflowError; may allocate
 def factorial(n: int) -> int: may raise ValueError; may allocate
-def _gcd2(a: int, b: int) -> int: noalloc
-def gcd(integers: tuple[int, ...]) -> int: noalloc
+def _gcd2(a: int, b: int) -> int: may allocate
+def gcd(integers: tuple[int, ...]) -> int: may allocate
 def lcm(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; may allocate
 def _bit_length(n: int) -> int: noalloc; escapes n
 def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes n
 def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate; escapes k
 def perm(n: int, k: int | None) -> int: may raise ValueError; may allocate
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface dace9839b0a05f2e39171d249536d02a
+cpp-interface 0a9e443e8027706845f125615b44ceac
