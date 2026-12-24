@@ -466,7 +466,10 @@ implemented and tested.
   - An operator is a call of the method (`host_call`), so it costs, raises and is rooted as one. What gives an object
     is written `@allocates` without being asked.
   - `a + b` is the left operand's method where it takes b's type, otherwise the right one's reflected method with a
-    still evaluated first, otherwise an error: as mypy chooses.
+    still evaluated first, otherwise an error that says what each takes: the rule of the program's own classes
+    (`Check.reflected_binop`), and as mypy chooses. So a class of the script's with an `__rmul__(self, v: Vec)` is
+    `v * m` for a host's `Vec` that knows nothing of it. A host's operator is taken to answer `NotImplemented` for a type
+    its C++ does not take, and its CPython twin must: `return Vec(...) if isinstance(other, Vec) else NotImplemented`.
   - `a += b` is `a = a + b`, on a name, a field, an item and a property with a setter (the getter, then b, then the
     setter, whose C++ field has the write barrier). An `iadd` in the class stops stubgen: `a += b` does not change
     an object other names hold.

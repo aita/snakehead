@@ -7,5 +7,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "motion.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::motion::main, argc, argv, &snk_module_, 194);
+    return snakehead::run_main(snk::motion::main, argc, argv, &snk_module_, 223);
 }

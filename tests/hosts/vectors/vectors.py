@@ -13,20 +13,22 @@ class Vec:
         self.x = x
         self.y = y
 
+    # (an operator answers NotImplemented for a type its C++ does not take, so that the other operand's
+    # class is asked)
     def __add__(self, other: Vec) -> Vec:
-        return Vec(self.x + other.x, self.y + other.y)
+        return Vec(self.x + other.x, self.y + other.y) if isinstance(other, Vec) else NotImplemented
 
     def __sub__(self, other: Vec) -> Vec:
-        return Vec(self.x - other.x, self.y - other.y)
+        return Vec(self.x - other.x, self.y - other.y) if isinstance(other, Vec) else NotImplemented
 
     def __mul__(self, other: float) -> Vec:
-        return Vec(self.x * other, self.y * other)
+        return Vec(self.x * other, self.y * other) if isinstance(other, (int, float)) else NotImplemented
 
     def __rmul__(self, other: float) -> Vec:
-        return Vec(self.x * other, self.y * other)
+        return self * other
 
     def __rsub__(self, other: float) -> Vec:
-        return Vec(other - self.x, other - self.y)
+        return Vec(other - self.x, other - self.y) if isinstance(other, (int, float)) else NotImplemented
 
     def __neg__(self) -> Vec:
         return Vec(-self.x, -self.y)

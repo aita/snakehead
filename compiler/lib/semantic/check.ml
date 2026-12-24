@@ -546,6 +546,8 @@ and reflected_binop fs loc op (a : expr) (b : expr) (cb : cls) =
     r
   | _ -> (
     match right () with
+    | Error _ when Dunders.host_special a.ty n <> None || Dunders.host_special b.ty rn <> None ->
+      host_operands_error loc op a.ty b.ty
     | Error e -> (match left with Some (Error e') when script -> raise e' | _ -> raise e)
     | Ok r ->
       (* CPython asks a's __op__ first: it must be one that declines *)
@@ -2323,21 +2325,15 @@ and tuple_of_operand loc target (x : expr) =
   | TTupleOf t, TTuple us when List.for_all (equal_ty t) us -> expect_ty loc ~target x
   | _ -> error loc "unsupported operand types %s and %s: a tuple[T, ...] combines with a tuple of Ts here" (ty_name target) (ty_name x.ty)
 
-(* Whether a op b is a call of the reflected method of b's class, a host's (as mypy chooses: the left
-   operand's method where it takes the right one, else the right one's) *)
-and reflects fs loc op (a : expr) (b : expr) =
-  match Option.bind (Dunders.binop op) (fun n -> List.assoc_opt n Dunders.host_reflected) with
-  | Some r when Dunders.host_special b.ty r <> None -> (
-    let takes (t : ty) name (x : expr) =
-      match (t, Dunders.find t name) with
-      | TClass c, Some ({ msig = { params = [ p ]; _ }; _ } as m) when not (implicit_meth m) ->
-        let target = member_ty c p.pty in
-        assignable ~target x.ty || (target = TFloat && x.ty = TInt)
-      | _, Some _ -> true
-      | _, None -> false in
-    ignore (fs, loc);
-    not (takes a.ty (Option.get (Dunders.binop op)) (unwiden b)))
-  | _ -> false
+(* No method takes `a op b` of a host's class: the operands, as mypy names them, and what the methods
+   CPython would ask take (two objects of one class: __op__ alone) *)
+and host_operands_error : 'a. A.loc -> A.binop -> ty -> ty -> 'a = fun loc op a b ->
+  let method_ t name other = match (t, Option.bind name (Dunders.find t)) with
+    | TClass c, Some { msig = { params = [ p ]; _ }; mname; _ } -> [ Printf.sprintf "%s.%s takes %s" c.cname mname (ty_name p.pty) ]
+    | TClass c, _ when c.chost <> None -> [ Printf.sprintf "%s has no %s" c.cname (Option.value name ~default:other) ]
+    | _ -> [] in
+  error loc "unsupported operand types %s and %s for %s: %s" (ty_name a) (ty_name b) (Dunders.op_text op)
+    (String.concat ", " (method_ a (Dunders.binop op) "operator" @ (if equal_ty a b then [] else method_ b (Dunders.reflected op) "operator")))
 
 and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
   if (of_dynamic_class a || of_dynamic_class b) && a.ty <> TAny && b.ty <> TAny && for_dynamic (fun () -> dyn_boxable [ a; b ]) then
@@ -2353,10 +2349,7 @@ and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
   let a = widen a and b = widen b in   (* an aug-assigned target is not widened yet *)
   match (a.ty, b.ty) with
   | _ when Cdata_check.is_cdata a.ty || Cdata_check.is_cdata b.ty -> Cdata_check.binop loc op a b
-  | _, TClass c when c.chost <> None && reflects fs loc op a b ->
-    (* a's class does not take b, and b's has the reflected method: b.__radd__(a), a evaluated first *)
-    dunder_of fs loc b c (List.assoc (Option.get (Dunders.binop op)) Dunders.host_reflected) [ (loc, unwiden a) ] ~order:[ 1; 0 ]
-  | _, TClass cb when (not direct) && cb.chost = None && has_reflected a b op -> reflected_binop fs loc op a b cb
+  | _, TClass cb when (not direct) && has_reflected a b op -> reflected_binop fs loc op a b cb
   | TVar n, TVar m when n = m && (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
     (* a constrained type parameter: the operator must give that type for each of its types *)
     let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> assert false in
@@ -2441,7 +2434,10 @@ and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
         mk (Operator (sym, c, m, a, b)) (member_ty c m.msig.ret) loc))
   | TClass c, _ when (match Dunders.binop op with Some n -> Dunders.find a.ty n <> None | None -> false) ->
     Dunders.check_reflected_first loc a.ty b.ty op;
-    dunder_of fs loc a c (Option.get (Dunders.binop op)) [ (loc, unwiden b) ] ~order:[ 0; 1 ]
+    let n = Option.get (Dunders.binop op) in
+    (try dunder_of fs loc a c n [ (loc, unwiden b) ] ~order:[ 0; 1 ]
+     with Syntax.Diag.Error _ when Dunders.host_special a.ty n <> None && not direct -> host_operands_error loc op a.ty b.ty)
+  | TClass c, _ when c.chost <> None -> host_operands_error loc op a.ty b.ty
   | TClass c, _ -> error loc "operators on %s objects are not supported yet (only on frozen value dataclasses, and those the class defines: %s)" c.cname
                      (Option.value (Dunders.binop op) ~default:"none")
   | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc

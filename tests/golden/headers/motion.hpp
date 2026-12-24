@@ -112,6 +112,29 @@ struct Loop : vectors::Track {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+// L90: class Matrix:
+// A class of the script's that a host's vector does not know: v * m asks its __rmul__.
+struct Matrix : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    double a{};
+    double d{};
+
+    // L93: def __init__(self, a: float, d: float) -> None:
+    SNK_SMALL void init_(double a, double d);
+
+    // L97: def __rmul__(self, v: Vec) -> Vec:
+    SNK_SMALL vectors::Vec* snk_u_ZuZurmul_Zu(vectors::Vec* v);
+
+    // L100: def __mul__(self, k: float) -> "Matrix":
+    SNK_SMALL Matrix* operator*(double k);
+
+    // L103: def __rtruediv__(self, v: Vec) -> Vec:
+    SNK_SMALL vectors::Vec* snk_u_ZuZurtruediv_Zu(vectors::Vec* v);
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
 // L10: def text(v: Vec) -> str:
 SNK_SMALL snakehead::str text(vectors::Vec* v);
 
@@ -131,22 +154,25 @@ void tracks();
 // Properties that may be None, both ways: a pointer, and a std::optional.
 void heading();
 
-// L90: def arithmetic() -> None:
+// L107: def mixed() -> None:
+void mixed();
+
+// L118: def arithmetic() -> None:
 void arithmetic();
 
-// L110: def in_place() -> None:
+// L138: def in_place() -> None:
 void in_place();
 
-// L133: def equality() -> None:
+// L161: def equality() -> None:
 void equality();
 
-// L150: def numbers() -> None:
+// L178: def numbers() -> None:
 void numbers();
 
-// L158: def unpacking() -> None:
+// L186: def unpacking() -> None:
 void unpacking();
 
-// L183: def main() -> None:
+// L211: def main() -> None:
 SNK_SMALL void main();
 
 }  // namespace snk::motion

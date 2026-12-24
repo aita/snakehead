@@ -87,6 +87,34 @@ def heading() -> None:
     print(body.goal is None, body.cap is None)
 
 
+class Matrix:
+    """A class of the script's that a host's vector does not know: v * m asks its __rmul__."""
+
+    def __init__(self, a: float, d: float) -> None:
+        self.a = a
+        self.d = d
+
+    def __rmul__(self, v: Vec) -> Vec:
+        return Vec(v.x * self.a, v.y * self.d)
+
+    def __mul__(self, k: float) -> "Matrix":
+        return Matrix(self.a * k, self.d * k)
+
+    def __rtruediv__(self, v: Vec) -> Vec:
+        return Vec(v.x / self.a, v.y / self.d)
+
+
+def mixed() -> None:
+    m = Matrix(2.0, 4.0)
+    v = Vec(1.0, 2.0)
+    print(text(v * m), text(v * (m * 0.5)), text(v / m), text(-v * m + v * 2.0), text(2.0 * (v * m)))
+    print(text(made(1.0) * Matrix(garbage(3), 1.0)), text(10.0 - v * m))
+    v *= m
+    v /= m * 2.0
+    print(text(v))
+    print(text(Probe("q") * m))
+
+
 def arithmetic() -> None:
     pos, stick = Vec(1.0, 2.0), Vec(0.5, -1.0)
     speed, dt = 100.0, 0.25
@@ -188,6 +216,7 @@ def main() -> None:
     unpacking()
     tracks()
     heading()
+    mixed()
 
 
 if __name__ == "__main__":
