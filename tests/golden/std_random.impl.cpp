@@ -64,10 +64,7 @@ void shared(snakehead::Int seed)
     static constexpr snakehead::Function fn_{"shared", "std_random.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, seed});
-    // L18: print(floats([random.random() for _ in range(5)]))
-    snakehead::list<double> snk_h_comp_18_17;
-    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(seed), snakehead::list<double>,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
@@ -83,19 +80,21 @@ void shared(snakehead::Int seed)
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::bytes,
               snakehead::list<double>, snakehead::str, snakehead::list<double>,
               snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_18_17);
+    snakehead::shadow::root<0>(snk_roots_, seed);
+    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, seed});
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    // L18: print(floats([random.random() for _ in range(5)]))
+    snakehead::list<double> snk_h_comp_18_17;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_17);
     for (std::int64_t snk_h_v_ZuZu18_17 = 0; snk_h_v_ZuZu18_17 < 5; snk_h_v_ZuZu18_17++) {
         snakehead::shadow::safe_point();
         snk_h_comp_18_17.append(snakehead::random::random());
     }
     snakehead::str floats_1 = ::snk::std_random::floats(snk_h_comp_18_17);
-    snakehead::shadow::root<1>(snk_roots_, floats_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::print(floats_1);
-    snakehead::shadow::root<1>(snk_roots_, floats_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(18);
+    snakehead::print(floats_1);
     snakehead::shadow::safe_point();
     // L19: print([random.getrandbits(k) for k in [0, 1, 7, 31, 32, 33, 64, 65, 200]])
     snakehead::list<snakehead::Int> snk_h_comp_19_10;
@@ -515,14 +514,15 @@ void binomial(snakehead::Int seed)
     static constexpr snakehead::Function fn_{"binomial", "std_random.py", 43};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, seed});
-    // L45: print([random.binomialvariate(n, p) for n, p in [(1, 0.5), (10, 0.3), (10, 0.9), (1000, 0.4), (100, 0.0),
-    //                                                       (100, 1.0), (10**6, 0.5)] for _ in range(4)])
-    snakehead::list<snakehead::Int> snk_h_comp_45_10;
     SNK_ROOTS(depth_.context(), decltype(seed), snakehead::list<snakehead::Int>,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, ::snk::random::Random*,
               snakehead::Int, ::snk::random::Random*);
     snakehead::shadow::root<0>(snk_roots_, seed);
+    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, seed});
+    snakehead::shadow::safe_point();
+    // L45: print([random.binomialvariate(n, p) for n, p in [(1, 0.5), (10, 0.3), (10, 0.9), (1000, 0.4), (100, 0.0),
+    //                                                       (100, 1.0), (10**6, 0.5)] for _ in range(4)])
+    snakehead::list<snakehead::Int> snk_h_comp_45_10;
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_45_10);
     {
         auto&& snk_held_6 = snakehead::list<std::pair<snakehead::Int, double>>{std::pair<snakehead::Int,
@@ -766,8 +766,9 @@ void errors()
     static constexpr snakehead::Function fn_{"errors", "std_random.py", 72};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
+    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+    snakehead::shadow::safe_point();
     for (std::int64_t case_ = 0; case_ < 8; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(74);

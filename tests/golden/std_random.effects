@@ -24,7 +24,7 @@ $init: may raise ValueError; noalloc
 [../../stdlib/time.py]
 time_ns: noraise; noalloc
 [../../stdlib/random.py]
-_seed: noraise; noalloc
+_seed: noraise; may allocate: line 73 makes big ints of a seed past the small ints
 random: noraise; noalloc
 _word: noraise; may allocate: line 83 makes an int that has no range (`def _word() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Random.__init__: may raise IndexError; may allocate: line 90 allocates a list
@@ -58,10 +58,10 @@ Random.paretovariate: may raise IndexError, OverflowError, ZeroDivisionError; ma
 Random.weibullvariate: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate: line 445 calls Random.random, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 143)
 Random.binomialvariate: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 468 calls Random.random, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 143)
 _Shared._start: noraise; noalloc
-_Shared.seed: noraise; noalloc
+_Shared.seed: noraise; may allocate: line 536 makes big ints of a seed past the small ints
 _Shared._next: noraise; may allocate: line 540 makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _Shared.random: noraise; noalloc
-seed: noraise; noalloc
+seed: noraise; may allocate: line 550 calls _Shared.seed, which makes big ints of a seed past the small ints (line 536)
 getrandbits: may raise ValueError, IndexError; may allocate: line 555 calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 143)
 randbytes: may raise ValueError, IndexError; may allocate: line 560 calls Random.randbytes, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 182)
 randrange: may raise TypeError, ValueError, IndexError, ZeroDivisionError; may allocate: line 565 calls Random.randrange, which calls Random._randbelow, which calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 143)
@@ -86,9 +86,9 @@ $init: may raise ValueError, IndexError; may allocate: line 545 allocates a _Sha
 [std_random.py]
 Card.__init__: noraise; noalloc
 floats: noraise; may allocate: line 13 allocates a list
-shared: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError; may allocate: line 18 allocates a list
-binomial: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 45 allocates a list
+shared: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError; may allocate: line 17 calls seed, which calls _Shared.seed, which makes big ints of a seed past the small ints (line 536)
+binomial: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 44 calls seed, which calls _Shared.seed, which makes big ints of a seed past the small ints (line 536)
 own: may raise IndexError, OverflowError, ValueError, TypeError, ZeroDivisionError; may allocate: line 55 allocates a Random object (its field _gauss_next is a float | None)
-errors: may raise TypeError, IndexError, ZeroDivisionError, OverflowError, KeyError, ValueError; may allocate: line 77 calls randrange, which calls Random.randrange, which calls Random._randbelow, which calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 143)
+errors: may raise TypeError, IndexError, ZeroDivisionError, OverflowError, KeyError, ValueError; may allocate: line 73 calls seed, which calls _Shared.seed, which makes big ints of a seed past the small ints (line 536)
 $init: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError, KeyError; may allocate: line 3 calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 545)
 $start: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError, KeyError; may allocate: line 3 calls $init, which calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 545)

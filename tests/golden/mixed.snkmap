@@ -435,20 +435,20 @@ file random.impl.cpp ../../stdlib/random.py
 1423 526 return k
 1450 532 def _start(self, x: int | None) -> None:
 1453 535 def seed(self, a: int | None = None) -> None:
-1455 536 _seed(_time.time_ns() if a is None else a)
-1456 537 self._gauss_next = None
-1460 539 def _next(self) -> int:
-1462 540 return _word()
-1466 542 def random(self) -> float:
-1468 543 return random()
-1490 73 def _seed(n: int, /) -> None: ...
-1501 77 def random() -> float:
-1511 83 def _word() -> int: ...
-1522 548 def seed(a: int | None = None) -> None:
-1524 550 _inst.seed(a)
-1528 56 import math as _math
-1534 545 _inst: _Shared = _Shared()
-1543 56 import math as _math
+1457 536 _seed(_time.time_ns() if a is None else a)
+1459 537 self._gauss_next = None
+1463 539 def _next(self) -> int:
+1465 540 return _word()
+1469 542 def random(self) -> float:
+1471 543 return random()
+1493 73 def _seed(n: int, /) -> None: ...
+1504 77 def random() -> float:
+1514 83 def _word() -> int: ...
+1525 548 def seed(a: int | None = None) -> None:
+1527 550 _inst.seed(a)
+1531 56 import math as _math
+1537 545 _inst: _Shared = _Shared()
+1546 56 import math as _math
 file mixed.cppm mixed.py
 0 107 main()
 28 14 class Item:

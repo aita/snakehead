@@ -69,7 +69,7 @@ _BPF: Final = 53  # Number of bits in a float
 _RECIP_BPF: Final = 1.0 / 9007199254740992.0  # 2 ** -_BPF
 
 
-@cpp("snakehead::random::seed", raises=False)
+@cpp("snakehead::random::seed", raises=False, allocates="makes big ints of a seed past the small ints")
 def _seed(n: int, /) -> None: ...
 
 

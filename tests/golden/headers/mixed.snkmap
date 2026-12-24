@@ -435,20 +435,20 @@ file random.cpp ../../stdlib/random.py
 1414 526 return k
 1441 532 def _start(self, x: int | None) -> None:
 1444 535 def seed(self, a: int | None = None) -> None:
-1446 536 _seed(_time.time_ns() if a is None else a)
-1447 537 self._gauss_next = None
-1451 539 def _next(self) -> int:
-1453 540 return _word()
-1457 542 def random(self) -> float:
-1459 543 return random()
-1481 73 def _seed(n: int, /) -> None: ...
-1492 77 def random() -> float:
-1502 83 def _word() -> int: ...
-1513 548 def seed(a: int | None = None) -> None:
-1515 550 _inst.seed(a)
-1519 56 import math as _math
-1525 545 _inst: _Shared = _Shared()
-1534 56 import math as _math
+1448 536 _seed(_time.time_ns() if a is None else a)
+1450 537 self._gauss_next = None
+1454 539 def _next(self) -> int:
+1456 540 return _word()
+1460 542 def random(self) -> float:
+1462 543 return random()
+1484 73 def _seed(n: int, /) -> None: ...
+1495 77 def random() -> float:
+1505 83 def _word() -> int: ...
+1516 548 def seed(a: int | None = None) -> None:
+1518 550 _inst.seed(a)
+1522 56 import math as _math
+1528 545 _inst: _Shared = _Shared()
+1537 56 import math as _math
 file mixed.hpp mixed.py
 0 107 main()
 27 14 class Item:
