@@ -605,7 +605,7 @@ void main()
         // L153: [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
         ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                     ::snk::threading::_call2<snakehead::Int,
-                                                                    snakehead::list<snakehead::str>>(::snk::threads_reads::read, snk_h_v_i_153_9 + 1, snk_h_v_bad_153_9),
+                                                                    snakehead::list<snakehead::str>>(::snk::threads_reads::read, snakehead::small(snk_h_v_i_153_9.value() + 1), snk_h_v_bad_153_9),
                                                                     std::variant<snakehead::str,
                                                                     std::monostate>{std::in_place_index<1>},
                                                                     "read");

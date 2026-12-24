@@ -761,7 +761,7 @@ void main()
               std::pair<snakehead::Int, snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::dict<snakehead::Int, snakehead::str>, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::print(x,
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
@@ -917,60 +917,53 @@ void main()
                      2,
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, -4, {153391690u, 675467544u, 428509952u, 115u}}; return snakehead::bigint::constant_int(k); }()));
     snakehead::shadow::safe_point();
-    snakehead::Int n = snakehead::Int::from_i128(snakehead::i128(snakehead::len(keep).value()) * 10);
-    snakehead::shadow::root<14>(snk_roots_, n);
+    std::int64_t n = snakehead::len(keep).value() * 10;
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::safe_point();
     // L126: print(math.factorial(n), math.comb(4 * n, n), math.gcd(3**n * 2**70, 6**n), math.lcm(3**n, 2**n), math.isqrt(3**n))
-    snakehead::Int factorial_4 = ::snk::math::factorial(n);
-    snakehead::shadow::root<15>(snk_roots_, factorial_4);
+    snakehead::Int factorial_4 = ::snk::math::factorial(snakehead::small(n));
+    snakehead::shadow::root<14>(snk_roots_, factorial_4);
     SNK_CHECK(126);
-    snakehead::Int comb_1 = ::snk::math::comb(4 * n, n);
-    snakehead::shadow::root<16>(snk_roots_, comb_1);
+    snakehead::Int comb_1 = ::snk::math::comb(snakehead::small(4 * n), snakehead::small(n));
+    snakehead::shadow::root<15>(snk_roots_, comb_1);
     SNK_CHECK(126);
     snakehead::Int ipow_1{};
-    snakehead::shadow::root<17>(snk_roots_, ipow_1);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(3), n, ipow_1), 126);
-    snakehead::shadow::root<17>(snk_roots_, ipow_1);
-    snakehead::shadow::root<14>(snk_roots_, n);
+    snakehead::shadow::root<16>(snk_roots_, ipow_1);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(3), snakehead::small(n), ipow_1), 126);
+    snakehead::shadow::root<16>(snk_roots_, ipow_1);
     snakehead::shadow::safe_point();
     snakehead::Int ipow_2{};
-    snakehead::shadow::root<18>(snk_roots_, ipow_2);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(6), n, ipow_2), 126);
-    snakehead::shadow::root<18>(snk_roots_, ipow_2);
-    snakehead::shadow::root<14>(snk_roots_, n);
+    snakehead::shadow::root<17>(snk_roots_, ipow_2);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(6), snakehead::small(n), ipow_2), 126);
+    snakehead::shadow::root<17>(snk_roots_, ipow_2);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{snakehead::own::mul<1>(ipow_1, ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())),
                                                                                   ipow_2});
-    snakehead::shadow::root<19>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<18>(snk_roots_, snk_u_1);
     snakehead::Int ipow_3{};
-    snakehead::shadow::root<20>(snk_roots_, ipow_3);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(3), n, ipow_3), 126);
-    snakehead::shadow::root<20>(snk_roots_, ipow_3);
-    snakehead::shadow::root<14>(snk_roots_, n);
+    snakehead::shadow::root<19>(snk_roots_, ipow_3);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(3), snakehead::small(n), ipow_3), 126);
+    snakehead::shadow::root<19>(snk_roots_, ipow_3);
     snakehead::shadow::safe_point();
     snakehead::Int ipow_4{};
-    snakehead::shadow::root<21>(snk_roots_, ipow_4);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), n, ipow_4), 126);
-    snakehead::shadow::root<21>(snk_roots_, ipow_4);
-    snakehead::shadow::root<14>(snk_roots_, n);
+    snakehead::shadow::root<20>(snk_roots_, ipow_4);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), snakehead::small(n), ipow_4), 126);
+    snakehead::shadow::root<20>(snk_roots_, ipow_4);
     snakehead::shadow::safe_point();
     snakehead::Int lcm_1 = ::snk::math::lcm(snakehead::tuple_of<snakehead::Int>{ipow_3, ipow_4});
-    snakehead::shadow::root<22>(snk_roots_, lcm_1);
+    snakehead::shadow::root<21>(snk_roots_, lcm_1);
     SNK_CHECK(126);
     snakehead::Int ipow_5{};
-    snakehead::shadow::root<23>(snk_roots_, ipow_5);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(3), n, ipow_5), 126);
-    snakehead::shadow::root<23>(snk_roots_, ipow_5);
-    snakehead::shadow::root<14>(snk_roots_, n);
+    snakehead::shadow::root<22>(snk_roots_, ipow_5);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(3), snakehead::small(n), ipow_5), 126);
+    snakehead::shadow::root<22>(snk_roots_, ipow_5);
     snakehead::shadow::safe_point();
     snakehead::Int isqrt_1 = ::snk::math::isqrt(ipow_5);
     SNK_CHECK(126);
     snakehead::print(factorial_4, comb_1, snk_u_1, lcm_1, isqrt_1);
-    snakehead::shadow::root<16>(snk_roots_, comb_1);
-    snakehead::shadow::root<15>(snk_roots_, factorial_4);
-    snakehead::shadow::root<22>(snk_roots_, lcm_1);
-    snakehead::shadow::root<19>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<15>(snk_roots_, comb_1);
+    snakehead::shadow::root<14>(snk_roots_, factorial_4);
+    snakehead::shadow::root<21>(snk_roots_, lcm_1);
+    snakehead::shadow::root<18>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     ::snk::int_big::ranges();
     SNK_CHECK(127);

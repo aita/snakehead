@@ -48,6 +48,7 @@ from hir import (
     NotNone,
     StrLit,
     TAny,
+    TArray,
     TBool,
     TByteArray,
     TBytes,
@@ -1075,6 +1076,13 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
             ra = expr(g, code, s)
             rb = expr(g, code, n)
             code.abc(STRMUL, d, ra, rb)
+        case TArray() if op == "add":
+            vm_dyn.bytes_native(g, code, line, "arr.add", [a, b], [0, 1], d)
+        case TArray() if op == "mult":
+            if is_int(a.ty):
+                vm_dyn.bytes_native(g, code, line, "arr.mul", [b, a], [1, 0], d)
+            else:
+                vm_dyn.bytes_native(g, code, line, "arr.mul", [a, b], [0, 1], d)
         case TBytes() | TByteArray() if op == "add":
             vm_dyn.bytes_native(g, code, line, "b.add", [a, b], [0, 1], d)
         case TBytes() | TByteArray() if op == "mult":
@@ -1203,6 +1211,14 @@ def compare(g: Gen, code: Code, line: int, op: str, a: Expr, b: Expr, d: int) ->
             native(g, code, base, 2, "b.cmp")
             code.abx(LOADI, base + 1, BIAS)
             code.abc(EQI + c, d, base, base + 1)
+        case TArray():
+            # by the first items that differ, a nan's order false whatever the operator; equal to itself
+            # no more than its items are
+            base = code.temps(2, line)
+            code.abc(MOV, base, ra, 0)
+            code.abc(MOV, base + 1, rb, 0)
+            native(g, code, base, 2, "arr." + ("eq", "ne", "lt", "le", "gt", "ge")[c])
+            code.abc(MOV, d, base, 0)
         case TList() | TTupleOf() | TTuple() if c >= 2:
             # in order item by item, then by length (ORD's word: 1 <, 2 <=, 3 >, 4 >= in its top bits)
             code.abc(ORD, d, ra, rb)
@@ -1278,8 +1294,8 @@ def index(g: Gen, code: Code, line: int, a: Expr, i: Expr, d: int) -> None:
         into(g, code, vm_dyn.dyn_to(vm_dyn.key_value(a.ty)[1], line, item), d)
         return
     match base_ty(a.ty):
-        case TBytes() | TByteArray():
-            vm_dyn.bytes_native(g, code, line, "b.get", [a, i], [0, 1], d)
+        case TBytes() | TByteArray() | TArray():
+            vm_dyn.bytes_native(g, code, line, vm_dyn.raw_native(a.ty, "get"), [a, i], [0, 1], d)
         case TList(e):
             ra = expr(g, code, a)
             ri = expr(g, code, i)

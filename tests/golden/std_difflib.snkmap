@@ -5,20 +5,20 @@ file difflib.cppm ../../stdlib/difflib.py
 345 764 class Differ:
 392 1777 def expand_tabs(line):
 412 1700 class HtmlDiff:
-469 589 def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
-571 1136 def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
-710 1221 def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
-879 1418 def _line_iterator(diff_lines_iterator):
-996 1504 def _line_pair_iterator(line_iterator):
-1048 1531 def _mdiff(fromlines, tolines, context=None, linejunk=None,
-1139 2053 def restore(delta: Any, which: int) -> Iterator[str]:
-1185 914 def _dump(self, tag, x, lo, hi):
-1227 919 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
-1284 1025 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
-1344 1037 def _qformat(self, aline, bline, atags, btags):
-1384 933 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
-1551 873 def compare(self, a: Any, b: Any) -> Iterator[str]:
-1625 1845 def _line_wrapper(self,diffs):
+470 589 def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
+572 1136 def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
+711 1221 def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
+880 1418 def _line_iterator(diff_lines_iterator):
+997 1504 def _line_pair_iterator(line_iterator):
+1049 1531 def _mdiff(fromlines, tolines, context=None, linejunk=None,
+1140 2053 def restore(delta: Any, which: int) -> Iterator[str]:
+1186 914 def _dump(self, tag, x, lo, hi):
+1228 919 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
+1285 1025 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
+1345 1037 def _qformat(self, aline, bline, atags, btags):
+1385 933 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
+1552 873 def compare(self, a: Any, b: Any) -> Iterator[str]:
+1626 1845 def _line_wrapper(self,diffs):
 file difflib.impl.cpp ../../stdlib/difflib.py
 g 59
 65 53 def __init__(self, a: int, b: int, size: int) -> None:
@@ -837,16 +837,17 @@ l 12756 12772
 13579 1696 raise LookupError(f"unknown encoding: {charset}")
 13588 1697 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
 13652 0 
-13664 1621 _file_template = """
-13665 1641 _styles = """
-13666 1659 _table_template = """
-13667 1669 _legend = """
-13668 1716 _file_template = _file_template
-13669 1717 _styles = _styles
-13670 1718 _table_template = _table_template
-13671 1719 _legend = _legend
-13672 1720 _default_prefix = 0
-13676 0 
+13664 1320 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+13666 1621 _file_template = """
+13667 1641 _styles = """
+13668 1659 _table_template = """
+13669 1669 _legend = """
+13670 1716 _file_template = _file_template
+13671 1717 _styles = _styles
+13672 1718 _table_template = _table_template
+13673 1719 _legend = _legend
+13674 1720 _default_prefix = 0
+13678 0 
 file std_difflib.cppm std_difflib.py
 0 30 main()
 file std_difflib.impl.cpp std_difflib.py
@@ -864,24 +865,24 @@ file std_difflib.impl.cpp std_difflib.py
 109 17 a = "one\ntwo\nthree\n".splitlines(keepends=True)
 112 18 b = "ore\ntree\nemu\n".splitlines(keepends=True)
 116 19 delta: list[str] = list(difflib.ndiff(a, b))
-l 140 149
-l 150 154
-158 20 print("".join(delta), end="")
-162 21 print("".join(difflib.restore(delta, 1)), end="")
-l 174 184
-l 185 189
-198 22 for line in difflib.unified_diff(a, b, "before", "after", n=1):
-222 23 print(line, end="")
-l 216 227
-l 228 232
-233 22 for line in difflib.unified_diff(a, b, "before", "after", n=1):
-235 24 print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
-l 258 268
-l 269 273
-279 25 print(difflib.HtmlDiff(wrapcolumn=20).make_table(a, b, "x", "y", context=True, numlines=1))
-330 26 print(len(difflib.HtmlDiff().make_file(["é\n"], ["e\n"], charset="us-ascii")))
-f 24 341 7 main
-344 4 import difflib
-f 345 350 1 <module>
-367 7 def main() -> None:
-372 30 main()
+l 135 144
+l 145 149
+153 20 print("".join(delta), end="")
+157 21 print("".join(difflib.restore(delta, 1)), end="")
+l 169 179
+l 180 184
+193 22 for line in difflib.unified_diff(a, b, "before", "after", n=1):
+217 23 print(line, end="")
+l 211 222
+l 223 227
+228 22 for line in difflib.unified_diff(a, b, "before", "after", n=1):
+230 24 print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
+l 253 263
+l 264 268
+274 25 print(difflib.HtmlDiff(wrapcolumn=20).make_table(a, b, "x", "y", context=True, numlines=1))
+323 26 print(len(difflib.HtmlDiff().make_file(["é\n"], ["e\n"], charset="us-ascii")))
+f 24 334 7 main
+337 4 import difflib
+f 338 344 1 <module>
+361 7 def main() -> None:
+366 30 main()

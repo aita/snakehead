@@ -162,7 +162,7 @@ void main()
             // L18: {(k := v): k + 1 for v in range(3)}, k)
             k = snakehead::small(snk_h_v_v_18_10);
             snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-            snk_h_comp_18_10.set(k, k + 1);
+            snk_h_comp_18_10.set(k, k.value() + 1);
         }
     }
     snakehead::print(snk_h_comp_18_10, k);

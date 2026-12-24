@@ -105,7 +105,8 @@ snakehead::Int mix(snakehead::Int h, snakehead::str r)
     snakehead::list<snakehead::Int> snk_h_comp_20_25;
     std::int64_t snk_h_count20_55_20_25 = 0;
     SNK_ROOTS(depth_.context(), decltype(h), decltype(r), snakehead::list<snakehead::Int>,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, r);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_20_25);
@@ -124,8 +125,9 @@ snakehead::Int mix(snakehead::Int h, snakehead::str r)
             snk_h_count20_55_20_25 += 1;
             // L20: [ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
             snakehead::Int tmp_1 = snakehead::ord(snk_h_v_c_20_25);
+            snakehead::shadow::root<6>(snk_roots_, tmp_1);
             SNK_CHECK(20);
-            snk_h_comp_20_25.append(snakehead::own::mul<2>(tmp_1, snk_h_v_j_20_25 + 1));
+            snk_h_comp_20_25.append(snakehead::Int::from_i128(snakehead::i128(tmp_1.value()) * (snk_h_v_j_20_25.value() + 1)));
         }
     }
     return snakehead::small(static_cast<std::int64_t>(h.low_bits() * 31ULL + snakehead::list_sum(snk_h_comp_20_25).low_bits() & 4294967295ULL));

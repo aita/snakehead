@@ -1,0 +1,26 @@
+snakehead-interface 1
+module json._encode (../../../stdlib/json/_encode.py)
+imports 
+class _Other(Exception): heap
+def _escape(c: int) -> str: may raise IndexError; may allocate
+def _plain(s: str) -> bool: noalloc
+def _plain_ascii(s: str) -> bool: noalloc
+def encode_basestring(s: str) -> str: may raise TypeError, IndexError; may allocate
+def encode_basestring_ascii(s: str) -> str: may raise TypeError, IndexError; may allocate
+def float_text(o: float, allow_nan: bool) -> str: may raise ValueError; may allocate
+class PlainEncoder: heap
+  field ensure_ascii: bool
+  field allow_nan: bool
+  field sort_keys: bool
+  field indent: str | None
+  field item_separator: str
+  field key_separator: str
+  field out: list[str]
+  def __init__(ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None, item_separator: str, key_separator: str) -> None: may allocate; escapes ensure_ascii, allow_nan, sort_keys, indent, item_separator, key_separator
+  def encode(o: Any) -> str | None: may raise TypeError, AttributeError, IndexError, ValueError, MemoryError, OverflowError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError; may allocate; escapes o
+  def string(s: str) -> None: may raise TypeError, IndexError; may allocate; escapes s
+  def value(o: Any, level: int) -> None: may raise TypeError, AttributeError, IndexError, ValueError, json._encode._Other, MemoryError, OverflowError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError; may allocate; escapes o
+  def array(items: list[Any], level: int) -> None: may raise json._encode._Other, MemoryError, OverflowError, TypeError, AttributeError, IndexError, ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError; may allocate
+  def object(items: dict[str, Any], level: int) -> None: may raise json._encode._Other, MemoryError, OverflowError, KeyError, KeyboardInterrupt, RuntimeError, TypeError, IndexError, AttributeError, ValueError, RecursionError; may allocate
+def $init() -> None: noalloc
+cpp-interface 8f3f0a8ad7a49c0b356f53ee382a36ad

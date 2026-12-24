@@ -612,7 +612,7 @@ void main()
             auto& [snk_h_v_i_90_8, snk_h_v_v_90_8] = snk_held_4;
             snk_h_count90_32_90_8 += 1;
             if (snk_h_v_v_90_8 == 2) {
-                snk_h_comp_90_8.append(snk_h_v_i_90_8 + snk_h_v_v_90_8);
+                snk_h_comp_90_8.append(snakehead::small(snk_h_v_i_90_8.value() + snk_h_v_v_90_8.value()));
                 break;
             }
         }

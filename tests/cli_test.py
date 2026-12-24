@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import signal
 import subprocess
@@ -299,6 +300,77 @@ def interrupted_sleep(snakehead: Path) -> int:
     return 0
 
 
+STATIC_CXX = """import threading
+from collections import deque
+
+
+def work(out: list[str], n: int) -> None:
+    out.append(f"{n:>5}|{n / 7:.3f}")
+
+
+def main() -> None:
+    out: list[str] = []
+    ts = [threading.Thread(target=work, args=(out, k)) for k in range(3)]
+    for t in ts:
+        t.start()
+        t.join()
+    print(sorted(out), deque([2**70]))
+    try:
+        print(out[3])
+    except IndexError as e:
+        print(e)
+
+
+main()
+"""
+
+
+def static_cxx(snakehead: Path) -> int:
+    """--static-cxx and build(static_cxx=True): a program that needs no libstdc++.so (Linux),
+    refused on macOS, which has no static C++ standard library."""
+    if sys.platform == "win32":
+        return 0
+    want = "['    0|0.000', '    1|0.143', '    2|0.286'] deque([1180591620717411303424])\nlist index out of range\n"
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "alone.py").write_text(STATIC_CXX, encoding="utf-8")
+        # a system that says it is macOS
+        (t / "bin").mkdir()
+        uname = t / "bin" / "uname"
+        uname.write_text("#!/bin/sh\necho Darwin\n", encoding="utf-8")
+        uname.chmod(0o755)
+        if shutil.which("clang++"):
+            r = subprocess.run([str(snakehead), "build", "alone.py", "--static-cxx", "-o", str(t / "mac")], capture_output=True, text=True, cwd=t,
+                               stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=f"{t / 'bin'}{os.pathsep}{os.environ['PATH']}"))
+            if r.returncode == 0 or "macOS has no static C++ standard library to link" not in r.stderr:
+                print(f"FAIL --static-cxx on macOS: exit {r.returncode}, {r.stderr!r}")
+                failed += 1
+        if not sys.platform.startswith("linux") or not shutil.which("ldd"):
+            return failed
+        for cc, driver in (("clang", "clang++"), ("gcc", "g++")):
+            if not shutil.which(driver):
+                continue
+            # as the option, without it, and as the project's: the link's key tells them apart
+            for how, static in (("option", True), ("none", False), ("project", True)):
+                project = t / "snakehead.build"
+                project.write_text("build(static_cxx=True)\n" if how == "project" else "build()\n", encoding="utf-8")
+                r = subprocess.run([str(snakehead), "build", "alone.py", "--cc", cc, "-o", str(t / "out"), *(["--static-cxx"] if how == "option" else [])],
+                                   capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+                if r.returncode != 0:
+                    print(f"FAIL --static-cxx, {cc}, {how}: {r.stderr}")
+                    failed += 1
+                    continue
+                exe = str(t / r.stdout.split("\n")[-2])
+                needs = subprocess.run(["ldd", exe], capture_output=True, text=True).stdout
+                ran = subprocess.run([exe], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                shared = any(lib in needs for lib in ("libstdc++", "libc++", "libgcc_s"))
+                if shared == static or "libc.so" not in needs or (ran.returncode, ran.stdout, ran.stderr) != (0, want, ""):
+                    print(f"FAIL --static-cxx, {cc}, {how}: needs\n{needs}exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
+                    failed += 1
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -319,6 +391,7 @@ def main() -> int:
     failed += dynamic_option(args.snakehead)
     failed += interrupted_at_exit(args.snakehead)
     failed += interrupted_sleep(args.snakehead)
+    failed += static_cxx(args.snakehead)
     return 1 if failed else 0
 
 

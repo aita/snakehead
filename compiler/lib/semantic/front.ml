@@ -102,7 +102,7 @@ type unit_ = {
 }
 
 (* Modules Snakehead knows itself, and the first parts of their names. *)
-let builtin_modules = [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
+let builtin_modules = [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "array"; "snakehead" ]
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
                stubs : Project.stubspec list; dynamic : Project.dynamic;
@@ -147,7 +147,21 @@ let candidates st pyname = candidates_in (search_path st) pyname
    whether the program or a standard module imports it; it is ignored, as CPython ignores it.
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
-let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc" ]
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap" ]
+
+(* The names of the snakehead module that are a standard module's, written in Python: importing them imports
+   that module (rewritten where imports are read). *)
+let heap_names = [ "HeapInfo"; "heap_info"; "collect_for" ]
+let rec heap_imports (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.ImportFrom (Some "snakehead", names, 0) ->
+        let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname heap_names) names in
+        (if rest <> [] || ours = [] then [ { s with s = A.ImportFrom (Some "snakehead", rest, 0) } ] else [])
+        @ (if ours = [] then [] else [ { s with s = A.ImportFrom (Some "_snakehead_heap", ours, 0) } ])
+      | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = heap_imports f.body } } ]
+      | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = heap_imports c.cbody } } ]
+      | _ -> [ Syntax.Ast_walk.map_blocks heap_imports s ]) body
 
 (* Those that Snakehead does not provide, built in or frozen in every CPython 3.14: `import gc`
    is never the program's gc.py there, so importing one here is an error (require). *)
@@ -156,6 +170,29 @@ let cpythons_own =
     "runpy"; "site"; "stat"; "zipimport"; "_abc"; "_ast"; "_codecs"; "_collections"; "_collections_abc"; "_functools"; "_imp"; "_io"; "_locale";
     "_operator"; "_signal"; "_sitebuiltins"; "_sre"; "_stat"; "_string"; "_symtable"; "_thread"; "_tokenize"; "_tracemalloc"; "_types";
     "_typing"; "_warnings"; "_weakref" ]
+
+(* CPython 3.14's standard modules (sys.stdlib_module_names, without the private ones): an import
+   of one that Snakehead does not have is an error, not CPython's ImportError. *)
+let cpythons_modules =
+  [ "abc"; "annotationlib"; "argparse"; "array"; "ast"; "asyncio"; "atexit"; "base64"; "bdb"; "binascii"; "bisect";
+    "builtins"; "bz2"; "cProfile"; "calendar"; "cmath"; "cmd"; "code"; "codecs"; "codeop"; "collections"; "colorsys";
+    "compileall"; "compression"; "concurrent"; "configparser"; "contextlib"; "contextvars"; "copy"; "copyreg"; "csv";
+    "ctypes"; "curses"; "dataclasses"; "datetime"; "dbm"; "decimal"; "difflib"; "dis"; "doctest"; "email";
+    "encodings"; "ensurepip"; "enum"; "errno"; "faulthandler"; "fcntl"; "filecmp"; "fileinput"; "fnmatch";
+    "fractions"; "ftplib"; "functools"; "gc"; "genericpath"; "getopt"; "getpass"; "gettext"; "glob"; "graphlib";
+    "grp"; "gzip"; "hashlib"; "heapq"; "hmac"; "html"; "http"; "imaplib"; "importlib"; "inspect"; "io"; "ipaddress";
+    "itertools"; "json"; "keyword"; "linecache"; "locale"; "logging"; "lzma"; "mailbox"; "marshal"; "math";
+    "mimetypes"; "mmap"; "modulefinder"; "msvcrt"; "multiprocessing"; "netrc"; "nt"; "ntpath"; "nturl2path";
+    "numbers"; "opcode"; "operator"; "optparse"; "os"; "pathlib"; "pdb"; "pickle"; "pickletools"; "pkgutil";
+    "platform"; "plistlib"; "poplib"; "posix"; "posixpath"; "pprint"; "profile"; "pstats"; "pty"; "pwd"; "py_compile";
+    "pyclbr"; "pydoc"; "pydoc_data"; "pyexpat"; "queue"; "quopri"; "random"; "re"; "readline"; "reprlib"; "resource";
+    "rlcompleter"; "runpy"; "sched"; "secrets"; "select"; "selectors"; "shelve"; "shlex"; "shutil"; "signal"; "site";
+    "smtplib"; "socket"; "socketserver"; "sqlite3"; "sre_compile"; "sre_constants"; "sre_parse"; "ssl"; "stat";
+    "statistics"; "string"; "stringprep"; "struct"; "subprocess"; "symtable"; "sys"; "sysconfig"; "syslog";
+    "tabnanny"; "tarfile"; "tempfile"; "termios"; "textwrap"; "threading"; "time"; "timeit"; "tkinter"; "token";
+    "tokenize"; "tomllib"; "trace"; "traceback"; "tracemalloc"; "tty"; "turtle"; "types"; "typing"; "unicodedata";
+    "unittest"; "urllib"; "uuid"; "venv"; "warnings"; "wave"; "weakref"; "webbrowser"; "winreg"; "winsound";
+    "wsgiref"; "xml"; "xmlrpc"; "zipapp"; "zipfile"; "zipimport"; "zlib"; "zoneinfo" ]
 
 (* The file of module [pyname] in the first of [dirs] that has it, a package's __init__.py
    before a module of the same name, as CPython. *)
@@ -223,6 +260,10 @@ let new_unit ~pyname ~cname ~path ~display ~rel ~package ast =
    module's and the imported module's Python names, the importing file and the import's
    place. Build.cycle_error names the first of a cycle's. *)
 let closing : (string * string * string * A.loc) list ref = ref []
+
+(* The imports in a try whose except clause was taken (decided_imports): the file, the place, the
+   module. Lifetime: one program. *)
+let not_there : (string * A.loc * string) list ref = ref []
 
 (* A name of [v] that does not resolve: deferred while [v] may be incomplete (Defer). *)
 let miss st (v : unit_) = if (not st.strict) && Hashtbl.mem st.provisional v.pyname then raise Defer
@@ -546,6 +587,63 @@ and load ?again st (u : unit_) =
   std_importer := Stdmods.in_dir u.path;
   Fun.protect ~finally:(fun () -> std_importer := saved) (fun () -> load_unit ?again st u)
 
+(* The module's top with its `try: import m ... except ImportError: ...` decided: a module is there
+   or not when the program is compiled. Where all are, the imports (and the else clause) stand at
+   the top; where one is not, the imports before it and the clause that catches the error. *)
+and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
+  let is_import (s : A.stmt) = match s.s with A.Import _ | A.ImportFrom _ -> true | _ -> false in
+  let there loc n =
+    let first = List.hd (String.split_on_char '.' n) in
+    let it = is_builtin st n || find_file st n <> None || is_namespace st n in
+    if (not it) && List.mem first cpythons_modules then
+      error loc "import %s in a try: CPython has this module and Snakehead does not, so the except clause would run here and not there; not supported" n;
+    it in
+  (* the name of the first module of an import that is not there *)
+  let absent_of (s : A.stmt) = match s.s with
+    | A.Import names -> Option.map (fun (a : A.alias) -> a.aname) (List.find_opt (fun (a : A.alias) -> not (there a.alias_loc a.aname)) names)
+    | A.ImportFrom (name, _, level) -> let n = from_module u s name level in if there s.sloc n then None else Some n
+    | _ -> None in
+  let missing s = absent_of s <> None in
+  let absent s = Option.value (absent_of s) ~default:"" in
+  let catches (h : A.handler) =
+    let rec named (e : A.expr) = match e.desc with
+      | A.Name ("ImportError" | "ModuleNotFoundError" | "Exception" | "BaseException") -> true
+      | A.Tuple xs -> List.exists named xs
+      | _ -> false in
+    match h.htype with None -> true | Some t -> named t in
+  let inert (s : A.stmt) = match s.s with
+    | A.Pass | A.Expr { desc = A.Constant _; _ } -> true
+    | A.Assign (ts, v) -> List.for_all (fun (t : A.expr) -> match t.desc with A.Name _ -> true | _ -> false) ts
+                          && (match v.desc with A.Constant _ | A.Name _ -> true | _ -> false)
+    | A.AnnAssign ({ desc = A.Name _; _ }, _, Some { desc = A.Constant _ | A.Name _; _ }, _) -> true
+    | _ -> false in
+  let rec stmt (s : A.stmt) : A.stmt list = match s.s with
+    | A.Try (body, handlers, orelse, final) when List.exists is_import body ->
+      let rec split before = function
+        | (x : A.stmt) :: rest when is_import x -> if missing x then `Missing (x, List.rev before) else split (x :: before) rest
+        | x :: rest when inert x -> split (x :: before) rest
+        | rest -> `There (List.rev before, rest) in
+      (match split [] body with
+       | `Missing (x, before) -> (
+         match List.find_opt catches handlers with
+         | None -> body   (* (the import's own error says that there is no such module) *)
+         | Some h ->
+           let at = (u.display, x.sloc, absent x) in
+           if not (List.mem at !not_there) then not_there := at :: !not_there;
+           if h.hname <> None then error x.sloc "this module is not there, and `except ... as %s` of an import decided when compiling is not supported yet: leave the name out" (Option.get h.hname);
+           let rec raises (s : A.stmt) = match s.s with
+             | A.Raise _ -> error s.sloc "a raise in the except clause of an import that is not there is not supported yet"
+             | A.FunctionDef _ | A.ClassDef _ -> ()
+             | _ -> List.iter (List.iter raises) (W.blocks s) in
+           List.iter raises h.hbody;
+           List.concat_map stmt (before @ h.hbody @ final))
+       | `There (imports, []) -> imports @ List.concat_map stmt (orelse @ final)
+       | `There (imports, rest) ->
+         if List.exists is_import rest then error s.sloc "an import after other code in a try is not supported yet: put the imports first";
+         imports @ [ { s with s = A.Try (rest, handlers, orelse, final) } ])
+    | _ -> [ s ] in
+  { A.body = List.concat_map stmt m.body }
+
 and load_unit ?(again = false) st (u : unit_) =
   let saved_hoisted = st.hoisted in
   st.hoisted <- [];
@@ -571,8 +669,10 @@ and load_unit ?(again = false) st (u : unit_) =
         (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
         Syntax.Cpython_warnings.check parsed;
         Syntax.Walrus.check parsed;
+        let parsed = decided_imports st u parsed in
         let ast = Syntax.Suspend.module_ parsed in
         let ast = { A.body = strip_future ast.body } in
+        let ast = { A.body = heap_imports ast.body } in
         (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
            the rewrite imports what it uses *)
         let ast = Syntax.Ctxmgr.module_ ast in
@@ -598,6 +698,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
+          let ast = Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.unpacked ast) in
           if not whole then begin
             Hashtbl.replace Types.mixed_mods u.cname ();
             Hashtbl.replace Anys.trees u.path (u.display, ast);
@@ -605,7 +706,7 @@ and load_unit ?(again = false) st (u : unit_) =
           end;
           Dynamic.module_ ~path:u.path ~known:(if forced then !Dynamic.known else []) ast
         end
-        else Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast in
+        else Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
@@ -1574,7 +1675,7 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
     let shape = function
       | TInt | TFloat | TBool | TFixed _ -> Some 0 | TStr -> Some 1 | TBytes -> Some 2 | TNone -> Some 3
       | TList _ -> Some 4 | TDict _ -> Some 5 | TSet _ -> Some 6 | TTuple _ | TTupleOf _ -> Some 7
-      | TFunc _ -> Some 8 | TFrozenSet _ -> Some 9 | TByteArray -> Some 10
+      | TFunc _ -> Some 8 | TFrozenSet _ -> Some 9 | TByteArray -> Some 10 | TArray TInt -> Some 11 | TArray _ -> Some 12
       | _ -> None in
     match (a, b) with
     | TList x, TList y | TSet x, TSet y | TFrozenSet x, TFrozenSet y -> may_match x y
@@ -2308,7 +2409,7 @@ let search_dirs ~(project : Project.t) source =
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Anys.reset ();
-  Hashtbl.reset parsed_files; last_reach := None; Hashtbl.reset Types.hinted_sites;
+  Hashtbl.reset parsed_files; not_there := []; last_reach := None; Hashtbl.reset Types.hinted_sites;
   let runs = ref 0 in
   let rec go again =
     Infer.notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
@@ -2363,6 +2464,7 @@ and load_program_once ~again ~project source : program =
   Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
   Hashtbl.reset mod_files;
   Class_consts.reset ~again;
+  Def_defaults.reset ~again;
   closing := [];
   cycle_rejected := None;
   Guards.reset ();
@@ -2497,6 +2599,12 @@ and load_program_once ~again ~project source : program =
     Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
+    List.iter (fun (file, loc, n) ->
+        let saved = !Syntax.Diag.file in
+        Syntax.Diag.file := file;
+        Syntax.Diag.warn Syntax.Diag.May_diff loc ~hint:"add the module to the program, or its directory to snakehead.build's paths, to take the import"
+          "there is no module %s when the program is compiled, so its except clause runs; CPython runs it only where the module is not installed" n;
+        Syntax.Diag.file := saved) !not_there;
     List.iter2 (fun (u : unit_) ast -> u.ast <- ast) st.order asts;
     let reachable (u : unit_) = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) in
     let imported (u : unit_) = Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases [] in

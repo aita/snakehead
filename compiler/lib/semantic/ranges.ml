@@ -298,8 +298,10 @@ let type_range (t : ty) : range option =
 
 let is_int_ty (t : ty) = match t with TInt -> true | TLiteral (TInt, _) -> true | _ -> false
 
-(* 2**60: the bound of len() (point 5) and of a loop over a container (2.6) *)
-let len_bound = B.pow2 60
+(* 2**48: the bound of len() (point 5) and of a loop over a container (2.6). An element takes a byte of the heap at
+   least, and a heap reserves less than that many (space_bytes, checked where the runtime is compiled: core.hpp), so
+   that an index times what a step takes (i * 8, i * width) is still a small int. *)
+let len_bound = B.pow2 48
 
 (* -- 2.7 held as a machine integer ------------------------------------------------------ *)
 
@@ -364,6 +366,12 @@ let defined_vars (b : stmt list) : var list =
       | With (_, Some v, _, _, _) | Yield (_, Some v) | YieldFrom (_, Some v) | Await (_, Some v) -> v :: acc
       | Try (_, hs, _, _) -> List.concat_map (fun h -> Option.to_list h.hvar @ Option.to_list h.hunbind) hs @ acc
       | _ -> acc) []) b
+
+(* An unpacking of a tuple written there, none of whose items reads one of the targets: the assignments of the items, in
+   any order. *)
+let separate_items (vs : var list) (xs : expr list) =
+  List.length vs = List.length xs
+  && not (List.exists (exists_expr (fun x -> match x.e with Local v -> List.exists (fun w -> w.vid = v.vid) vs | _ -> false)) xs)
 
 let defined_ids b = List.map (fun v -> v.vid) (defined_vars b)
 
@@ -728,6 +736,12 @@ and walk_stmt_ st facts (s : stmt) : fact list =
         Hashtbl.replace st.augs s.id (s, { range = binop op iv.range ie.range ~exponent:None; held = Tagged })
     end;
     drop v.vid facts
+  | Unpack (vs, ({ e = TupleLit xs; _ } as e)) when separate_items vs xs ->
+    (* i, x = count, item: as an assignment of each (an enumerate()'s position) *)
+    ignore (ev st facts e);
+    let quiet = { st with report = false } in
+    List.iter2 (fun v x -> define st facts v s Base (ev quiet facts x).range false (locals_in x)) vs xs;
+    drop_all (List.map (fun v -> v.vid) vs) facts
   | Unpack (vs, e) ->
     ignore (ev st facts e);
     List.iter (fun v -> define_opaque ~deps:(locals_in e) st facts v s "a target of an unpacking") vs;
@@ -776,7 +790,7 @@ and walk_stmt_ st facts (s : stmt) : fact list =
       | TTuple (t :: ts) when List.for_all (equal_ty t) ts -> (Some t, true)
       | TDict (k, _) -> (Some k, true)
       | TDictView (w, k, vt) -> (Some (dview_elt w k vt), true)
-      | TStr | TBytes | TByteArray | TTuple _ -> (None, true)
+      | TStr | TBytes | TByteArray | TArray _ | TTuple _ -> (None, true)
       | _ -> (None, false)
     in
     (match Option.bind elt type_range with

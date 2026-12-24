@@ -945,12 +945,15 @@ SNAKEHEAD_INLINE void dropping([[maybe_unused]] const T& v) noexcept
             shade_dropped(v);
 #endif
 }
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+void timed_shift(const void* p) noexcept;   // (threads.cpp: gc::before_shift, a pause where it is long)
+#endif
 // The elements of the array p points into are about to move (its lock held, if it is shared).
 SNAKEHEAD_INLINE void shifting([[maybe_unused]] const void* p) noexcept
 {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
-        snakehead::gc::before_shift(p);
+        timed_shift(p);
 #endif
 #if defined(SNAKEHEAD_THREADS)
     // (the region's own mark may be partway through it as well)
@@ -1069,6 +1072,30 @@ bool collect_step();
 // is live or was allocated (snakehead::gc::collect_within(): a host that gives too little sees the heap
 // grow); then the closes of the generators it found dropped.
 bool collect_within(std::int64_t ns);
+// The same from the program itself (snakehead.collect_for(us)): true where nothing is left to do.
+// Where a reference may be in no root (under a host's entry, in a method the runtime calls) it does
+// nothing: false.
+SNAKEHEAD_RAISES bool collect_for(Int us);
+namespace detail {
+// Times what the collector does until it ends; one inside another is a part of it. A piece that turns out to
+// have done nothing is dropped.
+class PauseTimer {
+public:
+    PauseTimer() noexcept;
+    SNAKEHEAD_INLINE ~PauseTimer() { end(); }
+    PauseTimer(const PauseTimer&) = delete;
+    PauseTimer& operator=(const PauseTimer&) = delete;
+    void end() noexcept;
+    void drop() noexcept;
+    // The end, dropped where it took less than `least` nanoseconds.
+    void end_of(std::int64_t least) noexcept;
+
+private:
+    std::int64_t began_ = -1;   // -1: not timed
+};
+// Whether a mark or a sweep of this thread's heap, or of the shared one, is under way.
+bool collecting() noexcept;
+}  // namespace detail
 
 // A whole collection at once (a mark under way is finished first); false when script code runs.
 // Both close the generators the collector handed over afterwards (close_dropped_generators).
@@ -1131,6 +1158,8 @@ inline constexpr std::uint64_t own_bytes_limit(std::uint64_t space, std::uint64_
     return space < size_max / 2 ? space : size_max / 2;
 }
 inline constexpr std::uint64_t max_own_bytes = own_bytes_limit(snakehead::gc::space_bytes, SIZE_MAX);
+// (the compiler takes a container's length to be at most this: Ranges.len_bound)
+static_assert(snakehead::gc::space_bytes <= std::uint64_t{1} << 48, "a length fits the compiler's bound of len()");
 static_assert(max_own_bytes <= SIZE_MAX / 2, "a request and its header fit in size_t");
 // A container's new capacity in elements of `elem` bytes: doubling, at least `need` and 4, at most
 // max bytes (own_bytes_limit); 0 when `need` itself is past it.
@@ -1544,11 +1573,33 @@ struct MemoryFigures {
     std::uint64_t live_bytes = 0;   // live after the last finished mark
     std::uint64_t in_use = 0;       // live, plus allocated since that mark, plus the spares held
     std::uint64_t limit = 0;        // the host's limit (0: none set)
+    std::uint64_t collections = 0;  // marks finished
+    // Several threads: what their shared heap held after its last cycle and what came to it since, and its cycles.
+    // What a thread shared of its own objects is in both live_bytes and shared_bytes: do not add them.
+    std::uint64_t shared_bytes = 0;
+    std::uint64_t shared_collections = 0;
+    // One uninterrupted piece of the collector's work on this thread: a step, whoever asked for it (a safe
+    // point of the program, the host), a whole collection where one was asked for, a stop of all the
+    // threads this one stood in (also one it met at the end of a wait), or 10 microseconds or more of tracing a
+    // shared container it changed while a cycle marked. Not the wait for a lock, which is mostly for other
+    // threads' operations, nor the sharing of a large structure, which is no collection. 0 while there was none.
+    std::int64_t last_pause_ns = 0;
+    std::int64_t longest_pause_ns = 0;   // since the thread began
 };
 using LowMemoryFn = void (*)(const MemoryFigures& figures, void* data);
 
 // The current thread's heap's figures.
 MemoryFigures memory_figures();
+// The same, one by one, as snakehead.heap_info() reads them (stdlib/_snakehead_heap.py); times in microseconds.
+namespace heap {
+Int live_bytes();
+Int used_bytes();
+Int collections();
+Int shared_bytes();
+Int shared_collections();
+double last_pause();
+double longest_pause();
+}  // namespace heap
 // limit 0 or fn null: no warning. fraction is kept in (0, 1]. Set it before script code or jobs
 // run (one setting for the process, not synchronised). The callback runs on the thread that
 // called collect_step(), collect() or check_low_memory(), for that thread's heap; a collection it

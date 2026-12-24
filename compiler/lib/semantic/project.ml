@@ -189,6 +189,7 @@ type t = {
   include_dirs : string list;  (** more directories the program's C++ is compiled with: -I (/I) *)
   defines : string list;  (** more macros it is compiled with: NAME or NAME=VALUE, as -D (/D) *)
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
+  static_cxx : bool;  (** the C++ standard library linked into the program: build(static_cxx=True) *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
   bigint : bool;  (** Python's int of any size, or with build(bigint=False) (--no-bigint) 64 bits that wrap *)
   dynamic : dynamic;
@@ -210,7 +211,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; dynamic = Marked; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; bigint = true; dynamic = Marked; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -248,6 +249,7 @@ let read path : t =
             | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
+            | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
             | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
             | "dynamic" ->
               p := { !p with dynamic = (match v with

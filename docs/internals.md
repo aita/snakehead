@@ -158,6 +158,7 @@ python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test
 python tests/corpus_test.py                         # corpus, tests/cases and tests/modules, each toolchain, against CPython
                                                     # (a file whose first line is `# python: >= 3.14` is skipped under an older CPython)
 python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
+python tests/corpus_test.py --release [--debug-checks]  # the optimised build; with the runtime's debug checks, which it leaves out
 python tests/corpus_test.py --assert-ranges         # the same with every range the compiler proved checked where it runs
                                                     # (snakehead build --assert-ranges): the range rules' soundness test
 python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once
@@ -217,7 +218,8 @@ python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [
                                                     # program that behaves otherwise is written to DIR; tests/fuzz/reduce.py makes it small,
                                                     # tests/fuzz/coverage.py lists the HIR kinds the programs reach. --kind tables: operations of
                                                     # dicts and sets whose keys' __hash__ and __eq__ log their calls and change the tables
-                                                    # (tests/fuzz/tables.py). Not in the CI
+                                                    # (tests/fuzz/tables.py). --kind loops: loops that change the dict or the
+                                                    # set they walk (tests/fuzz/loops.py). Not in the CI
 python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python tests/demos_test.py                          # demos/: snakehead check and mypy --strict (nothing is run)
