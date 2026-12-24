@@ -41,7 +41,7 @@ SNK_SMALL bool K::eq_(K* o)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && x == o->x;
+    return x == o->x;
 }
 
 void K::trace_fields(snakehead::Tracer& t) const

@@ -271,14 +271,14 @@ template <Labelled_protocol Labelled_x> snakehead::str both(Labelled_x x)
     SNK_REQUIRE(snakehead::proto_ready(Labelled_name_(x), "name"), 66);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_1 = snakehead::proto_get(Labelled_name_(x), "name") + " ";
+    snakehead::str tmp_1 = snakehead::proto_get(Labelled_name_(x), "name");
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, x);
     SNK_REQUIRE(snakehead::proto_ready(Labelled_size_(x), "size"), 66);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
-    return tmp_1 + snakehead::to_str(snakehead::proto_get(Labelled_size_(x), "size"));
+    return snakehead::format(tmp_1, " ", snakehead::proto_get(Labelled_size_(x), "size"));
 }
 
 // L69: def keep(x: Labelled) -> Named:

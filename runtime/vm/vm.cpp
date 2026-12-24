@@ -45,12 +45,14 @@
 #include <memory>
 #endif
 
+#include "snakehead/core/message.hpp"
 #include "snakehead/gc/mini.hpp"
 #if defined(SNAKEHEAD_VM_MODULES)
 // the module form (a VM linked with hosts given as C++ modules, which import the runtime): the
 // runtime as the module snakehead (the collector's headers stay plain, as in its global module fragment)
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
+#include "snakehead/core/hash.hpp"
 import snakehead;
 // (the runtime's macros this file reads, which a module does not carry: core.hpp's and int.hpp's)
 #ifndef SNAKEHEAD_BIGINT
@@ -761,7 +763,7 @@ struct QSlot {
 };
 
 struct Image {
-    std::vector<Word> consts;            // ints and floats as they are; strs made at load
+    std::vector<Word> consts;            // ints and floats as they are; strs and bytes made at load
     std::vector<TypeDesc> types;
     std::vector<Func*> funcrefs;
     std::vector<ClassRef> classrefs;
@@ -1709,7 +1711,6 @@ const NativeEntry native_table[] = {
     // bytes and bytearray (snakehead/bytes.hpp): a register holds the object (an empty bytes an
     // object too, not the C++ value's null); the last argument of each "b." native flags its
     // omitted (None) arguments, bit i for argument i
-    {"bytes.lit", NV(x) *r = wbytes(bytes::fromhex(as_str(a[0]))); NE},
     {"bytes.new", NV(x) *r = wbytes(bytes()); NE},
     {"bytearray.new", NV(x) *r = wbytes(bytearray()); NE},
     {"bytes.of_count", NV(x) *r = wbytes(bytes::of_count(iv(a[0]))); NE},
@@ -2152,6 +2153,21 @@ const NativeEntry native_table[] = {
     {"time.perf_counter_ns", NV(x) *r = wI(snakehead::time::perf_counter_ns()); NE},
     {"time.time", NV(x) *r = wf(snakehead::time::time()); NE},
     {"time.time_ns", NV(x) *r = wI(snakehead::time::time_ns()); NE},
+    {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
+    {"heap.used_bytes", NV(x) *r = wI(snakehead::heap::used_bytes()); NE},
+    {"heap.collections", NV(x) *r = wI(snakehead::heap::collections()); NE},
+    {"heap.shared_bytes", NV(x) *r = wI(snakehead::heap::shared_bytes()); NE},
+    {"heap.shared_collections", NV(x) *r = wI(snakehead::heap::shared_collections()); NE},
+    {"heap.last_pause", NV(x) *r = wf(snakehead::heap::last_pause()); NE},
+    {"heap.longest_pause", NV(x) *r = wf(snakehead::heap::longest_pause()); NE},
+    // (what the VM holds is in its registers, which are roots)
+    {"heap.collect_for", NV(x)
+        const Int us = iv(a[0]);
+        if (us > Int(0)) {
+            const snakehead::detail::PauseTimer pause;
+            (void)snakehead::gc::collect_within((us < Int(1000000000) ? us.value() : 1000000000) * 1000);
+        }
+        *r = wi(snakehead::detail::collecting() ? 0 : 1); NE},
     {"time.local_offset", NV(x) *r = wI(snakehead::time::local_offset(iv(a[0]))); NE},
     {"time.local_name", NV(x) *r = of_str(snakehead::time::local_name_of(iv(a[0]))); NE},
     {"time.sleep", NV(x) snakehead::time::sleep_float(a[0].f); *r = wp(nullptr); NE},
@@ -2932,9 +2948,7 @@ std::string object_text(Object* o, bool as_str)
         }
         return s + ")";
     }
-    char buf[64];
-    std::snprintf(buf, sizeof buf, " object at %p>", static_cast<void*>(o));
-    return "<" + c->module + "." + c->name + buf;
+    return "<" + c->module + "." + c->name + " object at " + snakehead::detail::address_text(o) + ">";
 }
 
 }  // namespace
@@ -4352,9 +4366,7 @@ void handling_leave(Word prev)
 
 std::string gen_text(Object* o)
 {
-    char addr[32];
-    std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
-    return "<generator object " + std::string(static_cast<GenObj*>(o)->fn->qualname) + " at " + addr + ">";
+    return "<generator object " + std::string(static_cast<GenObj*>(o)->fn->qualname) + " at " + snakehead::detail::address_text(o) + ">";
 }
 
 // -- function values -------------------------------------------------------------------------
@@ -4440,12 +4452,10 @@ Object* function_value(const Func* f)
 
 std::string fn_text(Object* o)
 {
-    char addr[32];
-    std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
     auto* f = static_cast<FnObj*>(o);
     if (f->self_ != nullptr)   // as CPython shows it: the object's repr
         return "<bound method " + std::string(f->fn->qualname) + " of " + any_text(wp(f->self_), false) + ">";
-    return "<function " + std::string(f->fn->qualname) + " at " + addr + ">";
+    return "<function " + std::string(f->fn->qualname) + " at " + snakehead::detail::address_text(o) + ">";
 }
 
 // -- verifying a function's registers at load ----------------------------------------------
@@ -4547,15 +4557,15 @@ const char* verify_registers(const Func* f, const Image* im)
             got = kinds[b];
         // (a reference is an Any as it is: an object's Any is its address, None's is 0)
         if (got != RK_UNKNOWN && got != want && !(got == RK_REF && want == RK_ANY)) {
-            static char text[160];   // (the loader's error: read before the next load)
+            static std::string text;   // (the loader's error: read before the next load)
             static const char* const names[] = {
 #define OP(name) #name,
 #include "opcodes.def"
 #undef OP
             };
-            std::snprintf(text, sizeof text, "%s: the instruction at %u (%s) writes a value of another kind than its register's type",
-                          f->name.data(), pc - 1 - words_after(op), names[op]);
-            return text;
+            text = std::string(f->name.data()) + ": the instruction at " + std::to_string(pc - 1 - words_after(op)) + " (" + names[op]
+                   + ") writes a value of another kind than its register's type";
+            return text.c_str();
         }
     }
     return nullptr;
@@ -4802,7 +4812,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 25)
+    if (r.u16() != 26)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -4817,9 +4827,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         else if (tag == 1) {
             const std::uint64_t b = r.u64();
             std::memcpy(&w.f, &b, 8);
-        } else {
+        } else if (tag == 2) {
             const std::string s = r.text();
             w = of_str(str(std::string_view(s)));
+        } else {
+            const std::string s = r.text();   // (a bytes literal)
+            w = wbytes(snakehead::bytes(std::string_view(s)));
         }
         im->consts.push_back(w);
     }

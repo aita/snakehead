@@ -898,8 +898,8 @@ void snk_h_top()
                 snk_h_comp_72_48.append(snk_h_v_y_72_48->n);
             }
             snakehead::shadow::unroot<18>(snk_roots_);
-            bool snk_u_5 = snakehead::py_eq(snk_h_comp_72_20,
-                                            snakehead::sorted(snk_h_comp_72_48, false));
+            snk_h_comp_72_48.sort(false);
+            bool snk_u_5 = snakehead::py_eq(snk_h_comp_72_20, snk_h_comp_72_48);
             snakehead::shadow::root<14>(snk_roots_, snk_h_comp_72_20);
             snakehead::shadow::root<17>(snk_roots_, snk_h_comp_72_48);
             snakehead::shadow::unroot<14>(snk_roots_);

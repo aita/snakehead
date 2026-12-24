@@ -26,8 +26,7 @@ void main()
               snakehead::bytearray, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int);
-    snakehead::bytearray a = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcdef",
-                                                                                             6)));
+    snakehead::bytearray a = snakehead::bytearray::of_view(snakehead::bytes_literal<"abcdef">());
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> seen;
@@ -66,8 +65,7 @@ void main()
         snakehead::print(x);
         snakehead::shadow::root<2>(snk_roots_, x);
     }
-    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("xyz",
-                                                                                             3)));
+    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"xyz">());
     snakehead::shadow::root<6>(snk_roots_, b);
     snakehead::shadow::safe_point();
     {
@@ -79,7 +77,7 @@ void main()
             snakehead::shadow::root<2>(snk_roots_, x = x_item_3);
             SNK_SAFEPOINT(17);
             snakehead::shadow::root<6>(snk_roots_,
-                                       b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("other", 5))));
+                                       b = snakehead::bytearray::of_view(snakehead::bytes_literal<"other">()));
             snakehead::print_with(" ", " ", x);
             snakehead::shadow::root<2>(snk_roots_, x);
         }

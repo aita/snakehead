@@ -229,18 +229,10 @@ template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L77: return s.name + " " + str(s.area())
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::str tmp_1 = s->name + " ";
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = s->name;
     double area_1 = s->area();
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(77);
-    snakehead::str tmp_2 = snakehead::to_str(area_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2;
+    return snakehead::format(tmp_1, " ", area_1);
 }
 
 // L80: def label(n: Named) -> str:
@@ -251,7 +243,7 @@ template <Named_protocol Named_n> snakehead::str label(Named_n n)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
-    return "<" + n->name + ">";
+    return snakehead::format("<", n->name, ">");
 }
 
 // L84: def grow(s: Shape) -> Shape:

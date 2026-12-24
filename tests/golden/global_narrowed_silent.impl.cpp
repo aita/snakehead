@@ -85,8 +85,7 @@ snakehead::Int f1(N* a)
         std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{k,
                                                                                                 t};
         snakehead::shadow::root<3>(snk_roots_, p);
-        snakehead::str s = snakehead::to_str(snakehead::Int(k)) + snakehead::format(a->name, "-",
-                                                                                    snakehead::format_int(k, "3"));
+        snakehead::str s = snakehead::format(k, a->name, "-", snakehead::format_int(k, "3"));
         snakehead::shadow::root<4>(snk_roots_, s);
         snakehead::shadow::safe_point();
         snakehead::Int m = snakehead::min_of<snakehead::Int>(k,

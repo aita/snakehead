@@ -31,7 +31,6 @@ from hir import (
     ForIter,
     ForList,
     ForRange,
-    Func,
     If,
     IfExp,
     Leaf,
@@ -533,3 +532,8 @@ def unbound_reads(p: Program) -> dict[tuple[int, int, int], bool]:
                 for f in m.closures + m.method_closures:
                     out.function(f.params, f.captures, f.body)
     return out.reads
+
+
+def completes(body: list[Stmt]) -> bool:
+    """Whether a body can run on past its end."""
+    return len(Unbound().block([Path(0, [])], body)) > 0

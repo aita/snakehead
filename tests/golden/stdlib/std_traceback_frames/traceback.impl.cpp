@@ -95,9 +95,6 @@ SNK_SMALL void FrameSummary::init_(snakehead::str filename, std::variant<snakehe
 // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
 SNK_SMALL bool FrameSummary::eq_(FrameSummary* other)
 {
-    if (!true) {
-        return false;
-    }
     return filename == other->filename && lineno == other->lineno && name == other->name;
 }
 

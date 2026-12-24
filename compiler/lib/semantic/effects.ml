@@ -216,6 +216,7 @@ let host_exceptions () =
    of its own. *)
 let host_raised () = Exceptions.exc :: List.filter (fun c -> not (subclass c Exceptions.exc)) (host_exceptions ())
 let host_own_raises (m : meth) = if m.mnoraise <> None then m.mraises else union m.mraises (host_raised ())
+let own_raises (m : meth) = if m.mhost <> None then host_own_raises m else m.mraises
 
 (* What a job's result() may raise: what any function the program submits as a job raises
    (their union, kept by the fixed point of [run] with the generators' set). *)
@@ -290,7 +291,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::list_min_less" | "snakehead::list_max_less"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" -> [ keyboard_interrupt ]
   | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
@@ -390,12 +391,12 @@ and callee_raises_raw = function
   | Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) -> host_raised ()   (* what the host raised *)
   | Func f | Generic (f, _) -> f.raises
   | Method m ->
-    let own = if m.mhost <> None then host_own_raises m else m.mraises in   (* what the host raised *)
+    let own = own_raises m in
     let own = List.fold_left (fun acc o -> union acc (callee_raises_raw (Method o))) own m.moverrides in
     (* a default __format__ or __str__: what it runs, with that method's overrides *)
     List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises_raw (Method r)) | _ -> acc) own (default_runs m)
-  | GenericMethod (m, _) | Super m -> m.mraises   (* never virtual *)
-  | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
+  | GenericMethod (m, _) | Super m -> own_raises m   (* never virtual *)
+  | Ctor (c, _) -> ( match ctor_meth c with Some m -> own_raises m | None -> [])   (* (a host class's too) *)
   (* each may find the generator running (ValueError) *)
   | Builtin { bk = GenOp "send"; _ } ->   (* a value sent to a just-started generator *)
     union !any_generator_raises (union [ Exceptions.stop_iteration; Exceptions.type_error ] (resumption_errors ()))
@@ -1073,7 +1074,7 @@ let int_held_or_small bk (c : bcpp) =
     let n = match String.index_opt n '<' with Some i -> String.sub n 0 i | None -> n in
     List.mem n [ "std::get"; "tuple_index"; "free_var"; "overload_member"; "min_of"; "max_of"; "list_min"; "list_max"; "list_min_or"; "list_max_or";
                  "list_min_by"; "list_max_by"; "min_by"; "max_by"; "pop_u64"; "get_u64"; "setdefault_u64";
-                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
+                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "heap::live_bytes"; "heap::used_bytes"; "heap::collections"; "heap::shared_bytes"; "heap::shared_collections"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
                  "unicode_error_start"; "unicode_error_end"; "traceback_lineno"; "math::frexp_exponent"; "ffi::size_of"; "ffi::size_of_type"; "ffi::offset";
                  "ffi::length"; "ffi::buffer_length"; "ffi::distance";
                  "time::perf_counter_ns"; "time::time_ns" ]
@@ -2065,6 +2066,8 @@ and callee_steps (c : callee) =
   (* these run a key function under a frame of slots, not an unrooted one *)
   | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
                              | CMethod "sort_by"; _ }; _ } -> true
+  (* the collector's work itself *)
+  | Builtin { info = { bcall = CFunc "snakehead::collect_for"; _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
   let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)
@@ -2262,16 +2265,14 @@ let report (m : module_) =
    of a function that may allocate, at a loop's interrupt check, or in a wait of the runtime's (a
    Lock's, a join's, a sleep, a job's result). A function that may stop, itself or in a call, keeps
    its references in a frame as one that may allocate does (Lower.Shadow). Not at a function's
-   entry check: the caller's arguments may be in no slot there. Computed beside the @noalloc sites
-   and apart from them: a @noalloc function may stop. *)
-(* the runtime's functions that may wait *)
-let waits = function
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep" -> true
-  | _ -> false
-
+   entry check: the caller's arguments may be in no slot there. An import is such a wait. Computed beside the @noalloc sites
+   and apart from them: a @noalloc function may stop. A function of the runtime's that may wait says so (bwaits:
+   @cpp's waits=True, Builtin_facts); the stress mode ends a program that waits under a function said not to. *)
 let find_stops funcs meths =
   Hashtbl.reset stopping;
   if !Syntax.Threads.on then begin
+    (* an import waits for a thread that is initialising the module (snakehead::threading::Import) *)
+    Hashtbl.iter (fun _ (f : func) -> Hashtbl.replace stopping (func_key f) ()) Context.mod_inits;
     let func (f : func) = (if f.extern = None && f.generator = None then func_steps f else f.unsafe <> None) || Hashtbl.mem stopping (func_key f) in
     let meth (m : meth) = List.exists (fun (m : meth) -> if m.mhost = None then meth_steps m else m.munsafe <> None) (m :: all_overrides m) in
     let expr (x : expr) = match x.e with
@@ -2280,9 +2281,8 @@ let find_stops funcs meths =
         | Func f | Generic (f, _) -> func f
         | Method m | GenericMethod (m, _) | Super m -> meth m
         | Ctor (c, _) -> (match ctor_meth c with Some m -> meth m | None -> false)
-        | Builtin { bk = JobOp ("result" | "shutdown") | JobSubmit | GenOp _; _ } -> true
-        | Builtin { info = { bcall = CFunc n; _ }; _ } -> waits n
-        | Builtin _ -> false)
+        | Builtin { bk = GenOp _; _ } -> true
+        | Builtin b -> b.info.bwaits)
       | CallValue _ | Comp _ -> true
       | Operator (_, _, m, _, _) -> meth m
       | _ -> false in

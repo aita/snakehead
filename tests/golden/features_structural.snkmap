@@ -6,8 +6,8 @@ file features_structural.cppm features_structural.py
 167 44 class Movie(TypedDict):
 187 49 class Options(TypedDict, total=False):
 204 32 def describe(s: Shape) -> str:
-212 33 return s.name + "=" + str(s.area())
-f 205 222 32 describe
+210 33 return s.name + "=" + str(s.area())
+f 205 214 32 describe
 file features_structural.impl.cpp features_structural.py
 30 15 def __init__(self, side: float) -> None:
 35 16 self.name = "square"

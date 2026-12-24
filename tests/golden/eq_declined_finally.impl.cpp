@@ -30,7 +30,7 @@ SNK_SMALL bool Tag::eq_(Tag* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true || s == "") {
+    if (s == "") {
         return snakehead::decline();
     }
     return s == other->s;
@@ -81,7 +81,7 @@ bool K::eq_(K* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true || n.index() == 1) {
+    if (n.index() == 1) {
         return snakehead::decline();
     }
     // L28: return self.n == other.n
@@ -245,7 +245,6 @@ bool Raising::eq_(K* other)
             // L59: raise ValueError("late")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("late"))),
                       59);
-            snakehead::put_back(snk_h_declined56_8_3);
         }));
     SNK_PASS
     return result;

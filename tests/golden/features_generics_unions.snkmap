@@ -19,8 +19,8 @@ f 112 117 38 pair
 125 43 return x + x
 f 121 126 42 double
 129 46 def describe[T: Shape](s: T) -> str:
-137 47 return s.name + ":" + str(s.area())
-f 130 147 46 describe
+135 47 return s.name + ":" + str(s.area())
+f 130 139 46 describe
 file features_generics_unions.impl.cpp features_generics_unions.py
 24 10 def __init__(self, name: str) -> None:
 29 11 self.name = name

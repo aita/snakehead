@@ -345,7 +345,10 @@ void main()
                                                                                {b->value}));
             snakehead::shadow::root<13>(snk_roots_, tmp_6);
             SNK_CHECK(56);
-            snakehead::shadow::root<5>(snk_roots_, names = snakehead::box(tmp_5 + " " + tmp_6));
+            snakehead::shadow::root<5>(snk_roots_,
+                                       names = snakehead::box(snakehead::format(tmp_5, " ", tmp_6)));
+            snakehead::shadow::root<12>(snk_roots_, tmp_5);
+            snakehead::shadow::root<13>(snk_roots_, tmp_6);
             // L57: tried(names + " +", lambda: a + b)
             snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                         {names, snakehead::box(snakehead::str(" +"))});

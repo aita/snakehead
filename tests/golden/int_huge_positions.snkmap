@@ -95,79 +95,79 @@ f 31 292 11 bounds
 480 100 print(s.expandtabs(n))
 489 101 elif k == 31:
 491 102 print(b.split(b"b", n))
-501 103 elif k == 32:
-502 104 print(b.replace(b"a", b"x", n))
-506 105 elif k == 33:
-507 106 print(b.split(None, n))
-510 107 elif k == 34:
-512 108 print(n in b)
-518 109 elif k == 35:
-519 110 ba.extend([n])
-522 111 elif k == 36:
-524 112 print(round(1.5, n))
-530 113 elif k == 37:
-531 114 xs[::n] = [3]
-535 115 print(xs)
-538 116 elif k == 38:
-539 117 del xs[::n]
-543 118 print(xs)
-546 119 elif k == 39:
-547 120 xs[n] += 1
-548 121 elif k == 40:
-549 122 ba.remove(n)
-553 123 elif k == 41:
-554 124 print("" * n, [0][:0] * n, b"" * n)
-557 125 elif k == 42:
-558 126 xs *= n
-560 127 print(xs)
-563 128 elif k == 43:
-565 129 print(b.find(n), b.count(n))
-579 130 elif k == 44:
-580 131 print(f"{n:c}")
-583 132 elif k == 45:
-585 133 print("%c" % n)
-594 134 elif k == 46:
-595 135 ba *= n
-598 136 print(ba)
-600 137 elif k == 47:
-602 138 print(f"{1.5:.{n}f}")
-611 139 elif k == 48:
-613 140 print(f"{1.5:{n}}")
-f 296 623 35 attempt
-626 143 def main() -> None:
-632 144 for sign in (1, -1):
-640 145 bounds(big(sign))
-644 146 for k in range(49):
-650 147 try:
-654 148 attempt(k, big(sign))
-l 651 659
-661 150 print(k, sign, type(e).__name__, e)
-l 660 665
-666 147 try:
-f 627 671 143 main
-674 156 def rounds() -> None:
-679 157 n = 7 * 10**100001
-683 158 print(round(n, -100001) == n, round(n, -100002) == 10**100002, round(n, -100003), round(5, -1), round(15, -1), round(-6, -1), round(0, -5), round(51, -2), round(50, -2))
-f 675 689 156 rounds
-692 164 def empty_pops() -> None:
-697 165 xs: list[int] = []
-700 166 ba = bytearray()
-703 167 for k in range(4):
-705 168 try:
-708 169 if k == 0:
-709 170 xs.pop()
-711 171 elif k == 1:
-712 172 xs.pop(3)
-714 173 elif k == 2:
-715 174 ba.pop()
-718 176 ba.pop(0)
-l 706 721
-723 178 print(k, e)
-l 722 724
-725 168 try:
-f 693 727 164 empty_pops
-730 153 main()
-738 161 rounds()
-740 181 empty_pops()
-f 731 742 1 <module>
-745 153 main()
+500 103 elif k == 32:
+501 104 print(b.replace(b"a", b"x", n))
+505 105 elif k == 33:
+506 106 print(b.split(None, n))
+509 107 elif k == 34:
+511 108 print(n in b)
+517 109 elif k == 35:
+518 110 ba.extend([n])
+521 111 elif k == 36:
+523 112 print(round(1.5, n))
+529 113 elif k == 37:
+530 114 xs[::n] = [3]
+534 115 print(xs)
+537 116 elif k == 38:
+538 117 del xs[::n]
+542 118 print(xs)
+545 119 elif k == 39:
+546 120 xs[n] += 1
+547 121 elif k == 40:
+548 122 ba.remove(n)
+552 123 elif k == 41:
+553 124 print("" * n, [0][:0] * n, b"" * n)
+556 125 elif k == 42:
+557 126 xs *= n
+559 127 print(xs)
+562 128 elif k == 43:
+564 129 print(b.find(n), b.count(n))
+578 130 elif k == 44:
+579 131 print(f"{n:c}")
+582 132 elif k == 45:
+584 133 print("%c" % n)
+593 134 elif k == 46:
+594 135 ba *= n
+597 136 print(ba)
+599 137 elif k == 47:
+601 138 print(f"{1.5:.{n}f}")
+610 139 elif k == 48:
+612 140 print(f"{1.5:{n}}")
+f 296 622 35 attempt
+625 143 def main() -> None:
+631 144 for sign in (1, -1):
+639 145 bounds(big(sign))
+643 146 for k in range(49):
+649 147 try:
+653 148 attempt(k, big(sign))
+l 650 658
+660 150 print(k, sign, type(e).__name__, e)
+l 659 664
+665 147 try:
+f 626 670 143 main
+673 156 def rounds() -> None:
+678 157 n = 7 * 10**100001
+682 158 print(round(n, -100001) == n, round(n, -100002) == 10**100002, round(n, -100003), round(5, -1), round(15, -1), round(-6, -1), round(0, -5), round(51, -2), round(50, -2))
+f 674 688 156 rounds
+691 164 def empty_pops() -> None:
+696 165 xs: list[int] = []
+699 166 ba = bytearray()
+702 167 for k in range(4):
+704 168 try:
+707 169 if k == 0:
+708 170 xs.pop()
+710 171 elif k == 1:
+711 172 xs.pop(3)
+713 173 elif k == 2:
+714 174 ba.pop()
+717 176 ba.pop(0)
+l 705 720
+722 178 print(k, e)
+l 721 723
+724 168 try:
+f 692 726 164 empty_pops
+729 153 main()
+737 161 rounds()
+739 181 empty_pops()
+f 730 741 1 <module>
+744 153 main()

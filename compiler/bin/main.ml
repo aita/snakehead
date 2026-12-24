@@ -45,7 +45,8 @@ options:
                      --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form)
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
   --release          build, run: the release profile, optimised (-O2, /O2) with link-time
-                     optimisation (ThinLTO with clang and lld, /GL /LTCG with MSVC); also
+                     optimisation (ThinLTO with clang and lld, /GL /LTCG with MSVC), without the
+                     runtime's debug checks (--debug-checks keeps them); also
                      build(release=True) in snakehead.build. The default is the dev profile: no
                      optimisation (-O0, /Od), linked by lld where it is found (MSVC: link.exe
                      /INCREMENTAL). Each profile builds in its own directory
@@ -61,6 +62,10 @@ options:
                      cpp: also write the C++ trees of the program, before they are printed, to
                      FILE as JSON (docs/design/self-hosting.md)
   --no-debug         build without debug information (error reports then lack the Python line)
+  --debug-checks     build, run: the runtime's debug checks (a host that breaks its contract, a
+                     missing test of an exception, freed objects filled with a pattern) in the
+                     release profile too, which leaves them out; the dev profile has them unless
+                     --no-debug is given
   --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
                      scans RAM conservatively; docs/design/microcontroller.md) instead of the
                      default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
@@ -89,6 +94,11 @@ options:
   --ranges           check: print each int local's range and each int expression's, or why it has
                      none (SPEC.md 3.3; docs/design/integers.md section 2), whether it is held in
                      64 bits, 128 bits or tagged, and the conversions to a plain int that may allocate
+  --opts             check: print each rewrite of the program the compiler makes before it writes C++ or
+                     bytecode (docs/design/hir-opt.md), and each candidate it leaves, and why
+  --no-opt, --no-opt=NAME[,NAME]
+                     check --opts, cpp, vm, build, run: none of those rewrites, or all but the named; also
+                     SNAKEHEAD_NO_OPT=1 or =NAME,..., and build(opt=...) in snakehead.build
   --escapes          check: print each object made, and whether it lives in its function's frame
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
@@ -118,6 +128,7 @@ type opts = {
   mutable cc : string;
   mutable runtime : string option;
   mutable debug : bool;
+  mutable debug_checks : bool;  (** --debug-checks: the runtime's debug checks in the release profile too *)
   mutable release : bool option;
   mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
   mutable shipping : bool;
@@ -126,6 +137,8 @@ type opts = {
   mutable escapes : bool;
   mutable checks : bool;
   mutable ranges : bool;
+  mutable opts : bool;
+  mutable no_opt : string option;  (** --no-opt (""), --no-opt=NAMES *)
   mutable args : string list;
   mutable project : string option;
   mutable explain : bool;
@@ -153,7 +166,7 @@ let vm_without_bigint =
   "the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++"
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; debug_checks = false; release = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
@@ -164,6 +177,7 @@ let parse_opts args =
     | "--cc" :: c :: rest -> o.cc <- c; go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
+    | "--debug-checks" :: rest -> o.debug_checks <- true; go rest
     | "--dump-cpp-tree" :: f :: rest -> Driver.Tree_dump.path := Some f; go rest
     | "--run" :: rest -> o.vm_run <- true; go rest
     | "--device" :: d :: rest -> o.device <- Some d; go rest
@@ -193,6 +207,12 @@ let parse_opts args =
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
     | "--ranges" :: rest -> o.ranges <- true; go rest
+    | "--opts" :: rest -> o.opts <- true; go rest
+    | "--no-opt" :: rest -> o.no_opt <- Some ""; go rest
+    | x :: rest when String.starts_with ~prefix:"--no-opt=" x ->
+      let names = String.sub x 9 (String.length x - 9) in
+      if names = "" then (prerr_endline "--no-opt= takes the rewrites' names, or --no-opt alone"; exit 2);
+      o.no_opt <- Some names; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
     | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
@@ -215,12 +235,12 @@ let toolchain ?(release = false) ?(static_cxx = false) o ~build_dir =
   (fun t -> if o.static_cxx || static_cxx then Driver.Toolchain.with_static_cxx t else t) @@
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
   match String.split_on_char '=' o.cc with
-  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~debug:o.debug ()
-  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~debug:o.debug ()
-  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~debug:o.debug ()
-  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~debug:o.debug ()
-  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~debug:o.debug ()
-  | [ ("wasm" | "emscripten") ] -> Driver.Toolchain.emscripten ~profile ~debug:o.debug ()
+  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | [ ("wasm" | "emscripten") ] -> Driver.Toolchain.emscripten ~profile ~checks:o.debug_checks ~debug:o.debug ()
   | _ -> failwith ("unknown toolchain " ^ o.cc)
 
 let () =
@@ -388,6 +408,7 @@ let () =
         (Some p, source) in
     let project = Semantic.Project.load ?project:o.project file in
     if program = None then Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
+    Opt.configure ~command:o.no_opt ~project:project.opt;
     match cmd with
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
@@ -420,6 +441,14 @@ let () =
       if o.escapes then
         print_string (String.concat "" (List.map (fun l -> l ^ "\n")
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));
+      if o.opts then begin
+        (* after the other reports, which are of the program as written *)
+        let met = Opt.run p in
+        List.iter (fun (m : Hir.module_) ->
+            match Opt.lines (Option.value (List.assoc_opt m.mod_name met) ~default:[]) with
+            | [] -> ()
+            | ls -> if several then print_endline ("[" ^ m.file ^ "]"); List.iter print_endline ls) p.modules
+      end;
       (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in

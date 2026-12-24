@@ -271,7 +271,8 @@ let endless fkey (tys : ty list) =
     | i :: rest -> let e = deepest (List.map snd i.Implicit.args) in e < d && (n = 1 || chain (n - 1) e rest) in
   chain 10 (deepest tys) !Implicit.stack
 
-let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
+(* (Crossing.ask: where the parts of this knot ask one another) *)
+let rec check_expr fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) (fun () -> widen (check_expr_ fs ?expected e))
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
   let loc = e.loc in
@@ -436,7 +437,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
           (* (an object of a subclass, or None, is that pointer) *)
           (match t with TClass _ | TOptional _ when not (equal_ty y.ty t) -> { y with ty = t } | _ -> y)
         | None -> unwiden (check_expr fs x)) elts slots in   (* (u8(1), u8(2)): a tuple[u8, u8], as mypy infers *)
-    List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in a tuple is not supported") es;
+    List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in this tuple needs a type: annotate the variable, with T | None in its place (x: tuple[str, int | None] = ...)") es;
     mk (TupleLit es) (TTuple (List.map (fun (x : expr) -> x.ty) es)) loc
   | A.JoinedStr parts -> fstring fs loc parts
   (* a dict comprehension of dynamic code: dict() of its (key, value) pairs *)
@@ -961,6 +962,9 @@ and list_lit fs ?expected loc (elts : A.expr list) =
     mk (ListLit es) (TList t) loc
   | _, [] -> error loc "an empty list needs a type: annotate the variable (xs: list[int] = [])"
   | _, first :: rest ->
+    match optional_items fs elts with
+    | Some t -> list_lit fs ~expected:(TList t) loc elts
+    | None ->
     (* the first element checked once: its type is the list's *)
     let f = first_item fs (unwiden (check_expr fs first)) rest in   (* [i32(1), i32(2)]: a list[i32], as mypy infers *)
     if f.ty = TNone && rest = [] then error first.loc "a list of None is not supported";
@@ -969,6 +973,38 @@ and list_lit fs ?expected loc (elts : A.expr list) =
     | None ->
     let es = List.map (fun x -> let x' = check_expr fs ~expected:f.ty x in expect_ty x.A.loc ~target:f.ty x') rest in
     mk (ListLit (f :: es)) (TList f.ty) loc
+
+(* The type of the items of a display without a type expected that has a None written among them, or
+   among the items of its tuples, [("a", 1.5), ("b", None)]: T | None there, as mypy joins them, T being
+   the others' (one type, or classes with a common base; a float where there are ints and floats).
+   None where nothing is None, or where the rest have no such type. *)
+and optional_items fs (items : A.expr list) : ty option =
+  let is_none (x : A.expr) = match x.desc with A.Constant A.None_ -> true | _ -> false in
+  let rec has_none (x : A.expr) = is_none x || (match x.desc with A.Tuple xs -> List.exists has_none xs | _ -> false) in
+  let rec column (cells : A.expr list) : ty option =
+    let some = List.filter (fun x -> not (is_none x)) cells in
+    let t = match some with
+      | [] -> None
+      | { desc = A.Tuple xs; _ } :: _ when List.exists has_none some ->
+        let n = List.length xs in
+        let rows = List.map (fun (x : A.expr) -> match x.desc with
+            | A.Tuple xs when List.length xs = n && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs) -> xs
+            | _ -> []) some in
+        if n = 0 || List.mem [] rows then None
+        else
+          let columns = List.init n (fun k -> column (List.map (fun xs -> List.nth xs k) rows)) in
+          if List.mem None columns then None else Some (TTuple (List.map Option.get columns))
+      | _ ->
+        let one (x : A.expr) = (unwiden (check_expr fs x)).ty in
+        let join acc t = match acc with
+          | Some (TInt | TFloat as a) when (t = TInt || t = TFloat) && a <> t -> Some TFloat
+          | Some a -> Implicit.join a t
+          | None -> None in
+        (match List.map one some with
+         | t :: ts -> List.fold_left join (Some t) ts
+         | [] -> None) in
+    if List.length some = List.length cells then t else Option.bind t (fun t -> Implicit.join t TNone) in
+  if List.length items > 1 && List.exists has_none items then column items else None
 
 (* The first item of a display without a type expected, whose type is the display's: a variable that
    its last assignment alone made one member of its union (`v = 5`, then [v, "b"]) as it is
@@ -1138,6 +1174,12 @@ and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
   | _ when keys = [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
   | _ ->
     let k = List.hd keys in
+    match optional_items fs vs with
+    | Some vt ->
+      let k' = first_item fs (unwiden (check_expr fs k)) (List.tl keys) in
+      require_hashable `Key k.loc k'.ty;
+      dict_lit fs loc k'.ty vt keys vs
+    | None ->
     (* the first item checked once: its types are the dict's ({u32(3): ...} a dict[u32, ...], as
        mypy infers) *)
     let k' = unwiden (check_expr fs k) in
@@ -1278,7 +1320,9 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
     error loc "a lambda needs a known type: assign it to an annotated variable (f: Callable[[int], int] = lambda x: ...) or pass it as an argument"
 
 (* A condition: any value Python takes as true or false. *)
-and check_cond fs (e : A.expr) : expr =
+and check_cond fs (e : A.expr) : expr = Crossing.ask fs (Cond e) (fun () -> check_cond_ fs e)
+
+and check_cond_ fs (e : A.expr) : expr =
   match e.desc with
   | A.BoolOp (A.And, vs) ->
     (* a later operand sees what the earlier ones narrow: isinstance(x, int) and x > 0 *)
@@ -3410,6 +3454,9 @@ and ordered_pop (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
   | _ -> None
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
+  Crossing.ask fs (Call (loc, f, args, kws, expected)) (fun () -> check_any_call fs ?expected loc f args kws)
+
+and check_any_call fs ?expected loc (f : A.expr) args kws : expr =
   if dynamic_now () then mark_used_up f args;
   match f.desc with
   (* a Thread's target and args= (Syntax.Threads) *)
@@ -3775,8 +3822,9 @@ and call_builtin_fn fs loc n args kws =
     | "round" | "divmod" | "pow" | "hex" | "oct" | "bin" | "chr" | "ord" | "getattr" | "hasattr" | "setattr" | "dict"
     | "set" | "hash" | "id" | "map" | "filter" | "object" | "callable" | "frozenset" | "bytes" | "bytearray" | "str"
     (* the standard modules' own: an object like x with the values of its fields, and the names of
-       those whose values a deep copy copies, and a field made another's typed list or that list filled (stdlib/copy.py) *)
-    | "__clone__" | "__fields__" | "__alias__" | "__fill__"
+       those whose values a deep copy copies, a field made another's typed list or that list
+       filled, and setattr() that a frozen dataclass takes too (stdlib/copy.py) *)
+    | "__clone__" | "__fields__" | "__alias__" | "__fill__" | "__put__"
       when dynamic_now () && (Stdmods.in_std_module () || not (String.starts_with ~prefix:"__" n))
            && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
            && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
@@ -4642,7 +4690,7 @@ and builtin_zip fs loc args kws =
   if kws <> [] then error loc "zip() takes no keyword arguments here (strict= is not supported yet)";
   if args = [] then error loc "zip() takes at least one iterable here";
   let sources = List.map (fun a -> iter_source fs (check_expr fs a)) args in
-  List.iter (fun ((x : expr), t) -> if t = TNone then error x.loc "None in a tuple is not supported") sources;
+  List.iter (fun ((x : expr), t) -> if t = TNone then error x.loc "None in this tuple needs a type: annotate the variable, with T | None in its place (x: tuple[str, int | None] = ...)") sources;
   call_builtin (IterOp "zip") (TIter (TTuple (List.map snd sources))) loc (List.map fst sources)
 
 (* enumerate(xs, start=0): an iterator of (count, element) pairs. A for loop over it (and a
@@ -7329,8 +7377,9 @@ and percent_format loc (fmt : string) (b : expr) : expr =
       if width = None && prec = None then None
       else begin
         let int_of d = function Some (e : expr) -> e | None -> mk (Int d) TInt loc in
-        let lit_width = if cv.width = "" then 0L else Int64.of_string cv.width in
-        let lit_prec = match precision with Some p when p <> "" -> Int64.of_string p | _ -> 0L in
+        let number what s = match Int64.of_string_opt s with Some n -> n | None -> error loc "%s too big" what in
+        let lit_width = if cv.width = "" then 0L else number "width" cv.width in
+        let lit_prec = match precision with Some p when p <> "" -> number "precision" p | _ -> 0L in
         let spec = call_rt (runtime ~allocates:(Some "allocates a str") (CFunc "snakehead::percent_spec")) TStr loc
             [ mk (Str cv.flags) TStr loc; mk (Str (String.make 1 c)) TStr loc; mk (Str ty) TStr loc;
               int_of lit_width width; mk (Bool (precision <> None)) TBool loc; int_of lit_prec prec ] in
@@ -7367,7 +7416,7 @@ and percent_format loc (fmt : string) (b : expr) : expr =
        | Some s -> format_field loc text 0 s
        | None -> if spec = "" then FValue text else format_field loc text 0 (`Lit spec))
     | 'a' -> error loc "%%a is not supported"
-    | c -> error loc "unsupported format character '%c'" c in
+    | _ -> error loc "unsupported format character '%s'" cv.shown in
   let parts = Format_parse.percent loc fmt ~lit:(fun s -> FLit s) ~conversion in
   if !rest <> [] && Option.is_none mapping then error loc "not all arguments converted during string formatting";
   formatted loc !pre parts
@@ -8110,7 +8159,10 @@ and factory_value (c : cls) ty (fx : A.expr) =
 
 and ensure_fields menv (c : cls) ~reader =
   let c = generic_of c in
-  if not c.fields_done then begin
+  if not c.fields_done then Crossing.ask reader (Fields c) (fun () -> find_fields menv c ~reader)
+
+and find_fields menv (c : cls) ~reader =
+  begin
     (* a base's first: a field its __init__ assigns is one of c's too (`class C(B): pass`,
        C(5).n at the module's top, read before any function made a B) *)
     (match c.base with
@@ -8244,7 +8296,7 @@ and declare_var fs (loc : A.loc) name ty =
     if Hashtbl.mem fs.cells name then box fs loc v;
     v
 
-and check_block fs (body : A.stmt list) = List.concat_map (check_stmt_flagged fs) body
+and check_block fs (body : A.stmt list) = Crossing.ask fs (Block body) (fun () -> List.concat_map (check_stmt_flagged fs) body)
 
 (* A statement, then the set of the flag of the local it assigns that a closure reads before
    it is assigned (forward_ref) *)
@@ -8628,7 +8680,9 @@ and mixed_literal fs (value : A.expr) ~(stmt : A.loc) ~target : expr option =
   match value.desc with
   | (A.List (_ :: _ :: _ as xs) | A.Set (_ :: _ :: _ as xs)) when !Implicit.active
                                                                    && not (dynamic_now () && (match value.desc with A.Set _ -> true | _ -> false))
-                                                                   && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs) -> (
+                                                                   && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs)
+                                                                   (* (tuples with None among their items: list_lit's, optional_items) *)
+                                                                   && not (List.exists (fun (x : A.expr) -> match x.desc with A.Tuple _ -> true | _ -> false) xs && optional_items fs xs <> None) -> (
     let tys = List.map (fun x -> (unwiden (check_expr fs x)).ty) xs in
     match tys with
     | t :: rest when List.exists (fun u -> not (equal_ty t u)) rest -> (
@@ -8641,7 +8695,9 @@ and mixed_literal fs (value : A.expr) ~(stmt : A.loc) ~target : expr option =
     | _ -> None)
   | _ -> None
 
-and check_stmt fs (st : A.stmt) : stmt list =
+and check_stmt fs (st : A.stmt) : stmt list = Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
+
+and check_unit fs (st : A.stmt) : stmt list =
   (* a unit for Literal fields' narrowings (Narrow.code_ran): a simple statement, or a compound
      one's head (its blocks are units of their own, counted as they are checked) *)
   let head = match st.s with
@@ -8917,6 +8973,8 @@ and comp_append fs (cs : comp_state) loc =
     let x = match expected with
       | Some t when not (has_type_var t) -> expect_ty e.loc ~target:t (check_expr fs ~expected:t e)
       | _ -> unwiden (check_expr fs e) in
+    (* None where an object or None is expected keeps its own type: the elements' is the one expected *)
+    let x = match expected with Some (TOptional _ as t) when x.ty = TNone && not (has_type_var t) -> { x with ty = t } | _ -> x in
     if x.ty = TNone then error e.loc "None as a comprehension's element is not supported";
     (pre, x) in
   let res_ty_of xs = match (cs.cs_kind, xs) with
@@ -9530,6 +9588,10 @@ and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt lis
       fs.narrowed <- kill_assigned fs saved body;
       (c, b)) in
   join [ !brk; !cont ];
+  (* under a host that drives the program collect_for() gives False each time *)
+  if exists_expr (fun x -> match x.e with Call (Builtin { info = { bcall = CFunc "snakehead::collect_for"; _ }; _ }, _, _) -> true | _ -> false) c then
+    Syntax.Diag.warn Syntax.Diag.May_diff test.loc ~hint:"call it once a frame, or count the turns: for _ in range(100): if collect_for(us): break"
+      "a loop until collect_for() is True never ends under a host that drives the program, where it does nothing and returns False";
   one (While (c, b))
 
 (* A for loop: over a range, an Enum, a generator, a dict's view, or a value of another type *)
@@ -10208,6 +10270,9 @@ and dyn_with fs loc (it : A.withitem) rest body m =
    subject out before testing it further, sets a flag that the later cases test instead (CPython
    binds the captures before it runs the guard). *)
 and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
+  Crossing.ask fs (Match (loc, subject, cases)) (fun () -> check_match_ fs loc subject cases)
+
+and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
   let captured = List.concat_map (fun (c : A.match_case) -> W.pattern_names c.pattern) cases in
   (* the class patterns (their places) with a field that may not be set (item 6): such a
      pattern does not match where it is not set, so it covers no member of the subject's type *)

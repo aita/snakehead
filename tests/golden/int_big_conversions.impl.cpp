@@ -311,7 +311,7 @@ snakehead::str slices()
     snakehead::str tmp_9 = snakehead::str("abc").slice(0, -big_9);
     snakehead::shadow::root<14>(snk_roots_, tmp_9);
     snakehead::shadow::safe_point();
-    snakehead::bytes snk_u_1 = snakehead::bytes(std::string_view("abc", 3));
+    snakehead::bytes snk_u_1 = snakehead::bytes_literal<"abc">();
     snakehead::shadow::root<15>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::Int big_10 = ::snk::int_big_conversions::big(1);
@@ -369,7 +369,7 @@ SNK_SMALL snakehead::str get_byte()
     SNK_ENTER();
     // L85: return str(b"abc"[-big(1)])
     SNK_ROOTS(depth_.context(), snakehead::bytes, snakehead::Int);
-    snakehead::bytes tmp_1 = snakehead::bytes(std::string_view("abc", 3));
+    snakehead::bytes tmp_1 = snakehead::bytes_literal<"abc">();
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::Int big_1 = ::snk::int_big_conversions::big(1);

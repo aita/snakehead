@@ -35,6 +35,7 @@ module;
 #include <string_view>
 #include <thread>
 #include <tuple>
+#include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
 #include <variant>
@@ -88,6 +89,16 @@ module;
 #endif
 #include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"
+// the runtime's core and what it is written with: C linkage, so not attached to the module
+#include <float.h>
+#include "snakehead/low.hpp"
+#include "snakehead/core/bigint.hpp"
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/hash.hpp"
+#include "snakehead/core/message.hpp"
+#include "snakehead/core/number.hpp"
+#include "snakehead/core/text.hpp"
+#include "snakehead/core/unicode.hpp"
 #include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
 
 module snakehead;
@@ -102,6 +113,14 @@ extern "C++" {
 #include "../src/array.cpp"
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
+#include "../src/core_bigint.cpp"
+#include "../src/core_bytes.cpp"
+#include "../src/core_hash.cpp"
+#include "../src/core_message.cpp"
+#include "../src/core_number.cpp"
+#include "../src/core_number_tables.cpp"
+#include "../src/core_text.cpp"
+#include "../src/core_unicode.cpp"
 #include "../src/dynamic.cpp"
 #include "../src/dynamic_bytes.cpp"
 #include "../src/dynamic_str.cpp"
@@ -120,7 +139,6 @@ extern "C++" {
 #if defined(SNAKEHEAD_HOST_TRACE)
 #include "../src/trace.cpp"
 #endif
-#include "../src/unicode_data.cpp"
 #if defined(__clang__) && (__clang_major__ == 19 || __clang_major__ == 20)
 }
 #endif

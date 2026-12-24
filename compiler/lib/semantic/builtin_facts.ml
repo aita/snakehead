@@ -15,8 +15,8 @@ type info = builtin_info
    (Effects.expr_unsafe, Shadow), and a loop that calls one wrongly said to allocate nothing never collects.
    An int result that may be a big int is not to be said here (Effects.makes_int). *)
 let nothing : string option = None
-let fact ?(fails = false) ~allocates ?(level = Pure) ?(writes = false) ?(escape = ArgsPassed) cpp =
-  { bcall = cpp; bfails = fails; balloc = allocates; level; writes_receiver = writes; args_escape = escape }
+let fact ?(fails = false) ~allocates ?(waits = false) ?(level = Pure) ?(writes = false) ?(escape = ArgsPassed) cpp =
+  { bcall = cpp; bfails = fails; balloc = allocates; bwaits = waits; level; writes_receiver = writes; args_escape = escape }
 
 (* What a method of a container stores its arguments in (escape analysis) *)
 let in_container = ArgsStored "stored in a container"
@@ -112,11 +112,11 @@ let info_of (bk : bkind) (ret : ty) : info =
       ~writes:(op = "setattr" || op = "set") ~escape:ArgsPassed CForm
   (* a job copies its arguments (they escape no further) and runs its function on another thread;
      result() waits, adopts the job's heap, and raises what left the job *)
-  | JobSubmit -> fact ~fails:true ~allocates:(Some "submits a job, which allocates") ~level:Heap ~escape:ArgsPrinted CForm
-  | JobOp ("done" | "shutdown") -> fact ~allocates:nothing ~level:Heap ~escape:ArgsPrinted CForm
+  | JobSubmit -> fact ~fails:true ~allocates:(Some "submits a job, which allocates") ~waits:true ~level:Heap ~escape:ArgsPrinted CForm
+  | JobOp ("done" | "shutdown" as op) -> fact ~allocates:nothing ~waits:(op = "shutdown") ~level:Heap ~escape:ArgsPrinted CForm
   (* max_workers <= 0 is CPython's ValueError *)
   | ExecutorNew -> fact ~fails:true ~allocates:(Some "makes an executor, which allocates") ~level:Heap ~escape:ArgsPrinted CForm
-  | JobOp _ -> fact ~fails:true ~allocates:(Some "waits for a job and takes in its heap") ~level:Heap ~escape:ArgsPrinted CForm
+  | JobOp op -> fact ~fails:true ~allocates:(Some "waits for a job and takes in its heap") ~waits:(op = "result") ~level:Heap ~escape:ArgsPrinted CForm
   | Runtime -> invalid_arg "Builtin_facts.info_of: a runtime call's facts come from its maker"
 
 (* A runtime function or method: the facts its maker knows. *)

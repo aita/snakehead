@@ -1,0 +1,78 @@
+snakehead-interface 1
+module ipaddress (../../stdlib/ipaddress.py)
+imports 
+class AddressValueError(ValueError): heap
+class NetmaskValueError(ValueError): heap
+def _from_bytes(data: bytes) -> int: may allocate
+def _inside(ip: int, networks: list[tuple[int, int]], bits: int) -> bool: may raise ValueError; may allocate
+class _BaseAddress: heap
+  field _ip: int
+  def __init__() -> None: noalloc
+  def version() -> int: virtual; may raise NotImplementedError; noalloc; overridden in ipaddress.IPv4Address, ipaddress.IPv6Address
+  def max_prefixlen() -> int: virtual; may raise NotImplementedError; noalloc; overridden in ipaddress.IPv4Address, ipaddress.IPv6Address
+  def _zone() -> str | None: virtual; noalloc; overridden in ipaddress.IPv6Address
+  def _make(n: int) -> _BaseAddress: virtual; may raise NotImplementedError; noalloc; overridden in ipaddress.IPv4Address, ipaddress.IPv6Address
+  def _check_int_address(address: int) -> None: may raise NotImplementedError, ipaddress.AddressValueError, ValueError; may allocate; escapes address
+  def _check_packed_address(address: bytes, expected_len: int) -> None: may raise NotImplementedError, ipaddress.AddressValueError; noalloc; escapes expected_len
+  def __eq__(other: _BaseAddress) -> bool: may raise NotImplementedError; noalloc
+  def _order(other: _BaseAddress) -> None: may raise NotImplementedError, ValueError, IndexError, TypeError; noalloc
+  def __lt__(other: _BaseAddress) -> bool: may raise NotImplementedError, ValueError, IndexError, TypeError; noalloc
+  def __le__(other: _BaseAddress) -> bool: may raise NotImplementedError, ValueError, IndexError, TypeError; noalloc
+  def __gt__(other: _BaseAddress) -> bool: may raise NotImplementedError, ValueError, IndexError, TypeError; noalloc
+  def __ge__(other: _BaseAddress) -> bool: may raise NotImplementedError, ValueError, IndexError, TypeError; noalloc
+  def __add__(other: int) -> _BaseAddress: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError, KeyError; may allocate
+  def __sub__(other: int) -> _BaseAddress: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError, KeyError; may allocate
+  def __hash__() -> int: virtual; noalloc; overridden in ipaddress.IPv6Address
+  def __str__() -> str: virtual; may raise NotImplementedError; noalloc; overridden in ipaddress.IPv4Address, ipaddress.IPv6Address
+  def compressed() -> str: may raise NotImplementedError, ValueError, IndexError; may allocate
+  def exploded() -> str: virtual; may raise NotImplementedError, ValueError, IndexError; may allocate; overridden in ipaddress.IPv6Address
+  def packed() -> bytes: may raise NotImplementedError, ValueError, OverflowError, MemoryError; may allocate
+def _parse_octet(octet: str) -> int: may raise ValueError, IndexError; may allocate; escapes octet
+def _v4_from_string(text: str) -> int: may raise ipaddress.AddressValueError, ValueError, IndexError; may allocate
+def _v4_to_string(ip: int) -> str: may allocate
+class IPv4Address(_BaseAddress): heap
+  def __init__(address: bytes | int | str) -> None: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate; escapes address
+  def version() -> int: noalloc
+  def max_prefixlen() -> int: noalloc
+  def _make(n: int) -> _BaseAddress: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate; escapes n
+  def __str__() -> str: may allocate
+  def __repr__() -> str: may raise NotImplementedError, ValueError, IndexError; may allocate
+  def reverse_pointer() -> str: may raise ValueError; may allocate
+  def is_reserved() -> bool: may allocate
+  def is_private() -> bool: may raise ValueError; may allocate
+  def is_global() -> bool: may raise ValueError; may allocate
+  def is_multicast() -> bool: may allocate
+  def is_unspecified() -> bool: noalloc
+  def is_loopback() -> bool: may allocate
+  def is_link_local() -> bool: may allocate
+  def ipv6_mapped() -> IPv6Address: may raise NotImplementedError, ValueError, IndexError, ipaddress.AddressValueError, KeyError; may allocate
+def _parse_hextet(hextet: str) -> int: may raise ValueError; may allocate; escapes hextet
+def _v6_from_string(text: str) -> int: may raise ipaddress.AddressValueError, ValueError, IndexError, KeyError, NotImplementedError; may allocate; escapes text
+def _v6_to_string(ip: int, count: int) -> str: may raise ValueError, IndexError; may allocate
+class IPv6Address(_BaseAddress): heap
+  field scope_id: str | None
+  def __init__(address: bytes | int | str) -> None: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError, KeyError; may allocate; escapes address
+  def version() -> int: noalloc
+  def max_prefixlen() -> int: noalloc
+  def _zone() -> str | None: noalloc
+  def _make(n: int) -> _BaseAddress: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError, KeyError; may allocate; escapes n
+  def __str__() -> str: may raise ValueError, IndexError; may allocate
+  def __repr__() -> str: may raise NotImplementedError, ValueError, IndexError; may allocate
+  def __hash__() -> int: may raise TypeError; noalloc
+  def _full() -> str: may raise ValueError, IndexError, ipaddress.AddressValueError, KeyError, NotImplementedError; may allocate
+  def exploded() -> str: may raise ValueError, IndexError, ipaddress.AddressValueError, KeyError, NotImplementedError; may allocate
+  def reverse_pointer() -> str: may raise ValueError, IndexError, ipaddress.AddressValueError, KeyError, NotImplementedError; may allocate
+  def is_multicast() -> bool: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate
+  def is_reserved() -> bool: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate
+  def is_link_local() -> bool: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate
+  def is_site_local() -> bool: may allocate
+  def is_private() -> bool: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate
+  def is_global() -> bool: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate
+  def is_unspecified() -> bool: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate
+  def is_loopback() -> bool: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate
+  def ipv4_mapped() -> IPv4Address | None: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate
+  def teredo() -> tuple[IPv4Address, IPv4Address] | None: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate
+  def sixtofour() -> IPv4Address | None: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, IndexError; may allocate
+def ip_address(address: bytes | int | str) -> IPv4Address | IPv6Address: may raise NotImplementedError, ValueError, IndexError, KeyError; may allocate; escapes address
+def $init() -> None: may allocate
+cpp-interface 5911bc7a81d3875f007e515de9b778c7

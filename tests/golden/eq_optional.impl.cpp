@@ -32,9 +32,6 @@ SNK_SMALL bool T::eq_(T* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     snakehead::print("eq", n);
     return n == other->n;
 }
@@ -70,7 +67,7 @@ SNK_SMALL bool V::eq_(const V& other) const
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && x % 10 == other.x % 10;
+    return x % 10 == other.x % 10;
 }
 
 void V::trace_fields(snakehead::Tracer& t) const
