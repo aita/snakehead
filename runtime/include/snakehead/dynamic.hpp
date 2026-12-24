@@ -270,7 +270,7 @@ template <class T>
 Any box_field_list(const list<T>& xs)
 {
     FieldList* out = make<FieldList>();
-    out->of = shaded(xs.object());
+    out->of = stored_new(out, xs.object());
     list<Any> items = list<Any>::of_object(out);
     for (const T& x : xs)
         items.append(box(x));
@@ -557,7 +557,7 @@ struct FnBox final : FuncObj {
     using Thunk = Any (*)(const fn<Sig>& f, const Any* args);
     fn<Sig> f;
     Thunk thunk;
-    FnBox(fn<Sig> f_, const FuncInfo* info_, Thunk thunk_) : f(shaded(f_)), thunk(thunk_)
+    FnBox(fn<Sig> f_, const FuncInfo* info_, Thunk thunk_) : f(stored_new(this, f_)), thunk(thunk_)
     {
         info = info_;
         closure = [](const FuncObj* self) { return static_cast<const FnBox*>(self)->f.object(); };
@@ -626,7 +626,7 @@ struct GenAdapter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Iterator<T>* it;
-    explicit GenAdapter(Iterator<T>* i) : it(shaded(i)) {}
+    explicit GenAdapter(Iterator<T>* i) : it(stored_new(this, i)) {}
     bool next(Any& out) override
     {
         T v{};
@@ -667,7 +667,7 @@ const Descriptor* type_of_value(const Any& a);
 // dunder method gives. A method whose result is typed bool (__eq__, __lt__) gives false and sets
 // `declined`, which the dispatch clears before a call and reads after it.
 extern const Descriptor not_implemented;
-extern bool declined;
+extern thread_local bool declined;
 // Whether a dunder method's result says that it does not take these operands
 inline bool said_no(const Any& result)
 {

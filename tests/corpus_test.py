@@ -687,6 +687,9 @@ def main() -> int:
     ap.add_argument("--sanitize", choices=["thread", "address"],
                     help="build with ThreadSanitizer or AddressSanitizer (clang and GCC); a report fails the program")
     ap.add_argument("--threads", action="store_true", help="only the programs that import threading")
+    ap.add_argument("--all-threads", action="store_true",
+                    help="build every program as one that imports threading (--threads=always): its module variables' objects are shared, "
+                         "so each store into one that does not publish what it stores is found (with --stress at once, in a cycle of the shared heap)")
     ap.add_argument("--racy", action="store_true",
                     help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
@@ -713,7 +716,7 @@ def main() -> int:
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
-            + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []))
+            + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
@@ -785,7 +788,7 @@ def main() -> int:
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
-                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + args.shard.suffix)
+                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)

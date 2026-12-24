@@ -253,16 +253,15 @@ public:
         std::int64_t n;
         {
             if (asked.unshared)
-                (void)shaded(value);
+                (void)detail::only_shaded(value);
             else
                 (void)stored(o_, value);   // (published before the lock is taken)
             const Locked hold(o_, asked);
             n = static_cast<std::int64_t>(o_->items.size());
             const std::int64_t i = at < 0 ? at + n : at;
             if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]] {
-                T& slot = Slot::get(o_->items[static_cast<std::size_t>(i)]);
-                detail::dropping(slot);
-                o_->items.write_item(&o_->items[static_cast<std::size_t>(i)], typename Slot::type(std::move(value)));
+                detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
+                o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), typename Slot::type(std::move(value)));
                 return;
             }
         }
@@ -321,11 +320,11 @@ public:
     // (an index proven in range: of a list no other thread can reach, in a program with threads)
     T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
     // xs[i] = v for an index proven in range
-    void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value)); }
+    void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items.in_place(static_cast<std::size_t>(i))) = stored(o_, std::move(value)); }
     void append(T value, Asked asked = {}) const
     {
         const Locked hold(o_, asked);
-        o_->items.push_back(shaded(value));
+        o_->items.push_back(detail::only_shaded(value));   // (published by the HeapVec)
     }
 
     // x in xs (heap objects by identity, which is what a class without __eq__ has)
@@ -390,7 +389,7 @@ public:
         if (i < 0)
             i = std::max<std::int64_t>(i + n, 0);
         i = std::min(i, n);
-        o_->items.insert(o_->items.begin() + static_cast<std::ptrdiff_t>(i), shaded(value));
+        o_->items.insert(o_->items.begin() + static_cast<std::ptrdiff_t>(i), detail::only_shaded(value));
     }
 
     // xs.extend(ys), safe when ys is xs
@@ -565,7 +564,7 @@ public:
         }
         for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step) {
             (void)stored(o_, Slot::get(v[static_cast<std::size_t>(k)]));
-            o_->items.write_item(&o_->items[static_cast<std::size_t>(i)], v[static_cast<std::size_t>(k)]);
+            o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), v[static_cast<std::size_t>(k)]);
         }
         return true;
     }

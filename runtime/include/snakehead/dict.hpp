@@ -213,7 +213,7 @@ struct Table {
     std::int64_t put(std::int64_t at, std::uint64_t hash, const K& key, V value)
     {
         if (at >= 0) {
-            V& slot = entries[static_cast<std::size_t>(at)].value;
+            V& slot = entries.in_place(static_cast<std::size_t>(at)).value;
             dropping(slot);
             put_value(slot, std::move(value));
             return at;
@@ -237,7 +237,7 @@ struct Table {
 
     void remove_at(std::int64_t at)
     {
-        Entry& e = entries[static_cast<std::size_t>(at)];
+        Entry& e = entries.in_place(static_cast<std::size_t>(at));
         dropping(e.key);
         dropping(e.value);
         write_whole(e.live, false);
@@ -465,11 +465,11 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
         const std::int64_t at = place(key);
         used += 1;
         if (s.dummy_slot >= 0) {
-            slots[static_cast<std::size_t>(s.dummy_slot)] = Slot{at, h};
+            slots.in_place(static_cast<std::size_t>(s.dummy_slot)) = Slot{at, h};
             changed();
             return;
         }
-        slots[s.slot] = Slot{at, h};
+        slots.in_place(s.slot) = Slot{at, h};
         fill += 1;
         if (static_cast<std::uint64_t>(fill) * 5 >= mask() * 3)
             resize(used > 50000 ? used * 2 : used * 4);
@@ -492,8 +492,8 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     }
     void discard_at(std::size_t slot)
     {
-        Slot& s = slots[slot];
-        Entry& e = entries[static_cast<std::size_t>(s.at)];
+        Slot& s = slots.in_place(slot);
+        Entry& e = entries.in_place(static_cast<std::size_t>(s.at));
         dropping(e.key);
         e.live = false;
         s = Slot{dummy, -1};
@@ -792,7 +792,7 @@ private:
             const std::uint64_t end = i + linear_probes <= m ? i + linear_probes : i;
             for (std::uint64_t j = i; j <= end; ++j)
                 if (to[j].at == unused) {
-                    to[j] = s;
+                    to.in_place(static_cast<std::size_t>(j)) = s;
                     return;
                 }
         }
@@ -829,10 +829,10 @@ private:
         used = 0;
         for (std::size_t i = 0; i < other.slots.size(); ++i) {
             const Slot s = other.slots[i];
-            slots[i] = s;
+            slots.in_place(i) = s;
             if (s.at >= 0) {
-                slots[i].at = unused;   // (place may move the entries the slots name)
-                slots[i].at = place(other.entries[static_cast<std::size_t>(s.at)].key);
+                slots.in_place(i).at = unused;   // (place may move the entries the slots name)
+                slots.in_place(i).at = place(other.entries[static_cast<std::size_t>(s.at)].key);
                 ++used;
             }
         }
@@ -1022,7 +1022,7 @@ struct HashedTable {
     std::int64_t put(std::int64_t at, std::uint64_t hash, const K& key, V value)
     {
         if (at >= 0) {
-            V& slot = entries[static_cast<std::size_t>(at)].value;
+            V& slot = entries.in_place(static_cast<std::size_t>(at)).value;
             dropping(slot);
             slot = std::move(value);
             return at;
@@ -1080,7 +1080,7 @@ struct HashedTable {
 
     void remove_at(std::int64_t at)
     {
-        Entry& e = entries[static_cast<std::size_t>(at)];
+        Entry& e = entries.in_place(static_cast<std::size_t>(at));
         dropping(e.key);
         dropping(e.value);
         index[slot_of(at, e.hash)] = dummy;
@@ -1420,9 +1420,9 @@ public:
             o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
                 if (at < 0)
                     return;
-                V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
+                V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
                 detail::dropping(slot);
-                o_->table.put_value(slot, asked.unshared ? shaded(op(static_cast<const V&>(slot), x)) : stored(o_, op(static_cast<const V&>(slot), x)));
+                o_->table.put_value(slot, asked.unshared ? detail::only_shaded(op(static_cast<const V&>(slot), x)) : stored(o_, op(static_cast<const V&>(slot), x)));
                 found = true;
             }, asked);
             if (!found && !failed()) [[unlikely]]
@@ -1432,7 +1432,7 @@ public:
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
-        V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
+        V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
         slot = stored(o_, op(static_cast<const V&>(slot), x));
     }
     SNAKEHEAD_INLINE bool contains(const K& key, [[maybe_unused]] Asked asked = {}) const
@@ -1445,11 +1445,21 @@ public:
 
     // The value at key, or null when it is absent; never a fault, so host code can look a key up
     // (specification 5.2 B15; a nan key is never found). Valid until the next insertion of a new
-    // key; a store through it is a store into the dict, so it goes through snakehead::shaded.
+    // key; a store through it is a store into the dict, so it goes through snakehead::shaded. With
+    // threads there is no such place, which another thread may move or free: found().
     V* find(const K& key) const
+        requires(!atomic_operations)
     {
         const std::int64_t at = o_->table.find(key);
-        return at < 0 ? nullptr : &o_->table.entries[static_cast<std::size_t>(at)].value;
+        return at < 0 ? nullptr : &o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
+    }
+    // The same as a value (none with an exception of the key's pending too)
+    std::optional<V> found(const K& key) const
+    {
+        if constexpr (atomic_operations)
+            return read(key, {});
+        const std::int64_t at = o_->table.find(key);
+        return at < 0 ? std::nullopt : std::optional<V>(o_->table.entries[static_cast<std::size_t>(at)].value);
     }
 
     SNAKEHEAD_INLINE V get(const K& key, V otherwise, [[maybe_unused]] Asked asked = {}) const
@@ -1513,6 +1523,12 @@ public:
         if (i >= entries.size())
             return std::nullopt;
         return entries[i];
+    }
+    // where a walk backwards starts (-1: nowhere)
+    std::int64_t last_place() const
+    {
+        const LockedRead hold(o_);
+        return static_cast<std::int64_t>(o_->table.entries.size()) - 1;
     }
     // the hash kept with an entry (0: none is)
     template <class E>
@@ -1688,8 +1704,8 @@ public:
             if (at < 0 || static_cast<std::size_t>(at) + 1 == o_->table.entries.size())
                 return;
             const auto& e = o_->table.entries[static_cast<std::size_t>(at)];
-            const K own = shaded(e.key);
-            const V value = shaded(e.value);
+            const K own = detail::only_shaded(e.key);   // (of this dict: published)
+            const V value = detail::only_shaded(e.value);
             if constexpr (!detail::plain_key<K>)
                 h = kept_hash(e);
             o_->table.remove_at(at);
@@ -1846,6 +1862,7 @@ public:
     };
     struct Value {
         V& operator()(Entry& e) const { return e.value; }
+        const V& operator()(const Entry& e) const { return e.value; }
     };
     struct Item {
         std::pair<K, V> operator()(const Entry& e) const { return {e.key, e.value}; }
@@ -1957,8 +1974,8 @@ private:
     void write(const K& key, V value, Asked asked = {}) const
     {
         if (asked.unshared) {
-            (void)shaded(key);
-            (void)shaded(value);
+            (void)detail::only_shaded(key);
+            (void)detail::only_shaded(value);
         } else {
             (void)stored(o_, key);
             (void)stored(o_, value);
@@ -2387,11 +2404,14 @@ public:
     }
 
     // This set, or, when another thread may change it, a copy as it is now (list::stable), slot for
-    // slot. (The caller keeps the copy in a frame while the program's code runs.)
+    // slot. (The caller keeps the copy in a frame while the program's code runs.) A set whose elements
+    // have an __eq__ of the program's is copied always: that code may give it to another thread
+    // in the middle of what the copy is for.
+    static constexpr bool shares_itself = !detail::plain_key<T>;
     set stable() const
     {
         if constexpr (atomic_operations)
-            if (detail::shared_now(o_)) [[unlikely]] {
+            if (shares_itself || detail::shared_now(o_)) [[unlikely]] {
                 set out;
                 const Locked hold(o_);
                 out.o_->table.become(o_->table);
@@ -2403,7 +2423,7 @@ public:
     static std::pair<set, set> stable(const set& a, const set& b)
     {
         if constexpr (atomic_operations)
-            if (detail::shared_now(a.o_) || detail::shared_now(b.o_)) [[unlikely]] {
+            if (shares_itself || detail::shared_now(a.o_) || detail::shared_now(b.o_)) [[unlikely]] {
                 set x, y;
                 const LockedPair hold(a.o_, b.o_);
                 x.o_->table.become(a.o_->table);

@@ -294,7 +294,7 @@ CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* ow
     c->type = &type;
     c->data = static_cast<unsigned char*>(data);
     c->length = length;
-    c->owner = snakehead::shaded(owner);
+    c->owner = snakehead::stored_new(c, owner);
     return c;
 }
 
@@ -584,7 +584,7 @@ Buffer* buffer(const CData* c, Int size)
     Buffer* b = make<Buffer>();
     b->data = c->data;
     b->size = size.sign() < 0 ? static_cast<std::int64_t>(c->target_size()) : size.value();
-    b->owner = snakehead::shaded(c->owner);
+    b->owner = snakehead::stored_new(b, c->owner);
     return b;
 }
 

@@ -304,10 +304,9 @@ shared" holds until this thread next runs code that may publish the object.
 2 comes next. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
 a range-for over a dict still ask each time.
 
-**A known limit.** A set whose elements have an `__eq__` of the program's, not shared when an operation on it begins
-(`a | b`, `a == b`, `a -= b`), and given to another thread by that `__eq__` in the middle of it: the operation goes on walking
-the table itself (`SetTable::each`), which the other thread may change. A list in the same place is read an element at a
-time (`list::at_now`). To be closed by a copy, or by a look at the table's `version` at each step.
+**What runs the program's code in the middle.** An operation on a whole set (`a | b`, `a == b`) whose elements have an
+`__eq__` of the program's works on copies in a program with threads, shared or not: that `__eq__` may give the
+set to another thread in the middle of it. A list in the same place is read an element at a time (`list::at_now`).
 
 ## 10. Reads without the lock
 

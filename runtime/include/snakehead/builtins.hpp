@@ -777,6 +777,22 @@ struct ViewIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
+        if constexpr (atomic_operations) {   // (another thread may step it too: each a copy of its own)
+            typename View::iterator mine;
+            {
+                const LockedRead hold(this);
+                mine = it;
+            }
+            const bool more = mine != view.end();
+            if (more) {
+                out = *mine;
+                ++mine;
+            }
+            const Locked hold(this);
+            it = mine;
+            this->state = more ? 1 : -1;
+            return more;
+        }
         if (it != view.end()) {
             out = *it;
             ++it;
@@ -1060,11 +1076,16 @@ struct EnumerateIter final : Iterator<std::pair<Int, detail::source_t<S>>> {
             this->state = -1;
             return false;
         }
-        out = std::pair<Int, T>(count, x);
-        count = count + Int(1);
+        const Int at = load(count);
+        out = std::pair<Int, T>(at, x);
+        store(count, stored(this, at + Int(1)));
         return true;
     }
-    void trace_fields(Tracer& t) const { detail::trace_source(t, source); }
+    void trace_fields(Tracer& t) const
+    {
+        detail::trace_source(t, source);
+        trace(t, count);
+    }
 };
 template <class S>
 const GcType EnumerateIter<S>::gc_type = heap_type<EnumerateIter<S>>();
