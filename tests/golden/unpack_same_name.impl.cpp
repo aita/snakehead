@@ -140,10 +140,10 @@ void loops()
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::dict<snakehead::Int, snakehead::Int>, std::tuple<snakehead::Int,
               snakehead::Int, snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>,
-              std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>,
+              snakehead::shadow::ErasedWide, snakehead::Int, std::tuple<snakehead::Int,
+              snakehead::Int, snakehead::Int>, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, total);
     snakehead::shadow::root<1>(snk_roots_, _);
     snakehead::shadow::root<2>(snk_roots_, ints_1);
@@ -267,8 +267,8 @@ void loops()
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
     // L45: print(sum(m for _, m, _ in [ints()]))
-    snakehead::list<snakehead::Int> snk_h_comp_45_13;
-    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_45_13);
+    snakehead::Int snk_h_sum_of_comp_45_13 = 0;
+    snakehead::shadow::root<22>(snk_roots_, snk_h_sum_of_comp_45_13);
     // L45: (m for _, m, _ in [ints()]))
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> ints_5 = ::snk::unpack_same_name::ints();
     snakehead::shadow::root<23>(snk_roots_, ints_5);
@@ -281,12 +281,11 @@ void loops()
             snakehead::shadow::safe_point();
             auto& [snk_h_unpacked45_20_0_45_13, snk_h_v_m_45_13, snk_h_v_ZuZu45_13] = snk_held_11;
             SNK_SAFEPOINT(45);
-            snk_h_comp_45_13.append(snk_h_v_m_45_13);
+            snakehead::shadow::root<22>(snk_roots_, snk_h_sum_of_comp_45_13 += snk_h_v_m_45_13);
         }
     }
-    snakehead::print(snakehead::list_sum(snk_h_comp_45_13));
-    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_45_13);
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::print(snk_h_sum_of_comp_45_13);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_sum_of_comp_45_13);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_14 = snakehead::dict<snakehead::str, snakehead::str>{{"a", "b"},

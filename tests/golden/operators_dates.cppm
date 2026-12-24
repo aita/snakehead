@@ -35,16 +35,16 @@ struct timedelta : snakehead::Object {
     SNK_SMALL snakehead::str repr_();
 
     // L16: def __add__(self, other: "timedelta") -> "timedelta":
-    timedelta* operator+(timedelta* other);
+    SNK_SMALL timedelta* operator+(timedelta* other);
 
     // L21: def __radd__(self, other: "timedelta") -> "timedelta":
     SNK_SMALL timedelta* snk_u_ZuZuradd_Zu(timedelta* other);
 
     // L24: def __sub__(self, other: "timedelta") -> "timedelta":
-    timedelta* operator-(timedelta* other);
+    SNK_SMALL timedelta* operator-(timedelta* other);
 
     // L29: def __rsub__(self, other: "timedelta") -> "timedelta":
-    timedelta* snk_u_ZuZursub_Zu(timedelta* other);
+    SNK_SMALL timedelta* snk_u_ZuZursub_Zu(timedelta* other);
 
     // L34: def __neg__(self) -> "timedelta":
     SNK_SMALL timedelta* snk_u_ZuZuneg_Zu();
@@ -57,13 +57,13 @@ struct timedelta : snakehead::Object {
     SNK_SMALL std::variant<double, timedelta*> operator/(std::variant<double, timedelta*> other);
 
     // L59: def __mul__(self, other: "int | float") -> "timedelta":
-    timedelta* operator*(std::variant<double, snakehead::Int> other);
+    SNK_SMALL timedelta* operator*(std::variant<double, snakehead::Int> other);
 
     // L66: __rmul__ = __mul__ def __lt__(self, other: "timedelta") -> bool:
-    timedelta* snk_u_ZuZurmul_Zu(std::variant<double, snakehead::Int> other);
+    SNK_SMALL timedelta* snk_u_ZuZurmul_Zu(std::variant<double, snakehead::Int> other);
 
     // L68: def __lt__(self, other: "timedelta") -> bool:
-    bool snk_u_ZuZult_Zu(timedelta* other);
+    SNK_SMALL bool snk_u_ZuZult_Zu(timedelta* other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -84,13 +84,13 @@ struct date : snakehead::Object {
     SNK_SMALL snakehead::str repr_();
 
     // L81: def __add__(self, other: timedelta) -> "date":
-    date* operator+(timedelta* other);
+    SNK_SMALL date* operator+(timedelta* other);
 
     // L86: __radd__ = __add__ @overload def __sub__(self, other: "date") -> timedelta:
-    date* snk_u_ZuZuradd_Zu(timedelta* other);
+    SNK_SMALL date* snk_u_ZuZuradd_Zu(timedelta* other);
 
     // L92: def __sub__(self, other: "timedelta | date") -> "timedelta | date":
-    std::variant<date*, timedelta*> operator-(std::variant<date*, timedelta*> other);
+    SNK_SMALL std::variant<date*, timedelta*> operator-(std::variant<date*, timedelta*> other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

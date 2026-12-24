@@ -176,7 +176,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, before);
     snakehead::print(sound_1, before.collections >= 0);
     snakehead::shadow::safe_point();
-    Node* keep = ::snk::heap_figures::build(20000);
+    Node* keep = ::snk::heap_figures::build(2000);
     snakehead::shadow::root<1>(snk_roots_, keep);
     SNK_CHECK(46);
     for (std::int64_t frame = 0; frame < 20000; frame++) {

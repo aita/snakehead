@@ -167,22 +167,24 @@ struct Queue : snakehead::Object {
 template <class T> void Queue<T>::init_(snakehead::Int maxsize)
 {
     SNK_LIB_FRAME(void);
-    snakehead::store(this->maxsize, snakehead::stored<snakehead::Int>(this, maxsize));
+    snakehead::store(this, this->maxsize, snakehead::stored<snakehead::Int>(this, maxsize));
     // L43: self.queue: deque[T] = deque()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::collections::deque<T>* deque_1 = snakehead::init_rooted(snakehead::make<::snk::collections::deque<T>>(),
                                                                    nullptr,
                                                                    std::variant<snakehead::Int,
                                                                    std::monostate>{std::in_place_index<1>});
     SNK_CHECK(43);
-    snakehead::store(queue, deque_1);
-    snakehead::store(mutex, snakehead::init(snakehead::make<::snk::threading::Lock>()));
-    snakehead::store(not_empty,
+    snakehead::store(this, queue, deque_1);
+    snakehead::store(this, mutex, snakehead::init(snakehead::make<::snk::threading::Lock>()));
+    snakehead::store(this, not_empty,
                      snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(), std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(not_full,
+    snakehead::store(this, not_full,
                      snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(), std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(all_tasks_done,
+    snakehead::store(this, all_tasks_done,
                      snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(), std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(unfinished_tasks, 0);
+    snakehead::store(this, unfinished_tasks, 0);
     snakehead::store(is_shutdown, false);
 }
 
@@ -240,7 +242,8 @@ template <class T> void Queue<T>::task_done()
                 snakehead::load(all_tasks_done)->notify_all();
                 SNK_CHECK(75);
             }
-            snakehead::store(unfinished_tasks, snakehead::stored<snakehead::Int>(this, unfinished));
+            snakehead::store(this, unfinished_tasks,
+                             snakehead::stored<snakehead::Int>(this, unfinished));
         });
     }
     SNK_PASS
@@ -392,7 +395,7 @@ template <class T> void Queue<T>::put(T item, bool block, std::variant<double,
             }
             _put(item);
             SNK_CHECK(135);
-            snakehead::store(unfinished_tasks,
+            snakehead::store(this, unfinished_tasks,
                              snakehead::stored<snakehead::Int>(this, snakehead::load(unfinished_tasks) + 1));
             snakehead::load(not_empty)->notify(1);
             SNK_CHECK(137);
@@ -520,7 +523,7 @@ template <class T> void Queue<T>::shutdown(bool immediate)
                     _get();
                     SNK_CHECK(199);
                     if (snakehead::load(unfinished_tasks) > 0) {
-                        snakehead::store(unfinished_tasks,
+                        snakehead::store(this, unfinished_tasks,
                                          snakehead::stored<snakehead::Int>(this, snakehead::load(unfinished_tasks) - 1));
                     }
                 }
@@ -667,18 +670,19 @@ struct LifoQueue : snakehead::Object {
 // L210: def __init__(self, maxsize: int = 0) -> None:
 template <class T> void LifoQueue<T>::init_(snakehead::Int maxsize)
 {
-    snakehead::store(this->maxsize, snakehead::stored<snakehead::Int>(this, maxsize));
+    snakehead::store(this, this->maxsize, snakehead::stored<snakehead::Int>(this, maxsize));
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(queue, snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>()));
-    snakehead::store(mutex, snakehead::init(snakehead::make<::snk::threading::Lock>()));
-    snakehead::store(not_empty,
+    snakehead::store(this, queue,
+                     snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>()));
+    snakehead::store(this, mutex, snakehead::init(snakehead::make<::snk::threading::Lock>()));
+    snakehead::store(this, not_empty,
                      snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(), std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(not_full,
+    snakehead::store(this, not_full,
                      snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(), std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(all_tasks_done,
+    snakehead::store(this, all_tasks_done,
                      snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(), std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(unfinished_tasks, 0);
+    snakehead::store(this, unfinished_tasks, 0);
     snakehead::store(is_shutdown, false);
 }
 
@@ -734,7 +738,8 @@ template <class T> void LifoQueue<T>::task_done()
                 snakehead::load(all_tasks_done)->notify_all();
                 SNK_CHECK(244);
             }
-            snakehead::store(unfinished_tasks, snakehead::stored<snakehead::Int>(this, unfinished));
+            snakehead::store(this, unfinished_tasks,
+                             snakehead::stored<snakehead::Int>(this, unfinished));
         });
     }
     SNK_PASS
@@ -885,7 +890,7 @@ template <class T> void LifoQueue<T>::put(T item, bool block, std::variant<doubl
                 }
             }
             _put(item);
-            snakehead::store(unfinished_tasks,
+            snakehead::store(this, unfinished_tasks,
                              snakehead::stored<snakehead::Int>(this, snakehead::load(unfinished_tasks) + 1));
             snakehead::load(not_empty)->notify(1);
             SNK_CHECK(306);
@@ -1013,7 +1018,7 @@ template <class T> void LifoQueue<T>::shutdown(bool immediate)
                     _get();
                     SNK_CHECK(368);
                     if (snakehead::load(unfinished_tasks) > 0) {
-                        snakehead::store(unfinished_tasks,
+                        snakehead::store(this, unfinished_tasks,
                                          snakehead::stored<snakehead::Int>(this, snakehead::load(unfinished_tasks) - 1));
                     }
                 }
@@ -1110,13 +1115,15 @@ template <class T> void SimpleQueue<T>::init_()
 {
     SNK_LIB_FRAME(void);
     // L380: self._queue: deque[T] = deque()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::collections::deque<T>* deque_1 = snakehead::init_rooted(snakehead::make<::snk::collections::deque<T>>(),
                                                                    nullptr,
                                                                    std::variant<snakehead::Int,
                                                                    std::monostate>{std::in_place_index<1>});
     SNK_CHECK(380);
-    snakehead::store(_queue, deque_1);
-    snakehead::store(_ready,
+    snakehead::store(this, _queue, deque_1);
+    snakehead::store(this, _ready,
                      snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(), std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{std::in_place_index<0>, snakehead::init(snakehead::make<::snk::threading::Lock>())}));
 }
 

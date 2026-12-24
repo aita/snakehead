@@ -31,7 +31,7 @@ bool Draft::eq_(Draft* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true || n.index() == 1) {
+    if (n.index() == 1) {
         return snakehead::decline();
     }
     // L10: return self.n == other.n

@@ -59,8 +59,7 @@ template <class T> snakehead::Int count(snakehead::list<T> x, snakehead::Int y)
               std::variant<snakehead::Int, snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::dict<snakehead::Int, bool>,
               snakehead::fn<bool(std::variant<snakehead::Int, snakehead::str>)>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::Int);
+              snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::shadow::root<2>(snk_roots_, mixed);
@@ -107,34 +106,27 @@ template <class T> snakehead::Int count(snakehead::list<T> x, snakehead::Int y)
     snakehead::fn<bool(std::variant<snakehead::Int, snakehead::str>)> told = told_closure_0<T>{};
     snakehead::shadow::root<10>(snk_roots_, told);
     // L20: return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
-    snakehead::Int tmp_1 = snakehead::own::add<3>(y * 1000,
-                                                  snakehead::Int::from_i128(snakehead::i128(snakehead::len(texts).value()) * 100));
+    snakehead::Int tmp_1 = snakehead::own::add<1>(y * 1000,
+                                                  snakehead::small(snakehead::len(texts).value() * 100));
     snakehead::shadow::root<11>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_h_comp_20_44;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_20_44);
+    std::int64_t snk_h_sum_of_comp_20_44 = 0;
     {
         auto&& snk_held_2 = is_text.values();
-        snakehead::shadow::root<13>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<12>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         for (bool snk_h_v_v_20_44 : snk_held_2) {
             SNK_SAFEPOINT(20);
             if (snk_h_v_v_20_44) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_20_44.append(1);
+                snk_h_sum_of_comp_20_44 += 1;
             }
         }
     }
-    snakehead::Int tmp_2 = snakehead::list_sum(snk_h_comp_20_44) * 10;
-    snakehead::shadow::root<14>(snk_roots_, tmp_2);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_20_44);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_3 = snakehead::own::add<1>(snakehead::own::add<3>(tmp_1, tmp_2),
+    std::int64_t tmp_2 = snk_h_sum_of_comp_20_44 * 10;
+    snakehead::Int tmp_3 = snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, snakehead::small(tmp_2)),
                                                   any_int ? snakehead::Int(1) : snakehead::Int(0));
-    snakehead::shadow::root<15>(snk_roots_, tmp_3);
+    snakehead::shadow::root<13>(snk_roots_, tmp_3);
     bool result_1 = told(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"});
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(20);
@@ -188,8 +180,7 @@ template <class T> snakehead::Int snk_h_ov1_count(snakehead::dict<snakehead::str
               std::variant<snakehead::Int, snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::dict<snakehead::Int, bool>,
               snakehead::fn<bool(std::variant<snakehead::Int, snakehead::str>)>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::Int);
+              snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::shadow::root<2>(snk_roots_, mixed);
@@ -236,34 +227,27 @@ template <class T> snakehead::Int snk_h_ov1_count(snakehead::dict<snakehead::str
     snakehead::fn<bool(std::variant<snakehead::Int, snakehead::str>)> told = told_closure_1<T>{};
     snakehead::shadow::root<10>(snk_roots_, told);
     // L20: return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
-    snakehead::Int tmp_1 = snakehead::own::add<3>(y * 1000,
-                                                  snakehead::Int::from_i128(snakehead::i128(snakehead::len(texts).value()) * 100));
+    snakehead::Int tmp_1 = snakehead::own::add<1>(y * 1000,
+                                                  snakehead::small(snakehead::len(texts).value() * 100));
     snakehead::shadow::root<11>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_h_comp_20_4100044;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_20_4100044);
+    std::int64_t snk_h_sum_of_comp_20_4100044 = 0;
     {
         auto&& snk_held_4 = is_text.values();
-        snakehead::shadow::root<13>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<12>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
         for (bool snk_h_v_v_20_4100044 : snk_held_4) {
             SNK_SAFEPOINT(20);
             if (snk_h_v_v_20_4100044) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_20_4100044.append(1);
+                snk_h_sum_of_comp_20_4100044 += 1;
             }
         }
     }
-    snakehead::Int tmp_2 = snakehead::list_sum(snk_h_comp_20_4100044) * 10;
-    snakehead::shadow::root<14>(snk_roots_, tmp_2);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_20_4100044);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_3 = snakehead::own::add<1>(snakehead::own::add<3>(tmp_1, tmp_2),
+    std::int64_t tmp_2 = snk_h_sum_of_comp_20_4100044 * 10;
+    snakehead::Int tmp_3 = snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, snakehead::small(tmp_2)),
                                                   any_int ? snakehead::Int(1) : snakehead::Int(0));
-    snakehead::shadow::root<15>(snk_roots_, tmp_3);
+    snakehead::shadow::root<13>(snk_roots_, tmp_3);
     bool result_1 = told(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"});
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(20);

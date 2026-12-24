@@ -301,7 +301,7 @@ snakehead::bytes b2a_base64(snakehead::bytes data, bool newline)
         out_.append(::snk::binascii::BASE64_[snakehead::lshift64(static_cast<std::int64_t>(v.low_bits() & 3ULL),
                                                                  4)]);
         SNK_CHECK(112);
-        out_.extend(snakehead::bytes(std::string_view("==", 2)));
+        out_.extend(snakehead::bytes_literal<"==">());
     } else if (snakehead::mod64(n, 3) == 2) {
         snakehead::shadow::root<2>(snk_roots_,
                                    v = snakehead::own::or_<1>(snakehead::lshift(data[whole], snakehead::Int(8)), data[whole + 1]));
@@ -313,11 +313,11 @@ snakehead::bytes b2a_base64(snakehead::bytes data, bool newline)
         out_.append(::snk::binascii::BASE64_[snakehead::lshift64(static_cast<std::int64_t>(v.low_bits() & 15ULL),
                                                                  2)]);
         SNK_CHECK(118);
-        out_.extend(snakehead::bytes(std::string_view("=", 1)));
+        out_.extend(snakehead::bytes_literal<"=">());
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     if (newline) {
-        out_.extend(snakehead::bytes(std::string_view("\012", 1)));
+        out_.extend(snakehead::bytes_literal<"\012">());
     }
     return snakehead::bytes::of_view(out_);
 }
@@ -597,12 +597,9 @@ snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("0123456789abcdef",
-                                                                                                         16)));
-    ::snk::binascii::HEX_UPPER_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("0123456789ABCDEF",
-                                                                                                               16)));
-    ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
-                                                                                                            64)));
+    ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789abcdef">());
+    ::snk::binascii::HEX_UPPER_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789ABCDEF">());
+    ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">());
     // L42: _BASE64_VALUES = _values(_BASE64)
     snakehead::list<snakehead::Int> _values_1 = ::snk::binascii::_values(::snk::binascii::BASE64_);
     SNK_CHECK(42);

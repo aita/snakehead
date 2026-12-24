@@ -6,22 +6,22 @@ f 29 34 17 told
 39 11 def count[T](x: list[T] | dict[str, T], y: int) -> int:
 44 12 mixed: list[int | str] = [1, "a", 2, "b", "c"]
 54 13 texts = [1 for y in mixed if isinstance(y, str)]
-79 14 is_text = {i: isinstance(y, str) for i, y in enumerate(mixed)}
-97 15 any_int = any(isinstance(y, int) for y in mixed)
-107 17 def told(y: int | str) -> bool:
-110 20 return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
-f 40 145 11 count
-148 17 def told(y: int | str) -> bool:
-161 18 return isinstance(y, str)
-f 157 162 17 told
-167 11 def count[T](x: list[T] | dict[str, T], y: int) -> int:
-173 12 mixed: list[int | str] = [1, "a", 2, "b", "c"]
-183 13 texts = [1 for y in mixed if isinstance(y, str)]
-208 14 is_text = {i: isinstance(y, str) for i, y in enumerate(mixed)}
-226 15 any_int = any(isinstance(y, int) for y in mixed)
-236 17 def told(y: int | str) -> bool:
-239 20 return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
-f 169 274 11 count
+78 14 is_text = {i: isinstance(y, str) for i, y in enumerate(mixed)}
+96 15 any_int = any(isinstance(y, int) for y in mixed)
+106 17 def told(y: int | str) -> bool:
+109 20 return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
+f 40 137 11 count
+140 17 def told(y: int | str) -> bool:
+153 18 return isinstance(y, str)
+f 149 154 17 told
+159 11 def count[T](x: list[T] | dict[str, T], y: int) -> int:
+165 12 mixed: list[int | str] = [1, "a", 2, "b", "c"]
+175 13 texts = [1 for y in mixed if isinstance(y, str)]
+199 14 is_text = {i: isinstance(y, str) for i, y in enumerate(mixed)}
+217 15 any_int = any(isinstance(y, int) for y in mixed)
+227 17 def told(y: int | str) -> bool:
+230 20 return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
+f 161 258 11 count
 file overload_shadowed.impl.cpp overload_shadowed.py
 20 23 def main() -> None:
 27 24 print(count([1, 2], 3))

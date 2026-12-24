@@ -925,12 +925,11 @@ struct diff_bytes final : snakehead::Generator<snakehead::bytes, snakehead::None
     snakehead::BaseException* hexc_1 = nullptr;
 
     diff_bytes(snakehead::Any dfunc, snakehead::Any a, snakehead::Any b,
-               snakehead::bytes fromfile = snakehead::bytes(std::string_view("", 0)),
-               snakehead::bytes tofile = snakehead::bytes(std::string_view("", 0)),
-               snakehead::bytes fromfiledate = snakehead::bytes(std::string_view("", 0)),
-               snakehead::bytes tofiledate = snakehead::bytes(std::string_view("", 0)),
-               snakehead::Int n = 3,
-               snakehead::bytes lineterm = snakehead::bytes(std::string_view("\012", 1)));
+               snakehead::bytes fromfile = snakehead::bytes_literal<"">(),
+               snakehead::bytes tofile = snakehead::bytes_literal<"">(),
+               snakehead::bytes fromfiledate = snakehead::bytes_literal<"">(),
+               snakehead::bytes tofiledate = snakehead::bytes_literal<"">(), snakehead::Int n = 3,
+               snakehead::bytes lineterm = snakehead::bytes_literal<"\012">());
 
     // L1343: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::bytes& out);

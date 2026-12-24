@@ -52,15 +52,12 @@ bool K::eq_(K* o)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (true) {
-        if (bad || o->bad) {
-            // L20: raise Bad(f"eq {self.n} {o.n}")
-            SNK_RAISE(snakehead::exception_with<Bad>(snakehead::box(snakehead::format("eq ", n, " ", o->n))),
-                      20);
-        }
-        return n == o->n;
+    if (bad || o->bad) {
+        // L20: raise Bad(f"eq {self.n} {o.n}")
+        SNK_RAISE(snakehead::exception_with<Bad>(snakehead::box(snakehead::format("eq ", n, " ", o->n))),
+                  20);
     }
-    return false;
+    return n == o->n;
 }
 
 // L24: def __hash__(self) -> int:

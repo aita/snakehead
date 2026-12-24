@@ -51,7 +51,7 @@ f 135 162 36 kept_over
 165 43 def main() -> None:
 170 44 before = heap_info()
 172 45 print(sound(before), before.collections >= 0)
-179 46 keep = build(20000)
+179 46 keep = build(2000)
 182 48 for frame in range(20000):
 185 49 build(500)
 187 50 collect_for(200)

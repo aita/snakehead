@@ -188,12 +188,11 @@ void snk_h_top()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(21);
-    snakehead::list<snakehead::str> snk_h_print_arg2_21_0 = snakehead::sorted(snk_h_comp_21_64,
-                                                                              false);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_print_arg2_21_0);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_21_64);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snk_h_comp_21_64.sort(false);
     snakehead::shadow::safe_point();
+    snakehead::list<snakehead::str> snk_h_print_arg2_21_0 = snk_h_comp_21_64;
+    snakehead::shadow::root<12>(snk_roots_, snk_h_print_arg2_21_0);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::str snk_h_print_text0_21_0 = snk_h_print_arg0_21_0->str_();
     snakehead::shadow::root<13>(snk_roots_, snk_h_print_text0_21_0);
     snakehead::shadow::unroot<5>(snk_roots_);

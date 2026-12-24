@@ -10,17 +10,17 @@ file difflib.cppm ../../stdlib/difflib.py
 710 1222 def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
 874 1333 def decode(s):
 882 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-959 1445 def _line_iterator(diff_lines_iterator):
-1063 1531 def _line_pair_iterator(line_iterator):
-1111 1558 def _mdiff(fromlines, tolines, context=None, linejunk=None,
-1202 2080 def restore(delta: Any, which: int) -> Iterator[str]:
-1248 915 def _dump(self, tag, x, lo, hi):
-1290 920 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
-1347 1026 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
-1407 1038 def _qformat(self, aline, bline, atags, btags):
-1445 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
-1605 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
-1678 1872 def _line_wrapper(self,diffs):
+958 1445 def _line_iterator(diff_lines_iterator):
+1062 1531 def _line_pair_iterator(line_iterator):
+1110 1558 def _mdiff(fromlines, tolines, context=None, linejunk=None,
+1201 2080 def restore(delta: Any, which: int) -> Iterator[str]:
+1247 915 def _dump(self, tag, x, lo, hi):
+1289 920 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
+1346 1026 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
+1406 1038 def _qformat(self, aline, bline, atags, btags):
+1444 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
+1604 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
+1677 1872 def _line_wrapper(self,diffs):
 file difflib.impl.cpp ../../stdlib/difflib.py
 g 60
 66 54 def __init__(self, a: int, b: int, size: int) -> None:
