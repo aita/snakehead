@@ -23,9 +23,6 @@ namespace snk::typevar_generics {
 // L12: def __init__(self, name: str) -> None:
 SNK_SMALL void Animal::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "typevar_generics.py", 12};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -94,11 +91,7 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Box<snakehead::Int>>,
               snakehead::stack<Named<snakehead::str>>, snakehead::stack<Named<snakehead::Int>>,
-              snakehead::str, snakehead::str, snakehead::bytes, Box<snakehead::Int>*,
-              snakehead::Int, std::pair<snakehead::Int, snakehead::str>,
-              std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::str,
-              std::monostate>, Named<snakehead::str>*, snakehead::str, Named<snakehead::Int>*,
-              snakehead::str);
+              snakehead::str, snakehead::str, snakehead::bytes, Box<snakehead::Int>*);
     snakehead::stack<Box<snakehead::Int>> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     snakehead::stack<Named<snakehead::str>> named_obj;
@@ -121,9 +114,8 @@ void main()
     snakehead::print(first_1, first_2, swap_1, double_1, double_2);
     snakehead::shadow::safe_point();
     // L84: print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
-    Dog* dog_1 = snakehead::init(snakehead::make<Dog>(), "rex");
-    SNK_CHECK(84);
-    Dog* named_1 = ::snk::typevar_generics::named<Dog*>(dog_1);
+    Dog* named_1 = ::snk::typevar_generics::named<Dog*>(snakehead::init(snakehead::make<Dog>(),
+                                                                        "rex"));
     SNK_CHECK(84);
     snakehead::str snk_u = named_1->name;
     snakehead::shadow::root<3>(snk_roots_, snk_u);
@@ -145,57 +137,13 @@ void main()
     snakehead::shadow::safe_point();
     Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
     snakehead::shadow::root<6>(snk_roots_, b);
-    SNK_CHECK(85);
     snakehead::shadow::safe_point();
-    // L86: print(b.get(), b.both("k"), Pair("k", 2).v, Pair[int, str](1).v, Named("n").get(), Named(1).label())
-    snakehead::Int get_1 = b->get();
-    snakehead::shadow::root<7>(snk_roots_, get_1);
-    SNK_CHECK(86);
-    std::pair<snakehead::Int, snakehead::str> both_1 = b->both<snakehead::str>("k");
-    snakehead::shadow::root<8>(snk_roots_, both_1);
+    snakehead::print(b->get(), b->both<snakehead::str>("k"),
+                     ::snk::typevar_generics::union_text_(snakehead::init(snakehead::make<Pair<snakehead::str, snakehead::Int>>(), "k", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2})->v),
+                     ::snk::typevar_generics::union_text_(snakehead::init(snakehead::make<Pair<snakehead::Int, snakehead::str>>(), 1, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})->v),
+                     snakehead::init(named_obj.make(), "n")->get(),
+                     snakehead::init(named_obj_1.make(), 1)->label());
     snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(86);
-    Pair<snakehead::str, snakehead::Int>* pair_1 = snakehead::init(snakehead::make<Pair<snakehead::str,
-                                                                   snakehead::Int>>(), "k",
-                                                                   std::variant<snakehead::Int,
-                                                                   std::monostate>{std::in_place_index<0>, 2});
-    SNK_CHECK(86);
-    std::variant<snakehead::Int, std::monostate> snk_u_1 = pair_1->v;
-    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
-    Pair<snakehead::Int, snakehead::str>* pair_2 = snakehead::init(snakehead::make<Pair<snakehead::Int,
-                                                                   snakehead::str>>(), 1,
-                                                                   std::variant<snakehead::str,
-                                                                   std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(86);
-    std::variant<snakehead::str, std::monostate> snk_u_2 = pair_2->v;
-    snakehead::shadow::root<10>(snk_roots_, snk_u_2);
-    Named<snakehead::str>* named_2 = snakehead::init(named_obj.make(), "n");
-    snakehead::shadow::root<11>(snk_roots_, named_2);
-    SNK_CHECK(86);
-    snakehead::shadow::safe_point();
-    snakehead::str get_2 = named_2->get();
-    snakehead::shadow::root<12>(snk_roots_, get_2);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(86);
-    Named<snakehead::Int>* named_3 = snakehead::init(named_obj_1.make(), 1);
-    snakehead::shadow::root<13>(snk_roots_, named_3);
-    SNK_CHECK(86);
-    snakehead::shadow::safe_point();
-    snakehead::str label_1 = named_3->label();
-    snakehead::shadow::root<14>(snk_roots_, label_1);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(86);
-    snakehead::print(get_1, both_1, ::snk::typevar_generics::union_text_(snk_u_1),
-                     ::snk::typevar_generics::union_text_(snk_u_2), get_2, label_1);
-    snakehead::shadow::root<8>(snk_roots_, both_1);
-    snakehead::shadow::root<7>(snk_roots_, get_1);
-    snakehead::shadow::root<12>(snk_roots_, get_2);
-    snakehead::shadow::root<14>(snk_roots_, label_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     // L87: print(show(1, "z"))
     snakehead::str show_1 = ::snk::typevar_generics::show(1, "z");

@@ -82,13 +82,7 @@ struct Box : snakehead::Object {
     T get();
 
     // L51: def both(self, other: K) -> tuple[T, K]:
-    template <class K> std::pair<T, K> both(K other)
-    {
-        static constexpr snakehead::Function fn_{"both", "typevar_generics.py", 51};
-        SNK_FRAME(std::pair<T, K>);
-        SNK_ENTER_LEAF();
-        return {x, other};
-    }
+    template <class K> std::pair<T, K> both(K other) { return {x, other}; }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -96,18 +90,12 @@ struct Box : snakehead::Object {
 // L45: def __init__(self, x: T) -> None:
 template <class T> void Box<T>::init_(T x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "typevar_generics.py", 45};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
 }
 
 // L48: def get(self) -> T:
 template <class T> T Box<T>::get()
 {
-    static constexpr snakehead::Function fn_{"get", "typevar_generics.py", 48};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -143,9 +131,6 @@ struct Pair : snakehead::Object {
 // L56: def __init__(self, k: K, v: Optional[T] = None) -> None:
 template <class K, class T> void Pair<K, T>::init_(K k, std::variant<T, std::monostate> v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "typevar_generics.py", 56};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->k = snakehead::stored<K>(this, k);
     this->v = snakehead::stored<std::variant<T, std::monostate>>(this, v);
 }
@@ -184,9 +169,6 @@ struct Named : Box<T> {
 // L62: def label(self) -> str:
 template <class T> snakehead::str Named<T>::label()
 {
-    static constexpr snakehead::Function fn_{"label", "typevar_generics.py", 62};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "named";
 }
 
@@ -211,8 +193,6 @@ template <class T> const snakehead::Descriptor Named<T>::descriptor{"Named", &Bo
 template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "typevar_generics.py", 23};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return xs[0];
 }
 

@@ -436,6 +436,8 @@ let no_name loc m x =
        | "getLogger" -> ": a call logs under its module's name; log.logger(name) is for another"
        | "File" | "on_error" | "span" | "traced" | "current_span" | "adopt_logging" -> " yet"
        | _ -> "")
+  | _ when m = "contextlib" && (x = "AbstractContextManager" || x = "AbstractAsyncContextManager") ->
+    error loc "from contextlib import %s is not supported yet: name the class of the objects, with its __enter__ and __exit__" x
   | _ -> error loc "module %s has no name %s" m x
 
 (* Where a module imports one of the program's modules, a marker of it in its place: the
@@ -759,6 +761,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = { A.body = strip_future ast.body } in
       let ast = { A.body = heap_imports ast.body } in
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
+      let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then Pools.check ~dynamic ast.body;
       let ast = if Stdmods.in_dir u.path then ast else Pools.module_ ast in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:

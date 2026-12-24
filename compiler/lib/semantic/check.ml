@@ -14370,7 +14370,7 @@ let import_names menv modname (names : A.alias list) =
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields" | "FrozenInstanceError")
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias" | "TYPE_CHECKING" | "Self") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", ("TracebackType" | "NoneType") -> true
-        | "typing", ("Never" | "NoReturn" | "ReadOnly" | "assert_type") -> true
+        | "typing", ("Never" | "NoReturn" | "ReadOnly" | "assert_type" | "SupportsInt" | "SupportsFloat" | "SupportsAbs") -> true
         | "typing", n when List.mem_assoc n typing_names -> true
         | _, ("noalloc" | "noraise" | "reflect" | "narrow") when lang -> true
         (* (snakehead.futures: the same two, which under CPython too run a job on a thread) *)
@@ -14429,6 +14429,10 @@ let import_names menv modname (names : A.alias list) =
               | "reveal_type" -> ": it asks a type checker, and prints when it runs; take it out"
               | "Deque" | "DefaultDict" | "OrderedDict" | "Counter" | "ChainMap" -> ": the classes are collections' own (deque, defaultdict, OrderedDict, Counter)"
               | "TypeVarTuple" | "Unpack" -> ": write a tuple[T, ...], or a function for each number of values"
+              | "Sized" | "Container" | "Collection" | "Reversible" | "MutableSequence" | "MutableMapping" | "Set" | "AbstractSet" | "MutableSet" -> ": write the type the values have (list[T], dict[K, V], set[T], str)"
+              | "EllipsisType" -> ": `...` is no value here; write None"
+              | "ContextManager" -> ": write the class of the objects, or a base class of theirs with __enter__ and __exit__"
+              | "get_origin" | "get_args" | "GenericAlias" | "UnionType" | "FunctionType" | "MethodType" | "BuiltinFunctionType" | "ModuleType" -> ": types are read when compiling, and are no values of the program"
               | _ -> "")
         else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
         else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname

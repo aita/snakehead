@@ -874,6 +874,11 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
       | _ -> None)
     | bs when List.length bs > 1 && List.exists (named_protocol menv) bs -> Some "Protocol"
     | _ -> None in
+  (* (below one of its own module: Syntax.Typing_forms) *)
+  (match c.bases with
+   | [ { desc = A.Name b; loc } ] when (match Hashtbl.find_opt menv.globals b with Some (GClass bc) -> bc != cls && is_typeddict bc | _ -> false) ->
+     error loc "a TypedDict below %s, one of another module or one defined after it, is not supported yet: write its keys here too" b
+   | _ -> ());
   if c.keywords <> [] && structural <> Some "TypedDict" then error s.sloc "class keywords (metaclasses) are not supported";
   (match structural with
    | Some k ->
