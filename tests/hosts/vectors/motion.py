@@ -4,7 +4,7 @@ fields, items and properties, ==, unpacking. (What lists and dicts make of == is
 Under tests/corpus_test.py --stress every safe point collects: the objects made in the middle of an
 expression have to be in roots.
 """
-from vectors import Body, Cell, Marker, Row, Vec
+from vectors import Body, Cell, Marker, Row, Track, Vec
 
 
 def text(v: Vec) -> str:
@@ -42,6 +42,25 @@ class Probe(Marker):
 
     def shifted(self, by: Vec) -> Vec:
         return self + by * 2.0
+
+
+class Lap(Track):
+    """Its base's init() makes an object."""
+
+    def __init__(self, laps: int) -> None:
+        super().__init__(100.0 * laps)
+        self.laps = laps
+
+
+class Loop(Track):
+    def twice(self) -> Vec:
+        return self.end() * 2.0
+
+
+def tracks() -> None:
+    laps = [Lap(k) for k in range(1, 4)]
+    garbage(5)
+    print([text(t.end()) for t in laps], laps[-1].laps, text(Track().end()), text(Loop(3.0).twice()))
 
 
 def arithmetic() -> None:
@@ -143,6 +162,7 @@ def main() -> None:
     equality()
     numbers()
     unpacking()
+    tracks()
 
 
 if __name__ == "__main__":

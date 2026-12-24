@@ -132,17 +132,51 @@ struct SortScratch final : Object {
     {
         for (const auto& x : items)
             trace(t, ListSlot<T>::get(x));
-        if constexpr (requires(Tracer& u, const K& k) { trace(u, k); })   // (a host's key may hold no references)
-            for (const auto& k : keys)
-                trace(t, k);
+        trace_key(t, 0, keys.size());
         items.trace_buffer(t);   // (last: HeapVec::trace_buffer)
         keys.trace_buffer(t);
+    }
+    // In pieces, as a list's: a safe point in a key function may step a mark while a long list's
+    // keys are computed. The elements' places come first, then the keys', which are added at the end and
+    // shaded; the sort, which moves both, shades every element after it (sort_keyed_).
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0) {
+            items.trace_buffer(t);
+            keys.trace_buffer(t);
+        }
+        const std::uint64_t start = t.marks();
+        const std::size_t n = items.size() + keys.size();
+        for (std::size_t i = from, looked = 0; i < n; ++looked) {
+            if (looked != 0 && (t.marks() - start >= max_marks || looked >= max_marks * 8))
+                return i;
+            if (i < items.size())
+                trace(t, ListSlot<T>::get(items[i]));
+            else
+                trace_key(t, i - items.size(), i - items.size() + 1);
+            ++i;
+        }
+        return snakehead::gc::trace_done;
+    }
+
+private:
+    void trace_key(Tracer& t, std::size_t from, std::size_t end) const
+    {
+        if constexpr (requires(Tracer& u, const K& k) { trace(u, k); })   // (a host's key may hold no references)
+            for (std::size_t i = from; i < end; ++i)
+                trace(t, keys[i]);
     }
 };
 template <class T, class K>
 const GcType SortScratch<T, K>::gc_type = heap_type<SortScratch<T, K>>();
 template <class T, class K>
 const Descriptor SortScratch<T, K>::descriptor = runtime_descriptor<SortScratch<T, K>>("sort scratch");
+
+// Whether a slot of the shadow stack keeps all that a key function refers to: a closure's struct and a function
+// value are traced, a plain function and a closure without captures refer to nothing. A host's lambda
+// that captures anything is none of these: the frame that calls it counts as unrooted.
+template <class F>
+inline constexpr bool key_kept = shadow::rooted<F> || std::is_empty_v<F> || std::is_pointer_v<F>;
 }  // namespace detail
 
 template <class T>
@@ -183,6 +217,17 @@ public:
             if (detail::shared_now(o_)) [[unlikely]]
                 return copy();
         return *this;
+    }
+    // The list an operation walks one element at a time (at_now): this one, where what it asks of an element runs
+    // the program's code (`Runs`), which may change it on the way, as CPython's walk sees; and otherwise, where
+    // the operation is one step for every other thread, as it is now.
+    template <bool Runs>
+    list walked() const
+    {
+        if constexpr (Runs)
+            return *this;
+        else
+            return stable();
     }
     // the storage, for a host call that sees it in place (host_items)
     const typename Slot::type* slots() const { return o_->items.begin(); }
@@ -253,16 +298,15 @@ public:
         std::int64_t n;
         {
             if (asked.unshared)
-                (void)shaded(value);
+                (void)detail::only_shaded(value);
             else
                 (void)stored(o_, value);   // (published before the lock is taken)
             const Locked hold(o_, asked);
             n = static_cast<std::int64_t>(o_->items.size());
             const std::int64_t i = at < 0 ? at + n : at;
             if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]] {
-                T& slot = Slot::get(o_->items[static_cast<std::size_t>(i)]);
-                detail::dropping(slot);
-                o_->items.write_item(&o_->items[static_cast<std::size_t>(i)], typename Slot::type(std::move(value)));
+                detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
+                o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), typename Slot::type(std::move(value)));
                 return;
             }
         }
@@ -321,11 +365,11 @@ public:
     // (an index proven in range: of a list no other thread can reach, in a program with threads)
     T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
     // xs[i] = v for an index proven in range
-    void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value)); }
+    void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items.in_place(static_cast<std::size_t>(i))) = stored(o_, std::move(value)); }
     void append(T value, Asked asked = {}) const
     {
         const Locked hold(o_, asked);
-        o_->items.push_back(shaded(value));
+        o_->items.push_back(detail::only_shaded(value));   // (published by the HeapVec)
     }
 
     // x in xs (heap objects by identity, which is what a class without __eq__ has)
@@ -381,6 +425,17 @@ public:
         fault(FaultKind::IndexError, "list assignment index out of range");
     }
 
+    // The element now at i taken out, if there is one (list.remove(), whose comparison may have changed the list)
+    void erase_at(std::int64_t i) const
+    {
+        const Locked hold(o_);
+        if (static_cast<std::uint64_t>(i) >= o_->items.size())
+            return;
+        moving();
+        detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
+        o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+    }
+
     // xs.insert(i, x): the index is clamped to the list, as CPython does
     void insert(Int index, T value) const
     {
@@ -390,7 +445,7 @@ public:
         if (i < 0)
             i = std::max<std::int64_t>(i + n, 0);
         i = std::min(i, n);
-        o_->items.insert(o_->items.begin() + static_cast<std::ptrdiff_t>(i), shaded(value));
+        o_->items.insert(o_->items.begin() + static_cast<std::ptrdiff_t>(i), detail::only_shaded(value));
     }
 
     // xs.extend(ys), safe when ys is xs
@@ -565,7 +620,7 @@ public:
         }
         for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step) {
             (void)stored(o_, Slot::get(v[static_cast<std::size_t>(k)]));
-            o_->items.write_item(&o_->items[static_cast<std::size_t>(i)], v[static_cast<std::size_t>(k)]);
+            o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), v[static_cast<std::size_t>(k)]);
         }
         return true;
     }
@@ -604,10 +659,30 @@ public:
     template <class F>
     void sort_by(F key, bool descending = false) const
     {
-        // the elements and their keys are in this frame's blocks only while the keys run
-        const Unrooted held;
+        // (the elements and their keys, set aside in a heap object: sort_keyed_'s frame)
+        const Unrooted held(!detail::key_kept<F>);
         if (const char* error = sort_keyed_(key, descending)) [[unlikely]]
             fault(FaultKind::ValueError, error);
+    }
+
+    // Dynamic code's sort: every element taken out of the list, which is left empty and with no block; and
+    // the elements of `from` put into it, whether something came into it meanwhile.
+    list set_aside() const
+    {
+        const list out;
+        const LockedPairWrite hold(o_, out.o_);
+        snakehead::gc::before_move(o_);
+        out.o_->items.swap(o_->items);
+        return out;
+    }
+    bool put_back(const list& from) const
+    {
+        const list back = from.copy();
+        (void)stored(o_, static_cast<Object*>(back.o_));
+        const LockedPairWrite hold(o_, back.o_);
+        const bool modified = o_->items.capacity() != 0;
+        o_->items.swap(back.o_->items);
+        return modified;
     }
 
     // sort_by's work: null, or the text of its ValueError.
@@ -630,7 +705,13 @@ public:
     const char* sort_keyed_(F& key, bool descending) const
     {
         using K = std::decay_t<decltype(key(std::declval<T&>()))>;
+        // the program's safe points in the key function may collect: this list, the key function and
+        // the scratch are kept in a frame
+        SNK_ROOTS(ctx(), list, F, detail::SortScratch<T, K>*);
+        shadow::root<0>(snk_roots_, *this);
+        shadow::root<1>(snk_roots_, key);
         auto* scratch = make<detail::SortScratch<T, K>>();
+        shadow::root<2>(snk_roots_, scratch);
         auto& items = scratch->items;
         auto& keys = scratch->keys;
         {
@@ -648,6 +729,11 @@ public:
             const LockedPairWrite hold(o_, scratch);
             const bool modified = o_->items.capacity() != 0;
             o_->items.swap(items);   // (what a key added is dropped)
+            // the mark under way may have traced the list already, and a part of the scratch: each is shaded
+            if (snakehead::gc::marking()) {
+                shaded_items(*this);
+                o_->items.shade_buffer();
+            }
             return modified;
         };
         keys.reserve(items.size());
@@ -655,7 +741,10 @@ public:
         try_finally(
             [&] {
                 for (auto& x : items) {
-                    keys.push_back(key(Slot::get(x)));
+                    if constexpr (requires(Tracer& t, const K& k) { trace(t, k); })
+                        keys.push_back(stored(scratch, key(Slot::get(x))));
+                    else
+                        keys.push_back(key(Slot::get(x)));   // (a host's key, of no references)
                     if (raised()) [[unlikely]]
                         return;
                 }
@@ -669,7 +758,8 @@ public:
             return nullptr;   // the key's exception pending
         const auto n = static_cast<std::ptrdiff_t>(items.size());
         if (n >= 2)
-            // (a read without the lock that began before they were set aside may still look at the block)
+            // (moved about in the scratch without finishing its trace: put_back() shades every element;
+            // a read without the lock that began before they were set aside may still look at the block)
             rearranged(items, [&](typename Slot::type* first, std::ptrdiff_t) {
                 if (descending) {
                     std::reverse(keys.begin(), keys.end());
@@ -1032,78 +1122,88 @@ list<double> list_as_floats(const list<T>& given)
 // replaces the best only when its key compares less (greater). With default=, an empty list
 // gives it; without, ValueError.
 template <class T, class F>
-T list_min_by_(const list<T>& xs, F key)   // (of a stable list, not empty)
+T list_min_by_(const list<T>& xs, T best, F key)   // (best: its first; the key may change the list on the way)
 {
-    const Unrooted held;   // (best and its key are in no root while the next key runs)
-    T best = xs.unchecked(0);
-    auto best_key = key(best);
+    using K = std::decay_t<decltype(key(std::declval<T&>()))>;
+    const Unrooted held(!detail::key_kept<F>);
+    SNK_ROOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
+    shadow::root<0>(snk_roots_, xs);
+    shadow::root<1>(snk_roots_, key);
+    shadow::root<2>(snk_roots_, best);
+    K best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
+    shadow::root<3>(snk_roots_, best_key);
     for (std::int64_t i = 1;; ++i) {
         const std::optional<T> at = xs.at_now(i);
         if (!at)
             break;
-        T x = *at;
+        T x = shadow::root<4>(snk_roots_, *at);
         auto k = key(x);
         if (raised()) [[unlikely]]
             return best;
         if (k < best_key) {
-            best = x;
-            best_key = k;
+            best = shadow::root<2>(snk_roots_, x);
+            best_key = shadow::root<3>(snk_roots_, k);
         }
     }
     return best;
 }
 template <class T, class F>
-T list_max_by_(const list<T>& xs, F key)   // (of a stable list, not empty)
+T list_max_by_(const list<T>& xs, T best, F key)   // (best: its first; the key may change the list on the way)
 {
-    const Unrooted held;   // (best and its key are in no root while the next key runs)
-    T best = xs.unchecked(0);
-    auto best_key = key(best);
+    using K = std::decay_t<decltype(key(std::declval<T&>()))>;
+    const Unrooted held(!detail::key_kept<F>);
+    SNK_ROOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
+    shadow::root<0>(snk_roots_, xs);
+    shadow::root<1>(snk_roots_, key);
+    shadow::root<2>(snk_roots_, best);
+    K best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
+    shadow::root<3>(snk_roots_, best_key);
     for (std::int64_t i = 1;; ++i) {
         const std::optional<T> at = xs.at_now(i);
         if (!at)
             break;
-        T x = *at;
+        T x = shadow::root<4>(snk_roots_, *at);
         auto k = key(x);
         if (raised()) [[unlikely]]
             return best;
         if (best_key < k) {
-            best = x;
-            best_key = k;
+            best = shadow::root<2>(snk_roots_, x);
+            best_key = shadow::root<3>(snk_roots_, k);
         }
     }
     return best;
 }
 template <class T, class F>
-SNAKEHEAD_INLINE T list_min_by(const list<T>& given, F key)
+SNAKEHEAD_INLINE T list_min_by(const list<T>& xs, F key)
 {
-    const list<T> xs = given.stable();
-    if (xs.size().value() == 0) [[unlikely]]
+    const std::optional<T> first = xs.at_now(0);
+    if (!first) [[unlikely]]
         fault(FaultKind::ValueError, "min() iterable argument is empty");
-    return list_min_by_(xs, key);
+    return list_min_by_(xs, *first, key);
 }
 template <class T, class F>
-SNAKEHEAD_INLINE T list_max_by(const list<T>& given, F key)
+SNAKEHEAD_INLINE T list_max_by(const list<T>& xs, F key)
 {
-    const list<T> xs = given.stable();
-    if (xs.size().value() == 0) [[unlikely]]
+    const std::optional<T> first = xs.at_now(0);
+    if (!first) [[unlikely]]
         fault(FaultKind::ValueError, "max() iterable argument is empty");
-    return list_max_by_(xs, key);
+    return list_max_by_(xs, *first, key);
 }
 template <class T, class F>
-T list_min_by(const list<T>& given, F key, std::type_identity_t<T> fallback)
+T list_min_by(const list<T>& xs, F key, std::type_identity_t<T> fallback)
 {
-    const list<T> xs = given.stable();
-    return xs.size().value() == 0 ? fallback : list_min_by_(xs, key);
+    const std::optional<T> first = xs.at_now(0);
+    return first ? list_min_by_(xs, *first, key) : fallback;
 }
 template <class T, class F>
-T list_max_by(const list<T>& given, F key, std::type_identity_t<T> fallback)
+T list_max_by(const list<T>& xs, F key, std::type_identity_t<T> fallback)
 {
-    const list<T> xs = given.stable();
-    return xs.size().value() == 0 ? fallback : list_max_by_(xs, key);
+    const std::optional<T> first = xs.at_now(0);
+    return first ? list_max_by_(xs, *first, key) : fallback;
 }
 template <class T>
 T list_min_or(const list<T>& given, std::type_identity_t<T> fallback)
@@ -1118,16 +1218,25 @@ T list_max_or(const list<T>& given, std::type_identity_t<T> fallback)
     return xs.size().value() == 0 ? fallback : list_max(xs);
 }
 
+namespace detail {
+template <class T, class U>
+using same_as_first = T;   // (each of the others is converted to the first one's type)
+}
 // min(a, b, c, key=f) and max(...): each key once, in order. The key may return a tuple
 // holding a float (builtins.ml, key_comparable), compared by value (row 8).
 template <class F, class T, class... Ts>
 T min_by(F key, T first, Ts... rest)
 {
-    const Unrooted held;
+    using K = std::decay_t<decltype(key(first))>;
+    const Unrooted held(!detail::key_kept<F>);
+    SNK_ROOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
+    shadow::root<0>(snk_roots_, key);
+    shadow::root<1>(snk_roots_, std::tuple<T, detail::same_as_first<T, Ts>...>(first, rest...));
     T best = first;
-    auto best_key = key(best);
+    K best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
+    shadow::root<2>(snk_roots_, best_key);
     ([&](T x) {
         if (raised()) [[unlikely]]
             return;    // an earlier key raised: no more calls
@@ -1136,7 +1245,7 @@ T min_by(F key, T first, Ts... rest)
             return;
         if (k < best_key) {
             best = x;
-            best_key = k;
+            best_key = shadow::root<2>(snk_roots_, k);
         }
     }(rest), ...);
     return best;
@@ -1144,11 +1253,16 @@ T min_by(F key, T first, Ts... rest)
 template <class F, class T, class... Ts>
 T max_by(F key, T first, Ts... rest)
 {
-    const Unrooted held;
+    using K = std::decay_t<decltype(key(first))>;
+    const Unrooted held(!detail::key_kept<F>);
+    SNK_ROOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
+    shadow::root<0>(snk_roots_, key);
+    shadow::root<1>(snk_roots_, std::tuple<T, detail::same_as_first<T, Ts>...>(first, rest...));
     T best = first;
-    auto best_key = key(best);
+    K best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
+    shadow::root<2>(snk_roots_, best_key);
     ([&](T x) {
         if (raised()) [[unlikely]]
             return;    // an earlier key raised: no more calls
@@ -1157,7 +1271,7 @@ T max_by(F key, T first, Ts... rest)
             return;
         if (best_key < k) {
             best = x;
-            best_key = k;
+            best_key = shadow::root<2>(snk_roots_, k);
         }
     }(rest), ...);
     return best;
@@ -1179,8 +1293,9 @@ T max_of(T a, T b)
 }
 
 // sum(xs) and sum(xs, start) of ints: wraps modulo 2**64, as + does
-inline Int list_sum(const list<Int>& xs, Int start = 0)
+inline Int list_sum(const list<Int>& given, Int start = 0)
 {
+    const list<Int> xs = given.stable();
     Int total = start;
     for (const Int& x : xs)
         total = total + x;
@@ -1247,8 +1362,14 @@ private:
     template <class S>
     void add(const Spread<S>& s) const
     {
-        for (const auto& x : s.items)
-            this->append(x);
+        if constexpr (requires { s.items.stable(); }) {   // (as it is at one moment, T7)
+            const auto items = s.items.stable();
+            for (const auto& x : items)
+                this->append(x);
+        } else {
+            for (const auto& x : s.items)
+                this->append(x);
+        }
     }
     template <class... Ts>
     void add(const Spread<std::tuple<Ts...>>& s) const

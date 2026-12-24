@@ -24,27 +24,27 @@ void main()
     static constexpr snakehead::Function fn_{"main", "slice_big.py", 4};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                            3, 3,
+                                                                                            {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
+    snakehead::list<snakehead::Int> xs{1, 2, 3, 4, 5};
+    snakehead::str s = "héllo";
+    snakehead::str a = "hello";
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
               snakehead::str, snakehead::bytes, snakehead::bytearray,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::str,
               snakehead::str, snakehead::bytes, snakehead::bytearray);
-    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                            3, 3,
-                                                                                            {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
     snakehead::shadow::root<0>(snk_roots_, big);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs{1, 2, 3, 4, 5};
     snakehead::shadow::root<1>(snk_roots_, xs);
-    snakehead::str s = "héllo";
     snakehead::shadow::root<2>(snk_roots_, s);
-    snakehead::str a = "hello";
     snakehead::shadow::root<3>(snk_roots_, a);
     snakehead::bytes b = snakehead::bytes(std::string_view("hello", 5));
     snakehead::shadow::root<4>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::print(xs.slice(big, std::int64_t{9223372036854775807}), xs.slice(0, big),
-                     xs.slice(-big, std::int64_t{9223372036854775807}), xs.slice(0, -big),
-                     xs.slice(-big, big));
+    snakehead::print(xs.slice(big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                     xs.slice(0, big),
+                     xs.slice(-big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                     xs.slice(0, -big), xs.slice(-big, big));
     snakehead::shadow::root<0>(snk_roots_, big);
     snakehead::shadow::safe_point();
     snakehead::print(s.slice(big, snakehead::len(s)), s.slice(0, big),
@@ -53,16 +53,20 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, big);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(b.slice(big, std::int64_t{9223372036854775807}), b.slice(0, big),
-                     b.slice(-big, std::int64_t{9223372036854775807}), b.slice(0, -big));
+    snakehead::print(b.slice(big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                     b.slice(0, big),
+                     b.slice(-big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                     b.slice(0, -big));
     snakehead::shadow::root<0>(snk_roots_, big);
     snakehead::shadow::safe_point();
     snakehead::bytearray ba = snakehead::bytearray::of_view(b);
     snakehead::shadow::root<5>(snk_roots_, ba);
     snakehead::shadow::root<4>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::print(ba.slice(big, std::int64_t{9223372036854775807}), ba.slice(0, big),
-                     ba.slice(-big, std::int64_t{9223372036854775807}), ba.slice(0, -big));
+    snakehead::print(ba.slice(big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                     ba.slice(0, big),
+                     ba.slice(-big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                     ba.slice(0, -big));
     snakehead::shadow::root<0>(snk_roots_, big);
     snakehead::shadow::safe_point();
     // L15: print(xs[::big], xs[::-big], s[::big], s[::-big], b[::big], ba[::-big])
@@ -133,16 +137,15 @@ void more()
     static constexpr snakehead::Function fn_{"more", "slice_big.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                            3, 3,
+                                                                                            {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
+    snakehead::list<snakehead::Int> xs{1, 2, 3};
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::bytearray, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::str,
               snakehead::bytearray);
-    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                            3, 3,
-                                                                                            {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
     snakehead::shadow::root<0>(snk_roots_, big);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
                                                                                               3)));
@@ -267,20 +270,19 @@ void index(snakehead::Int k)
     static constexpr snakehead::Function fn_{"index", "slice_big.py", 63};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                            3, 3,
+                                                                                            {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
+    snakehead::list<snakehead::Int> xs{1, 2, 3};
+    snakehead::str s = "abc";
+    snakehead::str u = "héé";
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::str, snakehead::str, snakehead::bytes, snakehead::bytearray,
               snakehead::tuple_of<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                            3, 3,
-                                                                                            {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
     snakehead::shadow::root<1>(snk_roots_, big);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::shadow::root<2>(snk_roots_, xs);
-    snakehead::str s = "abc";
     snakehead::shadow::root<3>(snk_roots_, s);
-    snakehead::str u = "héé";
     snakehead::shadow::root<4>(snk_roots_, u);
     snakehead::bytes b = snakehead::bytes(std::string_view("abc", 3));
     snakehead::shadow::root<5>(snk_roots_, b);

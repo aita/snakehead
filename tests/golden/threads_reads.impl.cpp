@@ -665,7 +665,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_reads::BIG,
                             snakehead::stored_global<snakehead::Int>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())));
-    snakehead::shadow::safe_point();
     // L25: ALL = Lists()
     Lists* lists_1 = snakehead::init_rooted(snakehead::make<Lists>());
     snakehead::shadow::root<0>(snk_roots_, lists_1);

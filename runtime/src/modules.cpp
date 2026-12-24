@@ -192,6 +192,27 @@ Int word()
     return Int(static_cast<std::int64_t>(generator().next()));
 }
 
+Int entropy()
+{
+    // the clocks alone are not enough: two calls within one of their steps (a millisecond on
+    // WebAssembly, 100ns on Windows) would give one seed. A count of the calls sets them apart.
+    static std::uint64_t calls = 0;
+    const auto wall = static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
+    const auto tick = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count());
+    std::uint64_t n;
+    {
+#if defined(SNAKEHEAD_THREADS)
+        std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+#endif
+        n = ++calls;
+    }
+    // (splitmix64's finalizer, which is one to one: with the same clocks, another count is another seed)
+    std::uint64_t x = wall + (tick << 32) + n * 0x9e3779b97f4a7c15ULL;
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+    return Int(static_cast<std::int64_t>((x ^ (x >> 31)) >> 1));
+}
+
 double random()
 {
 #if defined(SNAKEHEAD_THREADS)

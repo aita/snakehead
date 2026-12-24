@@ -863,7 +863,17 @@ let tb_mark (x : F.expr) = F.ExprStmt (F.X (F.XPrim F.PTuple, [ F.Str tb_mark_te
 
 let spill ctx pre e = if pure e then e else (let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t)
 
-(* The same, a local's value too: what a loop runs over, or a `with`'s manager, stays the object it
+(* a op b kept in type [t]. A shift of a fixed-width integer by 64 or more shifts everything out,
+   whatever the count: by 64, as the runtime takes a count past 64 bits. *)
+let fixed_arith ctx pre (t : ty) op a b =
+  match[@warning "-4"] t, (op : Syntax.Ast.binop) with
+  | TFixed _, (LShift | RShift) ->
+    let a = spill ctx pre a in
+    let b = spill ctx pre b in
+    keep_fixed t (arith op a (F.IfExp (xp (F.PCmp F.Gt0) [ b; int 64 ], int 64, b)))
+  | _ -> keep_fixed t (arith op a b)
+
+(* The same as spill, a local's value too: what a loop runs over, or a `with`'s manager, stays the object it
    was when the body assigns the local. *)
 let hold ctx pre e = let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t
 
@@ -965,14 +975,17 @@ let checked_field env ctx (pre : pre) (o : F.expr) (c : cls) (f : field) =
   push pre (F.If (xp (F.PCmp F.Eq0) [ F.Local t; unset_mark ], absent, []));
   F.Local t
 
+(* The classes with a field of the name a Protocol's attribute has, the deepest first *)
+let protocol_classes env (f : field) =
+  let has (k : cls) = k.ckind <> CKProtocol && List.exists (fun (g : field) -> g.fname = f.fname) (layout k) in
+  List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) (List.filter has env.classes)
+
 (* A Protocol's attribute read: by the object's own class, each class with that field tested
    (the deepest first); a class answering it otherwise (a property, a class variable) stops. *)
 let protocol_field env ctx (pre : pre) (o : F.expr) (f : field) =
   let o = spill ctx pre o in
   let t = fresh ctx in
-  let has (k : cls) = k.ckind <> CKProtocol && List.exists (fun (g : field) -> g.fname = f.fname) (layout k) in
-  let ks = List.filter has env.classes in
-  let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+  let ks = protocol_classes env f in
   let cases = List.map (fun (k : cls) ->
       let g = List.find (fun (g : field) -> g.fname = f.fname) (layout k) in
       let sub = ref [] in
@@ -981,6 +994,16 @@ let protocol_field env ctx (pre : pre) (o : F.expr) (f : field) =
   let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
   push pre (List.fold_right (fun (c, body) rest -> F.If (c, body, [ rest ])) cases stuck);
   F.Local t
+
+(* A Protocol's attribute stored: into the object's own class's field, each class with it tested *)
+let protocol_store env ctx (o : F.expr) (f : field) (v : F.expr) : F.stmt list =
+  let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+  [ List.fold_right (fun (k : cls) rest ->
+        let g = List.find (fun (g : field) -> g.fname = f.fname) (layout k) in
+        F.If (class_test env k o, set_field k (cls_index env k) o (field_index k g) g.fname v, [ rest ])) (protocol_classes env f) stuck ]
+
+let store_field env ctx (c : cls) (o : F.expr) (f : field) (v : F.expr) : F.stmt list =
+  if (canon c).ckind = CKProtocol then protocol_store env ctx o f v else set_field c (cls_index env c) o (field_index c f) f.fname v
 
 (* A range loop's step: reversed(range(..., -2**63)) counts up by 2**63, which the HIR's int64
    holds as -2**63 again (its start the range's last value) *)
@@ -1378,7 +1401,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     match ((op : Syntax.Ast.binop), a.ty, b.ty) with
     | _, TFixed F32, _ | _, _, TFixed F32 when x.ty = TFixed F32 -> outside "f32 arithmetic kept in f32"
     | _, TFixed F32, _ | _, _, TFixed F32 -> two env ctx pre (arith op) a b   (* an f32 is a float: arithmetic gives a float *)
-    | _, TFixed _, _ | _, _, TFixed _ -> keep_fixed x.ty (two env ctx pre (arith op) a b)
+    | _, TFixed _, _ | _, _, TFixed _ -> two env ctx pre (fixed_arith ctx pre x.ty op) a b
     | Mult, TStr, TInt | Mult, TInt, TStr -> two env ctx pre (fun a b -> xp F.PStrMul [ a; b ]) a b
     | Mult, TList elem, TInt | Mult, TInt, TList elem ->
       two env ctx pre (fun a' b' ->
@@ -4191,6 +4214,17 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
                              [ F.ExprStmt (xp F.PAppend [ F.Local out; back (F.Local it) ]) ]));
        F.Local out
      | _ -> r)
+  (* (k, v) in d.items(): the entry of k looked up, its value compared *)
+  | CMethod "contains" when (match[@warning "-4"] recv_ty with TDictView (VItems, kt, vt) -> user_eq kt || user_eq vt | _ -> false) -> (
+    match[@warning "-4"] recv_ty, exprs env ctx pre (List.rev args) with
+    | TDictView (_, kt, vt), [ p; d ] when not (user_eq vt) ->
+      let p = spill ctx pre p in
+      let d = spill ctx pre d in
+      let part i = xp F.PGetItem [ p; int i ] in
+      let absent = xp F.PTuple [ str "\000absent" ] in
+      let found = Option.get (user_keyed env ctx pre kt ~is_set:false "get" d [ part 0; absent ]) in
+      xp (F.PCmp F.Eq0) [ found; part 1 ]
+    | _ -> outside "a pair in d.items(), its value with a user __eq__")
   | CMethod m -> (
     let xs = vs () in
     let str_op n = xp (F.PStrOp n) xs in
@@ -4520,7 +4554,7 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
     (match[@warning "-4"] v.vty with
      | TEnum en when is_flag en -> fin [ assign env ctx v (flag_arith env ctx pre en op cur e) ]
      | TFixed F32 -> outside "the type f32"
-     | TFixed _ -> fin [ assign env ctx v (keep_fixed v.vty (arith op cur e)) ]
+     | TFixed _ -> fin [ assign env ctx v (fixed_arith ctx pre v.vty op cur e) ]
      | TInt
      | TFloat
      | TBool
@@ -4556,21 +4590,19 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
        | Some st -> fin (st @ (if v.vglobal <> None || v.boxed then [ assign env ctx v cur ] else []))   (* stored back *)
        | None -> fin [ assign env ctx v (arith op cur e) ])
   | SetField (o, c, f, x) ->
-    let ci = cls_index env c and fi = field_index c f in
     let v = expr env ctx pre x in
     let v = spill ctx pre v in
     let o = spill ctx pre (expr env ctx pre o) in
-    fin (set_field c ci o fi f.fname v)
+    fin (store_field env ctx c o f v)
   | AugField (o, c, f, op, x) ->
-    let ci = cls_index env c and fi = field_index c f in
     let o = spill ctx pre (expr env ctx pre o) in
-    let cur = if may_be_unset c f then checked_field env ctx pre o c f else F.Field (o, ci, fi) in
+    let cur = if (canon c).ckind = CKProtocol then protocol_field env ctx pre o f else if may_be_unset c f then checked_field env ctx pre o c f else F.Field (o, cls_index env c, field_index c f) in
     let cur = spill ctx pre cur in   (* read before the value, as CPython reads it *)
     let e = expr env ctx pre x in
     (match f.fty with
     | TEnum en when is_flag en ->
       let t = fresh ctx in
-      fin (F.Assign (t, flag_arith env ctx pre en op cur e) :: set_field c ci o fi f.fname (F.Local t))
+      fin (F.Assign (t, flag_arith env ctx pre en op cur e) :: store_field env ctx c o f (F.Local t))
     | TInt
     | TFloat
     | TBool
@@ -4603,10 +4635,10 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
     | TType _
     | TLiteral _ ->
     match in_place ~note:(fun c a -> grow_note env c (Some a)) ctx f.fty op cur e with
-     | Some st -> fin (st @ set_field c ci o fi f.fname cur)   (* the object updated, stored back *)
+     | Some st -> fin (st @ store_field env ctx c o f cur)   (* the object updated, stored back *)
      | None ->
        let t = fresh ctx in
-       fin (F.Assign (t, keep_fixed f.fty (arith op cur e)) :: set_field c ci o fi f.fname (F.Local t)))
+       fin (F.Assign (t, fixed_arith ctx pre f.fty op cur e) :: store_field env ctx c o f (F.Local t)))
   | SetIndex (l, i, x) -> (
     match exprs env ctx pre [ x; l; i ] with
     | [ v; l; i ] ->
@@ -4628,7 +4660,7 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
     let e = expr env ctx pre x in
     (match[@warning "-4"] elt with
      | TEnum en when is_flag en -> fin (store (flag_arith env ctx pre en op cur e))
-     | TList _ | TSet _ | TDict _ -> (
+     | TList _ | TSet _ | TDict _ | TByteArray -> (
        let c = spill ctx pre cur in
        match in_place ~note:(fun c a -> grow_note env c (Some a)) ctx elt op c e with
        | Some st -> fin (st @ store c)   (* stored back *)
@@ -4639,7 +4671,6 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
      | TBool
      | TStr
      | TBytes
-     | TByteArray
      | TNone
      | TTuple _
      | TTupleOf _
@@ -4661,7 +4692,7 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
      | TUnion _
      | TAny
      | TType _
-     | TLiteral _ -> fin (store (keep_fixed elt (arith op cur e))))
+     | TLiteral _ -> fin (store (fixed_arith ctx pre elt op cur e)))
   | Unpack (vs, x) ->
     let t = spill ctx pre (expr env ctx pre x) in
     let n = List.length vs in

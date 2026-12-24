@@ -27,7 +27,7 @@ struct Player : snakehead::Object {
 
 inline snakehead::list<snakehead::str> EVENTS = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::list<Player*> REGISTRY = snakehead::list<Player*>::of_object(nullptr);
-inline snakehead::tuple_of<snakehead::Int> LEVELS{};
+inline snakehead::tuple_of<snakehead::Int> LEVELS = snakehead::tuple_of<snakehead::Int>(snakehead::list<snakehead::Int>::of_object(nullptr));
 inline snakehead::list<snakehead::Int> items = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline Player* HERO{};
 inline snakehead::Int FIRST{};

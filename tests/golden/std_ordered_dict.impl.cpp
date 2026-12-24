@@ -101,7 +101,6 @@ void show(::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o)
     snakehead::list<snakehead::str> snk_h_comp_7_26;
     snakehead::str snk_h_elt_7_26;
     // L7: o), list(reversed(o)))
-    snakehead::Iterator<snakehead::str>* generator_1 = o->snk_u_ZuZuiter_Zu();
     SNK_ROOTS(depth_.context(), decltype(o), snakehead::Int, snakehead::list<snakehead::str>,
               snakehead::str, snakehead::Iterator<snakehead::str>*, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::Iterator<snakehead::str>*,
@@ -111,7 +110,9 @@ void show(::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o)
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_7_4);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_7_26);
     snakehead::shadow::root<3>(snk_roots_, snk_h_elt_7_26);
+    snakehead::Iterator<snakehead::str>* generator_1 = o->snk_u_ZuZuiter_Zu();
     snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -122,7 +123,6 @@ void show(::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o)
                 snk_h_comp_7_26.append(snk_h_elt_7_26);
             }
             snakehead::shadow::root<3>(snk_roots_, snk_h_elt_7_26);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
@@ -153,7 +153,6 @@ void show(::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o)
                 snk_h_comp_7_35.append(snk_h_elt_7_35);
             }
             snakehead::shadow::root<7>(snk_roots_, snk_h_elt_7_35);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_2);
@@ -692,7 +691,19 @@ void main()
     SNK_CHECK(107);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{1, 2, 3, 1, 4, 5, 1, 2};
+        auto&& snk_held_3 = [] {
+            static constexpr std::int32_t snk_rows_[] = {
+                1,
+                2,
+                3,
+                1,
+                4,
+                5,
+                1,
+                2,
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
         snakehead::shadow::root<30>(snk_roots_, snk_held_3);
         for (snakehead::Int k2 : snk_held_3) {
             snakehead::shadow::root<31>(snk_roots_, k2);

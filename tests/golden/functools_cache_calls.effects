@@ -18,7 +18,7 @@ $value_again: may raise IndexError, KeyError, ValueError; may allocate: line 24 
 again: may raise IndexError, KeyError, ValueError; may allocate: line 24 calls $cached_again, which makes an int that has no range (`$hits_again` is a module variable), which may be a big int, which allocates (line 24)
 $info_again: noraise; may allocate: line 24 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_again: noraise; noalloc
-_decorated_maybe: noraise; noalloc
+_decorated_maybe: noraise; may allocate: line 32 makes the text it prints, which allocates
 $cached_maybe: may raise KeyError; may allocate: line 30 makes an int that has no range (`$hits_maybe` is a module variable), which may be a big int, which allocates
 $value_maybe: may raise KeyError; may allocate: line 30 calls $cached_maybe, which makes an int that has no range (`$hits_maybe` is a module variable), which may be a big int, which allocates (line 30)
 maybe: may raise KeyError; may allocate: line 30 calls $cached_maybe, which makes an int that has no range (`$hits_maybe` is a module variable), which may be a big int, which allocates (line 30)

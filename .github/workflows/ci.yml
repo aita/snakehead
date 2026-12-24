@@ -97,7 +97,10 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: formal-${{ matrix.os }}
-          path: _build/default/compiler/formal/main.exe
+          # (and what selfhost_test compares with; paths in it are relative to compiler/)
+          path: |
+            _build/default/compiler/formal/main.exe
+            _build/default/compiler/tests/cpp_tree/replay.exe
           if-no-files-found: error
           retention-days: 1
 
@@ -126,9 +129,9 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: formal-${{ matrix.os }}
-          path: _build/default/compiler/formal
+          path: _build/default/compiler
       - if: runner.os == 'Linux'
-        run: chmod +x _build/default/compiler/*/main.exe
+        run: find _build/default/compiler -name '*.exe' -exec chmod +x {} +
 
       # the tests' oracle (tests/oracle.py). tests/modules/shadow_math needs a CPython with math built
       # in: on Linux setup-python's has it as an extension module, and so have uv's later 3.14s

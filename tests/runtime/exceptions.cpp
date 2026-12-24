@@ -300,7 +300,7 @@ Int down(Int n)
     static constexpr Function fn_{"down", "rec.py", 1};
     SNK_FRAME(Int);
     SNK_ENTER();
-    deepest = std::max<int>(deepest, static_cast<int>(ctx().depth));
+    deepest = std::max<int>(deepest, static_cast<int>(depth_of(ctx())));
     Int r = down(n + Int(1));
     SNK_CHECK(3);
     return r;
@@ -336,11 +336,11 @@ void raises_here()
 void depth_and_traceback()
 {
     Outcome o = enter([] {
-        const std::uint32_t before = ctx().depth;
+        const std::uint32_t before = depth_of(ctx());
         (void)down(Int(0));
         expect(raised_is<RecursionError>(), "RecursionError past the limit");
         expect(deepest == static_cast<int>(depth_limit.load()), "the deepest activation is the limit's");
-        expect(ctx().depth == before, "the depth is back after the exception left every frame");
+        expect(depth_of(ctx()) == before, "the depth is back after the exception left every frame");
         BaseException* e = take_raised();
         int entries = 0;
         bool lines_ok = true;
@@ -400,7 +400,7 @@ void fatal_under_a_host()
     });
     expect(!o && o.stopped == Fatal::value && o.raised == nullptr, "the entry returns stopped");
     expect(!cleaned, "no finally runs after a fatal error");
-    expect(ctx().depth == 0 && script_depth() == 0, "the depths are put back");
+    expect(depth_of(ctx()) == 0 && script_depth() == 0, "the depths are put back");
     expect(stopped() == Fatal::value && snakehead_stopped() == 4, "stopped() and the C entry");
     bool ran = false;
     o = enter([&] { ran = true; });

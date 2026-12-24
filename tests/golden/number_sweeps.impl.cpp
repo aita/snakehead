@@ -151,7 +151,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "number_sweeps.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::number_sweeps::TOP = snakehead::stored_global<snakehead::Int>(std::int64_t{9223372036854775807});
+    ::snk::number_sweeps::TOP = snakehead::stored_global<snakehead::Int>(snakehead::int_constant<std::int64_t{9223372036854775807}>());
     ::snk::number_sweeps::BOTTOM = snakehead::stored_global<snakehead::Int>(snakehead::own::sub<1>(-::snk::number_sweeps::TOP,
                                                                                                    snakehead::Int(1)));
     ::snk::number_sweeps::INTS = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0,
@@ -165,7 +165,7 @@ void snk_h_top()
                                                                                                                            std::int64_t{9007199254740993},
                                                                                                                            std::int64_t{-9007199254740993},
                                                                                                                            std::int64_t{9007199254740995},
-                                                                                                                           std::int64_t{4611686018427387904},
+                                                                                                                           snakehead::int_constant<std::int64_t{4611686018427387904}>(),
                                                                                                                            ::snk::number_sweeps::TOP,
                                                                                                                            ::snk::number_sweeps::BOTTOM,
                                                                                                                            -::snk::number_sweeps::TOP,
@@ -175,7 +175,7 @@ void snk_h_top()
                                                                                                                            -std::int64_t{987654321098765432},
                                                                                                                            std::int64_t{72057594037927935},
                                                                                                                            -std::int64_t{72057594037927937},
-                                                                                                                           std::int64_t{4611686018427387905},
+                                                                                                                           snakehead::int_constant<std::int64_t{4611686018427387905}>(),
                                                                                                                            std::int64_t{999999999999999999}});
     ::snk::number_sweeps::DIVISORS = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                                -1,

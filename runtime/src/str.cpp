@@ -59,6 +59,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include <cstring>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -66,6 +67,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
 #endif
@@ -89,6 +91,8 @@ const Descriptor* type_form(const str& text)
         Descriptor desc{};
     };
     static std::vector<std::unique_ptr<Form>> made;
+    static snakehead::os::mutex making;   // (a job's thread asks too)
+    const std::lock_guard<snakehead::os::mutex> hold(making);
     for (const auto& f : made)
         if (f->text == text.view())
             return &f->desc;
@@ -336,34 +340,46 @@ str strip_chars(std::string_view t, std::string_view chars, bool left, bool righ
 str str::of_literal(const char* text, std::size_t) { return str(std::string_view(text)); }
 #else
 namespace {
-constexpr std::size_t literal_slots = 2048, literal_most = 64;
-constinit std::atomic<StrObject*> literals[literal_slots] = {};
+// The program's literals, each made once, for good: a table by the address of the literal's array. A
+// loop that stores one makes nothing, which the compiler counts on (Shadow.allocates_any). An entry is never
+// taken out; where a literal finds no place near its own (a program of thousands of them), it is made each time.
+struct Literal {
+    const char* address;
+    StrObject o;   // (its text follows)
+};
+constexpr std::size_t literal_slots = 8192, literal_near = 64;
+constinit std::atomic<Literal*> literals[literal_slots] = {};
 }  // namespace
 
 str str::of_literal(const char* text, std::size_t n)
 {
-    if (n < 2 || n > literal_most)
+    if (n < 2)
         return str(std::string_view(text));   // (one ASCII character, or none, is static already)
     const auto address = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(text));
-    std::atomic<StrObject*>& slot = literals[(address * 0x9E3779B97F4A7C15u) >> 53];
-    StrObject* o = slot.load(std::memory_order_acquire);
-    if (o == nullptr) {
-        const std::string_view t(text);
-        if (t.size() != n)
-            return str(t);
-        // never freed: as many as the program has literals, at most one a slot
-        void* const cell = std::malloc(sizeof(StrObject) + n + 1);
-        if (cell == nullptr)
-            return str(t);
-        StrObject* const made = ::new (cell) StrObject(&StrObject::gc_type, n);
-        made->length = code_points(t);
-        std::memcpy(made->data(), text, n + 1);
-        if (slot.compare_exchange_strong(o, made, std::memory_order_acq_rel, std::memory_order_acquire))
-            return of_object(made);
-        std::free(cell);   // another thread's is there now
+    const auto first = static_cast<std::size_t>((address * 0x9E3779B97F4A7C15u) >> 51);
+    for (std::size_t k = 0; k < literal_near; ++k) {
+        std::atomic<Literal*>& slot = literals[(first + k) % literal_slots];
+        Literal* l = slot.load(std::memory_order_acquire);
+        if (l == nullptr) {
+            const std::string_view t(text);
+            if (t.size() != n)
+                break;
+            void* const cell = std::malloc(sizeof(Literal) + n + 1);
+            if (cell == nullptr)
+                break;
+            Literal* const made = ::new (cell) Literal{text, StrObject(&StrObject::gc_type, n)};
+            made->o.length = code_points(t);
+            std::memcpy(made->o.data(), text, n + 1);
+            if (slot.compare_exchange_strong(l, made, std::memory_order_acq_rel, std::memory_order_acquire))
+                return of_object(&made->o);
+            std::free(cell);   // another thread's is there now
+        }
+        if (l->address != text)
+            continue;
+        if (l->o.size == n && std::memcmp(l->o.data(), text, n + 1) == 0)
+            return of_object(&l->o);
+        break;   // (an array that has changed: no literal)
     }
-    if (o->size == n && std::memcmp(o->data(), text, n + 1) == 0)
-        return of_object(o);
     return str(std::string_view(text));
 }
 #endif
@@ -1709,14 +1725,20 @@ std::string g_form(double a, int p, bool alt, bool none_type)
     return out;
 }
 
-// the sign (and prefix) and the body, padded to the width as the spec says
-std::string padded(const Spec& p, const std::string& sign, const std::string& body, char default_align)
+// the sign (and prefix) and the body, padded to the width as the spec says. Both are given over
+// (moved in): the refusal of a padding past what a str can hold is a fault, whose longjmp may skip
+// no string that holds memory (4.3)
+std::string padded(const Spec& p, std::string sign, std::string body, char default_align)
 {
     const std::int64_t n = code_points(sign) + code_points(body);
     const std::int64_t total = p.width - n;
     if (total <= 0)
         return sign + body;
-    check_padding(total, p.fill.size());
+    if (request_bytes(p.fill.size(), static_cast<std::uint64_t>(total)) > detail::max_own_bytes) [[unlikely]] {
+        std::string().swap(sign);
+        std::string().swap(body);
+        check_padding(total, p.fill.size());
+    }
     const char align = p.align ? p.align : default_align;
     switch (align) {
     case '<':
@@ -1814,7 +1836,7 @@ str format_float(double v, std::string_view spec_text)
         const std::string sign = sign_of(p, negative);
         body = (p.group ? grouped(digits, p.group, 3, zero_group_width(p, code_points(sign) + code_points(rest))) : digits) + rest;
     }
-    return str(padded(p, sign_of(p, negative), body, '>'));
+    return str(padded(p, sign_of(p, negative), std::move(body), '>'));
 }
 
 // As the compiler builds a written-out % conversion's spec (Format_parse.percent).
@@ -1884,10 +1906,10 @@ str format_digits(const Spec& p, bool negative, std::string digits)
     std::string prefix;
     if (p.alt && base != 10)
         prefix = std::string("0") + (p.type == 'X' ? 'X' : p.type);
-    const std::string sign = sign_of(p, negative) + prefix;
+    std::string sign = sign_of(p, negative) + prefix;
     if (p.group)
         digits = grouped(digits, p.group, base == 10 ? 3 : 4, zero_group_width(p, code_points(sign)));
-    return str(padded(p, sign, digits, '>'));
+    return str(padded(p, std::move(sign), std::move(digits), '>'));
 }
 
 }   // namespace

@@ -145,6 +145,23 @@ namespace {
     fatal(Fatal::host_contract, "a store into a shared object refused its value (the store entry)");
 }
 [[maybe_unused]] const bool publish_fault_set = (snakehead::gc::set_publish_fault(&publish_fault), true);
+// The same found by the shared heap's collector afterwards: stopped here, before the value is freed.
+const char* name_of(const snakehead::gc::Object* o)
+{
+    if (o == nullptr)
+        return "a root";
+    if (o->type == nullptr)
+        return "a freed object";
+    const auto* d = static_cast<const Descriptor*>(o->type->extension);
+    return d != nullptr && d->name != nullptr ? d->name : "a buffer";
+}
+[[noreturn]] void unshared_below(const snakehead::gc::Object* holder, const snakehead::gc::Object* value)
+{
+    static char text[256];
+    std::snprintf(text, sizeof text, "a shared object (%s) refers to an unshared one (%s): a store passed the store entry by", name_of(holder), name_of(value));
+    fatal(Fatal::host_contract, text);
+}
+[[maybe_unused]] const bool violation_fault_set = (snakehead::gc::set_violation_fault(&unshared_below), true);
 
 // The shared heap's work at a boundary where the program's one region is idle: a cycle begun if
 // one is due (or `force`), run to its end, then its sweep.
@@ -168,6 +185,11 @@ void shared_boundary(bool force)
 }
 }  // namespace
 
+void detail::new_holder_shared()
+{
+    fatal(Fatal::host_contract, "stored_new() into an object that other threads reach: stored() is for that");
+}
+
 void detail::check_store_entry()
 {
 #if defined(SNAKEHEAD_THREADS)
@@ -183,6 +205,13 @@ void detail::check_store_entry()
         fatal(Fatal::host_contract, "a shared object refers to an unshared one: a store passed the store entry by");
 }
 #endif
+
+void shadow::not_quiet(const char* function, int line) noexcept
+{
+    static char text[256];
+    std::snprintf(text, sizeof text, "%s allocates in the C++ statement before line %d, which is said to allocate nothing (Shadow.no_room, Builtin_facts)", function, line);
+    fatal(Fatal::host_contract, text);
+}
 
 void shadow::NoStep::collected_under(const char* name) noexcept
 {

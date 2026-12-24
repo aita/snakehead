@@ -90,7 +90,7 @@ def bare_setup(board: str, arena: int | None, measure: bool, stats: bool, vm: bo
         "ldflags": arch + ["-nostartfiles", "-T", str(bdir / "link.ld"), "-Wl,--gc-sections"]
         + (["-specs=nano.specs"] if gba else []),   # (no -u _printf_float, 10 KB: the runtime prints no float by printf)
         # (GCC for mipsel-none-elf links no C library by itself)
-        "libs": ["-lm"] if gba else ["-Wl,--start-group", "-lstdc++", "-lm", "-lc", "-lgcc", "-Wl,--end-group"],
+        "libs": ["-lm"] if gba else ["-Wl,--start-group", "-lm", "-lc", "-lgcc", "-Wl,--end-group"],
     }
 
 
@@ -221,6 +221,9 @@ def main() -> int:
                     help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
     ap.add_argument("--no-bigint", action="store_true",
                     help="int as 64 bits that wrap (SPEC.md 3.3), without the big integers' code")
+    ap.add_argument("--libstdcxx", action=argparse.BooleanOptionalAction, default=None,
+                    help="a board without FreeRTOS: link libstdc++. Without it, the default there, bare/libstdcxx.cpp gives "
+                    "the few functions used, and the C heap's end is a fatal error with a message")
     ap.add_argument("--stats", action="store_true",
                     help="a board without FreeRTOS: the program's time, stack, heap and collections on its output, at its end")
     ap.add_argument("--cpu", default="cortex-m3", choices=["cortex-m3", "cortex-m0plus"],
@@ -232,6 +235,10 @@ def main() -> int:
     bare = a.board in BARE
     if bare and a.hot_sram is None:
         a.hot_sram = "off"   # (the dispatch loop is larger than the fast RAM these boards have to spare)
+    libstdcxx = not bare if a.libstdcxx is None else a.libstdcxx
+    if not bare and not libstdcxx:
+        # (the library's guards of a static's start and of thread_local, which one thread needs none of)
+        raise SystemExit("build.py: --no-libstdcxx is for a board without FreeRTOS")
     vm_options = profiles.options(a)
     if not a.freertos and not bare:
         raise SystemExit("build.py: give FreeRTOS's kernel (FREERTOS_KERNEL_PATH or --freertos)")
@@ -285,6 +292,8 @@ def main() -> int:
     for src in rt:
         extra = b.get("port_flags" if src == b.get("port") else "gc_flags" if src.stem == "mini" else "", [])
         jobs.append((cxx + ["-Wno-psabi"] + extra, src, objdir / (src.stem + ".rt.o")))
+    if not libstdcxx:
+        jobs.append((cxx, HERE / "bare" / "libstdcxx.cpp", objdir / "libstdcxx.rt.o"))
     if a.vm:
         vm_flags = cxx + [f"-I{RUNTIME / 'vm'}", "-Wno-psabi"] + profiles.defines(vm_options, board=True)
         if vm_program:
@@ -305,7 +314,9 @@ def main() -> int:
         return 1
     exe = out / "program.elf"
     objs = [str(o) for _, _, o in jobs]
-    r = subprocess.run([b["cxx"]] + b["ldflags"] + [f"-Wl,-Map={out / 'program.map'}"] + objs + b["libs"] + ["-o", str(exe)],
+    # (the C compiler's driver links no C++ library, so a function that bare/libstdcxx.cpp lacks is an error here)
+    r = subprocess.run([b["cxx" if libstdcxx else "cc"]] + b["ldflags"] + [f"-Wl,-Map={out / 'program.map'}"] + objs
+                       + (["-lstdc++"] if libstdcxx and a.board == "ps1" else []) + b["libs"] + ["-o", str(exe)],
                        capture_output=True, text=True)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)

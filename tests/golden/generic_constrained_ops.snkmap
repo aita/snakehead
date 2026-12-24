@@ -19,9 +19,9 @@ f 60 79 17 mean
 82 24 def sum_ratio[N: (int, float)](total: N, xs: list[N]) -> float:
 88 25 count = xs[0] // xs[0]
 95 26 for _ in xs[1:]:
-103 27 count = count + xs[0] // xs[0]
-112 28 return total / count
-f 83 120 24 sum_ratio
+104 27 count = count + xs[0] // xs[0]
+113 28 return total / count
+f 83 121 24 sum_ratio
 file generic_constrained_ops.impl.cpp generic_constrained_ops.py
 0 39 main()
 22 31 def main() -> None:

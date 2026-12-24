@@ -1,0 +1,16 @@
+C.__init__: noraise; may allocate: line 8 allocates a list
+Sized.__init__: noraise; noalloc
+Sized.__len__: noraise; noalloc
+get: noraise; may allocate: line 23 appends to a list, which can allocate
+text: noraise; noalloc
+num: noraise; noalloc
+node: noraise; may allocate: line 36 allocates a C object (it escapes: returned at line 36)
+first: noraise; noalloc
+last: noraise; noalloc
+both: noraise; noalloc
+boolean: noraise; noalloc
+name_len: noraise; noalloc
+sized: may raise ValueError; noalloc
+main: may raise ValueError, IndexError, KeyError; may allocate: line 67 allocates a C object (it escapes: passed to node, which keeps it at line 68)
+$init: may raise ValueError, IndexError, KeyError; may allocate: line 19 allocates a list
+$start: may raise ValueError, IndexError, KeyError; may allocate: line 19 calls $init, which allocates a list (line 19)

@@ -267,10 +267,24 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_16 = snakehead::list<snakehead::str>{"", "[1, 2", "[1,]", "{\"a\" 1}",
-                                                             "{\"é\": tru}", "\"\\x\"", "\"a\nb\"",
-                                                             "1 2", "\"\\u00\"", "\"\\ud800\\u12\"",
-                                                             "[1\n, x]", "{\"a\": 1,}", "﻿1"};
+        auto&& snk_held_16 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "",
+                "[1, 2",
+                "[1,]",
+                "{\"a\" 1}",
+                "{\"é\": tru}",
+                "\"\\x\"",
+                "\"a\nb\"",
+                "1 2",
+                "\"\\u00\"",
+                "\"\\ud800\\u12\"",
+                "[1\n, x]",
+                "{\"a\": 1,}",
+                "﻿1",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<13>(snk_roots_, snk_held_16);
         for (snakehead::str bad : snk_held_16) {
             snakehead::shadow::root<14>(snk_roots_, bad);

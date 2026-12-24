@@ -21,6 +21,7 @@ assignment_expr_suspend
 assignment_expr_top
 assignment_expr_uses
 attr_narrowing
+aug_narrowed_container
 aug_stores_back
 aug_target_first
 big_displays
@@ -134,6 +135,7 @@ dataclass_repr_inherited
 dataclass_repr_own_str
 dataclass_written_repr
 decided
+declared_types_kept
 decorated
 decorated_main
 decorators_classes
@@ -170,6 +172,9 @@ dict_union_other_keys
 dict_unpack
 dict_views
 driven
+dynamic_bytes
+dynamic_bytes_basics
+dynamic_bytes_errors
 dynamic_cpp
 dynamic_cpp_classes
 dynamic_cpp_containers
@@ -212,6 +217,7 @@ dyntyped
 dyntyped_refusals
 entry
 enum_features
+enumerate_big_start
 enumerate_zip
 enums
 eq_any_dunder
@@ -529,6 +535,8 @@ operators
 optional_equals_none
 optional_scalar_repr
 optional_subclass
+or_and_values
+or_operand_read_once
 order
 overloads
 override_default_dropped
@@ -626,6 +634,7 @@ special_methods
 special_methods_aug
 special_methods_generic
 special_methods_truth
+star_args_derived
 star_args_order
 star_targets
 star_targets_module
@@ -727,6 +736,7 @@ uncaught
 uncaught_nul
 unicode
 unicode_error_attributes
+union_bytes
 union_classes
 union_containers_equal
 union_containers_narrowed

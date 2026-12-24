@@ -360,8 +360,13 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> _decorated_maybe(std::var
     static constexpr snakehead::Function fn_{"maybe", "functools_cache_calls.py", 30};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s), decltype(k));
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::print("maybe", ::snk::functools_cache_calls::union_text_(s),
                      ::snk::functools_cache_calls::union_text_(k));
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     return s;
 }
 

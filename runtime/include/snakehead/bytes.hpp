@@ -18,6 +18,7 @@
 #include <vector>
 #endif
 
+#include "any.hpp"
 #include "core.hpp"
 #include "list.hpp"
 #include "str.hpp"
@@ -177,8 +178,9 @@ public:
 
     // sep.join(parts) of bytes or bytearrays
     template <class P>
-    Self join(const list<P>& items) const
+    Self join(const list<P>& given) const
     {
+        const list<P> items = given.stable();
         const std::string_view sep = self().view();
         std::string out;
         bool first = true;
@@ -790,6 +792,10 @@ namespace detail {
 template <>
 inline constexpr bool key_runs_code<bytes> = false;
 }  // namespace detail
+
+// boxed as an Any (dynamic code); an empty bytes has no object
+inline Any box(const bytes& b) { return Any::of_object(&BytesObject::descriptor, b.object()); }
+inline Any box(const bytearray& b) { return Any::of_object(&ByteArrayObject::descriptor, b.object()); }
 
 // id(ba) of a bytearray: its object's identity number (builtins.hpp, id_of)
 inline Int id_of(const bytearray& b)

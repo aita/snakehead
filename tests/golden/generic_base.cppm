@@ -358,7 +358,11 @@ template <class T> void Fault<T>::init_(T value)
     static constexpr snakehead::Function fn_{"__init__", "generic_base.py", 129};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(value));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value);
     snakehead::set_exception_args(this, snakehead::box(snakehead::str("fault")));
+    snakehead::shadow::safe_point();
     this->value = snakehead::stored<T>(this, value);
 }
 

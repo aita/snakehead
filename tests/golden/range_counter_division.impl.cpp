@@ -270,8 +270,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L28: print(halves(4), pairs(3), loop(5))
-    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::list<std::pair<double, bool>>,
-              snakehead::list<double>, snakehead::list<double>);
+    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::list<std::pair<double, bool>>);
     snakehead::list<double> halves_1 = ::snk::range_counter_division::halves(4);
     snakehead::shadow::root<0>(snk_roots_, halves_1);
     SNK_CHECK(28);
@@ -284,15 +283,14 @@ void snk_h_top()
     snakehead::print(halves_1, pairs_1, loop_1);
     snakehead::shadow::root<0>(snk_roots_, halves_1);
     snakehead::shadow::root<1>(snk_roots_, pairs_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L29: print(past(2**70, 2**70 + 2))
     snakehead::list<double> past_1 = ::snk::range_counter_division::past(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
                                                                          ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {2u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::root<2>(snk_roots_, past_1);
     SNK_CHECK(29);
-    snakehead::shadow::safe_point();
     snakehead::print(past_1);
-    snakehead::shadow::root<2>(snk_roots_, past_1);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -300,12 +298,8 @@ void snk_h_top()
             // L31: print(past(2**1100, 2**1100 + 1))
             snakehead::list<double> past_2 = ::snk::range_counter_division::past(([]() noexcept { static constexpr snakehead::bigint::Constant<37> k{&snakehead::bigint::Big::gc_type, 37, 37, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()),
                                                                                  ([]() noexcept { static constexpr snakehead::bigint::Constant<37> k{&snakehead::bigint::Big::gc_type, 37, 37, {1u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
-            snakehead::shadow::root<3>(snk_roots_, past_2);
             SNK_CHECK(31);
-            snakehead::shadow::safe_point();
             snakehead::print(past_2);
-            snakehead::shadow::root<3>(snk_roots_, past_2);
-            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {

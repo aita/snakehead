@@ -1,0 +1,8 @@
+Box.__init__: noraise; noalloc
+kind: noraise; noalloc
+raises: may raise ValueError, OverflowError; noalloc
+answers: noraise; may allocate: line 28 allocates a list
+steps: noraise; may allocate: line 47 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+main: may raise ValueError; may allocate: line 53 allocates a list
+$init: noraise; noalloc
+$start: may raise ValueError; may allocate: line 67 calls main, which allocates a list (line 53)

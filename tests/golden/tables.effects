@@ -14,6 +14,6 @@ Walker.__init__: noraise; noalloc
 Walker.where: may raise IndexError; may allocate: line 34 allocates a str
 area: may raise IndexError; may allocate: line 38 makes an int that has no range (`SIZES[0]` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 counted: noraise; may allocate: line 42 calls $init, which calls $init, which allocates a list (line 15)
-main: may raise IndexError; may allocate: line 49 appends to a list, which can allocate
+main: may raise IndexError; may allocate: line 48 makes the text it prints, which allocates
 $init: noraise; may allocate: line 9 calls $init, which allocates a list (line 15)
 $start: may raise IndexError; may allocate: line 47 calls $init, which calls $init, which allocates a list (line 15)
