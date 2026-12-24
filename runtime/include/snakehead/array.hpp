@@ -47,6 +47,13 @@ SNAKEHEAD_INLINE constexpr std::uint8_t array_shift(char code)
 // CPython's OverflowError for an int the typecode cannot hold, or null
 const char* array_range_error(char code, Int value);
 [[noreturn]] SNAKEHEAD_COLD void array_locked();
+// the two's complement bits of an int of -2**63 to 2**64 - 1
+SNAKEHEAD_INLINE std::uint64_t int_bits_u64(Int value)
+{
+    if (value < Int(0) || value <= Int(INT64_MAX))
+        return static_cast<std::uint64_t>(value.value());
+    return static_cast<std::uint64_t>((value - Int(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
+}
 }  // namespace detail
 
 template <class T>
@@ -117,14 +124,33 @@ public:
         grow(1);
         store(static_cast<std::int64_t>(count_()) - 1, value);
     }
-    SNAKEHEAD_INLINE void extend(const list<T>& xs) const
+    // a list's items (array(code, xs) too): converted a chunk at a time, each copied in one go
+    inline void extend(const list<T>& xs) const
     {
         const std::int64_t n = xs.size().value();
         if (n == 0)
             return;
         resizable();
-        for (std::int64_t i = 0; i < n; ++i)
-            append(xs.unchecked(i));
+        o_->items.reserve(o_->items.size() + (static_cast<std::size_t>(n) << o_->shift));
+        const char* error = nullptr;
+        std::uint8_t chunk[4096];
+        const std::int64_t room = static_cast<std::int64_t>(sizeof chunk) >> o_->shift;
+        for (std::int64_t done = 0; done < n && error == nullptr;) {
+            std::int64_t k = 0;
+            for (; k < room && done < n; ++k, ++done) {
+                const T value = xs.unchecked(done);
+                if constexpr (std::is_same_v<T, Int>) {
+                    // (CPython appends one by one: what comes before a value that does not fit stays)
+                    error = detail::array_range_error(o_->code, value);
+                    if (error != nullptr)
+                        break;
+                }
+                put(chunk, k, value);
+            }
+            o_->items.insert(o_->items.end(), chunk, chunk + (k << o_->shift));
+        }
+        if (error != nullptr)
+            fault(FaultKind::OverflowError, error);
     }
     // extend(a) of another array: of the same typecode (a's own too)
     SNAKEHEAD_INLINE void extend(const array& a) const
@@ -297,7 +323,11 @@ private:
     SNAKEHEAD_INLINE void store(std::int64_t i, T value) const
     {
         check(value);
-        std::uint8_t* p = o_->items.begin();
+        put(o_->items.begin(), i, value);
+    }
+    // element i of the block at p, a value that fits
+    SNAKEHEAD_INLINE void put(std::uint8_t* p, std::int64_t i, T value) const
+    {
         if constexpr (std::is_same_v<T, double>) {
             if (o_->code == 'f')
                 save(p, i, static_cast<float>(value));
@@ -322,10 +352,12 @@ private:
             fault(FaultKind::IndexError, message);
         return i;
     }
+    // room for `by` more elements, zero
     inline void grow(std::size_t by) const
     {
-        for (std::size_t k = 0; k < (by << o_->shift); ++k)
-            o_->items.push_back(0);
+        static constexpr std::uint8_t zeros[8] = {};
+        for (std::size_t k = 0; k < by; ++k)
+            o_->items.insert(o_->items.end(), zeros, zeros + (std::size_t{1} << o_->shift));
     }
     inline void append_raw(const std::uint8_t* p, std::size_t n) const
     {
@@ -338,9 +370,12 @@ private:
     inline void remove_at(std::int64_t i) const
     {
         resizable();
-        const std::int64_t width = std::int64_t{1} << o_->shift;
-        for (std::int64_t k = 0; k < width; ++k)
-            o_->items.erase(o_->items.begin() + i * width);
+        const std::size_t width = std::size_t{1} << o_->shift;
+        const std::size_t at = static_cast<std::size_t>(i) * width;
+        std::uint8_t* p = o_->items.begin();
+        std::memmove(p + at, p + at + width, o_->items.size() - at - width);
+        for (std::size_t k = 0; k < width; ++k)
+            o_->items.pop_back();
     }
     inline std::int64_t found(T value, const char* message, bool resizing) const
     {

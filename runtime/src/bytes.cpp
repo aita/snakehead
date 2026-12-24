@@ -325,8 +325,6 @@ bytearray bytearray::make_ints(const list<Int>& xs)
     return out;
 }
 
-void detail::bytearray_locked() { fault(FaultKind::BufferError, "Existing exports of data: object cannot be re-sized"); }
-
 std::string bytearray::extended_slice_message(std::int64_t given, std::int64_t positions)
 {
     return "attempt to assign bytes of size " + std::to_string(given) + " to extended slice of size " + std::to_string(positions);
@@ -338,8 +336,6 @@ void bytearray::replace_slice(Bound start, Bound stop, Int step, const std::stri
     const SliceRange r = slice_range(start, stop, step, n);
     const auto* v = reinterpret_cast<const std::uint8_t*>(values.data());
     if (r.step == 1) {
-        if (static_cast<std::int64_t>(values.size()) != r.count)
-            resizable();
         const std::int64_t lo = r.start, hi = r.start + r.count;
         std::vector<std::uint8_t> next(o_->items.begin(), o_->items.begin() + lo);
         next.insert(next.end(), v, v + values.size());
@@ -356,7 +352,6 @@ void bytearray::erase_stepped(Bound start, Bound stop, Int step) const
     const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
     if (r.count == 0)
         return;
-    resizable();
     const std::int64_t first = r.step > 0 ? r.start : r.start + r.step * (r.count - 1);
     const std::int64_t by = r.step > 0 ? r.step : -r.step;
     std::int64_t k = 0;

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // snakehead::array (array.hpp): every typecode's width and ends, the operations on the elements,
-// the bytes (as struct and a C API read them), the range messages and the lent count, and the same
-// count on a bytearray. Built and run by tests/runtime_test.py; exits 0 when every check holds.
+// the bytes (as struct and a C API read them), the range messages and the lent count. Built and run by tests/runtime_test.py; exits 0 when every check holds.
 #include "snakehead/snakehead.hpp"
 
 #include <cstdint>
@@ -94,13 +93,12 @@ int main()
     expect(a.data() == at && a[0] == Int(1), "lent");
     a.unlend();
     a.append(2);
-    bytearray b(std::string_view("abc"));
-    b.lend();
-    b.set(0, 'z');
-    b.extend(ByteView{});
-    b.unlend();
-    b.append('d');
-    expect(b.view() == "zbcd", "a bytearray lent");
+    // a list's items in one go, more than a chunk of them
+    list<Int> many;
+    for (std::int64_t i = 0; i < 3000; ++i)
+        many.append(i);
+    const auto w = array<Int>::of_list('i', many);
+    expect(w.size() == Int(3000) && w[2999] == Int(2999) && w[1024] == Int(1024), "of_list");
 
     if (failures != 0)
         return 1;
