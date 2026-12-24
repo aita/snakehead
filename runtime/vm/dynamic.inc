@@ -2648,6 +2648,15 @@ Word* class_attr(const VClass* c, std::string_view name)
     return i < 0 ? nullptr : linker.globals[static_cast<std::size_t>(i)].second;
 }
 
+Object* extra_attrs(Object* o)
+{
+    const VClass* c = class_of(o);
+    const int a = field_of(c, "<attrs>");
+    return a < 0 ? nullptr : fields_of(o)[a].p;
+}
+
+Word* class_attr_of(Object* o, std::string_view name) { return class_attr(class_of(o), name); }
+
 // the attributes an object of dynamic code was given after __init__ (its "<attrs>" field, a dict
 // once one is set): the one named, or null
 Word* extra_attr(const VClass* c, Object* o, std::string_view name)

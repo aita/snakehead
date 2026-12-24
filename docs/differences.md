@@ -94,6 +94,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   printed until there, and what waited, is not written.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
   call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
+- Status 120 is also what a program ends with that caught the error of a `sys.stdout.write()` of a text larger than the
+  buffer, where CPython, which keeps nothing of such a text, ends with 0.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
 - `print(x, file=EXPR)` makes the text of `x` (its `str()`) before `EXPR` is evaluated, CPython after it; the
   values themselves are evaluated first in both.
