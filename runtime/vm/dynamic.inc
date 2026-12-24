@@ -1908,9 +1908,12 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
         }
         throw_text<TypeError>(std::string("can't multiply sequence by non-int of type '") + any_type_name(k) + "'");
     }
+    auto text = [](Word w) { return is_bytes_w(w) || (any_kind(w) == A_OBJ && w.p->type == &StrObject::gc_type); };
+    if (op == DOp::Add && text(a))
+        snakehead::dyn::concat_error(x, y);
     if (op == DOp::Mul) {   // "ab" * an object with __index__
-        const bool first = any_kind(a) == A_OBJ && a.p->type == &StrObject::gc_type;
-        if (first || (any_kind(b) == A_OBJ && b.p->type == &StrObject::gc_type)) {
+        const bool first = text(a);
+        if (first || text(b)) {
             const Word k = first ? b : a, times = indexed(k);
             if (times.u == k.u)
                 throw_text<TypeError>(std::string("can't multiply sequence by non-int of type '") + any_type_name(k) + "'");
@@ -1925,6 +1928,8 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
 Word dyn_inplace(DOp op, Word a, Word b)
 {
     const bool list_a = any_kind(a) == A_OBJ && a.p->type == &ListObject<Word>::gc_type;
+    if (Word r; list_a && op == DOp::Add && dunder(b, "__radd__", &a, 1, &r))
+        return r;
     if (list_a && op == DOp::Add) {   // extended by any iterable
         Word args[2] = {a, b};
         (void)dyn_callmethod(args, 2, "extend");
@@ -1932,7 +1937,7 @@ Word dyn_inplace(DOp op, Word a, Word b)
     }
     if (is_field_list(a))
         snakehead::dyn::refuse_field_list("an operator that assigns");
-    if (is_bytes_w(a) && snakehead::dyn::bytes_inplace(op, to_any(a), to_any(b)))
+    if (is_bytes_w(a) && snakehead::dyn::bytes_inplace(op, to_any(a), to_any(op == DOp::Mul && !has_method(b, "__rmul__") ? indexed(b) : b)))
         return a;
     if (list_a && op == DOp::Mul && (any_kind(b) == A_INT || any_kind(b) == A_BOOL || has_method(b, "__index__"))) {
         const Word r = dyn_binary(op, a, b, true);
@@ -2033,7 +2038,7 @@ void dyn_setitem(Word v, Word key, Word x);
 
 bool dyn_contains(Word c, Word x)
 {
-    snakehead::Any cc = to_any(c), xx = to_any(x);
+    snakehead::Any cc = to_any(c), xx = to_any(is_bytes_w(c) ? indexed(x) : x);
     bool r = false;
     if (snakehead::dyn::contains(cc, xx, r))
         return r;
@@ -4142,6 +4147,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         Word acc = npos == 2 ? x[1] : kw("start", box_int(0));
         if (any_kind(acc) == A_OBJ && acc.p->type == &StrObject::gc_type)
             throw_text<TypeError>("sum() can't sum strings [use ''.join(seq) instead]");
+        if (is_bytes_w(acc))
+            throw_text<TypeError>(std::string("sum() can't sum ") + any_type_name(acc) + " [use b''.join(seq) instead]");
         auto* it = static_cast<DynIter*>(dyn_iter(x[0], true).p);
         snakehead::dyn::FloatSum floats;   // while acc is a float: its value
         if (any_kind(acc) == A_FLOAT)
