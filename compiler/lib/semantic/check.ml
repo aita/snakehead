@@ -12421,8 +12421,9 @@ and check_method menv (c : cls) (m : meth) : stmt list =
         (* the method's own type parameters that are not constrained: template parameters of
            every combination *)
         let mkeep = List.filter (fun (t : A.type_param) -> not (List.mem_assoc t.tname mconstrained)) m.mast.type_params in
-        if c.tparams <> [] && List.exists (fun (_, ts) -> ts == Types.numeric) (cconstrained @ mconstrained) then
-          error m.mloc "a type parameter bound by Numeric, of a generic class or of its method, is not supported yet: write T: (int, float) with the types it takes";
+        let numeric = List.exists (fun (_, ts) -> ts == Types.numeric) (cconstrained @ mconstrained) in
+        if c.tparams <> [] && numeric && (List.length cconstrained <> List.length c.tparams || (mconstrained <> [] && mkeep <> [])) then
+          error m.mloc "a type parameter bound by Numeric beside one that is no list of types, in a generic class, is not supported yet: make it the class's only type parameter";
         if c.tparams <> [] && cconstrained = [] && mconstrained <> [] then begin
           (* a method's own constrained type parameters on a generic class none of whose
              type parameters is constrained: checked once per combination of the method's, the
@@ -12448,6 +12449,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
             let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
             let saved_fields = c.fields in
             let body, relaxed =
+              if numeric then (None, true) else
               try let b, rel = run ~soft:true () in (Some b, rel)
               with Syntax.Diag.Error (l, _) when inside l -> (None, true) in
             let note () = if m.mname = "__init__" then note_field_hints c saved_fields in
@@ -12531,7 +12533,11 @@ and monomorphise_method ?(discover = false) ?(keep = []) menv (c : cls) (m : met
   Fun.protect ~finally:(fun () -> mono_init := saved_mono) (fun () ->
   if discover then discover_fields menv c m (combos cs);
   let instances = Numeric_args.each cs (OMeth m) (fun binding ->
-      let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
+      let rec subst = function
+        | TVar n when List.mem_assoc n binding -> List.assoc n binding
+        (* (Box[T] in Box's own signatures is Box: Types.instantiate) *)
+        | TClass k when k == c && c.tparams <> [] -> TClass (instantiate c (List.map (fun (t : A.type_param) -> subst (TVar t.tname)) c.tparams))
+        | t -> map_ty subst t in
       let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) m.msig.params in
       let msig = { params; ret = subst m.msig.ret } in
       (* a generic class's method: self is the instance the combination makes (Box[int]), so

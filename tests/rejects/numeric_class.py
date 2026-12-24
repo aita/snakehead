@@ -1,10 +1,11 @@
-# error: 6:5: a type parameter bound by Numeric, of a generic class or of its method, is not supported yet: write T: (int, float) with the types it takes
+# error: 6:5: a type parameter bound by Numeric beside one that is no list of types, in a generic class, is not supported yet: make it the class's only type parameter
 from snakehead.types import Numeric
 
 
-class V[T: Numeric]:
-    def __init__(self, x: T) -> None:
+class Named[K, T: Numeric]:
+    def __init__(self, key: K, x: T) -> None:
+        self.key = key
         self.x = x * 2
 
 
-print(V(1).x)
+print(Named("a", 1).x)

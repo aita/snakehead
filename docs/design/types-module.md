@@ -143,6 +143,10 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 | **0.4** | operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |
 
+An `Iterable[T]` takes what section 1 lists for it but a set, whose order is not CPython's: a list, a tuple and a
+generator always, a dict, a str, a range and a view where the body reads the parameter once. `Numeric` has no `Fraction` and `Decimal` yet: they come in 0.3, once
+their modules are typed.
+
 Not yet of the three: `__init__` with such a parameter, a default other than None, a `list[Derived]` for a `Sequence[Base]`.
 
 Decided:

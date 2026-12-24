@@ -63,6 +63,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
   `FileNotFoundError` of it, shown as `[Errno 2] nope`, and leaves a file name out of `args`. Dynamic
   code reads its `errno`, `strerror` and `filename` (from the arguments); typed code does not yet.
+- Of the types of `collections.abc` a parameter may have: a set for an `Iterable[T]` is refused, for its order (write `sorted(s)`, or take
+  a `set[T]`); a str, a dict, a range or a view for one that the function names more than once (write `list(x)`); a `str`, `bytes` or
+  `range` for a `Sequence[T]` (write `list(x)`); an `__init__` with such a parameter (take a `list[T]`, or make the object in a
+  function that takes the `Iterable[T]`); a `list[Derived]` for a `Sequence[Base]` (take a `T: Base` and a `Sequence[T]`).
 - `sum()` of objects over a generator expression makes the elements first, then adds them: an `__add__` or an element's
   expression that prints does so in another order.
 - `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds

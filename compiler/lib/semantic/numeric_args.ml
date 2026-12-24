@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* The functions and methods with a type parameter bound by snakehead.types.Numeric.
+(* The functions, the methods and the classes with a type parameter bound by snakehead.types.Numeric.
 
    Their bodies are checked once for each of its types (Check.monomorphise), and the program keeps the instances its
    calls ask for. One whose body does not check for its type (a fixed width where an int is wanted, say) is an
@@ -52,21 +52,39 @@ let rec iter_all g (b : stmt list) =
   let seen (x : expr) = g x; match x.e with Closure f -> iter_all g f.body | _ -> () in
   List.iter (iter_expr seen) (block_exprs b)
 
+(* The instances of generic classes a type names *)
+let rec class_instances (t : ty) : cls list =
+  let inner = ref [] in
+  ignore (Types.map_ty (fun u -> inner := class_instances u @ !inner; u) t);
+  match t with TClass c when c.targs <> [] && not c.cself -> c :: !inner | _ -> !inner
+
 let program (p : program) =
   if !owners <> [] then begin
-    let wanted : (owner * ty list) list ref = ref [] in
-    let rec body b = iter_all (fun (x : expr) ->
-        match x.e with
-        | Call (Generic (f, tys), _, _) | GenericRef (f, tys) -> given x.loc (OFunc f) tys
-        | Call (GenericMethod (m, tys), _, _) -> given x.loc (OMeth m) tys
-        | _ -> ()) b
+    let equal a b = List.length a = List.length b && List.for_all2 equal_ty a b in
+    let wanted : (owner * ty list) list ref = ref [] and classes : cls list ref = ref [] in
+    let class_params = function OMeth m -> (generic_of m.mcls).tparams | OFunc _ -> [] in
+    let rec body b =
+      iter_all (fun (x : expr) ->
+          typed x.loc x.ty;
+          match x.e with
+          | Call (Generic (f, tys), _, _) | GenericRef (f, tys) -> given x.loc (OFunc f) tys
+          | Call (GenericMethod (m, tys), recv :: _, _) ->
+            given x.loc (OMeth m) ((match recv.ty with TClass c when (generic_of m.mcls).tparams <> [] -> c.targs | _ -> []) @ tys)
+          | _ -> ()) b
+    (* a class's instance: each of its methods, of its type arguments (one with type parameters of its own where it is called) *)
+    and typed loc t =
+      List.iter (fun (c : cls) ->
+          if not (List.memq c !classes) && not (List.exists (function TVar _ -> true | t -> has_type_var t) c.targs) then begin
+            classes := c :: !classes;
+            List.iter (fun (m : meth) -> if m.mast.type_params = [] then given loc (OMeth m) c.targs) (generic_of c).methods;
+            Option.iter (fun b -> typed loc (TClass b)) c.base
+          end) (class_instances t)
     and given loc o tys =
       match List.find_opt (fun (q, _) -> same q o) !owners with
       | None -> ()
       | Some (_, names) ->
-        let named = List.combine (List.map (fun (t : Syntax.Ast.type_param) -> t.tname) (params o)) tys in
+        let named = List.combine (List.map (fun (t : Syntax.Ast.type_param) -> t.tname) (class_params o @ params o)) tys in
         let tys = List.map (fun n -> List.assoc n named) names in
-        let equal = List.for_all2 equal_ty in
         if not (List.exists (fun (q, us) -> same q o && equal us tys) !wanted) then begin
           (match List.find_opt (fun (q, us, _) -> same q o && equal us tys) !failed with
            | Some (_, _, (l, why)) ->
@@ -81,15 +99,18 @@ let program (p : program) =
     List.iter (fun (m : module_) ->
         enter_mod m.mod_name;
         List.iter (function
-            | IFunc f -> if plain (OFunc f) then body f.body
-            | IClass c -> List.iter (fun (me : meth) -> if plain (OMeth me) then body me.mbody) c.methods
+            | IFunc f -> if plain (OFunc f) then begin List.iter (fun q -> typed f.floc_ q.pty) f.fsig.params; body f.body end
+            | IClass c ->
+              Option.iter (fun b -> typed c.cloc (TClass b)) c.base;
+              List.iter (fun (f : field) -> typed f.floc f.fty) c.fields;
+              List.iter (fun (me : meth) -> if plain (OMeth me) then body me.mbody) c.methods
             | IConst _ | IEnum _ -> ()) m.items;
         Option.iter (fun (f : func) -> body f.body) m.main) p.modules;
     let gone : func list ref = ref [] in
     let drop b = iter_all (fun (x : expr) -> match x.e with Closure f -> gone := f :: !gone | _ -> ()) b in
     (* (of one that no call reaches, its first) *)
     let kept o all =
-      let asked = List.filter (fun (us, _) -> List.exists (fun (q, tys) -> same q o && List.for_all2 equal_ty us tys) !wanted) all in
+      let asked = List.filter (fun (us, _) -> List.exists (fun (q, tys) -> same q o && equal us tys) !wanted) all in
       if asked = [] then [ List.hd all ] else asked in
     List.iter (fun (o, _) -> match o with
         | OFunc f ->
