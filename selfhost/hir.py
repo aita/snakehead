@@ -894,6 +894,8 @@ class Handler:
     var: Var | None
     body: list["Stmt"]
     unbind: Var | None = None  # the `as` name its end deletes
+    line: int = 0
+    col: int = 0
 
 
 @dataclass(eq=False)

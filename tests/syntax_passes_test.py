@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The port of the passes over the syntax tree that run right after the parse (selfhost/cpython_warnings.py, walrus.py,
-suspend.py, ctxmgr.py, threads.py, mangle.py) against the OCaml ones (compiler/lib/syntax): of each program's tree, which the OCaml
+suspend.py, ctxmgr.py, threads.py, decorate.py, mangle.py, dynamic.py) against the OCaml ones (compiler/lib/syntax, semantic/dynamic.ml): of each program's tree, which the OCaml
 parser makes, each pass must give the same tree, every place included, or the same error at the same place
 (compiler/tests/syntax_passes/passes.ml and selfhost/print_passes.py write them). The programs are those of
 tests/lexer_test.py that parse, and CASES below.
@@ -21,6 +21,8 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from decorator_cases import CACHES, DECORATORS
+from dynamic_cases import DYNAMIC
 from lexer_test import damaged
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -76,7 +78,7 @@ THREADS = [f"{imports}\n{call}\n" for imports, name in (("from threading import 
                "T(target=f, name=n(), args=(g(),))", "T(target=f, name=n, args=(g(),))", "T(target=f, name=n(), args=(g,))", "T(target=f, args=(1, 2, 3, 4, 5, 6))", "T(target=f, args=(1, 2, 3, 4, 5, 6, 7))",
                "x = [T(target=f, args=(i,)) for i in y], T(target=T(target=f))", "def h():\n    from threading import Thread as U\n    from n import p as f\n    T(target=f)\n    U(target=f)\n    U(target=q, args=(1,))",
                "class C:\n    def m(self):\n        import threading\n        threading.Thread(target=self.m, args=(1,))\n        T(target=f)\nif x: T(target=f)\nelse: T(target=f, args=(1, 2))", "f(T(1), T(2))", "{T(1): T(2)}"))]
-CASES = [*CONTEXT_MANAGERS, *THREADS] + [f"async def f(a, operand_2):\n    {s.replace('S', e)}\n" for s in STATEMENTS for e in SUSPENSIONS] + [
+CASES = [*CONTEXT_MANAGERS, *THREADS, *DECORATORS, *CACHES, *DYNAMIC] + [f"async def f(a, operand_2):\n    {s.replace('S', e)}\n" for s in STATEMENTS for e in SUSPENSIONS] + [
     # assignment expressions
     *(s.replace("W", "(n := 1)") for s in (
         "W", "[W for x in y]", "[x for x in W]", "[x for x in y if W]", "[n for n in y if W]", "[[W for n in z] for x in y]", "[[1 for x in W] for x in y]", "[x for x in y if W for n in z]", "{x: W for x in y}",

@@ -6871,8 +6871,9 @@ and percent_format loc (fmt : string) (b : expr) : expr =
       if width = None && prec = None then None
       else begin
         let int_of d = function Some (e : expr) -> e | None -> mk (Int d) TInt loc in
-        let lit_width = if cv.width = "" then 0L else Int64.of_string cv.width in
-        let lit_prec = match precision with Some p when p <> "" -> Int64.of_string p | _ -> 0L in
+        let number what s = match Int64.of_string_opt s with Some n -> n | None -> error loc "%s too big" what in
+        let lit_width = if cv.width = "" then 0L else number "width" cv.width in
+        let lit_prec = match precision with Some p when p <> "" -> number "precision" p | _ -> 0L in
         let spec = call_rt (runtime ~allocates:(Some "allocates a str") (CFunc "snakehead::percent_spec")) TStr loc
             [ mk (Str cv.flags) TStr loc; mk (Str (String.make 1 c)) TStr loc; mk (Str ty) TStr loc;
               int_of lit_width width; mk (Bool (precision <> None)) TBool loc; int_of lit_prec prec ] in
@@ -6909,7 +6910,7 @@ and percent_format loc (fmt : string) (b : expr) : expr =
        | Some s -> format_field loc text 0 s
        | None -> if spec = "" then FValue text else format_field loc text 0 (`Lit spec))
     | 'a' -> error loc "%%a is not supported"
-    | c -> error loc "unsupported format character '%c'" c in
+    | _ -> error loc "unsupported format character '%s'" cv.shown in
   let parts = Format_parse.percent loc fmt ~lit:(fun s -> FLit s) ~conversion in
   if !rest <> [] && Option.is_none mapping then error loc "not all arguments converted during string formatting";
   formatted loc !pre parts
@@ -8458,6 +8459,8 @@ and comp_append fs (cs : comp_state) loc =
     let x = match expected with
       | Some t when not (has_type_var t) -> expect_ty e.loc ~target:t (check_expr fs ~expected:t e)
       | _ -> unwiden (check_expr fs e) in
+    (* None where an object or None is expected keeps its own type: the elements' is the one expected *)
+    let x = match expected with Some (TOptional _ as t) when x.ty = TNone && not (has_type_var t) -> { x with ty = t } | _ -> x in
     if x.ty = TNone then error e.loc "None as a comprehension's element is not supported";
     (pre, x) in
   let res_ty_of xs = match (cs.cs_kind, xs) with

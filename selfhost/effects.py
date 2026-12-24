@@ -9,6 +9,7 @@ report) is not ported: it needs the range analysis."""
 from __future__ import annotations
 
 from callgraph import Graph, NFunc, NMeth, Node, NSet, NVirtual, Readers, Worklist, dispatch, func_key, meth_key, on_cycle
+from folding import Folding, Ints, masked_shift
 from hir import (
     Arith,
     Assign,
@@ -46,6 +47,8 @@ from hir import (
     Func,
     FuncRef,
     GenericRef,
+    Handler,
+    If,
     Index,
     IntLit,
     ListLit,
@@ -58,10 +61,7 @@ from hir import (
     Program,
     Raise,
     SetIndex,
-    Handler,
-    If,
     Stmt,
-    Test,
     StrLit,
     TAny,
     TArray,
@@ -71,6 +71,7 @@ from hir import (
     TCoro,
     TDict,
     TDictView,
+    Test,
     TFixed,
     TFloat,
     TFrozenSet,
@@ -156,9 +157,7 @@ TEXT_DUNDERS = ["__str__", "__repr__", "__format__"]
 KEY_DUNDERS = ["__eq__", "__hash__"]
 
 SHORT_RANGE_STEPS = 4096
-FOLD_BITS = 1_000_000
-INT_MIN = -(2**63)
-INT_MAX = 2**63 - 1
+FOLDING = Folding(Ints())  # (hir_json.py refuses a program built with --no-bigint)
 
 RESUMED_BY_CALL = 0
 RESUMED_BY_LOOP = 1
@@ -190,121 +189,10 @@ def union(a: list[Cls], b: list[Cls]) -> list[Cls]:
 # -- constants --------------------------------------------------------------------------------
 
 
-def fold(op: str, x: int, y: int) -> int | None:
-    """x op y of any size; None where a zero divides, a count is negative or the result is too long."""
-    match op:
-        case "add":
-            return x + y
-        case "sub":
-            return x - y
-        case "mult":
-            return None if x.bit_length() + y.bit_length() > FOLD_BITS else x * y
-        case "floordiv":
-            return None if y == 0 else x // y
-        case "mod":
-            return None if y == 0 else x % y
-        case "bitand":
-            return x & y
-        case "bitor":
-            return x | y
-        case "bitxor":
-            return x ^ y
-        case "lshift":
-            if y < 0:
-                return None
-            if x == 0:
-                return 0
-            return x << y if x.bit_length() + y <= FOLD_BITS else None
-        case "rshift":
-            return None if y < 0 else x >> min(y, x.bit_length() + 1)
-        case "pow":
-            if y < 0:
-                return None
-            if x == 0 or abs(x) == 1:
-                return 1 if y % 2 == 0 and (x != 0 or y == 0) else x
-            if x.bit_length() * y > FOLD_BITS:
-                return None
-            power: int = x**y  # (Any to mypy: a negative y gives a float)
-            return power
-        case _:
-            return None
-
-
-def const_big(x: Expr) -> int | None:
-    """A constant int expression's value, of any size."""
-    if isinstance(x.ty, TFixed):
-        return None
-    match x.e:
-        case IntLit(n):
-            return n
-        case ConstRef(k):
-            if k.int_value is not None:
-                return k.int_value
-            match k.value.e:
-                case IntLit(n):
-                    return n
-                case _:
-                    return None
-        case Neg(y):
-            v = const_big(y)
-            return None if v is None else -v
-        case Arith(op, a, b):
-            # (the right operand first: in a chain, n + m + ..., it is the short one, and one that is no
-            # constant ends the walk)
-            right = const_big(b)
-            left = None if right is None else const_big(a)
-            return None if left is None or right is None else fold(op, left, right)
-        case _:
-            return None
-
-
-def const_value(x: Expr) -> int | None:
-    """The same where the value, and each on the way to it, fits 64 bits."""
-    if isinstance(x.ty, TFixed):
-        return None
-    v: int | None = None
-    match x.e:
-        case IntLit(n):
-            v = n
-        case ConstRef(k):
-            v = k.int_value
-        case Neg(y):
-            inner = const_value(y)
-            v = None if inner is None else -inner
-        case Arith(op, a, b):
-            right = const_value(b)
-            left = None if right is None else const_value(a)
-            if left is not None and right is not None:
-                v = fold(op, left, right)
-        case _:
-            pass
-    return v if v is not None and INT_MIN <= v <= INT_MAX else None
-
-
-def int_folded(x: Expr) -> bool:
-    return x.ty == TInt() and (const_value(x) is not None or const_big(x) is not None)
-
-
-def masked_shift(whole: Expr, op: str, a: Expr, b: Expr) -> Arith | None:
-    """(x << n) & mask on ints, the mask a constant that is not negative (either way round) and the
-    shift no constant: the shift (Types.masked_shift)."""
-    if op != "bitand" or whole.ty != TInt():
-        return None
-    for s, m in [(a, b), (b, a)]:
-        mask = const_value(m)
-        match s.e:
-            case Arith("lshift", x, n) as shift if mask is not None and mask >= 0 and s.ty == TInt() and x.ty == TInt() and n.ty == TInt():
-                if m.ty == TInt() and const_value(s) is None:
-                    return shift
-            case _:
-                pass
-    return None
-
-
 def not_negative(n: Expr | None) -> bool:
     if n is None:
         return False
-    v = const_value(n)
+    v = FOLDING.const_value(n)
     return v is not None and v >= 0
 
 
@@ -317,8 +205,8 @@ def nonzero(x: Expr) -> bool:
             return n != 0
         case ConstRef(k):
             return nonzero(k.value)
-        case Neg() | Arith() if int_folded(x):   # 2**64
-            return const_big(x) != 0
+        case Neg() | Arith() if FOLDING.folds(x):   # 2**64
+            return FOLDING.const_big(x) != 0
         case Neg(y) | ToFloat(y, _) | Widen(y):
             return nonzero(y)
         case _:
@@ -367,7 +255,7 @@ def small_repeat(a: Expr, b: Expr) -> bool:
     """xs * n of a literal and a constant count, both small."""
     for x, n in [(a, b), (b, a)]:
         length = literal_length(x)
-        count = const_value(n)
+        count = FOLDING.const_value(n)
         if length is not None and length <= 0x10000 and count is not None and count <= 0x100000:
             return True
     return False
@@ -466,8 +354,8 @@ def leaf_body(body: list[Stmt]) -> bool:
 
 
 def short_range(start: Expr, stop: Expr, step: int) -> bool:
-    a = const_value(start)
-    z = const_value(stop)
+    a = FOLDING.const_value(start)
+    z = FOLDING.const_value(stop)
     if a is None or z is None:
         return False
     span = z - a if step > 0 else a - z
@@ -1009,9 +897,9 @@ class Effects:
         """What an expression's own operation raises (not its operands')."""
         match x.e:
             case Arith(op, a, b, over):
-                if int_folded(x):
+                if FOLDING.folds(x):
                     return []
-                shift = masked_shift(x, op, a, b)
+                shift = masked_shift(FOLDING, x, op, a, b)
                 if shift is not None:
                     return [] if not_negative(shift.right) else self.err("ValueError")
                 if op == "mult" and repeated_ty(x.ty):
@@ -1114,7 +1002,7 @@ class Effects:
 
     def expr_fails(self, x: Expr) -> bool:
         match x.e:
-            case Neg() | Arith() if int_folded(x):
+            case Neg() | Arith() if FOLDING.folds(x):
                 return False
             case Arith("mult", a, b) if repeated_ty(x.ty):
                 return not small_repeat(a, b) or self.expr_fails(a) or self.expr_fails(b)
@@ -1148,7 +1036,7 @@ class Effects:
                 return self.any_fails(children(x))
 
     def arith_fails(self, x: Expr, op: str, a: Expr, b: Expr) -> bool:
-        shift = masked_shift(x, op, a, b)
+        shift = masked_shift(FOLDING, x, op, a, b)
         if shift is not None:
             return self.any_fails([shift.left, shift.right]) or not not_negative(shift.right)
         both = self.expr_fails(a) or self.expr_fails(b)
@@ -1780,7 +1668,7 @@ def cannot_raise(c: Callee, xs: list[Expr]) -> bool:
     """str.expandtabs(n) of a constant n within a C int."""
     match c:
         case CBuiltin(Builtin(form="method", cpp="expandtabs")) if len(xs) == 2:
-            v = const_value(xs[1])
+            v = FOLDING.const_value(xs[1])
             return v is not None and -(2**31) <= v < 2**31
         case _:
             return False
