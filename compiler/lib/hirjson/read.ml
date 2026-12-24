@@ -224,6 +224,7 @@ and type_row r j : ty =
       | "str" -> TStr
       | "bytes" -> TBytes
       | "bytearray" -> TByteArray
+      | "array" -> TArray (one "item")
       | "none" -> TNone
       | "list" -> TList (one "item")
       | "tuple" -> TTuple (many "items")
@@ -765,6 +766,7 @@ let of_string s : string * program =
       get o "protocol_params" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace protocol_tvars (get o "name" str) (get o "class" cls))) j));
       Semantic.Ffi.read_called_by_c := Option.map (List.map (fun (f : Hir.func) -> (f.fmod, f.name))) (get o "called_by_c" (opt (list (func r))));
+      Semantic.Ffi.read_in_use := get o "ffi" bool;
       ne_defaults := get o "default_ne" (list (fun j -> obj j (fun o -> (get o "class" cls, get o "method" (meth r)))));
       get o "tuple_orders" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));

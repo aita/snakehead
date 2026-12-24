@@ -97,6 +97,7 @@ note and the sections above disagree about what is built, the sections above are
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | The extent of mini-C++: program and system profiles (the runtime's core in it: decided; the rest proposed) | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
+| The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | [docs/design/loading.md](docs/design/loading.md) |
 | The HIR as JSON: the format for tools in other languages | [docs/design/hir-json.md](docs/design/hir-json.md) |
 | Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` (built), what they gain, what comes next | [docs/design/hir-opt.md](docs/design/hir-opt.md) |

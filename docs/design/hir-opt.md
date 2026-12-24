@@ -225,7 +225,7 @@ the template only lists its parts.
 ### Literals (built, not a rewrite)
 
 A `bytes` literal is one object in the program's data (`snakehead::bytes_literal<"...">`), outside every
-heap, as the one-character strs are. In the VM it is a constant of the image (version 25), made when the
+heap, as the one-character strs are. In the VM it is a constant of the image (version 26), made when the
 image is loaded; it was made of hex digits at each evaluation. `str` literals of more than 64 bytes are
 still made each time: no program measured evaluates one often.
 

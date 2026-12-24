@@ -50,6 +50,9 @@ options:
                      optimisation (-O0, /Od), linked by lld where it is found (MSVC: link.exe
                      /INCREMENTAL). Each profile builds in its own directory
   --dev              build, run: the dev profile, when snakehead.build says release=True
+  --static-cxx       build, run: the C++ standard library is linked into the program (Linux:
+                     libstdc++ and libgcc; MSVC: /MT), which then runs where it is not installed;
+                     also build(static_cxx=True) in snakehead.build. macOS has no static one
   --shipping         build, run: the shipping kind of a build under a host (build(main=...) or
                      build(runner=...)): no interrupt checks, so the host cannot interrupt a
                      running script (SPEC.md 4.6); the default, the development kind, has them,
@@ -121,6 +124,7 @@ type opts = {
   mutable runtime : string option;
   mutable debug : bool;
   mutable release : bool option;
+  mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
   mutable shipping : bool;
   mutable ast_compare : bool;
   mutable effects : bool;
@@ -156,7 +160,7 @@ let vm_without_bigint =
   "the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++"
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
@@ -181,6 +185,7 @@ let parse_opts args =
     | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
+    | "--static-cxx" :: rest -> o.static_cxx <- true; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
     | "--gc" :: "mini" :: rest ->
       (* the mini collector (docs/design/microcontroller.md): every unit is built with
@@ -219,7 +224,8 @@ let parse_opts args =
   o
 
 (* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
-let toolchain ?(release = false) o ~build_dir =
+let toolchain ?(release = false) ?(static_cxx = false) o ~build_dir =
+  (fun t -> if o.static_cxx || static_cxx then Driver.Toolchain.with_static_cxx t else t) @@
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
   match String.split_on_char '=' o.cc with
   | [ "clang" ] -> Driver.Toolchain.clang ~profile ~debug:o.debug ()
@@ -478,7 +484,7 @@ let () =
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
-      let t = toolchain ~release:project.release o ~build_dir in
+      let t = toolchain ~release:project.release ~static_cxx:project.static_cxx o ~build_dir in
       let modules = Option.value o.modules ~default:project.modules in
       let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
       if cmd = "build" then print_endline exe

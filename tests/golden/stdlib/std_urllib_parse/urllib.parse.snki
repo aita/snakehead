@@ -1,0 +1,64 @@
+snakehead-interface 1
+module urllib.parse (../../stdlib/urllib/parse.py)
+imports 
+def _encode(s: str, encoding: str, errors: str) -> bytes: may raise UnicodeEncodeError, LookupError, ValueError; may allocate; escapes s, encoding
+def _decode(data: bytes, encoding: str, errors: str) -> str: may raise UnicodeDecodeError, LookupError, ValueError; may allocate; escapes encoding
+def quote_from_bytes(bs: bytes, safe: str) -> str: may raise IndexError, ValueError; may allocate
+def quote(string: bytes | str, safe: str, encoding: str | None, errors: str | None) -> str: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError; may allocate; escapes string, encoding
+def quote_plus(string: bytes | str, safe: str, encoding: str | None, errors: str | None) -> str: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError; may allocate; escapes string, encoding
+def _hex_value(c: int) -> int: noalloc
+def unquote_to_bytes(string: bytes | str) -> bytes: may raise UnicodeEncodeError, ValueError, IndexError; may allocate; escapes string
+def unquote(string: str, encoding: str, errors: str) -> str: may raise IndexError, TypeError, UnicodeEncodeError, ValueError, UnicodeDecodeError, LookupError; may allocate; escapes string, encoding
+def unquote_plus(string: str, encoding: str, errors: str) -> str: may raise IndexError, TypeError, UnicodeEncodeError, ValueError, UnicodeDecodeError, LookupError; may allocate; escapes encoding
+def urlencode[V](query: dict[str, V], doseq: bool, safe: str, encoding: str | None, errors: str | None) -> str: may raise RuntimeError, UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError; may allocate; escapes encoding
+def parse_qsl(qs: str, keep_blank_values: bool, strict_parsing: bool, encoding: str, errors: str, max_num_fields: int | None, separator: str) -> list[tuple[str, str]]: may raise ValueError, IndexError, TypeError, UnicodeEncodeError, UnicodeDecodeError, LookupError; may allocate; escapes encoding, separator
+def parse_qs(qs: str, keep_blank_values: bool, strict_parsing: bool, encoding: str, errors: str, max_num_fields: int | None, separator: str) -> dict[str, list[str]]: may raise ValueError, IndexError, TypeError, UnicodeEncodeError, UnicodeDecodeError, LookupError, KeyError; may allocate; escapes encoding, separator
+def _userinfo(netloc: str) -> tuple[str | None, str | None]: may raise ValueError; may allocate
+def _hostinfo(netloc: str) -> tuple[str, str | None]: may raise ValueError; may allocate
+def _hostname(netloc: str) -> str | None: may raise ValueError; may allocate
+def _port(netloc: str) -> int | None: may raise ValueError; may allocate
+class DefragResult: heap dataclass frozen
+  field url: str
+  field fragment: str
+  dataclass eq repr; init(url: str, fragment: str)
+  def geturl() -> str: may allocate
+class SplitResult: heap dataclass frozen
+  field scheme: str
+  field netloc: str
+  field path: str
+  field query: str
+  field fragment: str
+  dataclass eq repr; init(scheme: str, netloc: str, path: str, query: str, fragment: str)
+  def username() -> str | None: may raise ValueError; may allocate
+  def password() -> str | None: may raise ValueError; may allocate
+  def hostname() -> str | None: may raise ValueError; may allocate
+  def port() -> int | None: may raise ValueError; may allocate
+  def geturl() -> str: may allocate
+class ParseResult: heap dataclass frozen
+  field scheme: str
+  field netloc: str
+  field path: str
+  field params: str
+  field query: str
+  field fragment: str
+  dataclass eq repr; init(scheme: str, netloc: str, path: str, params: str, query: str, fragment: str)
+  def username() -> str | None: may raise ValueError; may allocate
+  def password() -> str | None: may raise ValueError; may allocate
+  def hostname() -> str | None: may raise ValueError; may allocate
+  def port() -> int | None: may raise ValueError; may allocate
+  def geturl() -> str: may allocate
+def _is_ipv4(s: str) -> bool: may raise ValueError, IndexError; may allocate
+def _is_ipv6(s: str) -> bool: may raise ValueError, IndexError, KeyError; may allocate
+def _check_bracketed_host(hostname: str) -> None: may raise ValueError, IndexError, KeyError; may allocate; escapes hostname
+def _check_bracketed_netloc(netloc: str) -> None: may raise ValueError, IndexError, KeyError; may allocate
+def _split(url: str, scheme: str | None, allow_fragments: bool) -> tuple[str | None, str | None, str, str | None, str | None]: may raise IndexError, ValueError, KeyError; may allocate; escapes url, scheme
+def _join_parts(scheme: str | None, netloc: str | None, url: str, query: str | None, fragment: str | None) -> str: may allocate; escapes url
+def _unsplit(scheme: str, netloc: str, url: str, query: str, fragment: str, params: str) -> str: may allocate; escapes scheme, url
+def urlsplit(url: str, scheme: str, allow_fragments: bool) -> SplitResult: may raise IndexError, ValueError, KeyError; may allocate; escapes url, scheme
+def urlparse(url: str, scheme: str, allow_fragments: bool) -> ParseResult: may raise IndexError, ValueError, KeyError; may allocate; escapes url, scheme
+def urlunsplit(components: SplitResult | tuple[str, str, str, str, str]) -> str: may allocate; escapes components
+def urlunparse(components: ParseResult | tuple[str, str, str, str, str, str]) -> str: may allocate; escapes components
+def urljoin(base: str, url: str, allow_fragments: bool) -> str: may raise IndexError, ValueError, KeyError; may allocate; escapes base, url
+def urldefrag(url: str) -> DefragResult: may raise IndexError, ValueError, KeyError; may allocate; escapes url
+def $init() -> None: noalloc
+cpp-interface 03ce970175ef32a33e5891e3342d1768

@@ -1119,7 +1119,8 @@ a typed module instead). Other modules keep today's checks.
 - `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in
   CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
   generic function with spread arguments of unknown length, which is a compile-time error. A call of a function value that leaves out a parameter whose default is
-  not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only.
+  not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only,
+  and, of a parameter with a hint, the module variable that holds one computed where the `def` ran (image version 25).
 - A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes
   are random per run otherwise, so its order is not fixed either). Sets of None, bools, ints,
   floats and tuples iterate, print and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
@@ -1607,7 +1608,7 @@ member read out of the union checks the dict's storage (its keys strs, or ints),
 of a member held as an Any whatever its type (a set, a frozenset, a dict of objects) tests its kind
 (type tag 19).
 
-A bytes literal is a constant of the image (constant tag 3, image version 25): its object is made
+A bytes literal is a constant of the image (constant tag 3, image version 26): its object is made
 when the image is loaded, as a str's.
 
 A traceback is a value: `e.__traceback__`, `with_traceback()`, the `tb_*` attributes and the

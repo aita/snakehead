@@ -125,6 +125,8 @@ the optimised build, the one to ship and to time:
   linked without them is linked again.
 - Debug information is a separate choice, `--no-debug`, in both profiles: `-g -DSNAKEHEAD_DEBUG`
   (and on Windows `-gcodeview`) by default, as before.
+- `--static-cxx` (or `build(static_cxx=True)` in snakehead.build) links the C++ standard library
+  into the program, in both profiles: "A program without libstdc++.so" in [build.md](build.md).
 - `--gc mini` builds with the mini conservative collector, the microcontroller's, instead of the
   precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md).
