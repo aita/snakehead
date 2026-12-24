@@ -461,6 +461,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     dyn (Option.get (Dynamic.inplace_op n)) TAny loc [ x; as_bound (check_expr fs b) ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.members_name || (n = "dir" && late_name () && builtin_name fs "dir") ->
     dyn (if n = "dir" then "builtin:dir" else "builtin:members") TAny loc [ to_any a.loc (check_expr fs a) ]
+  | A.Call ({ desc = A.Name n; _ }, [ x ], []) when n = Cdata_check.release_name -> Cdata_check.released loc (check_expr fs x)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Enum_twins.twin_call ->
     dyn "builtin:enum_twin" TNone loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
@@ -11138,6 +11139,22 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
          leaves the body reaches __exit__, which may swallow an exception (Narrow.frames) *)
       bump ();
       match m.ty with
+      (* a cdata (snakehead.ffi): `with p as q: body` is `q = p; try: body finally: ffi.release(p)`, p held in a
+         hidden local, once ffi.release is known to take it *)
+      | t when Cdata_check.is_cdata t ->
+        let at = it.context_expr.loc in
+        let hname = Hidden.executor at in
+        let v, value = assign_var fs at hname (Cdata_check.entered at m) in
+        let name = A.mk (A.Name hname) at in
+        let st d = { A.s = d; sloc = loc } in
+        let bind = match it.optional_vars with
+          | None -> []
+          | Some ({ desc = A.Name _; _ } as target) -> [ st (A.Assign ([ target ], name)) ]
+          | Some { loc; _ } -> error loc "only a name is supported after `as`" in
+        let inner = if rest = [] then body else [ st (A.With (rest, body)) ] in
+        let release = st (A.Expr (A.mk (A.Call (A.mk (A.Name Cdata_check.release_name) at, [ name ], [])) at)) in
+        let held = mk_stmt (Assign (v, value)) loc in
+        held :: check_stmt fs (st (A.Try (bind @ inner, [], [], [ release ])))
       (* a class of dynamic code whose __exit__ does not take the three arguments one by one but as a tuple:
          called as one known when it runs *)
       | TClass c when (match find_method c "__exit__" with

@@ -120,12 +120,13 @@ let shvm_with_host ?runtime ?entry ~(project : Semantic.Project.t) ~(program : H
 let report_unsupported file (l : Syntax.Ast.loc) msg =
   prerr_endline (Syntax.Diag.format ~file l ("not supported by the VM yet: " ^ msg))
 
-let vm ?program ~project ?runtime ~out ~run ~args file =
+let vm ?program ~project ?runtime ~out ~uses ~run ~args file =
   match compile_file ?program ~project file with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
   | image, glue ->
     let out = match out with Some o -> o | None -> Filename.remove_extension file ^ ".shbc" in
     Out_channel.with_open_bin out (fun oc -> output_string oc image);
+    Option.iter (fun path -> Out_channel.with_open_bin path (fun oc -> output_string oc (Vmgen.uses ()))) uses;
     (* the host glue beside the image (IMAGE.host.cpp), which shvm is built with *)
     let glue_file = Filename.remove_extension out ^ ".host.cpp" in
     (match glue with

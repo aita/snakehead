@@ -119,6 +119,13 @@ the optimised build, the one to ship and to time:
 | GCC | `-O0`; lld when found | `-O2`; lld when found (no link-time optimisation) |
 | Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
+- **`--size=small`** (or `build(size="small")` in snakehead.build, which `--size=normal` overrides) is a
+  release build for size before speed: `-Oz` with clang and Emscripten, `-Os` with GCC, `/O1` with
+  MSVC, in a directory of its own (`<toolchain>-release-small`). The program does the same, its error
+  texts and tracebacks included. On x86-64 Linux `print("hi")`, stripped, is 228 KB instead of 279; aobench
+  takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. For
+  the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
+  so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
   (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
   Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations

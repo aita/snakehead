@@ -3,7 +3,8 @@
 
     python tests/mcu_build_test.py [--snakehead EXE] [--board BOARD]...
 
-- gba, compiled and on the VM, and compiled with an int of 64 and of 32 bits: needs arm-none-eabi-g++ with newlib
+- gba, compiled and on the VM, and compiled with an int of 64 and of 32 bits, and how large print("hi")
+  is: needs arm-none-eabi-g++ with newlib
   and libstdc++ (Ubuntu: gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib).
 - ps1, with an int of any size and of 32 bits: needs mipsel-none-elf-g++ (runtime/mcu/boards/ps1/toolchain.sh).
 - qemu-mps2, the VM, for the Cortex-M3 and for ARMv6-M: also needs FreeRTOS's kernel
@@ -53,14 +54,18 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 '''
+SMALLEST = ["--size", "small", "--stats"]   # of HI, whose size has a limit: 44 KB when this was written, 78 before
+HI = 'def main() -> None:\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n'
+HI_LIMIT = 50 * 1024   # one reference from the runtime's start can link all of dynamic code or of the exceptions' texts
 BUILDS: list[tuple[str, str, list[str]]] = [
     ("gba", "arm-none-eabi-g++", []),
     ("gba", "arm-none-eabi-g++", ["--int", "64"]),
-    ("gba", "arm-none-eabi-g++", ["--int", "native"]),
+    ("gba", "arm-none-eabi-g++", ["--int", "native", "--size", "small"]),
     ("gba", "arm-none-eabi-g++", ["--vm"]),
+    ("gba", "arm-none-eabi-g++", SMALLEST),
     ("ps1", "mipsel-none-elf-g++", []),
     ("ps1", "mipsel-none-elf-g++", ["--int", "native"]),
-    ("qemu-mps2", "arm-none-eabi-g++", ["--vm"]),
+    ("qemu-mps2", "arm-none-eabi-g++", ["--vm", "--whole-vm"]),
     ("qemu-mps2", "arm-none-eabi-g++", ["--cpu", "cortex-m0plus"]),
 ]
 
@@ -87,8 +92,11 @@ def main() -> int:
         program = Path(tmp) / "program.py"
         program.write_text(PROGRAM, encoding="utf-8")
 
+        hi = Path(tmp) / "hi.py"
+        hi.write_text(HI, encoding="utf-8")
+
         def build(i: int, board: str, options: list[str]) -> subprocess.CompletedProcess[str]:
-            cmd = [sys.executable, str(ROOT / "runtime" / "mcu" / "build.py"), str(program), "--board", board,
+            cmd = [sys.executable, str(ROOT / "runtime" / "mcu" / "build.py"), str(hi if options is SMALLEST else program), "--board", board,
                    "--snakehead", a.snakehead, "-o", str(Path(tmp) / str(i)), *options]
             return subprocess.run(cmd, capture_output=True, text=True)
 
@@ -104,8 +112,14 @@ def main() -> int:
                 print(f"skip {name}: {why}")
         # (build.py compiles on every core itself)
         with concurrent.futures.ThreadPoolExecutor(2) as ex:
-            for (name, _, _), r in zip(wanted, ex.map(lambda w: build(w[0], w[1][1], w[1][2]), enumerate(wanted))):
+            for (name, _, options), r in zip(wanted, ex.map(lambda w: build(w[0], w[1][1], w[1][2]), enumerate(wanted))):
                 built += 1
+                if r.returncode == 0 and options is SMALLEST:
+                    text, data = (int(x) for x in r.stderr.strip().splitlines()[-1].split()[:2])
+                    if text + data > HI_LIMIT:
+                        failed += 1
+                        print(f'FAIL {name}: print("hi") takes {text + data} bytes of code and constants, more than {HI_LIMIT}')
+                        continue
                 if r.returncode == 0:
                     print(f"ok   {name}")
                     continue

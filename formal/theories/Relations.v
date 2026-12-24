@@ -16,13 +16,18 @@
     every edge ([enter]); a loop's body is walked from what holds at its head, and must give it back. A bad proposal
     is a claim not proven, never a wrong one.
 
+    A call ([TCall]) runs a function of the program on the same objects, its own names apart. A table says which functions leave
+    every length as it was; it is checked to be closed: such a function changes none, and calls only such ones ([closed]).
+
     Theorem [walk_sound]: in any run of the function, each claim the walk does not name as failed is true whenever the run
     comes to it.
 
     The runs are those that end. One that does not is covered as far as it goes: any statement may raise, so what it met
     until some moment, a run that ends met too.
 
-    Not here: fields, elements and what a call changes ([SHavoc]: every length may change); threads. *)
+    Theorem [program_sound]: the same of a whole program's functions, with their calls.
+
+    Not here: fields, elements, a function that changes the length of its own new objects alone (its caller forgets every length); threads. *)
 
 From Stdlib Require Import ZArith List Bool Lia PeanoNat.
 From Snakehead.Formal Require Import Bounds Ranges Linear.
@@ -55,6 +60,7 @@ Inductive rstm : Type :=
 | TRef (r : nat) (e : source)
 | TLen (r : nat) (a b : rexp)  (** the object's length changes by [a] at least and [b] at most *)
 | THavoc  (** every object's length may change, and objects be made *)
+| TCall (f : nat)  (** a function of the program *)
 | TClaim (n : nat) (c : claim)
 | TSeq (a b : rstm)
 | TIf (c : rcnd) (a b : rstm)
@@ -112,7 +118,21 @@ Definition trace : Type := list (nat * bool).
 
 (** Any of these may raise, having done nothing. *)
 Definition atomic (st : rstm) : bool :=
-  match st with TInt _ _ | TRef _ _ | TLen _ _ _ | THavoc | TClaim _ _ => true | _ => false end.
+  match st with TInt _ _ | TRef _ _ | TLen _ _ _ | THavoc | TClaim _ _ | TCall _ => true | _ => false end.
+
+(** What a function starts with: its own names say nothing yet, the objects are those there are. Its parameters are
+    statements at its start, each any value there is. *)
+Definition entered (s : rstore) : rstore := mkrstore (fun _ => None) (fun _ => None) (lens s) (made s).
+(** What its caller goes on with. *)
+Definition returned (s s' : rstore) : rstore := mkrstore (ints s) (refs s) (lens s') (made s').
+Inductive comes_back : rout -> rout -> Prop :=
+| BackEnds : comes_back Ends Ends
+| BackReturn : comes_back (Leaves XReturn) Ends
+| BackRaise : comes_back (Leaves XRaise) (Leaves XRaise).
+
+(** The runs of the program's functions, by number (made of [rrun] itself below, under "The program"). *)
+Section Calls.
+Variable calls : nat -> rstore -> rout -> rstore -> trace -> Prop.
 
 Inductive rrun : rstm -> rstore -> rout -> rstore -> trace -> Prop :=
 | NSkip s : rrun TSkip s Ends s []
@@ -126,6 +146,7 @@ Inductive rrun : rstm -> rstore -> rout -> rstore -> trace -> Prop :=
     rrun (TLen r a b) s Ends (set_len s l n) []
 | NHavoc s h m o : (made s <= m)%nat -> (forall l, (l < m)%nat -> 0 <= h l <= maxlen) -> o = Ends \/ o = Leaves XRaise ->
     rrun THavoc s o (mkrstore (ints s) (refs s) h m) []
+| NCall f s o s1 o1 t : calls f (entered s) o s1 t -> comes_back o o1 -> rrun (TCall f) s o1 (returned s s1) t
 | NClaim n c b s : claimed s c b -> rrun (TClaim n c) s Ends s [(n, b)]
 | NSeq a b s s1 o s2 t1 t2 : rrun a s Ends s1 t1 -> rrun b s1 o s2 t2 -> rrun (TSeq a b) s o s2 (t1 ++ t2)
 | NSeqX a b s x s1 t1 : rrun a s (Leaves x) s1 t1 -> rrun (TSeq a b) s (Leaves x) s1 t1
@@ -223,6 +244,7 @@ Record oracle : Type := mkoracle {
   weaken : nat -> st -> st -> list st -> st * list (nat * lterm) }.  (** another guess, after one that did not hold at these ends *)
 
 Section Walk.
+Variable keeps : nat -> bool.  (** the functions said to leave every length as it was *)
 Variable Or : oracle.
 Variable rounds : nat.  (** how often a loop is tried again *)
 
@@ -429,6 +451,7 @@ Fixpoint changed (s : rstm) : changes :=
   | TInt i _ => mkchanges [i] [] false
   | TRef r _ => mkchanges [] [r] false
   | TLen _ _ _ | THavoc => mkchanges [] [] true
+  | TCall f => mkchanges [] [] (negb (keeps f))
   | TSeq a b => and_ (changed a) (changed b)
   | TIf c a b => and_ (cchanged c) (and_ (changed a) (changed b))
   | TLoop c a => and_ (cchanged c) (changed a)
@@ -474,6 +497,7 @@ Fixpoint walk (a : st) (s : rstm) {struct s} : option after_ :=
   | TRef r e => Some (mkafter (Some (ref_to a r e)) [] [] [])
   | TLen r x y => Some (mkafter (Some (resized a r x y)) [] [] [])
   | THavoc => Some (mkafter (Some (with_lens a [])) [] [] [])
+  | TCall f => Some (mkafter (Some (if keeps f then a else with_lens a [])) [] [] [])
   | TClaim n c => let '(a1, b) := sure a c in Some (mkafter (Some a1) [] [] (if b then [] else [n]))
   | TExit x => Some (match x with XBreak => mkafter None [a] [] [] | XContinue => mkafter None [] [a] [] | _ => nowhere end)
   | TSeq s1 s2 =>
@@ -1219,6 +1243,19 @@ Qed.
 
 (** ** What a run changes *)
 
+(** What the program's own proof gives of a call: what is there stays well formed, the functions [keeps] names change no
+    length, and each claim met inside is true or among those not proven of the whole program. *)
+Variable open : list nat.
+Definition call_keeps (f : nat) (s s' : rstore) : Prop := (made s <= made s')%nat /\ (keeps f = true -> forall l, (l < made s)%nat -> lens s' l = lens s l).
+Definition call_right (s' : rstore) (t : trace) : Prop := store_ok s' /\ (forall n b, In (n, b) t -> In n open \/ b = true).
+Hypothesis calls_keep : forall f s o s' t, calls f s o s' t -> call_keeps f s s'.
+Hypothesis calls_right : forall f s o s' t, calls f s o s' t -> store_ok s -> call_right s' t.
+
+Lemma entered_ok s : store_ok s -> store_ok (entered s).
+Proof. intros [R L]. constructor; cbn; [discriminate | exact L]. Qed.
+Lemma returned_ok s s' : store_ok s -> store_ok s' -> (made s <= made s')%nat -> store_ok (returned s s').
+Proof. intros [R _] [_ L] M. constructor; cbn; [| exact L]. intros r l Q. specialize (R r l Q). lia. Qed.
+
 Lemma set_ok s l n : store_ok s -> 0 <= n <= maxlen -> store_ok (set_len s l n).
 Proof.
   intros [R L] N. constructor; cbn; [exact R |]. intros k K. unfold set_. destruct (Nat.eqb k l); [exact N | auto].
@@ -1242,6 +1279,7 @@ Proof.
   - apply ref_ok; [assumption |]. eapply refs_made; eassumption.
   - apply ref_ok; assumption.
   - match goal with H : store_ok _ |- _ => destruct H as [R L] end. constructor; cbn; [| assumption]. intros r k Q. pose proof (R r k Q). lia.
+  - match goal with C : calls _ _ _ _ _ |- _ => destruct (calls_right _ _ _ _ _ C) as [K _]; [apply entered_ok; assumption |]; destruct (calls_keep _ _ _ _ _ C) as [M _] end. apply returned_ok; assumption.
 Qed.
 
 (** Outside of what [c] names nothing changed. *)
@@ -1284,15 +1322,17 @@ Lemma run_kept : (forall x s o s' t, rrun x s o s' t -> kept (changed x) s s') /
 Proof.
   apply rrun_all; intros; cbn [changed cchanged]; auto 6 with kept;
     try (match goal with t : bool |- _ => destruct t end); try solve [eauto 8 using kept_trans with kept].
-  - constructor; cbn; auto. intros j H. unfold set_. apply orb_false_iff in H as [H _]. rewrite H. reflexivity.
-  - constructor; cbn; auto. intros j H. unfold set_. apply orb_false_iff in H as [H _]. rewrite H. reflexivity.
+  - constructor; cbn; auto. intros j Hj. unfold set_. apply orb_false_iff in Hj as [Hj _]. rewrite Hj. reflexivity.
+  - constructor; cbn; auto. intros j Hj. unfold set_. apply orb_false_iff in Hj as [Hj _]. rewrite Hj. reflexivity.
   - constructor; cbn; auto; [| intros _ l K; unfold set_; destruct (Nat.eqb_spec l (made s)); [lia | reflexivity]].
-    intros j H. unfold set_. apply orb_false_iff in H as [H _]. rewrite H. reflexivity.
-  - constructor; cbn; auto. intros j H. unfold set_. apply orb_false_iff in H as [H _]. rewrite H. reflexivity.
+    intros j Hj. unfold set_. apply orb_false_iff in Hj as [Hj _]. rewrite Hj. reflexivity.
+  - constructor; cbn; auto. intros j Hj. unfold set_. apply orb_false_iff in Hj as [Hj _]. rewrite Hj. reflexivity.
   - constructor; cbn; auto; [| intros _ l K; unfold set_; destruct (Nat.eqb_spec l (made s)); [lia | reflexivity]].
-    intros j H. unfold set_. apply orb_false_iff in H as [H _]. rewrite H. reflexivity.
+    intros j Hj. unfold set_. apply orb_false_iff in Hj as [Hj _]. rewrite Hj. reflexivity.
   - constructor; cbn; auto. discriminate.
   - constructor; cbn; auto. discriminate.
+  - match goal with C : calls _ _ _ _ _ |- _ => destruct (calls_keep _ _ _ _ _ C) as [M L] end.
+    constructor; cbn; auto. intros K. apply negb_false_iff in K. exact (L K).
 Qed.
 
 Lemma got_without l i ts : forall w, got (without l w ts) i = if mem (w + i) l then None else got ts i.
@@ -1335,8 +1375,8 @@ Definition ccovers (u : tested) (b : option bool) (s : rstore) : Prop :=
   | None => True
   end.
 
-(** Each claim met is true, or it is among [fl]. *)
-Definition honest (t : trace) (fl : list nat) : Prop := forall n b, In (n, b) t -> In n fl \/ b = true.
+(** Each claim met is true, or it is among [fl], or among the program's in a function called. *)
+Definition honest (t : trace) (fl : list nat) : Prop := forall n b, In (n, b) t -> In n fl \/ In n open \/ b = true.
 
 Lemma honest_nil fl : honest [] fl. Proof. intros n b []. Qed.
 Lemma honest_app t1 t2 fl : honest t1 fl -> honest t2 fl -> honest (t1 ++ t2) fl.
@@ -1412,6 +1452,12 @@ Proof.
     exists v. destruct K as [W I Le A F]. pose proof (proj1 (wf_parts a) W) as (Wi & _ & Wf). constructor; cbn [with_lens sints slens apart facts]; auto.
     + apply wf_parts. cbn. auto.
     + intros r t G. unfold got in G. destruct r; discriminate.
+  - (* a call *)
+    intros f s o s1 o1 t C B a r Ok [v K] E. cbn in E. injection E as <-. destruct (calls_right _ _ _ _ _ C (entered_ok s Ok)) as [_ H]. destruct (calls_keep _ _ _ _ _ C) as [M L].
+    split; [| intros n b I; right; exact (H n b I)]. destruct B; [| | exact I]; cbn; eexists; (split; [reflexivity |]); exists v;
+      destruct K as [W Ii Le A F]; pose proof (proj1 (wf_parts a) W) as (Wi & Wl & Wf); destruct (keeps f) eqn:Kf; constructor; cbn [with_lens sints slens apart facts returned ints refs lens]; auto;
+      try (apply wf_parts; cbn; auto; fail); try (intros r t' G; unfold got in G; destruct r; discriminate);
+      intros r t' G; destruct (Le r t' G) as (l & Q & Eq); exists l; (split; [exact Q |]); rewrite (L eq_refl l (refs_made _ Ok r l Q)); exact Eq.
   - intros n c b s C a r Ok K E. cbn in E. pose proof (sure_sound a s c b Ok K C) as [K1 P]. destruct (sure a c) as [a1 q]. injection E as <-. cbn [fst snd] in *.
     split; [cbn; eauto |]. intros n' b' [[= <- <-] | []]. destruct q; [auto | left; left; reflexivity].
   - (* one after the other *)
@@ -1542,12 +1588,146 @@ Proof.
     destruct x; cbn in C |- *; try exact I; destruct C as (a2 & J & K2); exists a2; rewrite !in_app_iff; auto.
 Qed.
 
-(** Each claim the run comes to is true, but for those the walk names. Of the store the function starts with only
+(** A claim met is one written in the function, or is right as the calls' are. *)
+Fixpoint claims (s : rstm) : list nat :=
+  match s with
+  | TClaim n _ => [n]
+  | TSkip | TInt _ _ | TRef _ _ | TLen _ _ _ | THavoc | TCall _ | TExit _ => []
+  | TSeq a b => claims a ++ claims b
+  | TIf c a b => cclaims c ++ claims a ++ claims b
+  | TLoop c a => cclaims c ++ claims a
+  | TTry b h o f => claims b ++ (claims h ++ claims o) ++ claims f
+  end
+with cclaims (c : rcnd) : list nat :=
+  match c with
+  | DCmp _ _ _ | DAny => []
+  | DNot c => cclaims c
+  | DAnd c d | DOr c d => cclaims c ++ cclaims d
+  | DDo s c => claims s ++ cclaims c
+  end.
+
+Lemma run_claims : (forall x s o s' t, rrun x s o s' t -> store_ok s -> honest t (claims x)) /\ (forall c s b s' t, rcrun c s b s' t -> store_ok s -> honest t (cclaims c)) /\
+  (forall h o o1 s o2 s' t, between h o o1 s o2 s' t -> store_ok s -> honest t (claims h ++ claims o)).
+Proof.
+  assert (OkS := proj1 run_ok). assert (OkC := proj1 (proj2 run_ok)). assert (OkB := proj2 (proj2 run_ok)).
+  apply rrun_all; intros; cbn [claims cclaims]; try apply honest_nil;
+    try (match goal with t : bool |- _ => destruct t end); cbn [claims cclaims] in *; cbv iota in *;
+    repeat match goal with
+    | H : store_ok ?s -> honest _ _, K : store_ok ?s |- _ => specialize (H K)
+    | H : rrun _ ?s _ _ _, K : store_ok ?s |- _ => apply OkS in H; [| exact K]
+    | H : rcrun _ ?s _ _ _, K : store_ok ?s |- _ => apply OkC in H; [| exact K]
+    | H : between _ _ _ ?s _ _ _, K : store_ok ?s |- _ => apply OkB in H; [| exact K]
+    end;
+    try solve [repeat apply honest_app; (eapply honest_more; [eassumption |]); intros q; rewrite ?in_app_iff; tauto].
+  - (* a call *)
+    intros n b I. right. match goal with H : calls _ _ _ _ _ |- _ => destruct (calls_right _ _ _ _ _ H) as [_ Hc]; [apply entered_ok; assumption |] end. exact (Hc n b I).
+  - intros n' b' [[= <- <-] | []]. left. left. reflexivity.
+  - intros n' b' [[= <- <-] | []]. left. left. reflexivity.
+Qed.
+
+(** Each claim the run comes to is true, but for those the walk names and those of the functions it calls. Of the store the function starts with only
     this is asked: each local that names an object names one there is, and no object is longer than one can be. *)
-Theorem walk_sound x fl s o s' t : unproven x = Some fl -> store_ok s -> rrun x s o s' t -> forall n b, In (n, b) t -> In n fl \/ b = true.
+Theorem walk_sound x fl s o s' t : unproven x = Some fl -> store_ok s -> rrun x s o s' t -> honest t fl.
 Proof.
   unfold unproven. destruct (walk top x) as [r |] eqn:E; [| discriminate]. intros [= <-] Ok R.
   exact (proj2 (proj1 all_right x s o s' t R top r Ok (top_sat s) (walk_shape _ _ _ E))).
 Qed.
 
 End Walk.
+End Calls.
+
+(** ** The program *)
+
+Section Program.
+Variable bodies : list rstm.  (** the functions, by number *)
+
+(** A function's run whose calls go no deeper than [n]. *)
+Fixpoint runs_to (n : nat) (f : nat) (s : rstore) (o : rout) (s' : rstore) (t : trace) : Prop :=
+  match n with
+  | O => False
+  | S m => exists x, nth_error bodies f = Some x /\ rrun (runs_to m) x s o s' t
+  end.
+Definition runs (f : nat) (s : rstore) (o : rout) (s' : rstore) (t : trace) : Prop := exists n, runs_to n f s o s' t.
+
+(** That is what a program does: a run of a function's body, its calls such runs, is one. *)
+Lemma rrun_more (c d : nat -> rstore -> rout -> rstore -> trace -> Prop) : (forall f s o s' t, c f s o s' t -> d f s o s' t) ->
+  (forall x s o s' t, rrun c x s o s' t -> rrun d x s o s' t) /\ (forall e s b s' t, rcrun c e s b s' t -> rcrun d e s b s' t) /\
+  (forall h o o1 s o2 s' t, between c h o o1 s o2 s' t -> between d h o o1 s o2 s' t).
+Proof. intros M. apply rrun_all; intros; solve [econstructor; eauto]. Qed.
+
+Lemma runs_deeper n : forall m, (n <= m)%nat -> forall f s o s' t, runs_to n f s o s' t -> runs_to m f s o s' t.
+Proof.
+  induction n as [| n IH]; intros m L f s o s' t R; [destruct R |]. destruct m as [| m]; [lia |]. destruct R as (x & Nx & R).
+  exists x. split; [exact Nx |]. exact (proj1 (rrun_more _ _ (IH m (le_S_n _ _ L))) _ _ _ _ _ R).
+Qed.
+
+Lemma deep_enough : (forall x s o s' t, rrun runs x s o s' t -> exists n, forall m, (n <= m)%nat -> rrun (runs_to m) x s o s' t) /\
+  (forall e s b s' t, rcrun runs e s b s' t -> exists n, forall m, (n <= m)%nat -> rcrun (runs_to m) e s b s' t) /\
+  (forall h o o1 s o2 s' t, between runs h o o1 s o2 s' t -> exists n, forall m, (n <= m)%nat -> between (runs_to m) h o o1 s o2 s' t).
+Proof.
+  apply rrun_all; intros;
+    repeat match goal with H : exists n, _ |- _ => let n := fresh "n" in destruct H as [n H] end;
+    match goal with
+    | C : runs _ _ _ _ _ |- _ => destruct C as [n C]; exists n; let k := fresh "k" in let Lk := fresh "Lk" in intros k Lk; econstructor; [exact (runs_deeper n k Lk _ _ _ _ _ C) | assumption]
+    | H1 : forall m, (?n1 <= m)%nat -> _, H2 : forall m, (?n2 <= m)%nat -> _, H3 : forall m, (?n3 <= m)%nat -> _ |- _ =>
+        exists (n1 + n2 + n3)%nat; let k := fresh "k" in let Lk := fresh "Lk" in intros k Lk; specialize (H1 k ltac:(lia)); specialize (H2 k ltac:(lia)); specialize (H3 k ltac:(lia)); solve [econstructor; eauto]
+    | H1 : forall m, (?n1 <= m)%nat -> _, H2 : forall m, (?n2 <= m)%nat -> _ |- _ =>
+        exists (n1 + n2)%nat; let k := fresh "k" in let Lk := fresh "Lk" in intros k Lk; specialize (H1 k ltac:(lia)); specialize (H2 k ltac:(lia)); solve [econstructor; eauto]
+    | H1 : forall m, (?n1 <= m)%nat -> _ |- _ => exists n1; let k := fresh "k" in let Lk := fresh "Lk" in intros k Lk; specialize (H1 k Lk); solve [econstructor; eauto]
+    | _ => exists O; let k := fresh "k" in let Lk := fresh "Lk" in intros k Lk; solve [econstructor; eauto]
+    end.
+Qed.
+
+Lemma runs_step f x s o s' t : nth_error bodies f = Some x -> rrun runs x s o s' t -> runs f s o s' t.
+Proof. intros Nx R. destruct (proj1 deep_enough _ _ _ _ _ R) as [n H]. exists (S n), x. split; [exact Nx | exact (H n (le_n n))]. Qed.
+
+Variable kept_by : list bool.
+Definition keeps_ (f : nat) : bool := nth f kept_by false.
+Variable Or : nat -> oracle.
+Variable rounds : nat.
+
+Fixpoint numbered {A} (n : nat) (l : list A) : list (nat * A) := match l with [] => [] | x :: r => (n, x) :: numbered (S n) r end.
+Lemma numbered_in {A} (l : list A) : forall n f x, nth_error l f = Some x -> In ((n + f)%nat, x) (numbered n l).
+Proof.
+  induction l as [| y l IH]; intros n f x H; [destruct f; discriminate |]. destruct f as [| f]; cbn in *.
+  - injection H as <-. left. rewrite Nat.add_0_r. reflexivity.
+  - right. rewrite <- plus_n_Sm. exact (IH (S n) f x H).
+Qed.
+
+(** The functions said to change no length change none themselves and call none that may. *)
+Definition closed : bool := forallb (fun p => negb (keeps_ (fst p)) || negb (clens (changed keeps_ (snd p)))) (numbered 0 bodies).
+
+(** The claims not proven of one function: all, where the walk gave it up. *)
+Definition left_of (p : nat * rstm) : list nat :=
+  match claims (snd p) with
+  | [] => []
+  | all => match unproven keeps_ (Or (fst p)) rounds (snd p) with Some fl => fl | None => all end
+  end.
+(** Those of the program; [None]: what is said of its calls is wrong. *)
+Definition program_unproven : option (list nat) := if closed then Some (flat_map left_of (numbered 0 bodies)) else None.
+
+Lemma runs_keep : closed = true -> forall n f s o s' t, runs_to n f s o s' t -> call_keeps keeps_ f s s'.
+Proof.
+  unfold closed. intros C. rewrite forallb_forall in C. induction n as [| n IH]; intros f s o s' t R; [destruct R |]. destruct R as (x & Nx & R).
+  pose proof (numbered_in _ 0 f x Nx) as I. cbn in I. destruct (proj1 (run_kept _ keeps_ IH) _ _ _ _ _ R) as [_ _ Kl Km]. split; [exact Km |].
+  intros K. apply Kl. specialize (C _ I). cbn in C. rewrite K in C. cbn in C. apply negb_true_iff in C. exact C.
+Qed.
+
+Lemma runs_right : closed = true -> forall n f s o s' t, runs_to n f s o s' t -> store_ok s -> call_right (flat_map left_of (numbered 0 bodies)) s' t.
+Proof.
+  intros C. pose proof (runs_keep C) as Kp. induction n as [| n IH]; intros f s o s' t R Ok; [destruct R |]. destruct R as (x & Nx & R).
+  pose proof (numbered_in _ 0 f x Nx) as I. cbn in I. split; [exact (proj1 (run_ok _ keeps_ _ (Kp n) IH) _ _ _ _ _ R Ok) |].
+  assert (H : honest (flat_map left_of (numbered 0 bodies)) t (left_of (f, x))).
+  { unfold left_of. cbn [fst snd]. pose proof (proj1 (run_claims _ keeps_ _ (Kp n) IH) _ _ _ _ _ R Ok) as Hc. destruct (claims x) as [| c cs]; [exact Hc |].
+    destruct (unproven keeps_ (Or f) rounds x) as [fl |] eqn:U; [| exact Hc]. exact (walk_sound _ _ _ _ _ (Kp n) IH _ _ _ _ _ _ U Ok R). }
+  intros m b J. destruct (H m b J) as [L | [L | L]]; auto. left. apply in_flat_map. eauto.
+Qed.
+
+(** In any run of any function of the program, whatever functions it calls and however deep, each claim it comes to, its own or
+    one of a function called, is true or named as not proven. *)
+Theorem program_sound fl f s o s' t : program_unproven = Some fl -> store_ok s -> runs f s o s' t -> forall n b, In (n, b) t -> In n fl \/ b = true.
+Proof.
+  unfold program_unproven. destruct closed eqn:C; [| discriminate]. intros [= <-] Ok [n R]. exact (proj2 (runs_right C n f s o s' t R Ok)).
+Qed.
+
+End Program.

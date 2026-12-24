@@ -672,9 +672,9 @@ and element (t : ty) = match[@warning "-4"] t with
 
 (* Whether the slice has the type itself, not an abstract one *)
 (* Whether a test at run time tells the members of a union apart: not one of a type the slice has
-   no rules for, which may be anything there *)
+   no rules for, nor of a Protocol, which may be anything there *)
 and told_apart env (t : ty) = match[@warning "-4"] sub_ty t with
-  | TUnion ts -> List.for_all (has_ty env) ts
+  | TUnion ts -> List.for_all (fun m -> has_ty env m && (match m with TClass c -> protocol_class c = None | _ -> true)) ts
   | _ -> true
 
 and has_ty env t = not (whole_union (sub_ty t)) && match ty_in env (as_held (sub_ty t)) with _ -> true | exception Outside _ -> false
@@ -2822,15 +2822,18 @@ let unseen ~again classes sg (fn : F.func) =
   else None
 
 (* The program's functions the verified checker accepts, with those it rejects: a function it
-   rejects for its opaque parts is left out, and a call of it an opaque part, until all that is
-   left passes; one it rejects for its own statements stays, and is reported *)
+   rejects for its opaque parts, or for what it cannot see, is left out, and a call of it an opaque part,
+   until all that is left passes; one it rejects for its own statements stays, and is reported *)
 let checked_slice (p : program) : sliced * (unit_ * string option) list =
   let rec go without =
     let sl = slice ~opq:1 ~without:(List.map fst without) p in
     let sg = F.sigs sl.fp in
     let bad = List.concat (List.map2 (fun u (fn : F.func) ->
-        if F.check_func sl.fp.classes sg fn || opaques_of fn = 0 then []
-        else [ (u, unseen ~again:(fun () -> mutated_func (number_in sl.all u) (unit_fn sl.env u)) sl.fp.classes sg fn) ]) sl.inside sl.fp.funcs) in
+        if F.check_func sl.fp.classes sg fn then []
+        else
+          match unseen ~again:(fun () -> mutated_func (number_in sl.all u) (unit_fn sl.env u)) sl.fp.classes sg fn with
+          | None when opaques_of fn = 0 -> []
+          | why -> [ (u, why) ]) sl.inside sl.fp.funcs) in
     if bad = [] then (sl, without) else go (bad @ without) in
   go []
 

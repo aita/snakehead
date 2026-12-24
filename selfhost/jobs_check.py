@@ -228,6 +228,8 @@ class Job:
         drawn = b.form == "function" and b.cpp.startswith("snakehead::random::")
         if drawn or b.op == "random_random" or b.op == "random_seed":
             self.fail(path, at, "uses the random module")
+        if b.cpp.startswith("snakehead::ffi::Destructor{") and b.cpp.endswith("::Runs::c}"):
+            self.fail(path, at, "calls ffi.gc, whose destructor is a host function")
 
     # -- the values it may hold --
 

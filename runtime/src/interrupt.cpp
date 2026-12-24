@@ -136,6 +136,7 @@ bool detail::safepoint_slow()
         raise_keyboard_interrupt(at);
         return false;
     }
+#if !defined(SNAKEHEAD_OUTPUT_CANNOT_FAIL)
     if ((state & interrupt_output) != 0 && interrupt_taker) {
         if (const int code = take_output_error(1); code != 0) {
             BaseException* e = system_error(code);
@@ -148,6 +149,7 @@ bool detail::safepoint_slow()
             return false;
         }
     }
+#endif
     if ((state & interrupt_poll_set) != 0 && interrupt_poll_thread.load(std::memory_order_relaxed) == &interrupt_poll_count
         && ++interrupt_poll_count >= interrupt_poll_every.load(std::memory_order_relaxed)) {
         interrupt_poll_count = 0;
