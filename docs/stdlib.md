@@ -550,3 +550,70 @@ module was the root.
 | `textwrap` | `wrap`, `fill`, `shorten`, `TextWrapper`, `dedent`, `indent` (a `stdlib/` module; 62 of the 68 tests of `test_textwrap.py`) | `wrap`, `fill` and `shorten` take `TextWrapper`'s settings by name (no `**kwargs`); no `wordsep_re` and the other patterns to replace | | |
 | `statistics` | `mean`, `fmean`, `geometric_mean`, `harmonic_mean`, `median`, `median_low`, `median_high`, `mode`, `multimode`, `quantiles`, `variance`, `pvariance`, `stdev`, `pstdev`, `covariance`, `correlation`, `linear_regression`, `StatisticsError` (a `stdlib/` module; computed exactly where CPython is; 6 of the 24 tests of `test_statistics.py`'s classes of these functions) | the data are floats: of ints a result is a float where CPython may give an int (`mean`, `median`, `variance`, `harmonic_mean` of a zero), ints past 2**53 are rounded first; `mode` and `multimode` take the values a dict keys on; `weights` is a list; needs ints of any size (not `--no-bigint`) | a result type by the arguments' types (overloads); dynamic code cannot pass a list to an `Iterable[float]` parameter | `NormalDist`, `median_grouped`, `kde`, `kde_random`; `Fraction` and `Decimal` data |
 | `json` | `loads`, `dumps`, `load`, `dump`, `JSONDecoder`, `JSONEncoder`, `JSONDecodeError` and their hooks (a typed scanner and encoder for plain values, CPython's own code as dynamic code for the rest; 56 of the 81 tests of its files, the others named with their reasons in `tests/cpython_lib_test.py`) | `loads` takes a str, not bytes (decode them first); `load` and `dump` take any object with `read()` or `write()`; `iterencode` encodes the whole object at its first chunk; arrays and objects nest up to 990 deep in `loads`, as in CPython, and up to 490 with a hook and in `dumps` (then RecursionError); no `detect_encoding` | bytes as an Any (`loads` of bytes, bytes keys with `skipkeys`) | |
+
+## Gaps in the compiler met while porting
+
+Programs CPython runs and the compiler refuses, which narrow a module above.
+
+`int()` of a class with `__int__` (an address's number cannot be read: `ipaddress`):
+
+```python
+class A:
+    def __int__(self) -> int:
+        return 5
+
+
+print(int(A()))  # error: int() of a A is not supported yet
+```
+
+`==` and dict keys (and `+`) of a union of classes with an `__eq__`, as `ip_address()` gives
+(`isinstance` narrows it):
+
+```python
+class Base:
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Base)
+
+    def __hash__(self) -> int:
+        return 1
+
+
+class A(Base):
+    pass
+
+
+class B(Base):
+    pass
+
+
+def make(n: int) -> A | B:
+    return A() if n else B()
+
+
+print(make(0) == make(1))  # error: == on A | B is not supported yet
+print({make(0): 1})  # error: dict keys must be int, float, ..., or a union
+```
+
+`sorted()` of objects whose class inherits `__lt__` from a base:
+
+```python
+class Base:
+    def __init__(self, n: int) -> None:
+        self.n = n
+
+    def __lt__(self, other: "Base") -> bool:
+        return self.n < other.n
+
+
+class A(Base):
+    pass
+
+
+print(len(sorted([A(2), A(1)])))  # error: sorted() of a list[A] is not supported yet
+```
+
+`int.from_bytes()` (`to_bytes()` is there):
+
+```python
+print(int.from_bytes(b"\x01\x00", "big"))  # error: type[int] has no method from_bytes
+```
