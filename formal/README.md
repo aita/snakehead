@@ -240,7 +240,7 @@ changes. Then:
   no opaque part of its own);
 - `not verified`: neither. Nothing is then known of the claim: it may be wrong. The command does not
   fail for it, but the test does: no raise set, frame placement, side-effect level or claim to allocate
-  nothing of the test programs is so (`tests/formal/corpus.txt`).
+  nothing of the test programs is so.
 
 In each, the type of what an opaque part gives is the compiler's word.
 
@@ -262,7 +262,7 @@ checked with that type: a result, a parameter, a field or a yield of another typ
 checks do not see inside an opaque part: its operands are checked by themselves, but not against what the
 operation takes; and a value put into a union outside the slice is an opaque part that takes any
 type. Two things the typing rules cannot see leave a function out rather than fail, each named in
-`tests/formal/corpus.txt`, where another fails the test:
+`tests/formal/corpus.txt`; a function accepted there that is left out now fails the test:
 
 - a `match` that covers every value, or a `while True` with no `break`, has no way past it (28 functions of
   the test programs: the check must pass with those places taken as not reached, and no others);
@@ -469,7 +469,8 @@ frame object escape or read one after its storage is reused, change an object, p
 the compiler's word (what a raising path allocates does not count, SPEC.md 4.5); or if a class has a field that may be read before it is set
 and that the compiler does not test, an integer may be given back while something else holds it, or
 an int's range does not hold by the rules. It exits 0 where a claim is only not verified, or a function
-left out: `tests/formal/corpus.txt` has their counts, exactly.
+left out: `tests/formal/corpus.txt` has their counts, a line for each program, which may not get worse; a program it does
+not list yet is checked the same and only told of.
 
 `tests/formal_test.py` also runs controls, in which the compiler's word is made wrong and the check must
 fail: each range narrower by one (`snakehead-formal narrow`), a class left out of the raise sets, every

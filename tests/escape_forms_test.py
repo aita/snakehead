@@ -51,7 +51,6 @@ NO_OBJECT = {
 NOT_BUILT = {
     "function_protocol": "a Protocol's table of attributes makes an object of an abstract class: the C++ does not compile",
     "thread_method": "an Any given as a Callable is not in the C++ yet, as the compiler says",
-    "dict_delete": "del d[k] calls the key's __hash__ twice, CPython once",
 }
 
 
