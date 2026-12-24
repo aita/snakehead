@@ -214,18 +214,18 @@ struct CMemory : Object {
     static void finalize(Object* o) noexcept;
 };
 
-// What ffi.from_buffer() gives its cdata as their owner: the bytearray whose bytes they are, lent
+// What ffi.from_buffer() gives its cdata as their owner: the bytearray or the array whose bytes they are, lent
 // (it cannot be resized) until the collector finds none of them reachable, or ffi.release().
 struct Lent : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    ByteArrayObject* array = nullptr;   // null once released
+    Object* array = nullptr;   // null once released
     const void* data = nullptr;
     inline void trace_fields(Tracer& t) const
     {
         t.edge(array);
 #ifdef SNAKEHEAD_GC_MINI
-        // C holds the address of the bytes, and lend() the bytearray's: neither may move
+        // C holds the address of the bytes, and the count of loans the object's: neither may move
         if (array != nullptr) {
             snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(data));
             snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(array));
@@ -597,11 +597,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* new_array(Int length)
 }
 
 // ffi.from_buffer("T[]", b): b's own bytes as the array (T[n]: at least as many), or as a T *
-SNAKEHEAD_RAISES CData* lend_bytes(const CType& type, const bytearray& b);
-template <const CType& T>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* from_buffer(const bytearray& b)
+// (b a bytearray or an array; lent before its bytes are looked at, as another thread may resize it)
+SNAKEHEAD_RAISES CData* lend_bytes(const CType& type, Object* lent, unsigned char* data, std::size_t size);
+template <const CType& T, class B>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* from_buffer(const B& b)
 {
-    return lend_bytes(T, b);
+    b.lend();
+    return lend_bytes(T, b.object(), b.data(), b.object()->items.size());
 }
 SNAKEHEAD_RAISES void release(CData* c);
 

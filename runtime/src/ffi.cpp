@@ -294,7 +294,7 @@ void Lent::finalize(Object* o) noexcept
 {
     Lent* l = static_cast<Lent*>(o);
     if (l->array != nullptr)
-        snakehead::detail::lend(l->array, -1);
+        snakehead::detail::count_lent(l->array, -1);
 }
 
 CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* owner)
@@ -409,23 +409,23 @@ bool is_lent(const CData* c)
 }
 }  // namespace
 
-CData* lend_bytes(const CType& type, const bytearray& b)
+CData* lend_bytes(const CType& type, Object* lent, unsigned char* data, std::size_t size)
 {
-    const std::size_t size = static_cast<std::size_t>(b.size().value());
     std::int64_t length = -1;
     if (type.kind == CKind::array) {
         const std::size_t each = type.item->size();
         length = type.length >= 0 ? type.length : each == 0 ? 0 : static_cast<std::int64_t>(size / each);
         if (type.length >= 0 && type.size() > size) {
+            snakehead::detail::count_lent(lent, -1);
             const std::string text = "buffer is too small (" + std::to_string(size) + " bytes) for '" + type.name + "' (" + std::to_string(type.size()) + " bytes)";
             return raise_kind(FaultKind::ValueError, text.data(), text.size()), nullptr;
         }
     }
-    static unsigned char none[8];   // an empty bytearray's: no byte to point to
+    static unsigned char none[8];   // an empty one's: no byte to point to
     Lent* l = make<Lent>();
-    l->array = snakehead::shaded(b.object());
-    snakehead::detail::lend(b.object(), 1);
-    unsigned char* data = size == 0 ? none : b.object()->items.begin();
+    l->array = snakehead::shaded(lent);   // (l is new: no other thread has it)
+    if (size == 0)
+        data = none;
     l->data = data;
     CData* c = make_cdata(type, data, length, l);
     c->buffer = true;
@@ -436,9 +436,12 @@ void release(CData* c)
 {
     if (is_lent(c)) {
         Lent* l = static_cast<Lent*>(c->owner);
-        if (l->array != nullptr) {
-            snakehead::detail::lend(l->array, -1);
-            l->array = nullptr;
+        {
+            const LockedWrite hold(l);
+            if (l->array != nullptr) {
+                snakehead::detail::count_lent(l->array, -1);
+                l->array = nullptr;
+            }
         }
         c->data = nullptr;
         if (c->length > 0)
@@ -453,7 +456,7 @@ str CData::repr_() const
     if (is_lent(this)) {
         const auto* l = static_cast<const Lent*>(owner);
         return str(std::string("<cdata '") + type->name + "' buffer "
-                   + (l->array == nullptr ? "RELEASED>" : (type->kind == CKind::array ? "len " + std::to_string(length) + " " : std::string()) + "from 'bytearray' object>"));
+                   + (l->array == nullptr ? "RELEASED>" : (type->kind == CKind::array ? "len " + std::to_string(length) + " " : std::string()) + (l->array->type == &ByteArrayObject::gc_type ? "from 'bytearray' object>" : "from 'array.array' object>")));
     }
     std::string out = std::string("<cdata '") + type->name + (type->kind == CKind::record && !owns ? " &' " : "' ");
     char text[64];

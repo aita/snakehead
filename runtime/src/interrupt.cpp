@@ -74,6 +74,7 @@ void raise_keyboard_interrupt([[maybe_unused]] void* at)
 }  // namespace
 
 void set_takes_interrupts(bool takes) noexcept { interrupt_taker = takes; }
+bool takes_interrupts() noexcept { return interrupt_taker; }
 
 void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every)
 {
@@ -143,7 +144,7 @@ void catch_sigint() { SetConsoleCtrlHandler(on_console_ctrl, TRUE); }
 #else
 namespace {
 // A request; a second SIGINT while the first still waits for a safe point (the program is
-// blocked: input(), a sleep, a C function, a wait, a deadlock) ends the process by SIGINT's
+// blocked: input(), a C function, a wait, a deadlock) ends the process by SIGINT's
 // default action. Only async-signal-safe calls.
 void on_sigint(int)
 {

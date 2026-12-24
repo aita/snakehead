@@ -371,6 +371,12 @@ give every argument by position, with a frame of their own. Rejected, each by na
 async functions, another decorator beside it, `cache(f)` as a call. `tests/cases/functools_cache*.py`,
 `tests/modules/cachemain`.
 
+In a program that imports `threading` each step of a lookup is one operation of the dict
+(`Syntax.Memo.for_threads`): a key another thread drops between the test and the read is a miss, a use
+moves its key to the end without taking it out, and a value is stored before the oldest is dropped, so that
+for a moment a cache may hold as many too many as there are threads storing. Hits and misses are counted
+without a loss. A function called with one key by two threads at once may run twice, as in CPython.
+
 Not yet: decorators of generator and async functions (which are not function values),
 of generic functions with a `ParamSpec`, on overloaded functions;
 the other decorators of the standard library.

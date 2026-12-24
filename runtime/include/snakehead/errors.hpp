@@ -278,6 +278,12 @@ struct Context {
     // safe point of compiled code may collect (snakehead::shadow::safe_point): the depth inside
     // the program's main entry (run_main), whose frames are all compiled code; ~0 when none.
     std::uint32_t rooted_depth;
+#if defined(SNAKEHEAD_THREADS)
+    // The states save_outer and save_host set aside on this thread (errors.cpp), for another
+    // thread that collects this one's heap (null: none yet).
+    const void* outer_kept;
+    const void* host_kept;
+#endif
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
 // frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
@@ -352,9 +358,27 @@ inline constinit thread_local Context context = {
 #endif
     .shadow_frames = nullptr,
     .rooted_depth = ~std::uint32_t{0},
+#if defined(SNAKEHEAD_THREADS)
+    .outer_kept = nullptr,
+    .host_kept = nullptr,
+#endif
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
+#if defined(SNAKEHEAD_THREADS)
+namespace detail {
+// The Context whose references the root tracers of the main thread's heap trace, while another
+// thread collects that heap in a stopped world (null: the calling thread's). threads.cpp sets it.
+inline constinit thread_local const Context* traced_context = nullptr;
+// The calling thread's states kept aside (errors.cpp) named in its Context, once per thread.
+void register_kept_states();
+// What a thread holds outside the heap: its shadow stack and its exceptions.
+void trace_context(gc::Tracer& t, const Context& c) noexcept;
+}  // namespace detail
+SNAKEHEAD_INLINE const Context& roots_context() { return detail::traced_context != nullptr ? *detail::traced_context : ctx(); }
+#else
+SNAKEHEAD_INLINE const Context& roots_context() { return ctx(); }
+#endif
 // Whether the native stack is nearly used up. On WebAssembly the stack that runs out is the
 // JavaScript engine's, which cannot be read: the depth is the guard there.
 SNAKEHEAD_INLINE bool stack_short(const Context& c)
@@ -1516,10 +1540,11 @@ SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
     r.role = RecoveryRole::entry;
     push_recovery(&r);
     snakehead::gc::set_unrooted_frames(r.script_depth + 1);   // again after a fault, which restored it
-    for (; i < n; i = i + 1) {
+    while (i < n) {
         body(static_cast<std::int64_t>(i));
         if (detail::host_left() || entry_uncaught())
             on_raised(static_cast<std::int64_t>(i), ctx().fault_object);
+        i = i + 1;
     }
     snakehead::gc::set_unrooted_frames(r.script_depth);
     pop_recovery(&r);

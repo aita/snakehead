@@ -6,7 +6,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 | Path | What |
 |---|---|
-| `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3) |
+| `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3); `threads.ml`: the mode of a program that imports `threading`, and its `Thread(...)` calls made typed |
 | `compiler/lib/syntax/walrus.ml` | where an assignment expression may stand: CPython's errors of its scopes, and the places not supported yet |
 | `compiler/lib/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
 | `compiler/lib/syntax/memo.ml` | `functools.cache` and `lru_cache`: the lookup written into the module (types.md, "Decorators") |
@@ -142,6 +142,12 @@ python tests/runtime_test.py [--sanitize]           # the runtime's own C++ test
 python tests/runtime_test.py --gc-mini[=BYTES]      # the same tests on the mini collector of the microcontrollers (a 4 MiB arena; with
                                                     # SNAKEHEAD_GC_MINI_STRESS=N and SNAKEHEAD_GC_MINI_MOVE=1, collecting and compacting
                                                     # often); a test marked `runtime_test: not gc-mini` is of the precise collector's contract
+python tests/corpus_test.py --threads [--sanitize thread|address] [--stress]
+                                                    # the programs that import threading (tests/cases/threads_*.py); --stress: a cycle
+                                                    # of the shared heap under way at every safe point, each compared with the full stop's
+                                                    # mark; SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_FULL_STOP: the full stop itself
+python runtime/tests/gc/build.py [--tsan]           # the collector alone; test_gc_concurrent.cpp: the marking beside the threads, in
+                                                    # random interleavings, and that each barrier left out is found
 python tests/mcu_build_test.py                      # a program built for the GBA, PS1 and qemu-mps2 boards, none run (the test's text
                                                     # says which packages; a board without its toolchain is skipped)
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line

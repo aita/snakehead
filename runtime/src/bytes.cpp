@@ -29,30 +29,26 @@ const Descriptor ByteArrayObject::descriptor{"bytearray", nullptr, &ByteArrayObj
 
 namespace detail {
 namespace {
-// How often each lent bytearray is lent, by its address: a cdata that ends does not read the
-// bytearray, which the same collection may free. An object in it stays where it is (ffi.hpp, Lent).
+// How often each lent bytearray or array is lent, by its address: a cdata that ends does not read
+// the object, which the same collection may free. An object in it stays where it is (ffi.hpp, Lent).
 std::mutex lent_lock;
 std::unordered_map<const void*, int> lent_count;
 }  // namespace
 
-void lend(ByteArrayObject* b, int change)
+void count_lent(const Object* o, int change)
 {
     std::lock_guard<std::mutex> hold(lent_lock);
-    if ((lent_count[b] += change) <= 0)
-        lent_count.erase(b);
-    if (change > 0)
-        b->lent = true;
+    if ((lent_count[o] += change) <= 0)
+        lent_count.erase(o);
 }
 
-void check_lent(ByteArrayObject* b)
+bool still_lent(const Object* o)
 {
-    {
-        std::lock_guard<std::mutex> hold(lent_lock);
-        b->lent = lent_count.count(b) != 0;
-    }
-    if (b->lent)
-        fault(FaultKind::BufferError, "Existing exports of data: object cannot be re-sized");
+    std::lock_guard<std::mutex> hold(lent_lock);
+    return lent_count.count(o) != 0;
 }
+
+void fault_lent(const ByteArrayObject*) { fault(FaultKind::BufferError, "Existing exports of data: object cannot be re-sized"); }
 }  // namespace detail
 
 namespace {
@@ -360,28 +356,37 @@ std::string bytearray::extended_slice_message(std::int64_t given, std::int64_t p
     return "attempt to assign bytes of size " + std::to_string(given) + " to extended slice of size " + std::to_string(positions);
 }
 
-void bytearray::replace_slice(Bound start, Bound stop, Int step, const std::string& values) const
+bool bytearray::replace_slice(Bound start, Bound stop, Int step, const std::string& values) const
 {
+    const LockedWrite hold(o_);
     const auto n = static_cast<std::int64_t>(o_->items.size());
     const SliceRange r = slice_range(start, stop, step, n);
     const auto* v = reinterpret_cast<const std::uint8_t*>(values.data());
+    if (r.step != 1 && r.count != static_cast<std::int64_t>(values.size())) [[unlikely]]
+        return true;   // (another thread resized it since the count was checked)
     if (r.step == 1) {
+        if (static_cast<std::int64_t>(values.size()) != r.count && detail::held_fast(o_)) [[unlikely]]
+            return false;
         const std::int64_t lo = r.start, hi = r.start + r.count;
         std::vector<std::uint8_t> next(o_->items.begin(), o_->items.begin() + lo);
         next.insert(next.end(), v, v + values.size());
         next.insert(next.end(), o_->items.begin() + hi, o_->items.end());
         o_->items.assign(next.begin(), next.end());
-        return;
+        return true;
     }
     for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
         o_->items[static_cast<std::size_t>(i)] = v[k];
+    return true;
 }
 
-void bytearray::erase_stepped(Bound start, Bound stop, Int step) const
+bool bytearray::erase_stepped(Bound start, Bound stop, Int step) const
 {
+    const LockedWrite hold(o_);
     const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
     if (r.count == 0)
-        return;
+        return true;
+    if (detail::held_fast(o_)) [[unlikely]]
+        return false;
     const std::int64_t first = r.step > 0 ? r.start : r.start + r.step * (r.count - 1);
     const std::int64_t by = r.step > 0 ? r.step : -r.step;
     std::int64_t k = 0;
@@ -389,6 +394,7 @@ void bytearray::erase_stepped(Bound start, Bound stop, Int step) const
         const std::int64_t i = k++;
         return i >= first && (i - first) % by == 0 && (i - first) / by < r.count;
     });
+    return true;
 }
 
 namespace detail {
