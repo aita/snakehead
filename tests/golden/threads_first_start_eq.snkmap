@@ -85,44 +85,44 @@ file threads_first_start_eq.impl.cpp threads_first_start_eq.py
 23 27 def __init__(self, n: int) -> None:
 25 28 self.n = n
 29 30 def __eq__(self, other: object) -> bool:
-38 31 start()
-41 32 return isinstance(other, W) and self.n == other.n
-f 30 42 30 __eq__
-57 12 def grow() -> None:
-62 13 while not STOP[0]:
-65 14 TABLE.append(1)
-66 15 if len(TABLE) > 3000:
-67 16 del TABLE[8:]
-f 58 71 12 grow
-74 19 def start() -> None:
-80 20 if not STARTED:
-82 21 t = Thread(target=grow)
-94 22 STARTED.append(t)
-95 23 t.start()
-f 75 98 19 start
-101 35 def work(ws: list[W], w: W) -> int:
-106 36 xs = TABLE
-107 37 bad = 0
-112 38 for i in range(200000):
-118 39 if i == 1000 and w in ws:
-121 40 bad += 1
-126 41 xs[0] = i
-127 42 if xs[0] != i:
-128 43 bad += 1
-132 44 return bad
-f 102 133 35 work
-136 47 def main() -> None:
-141 48 w = W(1)
-146 49 print(work([W(2)], w))
-155 50 STOP[0] = True
-156 51 for t in STARTED:
-163 52 t.join()
-167 53 print(len(STARTED))
-f 137 169 47 main
-172 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
-179 7 TABLE: list[int] = [0] * 8
-182 8 STOP: list[bool] = [False]
-184 9 STARTED: list[Thread] = []
-187 56 main()
-f 173 189 1 <module>
-192 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
+39 31 start()
+42 32 return isinstance(other, W) and self.n == other.n
+f 30 43 30 __eq__
+58 12 def grow() -> None:
+63 13 while not STOP[0]:
+66 14 TABLE.append(1)
+67 15 if len(TABLE) > 3000:
+68 16 del TABLE[8:]
+f 59 72 12 grow
+75 19 def start() -> None:
+81 20 if not STARTED:
+83 21 t = Thread(target=grow)
+95 22 STARTED.append(t)
+96 23 t.start()
+f 76 99 19 start
+102 35 def work(ws: list[W], w: W) -> int:
+107 36 xs = TABLE
+108 37 bad = 0
+113 38 for i in range(200000):
+119 39 if i == 1000 and w in ws:
+122 40 bad += 1
+127 41 xs[0] = i
+128 42 if xs[0] != i:
+129 43 bad += 1
+133 44 return bad
+f 103 134 35 work
+137 47 def main() -> None:
+142 48 w = W(1)
+147 49 print(work([W(2)], w))
+156 50 STOP[0] = True
+157 51 for t in STARTED:
+164 52 t.join()
+168 53 print(len(STARTED))
+f 138 170 47 main
+173 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
+180 7 TABLE: list[int] = [0] * 8
+183 8 STOP: list[bool] = [False]
+185 9 STARTED: list[Thread] = []
+188 56 main()
+f 174 190 1 <module>
+193 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a

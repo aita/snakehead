@@ -127,7 +127,7 @@ void main()
                 snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu10_19_big_1);
                 for (; snk_h_v_ZuZu10_19_range_1.next(snk_h_v_ZuZu10_19_big_1); ) {
                     snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu10_19_big_1);
-                    snakehead::shadow::root<8>(snk_roots_, snk_h_v_ZuZu10_19_range_1);
+                    snakehead::shadow::root_moved<8>(snk_roots_, snk_h_v_ZuZu10_19_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(10);
                     // L10: [rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
@@ -804,7 +804,7 @@ void errors()
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                     snakehead::print(turn, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                                     snakehead::is<snakehead::OverflowError>(e) ? "" : snakehead::exception_str(e));
                 }));
             SNK_PASS
         }
@@ -823,9 +823,9 @@ void snk_h_top()
     ::snk::random::snk_h_init();
     SNK_CHECK(4);
     ::snk::std_hashlib::main();
-    SNK_CHECK(94);
-    ::snk::std_hashlib::errors();
     SNK_CHECK(95);
+    ::snk::std_hashlib::errors();
+    SNK_CHECK(96);
 }
 
 // The module's initialisation (std_hashlib.py's top): it runs once, at the first import of the module (again after one that raised).

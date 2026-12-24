@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-# A StopIteration that the function of a map() or a filter() raises ends the loop over it.
-def f(x):
+# A StopIteration that the function of a map() or a filter() raises ends the loop over it; its
+# next() goes on with the next element (dynamic code's: f and p take and give Anys).
+from typing import Any
+
+
+def f(x: Any) -> Any:
     if x == 2:
         raise StopIteration
     return x
 
 
-def p(x):
+def p(x: Any) -> Any:
     if x == 2:
         raise StopIteration("p")
     return True

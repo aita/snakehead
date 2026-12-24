@@ -190,6 +190,11 @@ UNTYPED = {
     ("tests/cases/union_fields.py", "deep"): "a local of the compiler's own for a union's part",
     ("tests/cases/sum_objects.py", "$init"): "locals of the compiler's own for a sum() of objects",
     ("tests/cases/threads_racefree_marks.py", "main"): "a comprehension's list",
+    **{(f"tests/cases/{f}.py", "_argument"): "a comprehension's list, in subprocess"
+       for f in ("some_systems", "std_subprocess", "std_subprocess_failed", "std_subprocess_types", "threads_children")},
+    ("tests/cases/union_methods.py", "kinds"): "k, the results of a union's members",
+    ("tests/cases/union_methods.py", "both"): "locals of the compiler's own for a method called on a union",
+    ("tests/cases/union_methods.py", "$init"): "locals of the compiler's own for a method called on a union",
     ("tests/cases/log_values.py", "objects"): "locals of the compiler's own for the parts of a call with more names than parameters",
     ("tests/cases/std_configparser.py", "RawConfigParser.add_section"): "no local: an empty dict, by the field it goes to",
     ("tests/cases/std_configparser.py", "RawConfigParser._read_inner"): "no local: an empty dict, by the field it goes to",
@@ -200,8 +205,9 @@ UNTYPED = {
 # in `[x] * n` or inside another display, whose element type the compiler takes from where the list goes (Any
 # in dynamic code, an *args of the base class's); and
 # `[x]` after `x: int | None = 4`, where a declaration tells the compiler nothing of x; and
-# a lambda given where dynamic code takes any, whose result the compiler has as Any.
-DISPLAYS = {("dynamic_cpp.py", "main"), ("log_values.py", "cycles"), ("dynamic_exit.py", "Keep.__exit__"), ("dynamic_list_of_tuples.py", "tup"),
+# a lambda given where dynamic code takes any, whose result the compiler has as Any, or where a Callable's result
+# is a union, which the compiler takes for the lambda's own.
+DISPLAYS = {("dynamic_cpp.py", "main"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_exit.py", "Keep.__exit__"), ("dynamic_list_of_tuples.py", "tup"),
             ("dynamic_list_of_tuples.py", "dl"), ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
@@ -741,7 +747,7 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             ("hashable_bound.py", "Strict.__hash__"), ("log_limits.py", "Leaves.__repr__"), ("log_values.py", "Broken.__repr__"), ("log_values.py", "Quiet.__repr__"),
             # the instances of a function without hints, one for each call's types
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
-            ("ordered_listed.py", "of_bound[W]"),
+            ("ordered_listed.py", "of_bound[W]"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"),
             # a field only a function outside the slice fills: any element type fits what is left
             ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
             ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),

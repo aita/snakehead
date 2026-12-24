@@ -32,6 +32,7 @@ module D = Semantic.Cdef
 let fptr (f : D.fn) = F.fn_type ~cpp:true f ""
 
 let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
+  let waits = !Syntax.Threads.on && not !Syntax.Threads.alone && F.waits (F.wrapper_cpp m f) in
   let param i (t : D.ctype) = match t.d with
     | D.Scalar (_, _, D.KInt) -> Printf.sprintf "snakehead::Int a%d" i
     | D.Scalar (_, _, D.KFloat) -> Printf.sprintf "double a%d" i
@@ -42,7 +43,7 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
     | D.Scalar (_, cpp, D.KInt) -> Printf.sprintf "static_cast<%s>(a%d.low_bits())" cpp i   (* checked by fits() *)
     | D.Scalar (_, "float", _) -> Printf.sprintf "static_cast<float>(a%d)" i
     | D.Scalar (_, _, (D.KFloat | D.KBool)) -> Printf.sprintf "a%d" i
-    | D.Scalar (_, _, D.KChar) -> Printf.sprintf "a%d.view()[0]" i
+    | D.Scalar (_, _, D.KChar) -> if waits then Printf.sprintf "c%d" i else Printf.sprintf "a%d.view()[0]" i
     | D.Rec _ -> Printf.sprintf "a%d->data" i   (* by its address: F.by_value_c *)
     | _ -> Printf.sprintf "reinterpret_cast<%s>(a%d->data)" (D.cpp_name t) i in
   (* what host_call gives back, as a host function returns it: a number, or the object cffi
@@ -56,7 +57,6 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
     | _ ->
       F.note_type cname f.ret;
       ("snakehead::ffi::CData*", Some (Printf.sprintf "snakehead::ffi::of_pointer<%s>" (F.type_cpp f.ret))) in
-  let waits = !Syntax.Threads.on && F.waits (F.wrapper_cpp m f) in
   let fail = C.s (C.Return (if convert = None then None else Some (C.Id "{}"))) in
   let id t = C.Id t in
   let looked_up = F.looked_up m in
@@ -72,6 +72,11 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
       match t.d with
       | D.Scalar _ -> []
       | _ -> [ C.s (C.ExprS (id (Printf.sprintf "const snakehead::shadow::Kept<snakehead::ffi::CData*> kept%d(const_cast<snakehead::ffi::CData*>(a%d))" i i))) ]) f.args) in
+  (* (a char is read out of its bytes object before the wait: that is in no frame) *)
+  let chars = if not waits then [] else List.concat (List.mapi (fun i (t : D.ctype) ->
+      match t.d with
+      | D.Scalar (_, _, D.KChar) -> [ C.s (C.Decl ("const char", Printf.sprintf "c%d" i, C.Eq (id (Printf.sprintf "a%d.view()[0]" i)))) ]
+      | _ -> []) f.args) in
   let result_record = match f.ret.d with D.Rec _ -> true | _ -> false in
   let call =
     if not (F.by_value f) then Printf.sprintf "%s(%s)" target (String.concat ", " args)
@@ -100,11 +105,12 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
     comment = [ Printf.sprintf "%s.lib.%s (%s): %s" m.mname f.name (if looked_up then "looked up" else "linked") sig_text ];
     ret; name = F.wrapper_cpp m f; params = List.mapi param f.args; qual = " noexcept"; inits = []; fsrc = None; prefix = "";
     body = (if calls_back then [ C.s (C.ExprS (C.Call (id "snakehead::ffi::before_call", []))) ] else [])
-           @ missing @ checks @ kept
+           @ missing @ checks @ chars @ kept
            @ (if not result_record then []
               else [ C.s (C.Decl ("snakehead::ffi::CData* const", "result", C.Eq (id (Printf.sprintf "snakehead::ffi::new_record(%s)" (F.type_cpp f.ret)))));
-                     C.s (C.If (id "result == nullptr", [ fail ], []));
-                     C.s (C.ExprS (id call)) ])
+                     C.s (C.If (id "result == nullptr", [ fail ], [])) ]
+                   @ (if waits then [ C.s (C.ExprS (id "const snakehead::shadow::Kept<snakehead::ffi::CData*> kept_result(result)")) ] else [])
+                   @ [ C.s (C.ExprS (id call)) ])
            (* C may have run the program's code: a fatal error there goes on from here *)
            @ (if not calls_back then []
               else

@@ -844,6 +844,8 @@ let op_raises (e : expr) =
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray | TArray _ -> [ index_error ]
     | _ -> [ index_error; key_error ])
+  | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, e.loc) ->   (* dynamic code's, or a closure's: not assigned yet *)
+    [ (if Hashtbl.find Defassign.maybe_unbound (v.vid, e.loc) then name_error else find "UnboundLocalError") ]
   | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
   | Local _ when optional_global e -> [ type_error ]
@@ -1001,10 +1003,17 @@ let runtime_calls_raises (e : expr) =
   | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders_raises key_dunders a
   | _ -> []
 
+(* A change of a list of Anys: a TypeError where typed code holds a copy of it (Hir.lent) *)
+let change_raises (t : ty) = if t = TList TAny && Hashtbl.length Types.dynamic_mods > 0 then [ Exceptions.type_error ] else []
+
 (* What a statement's own operation raises (not its expressions'): x op= y, a store into a list,
    an unpacking of a list, a loop over a dict its body may change. *)
 let stmt_op_raises (s : stmt) =
   let open Exceptions in
+  let changed = match s.s with
+    | AugLocal ({ vty = t; _ }, _, _) | AugField (_, _, { fty = t; _ }, _, _) | AugIndex ({ ty = t; _ }, _, _, _) | SetIndex ({ ty = t; _ }, _, _) -> change_raises t
+    | _ -> [] in
+  union changed @@
   match s.s with
   | AugLocal (v, op, x) -> arith_raises op v.vty (Some x)
   | AugField (o, _, f, op, x) -> union (if checked o f then [ attribute_error ] else []) (arith_raises op f.fty (Some x))
@@ -1035,6 +1044,8 @@ let rec expr_raises (e : expr) =
   match e.e with
   | Call ((Builtin { bk = GenOp "throw"; _ } as t), ([ _; { ty = TClass c; _ } ] as xs), _) ->   (* the exception thrown may come back *)
     union (sub xs) (union (callee_raises t) [ c ])
+  | Call (Builtin { info = { writes_receiver = true; _ }; _ } as c, (x :: _ as xs), _) when change_raises x.ty <> [] ->
+    union (sub xs) (union (change_raises x.ty) (callee_raises c))
   | Call (c, xs, _) -> union (sub xs) (if call_cannot_raise c xs then [] else callee_raises c)
   | Operator (_, _, m, a, b) -> union (sub [ a; b ]) (callee_raises (Method m))
   | CallValue (c, xs, _) -> union (sub (c :: xs)) (value_raises c.ty)
@@ -2570,13 +2581,18 @@ let find_stops funcs meths =
           | BaseInit (m, _, _) -> meth m
           | _ -> false)
       || List.exists (exists_expr expr) (stmt_exprs s) in
-    let body b = List.exists (exists_stmt stmt) b in
+    (* what an operator, a built-in or the runtime calls of the program's too (a comparison's __ne__, a key's
+       __hash__, a str's __str__) *)
+    let calls = function Callgraph.F f -> func f | Callgraph.V m -> meth m | Callgraph.M m -> meth m | Callgraph.S _ -> false in
+    let body b callees = List.exists (exists_stmt stmt) b || List.exists calls callees in
+    let funcs = List.filter_map (fun (f : func) -> if f.extern = None then Some (f, fst (reads_of f.body)) else None) funcs
+    and meths = List.map (fun (m : meth) -> (m, fst (reads_of m.mbody))) meths in
     let again = ref true in
     while !again do
       again := false;
-      List.iter (fun (f : func) ->
-          if not (Hashtbl.mem stopping (func_key f)) && f.extern = None && body f.body then (Hashtbl.replace stopping (func_key f) (); again := true)) funcs;
-      List.iter (fun (m : meth) ->
-          if not (Hashtbl.mem stopping (meth_key m)) && body m.mbody then (Hashtbl.replace stopping (meth_key m) (); again := true)) meths
+      List.iter (fun ((f : func), callees) ->
+          if not (Hashtbl.mem stopping (func_key f)) && body f.body callees then (Hashtbl.replace stopping (func_key f) (); again := true)) funcs;
+      List.iter (fun ((m : meth), callees) ->
+          if not (Hashtbl.mem stopping (meth_key m)) && body m.mbody callees then (Hashtbl.replace stopping (meth_key m) (); again := true)) meths
     done
   end

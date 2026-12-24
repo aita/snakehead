@@ -216,13 +216,8 @@ snakehead::list<snakehead::str> names(snakehead::list<std::variant<snakehead::In
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> snk_h_comp_61_11;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::str>,
-              std::variant<snakehead::Int, snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_61_11);
     for (std::variant<snakehead::Int, snakehead::str> snk_h_v_x_61_11 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_61_11);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, snk_h_comp_61_11, snk_h_v_x_61_11);
         SNK_SAFEPOINT(61);
         // L61: [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
         std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_61_49 = snk_h_v_x_61_11;

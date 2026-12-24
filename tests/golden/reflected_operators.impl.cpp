@@ -38,10 +38,11 @@ SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(snakehead::Int other)
     static constexpr snakehead::Function fn_{"__radd__", "reflected_operators.py", 11};
     SNK_FRAME(Money*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print("radd", other);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::shadow::safe_point();
     return snakehead::init(snakehead::make<Money>(), other + cents);
 }
@@ -58,6 +59,8 @@ SNK_SMALL snakehead::str Money::snk_u_ZuZurtruediv_Zu(snakehead::str other)
     static constexpr snakehead::Function fn_{"__rtruediv__", "reflected_operators.py", 18};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(other, "/", cents);
 }
 

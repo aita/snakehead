@@ -30,12 +30,13 @@ bool Num::eq_(Num* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other), Num*);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), Num*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     Num* snk_h_other = ::snk::eq_asked_more::convert(snakehead::box(other));
-    snakehead::shadow::root<1>(snk_roots_, snk_h_other);
-    snakehead::shadow::root<0>(snk_roots_, other);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_other);
+    snakehead::shadow::root<1>(snk_roots_, other);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
     if (snk_h_other == nullptr) {
@@ -62,9 +63,10 @@ std::variant<bool, std::monostate> Num::snk_h_eq_object(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_asked_more.py", 9};
     SNK_FRAME(std::variant<bool, std::monostate>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Num*);
+    SNK_ROOTS(depth_.context(), decltype(this), Num*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Num* snk_h_other = ::snk::eq_asked_more::convert(other);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_other);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_other);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
     if (snk_h_other == nullptr) {
@@ -183,58 +185,59 @@ std::variant<bool, std::monostate> Text::snk_h_eq_object(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_asked_more.py", 36};
     SNK_FRAME(std::variant<bool, std::monostate>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(other), Num*, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, Text*);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), Num*, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, Text*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print_with(" ", " ", "Text.eq");
     snakehead::shadow::safe_point();
     if (snakehead::any_is_object<Num>(other)) {
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<1>(snk_roots_, other);
         // L39: return str(other.n) == self.s
         Num* tmp_1 = snakehead::unbox_object<Num>(other, nullptr);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, other);
         SNK_CHECK(39);
         snakehead::shadow::safe_point();
         snakehead::str tmp_2 = snakehead::to_str(tmp_1->n);
-        snakehead::shadow::root<2>(snk_roots_, tmp_2);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::root<3>(snk_roots_, tmp_2);
+        snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::shadow::safe_point();
         return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_2 == s};
     } else {
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<1>(snk_roots_, other);
     }
     snakehead::shadow::safe_point();
     if (snakehead::any_is_str(other)) {
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<1>(snk_roots_, other);
         // L41: return self.s == other
         snakehead::str tmp_3 = s;
-        snakehead::shadow::root<3>(snk_roots_, tmp_3);
+        snakehead::shadow::root<4>(snk_roots_, tmp_3);
         snakehead::str tmp_4 = snakehead::unbox_str(other, nullptr);
-        snakehead::shadow::root<4>(snk_roots_, tmp_4);
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<5>(snk_roots_, tmp_4);
+        snakehead::shadow::root<1>(snk_roots_, other);
         SNK_CHECK(41);
         snakehead::shadow::safe_point();
         return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_3 == tmp_4};
     } else {
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<1>(snk_roots_, other);
     }
     snakehead::shadow::safe_point();
     if (snakehead::any_is_object<Text>(other)) {
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<1>(snk_roots_, other);
         // L43: return self.s == other.s
         snakehead::str tmp_5 = s;
-        snakehead::shadow::root<5>(snk_roots_, tmp_5);
+        snakehead::shadow::root<6>(snk_roots_, tmp_5);
         Text* tmp_6 = snakehead::unbox_object<Text>(other, nullptr);
-        snakehead::shadow::root<6>(snk_roots_, tmp_6);
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<7>(snk_roots_, tmp_6);
+        snakehead::shadow::root<1>(snk_roots_, other);
         SNK_CHECK(43);
         snakehead::shadow::safe_point();
         return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_5 == tmp_6->s};
     } else {
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<1>(snk_roots_, other);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return std::variant<bool, std::monostate>{std::in_place_index<1>};
 }

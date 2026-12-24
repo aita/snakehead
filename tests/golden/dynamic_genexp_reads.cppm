@@ -20,7 +20,7 @@ export namespace snk::dynamic_genexp_reads {
 struct C;
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
-struct _genexpr_112_12_closure_44 {
+struct _genexpr_112_12_closure_45 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_k,
                                                     snakehead::Any _gen_self);
@@ -28,8 +28,8 @@ struct _genexpr_112_12_closure_44 {
 };
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
-struct lambda_closure_45 {
-    snakehead::Cell<snakehead::Any>* k;
+struct lambda_closure_46 {
+    snakehead::Cell<snakehead::Int>* k;
     snakehead::Any operator()();
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -38,23 +38,23 @@ struct lambda_closure_45 {
 struct C : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any n{};
+    snakehead::Int n{};
     snakehead::Any dyn_attrs_{};
 
     // L108: def __init__(self, n):
-    SNK_SMALL void init_(snakehead::Any n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L111: def go(self, k):
-    snakehead::Any go(snakehead::Any k_arg);
+    snakehead::Any go(snakehead::Int k_arg);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::Any n{};
+inline snakehead::Int n{};
 inline snakehead::Any top{};
 
 // L148: (x + n for x in [1, 2]) n = 100 yield list(g) h = (x + n + k for x in [1, 2]) n = 7 yield list(h) def handler():
-struct _genexpr_148_8_closure_37 {
+struct _genexpr_148_8_closure_38 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -62,15 +62,15 @@ struct _genexpr_148_8_closure_37 {
 };
 
 // L148: (x + n for x in [1, 2]) n = 100 yield list(g) h = (x + n + k for x in [1, 2]) n = 7 yield list(h) def handler():
-struct lambda_closure_38 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_39 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L151: (x + n + k for x in [1, 2]) n = 7 yield list(h) def handler():
-struct _genexpr_151_8_closure_39 {
+struct _genexpr_151_8_closure_40 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any k,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -78,8 +78,8 @@ struct _genexpr_151_8_closure_39 {
 };
 
 // L151: (x + n + k for x in [1, 2]) n = 7 yield list(h) def handler():
-struct lambda_closure_40 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_41 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -92,27 +92,26 @@ struct generator final : snakehead::Generator<snakehead::Any, snakehead::NoneTyp
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Any k;
-    snakehead::Cell<snakehead::Any>* n = nullptr;
-    snakehead::Any g;
-    snakehead::Any h;
+    snakehead::Int k;
+    snakehead::Cell<snakehead::Int>* n = nullptr;
     snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
                                                        snakehead::fn<snakehead::Any()>)> _genexpr_148_8;
     snakehead::Any genexpr_148_8;
+    snakehead::Any g;
     snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any, snakehead::Any,
                                                        snakehead::fn<snakehead::Any()>)> _genexpr_151_8;
     snakehead::Any genexpr_151_8;
+    snakehead::Any h;
     snakehead::Any tmp_1;
+    snakehead::Iterator<snakehead::Any>* result_1 = nullptr;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
     snakehead::Any tmp_4;
-    snakehead::Iterator<snakehead::Any>* result_1 = nullptr;
-    snakehead::Any tmp_5;
-    snakehead::Any tmp_6;
+    snakehead::fn<snakehead::Any()> tmp_5;
     snakehead::Iterator<snakehead::Any>* result_2 = nullptr;
-    snakehead::Any tmp_7;
+    snakehead::Any tmp_6;
 
-    explicit generator(snakehead::Any k);
+    explicit generator(snakehead::Int k);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Any& out);
@@ -139,14 +138,16 @@ struct _genexpr_6_6_gen final : snakehead::Generator<snakehead::Any, snakehead::
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Any _gen_iter;
+    snakehead::fn<snakehead::Any()> _gen_read_n;
     snakehead::Any x;
     snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
+    snakehead::Any result_1;
     snakehead::Any tmp_2;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
 
-    explicit _genexpr_6_6_gen(snakehead::Any _gen_iter);
+    _genexpr_6_6_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
 
     // L6: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Any& out);
@@ -174,6 +175,7 @@ struct _genexpr_112_12_gen final : snakehead::Generator<snakehead::Any, snakehea
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
+    static inline constinit const snakehead::dyn::Site site_n_1{"n"};
     snakehead::Any _gen_iter;
     snakehead::fn<snakehead::Any()> _gen_read_k;
     snakehead::Any _gen_self;
@@ -638,7 +640,7 @@ struct _genexpr_81_8_gen final : snakehead::Generator<snakehead::Any, snakehead:
     snakehead::Any _gen_iter;
     snakehead::fn<snakehead::Any()> _gen_read_n;
     snakehead::Any k;
-    snakehead::Any snk_h_v_x_81_14;
+    snakehead::Int snk_h_v_x_81_14;
     snakehead::list<snakehead::Any> snk_h_comp_81_14;
     snakehead::StopIteration* snk_h_part_stop_81_14 = nullptr;
     snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
@@ -1019,7 +1021,7 @@ struct _genexpr_163_13_gen final : snakehead::Generator<snakehead::Any, snakehea
 export namespace snk::dynamic_genexp_reads {
 
 // L14: (x + n for x in xs) n = 100 xs = [5, 6, 7] print(list(g)) def step():
-struct _genexpr_14_8_closure_1 {
+struct _genexpr_14_8_closure_2 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -1027,8 +1029,8 @@ struct _genexpr_14_8_closure_1 {
 };
 
 // L14: (x + n for x in xs) n = 100 xs = [5, 6, 7] print(list(g)) def step():
-struct lambda_closure_2 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_3 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1038,7 +1040,7 @@ struct lambda_closure_2 {
 void after();
 
 // L22: (x * n for x in range(5)) out = [] for v in g:
-struct _genexpr_22_8_closure_3 {
+struct _genexpr_22_8_closure_4 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -1046,8 +1048,8 @@ struct _genexpr_22_8_closure_3 {
 };
 
 // L22: (x * n for x in range(5)) out = [] for v in g:
-struct lambda_closure_4 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_5 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1057,7 +1059,7 @@ struct lambda_closure_4 {
 void step();
 
 // L31: (x + a + b for x in [1, 2]) a = 10 print(list(g)) def by_nonlocal():
-struct _genexpr_31_8_closure_5 {
+struct _genexpr_31_8_closure_6 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_a,
                                                     snakehead::Any b);
@@ -1066,26 +1068,26 @@ struct _genexpr_31_8_closure_5 {
 };
 
 // L31: (x + a + b for x in [1, 2]) a = 10 print(list(g)) def by_nonlocal():
-struct lambda_closure_6 {
-    snakehead::Cell<snakehead::Any>* a;
+struct lambda_closure_7 {
+    snakehead::Cell<snakehead::Int>* a;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L30: def parameter(a, b):
-void parameter(snakehead::Any a_arg, snakehead::Any b);
+void parameter(snakehead::Int a_arg, snakehead::Int b);
 
 // L39: def bump():
-struct bump_closure_7 {
-    snakehead::Cell<snakehead::Any>* n;
-    snakehead::Any operator()();
+struct bump_closure_8 {
+    snakehead::Cell<snakehead::Int>* n;
+    snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L44: (x + n for x in [10, 20, 30]) print(next(g), bump(), next(g), bump(), next(g)) h = (n * 100 + bump() + n for _ in range(3)) print(list(h), n) def loop():
-struct _genexpr_44_8_closure_8 {
+struct _genexpr_44_8_closure_9 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -1093,15 +1095,15 @@ struct _genexpr_44_8_closure_8 {
 };
 
 // L44: (x + n for x in [10, 20, 30]) print(next(g), bump(), next(g), bump(), next(g)) h = (n * 100 + bump() + n for _ in range(3)) print(list(h), n) def loop():
-struct lambda_closure_9 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_10 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L46: (n * 100 + bump() + n for _ in range(3)) print(list(h), n) def loop():
-struct _genexpr_46_8_closure_10 {
+struct _genexpr_46_8_closure_11 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any bump,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -1109,8 +1111,8 @@ struct _genexpr_46_8_closure_10 {
 };
 
 // L46: (n * 100 + bump() + n for _ in range(3)) print(list(h), n) def loop():
-struct lambda_closure_11 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_12 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1120,7 +1122,7 @@ struct lambda_closure_11 {
 void by_nonlocal();
 
 // L54: (x + i + k for x in [1, 2])
-struct _genexpr_54_18_closure_12 {
+struct _genexpr_54_18_closure_13 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_i,
                                                     snakehead::fn<snakehead::Any()> _gen_read_k);
@@ -1129,16 +1131,16 @@ struct _genexpr_54_18_closure_12 {
 };
 
 // L54: (x + i + k for x in [1, 2])
-struct lambda_closure_13 {
-    snakehead::Cell<snakehead::Any>* i;
+struct lambda_closure_14 {
+    snakehead::Cell<snakehead::Int>* i;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L54: (x + i + k for x in [1, 2])
-struct lambda_closure_14 {
-    snakehead::Cell<snakehead::Any>* k;
+struct lambda_closure_15 {
+    snakehead::Cell<snakehead::Int>* k;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1148,7 +1150,7 @@ struct lambda_closure_14 {
 void loop();
 
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4 print(list(g)) def inside():
-struct _genexpr_61_8_closure_15 {
+struct _genexpr_61_8_closure_16 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_lo,
                                                     snakehead::fn<snakehead::Any()> _gen_read_m);
@@ -1157,16 +1159,16 @@ struct _genexpr_61_8_closure_15 {
 };
 
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4 print(list(g)) def inside():
-struct lambda_closure_16 {
-    snakehead::Cell<snakehead::Any>* lo;
+struct lambda_closure_17 {
+    snakehead::Cell<snakehead::Int>* lo;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4 print(list(g)) def inside():
-struct lambda_closure_17 {
-    snakehead::Cell<snakehead::Any>* m;
+struct lambda_closure_18 {
+    snakehead::Cell<snakehead::Int>* m;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1176,14 +1178,14 @@ struct lambda_closure_17 {
 void clauses();
 
 // L70: lambda n:
-struct lambda_closure_18 {
+struct lambda_closure_19 {
     snakehead::Any operator()(snakehead::Any n);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L70: lambda y:
-struct lambda_closure_19 {
+struct lambda_closure_20 {
     snakehead::fn<snakehead::Any()> _gen_read_n;
     snakehead::Any operator()(snakehead::Any y);
 
@@ -1191,7 +1193,7 @@ struct lambda_closure_19 {
 };
 
 // L69: ([x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)] for k in [1, 2]) h = (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
-struct _genexpr_69_8_closure_20 {
+struct _genexpr_69_8_closure_21 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -1199,15 +1201,15 @@ struct _genexpr_69_8_closure_20 {
 };
 
 // L69: ([x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)] for k in [1, 2]) h = (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
-struct lambda_closure_21 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_22 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L73: (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
-struct _genexpr_73_8_closure_22 {
+struct _genexpr_73_8_closure_23 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -1215,15 +1217,15 @@ struct _genexpr_73_8_closure_22 {
 };
 
 // L73: (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
-struct lambda_closure_23 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_24 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L74: (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
-struct _genexpr_74_8_closure_24 {
+struct _genexpr_74_8_closure_25 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -1231,8 +1233,8 @@ struct _genexpr_74_8_closure_24 {
 };
 
 // L74: (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
-struct lambda_closure_25 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_26 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1242,7 +1244,7 @@ struct lambda_closure_25 {
 void inside();
 
 // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20]) n = 3 print(list(g)) def later():
-struct _genexpr_81_8_closure_26 {
+struct _genexpr_81_8_closure_27 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -1250,8 +1252,8 @@ struct _genexpr_81_8_closure_26 {
 };
 
 // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20]) n = 3 print(list(g)) def later():
-struct lambda_closure_27 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_28 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1261,7 +1263,7 @@ struct lambda_closure_27 {
 void nested();
 
 // L87: (x + late for x in [1]) late = 5 print(list(g)) def unpacked():
-struct _genexpr_87_8_closure_28 {
+struct _genexpr_87_8_closure_29 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_late);
 
@@ -1269,7 +1271,7 @@ struct _genexpr_87_8_closure_28 {
 };
 
 // L87: (x + late for x in [1]) late = 5 print(list(g)) def unpacked():
-struct lambda_closure_29 {
+struct lambda_closure_30 {
     snakehead::Cell<snakehead::Any>* late;
     snakehead::Any operator()();
 
@@ -1280,7 +1282,7 @@ struct lambda_closure_29 {
 void later();
 
 // L94: (x + a * b for x in [0]) a
-struct _genexpr_94_8_closure_30 {
+struct _genexpr_94_8_closure_31 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_a,
                                                     snakehead::fn<snakehead::Any()> _gen_read_b);
@@ -1289,16 +1291,16 @@ struct _genexpr_94_8_closure_30 {
 };
 
 // L94: (x + a * b for x in [0]) a
-struct lambda_closure_31 {
-    snakehead::Cell<snakehead::Any>* a;
+struct lambda_closure_32 {
+    snakehead::Cell<snakehead::Int>* a;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L94: (x + a * b for x in [0]) a
-struct lambda_closure_32 {
-    snakehead::Cell<snakehead::Any>* b;
+struct lambda_closure_33 {
+    snakehead::Cell<snakehead::Int>* b;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1308,7 +1310,7 @@ struct lambda_closure_32 {
 void unpacked();
 
 // L104: (x + i for x in [1, 2])
-struct _genexpr_104_40_closure_33 {
+struct _genexpr_104_40_closure_34 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any i);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -1318,7 +1320,7 @@ struct _genexpr_104_40_closure_33 {
 void used_at_once();
 
 // L120: (x + n for x in [1]) print(next(g), next(g, "end")) n = 2 print(next(g, "end")) def made(n):
-struct _genexpr_120_8_closure_34 {
+struct _genexpr_120_8_closure_35 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -1326,8 +1328,8 @@ struct _genexpr_120_8_closure_34 {
 };
 
 // L120: (x + n for x in [1]) print(next(g), next(g, "end")) n = 2 print(next(g, "end")) def made(n):
-struct lambda_closure_35 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_36 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1337,24 +1339,24 @@ struct lambda_closure_35 {
 void exhausted();
 
 // L127: (x + n for x in [1, 2]) after() step() parameter(1, 2) by_nonlocal() loop() clauses() inside() nested() later() unpacked() used_at_once() print(C(1).go(2)) exhausted() print(list(made(1)), list(made(2))) def generator(k):
-struct _genexpr_127_11_closure_36 {
+struct _genexpr_127_11_closure_37 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any n);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L126: def made(n):
-snakehead::Any made(snakehead::Any n);
+snakehead::Any made(snakehead::Int n);
 
 // L160: (str(e) + x for x in "bc") print(list(g)) n = 3 for q in (n + x for x in [1, 2]):
-struct _genexpr_160_12_closure_41 {
+struct _genexpr_160_12_closure_42 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any e);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L163: (n + x for x in [1, 2]):
-struct _genexpr_163_13_closure_42 {
+struct _genexpr_163_13_closure_43 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
                                                     snakehead::fn<snakehead::Any()> _gen_read_n);
 
@@ -1362,8 +1364,8 @@ struct _genexpr_163_13_closure_42 {
 };
 
 // L163: (n + x for x in [1, 2]):
-struct lambda_closure_43 {
-    snakehead::Cell<snakehead::Any>* n;
+struct lambda_closure_44 {
+    snakehead::Cell<snakehead::Int>* n;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1374,7 +1376,15 @@ void handler();
 
 // L6: (x + n for x in [1, 2]) n = 100 print(list(top)) def after():
 struct _genexpr_6_6_closure_0 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter);
+    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
+                                                    snakehead::fn<snakehead::Any()> _gen_read_n);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L6: (x + n for x in [1, 2]) n = 100 print(list(top)) def after():
+struct lambda_closure_1 {
+    snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -1392,21 +1402,21 @@ void snk_h_top();
 // The module's initialisation (dynamic_genexp_reads.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """A generator expression kept as a value reads the variables around it as it runs, not as they were when it was made; its first iterable is taken when it is made.""" n = 1 top = (x + n for x in [1, 2]) n = 100 print(list(top)) def after():
+// L5: n = 1 top = (x + n for x in [1, 2]) n = 100 print(list(top)) def after():
 void snk_h_start();
 
 // the names of class C for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_C_fields_[] = {
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return static_cast<C*>(o)->n; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<C*>(o)->n = snakehead::stored<snakehead::Any>(o, v); }},
+    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<C*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<C*>(o)->n = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_C_params1_[] = {{"k", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_C_methods_[] = {
-    {"__init__", snk_dyn_C_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<C*>(o)->init_(a[0]); return snakehead::Any(); }},
-    {"go", snk_dyn_C_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<C*>(o)->go(a[0]); }},
+    {"__init__", snk_dyn_C_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<C*>(o)->init_(snakehead::dyn::to_int(a[0])); return snakehead::Any(); }},
+    {"go", snk_dyn_C_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<C*>(o)->go(snakehead::dyn::to_int(a[0])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1, snk_dyn_C_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<C>(), a[0]))); }, "C.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<C>};
+inline const snakehead::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1, snk_dyn_C_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<C>(), snakehead::dyn::to_int(a[0])))); }, "C.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<C>};
 inline const bool snk_dyn_C_registered_ = snakehead::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_genexp_reads

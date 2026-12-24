@@ -64,59 +64,59 @@ l 173 178
 f 143 183 67 tr
 186 81 def loop() -> int:
 191 82 best: int | None = None
-196 83 for i in [3, 1, 2]:
-203 84 if best is None or i < best:
-205 85 best = i
-212 86 last: str | None = None
-214 87 last = "z"
-216 88 n = len(last)
-220 89 while last is not None:
-223 90 n += 1
-224 91 last = None
-228 92 return n if best is None else best * 10 + n
-f 187 229 81 loop
-232 95 def lam() -> int:
-237 96 x: int | None = 4
-239 97 f = [x]
-240 98 x = None
-241 99 f.append(8)
-242 100 return len(f)
-f 233 243 95 lam
-246 116 def k(v: int | str | None) -> int:
-248 117 v = 5
-249 118 if isinstance(v, int):
-250 119 return v
-252 120 return 0
-256 123 def m(v: int | None) -> int:
-258 124 v = 5
-259 125 if v is not None:
-260 126 return v
-262 127 if v is None:
-263 128 v = 6
-265 129 return v
-269 132 def n(v: int | None) -> int:
-274 133 v = 5
-275 134 for i in range(3):
-276 135 if v is None:
-277 136 return 1
-279 137 v = None if i else 3
-282 138 return 2
-f 270 283 132 n
-286 103 print(
-302 104 truth(None),
-304 105 truth2(None),
-306 103 print(
-314 109 eq("a", None),
-326 110 tr(None),
-330 111 loop(),
-333 112 lam(),
-336 103 print(
-337 104 truth(None),
-338 105 truth2(None),
-339 109 eq("a", None),
-340 110 tr(None),
-341 111 loop(),
-342 112 lam(),
-348 141 print(k(1), m(2), n(3))
-f 287 358 1 <module>
-361 103 print(
+192 83 for i in [3, 1, 2]:
+197 84 if best is None or i < best:
+198 85 best = i
+202 86 last: str | None = None
+203 87 last = "z"
+204 88 n = len(last)
+206 89 while last is not None:
+209 90 n += 1
+210 91 last = None
+212 92 return n if best is None else best * 10 + n
+f 187 213 81 loop
+216 95 def lam() -> int:
+221 96 x: int | None = 4
+223 97 f = [x]
+224 98 x = None
+225 99 f.append(8)
+226 100 return len(f)
+f 217 227 95 lam
+230 116 def k(v: int | str | None) -> int:
+232 117 v = 5
+233 118 if isinstance(v, int):
+234 119 return v
+236 120 return 0
+240 123 def m(v: int | None) -> int:
+242 124 v = 5
+243 125 if v is not None:
+244 126 return v
+246 127 if v is None:
+247 128 v = 6
+249 129 return v
+253 132 def n(v: int | None) -> int:
+258 133 v = 5
+259 134 for i in range(3):
+260 135 if v is None:
+261 136 return 1
+263 137 v = None if i else 3
+266 138 return 2
+f 254 267 132 n
+270 103 print(
+286 104 truth(None),
+288 105 truth2(None),
+290 103 print(
+298 109 eq("a", None),
+310 110 tr(None),
+314 111 loop(),
+317 112 lam(),
+320 103 print(
+321 104 truth(None),
+322 105 truth2(None),
+323 109 eq("a", None),
+324 110 tr(None),
+325 111 loop(),
+326 112 lam(),
+332 141 print(k(1), m(2), n(3))
+f 271 342 1 <module>
+345 103 print(

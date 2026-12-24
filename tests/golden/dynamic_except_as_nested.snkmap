@@ -2,159 +2,159 @@ snakehead-sourcemap 1
 file dynamic_except_as_nested.cppm dynamic_except_as_nested.py
 file dynamic_except_as_nested.impl.cpp dynamic_except_as_nested.py
 18 2 def f(n):
-26 3 try:
+24 3 try:
 34 4 raise ValueError("outer")
 l 31 36
 39 5 except Exception as e:
-44 6 print(type(e).__name__, e.args[0], str(e))
-48 7 try:
-53 8 if n:
-59 9 raise KeyError("inner")
-l 49 62
-65 10 except KeyError as e:
-70 11 print(repr(e), repr(e.__context__))
-l 66 73
-78 10 except KeyError as e:
-l 74 85
-l 63 87
-88 7 try:
-89 12 try:
-93 13 print(repr(e))
-l 90 110
-112 15 print("unbound", x)
-l 111 114
-115 12 try:
-l 40 116
-130 5 except Exception as e:
-l 117 137
-l 37 139
-140 3 try:
-141 16 try:
-145 17 print(e)
-l 142 154
+45 6 print(type(e).__name__, e.args[0], str(e))
+62 7 try:
+67 8 if n:
+71 9 raise KeyError("inner")
+l 63 74
+77 10 except KeyError as e:
+82 11 print(repr(e), repr(e.__context__))
+l 78 85
+90 10 except KeyError as e:
+l 86 93
+l 75 95
+96 7 try:
+97 12 try:
+101 13 print(repr(e))
+l 98 115
+117 15 print("unbound", x)
+l 116 119
+123 12 try:
+l 40 124
+138 5 except Exception as e:
+l 125 141
+l 37 143
+145 3 try:
+146 16 try:
+150 17 print(e)
+l 147 154
 156 19 print("unbound", x)
 l 155 158
-161 16 try:
-f 19 163 2 f
-166 22 def g():
-172 23 try:
-184 24 raise ValueError("a")
-l 181 186
-189 25 except ValueError as e:
-194 26 for i in range(2):
-198 27 try:
-202 28 raise KeyError(i)
-l 199 203
-206 29 except KeyError as e:
-210 30 print(repr(e))
-l 207 211
-216 29 except KeyError as e:
-l 212 220
-l 204 222
-223 27 try:
-225 31 print("end")
-l 190 227
-237 25 except ValueError as e:
-l 228 243
-l 187 245
-246 23 try:
-f 167 247 22 g
-250 34 def h():
-256 35 try:
-264 36 raise ValueError("a")
-l 261 266
-269 37 except ValueError as e:
-274 38 try:
-278 39 raise KeyError("b") from e
-l 275 280
-283 40 except KeyError as e:
-288 41 print(repr(e.__cause__))
-l 284 290
-295 40 except KeyError as e:
-l 291 302
-l 281 304
-305 38 try:
-307 42 raise
-l 270 310
-319 37 except ValueError as e:
-l 311 325
-l 267 327
-328 35 try:
-f 251 329 34 h
-332 54 def k(n):
-340 55 try:
-348 56 raise ValueError("a")
-l 345 350
-353 57 except ValueError as e:
-358 58 try:
-361 59 print(e.args[0])
-364 60 raise KeyError("m")
-l 359 366
-376 62 if n:
-381 63 try:
-385 64 raise IndexError("i")
-l 382 387
-390 65 except IndexError as e:
-395 66 print(repr(e), repr(m))
-l 391 398
-403 65 except IndexError as e:
-l 399 411
-l 388 413
-414 63 try:
-417 68 print(repr(e))
-l 367 428
-429 58 try:
-430 69 try:
-434 70 print(repr(e))
-l 431 451
-453 72 print(x)
-l 452 455
-456 69 try:
-l 354 457
-476 57 except ValueError as e:
-l 458 482
-l 351 484
-485 55 try:
-f 333 486 54 k
-489 77 def m():
-495 78 try:
-503 79 raise ValueError("outer")
-l 500 505
-508 80 except Exception as e:
-513 81 try:
-517 82 raise KeyError("inner")
-l 514 519
-522 83 except Exception as e:
-527 84 print(repr(e))
-l 523 529
-534 83 except Exception as e:
-l 530 541
-l 520 543
-544 81 try:
-545 85 try:
-549 86 print(e)
-l 546 559
-561 88 print("unbound", x)
-l 560 563
-564 85 try:
-l 509 566
-578 80 except Exception as e:
-l 567 585
-l 506 587
-589 78 try:
-590 89 print("end")
-f 490 592 77 m
-595 45 f(1)
-603 46 f(0)
-606 47 g()
-608 48 try:
-611 49 h()
-l 609 613
-615 51 print(repr(e))
-l 614 617
-618 48 try:
-619 75 k(0)
-622 76 k(1)
-625 92 m()
-f 596 627 1 <module>
-630 45 f(1)
+160 16 try:
+f 19 162 2 f
+165 22 def g():
+170 23 try:
+181 24 raise ValueError("a")
+l 178 183
+186 25 except ValueError as e:
+191 26 for i in range(2):
+195 27 try:
+199 28 raise KeyError(i)
+l 196 200
+203 29 except KeyError as e:
+207 30 print(repr(e))
+l 204 208
+213 29 except KeyError as e:
+l 209 216
+l 201 218
+219 27 try:
+221 31 print("end")
+l 187 223
+233 25 except ValueError as e:
+l 224 236
+l 184 238
+239 23 try:
+f 166 240 22 g
+243 34 def h():
+248 35 try:
+256 36 raise ValueError("a")
+l 253 258
+261 37 except ValueError as e:
+266 38 try:
+270 39 raise KeyError("b") from e
+l 267 272
+275 40 except KeyError as e:
+280 41 print(repr(e.__cause__))
+l 276 282
+287 40 except KeyError as e:
+l 283 290
+l 273 292
+293 38 try:
+295 42 raise
+l 262 298
+307 37 except ValueError as e:
+l 299 310
+l 259 312
+313 35 try:
+f 244 314 34 h
+317 54 def k(n):
+323 55 try:
+333 56 raise ValueError("a")
+l 330 335
+338 57 except ValueError as e:
+343 58 try:
+347 59 print(e.args[0])
+363 60 raise KeyError("m")
+l 344 365
+375 62 if n:
+378 63 try:
+382 64 raise IndexError("i")
+l 379 384
+387 65 except IndexError as e:
+392 66 print(repr(e), repr(m))
+l 388 395
+400 65 except IndexError as e:
+l 396 403
+l 385 405
+406 63 try:
+409 68 print(repr(e))
+l 366 420
+421 58 try:
+422 69 try:
+426 70 print(repr(e))
+l 423 440
+442 72 print(x)
+l 441 444
+445 69 try:
+l 339 446
+465 57 except ValueError as e:
+l 447 468
+l 336 470
+471 55 try:
+f 318 472 54 k
+475 77 def m():
+480 78 try:
+488 79 raise ValueError("outer")
+l 485 490
+493 80 except Exception as e:
+498 81 try:
+502 82 raise KeyError("inner")
+l 499 504
+507 83 except Exception as e:
+512 84 print(repr(e))
+l 508 514
+519 83 except Exception as e:
+l 515 522
+l 505 524
+525 81 try:
+526 85 try:
+530 86 print(e)
+l 527 534
+536 88 print("unbound", x)
+l 535 538
+539 85 try:
+l 494 541
+553 80 except Exception as e:
+l 542 556
+l 491 558
+560 78 try:
+561 89 print("end")
+f 476 563 77 m
+566 45 f(1)
+574 46 f(0)
+577 47 g()
+579 48 try:
+582 49 h()
+l 580 584
+586 51 print(repr(e))
+l 585 588
+589 48 try:
+590 75 k(0)
+593 76 k(1)
+596 92 m()
+f 567 598 1 <module>
+601 45 f(1)

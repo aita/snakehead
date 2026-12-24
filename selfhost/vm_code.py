@@ -395,6 +395,10 @@ def default_word(g: Gen, b: bytearray, d: Expr | None) -> None:
             u8(b, 7)
 
 
+# DYNTO's C, and a parameter's: what becomes of the list a typed one is made of
+LENT = ["keep", "read", "hold", "back", "refuse"]
+
+
 def param_kind(kind: str) -> int:
     match kind:
         case "positional":
@@ -478,7 +482,7 @@ def emit_func(g: Gen, f: Frame, code: Code) -> None:
         name = p.name.encode("utf-8")
         u32(b, len(name))
         b.extend(name)
-        u8(b, param_kind(p.kind))
+        u8(b, param_kind(p.kind) | LENT.index(p.lent) << 4)
         default_word(g, b, p.default)
     u32(b, len(code.words))
     rest = bytearray()

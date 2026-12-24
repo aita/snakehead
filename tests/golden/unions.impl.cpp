@@ -134,15 +134,11 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text
     static constexpr snakehead::Function fn_{"parse", "unions.py", 44};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(text), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, text);
     if (text[0] >= "0" && text.unchecked(0) <= "9") {
         // L46: return int(text)
         snakehead::Int tmp_1 = snakehead::parse_int(text);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, text);
         SNK_CHECK(46);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(text, tmp_1);
         return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, tmp_1};
     }
     return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, text};

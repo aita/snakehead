@@ -133,8 +133,6 @@ void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_3::operator()(snakehead::str s)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     return s + "!";
 }
 

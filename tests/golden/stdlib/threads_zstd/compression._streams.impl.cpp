@@ -76,6 +76,8 @@ SNK_SMALL std::variant<snakehead::bytes, std::monostate> Decoder::follows(snakeh
 {
     SNK_LIB_FRAME(std::variant<snakehead::bytes, std::monostate>);
     // L67: return self.decompress(data, max_length)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes decompress_1 = decompress(data, max_length);
     SNK_CHECK(67);
     return std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>, decompress_1};
@@ -276,7 +278,7 @@ snakehead::bytes DecompressReader::read(snakehead::Int size)
         return _next(size);
     }
     // L142: parts: list[bytes] = [self._next(have)] if have else []
-    snakehead::list<snakehead::bytes> value_1;
+    snakehead::list<snakehead::bytes> value_1 = snakehead::unset<snakehead::list<snakehead::bytes>>();
     snakehead::shadow::root<3>(snk_roots_, value_1);
     if (have != 0) {
         snakehead::bytes _next_1 = _next(have);
@@ -322,8 +324,9 @@ snakehead::bytes DecompressReader::read(snakehead::Int size)
 snakehead::bytes DecompressReader::read1(snakehead::Int size)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), decltype(size));
-    snakehead::shadow::root<0>(snk_roots_, size);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(size));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, size);
     if (size == 0) {
         return snakehead::bytes_literal<"">();
     }
@@ -340,6 +343,8 @@ snakehead::bytes DecompressReader::read1(snakehead::Int size)
 snakehead::bytes DecompressReader::peek()
 {
     SNK_LIB_FRAME(snakehead::bytes);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::load(_at) >= snakehead::len(snakehead::load(_data))) {
         _fill();
         SNK_CHECK(165);
@@ -409,6 +414,8 @@ bool DecompressReader::seekable()
     SNK_LIB_FRAME(bool);
     SNK_ENTER_POLL();
     // L187: return self._fp.seekable()
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool seekable_1 = snakehead::load(_fp)->seekable();
     SNK_CHECK(187);
     snakehead::shadow::safe_point();
@@ -530,6 +537,8 @@ SNK_SMALL void CompressedFile::_abandon()
 {
     SNK_LIB_FRAME(void);
     snakehead::store(_closed, true);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::load(_owned)) {
         snakehead::load(_fp)->close();
         SNK_CHECK(232);

@@ -201,7 +201,7 @@ void main()
                 snakehead::shadow::root<28>(snk_roots_, snk_h_v_at_24_23_big_1);
                 for (; snk_h_v_at_24_23_range_1.next(snk_h_v_at_24_23_big_1); ) {
                     snakehead::shadow::root<28>(snk_roots_, snk_h_v_at_24_23_big_1);
-                    snakehead::shadow::root<27>(snk_roots_, snk_h_v_at_24_23_range_1);
+                    snakehead::shadow::root_moved<27>(snk_roots_, snk_h_v_at_24_23_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(24);
                     // L24: [c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) + c.flush()
@@ -251,7 +251,7 @@ void main()
             snakehead::shadow::root<32>(snk_roots_, at_range_1);
             for (; at_range_1.next(at); ) {
                 snakehead::shadow::root<15>(snk_roots_, at);
-                snakehead::shadow::root<32>(snk_roots_, at_range_1);
+                snakehead::shadow::root_moved<32>(snk_roots_, at_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(27);
                 // L28: got += d.decompress(out[at:at + 101])

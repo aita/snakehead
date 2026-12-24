@@ -7,15 +7,15 @@ file addons.impl.cpp addons.py
 19 6 def __init__(self, n: int) -> None:
 21 7 self.n = n
 25 9 def run(self) -> str:
-30 10 return "plugin " + str(self.n)
-f 26 31 9 run
-46 14 def run(self) -> str:
-51 15 return "UPPER " + str(self.n)
-f 47 52 14 run
-55 17 def shout(self, word: str) -> str:
-62 18 return word.upper()
-f 56 63 17 shout
-97 26 DEFAULT = 2
+32 10 return "plugin " + str(self.n)
+f 26 33 9 run
+48 14 def run(self) -> str:
+55 15 return "UPPER " + str(self.n)
+f 49 56 14 run
+59 17 def shout(self, word: str) -> str:
+66 18 return word.upper()
+f 60 67 17 shout
+101 26 DEFAULT = 2
 file finder.cppm finder.py
 0 34 main()
 file finder.impl.cpp finder.py

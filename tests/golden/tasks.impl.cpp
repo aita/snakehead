@@ -3722,11 +3722,8 @@ snakehead::Int churn(snakehead::Int r)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<snakehead::list<snakehead::Int>> junk;
-    SNK_ROOTS(depth_.context(), decltype(r), snakehead::list<snakehead::list<snakehead::Int>>);
-    snakehead::shadow::root<0>(snk_roots_, r);
-    snakehead::shadow::root<1>(snk_roots_, junk);
     for (std::int64_t i = 0; i < 40; i++) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(r, junk);
         junk.append(snakehead::list<snakehead::Int>{r, i, r * snakehead::small(i)});
     }
     return snakehead::len(junk);

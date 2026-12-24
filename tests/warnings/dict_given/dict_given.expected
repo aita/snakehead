@@ -1,0 +1,6 @@
+tests/warnings/dict_given/dict_given.py:7:13: warning: may differ from CPython: fill() may change this dict, and is given a copy of it as a dict[str, Any]: the change does not reach the dict of dynamic code [cpython-may-diff]
+  hint: change the dict in dynamic code, or give typed code a dict of its own (dict(d))
+tests/warnings/dict_given/dict_given.py:8:16: warning: may differ from CPython: through() may change this dict, and is given a copy of it as a dict[str, Any]: the change does not reach the dict of dynamic code [cpython-may-diff]
+  hint: change the dict in dynamic code, or give typed code a dict of its own (dict(d))
+tests/warnings/dict_given/dict_given.py:9:14: warning: may differ from CPython: maybe() may change this dict, and is given a copy of it as a dict[str, Any] | None: the change does not reach the dict of dynamic code [cpython-may-diff]
+  hint: change the dict in dynamic code, or give typed code a dict of its own (dict(d))

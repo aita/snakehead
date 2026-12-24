@@ -18,24 +18,24 @@ file union_nested_fields.impl.cpp union_nested_fields.py
 121 38 return self.n * 2
 186 55 def line(p: P) -> int:
 193 56 return p.node.r.line
-f 187 211 55 line
-214 59 def among(p: P) -> bool:
-221 60 return p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
-f 215 288 59 among
-291 63 def make(n: int) -> X | Y:
-298 64 print("make", n)
-301 65 return X(A(n)) if n > 0 else Y(B(n))
-f 292 303 63 make
-306 68 def twice(r: Half | Twice) -> int:
-311 69 return r.twice
-f 307 312 68 twice
-315 72 def shown(r: Sub | Text) -> str:
-322 73 return f"{r.twice}"
-f 316 325 72 shown
-328 76 def main() -> None:
-351 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
-369 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
-424 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
-442 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
-463 81 print(shown(Sub(1)), shown(Text("c")))
-f 329 479 76 main
+f 187 200 55 line
+203 59 def among(p: P) -> bool:
+210 60 return p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
+f 204 245 59 among
+248 63 def make(n: int) -> X | Y:
+255 64 print("make", n)
+258 65 return X(A(n)) if n > 0 else Y(B(n))
+f 249 260 63 make
+263 68 def twice(r: Half | Twice) -> int:
+268 69 return r.twice
+f 264 269 68 twice
+272 72 def shown(r: Sub | Text) -> str:
+279 73 return f"{r.twice}"
+f 273 282 72 shown
+285 76 def main() -> None:
+308 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
+326 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
+381 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
+399 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
+420 81 print(shown(Sub(1)), shown(Text("c")))
+f 286 436 76 main

@@ -7,7 +7,7 @@
    docs/design/hir-json.md, which specifies the format and changes with it. *)
 
 let name = "snakehead-hir"
-let version = 15
+let version = 16
 
 (* The names of the constant constructors, each type's in one list the reader searches; the
    writer's functions below match every constructor, and compiler/tests/hirjson reads each back. *)
@@ -55,3 +55,6 @@ let named what to_string all s =
   match List.find_opt (fun x -> to_string x = s) all with
   | Some x -> x
   | None -> failwith (Printf.sprintf "%S is no %s" s what)
+
+let lent : Hir.lent -> string = function LKeep -> "keep" | LRead -> "read" | LHold -> "hold" | LBack -> "back" | LRefuse -> "refuse"
+let lents : Hir.lent list = Hir.[ LKeep; LRead; LHold; LBack; LRefuse ]

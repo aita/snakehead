@@ -61,48 +61,48 @@ file ordered_objects.cppm ordered_objects.py
 f 179 187 111 __init__
 190 114 def add(self, x: T) -> None:
 195 115 i = len(self.items)
-200 116 while i > 0 and x < self.items[i - 1]:
-212 117 i -= 1
-214 118 self.items.insert(i, x)
-f 191 218 114 add
-221 120 def top(self) -> T:
-227 121 return largest(self.items)
-f 222 230 120 top
-249 124 class Range[T: Ordered]:
-266 125 def __init__(self, lo: T, hi: T) -> None:
-268 126 self.lo = lo
-269 127 self.hi = hi
-273 129 def has(self, x: T) -> bool:
-279 130 return self.lo <= x < self.hi
-f 274 288 129 has
-307 80 def largest[T: Ordered](xs: list[T]) -> T:
-312 81 best = xs[0]
-313 82 for x in xs:
-317 83 if best < x:
-320 84 best = x
-323 85 return best
-f 308 324 80 largest
-327 89 return largest_by(xs, lambda a, b: a > b)
-f 335 343 89 <lambda>
-348 88 def smallest[T: Ordered](xs: list[T]) -> T:
-355 89 return largest_by(xs, lambda a, b: a > b)
-f 349 360 88 smallest
-363 92 def largest_by[T: Ordered](xs: list[T], before: Callable[[T, T], bool]) -> T:
-368 93 best = xs[0]
-374 94 for x in xs[1:]:
-385 95 if before(best, x):
-390 96 best = x
-394 97 return best
-f 364 395 92 largest_by
-398 100 def clamp[T: Ordered](x: T, lo: T, hi: T) -> T:
-405 101 if x <= lo:
-408 102 return lo
-411 103 return hi if x >= hi else x
-f 399 414 100 clamp
-417 106 def same[T: Ordered](a: T, b: T) -> tuple[bool, bool]:
-422 107 return a == b, a != b
-f 418 423 106 same
-426 148 print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
+201 116 while i > 0 and x < self.items[i - 1]:
+213 117 i -= 1
+215 118 self.items.insert(i, x)
+f 191 219 114 add
+222 120 def top(self) -> T:
+228 121 return largest(self.items)
+f 223 231 120 top
+250 124 class Range[T: Ordered]:
+267 125 def __init__(self, lo: T, hi: T) -> None:
+269 126 self.lo = lo
+270 127 self.hi = hi
+274 129 def has(self, x: T) -> bool:
+280 130 return self.lo <= x < self.hi
+f 275 289 129 has
+308 80 def largest[T: Ordered](xs: list[T]) -> T:
+313 81 best = xs[0]
+314 82 for x in xs:
+318 83 if best < x:
+321 84 best = x
+324 85 return best
+f 309 325 80 largest
+328 89 return largest_by(xs, lambda a, b: a > b)
+f 336 344 89 <lambda>
+349 88 def smallest[T: Ordered](xs: list[T]) -> T:
+356 89 return largest_by(xs, lambda a, b: a > b)
+f 350 361 88 smallest
+364 92 def largest_by[T: Ordered](xs: list[T], before: Callable[[T, T], bool]) -> T:
+369 93 best = xs[0]
+375 94 for x in xs[1:]:
+386 95 if before(best, x):
+391 96 best = x
+395 97 return best
+f 365 396 92 largest_by
+399 100 def clamp[T: Ordered](x: T, lo: T, hi: T) -> T:
+406 101 if x <= lo:
+409 102 return lo
+412 103 return hi if x >= hi else x
+f 400 415 100 clamp
+418 106 def same[T: Ordered](a: T, b: T) -> tuple[bool, bool]:
+423 107 return a == b, a != b
+f 419 424 106 same
+427 148 print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
 file ordered_objects.impl.cpp ordered_objects.py
 22 14 def __init__(self, n: int, name: str = "") -> None:
 24 15 self.n = n

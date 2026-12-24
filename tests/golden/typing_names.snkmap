@@ -10,61 +10,61 @@ file typing_names.impl.cpp typing_names.py
 34 22 raise SyntaxError(why)
 f 29 35 21 fail
 38 24 def number(self) -> int:
-44 25 if self.text.isdigit():
-46 26 return int(self.text)
-53 27 self.fail(f"no number: {self.text}")
-f 39 61 24 number
-112 65 yield 1
-123 66 yield 2
-c 100 136 64 numbers
-174 8 def stop(why: str) -> Never:
-180 9 raise ValueError(why)
-f 175 181 8 stop
-184 12 def again(why: str) -> NoReturn:
-189 13 print("again")
-190 14 stop(why)
-f 185 194 12 again
-197 30 def positive(x: int | None) -> int:
-202 31 if x is None:
-203 32 stop("none")
-208 33 if x > 0:
-209 34 return x
-211 36 again("negative")
-f 198 217 30 positive
-220 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
-243 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
-f 226 262 39 old
-265 43 def literal(q: LiteralString) -> str:
-269 44 return q + "!"
-273 47 def kind(x: int | str | None | float) -> str:
-276 48 if isinstance(x, int | str):
-277 49 return "int or str"
-279 50 if isinstance(x, NoneType):
-280 51 return "none"
-282 52 return "float"
-286 55 def some(x: int | str | None) -> bool:
-288 56 return isinstance(x, int | None)
-292 69 def main() -> None:
-311 70 print(positive(3), Parser("12").number())
-323 71 for x in (None, -1):
-333 72 try:
-337 73 print(positive(x))
-l 334 340
-342 75 print("ValueError", e)
-l 341 343
-344 72 try:
-347 76 try:
-350 77 Parser("x").number()
-l 348 353
-355 79 print("SyntaxError", e)
-l 354 357
-358 76 try:
-360 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-386 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-395 82 n = assert_type(len("abc"), int)
-397 83 print(n, list(numbers()))
-416 84 row: Row = {"a": 1, "b": "x"}
-419 85 print(row["a"])
-f 293 422 69 main
-425 88 main()
-f 426 433 1 <module>
+45 25 if self.text.isdigit():
+47 26 return int(self.text)
+54 27 self.fail(f"no number: {self.text}")
+f 39 62 24 number
+113 65 yield 1
+124 66 yield 2
+c 101 137 64 numbers
+175 8 def stop(why: str) -> Never:
+181 9 raise ValueError(why)
+f 176 182 8 stop
+185 12 def again(why: str) -> NoReturn:
+190 13 print("again")
+191 14 stop(why)
+f 186 195 12 again
+198 30 def positive(x: int | None) -> int:
+203 31 if x is None:
+204 32 stop("none")
+209 33 if x > 0:
+210 34 return x
+212 36 again("negative")
+f 199 218 30 positive
+221 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
+244 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
+f 227 263 39 old
+266 43 def literal(q: LiteralString) -> str:
+268 44 return q + "!"
+272 47 def kind(x: int | str | None | float) -> str:
+275 48 if isinstance(x, int | str):
+276 49 return "int or str"
+278 50 if isinstance(x, NoneType):
+279 51 return "none"
+281 52 return "float"
+285 55 def some(x: int | str | None) -> bool:
+287 56 return isinstance(x, int | None)
+291 69 def main() -> None:
+310 70 print(positive(3), Parser("12").number())
+322 71 for x in (None, -1):
+332 72 try:
+336 73 print(positive(x))
+l 333 339
+341 75 print("ValueError", e)
+l 340 342
+343 72 try:
+346 76 try:
+349 77 Parser("x").number()
+l 347 352
+354 79 print("SyntaxError", e)
+l 353 356
+357 76 try:
+359 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
+385 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+394 82 n = assert_type(len("abc"), int)
+396 83 print(n, list(numbers()))
+415 84 row: Row = {"a": 1, "b": "x"}
+418 85 print(row["a"])
+f 292 421 69 main
+424 88 main()
+f 425 432 1 <module>

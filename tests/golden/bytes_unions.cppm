@@ -94,6 +94,8 @@ template <class S> Text<S>* Text<S>::twice()
     static constexpr snakehead::Function fn_{"twice", "bytes_unions.py", 82};
     SNK_FRAME(Text<S>*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::init(snakehead::make<Text<S>>(), s + s);
 }
 

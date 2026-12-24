@@ -195,14 +195,15 @@ template <class T> void Sorted<T>::add(T x)
     std::int64_t i = snakehead::len(items).value();
     // L116: while i > 0 and x < self.items[i - 1]:
     //           i -= 1
-    SNK_ROOTS(depth_.context(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
     while (true) {
         bool and_1 = i > 0;
         if (and_1) {
             snakehead::shadow::safe_point();
             bool order_1 = snakehead::param_lt<T>(x, items[i - 1]);
-            snakehead::shadow::root<0>(snk_roots_, x);
+            snakehead::shadow::root<1>(snk_roots_, x);
             SNK_CHECK(116);
             and_1 = order_1;
         }
@@ -212,8 +213,8 @@ template <class T> void Sorted<T>::add(T x)
         i -= 1;
     }
     items.insert(i, x);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

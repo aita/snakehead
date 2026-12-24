@@ -885,7 +885,7 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
         snakehead::shadow::root<16>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<16>(snk_roots_, i_big_1);
-            snakehead::shadow::root<15>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<15>(snk_roots_, i_range_1);
             snakehead::str field = fields.unchecked(i_big_1.value());
             snakehead::shadow::root<17>(snk_roots_, field);
             bool wrap = quoted[i_big_1];

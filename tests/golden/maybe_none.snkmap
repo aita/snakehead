@@ -17,187 +17,187 @@ file maybe_none.impl.cpp maybe_none.py
 25 9 def __init__(self, name: str) -> None:
 27 10 self.name = name
 31 12 def shout(self) -> str:
-36 13 return self.name.upper()
-f 32 37 12 shout
-52 17 def __init__(self, value: str | Any) -> None:
-54 18 self.value = value
-58 20 def show(self) -> str:
-64 21 return "none" if self.value is None else self.value.upper()
-f 59 76 20 show
-105 49 for i in range(k):
-116 50 yield text(i - 1)
-c 94 136 48 names
-180 24 def text(x: int) -> str | Any:
-187 25 return None if x < 0 else "text" + str(x)
-f 181 189 24 text
-192 28 def number(x: int) -> int | Any:
-197 29 return None if x < 0 else x
-f 193 199 28 number
-202 32 def node(x: int) -> Node | Any:
-209 33 return None if x < 0 else Node("n" + str(x))
-f 203 210 32 node
-213 36 def words(x: int) -> list[str] | Any:
-220 37 return None if x < 0 else ["a", "b"] * x
-f 214 222 36 words
-225 40 def length(s: str) -> int:
-227 41 return len(s)
-231 44 def pick(x: int) -> str:
-238 45 return text(x)
-f 232 246 44 pick
-249 65 def generic(x: int) -> None:
-261 66 print(same(text(x)), same(text(1)).upper(), same([text(x)]))
-288 67 try:
-292 68 print(twice(text(x), "-"), twice("-", text(x)), shown(node(x)))
-l 289 329
-331 70 print("TypeError")
-l 330 333
-335 72 print("AttributeError")
-l 334 337
-338 67 try:
-f 250 339 65 generic
-342 75 def uses(x: int) -> None:
-351 76 t = text(x)
-355 77 n = number(x)
-359 78 print(t, n, node(x) is None, t is None, n is not None)
-366 79 print(f"[{t}] {t!r} {n}", str(t), repr(t))
-370 80 print(t == "text1", "text1" == t, t != "text1", t == None)  # noqa: E711
-377 81 if t is not None:
-378 82 print("some", t, t.upper(), len(t))
-383 83 if t:
-385 84 print("true", t, t + "!")
-392 85 if not t:
-394 86 print("false", t)
-400 87 print("yes" if t else "no", t in ("text1", "b"), t in ["text1"], t not in {"text1": 1})
-409 88 print([t, "x"], ["x", t], {"k": "v", "t": t}, (t, n))
-419 89 h = Holder(t)
-422 90 print(h.show(), h.value)
-429 91 if h.value is not None:
-431 92 print(h.value.lower())
-436 93 h.value = "set"
-440 94 print(h.value.upper())
-445 95 w = t if x > 0 else "less"
-450 96 print(w)
-f 343 453 75 uses
-456 99 def errors(x: int) -> None:
-471 100 t = text(x)
-475 101 n = number(x)
-478 102 for k in range(35):
-484 103 try:
-487 104 if k == 0:
-489 105 print(t.upper())
-491 106 elif k == 1:
-493 107 print(t + "x")
-497 108 elif k == 2:
-499 109 print("x" + t)
-503 110 elif k == 3:
-505 111 print(n + 1)
-509 112 elif k == 4:
-511 113 print(1 - n)
-515 114 elif k == 5:
-517 115 print(n * 2.5)
-521 116 elif k == 6:
-523 117 print(-n)
-527 118 elif k == 7:
-529 119 print(t[0])
-533 120 elif k == 8:
-535 121 print(t[1:])
-540 122 elif k == 9:
-542 123 print(len(t))
-546 124 elif k == 10:
-548 125 print(int(t[4:]) if t is not None else int(text(-1)))
-570 126 elif k == 11:
-572 127 print(float(n))
-576 128 elif k == 12:
-578 129 print(n < 5)
-582 130 elif k == 13:
-584 131 print("t" >= t)
-588 132 elif k == 14:
-591 133 for c in t:
-601 134 print(c, end=" ")
-605 135 print()
-606 136 elif k == 15:
-608 137 print(node(x).name)
-614 138 elif k == 16:
-616 139 print(node(x).shout())
-624 140 elif k == 17:
-626 141 node(x).name = "z"
-634 142 print("stored")
-635 143 elif k == 18:
-637 144 print(words(x)[0])
-645 145 elif k == 19:
-647 146 print(sorted(words(x), reverse=True))
-655 147 elif k == 20:
-657 148 print("t" in t)
-661 149 elif k == 21:
-663 150 print(t in "a text1 b")
-667 151 elif k == 22:
-669 152 print(abs(n), chr(97 + n))
-681 153 elif k == 23:
-683 154 print(ord(t[0]))
-689 155 elif k == 24:
-691 156 print(t * 2)
-695 157 elif k == 25:
-697 158 print("ab" * n)
-701 159 elif k == 26:
-703 160 print(hex(n))
-708 161 elif k == 27:
-710 162 print(round(n))
-714 163 elif k == 28:
-715 164 print("%s %s" % (t, n))
-718 165 elif k == 29:
-720 166 print([1, 2, 3][n])
-729 167 elif k == 30:
-731 168 print(sum(range(n)))
-784 169 elif k == 31:
-786 170 print(1 << n, n & 1, n // 1)
-804 171 elif k == 32:
-806 172 print(max(n, 3))
-811 173 elif k == 33:
-813 174 print("-".join(words(x)))
-821 175 elif k == 34:
-823 176 print({"text1": 5}[t])
-l 485 831
-833 178 print(k, type(e).__name__, e)
-l 832 835
-836 103 try:
-f 457 839 99 errors
-843 181 def passed(x: int) -> None:
-851 183 try:
-855 184 print(length(text(x)))
-l 852 865
-867 186 print("TypeError")
-l 866 869
-870 183 try:
-871 187 try:
-875 188 s: str = text(x)
-885 189 print(s.upper())
-l 872 888
-890 191 print("raised")
-l 889 892
-893 187 try:
-894 192 try:
-898 193 print(pick(x).upper())
-l 895 905
-907 195 print("raised")
-l 906 909
-910 192 try:
-f 844 911 181 passed
-914 198 def main() -> None:
-928 199 uses(1)
-931 200 uses(-1)
-933 201 errors(1)
-935 202 errors(-1)
-937 203 generic(1)
-939 204 passed(1)
-941 205 generic(-1)
-943 206 passed(-1)
-945 207 xs = [text(i) for i in range(-1, 2)]
-964 208 print(xs, [x for x in xs if x is not None])
-982 209 print(list(names(3)))
-1003 210 d: dict[str, str | Any] = {"a": text(1), "b": None}
-1008 211 for k, v in d.items():
-1017 212 print(k, v)
-1021 213 print(d["a"].upper(), d.get("b"))
-1029 214 ys: list[str | None] = [text(0), text(-1)]
-1036 215 print(ys)
-f 915 1038 198 main
+38 13 return self.name.upper()
+f 32 39 12 shout
+54 17 def __init__(self, value: str | Any) -> None:
+56 18 self.value = value
+60 20 def show(self) -> str:
+66 21 return "none" if self.value is None else self.value.upper()
+f 61 79 20 show
+108 49 for i in range(k):
+119 50 yield text(i - 1)
+c 97 139 48 names
+183 24 def text(x: int) -> str | Any:
+190 25 return None if x < 0 else "text" + str(x)
+f 184 192 24 text
+195 28 def number(x: int) -> int | Any:
+200 29 return None if x < 0 else x
+f 196 202 28 number
+205 32 def node(x: int) -> Node | Any:
+212 33 return None if x < 0 else Node("n" + str(x))
+f 206 213 32 node
+216 36 def words(x: int) -> list[str] | Any:
+221 37 return None if x < 0 else ["a", "b"] * x
+f 217 223 36 words
+226 40 def length(s: str) -> int:
+228 41 return len(s)
+232 44 def pick(x: int) -> str:
+239 45 return text(x)
+f 233 247 44 pick
+250 65 def generic(x: int) -> None:
+262 66 print(same(text(x)), same(text(1)).upper(), same([text(x)]))
+289 67 try:
+293 68 print(twice(text(x), "-"), twice("-", text(x)), shown(node(x)))
+l 290 330
+332 70 print("TypeError")
+l 331 334
+336 72 print("AttributeError")
+l 335 338
+339 67 try:
+f 251 340 65 generic
+343 75 def uses(x: int) -> None:
+352 76 t = text(x)
+356 77 n = number(x)
+360 78 print(t, n, node(x) is None, t is None, n is not None)
+367 79 print(f"[{t}] {t!r} {n}", str(t), repr(t))
+371 80 print(t == "text1", "text1" == t, t != "text1", t == None)  # noqa: E711
+378 81 if t is not None:
+379 82 print("some", t, t.upper(), len(t))
+384 83 if t:
+386 84 print("true", t, t + "!")
+393 85 if not t:
+395 86 print("false", t)
+401 87 print("yes" if t else "no", t in ("text1", "b"), t in ["text1"], t not in {"text1": 1})
+410 88 print([t, "x"], ["x", t], {"k": "v", "t": t}, (t, n))
+420 89 h = Holder(t)
+423 90 print(h.show(), h.value)
+430 91 if h.value is not None:
+432 92 print(h.value.lower())
+437 93 h.value = "set"
+441 94 print(h.value.upper())
+446 95 w = t if x > 0 else "less"
+451 96 print(w)
+f 344 454 75 uses
+457 99 def errors(x: int) -> None:
+472 100 t = text(x)
+476 101 n = number(x)
+479 102 for k in range(35):
+485 103 try:
+488 104 if k == 0:
+490 105 print(t.upper())
+492 106 elif k == 1:
+494 107 print(t + "x")
+498 108 elif k == 2:
+500 109 print("x" + t)
+504 110 elif k == 3:
+506 111 print(n + 1)
+510 112 elif k == 4:
+512 113 print(1 - n)
+516 114 elif k == 5:
+518 115 print(n * 2.5)
+522 116 elif k == 6:
+524 117 print(-n)
+528 118 elif k == 7:
+530 119 print(t[0])
+534 120 elif k == 8:
+536 121 print(t[1:])
+541 122 elif k == 9:
+543 123 print(len(t))
+547 124 elif k == 10:
+549 125 print(int(t[4:]) if t is not None else int(text(-1)))
+571 126 elif k == 11:
+573 127 print(float(n))
+577 128 elif k == 12:
+579 129 print(n < 5)
+583 130 elif k == 13:
+585 131 print("t" >= t)
+589 132 elif k == 14:
+592 133 for c in t:
+602 134 print(c, end=" ")
+606 135 print()
+607 136 elif k == 15:
+609 137 print(node(x).name)
+615 138 elif k == 16:
+617 139 print(node(x).shout())
+625 140 elif k == 17:
+627 141 node(x).name = "z"
+635 142 print("stored")
+636 143 elif k == 18:
+638 144 print(words(x)[0])
+646 145 elif k == 19:
+648 146 print(sorted(words(x), reverse=True))
+656 147 elif k == 20:
+658 148 print("t" in t)
+662 149 elif k == 21:
+664 150 print(t in "a text1 b")
+668 151 elif k == 22:
+670 152 print(abs(n), chr(97 + n))
+682 153 elif k == 23:
+684 154 print(ord(t[0]))
+690 155 elif k == 24:
+692 156 print(t * 2)
+696 157 elif k == 25:
+698 158 print("ab" * n)
+702 159 elif k == 26:
+704 160 print(hex(n))
+709 161 elif k == 27:
+711 162 print(round(n))
+715 163 elif k == 28:
+716 164 print("%s %s" % (t, n))
+719 165 elif k == 29:
+721 166 print([1, 2, 3][n])
+730 167 elif k == 30:
+732 168 print(sum(range(n)))
+786 169 elif k == 31:
+788 170 print(1 << n, n & 1, n // 1)
+806 171 elif k == 32:
+808 172 print(max(n, 3))
+813 173 elif k == 33:
+815 174 print("-".join(words(x)))
+823 175 elif k == 34:
+825 176 print({"text1": 5}[t])
+l 486 833
+835 178 print(k, type(e).__name__, e)
+l 834 837
+838 103 try:
+f 458 841 99 errors
+845 181 def passed(x: int) -> None:
+853 183 try:
+857 184 print(length(text(x)))
+l 854 867
+869 186 print("TypeError")
+l 868 871
+872 183 try:
+873 187 try:
+877 188 s: str = text(x)
+887 189 print(s.upper())
+l 874 890
+892 191 print("raised")
+l 891 894
+895 187 try:
+896 192 try:
+900 193 print(pick(x).upper())
+l 897 907
+909 195 print("raised")
+l 908 911
+912 192 try:
+f 846 913 181 passed
+916 198 def main() -> None:
+930 199 uses(1)
+933 200 uses(-1)
+935 201 errors(1)
+937 202 errors(-1)
+939 203 generic(1)
+941 204 passed(1)
+943 205 generic(-1)
+945 206 passed(-1)
+947 207 xs = [text(i) for i in range(-1, 2)]
+966 208 print(xs, [x for x in xs if x is not None])
+984 209 print(list(names(3)))
+1005 210 d: dict[str, str | Any] = {"a": text(1), "b": None}
+1010 211 for k, v in d.items():
+1019 212 print(k, v)
+1023 213 print(d["a"].upper(), d.get("b"))
+1031 214 ys: list[str | None] = [text(0), text(-1)]
+1038 215 print(ys)
+f 917 1040 198 main

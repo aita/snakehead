@@ -156,7 +156,7 @@ snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel = 
 
 // the names of class BZ2Compressor for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_BZ2Compressor_fields_[] = {
-    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return static_cast<BZ2Compressor*>(o)->_stream; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<BZ2Compressor*>(o)->_stream = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_stream", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<BZ2Compressor*>(o)->_stream; }),
 };
 inline const snakehead::dyn::Param snk_dyn_BZ2Compressor_params0_[] = {{"compresslevel", 1, true}};
 inline const snakehead::dyn::Param snk_dyn_BZ2Compressor_params1_[] = {{"data", 1, false}};
@@ -171,7 +171,7 @@ inline const bool snk_dyn_BZ2Compressor_registered_ = snakehead::dyn::register_c
 
 // the names of class BZ2Decompressor for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_BZ2Decompressor_fields_[] = {
-    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return static_cast<BZ2Decompressor*>(o)->_stream; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<BZ2Decompressor*>(o)->_stream = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_stream", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<BZ2Decompressor*>(o)->_stream; }),
     {"_input", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<BZ2Decompressor*>(o)->_input); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<BZ2Decompressor*>(o)->_input = snakehead::stored<snakehead::bytes>(o, snakehead::dyn::to_bytes(v)); }, true},
     {"eof", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<BZ2Decompressor*>(o)->eof); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<BZ2Decompressor*>(o)->eof = snakehead::dyn::to_bool(v); }, true},
     {"needs_input", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<BZ2Decompressor*>(o)->needs_input); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<BZ2Decompressor*>(o)->needs_input = snakehead::dyn::to_bool(v); }, true},

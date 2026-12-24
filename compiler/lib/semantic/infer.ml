@@ -4,7 +4,7 @@
    {}, set() or None, PEP 695 type parameters of functions called with several types) in the
    syntax tree, and the checker then checks the filled program as if they were written; it stays
    the judge. Written hints are fixed; an error names the slot and the hint that settles it.
-   Inference never writes Any.
+   Inference never writes Any, but in a dynamic module (Anys).
 
    The engine is the checker itself (Implicit): in an inference run an unannotated function is
    an implicit template, checked once per tuple of argument types from the roots. This module
@@ -275,6 +275,8 @@ let rec relocate (l : A.loc) (e : A.expr) : A.expr =
   { A.desc; loc = l }
 
 let ann_expr (l : A.loc) text = relocate l (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
+(* ... written into the tree of the module [u] *)
+let written (u : unit_in) (l : A.loc) text = Hashtbl.replace Types.inferred_anns (u.cname, l) (); ann_expr l text
 
 (* The names hints use, by the module they are imported from *)
 let hint_names = [ ("collections.abc", [ "Callable"; "Iterator"; "Generator" ]); ("typing", [ "Annotated" ]) ]
@@ -318,7 +320,7 @@ let needs_future (r : result) (u : unit_in) (body : A.stmt list) =
       | _ -> false) body in
   let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some (c.cname, s.sloc.end_line) | _ -> None) body in
   let fwd line t = List.exists (fun (n, last) -> line <= last && mentions t n) classes in
-  (not has) && List.exists (fun ff ->
+  (not has) && (Hashtbl.mem Anys.type_imports u.path || List.exists (fun ff ->
       ff.fu.py = u.py
       && match ff.forms with
       | f :: _ ->
@@ -326,7 +328,46 @@ let needs_future (r : result) (u : unit_in) (body : A.stmt list) =
         List.exists (fun ((l : A.loc), t) -> fwd l.line t) f.params
         || (match f.ret with Some t -> fwd at t | None -> false)
         || List.exists (fun (_, b) -> match b with Some t -> fwd at t | None -> false) f.tparams
-      | [] -> false) r.fns
+      | [] -> false) r.fns)
+
+(* Classes imported for their types alone (Anys.type_imports), as hints that are shown or written name them:
+   by their own names, where the module has no other use of those *)
+let own_type_names (u : unit_in) =
+  let taken = Hashtbl.create 16 in
+  List.iter (fun (n, _) -> Hashtbl.replace taken n ()) u.imports;
+  List.iter (W.names_in_stmt taken) u.ast.body;
+  List.iter (fun s -> Option.iter (fun n -> Hashtbl.replace taken n ()) (W.def_name s)) u.ast.body;
+  let wanted = Hashtbl.find_all Anys.type_imports u.path in
+  List.for_all (fun (_, c) -> not (Hashtbl.mem taken c) && List.length (List.filter (fun (_, x) -> x = c) wanted) = 1) wanted
+let with_own_names (r : result) =
+  let own = List.filter own_type_names r.units in
+  let text (u : unit_in) t = if List.memq u own || List.exists (fun (v : unit_in) -> v.path = u.path) own then Anys.own_names u.path t else t in
+  { r with
+    fns = List.map (fun ff ->
+        let t = text ff.fu in
+        { ff with forms = List.map (fun fm ->
+              { fm with params = List.map (fun (l, h) -> (l, t h)) fm.params; ret = Option.map t fm.ret;
+                        locals = List.map (fun (l, h) -> (l, t h)) fm.locals;
+                        tparams = List.map (fun (n, b) -> (n, Option.map t b)) fm.tparams }) ff.forms }) r.fns;
+    vars = List.map (fun v -> { v with vhint = text v.vu v.vhint }) r.vars }
+(* ... and the lines that import them, with the line they go after: the module's first imports, or the comment
+   at its top (the marker of dynamic code is among the first ten lines) *)
+let type_import_lines (u : unit_in) (body : A.stmt list) (source : string list) =
+  let rec imports line = function
+    | { A.s = A.Import _ | A.ImportFrom _ | A.Expr { desc = A.Constant (A.Str _); _ }; sloc } :: rest -> imports sloc.end_line rest
+    | _ -> line in
+  let rec comment n = function l :: rest when String.starts_with ~prefix:"#" l -> comment (n + 1) rest | _ -> n in
+  let line = match imports 0 body with 0 -> comment 0 source | n -> n in
+  let next_blank = match List.nth_opt source line with Some l -> String.trim l = "" | None -> true in
+  line,
+  match List.sort compare (Hashtbl.find_all Anys.type_imports u.path) with
+  | [] -> []
+  | wanted ->
+    let own = own_type_names u in
+    (if imported body "TYPE_CHECKING" then [] else [ "from typing import TYPE_CHECKING" ])
+    @ [ ""; "if TYPE_CHECKING:" ]
+    @ List.map (fun (m, c) -> Printf.sprintf "    from %s import %s%s" m c (if own then "" else " as " ^ Anys.type_name (m, c))) wanted
+    @ (if next_blank then [] else [ ""; "" ])
 
 (* The line after the module's docstring (0 without one), and the line after its docstring
    and __future__ imports: where the writers put the __future__ import and the
@@ -361,19 +402,19 @@ let apply (r : result) (u : unit_in) : A.module_ =
         match form_of s with
         | Some fm ->
           let arg (x : A.arg) = match List.assoc_opt x.aloc fm.params with
-            | Some t when x.annotation = None -> { x with annotation = Some (ann_expr x.aloc t) }
+            | Some t when x.annotation = None -> { x with annotation = Some (written u x.aloc t) }
             | _ -> x in
           let a = f.fargs in
           let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
                                kwonlyargs = List.map arg a.kwonlyargs } in
-          let returns = match (f.returns, fm.ret) with None, Some t -> Some (ann_expr s.sloc t) | r, _ -> r in
+          let returns = match (f.returns, fm.ret) with None, Some t -> Some (written u s.sloc t) | r, _ -> r in
           let tps = List.map (fun (n, b) -> { A.tname = n; tbound = Option.map (ann_expr s.sloc) b; tloc = s.sloc }) fm.tparams in
           blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body })
         | None -> blocks (A.FunctionDef { f with body = stmts f.body }))
       | A.ClassDef c -> blocks (A.ClassDef { c with cbody = stmts c.cbody })
       | A.Assign ([ t ], v) -> (
         match local_hint s.sloc with
-        | Some ty -> blocks (A.AnnAssign (t, ann_expr t.loc ty, Some v, (match t.desc with A.Name _ -> true | _ -> false)))
+        | Some ty -> blocks (A.AnnAssign (t, written u t.loc ty, Some v, (match t.desc with A.Name _ -> true | _ -> false)))
         | None -> Some s)
       | A.If (c, b, o) -> blocks (A.If (c, stmts b, stmts o))
       | A.While (c, b, o) -> blocks (A.While (c, stmts b, stmts o))
@@ -396,6 +437,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
 (* -- the type of a hint ------------------------------------------------------------------- *)
 
 exception Unwritable of string
+let writing : string list ref = ref []   (* the function values whose types are being written, by key *)
 
 (* The names of the type aliases of the last module body aliases_in read (type_alias reads the
    whole body, and hint is called many times per module). *)
@@ -425,6 +467,18 @@ let spelled_compound (t : ty) =
   | TList _ | TArray _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TDict _ | TSet _ | TFrozenSet _ | TUnion _ | TMaybe _ | TFunc _ -> true
   | TClass { origin = Some _; targs = _ :: _; _ } -> true
   | _ -> false
+
+(* The modules of the program, by their C++ names (run) *)
+let modules_of : (string, unit_in) Hashtbl.t = Hashtbl.create 8
+(* The name in [u] of a class that it does not import: in a marked module it is imported for the types alone *)
+let not_imported (u : unit_in) md name =
+  let marked = Hashtbl.mem Types.mixed_mods u.cname || Hashtbl.mem Types.marked_mods u.cname in
+  let top (m : unit_in) = List.exists (fun (s : A.stmt) -> match s.s with A.ClassDef d -> d.cname = name | _ -> false) m.ast.body in
+  match Hashtbl.find_opt modules_of md with
+  | Some (m : unit_in) when marked && not m.root && top m ->
+    Anys.ask_import u.path (m.py, name);
+    Anys.type_name (m.py, name)
+  | _ -> raise (Unwritable (Printf.sprintf "it names %s, which %s does not import (import it there, or write the hint)" name u.display))
 
 (* The hint text for [t] in module [u]: a class by the name the module knows it by, and a
    type with brackets by the name of the module's first alias that stands for exactly it
@@ -461,13 +515,16 @@ and hint_spelled (u : unit_in) (t : ty) : string =
     end else
       match List.find_opt (fun (_, (_, x)) -> x = c.cname) u.imports with
       | Some (n, _) -> n
-      | None ->
-        raise (Unwritable (Printf.sprintf "it names %s, which %s does not import (import it there, or write the hint)" c.cname u.display)) in
+      | None -> not_imported u c.cmod c.cname in
   match t with
   | TClass { cself = true; _ } when List.exists (fun (n, (_, x)) -> n = "Self" && x = "Self") u.imports -> "Self"
   | TClass ({ origin = Some _; targs = _ :: _ as targs; _ } as c) -> cls_name c ^ "[" ^ String.concat ", " (List.map h targs) ^ "]"
   | TClass c -> cls_name c
-  | TEnum en -> en.ename
+  | TEnum en when en.emod = u.cname -> en.ename
+  | TEnum en ->
+    (match List.find_opt (fun (_, (_, x)) -> x = en.ename) u.imports with
+     | Some (n, _) -> n
+     | None -> not_imported u en.emod en.ename)
   | TList t -> "list[" ^ h t ^ "]"
   | TArray t ->
     (* by the name the module has for array.array *)
@@ -492,9 +549,14 @@ and hint_spelled (u : unit_in) (t : ty) : string =
   | TFrozenSet t -> "frozenset[" ^ h t ^ "]"
   | TUnion ts -> String.concat " | " (List.map h ts)
   | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map h ps) ^ "], " ^ h r ^ "]"
+  | TAny when Hashtbl.mem Types.mixed_mods u.cname -> "Any"
   | TAny -> raise (Unwritable "it would be Any, which inference never writes")
   | TDictView (w, _, _) -> raise (Unwritable (Printf.sprintf "it would be %s, which typing has no name for (write list(...) for a list, or the hint)" (dview_name w)))
-  | TVar n when String.length n > 4 && String.sub n 0 4 = "?fn:" -> h (function_type (String.sub n 4 (String.length n - 4)))
+  | TVar n when String.length n > 4 && String.sub n 0 4 = "?fn:" ->
+    let key = String.sub n 4 (String.length n - 4) in
+    if List.mem key !writing then raise (Unwritable "it is a function that takes or gives itself");
+    writing := key :: !writing;
+    Fun.protect ~finally:(fun () -> writing := List.tl !writing) (fun () -> h (function_type key))
   | TVar n when String.length n > 0 && n.[0] = '?' -> raise (Unwritable "nothing decided it")
   | t -> ty_name t
 
@@ -873,12 +935,18 @@ let record_of (r : result) : Record.t =
           Option.map (fun tg -> (Record.slot_local ff.fu ff.qual tg, t)) (target_at ff.fdef.body l)) fm.locals
       | [] -> []) r.fns
 
+(* The warnings of a run, printed once the program is loaded: a module taken again with its names as Anys
+   starts them over (Front.load_program). *)
+let notes : string list ref = ref []
+
 (* Runs inference over [units] with [check] (the checker over the given trees, its state
    reset). The record [record] gives the hints inferred again. *)
 let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module_ list -> unit) (units : unit_in list) : result * unit_in list =
   let units = Record.strip record units in
   if not (has_gaps units) then (empty units, units)
   else begin
+    Hashtbl.reset modules_of;
+    List.iter (fun (u : unit_in) -> Hashtbl.replace modules_of u.cname u) units;
     Hashtbl.reset stub_classes;
     List.iter (fun (sp : Project.stubspec) ->
         if Sys.file_exists sp.output then
@@ -898,7 +966,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     let units = List.map (fun u -> { u with ast = apply pre u }) units in
     let fns = functions units in
     (* the runs *)
-    Implicit.reset_all ();
+    Implicit.reset_all ~keep:!Anys.trial ();
     let runs = ref 0 and t0 = Sys.time () in
     (* Each run checks the program, reusing (when [reuse]) the instances of the run before that
        read no record it wrote (Implicit, "instances reused across runs"). A run that reused
@@ -908,21 +976,32 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
       incr runs;
       Implicit.start_run ~reuse;
       Implicit.active := true;
-      let again () = !Implicit.reused > 0 in
-      match check (List.map (fun (u : unit_in) -> u.ast) units) with
+      let again () = !Implicit.reused > 0 && not !Anys.trial in
+      match (try check (List.map (fun (u : unit_in) -> u.ast) units)
+             with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
+      | () when !Implicit.settled_some -> Implicit.active := false; loop (n + 1) reuse
       | () ->
         Implicit.active := false;
         if again () then loop n false
         else (
           match !Implicit.swallowed with
+          (* with a dynamic module: Any, and what waited for it is looked at in another run *)
+          | Some _ when Hashtbl.length Types.mixed_mods > 0 && Implicit.unsettled () <> None ->
+            Implicit.set_partial (Option.get (Implicit.unsettled ())) "Any";
+            loop (n + 1) reuse
           | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, Implicit.reword msg))
           | None -> ())
-      | exception Implicit.Restart ->
+      | exception (Implicit.Restart | Implicit.Settled) ->
         Implicit.active := false;
         if n > 500 then failwith "type inference did not settle";
         loop (n + 1) reuse
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
-      | exception (Class_consts.Load_again as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
+      (* (no function of that name was under way: what checked it stopped before its end) *)
+      | exception Implicit.Pending k when not (again ()) ->
+        Implicit.active := false;
+        let name = match String.index_opt k '(' with Some i -> String.sub k 0 i | None -> k in
+        raise (Syntax.Diag.Error (A.no_loc, "cannot infer the result of " ^ Implicit.short name ^ ": add a hint"))
+      | exception ((Class_consts.Load_again | Anys.Widened) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then loop n false else raise e in
     loop 0 (Implicit.reuse_enabled ());
     (* SNAKEHEAD_INFER_STATS=1: how many runs the records took, and the instances they reused *)
@@ -938,6 +1017,11 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
                                && fi.istmt.sloc.line > fj.istmt.sloc.line && fi.istmt.sloc.end_line <= fj.istmt.sloc.end_line) fns
       else true in
     let uncalled = List.filter (fun fi -> unannotated fi && reached fi && not (Hashtbl.mem Implicit.called fi.ikey)) fns in
+    (* in a dynamic module something the compiler does not see may call it, with anything (not a function
+       of the module's top that nothing names: it is not compiled) *)
+    let named fi = fi.icls <> None || String.contains fi.ikey '@' || List.mem fi.idef.fname fi.iu.reachable in
+    List.iter (fun fi -> if Hashtbl.mem Types.mixed_mods fi.iu.cname && named fi then Anys.fail fi.iu.display fi.istmt.sloc "is never called") uncalled;
+    Anys.finish_run ();
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)
         let public n = List.mem n fi.iu.registered in
@@ -963,13 +1047,19 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
              error fi.iu fi.istmt.sloc "%s overrides a method called in a module checked before this one, which does not see it: its types cannot be inferred there yet, so it needs written hints"
                fi.iqual
          | _ -> ());
-        prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
-                         fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual)) uncalled;
+        (* (dynamic code runs without its types: nothing to tell) *)
+        if not (Hashtbl.mem Types.marked_mods fi.iu.cname || Hashtbl.mem Types.mixed_mods fi.iu.cname) then
+        notes := !notes @ [ Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
+                         fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual ]) uncalled;
     (* each function's hints *)
     let insts fkey = List.rev (List.filter (fun (i : Implicit.inst) -> i.fkey = fkey && i.done_) !Implicit.order) in
+    (* in a dynamic module, what has no one type is an Any in the next run: the others are looked at too *)
+    let settled (u : unit_in) f =
+      if not (Hashtbl.mem Types.mixed_mods u.cname) then f ()
+      else try f () with Syntax.Diag.Error (l, m) -> Anys.fail u.display l m; None in
     let fills = List.filter_map (fun fi ->
         if List.memq fi uncalled then None
-        else begin
+        else settled fi.iu begin fun () ->
           let ps = List.filter (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:fi.imethod fi.idef) in
           let slots = List.map (fun x -> SParam x) ps @ (if fi.idef.returns = None then [ SRet ] else []) in
           let is = insts fi.ikey in
@@ -1019,20 +1109,22 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
         else match List.find_opt (fun (m', l', t', _) -> m' = m && l' = l && t' = t) acc with
           | Some _ -> List.map (fun (m', l', t', tys) -> if m' = m && l' = l && t' = t then (m', l', t', ty :: tys) else (m', l', t', tys)) acc
           | None -> acc @ [ (m, l, t, [ ty ]) ]) [] (List.rev !Implicit.hints) in
-    let vars = List.map (fun (m, (l : A.loc), t, tys) ->
+    let vars = List.filter_map (fun (m, (l : A.loc), t, tys) ->
         let u = List.find (fun (u : unit_in) -> u.cname = m) units in
+        settled u @@ fun () ->
         let qual = match List.filter (fun fi -> fi.iu.cname = m && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) fns with
           | [] -> ""
           | cands -> (List.fold_left (fun a b -> if b.istmt.sloc.line > a.istmt.sloc.line then b else a) (List.hd cands) cands).iqual in
         match join_all (List.map resolve tys) with
         | Some ty -> (
-          try { vu = u; vloc = l; vtarget = t; vhint = hint u ty; vqual = qual }
+          try Some { vu = u; vloc = l; vtarget = t; vhint = hint u ty; vqual = qual }
           with Unwritable why -> error u l "cannot write the type of %s: %s; add a hint" t why)
         | None ->
           let seen = String.concat " and " (List.sort_uniq compare (List.map ty_name tys)) in
           if String.length t > 5 && String.sub t 0 5 = "self." then
             error u l "cannot infer one type for field %s: it gets %s (generic classes are not inferred yet); add a hint" t seen
           else error u l "cannot infer one type for %s: %s; add a hint" t seen) grouped in
+    Anys.finish_run ();
     ({ fns = fills; vars; units; dropped = List.map (fun fi -> fi.istmt.sloc) uncalled }, units)
   end
 
@@ -1145,6 +1237,8 @@ let annotated_source (r : result) (u : unit_in) =
   let abc = String.concat "" (List.filter_map (fun (s : A.stmt) -> match s.s with
       | A.ImportFrom (Some md, ns, _) -> Some ("from " ^ md ^ " import " ^ String.concat ", " (List.map (fun (a : A.alias) -> a.aname) ns) ^ "\n")
       | _ -> None) (missing_imports r u orig.body)) in
+  let at, types = type_import_lines u orig.body (String.split_on_char '\n' src) in
+  if types <> [] then insert starts.(at) (String.concat "" (List.map (fun l -> l ^ "\n") types));
   (* one insertion where both go on one line's place, the __future__ import first *)
   if doc = after then (if future ^ abc <> "" then insert starts.(doc) (future ^ abc))
   else begin

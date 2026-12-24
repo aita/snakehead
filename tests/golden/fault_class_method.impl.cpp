@@ -23,6 +23,8 @@ SNK_SMALL void Level::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     _n = 0;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snk_h_set_n(n);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
@@ -70,9 +72,10 @@ SNK_SMALL Level* Level::parse(snakehead::str s)
     SNK_FRAME(Level*);
     SNK_ENTER();
     // L26: return cls(int(s))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int tmp_1 = snakehead::parse_int(s);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     Level* snk_h_new_0_Level_1_1 = snk_h_new_0_Level_1(tmp_1);

@@ -384,10 +384,38 @@ Any box_copy(const list<T>& given)
         out.append(boxed(x));
     return box(out);
 }
-// A typed value boxed for dynamic code with what it holds: a list and a tuple are copies, their
-// items boxed the same way; a null list, tuple or dict is None
+// x as an item of a list[T]; false where it is of another type
+bool item_from(const Any& x, Int& out);
+bool item_from(const Any& x, double& out);
+bool item_from(const Any& x, bool& out);
+bool item_from(const Any& x, str& out);
+bool item_from(const Any& x, bytes& out);
+bool item_from(const Any& x, bytearray& out);
+template <class E>
+    requires (std::is_enum_v<E>)
+bool item_from(const Any& x, E& out) { return is_enum<E>(x) && (out = to_enum<E>(x, ""), true); }
+template <class T, class... Us>
+concept OneOf = (std::is_same_v<T, Us> || ...);
 template <class T>
-Any boxed(const T& x);
+concept ReadOfAny = std::is_pointer_v<T> || std::is_enum_v<T> || BoxedValue<T>
+    || OneOf<T, std::monostate, Int, double, bool, str, bytes, bytearray, list<Any>, tuple_of<Any>, dict<str, Any>>;
+template <ReadOfAny... Ts>
+bool item_from(const Any& x, std::variant<Ts...>& out)
+{
+    const Kind k = x.kind();   // (a bool as an int, an int as a float: to_union)
+    if (!((AnyTo<Ts>::fits(x) || (k == Kind::Bool && std::is_same_v<Ts, Int>) || (k == Kind::Int && std::is_same_v<Ts, double>)) || ...))
+        return false;
+    out = to_union<std::variant<Ts...>>(x, "");
+    return true;
+}
+template <BoxedValue C>
+bool item_from(const Any& x, C& out) { return any_is_object<C>(x) && (out = *boxed_value<C>(x.object()), true); }
+// A value of typed code that something else holds, as an Any: a list by reference, a tuple a copy, its
+// items boxed the same way; a null list, tuple or dict is None
+template <bool OrNone = false, class T>
+Any box_list(const list<T>& xs, const char* text);
+template <class T>
+struct HeldText;
 namespace boxing {
 template <class T>
 struct Boxed {
@@ -399,14 +427,11 @@ struct Boxed<list<T>> {
     {
         if (xs.object() == nullptr)
             return Any();
-        if constexpr (std::is_same_v<T, Any>)
+        if constexpr (std::is_same_v<T, Any>) {
             return box(xs);
-        else {
-            const list<T> now = xs.stable();
-            list<Any> out;
-            for (const T& x : now)
-                out.append(boxed(x));
-            return box(out);
+        } else {
+            static const std::string text = HeldText<list<T>>::of();
+            return box_list(xs, text.c_str());
         }
     }
 };
@@ -455,17 +480,269 @@ struct Boxed<std::variant<Ts...>> {
 }  // namespace boxing
 template <class T>
 Any boxed(const T& x) { return boxing::Boxed<T>::of(x); }
-// ... a typed list that a field holds
+// A list where a list[T] is an item: the same one where it is such a list held by an Any, else a new one
 template <class T>
-Any box_field_list(const list<T>& xs)
+bool item_from(const Any& x, list<T>& out);
+template <bool OrNone, class T>
+bool item_as(const Any& x, T& out)
+{
+    if constexpr (std::is_pointer_v<T>) {
+        if (OrNone && x.is_none()) {
+            out = nullptr;
+            return true;
+        }
+        if (!any_is_object<std::remove_pointer_t<T>>(x))
+            return false;
+        out = static_cast<T>(x.object());
+        return true;
+    } else {
+        return item_from(x, out);
+    }
+}
+template <class T>
+concept ItemOfAny = std::is_pointer_v<T> || requires(const Any& x, T& out) { item_from(x, out); };
+// A list of dynamic code where a list[T] is expected becomes a new list. What typed code does with it (Semantic.Given)
+// says what becomes of the one it was made of (docs/design/dynamic-speed.md, 4)
+enum class Given : std::uint8_t {
+    Keep,     // it holds the new one: a change of the old one is a TypeError from now on
+    Read,     // it only reads it: nothing
+    Hold,     // it reads it, and dynamic code may run meanwhile: as Keep, until give_back
+    Back,     // it changes it and does not keep it: as Hold, and give_back puts the items into the old one
+    Refuse,   // it changes it, and more: a TypeError here
+};
+template <class T>
+void lend_all(const Any& a, const T& typed, Given how);
+template <bool OrNone, class T>
+T given_item(const Any& x)
+{
+    T v{};
+    (void)item_as<OrNone>(x, v);
+    lend_all(x, v, Given::Keep);
+    return v;
+}
+template <bool OrNone, class T>
+struct ListOf {
+    static list<T> at(Object* of) { return list<T>::of_object(static_cast<ListObject<T>*>(of)); }
+    static std::size_t size(Object* of) { return static_cast<std::size_t>(at(of).size().value()); }
+    static bool read(Object* of, std::size_t i, Any& out)
+    {
+        const std::optional<T> v = at(of).at_now(i);
+        if (v)
+            out = boxed(*v);
+        return v.has_value();
+    }
+    static Any slice(Object* of, Bound lo, Bound hi, Int step)
+    {
+        list<Any> out;
+        for (const T& x : at(of).slice(lo, hi, step))
+            out.append(boxed(x));
+        return box(out);
+    }
+    static bool fits(const Any& x)
+    {
+        T v{};
+        return item_as<OrNone>(x, v);
+    }
+    static void set(Object* of, std::size_t i, const Any& x) { at(of).set(Int(static_cast<std::int64_t>(i)), given_item<OrNone, T>(x)); }
+    static void append(Object* of, const Any& x) { at(of).append(given_item<OrNone, T>(x)); }
+    static void erase(Object* of, Bound lo, Bound hi, Int step) { at(of).erase_slice(lo, hi, step); }
+    static void splice(Object* of, Bound lo, Bound hi, Int step, const list<Any>& xs)
+    {
+        list<T> now;
+        for (const Any& x : xs)
+            now.append(given_item<OrNone, T>(x));
+        at(of).set_slice(lo, hi, step, now);
+    }
+};
+template <bool OrNone, class T>
+constexpr ListKind kind_of_list()
+{
+    using L = ListOf<OrNone, T>;
+    if constexpr (ItemOfAny<T>)
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, &L::fits, &L::set, &L::append, &L::splice};
+    else
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, nullptr, nullptr, nullptr, nullptr};
+}
+template <bool OrNone, class T>
+inline constexpr ListKind list_kind = kind_of_list<OrNone, T>();
+// ... a typed list that typed code holds too: the list itself (OrNone: its items may be None), its
+// type as it is written
+template <bool OrNone, class T>
+Any box_list(const list<T>& xs, const char* text)
 {
     FieldList* out = make<FieldList>();
     out->of = stored_new(out, xs.object());
-    list<Any> items = list<Any>::of_object(out);
-    const list<T> now = xs.stable();
-    for (const T& x : now)
-        items.append(boxed(x));
+    out->kind = &list_kind<OrNone, T>;
+    out->text = text;
     return Any::of_object(&FieldList::descriptor, out);
+}
+// a type as a hint writes it, for a list in another one
+template <class T>
+struct HeldText {
+    static std::string of()
+    {
+        if constexpr (std::is_same_v<T, Int>) return "int";
+        else if constexpr (std::is_same_v<T, double>) return "float";
+        else if constexpr (std::is_same_v<T, bool>) return "bool";
+        else if constexpr (std::is_same_v<T, str>) return "str";
+        else if constexpr (std::is_same_v<T, bytes>) return "bytes";
+        else if constexpr (std::is_same_v<T, bytearray>) return "bytearray";
+        else if constexpr (std::is_pointer_v<T>) return type_short_name(&std::remove_pointer_t<T>::descriptor);
+        else if constexpr (std::is_same_v<T, std::monostate>) return "None";
+        else return "Any";
+    }
+};
+template <class... Ts>
+struct HeldText<std::variant<Ts...>> {
+    static std::string of()
+    {
+        std::string s;
+        ((s += (s.empty() ? "" : " | ") + HeldText<Ts>::of()), ...);
+        return s;
+    }
+};
+template <class T>
+struct HeldText<list<T>> {
+    static std::string of() { return "list[" + HeldText<T>::of() + "]"; }
+};
+template <class... Ts>
+struct HeldText<std::tuple<Ts...>> {
+    static std::string of()
+    {
+        std::string s;
+        ((s += (s.empty() ? "" : ", ") + HeldText<Ts>::of()), ...);
+        return "tuple[" + s + "]";
+    }
+};
+template <class A, class B>
+struct HeldText<std::pair<A, B>> : HeldText<std::tuple<A, B>> {};
+// ... and that list again where a list[T] is expected, or null
+template <class T>
+Object* typed_list(const Any& a)
+{
+    if (a.type() != &FieldList::descriptor)
+        return nullptr;
+    const auto* f = static_cast<FieldList*>(a.object());
+    return f->kind->type == &ListObject<T>::descriptor ? f->of : nullptr;
+}
+template <class T>
+bool item_from(const Any& x, list<T>& out)
+{
+    if constexpr (std::is_same_v<T, Any>) {
+        if (x.type() != &ListObject<Any>::descriptor)
+            return false;
+        out = unbox_list(x);
+        return true;
+    } else {
+        if (!any_is_list(x))
+            return false;
+        if (Object* const same = typed_list<T>(x); same != nullptr) {
+            out = list<T>::of_object(static_cast<ListObject<T>*>(same));
+            return true;
+        }
+        if constexpr (ItemOfAny<T>) {
+            list<T> made;
+            for (const Any& v : x.type() == &FieldList::descriptor ? field_list_items(x) : unbox_list(x)) {
+                T item{};
+                if (!item_as<false>(v, item))
+                    return false;
+                made.append(item);
+            }
+            out = made;
+            return true;
+        } else {
+            return false;
+        }
+    }
+}
+// `same`: whether each item is what it was in the old list (an int given for a float is not)
+void lend(const Any& a, const Object* typed, Given how, const char* type, bool same);
+// (of the list's object, for both engines: `plain` its header's type while it is not lent; whether it was `typed`'s)
+void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same);
+bool take_back(Object* list, const Object* typed, const GcType* plain, bool* changed);
+bool is_lent(const Object* list);
+// The end of the call that `typed` (a list by reference) was made for of the list a: as `lend` said
+void give_back(const Any& a, const Any& typed);
+template <class T>
+struct Lending {
+    static void of(const Any&, const T&, Given) {}
+};
+template <class T>
+void lend_all(const Any& a, const T& typed, Given how) { Lending<T>::of(a, typed, how); }
+list<Any> items_given(const Any& a);   // (a list's or a tuple's)
+template <class T>
+bool same_item(const Any& a, const T&)
+{
+    if constexpr (std::is_same_v<T, double>)
+        return a.type() == &float_type;
+    else if constexpr (std::is_same_v<T, Int>)
+        return a.type() == &int_type;
+    else
+        return true;
+}
+template <class T>
+    requires (!std::is_same_v<T, Any>)
+struct Lending<list<T>> {
+    static void of(const Any& a, const list<T>& typed, Given how)
+    {
+        if (typed.object() == nullptr || !any_is_list(a) || typed_list<T>(a) == typed.object())   // (None; the list itself)
+            return;
+        static const std::string text = HeldText<list<T>>::of();
+        const list<Any> items = items_given(a);
+        const std::int64_t n = std::min(items.size().value(), typed.size().value());
+        bool same = true;
+        if (how == Given::Back)
+            for (std::int64_t i = 0; i < n; i++)
+                same = same && same_item(items[Int(i)], typed[Int(i)]);
+        lend(a, typed.object(), how, text.c_str(), same);
+        for (std::int64_t i = 0; i < n; i++)
+            lend_all(items[Int(i)], T(typed[Int(i)]), how);
+    }
+};
+template <class T>
+    requires (!std::is_same_v<T, Any>)
+struct Lending<tuple_of<T>> {
+    static void of(const Any& a, const tuple_of<T>& typed, Given how)
+    {
+        if (typed.object() == nullptr || !is_any_tuple(a))
+            return;
+        const list<Any> items = items_given(a);
+        for (std::int64_t i = 0; i < items.size().value(); i++)
+            lend_all(items[Int(i)], T(typed[Int(i)]), how);
+    }
+};
+template <class... Ts>
+struct Lending<std::tuple<Ts...>> {
+    static void of(const Any& a, const std::tuple<Ts...>& typed, Given how)
+    {
+        const list<Any> items = items_given(a);
+        std::int64_t i = 0;
+        std::apply([&](const auto&... xs) { (lend_all(items[Int(i++)], xs, how), ...); }, typed);
+    }
+};
+template <class A, class B>
+struct Lending<std::pair<A, B>> {
+    static void of(const Any& a, const std::pair<A, B>& typed, Given how)
+    {
+        const list<Any> items = items_given(a);
+        lend_all(items[Int(0)], typed.first, how);
+        lend_all(items[Int(1)], typed.second, how);
+    }
+};
+template <class... Ts>
+struct Lending<std::variant<Ts...>> {
+    static void of(const Any& a, const std::variant<Ts...>& typed, Given how)
+    {
+        std::visit([&](const auto& x) { lend_all(a, x, how); }, typed);
+    }
+};
+// a converted by f, and lent
+template <Given How, class F>
+auto given(const Any& a, F&& f)
+{
+    const auto typed = f(a);
+    lend_all(a, typed, How);
+    return typed;
 }
 // ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
 template <class T, class F>
@@ -609,8 +886,10 @@ list<T> to_list_by(const Any& a, const char* type, F convert)
 {
     if (!any_is_list(a))
         expected(a, type);
+    if (Object* const same = typed_list<T>(a); same != nullptr)
+        return list<T>::of_object(static_cast<ListObject<T>*>(same));
     list<T> out;
-    for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
+    for (const Any& x : a.type() == &FieldList::descriptor ? field_list_items(a) : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
         out.append(convert(x));
     return out;
 }
@@ -649,7 +928,9 @@ struct Field {
     bool (*has)(Object* self) = nullptr;
     // of a property (`set` is property_set): its setter, or null
     void (*put)(Object* self, const Any& v) = nullptr;
+    Any* (*slot)(Object* self) = nullptr;   // a field that is an Any: where it is (get and set are then null)
 };
+constexpr Field any_field(const char* name, Any* (*slot)(Object* self)) { return {name, nullptr, nullptr, false, nullptr, nullptr, nullptr, slot}; }
 template <class T>
 Object* field_list(Object* self, snakehead::list<T>& f, Object* set, bool fill)
 {
@@ -672,6 +953,15 @@ struct Param {
     std::uint8_t kind;
     bool has_default;
 };
+
+// Whether every parameter is one an argument is passed to by position.
+constexpr bool plain_params(const Param* params, std::uint16_t n)
+{
+    for (std::uint16_t i = 0; i < n; i++)
+        if (params[i].kind > 1)
+            return false;
+    return true;
+}
 
 // A method: its parameters, and the function that converts the arguments bound to them (one an
 // omitted default left as missing()) and calls it. A null call: a method whose parameters or
@@ -751,6 +1041,9 @@ struct FuncInfo {
     const char* name;
     const Param* params;
     std::uint16_t nparams;
+    bool plain;   // plain_params: a call by position with every argument given needs no binding
+    SNAKEHEAD_INLINE constexpr FuncInfo(const char* name_, const Param* params_, std::uint16_t nparams_)
+        : name(name_), params(params_), nparams(nparams_), plain(plain_params(params_, nparams_)) {}
 };
 
 struct FuncObj : Object {
@@ -864,6 +1157,262 @@ Any from_iterator(Iterator<T>* it)
     GenAdapter<T>* g = make<GenAdapter<T>>(it);
     return Any::of_object(&GenAdapter<T>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(g)));
 }
+
+// -- the operations as compiled code calls them ------------------------------------------------
+//
+// One function for each common operation: its operands and its result pass in registers, and what
+// most operands are (two ints of the small range, two floats, a list and an int, an object of the
+// class the place saw last) is tested first, inline where the test is about as short as the call.
+// eval() does the rest. A function here that may run the program's code or allocate any amount
+// ends with a safe point of its own, its result in a root, so that the compiled code writes none
+// after it (compiler/lib/lower/shadow.ml, reach_of).
+
+#if SNAKEHEAD_BIGINT
+SNAKEHEAD_INLINE bool two_small(const Any& a, const Any& b)
+{
+    return a.type() == &int_type && b.type() == &int_type && ((a.int_value().word() | b.int_value().word()) & 1) == 0;
+}
+#else
+SNAKEHEAD_INLINE bool two_small(const Any& a, const Any& b) { return a.type() == &int_type && b.type() == &int_type; }
+#endif
+
+SNAKEHEAD_INLINE bool two_floats(const Any& a, const Any& b) { return a.type() == &float_type && b.type() == &float_type; }
+
+// a op b for the operation's number (Op::Add to Op::Xor, Op::IAdd to Op::IXor), a op b of a comparison
+Any arith(Op op, Any a, Any b);
+bool compares(Op op, Any a, Any b);
+bool truth_of(Any a);
+
+template <Op Slow = Op::Add>
+SNAKEHEAD_INLINE Any add(Any a, Any b)
+{
+    if (two_small(a, b)) [[likely]] {
+#if SNAKEHEAD_BIGINT
+        std::int64_t r;
+        if (snakehead::detail::small_add(a.int_value().word(), b.int_value().word(), r)) [[likely]]
+            return Any::of_int(Int::of_word(r));
+#else
+        return Any::of_int(a.int_value() + b.int_value());
+#endif
+    }
+    if (two_floats(a, b))
+        return Any::of_float(a.float_value() + b.float_value());
+    return arith(Slow, a, b);
+}
+template <Op Slow = Op::Sub>
+SNAKEHEAD_INLINE Any sub(Any a, Any b)
+{
+    if (two_small(a, b)) [[likely]] {
+#if SNAKEHEAD_BIGINT
+        std::int64_t r;
+        if (snakehead::detail::small_sub(a.int_value().word(), b.int_value().word(), r)) [[likely]]
+            return Any::of_int(Int::of_word(r));
+#else
+        return Any::of_int(a.int_value() - b.int_value());
+#endif
+    }
+    if (two_floats(a, b))
+        return Any::of_float(a.float_value() - b.float_value());
+    return arith(Slow, a, b);
+}
+SNAKEHEAD_INLINE Any iadd(Any a, Any b) { return add<Op::IAdd>(a, b); }
+SNAKEHEAD_INLINE Any isub(Any a, Any b) { return sub<Op::ISub>(a, b); }
+Any mul_other(Any a, Any b);
+SNAKEHEAD_INLINE Any mul(Any a, Any b)
+{
+    if (two_floats(a, b))
+        return Any::of_float(a.float_value() * b.float_value());
+    return mul_other(a, b);
+}
+Any truediv(Any a, Any b);
+Any floordiv(Any a, Any b);
+Any mod(Any a, Any b);
+Any bit_and(Any a, Any b);
+Any bit_or(Any a, Any b);
+Any bit_xor(Any a, Any b);
+Any lshift(Any a, Any b);
+Any rshift(Any a, Any b);
+
+#if SNAKEHEAD_BIGINT
+#define SNK_DYN_COMPARE(NAME, OP, SYMBOL)                                                                              \
+    SNAKEHEAD_INLINE bool NAME(Any a, Any b)                                                                           \
+    {                                                                                                                  \
+        if (two_small(a, b)) [[likely]]   /* (a small int's word keeps their order) */                                 \
+            return a.int_value().word() SYMBOL b.int_value().word();                                                   \
+        if (two_floats(a, b))                                                                                          \
+            return a.float_value() SYMBOL b.float_value();                                                             \
+        return compares(Op::OP, a, b);                                                                                 \
+    }
+#else
+#define SNK_DYN_COMPARE(NAME, OP, SYMBOL)                                                                              \
+    SNAKEHEAD_INLINE bool NAME(Any a, Any b)                                                                           \
+    {                                                                                                                  \
+        if (two_small(a, b)) [[likely]]                                                                                \
+            return a.int_value().value() SYMBOL b.int_value().value();                                                 \
+        if (two_floats(a, b))                                                                                          \
+            return a.float_value() SYMBOL b.float_value();                                                             \
+        return compares(Op::OP, a, b);                                                                                 \
+    }
+#endif
+SNK_DYN_COMPARE(eq, Eq, ==)
+SNK_DYN_COMPARE(ne, Ne, !=)
+SNK_DYN_COMPARE(lt, Lt, <)
+SNK_DYN_COMPARE(le, Le, <=)
+SNK_DYN_COMPARE(gt, Gt, >)
+SNK_DYN_COMPARE(ge, Ge, >=)
+#undef SNK_DYN_COMPARE
+
+SNAKEHEAD_INLINE bool truth(Any a)
+{
+    if (a.type() == &bool_type) [[likely]]
+        return a.bool_value();
+    return truth_of(a);
+}
+
+// A local of dynamic code before its first assignment: a value no script makes. bound: its read
+// where that may come first (an UnboundLocalError pending); free: the same in a closure.
+extern const Descriptor unbound_desc;
+SNAKEHEAD_INLINE Any unbound() { return Any::of_object(&unbound_desc, nullptr); }
+SNAKEHEAD_COLD void unbound_error(const char* name, bool free);
+SNAKEHEAD_INLINE Any bound(Any a, const char* name)
+{
+    if (a.type() == &unbound_desc) [[unlikely]]
+        return unbound_error(name, false), Any();
+    return a;
+}
+SNAKEHEAD_INLINE Any free(Any a, const char* name)
+{
+    if (a.type() == &unbound_desc) [[unlikely]]
+        return unbound_error(name, true), Any();
+    return a;
+}
+
+// a bound of range(), a start of enumerate(): the int a is, or its __index__'s
+Int index_value(Any a);
+
+// a name of the program's, its hash with it (made when the program is compiled)
+constexpr std::uint32_t name_hash(std::string_view s)
+{
+    std::uint32_t h = 2166136261u;
+    for (const char c : s)
+        h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
+    return h;
+}
+
+// How the objects of a class answer to an attribute's name, looked up once (dynamic.cpp, answer_of): made when
+// it is first asked for, never changed nor freed, so that any thread may read one.
+struct Answer {
+    const Descriptor* type;
+    std::uint32_t hash;
+    // Slot: a field that is an Any, at `offset`; Fixed: a field of a frozen class or a NamedTuple
+    enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod, Fixed } what;
+    bool plain;                 // a method that takes its arguments as they come
+    std::uint16_t nparams;
+    std::int32_t offset;
+    std::int32_t extras;        // where the object keeps the attributes set after __init__, or -1
+    const Field* field;         // ByCall, OfClass, Fixed
+    const Method* method;
+    Any (*call)(Object* self, const Any* args);
+    const char* name;
+    Answer* next;
+};
+extern const Answer no_answer;   // of a type that no value has
+
+// A place of the program that names an attribute, with the answer of the class it saw last.
+struct Site {
+    const char* name;
+    std::uint32_t size;
+    std::uint32_t hash;
+    mutable std::atomic<const Answer*> last{&no_answer};
+    template <std::size_t N>
+    constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
+};
+Any getattr_of(const Site& s, Any o);
+SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
+{
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (o.type() == a->type && a->what == Answer::Slot) [[likely]]
+        return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
+    return getattr_of(s, o);
+}
+void setattr(const Site& s, Any o, Any v);
+// o.name(args...), all of them by position
+Any callmethod(const Site& s, Any o, std::initializer_list<Any> args);
+// f(args...), all of them by position
+Any call(Any f, std::initializer_list<Any> args);
+
+Any neg_other(Any a);
+inline Any neg(Any a)
+{
+    if (a.type() == &float_type)
+        return Any::of_float(-a.float_value());
+    if (two_small(a, a))
+        return Any::of_int(Int(-a.int_value().value()));   // (its magnitude fits 63 bits)
+    return neg_other(a);
+}
+
+// int(a) and float(a)
+Int int_other(Any a);
+double float_other(Any a);
+inline Int whole_of(Any a)
+{
+    if (a.type() == &float_type) {
+        const double x = a.float_value();
+        if (x > -4e18 && x < 4e18) [[likely]]
+            return Int(static_cast<std::int64_t>(x));
+    }
+    else if (a.type() == &int_type)
+        return a.int_value();
+    return int_other(a);
+}
+inline double number_of(Any a) { return a.type() == &float_type ? a.float_value() : float_other(a); }
+
+// The place in a list of an index at or after its start: null where it is not a list, or not such an
+// index, or where another thread may change the list (its reads and stores are the list's own, SPEC.md 5.3 T7)
+// (null too for a store into a list that is lent to typed code)
+template <bool Store = false>
+inline Any* item_of(const Any& a, const Any& key)
+{
+    if (a.type() == &ListObject<Any>::descriptor && two_small(key, key)) [[likely]] {
+        if (snakehead::detail::shared_now(a.object_unchecked())) [[unlikely]]
+            return nullptr;
+        if constexpr (Store)
+            if (a.object_unchecked()->type != &ListObject<Any>::gc_type) [[unlikely]]
+                return nullptr;
+        auto& items = static_cast<ListObject<Any>*>(a.object_unchecked())->items;
+        const std::int64_t i = key.int_value().value();
+        if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
+            return &items.in_place(static_cast<std::size_t>(i));
+    }
+    return nullptr;
+}
+Any getitem_other(Any a, Any key);
+inline Any getitem(Any a, Any key)
+{
+    if (const Any* const p = item_of(a, key)) [[likely]]
+        return *p;
+    return getitem_other(a, key);
+}
+void setitem_other(Any a, Any key, Any v);
+inline void setitem(Any a, Any key, Any v)
+{
+    if (v.type() == &int_type || v.type() == &float_type) {   // (no object of the heap goes in but a big int)
+        if (Any* const p = item_of<true>(a, key); p != nullptr && (v.type() == &float_type || two_small(v, v))) [[likely]] {
+            *p = v;
+            return;
+        }
+    }
+    setitem_other(a, key, v);
+}
+Int len(Any a);
+// a, b = v: the n values of v, in a tuple or the list they are in (as_pair and item read them at once)
+Any unpacked(Any v, std::int64_t n);
+// min(a, b) and max(a, b)
+Any lesser(Any a, Any b);
+Any greater(Any a, Any b);
+
+// The other operations: eval(), and a safe point
+Any run(Op op, std::string_view name, std::initializer_list<Any> args);
 
 // The iterator eval(Op::Iter) gave, for a for loop
 Iterator<Any>* iterate(const Any& it);

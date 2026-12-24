@@ -16,74 +16,74 @@ file decorators_paramspec_state.impl.cpp decorators_paramspec_state.py
 69 18 return f(*args, **kwargs)
 f 61 70 125 wrapper
 73 129 @property
-78 132 return f"side {self.side}"
-f 74 79 129 label
-82 130 @once
-88 39 if last is None:
-90 40 last = f(*args, **kwargs)
-100 41 return last
-f 83 103 130 wrapper
-106 134 @twice_at_most
-108 136 self.side *= k
-109 137 return self.side
-113 134 @twice_at_most
-118 113 if left == 0:
-119 114 return -1
-121 115 left -= 1
-123 116 return f(s, k)
-f 114 124 134 wrapper
-127 141 @count
-133 143 return 6 * super().area()
-f 128 136 141 area
-139 141 @count
-144 16 n += 1
-146 17 print(f.__name__, "call", n)
-149 18 return f(*args, **kwargs)
-f 140 152 141 wrapper
-159 74 @count
-161 76 return x + y + n
-169 74 @count
-174 16 n += 1
-176 17 print(f.__name__, "call", n)
-177 18 return f(*args, **kwargs)
-f 170 178 74 wrapper
-185 79 @register
-192 82 return s.upper()
-f 186 193 79 shout
-196 80 @count
-201 16 n += 1
-205 17 print(f.__name__, "call", n)
-209 18 return f(*args, **kwargs)
-f 197 212 80 wrapper
-219 79 @register
-226 29 return f(*args, **kwargs)
-f 220 231 79 wrapper
-238 85 @once
-243 87 print("computing", k)
-244 88 return k * k
-f 239 245 85 compute
-252 85 @once
-257 39 if last is None:
-259 40 last = f(*args, **kwargs)
-265 41 return last
-f 253 268 85 wrapper
-275 91 @history(2)
-277 93 return x / 2
-284 57 def note(r: R) -> int:
-286 59 room -= 1
-288 60 results.append(r)
-289 61 return room
-295 91 @history(2)
-300 57 def note(r: R) -> int:
-301 63 r = f(*args, **kwargs)
-304 64 left = note(r)
-308 65 print(first, results[-limit:], left)
-313 66 first = label
-314 67 return r
-f 296 315 91 wrapper
-322 96 @history(limit=1, label="names")
+80 132 return f"side {self.side}"
+f 74 81 129 label
+84 130 @once
+91 39 if last is None:
+93 40 last = f(*args, **kwargs)
+103 41 return last
+f 85 106 130 wrapper
+109 134 @twice_at_most
+111 136 self.side *= k
+112 137 return self.side
+116 134 @twice_at_most
+121 113 if left == 0:
+122 114 return -1
+124 115 left -= 1
+126 116 return f(s, k)
+f 117 127 134 wrapper
+130 141 @count
+136 143 return 6 * super().area()
+f 131 139 141 area
+142 141 @count
+147 16 n += 1
+149 17 print(f.__name__, "call", n)
+152 18 return f(*args, **kwargs)
+f 143 155 141 wrapper
+162 74 @count
+164 76 return x + y + n
+172 74 @count
+177 16 n += 1
+179 17 print(f.__name__, "call", n)
+180 18 return f(*args, **kwargs)
+f 173 181 74 wrapper
+188 79 @register
+195 82 return s.upper()
+f 189 196 79 shout
+199 80 @count
+204 16 n += 1
+208 17 print(f.__name__, "call", n)
+212 18 return f(*args, **kwargs)
+f 200 215 80 wrapper
+222 79 @register
+229 29 return f(*args, **kwargs)
+f 223 234 79 wrapper
+241 85 @once
+246 87 print("computing", k)
+247 88 return k * k
+f 242 248 85 compute
+255 85 @once
+260 39 if last is None:
+262 40 last = f(*args, **kwargs)
+268 41 return last
+f 256 271 85 wrapper
+278 91 @history(2)
+280 93 return x / 2
+287 57 def note(r: R) -> int:
+289 59 room -= 1
+291 60 results.append(r)
+292 61 return room
+298 91 @history(2)
+303 57 def note(r: R) -> int:
+304 63 r = f(*args, **kwargs)
+307 64 left = note(r)
+311 65 print(first, results[-limit:], left)
+316 66 first = label
+317 67 return r
+f 299 318 91 wrapper
+325 96 @history(limit=1, label="names")
 328 99 return first * results
-f 323 329 96 name
+f 326 329 96 name
 332 97 @count
 337 16 n += 1
 342 17 print(f.__name__, "call", n)

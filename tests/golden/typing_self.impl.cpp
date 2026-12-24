@@ -265,25 +265,26 @@ snakehead::Int Tree::total()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     snakehead::Int n = value;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     if (left != nullptr) {
         // L129: n += self.left.total()
         SNK_REQUIRE(snakehead::not_none_attr_ok(left, "total"), 129);
         snakehead::Int total_1 = snakehead::not_none(left)->total();
-        snakehead::shadow::root<1>(snk_roots_, total_1);
+        snakehead::shadow::root<2>(snk_roots_, total_1);
         SNK_CHECK(129);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<0>(snk_roots_, n += total_1);
+        snakehead::shadow::root<1>(snk_roots_, n += total_1);
     }
     if (right != nullptr) {
         // L131: n += self.right.total()
         SNK_REQUIRE(snakehead::not_none_attr_ok(right, "total"), 131);
         snakehead::Int total_2 = snakehead::not_none(right)->total();
-        snakehead::shadow::root<2>(snk_roots_, total_2);
+        snakehead::shadow::root<3>(snk_roots_, total_2);
         SNK_CHECK(131);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<0>(snk_roots_, n += total_2);
+        snakehead::shadow::root<1>(snk_roots_, n += total_2);
     }
     return n;
 }
@@ -294,6 +295,8 @@ SNK_SMALL Tree* Tree::copy()
     static constexpr snakehead::Function fn_{"copy", "typing_self.py", 134};
     SNK_FRAME(Tree*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snk_h_new_0_Tree_3(value, left, right);
 }
 
@@ -571,9 +574,10 @@ Shape* Shape::make(snakehead::str name)
     static constexpr snakehead::Function fn_{"make", "typing_self.py", 24};
     SNK_FRAME(Shape*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Shape*);
+    SNK_ROOTS(depth_.context(), decltype(this), Shape*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Shape* made = snk_h_new_0_Shape_1(name);
-    snakehead::shadow::root<0>(snk_roots_, made);
+    snakehead::shadow::root<1>(snk_roots_, made);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     made->scale = 0.5;

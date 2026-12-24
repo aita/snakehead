@@ -94,8 +94,9 @@ bool Key::eq_(Key* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     if (::snk::dict_key_changes_table::BOX->armed) {
         ::snk::dict_key_changes_table::BOX->armed = false;
         for (std::int64_t i = 0; i < 200; ) {

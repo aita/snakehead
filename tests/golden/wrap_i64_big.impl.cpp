@@ -47,14 +47,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "wrap_i64_big.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 5,
-                                                            std::int64_t{9223372036854775807}};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        auto snk_held_1 = snakehead::list<snakehead::Int>{0, 5, std::int64_t{9223372036854775807}};
         for (snakehead::Int k_item_1 : snk_held_1) {
-            snakehead::shadow::root<1>(snk_roots_, k_item_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(snk_held_1, k_item_1);
             ::snk::wrap_i64_big::k = k_item_1;
             SNK_SAFEPOINT(10);
             ::snk::wrap_i64_big::snk_h_set_k = true;

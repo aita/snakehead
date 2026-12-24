@@ -100,7 +100,7 @@ snakehead::Int churn(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
             snakehead::list<snakehead::str> xs{snakehead::to_str(i_big_1),
@@ -223,7 +223,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     for (; number_value_range_1.next(number_value); ) {
         snakehead::shadow::root<8>(snk_roots_, number_value);
-        snakehead::shadow::root<9>(snk_roots_, number_value_range_1);
+        snakehead::shadow::root_moved<9>(snk_roots_, number_value_range_1);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(40);
         snakehead::store_global(::snk::threads_top_targets::number,

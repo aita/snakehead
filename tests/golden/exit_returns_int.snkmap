@@ -21,48 +21,48 @@ file exit_returns_int.impl.cpp exit_returns_int.py
 f 79 88 28 __init__
 91 31 def __enter__(self) -> None:
 94 34 def __exit__(self, t: object, v: BaseException | None, tb: object) -> list[str]:
-100 35 if v is not None and self.seen:
-101 36 self.seen.append(str(v))
-104 37 return self.seen
-f 95 105 34 __exit__
-120 40 def tries(t: Tries) -> int:
-127 41 n = -1
-133 42 with t as k:
-136 43 n = k
-138 44 n = int("a")
-143 45 return 5
-l 133 145
-148 42 with t as k:
-151 46 return n
-f 121 152 40 tries
-155 49 def text(s: str) -> str:
-164 50 with Text(s):
-171 51 raise KeyError(s)
-l 168 172
-174 50 with Text(s):
-175 52 return "after " + s
-f 156 176 49 text
-179 55 t = Tries(3)
-187 56 for _ in range(4):
-195 57 try:
-199 58 print(tries(t))
-l 196 202
-204 60 print("out", e)
-l 203 205
-206 57 try:
-210 61 print(text("x"))
-218 62 try:
-221 63 text("")
-l 219 223
-225 65 print("out", e)
-l 224 227
-228 62 try:
-230 66 items = Items()
-237 67 items.seen.append("first")
-238 68 with items:
-244 69 raise OSError("second")
-l 241 246
-248 68 with items:
-249 70 print(items.seen)
-f 180 251 1 <module>
-254 55 t = Tries(3)
+102 35 if v is not None and self.seen:
+103 36 self.seen.append(str(v))
+106 37 return self.seen
+f 95 107 34 __exit__
+122 40 def tries(t: Tries) -> int:
+129 41 n = -1
+135 42 with t as k:
+138 43 n = k
+140 44 n = int("a")
+145 45 return 5
+l 135 147
+150 42 with t as k:
+153 46 return n
+f 123 154 40 tries
+157 49 def text(s: str) -> str:
+166 50 with Text(s):
+173 51 raise KeyError(s)
+l 170 174
+176 50 with Text(s):
+177 52 return "after " + s
+f 158 178 49 text
+181 55 t = Tries(3)
+189 56 for _ in range(4):
+197 57 try:
+201 58 print(tries(t))
+l 198 204
+206 60 print("out", e)
+l 205 207
+208 57 try:
+212 61 print(text("x"))
+220 62 try:
+223 63 text("")
+l 221 225
+227 65 print("out", e)
+l 226 229
+230 62 try:
+232 66 items = Items()
+239 67 items.seen.append("first")
+240 68 with items:
+246 69 raise OSError("second")
+l 243 248
+250 68 with items:
+251 70 print(items.seen)
+f 182 253 1 <module>
+256 55 t = Tries(3)

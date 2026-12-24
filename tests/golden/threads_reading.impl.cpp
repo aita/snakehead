@@ -54,11 +54,12 @@ void Pieces::run()
     snakehead::bytes piece;
     // L26: while piece := self.file.read(10):
     //          self.pieces.append(piece)
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, piece);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, piece);
     while (true) {
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<0>(snk_roots_,
+        snakehead::shadow::root<1>(snk_roots_,
                                    piece = snakehead::load(file)->read(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 10}));
         SNK_CHECK(26);
         if (!(snakehead::len(piece) != 0))
@@ -109,7 +110,8 @@ void Appends::run()
     static constexpr snakehead::Function fn_{"run", "threads_reading.py", 38};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::io::BufferedRandom*, snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(this), ::snk::io::BufferedRandom*, snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
     for (std::int64_t _ = 0; _ < 1000; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
@@ -118,13 +120,13 @@ void Appends::run()
             snakehead::shadow::safe_point();
             // L40: self.file.write(bytes([self.who]) * 9)
             ::snk::io::BufferedRandom* self_1 = snakehead::load(file);
-            snakehead::shadow::root<0>(snk_roots_, self_1);
+            snakehead::shadow::root<1>(snk_roots_, self_1);
             snakehead::bytes tmp_1 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{snakehead::load(who)});
-            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
             SNK_CHECK(40);
             self_1->write(tmp_1 * 9);
-            snakehead::shadow::unroot<0>(snk_roots_);
             snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(40);
         }
     }
@@ -413,7 +415,7 @@ void main()
             snakehead::shadow::root<21>(snk_roots_, snk_h_v_i_66_71_big_1);
             for (; snk_h_v_i_66_71_range_1.next(snk_h_v_i_66_71_big_1); ) {
                 snakehead::shadow::root<21>(snk_roots_, snk_h_v_i_66_71_big_1);
-                snakehead::shadow::root<20>(snk_roots_, snk_h_v_i_66_71_range_1);
+                snakehead::shadow::root_moved<20>(snk_roots_, snk_h_v_i_66_71_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(66);
                 // L66: data[i : i + 10].decode() for i in range(0, len(data), 10)))
@@ -758,7 +760,7 @@ void snk_h_top()
             snakehead::shadow::root<5>(snk_roots_, i_value_big_1);
             for (; i_value_range_1.next(i_value_big_1); ) {
                 snakehead::shadow::root<5>(snk_roots_, i_value_big_1);
-                snakehead::shadow::root<4>(snk_roots_, i_value_range_1);
+                snakehead::shadow::root_moved<4>(snk_roots_, i_value_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(15);
                 snakehead::store_global(::snk::threads_reading::i,

@@ -70,7 +70,7 @@ def text(file: io.TextIOWrapper) -> list[list[str]]:
 
 def main() -> None:
     fd, path = tempfile.mkstemp()
-    with open(fd, "w", encoding="utf-8") as w:
+    with open(fd, "w", encoding="utf-8", newline="\n") as w:
         for i in range(LINES):
             w.write(f"{i} {'é' * (i % 70)}\n")
     for size in [50, 8192]:

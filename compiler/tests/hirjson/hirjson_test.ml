@@ -158,7 +158,7 @@ let bkinds = all "bkind"
     ([ Print (true, false); Print (false, true); Len; ParseInt; ParseIntBase; FloatToInt; Abs; RandomRandom; RandomSeed; ThirdPartyNotices;
        Append; DictView "keys"; Contains true; DictLit; DictMerge; SetLit; DictSet; DelItem; Sorted; StrOf; ReprOf; Ord; Chr; ParseFloat;
        StrSlice; EnumName; EnumValue; EnumOf enum; EnumNamed enum; EnumAll enum; Runtime; AssertFail; GenOp "next"; Round;
-       RoundDigits TFloat; DivMod TInt; PowMod; Hash TStr; IterOp "zip"; FrozenSetOf; RangeLast; Dyn "getattr:x"; DynTo TInt; AnyBox;
+       RoundDigits TFloat; DivMod TInt; PowMod; Hash TStr; IterOp "zip"; FrozenSetOf; RangeLast; Dyn "getattr:x"; DynTo (TInt, LKeep); AnyBox;
        AnyIs TStr; AnyGet TBool; Narrow (TClass cls); JobSubmit; JobOp "done"; ExecutorNew; ClassObject cls; Reflect ("get", Some TInt); Reflect ("fields", None) ]
      @ List.concat_map (fun f -> [ StoreFixed f; WrapFixed f ]) fixed)
 

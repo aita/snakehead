@@ -101,6 +101,7 @@ note and the sections above disagree about what is built, the sections above are
 | `snakehead.log`: a log library, and `logging` over it (its first step built) | [docs/design/log.md](docs/design/log.md) |
 | The host API: containers, operators, parameters (built, 0.3) | [docs/design/host-api.md](docs/design/host-api.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
+| Dynamic code: types where the program gives them (the operations built; the types decided) | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | The runtime's core in mini-C++: its first parts (big integers, Unicode, str and bytes, the texts of numbers, hash()), conventions and measurements | [docs/design/c-core.md](docs/design/c-core.md) |
 | The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |

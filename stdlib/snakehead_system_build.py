@@ -1379,7 +1379,7 @@ static int64_t sys_pread(int64_t fd, int64_t n, int64_t offset)
     int64_t r;
     if (n > INT_MAX)
         n = INT_MAX;
-    if (n < 0)
+    if (n < 0 || offset < 0)   /* (WebAssembly's reads at 0) */
         return -sys_code(EINVAL);
     if (sys_room((size_t)n) == NULL)
         return -sys_code(ENOMEM);
@@ -1394,7 +1394,10 @@ static int64_t sys_pwrite(int64_t fd, const char *data, int64_t n, int64_t offse
     (void)fd; (void)data; (void)n; (void)offset;
     return -sys_code(EINVAL);
 #else
-    int64_t r = (int64_t)pwrite((int)fd, data, (size_t)(n > INT_MAX ? INT_MAX : n), (off_t)offset);
+    int64_t r;
+    if (offset < 0)
+        return -sys_code(EINVAL);
+    r = (int64_t)pwrite((int)fd, data, (size_t)(n > INT_MAX ? INT_MAX : n), (off_t)offset);
     return r < 0 ? sys_error() : r;
 #endif
 }

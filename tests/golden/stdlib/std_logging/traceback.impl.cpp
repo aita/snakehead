@@ -103,6 +103,8 @@ SNK_SMALL bool FrameSummary::eq_(FrameSummary* other)
 SNK_SMALL snakehead::str FrameSummary::repr_()
 {
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("<FrameSummary file ", filename, ", line ",
                              ::snk::traceback::union_text_(lineno), " in ", name, ">");
 }
@@ -329,7 +331,7 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
     snakehead::shadow::root<0>(snk_roots_, exc);
     snakehead::shadow::root<1>(snk_roots_, text);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::list<snakehead::str> notes;
+    snakehead::list<snakehead::str> notes = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<3>(snk_roots_, notes);
     snakehead::try_(
         [&] {

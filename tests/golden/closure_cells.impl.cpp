@@ -200,8 +200,6 @@ std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make
 
 snakehead::str add_closure_2::operator()(snakehead::str s)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     if (snakehead::len(text->value) != 0) {
         text->value = snakehead::stored<snakehead::str>(text, text->value + "," + s);
     } else {
@@ -472,9 +470,7 @@ void add_seen_closure_8::operator()()
     static constexpr snakehead::Function fn_{"add_seen", "closure_cells.py", 154};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     for (snakehead::Int k : seen) {
-        snakehead::shadow::root<0>(snk_roots_, k);
         SNK_SAFEPOINT(156);
         total->value += k;
         snakehead::shadow::safe_point_big(total->value);

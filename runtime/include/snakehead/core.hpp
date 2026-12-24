@@ -207,6 +207,8 @@ namespace detail {
 // extension pointer is null: an engine type no binding exposes), or whose descriptor names
 // another type: stops the program (debug builds check it in descriptor_of).
 [[noreturn]] SNAKEHEAD_COLD void unseen_type(const snakehead::gc::Type* t);
+// The id of the type that a list of dynamic code has while typed code holds a copy of it (dynamic.hpp, lend)
+inline constexpr std::uint64_t lent_type = 0x6c656e74;
 }  // namespace detail
 
 // The descriptor of an object: behind its type's extension pointer. Every RTTI read of an
@@ -217,7 +219,7 @@ SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o)
     const snakehead::gc::Type* t = o->type;
     const auto* d = static_cast<const Descriptor*>(t->extension);
 #if defined(SNAKEHEAD_DEBUG)
-    if (d == nullptr || d->type != t) [[unlikely]]
+    if (d == nullptr || (d->type != t && t->id != detail::lent_type)) [[unlikely]]
         detail::unseen_type(t);
 #endif
     return d;
@@ -2527,15 +2529,21 @@ bool param_eq(const T& a, const T& b)
 {
     if constexpr (std::is_pointer_v<T>) {
         using C = std::remove_pointer_t<T>;
-        const auto eq = [](auto* x, auto* y) { return x->eq_(y); };
-        if constexpr (!requires { a->eq_(b); })
+        // (an `other: Any` takes the operand boxed)
+        const auto eq = [](auto* x, auto* y) {
+            if constexpr (requires { x->eq_(y); })
+                return x->eq_(y);
+            else
+                return x->eq_(box(y));
+        };
+        if constexpr (!requires { a->eq_(b); } && !requires { a->eq_(box(b)); })
             return a == b;
         else if constexpr (requires { C::snk_eq_declines_; })
             return asked<false>(a, b, eq);
         else if constexpr (requires { C::snk_reflects_eq_; })
             return reflected(a, b, eq);
         else
-            return a->eq_(b);
+            return eq(a, b);
     } else if constexpr (requires { a.eq_(b); })
         return a.eq_(b);
     else
@@ -2547,6 +2555,8 @@ bool param_ne(const T& a, const T& b)
     if constexpr (std::is_pointer_v<T>) {
         if constexpr (requires { a->ne_(b); })
             return reflected(a, b, [](auto* x, auto* y) { return x->ne_(y); });
+        else if constexpr (requires { a->ne_(box(b)); })
+            return reflected(a, b, [](auto* x, auto* y) { return x->ne_(box(y)); });
         else
             return !param_eq<T>(a, b);
     } else if constexpr (requires { a.eq_(b); })

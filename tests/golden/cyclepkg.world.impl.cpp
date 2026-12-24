@@ -59,10 +59,12 @@ snakehead::str World::names()
     SNK_ENTER();
     // L19: return ", ".join(u.name for u in self.units)
     snakehead::list<snakehead::str> snk_h_comp_19_24;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, ::snk::cyclepkg::units::Unit*);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_19_24);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>,
+              ::snk::cyclepkg::units::Unit*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_19_24);
     for (::snk::cyclepkg::units::Unit* snk_h_v_u_19_24 : units) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_u_19_24);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_u_19_24);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
         snk_h_comp_19_24.append(snk_h_v_u_19_24->name);

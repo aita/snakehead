@@ -61,17 +61,18 @@ void BZ2Compressor::init_(snakehead::Int compresslevel)
 SNK_SMALL snakehead::bytes BZ2Compressor::compress(snakehead::bytes data)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, data);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
     snakehead::Any reply = snakehead::bz2::compress(_stream, data, false);
-    snakehead::shadow::root<1>(snk_roots_, reply);
-    snakehead::shadow::root<0>(snk_roots_, data);
+    snakehead::shadow::root<2>(snk_roots_, reply);
+    snakehead::shadow::root<1>(snk_roots_, data);
     SNK_CHECK(101);
     ::snk::_bz2::_check(reply);
     SNK_CHECK(102);
     // L103: return _data(reply)
     snakehead::bytes tmp_1 = snakehead::bz2::data(reply);
-    snakehead::shadow::root<1>(snk_roots_, reply);
+    snakehead::shadow::root<2>(snk_roots_, reply);
     SNK_CHECK(103);
     return tmp_1;
 }
@@ -85,15 +86,16 @@ SNK_SMALL snakehead::bytes BZ2Compressor::compress(snakehead::bytes data)
 SNK_SMALL snakehead::bytes BZ2Compressor::flush()
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Any);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any reply = snakehead::bz2::compress(_stream, snakehead::bytes_literal<"">(), true);
-    snakehead::shadow::root<0>(snk_roots_, reply);
+    snakehead::shadow::root<1>(snk_roots_, reply);
     SNK_CHECK(112);
     ::snk::_bz2::_check(reply);
     SNK_CHECK(113);
     // L114: return _data(reply)
     snakehead::bytes tmp_1 = snakehead::bz2::data(reply);
-    snakehead::shadow::root<0>(snk_roots_, reply);
+    snakehead::shadow::root<1>(snk_roots_, reply);
     SNK_CHECK(114);
     return tmp_1;
 }

@@ -14,7 +14,7 @@ import snakehead;
 export namespace snk::new_types_dynamic {
 
 // L7: def f(u):
-SNK_SMALL snakehead::Any f(snakehead::Any u);
+SNK_SMALL snakehead::Int f(snakehead::Int u);
 
 // L11: def g(u: UserId) -> UserId:
 snakehead::Int g(snakehead::Int u);

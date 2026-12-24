@@ -6,6 +6,7 @@
 module;
 
 #include <string_view>
+#include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -67,7 +68,7 @@ struct Raises : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L66: class Grow:
+// L74: class Grow:
 struct Grow : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -75,10 +76,10 @@ struct Grow : snakehead::Object {
     snakehead::Any grow{};
     snakehead::Any dyn_attrs_{};
 
-    // L67: def __init__(self, b, grow):
+    // L75: def __init__(self, b, grow):
     SNK_SMALL void init_(snakehead::Any b, snakehead::Any grow);
 
-    // L71: def __index__(self):
+    // L79: def __index__(self):
     SNK_SMALL snakehead::Int snk_u_ZuZuindex_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -88,20 +89,17 @@ struct Grow : snakehead::Object {
 void t(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a, snakehead::dict<snakehead::str,
        snakehead::Any> _dyn_k);
 
-// L47: lambda c, v:
-struct lambda_closure_0 {
-    snakehead::Any operator()(snakehead::Any c, snakehead::Any v);
+// L38: def native(c, v):
+// 1 where an int of a native size takes v: the size and the range are the machine's
+snakehead::Any native(snakehead::Any c, snakehead::Any v);
 
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L38: def main():
+// L46: def main():
 void main();
 
-// L79: def resized():
+// L87: def resized():
 void resized();
 
-// L94: def made_again():
+// L102: def made_again():
 void made_again();
 
 // std_struct_objects.py's top, which the initialisation runs.
@@ -115,7 +113,7 @@ void snk_h_start();
 
 // the names of class I for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_I_fields_[] = {
-    {"v", [](snakehead::Object* o) -> snakehead::Any { return static_cast<I*>(o)->v; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<I*>(o)->v = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("v", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<I*>(o)->v; }),
 };
 inline const snakehead::dyn::Param snk_dyn_I_params0_[] = {{"v", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_I_methods_[] = {
@@ -149,8 +147,8 @@ inline const bool snk_dyn_Raises_registered_ = snakehead::dyn::register_class(&s
 
 // the names of class Grow for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Grow_fields_[] = {
-    {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Grow*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Grow*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
-    {"grow", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Grow*>(o)->grow; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Grow*>(o)->grow = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("b", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Grow*>(o)->b; }),
+    snakehead::dyn::any_field("grow", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Grow*>(o)->grow; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Grow_params0_[] = {{"b", 0, false}, {"grow", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Grow_methods_[] = {

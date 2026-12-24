@@ -782,6 +782,7 @@ struct _genexpr_435_20_gen final : snakehead::Generator<snakehead::Any, snakehea
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
+    static inline constinit const snakehead::dyn::Site site_formatmonthname_1{"formatmonthname"};
     snakehead::Any _gen_iter;
     snakehead::fn<snakehead::Any()> _gen_read_colwidth;
     snakehead::Any _gen_self;
@@ -1042,7 +1043,7 @@ inline const bool snk_dyn_IllegalWeekdayError_registered_ = snakehead::dyn::regi
 
 // the names of class _Names for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Names_p_fields_[] = {
-    {"_names", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Names_*>(o)->_names; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Names_*>(o)->_names = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_names", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Names_*>(o)->_names; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Names_p_params0_[] = {{"names", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Names_p_params1_[] = {{"i", 0, false}};

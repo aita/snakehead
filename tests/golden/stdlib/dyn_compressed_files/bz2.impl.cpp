@@ -38,6 +38,8 @@ SNK_SMALL void Bz2Decoder_::init_()
 {
     SNK_LIB_FRAME(void);
     // L31: self._stream = BZ2Decompressor()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::_bz2::BZ2Decompressor* bz2decompressor_1 = snakehead::init_rooted(snakehead::make<::snk::_bz2::BZ2Decompressor>());
     SNK_CHECK(31);
     _stream = bz2decompressor_1;
@@ -48,6 +50,8 @@ SNK_SMALL snakehead::bytes Bz2Decoder_::decompress(snakehead::bytes data, snakeh
 {
     SNK_LIB_FRAME(snakehead::bytes);
     // L34: return self._stream.decompress(data, max_length)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes decompress_1 = _stream->decompress(data, max_length);
     SNK_CHECK(34);
     return decompress_1;
@@ -87,22 +91,23 @@ std::variant<snakehead::bytes, std::monostate> Bz2Decoder_::follows(snakehead::b
 {
     SNK_LIB_FRAME(std::variant<snakehead::bytes, std::monostate>);
     std::variant<snakehead::bytes, std::monostate> result = {};
-    SNK_ROOTS(snakehead::ctx(), decltype(data), decltype(max_length), std::variant<snakehead::bytes,
-              std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, max_length);
-    snakehead::shadow::root<2>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data), decltype(max_length),
+              std::variant<snakehead::bytes, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
+    snakehead::shadow::root<2>(snk_roots_, max_length);
+    snakehead::shadow::root<3>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             // L50: return self._stream.decompress(data, max_length)
             snakehead::bytes decompress_1 = _stream->decompress(data, max_length);
             SNK_CHECK(50);
-            snakehead::shadow::root<2>(snk_roots_, result = std::variant<snakehead::bytes,
+            snakehead::shadow::root<3>(snk_roots_, result = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<0>, decompress_1});
         },
         snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
-            snakehead::shadow::root<2>(snk_roots_, result = std::variant<snakehead::bytes,
+            snakehead::shadow::root<3>(snk_roots_, result = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<1>});
         })));
     SNK_PASS
@@ -152,11 +157,13 @@ void BZ2File::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::B
                     snakehead::str> filename, snakehead::str mode, snakehead::Int compresslevel)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(filename), decltype(mode), decltype(compresslevel),
-              snakehead::str, ::snk::io::BinaryBase_*, ::snk::io::BinaryBase_*);
-    snakehead::shadow::root<0>(snk_roots_, filename);
-    snakehead::shadow::root<1>(snk_roots_, mode);
-    snakehead::shadow::root<2>(snk_roots_, compresslevel);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(filename), decltype(mode),
+              decltype(compresslevel), snakehead::str, ::snk::io::BinaryBase_*,
+              ::snk::io::BinaryBase_*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, filename);
+    snakehead::shadow::root<2>(snk_roots_, mode);
+    snakehead::shadow::root<3>(snk_roots_, compresslevel);
     if (!(1 <= compresslevel && compresslevel <= 9)) {
         // L84: raise ValueError("compresslevel must be between 1 and 9")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("compresslevel must be between 1 and 9"))),
@@ -170,19 +177,19 @@ void BZ2File::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::B
     // L87: super().__init__(underlying(filename, (mode[:1] or "r") + "b"), not isinstance(filename, _BinaryBase))
     snakehead::str snk_h_part_operand_87_47 = mode.slice(0, 1);
     snakehead::str snk_h_part_chosen_87_47 = snakehead::len(snk_h_part_operand_87_47) != 0 ? snk_h_part_operand_87_47 : "r";
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_chosen_87_47);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_part_chosen_87_47);
     ::snk::io::BinaryBase_* underlying_1 = ::snk::compression::_streams::underlying(filename,
                                                                                     snk_h_part_chosen_87_47 + "b");
-    snakehead::shadow::root<4>(snk_roots_, underlying_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<5>(snk_roots_, underlying_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(87);
     ::snk::compression::_streams::CompressedFile::init_(underlying_1, !(filename.index() == 1));
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     _compressor = nullptr;
     if (mode == "" || mode == "r" || mode == "rb") {
         // L90: self._reader = DecompressReader(self._fp, _Bz2Decoder())
         ::snk::io::BinaryBase_* fp = _fp;
-        snakehead::shadow::root<5>(snk_roots_, fp);
+        snakehead::shadow::root<6>(snk_roots_, fp);
         Bz2Decoder_* _bz2decoder_1 = snakehead::init_rooted(snakehead::make<Bz2Decoder_>());
         SNK_CHECK(90);
         _reader = snakehead::init(snakehead::make<::snk::compression::_streams::DecompressReader>(),
@@ -211,16 +218,17 @@ SNK_SMALL snakehead::bytes BZ2File::_packed(snakehead::bytes data)
     SNK_LIB_FRAME(snakehead::bytes);
     // L99: return b"" if self._compressor is None else self._compressor.compress(data)
     snakehead::bytes value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     if (_compressor == nullptr) {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
+        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "compress"), 99);
         snakehead::bytes compress_1 = snakehead::not_none(_compressor)->compress(data);
         SNK_CHECK(99);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = compress_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = compress_1);
     }
     return value_1;
 }
@@ -231,15 +239,16 @@ SNK_SMALL snakehead::bytes BZ2File::_rest()
     SNK_LIB_FRAME(snakehead::bytes);
     // L102: return b"" if self._compressor is None else self._compressor.flush()
     snakehead::bytes value_1;
-    SNK_ROOTS(snakehead::ctx(), snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (_compressor == nullptr) {
-        snakehead::shadow::root<0>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
+        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "flush"), 102);
         snakehead::bytes flush_1 = snakehead::not_none(_compressor)->flush();
         SNK_CHECK(102);
-        snakehead::shadow::root<0>(snk_roots_, value_1 = flush_1);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = flush_1);
     }
     return value_1;
 }

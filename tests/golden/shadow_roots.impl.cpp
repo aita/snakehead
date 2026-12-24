@@ -174,6 +174,8 @@ SNK_SMALL bool Named::exit_(snakehead::BaseException*)
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::print("exit " + name);
     snakehead::shadow::safe_point();
     return false;
@@ -441,7 +443,7 @@ snakehead::Int churn(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snakehead::list<snakehead::str> xs = snakehead::list<snakehead::str>{snakehead::to_str(i_big_1)} * 20;
@@ -530,7 +532,7 @@ snakehead::Int generators()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    snakehead::list<snakehead::str> c;
+    snakehead::list<snakehead::str> c = snakehead::unset<snakehead::list<snakehead::str>>();
     ::snk::shadow_roots::chunks* chunks_1 = snakehead::make<::snk::shadow_roots::chunks>(400);
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::str>,
               ::snk::shadow_roots::chunks*, std::pair<snakehead::str,
@@ -551,7 +553,7 @@ snakehead::Int generators()
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
-    std::pair<snakehead::str, snakehead::list<snakehead::Int>> snk_h_item79_8;
+    std::pair<snakehead::str, snakehead::list<snakehead::Int>> snk_h_item79_8 = snakehead::unset<std::pair<snakehead::str, snakehead::list<snakehead::Int>>>();
     snakehead::shadow::root<3>(snk_roots_, snk_h_item79_8);
     ::snk::shadow_roots::pairs* pairs_1 = snakehead::make<::snk::shadow_roots::pairs>(300);
     snakehead::shadow::root<4>(snk_roots_, pairs_1);
@@ -590,7 +592,7 @@ snakehead::Int generators()
     // L85: total += sum(len(c) for c in chunks(80))
     snakehead::Int snk_h_sum_of_comp_85_16 = 0;
     snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_85_16);
-    snakehead::list<snakehead::str> snk_h_v_c_85_16;
+    snakehead::list<snakehead::str> snk_h_v_c_85_16 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<8>(snk_roots_, snk_h_v_c_85_16);
     ::snk::shadow_roots::chunks* chunks_2 = snakehead::make<::snk::shadow_roots::chunks>(80);
     snakehead::shadow::root<9>(snk_roots_, chunks_2);
@@ -873,7 +875,7 @@ snakehead::Int dead(snakehead::Int n, Resource* first)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(148);
             snakehead::list<snakehead::Int> a = ::snk::shadow_roots::made(i_big_1);

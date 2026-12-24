@@ -27,11 +27,11 @@ export namespace snk::dynamic_math_floor {
 struct Half : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any v{};
+    double v{};
     snakehead::Any dyn_attrs_{};
 
     // L8: def __init__(self, v):
-    SNK_SMALL void init_(snakehead::Any v);
+    SNK_SMALL void init_(double v);
 
     // L11: def __float__(self):
     SNK_SMALL double snk_u_ZuZufloat_Zu();
@@ -58,13 +58,13 @@ struct Own : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L21: def __floor__(self):
-    SNK_SMALL snakehead::Any snk_u_ZuZufloor_Zu();
+    SNK_SMALL snakehead::str snk_u_ZuZufloor_Zu();
 
     // L24: def __ceil__(self):
-    SNK_SMALL snakehead::Any snk_u_ZuZuceil_Zu();
+    SNK_SMALL snakehead::str snk_u_ZuZuceil_Zu();
 
     // L27: def __trunc__(self):
-    SNK_SMALL snakehead::Any snk_u_ZuZutrunc_Zu();
+    SNK_SMALL snakehead::str snk_u_ZuZutrunc_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -102,6 +102,27 @@ struct lambda_closure_2 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
+// L43: lambda v:
+struct lambda_closure_3 {
+    snakehead::Any operator()(snakehead::Any v);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L43: lambda v:
+struct lambda_closure_4 {
+    snakehead::Any operator()(snakehead::Any v);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L43: lambda v:
+struct lambda_closure_5 {
+    snakehead::Any operator()(snakehead::Any v);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
 // L42: def main():
 void main();
 
@@ -133,15 +154,15 @@ void snk_h_start();
 
 // the names of class Half for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Half_fields_[] = {
-    {"v", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Half*>(o)->v; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Half*>(o)->v = snakehead::stored<snakehead::Any>(o, v); }},
+    {"v", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Half*>(o)->v); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Half*>(o)->v = snakehead::dyn::to_float(v); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Half_params0_[] = {{"v", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Half_methods_[] = {
-    {"__init__", snk_dyn_Half_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Half*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Half_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Half*>(o)->init_(snakehead::dyn::to_float(a[0])); return snakehead::Any(); }},
     {"__float__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Half*>(o)->snk_u_ZuZufloat_Zu()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Half_init_[] = {{"v", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Half_{&Half::descriptor, snk_dyn_Half_fields_, 1, snk_dyn_Half_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Half*>(o)->dyn_attrs_; }, snk_dyn_Half_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Half>(), a[0]))); }, "Half.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Half>};
+inline const snakehead::dyn::ClassTable snk_dyn_Half_{&Half::descriptor, snk_dyn_Half_fields_, 1, snk_dyn_Half_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Half*>(o)->dyn_attrs_; }, snk_dyn_Half_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Half>(), snakehead::dyn::to_float(a[0])))); }, "Half.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Half>};
 inline const bool snk_dyn_Half_registered_ = snakehead::dyn::register_class(&snk_dyn_Half_);
 
 // the names of class Index for dynamic code (snakehead::dyn::ClassTable)
@@ -153,9 +174,9 @@ inline const bool snk_dyn_Index_registered_ = snakehead::dyn::register_class(&sn
 
 // the names of class Own for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Method snk_dyn_Own_methods_[] = {
-    {"__floor__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Own*>(o)->snk_u_ZuZufloor_Zu(); }},
-    {"__ceil__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Own*>(o)->snk_u_ZuZuceil_Zu(); }},
-    {"__trunc__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Own*>(o)->snk_u_ZuZutrunc_Zu(); }},
+    {"__floor__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Own*>(o)->snk_u_ZuZufloor_Zu()); }},
+    {"__ceil__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Own*>(o)->snk_u_ZuZuceil_Zu()); }},
+    {"__trunc__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Own*>(o)->snk_u_ZuZutrunc_Zu()); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Own*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Own>())); }, "Own", 0, nullptr, 0, &snakehead::dyn::clone_object<Own>};
 inline const bool snk_dyn_Own_registered_ = snakehead::dyn::register_class(&snk_dyn_Own_);

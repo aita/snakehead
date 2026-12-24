@@ -25,14 +25,8 @@ template <> inline snakehead::list<snakehead::Int> scale<snakehead::Int>(snakehe
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_6_11;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(k), snakehead::list<snakehead::Int>,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_6_11);
     for (snakehead::Int snk_h_v_x_6_11 : xs) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_6_11);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, k, snk_h_comp_6_11, snk_h_v_x_6_11);
         SNK_SAFEPOINT(6);
         snk_h_comp_6_11.append(snk_h_v_x_6_11 * k);
     }
@@ -46,12 +40,8 @@ template <> inline snakehead::list<double> scale<double>(snakehead::list<double>
     SNK_FRAME(snakehead::list<double>);
     SNK_ENTER();
     snakehead::list<double> snk_h_comp_6_11;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(k), snakehead::list<double>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_6_11);
     for (double snk_h_v_x_6_11 : xs) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, k, snk_h_comp_6_11);
         SNK_SAFEPOINT(6);
         snk_h_comp_6_11.append(snk_h_v_x_6_11 * snakehead::to_float(k));
     }

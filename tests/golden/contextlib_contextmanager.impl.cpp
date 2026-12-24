@@ -1819,10 +1819,11 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
     //               print("rolled back to", self.balance)
     //           finally:
     //               print("transaction ends")
-    SNK_ROOTS(depth_.context(), snakehead::Generator<snakehead::Int, snakehead::NoneType,
-              snakehead::NoneType>*);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Generator<snakehead::Int,
+              snakehead::NoneType, snakehead::NoneType>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* _contextmanager_transaction_1 = _contextmanager_transaction(amount);
-    snakehead::shadow::root<0>(snk_roots_, _contextmanager_transaction_1);
+    snakehead::shadow::root<1>(snk_roots_, _contextmanager_transaction_1);
     SNK_CHECK(137);
     snakehead::shadow::safe_point();
     return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),

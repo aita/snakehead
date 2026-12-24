@@ -43,14 +43,10 @@ template <class U> inline snakehead::Int snk_h_total_mono(snakehead::list<snakeh
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int t = xs[0] * 2;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, t);
     for (snakehead::Int x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, t, x);
         SNK_SAFEPOINT(16);
-        snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, x));
+        t = snakehead::own::add<1>(t, x);
     }
     return t;
 }

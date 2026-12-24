@@ -61,25 +61,26 @@ snakehead::Int snk_u_TreeZpNode::total()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     snakehead::Int t = value;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, t);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, t);
     if (left != nullptr) {
         // L23: t += self.left.total()
         SNK_REQUIRE(snakehead::not_none_attr_ok(left, "total"), 23);
         snakehead::Int total_1 = snakehead::not_none(left)->total();
-        snakehead::shadow::root<1>(snk_roots_, total_1);
+        snakehead::shadow::root<2>(snk_roots_, total_1);
         SNK_CHECK(23);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<0>(snk_roots_, t += total_1);
+        snakehead::shadow::root<1>(snk_roots_, t += total_1);
     }
     if (right != nullptr) {
         // L25: t += self.right.total()
         SNK_REQUIRE(snakehead::not_none_attr_ok(right, "total"), 25);
         snakehead::Int total_2 = snakehead::not_none(right)->total();
-        snakehead::shadow::root<2>(snk_roots_, total_2);
+        snakehead::shadow::root<3>(snk_roots_, total_2);
         SNK_CHECK(25);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<0>(snk_roots_, t += total_2);
+        snakehead::shadow::root<1>(snk_roots_, t += total_2);
     }
     return t;
 }
@@ -183,6 +184,8 @@ SNK_SMALL snakehead::str snk_u_ShapeZpPoint::label()
     static constexpr snakehead::Function fn_{"label", "nested_classes.py", 78};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("at ", x);
 }
 
@@ -497,20 +500,21 @@ snk_u_TreeZpNode* Tree::add(snakehead::Int v)
     static constexpr snakehead::Function fn_{"add", "nested_classes.py", 37};
     SNK_FRAME(snk_u_TreeZpNode*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v), snk_u_TreeZpError*);
-    snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(v), snk_u_TreeZpError*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, v);
     if (v < 0) {
         // L39: raise self.Error(v)
         snk_u_TreeZpError* tree_error_1 = snakehead::init_rooted(snakehead::make<snk_u_TreeZpError>(),
                                                                  v);
-        snakehead::shadow::root<1>(snk_roots_, tree_error_1);
+        snakehead::shadow::root<2>(snk_roots_, tree_error_1);
         SNK_CHECK(39);
         snakehead::shadow::safe_point();
         SNK_RAISE(tree_error_1, 39);
     }
     root = make(v);
-    snakehead::shadow::root<0>(snk_roots_, v);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, v);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L41: return self.root
     SNK_REQUIRE(snakehead::not_none_ok(root, "field 'root' of 'Tree'", "Tree.Node"), 41);

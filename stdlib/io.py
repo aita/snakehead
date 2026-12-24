@@ -544,7 +544,9 @@ class FileIO(RawIOBase):
         """True if file supports random-access."""
         self._check_closed()
         if self._seekable < 0:
-            self._seekable = 1 if lib.sys_seek(self._fd, 0, 1) >= 0 else 0
+            found = 1 if lib.sys_seek(self._fd, 0, 1) >= 0 else 0
+            self._check_closed()   # (another thread may have closed it before the question)
+            self._seekable = found
         return self._seekable == 1
 
     def seek(self, offset: int, whence: int = 0, /) -> int:
@@ -1107,10 +1109,10 @@ class BufferedReader(BufferedFile):
             raise ValueError("seek of closed file")
         if whence < 0 or whence > 2:
             raise ValueError(f"whence value {whence} unsupported")
-        if not self.raw.seekable():
-            raise UnsupportedOperation("File or stream is not seekable.")
         self._enter_open("seek")
         try:
+            if not self.raw.seekable():
+                raise UnsupportedOperation("File or stream is not seekable.")
             ahead = len(self._data) - self._pos
             if ahead > 0 and whence != 2:
                 # inside what was read ahead: nothing to read again

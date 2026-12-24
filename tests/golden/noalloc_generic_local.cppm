@@ -4,11 +4,12 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A local of a type parameter's type, assigned in both arms: nothing is made for it before that.
+// A local assigned in both arms, of a type parameter's type or a container's: nothing is made for it before that.
 module;
 
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -48,13 +49,13 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::noalloc_generic_local {
 
-// L26: class Point:
+// L50: class Point:
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int x{};
 
-    // L27: def __init__(self, x: int) -> None:
+    // L51: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -197,7 +198,35 @@ template <class T> T pick(T a, T b, bool c)
     return r;
 }
 
-// L31: def main() -> None:
+// L26: @noalloc
+// L27: def longer(a: list[int], b: list[int]) -> list[int]:
+SNK_SMALL snakehead::list<snakehead::Int> longer(snakehead::list<snakehead::Int> a,
+                                                 snakehead::list<snakehead::Int> b);
+
+// L35: @noalloc
+// L36: def swapped[K](a: dict[str, int], b: frozenset[int], k: K, c: bool) -> tuple[dict[str, int], frozenset[int], tuple[K, int]]:
+template <class K> std::tuple<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::frozenset<snakehead::Int>, std::pair<K, snakehead::Int>> swapped(snakehead::dict<snakehead::str,
+                                                                                                                                                           snakehead::Int> a,
+                                                                                                                                                           snakehead::frozenset<snakehead::Int> b,
+                                                                                                                                                           K k,
+                                                                                                                                                           bool c)
+{
+    snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::unset<snakehead::dict<snakehead::str, snakehead::Int>>();
+    snakehead::frozenset<snakehead::Int> f = snakehead::unset<snakehead::frozenset<snakehead::Int>>();
+    std::pair<K, snakehead::Int> p = snakehead::unset<std::pair<K, snakehead::Int>>();
+    if (c) {
+        d = a;
+        f = b;
+        p = std::pair<K, snakehead::Int>{k, 1};
+    } else {
+        p = std::pair<K, snakehead::Int>{k, 2};
+        d = a;
+        f = b;
+    }
+    return {d, f, p};
+}
+
+// L55: def main() -> None:
 void main();
 
 // noalloc_generic_local.py's top, which the initialisation runs.
@@ -206,7 +235,7 @@ void snk_h_top();
 // The module's initialisation (noalloc_generic_local.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L47: main()
+// L87: main()
 void snk_h_start();
 
 }  // namespace snk::noalloc_generic_local

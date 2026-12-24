@@ -16,17 +16,17 @@ file set_difference_sizes.impl.cpp set_difference_sizes.py
 74 23 for m in [2, 3, 4]:
 81 24 for spread in [1, 2, 5]:
 88 25 s = {K(i, i % spread) for i in range(m)}
-151 26 t = {K(i, i % spread) for i in range(1, n)}
-215 27 LOG.clear()
-216 28 s -= t
-217 29 print(len(s), LOG)
-218 30 LOG.clear()
-219 31 s = {K(i, i % spread) for i in range(m)}
-282 32 LOG.clear()
-283 33 t -= s
-285 34 print(len(t), LOG)
-f 55 293 21 main
-296 18 LOG: list[int] = []
-303 37 main()
-f 297 305 1 <module>
-308 18 LOG: list[int] = []
+152 26 t = {K(i, i % spread) for i in range(1, n)}
+216 27 LOG.clear()
+217 28 s -= t
+218 29 print(len(s), LOG)
+219 30 LOG.clear()
+220 31 s = {K(i, i % spread) for i in range(m)}
+283 32 LOG.clear()
+284 33 t -= s
+286 34 print(len(t), LOG)
+f 55 294 21 main
+297 18 LOG: list[int] = []
+304 37 main()
+f 298 306 1 <module>
+309 18 LOG: list[int] = []

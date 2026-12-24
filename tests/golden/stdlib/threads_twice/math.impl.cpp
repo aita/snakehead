@@ -157,7 +157,7 @@ double fsum(snakehead::Iterator<double>* seq)
             snakehead::shadow::root<5>(snk_roots_, j_big_1);
             for (; j_range_1.next(j_big_1); ) {
                 snakehead::shadow::root<5>(snk_roots_, j_big_1);
-                snakehead::shadow::root<4>(snk_roots_, j_range_1);
+                snakehead::shadow::root_moved<4>(snk_roots_, j_range_1);
                 y = partials.unchecked(j_big_1.value());
                 if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
                     // L613: x, y = y, x

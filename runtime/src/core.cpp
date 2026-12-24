@@ -349,14 +349,14 @@ void shadow::NoStep::collected_under(const char* name) noexcept
 void detail::unset_member(const char* type) noexcept
 {
     static char text[512];
-    std::snprintf(text, sizeof text, "a member of a new object has no value after its constructor: %s", type);
+    detail::message(text, "a member of a new object has no value after its constructor: ", type);
     fatal(Fatal::host_contract, text);
 }
 
 void shadow::unset_local(const char* function, int line) noexcept
 {
     static char text[256];
-    std::snprintf(text, sizeof text, "a slot of the shadow stack takes a local of %s that has no value yet (line %d of the C++)", function, line);
+    detail::message(text, "a slot of the shadow stack takes a local of ", function, " that has no value yet (line ", line, " of the C++)");
     fatal(Fatal::host_contract, text);
 }
 #endif

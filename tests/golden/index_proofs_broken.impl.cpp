@@ -267,7 +267,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<10>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<10>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(65);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -289,7 +289,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_2.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<11>(snk_roots_, i_range_2);
+            snakehead::shadow::root_moved<11>(snk_roots_, i_range_2);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(70);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -309,7 +309,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_3.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<12>(snk_roots_, i_range_3);
+            snakehead::shadow::root_moved<12>(snk_roots_, i_range_3);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(75);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -331,7 +331,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_4.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<14>(snk_roots_, i_range_4);
+            snakehead::shadow::root_moved<14>(snk_roots_, i_range_4);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(79);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -350,7 +350,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_5.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<15>(snk_roots_, i_range_5);
+            snakehead::shadow::root_moved<15>(snk_roots_, i_range_5);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(83);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -369,7 +369,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_6.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<16>(snk_roots_, i_range_6);
+            snakehead::shadow::root_moved<16>(snk_roots_, i_range_6);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(87);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -388,7 +388,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_7.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<18>(snk_roots_, i_range_7);
+            snakehead::shadow::root_moved<18>(snk_roots_, i_range_7);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(92);
             // L93: t += xs[i] + p.prop
@@ -406,7 +406,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_8.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<19>(snk_roots_, i_range_8);
+            snakehead::shadow::root_moved<19>(snk_roots_, i_range_8);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(95);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -426,7 +426,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_9.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<20>(snk_roots_, i_range_9);
+            snakehead::shadow::root_moved<20>(snk_roots_, i_range_9);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(99);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -458,7 +458,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_10.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<22>(snk_roots_, i_range_10);
+            snakehead::shadow::root_moved<22>(snk_roots_, i_range_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(103);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -475,7 +475,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_11.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<23>(snk_roots_, i_range_11);
+            snakehead::shadow::root_moved<23>(snk_roots_, i_range_11);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(107);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -491,7 +491,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_12.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<24>(snk_roots_, i_range_12);
+            snakehead::shadow::root_moved<24>(snk_roots_, i_range_12);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(111);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
@@ -506,7 +506,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_13.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<25>(snk_roots_, i_range_13);
+            snakehead::shadow::root_moved<25>(snk_roots_, i_range_13);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(115);
             // L116: for j in range(i, len(xs)):
@@ -532,7 +532,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
                 snakehead::shadow::root<29>(snk_roots_, j_big_1);
                 for (; j_range_1.next(j_big_1); ) {
                     snakehead::shadow::root<29>(snk_roots_, j_big_1);
-                    snakehead::shadow::root<28>(snk_roots_, j_range_1);
+                    snakehead::shadow::root_moved<28>(snk_roots_, j_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(116);
                     snakehead::shadow::root<4>(snk_roots_, t += xs[j_big_1]);
@@ -560,7 +560,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
         for (; i_range_14.next(i); ) {
             snakehead::shadow::root<9>(snk_roots_, i);
-            snakehead::shadow::root<30>(snk_roots_, i_range_14);
+            snakehead::shadow::root_moved<30>(snk_roots_, i_range_14);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(120);
             snakehead::shadow::root<4>(snk_roots_,

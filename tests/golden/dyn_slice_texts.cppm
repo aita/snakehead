@@ -25,8 +25,7 @@ struct Plain : snakehead::Object {
 };
 
 inline snakehead::Any v{};
-inline snakehead::Any _dyn_v_22_0{};
-inline bool snk_h_set_Zudyn_v_22_0{};
+inline bool snk_h_set_v{};
 
 // L7: def each(x):
 void each(snakehead::Any x);
@@ -35,7 +34,6 @@ void each(snakehead::Any x);
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, v);
-    snakehead::trace(snk_h_tracer, _dyn_v_22_0);
 }
 
 // dyn_slice_texts.py's top, which the initialisation runs.
@@ -44,7 +42,7 @@ void snk_h_top();
 // The module's initialisation (dyn_slice_texts.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: class Plain:
+// L22: for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
 void snk_h_start();
 
 // the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
