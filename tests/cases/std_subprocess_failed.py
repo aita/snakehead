@@ -8,11 +8,12 @@ from subprocess import PIPE, CalledProcessError, TimeoutExpired
 
 
 def empty() -> None:
-    nothing: bytes | None = None
-    none: str | None = None
     print(subprocess.check_output(["cat"], input=None), repr(subprocess.check_output(["cat"], input=None, text=True)))
-    print(subprocess.check_output(["cat"], input=nothing), repr(subprocess.check_output(["cat"], input=none, encoding="utf-8")))
-    print(subprocess.check_output(["cat"]), subprocess.check_output(["cat"], input=b"x"))
+    for data in [None, b"y"]:
+        print(subprocess.check_output(["cat"], input=data))
+    for text in [None, "z"]:
+        print(repr(subprocess.check_output(["cat"], input=text, encoding="utf-8")))
+    print(subprocess.check_output(["cat"], stdin=subprocess.DEVNULL), subprocess.check_output(["cat"], input=b"x"))
     try:
         subprocess.check_output(["cat"], input=None, stdin=subprocess.DEVNULL)
     except ValueError as e:

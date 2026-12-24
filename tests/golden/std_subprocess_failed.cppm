@@ -51,13 +51,13 @@ export namespace snk::std_subprocess_failed {
 // L10: def empty() -> None:
 void empty();
 
-// L22: def shown() -> None:
+// L23: def shown() -> None:
 void shown();
 
-// L37: def start(case: int) -> None:
+// L38: def start(case: int) -> None:
 void start(snakehead::Int case_);
 
-// L54: def leaks() -> None:
+// L55: def leaks() -> None:
 void leaks();
 
 // std_subprocess_failed.py's top, which the initialisation runs.

@@ -2523,72 +2523,73 @@ l 3138 3195
 file std_subprocess_failed.cppm std_subprocess_failed.py
 file std_subprocess_failed.impl.cpp std_subprocess_failed.py
 31 10 def empty() -> None:
-36 11 nothing: bytes | None = None
-37 12 none: str | None = None
-49 13 print(subprocess.check_output(["cat"], input=None), repr(subprocess.check_output(["cat"], input=None, text=True)))
-174 14 print(subprocess.check_output(["cat"], input=nothing), repr(subprocess.check_output(["cat"], input=none, encoding="utf-8")))
-301 15 print(subprocess.check_output(["cat"]), subprocess.check_output(["cat"], input=b"x"))
-427 16 try:
-431 17 subprocess.check_output(["cat"], input=None, stdin=subprocess.DEVNULL)
-l 428 490
-492 19 print(e)
-l 491 494
-495 16 try:
-f 32 496 10 empty
-499 22 def shown() -> None:
-514 23 for e in [CalledProcessError(1, ["false"]), CalledProcessError(-9, "a b"), CalledProcessError(2, ["a"], output=b"out", stderr=b"err")]:
-560 24 print(repr(e), e, len(e.args), e.output, e.stderr)
-585 25 for t in [TimeoutExpired(["sleep", "9"], 0.5), TimeoutExpired("sleep 9", 2)]:
-620 26 print(repr(t), t, len(t.args), t.output)
-639 27 try:
-643 28 subprocess.run(["false"], check=True)
-l 640 706
-708 30 print(repr(e))
-l 707 710
-711 27 try:
-712 31 try:
-716 32 subprocess.run(["sleep", "9"], timeout=0.01, capture_output=True)
-l 713 779
-781 34 print(repr(e))
-l 780 783
-784 31 try:
-f 500 785 22 shown
-788 37 def start(case: int) -> None:
-809 38 if case == 0:
-811 39 subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO())
-871 40 elif case == 1:
-873 41 subprocess.Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=io.BytesIO())
-933 42 elif case == 2:
-935 43 subprocess.Popen(["no-such-program"], stdin=PIPE, stdout=PIPE, stderr=PIPE)
-995 44 elif case == 3:
-997 45 subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO(), text=True)
-1057 46 elif case == 4:
-1059 47 subprocess.Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=io.BytesIO(), text=True)
-1119 48 elif case == 5:
-1121 49 subprocess.Popen(["no-such-program"], stdin=PIPE, stdout=PIPE, stderr=PIPE, text=True)
-1183 51 subprocess.run(["cat"], input=b"a", stdout=io.BytesIO())
-f 789 1249 37 start
-1252 54 def leaks() -> None:
-1260 55 fds = "/proc/self/fd" if os.path.exists("/proc/self/fd") else "/dev/fd"
-1268 56 for case in range(7):
-1275 57 before = len(os.listdir(fds))
-1280 58 told = ""
-1282 59 for _ in range(20):
-1288 60 try:
-1291 61 start(case)
-l 1289 1293
-1297 63 told = f"{type(e).__name__}: {e}"
-l 1294 1329
-1330 60 try:
-1334 64 print(case, told, "descriptors left:", len(os.listdir(fds)) - before)
-f 1253 1346 54 leaks
-1349 1 """check_output() with an input of None, the repr of the exceptions with a command, and what a start that fails
-1357 4 import io
-1358 5 import os
-1360 6 import subprocess
-1362 7 from subprocess import PIPE, CalledProcessError, TimeoutExpired
-1364 67 empty()
-1366 68 shown()
-1368 69 leaks()
-f 1350 1370 1 <module>
-1373 1 """check_output() with an input of None, the repr of the exceptions with a command, and what a start that fails
+44 11 print(subprocess.check_output(["cat"], input=None), repr(subprocess.check_output(["cat"], input=None, text=True)))
+168 12 for data in [None, b"y"]:
+180 13 print(subprocess.check_output(["cat"], input=data))
+239 14 for text in [None, "z"]:
+250 15 print(repr(subprocess.check_output(["cat"], input=text, encoding="utf-8")))
+313 16 print(subprocess.check_output(["cat"], stdin=subprocess.DEVNULL), subprocess.check_output(["cat"], input=b"x"))
+439 17 try:
+443 18 subprocess.check_output(["cat"], input=None, stdin=subprocess.DEVNULL)
+l 440 502
+504 20 print(e)
+l 503 506
+507 17 try:
+f 32 508 10 empty
+511 23 def shown() -> None:
+526 24 for e in [CalledProcessError(1, ["false"]), CalledProcessError(-9, "a b"), CalledProcessError(2, ["a"], output=b"out", stderr=b"err")]:
+572 25 print(repr(e), e, len(e.args), e.output, e.stderr)
+597 26 for t in [TimeoutExpired(["sleep", "9"], 0.5), TimeoutExpired("sleep 9", 2)]:
+632 27 print(repr(t), t, len(t.args), t.output)
+651 28 try:
+655 29 subprocess.run(["false"], check=True)
+l 652 718
+720 31 print(repr(e))
+l 719 722
+723 28 try:
+724 32 try:
+728 33 subprocess.run(["sleep", "9"], timeout=0.01, capture_output=True)
+l 725 791
+793 35 print(repr(e))
+l 792 795
+796 32 try:
+f 512 797 23 shown
+800 38 def start(case: int) -> None:
+821 39 if case == 0:
+823 40 subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO())
+883 41 elif case == 1:
+885 42 subprocess.Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=io.BytesIO())
+945 43 elif case == 2:
+947 44 subprocess.Popen(["no-such-program"], stdin=PIPE, stdout=PIPE, stderr=PIPE)
+1007 45 elif case == 3:
+1009 46 subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO(), text=True)
+1069 47 elif case == 4:
+1071 48 subprocess.Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=io.BytesIO(), text=True)
+1131 49 elif case == 5:
+1133 50 subprocess.Popen(["no-such-program"], stdin=PIPE, stdout=PIPE, stderr=PIPE, text=True)
+1195 52 subprocess.run(["cat"], input=b"a", stdout=io.BytesIO())
+f 801 1261 38 start
+1264 55 def leaks() -> None:
+1272 56 fds = "/proc/self/fd" if os.path.exists("/proc/self/fd") else "/dev/fd"
+1280 57 for case in range(7):
+1287 58 before = len(os.listdir(fds))
+1292 59 told = ""
+1294 60 for _ in range(20):
+1300 61 try:
+1303 62 start(case)
+l 1301 1305
+1309 64 told = f"{type(e).__name__}: {e}"
+l 1306 1341
+1342 61 try:
+1346 65 print(case, told, "descriptors left:", len(os.listdir(fds)) - before)
+f 1265 1358 55 leaks
+1361 1 """check_output() with an input of None, the repr of the exceptions with a command, and what a start that fails
+1369 4 import io
+1370 5 import os
+1372 6 import subprocess
+1374 7 from subprocess import PIPE, CalledProcessError, TimeoutExpired
+1376 68 empty()
+1378 69 shown()
+1380 70 leaks()
+f 1362 1382 1 <module>
+1385 1 """check_output() with an input of None, the repr of the exceptions with a command, and what a start that fails
