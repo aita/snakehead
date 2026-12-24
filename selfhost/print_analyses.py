@@ -4,8 +4,9 @@ writes the same with the compiler's, and tests/analyses_test.py compares.
 
     print_analyses.py LIST              lines "DOCUMENT OUTPUT": unset.py, levels.py, small.py, escape.py,
                                         cpp_shape.py, cpp_place.py
-    print_analyses.py --instances LIST  only instances.py
-    print_analyses.py --restrictions LIST  only restrictions.py, and the C++ names of a generator's locals
+    print_analyses.py --instances LIST  only instances.py, and hashed_keys.py on what generic code is given as keys
+    print_analyses.py --restrictions LIST  only restrictions.py, the C++ names of a generator's locals, may_differ.py, and
+                                           hashed_keys.py on each dataclass
     print_analyses.py --names LIST         lines "NAMES OUTPUT": names.py, on the names in a file"""
 
 from __future__ import annotations
@@ -32,7 +33,8 @@ from cpp_place import (
 from cpp_shape import Shape
 from effects import Effects
 from escape import Escape
-from folding import Ints
+from folding import Folding, Ints
+from hashed_keys import HashedClasses, HashedTypes
 from hidden import hidden, holds_operand, is_hidden, is_made
 from hir import Cls, Const, Expr, Func, Module, Param, Program, Stmt, Var, children, stmt_exprs, sub_blocks
 from hir_json import read_document
@@ -40,6 +42,7 @@ from hostio import read_text, write_text
 from instances import Instances
 from json_value import parse
 from levels import Levels
+from may_differ import MayDiffer
 from names import cpp, escape, join, reserved, type_cpp
 from pyast import SourceError
 from ranges import Ranges
@@ -208,13 +211,33 @@ class Printer:
         return "".join([f"{line}\n" for line in self.out + cpp.out])
 
 
+def error_text(file: str, e: SourceError) -> str:
+    return f"{file.split('/')[-1]}:{e.loc.line}:{e.loc.col} {e.text}"
+
+
+def unmark(p: Program) -> None:
+    for c in p.classes:
+        c.hashed = False
+        c.compared = False
+        c.printed = False
+
+
 def instances(p: Program) -> str:
     q = Instances(p)
+    ends = "an end"
     try:
         q.check()
-        return "an end\n"
     except SourceError as e:
-        return f"{q.file.split('/')[-1]}:{e.loc.line}:{e.loc.col} {e.text}\n"
+        ends = error_text(q.file, e)
+    unmark(p)
+    keys = "fine"
+    types = HashedTypes(p)
+    try:
+        types.check()
+    except SourceError as e:
+        keys = error_text(types.file, e)
+    marked = [named(c) for m in p.modules for c in m.classes if c.hashed]
+    return f"{ends}\nkeys {keys}\nhashed: {' '.join(marked)}\n"
 
 
 class Asked:
@@ -275,7 +298,29 @@ class Asked:
         self.fields()
         for m in self.p.modules:
             self.module(m)
+        for w in MayDiffer(self.r.effects, Folding(Ints()), {}).run():
+            place = f"{w.file.split('/')[-1]}:{w.line}:{w.col}"
+            self.out.append(f"warning {place} [{w.once}] {w.what}; {w.hint}: fine\n")
+        self.hashed()
         return "".join(self.out)
+
+    def hashed(self) -> None:
+        """What hashing each dataclass by its fields asks of it and marks."""
+        classes = [c for m in self.p.modules for c in m.classes]
+        for c in classes:
+            if c.dhash:
+                unmark(self.p)
+                c.hashed = True
+                said = "fine"
+                q = HashedClasses(self.p)
+                try:
+                    q.check()
+                except SourceError as e:
+                    said = error_text(q.file, e)
+                hashed = " ".join([named(k) for k in classes if k.hashed])
+                compared = " ".join([named(k) for k in classes if k.compared])
+                printed = " ".join([named(k) for k in classes if k.printed])
+                self.out.append(f"{named(c)}, hashed: {hashed}, compared: {compared}, printed: {printed}: {said}\n")
 
 
 def restrictions(p: Program) -> str:

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 
-from hir import Arith, ConstRef, Expr, IntLit, Neg, TFixed, TInt
+from hir import Arith, ConstRef, Expr, FloatLit, IntLit, Neg, TFixed, TFloat, TInt, ToFloat
 
 FOLD_BITS = 1_000_000  # a longer value is computed when the program runs
 COUNT_LIMIT = 1 << 62  # (and so is one shifted or raised by such a count, even 0 or 1: OCaml's int holds none)
@@ -187,6 +187,34 @@ class Folding:
             case _:
                 return None
 
+    def const_float(self, x: Expr) -> float | None:
+        """The value of a constant float expression (Builtins.const_float); None for one that is not finite."""
+        r: float | None = None
+        match x.e:
+            case FloatLit(_, bits):
+                r = float_of(bits)
+            case ToFloat(y):
+                n = self.const_value(y)
+                r = None if n is None else float(n)
+            case Neg(y):
+                v = self.const_float(y)
+                r = None if v is None else -v
+            case Arith(op, a, b) if isinstance(x.ty, TFloat):
+                left = self.const_float(a)
+                right = self.const_float(b)
+                if left is not None and right is not None:
+                    if op == "add":
+                        r = left + right
+                    elif op == "sub":
+                        r = left - right
+                    elif op == "mult":
+                        r = left * right
+                    elif op == "div" and right != 0.0:
+                        r = left / right
+            case _:
+                pass
+        return r if r is not None and math.isfinite(r) else None
+
     def folds(self, x: Expr) -> bool:
         """Whether an int expression is a constant the compiler folds: it cannot raise where the program runs."""
         if x.ty != TInt():
@@ -264,6 +292,16 @@ class Folding:
                 return Folded(value, math.nan, consistent)
             case _:
                 return Folded(value, math.nan, False)
+
+
+def float_of(bits: int) -> float:
+    """The float whose 64 bits these are; infinity for a nan too."""
+    exponent = bits >> 52 & 0x7FF
+    if exponent == 0x7FF:
+        return math.inf
+    part = float(bits & (1 << 52) - 1 | (1 << 52 if exponent > 0 else 0))
+    r = math.ldexp(part, max(exponent, 1) - 1075)
+    return -r if bits >> 63 & 1 == 1 else r
 
 
 def masked_shift(folding: Folding, whole: Expr, op: str, a: Expr, b: Expr) -> Arith | None:

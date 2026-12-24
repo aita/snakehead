@@ -4,9 +4,10 @@
 
      analyses LIST              lines "DOCUMENT OUTPUT": the fields that may be unset, the levels, the small functions,
                                 what escapes
-     analyses --instances LIST  only whether the generic functions' instances have an end
+     analyses --instances LIST  only whether the generic functions' instances have an end, and what they are given as keys
      analyses --rejected LIST   lines "SOURCE DOCUMENT": the HIR of the programs that the analyses reject
-     analyses --restrictions LIST  what the lowering cannot write of each definition, and the C++ names of a generator's locals
+     analyses --restrictions LIST  what the lowering cannot write of each definition, and the C++ names of a generator's locals;
+                                the warnings of differences from CPython; what hashing each dataclass asks
      analyses --names LIST      lines "NAMES OUTPUT": the C++ names of the names in a file *)
 
 open Hir
@@ -116,10 +117,40 @@ let analyses (p : program) =
   cpp out p;
   Buffer.contents out
 
+let said fine check p =
+  match check p with
+  | () -> fine
+  | exception Syntax.Diag.Error (l, msg) -> Printf.sprintf "%s:%d:%d %s" (Filename.basename !Syntax.Diag.file) l.line l.col msg
+
+let marked what has (p : program) =
+  Printf.sprintf "%s: %s" what (String.concat " " (List.filter_map (fun c -> if has c then Some (named c) else None) (program_classes p)))
+
+let unmarked (p : program) =
+  List.iter (fun (c : cls) -> List.iter (fun (k : cls) -> k.hashed <- false; k.compared <- false; k.printed <- false) (c :: Option.to_list c.origin))
+    (program_classes p @ !all_classes)
+
 let instances (p : program) =
-  match Semantic.Instances.check p with
-  | () -> "an end\n"
-  | exception Syntax.Diag.Error (l, msg) -> Printf.sprintf "%s:%d:%d %s\n" (Filename.basename !Syntax.Diag.file) l.line l.col msg
+  let ends = said "an end" Semantic.Instances.check p in
+  unmarked p;
+  let keys = said "fine" Semantic.Passes.hashed_type_args p in
+  Printf.sprintf "%s\nkeys %s\n%s\n" ends keys (marked "hashed" (fun c -> c.hashed) p)
+
+(* What hashing each dataclass by its fields asks of it and marks *)
+let hashed out (p : program) =
+  List.iter (fun (c : cls) -> if c.dhash then begin
+      unmarked p;
+      c.hashed <- true;
+      let says = said "fine" Semantic.Passes.check_hashed p in
+      Printf.bprintf out "%s, %s, %s, %s: %s\n" (named c) (marked "hashed" (fun c -> c.hashed) p) (marked "compared" (fun c -> c.compared) p)
+        (marked "printed" (fun c -> c.printed) p) says
+    end) (program_classes p)
+
+let warnings out (p : program) =
+  Syntax.Diag.reset_warnings ();
+  Semantic.Passes.cpython_diffs p;
+  List.iter (fun (w : Syntax.Diag.warning) ->
+      Printf.bprintf out "warning %s:%d:%d [%s] %s; %s: fine\n" (Filename.basename w.wfile) w.wloc.line w.wloc.col (Option.value w.once ~default:"") w.what w.hint)
+    (List.rev !Syntax.Diag.warnings)
 
 (* The HIR as it was where the error came: some of the analyses have marked it *)
 let rejected source out =
@@ -164,6 +195,8 @@ let restrictions (p : program) =
           | IFunc f -> ask "function" (func_key f) R.func f
           | IEnum _ -> ()) m.items;
       ask "None" m.mod_name Semantic.Passes.none_values m) p.modules;
+  warnings out p;
+  hashed out p;
   Buffer.contents out
 
 (* How each name is written in C++, alone and joined to the one after it, and what it says of itself *)
