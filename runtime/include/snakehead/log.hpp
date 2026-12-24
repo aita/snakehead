@@ -83,10 +83,10 @@ SNAKEHEAD_INLINE bool on()
 struct Text {
     const char* data;
     std::size_t size;
-    Text(const char* s) : data(s), size(std::string_view(s).size()) {}
-    Text(std::string_view s) : data(s.data()), size(s.size()) {}
-    Text(const str& s) : Text(s.view()) {}
-    std::string_view view() const { return {data, size}; }
+    inline Text(const char* s) : data(s), size(std::string_view(s).size()) {}
+    inline Text(std::string_view s) : data(s.data()), size(s.size()) {}
+    inline Text(const str& s) : Text(s.view()) {}
+    inline std::string_view view() const { return {data, size}; }
 };
 
 // The same with a name or a level known only when the program runs.
@@ -116,28 +116,28 @@ struct Value {
         Value* items;
     };
 
-    static Value of(bool v)
+    static inline Value of(bool v)
     {
         Value x;
         x.kind = Kind::boolean;
         x.b = v;
         return x;
     }
-    static Value of(std::int64_t v)
+    static inline Value of(std::int64_t v)
     {
         Value x;
         x.kind = Kind::integer;
         x.i = v;
         return x;
     }
-    static Value of(double v)
+    static inline Value of(double v)
     {
         Value x;
         x.kind = Kind::real;
         x.f = v;
         return x;
     }
-    static Value of(std::string_view v, Kind k = Kind::text)
+    static inline Value of(std::string_view v, Kind k = Kind::text)
     {
         Value x;
         x.kind = k;
@@ -145,7 +145,7 @@ struct Value {
         x.s = v.data();
         return x;
     }
-    std::string_view text() const { return {s, size}; }
+    inline std::string_view text() const { return {s, size}; }
 };
 
 // What a record's converted values are kept in until it is written: a piece of the stack first.
@@ -173,7 +173,7 @@ private:
 struct Path {
     const void* object;
     const Path* outer;
-    bool holds(const void* o) const
+    inline bool holds(const void* o) const
     {
         for (const Path* p = this; p != nullptr; p = p->outer)
             if (p->object == o)
@@ -184,12 +184,12 @@ struct Path {
 
 class Convert {
 public:
-    explicit Convert(Store& store) : store(store) {}
+    inline explicit Convert(Store& store) : store(store) {}
     Store& store;
     const Path* path = nullptr;
 
     Value integer(Int v);
-    Value text(std::string_view s) { return Value::of(store.copy(s)); }
+    inline Value text(std::string_view s) { return Value::of(store.copy(s)); }
     // an object by its repr(); what that raises becomes "<repr failed: ValueError: ...>"
     Value shown(void (*make)(const void* from, std::string& out), const void* from);
     // an object of the module datetime by its str(), made ISO 8601 (or a timedelta's seconds)
@@ -202,7 +202,7 @@ public:
 // Items gathered before their number is known (a list may change while an item's __repr__ runs).
 class Items {
 public:
-    void add(const Value& v)
+    inline void add(const Value& v)
     {
         if (size_ == room_)
             grow();
@@ -212,7 +212,7 @@ public:
     Items() = default;
     Items(const Items&) = delete;
     Items& operator=(const Items&) = delete;
-    ~Items()
+    inline ~Items()
     {
         if (items_ != here_)
             delete[] items_;
@@ -330,12 +330,12 @@ Value value(Convert& c, const T& x)
 // list becomes "***", at any depth.
 class Values {
 public:
-    explicit Values(Store& store) : store_(store) {}
+    inline explicit Values(Store& store) : store_(store) {}
     void add(std::string_view key, const Value& v);
     void add_all(const Value& dict);
-    std::size_t size() const { return size_; }
-    std::string_view key(std::size_t i) const { return items_[2 * i].text(); }
-    const Value& value(std::size_t i) const { return items_[2 * i + 1]; }
+    inline std::size_t size() const { return size_; }
+    inline std::string_view key(std::size_t i) const { return items_[2 * i].text(); }
+    inline const Value& value(std::size_t i) const { return items_[2 * i + 1]; }
     Value dict() const;
 
 private:
@@ -361,7 +361,7 @@ dict<str, Any> to_dict(const Value& v);
 // What the compiler's call hands over, before the values.
 class Call {
 public:
-    Call(Text logger, Int level, Text msg, Text keys, Text file, Int line, Text func)
+    inline Call(Text logger, Int level, Text msg, Text keys, Text file, Int line, Text func)
         : values_(store_), convert_(store_), logger_(logger), msg_(msg), file_(file), func_(func), keys_(keys.view()),
           level_(level.value()), line_(line.value())
     {
@@ -373,19 +373,19 @@ public:
         values_.add(keys_.substr(0, end), value(convert_, x));
         keys_.remove_prefix(end == std::string_view::npos ? keys_.size() : end + 1);
     }
-    void bound(const dict<str, Any>& d) { values_.add_all(value(convert_, d)); }
+    inline void bound(const dict<str, Any>& d) { values_.add_all(value(convert_, d)); }
     // the record written, where only built-in sinks want it; else false, and values() are the record's
     bool written();
     bool dropped() const;   // made while this thread's sink handles a record
-    std::variant<dict<str, Any>, std::monostate> finish()
+    inline std::variant<dict<str, Any>, std::monostate> finish()
     {
         if (written())
             return std::monostate{};
         return to_dict(values_.dict());
     }
     // (the VM's, whose values it converts itself)
-    Convert& convert() { return convert_; }
-    Values& values() { return values_; }
+    inline Convert& convert() { return convert_; }
+    inline Values& values() { return values_; }
 
 private:
     Store store_;

@@ -335,6 +335,8 @@ snakehead::log::emit(snakehead::log::level_warning, "engine", "slow frame", keys
   the program's, so it is called as script code is: inside a host entry, on the thread that runs script code, and never from a finalizer, a
   root tracer, the interrupt poll or a signal handler. In the VM such records reach the built-in sinks alone. Its record has no file, line
   or function.
+- **Run the program's top level first** (`snk::app::snk_h_start()`, inside a host entry), as for any program with module variables: a script's
+  `configure()` and the way to a sink of the program's need it. The levels, the built-in sinks and the host's sink do not.
 - `snakehead/host.h` has the same in C: `snakehead_log_set_sink`, `snakehead_log_set_level`, `snakehead_log_apply`, and
   `snakehead_log_json` and `snakehead_log_line`, which write a record's line. `tests/hosts/log` uses all of it.
 

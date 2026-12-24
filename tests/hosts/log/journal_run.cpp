@@ -43,6 +43,7 @@ void own(int level, const char* msg)
 
 void run()
 {
+    snk::journal::snk_h_start();   // the modules' top level: mine() needs snakehead.log's
     snakehead::log::set_host_sink(&to_log, &taken);
     snk::journal::work(1);
     own(snakehead::log::level_info, "the host's");

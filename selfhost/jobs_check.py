@@ -177,6 +177,8 @@ class Job:
 
     def callee(self, path: list[str], at: Place, c: Callee) -> None:
         match c:
+            case CFunc(f) if f.module == "_snakehead_log" and f.name == "_deliver":
+                pass   # a log call's way to a sink of the program's: the runtime does not give it a job's records
             case CFunc(f) | CGeneric(f, _):
                 if f.host:
                     self.fail(path, at, f"calls the host function {f.name}")

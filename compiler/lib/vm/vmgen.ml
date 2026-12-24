@@ -4649,7 +4649,12 @@ let compile (p : program) : string =
   Queue.clear pending_instances;
   Hashtbl.reset requested_instances;
   register_closures p;
-  let file_of (m : module_) = if m == p.root then Filename.basename m.file else m.file in
+  (* the first module by its name alone; a package's __main__.py with the package's, as its other modules *)
+  let file_of (m : module_) =
+    let last = Filename.basename m.file in
+    if m != p.root then m.file
+    else if last = "__main__.py" && String.contains m.file '/' then Filename.basename (Filename.dirname m.file) ^ "/" ^ last
+    else last in
   Hashtbl.reset file_paths;
   Hashtbl.reset file_lines;
   Hashtbl.reset src_lines;

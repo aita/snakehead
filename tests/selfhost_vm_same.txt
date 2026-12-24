@@ -479,6 +479,7 @@ jobs_generic
 jobs_many
 jobs_ordered
 jobs_snakehead_futures
+journal
 jump_cancelled
 key_collects
 key_error_text
@@ -505,6 +506,15 @@ list_starred
 lists
 literals
 locals
+log_bind
+log_claims
+log_colors
+log_inject
+log_levels
+log_names
+log_pipe
+log_sinks
+log_values
 long_chain
 long_line_string_brackets
 loop_else_print
