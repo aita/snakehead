@@ -594,14 +594,14 @@ f 25 74 8 draw
 86 17 rng = random.Random(7)
 92 18 out: list[bool] = []
 94 19 ts = [Thread(target=draw, args=(rng, out)) for _ in range(4)]
-118 20 for t in ts:
-123 21 t.start()
-126 22 for t in ts:
-131 23 t.join()
-137 24 print(out, 0.0 <= rng.random() < 1.0)
-f 78 150 16 main
-153 1 """One random.Random, and the module's own generator, drawn from by several threads: which thread gets
-160 4 import random
-162 27 main()
-f 154 164 1 <module>
-167 1 """One random.Random, and the module's own generator, drawn from by several threads: which thread gets
+122 20 for t in ts:
+127 21 t.start()
+130 22 for t in ts:
+135 23 t.join()
+141 24 print(out, 0.0 <= rng.random() < 1.0)
+f 78 154 16 main
+157 1 """One random.Random, and the module's own generator, drawn from by several threads: which thread gets
+164 4 import random
+166 27 main()
+f 158 168 1 <module>
+171 1 """One random.Random, and the module's own generator, drawn from by several threads: which thread gets

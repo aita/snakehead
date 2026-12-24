@@ -443,7 +443,6 @@ let analyse (p : program) =
   Effects.find_stops (program_funcs p) (program_meths p);
   Thread_vars.program p;
   Thread_vars.find_alone p;
-  Effects.find_limit_moves p;
   Small.reset ();
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);

@@ -83,43 +83,42 @@ file threads_first_start_eq.cppm threads_first_start_eq.py
 24 26 class W:
 file threads_first_start_eq.impl.cpp threads_first_start_eq.py
 23 27 def __init__(self, n: int) -> None:
-28 28 self.n = n
-f 24 29 27 __init__
-32 30 def __eq__(self, other: object) -> bool:
-41 31 start()
-44 32 return isinstance(other, W) and self.n == other.n
-f 33 45 30 __eq__
-60 12 def grow() -> None:
-65 13 while not STOP[0]:
-68 14 TABLE.append(1)
-69 15 if len(TABLE) > 3000:
-70 16 del TABLE[8:]
-f 61 74 12 grow
-77 19 def start() -> None:
-83 20 if not STARTED:
-84 21 t = Thread(target=grow)
-92 22 STARTED.append(t)
-93 23 t.start()
-f 78 96 19 start
-99 35 def work(ws: list[W], w: W) -> int:
-104 36 xs = TABLE
-105 37 bad = 0
-110 38 for i in range(200000):
-116 39 if i == 1000 and w in ws:
-119 40 bad += 1
-124 41 xs[0] = i
-125 42 if xs[0] != i:
-126 43 bad += 1
-130 44 return bad
-f 100 131 35 work
-134 47 def main() -> None:
-139 48 w = W(1)
-142 49 print(work([W(2)], w))
+25 28 self.n = n
+29 30 def __eq__(self, other: object) -> bool:
+38 31 start()
+41 32 return isinstance(other, W) and self.n == other.n
+f 30 42 30 __eq__
+57 12 def grow() -> None:
+62 13 while not STOP[0]:
+65 14 TABLE.append(1)
+66 15 if len(TABLE) > 3000:
+67 16 del TABLE[8:]
+f 58 71 12 grow
+74 19 def start() -> None:
+80 20 if not STARTED:
+82 21 t = Thread(target=grow)
+94 22 STARTED.append(t)
+95 23 t.start()
+f 75 98 19 start
+101 35 def work(ws: list[W], w: W) -> int:
+106 36 xs = TABLE
+107 37 bad = 0
+112 38 for i in range(200000):
+118 39 if i == 1000 and w in ws:
+121 40 bad += 1
+126 41 xs[0] = i
+127 42 if xs[0] != i:
+128 43 bad += 1
+132 44 return bad
+f 102 133 35 work
+136 47 def main() -> None:
+141 48 w = W(1)
+146 49 print(work([W(2)], w))
 155 50 STOP[0] = True
 156 51 for t in STARTED:
 163 52 t.join()
 167 53 print(len(STARTED))
-f 135 169 47 main
+f 137 169 47 main
 172 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
 179 7 TABLE: list[int] = [0] * 8
 182 8 STOP: list[bool] = [False]

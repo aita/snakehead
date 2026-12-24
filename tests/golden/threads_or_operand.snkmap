@@ -83,25 +83,24 @@ file threads_or_operand.cppm threads_or_operand.py
 48 6 class H:
 file threads_or_operand.impl.cpp threads_or_operand.py
 22 7 def __init__(self) -> None:
-27 8 self.s: str | None = "abc"
-f 23 29 7 __init__
-44 11 def flip(h: H) -> None:
-51 12 for i in range(200000):
-57 13 h.s = None if i % 2 == 0 else "abc"
-f 45 61 11 flip
-64 16 def main() -> None:
-69 17 h = H()
-74 18 t = Thread(target=flip, args=(h,))
-82 19 t.start()
-84 20 bad = 0
-85 21 for _ in range(200000):
-92 22 s = h.s or "zz"
-99 23 if len(s) == 0:
-100 24 bad += 1
-104 25 t.join()
-107 26 print(bad, h.s)
-f 65 110 16 main
-113 3 from threading import Thread
-120 29 main()
-f 114 122 1 <module>
-125 3 from threading import Thread
+24 8 self.s: str | None = "abc"
+41 11 def flip(h: H) -> None:
+48 12 for i in range(200000):
+54 13 h.s = None if i % 2 == 0 else "abc"
+f 42 58 11 flip
+61 16 def main() -> None:
+66 17 h = H()
+71 18 t = Thread(target=flip, args=(h,))
+83 19 t.start()
+85 20 bad = 0
+86 21 for _ in range(200000):
+93 22 s = h.s or "zz"
+100 23 if len(s) == 0:
+101 24 bad += 1
+105 25 t.join()
+108 26 print(bad, h.s)
+f 62 111 16 main
+114 3 from threading import Thread
+121 29 main()
+f 115 123 1 <module>
+126 3 from threading import Thread

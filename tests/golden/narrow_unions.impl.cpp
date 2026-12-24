@@ -21,9 +21,6 @@ namespace snk::narrow_unions {
 // L8: def name(self) -> str:
 snakehead::str Base::name()
 {
-    static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 8};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -38,9 +35,6 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L13: def name(self) -> str:
 SNK_SMALL snakehead::str A::name()
 {
-    static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 13};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "a";
 }
 
@@ -59,9 +53,6 @@ const snakehead::Descriptor A::descriptor{"A", &Base::descriptor, &A::gc_type, "
 // L18: def name(self) -> str:
 SNK_SMALL snakehead::str B::name()
 {
-    static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 18};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "b";
 }
 
@@ -98,9 +89,7 @@ SNK_SMALL snakehead::str pick_a(std::variant<A*, B*> x)
     // L27: return narrow(A, x).name()
     A* tmp_1 = snakehead::narrow_member<0>(x);
     SNK_CHECK(27);
-    snakehead::str name_1 = tmp_1->name();
-    SNK_CHECK(27);
-    return name_1;
+    return tmp_1->name();
 }
 
 // L30: def pick_a3(x: A | int | None) -> str:
@@ -112,9 +101,7 @@ SNK_SMALL snakehead::str pick_a3(std::variant<A*, snakehead::Int, std::monostate
     // L31: return narrow(A, x).name()
     A* tmp_1 = snakehead::narrow_member<0>(x);
     SNK_CHECK(31);
-    snakehead::str name_1 = tmp_1->name();
-    SNK_CHECK(31);
-    return name_1;
+    return tmp_1->name();
 }
 
 // L34: def up(x: C) -> str:
@@ -123,10 +110,7 @@ SNK_SMALL snakehead::str up(C* x)
     static constexpr snakehead::Function fn_{"up", "narrow_unions.py", 34};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L35: return narrow(A, x).name()
-    snakehead::str name_1 = x->name();
-    SNK_CHECK(35);
-    return name_1;
+    return x->name();
 }
 
 // L38: def to_base(x: A | None) -> str:
@@ -138,9 +122,7 @@ SNK_SMALL snakehead::str to_base(A* x)
     // L39: return narrow(Base, x).name()
     Base* tmp_1 = snakehead::narrow_object<Base, A>(x);
     SNK_CHECK(39);
-    snakehead::str name_1 = tmp_1->name();
-    SNK_CHECK(39);
-    return name_1;
+    return tmp_1->name();
 }
 
 // L42: def down(x: Base | int) -> str:
@@ -152,9 +134,7 @@ SNK_SMALL snakehead::str down(std::variant<Base*, snakehead::Int> x)
     // L43: return narrow(A, x).name()
     A* tmp_1 = snakehead::narrow_member_object<0, A>(x);
     SNK_CHECK(43);
-    snakehead::str name_1 = tmp_1->name();
-    SNK_CHECK(43);
-    return name_1;
+    return tmp_1->name();
 }
 
 // L46: def widen(x: A | int) -> str:
@@ -166,9 +146,7 @@ SNK_SMALL snakehead::str widen(std::variant<A*, snakehead::Int> x)
     // L47: return narrow(Base, x).name()
     Base* tmp_1 = snakehead::narrow_member_object<0, Base>(x);
     SNK_CHECK(47);
-    snakehead::str name_1 = tmp_1->name();
-    SNK_CHECK(47);
-    return name_1;
+    return tmp_1->name();
 }
 
 // L50: def report(f: str) -> None:

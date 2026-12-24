@@ -343,7 +343,6 @@ template <class K, class V> bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
 // L401: def __getitem__(self, key: K, /) -> V:
 template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
-    SNK_LIB_FRAME(V);
     snakehead::fn<V()> factory = default_factory;
     SNK_ROOTS(snakehead::ctx(), decltype(key), snakehead::fn<V()>);
     snakehead::shadow::root<0>(snk_roots_, key);
@@ -354,10 +353,7 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
     } else {
         snakehead::shadow::root<0>(snk_roots_, key);
     }
-    // L405: value = factory()
-    V result_1 = factory();
-    SNK_CHECK(405);
-    V value = result_1;
+    V value = factory();
     _d.set(key, value);
     return value;
 }
@@ -1214,7 +1210,8 @@ template <class T> snakehead::Iterator<T>* deque<T>::_iter_of(deque<T>* other)
         SNK_CHECK(159);
         snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::iter_list(_items_1));
     } else {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = other->snk_u_ZuZuiter_Zu());
+        snakehead::Iterator<T>* _iter_1 = other->snk_u_ZuZuiter_Zu();
+        snakehead::shadow::root<2>(snk_roots_, value_1 = _iter_1);
     }
     return value_1;
 }

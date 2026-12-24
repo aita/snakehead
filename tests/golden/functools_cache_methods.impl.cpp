@@ -150,9 +150,6 @@ const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, nullptr, "__main__
 // L32: def __init__(self, k: int) -> None:
 SNK_SMALL void Node::init_(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"__init__", "functools_cache_methods.py", 32};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
     runs = 0;
 }
@@ -160,29 +157,18 @@ SNK_SMALL void Node::init_(snakehead::Int k)
 // L36: def __hash__(self) -> int:
 SNK_SMALL snakehead::Int Node::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "functools_cache_methods.py", 36};
-    SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return k;
 }
 
 // L39: def __eq__(self, o: object) -> bool:
 SNK_SMALL bool Node::eq_(Node* o)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "functools_cache_methods.py", 39};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return o->k == k;
 }
 
 // L42: @cache def total(self, n: int) -> int:
 SNK_SMALL snakehead::Int Node::_cached_functools_cache_methods_4_Node_total(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"total", "functools_cache_methods.py", 42};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     runs += 1;
     return k + n;
 }
@@ -453,7 +439,6 @@ void snk_h_clear_GridZd_show()
 snakehead::Int snk_h_cached_NodeZd_total(snakehead::Int snk_h_how, Node* snk_h_self,
                                          snakehead::Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
     std::tuple<snakehead::Int, Node*, snakehead::Int> snk_h_key = std::tuple<snakehead::Int, Node*, snakehead::Int>{snk_h_how,
                                                                                                                     snk_h_self,
                                                                                                                     n};
@@ -473,7 +458,6 @@ snakehead::Int snk_h_cached_NodeZd_total(snakehead::Int snk_h_how, Node* snk_h_s
     ::snk::functools_cache_methods::snk_h_misses_NodeZd_total += 1;
     ::snk::functools_cache_methods::snk_h_misses_NodeZd_total = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_methods::snk_h_misses_NodeZd_total);
     snakehead::Int snk_h_result = snk_h_self->_cached_functools_cache_methods_4_Node_total(n);
-    SNK_CHECK(42);
     ::snk::functools_cache_methods::snk_h_cache_NodeZd_total.set(snk_h_key, snk_h_result);
     return snk_h_result;
 }
@@ -536,8 +520,8 @@ void main()
     // L59: print(g.ways(0, 0), Grid.ways.cache_info())
     SNK_ROOTS(depth_.context(), Grid, snakehead::Int, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, Leaf*,
-              snakehead::Int, Leaf*, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, g);
     snakehead::Int snk_h_cached_GridZd_ways_1 = ::snk::functools_cache_methods::snk_h_cached_GridZd_ways(4,
                                                                                                          g,
@@ -612,12 +596,8 @@ void main()
     SNK_CHECK(67);
     ::snk::functools_cache_methods::snk_h_cached_GridZd_show(2, Grid{1, 2});
     SNK_CHECK(68);
-    // L69: a, b = Node(1), Node(1)
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), 1);
-    SNK_CHECK(69);
-    Node* node_2 = snakehead::init(snakehead::make<Node>(), 1);
-    SNK_CHECK(69);
-    auto snk_held_1 = std::pair<Node*, Node*>{node_1, node_2};
+    auto snk_held_1 = std::pair<Node*, Node*>{snakehead::init(snakehead::make<Node>(), 1),
+                                              snakehead::init(snakehead::make<Node>(), 1)};
     snakehead::shadow::root<7>(snk_roots_, snk_held_1);
     auto& [a, b] = snk_held_1;
     // L70: print(a.total(1), b.total(1), a.runs, b.runs, a.total(2), a.total(n=2), a.runs)
@@ -653,34 +633,24 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     // L71: print(Leaf(7).go(), Leaf(7).go(), Node.total.cache_info())
-    Leaf* leaf_1 = snakehead::init(snakehead::make<Leaf>(), 7);
-    snakehead::shadow::root<13>(snk_roots_, leaf_1);
+    snakehead::Int go_1 = snakehead::init(snakehead::make<Leaf>(), 7)->go();
+    snakehead::shadow::root<13>(snk_roots_, go_1);
     SNK_CHECK(71);
-    snakehead::Int go_1 = leaf_1->go();
-    snakehead::shadow::root<14>(snk_roots_, go_1);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::Int go_2 = snakehead::init(snakehead::make<Leaf>(), 7)->go();
+    snakehead::shadow::root<14>(snk_roots_, go_2);
     SNK_CHECK(71);
-    Leaf* leaf_2 = snakehead::init(snakehead::make<Leaf>(), 7);
-    snakehead::shadow::root<15>(snk_roots_, leaf_2);
-    SNK_CHECK(71);
-    snakehead::Int go_2 = leaf_2->go();
-    snakehead::shadow::root<16>(snk_roots_, go_2);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(71);
-    ::snk::functools::CacheInfo* snk_h_info_NodeZd_total_1 = ::snk::functools_cache_methods::snk_h_info_NodeZd_total();
-    SNK_CHECK(71);
-    snakehead::print(go_1, go_2, snk_h_info_NodeZd_total_1);
-    snakehead::shadow::root<14>(snk_roots_, go_1);
-    snakehead::shadow::root<16>(snk_roots_, go_2);
+    snakehead::print(go_1, go_2, ::snk::functools_cache_methods::snk_h_info_NodeZd_total());
+    snakehead::shadow::root<13>(snk_roots_, go_1);
+    snakehead::shadow::root<14>(snk_roots_, go_2);
     snakehead::shadow::safe_point();
     // L72: print(apply(a.total, 1), a.runs)
     snakehead::Int apply_1 = ::snk::functools_cache_methods::apply(snakehead::bind_method(a, &Node::total),
                                                                    1);
-    snakehead::shadow::root<17>(snk_roots_, apply_1);
+    snakehead::shadow::root<15>(snk_roots_, apply_1);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     snakehead::print(apply_1, a->runs);
-    snakehead::shadow::root<17>(snk_roots_, apply_1);
+    snakehead::shadow::root<15>(snk_roots_, apply_1);
     snakehead::shadow::safe_point();
 }
 

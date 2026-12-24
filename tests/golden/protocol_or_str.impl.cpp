@@ -19,18 +19,12 @@ namespace snk::protocol_or_str {
 // L11: def __init__(self, name: str) -> None:
 SNK_SMALL void Here::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "protocol_or_str.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L14: def __fspath__(self) -> str:
 snakehead::str Here::snk_u_ZuZufspath_Zu()
 {
-    static constexpr snakehead::Function fn_{"__fspath__", "protocol_or_str.py", 14};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "/" + name;
 }
 
@@ -52,13 +46,7 @@ SNK_SMALL snakehead::str There::snk_u_ZuZufspath_Zu()
     static constexpr snakehead::Function fn_{"__fspath__", "protocol_or_str.py", 19};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L20: return super().__fspath__() + "/there"
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str _fspath_1 = Here::snk_u_ZuZufspath_Zu();
-    snakehead::shadow::root<0>(snk_roots_, _fspath_1);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    return _fspath_1 + "/there";
+    return Here::snk_u_ZuZufspath_Zu() + "/there";
 }
 
 void There::trace_fields(snakehead::Tracer& t) const
@@ -130,20 +118,15 @@ void main()
     static constexpr snakehead::Function fn_{"main", "protocol_or_str.py", 33};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L34: kept: list[str | PathLike] = ["s", Here("in"), There("list")]
-    Here* here_1 = snakehead::init(snakehead::make<Here>(), "in");
-    SNK_CHECK(34);
-    std::variant<PathLike*, snakehead::str> tmp_1 = std::variant<PathLike*, snakehead::str>{std::in_place_index<0>,
-                                                                                            snakehead::make<PathLike_of<Here*>>(here_1)};
-    There* there_1 = snakehead::init(snakehead::make<There>(), "list");
-    SNK_CHECK(34);
     snakehead::list<std::variant<PathLike*, snakehead::str>> kept{std::variant<PathLike*,
                                                                   snakehead::str>{std::in_place_index<1>, "s"},
-                                                                  tmp_1, std::variant<PathLike*,
-                                                                  snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<There*>>(there_1)}};
+                                                                  std::variant<PathLike*,
+                                                                  snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<Here*>>(snakehead::init(snakehead::make<Here>(), "in"))},
+                                                                  std::variant<PathLike*,
+                                                                  snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<There*>>(snakehead::init(snakehead::make<There>(), "list"))}};
     // L35: print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
     SNK_ROOTS(depth_.context(), snakehead::list<std::variant<PathLike*, snakehead::str>>,
-              snakehead::str, Here*, snakehead::str, There*, snakehead::str, snakehead::str, Here*,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               std::variant<PathLike*, snakehead::str>, PathLike*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, kept);
     snakehead::str path_of_1 = ::snk::protocol_or_str::path_of(std::variant<PathLike*,
@@ -151,47 +134,35 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, path_of_1);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    Here* here_2 = snakehead::init(snakehead::make<Here>(), "b");
-    snakehead::shadow::root<2>(snk_roots_, here_2);
-    SNK_CHECK(35);
     snakehead::str path_of_2 = ::snk::protocol_or_str::path_of(std::variant<PathLike*,
-                                                               snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<Here*>>(here_2)});
-    snakehead::shadow::root<3>(snk_roots_, path_of_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(35);
-    There* there_2 = snakehead::init(snakehead::make<There>(), "c");
-    snakehead::shadow::root<4>(snk_roots_, there_2);
+                                                               snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<Here*>>(snakehead::init(snakehead::make<Here>(), "b"))});
+    snakehead::shadow::root<2>(snk_roots_, path_of_2);
     SNK_CHECK(35);
     snakehead::str path_of_3 = ::snk::protocol_or_str::path_of(std::variant<PathLike*,
-                                                               snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<There*>>(there_2)});
-    snakehead::shadow::root<5>(snk_roots_, path_of_3);
-    snakehead::shadow::unroot<4>(snk_roots_);
+                                                               snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<There*>>(snakehead::init(snakehead::make<There>(), "c"))});
+    snakehead::shadow::root<3>(snk_roots_, path_of_3);
     SNK_CHECK(35);
     snakehead::str second_1 = ::snk::protocol_or_str::second("d", std::variant<PathLike*,
                                                              snakehead::str,
                                                              std::monostate>{std::in_place_index<2>});
-    snakehead::shadow::root<6>(snk_roots_, second_1);
-    SNK_CHECK(35);
-    Here* here_3 = snakehead::init(snakehead::make<Here>(), "f");
-    snakehead::shadow::root<7>(snk_roots_, here_3);
+    snakehead::shadow::root<4>(snk_roots_, second_1);
     SNK_CHECK(35);
     snakehead::str second_2 = ::snk::protocol_or_str::second("e", std::variant<PathLike*,
                                                              snakehead::str,
-                                                             std::monostate>{std::in_place_index<0>, snakehead::make<PathLike_of<Here*>>(here_3)});
-    snakehead::shadow::unroot<7>(snk_roots_);
+                                                             std::monostate>{std::in_place_index<0>, snakehead::make<PathLike_of<Here*>>(snakehead::init(snakehead::make<Here>(), "f"))});
     SNK_CHECK(35);
     snakehead::print(path_of_1, path_of_2, path_of_3, second_1, second_2);
     snakehead::shadow::root<1>(snk_roots_, path_of_1);
-    snakehead::shadow::root<3>(snk_roots_, path_of_2);
-    snakehead::shadow::root<5>(snk_roots_, path_of_3);
-    snakehead::shadow::root<6>(snk_roots_, second_1);
+    snakehead::shadow::root<2>(snk_roots_, path_of_2);
+    snakehead::shadow::root<3>(snk_roots_, path_of_3);
+    snakehead::shadow::root<4>(snk_roots_, second_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     for (std::variant<PathLike*, snakehead::str> p : kept) {
-        snakehead::shadow::root<8>(snk_roots_, p);
+        snakehead::shadow::root<5>(snk_roots_, p);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(36);
         // L37: print(path_of(p))
@@ -200,22 +171,20 @@ void main()
         snakehead::print(path_of_4);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L38: like: PathLike = Here("direct")
-    Here* here_4 = snakehead::init(snakehead::make<Here>(), "direct");
-    SNK_CHECK(38);
-    PathLike* like = snakehead::make<PathLike_of<Here*>>(here_4);
-    snakehead::shadow::root<9>(snk_roots_, like);
+    PathLike* like = snakehead::make<PathLike_of<Here*>>(snakehead::init(snakehead::make<Here>(),
+                                                                         "direct"));
+    snakehead::shadow::root<6>(snk_roots_, like);
     // L39: print(like.__fspath__(), path_of(like))
     snakehead::str _fspath_1 = like->snk_u_ZuZufspath_Zu();
-    snakehead::shadow::root<10>(snk_roots_, _fspath_1);
+    snakehead::shadow::root<7>(snk_roots_, _fspath_1);
     SNK_CHECK(39);
     snakehead::str path_of_5 = ::snk::protocol_or_str::path_of(std::variant<PathLike*,
                                                                snakehead::str>{std::in_place_index<0>, like});
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(39);
     snakehead::print(_fspath_1, path_of_5);
-    snakehead::shadow::root<10>(snk_roots_, _fspath_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, _fspath_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

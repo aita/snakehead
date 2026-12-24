@@ -113,20 +113,13 @@ template <> snakehead::bytes Holder<snakehead::bytes>::put(std::variant<snakehea
     static constexpr snakehead::Function fn_{"put", "callable_unions.py", 41};
     SNK_FRAME(snakehead::bytes);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(r), snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(r));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, r);
     if (r.index() == 1) {
         return *std::get_if<1>(&r);
     }
-    // L44: return r(self)
-    snakehead::bytes result_1 = (*std::get_if<0>(&r))(this);
-    snakehead::shadow::root<2>(snk_roots_, result_1);
-    snakehead::shadow::root<1>(snk_roots_, r);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return (*std::get_if<0>(&r))(this);
 }
 
 // L6: def sub(repl: str | Callable[[int], str], n: int) -> str:
@@ -194,9 +187,7 @@ SNK_SMALL snakehead::str hexa(snakehead::Int n)
 SNK_SMALL snakehead::str twice(Holder<snakehead::str>* h)
 {
     static constexpr snakehead::Function fn_{"twice", "callable_unions.py", 47};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(h));
+    SNK_ROOTS(snakehead::ctx(), decltype(h));
     snakehead::shadow::root<0>(snk_roots_, h);
     return h->s * 2;
 }
@@ -238,9 +229,6 @@ void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_3::operator()(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "callable_unions.py", 58};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "l";
 }
 
@@ -263,10 +251,7 @@ void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
 
 snakehead::str lambda_closure_5::operator()(Holder<snakehead::str>* h)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "callable_unions.py", 67};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(h));
+    SNK_ROOTS(snakehead::ctx(), decltype(h));
     snakehead::shadow::root<0>(snk_roots_, h);
     return h->s + "!";
 }
@@ -275,10 +260,7 @@ void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::bytes lambda_closure_6::operator()(Holder<snakehead::bytes>* h)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "callable_unions.py", 68};
-    SNK_FRAME(snakehead::bytes);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(h));
+    SNK_ROOTS(snakehead::ctx(), decltype(h));
     snakehead::shadow::root<0>(snk_roots_, h);
     return h->s + snakehead::bytes_literal<"!">();
 }
@@ -301,9 +283,7 @@ void main()
               snakehead::list<std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
               snakehead::str>>, snakehead::list<snakehead::str>,
               std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>,
-              Holder<snakehead::str>*, snakehead::str, Holder<snakehead::str>*, snakehead::str,
-              Holder<snakehead::str>*, Holder<snakehead::bytes>*, snakehead::bytes,
-              Holder<snakehead::bytes>*);
+              snakehead::str, snakehead::str, snakehead::bytes, snakehead::bytes);
     snakehead::str sub_1 = ::snk::callable_unions::sub(std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
                                                        snakehead::str>{std::in_place_index<1>, "x"},
                                                        1);
@@ -471,63 +451,40 @@ void main()
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
     // L67: print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
-    Holder<snakehead::str>* holder_1 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
-                                                       "a");
-    snakehead::shadow::root<20>(snk_roots_, holder_1);
+    snakehead::str put_1 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
+                                           "a")->put(std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>, snakehead::str>{std::in_place_index<1>, "b"});
+    snakehead::shadow::root<20>(snk_roots_, put_1);
     SNK_CHECK(67);
-    snakehead::str put_1 = holder_1->put(std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>,
-                                         snakehead::str>{std::in_place_index<1>, "b"});
-    snakehead::shadow::root<21>(snk_roots_, put_1);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::str put_2 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
+                                           "a")->put(std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>, snakehead::str>{std::in_place_index<0>, lambda_closure_5{}});
+    snakehead::shadow::root<21>(snk_roots_, put_2);
     SNK_CHECK(67);
-    Holder<snakehead::str>* holder_2 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
-                                                       "a");
-    snakehead::shadow::root<22>(snk_roots_, holder_2);
-    SNK_CHECK(67);
-    snakehead::str put_2 = holder_2->put(std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>,
-                                         snakehead::str>{std::in_place_index<0>, lambda_closure_5{}});
-    snakehead::shadow::root<23>(snk_roots_, put_2);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    SNK_CHECK(67);
-    Holder<snakehead::str>* holder_3 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
-                                                       "a");
-    snakehead::shadow::root<24>(snk_roots_, holder_3);
-    SNK_CHECK(67);
-    snakehead::str put_3 = holder_3->put(std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>,
-                                         snakehead::str>{std::in_place_index<0>, ::snk::callable_unions::twice});
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::str put_3 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
+                                           "a")->put(std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>, snakehead::str>{std::in_place_index<0>, ::snk::callable_unions::twice});
     SNK_CHECK(67);
     snakehead::print(put_1, put_2, put_3);
-    snakehead::shadow::root<21>(snk_roots_, put_1);
-    snakehead::shadow::root<23>(snk_roots_, put_2);
+    snakehead::shadow::root<20>(snk_roots_, put_1);
+    snakehead::shadow::root<21>(snk_roots_, put_2);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
     // L68: print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
-    Holder<snakehead::bytes>* holder_4 = snakehead::init(snakehead::make<Holder<snakehead::bytes>>(),
-                                                         snakehead::bytes_literal<"a">());
-    snakehead::shadow::root<25>(snk_roots_, holder_4);
+    snakehead::bytes put_4 = snakehead::init(snakehead::make<Holder<snakehead::bytes>>(),
+                                             snakehead::bytes_literal<"a">())->put(std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>, snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"b">()});
+    snakehead::shadow::root<22>(snk_roots_, put_4);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
-    snakehead::bytes put_4 = holder_4->put(std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>,
-                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"b">()});
-    snakehead::shadow::root<26>(snk_roots_, put_4);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
-    Holder<snakehead::bytes>* holder_5 = snakehead::init(snakehead::make<Holder<snakehead::bytes>>(),
-                                                         snakehead::bytes_literal<"a">());
-    snakehead::shadow::root<27>(snk_roots_, holder_5);
+    snakehead::bytes put_5 = snakehead::init(snakehead::make<Holder<snakehead::bytes>>(),
+                                             snakehead::bytes_literal<"a">())->put(std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>, snakehead::bytes>{std::in_place_index<0>, lambda_closure_6{}});
+    snakehead::shadow::root<23>(snk_roots_, put_5);
     snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
-    snakehead::bytes put_5 = holder_5->put(std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>,
-                                           snakehead::bytes>{std::in_place_index<0>, lambda_closure_6{}});
-    snakehead::shadow::unroot<27>(snk_roots_);
-    SNK_CHECK(68);
     snakehead::print(put_4, put_5);
-    snakehead::shadow::root<26>(snk_roots_, put_4);
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::root<22>(snk_roots_, put_4);
+    snakehead::shadow::root<23>(snk_roots_, put_5);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

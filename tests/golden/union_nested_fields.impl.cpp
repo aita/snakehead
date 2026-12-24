@@ -112,18 +112,12 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 // L33: def __init__(self, n: int) -> None:
 SNK_SMALL void Half::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "union_nested_fields.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L37: def twice(self) -> int:
 SNK_SMALL snakehead::Int Half::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "union_nested_fields.py", 37};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return n * 2;
 }
 
@@ -314,16 +308,7 @@ SNK_SMALL snakehead::Int twice(std::variant<Half*, Twice*> r)
     static constexpr snakehead::Function fn_{"twice", "union_nested_fields.py", 68};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L69: return r.twice
-    snakehead::Int value_1;
-    if (r.index() == 0) {
-        snakehead::Int twice_1 = (*std::get_if<0>(&r))->twice();
-        SNK_CHECK(69);
-        value_1 = twice_1;
-    } else {
-        value_1 = (*std::get_if<1>(&r))->twice;
-    }
-    return value_1;
+    return r.index() == 0 ? (*std::get_if<0>(&r))->twice() : (*std::get_if<1>(&r))->twice;
 }
 
 // L72: def shown(r: Sub | Text) -> str:
@@ -332,28 +317,11 @@ SNK_SMALL snakehead::str shown(std::variant<Sub*, Text*> r)
     static constexpr snakehead::Function fn_{"shown", "union_nested_fields.py", 72};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L73: return f"{r.twice}"
-    std::variant<snakehead::Int, snakehead::str> value_1;
-    SNK_ROOTS(depth_.context(), decltype(r), std::variant<snakehead::Int, snakehead::str>,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(r));
     snakehead::shadow::root<0>(snk_roots_, r);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    if (r.index() == 0) {
-        snakehead::Int twice_1 = (*std::get_if<0>(&r))->twice();
-        snakehead::shadow::root<2>(snk_roots_, twice_1);
-        snakehead::shadow::root<0>(snk_roots_, r);
-        SNK_CHECK(73);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, value_1 = std::variant<snakehead::Int,
-                                   snakehead::str>{std::in_place_index<0>, twice_1});
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = std::variant<snakehead::Int,
-                                   snakehead::str>{std::in_place_index<1>, (*std::get_if<1>(&r))->twice});
-        snakehead::shadow::root<0>(snk_roots_, r);
-        snakehead::shadow::safe_point();
-    }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::format(::snk::union_nested_fields::union_text_(value_1));
+    return snakehead::format(::snk::union_nested_fields::union_text_(r.index() == 0 ? std::variant<snakehead::Int,
+                                                                     snakehead::str>{std::in_place_index<0>, (*std::get_if<0>(&r))->twice()} : std::variant<snakehead::Int,
+                                                                     snakehead::str>{std::in_place_index<1>, (*std::get_if<1>(&r))->twice}));
 }
 
 // L76: def main() -> None:
@@ -367,7 +335,7 @@ void main()
               snakehead::Int, std::variant<X*, Y*>, std::variant<A*, B*>, std::variant<A*, B*>,
               snakehead::Int, std::variant<X*, Y*>, std::variant<A*, B*>, std::variant<A*, B*>,
               snakehead::Int, std::variant<X*, Y*>, std::variant<A*, B*>, std::variant<A*, B*>,
-              snakehead::Int, Half*, snakehead::Int, snakehead::Int, Sub*, Sub*, snakehead::str,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str,
               snakehead::str);
     snakehead::stack<Half> half_obj;
     snakehead::shadow::root<0>(snk_roots_, half_obj);
@@ -471,52 +439,42 @@ void main()
     snakehead::print(among_1, among_2, among_3);
     snakehead::shadow::safe_point();
     // L80: print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
-    Half* half_1 = snakehead::init(half_obj.make(), 4);
-    snakehead::shadow::root<19>(snk_roots_, half_1);
+    snakehead::Int twice_1 = ::snk::union_nested_fields::twice(std::variant<Half*,
+                                                               Twice*>{std::in_place_index<0>, snakehead::init(half_obj.make(), 4)});
+    snakehead::shadow::root<19>(snk_roots_, twice_1);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
-    snakehead::Int twice_1 = ::snk::union_nested_fields::twice(std::variant<Half*,
-                                                               Twice*>{std::in_place_index<0>, half_1});
-    snakehead::shadow::root<20>(snk_roots_, twice_1);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    SNK_CHECK(80);
     snakehead::Int twice_2 = ::snk::union_nested_fields::twice(std::variant<Half*,
                                                                Twice*>{std::in_place_index<1>, snakehead::init_rooted(twice_obj.make(), 5)});
-    snakehead::shadow::root<21>(snk_roots_, twice_2);
-    SNK_CHECK(80);
-    snakehead::shadow::safe_point();
-    Sub* sub_1 = snakehead::init(sub_obj.make(), 6);
-    snakehead::shadow::root<22>(snk_roots_, sub_1);
+    snakehead::shadow::root<20>(snk_roots_, twice_2);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::Int twice_3 = ::snk::union_nested_fields::twice(std::variant<Half*,
-                                                               Twice*>{std::in_place_index<0>, sub_1});
-    snakehead::shadow::unroot<22>(snk_roots_);
+                                                               Twice*>{std::in_place_index<0>, snakehead::init(sub_obj.make(), 6)});
+    snakehead::shadow::root<21>(snk_roots_, twice_3);
     SNK_CHECK(80);
+    snakehead::shadow::safe_point();
     snakehead::print(twice_1, twice_2, twice_3);
-    snakehead::shadow::root<20>(snk_roots_, twice_1);
-    snakehead::shadow::root<21>(snk_roots_, twice_2);
+    snakehead::shadow::root<19>(snk_roots_, twice_1);
+    snakehead::shadow::root<20>(snk_roots_, twice_2);
+    snakehead::shadow::root<21>(snk_roots_, twice_3);
     snakehead::shadow::safe_point();
     // L81: print(shown(Sub(1)), shown(Text("c")))
-    Sub* sub_2 = snakehead::init(sub_obj_1.make(), 1);
-    snakehead::shadow::root<23>(snk_roots_, sub_2);
+    snakehead::str shown_1 = ::snk::union_nested_fields::shown(std::variant<Sub*,
+                                                               Text*>{std::in_place_index<0>, snakehead::init(sub_obj_1.make(), 1)});
+    snakehead::shadow::root<22>(snk_roots_, shown_1);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
-    snakehead::str shown_1 = ::snk::union_nested_fields::shown(std::variant<Sub*,
-                                                               Text*>{std::in_place_index<0>, sub_2});
-    snakehead::shadow::root<24>(snk_roots_, shown_1);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(81);
     snakehead::str shown_2 = ::snk::union_nested_fields::shown(std::variant<Sub*,
                                                                Text*>{std::in_place_index<1>, snakehead::init_rooted(text_obj.make(), "c")});
-    snakehead::shadow::root<25>(snk_roots_, shown_2);
+    snakehead::shadow::root<23>(snk_roots_, shown_2);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
     snakehead::print(shown_1, shown_2);
-    snakehead::shadow::root<24>(snk_roots_, shown_1);
-    snakehead::shadow::root<25>(snk_roots_, shown_2);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::root<22>(snk_roots_, shown_1);
+    snakehead::shadow::root<23>(snk_roots_, shown_2);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

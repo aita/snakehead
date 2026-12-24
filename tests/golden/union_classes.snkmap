@@ -21,60 +21,59 @@ g 146
 g 174
 g 198
 217 52 def __init__(self, n: int) -> None:
-222 53 self.n = n
-f 218 223 52 __init__
-238 56 def eq(a: Expr, b: Expr | None) -> bool:
-244 57 return a == b
-f 240 246 56 eq
-249 60 def ne(a: Expr | None, b: Expr | None) -> bool:
-255 61 return a != b
-f 251 256 60 ne
-259 64 def main() -> None:
-286 65 x = Name("x", 1)
-289 66 e: Expr = Bin(Op.ADD, x, Num(2))
-293 67 c: Expr = Call(x, (Num(1), e), None)
-297 68 c2: Expr = Call(Name("x", 1), (Num(1), Bin(Op.ADD, Name("x", 1), Num(2))), None)
-301 69 c3: Expr = Call(Name("x", 1), (Num(1),), Num(3))
-306 70 print(eq(e, e), eq(e, c), eq(c, c2), eq(c, c3), eq(c, None), ne(None, None), ne(c, c2), ne(None, c))
-348 72 nn: Num | Name = Num(2)
-350 73 print(e == nn, nn == Num(2), Num(3) == nn, c == Call(x, (), None))
-358 75 seen: dict[Expr, str] = {c: "call", e: "bin", Num(2): "two"}
-362 76 print(seen[c2], seen.get(c3), seen.get(c3, "none"), nn in seen, c3 in seen, len(seen))
-369 77 seen[c3] = "star"
-370 78 del seen[c]
-375 79 print([k for k in seen])
-386 80 pairs: dict[tuple[str, Expr], int] = {("a", c): 1}
-393 81 pairs[("a", c2)] = 2
-394 82 pairs[("b", c2)] = 3
-395 83 print(pairs, ("a", c3) in pairs)
-399 84 opt: dict[Expr | None, int] = {None: 0, x: 1}
-402 85 print(opt[None], opt[Name("x", 1)], opt.get(Name("x", 2)))
-406 86 many: dict[tuple[Expr, ...], int] = {(x, e): 1, (): 0}
-410 87 print(many[(Name("x", 1), e)], many[()], (x,) in many)
-414 88 s: set[Expr] = {c, c2, e, x}
-422 89 s.add(Num(2))
-424 90 s.discard(c2)
-427 91 print(len(s), c in s, e in s, s == {e, x, nn})
-443 92 fs = frozenset([c, c2])
-452 93 print(len(fs))
-455 94 try:
-457 95 print(seen[Num(9)])
-l 456 460
-462 97 print("missing", len(err.args))
-l 461 464
-466 94 try:
-467 99 r: Cell | Row = Row([Cell(1), Row([Cell(2)])])
-471 100 q: Cell | Row = Row([Cell(1), Row([Cell(2)])])
-476 101 print(r == q, r != q, r == Row([]), [r].index(q))
-490 102 rows: list[Cell | Row] = [Cell(1), q]
-497 103 print(r in rows, rows.index(r), Cell(1) in rows, Cell(2) in rows)
-515 105 t = Token(1)
-519 106 m: Token | str | list[int] = t
-523 107 n: Token | str | list[int] = Token(1)
-531 108 print(m == n, m == t, n != t)
-538 109 n = [1, 2]
-541 110 m = [1, 2]
-544 111 print(m == n)
-550 112 o: float | None = 1.5
-553 113 print(o == 1.5, o == None, None != o)  # noqa: E711
-f 260 559 64 main
+219 53 self.n = n
+235 56 def eq(a: Expr, b: Expr | None) -> bool:
+241 57 return a == b
+f 237 243 56 eq
+246 60 def ne(a: Expr | None, b: Expr | None) -> bool:
+252 61 return a != b
+f 248 253 60 ne
+256 64 def main() -> None:
+283 65 x = Name("x", 1)
+286 66 e: Expr = Bin(Op.ADD, x, Num(2))
+290 67 c: Expr = Call(x, (Num(1), e), None)
+294 68 c2: Expr = Call(Name("x", 1), (Num(1), Bin(Op.ADD, Name("x", 1), Num(2))), None)
+298 69 c3: Expr = Call(Name("x", 1), (Num(1),), Num(3))
+303 70 print(eq(e, e), eq(e, c), eq(c, c2), eq(c, c3), eq(c, None), ne(None, None), ne(c, c2), ne(None, c))
+345 72 nn: Num | Name = Num(2)
+347 73 print(e == nn, nn == Num(2), Num(3) == nn, c == Call(x, (), None))
+355 75 seen: dict[Expr, str] = {c: "call", e: "bin", Num(2): "two"}
+359 76 print(seen[c2], seen.get(c3), seen.get(c3, "none"), nn in seen, c3 in seen, len(seen))
+366 77 seen[c3] = "star"
+367 78 del seen[c]
+372 79 print([k for k in seen])
+383 80 pairs: dict[tuple[str, Expr], int] = {("a", c): 1}
+390 81 pairs[("a", c2)] = 2
+391 82 pairs[("b", c2)] = 3
+392 83 print(pairs, ("a", c3) in pairs)
+396 84 opt: dict[Expr | None, int] = {None: 0, x: 1}
+399 85 print(opt[None], opt[Name("x", 1)], opt.get(Name("x", 2)))
+403 86 many: dict[tuple[Expr, ...], int] = {(x, e): 1, (): 0}
+407 87 print(many[(Name("x", 1), e)], many[()], (x,) in many)
+411 88 s: set[Expr] = {c, c2, e, x}
+419 89 s.add(Num(2))
+421 90 s.discard(c2)
+424 91 print(len(s), c in s, e in s, s == {e, x, nn})
+440 92 fs = frozenset([c, c2])
+449 93 print(len(fs))
+452 94 try:
+454 95 print(seen[Num(9)])
+l 453 457
+459 97 print("missing", len(err.args))
+l 458 461
+463 94 try:
+464 99 r: Cell | Row = Row([Cell(1), Row([Cell(2)])])
+468 100 q: Cell | Row = Row([Cell(1), Row([Cell(2)])])
+473 101 print(r == q, r != q, r == Row([]), [r].index(q))
+487 102 rows: list[Cell | Row] = [Cell(1), q]
+494 103 print(r in rows, rows.index(r), Cell(1) in rows, Cell(2) in rows)
+512 105 t = Token(1)
+515 106 m: Token | str | list[int] = t
+518 107 n: Token | str | list[int] = Token(1)
+522 108 print(m == n, m == t, n != t)
+529 109 n = [1, 2]
+532 110 m = [1, 2]
+535 111 print(m == n)
+541 112 o: float | None = 1.5
+544 113 print(o == 1.5, o == None, None != o)  # noqa: E711
+f 257 550 64 main

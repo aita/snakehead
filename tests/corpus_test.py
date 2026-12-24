@@ -83,7 +83,7 @@ against that range where it runs (snakehead build --assert-ranges, snakehead::pr
 proof is a fatal error naming its line. The soundness test of the range rules (C9b).
 
 The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
-built in the release profile (`snakehead build --release`: -O2 with link-time optimisation), whose
+built in the release profile (`snakehead build --release`: -O3 with link-time optimisation), whose
 fault locations come from optimised code: until a traceback's frames come from constants the
 compiler writes (P1), the fault lines are checked in both profiles. With --require-lld a
 build whose executable was not linked with link-time optimisation fails, so that a release run

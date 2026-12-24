@@ -78,7 +78,6 @@ SNK_SMALL void Wide::init_(snakehead::list<snakehead::str> names)
     snakehead::shadow::root<0>(snk_roots_, names);
     snakehead::str grow_1 = ::snk::star_args_order::grow(names, "s");
     snakehead::shadow::root<1>(snk_roots_, grow_1);
-    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     Row::init_(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(names)), grow_1);
     snakehead::shadow::root<1>(snk_roots_, grow_1);
@@ -105,11 +104,8 @@ const snakehead::Descriptor Wide::descriptor{"Wide", &Row::descriptor, &Wide::gc
 // L7: def grow(xs: list[str], x: str) -> str:
 SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x)
 {
-    static constexpr snakehead::Function fn_{"grow", "star_args_order.py", 7};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     xs.append(x);
-    SNK_ROOTS(depth_.context(), decltype(x));
+    SNK_ROOTS(snakehead::ctx(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     return "g" + x;
 }
@@ -117,10 +113,7 @@ SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str
 // L12: def quiet(x: str) -> str:
 SNK_SMALL snakehead::str quiet(snakehead::str x)
 {
-    static constexpr snakehead::Function fn_{"quiet", "star_args_order.py", 12};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(x));
+    SNK_ROOTS(snakehead::ctx(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     return x + ".";
 }
@@ -198,7 +191,7 @@ void plain_calls(snakehead::list<snakehead::str> names)
     //          ended("e", *names, end="!"),
     //      )
     SNK_ROOTS(depth_.context(), decltype(names), snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str);
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, names);
     snakehead::str join_1 = ::snk::star_args_order::join(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(names)));
     snakehead::shadow::root<1>(snk_roots_, join_1);
@@ -211,21 +204,16 @@ void plain_calls(snakehead::list<snakehead::str> names)
     snakehead::shadow::root<0>(snk_roots_, names);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
-    snakehead::str quiet_1 = ::snk::star_args_order::quiet("y");
-    snakehead::shadow::root<3>(snk_roots_, quiet_1);
-    SNK_CHECK(53);
     snakehead::str join_3 = ::snk::star_args_order::join(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(names),
-                                                                                                 quiet_1));
-    snakehead::shadow::root<4>(snk_roots_, join_3);
+                                                                                                 ::snk::star_args_order::quiet("y")));
+    snakehead::shadow::root<3>(snk_roots_, join_3);
     snakehead::shadow::root<0>(snk_roots_, names);
-    snakehead::shadow::root<3>(snk_roots_, quiet_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
     snakehead::str ended_1 = ::snk::star_args_order::ended("e",
                                                            snakehead::tuple_of<snakehead::str>::of(snakehead::spread(names)),
                                                            "!");
-    snakehead::shadow::root<5>(snk_roots_, ended_1);
+    snakehead::shadow::root<4>(snk_roots_, ended_1);
     snakehead::shadow::root<0>(snk_roots_, names);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(54);
@@ -235,10 +223,10 @@ void plain_calls(snakehead::list<snakehead::str> names)
             snakehead::line_arg(join_2),
             snakehead::line_arg(join_3),
             snakehead::line_arg(ended_1));
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -271,7 +259,6 @@ void keywords(snakehead::list<snakehead::str> names)
     // L66: print(only(*names, end=grow(names, "p")), names)
     snakehead::str grow_1 = ::snk::star_args_order::grow(names, "p");
     snakehead::shadow::root<2>(snk_roots_, grow_1);
-    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     snakehead::str only_1 = ::snk::star_args_order::only(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(names)),
                                                          "", grow_1);
@@ -340,7 +327,6 @@ void keywords(snakehead::list<snakehead::str> names)
     snakehead::shadow::safe_point();
     snakehead::str grow_2 = ::snk::star_args_order::grow(names, "t");
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(70);
     snakehead::str ended_1 = ::snk::star_args_order::ended("x", snk_h_held70_25_5, grow_2);
     snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(70);
@@ -388,7 +374,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str grow_1 = ::snk::star_args_order::grow(names, "a");
     snakehead::shadow::root<5>(snk_roots_, grow_1);
-    SNK_CHECK(76);
     snakehead::str join_1 = ::snk::star_args_order::join(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(snk_h_held76_16_6),
                                                                                                  grow_1));
     snakehead::shadow::root<6>(snk_roots_, join_1);
@@ -409,7 +394,6 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, names);
     snakehead::shadow::safe_point();
     snakehead::str grow_2 = ::snk::star_args_order::grow(names, "b");
-    SNK_CHECK(77);
     snakehead::str ended_1 = ::snk::star_args_order::ended("e", snk_h_held77_22_7, grow_2);
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(77);
@@ -419,7 +403,6 @@ void main()
     // L78: print(ended(grow(names, "c"), *names), names)  # evaluated before the list is spread
     snakehead::str grow_3 = ::snk::star_args_order::grow(names, "c");
     snakehead::shadow::root<8>(snk_roots_, grow_3);
-    SNK_CHECK(78);
     snakehead::str ended_2 = ::snk::star_args_order::ended(grow_3,
                                                            snakehead::tuple_of<snakehead::str>::of(snakehead::spread(names)),
                                                            "");
@@ -444,7 +427,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str grow_4 = ::snk::star_args_order::grow(names, "d");
     snakehead::shadow::root<12>(snk_roots_, grow_4);
-    SNK_CHECK(79);
     snakehead::str join_2 = ::snk::star_args_order::join(snakehead::tuple_of<snakehead::str>::of("h",
                                                                                                  snakehead::spread(snk_h_held79_21_9),
                                                                                                  snakehead::spread(snk_h_held79_29_8),
@@ -481,7 +463,6 @@ void main()
             SNK_SAFEPOINT(80);
             // L80: [grow(names, k) for k in "ef"]))
             snakehead::str grow_5 = ::snk::star_args_order::grow(names, snk_h_v_k_80_24);
-            SNK_CHECK(80);
             snk_h_comp_80_24.append(grow_5);
         }
     }
@@ -509,7 +490,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str grow_6 = ::snk::star_args_order::grow(names, "i");
     snakehead::shadow::root<21>(snk_roots_, grow_6);
-    SNK_CHECK(81);
     snakehead::str join_4 = ::snk::star_args_order::join(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(snk_h_held81_29_11),
                                                                                                  grow_6));
     snakehead::shadow::root<22>(snk_roots_, join_4);
@@ -580,7 +560,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_held84_31_16 = ::snk::star_args_order::grow(names, "j");
     snakehead::shadow::root<32>(snk_roots_, snk_h_held84_31_16);
-    SNK_CHECK(84);
     Row* row = snakehead::init_rooted(row_obj.make(),
                                       snakehead::tuple_of<snakehead::str>::of(snakehead::spread(snk_h_held84_15_15)),
                                       snk_h_held84_31_16);
@@ -597,7 +576,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str grow_7 = ::snk::star_args_order::grow(row->cells, "k");
     snakehead::shadow::root<35>(snk_roots_, grow_7);
-    SNK_CHECK(85);
     snakehead::str with_1 = row->with_(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(snk_h_held85_21_17),
                                                                                grow_7));
     snakehead::shadow::root<36>(snk_roots_, with_1);
@@ -615,7 +593,6 @@ void main()
     // L86: print(Row(*names, last=grow(names, "l")).cells == names)
     snakehead::str grow_8 = ::snk::star_args_order::grow(names, "l");
     snakehead::shadow::root<37>(snk_roots_, grow_8);
-    SNK_CHECK(86);
     Row* row_1 = snakehead::init_rooted(row_obj_1.make(),
                                         snakehead::tuple_of<snakehead::str>::of(snakehead::spread(names)),
                                         grow_8);
@@ -660,7 +637,6 @@ void main()
             snakehead::str grow_9 = ::snk::star_args_order::grow(names,
                                                                  snakehead::to_str(snakehead::Int(i)));
             snakehead::shadow::root<42>(snk_roots_, grow_9);
-            SNK_CHECK(90);
             snakehead::str join_6 = ::snk::star_args_order::join(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(snk_h_held90_21_19),
                                                                                                          grow_9));
             snakehead::shadow::root<43>(snk_roots_, join_6);
@@ -676,7 +652,6 @@ void main()
                 snakehead::shadow::root<3>(snk_roots_, names);
                 snakehead::str grow_10 = ::snk::star_args_order::grow(names, "m");
                 snakehead::shadow::root<45>(snk_roots_, grow_10);
-                SNK_CHECK(91);
                 snakehead::str join_7 = ::snk::star_args_order::join(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(snk_h_held91_27_18),
                                                                                                              grow_10));
                 snakehead::shadow::root<46>(snk_roots_, join_7);

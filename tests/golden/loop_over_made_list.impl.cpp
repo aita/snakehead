@@ -19,9 +19,6 @@ namespace snk::loop_over_made_list {
 // L7: def __init__(self, n: int) -> None:
 SNK_SMALL void Item::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "loop_over_made_list.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -54,18 +51,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "loop_over_made_list.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L16: xs = [Item(1), Item(2)]
-    Item* item_1 = snakehead::init(snakehead::make<Item>(), 1);
-    SNK_CHECK(16);
-    Item* item_2 = snakehead::init(snakehead::make<Item>(), 2);
-    SNK_CHECK(16);
-    snakehead::list<Item*> xs{item_1, item_2};
-    // L17: ys = [Item(3), Item(4)]
-    Item* item_3 = snakehead::init(snakehead::make<Item>(), 3);
-    SNK_CHECK(17);
-    Item* item_4 = snakehead::init(snakehead::make<Item>(), 4);
-    SNK_CHECK(17);
-    snakehead::list<Item*> ys{item_3, item_4};
+    snakehead::list<Item*> xs{snakehead::init(snakehead::make<Item>(), 1),
+                              snakehead::init(snakehead::make<Item>(), 2)};
+    snakehead::list<Item*> ys{snakehead::init(snakehead::make<Item>(), 3),
+                              snakehead::init(snakehead::make<Item>(), 4)};
     SNK_ROOTS(depth_.context(), snakehead::list<Item*>, snakehead::list<Item*>, Item*,
               snakehead::shadow::ErasedWide, Item*, snakehead::shadow::ErasedWide, Item*,
               snakehead::shadow::ErasedWide, Item*, snakehead::shadow::ErasedWide, snakehead::str);

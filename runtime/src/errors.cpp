@@ -1496,6 +1496,14 @@ namespace {
 // (errors.hpp) The pending exception becomes the fault it was again (entry_uncaught rebuilds the
 // fault from it, as for the report), and the fault goes on to the next recovery record, where a
 // try_ with a matching clause catches it.
+thread_local bool leaves_refused = false;
+
+void raise_refused()
+{
+    leaves_refused = is_instance(ctx().raised, &RecursionError::descriptor);
+    raise_onward();
+}
+
 void raise_onward()
 {
     (void)entry_uncaught();   // (onward_if_raised calls it only when one is pending)
@@ -1536,6 +1544,7 @@ namespace {
     // uncatchable fault, an int's overflow, is taken by no clause)
     if (r->quiet == nullptr || c.fault_object == nullptr || uncatchable_fault || !r->quiet(c.fault_object))
         native_leg(c.fault_object, r);
+    leaves_refused = false;
 #if defined(__EMSCRIPTEN__)
     wasm_forget_stack();   // (a fault's: native_leg read it, or nothing did)
 #endif

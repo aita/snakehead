@@ -1798,9 +1798,6 @@ const snakehead::Descriptor Square_corners::descriptor{"Square_corners", nullptr
 // L103: def __init__(self, value: int, kids: list["Tree"]) -> None:
 void Tree::init_(snakehead::Int value, snakehead::list<Tree*> kids)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_values.py", 103};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Int>(this, value);
     this->kids = snakehead::stored<snakehead::list<Tree*>>(this, kids);
 }
@@ -1865,7 +1862,7 @@ void main()
               snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*,
               snakehead::Int, snakehead::Int, ::snk::generator_values::chain*, snakehead::Int,
               ::snk::generator_values::countdown*, snakehead::str, ::snk::generator_values::leaves*,
-              Tree*, Tree*, Tree*, Tree*, ::snk::generator_values::Tree_walk*, snakehead::str,
+              Tree*, ::snk::generator_values::Tree_walk*, snakehead::str,
               ::snk::generator_values::Tree_lines*, snakehead::list<Shape*>, Shape*,
               snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
               snakehead::list<snakehead::Int>, snakehead::Iterator<snakehead::Int>*);
@@ -2195,26 +2192,12 @@ void main()
     snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::unroot<29>(snk_roots_);
     SNK_CHECK(206);
-    // L209: t = Tree(1, [Tree(2, [Tree(3, [])]), Tree(4, [])])
-    Tree* tree_1 = snakehead::init(snakehead::make<Tree>(), 3, snakehead::list<Tree*>());
-    snakehead::shadow::root<30>(snk_roots_, tree_1);
-    SNK_CHECK(209);
+    Tree* t = snakehead::init(snakehead::make<Tree>(), 1,
+                              snakehead::list<Tree*>{snakehead::init(snakehead::make<Tree>(), 2, snakehead::list<Tree*>{snakehead::init(snakehead::make<Tree>(), 3, snakehead::list<Tree*>())}), snakehead::init(snakehead::make<Tree>(), 4, snakehead::list<Tree*>())});
+    snakehead::shadow::root<30>(snk_roots_, t);
     snakehead::shadow::safe_point();
-    Tree* tree_2 = snakehead::init(snakehead::make<Tree>(), 2, snakehead::list<Tree*>{tree_1});
-    snakehead::shadow::root<31>(snk_roots_, tree_2);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    SNK_CHECK(209);
-    Tree* tree_3 = snakehead::init(snakehead::make<Tree>(), 4, snakehead::list<Tree*>());
-    snakehead::shadow::root<32>(snk_roots_, tree_3);
-    SNK_CHECK(209);
-    snakehead::shadow::safe_point();
-    Tree* t = snakehead::init(snakehead::make<Tree>(), 1, snakehead::list<Tree*>{tree_2, tree_3});
-    snakehead::shadow::root<33>(snk_roots_, t);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<32>(snk_roots_);
-    SNK_CHECK(209);
     ::snk::generator_values::Tree_walk* Tree_walk_1 = snakehead::make<::snk::generator_values::Tree_walk>(t);
-    snakehead::shadow::root<34>(snk_roots_, Tree_walk_1);
+    snakehead::shadow::root<31>(snk_roots_, Tree_walk_1);
     while (Tree_walk_1->snk_h_next(v)) {
         snakehead::shadow::root<24>(snk_roots_, v);
         snakehead::shadow::safe_point();
@@ -2223,29 +2206,29 @@ void main()
         snakehead::shadow::root<24>(snk_roots_, v);
     }
     snakehead::shadow::root<24>(snk_roots_, v);
-    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
     SNK_CHECK(210);
     snakehead::str line;
-    snakehead::shadow::root<35>(snk_roots_, line);
+    snakehead::shadow::root<32>(snk_roots_, line);
     ::snk::generator_values::Tree_lines* Tree_lines_1 = snakehead::make<::snk::generator_values::Tree_lines>(t,
                                                                                                              0);
-    snakehead::shadow::root<36>(snk_roots_, Tree_lines_1);
-    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::root<33>(snk_roots_, Tree_lines_1);
+    snakehead::shadow::unroot<30>(snk_roots_);
     while (Tree_lines_1->snk_h_next(line)) {
-        snakehead::shadow::root<35>(snk_roots_, line);
+        snakehead::shadow::root<32>(snk_roots_, line);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(212);
         snakehead::print(line);
-        snakehead::shadow::root<35>(snk_roots_, line);
+        snakehead::shadow::root<32>(snk_roots_, line);
     }
-    snakehead::shadow::root<35>(snk_roots_, line);
-    snakehead::shadow::unroot<36>(snk_roots_);
-    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::root<32>(snk_roots_, line);
+    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
     SNK_CHECK(212);
     snakehead::list<Shape*> shapes{snakehead::make<Shape>(), snakehead::make<Square>()};
-    snakehead::shadow::root<37>(snk_roots_, shapes);
+    snakehead::shadow::root<34>(snk_roots_, shapes);
     for (Shape* sh : shapes) {
-        snakehead::shadow::root<38>(snk_roots_, sh);
+        snakehead::shadow::root<35>(snk_roots_, sh);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(215);
         // L216: for c in sh.corners():
@@ -2253,7 +2236,7 @@ void main()
         snakehead::Iterator<snakehead::Int>* corners_1 = sh->corners();
         SNK_CHECK(216);
         snakehead::Iterator<snakehead::Int>* generator_3 = corners_1;
-        snakehead::shadow::root<39>(snk_roots_, generator_3);
+        snakehead::shadow::root<36>(snk_roots_, generator_3);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -2268,35 +2251,35 @@ void main()
             },
             snakehead::finally([&] {
                 snakehead::close_generator(generator_3);
-                snakehead::shadow::root<39>(snk_roots_, generator_3);
+                snakehead::shadow::root<36>(snk_roots_, generator_3);
             }));
-        snakehead::shadow::unroot<39>(snk_roots_);
+        snakehead::shadow::unroot<36>(snk_roots_);
         SNK_CHECK(216);
     }
-    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::Iterator<snakehead::Int>* fb = snakehead::make<::snk::generator_values::fib>();
-    snakehead::shadow::root<40>(snk_roots_, fb);
+    snakehead::shadow::root<37>(snk_roots_, fb);
     // L219: print([next(fb) for _ in range(10)])
     snakehead::list<snakehead::Int> snk_h_comp_219_10;
-    snakehead::shadow::root<41>(snk_roots_, snk_h_comp_219_10);
+    snakehead::shadow::root<38>(snk_roots_, snk_h_comp_219_10);
     for (std::int64_t snk_h_v_ZuZu219_10 = 0; snk_h_v_ZuZu219_10 < 10; snk_h_v_ZuZu219_10++) {
         snakehead::shadow::safe_point();
         // L219: [next(fb) for _ in range(10)])
         snakehead::Int tmp_18 = snakehead::next_or_stop(fb);
-        snakehead::shadow::root<40>(snk_roots_, fb);
+        snakehead::shadow::root<37>(snk_roots_, fb);
         SNK_CHECK(219);
         snk_h_comp_219_10.append(tmp_18);
     }
-    snakehead::shadow::unroot<40>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::print(snk_h_comp_219_10);
-    snakehead::shadow::root<41>(snk_roots_, snk_h_comp_219_10);
-    snakehead::shadow::unroot<41>(snk_roots_);
+    snakehead::shadow::root<38>(snk_roots_, snk_h_comp_219_10);
+    snakehead::shadow::unroot<38>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* it = snakehead::make<::snk::generator_values::squares>();
     // L221: for v in it:
     //           print("squares", v)
     snakehead::Iterator<snakehead::Int>* generator_4 = it;
-    snakehead::shadow::root<42>(snk_roots_, generator_4);
+    snakehead::shadow::root<39>(snk_roots_, generator_4);
     while (generator_4->next(v)) {
         snakehead::shadow::root<24>(snk_roots_, v);
         snakehead::shadow::safe_point();

@@ -8,64 +8,62 @@ file union_operations.impl.cpp union_operations.py
 0 90 main()
 g 35
 55 20 def __init__(self, name: str, next: "Node | None") -> None:
-60 21 self.name = name
-61 22 self.next = next
-f 56 62 20 __init__
-78 26 def __init__(self) -> None:
-83 27 self.count: int | None = None
-86 28 self.label: int | str = 0
-89 29 self.head: Node | None = None
-f 79 90 26 __init__
-93 31 def bump(self) -> None:
-98 32 if self.count is None:
-99 33 self.count = 0
-104 34 self.count += 1
-110 35 self.count *= 2
-f 94 115 31 bump
-118 37 def relabel(self) -> None:
-125 38 if isinstance(self.label, str):
-127 39 self.label += "!"
-135 41 self.label += 10
-f 119 142 37 relabel
-145 43 def drop_first(self) -> str:
-150 44 if self.head is not None:
-152 45 name = self.head.name
-155 46 self.head = self.head.next
-157 47 return name
-159 48 return "-"
-f 146 160 43 drop_first
-177 51 def same(a: int | str, b: int | str) -> bool:
-183 52 return a == b
-f 179 184 51 same
-187 55 def describe(k: int | str | None) -> str:
-192 56 if k == None:   # noqa: E711
-193 57 return "none"
-195 58 if k == 0 or k == "zero":
-198 59 return "zero"
-200 60 if k != 1:
-202 61 return "other"
-204 62 return "one"
-f 188 205 55 describe
-208 65 def main() -> None:
-214 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
-245 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
-265 68 print([describe(k) for k in keys])
-281 69 shade: Color | int = Color.RED
-284 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
-291 71 flag: bool | str = True
-294 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
-299 73 c = Counter()
-302 74 c.bump()
-304 75 c.bump()
-306 76 print(c.count)
-308 77 c.relabel()
-310 78 print(c.label)
-312 79 c.label = "x"
-315 80 c.relabel()
-317 81 c.relabel()
-320 82 print(c.label)
-325 83 c.head = Node("a", Node("b", None))
-331 84 print(c.drop_first(), c.drop_first(), c.drop_first())
-340 85 a = Tagged(1, [1, "x"])
-346 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
-f 209 352 65 main
+57 21 self.name = name
+58 22 self.next = next
+75 26 def __init__(self) -> None:
+77 27 self.count: int | None = None
+80 28 self.label: int | str = 0
+83 29 self.head: Node | None = None
+87 31 def bump(self) -> None:
+91 32 if self.count is None:
+92 33 self.count = 0
+97 34 self.count += 1
+103 35 self.count *= 2
+f 88 108 31 bump
+111 37 def relabel(self) -> None:
+117 38 if isinstance(self.label, str):
+119 39 self.label += "!"
+126 41 self.label += 10
+f 112 132 37 relabel
+135 43 def drop_first(self) -> str:
+139 44 if self.head is not None:
+141 45 name = self.head.name
+144 46 self.head = self.head.next
+146 47 return name
+148 48 return "-"
+f 136 149 43 drop_first
+166 51 def same(a: int | str, b: int | str) -> bool:
+172 52 return a == b
+f 168 173 51 same
+176 55 def describe(k: int | str | None) -> str:
+181 56 if k == None:   # noqa: E711
+182 57 return "none"
+184 58 if k == 0 or k == "zero":
+187 59 return "zero"
+189 60 if k != 1:
+191 61 return "other"
+193 62 return "one"
+f 177 194 55 describe
+197 65 def main() -> None:
+203 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
+234 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
+254 68 print([describe(k) for k in keys])
+270 69 shade: Color | int = Color.RED
+273 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
+280 71 flag: bool | str = True
+283 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
+288 73 c = Counter()
+290 74 c.bump()
+292 75 c.bump()
+294 76 print(c.count)
+296 77 c.relabel()
+298 78 print(c.label)
+300 79 c.label = "x"
+303 80 c.relabel()
+305 81 c.relabel()
+308 82 print(c.label)
+312 83 c.head = Node("a", Node("b", None))
+315 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+324 85 a = Tagged(1, [1, "x"])
+330 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+f 198 336 65 main

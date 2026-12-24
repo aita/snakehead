@@ -177,7 +177,6 @@ struct with_raise final : snakehead::Generator<snakehead::str, snakehead::str, s
     snakehead::str m;
     snakehead::str sent_2;
     Shout* e = nullptr;
-    Manager* manager_1 = nullptr;
     Shout* shout_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

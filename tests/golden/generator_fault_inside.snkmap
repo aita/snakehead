@@ -3,52 +3,51 @@ file generator_fault_inside.cppm generator_fault_inside.py
 0 51 main()
 22 8 class Scope:
 41 21 def inner(xs: list[int]) -> Iterator[int]:
-96 33 def middle(xs: list[int]) -> Iterator[int]:
+95 33 def middle(xs: list[int]) -> Iterator[int]:
 file generator_fault_inside.impl.cpp generator_fault_inside.py
 0 51 main()
 22 9 def __init__(self, name: str) -> None:
-27 10 self.name = name
-f 23 28 9 __init__
-31 12 def __enter__(self) -> "Scope":
-36 13 print("enter", self.name)
-37 14 return self
-f 32 38 12 __enter__
-41 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-46 18 print("exit", self.name)
-f 42 48 16 __exit__
-72 23 with Scope("inner"):
-c 66 98 21 inner
-105 30 print("inner finally")
-c 102 106 21 inner
-115 24 for i in range(4):
-118 25 try:
-c 110 135 21 inner
-145 26 yield xs[i]
-c 139 157 21 inner
-164 28 print("inner step", i)
-c 161 165 21 inner
-183 22 try:
-c 169 205 21 inner
-280 35 for v in inner(xs):
-c 274 295 33 middle
-302 39 print("middle finally")
-c 299 303 33 middle
-313 35 for v in inner(xs):
-318 36 with Scope("middle"):
-c 307 350 33 middle
-360 37 yield v * 10
-c 354 372 33 middle
-390 34 try:
-c 376 412 33 middle
-475 42 def main() -> None:
-481 43 try:
-486 44 for m in middle([1, 2]):
-496 45 print("got", m)
-l 490 502
-l 503 507
-508 44 for m in middle([1, 2]):
-l 482 509
-511 47 print("main finally")
-l 510 513
-514 43 try:
-f 476 515 42 main
+24 10 self.name = name
+28 12 def __enter__(self) -> "Scope":
+33 13 print("enter", self.name)
+34 14 return self
+f 29 35 12 __enter__
+38 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+43 18 print("exit", self.name)
+f 39 45 16 __exit__
+69 23 with Scope("inner"):
+c 63 89 21 inner
+96 30 print("inner finally")
+c 93 97 21 inner
+106 24 for i in range(4):
+109 25 try:
+c 101 126 21 inner
+136 26 yield xs[i]
+c 130 148 21 inner
+155 28 print("inner step", i)
+c 152 156 21 inner
+174 22 try:
+c 160 196 21 inner
+270 35 for v in inner(xs):
+c 264 285 33 middle
+292 39 print("middle finally")
+c 289 293 33 middle
+303 35 for v in inner(xs):
+308 36 with Scope("middle"):
+c 297 334 33 middle
+344 37 yield v * 10
+c 338 356 33 middle
+374 34 try:
+c 360 396 33 middle
+458 42 def main() -> None:
+464 43 try:
+469 44 for m in middle([1, 2]):
+479 45 print("got", m)
+l 473 485
+l 486 490
+491 44 for m in middle([1, 2]):
+l 465 492
+494 47 print("main finally")
+l 493 496
+497 43 try:
+f 459 498 42 main

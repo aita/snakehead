@@ -46,7 +46,7 @@ SNK_SMALL snakehead::Any M::operator*(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__mul__", "dynamic_mul_errors.py", 12};
     SNK_FRAME(snakehead::Any);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
@@ -81,9 +81,6 @@ const snakehead::Descriptor S::descriptor{"S", nullptr, &S::gc_type, "__main__",
 // L21: def __index__(self):
 SNK_SMALL snakehead::Int Three::snk_u_ZuZuindex_Zu()
 {
-    static constexpr snakehead::Function fn_{"__index__", "dynamic_mul_errors.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 3;
 }
 

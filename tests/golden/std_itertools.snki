@@ -3,6 +3,6 @@ module std_itertools (std_itertools.py)
 imports itertools
 def squares() -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise StopIteration, ValueError, TypeError, KeyboardInterrupt, RecursionError, IndexError; may allocate
-def larger(a: int, b: int) -> int: may raise RecursionError; noalloc; escapes a, b
+def larger(a: int, b: int) -> int: noalloc; escapes a, b
 def range_list(n: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 cpp-interface 17c553a6495137da38895e097460c583

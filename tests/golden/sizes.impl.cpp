@@ -18,9 +18,6 @@ namespace snk::sizes {
 // sizes.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "sizes.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::sizes::SIZE = 2;
 }
 

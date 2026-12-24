@@ -83,47 +83,46 @@ file threads_first_start_hash.cppm threads_first_start_hash.py
 25 26 class W:
 file threads_first_start_hash.impl.cpp threads_first_start_hash.py
 23 27 def __init__(self, n: int) -> None:
-28 28 self.n = n
-f 24 29 27 __init__
-32 30 def __hash__(self) -> int:
-39 31 start()
-42 32 return self.n
-f 33 43 30 __hash__
-58 12 def grow() -> None:
-63 13 while not STOP[0]:
-66 14 TABLE.append(1)
-67 15 if len(TABLE) > 3000:
-68 16 del TABLE[8:]
-f 59 72 12 grow
-75 19 def start() -> None:
-81 20 if not STARTED:
-82 21 t = Thread(target=grow)
-90 22 STARTED.append(t)
-91 23 t.start()
-f 76 94 19 start
-97 35 def work(ws: list[W]) -> int:
-102 36 xs = TABLE
-103 37 bad = 0
-107 38 for i in range(200000):
-115 39 if i == 1000 and len(set(ws)) != 1:
-123 40 bad += 1
-125 41 xs[0] = i
-126 42 if xs[0] != i:
-127 43 bad += 1
-131 44 return bad
-f 98 132 35 work
-135 47 def main() -> None:
-140 48 w = W(1)
-146 49 print(work([w]))
-154 50 STOP[0] = True
-155 51 for t in STARTED:
-162 52 t.join()
-166 53 print(len(STARTED))
-f 136 168 47 main
-171 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a
-178 7 TABLE: list[int] = [0] * 8
-181 8 STOP: list[bool] = [False]
-183 9 STARTED: list[Thread] = []
-186 56 main()
-f 172 188 1 <module>
-191 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a
+25 28 self.n = n
+29 30 def __hash__(self) -> int:
+36 31 start()
+39 32 return self.n
+f 30 40 30 __hash__
+55 12 def grow() -> None:
+60 13 while not STOP[0]:
+63 14 TABLE.append(1)
+64 15 if len(TABLE) > 3000:
+65 16 del TABLE[8:]
+f 56 69 12 grow
+72 19 def start() -> None:
+78 20 if not STARTED:
+80 21 t = Thread(target=grow)
+92 22 STARTED.append(t)
+93 23 t.start()
+f 73 96 19 start
+99 35 def work(ws: list[W]) -> int:
+104 36 xs = TABLE
+105 37 bad = 0
+109 38 for i in range(200000):
+117 39 if i == 1000 and len(set(ws)) != 1:
+125 40 bad += 1
+127 41 xs[0] = i
+128 42 if xs[0] != i:
+129 43 bad += 1
+133 44 return bad
+f 100 134 35 work
+137 47 def main() -> None:
+142 48 w = W(1)
+147 49 print(work([w]))
+155 50 STOP[0] = True
+156 51 for t in STARTED:
+163 52 t.join()
+167 53 print(len(STARTED))
+f 138 169 47 main
+172 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a
+179 7 TABLE: list[int] = [0] * 8
+182 8 STOP: list[bool] = [False]
+184 9 STARTED: list[Thread] = []
+187 56 main()
+f 173 189 1 <module>
+192 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a

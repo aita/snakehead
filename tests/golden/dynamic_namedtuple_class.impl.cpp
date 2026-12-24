@@ -260,9 +260,6 @@ void lambda_closure_5::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Any lambda_closure_6::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_namedtuple_class.py", 46};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return ::snk::dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields;
 }
 

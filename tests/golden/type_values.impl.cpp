@@ -19,18 +19,12 @@ namespace snk::type_values {
 // L7: def __init__(self, size: int) -> None:
 SNK_SMALL void Shape::init_(snakehead::Int size)
 {
-    static constexpr snakehead::Function fn_{"__init__", "type_values.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->size = snakehead::stored<snakehead::Int>(this, size);
 }
 
 // L10: def area(self) -> int:
 snakehead::Int Shape::area()
 {
-    static constexpr snakehead::Function fn_{"area", "type_values.py", 10};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -49,9 +43,6 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L15: def area(self) -> int:
 SNK_SMALL snakehead::Int Square::area()
 {
-    static constexpr snakehead::Function fn_{"area", "type_values.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return size * size;
 }
 
@@ -71,9 +62,6 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 // L20: def area(self) -> int:
 SNK_SMALL snakehead::Int Line::area()
 {
-    static constexpr snakehead::Function fn_{"area", "type_values.py", 20};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -128,15 +116,12 @@ Shape* Factory::make(snakehead::Int n)
     if (snk_h_tcall_type_34_15 == &Square::descriptor) {
         snakehead::shadow::root<2>(snk_roots_,
                                    snk_h_tcall_value_34_15 = snakehead::init(snakehead::make<Square>(), snk_h_tcall_arg0_34_15));
-        SNK_CHECK(34);
     } else if (snk_h_tcall_type_34_15 == &Line::descriptor) {
         snakehead::shadow::root<2>(snk_roots_,
                                    snk_h_tcall_value_34_15 = snakehead::init(snakehead::make<Line>(), snk_h_tcall_arg0_34_15));
-        SNK_CHECK(34);
     } else if (snk_h_tcall_type_34_15 == &Shape::descriptor) {
         snakehead::shadow::root<2>(snk_roots_,
                                    snk_h_tcall_value_34_15 = snakehead::init(snakehead::make<Shape>(), snk_h_tcall_arg0_34_15));
-        SNK_CHECK(34);
     } else {
         // L34: self.kind(n)
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from Shape that this call does not know (calling a type[Shape] makes the program's classes known where it is checked)"))),
@@ -186,15 +171,12 @@ Shape* make(const snakehead::Descriptor* t, snakehead::Int n)
     if (snk_h_tcall_type_43_11 == &Square::descriptor) {
         snakehead::shadow::root<1>(snk_roots_,
                                    snk_h_tcall_value_43_11 = snakehead::init(snakehead::make<Square>(), snk_h_tcall_arg0_43_11));
-        SNK_CHECK(43);
     } else if (snk_h_tcall_type_43_11 == &Line::descriptor) {
         snakehead::shadow::root<1>(snk_roots_,
                                    snk_h_tcall_value_43_11 = snakehead::init(snakehead::make<Line>(), snk_h_tcall_arg0_43_11));
-        SNK_CHECK(43);
     } else if (snk_h_tcall_type_43_11 == &Shape::descriptor) {
         snakehead::shadow::root<1>(snk_roots_,
                                    snk_h_tcall_value_43_11 = snakehead::init(snakehead::make<Shape>(), snk_h_tcall_arg0_43_11));
-        SNK_CHECK(43);
     } else {
         // L43: t(n)
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from Shape that this call does not know (calling a type[Shape] makes the program's classes known where it is checked)"))),
@@ -229,15 +211,12 @@ void main()
         if (snk_h_tcall_type_49_12 == &Square::descriptor) {
             snakehead::shadow::root<2>(snk_roots_,
                                        snk_h_tcall_value_49_12 = snakehead::init(snakehead::make<Square>(), snakehead::small(snk_h_tcall_arg0_49_12)));
-            SNK_CHECK(49);
         } else if (snk_h_tcall_type_49_12 == &Line::descriptor) {
             snakehead::shadow::root<2>(snk_roots_,
                                        snk_h_tcall_value_49_12 = snakehead::init(snakehead::make<Line>(), snakehead::small(snk_h_tcall_arg0_49_12)));
-            SNK_CHECK(49);
         } else if (snk_h_tcall_type_49_12 == &Shape::descriptor) {
             snakehead::shadow::root<2>(snk_roots_,
                                        snk_h_tcall_value_49_12 = snakehead::init(snakehead::make<Shape>(), snakehead::small(snk_h_tcall_arg0_49_12)));
-            SNK_CHECK(49);
         } else {
             // L49: k(3)
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from Shape that this call does not know (calling a type[Shape] makes the program's classes known where it is checked)"))),
@@ -253,7 +232,6 @@ void main()
         snakehead::shadow::root<1>(snk_roots_, k);
         snakehead::Int area_1 = s->area();
         snakehead::shadow::root<6>(snk_roots_, area_1);
-        SNK_CHECK(50);
         snakehead::print(snk_u, area_1, snakehead::is<Square>(s), snakehead::type_of(s) == k);
         snakehead::shadow::root<6>(snk_roots_, area_1);
         snakehead::shadow::root<5>(snk_roots_, snk_u);
@@ -270,7 +248,6 @@ void main()
     Shape* make_1 = f->make(4);
     SNK_CHECK(53);
     snakehead::Int area_2 = make_1->area();
-    SNK_CHECK(53);
     snakehead::print(area_2, f->fallback == nullptr);
     snakehead::shadow::safe_point();
     snakehead::print(f->str_());
@@ -284,7 +261,6 @@ void main()
     Shape* make_2 = ::snk::type_values::make(&Square::descriptor, 5);
     SNK_CHECK(55);
     snakehead::Int area_3 = make_2->area();
-    SNK_CHECK(55);
     snakehead::print(snk_u_1, area_3);
     snakehead::shadow::root<8>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<8>(snk_roots_);

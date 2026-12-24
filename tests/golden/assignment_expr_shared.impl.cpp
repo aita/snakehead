@@ -20,9 +20,6 @@ namespace snk::assignment_expr_shared {
 // L10: def __init__(self, v: int, nxt: Node | None = None) -> None:
 SNK_SMALL void Node::init_(snakehead::Int v, Node* nxt)
 {
-    static constexpr snakehead::Function fn_{"__init__", "assignment_expr_shared.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
     next = nxt;
 }
@@ -30,9 +27,6 @@ SNK_SMALL void Node::init_(snakehead::Int v, Node* nxt)
 // L15: def twice(self) -> int:
 SNK_SMALL snakehead::Int Node::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "assignment_expr_shared.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return v * 2;
 }
 
@@ -93,15 +87,7 @@ bool chain::snk_h_step(snakehead::Int& out)
             }
             node = node->next;
         }
-        // L56: last = Node(5)
-        node_1 = snakehead::init(snakehead::make<Node>(), 5, nullptr);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 56);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        last = node_1;
+        last = snakehead::init(snakehead::make<Node>(), 5, nullptr);
         snk_h_comp_57_12 = snakehead::list<Node*>();
         snakehead::shadow::safe_point();
         for (snk_h_v_i_57_12 = 0; snk_h_v_i_57_12 < 3; snk_h_v_i_57_12++) {
@@ -110,15 +96,8 @@ bool chain::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            // L57: [Node(i) for i in range(3)]
-            node_2 = snakehead::init(snakehead::make<Node>(), snakehead::small(snk_h_v_i_57_12),
-                                     nullptr);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 57);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snk_h_comp_57_12.append(node_2);
+            snk_h_comp_57_12.append(snakehead::init(snakehead::make<Node>(),
+                                                    snakehead::small(snk_h_v_i_57_12), nullptr));
         }
         items = snk_h_comp_57_12;
         // L58: yield sum((last := it).v for it in items)
@@ -202,8 +181,6 @@ void chain::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_v_it_58_13);
     snakehead::trace(t, this->snk_h_sum_of_comp_58_13);
     snakehead::trace(t, this->and_1);
-    snakehead::trace(t, this->node_1);
-    snakehead::trace(t, this->node_2);
     snakehead::trace(t, this->snk_h_v_it_58_13_seq_1);
     snakehead::trace(t, this->snk_h_v_it_58_13_it_1);
 }
@@ -222,18 +199,8 @@ SNK_SMALL Node* make(snakehead::Int k)
     SNK_ENTER();
     ::snk::assignment_expr_shared::count += 1;
     ::snk::assignment_expr_shared::count = snakehead::stored_global<snakehead::Int>(::snk::assignment_expr_shared::count);
-    // L26: return Node(k, Node(k * 10)) if k else None
-    Node* value_1;
-    if (k != 0) {
-        Node* node_1 = snakehead::init(snakehead::make<Node>(), k * 10, nullptr);
-        SNK_CHECK(26);
-        Node* node_2 = snakehead::init(snakehead::make<Node>(), k, node_1);
-        SNK_CHECK(26);
-        value_1 = node_2;
-    } else {
-        value_1 = nullptr;
-    }
-    return value_1;
+    return k != 0 ? snakehead::init(snakehead::make<Node>(), k,
+                                    snakehead::init(snakehead::make<Node>(), k * 10, nullptr)) : nullptr;
 }
 
 // L29: def use_global(k: int) -> int:
@@ -269,9 +236,8 @@ snakehead::Int use_global(snakehead::Int k)
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::assignment_expr_shared::cur, "v"), 32);
         snakehead::Int tmp_1 = snakehead::not_none(::snk::assignment_expr_shared::cur)->v + n->v;
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::assignment_expr_shared::cur, "twice"), 32);
-        snakehead::Int twice_1 = snakehead::not_none(::snk::assignment_expr_shared::cur)->twice();
-        SNK_CHECK(32);
-        return snakehead::own::add<1>(tmp_1, twice_1);
+        return snakehead::own::add<1>(tmp_1,
+                                      snakehead::not_none(::snk::assignment_expr_shared::cur)->twice());
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L33: if (cur := make(k + 1)) is None:
@@ -540,12 +506,10 @@ void held()
     SNK_FRAME(void);
     SNK_ENTER();
     Node* a = snakehead::init(snakehead::make<Node>(), 1, nullptr);
-    SNK_CHECK(110);
     // L111: print(a.v + (a := Node(2)).v + a.v)
     Node* snk_h_held_read111_10 = a;
     snakehead::Int tmp_1 = snk_h_held_read111_10->v;
     a = snakehead::init(snakehead::make<Node>(), 2, nullptr);
-    SNK_CHECK(111);
     snakehead::Int tmp_2 = a->v;
     SNK_ROOTS(depth_.context(), Node*, snakehead::Int, snakehead::Int, snakehead::list<Node*>,
               snakehead::list<snakehead::Int>, Node*, snakehead::list<bool>, Node*,
@@ -560,11 +524,8 @@ void held()
     snakehead::shadow::safe_point();
     // L112: nodes = [a, (a := Node(3, Node(4))), a]
     Node* snk_h_held_read112_13 = a;
-    // L112: a := Node(3, Node(4))), a]
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), 4, nullptr);
-    SNK_CHECK(112);
-    snakehead::shadow::root<0>(snk_roots_, a = snakehead::init(snakehead::make<Node>(), 3, node_1));
-    SNK_CHECK(112);
+    snakehead::shadow::root<0>(snk_roots_,
+                               a = snakehead::init(snakehead::make<Node>(), 3, snakehead::init(snakehead::make<Node>(), 4, nullptr)));
     snakehead::list<Node*> nodes{snk_h_held_read112_13, a, a};
     snakehead::shadow::root<3>(snk_roots_, nodes);
     // L113: print([n.v for n in nodes], [n.next is None for n in nodes])
@@ -591,20 +552,13 @@ void held()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L114: xs = [Node(5)]
-    Node* node_2 = snakehead::init(snakehead::make<Node>(), 5, nullptr);
-    SNK_CHECK(114);
-    snakehead::list<Node*> xs{node_2};
+    snakehead::list<Node*> xs{snakehead::init(snakehead::make<Node>(), 5, nullptr)};
     snakehead::shadow::root<8>(snk_roots_, xs);
     // L115: ys = xs + (xs := [Node(6), Node(7)]) + xs
     snakehead::list<Node*> snk_h_held_read115_9 = xs;
     snakehead::shadow::root<9>(snk_roots_, snk_h_held_read115_9);
-    // L115: xs := [Node(6), Node(7)]) + xs
-    Node* node_3 = snakehead::init(snakehead::make<Node>(), 6, nullptr);
-    SNK_CHECK(115);
-    Node* node_4 = snakehead::init(snakehead::make<Node>(), 7, nullptr);
-    SNK_CHECK(115);
-    snakehead::shadow::root<8>(snk_roots_, xs = snakehead::list<Node*>{node_3, node_4});
+    snakehead::shadow::root<8>(snk_roots_,
+                               xs = snakehead::list<Node*>{snakehead::init(snakehead::make<Node>(), 6, nullptr), snakehead::init(snakehead::make<Node>(), 7, nullptr)});
     snakehead::list<Node*> ys = snk_h_held_read115_9 + xs + xs;
     snakehead::shadow::root<10>(snk_roots_, ys);
     snakehead::shadow::unroot<9>(snk_roots_);
@@ -629,7 +583,6 @@ void held()
     // L118: names[str(a.v)] = (a := Node(8))
     snakehead::shadow::root<0>(snk_roots_,
                                a = snakehead::init(snakehead::make<Node>(), 8, nullptr));
-    SNK_CHECK(118);
     Node* snk_h_held_value118_23 = a;
     snakehead::shadow::root<14>(snk_roots_, snk_h_held_value118_23);
     names.set(snakehead::to_str(a->v), snk_h_held_value118_23);
@@ -667,7 +620,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Node>, snakehead::Int,
               snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int,
-              ::snk::assignment_expr_shared::chain*, Node*, Node*, snakehead::Int);
+              ::snk::assignment_expr_shared::chain*, snakehead::Int, snakehead::Int);
     snakehead::stack<Node> node_obj;
     snakehead::shadow::root<0>(snk_roots_, node_obj);
     ::snk::assignment_expr_shared::held();
@@ -704,14 +657,9 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_127_15);
     snakehead::Int snk_h_elt_127_15;
     snakehead::shadow::root<6>(snk_roots_, snk_h_elt_127_15);
-    // L127: chain(Node(1, Node(2, Node(100))))))
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), 100, nullptr);
-    SNK_CHECK(127);
-    Node* node_2 = snakehead::init(snakehead::make<Node>(), 2, node_1);
-    SNK_CHECK(127);
-    Node* node_3 = snakehead::init(snakehead::make<Node>(), 1, node_2);
-    SNK_CHECK(127);
-    ::snk::assignment_expr_shared::chain* chain_1 = snakehead::make<::snk::assignment_expr_shared::chain>(node_3);
+    ::snk::assignment_expr_shared::chain* chain_1 = snakehead::make<::snk::assignment_expr_shared::chain>(snakehead::init(snakehead::make<Node>(),
+                                                                                                                          1,
+                                                                                                                          snakehead::init(snakehead::make<Node>(), 2, snakehead::init(snakehead::make<Node>(), 100, nullptr))));
     snakehead::shadow::root<7>(snk_roots_, chain_1);
     while (chain_1->snk_h_next(snk_h_elt_127_15)) {
         snakehead::shadow::root<6>(snk_roots_, snk_h_elt_127_15);
@@ -727,22 +675,13 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     // L128: print(deep(Node(1, Node(2, Node(3, Node(4))))))
-    Node* node_4 = snakehead::init(snakehead::make<Node>(), 4, nullptr);
-    SNK_CHECK(128);
-    Node* node_5 = snakehead::init(snakehead::make<Node>(), 3, node_4);
-    SNK_CHECK(128);
-    Node* node_6 = snakehead::init(snakehead::make<Node>(), 2, node_5);
-    snakehead::shadow::root<8>(snk_roots_, node_6);
-    SNK_CHECK(128);
-    Node* node_7 = snakehead::init(node_obj.make(), 1, node_6);
-    snakehead::shadow::root<9>(snk_roots_, node_7);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::Int deep_1 = ::snk::assignment_expr_shared::deep(snakehead::init(node_obj.make(), 1,
+                                                                                snakehead::init(snakehead::make<Node>(), 2, snakehead::init(snakehead::make<Node>(), 3, snakehead::init(snakehead::make<Node>(), 4, nullptr)))));
+    snakehead::shadow::root<8>(snk_roots_, deep_1);
     SNK_CHECK(128);
     snakehead::shadow::safe_point();
-    snakehead::Int deep_1 = ::snk::assignment_expr_shared::deep(node_7);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(128);
     snakehead::print(deep_1);
+    snakehead::shadow::root<8>(snk_roots_, deep_1);
     snakehead::shadow::safe_point();
     // L129: print(strings(["ab", "cd", "ef"]))
     snakehead::str strings_1 = ::snk::assignment_expr_shared::strings(snakehead::list<snakehead::str>{"ab",
@@ -761,21 +700,18 @@ void main()
                                                                                                     2,
                                                                                                     3,
                                                                                                     4});
-    snakehead::shadow::root<10>(snk_roots_, bounds_1);
+    snakehead::shadow::root<9>(snk_roots_, bounds_1);
     SNK_CHECK(131);
     snakehead::Int bounds_2 = ::snk::assignment_expr_shared::bounds(snakehead::list<snakehead::Int>{5});
     SNK_CHECK(131);
     snakehead::print(bounds_1, bounds_2);
-    snakehead::shadow::root<10>(snk_roots_, bounds_1);
+    snakehead::shadow::root<9>(snk_roots_, bounds_1);
     snakehead::shadow::safe_point();
 }
 
 // assignment_expr_shared.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "assignment_expr_shared.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::assignment_expr_shared::cur = snakehead::stored_global<Node*>(nullptr);
     ::snk::assignment_expr_shared::count = 0;
 }
@@ -804,7 +740,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::assignment_expr_shared::snk_h_init();
-    SNK_CHECK(122);
     ::snk::assignment_expr_shared::main();
     SNK_CHECK(135);
 }

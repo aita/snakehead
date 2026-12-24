@@ -19,9 +19,6 @@ namespace snk::measures {
 // L17: def volume(self) -> float:
 SNK_SMALL double Box::volume() const
 {
-    static constexpr snakehead::Function fn_{"volume", "../shared/measures.py", 17};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return side * side * side;
 }
 
@@ -36,9 +33,6 @@ const snakehead::Descriptor Box::descriptor{"measures.Box", nullptr, nullptr, "m
 // L9: def area(w: float, h: float) -> float:
 SNK_SMALL double area(double w, double h)
 {
-    static constexpr snakehead::Function fn_{"area", "../shared/measures.py", 9};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return w * h * UNIT;
 }
 

@@ -73,9 +73,6 @@ SNK_SMALL snakehead::Int speed(snakehead::str m)
 // L29: def pick(n: int) -> Literal["fast", "slow"]:
 SNK_SMALL snakehead::str pick(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"pick", "literals.py", 29};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     if (n > 2) {
         return "fast";
     }
@@ -118,27 +115,18 @@ SNK_SMALL snakehead::str dice(snakehead::Int d)
 // L52: def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
 SNK_SMALL bool warm(Color c)
 {
-    static constexpr snakehead::Function fn_{"warm", "literals.py", 52};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return c == Color::RED;
 }
 
 // L56: def flag(on: Literal[True]) -> str:
 SNK_SMALL snakehead::str flag(bool on)
 {
-    static constexpr snakehead::Function fn_{"flag", "literals.py", 56};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return on ? snakehead::str("on") : snakehead::str("off");
 }
 
 // L60: def first_word(w: Literal["a", "b", "c"]) -> Literal["a", "b"]:
 SNK_SMALL snakehead::str first_word(snakehead::str w)
 {
-    static constexpr snakehead::Function fn_{"first_word", "literals.py", 60};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     if (w != "a" && w != "b") {
         return "a";
     } else {
@@ -166,7 +154,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str x = ::snk::literals::pick(5);
     snakehead::shadow::root<0>(snk_roots_, x);
-    SNK_CHECK(76);
     // L77: print(x, speed(x))
     snakehead::Int speed_3 = ::snk::literals::speed(x);
     SNK_CHECK(77);
@@ -174,7 +161,6 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, x = ::snk::literals::pick(1));
-    SNK_CHECK(78);
     snakehead::print(x, snakehead::len(x), x.upper());
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -217,21 +203,10 @@ void main()
             snakehead::shadow::unroot<5>(snk_roots_);
         }
     }
-    // L84: print(warm(Color.RED), warm(Color.GREEN), flag(True))
-    bool warm_1 = ::snk::literals::warm(Color::RED);
-    SNK_CHECK(84);
-    bool warm_2 = ::snk::literals::warm(Color::GREEN);
-    SNK_CHECK(84);
-    snakehead::str flag_1 = ::snk::literals::flag(true);
-    SNK_CHECK(84);
-    snakehead::print(warm_1, warm_2, flag_1);
+    snakehead::print(::snk::literals::warm(Color::RED), ::snk::literals::warm(Color::GREEN),
+                     ::snk::literals::flag(true));
     snakehead::shadow::safe_point();
-    // L85: print(first_word("b"), first_word("c"))
-    snakehead::str first_word_1 = ::snk::literals::first_word("b");
-    SNK_CHECK(85);
-    snakehead::str first_word_2 = ::snk::literals::first_word("c");
-    SNK_CHECK(85);
-    snakehead::print(first_word_1, first_word_2);
+    snakehead::print(::snk::literals::first_word("b"), ::snk::literals::first_word("c"));
     snakehead::shadow::safe_point();
     Job* j = snakehead::init_rooted(snakehead::make<Job>(), "build", "slow");
     snakehead::shadow::root<6>(snk_roots_, j);

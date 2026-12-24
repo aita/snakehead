@@ -382,15 +382,15 @@ file threads_struct_array.impl.cpp threads_struct_array.py
 f 24 147 11 work
 150 22 def main() -> None:
 155 23 ts = [threading.Thread(target=work, args=(k,)) for k in range(4, 8)]
-180 24 for t in ts:
-185 25 t.start()
-188 26 for t in ts:
-193 27 t.join()
-198 28 print(BAD, SHARED[4:], len(SHARED))
-f 151 202 22 main
-205 3 import struct
-215 7 SHARED = array("I", [0] * 8)
-223 8 BAD: list[int] = []
-226 31 main()
-f 206 228 1 <module>
-231 3 import struct
+184 24 for t in ts:
+189 25 t.start()
+192 26 for t in ts:
+197 27 t.join()
+202 28 print(BAD, SHARED[4:], len(SHARED))
+f 151 206 22 main
+209 3 import struct
+219 7 SHARED = array("I", [0] * 8)
+227 8 BAD: list[int] = []
+230 31 main()
+f 210 232 1 <module>
+235 3 import struct

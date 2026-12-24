@@ -3,73 +3,68 @@ file generic_constrained_shapes.cppm generic_constrained_shapes.py
 0 70 main()
 33 20 class Holder[A]:
 55 21 def __init__(self, a: A) -> None:
-60 22 self.a = a
-f 56 61 21 __init__
-80 32 class Plain:
-92 38 class Box[T: (int, float)]:
-120 24 def twice[U: (int, float)](self, x: U) -> U:
-125 25 return x * 2
-f 121 126 24 twice
-127 24 def twice[U: (int, float)](self, x: U) -> U:
-132 25 return x * 2
-f 128 133 24 twice
-134 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
-145 28 print(len([self.a, self.a]), len([v]))
-149 29 return x * 2 + n
-f 137 150 27 pair
-151 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
-160 28 print(len([self.a, self.a]), len([v]))
-164 29 return x * 2 + n
-f 153 165 27 pair
-166 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
-174 34 print(len([v, v, v]))
-177 35 return x + 1
-f 167 178 33 mix
-179 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
-186 34 print(len([v, v, v]))
-189 35 return x + 1
-f 180 190 33 mix
-195 42 def bump[U](self, u: U) -> T:
-201 43 self.x = self.x + 1
-204 44 print(len([u]))
-207 45 return self.x * 2
-f 197 208 42 bump
-209 42 def bump[U](self, u: U) -> T:
-215 43 self.x = self.x + 1
-218 44 print(len([u]))
-221 45 return self.x * 2
-f 211 222 42 bump
-228 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
-270 49 print(len([y, y]))
-273 50 yield x * 2
-284 51 yield x * 3
-c 258 297 48 doubles
-348 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
-390 49 print(len([y, y]))
-393 50 yield x * 2
-404 51 yield x * 3
-c 378 417 48 doubles
+57 22 self.a = a
+77 32 class Plain:
+89 38 class Box[T: (int, float)]:
+117 24 def twice[U: (int, float)](self, x: U) -> U:
+119 25 return x * 2
+121 24 def twice[U: (int, float)](self, x: U) -> U:
+123 25 return x * 2
+125 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
+136 28 print(len([self.a, self.a]), len([v]))
+140 29 return x * 2 + n
+f 128 141 27 pair
+142 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
+151 28 print(len([self.a, self.a]), len([v]))
+155 29 return x * 2 + n
+f 144 156 27 pair
+157 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
+165 34 print(len([v, v, v]))
+168 35 return x + 1
+f 158 169 33 mix
+170 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
+177 34 print(len([v, v, v]))
+180 35 return x + 1
+f 171 181 33 mix
+186 42 def bump[U](self, u: U) -> T:
+192 43 self.x = self.x + 1
+195 44 print(len([u]))
+198 45 return self.x * 2
+f 188 199 42 bump
+200 42 def bump[U](self, u: U) -> T:
+206 43 self.x = self.x + 1
+209 44 print(len([u]))
+212 45 return self.x * 2
+f 202 213 42 bump
+219 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
+261 49 print(len([y, y]))
+264 50 yield x * 2
+275 51 yield x * 3
+c 249 288 48 doubles
+339 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
+381 49 print(len([y, y]))
+384 50 yield x * 2
+395 51 yield x * 3
+c 369 408 48 doubles
 file generic_constrained_shapes.impl.cpp generic_constrained_shapes.py
 0 70 main()
 42 39 def __init__(self, x: T) -> None:
-47 40 self.x: T = x * 2
-f 43 48 39 __init__
-51 39 def __init__(self, x: T) -> None:
-56 40 self.x: T = x * 2
-f 52 57 39 __init__
-60 54 def main() -> None:
-81 55 h = Holder("x")
-86 56 print(h.twice(5), h.twice(1.5))
-93 57 print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
-103 58 print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
-114 59 b = Box(3)
-119 60 print(b.bump("a"))
-124 61 c = Box(1.5)
-129 62 print(c.bump(7), c.bump([1.0]))
-138 63 for v in doubles(2, "a"):
-145 64 print(v)
-150 63 for v in doubles(2, "a"):
-152 65 for w in doubles(1.5, 3):
-158 66 print(w)
-160 65 for w in doubles(1.5, 3):
-f 61 161 54 main
+44 40 self.x: T = x * 2
+48 39 def __init__(self, x: T) -> None:
+50 40 self.x: T = x * 2
+54 54 def main() -> None:
+75 55 h = Holder("x")
+78 56 print(h.twice(5), h.twice(1.5))
+81 57 print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
+91 58 print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
+102 59 b = Box(3)
+106 60 print(b.bump("a"))
+111 61 c = Box(1.5)
+115 62 print(c.bump(7), c.bump([1.0]))
+124 63 for v in doubles(2, "a"):
+131 64 print(v)
+136 63 for v in doubles(2, "a"):
+138 65 for w in doubles(1.5, 3):
+144 66 print(w)
+146 65 for w in doubles(1.5, 3):
+f 55 147 54 main

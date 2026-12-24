@@ -1898,7 +1898,7 @@ stat_result* stat(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int
                   snakehead::str> path, bool follow_symlinks)
 {
     SNK_LIB_FRAME(stat_result*);
-    SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, path);
     if (path.index() == 1) {
         snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_fstat_,
@@ -1918,9 +1918,12 @@ stat_result* stat(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int
         return stat_result_1;
     }
     // L108: return _stat(fspath(path), 1 if follow_symlinks else 0)
-    stat_result* _stat_1 = ::snk::snakehead_osbase::snk_u_Zustat(::snk::snakehead_files::fspath(snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>(path)),
-                                                                 follow_symlinks ? snakehead::Int(1) : snakehead::Int(0));
+    snakehead::str fspath_1 = ::snk::snakehead_files::fspath(snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*,
+                                                             snakehead::str>>(path));
+    snakehead::shadow::root<2>(snk_roots_, fspath_1);
     snakehead::shadow::root<0>(snk_roots_, path);
+    stat_result* _stat_1 = ::snk::snakehead_osbase::snk_u_Zustat(fspath_1,
+                                                                 follow_symlinks ? snakehead::Int(1) : snakehead::Int(0));
     SNK_CHECK(108);
     return _stat_1;
 }
@@ -1931,9 +1934,10 @@ SNK_SMALL bool isjunction(std::variant<::snk::snakehead_files::PathLike*, snakeh
 {
     SNK_LIB_FRAME(bool);
     // L113: return lib.sys_is_junction(encode_path(fspath(path))) > 0
+    snakehead::str fspath_1 = ::snk::snakehead_files::fspath(path);
     SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, path);
-    snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(::snk::snakehead_files::fspath(path));
+    snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(fspath_1);
     snakehead::shadow::root<1>(snk_roots_, encode_path_1);
     SNK_CHECK(113);
     snakehead::Int sys_is_junction_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_is_junction_,
@@ -1952,10 +1956,10 @@ SNK_SMALL stat_result* lstat(std::variant<::snk::snakehead_files::PathLike*, sna
 {
     SNK_LIB_FRAME(stat_result*);
     // L122: return _stat(fspath(path), 0)
+    snakehead::str fspath_1 = ::snk::snakehead_files::fspath(path);
     SNK_ROOTS(snakehead::ctx(), decltype(path));
     snakehead::shadow::root<0>(snk_roots_, path);
-    stat_result* _stat_1 = ::snk::snakehead_osbase::snk_u_Zustat(::snk::snakehead_files::fspath(path),
-                                                                 0);
+    stat_result* _stat_1 = ::snk::snakehead_osbase::snk_u_Zustat(fspath_1, 0);
     SNK_CHECK(122);
     return _stat_1;
 }

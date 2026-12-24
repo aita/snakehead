@@ -28,10 +28,6 @@ snakehead::str A::repr_() const
 // L10: def __str__(self) -> str:
 SNK_SMALL snakehead::str A::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "dataclass_repr_own_str.py", 10};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "A!";
 }
 
@@ -62,10 +58,6 @@ snakehead::str B::repr_() const
 // L18: def __str__(self) -> str:
 SNK_SMALL snakehead::str B::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "dataclass_repr_own_str.py", 18};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "B!";
 }
 
@@ -96,10 +88,6 @@ snakehead::str C::repr_() const
 // L26: def __str__(self) -> str:
 SNK_SMALL snakehead::str C::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "dataclass_repr_own_str.py", 26};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "C!";
 }
 
@@ -122,7 +110,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<B>, snakehead::stack<C>,
-              snakehead::stack<C>, snakehead::str, snakehead::str);
+              snakehead::stack<C>);
     snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<B> b_obj;
@@ -136,20 +124,8 @@ void main()
     snakehead::print(snakehead::format(snakehead::str(repr_text(snakehead::init_rooted(b_obj.make(),
                                                                                        1)))));
     snakehead::shadow::safe_point();
-    // L33: print("%r" % C(1), C(2))
-    snakehead::str snk_u = snakehead::format(snakehead::str(repr_text(snakehead::init_rooted(c_obj.make(),
-                                                                                             1))));
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    snakehead::str _str_1 = snakehead::init_rooted(c_obj_1.make(), 2)->str_();
-    snakehead::shadow::root<5>(snk_roots_, _str_1);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u, _str_1);
-    snakehead::shadow::root<5>(snk_roots_, _str_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::print(snakehead::format(snakehead::str(repr_text(snakehead::init_rooted(c_obj.make(), 1)))),
+                     snakehead::init_rooted(c_obj_1.make(), 2)->str_());
     snakehead::shadow::safe_point();
 }
 

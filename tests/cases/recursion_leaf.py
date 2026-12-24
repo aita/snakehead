@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""The recursion limit in a function that calls nothing: it raises at the depth that any other
-function does, and counts nothing for what follows it."""
+"""Functions that call nothing count no depth (SPEC.md 4.3): called deep in a recursion, up to the
+limit and to the end of the native stack, they work, and the recursion ends in RecursionError."""
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -125,7 +125,7 @@ class Shown(Text):
 
 
 def deepest(kind: int, p: Point, depth: int) -> int:
-    """The depth at which a call of this kind raises, counted by the recursion."""
+    """The depth the recursion reaches with a call of this kind at each."""
     try:
         if kind == 0:
             leaf(depth)
@@ -147,7 +147,7 @@ def deepest(kind: int, p: Point, depth: int) -> int:
     try:
         return deepest(kind, p, depth + 1)
     except RecursionError:
-        return -1
+        return depth
 
 
 def many_leaves(n: int) -> int:
@@ -168,10 +168,8 @@ def at_the_limit(depth: int, p: Point) -> str:
 def main() -> None:
     p = Point(3, 4)
     base = deepest(0, p, 0)
-    # one that calls another function raises one activation sooner
-    print([deepest(k, p, 0) - base for k in (0, 1, 2, 3, 6)])
-    # (a generated constructor counts nothing here and one in CPython)
-    print(deepest(4, p, 0) >= base - 1, deepest(5, p, 0) < base, pair(2), made(3))
+    # (the depth itself is Snakehead's own: within a few of CPython's)
+    print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
     print(many_leaves(5000), at_the_limit(0, p))
     # the count is what it was after leaves that raised
     try:
@@ -181,7 +179,7 @@ def main() -> None:
     print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
     print(str(Text()), repr(Shown()), str(Shown()))
     sys.setrecursionlimit(200)
-    print(deepest(0, p, 0) - deepest(1, p, 0), base - deepest(0, p, 0))
+    print(base - deepest(0, p, 0))
     sys.setrecursionlimit(1000)
     print(deepest(0, p, 0) == base, bottom())
     sys.setrecursionlimit(100_000)

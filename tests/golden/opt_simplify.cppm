@@ -86,16 +86,12 @@ template <class T> T scaled(T x, snakehead::Int n);
 template <> inline snakehead::Int scaled<snakehead::Int>(snakehead::Int x, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"scaled", "opt_simplify.py", 77};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(x * 2, n);
 }
 
 template <> inline double scaled<double>(double x, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"scaled", "opt_simplify.py", 77};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x * 2.0 + snakehead::to_float(n);
 }
 

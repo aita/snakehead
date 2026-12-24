@@ -20,9 +20,6 @@ namespace snk::any_bytes_tuples {
 // L44: def __init__(self, v: Any) -> None:
 SNK_SMALL void Box::init_(snakehead::Any v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "any_bytes_tuples.py", 44};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Any>(this, v);
 }
 
@@ -299,8 +296,8 @@ void main()
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::list<snakehead::Any>, snakehead::Any,
-              snakehead::Any, snakehead::shadow::ErasedWide, snakehead::str, Box*, snakehead::Int,
-              Box*, snakehead::Int, Box*, snakehead::dict<snakehead::str, snakehead::Any>,
+              snakehead::Any, snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::dict<snakehead::str, snakehead::Any>,
               snakehead::str);
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
@@ -485,48 +482,39 @@ void main()
     }
     snakehead::shadow::unroot<23>(snk_roots_);
     // L67: print(Box((1, 2)).size(), Box(b"abc").size(), Box("x").size())
-    Box* box_1 = snakehead::init(box_obj.make(),
-                                 snakehead::box(std::pair<snakehead::Int, snakehead::Int>{1, 2}));
-    snakehead::shadow::root<28>(snk_roots_, box_1);
+    snakehead::Int size_1 = snakehead::init(box_obj.make(),
+                                            snakehead::box(std::pair<snakehead::Int, snakehead::Int>{1, 2}))->size();
+    snakehead::shadow::root<28>(snk_roots_, size_1);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
-    snakehead::Int size_1 = box_1->size();
-    snakehead::shadow::root<29>(snk_roots_, size_1);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    SNK_CHECK(67);
-    Box* box_2 = snakehead::init(box_obj_1.make(),
-                                 snakehead::box(snakehead::bytes_literal<"abc">()));
-    snakehead::shadow::root<30>(snk_roots_, box_2);
+    snakehead::Int size_2 = snakehead::init(box_obj_1.make(),
+                                            snakehead::box(snakehead::bytes_literal<"abc">()))->size();
+    snakehead::shadow::root<29>(snk_roots_, size_2);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
-    snakehead::Int size_2 = box_2->size();
-    snakehead::shadow::root<31>(snk_roots_, size_2);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    SNK_CHECK(67);
-    Box* box_3 = snakehead::init(box_obj_2.make(), snakehead::box(snakehead::str("x")));
-    snakehead::shadow::root<32>(snk_roots_, box_3);
+    snakehead::Int size_3 = snakehead::init(box_obj_2.make(),
+                                            snakehead::box(snakehead::str("x")))->size();
+    snakehead::shadow::root<30>(snk_roots_, size_3);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
-    snakehead::Int size_3 = box_3->size();
-    snakehead::shadow::unroot<32>(snk_roots_);
-    SNK_CHECK(67);
     snakehead::print(size_1, size_2, size_3);
-    snakehead::shadow::root<29>(snk_roots_, size_1);
-    snakehead::shadow::root<31>(snk_roots_, size_2);
+    snakehead::shadow::root<28>(snk_roots_, size_1);
+    snakehead::shadow::root<29>(snk_roots_, size_2);
+    snakehead::shadow::root<30>(snk_roots_, size_3);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Any> d = snakehead::dict<snakehead::str, snakehead::Any>{{"b", snakehead::box(snakehead::bytes_literal<"1">())},
                                                                                                         {"t", snakehead::box(std::pair<snakehead::Int, snakehead::Int>{1, 2})}};
-    snakehead::shadow::root<33>(snk_roots_, d);
+    snakehead::shadow::root<31>(snk_roots_, d);
     snakehead::shadow::safe_point();
     // L69: print(kind(d["b"]), kind(d["t"]))
     snakehead::str kind_16 = ::snk::any_bytes_tuples::kind(d["b"]);
-    snakehead::shadow::root<34>(snk_roots_, kind_16);
+    snakehead::shadow::root<32>(snk_roots_, kind_16);
     SNK_CHECK(69);
     snakehead::str kind_17 = ::snk::any_bytes_tuples::kind(d["t"]);
     SNK_CHECK(69);
     snakehead::print(kind_16, kind_17);
-    snakehead::shadow::root<34>(snk_roots_, kind_16);
-    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::root<32>(snk_roots_, kind_16);
+    snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {

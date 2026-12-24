@@ -65,7 +65,7 @@ SNK_SMALL snakehead::str P::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_namedtuple_values.py", 8};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L8: NamedTuple):
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int, snakehead::str);

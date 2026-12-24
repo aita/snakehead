@@ -22,9 +22,6 @@ namespace snk::genexp_stop_consumer {
 // L29: def __init__(self, n: int, how: str) -> None:
 SNK_SMALL void H::init_(snakehead::Int n, snakehead::str how)
 {
-    static constexpr snakehead::Function fn_{"__init__", "genexp_stop_consumer.py", 29};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->how = snakehead::stored<snakehead::str>(this, how);
 }
@@ -35,7 +32,7 @@ snakehead::Int H::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "genexp_stop_consumer.py", 33};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (how == "hash") {
         // L35: raise StopIteration
         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 35);
@@ -49,7 +46,7 @@ bool H::eq_(H* o)
     static constexpr snakehead::Function fn_{"__eq__", "genexp_stop_consumer.py", 38};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (how == "eq") {
         // L40: raise StopIteration
         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 40);
@@ -656,7 +653,7 @@ void main()
     SNK_ROOTS(depth_.context(), ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*,
               snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*,
               snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::list<H*>, H*, snakehead::list<double>, snakehead::shadow::ErasedWide,
+              snakehead::list<H*>, snakehead::list<double>, snakehead::shadow::ErasedWide,
               std::variant<double, std::monostate>);
     ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* swallow_1 = ::snk::genexp_stop_consumer::swallow();
     snakehead::shadow::root<0>(snk_roots_, swallow_1);
@@ -700,27 +697,18 @@ void main()
                 const std::int64_t k_end_1 = snakehead::range_block_end(k, 10, 1);
                 for (; k < k_end_1; k++) {
                     snakehead::shadow::safe_point();
-                    // L85: hs = [H(0, "none"), H(1, how), H(2, how)]
-                    H* h_1 = snakehead::init(snakehead::make<H>(), 0, "none");
-                    SNK_CHECK(85);
-                    H* h_2 = snakehead::init(snakehead::make<H>(), 1, how);
-                    SNK_CHECK(85);
-                    H* h_3 = snakehead::init(snakehead::make<H>(), 2, how);
-                    SNK_CHECK(85);
-                    snakehead::list<H*> hs{h_1, h_2, h_3};
+                    snakehead::list<H*> hs{snakehead::init(snakehead::make<H>(), 0, "none"),
+                                           snakehead::init(snakehead::make<H>(), 1, how),
+                                           snakehead::init(snakehead::make<H>(), 2, how)};
                     snakehead::shadow::root<6>(snk_roots_, hs);
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
                             // L87: print(how, k, runs(k, hs, {H(0, "none"): 1}))
-                            H* h_4 = snakehead::init(snakehead::make<H>(), 0, "none");
-                            snakehead::shadow::root<7>(snk_roots_, h_4);
-                            SNK_CHECK(87);
                             snakehead::str runs_1 = ::snk::genexp_stop_consumer::runs(snakehead::small(k),
                                                                                       hs,
                                                                                       snakehead::dict<H*,
-                                                                                      snakehead::Int>{{h_4, 1}});
-                            snakehead::shadow::unroot<7>(snk_roots_);
+                                                                                      snakehead::Int>{{snakehead::init(snakehead::make<H>(), 0, "none"), 1}});
                             SNK_CHECK(87);
                             snakehead::print(how, k, runs_1);
                             snakehead::shadow::root<5>(snk_roots_, how);
@@ -745,10 +733,10 @@ void main()
     }
     // L94: z: float | None = next((x for x in [0.5] if x > 1), 4)
     snakehead::list<double> snk_h_comp_94_22;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_94_22);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_94_22);
     {
         auto&& snk_held_2 = snakehead::list<double>{0.5};
-        snakehead::shadow::root<9>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<8>(snk_roots_, snk_held_2);
         for (double snk_h_v_x_94_22 : snk_held_2) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(94);
@@ -763,12 +751,12 @@ void main()
         SNK_SAFEPOINT(94);
         snk_h_part_next_94_22 = snk_h_part_found_94_22;
     }
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     std::variant<double, std::monostate> z = std::variant<double, std::monostate>{std::in_place_index<0>,
                                                                                   snk_h_part_next_94_22};
-    snakehead::shadow::root<10>(snk_roots_, z);
+    snakehead::shadow::root<9>(snk_roots_, z);
     snakehead::print(z.index() == 1);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -62,10 +62,6 @@ SNK_SMALL snakehead::Any M::total()
 // L22: def __str__(self):
 SNK_SMALL snakehead::str M::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "dynamic_namedtuple.py", 22};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "M!";
 }
 
@@ -111,7 +107,7 @@ SNK_SMALL snakehead::str M::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_namedtuple.py", 15};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L15: NamedTuple):
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
@@ -154,20 +150,12 @@ void Q::init_(snakehead::Any k)
 // L29: def __eq__(self, other):
 SNK_SMALL bool Q::eq_(snakehead::Any other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "dynamic_namedtuple.py", 29};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return true;
 }
 
 // L32: def __hash__(self):
 SNK_SMALL snakehead::Int Q::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "dynamic_namedtuple.py", 32};
-    SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -213,7 +201,7 @@ SNK_SMALL snakehead::str Q::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_namedtuple.py", 26};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L26: NamedTuple):
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
@@ -274,9 +262,6 @@ void t(snakehead::Any f)
 
 snakehead::Any lambda_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_namedtuple.py", 45};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return f->value;
 }
 
@@ -307,9 +292,6 @@ void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Any lambda_closure_2::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_namedtuple.py", 47};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return f->value;
 }
 

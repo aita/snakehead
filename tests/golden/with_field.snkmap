@@ -6,34 +6,30 @@ file with_field.cppm with_field.py
 file with_field.impl.cpp with_field.py
 0 39 main()
 19 6 def __init__(self) -> None:
-24 7 self.n = 0
-f 20 25 6 __init__
-28 9 def __enter__(self) -> bool:
-33 10 self.n += 1
-34 11 return True
-f 29 35 9 __enter__
-38 13 def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-43 14 self.n -= 1
-f 39 45 13 __exit__
-60 18 def __init__(self, g: Gate) -> None:
-65 19 self.g = g
-f 61 66 18 __init__
-69 21 def use(self) -> int:
-76 22 with self.g:
-80 23 first = self.g.n
-81 24 old = self.g
-83 25 self.g = Gate()
-l 78 86
-88 22 with self.g:
-89 26 return first * 10 + old.n + self.g.n
-f 70 90 21 use
-105 29 def main() -> None:
-114 30 g = Gate()
-117 31 h = Holder(g)
-122 32 print(h.use(), g.n)
-127 33 with h.g as entered:
-131 34 print(entered, h.g.n)
-l 130 133
-135 33 with h.g as entered:
-136 35 print(h.g.n)
-f 106 138 29 main
+21 7 self.n = 0
+25 9 def __enter__(self) -> bool:
+27 10 self.n += 1
+28 11 return True
+32 13 def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+34 14 self.n -= 1
+51 18 def __init__(self, g: Gate) -> None:
+53 19 self.g = g
+57 21 def use(self) -> int:
+66 22 with self.g:
+70 23 first = self.g.n
+71 24 old = self.g
+72 25 self.g = Gate()
+l 69 73
+75 22 with self.g:
+77 26 return first * 10 + old.n + self.g.n
+f 58 78 21 use
+93 29 def main() -> None:
+102 30 g = Gate()
+104 31 h = Holder(g)
+108 32 print(h.use(), g.n)
+113 33 with h.g as entered:
+117 34 print(entered, h.g.n)
+l 116 119
+121 33 with h.g as entered:
+123 35 print(h.g.n)
+f 94 125 29 main

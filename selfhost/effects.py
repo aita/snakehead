@@ -135,6 +135,7 @@ from hir import (
     subclass,
     ordered_classes,
 )
+from leaves import Leaves
 from range_walk import Analysis
 from ranges import WORD, Ranges
 from texts import Texts, is_log_call
@@ -498,6 +499,7 @@ class Effects:
         self.threads = "threading" in self.library
         self.generated_nodes: dict[str, int] = {}
         self.generated_of: list[tuple[Cls, str]] = []
+        self.leaves = Leaves(p, self.funcs, self.meths).keys
         self.recursive: dict[str, bool] = {}
         self.script_recursive: dict[str, bool] = {}  # not only by what a host may call back
         self.polling: dict[int, bool] = {}
@@ -617,10 +619,10 @@ class Effects:
     def counts_func(self, f: Func) -> bool:
         if f.host or (is_made(f.name) and f.index not in self.inits):
             return False
-        return not self.is_library(f.module) or func_key(f) in self.recursive
+        return (not self.is_library(f.module) or func_key(f) in self.recursive) and func_key(f) not in self.leaves
 
     def counts_meth(self, m: Meth) -> bool:
-        return not m.host and (not self.is_library(m.cls.module) or meth_key(m) in self.recursive)
+        return not m.host and (not self.is_library(m.cls.module) or meth_key(m) in self.recursive) and meth_key(m) not in self.leaves
 
     def mark_polling(self, body: list[Stmt]) -> None:
         for s in body:

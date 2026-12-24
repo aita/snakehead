@@ -1374,11 +1374,13 @@ void IOBase::_check_closed()
 void IOBase::_enter()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     if (!snakehead::threading::claim(this)) {
         // L116: raise RuntimeError("reentrant call inside " + self._own_repr())   # (from a signal's handler)
-        SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box("reentrant call inside " + _own_repr())),
+        snakehead::str _own_repr_1 = _own_repr();
+        snakehead::shadow::root<1>(snk_roots_, _own_repr_1);
+        SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box("reentrant call inside " + _own_repr_1)),
                   116);
     }
 }
@@ -5027,7 +5029,9 @@ snakehead::bytes BufferedReader::read1(std::variant<snakehead::Int, std::monosta
                 snakehead::shadow::root<2>(snk_roots_, result = more);
                 return;
             }
-            snakehead::shadow::root<2>(snk_roots_, result = _next(n));
+            // L1023: return self._next(n)
+            snakehead::bytes _next_1 = _next(n);
+            snakehead::shadow::root<2>(snk_roots_, result = _next_1);
         },
         snakehead::finally([&] {
             snakehead::threading::unclaim(this);
@@ -5074,7 +5078,9 @@ snakehead::bytes BufferedReader::_piece(snakehead::Int n)
                 _fill();
                 SNK_CHECK(1054);
             }
-            snakehead::shadow::root<2>(snk_roots_, result = _next(n));
+            // L1038: return self._next(n)
+            snakehead::bytes _next_1 = _next(n);
+            snakehead::shadow::root<2>(snk_roots_, result = _next_1);
         },
         snakehead::finally([&] {
             snakehead::threading::unclaim(this);
@@ -7649,8 +7655,10 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> _name_of(std::variant<::s
         return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                             *std::get_if<1>(&file)};
     }
-    return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
-                                                        ::snk::snakehead_files::fspath(snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>(file))};
+    // L419: return fspath(file)
+    snakehead::str fspath_1 = ::snk::snakehead_files::fspath(snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*,
+                                                             snakehead::str>>(file));
+    return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, fspath_1};
 }
 
 // L1628: def _codec_kind(encoding: str) -> int:

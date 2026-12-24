@@ -268,15 +268,15 @@ f 47 64 13 repeat
 81 22 xs: list[int] = []
 83 23 start = Event()
 86 24 ts = [Thread(target=add, args=(start, ba, xs)) for _ in range(2)]
-111 25 ts += [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
-136 26 for t in ts:
-141 27 t.start()
-144 28 start.set()
-147 29 for t in ts:
-152 30 t.join()
-158 31 print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
-f 68 176 20 main
-179 1 """ba *= n and xs *= n of a shared object are one operation: no other thread's append is lost."""
-f 180 186 1 <module>
-200 20 def main() -> None:
-205 35 main()
+115 25 ts += [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
+144 26 for t in ts:
+149 27 t.start()
+152 28 start.set()
+155 29 for t in ts:
+160 30 t.join()
+166 31 print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
+f 68 184 20 main
+187 1 """ba *= n and xs *= n of a shared object are one operation: no other thread's append is lost."""
+f 188 194 1 <module>
+208 20 def main() -> None:
+213 35 main()

@@ -49,7 +49,6 @@ struct nodes final : snakehead::Generator<Node*, snakehead::NoneType, snakehead:
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Node* last = nullptr;
-    Node* node_1 = nullptr;
 
     nodes();
 
@@ -73,7 +72,6 @@ struct snk_u_sent final : snakehead::Generator<Node*, Node*, Node*> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Node* got = nullptr;
-    Node* node_1 = nullptr;
 
     snk_u_sent();
 

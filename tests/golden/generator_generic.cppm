@@ -894,9 +894,6 @@ template <class T> const snakehead::Descriptor Bag_twice<T>::descriptor{"Bag_twi
 // L42: def __init__(self, items: list[T]) -> None:
 template <class T> void Bag<T>::init_(snakehead::list<T> items)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_generic.py", 42};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::list<T>>(this, items);
 }
 

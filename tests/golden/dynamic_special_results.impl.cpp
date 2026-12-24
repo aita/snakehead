@@ -20,10 +20,8 @@ SNK_SMALL void A::init_(snakehead::Any n)
     SNK_FRAME(void);
     SNK_ENTER();
     this->n = snakehead::stored<snakehead::Any>(this, n);
-    // L15: self.i = pick(1)
-    snakehead::Any pick_1 = ::snk::dynamic_special_results::pick(snakehead::box(snakehead::Int(1)));
-    SNK_CHECK(15);
-    i = snakehead::stored<snakehead::Any>(this, pick_1);
+    i = snakehead::stored<snakehead::Any>(this,
+                                          ::snk::dynamic_special_results::pick(snakehead::box(snakehead::Int(1))));
 }
 
 // L17: def __len__(self):
@@ -77,9 +75,6 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // L25: def __init__(self, n):
 SNK_SMALL void C::init_(snakehead::Any n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_special_results.py", 25};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Any>(this, n);
 }
 
@@ -111,9 +106,6 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
 // L8: def pick(x):
 SNK_SMALL snakehead::Any pick(snakehead::Any x)
 {
-    static constexpr snakehead::Function fn_{"pick", "dynamic_special_results.py", 8};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -215,9 +207,8 @@ snakehead::Any lambda_closure_3::operator()()
     SNK_ENTER();
     snakehead::stack<C> c_obj;
     // L44: bool(C(-1)))
-    C* c_1 = snakehead::init(c_obj.make(), snakehead::box(snakehead::Int(-1)));
-    SNK_CHECK(44);
-    snakehead::Int _len_1 = c_1->snk_u_ZuZulen_Zu();
+    snakehead::Int _len_1 = snakehead::init(c_obj.make(),
+                                            snakehead::box(snakehead::Int(-1)))->snk_u_ZuZulen_Zu();
     SNK_CHECK(44);
     snakehead::Int tmp_1 = snakehead::len_result(_len_1);
     SNK_CHECK(44);
@@ -233,9 +224,8 @@ snakehead::Any lambda_closure_4::operator()()
     SNK_ENTER();
     snakehead::stack<C> c_obj;
     // L45: bool(C(0)))
-    C* c_1 = snakehead::init(c_obj.make(), snakehead::box(snakehead::Int(0)));
-    SNK_CHECK(45);
-    snakehead::Int _len_1 = c_1->snk_u_ZuZulen_Zu();
+    snakehead::Int _len_1 = snakehead::init(c_obj.make(),
+                                            snakehead::box(snakehead::Int(0)))->snk_u_ZuZulen_Zu();
     SNK_CHECK(45);
     snakehead::Int tmp_1 = snakehead::len_result(_len_1);
     SNK_CHECK(45);
@@ -251,9 +241,8 @@ snakehead::Any lambda_closure_5::operator()()
     SNK_ENTER();
     snakehead::stack<C> c_obj;
     // L46: "yes" if C(-2) else "no")
-    C* c_1 = snakehead::init(c_obj.make(), snakehead::box(snakehead::Int(-2)));
-    SNK_CHECK(46);
-    snakehead::Int _len_1 = c_1->snk_u_ZuZulen_Zu();
+    snakehead::Int _len_1 = snakehead::init(c_obj.make(),
+                                            snakehead::box(snakehead::Int(-2)))->snk_u_ZuZulen_Zu();
     SNK_CHECK(46);
     snakehead::Int tmp_1 = snakehead::len_result(_len_1);
     SNK_CHECK(46);

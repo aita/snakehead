@@ -457,20 +457,20 @@ f 25 224 11 reader
 273 25 buf.extend(b"\x07" * 56)
 f 228 277 22 resizer
 280 28 def main() -> None:
-291 29 buf = bytearray(b"\x07" * 64)
-294 30 bad: list[int] = []
-296 31 lock = threading.Lock()
-298 32 ts = [threading.Thread(target=reader, args=(buf, bad, lock)) for _ in range(3)]
-324 33 ts.append(threading.Thread(target=resizer, args=(buf,)))
-335 34 for t in ts:
-340 35 t.start()
-343 36 for t in ts:
-348 37 t.join()
-354 38 print(len(buf), bad, REC.unpack_from(buf))
-f 281 397 28 main
-400 4 import struct
-410 7 REC = struct.Struct("<4H")
-420 8 ROUNDS = 3000
-421 41 main()
-f 401 423 1 <module>
-426 4 import struct
+292 29 buf = bytearray(b"\x07" * 64)
+295 30 bad: list[int] = []
+297 31 lock = threading.Lock()
+299 32 ts = [threading.Thread(target=reader, args=(buf, bad, lock)) for _ in range(3)]
+329 33 ts.append(threading.Thread(target=resizer, args=(buf,)))
+344 34 for t in ts:
+349 35 t.start()
+352 36 for t in ts:
+357 37 t.join()
+363 38 print(len(buf), bad, REC.unpack_from(buf))
+f 281 406 28 main
+409 4 import struct
+419 7 REC = struct.Struct("<4H")
+429 8 ROUNDS = 3000
+430 41 main()
+f 410 432 1 <module>
+435 4 import struct

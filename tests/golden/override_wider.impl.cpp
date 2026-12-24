@@ -58,11 +58,8 @@ Square* Square::snk_h_own_5_grown_Square(snakehead::Int k, bool twice)
     static constexpr snakehead::Function fn_{"grown", "override_wider.py", 33};
     SNK_FRAME(Square*);
     SNK_ENTER();
-    // L34: return Square(self.n + k * (2 if twice else 1))
-    Square* square_1 = snakehead::init(snakehead::make<Square>(),
-                                       snakehead::own::add<2>(n, k * (twice ? snakehead::Int(2) : snakehead::Int(1))));
-    SNK_CHECK(34);
-    return square_1;
+    return snakehead::init(snakehead::make<Square>(),
+                           snakehead::own::add<2>(n, k * (twice ? snakehead::Int(2) : snakehead::Int(1))));
 }
 
 // L37: def parent(self) -> "Square":
@@ -86,10 +83,7 @@ SNK_SMALL Square* Square::snk_h_own_6_parent_Square()
     static constexpr snakehead::Function fn_{"parent", "override_wider.py", 37};
     SNK_FRAME(Square*);
     SNK_ENTER();
-    // L38: return Square(0)
-    Square* square_1 = snakehead::init(snakehead::make<Square>(), 0);
-    SNK_CHECK(38);
-    return square_1;
+    return snakehead::init(snakehead::make<Square>(), 0);
 }
 
 // L40: def __add__(self, k: int) -> "Square":
@@ -97,7 +91,7 @@ SNK_SMALL Shape* Square::operator+(snakehead::Int k)
 {
     SNK_LIB_FRAME(Shape*);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L40: def __add__(self, k: int) -> "Square":
     //          return self.grown(k, True)
@@ -171,9 +165,6 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> Square::f
 // L46: def find(self, k: int) -> int:
 snakehead::Int Square::snk_h_own_4_find_Square(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"find", "override_wider.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return k * 10;
 }
 
@@ -210,9 +201,6 @@ SNK_SMALL void Square::snk_h_own_4_note_Square(Shape* x, bool loud)
 // L52: def side(self) -> int:
 SNK_SMALL snakehead::Int Square::side()
 {
-    static constexpr snakehead::Function fn_{"side", "override_wider.py", 52};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -296,19 +284,12 @@ SNK_SMALL snakehead::Int Tile::snk_h_own_4_find_Square(snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L61: def find(self, k: int, more: int = 5) -> int:
-    //          return k + more
-    snakehead::Int snk_h_own_4_find_Tile_1 = snk_h_own_4_find_Tile(k, 5);
-    SNK_CHECK(61);
-    return snk_h_own_4_find_Tile_1;
+    return snk_h_own_4_find_Tile(k, 5);
 }
 
 // L61: def find(self, k: int, more: int = 5) -> int:
 SNK_SMALL snakehead::Int Tile::snk_h_own_4_find_Tile(snakehead::Int k, snakehead::Int more)
 {
-    static constexpr snakehead::Function fn_{"find", "override_wider.py", 61};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return k + more;
 }
 
@@ -416,11 +397,7 @@ SNK_SMALL Mosaic* Mosaic::snk_h_own_5_grown_Mosaic(snakehead::Int k, bool twice,
     static constexpr snakehead::Function fn_{"grown", "override_wider.py", 69};
     SNK_FRAME(Mosaic*);
     SNK_ENTER();
-    // L70: return Mosaic(self.n + (100 if thrice else k))
-    Mosaic* mosaic_1 = snakehead::init(snakehead::make<Mosaic>(),
-                                       n + (thrice ? snakehead::Int(100) : k));
-    SNK_CHECK(70);
-    return mosaic_1;
+    return snakehead::init(snakehead::make<Mosaic>(), n + (thrice ? snakehead::Int(100) : k));
 }
 
 // L72: def __add__(self, k: int) -> "Mosaic":
@@ -444,10 +421,7 @@ SNK_SMALL Mosaic* Mosaic::snk_h_own_7_ZuZuadd_ZuZuMosaic(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__add__", "override_wider.py", 72};
     SNK_FRAME(Mosaic*);
     SNK_ENTER();
-    // L73: return Mosaic(self.n - k)
-    Mosaic* mosaic_1 = snakehead::init(snakehead::make<Mosaic>(), n - k);
-    SNK_CHECK(73);
-    return mosaic_1;
+    return snakehead::init(snakehead::make<Mosaic>(), n - k);
 }
 
 void Mosaic::trace_fields(snakehead::Tracer& t) const
@@ -467,9 +441,6 @@ const snakehead::Descriptor Mosaic::descriptor{"Mosaic", &Tile::descriptor, &Mos
 // L9: def __init__(self, n: int) -> None:
 void Shape::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "override_wider.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -486,9 +457,6 @@ Shape* Shape::grown(snakehead::Int k)
 // L16: def parent(self) -> "Shape | None":
 Shape* Shape::parent()
 {
-    static constexpr snakehead::Function fn_{"parent", "override_wider.py", 16};
-    SNK_FRAME(Shape*);
-    SNK_ENTER_LEAF();
     return nullptr;
 }
 
@@ -498,7 +466,7 @@ Shape* Shape::operator+(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__add__", "override_wider.py", 19};
     SNK_FRAME(Shape*);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L20: return self.grown(k)
     SNK_ROOTS(depth_.context(), Shape*);
@@ -521,9 +489,6 @@ snakehead::str Shape::label(snakehead::str sep)
 // L25: def find(self, k: int) -> "int | str | None":
 std::variant<snakehead::Int, snakehead::str, std::monostate> Shape::find(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"find", "override_wider.py", 25};
-    SNK_FRAME(std::variant<snakehead::Int, snakehead::str, std::monostate>);
-    SNK_ENTER_LEAF();
     return k == 0 ? std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>} : std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                                                                                         k};
 }
@@ -566,7 +531,7 @@ void through_shape(Shape* s)
     SNK_ROOTS(depth_.context(), decltype(s), snakehead::stack<Square>, Shape*, snakehead::str,
               Shape*, snakehead::str, snakehead::str, snakehead::str, std::variant<snakehead::Int,
               snakehead::str, std::monostate>, std::variant<snakehead::Int, snakehead::str,
-              std::monostate>, Shape*, snakehead::str, Square*);
+              std::monostate>, Shape*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::stack<Square> square_obj;
     snakehead::shadow::root<1>(snk_roots_, square_obj);
@@ -630,13 +595,10 @@ void through_shape(Shape* s)
     snakehead::shadow::root<11>(snk_roots_, value_1);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L81: s.note(Square(9))
-    Square* square_1 = snakehead::init(square_obj.make(), 9);
-    snakehead::shadow::root<12>(snk_roots_, square_1);
+    s->note(snakehead::init(square_obj.make(), 9));
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
-    s->note(square_1);
-    SNK_CHECK(81);
 }
 
 // L84: def through_square(s: Square) -> None:
@@ -653,38 +615,38 @@ void through_square(Square* s)
     //          s.label(end="?"),
     //      )
     SNK_ROOTS(depth_.context(), decltype(s), Square*, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::Int);
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::Int, Square*);
     snakehead::shadow::root<0>(snk_roots_, s);
     Square* snk_h_own_5_grown_Square_1 = s->snk_h_own_5_grown_Square(1, false);
     snakehead::shadow::root<1>(snk_roots_, snk_h_own_5_grown_Square_1);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
-    snakehead::Int side_1 = snk_h_own_5_grown_Square_1->side();
-    snakehead::shadow::root<2>(snk_roots_, side_1);
+    snakehead::Int snk_u =
+            snk_h_own_5_grown_Square_1->side();
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(86);
     Square* snk_h_own_5_grown_Square_2 = s->snk_h_own_5_grown_Square(1, true);
     SNK_CHECK(87);
-    snakehead::Int side_2 = snk_h_own_5_grown_Square_2->side();
-    snakehead::shadow::root<3>(snk_roots_, side_2);
-    SNK_CHECK(87);
+    snakehead::Int snk_u_1 =
+            snk_h_own_5_grown_Square_2->side();
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
     Square* snk_h_own_7_ZuZuadd_ZuZuSquare_1 = s->snk_h_own_7_ZuZuadd_ZuZuSquare(1);
     SNK_CHECK(88);
-    snakehead::Int side_3 = snk_h_own_7_ZuZuadd_ZuZuSquare_1->side();
-    snakehead::shadow::root<4>(snk_roots_, side_3);
-    SNK_CHECK(88);
+    snakehead::Int snk_u_2 =
+            snk_h_own_7_ZuZuadd_ZuZuSquare_1->side();
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
     snakehead::str snk_h_dflt_own_5_label_Square_1 = s->snk_h_dflt_own_5_label_Square(3, "=", ".");
     snakehead::shadow::root<5>(snk_roots_, snk_h_dflt_own_5_label_Square_1);
     SNK_CHECK(89);
     snakehead::str snk_h_dflt_own_5_label_Square_2 = s->snk_h_dflt_own_5_label_Square(1, "=", "?");
     snakehead::shadow::root<6>(snk_roots_, snk_h_dflt_own_5_label_Square_2);
     SNK_CHECK(90);
-    snakehead::print(
-            snakehead::line_arg(side_1),
-            snakehead::line_arg(side_2),
-            snakehead::line_arg(side_3),
+    snakehead::print(snk_u, snk_u_1, snk_u_2,
             snakehead::line_arg(snk_h_dflt_own_5_label_Square_1),
             snakehead::line_arg(snk_h_dflt_own_5_label_Square_2));
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -693,10 +655,10 @@ void through_square(Square* s)
     snakehead::shadow::root<7>(snk_roots_, snk_h_own_4_find_Square_1);
     SNK_CHECK(92);
     Square* snk_h_own_6_parent_Square_1 = s->snk_h_own_6_parent_Square();
+    snakehead::shadow::root<8>(snk_roots_, snk_h_own_6_parent_Square_1);
     SNK_CHECK(92);
-    snakehead::Int side_4 = snk_h_own_6_parent_Square_1->side();
-    SNK_CHECK(92);
-    snakehead::print(snk_h_own_4_find_Square_1 + 1, side_4);
+    snakehead::print(snk_h_own_4_find_Square_1 + 1, snk_h_own_6_parent_Square_1->side());
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     s->snk_h_own_4_note_Square(s, true);
     SNK_CHECK(93);
@@ -708,28 +670,18 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "override_wider.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Tile>, Square*, Tile*, Mosaic*,
-              snakehead::shadow::ErasedWide, Square*, Mosaic*, snakehead::Int, Mosaic*,
-              snakehead::Int, snakehead::Int, snakehead::Int, Tile*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Tile>, snakehead::shadow::ErasedWide, Square*,
+              Mosaic*, snakehead::Int, Mosaic*, snakehead::Int, snakehead::Int, snakehead::Int,
+              Square*);
     snakehead::stack<Tile> tile_obj;
     snakehead::shadow::root<0>(snk_roots_, tile_obj);
-    // L96: for s in [Square(1), Tile(2), Mosaic(3)]:
-    //          through_shape(s)
-    //          through_square(s)
-    Square* square_1 = snakehead::init(snakehead::make<Square>(), 1);
-    snakehead::shadow::root<1>(snk_roots_, square_1);
-    SNK_CHECK(96);
-    Tile* tile_1 = snakehead::init(snakehead::make<Tile>(), 2);
-    snakehead::shadow::root<2>(snk_roots_, tile_1);
-    SNK_CHECK(96);
-    Mosaic* mosaic_1 = snakehead::init(snakehead::make<Mosaic>(), 3);
-    snakehead::shadow::root<3>(snk_roots_, mosaic_1);
-    SNK_CHECK(96);
     {
-        auto&& snk_held_1 = snakehead::list<Square*>{square_1, tile_1, mosaic_1};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        auto&& snk_held_1 = snakehead::list<Square*>{snakehead::init(snakehead::make<Square>(), 1),
+                                                     snakehead::init(snakehead::make<Tile>(), 2),
+                                                     snakehead::init(snakehead::make<Mosaic>(), 3)};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         for (Square* s_item_1 : snk_held_1) {
-            snakehead::shadow::root<5>(snk_roots_, s_item_1);
+            snakehead::shadow::root<2>(snk_roots_, s_item_1);
             snakehead::shadow::safe_point();
             ::snk::override_wider::s = s_item_1;
             SNK_SAFEPOINT(96);
@@ -740,11 +692,8 @@ void snk_h_top()
             SNK_CHECK(98);
         }
     }
-    // L99: m = Mosaic(5)
-    Mosaic* mosaic_2 = snakehead::init(snakehead::make<Mosaic>(), 5);
-    SNK_CHECK(99);
-    ::snk::override_wider::m = snakehead::stored_global<Mosaic*>(mosaic_2);
-    SNK_CHECK(99);
+    ::snk::override_wider::m = snakehead::stored_global<Mosaic*>(snakehead::init(snakehead::make<Mosaic>(),
+                                                                                 5));
     // L100: print(
     //           m.grown(1, thrice=True).grown(2).n,
     //           (m + 1).grown(1).n,
@@ -755,48 +704,45 @@ void snk_h_top()
     Mosaic* snk_h_own_5_grown_Mosaic_1 = ::snk::override_wider::m->snk_h_own_5_grown_Mosaic(1,
                                                                                             false,
                                                                                             true);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_own_5_grown_Mosaic_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_own_5_grown_Mosaic_1);
     SNK_CHECK(101);
     snakehead::shadow::safe_point();
     Mosaic* snk_h_own_5_grown_Mosaic_2 = snk_h_own_5_grown_Mosaic_1->snk_h_own_5_grown_Mosaic(2,
                                                                                               false,
                                                                                               false);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(101);
     snakehead::Int snk_u =
             snk_h_own_5_grown_Mosaic_2->n;
-    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
     Mosaic* snk_h_own_7_ZuZuadd_ZuZuMosaic_1 = ::snk::override_wider::m->snk_h_own_7_ZuZuadd_ZuZuMosaic(1);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_own_7_ZuZuadd_ZuZuMosaic_1);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_own_7_ZuZuadd_ZuZuMosaic_1);
     SNK_CHECK(102);
     Mosaic* snk_h_own_5_grown_Mosaic_3 = snk_h_own_7_ZuZuadd_ZuZuMosaic_1->snk_h_own_5_grown_Mosaic(1,
                                                                                                     false,
                                                                                                     false);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(102);
     snakehead::Int snk_u_1 =
             snk_h_own_5_grown_Mosaic_3->n;
-    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
-    snakehead::Int snk_h_own_4_find_Tile_1 = ::snk::override_wider::m->snk_h_own_4_find_Tile(1, 2);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_own_4_find_Tile_1);
-    SNK_CHECK(103);
-    snakehead::Int snk_h_own_4_find_Tile_2 = ::snk::override_wider::m->snk_h_own_4_find_Tile(1, 5);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_own_4_find_Tile_2);
-    SNK_CHECK(104);
-    Tile* tile_2 = snakehead::init(tile_obj.make(), 1);
-    snakehead::shadow::root<12>(snk_roots_, tile_2);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+    snakehead::Int snk_u_2 = ::snk::override_wider::m->snk_h_own_4_find_Tile(1, 2);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::Int snk_u_3 = ::snk::override_wider::m->snk_h_own_4_find_Tile(1, 5);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_3);
+    Square* snk_h_own_5_grown_Square_1 = snakehead::init(tile_obj.make(),
+                                                         1)->snk_h_own_5_grown_Square(1, false);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_own_5_grown_Square_1);
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
-    Square* snk_h_own_5_grown_Square_1 = tile_2->snk_h_own_5_grown_Square(1, false);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(105);
-    snakehead::Int snk_u_2 =
+    snakehead::Int snk_u_4 =
             snk_h_own_5_grown_Square_1->n;
-    snakehead::print(snk_u, snk_u_1,
-            snakehead::line_arg(snk_h_own_4_find_Tile_1),
-            snakehead::line_arg(snk_h_own_4_find_Tile_2), snk_u_2);
-    snakehead::shadow::root<7>(snk_roots_, snk_u);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_3);
     snakehead::shadow::safe_point();
     // L107: m += 2
     Mosaic* snk_h_own_7_ZuZuadd_ZuZuMosaic_2 = ::snk::override_wider::m->snk_h_own_7_ZuZuadd_ZuZuMosaic(2);

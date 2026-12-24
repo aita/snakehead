@@ -34,9 +34,6 @@ SNK_SMALL void Out::init_()
 // L9: def write(self, s: str) -> int:
 SNK_SMALL snakehead::Int Out::write(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"write", "std_csv.py", 9};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     parts.append(s);
     return snakehead::len(s);
 }

@@ -85,9 +85,6 @@ struct Text : snakehead::Object {
 // L76: def __init__(self, s: S) -> None:
 template <class S> void Text<S>::init_(S s)
 {
-    static constexpr snakehead::Function fn_{"__init__", "bytes_unions.py", 76};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->s = snakehead::stored<S>(this, s);
 }
 
@@ -97,13 +94,7 @@ template <class S> Text<S>* Text<S>::twice()
     static constexpr snakehead::Function fn_{"twice", "bytes_unions.py", 82};
     SNK_FRAME(Text<S>*);
     SNK_ENTER();
-    // L83: return Text(self.s + self.s)
-    SNK_ROOTS(depth_.context(), Text<S>*);
-    Text<S>* text_1 = snakehead::init(snakehead::make<Text<S>>(), s + s);
-    snakehead::shadow::root<0>(snk_roots_, text_1);
-    SNK_CHECK(83);
-    snakehead::shadow::safe_point();
-    return text_1;
+    return snakehead::init(snakehead::make<Text<S>>(), s + s);
 }
 
 template <class S> void Text<S>::trace_fields(snakehead::Tracer& t) const
@@ -194,17 +185,11 @@ template <class T> bool same(T a, T b);
 
 template <> inline bool same<snakehead::str>(snakehead::str a, snakehead::str b)
 {
-    static constexpr snakehead::Function fn_{"same", "bytes_unions.py", 67};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return a == b;
 }
 
 template <> inline bool same<snakehead::bytes>(snakehead::bytes a, snakehead::bytes b)
 {
-    static constexpr snakehead::Function fn_{"same", "bytes_unions.py", 67};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return a == b;
 }
 

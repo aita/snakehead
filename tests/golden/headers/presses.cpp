@@ -82,9 +82,6 @@ SNK_SMALL snakehead::str name(snakehead::Int i)
 // L14: def logged(text: str, log: list[str]) -> str:
 SNK_SMALL snakehead::str logged(snakehead::str text, snakehead::list<snakehead::str> log)
 {
-    static constexpr snakehead::Function fn_{"logged", "presses.py", 14};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     log.append(text);
     return text;
 }
@@ -106,11 +103,8 @@ SNK_SMALL std::variant<snakehead::list<snakehead::str>, snakehead::str> either(b
 // L25: def grow(xs: list[str], x: str) -> str:
 SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x)
 {
-    static constexpr snakehead::Function fn_{"grow", "presses.py", 25};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     xs.append(x);
-    SNK_ROOTS(depth_.context(), decltype(x));
+    SNK_ROOTS(snakehead::ctx(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     return "g" + x;
 }
@@ -521,19 +515,14 @@ void buttons()
     // L73: b = controls.button(logged("a", log), logged("b", log), mouse=logged("c", log), pad=[logged("d", log), logged("e", log)])
     snakehead::str logged_1 = ::snk::presses::logged("a", log);
     snakehead::shadow::root<34>(snk_roots_, logged_1);
-    SNK_CHECK(73);
     snakehead::str logged_2 = ::snk::presses::logged("b", log);
     snakehead::shadow::root<35>(snk_roots_, logged_2);
-    SNK_CHECK(73);
     snakehead::str logged_3 = ::snk::presses::logged("c", log);
     snakehead::shadow::root<36>(snk_roots_, logged_3);
-    SNK_CHECK(73);
     snakehead::str logged_4 = ::snk::presses::logged("d", log);
     snakehead::shadow::root<37>(snk_roots_, logged_4);
-    SNK_CHECK(73);
     snakehead::str logged_5 = ::snk::presses::logged("e", log);
     snakehead::shadow::root<38>(snk_roots_, logged_5);
-    SNK_CHECK(73);
     controls::Button* b = snakehead::host_call_allocating([](const auto& o, auto... a) { return o->button(a...); },
                                                           controls,
                                                           snakehead::host_array<std::string_view,
@@ -1112,7 +1101,6 @@ void spreads()
     snakehead::shadow::safe_point();
     snakehead::str grow_1 = ::snk::presses::grow(names, "z");
     snakehead::shadow::root<6>(snk_roots_, grow_1);
-    SNK_CHECK(108);
     controls::Button* button_1 = snakehead::host_call_allocating([](const auto& o, auto... a) { return o->button(a...); },
                                                                  controls,
                                                                  snakehead::host_items<std::string_view>(snakehead::HostParts(), snakehead::spread(snk_h_held108_27_2), grow_1.view()).span(),
@@ -1140,7 +1128,6 @@ void spreads()
     snakehead::shadow::safe_point();
     snakehead::str grow_2 = ::snk::presses::grow(names, "y");
     snakehead::shadow::root<10>(snk_roots_, grow_2);
-    SNK_CHECK(109);
     controls::Button* button_2 = snakehead::host_call_allocating([](const auto& o, auto... a) { return o->button(a...); },
                                                                  controls,
                                                                  snakehead::host_items<std::string_view>(snakehead::HostParts(), "s", snakehead::spread(snk_h_held109_32_3)).span(),
@@ -1164,7 +1151,6 @@ void spreads()
     // L110: print(controls.button(*names, pad=grow(names, "w")).text())   # the only one: read after the keywords
     snakehead::str grow_3 = ::snk::presses::grow(names, "w");
     snakehead::shadow::root<13>(snk_roots_, grow_3);
-    SNK_CHECK(110);
     controls::Button* button_3 = snakehead::host_call_allocating([](const auto& o, auto... a) { return o->button(a...); },
                                                                  controls,
                                                                  snakehead::host_items<std::string_view>(names).span(),
@@ -1188,7 +1174,6 @@ void spreads()
     // L111: print(controls.button("s", pad=names, mouse=grow(names, "v")).text())   # a list is passed as itself
     snakehead::str grow_4 = ::snk::presses::grow(names, "v");
     snakehead::shadow::root<16>(snk_roots_, grow_4);
-    SNK_CHECK(111);
     controls::Button* button_4 = snakehead::host_call_allocating([](const auto& o, auto... a) { return o->button(a...); },
                                                                  controls,
                                                                  snakehead::host_array<std::string_view,

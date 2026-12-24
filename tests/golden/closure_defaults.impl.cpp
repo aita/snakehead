@@ -29,9 +29,6 @@ SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int n)
 
 snakehead::Int g_closure_0::operator()(snakehead::Int k, snakehead::Int m)
 {
-    static constexpr snakehead::Function fn_{"g", "closure_defaults.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return k + m;
 }
 
@@ -51,23 +48,18 @@ snakehead::Int computed_defaults(snakehead::list<snakehead::Int> xs)
     SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>,
               snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, g);
-    snakehead::Int result_1 = g(snakehead::Int(1), snakehead::Int(g_m_default));
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    SNK_CHECK(19);
+    snakehead::Int tmp_1 = g(snakehead::Int(1), snakehead::Int(g_m_default));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
-    snakehead::Int result_2 = g(snakehead::Int(2), snakehead::Int(3));
-    snakehead::shadow::root<2>(snk_roots_, result_2);
+    snakehead::Int tmp_2 = g(snakehead::Int(2), snakehead::Int(3));
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    return result_1 + result_2;
+    return tmp_1 + tmp_2;
 }
 
 snakehead::Int scaled_closure_1::operator()(snakehead::Int x, snakehead::Int by)
 {
-    static constexpr snakehead::Function fn_{"scaled", "closure_defaults.py", 25};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * by;
 }
 
@@ -93,11 +85,8 @@ snakehead::list<snakehead::Int> defaults_per_def()
             snakehead::fn<snakehead::Int(snakehead::Int,
                                          snakehead::Int)> scaled = scaled_closure_1{};
             snakehead::shadow::root<1>(snk_roots_, scaled);
-            // L27: out.append(scaled(10))
-            snakehead::Int result_1 = scaled(snakehead::Int(10), snakehead::Int(scaled_by_default));
+            out_.append(scaled(snakehead::Int(10), snakehead::Int(scaled_by_default)));
             snakehead::shadow::unroot<1>(snk_roots_);
-            SNK_CHECK(27);
-            out_.append(result_1);
         }
     }
     return out_;
@@ -105,9 +94,6 @@ snakehead::list<snakehead::Int> defaults_per_def()
 
 snakehead::Int add_closure_2::operator()(snakehead::Int k, snakehead::Int extra)
 {
-    static constexpr snakehead::Function fn_{"add", "closure_defaults.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return k + extra;
 }
 
@@ -118,13 +104,7 @@ snakehead::Int later_closure_3::operator()()
     static constexpr snakehead::Function fn_{"later", "closure_defaults.py", 35};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L36: return add(1)
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int result_1 = add(snakehead::Int(1), add_extra_default);
-    snakehead::shadow::root<0>(snk_roots_, result_1);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return add(snakehead::Int(1), add_extra_default);
 }
 
 void later_closure_3::trace_fields(snakehead::Tracer& t) const
@@ -147,9 +127,6 @@ snakehead::fn<snakehead::Int()> default_read_in_closure(snakehead::Int base)
 
 snakehead::Int three_closure_4::operator()(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 {
-    static constexpr snakehead::Function fn_{"three", "closure_defaults.py", 42};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(snakehead::own::add<3>(a * 100, b * 10), c);
 }
 
@@ -173,29 +150,24 @@ snakehead::Int keywords_in_order_written()
     SNK_CHECK(45);
     SNK_ROOTS(depth_.context(),
               snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int, snakehead::Int)>,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, three);
-    snakehead::Int result_1 = three(trace_2, trace_3, trace_1);
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    SNK_CHECK(45);
+    snakehead::Int x = three(trace_2, trace_3, trace_1);
+    snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::safe_point();
-    snakehead::Int x = result_1;
-    snakehead::shadow::root<2>(snk_roots_, x);
     // L46: y = three(b=trace("b", 5), a=trace("a", 4))
     snakehead::Int trace_4 = ::snk::closure_defaults::trace("b", 5);
-    snakehead::shadow::root<3>(snk_roots_, trace_4);
+    snakehead::shadow::root<2>(snk_roots_, trace_4);
     SNK_CHECK(46);
     snakehead::Int trace_5 = ::snk::closure_defaults::trace("a", 4);
-    snakehead::shadow::root<4>(snk_roots_, trace_5);
+    snakehead::shadow::root<3>(snk_roots_, trace_5);
     SNK_CHECK(46);
-    snakehead::Int result_2 = three(trace_5, trace_4, snakehead::Int(0));
-    snakehead::shadow::root<5>(snk_roots_, result_2);
-    snakehead::shadow::root<4>(snk_roots_, trace_5);
-    snakehead::shadow::root<3>(snk_roots_, trace_4);
+    snakehead::Int y = three(trace_5, trace_4, snakehead::Int(0));
+    snakehead::shadow::root<4>(snk_roots_, y);
+    snakehead::shadow::root<3>(snk_roots_, trace_5);
+    snakehead::shadow::root<2>(snk_roots_, trace_4);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(46);
     snakehead::shadow::safe_point();
-    snakehead::Int y = result_2;
     return x + y;
 }
 

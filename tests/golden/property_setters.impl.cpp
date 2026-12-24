@@ -32,9 +32,6 @@ SNK_SMALL void Thermostat::init_(double celsius)
 // L13: def celsius(self) -> float:
 double Thermostat::celsius()
 {
-    static constexpr snakehead::Function fn_{"celsius", "property_setters.py", 13};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return _c;
 }
 
@@ -116,10 +113,7 @@ SNK_SMALL double Limited::raw()
     static constexpr snakehead::Function fn_{"raw", "property_setters.py", 44};
     SNK_FRAME(double);
     SNK_ENTER();
-    // L45: return super().celsius
-    double celsius_1 = Thermostat::celsius();
-    SNK_CHECK(45);
-    return celsius_1;
+    return Thermostat::celsius();
 }
 
 void Limited::trace_fields(snakehead::Tracer& t) const
@@ -189,18 +183,12 @@ SNK_SMALL void Account::snk_h_set_tags(snakehead::list<snakehead::str> value)
 // L62: def euros(self) -> int:
 SNK_SMALL snakehead::Int Account::euros()
 {
-    static constexpr snakehead::Function fn_{"euros", "property_setters.py", 62};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::floordiv(cents, snakehead::Int(100));
 }
 
 // L66: def euros(self, n: int) -> None:
 SNK_SMALL void Account::snk_h_set_euros(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"euros", "property_setters.py", 66};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     cents = snakehead::stored<snakehead::Int>(this, n * 100);
 }
 
@@ -332,15 +320,9 @@ void main()
     snakehead::Int five_1 = ::snk::property_setters::five();
     SNK_CHECK(100);
     a->snk_h_set_euros(five_1);
-    SNK_CHECK(100);
-    // L101: a.euros += 2
-    snakehead::Int euros_1 = a->euros();
-    SNK_CHECK(101);
-    a->snk_h_set_euros(euros_1 + 2);
-    SNK_CHECK(101);
+    a->snk_h_set_euros(a->euros() + 2);
     // L102: print(a, a.euros)
     snakehead::Int snk_h_print_arg1_102_4 = a->euros();
-    SNK_CHECK(102);
     snakehead::str snk_h_print_text0_102_4 = a->str_();
     snakehead::print(snk_h_print_text0_102_4, snk_h_print_arg1_102_4);
     snakehead::shadow::safe_point();
@@ -350,16 +332,13 @@ void main()
     Account* note_1 = ::snk::property_setters::note("target", a);
     SNK_CHECK(103);
     note_1->snk_h_set_euros(snk_h_value103_30);
-    SNK_CHECK(103);
     Account* snk_h_object104_4 = ::snk::property_setters::note("aug", a);
     SNK_CHECK(104);
     // L104: note("aug", a).euros -= five()
-    snakehead::Int euros_2 = snk_h_object104_4->euros();
-    SNK_CHECK(104);
+    snakehead::Int euros_1 = snk_h_object104_4->euros();
     snakehead::Int five_2 = ::snk::property_setters::five();
     SNK_CHECK(104);
-    snk_h_object104_4->snk_h_set_euros(euros_2 - five_2);
-    SNK_CHECK(104);
+    snk_h_object104_4->snk_h_set_euros(euros_1 - five_2);
     // L105: a.tags = a.tags + ["bob"]
     snakehead::list<snakehead::str> tags_1 = a->tags();
     snakehead::shadow::root<7>(snk_roots_, tags_1);
@@ -375,18 +354,12 @@ void main()
     snakehead::print(snk_h_print_text0_106_4, snk_h_print_arg1_106_4);
     snakehead::shadow::safe_point();
     a->snk_h_set_euros(9);
-    SNK_CHECK(107);
-    // L108: print(a.cents, getattr(a, "euros"), hasattr(a, "euros"))
-    snakehead::Int snk_u = a->cents;
-    snakehead::Int euros_3 = a->euros();
-    SNK_CHECK(108);
-    snakehead::print(snk_u, euros_3, true);
+    snakehead::print(a->cents, a->euros(), true);
     snakehead::shadow::safe_point();
     auto snk_held_1 = std::pair<snakehead::Int, snakehead::str>{3, "carl"};
     snakehead::shadow::root<8>(snk_roots_, snk_held_1);
     auto& [snk_h_unpacked109_4_0, snk_h_unpacked109_13_1] = snk_held_1;
     a->snk_h_set_euros(snk_h_unpacked109_4_0);
-    SNK_CHECK(109);
     a->owner = snakehead::stored<snakehead::str>(a, snk_h_unpacked109_13_1);
     snakehead::print(a->str_());
     snakehead::shadow::unroot<6>(snk_roots_);

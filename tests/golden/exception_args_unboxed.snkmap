@@ -6,26 +6,25 @@ file exception_args_unboxed.cppm exception_args_unboxed.py
 file exception_args_unboxed.impl.cpp exception_args_unboxed.py
 g 25
 40 20 def __init__(self, pos: Pos, expected: list[str]) -> None:
-45 21 self.pos = pos
-46 22 self.expected = expected
-f 41 47 20 __init__
-67 26 def __init__(self, kind: Kind, where: tuple[int, int]) -> None:
-75 27 super().__init__(kind.name, where[0])
-80 28 self.kind = kind
-f 68 81 26 __init__
-99 31 def main() -> None:
-105 32 try:
-109 33 raise ParseError(Pos(1, 2), ["a", "b"])
-l 106 113
-115 35 print(e.pos, e.expected)
-l 114 117
-118 32 try:
-119 36 try:
-123 37 raise KindError(Kind.PARSE, (3, 4))
-l 120 130
-133 39 print(k.kind, k, repr(k), len(k.args))
-l 131 152
-153 36 try:
-f 100 154 31 main
-157 42 main()
-f 158 165 1 <module>
+42 21 self.pos = pos
+43 22 self.expected = expected
+64 26 def __init__(self, kind: Kind, where: tuple[int, int]) -> None:
+72 27 super().__init__(kind.name, where[0])
+77 28 self.kind = kind
+f 65 78 26 __init__
+96 31 def main() -> None:
+102 32 try:
+106 33 raise ParseError(Pos(1, 2), ["a", "b"])
+l 103 108
+110 35 print(e.pos, e.expected)
+l 109 112
+113 32 try:
+115 36 try:
+119 37 raise KindError(Kind.PARSE, (3, 4))
+l 116 126
+129 39 print(k.kind, k, repr(k), len(k.args))
+l 127 148
+149 36 try:
+f 97 150 31 main
+153 42 main()
+f 154 161 1 <module>
