@@ -425,6 +425,10 @@ let require_hashable ?(decl = false) what loc t =
     | TClass c when (generic_of c).dhash && find_method c "__hash__" = None ->
       if not (generic_of c).hashed then Implicit.touch ();
       (generic_of c).hashed <- true
+    (* a __hash__ of its own beside the __eq__ @dataclass generates, which finds the key (Passes.check_hashed) *)
+    | TClass c when find_method c "__hash__" <> None && has_gen_eq c ->
+      if not (generic_of c).hashed then Implicit.touch ();
+      (generic_of c).hashed <- true
     | TClass c when find_method c "__hash__" = None && identity_root c <> None ->
       let root = Option.get (identity_root c) in
       if not root.hashed then Implicit.touch ();
@@ -814,9 +818,6 @@ let member_of_union ~target (t : ty) =
 
 (* -- Protocols ------------------------------------------------------------------------ *)
 
-(* Whether two default values are the same constant (Decl.const_same) *)
-let same_default : (expr -> expr -> bool) ref = ref (fun _ _ -> false)
-
 (* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is
    one of c's of the same type (mypy's invariance), every method of p one of c's taking the same
    types and giving the same type (or a subclass of a class). A class conforms by its members
@@ -846,16 +847,14 @@ let rec conform_error (c : cls) (p : cls) : string option =
         let pps = List.map (fun q -> q.pty) pm.msig.params in
         let ret_ok = equal_ty cr pm.msig.ret
                      || (match (pm.msig.ret, cr) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
-        (* (a call through p that leaves an argument out gives p's default, where CPython's gives c's) *)
+        (* (whether the values are the same: Decl.check_protocol_calls, of the calls that leave one out) *)
         let other_default = if List.length cps <> List.length pps then None else
             List.find_opt (fun ((q : param), (r : param)) -> match q.pdefault, r.pdefault with
-                | Some d, Some e -> not (!same_default d e)
                 | Some _, None -> true
-                | None, _ -> false) (List.combine pm.msig.params cm.msig.params) in
+                | _ -> false) (List.combine pm.msig.params cm.msig.params) in
         if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then
           Option.map (fun ((q : param), (r : param)) ->
-              if r.pdefault = None then Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname
-              else Printf.sprintf "the default value of %s in its method %s is not %s's, which a call through %s gives" r.pname pm.mname p.cname p.cname) other_default
+              Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname) other_default
         else Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret)) in
     match List.find_map field_err p.fields with
     | Some e -> Some e

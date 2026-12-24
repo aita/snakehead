@@ -369,6 +369,8 @@ PROGRAMS += [
     ("classlevel", "tests/modules/classlevel/classlevel.py", "tests/modules/classlevel/classlevel.py", []),
     # classes deriving from another module's generic classes
     ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
+    ("std_decimal_rational", "tests/modules/std_decimal_rational/std_decimal_rational.py", "tests/modules/std_decimal_rational/std_decimal_rational.py", []),
+    ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),
     ("numdecimal", "tests/modules/numdecimal/numdecimal.py", "tests/modules/numdecimal/numdecimal.py", []),
     ("std_decimal_eq_other", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", []),
     ("std_decimal_eq_dynamic", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", []),

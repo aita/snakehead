@@ -19,6 +19,8 @@ import math
 import sys
 from typing import Any
 
+from _snakehead_rational import Rational
+
 __all__ = ['Fraction']
 
 
@@ -525,7 +527,7 @@ def _from_float(f):
     return _coprime(*f.as_integer_ratio())
 
 
-class Fraction:
+class Fraction(Rational):
     """This class implements rational numbers.
 
     In the two-argument form of the constructor, Fraction(8, 6) will
@@ -1103,6 +1105,9 @@ class Fraction:
     def __hash__(self) -> int:
         """hash(self)"""
         return _hash_algorithm(self._numerator, self._denominator)
+
+    def _snakehead_ratio(self) -> tuple[int, int]:
+        return self._numerator, self._denominator
 
     def __eq__(self, other):
         """a == b"""

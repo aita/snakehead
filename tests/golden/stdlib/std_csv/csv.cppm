@@ -214,6 +214,14 @@ inline snakehead::Int ESCAPE_IN_QUOTED_FIELD_{};
 inline snakehead::Int QUOTE_IN_QUOTED_FIELD_{};
 inline snakehead::Int EAT_CRNL_{};
 inline snakehead::Int AFTER_ESCAPED_CRNL_{};
+template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead::dict<snakehead::str,
+                                                                       snakehead::str> rowdict);
+template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead::dict<snakehead::str,
+                                                                       snakehead::Int> rowdict);
+template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<snakehead::str,
+                                                               double> rowdict);
+template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<snakehead::str,
+                                                             bool> rowdict);
 
 }  // namespace snk::csv
 

@@ -51,8 +51,6 @@ let rec const_same (a : expr) (b : expr) =
   | TupleLit xs, TupleLit ys -> List.length xs = List.length ys && List.for_all2 const_same xs ys
   | _ -> false
 
-let () = Types.same_default := const_same
-
 (* An override of a host class's virtual method keeps its base's defaults: a call through the
    host type fills a missing argument with the stub's default, and a host class has no
    trampoline (add_default_trampolines, for script classes). A base without a default is safe:
@@ -1092,6 +1090,9 @@ let declare_method_overloads menv ~const (m : meth) (f : A.funcdef) (stubs : A.s
    generator function Class_method (self first), which the method calls: that function's
    class, statement, definition and name come back. *)
 let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
+  (* (a tuple's order is C++'s: nothing would ask the method) *)
+  if is_namedtuple cls && List.mem f.fname Types.order_methods then
+    error s.sloc "a NamedTuple's own %s is not supported yet: it is ordered as the tuple it is" f.fname;
   if cls.ckind = CKProtocol then begin
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" && f.fname <> "__fspath__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
@@ -2119,6 +2120,40 @@ let add_default_trampolines classes =
                     let subs = List.map (fun x -> List.assq x pairs) o.moverrides in
                     if subs <> [] then begin t.mvirtual <- true; t.moverrides <- subs end) pairs
               end) cls.methods) classes
+
+(* The calls of a Protocol's method that leave arguments out or give some by keyword: the method, the places of those
+   parameters, where. CPython takes the default and the names of the object's class, compiled code the Protocol's *)
+let protocol_calls : (meth * int list * int list * A.loc * string) list ref = ref []
+
+(* Each class that may be called so, and those below it, must have the Protocol's there *)
+let check_protocol_calls () =
+  List.iter (fun ((pm : meth), left_out, by_keyword, loc, file) ->
+      let what = pm.mcls.cname ^ "." ^ pm.mname in
+      let seen = ref [] in
+      let same (m : meth) =
+        let at i = List.nth_opt m.msig.params i and of_p i = List.nth pm.msig.params i in
+        let whose = m.mcls.cname ^ "." ^ pm.mname in
+        let stop fmt = Printf.ksprintf (fun s -> Syntax.Diag.file := file; error loc "%s" s) fmt in
+        List.iter (fun i -> match (of_p i).pdefault, at i with
+            | Some d, Some { pdefault = Some e; pname; _ } when not (const_same d e) ->
+              stop "this call through %s gives its default value of %s, where %s, which it may call, has another (CPython gives the object's class's): give the argument here, or write the same default value there" what pname whose
+            | _ -> ()) left_out;
+        List.iter (fun i -> match at i with
+            | Some q when (q.pkind = Positional || q.pkind = KwOnly) && q.pname = (of_p i).pname -> ()
+            | Some q ->
+              stop "this call through %s gives %s by keyword, where the parameter of %s, which it may call, is %s%s (CPython reads the names of the object's class): give it by position, or name it alike"
+                what (of_p i).pname whose q.pname (if q.pkind = PosOnly then ", taken by position alone" else "")
+            | None -> ()) (by_keyword @ List.filter (fun i -> (of_p i).pkind = KwOnly) left_out) in
+      let rec below (c : cls) =
+        List.iter (fun (m : meth) -> if shown_own m.mname = pm.mname && not (trampoline_of_name m.mname) then same m) c.methods;
+        List.iter below c.subclasses in
+      let rec from (m : meth) =
+        if not (List.memq m !seen) then begin
+          seen := m :: !seen;
+          if is_protocol m.mcls then List.iter from m.moverrides
+          else begin same m; List.iter below (generic_of m.mcls).subclasses end
+        end in
+      List.iter from pm.moverrides) (List.rev !protocol_calls)
 
 (* -- cls(...) in a class method ------------------------------------------------------- *)
 

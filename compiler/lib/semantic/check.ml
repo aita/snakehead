@@ -7368,6 +7368,11 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
     (* an argument left out whose default an override below gives otherwise: the receiver's
        class's default, through the trampoline (Decl.default_trampolines) *)
     let left_out = List.mapi (fun i (p : param) -> match p.pdefault with Some d -> List.nth xs i == d | None -> false) params in
+    if is_protocol m.mcls then begin
+      let places f = List.filter_map Fun.id (List.mapi (fun i (p : param) -> if f i p then Some i else None) params) in
+      let left = places (fun i _ -> List.nth left_out i) and named = places (fun _ p -> List.exists (fun (k : A.keyword) -> k.arg = Some p.pname) kws) in
+      if left <> [] || named <> [] then protocol_calls := (m, left, named, loc, !Syntax.Diag.file) :: !protocol_calls
+    end;
     let varying = varying_defaults m in
     (match trampoline_of m with
     | Some t when List.exists2 (fun l v -> l && v) left_out varying ->
@@ -14049,7 +14054,9 @@ let import_names menv modname (names : A.alias list) =
       let aliased = a.asname <> None && not own in
       if not ok || aliased then begin
         let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
-        if modname = "snakehead" || modname = "snakehead.pragma" then
+        if aliased && ok then
+          error a.alias_loc "from %s import %s as %s is not supported yet: import %s by its own name" modname a.aname (Option.get a.asname) a.aname
+        else if modname = "snakehead" || modname = "snakehead.pragma" then
           if List.mem a.aname [ "cpp"; "virtual"; "reenters"; "allocates"; "not_overridable" ] then
             error a.alias_loc "from %s import %s: %s is for a standard module's own code only (a program's host functions come from snakehead.build)" modname a.aname a.aname
           else if modname = "snakehead" then error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname

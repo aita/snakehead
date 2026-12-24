@@ -1825,6 +1825,20 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/types_closable_files.py::size": BY_DESIGN_PROTOCOL,
     "tests/cases/hashable_listed.py::Box.__init__": GENERIC_CLASSES,
     "tests/cases/hashable_listed.py::Two.__init__": GENERIC_CLASSES,
+    "tests/cases/numeric_called_early.py::K.go2": GENERIC_CLASSES,
+    "tests/cases/numeric_called_early.py::K.lo2": GENERIC_CLASSES,
+    "tests/cases/numeric_called_early.py::Later.go4": GENERIC_CLASSES,
+    "tests/cases/numeric_called_early.py::V.__init__": GENERIC_CLASSES,
+    "tests/cases/numeric_called_early.py::V.a": GENERIC_CLASSES,
+    "tests/cases/numeric_called_early.py::V.b": GENERIC_CLASSES,
+    "tests/cases/numeric_called_early.py::g": GENERIC_CLASSES,
+    "tests/cases/numeric_called_early.py::K.after": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/numeric_called_early.py::Later.go3": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/ordered_value_classes.py": VALUE_STRUCT_INSTANCE,
+    "tests/cases/protocol_defaults.py::A.go": OVERRIDE_DEFAULTS_UNHINTED,
+    "tests/cases/protocol_defaults.py::A.named": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocol_defaults.py::run": BY_DESIGN_PROTOCOL,
+    "tests/cases/protocol_defaults.py::bound": BY_DESIGN_PROTOCOL,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

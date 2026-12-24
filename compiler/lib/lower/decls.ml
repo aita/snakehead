@@ -835,6 +835,8 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
    specialisation (template <> template <class U> Int Box<Int>::bump(U u)) defined in a module
    interface, for an importer or the module's own implementation unit, so the link failed;
    the overloads are templates of the class, which it instantiates. *)
+let mono_protos : (meth * C.decl list) list ref = ref []   (* the prototypes of a method's specialisations, for those used before *)
+
 let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   let ncls = List.length c.tparams in
   let class_in = match me.mmono with
@@ -889,6 +891,16 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
         let inst = if ctys = [] then cls_cpp c
           else cls_name c ^ "<" ^ String.concat ", " (List.map cty ctys) ^ ">" in
         let _, ds = lower_method_one ~out_of_line:true m src c g in
+        let name = inst ^ "::" ^ method_cpp_name me ^ (if mtys = [] then "" else "<" ^ String.concat ", " (List.map cty mtys) ^ ">") in
+        let head = if ncls = 0 || mtys = [] then "template <> inline " else "template <> template <> inline " in
+        (* (a generic class's is defined in the implementation unit of a module, without inline: Split) *)
+        let proto = C.DText (Printf.sprintf "%s%s %s(%s)%s;" (if ncls > 0 && mtys = [] then "template <> " else head) (cty g.msig.ret) name
+                               (String.concat ", " (param_decls ~by_value:(assigned_params g.msig.params g.mbody) ~defaults:false g.msig.params))
+                               (if c.value then " const" else "")) in
+        mono_protos := (match List.assq_opt me !mono_protos with
+            | Some known when List.mem proto known -> !mono_protos   (* (lowered twice) *)
+            | Some known -> (me, known @ [ proto ]) :: List.filter (fun (o, _) -> o != me) !mono_protos
+            | None -> (me, [ proto ]) :: !mono_protos);
         List.filter_map (function
             | C.DFunc d -> Some (C.DFunc { d with
                 name = inst ^ "::" ^ method_cpp_name me
@@ -1438,7 +1450,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
      moves it there; the call is virtual for overrides below) *)
   let exc_text what = match List.find_opt (fun (me : meth) -> me.mname = "__" ^ what ^ "__") c.methods with
     | Some me when head = "" && (not c.value) && Hir.subclass c Semantic.Exceptions.base_exc ->
-      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
+      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn |> fun v -> if String.ends_with ~suffix:"_" v then v ^ "Zu" else v in   (* (no two underscores in a row) *)
       [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_exception_%s(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
                    var what what cn cn (method_cpp_name me)) ]
     | _ -> [] in
@@ -1451,7 +1463,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       | _ -> None in
     match own with
     | Some name when head = "" && (not c.value) && not (Hir.subclass c Semantic.Exceptions.base_exc) ->
-      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
+      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn |> fun v -> if String.ends_with ~suffix:"_" v then v ^ "Zu" else v in   (* (no two underscores in a row) *)
       [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_object_%s(&%s::descriptor, [](snakehead::Object* o) -> snakehead::str { return static_cast<%s*>(o)->%s(); });"
                    var what what cn cn name) ]
     | _ -> [] in
@@ -1799,6 +1811,23 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                    :: List.filter_map (fun (tys, (i : func)) ->
                        if i.fast.type_params <> [] then None
                        else Some (proto "template <> inline " i (func_decl_cpp g ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"))) g.mono) in
+  (* the methods checked once for each type that a method written before them calls: their specialisations are declared
+     before the first body, as C++ takes none after the call that would instantiate it *)
+  mono_protos := [];
+  let mono_early =
+    let early = ref [] and passed = ref [] in
+    List.iter (function
+        | IClass c ->
+          List.iter (fun (me : meth) ->
+              passed := me :: !passed;
+              let used (o : meth) = if o.mmono <> [] && not (List.memq o !passed) && not (List.memq o !early) then early := o :: !early in
+              List.iter (Semantic.Ordered_args.iter_all (fun (x : expr) -> match x.e with
+                  | Call ((GenericMethod (o, _) | Method o), _, _) ->
+                    used (match List.find_opt (fun (k : meth) -> k.mname = o.mname) (generic_of o.mcls).methods with Some k -> k | None -> o)
+                  | _ -> ()))
+                (if me.mmono = [] then [ me.mbody ] else List.map (fun (_, (g : meth)) -> g.mbody) me.mmono)) c.methods
+        | _ -> ()) m.items;
+    !early in
   let pieces = List.concat_map (fun item ->
       if (match item with IEnum _ -> true | _ -> false) then [] else
       let name = match item with IConst k -> k.kname | IClass c -> c.cname | IFunc f -> f.name | IEnum en -> en.ename in
@@ -1847,7 +1876,12 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
       let is_const = match item with IConst _ -> true | _ -> false in
       let sep = if is_const && !prev_const then [] else [ C.DBlank ] in
       prev_const := is_const;
-      let flush () = let p = !pending in pending := []; List.map (fun (e, d) -> (e, [ d ])) p in
+      let flush () =
+        let p = !pending in
+        pending := [];
+        let declared = List.concat_map (fun ((me : meth), ds) ->
+            if List.memq me mono_early then List.map (fun d -> (not (List.mem me.mcls.cname m.private_names), d)) ds else []) (List.rev !mono_protos) in
+        List.map (fun (e, d) -> (e, [ d ])) (declared @ p) in
       let after = match (item, last_class, last_gen) with
         | IFunc f, _, Some g when methods_make_gens && f == g -> flush ()
         | IClass c, Some l, _ when c == l && not (methods_make_gens && last_gen <> None) -> var_pieces @ flush ()
