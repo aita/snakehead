@@ -47,8 +47,9 @@ def main() -> None:
     for frame in range(200):
         build(500)
         collect_for(200)
-    while not collect_for(1000):
-        pass
+    for _ in range(100000):
+        if collect_for(1000):
+            break
     after = heap_info()
     print(sound(after), after.collections > before.collections, total(keep))
     print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))

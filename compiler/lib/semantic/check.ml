@@ -9022,6 +9022,10 @@ and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt lis
       fs.narrowed <- kill_assigned fs saved body;
       (c, b)) in
   join [ !brk; !cont ];
+  (* under a host that drives the program collect_for() gives False each time *)
+  if exists_expr (fun x -> match x.e with Call (Builtin { info = { bcall = CFunc "snakehead::collect_for"; _ }; _ }, _, _) -> true | _ -> false) c then
+    Syntax.Diag.warn Syntax.Diag.May_diff test.loc ~hint:"call it once a frame, or count the turns: for _ in range(100): if collect_for(us): break"
+      "a loop until collect_for() is True never ends under a host that drives the program, where it does nothing and returns False";
   one (While (c, b))
 
 (* A for loop: over a range, an Enum, a generator, a dict's view, or a value of another type *)

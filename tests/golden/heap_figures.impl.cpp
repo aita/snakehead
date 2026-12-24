@@ -191,50 +191,51 @@ void main()
             SNK_CHECK(49);
         }
     }
-    // L50: while not collect_for(1000):
-    //          pass
-    while (true) {
+    for (std::int64_t _ = 0; _ < 100000; _++) {
         snakehead::shadow::safe_point();
-        bool tmp_1 = snakehead::collect_for(1000);
-        SNK_CHECK(50);
-        if (!(!tmp_1))
-            break;
         SNK_SAFEPOINT(50);
+        // L51: if collect_for(1000):
+        //          break
+        bool tmp_1 = snakehead::collect_for(1000);
+        SNK_CHECK(51);
+        if (tmp_1) {
+            break;
+        }
     }
     ::snk::_snakehead_heap::HeapInfo after = ::snk::_snakehead_heap::heap_info();
     snakehead::shadow::root<2>(snk_roots_, after);
-    // L53: print(sound(after), after.collections > before.collections, total(keep))
+    // L54: print(sound(after), after.collections > before.collections, total(keep))
     bool sound_2 = ::snk::heap_figures::sound(after);
-    SNK_CHECK(53);
+    SNK_CHECK(54);
     snakehead::Int total_1 = ::snk::heap_figures::total(keep);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(53);
+    SNK_CHECK(54);
     snakehead::print(sound_2, after.collections > before.collections, total_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L54: print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
+    // L55: print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
     snakehead::Int kept_over_1 = ::snk::heap_figures::kept_over(0);
     snakehead::shadow::root<3>(snk_roots_, kept_over_1);
-    SNK_CHECK(54);
+    SNK_CHECK(55);
     snakehead::Int kept_over_2 = ::snk::heap_figures::kept_over(-5);
     snakehead::shadow::root<4>(snk_roots_, kept_over_2);
-    SNK_CHECK(54);
+    SNK_CHECK(55);
     snakehead::Int kept_over_3 = ::snk::heap_figures::kept_over(100);
     snakehead::shadow::root<5>(snk_roots_, kept_over_3);
-    SNK_CHECK(54);
+    SNK_CHECK(55);
     snakehead::Int kept_over_4 = ::snk::heap_figures::kept_over(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
                                                                                                                                    4,
                                                                                                                                    4,
                                                                                                                                    {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()));
-    SNK_CHECK(54);
+    SNK_CHECK(55);
     snakehead::print(kept_over_1, kept_over_2, kept_over_3, kept_over_4);
     snakehead::shadow::root<3>(snk_roots_, kept_over_1);
     snakehead::shadow::root<4>(snk_roots_, kept_over_2);
     snakehead::shadow::root<5>(snk_roots_, kept_over_3);
     snakehead::shadow::safe_point();
-    // L55: print(collect_for(0), type(after).__name__, after.collections == after.collections)
+    // L56: print(collect_for(0), type(after).__name__, after.collections == after.collections)
     bool tmp_2 = snakehead::collect_for(0);
-    SNK_CHECK(55);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2,
                      snakehead::type_attr_name(&::snk::_snakehead_heap::HeapInfo::descriptor),

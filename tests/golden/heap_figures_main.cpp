@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "heap_figures.py", 
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::heap_figures::main, argc, argv, &snk_module_, 59);
+    return snakehead::run_main(snk::heap_figures::main, argc, argv, &snk_module_, 60);
 }
