@@ -563,6 +563,9 @@ let rec ann_ty menv (e : A.expr) : ty =
     (* a standard module's parameter: an iterator, which a call makes of a list or a str
        (Check.infer_generic), as CPython's C code calls iter() on what it is given *)
     TIter (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name ("Iterable" | "Sequence" | "Mapping" as n); _ }, _) when Hashtbl.find_opt menv.globals n = Some (GTyping n) ->
+    error e.loc "%s is supported as the type of a parameter of a module's function or a method, alone or with None, or as its type parameter's bound: write %s here"
+      n (match n with "Iterable" -> "list[T] or Iterator[T]" | "Sequence" -> "list[T] or tuple[T, ...]" | _ -> "dict[K, V]")
   | A.Subscript ({ desc = A.Name "Generator"; _ }, { desc = A.Tuple [ y; s; r ]; _ }) ->
     TGen (ann_ty menv y, ann_ty menv s, ann_ty menv r)
   | A.Subscript ({ desc = A.Name "Generator"; _ }, _) -> error e.loc "write Generator[Y, S, R] (from collections.abc)"

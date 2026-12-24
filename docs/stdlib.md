@@ -458,6 +458,13 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
 
 What the modules needed of the language, generally available now:
 
+- `collections.abc.Iterable[T]`, `Sequence[T]` and `Mapping[K, V]`, the type of a parameter of a module's function or a method, alone or
+  with None, or the bound of its type parameter (`def f[S: Sequence[int]](xs: S) -> S`). The function is written once for each type a call
+  may give there (`Syntax.Read_params`): a list, a `tuple[T, ...]` and, for an Iterable, an iterator; a dict for a Mapping. So a body that reads
+  a list twice does; a str, a dict, a range or a view, given as an iterator, is an error where the body names the parameter
+  more than once. The body may only read it. One of the functions whose body does not check for its type is left out, and
+  an error at a call that needs it. Not yet: `__init__` with one, a default other than None, a `list[Derived]` for a `Sequence[Base]`, a
+  set for an Iterable. Tests: `tests/cases/read_params.py`, `tests/modules/readmain`, `tests/rejects/read_param_*.py`.
 - `collections.abc.Hashable`, a type parameter bound (`def unique[T: Hashable](xs: list[T]) -> list[T]`): what a call gives must be
   usable as a dict key (`Passes.hashed_type_args`). `hash(x)` of a `T`, bound or not, takes what `hash()` takes; an object needs a
   `__hash__` of its own. `class Key(Ordered, Hashable, Protocol)` is both bounds (`Types.traits_of`); neither is the type of a

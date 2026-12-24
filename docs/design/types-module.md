@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 Which types belong in `snakehead.types` so that a program need not write them, which of CPython's own should work first, and which
-parts of a trait system earn a place. Decided; of what follows only `Ordered` and the module itself are built. The operators
+parts of a trait system earn a place. Decided; what is built is marked so. The operators
 under a bound are [operator-protocols.md](operator-protocols.md).
 
 The rules for every name here: the program runs under CPython 3.14 with the support package and passes `mypy --strict` and
@@ -33,9 +33,9 @@ its stub in snakehead.build)`; it should name what to write instead until the ty
 | Type | Today | Worth it | As a bound | As a plain parameter's type | What it takes (estimates) |
 |---|---|---|---|---|---|
 | `Iterator`, `Generator`, `Coroutine`, `Callable` | work | | no need | yes, works | |
-| `Iterable[T]` | the standard modules only | **0.3** | `C: Iterable[int]`, where C comes back | yes, the usual form: only the elements matter | open the standard modules' form to programs: a parameter that takes a list, a set, a dict, a str, a range or a generator. Small |
-| `Sequence[T]` | refused | **0.3** | `S: Sequence[int]`, where S comes back (`xs[1:]` does not: it is a `Sequence`) | yes, the usual form | a list or a `tuple[T, ...]`, read only (`len`, index, slice, `in`, `for`). One instance for each. Medium |
-| `Mapping[K, V]` | refused | 0.3 | rarely | yes, the usual form | a dict, read only: mostly a check that nothing writes. Small |
+| `Iterable[T]` | works | 0.3 | `C: Iterable[int]`, where C comes back | yes, the usual form: only the elements matter | built: one function each for a list, a `tuple[T, ...]` and an iterator. A dict, a str, a range or a view is given as an iterator where the body reads the parameter once; a set is not, for its order |
+| `Sequence[T]` | works | 0.3 | `S: Sequence[int]`, where S comes back (`xs[1:]` does not: it is a `Sequence`) | yes, the usual form | built: one function each for a list and a `tuple[T, ...]`, read only (`len`, index, slice, `in`, `for`). No str, bytes or range |
+| `Mapping[K, V]` | works | 0.3 | rarely | yes, the usual form | built: a dict, read only |
 | `Hashable` | works | 0.3 | yes, the only use | no: `==` and a dict's keys want one type | built: what a call gives must be a key; `hash(x)` of any `T`; a base of a Protocol, beside `Ordered` too |
 | `Sized`, `Container`, `Collection`, `Reversible` | refused | 0.4 | yes | yes, `len(x)` and `in` ask one object | bounds with one or two operations each. Small, rarely written |
 | `MutableSequence`, `MutableMapping`, `Set` | refused | no | | | the concrete type says more; the refusal should say `list[T]`, `dict[K, V]`, `set[T]` |
@@ -82,7 +82,7 @@ Protocols, Protocols with several bases and defaults in a Protocol's method, all
 | Trait | In Python today | Verdict |
 |---|---|---|
 | `Ord`, `PartialOrd` | `__lt__` and the others | `Ordered`, built |
-| `Eq` + `Hash` | every class has both; `Hashable` | CPython's name, 0.3 |
+| `Eq` + `Hash` | every class has both; `Hashable` | CPython's name, built |
 | `Add`, `Sub`, `Mul`, `Neg` | special methods, no names for them | `Numeric` 0.3, `Additive` 0.4; one name per operator: no |
 | `Sum`, `Product` | `sum(xs, start)`, `math.prod` | no: `Additive` and a start |
 | `Zero`, `One` | nothing | no: pass the value |
@@ -91,7 +91,7 @@ Protocols, Protocols with several bases and defaults in a Protocol's method, all
 | `From`, `Into` | a constructor or a classmethod | no: implicit conversion is what types prevent |
 | `Display`, `Debug` | `__str__`, `__repr__`, always there | no; printing a T without a bound is refused today: allow it, 0.4 |
 | `Clone` | `copy.copy`, `dataclasses.replace` | no: both work today |
-| `Iterator`, `IntoIterator` | `Iterator`, `Iterable` | CPython's, 0.3 |
+| `Iterator`, `IntoIterator` | `Iterator`, `Iterable` | CPython's, built |
 | `FromIterator`, `Extend` | `list(xs)`, `xs.extend(ys)` | no |
 | `Read`, `Write` | `io.Reader`, `io.Writer` | CPython's, with files |
 | `Seek`, `BufRead` | nothing | `Seekable`, `ReadSeeker`, `LineReader`, with files |
@@ -138,12 +138,12 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 
 | | Items |
 |---|---|
-| **0.3** | `Ordered` (built); `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable` (built); `Iterable`, `Mapping`, `Sequence`, each as section 1 says; `Numeric` as a closed list |
+| **0.3** | `Ordered` (built); `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable`, `Iterable`, `Mapping`, `Sequence` (built); `Numeric` as a closed list |
 | **with files** | `io.Reader`, `io.Writer`, `Seekable`, `Closable`, `LineReader`, `ReadSeeker`; generic Protocols, defaults in them |
 | **0.4** | operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |
 
-Each line of 0.3 is a step of its own. `Sequence` is the largest: the instances for a list and for a tuple meet everywhere an index is read.
+Not yet of the three: `__init__` with such a parameter, a default other than None, a `list[Derived]` for a `Sequence[Base]`.
 
 Decided:
 

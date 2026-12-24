@@ -247,6 +247,11 @@ let objects_variant n =
 
 let first_met : (A.loc, (int * ty) list) Hashtbl.t = Hashtbl.create 8
 
+(* Of the defs written for a parameter of Iterable, Sequence or Mapping (read_call), by module and place: those a
+   call was given to, and those left out for an error in their body, with it *)
+let read_called : (string * A.loc, A.loc) Hashtbl.t = Hashtbl.create 8
+let read_failed : (string * A.loc, A.loc * string) Hashtbl.t = Hashtbl.create 8
+
 let forget_met (es : A.expr list) =
   let rec go (e : A.expr) =
     (match e.desc with A.NamedExpr _ -> Hashtbl.remove first_met e.loc | _ -> ());
@@ -5823,6 +5828,14 @@ and call_global fs ?expected loc n args kws =
     match simple_args fs loc n args kws 1 with
     | [ x ] -> call_builtin (EnumOf en) (TEnum en) loc [ expect_ty x.loc ~target:(enum_value_ty en) (enum_as_value x) ]
     | _ -> assert false)
+  | Some (GFunc fn) when func_variants fs fn <> [] && Hashtbl.mem Syntax.Read_params.of_def (fn.fmod, fn.floc_) ->
+    let defs = fn :: func_variants fs fn in
+    read_call fs loc fn.name (List.map (fun (g : func) -> (g.fmod, g.floc_)) defs) defs
+      ~names:(List.map (fun p -> p.pname) fn.fsig.params) args kws (fun g args kws ->
+          if g.fast.type_params <> [] then generic_call fs loc g args kws
+          else
+            let xs, order = bind_args fs loc g.fsig.params args kws in
+            mk (Call (Func g, xs, order)) g.fsig.ret loc)
   | Some (GFunc fn) when func_variants fs fn <> [] ->
     variant_call loc fn.name (fn :: func_variants fs fn) (fun (g : func) ->
         if g.fast.type_params <> [] then generic_call fs loc g args kws
@@ -6283,6 +6296,10 @@ and super_call ?(read = false) fs loc attr args kws =
   | Some m when fctx.binding <> Instance && not (is_class_level m) ->
     error loc "super().%s() in a class method: %s.%s needs an object (CPython raises TypeError)" attr m.mcls.cname attr
   | Some m when memo_method fs m Syntax.Memo.cached <> None -> error loc "super().%s() of a method under functools.cache is not supported yet: call self.%s()" attr attr
+  | Some m when meth_variants b m <> [] && Hashtbl.mem Syntax.Read_params.of_def (m.mcls.cmod, m.mloc) ->
+    let defs = m :: meth_variants b m in
+    read_call fs loc attr (List.map (fun (o : meth) -> (o.mcls.cmod, o.mloc)) defs) defs
+      ~names:(List.map (fun p -> p.pname) m.msig.params) args kws (fun o args kws -> base_method_call fs loc b o attr args kws)
   | Some m -> base_method_call fs loc b m attr args kws
 
 (* Method [m] of class [b] itself, called on self (no override of it is called) *)
@@ -6317,6 +6334,11 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   | None when is_namedtuple c && List.mem attr [ "_asdict"; "_make"; "_fields"; "count"; "index" ] ->
     error loc "a NamedTuple's %s is not supported yet" attr
   | Some m when is_property m -> error loc "%s is a property: read it without calling it" attr
+  | Some m when meth_variants c m <> [] && Hashtbl.mem Syntax.Read_params.of_def (m.mcls.cmod, m.mloc) ->
+    let defs = m :: meth_variants c m in
+    read_call fs loc attr (List.map (fun (o : meth) -> (o.mcls.cmod, o.mloc)) defs) defs
+      ~names:(List.map (fun p -> p.pname) m.msig.params) args kws (fun (o : meth) args kws ->
+          if o == m then own_method_call fs loc f b c (Some m) attr args kws else object_method_call fs loc f b c o.mname args kws)
   | Some m when meth_variants c m <> [] ->
     variant_call loc attr (m :: meth_variants c m) (fun (o : meth) ->
         if o == m then own_method_call fs loc f b c (Some m) attr args kws else object_method_call fs loc f b c o.mname args kws)
@@ -6778,6 +6800,74 @@ and variant_call : 'a. A.loc -> string -> 'a list -> ('a -> expr) -> expr = fun 
   | Some d -> call d
   | None -> error loc "no overload of %s takes these arguments" name
 
+(* The same of the defs of one with a parameter of Iterable, Sequence or Mapping (Syntax.Read_params), each with
+   its place: the first that takes the arguments; or, where the body reads such a parameter once, an iterator of
+   what a call gives (a str, a dict, a range, a view). [asked]: the arguments by the names of their parameters. *)
+and read_call : 'a. fscope -> A.loc -> string -> (string * A.loc) list -> 'a list -> names:string list -> A.expr list -> A.keyword list
+  -> ('a -> A.expr list -> A.keyword list -> expr) -> expr = fun fs loc name places defs ~names args kws call ->
+  let made = Option.get (Hashtbl.find_opt Syntax.Read_params.of_def (List.hd places)) in
+  let quiet f = try Syntax.Diag.quietly (fun () -> ignore (f ())); true with Syntax.Diag.Error _ -> false in
+  let all = List.combine places defs in
+  let takes args kws = List.find_opt (fun (at, d) -> not (Hashtbl.mem read_failed at) && quiet (fun () -> call d args kws)) all in
+  let made_of args kws (at, d) = Hashtbl.replace read_called at loc; call d args kws in
+  let iterator (a : A.expr) =
+    let l = a.loc in
+    match a.desc with
+    | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" ->
+      let v = A.mk (A.Name Hidden.elt) l in
+      Some (a_call "iter" [ A.mk (A.ListComp (v, [ { A.target = v; iter = a; ifs = [] } ])) l ] l)
+    | _ ->
+      match (try Some (Syntax.Diag.quietly (fun () -> check_expr fs a)).ty with Syntax.Diag.Error _ -> None) with
+      | Some TStr | Some (TDictView _) -> Some (a_call "iter" [ a ] l)
+      | Some (TDict _) -> Some (a_call "iter" [ A.mk (A.Call (A.mk (A.Attribute (a, "keys")) l, [], [])) l ] l)
+      | _ -> None in
+  let given p (a : A.expr) = match List.assoc_opt p made.params with
+    | Some "Iterable" -> Option.map (fun x -> (p, x)) (iterator a)
+    | _ -> None in
+  match takes args kws with
+  | Some d -> made_of args kws d
+  | None ->
+    let changed = ref [] in
+    let change p a = match p with
+      | Some p -> (match given p a with Some (p, x) -> changed := p :: !changed; x | None -> a)
+      | None -> a in
+    let args' = List.mapi (fun i a -> change (List.nth_opt names i) a) args in
+    let kws' = List.map (fun (k : A.keyword) -> { k with value = change k.arg k.value }) kws in
+    let found = if !changed = [] then None else takes args' kws' in
+    (match found, List.find_opt (fun p -> not (List.mem p made.once)) !changed with
+     | Some _, Some p ->
+       error loc "%s reads %s more than once, or gives it on: only a list, a tuple or an iterator can be given here yet: make a list of it, list(...)" name p
+     | Some d, None -> made_of args' kws' d
+     | None, _ ->
+       (* a def that takes them, whose body does not check for their types *)
+       match List.find_opt (fun (at, d) -> Hashtbl.mem read_failed at && quiet (fun () -> call d args kws)) all with
+       | Some (at, _) ->
+         let (l : A.loc), why = Hashtbl.find read_failed at in
+         error loc "%s does not take this: with a parameter of this type its line %d is an error: %s" name l.line why
+       | None ->
+         (* (the list's def says it, of the type written) *)
+         match call (List.hd defs) args kws with
+         | x -> x
+         | exception Syntax.Diag.Error (l, why) ->
+           let kind = match List.sort_uniq compare (List.map snd made.params) with [ k ] -> k | _ -> "" in
+           let had = if kind = "Mapping" then "expected dict[" else "expected list[" in
+           if kind = "" || not (String.starts_with ~prefix:had why) then raise (Syntax.Diag.Error (l, why))
+           else
+             let n = String.length had in
+             error l "expected %s[%s" kind (String.sub why n (String.length why - n)))
+
+(* Whether [f], just checked, is a def that a call gave no arguments yet, and that has an error: it is left out *)
+and read_alternative : 'a. string -> string -> A.loc -> (unit -> 'a) -> 'a option = fun md name loc check ->
+  if not (String.starts_with ~prefix:"$ov" name && Hashtbl.mem Syntax.Read_params.of_def (md, loc)) then Some (check ())
+  else begin
+    let closures = mctx.closures and method_closures = mctx.method_closures in
+    try Some (check ()) with
+    | Syntax.Diag.Error (l, why) when not (Hashtbl.mem read_called (md, loc)) ->
+      mctx.closures <- closures; mctx.method_closures <- method_closures;
+      Hashtbl.replace read_failed (md, loc) (l, why);
+      None
+  end
+
 (* The arguments of a call of overloads, checked without a type expected *)
 and overload_args fs (args : A.expr list) kws =
   (List.map (fun a -> check_expr fs a) args,
@@ -7027,6 +7117,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       | [ q ], (TOptional u) -> unify a q u
       | [ q ], t -> unify a q t
       | _ -> unify_ a p t)
+    | TTupleOf p, TTuple (_ :: _ as us) when open_ p -> List.iter (unify a p) us   (* (1, 2) for a tuple[T, ...] *)
     | _ -> unify_ a p t
   and unify_ (a : A.expr) =
     Types.unify ~unknown:(fun n -> List.exists (fun (_, m) -> m = n) fresh)
@@ -9851,7 +9942,7 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
     let all = call_builtin (EnumAll en) (TList (TEnum en)) iter.loc [] in
     loop (TEnum en) (fun var b -> ForList (var, all, b))
   | A.Call ({ desc = A.Name g; _ }, args, kws) when (match global_of fs g with
-      | Some (GFunc ({ generator = Some _; fast = { type_params = []; _ }; _ } as f)) -> not (implicit_func f) | _ -> false) ->
+      | Some (GFunc ({ generator = Some _; fast = { type_params = []; _ }; _ } as f)) -> not (implicit_func f) && func_variants fs f = [] | _ -> false) ->
     let fn = match Hashtbl.find fs.menv.globals g with GFunc f -> f | _ -> assert false in
     let xs, order = bind_args fs iter.loc fn.fsig.params args kws in
     let call = mk (Call (Func fn, xs, order)) fn.fsig.ret iter.loc in
@@ -12612,7 +12703,7 @@ let import_names menv modname (names : A.alias list) =
         | "enum", ("Enum" | "IntEnum" | "StrEnum" | "Flag" | "IntFlag" | "auto") -> true
         | _, "Ordered" when lang -> true
         | ("collections.abc" | "typing"), "Hashable" -> true
-        | ("collections.abc" | "typing"), "Iterable" when Stdmods.in_std_module () -> true
+        | ("collections.abc" | "typing"), ("Iterable" | "Sequence" | "Mapping") -> true   (* (a parameter's: Syntax.Read_params) *)
         | "_collections_abc", ("dict_keys" | "dict_values" | "dict_items") when Stdmods.in_std_module () -> true
         (* (what stands in annotations; `from snakehead import` gives the same) *)
         | "snakehead.types", n -> n = "Ordered" || n = "narrow" || fixed_of_name n <> None
@@ -12716,10 +12807,28 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
                     error m.mloc "the property %s of %s has the name of a field of its base class %s: not supported yet (make it a property of %s too)" m.mname cls.cname o.cname o.cname)
                   (field_owner b m.mname)) cls.base) cls.methods) classes;
   dc_factories classes;
+  (* an override of a method written once for each type of an Iterable, Sequence or Mapping is written so too: the
+     base's would run where a call chose another *)
+  List.iter (fun ((cls : cls), _, _) ->
+      List.iter (fun (m : meth) ->
+          match Option.bind cls.base (fun b -> Option.map (fun o -> (b, o)) (find_method b m.mname)) with
+          | Some (b, o) when m.mname.[0] <> '$' && (Hashtbl.mem Syntax.Read_params.of_def (o.mcls.cmod, o.mloc) || Hashtbl.mem Syntax.Read_params.of_def (cls.cmod, m.mloc)) ->
+            let types (k : cls) (x : meth) = List.map (fun (y : meth) -> List.map (fun p -> member_ty k p.pty) y.msig.params) (x :: meth_variants k x) in
+            let a = types cls m and z = types b o in
+            if not (List.length a = List.length z && List.for_all2 (fun p q -> List.length p = List.length q && List.for_all2 equal_ty p q) a z) then
+              error m.mloc "%s.%s overrides %s.%s, one of which has a parameter of Iterable, Sequence or Mapping: not supported yet with other parameter types"
+                cls.cname m.mname o.mcls.cname m.mname
+          | _ -> ()) cls.methods) classes;
   List.iter (fun (cls, _, _) ->
       (* a Protocol's methods are signatures only *)
       if cls.ckind <> CKProtocol then
-        List.iter (fun m -> if m.mname <> "__init__" && not (implicit_meth m) && not (made_implicitly cls) then m.mbody <- check_method menv cls m) cls.methods) classes;
+        List.iter (fun m -> if m.mname <> "__init__" && not (implicit_meth m) && not (made_implicitly cls) then
+            (* (one that overrides another's, or is overridden, is never left out: the other would run for it) *)
+            let rec below (k : cls) = List.exists (fun (d : cls) -> List.exists (fun (o : meth) -> o.mname = m.mname) d.methods || below d) (generic_of k).subclasses in
+            let alone = Option.bind cls.base (fun b -> find_method b m.mname) = None && not (below cls) in
+            match if alone then read_alternative cls.cmod m.mname m.mloc (fun () -> check_method menv cls m) else Some (check_method menv cls m) with
+            | Some b -> m.mbody <- b
+            | None -> cls.methods <- List.filter (fun o -> o != m) cls.methods) cls.methods) classes;
   (* a cycle's other modules may have followed one of this module's classes first: its
      __init__'s closures are this module's *)
   let foreign = match Hashtbl.find_opt foreign_method_closures !cur_mod with
@@ -12737,7 +12846,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
       let body = Fun.protect ~finally:(fun () ->
           if cls_enum <> None then
             match saved_cls with Some g -> Hashtbl.replace menv.globals "cls" g | None -> Hashtbl.remove menv.globals "cls")
-          (fun () -> if implicit_func fn then [] else check_function menv fn) in
+          (fun () -> if implicit_func fn then [] else Option.value (read_alternative fn.fmod fn.name fn.floc_ (fun () -> check_function menv fn)) ~default:[]) in
       fn.body <- body;
       closures := !closures @ List.map (fun c -> (c, fn)) mctx.closures;
       mctx.closures <- []) funcs;
@@ -13551,7 +13660,8 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
             | _ -> acc) None m.body in
         Some (module_start mod_name ~loc:(match main with Some mf -> mf.floc_ | None -> i.floc_) ?main_loc i (if !guard_in_init = None then main else None))
       | _ -> None in
-    let items = module_items menv !ordered !enum_methods !gen_method_funcs @ List.map (fun f -> IFunc f) mctx.lifted
+    let items = List.filter (function IFunc f -> not (Hashtbl.mem read_failed (f.fmod, f.floc_)) | _ -> true) (module_items menv !ordered !enum_methods !gen_method_funcs)
+                @ List.map (fun f -> IFunc f) mctx.lifted
                 @ List.map (fun f -> IFunc f) (Option.to_list init_fn @ Option.to_list start) in
     let private_names = List.filter (fun n -> not (public n)) (List.filter_map W.def_name !ordered)
                         @ List.map (fun (f : func) -> f.name) mctx.lifted in
