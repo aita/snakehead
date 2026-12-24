@@ -542,6 +542,7 @@ BaseException* make_of_kind(FaultKind kind)
     case FaultKind::UnicodeDecodeError: return make<UnicodeDecodeError>();   // (args (message,): C2 makes CPython's five)
     case FaultKind::UnicodeEncodeError: return make<UnicodeEncodeError>();
     case FaultKind::LookupError: return make<LookupError>();
+    case FaultKind::BufferError: return make<BufferError>();
     case FaultKind::Uncaught: break;
     }
     return make<RuntimeError>();
@@ -625,6 +626,7 @@ const Descriptor* fault_class(FaultKind kind)
     case FaultKind::UnicodeDecodeError: return &UnicodeDecodeError::descriptor;
     case FaultKind::UnicodeEncodeError: return &UnicodeEncodeError::descriptor;
     case FaultKind::LookupError: return &LookupError::descriptor;
+    case FaultKind::BufferError: return &BufferError::descriptor;
     case FaultKind::Uncaught: break;
     }
     return nullptr;
@@ -1098,6 +1100,7 @@ const char* kind_name(FaultKind kind)
     case FaultKind::UnicodeDecodeError: return "UnicodeDecodeError";
     case FaultKind::UnicodeEncodeError: return "UnicodeEncodeError";
     case FaultKind::LookupError: return "LookupError";
+    case FaultKind::BufferError: return "BufferError";
     case FaultKind::Uncaught: return "Exception";
     }
     return "Fault";

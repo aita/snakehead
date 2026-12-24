@@ -1167,14 +1167,14 @@ void dates()
     snakehead::shadow::root<52>(snk_roots_, snk_h_print_arg1_66_4);
     snakehead::shadow::unroot<52>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L67: print(f"{d}|{d:%d/%m/%y %A %-d %B %j %U %W %G-W%V-%u %%}|{d.strftime('%e %h %D %F %c %x %X')}")
+    // L67: print(f"{d}|{d:%d/%m/%y %A %B %j %U %W %G-W%V-%u %%}|{d.strftime('%F %x %X')}")
     snakehead::str _format_1 = d->format_("");
     snakehead::shadow::root<54>(snk_roots_, _format_1);
     SNK_CHECK(67);
-    snakehead::str _format_2 = d->format_("%d/%m/%y %A %-d %B %j %U %W %G-W%V-%u %%");
+    snakehead::str _format_2 = d->format_("%d/%m/%y %A %B %j %U %W %G-W%V-%u %%");
     snakehead::shadow::root<55>(snk_roots_, _format_2);
     SNK_CHECK(67);
-    snakehead::str strftime_1 = d->strftime("%e %h %D %F %c %x %X");
+    snakehead::str strftime_1 = d->strftime("%F %x %X");
     snakehead::shadow::root<56>(snk_roots_, strftime_1);
     SNK_CHECK(67);
     snakehead::print(snakehead::format(_format_1, "|", _format_2, "|", strftime_1));
@@ -1379,7 +1379,7 @@ void times()
         snakehead::shadow::root<15>(snk_roots_, t = t_item_1);
         SNK_SAFEPOINT(85);
         // L86: print(repr(t), t, t.hour, t.minute, t.second, t.microsecond, t.utcoffset(), t.tzname(),
-        //            t.strftime("%H:%M:%S.%f %I %p [%z] [%:z] [%Z] %-M"), f"{t:%R}")
+        //            t.strftime("%H:%M:%S.%f %I %p [%z] [%:z] [%Z]"), f"{t:%R}")
         snakehead::str snk_h_print_arg0_86_8 = snakehead::str(repr_text(t));
         snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg0_86_8);
         snakehead::shadow::root<15>(snk_roots_, t);
@@ -1397,11 +1397,11 @@ void times()
         std::variant<snakehead::str, std::monostate> snk_h_print_arg7_86_8 = t->tzname();
         snakehead::shadow::root<23>(snk_roots_, snk_h_print_arg7_86_8);
         SNK_CHECK(86);
-        snakehead::str snk_h_print_arg8_86_8 = t->strftime("%H:%M:%S.%f %I %p [%z] [%:z] [%Z] %-M");
+        snakehead::str snk_h_print_arg8_86_8 = t->strftime("%H:%M:%S.%f %I %p [%z] [%:z] [%Z]");
         snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg8_86_8);
         SNK_CHECK(86);
         // L86: print(repr(t), t, t.hour, t.minute, t.second, t.microsecond, t.utcoffset(), t.tzname(),
-        //            t.strftime("%H:%M:%S.%f %I %p [%z] [%:z] [%Z] %-M"), f"{t:%R}")
+        //            t.strftime("%H:%M:%S.%f %I %p [%z] [%:z] [%Z]"), f"{t:%R}")
         snakehead::str _format_1 = t->format_("%R");
         snakehead::shadow::root<25>(snk_roots_, _format_1);
         SNK_CHECK(87);

@@ -5351,6 +5351,12 @@ and call_global fs ?expected loc n args kws =
     | [ x ] -> call_builtin (EnumOf en) (TEnum en) loc [ expect_ty x.loc ~target:(enum_value_ty en) (enum_as_value x) ]
     | _ -> assert false)
   | Some (GFunc fn) when implicit_func fn -> implicit_call fs loc fn args kws
+  | Some (GFunc { fmod = "math"; name = "hypot"; _ })
+    when not (dynamic_now ()) && Stdmods.is_std_module "math" && kws = [] && (match args with [ _; _ ] | [ _; _; _ ] -> true | _ -> false)
+         && not (List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args) ->
+    (* hypot of two or three coordinates: the runtime's, with no tuple of *coordinates made *)
+    let xs = List.map (fun (a : A.expr) -> expect_ty a.loc ~target:TFloat (std_float fs TFloat (check_expr fs ~expected:TFloat a))) args in
+    call_rt (runtime ~fails:false (CFunc (Printf.sprintf "snakehead::math::hypot%d" (List.length xs)))) TFloat loc xs
   | Some (GFunc fn) when fn.fast.type_params <> [] -> generic_call fs loc fn args kws
   | Some (GFunc { fmod = "math"; name = ("floor" | "ceil" | "trunc") as name; _ })
     when dynamic_now () && Stdmods.is_std_module "math" && kws = []
