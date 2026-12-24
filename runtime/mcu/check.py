@@ -66,7 +66,8 @@ def main() -> int:
         try:
             shutil.rmtree(out / "gen", ignore_errors=True)   # (another program's sources)
             cmd = [sys.executable, str(HERE / "build.py"), str(p), "--board", a.board, "-o", str(out), "--run", *extra]
-            r = run_group(cmd + (["--vm"] if a.vm else []), a.timeout)
+            # (one VM for every program: compiling one for each takes a minute)
+            r = run_group(cmd + (["--vm", "--whole-vm"] if a.vm else []), a.timeout)
         except subprocess.TimeoutExpired:
             return program, "timeout"
         finally:

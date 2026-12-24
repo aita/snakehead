@@ -345,12 +345,14 @@ let func ~(params : param list) (body : stmt list) =
   | _ -> Some (if snd (go false) then Narrower else Not_verified)
 
 (* Every function and method of the program with an int in it *)
-let each (f : params:param list -> stmt list -> 'a option) (p : program) : (string * 'a) list =
-  let go name params body = Option.map (fun v -> (name, v)) (f ~params body) in
+let bodies (p : program) : (string * string * param list * stmt list) list =
   List.concat_map (fun (f : func) ->
       if f.extern <> None then []
-      else List.filter_map (fun (g : func) -> go g.name g.fsig.params g.body) (f :: List.map snd f.mono)) (program_funcs p)
-  @ List.filter_map (fun (m : meth) -> if m.mhost <> None then None else go (m.mcls.cname ^ "." ^ m.mname) m.msig.params m.mbody) (program_meths p)
+      else List.map (fun (g : func) -> (func_key f, g.name, g.fsig.params, g.body)) (f :: List.map snd f.mono)) (program_funcs p)
+  @ List.filter_map (fun (m : meth) -> if m.mhost <> None then None else Some (meth_key m, m.mcls.cname ^ "." ^ m.mname, m.msig.params, m.mbody)) (program_meths p)
+
+let each (f : params:param list -> stmt list -> 'a option) (p : program) : (string * 'a) list =
+  List.filter_map (fun (_, name, params, body) -> Option.map (fun v -> (name, v)) (f ~params body)) (bodies p)
 
 let check : program -> (string * verdict) list = each func
 

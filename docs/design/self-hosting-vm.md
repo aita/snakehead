@@ -43,7 +43,7 @@ tests another, and `is` between two lists.
 | `vm_builtin.py` | `builtin` | the calls, by far the most arms |
 | `vm_iter.py` | `dict_walk_head`, `iter_generator`, `request_iter` | dicts walked by position; the generators of `iter()`, `map()`, `zip()` and their like |
 | `vm_layout.py`, `qualname.py`, `texts.py` | `vtable_names`, `field_index`, the links; `Unset`; `closure_qualnames`; `exception_texts` | what the classes, closures and exceptions of a program are, asked by the arms |
-| `vm_dyn.py`, `vm_natives.py` | the `Dyn` arms, `view_*`, `adict_view`, `bytes_native`, `type_ref`, `hash_of`, `flag_members`, the jobs, `Reflect`; `natives_known` | what the VM does as dynamic code does: sets, dicts of other keys, views; and `bytes`, type objects, Flags, jobs, reflection |
+| `vm_dyn.py`, `vm_natives.py` | the `Dyn` arms, `view_*`, `adict_view`, `bytes_native`, `type_ref`, `hash_of`, `flag_members`, the jobs, `Reflect`; the natives are in `vm_native_table.py`, which `tools/natives.py` writes from `compiler/lib/vm/natives.def` | what the VM does as dynamic code does: sets, dicts of other keys, views; and `bytes`, type objects, Flags, jobs, reflection |
 | `defassign.py` | `semantic/defassign.ml` | dynamic code's locals that may be read before they are assigned (the checker's own run is not in the document) |
 | `vm_class.py` | `emit_class`, `compile_dc_init`, `class_fields`, `tag_value` | the classes' records |
 | `vmgen.py` | `compile`, the instances' queue | the program, and `main()`: documents in, images out |

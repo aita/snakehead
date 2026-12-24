@@ -498,6 +498,34 @@ enum Op : std::uint8_t {
     op_count
 };
 
+// A firmware for one program (runtime/mcu/build.py --vm PROGRAM) has the instructions and the natives
+// its image uses and no others: SNAKEHEAD_VM_USES names the header that lists them (used_ops and
+// used_natives, from `snakehead vm --uses`). Another image's are refused when it is loaded.
+#if defined(SNAKEHEAD_VM_USES)
+#include SNAKEHEAD_VM_USES
+template <std::size_t N>
+constexpr bool is_listed(const std::string_view (&names)[N], std::string_view name)
+{
+    for (std::string_view n : names)
+        if (n == name)
+            return true;
+    return false;
+}
+constexpr bool op_linked(Op op)
+{
+    constexpr std::string_view names[] = {
+#define OP(name) #name,
+#include "opcodes.def"
+#undef OP
+    };
+    if (op == QDYN)   // (what the VM writes in their place)
+        return op_linked(DYN) || op_linked(DYN2);
+    return is_listed(used_ops, names[op]);
+}
+#else
+constexpr bool op_linked(Op) { return true; }
+#endif
+
 enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_DICT, T_CLASS, T_OPT, T_TUPLE, T_EXC, T_GEN, T_FUNC, T_ANY,
                               T_TUPOF,  // tuple[T, ...]: a list of its items (a), shown and compared as a tuple
                               T_ENUM,   // an enum's member (an int: its position): a its name's const, b its kind (0
@@ -1680,6 +1708,30 @@ struct NativeEntry {
     const char* name;
     Native fn;
 };
+#if defined(SNAKEHEAD_VM_USES)
+// The natives the VM itself calls by name (dynamic.inc's find_native), which no image lists
+constexpr std::string_view own_natives[] = {"list.insert", "list.pop", "list.reverse", "list.clear", "list.copy"};
+constexpr bool native_linked(std::string_view name) { return is_listed(used_natives, name) || is_listed(own_natives, name); }
+// The rows the image uses, picked when this is compiled: the functions of the others are not linked.
+template <std::size_t N>
+consteval std::size_t count_used(const NativeEntry (&all)[N])
+{
+    std::size_t n = 0;
+    for (const NativeEntry& e : all)
+        n += native_linked(e.name);
+    return n;
+}
+template <std::size_t Kept, std::size_t N>
+consteval std::array<NativeEntry, Kept> only_used(const NativeEntry (&all)[N])
+{
+    std::array<NativeEntry, Kept> out{};
+    std::size_t n = 0;
+    for (const NativeEntry& e : all)
+        if (native_linked(e.name))
+            out[n++] = e;
+    return out;
+}
+#endif
 
 Word struct_number(Word x, std::int64_t kind);   // dynamic.inc
 #define NV(name) [](Word* a, std::uint32_t n, Word* r) { (void)a; (void)n; (void)r;
@@ -1771,7 +1823,7 @@ inline Bound bnd(Word* a, std::uint32_t n, std::uint32_t i)
     return Bound(iv(a[i]));
 }
 
-const NativeEntry native_table[] = {
+constexpr NativeEntry native_table[] = {
     // bytes and bytearray (snakehead/bytes.hpp): a register holds the object (an empty bytes an
     // object too, not the C++ value's null); the last argument of each "b." native flags its
     // omitted (None) arguments, bit i for argument i
@@ -2267,6 +2319,7 @@ const NativeEntry native_table[] = {
         if (us > Int(0)) {
             const snakehead::detail::PauseTimer pause;
             (void)snakehead::gc::collect_within((us < Int(1000000000) ? us.value() : 1000000000) * 1000);
+            snakehead::detail::run_cleanups(false);
         }
         *r = wi(snakehead::detail::collecting() ? 0 : 1); NE},
     {"time.local_offset", NV(x) *r = wI(snakehead::time::local_offset(iv(a[0]))); NE},
@@ -2795,7 +2848,7 @@ const NativeEntry native_table[] = {
     {"exc.own_repr", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), false)))); NE},
     {"exc.str_or_none", NV(x) *r = of_str(exception_str_or_none(static_cast<BaseException*>(a[0].p))); NE},
     {"flush", NV(x) snakehead::flush_printed(a[0].u != 0); *r = wi(0); NE},   // print(flush=True)
-    {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
+    {"vm.collect", NV(x) (void)snakehead::gc::collect(); snakehead::detail::run_cleanups(false); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(snakehead::gc::mini::figures().live_bytes)); NE},
 };
 #undef NV
@@ -2803,7 +2856,12 @@ const NativeEntry native_table[] = {
 
 Native native_named(const std::string& n)
 {
+#if defined(SNAKEHEAD_VM_USES)
+    static constexpr auto linked = only_used<count_used(native_table)>(native_table);
+    for (const auto& e : linked)
+#else
     for (const auto& e : native_table)
+#endif
         if (n == e.name)
             return e.fn;
     // a host function's ("host:" and its C++ name): the glue's (vm_host.hpp), where shvm was
@@ -4699,6 +4757,15 @@ RegKind result_kind(Op op) noexcept
 }
 
 // nullptr, or what is wrong with f's code against its registers' types
+const char* op_name(Op op) noexcept
+{
+    static const char* const names[] = {
+#define OP(name) #name,
+#include "opcodes.def"
+#undef OP
+    };
+    return names[op];
+}
 const char* verify_registers(const Func* f, const Image* im)
 {
     std::vector<RegKind> kinds(f->nregs, RK_UNKNOWN);
@@ -4711,6 +4778,11 @@ const char* verify_registers(const Func* f, const Image* im)
             return "an unknown opcode";
         if (op == QDYN)
             return "an instruction only the VM writes (QDYN)";
+        if (!op_linked(op)) {
+            static std::string text;   // (as below)
+            text = std::string("the instruction ") + op_name(op) + ", which this VM was built without (it was built for another program's image)";
+            return text.c_str();
+        }
         pc += 1 + words_after(op);
         if (pc > f->ncode)
             return "an instruction cut off at the end of its function";
@@ -4726,12 +4798,7 @@ const char* verify_registers(const Func* f, const Image* im)
         // (a reference is an Any as it is: an object's Any is its address, None's is 0)
         if (got != RK_UNKNOWN && got != want && !(got == RK_REF && want == RK_ANY)) {
             static std::string text;   // (the loader's error: read before the next load)
-            static const char* const names[] = {
-#define OP(name) #name,
-#include "opcodes.def"
-#undef OP
-            };
-            text = std::string(f->name.data()) + ": the instruction at " + std::to_string(pc - 1 - words_after(op)) + " (" + names[op]
+            text = std::string(f->name.data()) + ": the instruction at " + std::to_string(pc - 1 - words_after(op)) + " (" + op_name(op)
                    + ") writes a value of another kind than its register's type";
             return text.c_str();
         }
@@ -6316,56 +6383,64 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         // an int operation that raises leaves the error pending (exceptions R1): unwound from here,
         // the instruction's ip saved above
 #define VM_RAISED() do { if (raised()) [[unlikely]] return {false, {}}; } while (0)
-        case NOP: L_NOP: break;
-        case MOV: L_MOV: R[a] = R[opB(ins)]; break;
-        case LOADK: L_LOADK: R[a] = im->consts[opBx(ins)]; break;
-        case LOADI: L_LOADI: R[a] = wi(opsBx(ins)); break;
-        case LOADNIL: L_LOADNIL: R[a].u = 0; break;
-        case LOADB: L_LOADB: R[a] = wi(opB(ins)); break;
-        case GETG: L_GETG: R[a] = *im->globals[opBx(ins)]; break;
-        case SETG: L_SETG: *im->globals[opBx(ins)] = R[a]; break;
-        case ADDI: L_ADDI: { const Word v_ = wI(iv(R[opB(ins)]) + iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
-        case SUBI: L_SUBI: { const Word v_ = wI(iv(R[opB(ins)]) - iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
-        case MULI: L_MULI: { const Word v_ = wI(iv(R[opB(ins)]) * iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
-        case FDIVI: L_FDIVI: { const Word v_ = wI(floordiv(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
-        case MODI: L_MODI: { const Word v_ = wI(iv(R[opB(ins)]) % iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
-        case POWI: L_POWI: { const Word v_ = wI(ipow(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
-        case BAND: L_BAND: R[a] = wI(iv(R[opB(ins)]) & iv(R[opC(ins)])); break;
-        case BOR: L_BOR: R[a] = wI(iv(R[opB(ins)]) | iv(R[opC(ins)])); break;
-        case BXOR: L_BXOR: R[a] = wI(iv(R[opB(ins)]) ^ iv(R[opC(ins)])); break;
-        case SHL: L_SHL: { const Word v_ = wI(lshift(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
-        case SHR: L_SHR: { const Word v_ = wI(rshift(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
-        case NEGI: L_NEGI: { const Word v_ = wI(-iv(R[opB(ins)])); VM_RAISED(); R[a] = v_; } break;
-        case INVI: L_INVI: R[a] = wI(~iv(R[opB(ins)])); break;
-        case ADDF: L_ADDF: R[a] = wf(R[opB(ins)].f + R[opC(ins)].f); break;
-        case SUBF: L_SUBF: R[a] = wf(R[opB(ins)].f - R[opC(ins)].f); break;
-        case MULF: L_MULF: R[a] = wf(R[opB(ins)].f * R[opC(ins)].f); break;
-        case DIVF: L_DIVF: { const Word v_ = wf(div(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } break;
-        case FDIVF: L_FDIVF: { const Word v_ = wf(floordiv(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } break;
-        case MODF: L_MODF: { const Word v_ = wf(mod(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } break;
-        case POWF: L_POWF: { const Word v_ = wf(fpow(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } break;
-        case NEGF: L_NEGF: R[a] = wf(-R[opB(ins)].f); break;
-        case I2F: L_I2F: { const Word v_ = wf(to_float(iv(R[opB(ins)]))); VM_RAISED(); R[a] = v_; } break;
-        case DIVI: L_DIVI: { const Word v_ = wf(truediv(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
-        case EQI: L_EQI: R[a] = wi(iv(R[opB(ins)]) == iv(R[opC(ins)])); break;
-        case NEI: L_NEI: R[a] = wi(iv(R[opB(ins)]) != iv(R[opC(ins)])); break;
-        case LTI: L_LTI: R[a] = wi(iv(R[opB(ins)]) < iv(R[opC(ins)])); break;
-        case LEI: L_LEI: R[a] = wi(iv(R[opB(ins)]) <= iv(R[opC(ins)])); break;
-        case GTI: L_GTI: R[a] = wi(iv(R[opB(ins)]) > iv(R[opC(ins)])); break;
-        case GEI: L_GEI: R[a] = wi(iv(R[opB(ins)]) >= iv(R[opC(ins)])); break;
-        case EQF: L_EQF: R[a] = wi(R[opB(ins)].f == R[opC(ins)].f); break;
-        case NEF: L_NEF: R[a] = wi(R[opB(ins)].f != R[opC(ins)].f); break;
-        case LTF: L_LTF: R[a] = wi(R[opB(ins)].f < R[opC(ins)].f); break;
-        case LEF: L_LEF: R[a] = wi(R[opB(ins)].f <= R[opC(ins)].f); break;
-        case GTF: L_GTF: R[a] = wi(R[opB(ins)].f > R[opC(ins)].f); break;
-        case GEF: L_GEF: R[a] = wi(R[opB(ins)].f >= R[opC(ins)].f); break;
-        case EQS: L_EQS: R[a] = wi(as_str(R[opB(ins)]) == as_str(R[opC(ins)])); break;
-        case NES: L_NES: R[a] = wi(!(as_str(R[opB(ins)]) == as_str(R[opC(ins)]))); break;
-        case LTS: L_LTS: R[a] = wi(as_str(R[opB(ins)]) < as_str(R[opC(ins)])); break;
-        case LES: L_LES: R[a] = wi(as_str(R[opB(ins)]) <= as_str(R[opC(ins)])); break;
-        case GTS: L_GTS: R[a] = wi(as_str(R[opC(ins)]) < as_str(R[opB(ins)])); break;
-        case GES: L_GES: R[a] = wi(as_str(R[opC(ins)]) <= as_str(R[opB(ins)])); break;
-        case EQT: L_EQT: {
+        // The code of one instruction, or of two or three with the same: none where the firmware is
+        // built without them (op_linked)
+#define VM_LABEL(name) case name: L_##name:
+#define VM_CASE(name) VM_LABEL(name) if constexpr (!op_linked(name)) goto L_bad;
+#define VM_CASES_2(a, b) VM_LABEL(a) VM_LABEL(b) if constexpr (!op_linked(a) && !op_linked(b)) goto L_bad;
+#define VM_CASES_3(a, b, c) VM_LABEL(a) VM_LABEL(b) VM_LABEL(c) if constexpr (!op_linked(a) && !op_linked(b) && !op_linked(c)) goto L_bad;
+#define VM_CASES_OF(a, b, c, macro, ...) macro
+#define VM_CASES(...) VM_CASES_OF(__VA_ARGS__, VM_CASES_3, VM_CASES_2, )(__VA_ARGS__)
+        VM_CASE(NOP) break;
+        VM_CASE(MOV) R[a] = R[opB(ins)]; break;
+        VM_CASE(LOADK) R[a] = im->consts[opBx(ins)]; break;
+        VM_CASE(LOADI) R[a] = wi(opsBx(ins)); break;
+        VM_CASE(LOADNIL) R[a].u = 0; break;
+        VM_CASE(LOADB) R[a] = wi(opB(ins)); break;
+        VM_CASE(GETG) R[a] = *im->globals[opBx(ins)]; break;
+        VM_CASE(SETG) *im->globals[opBx(ins)] = R[a]; break;
+        VM_CASE(ADDI) { const Word v_ = wI(iv(R[opB(ins)]) + iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(SUBI) { const Word v_ = wI(iv(R[opB(ins)]) - iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(MULI) { const Word v_ = wI(iv(R[opB(ins)]) * iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(FDIVI) { const Word v_ = wI(floordiv(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(MODI) { const Word v_ = wI(iv(R[opB(ins)]) % iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(POWI) { const Word v_ = wI(ipow(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(BAND) R[a] = wI(iv(R[opB(ins)]) & iv(R[opC(ins)])); break;
+        VM_CASE(BOR) R[a] = wI(iv(R[opB(ins)]) | iv(R[opC(ins)])); break;
+        VM_CASE(BXOR) R[a] = wI(iv(R[opB(ins)]) ^ iv(R[opC(ins)])); break;
+        VM_CASE(SHL) { const Word v_ = wI(lshift(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(SHR) { const Word v_ = wI(rshift(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(NEGI) { const Word v_ = wI(-iv(R[opB(ins)])); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(INVI) R[a] = wI(~iv(R[opB(ins)])); break;
+        VM_CASE(ADDF) R[a] = wf(R[opB(ins)].f + R[opC(ins)].f); break;
+        VM_CASE(SUBF) R[a] = wf(R[opB(ins)].f - R[opC(ins)].f); break;
+        VM_CASE(MULF) R[a] = wf(R[opB(ins)].f * R[opC(ins)].f); break;
+        VM_CASE(DIVF) { const Word v_ = wf(div(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(FDIVF) { const Word v_ = wf(floordiv(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(MODF) { const Word v_ = wf(mod(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(POWF) { const Word v_ = wf(fpow(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(NEGF) R[a] = wf(-R[opB(ins)].f); break;
+        VM_CASE(I2F) { const Word v_ = wf(to_float(iv(R[opB(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(DIVI) { const Word v_ = wf(truediv(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(EQI) R[a] = wi(iv(R[opB(ins)]) == iv(R[opC(ins)])); break;
+        VM_CASE(NEI) R[a] = wi(iv(R[opB(ins)]) != iv(R[opC(ins)])); break;
+        VM_CASE(LTI) R[a] = wi(iv(R[opB(ins)]) < iv(R[opC(ins)])); break;
+        VM_CASE(LEI) R[a] = wi(iv(R[opB(ins)]) <= iv(R[opC(ins)])); break;
+        VM_CASE(GTI) R[a] = wi(iv(R[opB(ins)]) > iv(R[opC(ins)])); break;
+        VM_CASE(GEI) R[a] = wi(iv(R[opB(ins)]) >= iv(R[opC(ins)])); break;
+        VM_CASE(EQF) R[a] = wi(R[opB(ins)].f == R[opC(ins)].f); break;
+        VM_CASE(NEF) R[a] = wi(R[opB(ins)].f != R[opC(ins)].f); break;
+        VM_CASE(LTF) R[a] = wi(R[opB(ins)].f < R[opC(ins)].f); break;
+        VM_CASE(LEF) R[a] = wi(R[opB(ins)].f <= R[opC(ins)].f); break;
+        VM_CASE(GTF) R[a] = wi(R[opB(ins)].f > R[opC(ins)].f); break;
+        VM_CASE(GEF) R[a] = wi(R[opB(ins)].f >= R[opC(ins)].f); break;
+        VM_CASE(EQS) R[a] = wi(as_str(R[opB(ins)]) == as_str(R[opC(ins)])); break;
+        VM_CASE(NES) R[a] = wi(!(as_str(R[opB(ins)]) == as_str(R[opC(ins)]))); break;
+        VM_CASE(LTS) R[a] = wi(as_str(R[opB(ins)]) < as_str(R[opC(ins)])); break;
+        VM_CASE(LES) R[a] = wi(as_str(R[opB(ins)]) <= as_str(R[opC(ins)])); break;
+        VM_CASE(GTS) R[a] = wi(as_str(R[opC(ins)]) < as_str(R[opB(ins)])); break;
+        VM_CASE(GES) R[a] = wi(as_str(R[opC(ins)]) <= as_str(R[opB(ins)])); break;
+        VM_CASE(EQT) {
             // W type | (1 << 31) for !=: a class's own __ne__, else not ==
             const std::uint32_t w = *ip++;
             const std::uint32_t t = w & 0x7fffffffu;
@@ -6383,7 +6458,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = wi(r ? 1 : 0);
             break;
         }
-        case LFIND: L_LFIND: {
+        VM_CASE(LFIND) {
             // W type | mode << 30: R[B] looked for in the list R[C] (each element compared by the
             // type's ==, its own __eq__ an object's): mode 0 its index (ValueError where it is
             // not there), 1 how many there are, 2 the first removed (ValueError where none is)
@@ -6419,7 +6494,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             break;
         }
-        case ORD: L_ORD: {
+        VM_CASE(ORD) {
             // the word: the type, and in its top 3 bits the comparison (0: -1, 0 or 1; 1 <, 2 <=,
             // 3 >, 4 >=: a bool, false for items that are unordered, as a NaN is)
             const std::uint32_t w = *ip++;
@@ -6433,23 +6508,22 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             break;
         }
-        case IS: L_IS: R[a] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); break;
-        case NOT: L_NOT: R[a] = wi(R[opB(ins)].i == 0); break;
-        case JMP: L_JMP: ip += opsBx(ins); break;
-        case JFEQI: L_JFEQI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) == iv(R[opB(ins)]))) ip += off; break; }
-        case JFEQF: L_JFEQF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f == R[opB(ins)].f)) ip += off; break; }
-        case JFNEI: L_JFNEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) != iv(R[opB(ins)]))) ip += off; break; }
-        case JFNEF: L_JFNEF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f != R[opB(ins)].f)) ip += off; break; }
-        case JFLTI: L_JFLTI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) < iv(R[opB(ins)]))) ip += off; break; }
-        case JFLTF: L_JFLTF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f < R[opB(ins)].f)) ip += off; break; }
-        case JFLEI: L_JFLEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) <= iv(R[opB(ins)]))) ip += off; break; }
-        case JFLEF: L_JFLEF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f <= R[opB(ins)].f)) ip += off; break; }
-        case JFGTI: L_JFGTI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) > iv(R[opB(ins)]))) ip += off; break; }
-        case JFGTF: L_JFGTF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f > R[opB(ins)].f)) ip += off; break; }
-        case JFGEI: L_JFGEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) >= iv(R[opB(ins)]))) ip += off; break; }
-        case JFGEF: L_JFGEF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f >= R[opB(ins)].f)) ip += off; break; }
-        case FORLT: L_FORLT:
-        case FORGT: L_FORGT: {
+        VM_CASE(IS) R[a] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); break;
+        VM_CASE(NOT) R[a] = wi(R[opB(ins)].i == 0); break;
+        VM_CASE(JMP) ip += opsBx(ins); break;
+        VM_CASE(JFEQI) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) == iv(R[opB(ins)]))) ip += off; break; }
+        VM_CASE(JFEQF) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f == R[opB(ins)].f)) ip += off; break; }
+        VM_CASE(JFNEI) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) != iv(R[opB(ins)]))) ip += off; break; }
+        VM_CASE(JFNEF) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f != R[opB(ins)].f)) ip += off; break; }
+        VM_CASE(JFLTI) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) < iv(R[opB(ins)]))) ip += off; break; }
+        VM_CASE(JFLTF) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f < R[opB(ins)].f)) ip += off; break; }
+        VM_CASE(JFLEI) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) <= iv(R[opB(ins)]))) ip += off; break; }
+        VM_CASE(JFLEF) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f <= R[opB(ins)].f)) ip += off; break; }
+        VM_CASE(JFGTI) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) > iv(R[opB(ins)]))) ip += off; break; }
+        VM_CASE(JFGTF) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f > R[opB(ins)].f)) ip += off; break; }
+        VM_CASE(JFGEI) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) >= iv(R[opB(ins)]))) ip += off; break; }
+        VM_CASE(JFGEF) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f >= R[opB(ins)].f)) ip += off; break; }
+        VM_CASES(FORLT, FORGT) {
             // a range() loop's step and back edge (with LOOP's check for an interrupt)
             const std::int32_t off = static_cast<std::int32_t>(*ip++);
             const Int i = iv(R[a]) + iv(R[opC(ins)]);
@@ -6464,7 +6538,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             break;
         }
-        case LOOP: L_LOOP:
+        VM_CASE(LOOP)
             ++loop_count;
             ip += opsBx(ins);
             VM_JIT_HERE();
@@ -6472,16 +6546,15 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 if (!snakehead::detail::safepoint_slow())
                     return {false, {}};
             break;
-        case JT: L_JT:
+        VM_CASE(JT)
             if (R[a].i != 0)
                 ip += opsBx(ins);
             break;
-        case JF: L_JF:
+        VM_CASE(JF)
             if (R[a].i == 0)
                 ip += opsBx(ins);
             break;
-        case CALL: L_CALL:
-        case CALLV: L_CALLV: {
+        VM_CASES(CALL, CALLV) {
             const std::uint32_t w = *ip++;
             const Func* f = (ins & 0xff) == CALL ? im->funcrefs[w] : class_of(R[a].p)->vtable[w];
             fr->ip = ip;
@@ -6494,7 +6567,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             VM_JIT_HERE();
             break;
         }
-        case CALLM: L_CALLM: {
+        VM_CASE(CALLM) {
             // a method of a Protocol's value: its class's by name (a cache by instruction and class)
             const std::uint32_t w = *ip++;
             const Func* f = method_by_name(R[a].p, ip, im->consts[w]);
@@ -6508,7 +6581,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             VM_JIT_HERE();
             break;
         }
-        case CMPIF: L_CMPIF: {
+        VM_CASE(CMPIF) {
             // an int R[B] against a float R[C], exactly (C swapped: the float first): W is
             // 0 ==, 1 !=, 2 <, 3 <=, 4 >, 5 >= as written; bit 3: the float is on the left
             const std::uint32_t w = *ip++;
@@ -6528,7 +6601,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = wi(r);
             break;
         }
-        case NOTNONE: L_NOTNONE:
+        VM_CASE(NOTNONE)
             // a field narrowed by `is not None`, None again by now: CPython's error for the use
             if (R[a].p == nullptr) {
                 static std::string text;   // (a fault leaves by a jump: nothing to destroy)
@@ -6548,7 +6621,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             ip++;
             break;
-        case FUNC: L_FUNC: {
+        VM_CASE(FUNC) {
             // R[A] = the function W with the captures R[B], ..., R[B+C-1]
             const Func* f = im->funcrefs[*ip++];
             const std::uint32_t b = opB(ins), n = opC(ins);
@@ -6562,8 +6635,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = wp(o);
             break;
         }
-        case BIND: L_BIND:
-        case BINDV: L_BINDV: {
+        VM_CASES(BIND, BINDV) {
             // R[A] = R[B].m: the method W (BINDV: its vtable slot W) bound to the object
             const std::uint32_t w = *ip++;
             Object* self = R[opB(ins)].p;
@@ -6571,7 +6643,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = wp(new_fn(f, self, 0));
             break;
         }
-        case CALLF: L_CALLF: {
+        VM_CASE(CALLF) {
             // R[A] = R[A](R[A+1], ..., R[A+B])
             auto* o = static_cast<FnObj*>(R[a].p);
             const Func* f = o->fn;
@@ -6592,7 +6664,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             VM_JIT_HERE();
             break;
         }
-        case CALLN: L_CALLN: {
+        VM_CASE(CALLN) {
             const std::uint32_t w = *ip++;
             Word out;
             out.u = 0;
@@ -6605,8 +6677,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = out;
             break;
         }
-        case RET: L_RET:
-        case RET0: L_RET0: {
+        VM_CASES(RET, RET0) {
             Word v;
             v.u = 0;
             if ((ins & 0xff) == RET)
@@ -6640,6 +6711,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                         fr->ip = ip;
                         close_dropped_now();
                     }
+                    snakehead::detail::run_cleanups(false);   // (the files let go of, closed)
                 }
             } else if (mode == M_CLOSE || mode == M_DROP) {
                 R[ret].u = 0;
@@ -6662,7 +6734,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             break;
         }
-        case GEN: L_GEN: {
+        VM_CASE(GEN) {
             // a generator function's call: its frame (the arguments) into a new generator, the
             // call's result; the body runs when it is resumed
             GenObj* g = new_gen(fr->fn);
@@ -6681,7 +6753,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[ret] = wp(g);
             break;
         }
-        case YIELD: L_YIELD: {
+        VM_CASE(YIELD) {
             GenObj* g = fr->gen;
             if (g == nullptr)
                 vm_fatal("the register VM met a yield outside a generator");
@@ -6718,7 +6790,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 R[ret + 1] = wi(0);
             break;
         }
-        case RESUME: L_RESUME: {
+        VM_CASE(RESUME) {
             // (bit 7: yield from passing on what its own resumption sent, None or not)
             const std::uint32_t mode_word = *ip++;
             auto mode = static_cast<ResumeMode>(mode_word & 0x7f);
@@ -6818,20 +6890,20 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             break;
         }
-        case NEW: L_NEW: {
+        VM_CASE(NEW) {
             const ClassRef& c = im->classrefs[opBx(ins)];
             R[a] = wp(new_object(c.vc));
             break;
         }
-        case GETF: L_GETF: R[a] = fields_of(R[opB(ins)].p)[opC(ins)]; break;
-        case SETF: L_SETF: fields_of(R[a].p)[opB(ins)] = R[opC(ins)]; break;
-        case SETFS: L_SETFS: {
+        VM_CASE(GETF) R[a] = fields_of(R[opB(ins)].p)[opC(ins)]; break;
+        VM_CASE(SETF) fields_of(R[a].p)[opB(ins)] = R[opC(ins)]; break;
+        VM_CASE(SETFS) {
             Object* o = R[a].p;
             fields_of(o)[opB(ins)] = R[opC(ins)];
             record_set(o, opB(ins));
             break;
         }
-        case GETFC: L_GETFC: {
+        VM_CASE(GETFC) {
             Object* o = R[opB(ins)].p;
             Word v;
             if (!read_field(o, opC(ins), &v))
@@ -6839,7 +6911,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = v;
             break;
         }
-        case NEWLIST: L_NEWLIST: {
+        VM_CASE(NEWLIST) {
             Object* l = new_list(*ip++);
             const std::uint32_t b = opB(ins), n = opC(ins);
             for (std::uint32_t i = 0; i < n; i++)
@@ -6848,9 +6920,9 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             break;
         }
 #define SH_LIST_OPS(SUFFIX, T)                                                                         \
-    case LGET##SUFFIX: L_LGET##SUFFIX: R[a] = to_w(list_at<T>(R[opB(ins)].p)[iv(R[opC(ins)])]); break; \
-    case LSET##SUFFIX: L_LSET##SUFFIX: list_at<T>(R[a].p).set(iv(R[opB(ins)]), from_w<T>(R[opC(ins)])); break; \
-    case LAPPEND##SUFFIX: L_LAPPEND##SUFFIX: list_at<T>(R[a].p).append(from_w<T>(R[opB(ins)])); break;
+    VM_CASE(LGET##SUFFIX) R[a] = to_w(list_at<T>(R[opB(ins)].p)[iv(R[opC(ins)])]); break; \
+    VM_CASE(LSET##SUFFIX) list_at<T>(R[a].p).set(iv(R[opB(ins)]), from_w<T>(R[opC(ins)])); break; \
+    VM_CASE(LAPPEND##SUFFIX) list_at<T>(R[a].p).append(from_w<T>(R[opB(ins)])); break;
         SH_LIST_OPS(, Word)
         SH_LIST_OPS(I, Int)
         SH_LIST_OPS(F, double)
@@ -6858,11 +6930,11 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         SH_LIST_OPS(R, Object*)
 #undef SH_LIST_OPS
         // a list of any kind, found from its object (a fixed-width type's at its width)
-        case LGETV: L_LGETV: R[a] = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); break;
-        case LSETV: L_LSETV: list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); break;
-        case LAPPENDV: L_LAPPENDV: list_append(R[a].p, R[opB(ins)]); break;
-        case LLEN: L_LLEN: R[a] = wi(list_size(R[opB(ins)].p)); break;
-        case LIN: L_LIN: {
+        VM_CASE(LGETV) R[a] = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); break;
+        VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); break;
+        VM_CASE(LAPPENDV) list_append(R[a].p, R[opB(ins)]); break;
+        VM_CASE(LLEN) R[a] = wi(list_size(R[opB(ins)].p)); break;
+        VM_CASE(LIN) {
             const std::uint32_t t = *ip++;
             const Word x = R[opB(ins)];
             // (an __eq__ it calls may change the list: its length read at each step)
@@ -6875,23 +6947,23 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = wi(found ? 1 : 0);
             break;
         }
-        case LSLICE: L_LSLICE:
+        VM_CASE(LSLICE)
             R[a] = wp(visit_list(R[opB(ins)].p, [&](auto l) -> Object* {
                 return l.slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1])).object();
             }));
             break;
-        case NEWDICT: L_NEWDICT:
+        VM_CASE(NEWDICT)
             // (B: 1 for str keys, and 2 or 4 for a display's table of 16 or 32 slots)
             R[a] = wp((opB(ins) & 1) != 0 ? new_dict_of<str>(static_cast<int>(opC(ins)) - 1, opB(ins) >> 1)
                                           : new_dict_of<Int>(static_cast<int>(opC(ins)) - 1, opB(ins) >> 1));
             break;
-        case DGET: L_DGET: {
+        VM_CASE(DGET) {
             Object* d = R[opB(ins)].p;
             R[a] = is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d))[as_str(R[opC(ins)])]
                                 : dict<Int, Word>::of_object(static_cast<VDictI*>(d))[iv(R[opC(ins)])];
             break;
         }
-        case DSET: L_DSET: {
+        VM_CASE(DSET) {
             Object* d = R[a].p;
             if (is_dict_s(d))
                 dict<str, Word>::of_object(static_cast<VDictS*>(d)).set(as_str(R[opB(ins)]), R[opC(ins)]);
@@ -6899,20 +6971,20 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 dict<Int, Word>::of_object(static_cast<VDictI*>(d)).set(iv(R[opB(ins)]), R[opC(ins)]);
             break;
         }
-        case DIN: L_DIN: {
+        VM_CASE(DIN) {
             Object* d = R[opC(ins)].p;
             R[a] = wi(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).contains(as_str(R[opB(ins)]))
                                    : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).contains(iv(R[opB(ins)])));
             break;
         }
-        case DLEN: L_DLEN: {
+        VM_CASE(DLEN) {
             Object* d = R[opB(ins)].p;
             R[a] = wi(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).size().value()
                       : d->type == &VDictA::gc_type ? static_cast<VDictA*>(d)->table.used
                                    : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).size().value());
             break;
         }
-        case DDEL: L_DDEL: {
+        VM_CASE(DDEL) {
             Object* d = R[a].p;
             if (is_dict_s(d))
                 dict<str, Word>::of_object(static_cast<VDictS*>(d)).erase(as_str(R[opB(ins)]));
@@ -6920,9 +6992,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 dict<Int, Word>::of_object(static_cast<VDictI*>(d)).erase(iv(R[opB(ins)]));
             break;
         }
-        case DKEYS: L_DKEYS:
-        case DVALUES: L_DVALUES:
-        case DITEMS: L_DITEMS: {
+        VM_CASES(DKEYS, DVALUES, DITEMS) {
             Object* d = R[opB(ins)].p;
             const Op op = static_cast<Op>(ins & 0xff);
             const std::uint32_t tref = op == DITEMS ? tref_of(im, *ip++) : TREF_UNKNOWN;
@@ -6949,7 +7019,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             break;
         }
-        case NEWTUP: L_NEWTUP: {
+        VM_CASE(NEWTUP) {
             const std::uint32_t b = opB(ins), n = opC(ins);
             Object* t = new_tuple(n, tref_of(im, *ip++));
             for (std::uint32_t i = 0; i < n; i++)
@@ -6957,14 +7027,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = wp(t);
             break;
         }
-        case TGET: L_TGET: R[a] = fields_of(R[opB(ins)].p)[opC(ins)]; break;
-        case STRLEN: L_STRLEN: R[a] = wi(as_str(R[opB(ins)]).size().value()); break;
-        case SGET: L_SGET: R[a] = of_str(as_str(R[opB(ins)])[iv(R[opC(ins)])]); break;
-        case CONCAT: L_CONCAT: R[a] = of_str(as_str(R[opB(ins)]) + as_str(R[opC(ins)])); break;
-        case STRMUL: L_STRMUL: R[a] = of_str(as_str(R[opB(ins)]) * iv(R[opC(ins)])); break;
-        case SLICE: L_SLICE: R[a] = of_str(as_str(R[opB(ins)]).slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1]))); break;
-        case SIN: L_SIN: R[a] = wi(as_str(R[opC(ins)]).contains(as_str(R[opB(ins)]))); break;
-        case JOIN: L_JOIN: {
+        VM_CASE(TGET) R[a] = fields_of(R[opB(ins)].p)[opC(ins)]; break;
+        VM_CASE(STRLEN) R[a] = wi(as_str(R[opB(ins)]).size().value()); break;
+        VM_CASE(SGET) R[a] = of_str(as_str(R[opB(ins)])[iv(R[opC(ins)])]); break;
+        VM_CASE(CONCAT) R[a] = of_str(as_str(R[opB(ins)]) + as_str(R[opC(ins)])); break;
+        VM_CASE(STRMUL) R[a] = of_str(as_str(R[opB(ins)]) * iv(R[opC(ins)])); break;
+        VM_CASE(SLICE) R[a] = of_str(as_str(R[opB(ins)]).slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1]))); break;
+        VM_CASE(SIN) R[a] = wi(as_str(R[opC(ins)]).contains(as_str(R[opB(ins)]))); break;
+        VM_CASE(JOIN) {
             std::string s;
             const std::uint32_t b = opB(ins), n = opC(ins);
             for (std::uint32_t i = 0; i < n; i++)
@@ -6972,8 +7042,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = of_str(str(std::string_view(s)));
             break;
         }
-        case TOSTR: L_TOSTR:
-        case REPR: L_REPR: {
+        VM_CASES(TOSTR, REPR) {
             const std::uint32_t t = *ip++;
             const bool s = (ins & 0xff) == TOSTR;
             if (s && im->types[t].tag == T_STR) {
@@ -6986,8 +7055,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = of_str(str(std::string_view(text)));
             break;
         }
-        case FIXED: L_FIXED: R[a] = of_str(str(std::string_view(fixed(R[opB(ins)].f, static_cast<int>(opC(ins)))))); break;
-        case PRINT: L_PRINT: {
+        VM_CASE(FIXED) R[a] = of_str(str(std::string_view(fixed(R[opB(ins)].f, static_cast<int>(opC(ins)))))); break;
+        VM_CASE(PRINT) {
             const std::uint32_t n = opB(ins), flags = opC(ins);
             std::FILE* stream = (flags & 1) != 0 ? stderr : stdout;
             const std::string sep = (flags & 2) != 0 ? as_str_text(R[a + n]) : std::string(" ");
@@ -7006,9 +7075,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             break;
         }
-        case TRUTH: L_TRUTH: R[a] = wi(truth(R[opB(ins)], im, *ip++)); break;
-        case RAISE: L_RAISE:
-        case RERAISE: L_RERAISE: {
+        VM_CASE(TRUTH) R[a] = wi(truth(R[opB(ins)], im, *ip++)); break;
+        VM_CASES(RAISE, RERAISE) {
             auto* e = static_cast<BaseException*>(R[a].p);
             if ((ins & 0xff) == RAISE)
                 snakehead::raise(e);
@@ -7016,7 +7084,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 snakehead::detail::repend(e);
             return {false, {}};
         }
-        case NEWEXC: L_NEWEXC: {
+        VM_CASE(NEWEXC) {
             const ClassRef& c = im->classrefs[*ip++];
             BaseException* e = nullptr;
             if (c.vc != nullptr)
@@ -7035,24 +7103,24 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = wp(e);
             break;
         }
-        case EXCSTR: L_EXCSTR: R[a] = of_str(str(std::string_view(exc_text(static_cast<BaseException*>(R[opB(ins)].p))))); break;
-        case F2I: L_F2I: { const Word v_ = wI(to_int(R[opB(ins)].f)); VM_RAISED(); R[a] = v_; } break;
-        case PARSEI: L_PARSEI: { const Word v_ = wI(parse_int(as_str(R[opB(ins)]))); VM_RAISED(); R[a] = v_; } break;
-        case PARSEF: L_PARSEF: R[a] = wf(parse_float(as_str(R[opB(ins)]))); break;
-        case ABSI: L_ABSI: { const Word v_ = wI(abs_int(iv(R[opB(ins)]))); VM_RAISED(); R[a] = v_; } break;
-        case ABSF: L_ABSF: R[a] = wf(std::fabs(R[opB(ins)].f)); break;
-        case BOX: L_BOX: {
+        VM_CASE(EXCSTR) R[a] = of_str(str(std::string_view(exc_text(static_cast<BaseException*>(R[opB(ins)].p))))); break;
+        VM_CASE(F2I) { const Word v_ = wI(to_int(R[opB(ins)].f)); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(PARSEI) { const Word v_ = wI(parse_int(as_str(R[opB(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(PARSEF) R[a] = wf(parse_float(as_str(R[opB(ins)]))); break;
+        VM_CASE(ABSI) { const Word v_ = wI(abs_int(iv(R[opB(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        VM_CASE(ABSF) R[a] = wf(std::fabs(R[opB(ins)].f)); break;
+        VM_CASE(BOX) {
             const std::uint32_t t = *ip++;
             R[a] = box_as(R[opB(ins)], im, t, opC(ins) != 0);
             break;
         }
-        case ANYIS: L_ANYIS: {
+        VM_CASE(ANYIS) {
             const std::uint32_t what = *ip++;
             R[a] = wi(any_isinstance(R[opB(ins)], im, (opC(ins) & 1) != 0, what) ? 1 : 0);
             break;
         }
-        case DYN: L_DYN:
-        case QDYN: L_QDYN: {
+        VM_CASE(DYN)
+        VM_CASE(QDYN) {
             std::uint32_t w = *ip++;
             QSlot* q = nullptr;
             if ((ins & 0xff) == QDYN) {
@@ -7151,7 +7219,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = v_;
             break;
         }
-        case DYN2: L_DYN2: {
+        VM_CASE(DYN2) {
             const std::uint32_t w = *ip++;
             const auto op = static_cast<DOp>(w & 0xff);
             Word x[2] = {R[opB(ins)], R[opC(ins)]};
@@ -7166,14 +7234,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = v_;
             break;
         }
-        case DYNTO: L_DYNTO: {
+        VM_CASE(DYNTO) {
             const std::uint32_t t = *ip++;
             const Word v_ = dyn_convert(R[opB(ins)], im, t, nullptr);
             VM_RAISED();
             R[a] = v_;
             break;
         }
-        case UNBOX: L_UNBOX: {
+        VM_CASE(UNBOX) {
             const std::uint32_t what = *ip++;
             const std::uint32_t where = *ip++;
             Word out;
@@ -7184,13 +7252,13 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = out;
             break;
         }
-        case ISINST: L_ISINST: {
+        VM_CASE(ISINST) {
             const ClassRef& c = im->classrefs[*ip++];
             Object* o = R[opB(ins)].p;
             R[a] = wi(o != nullptr && is_instance(o, c.desc));
             break;
         }
-        case ECHO: L_ECHO: {
+        VM_CASE(ECHO) {
             const std::uint32_t t = *ip++;
             const TypeDesc& d = im->types[t];
             if (d.tag == T_NONE || ((d.tag == T_OPT || d.tag == T_CLASS || d.tag == T_ANY) && R[a].u == 0))
@@ -7200,7 +7268,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             keep_shown(R[a], im, t);
             break;
         }
-        case CHECK: L_CHECK:
+        VM_CASE(CHECK)
             if (R[a].i == 0) {
                 AssertionError* e = make<AssertionError>();
                 if (opC(ins) != 0) {
@@ -7211,7 +7279,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 return {false, {}};
             }
             break;
-        case HALT: L_HALT: return {true, {}};
+        VM_CASE(HALT) return {true, {}};
         default: L_bad: vm_fatal("the register VM met an unknown opcode");
         }
     }
@@ -7583,6 +7651,7 @@ int run(Image* image, bool program)
             close_dropped_now();
         }
     }
+    snakehead::detail::run_cleanups(false);
     for (Word* w = regs; w < regs_used; w++)
         w->u = 0;
     regs_used = regs;
