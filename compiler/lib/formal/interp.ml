@@ -2266,7 +2266,16 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     xp F.PHash [ F.Field (List.hd (vs ()), enum_index env e, field) ]
   | AnyBox, [ a ] -> expr env ctx pre a
   | AnyIs TInt, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in F.Or (type_test env TInt v, type_test env TBool v)
+  (* a NamedTuple held as an object is a tuple: here an object of its class, read as the tuple of its fields *)
+  | AnyIs ((TTuple _ | TTupleOf _) as t), [ a ] ->
+    let v = spill ctx pre (expr env ctx pre a) in
+    List.fold_left (fun test c -> F.Or (test, class_test env c v)) (type_test env t v) (List.filter is_namedtuple env.classes)
   | AnyIs t, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in type_test env t v
+  | AnyGet (TTuple _ | TTupleOf _), [ a ] when List.exists is_namedtuple env.classes ->
+    let v = spill ctx pre (expr env ctx pre a) in
+    List.fold_left (fun rest c ->
+        let items = List.map (fun (f : field) -> F.Field (v, cls_index env c, field_index c f)) (layout c) in
+        F.IfExp (class_test env c v, F.X (F.XTuple, items), rest)) v (List.filter is_namedtuple env.classes)
   | AnyGet _, [ a ] -> expr env ctx pre a
   | IterOp "reversed", [ a ] -> (
     match a.ty with
