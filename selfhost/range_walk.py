@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from folding import Folding, Ints
+from hidden import holds_operand, is_hidden
 from hir import (
     Arith,
     Assign,
@@ -318,11 +319,6 @@ class Frame:
         self.vars = vars
 
 
-def holds_operand(name: str) -> bool:
-    """A temporary an assignment expression made: of an operand read before it, or of the value it binds (Names)."""
-    return name.startswith("$held") or name.startswith("$bound_value") or name.startswith("$walrus")
-
-
 class Value:
     """An expression's or a statement's."""
 
@@ -512,7 +508,7 @@ class Walk:
                 return self.by_type(x)
             case Comp(body, out):
                 self.block(facts, body)
-                if is_int(x.ty) and out.name.startswith("$") and not holds_operand(out.name):
+                if is_int(x.ty) and is_hidden(out.name) and not holds_operand(out.name):
                     # what a comprehension's loops out; an assignment expression's is by its type
                     result = Expr(Local(out), out.ty, x.line, x.col)
                     self.results.append(result)

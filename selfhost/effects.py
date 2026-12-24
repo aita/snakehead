@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from callgraph import Graph, NFunc, NMeth, Node, NSet, NVirtual, Readers, Worklist, dispatch, func_key, meth_key, on_cycle
 from folding import Folding, Ints, masked_shift
+from hidden import is_made
 from hir import (
     Arith,
     Assign,
@@ -550,7 +551,7 @@ class Effects:
         return self.library.get(module, False)
 
     def counts_func(self, f: Func) -> bool:
-        if f.host or (f.name.startswith("$") and not f.name.startswith("$ov") and f.index not in self.inits):
+        if f.host or (is_made(f.name) and f.index not in self.inits):
             return False
         return not self.is_library(f.module) or func_key(f) in self.recursive
 
