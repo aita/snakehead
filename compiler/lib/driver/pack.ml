@@ -152,6 +152,8 @@ let appimage ~runtime_dir ~notices ~(project : Semantic.Project.t) ~dir ~program
   if Filename.check_suffix exe ".exe" && Sys.file_exists map then copy map (bin (program ^ ".snkmap"));
   List.iter (fun l -> copy ~mode:0o755 l (bin (Filename.basename l))) libraries;
   Unix.symlink ("usr/bin/" ^ program) (p "AppRun");
+  (* (where the program looks when it is in a bin/: runtime/src/place.cpp) *)
+  if app.data <> [] then Build.lay_data ~project (p ("usr/share/" ^ program));
   let id = match app.identifier with Some i -> i | None -> file_name program in
   let icon = icon_of app in
   Option.iter (fun (png, w) ->
@@ -257,6 +259,7 @@ let app ~notices ~(project : Semantic.Project.t) ~dir ~program ~libraries exe =
             @ (match minimum_macos data with Some v -> [ ("LSMinimumSystemVersion", Text v) ] | None -> [])
             @ [ ("NSHighResolutionCapable", Bool true) ]));
   write (p "PkgInfo") "APPL????";
+  Build.lay_data ~project (p "Resources");
   write (p "Resources/THIRD-PARTY-NOTICES.txt") notices;
   write (Filename.concat dir "THIRD-PARTY-NOTICES.txt") notices;
   (* ad hoc, with no certificate: what an arm64 Mac needs to start it. What is inside, then the whole *)

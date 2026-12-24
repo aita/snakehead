@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 A design note for Snakehead 0.3. **Built**: the four kinds, on Linux and Windows; for macOS written, not run.
-Packing (section 7) is built too, `.app` tested in its structure only; data files are decided, not built. Two choices, one beside the other:
+Packing and data files (section 7) are built too, `.app` tested in its structure only. Two choices, one beside the other:
 **what is inside** (`--kind`, sections 1 to 6) and **how it is packed** (`--pack`: a plain file, `.AppImage`, `.app`; section 7).
 
 ## 1. The option
@@ -98,21 +98,20 @@ only for the system their executable is for (read from its header); anything els
 
 ```python
 application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
-            icon="icon.png", terminal=False, data=["images", "levels/first.txt"])   # (data: not yet)
+            icon="icon.png", terminal=False, data=["images", "levels/first.txt"])
 ```
 
 Name, version and identifier are asked for by `app`; `appimage` asks for none. The icon is one PNG of 512 or 1024 pixels, which an
 `.icns` file and an AppDir take as it is.
 
-**Data files.** Today nothing: Snakehead has neither `__file__` nor `importlib.resources`, and the build copies only ffi's
-libraries, beside the executable. Proposed: `data` is copied with its paths from the project's directory, and `__file__` is
+**Data files.** `data` is copied with its paths from the project's directory, and `__file__` is
 where the module's source would be beside it, so `Path(__file__).parent / "images"` means the same under CPython and in every form:
 
 | | the data's directory |
 |---|---|
 | file (`native`, `bundle`), `bytecode` | beside the executable, or the `.shbc` |
 | appimage, app | `usr/share/NAME/`; `Contents/Resources/` |
-| wasm | Emscripten's file system (`--preload-file`) |
+| wasm | beside the `.js` (node); none in a browser yet |
 
 **What `__file__` gives**, by one rule for every kind:
 
@@ -123,7 +122,6 @@ where the module's source would be beside it, so `Path(__file__).parent / "image
   names the place beside itself, and opening a file there is a FileNotFoundError.
 
 The current directory plays no part: it is `/` for an `.app`. `importlib.resources.files()` can follow over the same directory.
-`__file__` needs claude/03-files-os (`pathlib`, `os.path`), and is a step of its own.
 
 ### .AppImage
 
@@ -162,7 +160,7 @@ editor of the executable's resource section. Proposed for later, not built.
 
 ## 8. Order
 
-The kinds, then `__file__` and `data` (after claude/03-files-os), then `.AppImage`, which runs here, then `.app`.
+The kinds, `.AppImage`, which runs here, `.app`, then `__file__` and `data`: all built.
 
 Decided: the words `kind` and `pack`, with lists; the slot, not a trailer; shvm on Windows; an error first for a bundle with a host
 (D3); data files by `__file__`; `mksquashfs` installed by the user; a terminal program as `.app` is an error.

@@ -2760,6 +2760,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc ("snakehead::threading::claim" | "snakehead::threading::claim_now") -> abc fc "LOADB" d 1 0
     | CFunc ("snakehead::threading::unclaim" | "snakehead::threading::unclaim_now") -> ()
     | CFunc "snakehead::sys_platform" -> native_call "sys:$platform"
+    | CFunc "snakehead::program_file" -> native_call "sys:$program_file"
     | CFunc "snakehead::request_collection" -> native_call "vm.collect"
     | CFunc "snakehead::bytes" -> native_call "bytes.new"
     | CFunc "snakehead::bytearray" -> native_call "bytearray.new"
@@ -3978,6 +3979,9 @@ let cur_file = ref ""
    show, as the C++ path's does not (SPEC.md 4.8): its path is one of the machine that compiles *)
 let shown_file (m : module_) =
   if Semantic.Stdmods.is_std_module m.mod_name then ""
+  else if !Syntax.Place.moved && not (Filename.is_relative m.file) then
+    (* (a program built to be moved has no path of this machine) *)
+    Syntax.Place.name ~pyname:(Option.value (Hashtbl.find_opt mod_pynames m.mod_name) ~default:m.mod_name) m.file
   else m.file
 let module_files : (string, string) Hashtbl.t = Hashtbl.create 8
 let file_of_module m = match Hashtbl.find_opt module_files m with Some f -> f | None -> !cur_file

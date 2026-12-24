@@ -45,6 +45,12 @@ def share(n: int) -> int:
 print(len(sys.argv), sys.argv[1:])
 print(share(len(sys.argv) - 4))
 """
+READS = """from pathlib import Path
+
+HERE = Path(__file__).parent
+print((HERE / "texts" / "one.txt").read_text(encoding="utf-8"), end="")
+print(HERE.as_posix().endswith("/usr/share/app"))
+"""
 PROJECT = """application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
             icon="icon.png", terminal=True)
 """
@@ -142,6 +148,17 @@ class Test:
         b = self.build(there / "app.py", "--kind=bundle", "--pack=file,appimage")
         self.check("two packings", b.stdout.splitlines(), [f"build/bundle-linux-{cpu}/app", made[1]])
 
+        # its data, found by __file__ inside the .AppImage
+        data = self.project("data", {"app.py": READS, "snakehead.build": 'application(name="Reads", data=["texts"])\n'})
+        (data / "texts").mkdir()
+        (data / "texts" / "one.txt").write_text("one\n", encoding="utf-8")
+        b = self.build(data / "app.py", "--kind=native,bundle", "--pack=appimage")
+        shutil.move(data / "build" / "pack", self.tmp / "data packed")
+        shutil.rmtree(data)
+        for kind in ("native", "bundle"):
+            r = self.run([str(self.tmp / "data packed" / kind / f"Reads-{cpu}.AppImage"), "--appimage-extract-and-run"], self.tmp)
+            self.check(f"{kind}: its data", (b.returncode, r.returncode, r.stdout), (0, 0, "one\nTrue\n"))
+
         ffi = self.project("ffi", FFI)
         subprocess.run(["clang", "-shared", "-fPIC", "twice.c", "-o", "libtwice.so"], cwd=ffi, check=True)
         b = self.build(ffi / "calls.py", "--pack=appimage")
@@ -163,7 +180,10 @@ class Test:
         data = self.shvm.read_bytes()
         (version,) = struct.unpack_from("<I", data, data.find(b"SHVM-SLOT-") + 20)
         there = self.project("mac", {"vm.c": MACHO % version, "libSystem.tbd": SYSTEM_LIBRARY, "app.py": APP,
-                                     "snakehead.build": PROJECT.replace("terminal=True", "terminal=False").replace("Star Chart", "Star & Chart")})
+                                     "snakehead.build": PROJECT.replace("terminal=True", "terminal=False").replace("Star Chart", "Star & Chart")
+                                     .replace("icon=", 'data=["notes"], icon=')})
+        (there / "notes").mkdir()
+        (there / "notes" / "read.txt").write_text("read\n", encoding="utf-8")
         (there / "icon.png").write_bytes(png(1024))
         subprocess.run(["clang", "--target=arm64-apple-macos11", "-c", "vm.c", "-o", "vm.o"], cwd=there, check=True)
         subprocess.run([linker, "-arch", "arm64", "-platform_version", "macos", "11.0", "11.0", "-adhoc_codesign", "vm.o", "libSystem.tbd", "-o", "vm"],
@@ -178,7 +198,7 @@ class Test:
             self.check(".app: the note that it is not signed", f"note: {made} is not signed" in b.stderr, True)
         inside = there / made / "Contents"
         self.check(".app: its files", sorted(p.relative_to(inside).as_posix() for p in inside.rglob("*") if p.is_file()),
-                   ["Info.plist", "MacOS/app", "PkgInfo", "Resources/THIRD-PARTY-NOTICES.txt", "Resources/icon.icns"])
+                   ["Info.plist", "MacOS/app", "PkgInfo", "Resources/THIRD-PARTY-NOTICES.txt", "Resources/icon.icns", "Resources/notes/read.txt"])
         self.check(".app: Info.plist", plistlib.loads((inside / "Info.plist").read_bytes()), {
             "CFBundleDevelopmentRegion": "en", "CFBundleExecutable": "app", "CFBundleIdentifier": "org.example.starchart",
             "CFBundleInfoDictionaryVersion": "6.0", "CFBundleName": "Star & Chart", "CFBundleDisplayName": "Star & Chart",

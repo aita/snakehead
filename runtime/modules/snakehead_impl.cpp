@@ -62,7 +62,11 @@ module;
 #endif
 #if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
 #include <fcntl.h>   // set_stand_alone (interrupt.cpp)
+#include <sys/stat.h>   // place.cpp
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>   // place.cpp
+#endif
 #endif
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
@@ -143,6 +147,7 @@ extern "C++" {
 #include "../src/jobs.cpp"
 #include "../src/modules.cpp"
 #include "../src/notices.cpp"
+#include "../src/place.cpp"
 #include "../src/re.cpp"
 #include "../src/reflect.cpp"
 #include "../src/report.cpp"

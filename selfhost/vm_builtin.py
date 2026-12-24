@@ -216,6 +216,7 @@ NATIVES = {
     "snakehead::write_output": "sys:$write_output",
     "snakehead::flush_output": "sys:$flush_output",
     "snakehead::sys_platform": "sys:$platform",
+    "snakehead::program_file": "sys:$program_file",
     "snakehead::request_collection": "vm.collect",
     "snakehead::exception_add_note": "exc.add_note",
     "snakehead::int_from_bytes": "int.from_bytes",

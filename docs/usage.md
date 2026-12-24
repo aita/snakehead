@@ -180,8 +180,19 @@ xcrun notarytool submit chart.zip --keychain-profile PROFILE --wait
 xcrun stapler staple "Star Chart.app"
 ```
 
-A program has no way yet to find data files packed with it: that comes with `__file__`
-([design/build-kinds.md](design/build-kinds.md), section 7).
+**Data files.** `application(data=["images", "levels/first.txt"])` names files and directories, from the project file's
+directory. The program finds them as under CPython, `Path(__file__).parent / "images"`, by what `__file__` is:
+
+- `snakehead run` and a dev build of `native` or `wasm`: the source's own path, absolute, as CPython gives it. Nothing is
+  copied, and such a build is not one to move.
+- A build to be moved (`--release`, `bytecode`, `bundle`, and what is packed): the place where the source would be beside the data,
+  which the build lays beside the executable (or the `.shbc`, or the `.js`), in an `.AppImage`'s `usr/share/<program>` or in an `.app`'s
+  `Contents/Resources`. The program finds it from its own file, wherever that was moved. Ship the data with it: without
+  it, opening a file is a FileNotFoundError that names the place. An executable in a `bin/` looks in `../share/<program>` first, where
+  there is one, as an installed program does.
+- The path on the build machine is not in what is built to be moved, but for a `native` build's debug information: `--no-debug` leaves
+  that out.
+- `wasm` in a browser: `__file__` is in the root of Emscripten's own file system, and the build puts no data there.
 
 ### Build profiles
 

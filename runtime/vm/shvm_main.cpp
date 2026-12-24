@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #if defined(_WIN32)
@@ -17,6 +18,8 @@
 #include <windows.h>
 #include <fcntl.h>
 #include <io.h>
+#else
+#include <unistd.h>
 #endif
 
 #include "vm.hpp"
@@ -94,6 +97,39 @@ int main(int argc, char** argv)
 }
 
 namespace {
+// The directory of the image's file, absolute, with a separator at its end: its program's files are there
+std::string directory_of(std::string_view name)
+{
+#if defined(_WIN32)
+    const std::size_t slash = name.find_last_of("\\/");
+#else
+    const std::size_t slash = name.find_last_of('/');
+#endif
+    std::string dir(name.substr(0, slash == std::string_view::npos ? 0 : slash + 1));
+#if defined(_WIN32)
+    const std::string given = dir.empty() ? "." : dir;
+    wchar_t wide[4096];
+    wchar_t full[4096];
+    if (MultiByteToWideChar(CP_UTF8, 0, given.c_str(), -1, wide, 4096) == 0)
+        return dir;
+    const DWORD n = GetFullPathNameW(wide, 4096, full, nullptr);
+    char out[3 * 4096];
+    if (n == 0 || n >= 4096 || WideCharToMultiByte(CP_UTF8, 0, full, -1, out, sizeof out, nullptr, nullptr) == 0)
+        return dir;
+    dir = out;
+    if (!dir.ends_with('\\') && !dir.ends_with('/'))
+        dir += '\\';
+    return dir;
+#else
+    if (dir.starts_with('/'))
+        return dir;
+    while (dir.starts_with("./"))
+        dir.erase(0, 2);
+    char here[4096];
+    return getcwd(here, sizeof here) != nullptr ? std::string(here) + "/" + dir : dir;
+#endif
+}
+
 // The image run, or why it is refused, after WHO
 void run_image(const char* who, const std::vector<std::uint32_t>& words, std::size_t size)
 {
@@ -158,5 +194,6 @@ void body()
     buf.resize((bytes.size() + 3) / 4);
     std::memcpy(buf.data(), bytes.data(), bytes.size());
     snakehead::sys::argv = snakehead::sys::argv.slice(snakehead::Int(1), snakehead::Int(argc));
+    snakehead::set_program_place(directory_of(snakehead::sys::argv[snakehead::Int(0)].view()).c_str());
     run_image("shvm", buf, bytes.size());
 }

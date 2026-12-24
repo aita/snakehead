@@ -178,9 +178,12 @@ type application = {
   version : string option;
   icon : string option;  (** a PNG file of 512 or 1024 pixels a side *)
   terminal : bool;  (** it is used in a terminal *)
+  data : string list;
+      (** files and directories laid beside a program that is built to be moved, named from the
+          project file's directory, with / between their parts: where __file__ finds them *)
 }
 
-let no_application = { name = None; identifier = None; version = None; icon = None; terminal = false }
+let no_application = { name = None; identifier = None; version = None; icon = None; terminal = false; data = [] }
 
 (* Letters, digits, - and . between: what every system takes as an identifier *)
 let is_identifier s =
@@ -348,6 +351,15 @@ let read path : t =
               { a with identifier = i }
             | "version" -> { a with version = text k v }
             | "icon" -> { a with icon = Some (resolve dir (str loc k v)) }
+            | "data" ->
+              { a with data = List.map (fun d ->
+                    let d = String.map (fun c -> if c = '\\' then '/' else c) d in
+                    let parts = List.filter (fun p -> p <> "" && p <> ".") (String.split_on_char '/' d) in
+                    if parts = [] || List.mem ".." parts || not (Filename.is_relative d) || String.contains d ':' then
+                      error loc "data= takes files and directories inside the project file's directory, not %S" d;
+                    let d = String.concat "/" parts in
+                    if not (Sys.file_exists (Filename.concat dir d)) then error loc "data= names %s, which does not exist" d;
+                    d) (strs loc k v) }
             | "terminal" -> { a with terminal = bool_ loc k v }
             | _ -> error loc "unknown application argument %s" k) no_application kws) }
       | "sources" ->

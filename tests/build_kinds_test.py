@@ -65,6 +65,23 @@ exports:
 ...
 """
 
+DATA_APP = """from pathlib import Path
+
+from deep.loads import two
+
+ROOT = Path(__file__).parent.parent
+print((ROOT / "images" / "one.txt").read_text(encoding="utf-8"), (ROOT / "level.txt").read_text(encoding="utf-8"), two(), end="")
+print(__file__)
+"""
+DATA_MODULE = """import os.path
+
+
+def two() -> str:
+    here = os.path.dirname(__file__)
+    with open(os.path.join(here, "..", "..", "images", "more", "two \xe9.txt"), encoding="utf-8") as f:
+        return f.read()
+"""
+
 THREADS = "import threading\n\n\ndef work() -> None:\n    print(1)\n\n\nt = threading.Thread(target=work)\nt.start()\nt.join()\n"
 
 
@@ -265,6 +282,58 @@ class Test:
         else:
             print("ok   a bundle for macOS (its structure; not run)", flush=True)
 
+    def data(self, tmp: Path) -> None:
+        """application(data=...) and __file__: every kind built to be moved finds its files beside itself, in another
+        directory and with the sources gone, and has no path of this machine in it; `run` and a dev build use the sources'"""
+        there = tmp / "sources"
+        files = {"src/app.py": DATA_APP, "src/deep/__init__.py": "", "src/deep/loads.py": DATA_MODULE, "images/one.txt": "one\n",
+                 "images/more/two \xe9.txt": "two\n", "level.txt": "level\n",
+                 "snakehead.build": 'application(name="Pictures", data=["images", "level.txt"])\n'}
+        for name, text in files.items():
+            (there / name).parent.mkdir(parents=True, exist_ok=True)
+            (there / name).write_text(text, encoding="utf-8")
+        app = there / "src" / "app.py"
+        py = run([sys.executable, str(app)], cwd=tmp, env=self.env)
+        for what, cmd in (("run", ["run"]), *((f"run --kind={k}", ["run", f"--kind={k}"]) for k in self.kinds if k != "wasm")):
+            r = run([str(self.snakehead), *cmd, str(app), "-o", str(tmp / "data")], cwd=tmp, env=self.env)
+            if (r.returncode, r.stdout) != (0, py.stdout):
+                self.fail(f"__file__, {what}: exit status {r.returncode}, {r.stdout!r}, CPython {py.stdout!r}\n{r.stderr[-500:]}")
+            else:
+                print(f"ok   __file__, {what}", flush=True)
+        moved = tmp / "moved \xe9"
+        built = {}
+        for kind in self.kinds:
+            options = [f"--kind={kind}"] + (["--release", "--no-debug"] if kind in ("native", "wasm") else [])
+            b = run([str(self.snakehead), "build", str(app), "-o", str(tmp / "data"), *options], cwd=tmp, env=self.env)
+            if b.returncode != 0:
+                self.fail(f"a program with data as {kind}: {b.stderr[-1000:]}")
+                continue
+            path = Path(b.stdout.strip())
+            shutil.copytree(path.parent, moved / kind)
+            built[kind] = moved / kind / path.name
+        hidden = there.rename(tmp / "hidden")
+        for kind, path in built.items():
+            cmd = {"bytecode": [str(self.shvm), str(path)], "wasm": ["node", str(path)]}.get(kind, [str(path)])
+            r = run(cmd, cwd=Path(tmp.anchor), env=self.env)
+            want = py.stdout.replace(str(app), str(path.parent / "src" / "app.py"))
+            here = [p.name for p in path.parent.glob(path.stem + ".*") if p.suffix in (path.suffix, ".wasm") and str(there).encode() in p.read_bytes()]
+            shutil.rmtree(path.parent / "images")
+            gone = run(cmd, cwd=Path(tmp.anchor), env=self.env)
+            if (r.returncode, r.stdout) != (0, want):
+                self.fail(f"a program with data, moved, as {kind}: exit status {r.returncode}, {r.stdout!r}, not {want!r}\n{r.stderr[-1000:]}")
+            elif here:
+                self.fail(f"a program with data as {kind}: the sources' path is in {here}")
+            elif gone.returncode != 1 or not last_line(gone.stderr).startswith("FileNotFoundError: "):
+                self.fail(f"a program without its data as {kind}: exit status {gone.returncode}, {gone.stderr[-500:]!r}")
+            else:
+                print(f"ok   a program with data, moved, as {kind}", flush=True)
+        hidden.rename(there)
+        for text in ('["../x"]', '["/etc"]', '["none.txt"]', '["."]'):
+            (there / "snakehead.build").write_text(f"application(data={text})\n", encoding="utf-8")
+            b = self.build(app, tmp / "data")
+            if b.returncode == 0 or "data= " not in b.stderr:
+                self.fail(f"data={text}: exit status {b.returncode}, {b.stderr!r}")
+
     def project_file(self, tmp: Path) -> None:
         """build(kind=...), which --kind replaces, and `run` of one kind"""
         src = tmp / "project" / "app.py"
@@ -323,6 +392,7 @@ def main() -> int:
         with ThreadPoolExecutor(2) as pool:
             for f in [pool.submit(t.program, src, a, odd / "build" / src.stem) for src, a in programs]:
                 f.result()
+        t.data(tmp)
         if "wasm" in kinds:
             t.wasm(tmp)
         if on_vm:

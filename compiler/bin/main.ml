@@ -599,26 +599,35 @@ let () =
         failwith ("run takes one kind, not " ^ String.concat "," kinds ^ ": choose one with --kind");
       let packs = if cmd = "run" then [ "file" ] else Kinds.packs_of_options ~pack:o.pack ~kinds project in
       let modules = Option.value o.modules ~default:project.modules in
+      (* a program built to be moved finds its files beside itself; one run here, or a dev build, by
+         the source's path (Syntax.Place) *)
+      let release = Option.value o.release ~default:project.release in
+      let place kind =
+        Syntax.Place.moved := cmd = "build" && (Kinds.on_vm kind || release || packs <> [ "file" ]) in
+      let laid out = if !Syntax.Place.moved then Driver.Build.lay_data ~project (Filename.dirname out); out in
       let compiled kind =
+        place kind;
         (* (an .AppImage is for systems whose C++ library is another, or missing) *)
         let static_cxx = project.static_cxx || (kind = "native" && List.mem "appimage" packs) in
         let t = toolchain ~release:project.release ~static_cxx (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
-        let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
+        let exe = laid (Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file) in
         (exe, fun () -> match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args
           | _ -> Driver.Toolchain.run ~program:true exe o.args) in
       if o.shvm <> None && not (List.mem "bundle" kinds) then
         failwith ("--shvm is the VM a bundle is made of: --kind=" ^ String.concat "," kinds ^ " makes none");
       (* the image first, which is checked before any kind writes a file *)
-      let image = Option.map (fun kind -> Kinds.image ~kind ~project file) (List.find_opt Kinds.on_vm kinds) in
+      let image = Option.map (fun kind -> place kind; Kinds.image ~kind ~project file) (List.find_opt Kinds.on_vm kinds) in
       let built = List.map (fun kind ->
           match kind with
           | "bytecode" ->
-            let out = Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir file (Option.get image) in
+            place kind;
+            let out = laid (Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir file (Option.get image)) in
             (out, fun () -> Driver.Toolchain.run ~program:true (Vm_cmd.shvm ?runtime:o.runtime ~project ()) (out :: o.args))
           | "bundle" ->
             let shvm = Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~project () in
-            let out = Kinds.write_bundle ?runtime:o.runtime ~project ~build_dir ~shvm file (Option.get image) in
+            place kind;
+            let out = laid (Kinds.write_bundle ?runtime:o.runtime ~project ~build_dir ~shvm file (Option.get image)) in
             (out, fun () -> Driver.Toolchain.run ~program:true out o.args)
           | _ -> compiled kind) kinds in
       if cmd = "build" then
