@@ -894,6 +894,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
       let again () = !Implicit.reused > 0 in
       match (try check (List.map (fun (u : unit_in) -> u.ast) units)
              with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
+      | () when !Implicit.settled_some -> Implicit.active := false; loop (n + 1) reuse
       | () ->
         Implicit.active := false;
         if again () then loop n false
@@ -905,15 +906,14 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
             loop (n + 1) reuse
           | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, Implicit.reword msg))
           | None -> ())
-      | exception Implicit.Restart ->
+      | exception (Implicit.Restart | Implicit.Settled) ->
         Implicit.active := false;
         if n > 500 then failwith "type inference did not settle";
         loop (n + 1) reuse
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
       | exception ((Class_consts.Load_again | Anys.Widened) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then loop n false else raise e in
-    (* (an instance used again would not tell what failed in it) *)
-    loop 0 (Implicit.reuse_enabled () && Hashtbl.length Types.mixed_mods = 0);
+    loop 0 (Implicit.reuse_enabled ());
     (* SNAKEHEAD_INFER_STATS=1: how many runs the records took, and the instances they reused *)
     if Sys.getenv_opt "SNAKEHEAD_INFER_STATS" <> None then
       prerr_endline (Printf.sprintf "inference: %d runs, %d instances, %d reused, %.3f s of CPU" !runs (List.length !Implicit.order)

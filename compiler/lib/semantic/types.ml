@@ -1189,7 +1189,7 @@ and settle loc (target : ty) (t : ty) =
       | Some (Implicit.PPartial (key, kind)) when not (Implicit.mentions_placeholder t) && t <> TNone ->
         let t = if kind = "none" then union_ty loc [ (loc, t); (loc, TNone) ] else t in
         Implicit.set_partial key (ty_name t);
-        raise Implicit.Restart
+        if mixed_now () then (Implicit.settled_some := true; raise Implicit.Settled) else raise Implicit.Restart
       | _ -> ())
     | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b | TJob a, TJob b) -> go a b
     | TDict (a, b), TDict (c, d) -> go a c; go b d

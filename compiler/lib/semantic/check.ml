@@ -8156,8 +8156,11 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
     let waits_for_none = function
       | Implicit.Pending k -> not (List.exists (fun (i : Implicit.inst) -> i.key = k) !Implicit.stack)   (* (it failed) *)
       | _ -> false in
-    try check_stmt_settled fs st with (Syntax.Diag.Error _ | Implicit.Pending _) as ex when (match ex with Implicit.Pending _ -> waits_for_none ex | _ -> true) ->
-      let l, msg = match ex with Syntax.Diag.Error (l, m) -> (l, m) | _ -> (st.sloc, Anys.cascade) in
+    try check_stmt_settled fs st with (Syntax.Diag.Error _ | Implicit.Pending _ | Implicit.Settled | Implicit.Unfilled _) as ex
+      when (match ex with Implicit.Pending _ -> waits_for_none ex | Implicit.Unfilled _ -> !Implicit.last_chance | _ -> true) ->
+      (match ex with Implicit.Unfilled (_, _, f) -> Syntax.Diag.file := f | _ -> ());
+      incr Implicit.impure;   (* (an instance used again would not tell what failed in it) *)
+      let l, msg = match ex with Syntax.Diag.Error (l, m) | Implicit.Unfilled (l, m, _) -> (l, m) | _ -> (st.sloc, Anys.cascade) in
       if !Anys.suspect <> None || Anys.ours !Syntax.Diag.file then Anys.fail !Syntax.Diag.file l msg
       else Anys.fail file st.sloc msg;
       Syntax.Diag.file := file;

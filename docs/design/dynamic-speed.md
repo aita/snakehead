@@ -266,4 +266,4 @@ it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython 
 
 Both are what section 5 is for: at the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats, every time.
 
-Checking it takes 19 s, 38 runs of the checker, which is too long: runs that find one error each are the cost.
+Checking it takes 10 s, 36 loads of the program, which is long: those that find one error each are the cost.

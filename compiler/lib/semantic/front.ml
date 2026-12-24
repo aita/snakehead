@@ -2477,11 +2477,11 @@ and load_program_once ~again ~project source : program =
               Hashtbl.replace checked v.pyname m) members ms
         | Some _ -> ()) st.order;
     let modules = List.map (fun (u : unit_) -> Hashtbl.find checked u.pyname) st.order in
-    if !Implicit.active then Implicit.run_postponed ();
+    if !Implicit.active then Implicit.run_postponed ~go_on:(Hashtbl.length Types.mixed_mods > 0);
     Check.recheck_attributes ();
     Check.recheck_closed_world ();
     Check.check_type_ids ();
-    Anys.finish_run ();
+    if not (!Implicit.active && !Implicit.settled_some) then Anys.finish_run ();
     modules in
   let units = List.map (fun (u : unit_) ->
       { Infer.py = u.pyname; cname = u.cname; display = u.display; path = u.path; ast = u.ast; reachable = reached u; root = u == root;

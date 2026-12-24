@@ -20,6 +20,10 @@ let active = ref false
 
 (* A run must start over: a record changed. *)
 exception Restart
+(* In a dynamic module (Anys): the statement settled a partial type; it is left out, and the run goes on to
+   settle others before it starts over *)
+exception Settled
+let settled_some = ref false
 
 (* A recursive call of an instance whose result is not known yet. *)
 exception Pending of string
@@ -34,24 +38,37 @@ exception Unfilled of A.loc * string * string
 let postponed : (unit -> unit) list ref = ref []
 let in_root = ref false
 
+(* With dynamic modules whose types are inferred, an error of one of them that no statement caught is noted
+   (Anys), and the run goes on *)
+let noting f =
+  try f () with
+  | Syntax.Diag.Error (l, m) when Hashtbl.length Anys.trees > 0 && Anys.ours !Syntax.Diag.file -> Anys.fail !Syntax.Diag.file l m
+  | Unfilled (l, m, file) when Hashtbl.length Anys.trees > 0 && Anys.ours file -> Anys.fail file l m
+
 (* A root checked, or put off. *)
 let root f =
   let was = !in_root in
   in_root := true;
-  Fun.protect ~finally:(fun () -> in_root := was) (fun () -> try f () with Unfilled _ -> postponed := f :: !postponed)
+  Fun.protect ~finally:(fun () -> in_root := was) (fun () -> noting (fun () -> try f () with Unfilled _ -> postponed := f :: !postponed))
 
-(* The roots put off, until none is left or none gets further: then the first one's error. *)
-let rec run_postponed () =
+(* The roots put off, until none is left or none gets further: then the first one's error, or with dynamic
+   modules ([go_on]) each one's, noted where it is met (Check.check_stmt_counted). *)
+let last_chance = ref false
+let rec run_postponed ~go_on =
   match List.rev !postponed with
   | [] -> ()
   | fs ->
     postponed := [];
     List.iter root fs;
-    if List.length !postponed < List.length fs then run_postponed ()
+    if List.length !postponed < List.length fs then run_postponed ~go_on
     else begin
       let first = List.hd fs in
       postponed := [];
-      first ()
+      if go_on then begin
+        last_chance := true;
+        Fun.protect ~finally:(fun () -> last_chance := false) (fun () -> List.iter noting fs)
+      end
+      else first ()
     end
 
 (* One instance of an implicit template: its function, its argument types (by parameter), its
@@ -254,6 +271,7 @@ let reset_run () =
 (* A run starts: what the run before recorded is what this one may reuse. *)
 let start_run ~reuse:r =
   reset_run ();
+  settled_some := false;
   Hashtbl.reset prev_entries; Hashtbl.iter (Hashtbl.replace prev_entries) entries; Hashtbl.reset entries;
   Hashtbl.reset prev_writes; Hashtbl.iter (Hashtbl.replace prev_writes) writes; Hashtbl.reset writes;
   diverged := false; reused := 0; frames := [];
