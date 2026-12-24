@@ -453,10 +453,20 @@ has it, whose locals they do not touch. What the C++ then does with a range is n
 `i <= mid` and `mid < len(xs)`): a list of sums of earlier lines, each divided and rounded down, that ends in a
 constant below 0. Theorem `proof_ok_sound`: where the facts and bounds it names hold, so does its goal, for ints of any size;
 `edge_sound` says it of a fact kept where paths meet, `bits_sound` of `a | b` and `a ^ b` of numbers of `n` bits.
-This is the arithmetic alone. Such a proof does not show that a fact holds at the place that uses it (one of the
-other branch does not, nor one found after the loop), nor that a term is the value `i` or `len(xs)` has there: that takes a
-walk of the function with the facts and values each place has, which is not there yet. **Nothing of
-the compiler is checked against it yet.**
+Such a proof does not show that a fact holds at the place that uses it (one of the other branch does not, nor
+one found after the loop), nor that a term is the value `i` or `len(xs)` has there. `theories/Relations.v` is the walk that
+does: it follows a function's int locals and the lengths of the objects its locals name, each as a term over values that
+never change, and the facts of the tests on the way. Two locals may name one object. Joins, loops (what holds at the head must
+hold again at the end of the body), `break`, `continue` and `try` are in it. Theorem `walk_sound`: whenever a run of the
+function comes to a claim (`i` is inside `xs`, a divisor is not 0, an int is between two bounds), the claim is true or the walk
+has named it as not proven. Any statement may raise in these runs, so that one cut short anywhere is a run too.
+What holds in a loop, and the proofs, are found by an oracle of which the theorem assumes nothing (`Oracle` in
+`compiler/lib/formal/relations_bridge.ml`, by the compiler's own prover): a wrong guess is a claim not proven. The bridge
+gives the walk each place where the compiler leaves a check out by relations between values, and reads nothing of the
+compiler's proofs. Not in it: fields, elements and what a call leaves as it was (every length may change in a call), so a claim that rests on
+those is reported as not proven; and programs with threads, which are reported as not checked. Taken as given: the
+bridge, and that a container has at most 2^48 items. **The bridge is not built in this tree yet**, which has no relations
+between values to check.
 
 Two rules of the lowering are proved as rules. **No output of the compiler is checked against them
 yet**: that it follows them is read from its code.
@@ -735,7 +745,8 @@ decorator's wrapper (27, a closure that captures a function value) and a class w
    side-effect levels and `@noalloc` (done, `Effects.v`), unset fields (done, `Unset.v`), integers given
    back early (done, `Owner.v`), the shadow stack's frames (the rule, `Frames.v`; left: the generated C++
    in its terms), the ranges of ints (done, `Bounds.v` and `Ranges.v`),
-   inequalities between values (the arithmetic: `Linear.v`; left: the walk).
+   inequalities between ints and lengths (`Linear.v`, `Relations.v`; left: fields, and what a
+   call leaves as it was).
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type

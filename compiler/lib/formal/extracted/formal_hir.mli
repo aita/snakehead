@@ -2307,3 +2307,190 @@ val bits_goals : int -> lterm -> lterm -> lterm list
 val bits_fact : int -> lterm -> lterm
 
 val proofs_ok : known -> lterm list -> proof list -> bool
+
+type rexp =
+| XConst of Big_int_Z.big_int
+| XVar of int
+| XLen of int
+| XAny of Big_int_Z.big_int option * Big_int_Z.big_int option
+| XOp of iop * rexp * rexp
+| XUn of uop * rexp
+| XFit of Big_int_Z.big_int * Big_int_Z.big_int * rexp
+
+type source =
+| FromLocal of int
+| FromNew of rexp
+| FromAny
+
+type claim =
+| ClLe of rexp * rexp
+| ClNonzero of rexp
+
+type rstm =
+| TSkip
+| TInt0 of int * rexp
+| TRef of int * source
+| TLen of int * rexp * rexp
+| THavoc
+| TClaim of int * claim
+| TSeq of rstm * rstm
+| TIf of rcnd * rstm * rstm
+| TLoop of rcnd * rstm
+| TTry of rstm * rstm * rstm * rstm
+| TExit of exit
+and rcnd =
+| DCmp of cmp * rexp * rexp
+| DAny
+| DNot of rcnd
+| DAnd of rcnd * rcnd
+| DOr of rcnd * rcnd
+| DDo of rstm * rcnd
+
+val maxlen : Big_int_Z.big_int
+
+type st = { sints : lterm option list; slens : lterm option list;
+            apart0 : (int * int) list; facts : lterm list; next : int }
+
+val got : lterm option list -> int -> lterm option
+
+val put1 : lterm option list -> int -> lterm option -> lterm option list
+
+val old : int -> lterm -> bool
+
+val old_opt : int -> lterm option -> bool
+
+val wf : st -> bool
+
+val are_apart : (int * int) list -> int -> int -> bool
+
+val top0 : st
+
+val with_ints : st -> lterm option list -> st
+
+val with_lens : st -> lterm option list -> st
+
+val learn : st -> lterm list -> st
+
+val fresh : st -> (lterm -> lterm list) -> st * lterm
+
+val lsub : lterm -> lterm -> lterm
+
+val lplus : lterm -> Big_int_Z.big_int -> lterm
+
+type oracle = { ask : (lterm list -> lterm option -> proof option);
+                bits_of : (lterm list -> lterm -> lterm -> int);
+                meet1 : (st -> st -> st * ((int * lterm) list * (int * lterm)
+                        list));
+                guess : (st -> rcnd -> rstm -> st * (int * lterm) list);
+                back0 : (st -> st -> (int * lterm) list);
+                weaken : (int -> st -> st -> st list -> st * (int * lterm)
+                         list) }
+
+val from_facts : lterm list -> known
+
+val proves : oracle -> st -> lterm -> bool
+
+val refuted : oracle -> st -> bool
+
+val nonneg1 : oracle -> st -> lterm -> bool
+
+val quotient_facts : lterm -> Big_int_Z.big_int -> lterm -> lterm list
+
+val const_of : lterm -> Big_int_Z.big_int option
+
+type plan =
+| PTerm of lterm
+| PDiv of Big_int_Z.big_int
+| PMod of Big_int_Z.big_int
+| PNew of (lterm -> lterm list)
+
+val mask_bits : Big_int_Z.big_int -> Big_int_Z.big_int option
+
+val small_count : Big_int_Z.big_int -> bool
+
+val bits_facts : oracle -> st -> lterm -> lterm -> lterm -> lterm list
+
+val plan_new : oracle -> st -> iop -> lterm -> lterm -> plan
+
+val plan_of : oracle -> st -> iop -> lterm -> lterm -> plan
+
+val carry_out : st -> lterm -> plan -> st * lterm
+
+val un_of : oracle -> st -> uop -> lterm -> st * lterm
+
+val bounded :
+  Big_int_Z.big_int option -> Big_int_Z.big_int option -> lterm -> lterm list
+
+val a_length : lterm -> lterm list
+
+val term_of : oracle -> st -> rexp -> st * lterm
+
+val sure : oracle -> st -> claim -> st * bool
+
+val assume : st -> lterm -> st option
+
+val both : st option -> lterm -> st option
+
+val when0 : oracle -> st -> cmp -> lterm -> lterm -> st option
+
+val sub_of : (int * lterm) list -> int -> lterm option
+
+val same_terms :
+  (int -> lterm option) -> lterm option list -> lterm option list -> bool
+
+val enter : oracle -> st -> st -> (int * lterm) list -> bool
+
+val join1 : oracle -> st -> st -> st
+
+val joins : oracle -> st list -> st option
+
+val unnamed : int -> (int * int) list -> (int * int) list
+
+val ref_to : oracle -> st -> int -> source -> st
+
+val others :
+  oracle -> st -> int -> lterm -> lterm -> int -> lterm option list ->
+  st * lterm option list
+
+val resized : oracle -> st -> int -> rexp -> rexp -> st
+
+type changes = { cints : int list; crefs : int list; clens : bool }
+
+val none_ : changes
+
+val and_ : changes -> changes -> changes
+
+val changed : rstm -> changes
+
+val cchanged : rcnd -> changes
+
+val mem0 : int -> int list -> bool
+
+val without0 : int list -> int -> lterm option list -> lterm option list
+
+val forget0 : st -> changes -> st
+
+type after_ = { normal : st option; breaks0 : st list; conts : st list;
+                failed : int list }
+
+type tested = { yes : st option; no : st option; cfailed : int list }
+
+val nowhere : after_
+
+val listed : st option -> st list
+
+val is_skip0 : rstm -> bool
+
+val from0 : st option -> (st -> after_ option) -> after_ option
+
+val cfrom : st option -> (st -> tested option) -> tested option
+
+val through : after_ -> after_ -> after_
+
+val walk0 : oracle -> int -> st -> rstm -> after_ option
+
+val unproven : oracle -> int -> rstm -> int list option
+
+(* kept : logical inductive *)
+(* with constructors : mkkept *)
+
