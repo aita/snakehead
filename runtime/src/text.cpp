@@ -391,8 +391,7 @@ int detail::write_whole(bool err, std::string_view text)
     if (_fileno(stream) < 0)
         return 0;
 #endif
-    if (!err)
-        output_lost.store(code, std::memory_order_relaxed);   // (the program's end says it, as CPython's)
+    output_lost.store(code, std::memory_order_relaxed);   // (the program's end says it, as CPython's)
     return code;
 #endif
 }
