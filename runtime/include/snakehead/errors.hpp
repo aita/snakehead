@@ -83,7 +83,7 @@ enum class FaultKind : std::uint8_t {
     UnicodeDecodeError,  // bytes.decode() of bytes the codec rejects
     UnicodeEncodeError,  // str.encode() of a character the codec cannot take
     LookupError,    // a codec named when the program runs that is unknown, or an unknown error handler
-    BufferError,    // the length of an array or a bytearray whose buffer is lent
+    BufferError,    // the length of a bytearray or an array changed while its buffer is lent
     Uncaught,       // a user exception that reached a host entry (fault_name: its type)
 };
 

@@ -198,6 +198,7 @@ let module_sets : (string, (string list, A.expr list) Hashtbl.t) Hashtbl.t = Has
    not support that yet. (A cycle declares its variables earlier, so the read is found to be the
    module's own by its name rather than by the name's absence from the scope.) *)
 let def_time_var_read loc n =
+  Def_defaults.turn_out_computed ();
   let field = !Decl.in_field_default in
   let where = if field then "a field's default" else "a default value" in
   let read_later =
@@ -863,6 +864,12 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
     let i = check_expr fs i in
     no_any i "indexing with it";
     Bytes_check.index loc v i
+  | TArray _, A.Slice (lo, hi, st) -> Array_check.slice loc v (array_bounds fs lo hi st)
+  | TArray t, _ ->
+    let i = check_expr fs i in
+    no_any i "indexing with it";
+    if i.ty <> TInt then error i.loc "array indices must be integers";
+    mk (Index (v, i)) t loc
   | TStr, A.Slice (lo, hi, None) ->
     let bound d = function
       | None -> mk (Int d) TInt loc
@@ -1334,7 +1341,7 @@ and check_cond fs (e : A.expr) : expr =
     | TInt when fixed_int_of x <> None ->
       (* a fixed-width value: x != 0, which compares a u64 over its whole range *)
       mk (Compare (A.NotEq, x, mk (Int 0L) TInt e.loc)) TBool e.loc
-    | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> mk (Truth x) TBool e.loc
+    | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TArray _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> mk (Truth x) TBool e.loc
     | TClass _ when Cdata_check.is_cdata x.ty -> Cdata_check.truth e.loc x
     | TUnion _ as t ->
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
@@ -1506,6 +1513,7 @@ and check_name fs loc n =
       | Some (GModule _) -> error loc "module %s can only be used as module.name" n
       | Some (GTyping "TYPE_CHECKING") -> mk (Bool false) TBool loc   (* typing.TYPE_CHECKING is False at run time *)
       | Some (GTyping ("InterpreterPoolExecutor" | "Future")) -> error loc "concurrent.futures.%s is not supported as a value (call InterpreterPoolExecutor; Future is a type)" n
+      | Some (GTyping "array") -> error loc "array.array is not supported as a value (call it: array(\"I\", xs))"
       | Some (GTyping _) -> error loc "%s is a typing name" n
       | Some (GAlias _) -> error loc "%s is a type alias: it can only be used in annotations" n
       | Some (GEnum en) -> mk (TypeRef (TEnum en)) (TType (TEnum en)) loc   (* its type object (step 2) *)
@@ -1886,6 +1894,7 @@ and check_attribute fs loc (base : A.expr) attr =
   | A.Call ({ desc = A.Name "super"; _ }, [], []) when builtin_name fs "super" -> super_call ~read:true fs loc attr [] []
   | A.Name m -> (
     match global_of fs m with
+    | Some (GModule MArray) when attr = "typecodes" -> mk (Str "bBuwhHiIlLqQfd") TStr loc
     | Some (GModule MSys) when attr = "argv" -> builtin_const SysArgv (TList TStr) loc (mk None_ TNone loc)
     | Some (GModule MSys) when attr = "maxsize" ->
       (* an int is 64 bits (SPEC.md 3.3), so the largest list index and int is 2**63 - 1, as
@@ -1930,6 +1939,7 @@ and field_access fs loc (b : expr) attr =
   let b = attribute_read (as_bound b) attr in
   match b.ty with
   | TClass _ when Cdata_check.is_cdata b.ty -> Cdata_check.attribute loc b attr
+  | TArray _ when Array_check.attribute loc b attr <> None -> Option.get (Array_check.attribute loc b attr)
   | TClass c when is_typeddict c ->
     error loc "a TypedDict's keys are read as d[\"%s\"] (it has no attribute %s)" attr attr
   | TClass c when subclass c Exceptions.base_exc && List.mem attr exception_attributes
@@ -2429,6 +2439,7 @@ and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
      | _ -> error loc "unsupported operand types %s and %s (a keys or items view combines with a view of the same elements, a set or a frozenset here)" (ty_name a.ty) (ty_name b.ty))
   | TFrozenSet x, TFrozenSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub || op = A.BitXor) ->
     mk (Arith (op, a, b)) a.ty loc
+  | (TArray _ | TInt), _ when Array_check.binop loc op a b <> None -> Option.get (Array_check.binop loc op a b)
   | (TBytes | TByteArray | TInt), _ when Bytes_check.binop loc op a b <> None -> Option.get (Bytes_check.binop loc op a b)
   | (TUnion _, _ | _, TUnion _)
     when List.for_all (fun t -> match t with TUnion us -> List.for_all (fun u -> u = TInt || u = TFloat || u = TBool) us | TInt | TFloat | TBool -> true | _ -> false) [ a.ty; b.ty ] ->
@@ -2578,6 +2589,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
      raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
    | TBytes | TByteArray ->
      raise (Flag_in (Bytes_check.contains loc ~negated:(op = A.NotIn) c' (as_bound (widen x))))
+   | TArray t -> raise (Flag_in (Array_check.contains loc ~negated:(op = A.NotIn) c' t (as_bound (widen x))))
    | _ -> ());
   (* (k, v) in d.items(): the entry of k looked up, its value compared *)
   (match c'.ty with
@@ -2686,7 +2698,7 @@ and identity_class (t : ty) =
 (* A container `is` compares by identity: one that can change, so that which object it is shows
    (CPython may give one object for two equal frozensets or tuples). One that may be None is a
    union's value, not one pointer *)
-and has_container_identity (t : ty) = match t with TList _ | TDict _ | TSet _ | TByteArray -> true | _ -> false
+and has_container_identity (t : ty) = match t with TList _ | TDict _ | TSet _ | TByteArray | TArray _ -> true | _ -> false
 
 (* a < b, a == b, a < b <= c...: values of one comparable type *)
 and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
@@ -2950,6 +2962,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
            && List.for_all (fun o -> o = A.Eq || o = A.NotEq) ops then xs
       else if List.for_all (fun (x : expr) -> x.ty = TStr) xs then xs   (* code-point order *)
       else if List.for_all (fun (x : expr) -> Bytes_check.is_byte_seq x.ty) xs then xs   (* byte order, bytes and bytearray alike *)
+      else if List.for_all (fun (x : expr) -> match x.ty with TArray _ -> equal_ty x.ty (List.hd xs).ty | _ -> false) xs then xs   (* arrays: item by item *)
       else if List.for_all (fun (x : expr) -> match x.ty with TFrozenSet _ -> equal_ty x.ty (List.hd xs).ty | _ -> false) xs then xs
         (* frozensets: == and != by their elements, < <= > >= as subsets *)
       else if dyn_boxable xs then raise Exit   (* 3 < "a" in dynamic code: a TypeError when it runs *)
@@ -3446,6 +3459,7 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
   | A.Name n when global_of fs n = Some (GTyping "cast") -> typing_cast fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "get_type_hints") -> get_type_hints fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "InterpreterPoolExecutor") -> executor_new fs loc args kws
+  | A.Name n when global_of fs n = Some (GTyping "array") -> array_new fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "Future") ->
     error loc "Future() is not supported: a Future comes from InterpreterPoolExecutor.submit()"
   | A.Name n when global_of fs n = Some (GTyping "narrow") -> snakehead_narrow fs loc args kws
@@ -3908,6 +3922,7 @@ and call_builtin_fn fs loc n args kws =
     match check_expr fs (List.hd (List.map display_as_list args)) with
     | { ty = TDictView _ | TDict _; _ } as v -> { (as_seq_keys v) with loc }   (* list(d.keys()), list(d): the one list it makes *)
     | { ty = TBytes | TByteArray; _ } as x -> Bytes_check.to_list loc x
+    | { ty = TArray _; _ } as x -> { (as_seq_keys x) with loc }
     | { ty = TIter _ | TGen _ | TStr | TTuple (_ :: _); _ } as x -> { (items_taken fs x) with loc }
     | x ->
     match as_seq x with
@@ -3919,7 +3934,7 @@ and call_builtin_fn fs loc n args kws =
     let to_tuple t (x : expr) =
       call_rt (runtime ~allocates:(Some "copies the items into a tuple") (CFunc "snakehead::to_tuple")) (TTupleOf t) loc [ x ] in
     let x = match x.ty with
-      | TDictView _ | TDict _ -> as_seq_keys x
+      | TDictView _ | TDict _ | TArray _ -> as_seq_keys x
       | TIter _ | TGen _ | TStr -> items_taken fs x
       | _ -> x in
     match x.ty with
@@ -4032,7 +4047,9 @@ and builtin_print fs loc args (kws : A.keyword list) =
       | Some (("sep" | "end") as a), _ ->
         if List.mem_assoc a !seps then error k.kloc "print() takes %s= once" a;
         seps := !seps @ [ (a, k.value) ]
-      | Some a, _ -> error k.kloc "print(%s=...) is not supported yet" a
+      | Some "flush", A.Constant (A.Bool false | A.None_) -> ()
+      | Some "flush", _ -> error k.kloc "print(flush=...) is supported only where the print() is a statement of its own"
+      | Some a, _ -> error k.kloc "print() has no parameter %s (CPython raises TypeError)" a
       | None, _ -> error k.kloc "** arguments are not supported") kws;
   let simple (x : expr) =
     match x.e with
@@ -4260,7 +4277,7 @@ and hold_iterable fs hold (it : A.expr) =
     | _ ->
       let x = check_expr fs e in
       match x.ty with
-      | TInt | TBool | TList _ | TDict _ | TTuple _ | TTupleOf _ | TStr | TBytes | TByteArray | TSet _ | TFrozenSet _ ->
+      | TInt | TBool | TList _ | TDict _ | TTuple _ | TTupleOf _ | TStr | TBytes | TByteArray | TArray _ | TSet _ | TFrozenSet _ ->
         let v, s = hold "iterable" e.loc x in
         ([ s ], a_name v.vname e.loc)
       | (TIter _ | TGen _) when plain x ->
@@ -4326,7 +4343,7 @@ and builtin_len fs loc args kws =
     mk (Int (Int64.of_int (List.length (canonical_members en)))) TInt loc
   | _ -> (
     match List.map (fun (x : expr) -> match x.ty with TDictView _ -> x | _ -> as_seq x) (simple_args fs loc "len" args kws 1) with
-    | [ ({ ty = TList _ | TStr | TBytes | TByteArray | TDict _ | TDictView _ | TSet _ | TFrozenSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
+    | [ ({ ty = TList _ | TStr | TBytes | TByteArray | TArray _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
     | [ ({ ty = TEnum en; _ } as x) ] when is_flag en ->
       (* a Flag value: its bits, as CPython counts them (an IntFlag's bits no member has too) *)
       call_rt (runtime ~allocates:nothing ~escape:ArgsPrinted (CFunc "enum_bit_count_")) TInt loc [ x ]
@@ -4416,7 +4433,7 @@ and builtin_id fs loc args kws =
   let x = as_bound x in
   (match x.ty with
    | TClass c when identity_class x.ty <> None && not (is_namedtuple c) -> ()
-   | TList _ | TDict _ | TSet _ | TByteArray -> ()
+   | TList _ | TDict _ | TSet _ | TByteArray | TArray _ -> ()
    | TOptional _ -> error loc "id() of a value that may be None is not supported yet: test `is not None` first"
    | t -> error loc "id() of %s is not supported yet: only of a value with an identity of its own, as `is` compares (an object, a list, a dict, a set, a bytearray)" (ty_name t));
   call_rt (runtime ~allocates:nothing ~level:Pure ~escape:ArgsPrinted (CFunc "snakehead::id_of")) TInt loc [ x ]
@@ -4664,7 +4681,7 @@ and truth_testable loc t =
   match t with
   | TClass _ | TOptional (TClass _) when Dunders.truth (match t with TOptional t -> t | t -> t) <> None ->
     error loc "filter() testing a %s by its __bool__ or __len__ is not supported yet: write a comprehension with an if" (ty_name t)
-  | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TOptional _ | TClass _ -> ()
+  | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TArray _ | TList _ | TDict _ | TSet _ | TOptional _ | TClass _ -> ()
   | t -> error loc "filter() testing a %s as true or false is not supported yet" (ty_name t)
 
 (* -- frozenset ------------------------------------------------------------------------- *)
@@ -4862,7 +4879,7 @@ and builtin_sum fs loc args (kws : A.keyword list) =
   | [] -> sum_of fs loc []
 
 and sum_of fs loc args =
-  match List.map (fun a -> as_seq (check_expr fs a)) args with
+  match List.map (fun a -> let x = check_expr fs a in match x.ty with TArray _ -> as_seq_keys x | _ -> as_seq x) args with
   | [ ({ ty = TList TInt; _ } as x) ] -> call_rt (runtime ~allocates:nothing (CFunc "snakehead::list_sum")) TInt loc [ x ]
   | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_rt (runtime ~allocates:nothing (CFunc "snakehead::list_sum")) TInt loc [ x; s ]
   | [ ({ ty = TList TFloat; _ } as x); ({ ty = TFloat; _ } as s) ] ->
@@ -5910,6 +5927,8 @@ and sys_exit fs loc args kws =
   call_rt (runtime ~allocates:(Some "allocates a SystemExit") ~level:Heap ~escape:(ArgsStored "stored in the exception's args")
              (CFunc name)) (TClass (Exceptions.find "SystemExit")) loc xs
 
+and array_new fs loc args kws = Array_check.construct (fun ?expected a -> check_expr fs ?expected a) loc (List.map (array_source fs) args) kws
+
 (* A call of module [m]'s function [attr] (random). *)
 and call_module_fn fs loc m attr args kws =
   match (Hashtbl.find fs.menv.globals m, attr) with
@@ -5918,6 +5937,7 @@ and call_module_fn fs loc m attr args kws =
     match simple_args fs loc attr args kws 1 with
     | [ ({ ty = TInt; _ } as x) ] -> call_builtin RandomSeed TNone loc [ x ]
     | _ -> error loc "random.seed() takes an int")
+  | GModule MArray, ("array" | "ArrayType") -> array_new fs loc args kws
   | GModule MSys, "exit" -> error loc "sys.exit() is supported as a statement only (it raises SystemExit)"
   (* the process's recursion limit (SPEC.md 4.3): Ordered, a call apart from the ones it bounds *)
   | GModule MSys, "getrecursionlimit" ->
@@ -6079,6 +6099,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
          if not (dyn_boxable xs) then raise typed_error;
          let names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
          dyn ("callmethod:" ^ attr ^ (if names = [] then "" else "/" ^ String.concat "," names)) TAny loc (b :: xs))
+  | TArray t -> Array_check.method_call (fun ?expected a -> check_expr fs ?expected a) loc b t attr (List.map (array_source fs) args) kws
   | (TDict _ | TSet _ | TStr | TList _) as t -> container_method_call fs loc b t attr args kws
   | TFrozenSet t -> frozenset_method fs loc b t attr args kws
   | TTupleOf t when attr = "index" || attr = "count" -> container_method_call fs loc (as_seq b) (TList t) attr args kws
@@ -7352,6 +7373,21 @@ and percent_format loc (fmt : string) (b : expr) : expr =
   formatted loc !pre parts
 
 (* A bound of a slice with a step: an int, or None when omitted (or written None). *)
+and array_bounds fs lo hi st =
+  [ slice_bound fs lo; slice_bound fs hi ]
+  @ match st with
+  | None -> []
+  | Some (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; [ x ]
+
+(* What array.array(), extend() and the like take: a tuple display, a range() or a generator as a
+   list of its items *)
+and array_source fs (e : A.expr) = match e.desc with
+  | A.Tuple xs -> { e with desc = A.List xs }
+  | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" ->
+    let v = A.mk (A.Name Hidden.elt) e.loc in
+    { e with desc = A.ListComp (v, [ { A.target = v; iter = e; ifs = [] } ]) }
+  | _ -> as_list_arg fs e
+
 and slice_bound fs (b : A.expr option) =
   match b with
   | None | Some { desc = A.Constant A.None_; _ } -> mk None_ TNone (match b with Some x -> x.loc | None -> A.no_loc)
@@ -8721,6 +8757,9 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name m; _ }, "exit"); _ }, args, kws); _ }
     when global_of fs m = Some (GModule MSys) ->
     one (Raise (Some (sys_exit fs loc args kws), None))
+  | A.Expr { desc = A.Call (({ desc = A.Name "print"; _ } as f), args, kws); loc = ploc }
+    when builtin_name fs "print" && List.exists (fun (k : A.keyword) -> k.arg = Some "flush") kws ->
+    flushed_print fs loc f ploc args kws
   | A.Expr e -> one (ExprStmt (check_expr fs e))
   | A.Assign ([ ({ desc = A.Attribute _ | A.Subscript _; _ } as target) ], value) when mentions (bound_by [ target; value ]) target && not (match value.desc with A.Name n -> n = Hidden.stored value.loc | _ -> false) ->
     (* `o.x = v` where a := of the statement binds a name the target reads: v first, on its own *)
@@ -9283,7 +9322,7 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
     (* o.x += v reads the class's x where o has none, and gives o one *)
     let t = check_expr_ fs target in
     (match b.desc, t.ty with
-     | A.Name _, (TList _ | TDict _ | TSet _ | TByteArray | TAny) ->
+     | A.Name _, (TList _ | TDict _ | TSet _ | TByteArray | TArray _ | TAny) ->
        error loc "an augmented assignment to %s, a %s of the class that an object is given one of too, is not supported yet: write o.%s = o.%s + ... for a new one" f (ty_name t.ty) f f
      | A.Name _, _ -> assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
      | _ -> error loc "an augmented assignment to %s, an attribute of the class too, is supported on a name yet: name the object first" f)
@@ -9373,7 +9412,8 @@ and cdata_aug_assign fs loc (target : A.expr) op (value : A.expr) =
   let held name (e : A.expr) =
     match e.desc with
     | A.Constant _ -> (e, [])
-    | A.Name _ when (match value.desc with A.Name _ | A.Constant _ -> true | _ -> false) -> (e, [])
+    | (A.Name _ | A.Subscript ({ desc = A.Name _; _ }, { desc = A.Name _ | A.Constant _; _ }))
+      when (match value.desc with A.Name _ | A.Constant _ -> true | _ -> false) -> (e, [])   (* (p[i].x += v: no cdata of p[i]) *)
     | _ -> let s = check_stmt fs (a_assign name e loc) in (a_name name e.loc, s) in
   let target, stmts = match target.desc with
     | A.Subscript (b, i) ->
@@ -9509,7 +9549,66 @@ and check_for fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) (ore
     stmts
   | None -> check_for_ fs loc target iter body
 
+(* print(..., flush=f): the print(), then its stream flushed where f is true *)
+and flushed_print fs loc f ploc args (kws : A.keyword list) =
+  let flush, others = List.partition (fun (k : A.keyword) -> k.arg = Some "flush") kws in
+  let value = match flush with
+    | [ k ] -> k.value
+    | k :: _ -> error k.kloc "print() takes flush= once"
+    | [] -> assert false in
+  let stderr = List.exists (fun (k : A.keyword) -> k.arg = Some "file" && (match k.value.desc with A.Attribute (_, "stderr") -> true | _ -> false)) others in
+  (* (each statement made in its place: their ids are their order) *)
+  let flushed () = mk_stmt (ExprStmt Builtin_facts.(call_rt (runtime ~allocates:nothing ~level:Heap (CFunc "snakehead::flush_output")) TNone loc [ mk (Bool stderr) TBool loc ])) loc in
+  let print () = mk_stmt (ExprStmt (check_expr fs (A.mk (A.Call (f, args, others)) ploc))) loc in
+  match value.desc with
+  | A.Constant (A.Bool false | A.None_) -> [ print () ]
+  | A.Constant (A.Bool true) -> let p = print () in [ p; flushed () ]
+  | _ ->
+    (* evaluated with the arguments: before them, which only shows where one of them runs code *)
+    if not (List.for_all a_runs_nothing (args @ List.filter_map (fun (k : A.keyword) -> if k.arg = Some "file" then None else Some k.value) others)) then
+      error value.loc "print(flush=...) of a value that is not True or False is not supported yet beside an argument that runs code: assign the arguments first";
+    let c = check_cond fs value in
+    let v = new_var (Hidden.part "flush" value.loc) TBool in
+    let c = if c.ty = TBool then c else mk (Truth c) TBool value.loc in
+    let held = mk_stmt (Assign (v, c)) loc in
+    let p = print () in
+    let f = flushed () in
+    [ held; p; mk_stmt (If (mk (Local v) TBool value.loc, [ f ], [])) loc ]
+
+(* for x in range(a, b, k) (or reversed(range(a, b, k)), [back]) where k is computed: the count of
+   the values first, then each from its place *)
+and computed_range fs loc (target : A.expr) rloc ~back a b k body =
+  List.iter (fun x -> ignore (int_arg fs x "range() takes ints")) [ a; b; k ];
+  let at desc = A.mk desc rloc in
+  let name part = at (A.Name (Hidden.part part rloc)) in
+  let int n = at (A.Constant (A.Int (string_of_int n))) in
+  let bin x op y = at (A.BinOp (x, op, y)) in
+  let stmt s = { A.s; sloc = loc } in
+  let set part x = stmt (A.Assign ([ name part ], x)) in
+  let start = name "range_start" and step = name "range_step" and i = name "range_at" and n = name "range_count" in
+  let positive = at (A.Compare (step, [ A.Gt ], [ int 0 ])) in
+  let count = bin (bin (bin (bin (name "range_stop") A.Sub start) A.Add step) A.Sub (at (A.IfExp (positive, int 1, bin (int 0) A.Sub (int 1))))) A.FloorDiv step in
+  let place = if back then bin (bin n A.Sub (int 1)) A.Sub i else i in
+  let zero = at (A.Call (at (A.Name (Hidden.builtin "ValueError")), [ at (A.Constant (A.Str "range() arg 3 must not be zero")) ], [])) in
+  check_block fs [
+    set "range_start" a; set "range_stop" b; set "range_step" k;
+    stmt (A.If (at (A.Compare (step, [ A.Eq ], [ int 0 ])), [ stmt (A.Raise (Some zero, None)) ], []));
+    set "range_count" count;
+    stmt (A.For (i, at (A.Call (at (A.Name "range"), [ n ], [])),
+                 { A.s = A.Assign ([ target ], bin start A.Add (bin place A.Mult step)); sloc = target.loc } :: body, [])) ]
+
 and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt list) =
+  (* whether range()'s step is known when compiling *)
+  let known_step k = let k = check_expr fs k in const_int k <> None || (Types.const_exact k && const_value k <> None) in
+  match iter.desc with
+  | A.Call ({ desc = A.Name "range"; _ }, [ a; b; k ], []) when builtin_name fs "range" && not (dynamic_now ()) && not (known_step k) ->
+    computed_range fs loc target iter.loc ~back:false a b k source_body
+  | A.Call ({ desc = A.Name "reversed"; _ }, [ { desc = A.Call ({ desc = A.Name "range"; _ }, [ a; b; k ], []); loc = rloc } ], [])
+    when builtin_name fs "reversed" && builtin_name fs "range" && not (dynamic_now ()) && not (known_step k) ->
+    computed_range fs loc target rloc ~back:true a b k source_body
+  | _ -> check_for_known fs loc target iter source_body
+
+and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt list) =
   (* range(a, f(b)) in dynamic code: a is found to be no int after f has run, so by the range object *)
   let rec later_runs = function
     | (a : A.expr) :: rest ->
@@ -9708,6 +9807,7 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
   | TDict (k, _) -> loop k (fun var b -> ForList (var, it, b))   (* a dict iterates its keys *)
   | TDictView (w, k, v) -> loop (dview_elt w k v) (fun var b -> ForList (var, it, b))   (* live: the dict's iterator *)
   | TBytes | TByteArray -> loop TInt (fun var b -> ForList (var, it, b))   (* each byte as an int *)
+  | TArray t -> loop t (fun var b -> ForList (var, it, b))
   | TStr ->   (* each code point as a str *)
     let chars = call_rt_ (method_fact ~allocates:(Some "allocates a list") ~writes:false ~fails:false "chars") (TList TStr) iter.loc [ it ] [ 0 ] in
     loop TStr (fun var b -> ForList (var, chars, b))
@@ -10704,6 +10804,7 @@ and del_slice fs loc (v : A.expr) lo hi st =
     let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
     let args = [ l; lo; hi ] @ Option.to_list st in
     one (ExprStmt (call_rt_ (method_fact ~allocates:nothing ~writes:true ~fails:true "erase_slice") TNone loc args (List.init (List.length args) Fun.id)))
+  | TArray _ -> one (ExprStmt (Array_check.erase_slice loc l (array_bounds fs lo hi st)))
   | t -> error loc "del of a slice of a %s is not supported" (ty_name t)
 
 (* del d[k] and del xs[i] *)
@@ -10729,6 +10830,7 @@ and del_item fs loc (t : A.expr) =
   | Index (({ ty = TDict _; _ } as d'), k') when u64_as_int k' ->
     (* del d[m]: by its value, a KeyError above 2**63 - 1 *)
     one (ExprStmt (call_rt (runtime ~allocates:nothing ~fails:true ~writes:true ~level:Heap (CFunc "snakehead::delitem_u64")) TNone loc [ d'; unwiden k' ]))
+  | Index (({ ty = TArray _; _ } as a), i) -> one (ExprStmt (Array_check.erase loc a i))
   | Index (d', k') when (match d'.ty with TDict _ | TList _ | TByteArray -> true | _ -> false) ->
     one (ExprStmt (call_builtin_ DelItem TNone loc [ d'; k' ] [ 0; 1 ]))
   | _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
@@ -11514,6 +11616,7 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
     let args = [ l; lo; hi ] @ Option.to_list st @ [ x ] in
     let n = List.length args in
     one (ExprStmt (call_rt_ (method_fact ~allocates:(Some "replaces part of a bytearray, which can allocate") ~writes:true ~fails:true "set_slice") TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)))
+  | TArray _ -> one (ExprStmt (Array_check.set_slice (fun ?expected a -> check_expr fs ?expected a) loc l (array_bounds fs lo hi st) value))
   | TStr -> error loc "str is immutable"
   | TBytes -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | t when Cdata_check.is_cdata t ->
@@ -11560,6 +11663,8 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
   | Index ({ ty = TStr; _ }, _) -> error loc "str is immutable"
   | Index ({ ty = TBytes; _ }, _) -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | Index ({ ty = TTupleOf _; _ }, _) -> error loc "a tuple cannot be changed"
+  | Index (({ ty = TArray elt; _ } as l), i) ->
+    one (SetIndex (l, i, Array_check.value (fun ?expected a -> check_expr fs ?expected a) elt value))
   | Index (l, i) ->
     let x = check_expr fs ~expected:t.ty value in
     let x = expect_ty value.loc ~target:t.ty x in
@@ -12260,7 +12365,7 @@ let module_env mod_name bindings =
 let import_module menv ~stub_for (names : A.alias list) =
   List.iter (fun (a : A.alias) ->
       let r = match a.aname with
-        | "random" -> MRandom | "sys" -> MSys
+        | "random" -> MRandom | "sys" -> MSys | "array" -> MArray
         | "dataclasses" -> error a.alias_loc "import dataclasses: write `from dataclasses import dataclass, field, ...`"
         | "concurrent" | "concurrent.futures" ->
           error a.alias_loc "import %s: write `from concurrent.futures import InterpreterPoolExecutor, Future`" a.aname
@@ -12318,9 +12423,12 @@ let import_names menv modname (names : A.alias list) =
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias" | "TYPE_CHECKING" | "Self") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
         | _, ("noalloc" | "noraise" | "reflect" | "narrow") when lang -> true
-        | "concurrent.futures", ("InterpreterPoolExecutor" | "Future") -> true
-        | "concurrent.futures", n ->
-          error a.alias_loc "from concurrent.futures import %s is not supported (only InterpreterPoolExecutor and Future: jobs on heaps of their own)" n
+        (* (snakehead.futures: the same two, which under CPython too run a job on a thread) *)
+        | ("concurrent.futures" | "snakehead.futures"), ("InterpreterPoolExecutor" | "Future") -> true
+        | "array", "array" -> true
+        | "array", n -> error a.alias_loc "from array import %s is not supported (only array)" n
+        | ("concurrent.futures" | "snakehead.futures"), n ->
+          error a.alias_loc "from %s import %s is not supported (only InterpreterPoolExecutor and Future: jobs on heaps of their own)" modname n
         | "snakehead", "jobs" ->
           error a.alias_loc "from snakehead import jobs: snakehead.jobs is gone; write `from concurrent.futures import InterpreterPoolExecutor` and submit to an executor"
         | "typing", ("final" | "override") -> true
@@ -12341,7 +12449,8 @@ let import_names menv modname (names : A.alias list) =
         error a.alias_loc "from enum import %s is not supported yet (only Enum, IntEnum, StrEnum, Flag, IntFlag and auto)" a.aname;
       (* (concurrent.futures's two names may be imported `as` another: they are found by what they
          are bound to, GTyping) *)
-      let aliased = a.asname <> None && modname <> "concurrent.futures" in
+      let own = List.mem modname [ "concurrent.futures"; "snakehead.futures"; "array" ] in
+      let aliased = a.asname <> None && not own in
       if not ok || aliased then begin
         let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
         if modname = "snakehead" then
@@ -12353,7 +12462,7 @@ let import_names menv modname (names : A.alias list) =
       end;
       if modname = "dataclasses" && a.aname = "FrozenInstanceError" then
         Hashtbl.replace menv.globals a.aname (GClass Exceptions.frozen_instance_error)
-      else Hashtbl.replace menv.globals (if modname = "concurrent.futures" then Option.value a.asname ~default:a.aname else a.aname) (GTyping a.aname)) names
+      else Hashtbl.replace menv.globals (if own then Option.value a.asname ~default:a.aname else a.aname) (GTyping a.aname)) names
 
 (* The module's top level, in order: its imports (into [menv]), __all__, the main guard (of the
    program's first module, [root]) and its definitions by name. Gives the host APIs it
@@ -12896,7 +13005,9 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
         end in
       (* the statement's uses, its own expressions (its reads of this module's variables are
          Defassign's), then the code it calls *)
-      uses "" mod_name (top_of s.sloc);
+      (* (a default's variable is assigned by the def statement, whose scope is its own) *)
+      let of_default = match s.s with Assign (v, _) -> Def_defaults.is_hidden v.vname | _ -> false in
+      uses "" mod_name (if of_default then W.def_time (top_of s.sloc) else top_of s.sloc);
       List.iter (expr ~direct:true "") (block_exprs [ s ]);
       List.iter (iter_stmt (stmt_ops "")) [ s ];
       (match (!hir, !use) with
@@ -13219,7 +13330,8 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
       ||
       (* (a class's constant held in a variable of the module is as public as its class) *)
       let n = match Hashtbl.find_opt Class_consts.constant_of n with Some (c, _) -> c | None -> n in
-      match all with Some names -> List.mem n names | None -> not (W.is_private n) in
+      (* (a computed default is read where another module's call leaves the argument out) *)
+      Def_defaults.is_hidden n || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
     let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in
