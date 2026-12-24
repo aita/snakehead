@@ -954,7 +954,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in
     (* the C libraries of the standard modules the program imports (Native) *)
-    let natives = List.map (Native.find t ~mode:libs ~cache:(cache_root ()) ~dir) (Native.needed ()) in
+    let natives = List.map (Native.find t ~runtime ~mode:libs ~cache:(cache_root ()) ~dir) (Native.needed ()) in
     write_if_changed natives_file (String.concat "" (List.filter_map (fun (n : Native.found) -> if n.inside then Some (n.lib.name ^ "\n") else None) natives));
     let runtime_objs, runtime_stamps, runtime_jobs, publish_runtime = runtime_jobs ~modules ~runtime_time t ~runtime ~dir in
     (* the header form (the default): the runtime's headers precompiled, once per build *)

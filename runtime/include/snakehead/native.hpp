@@ -176,3 +176,20 @@ bool complete(const str& sql);
 Int this_thread();
 
 }  // namespace snakehead::sqlite3
+
+// hashlib (runtime/native/hashlib.cpp): a hash is a Resource; an algorithm a number, hashlib.py's.
+SNAKEHEAD_EXPORT namespace snakehead::hashlib {
+
+Any open(Int algorithm);
+// node_offset: 64 bits, in two halves
+Any open_blake2(bool big, Int digest_size, const bytes& key, const bytes& salt, const bytes& person, Int fanout, Int depth, Int leaf_size,
+                Int node_offset_high, Int node_offset_low, Int node_depth, Int inner_size, bool last_node);
+void update(const Any& hash, const bytes& data);
+// length: a shake's
+bytes digest(const Any& hash, Int length);
+Any copy(const Any& hash);
+bytes pbkdf2(Int algorithm, const bytes& password, const bytes& salt, Int iterations, Int dklen);
+bytes padded(const bytes& key, Int size, Int with);
+bool same(const bytes& a, const bytes& b);
+
+}  // namespace snakehead::hashlib

@@ -20,13 +20,13 @@ let vm_option_args (project : Semantic.Project.t) =
 
 (* The C libraries of the standard modules the program just loaded imports (Driver.Native): the
    arguments of runtime/vm/build.py that build shvm with them, in the directory [dir]. *)
-let native_args ~libs ~dir =
+let native_args ~runtime ~libs ~dir =
   match Driver.Native.needed () with
   | [] -> []
   | needed ->
     Driver.Toolchain.mkdir_p dir;
     let t = Driver.Toolchain.clang ?exe:(Sys.getenv_opt "CXX") ~debug:false () in
-    let found = List.map (Driver.Native.find t ~mode:libs ~cache:(Driver.Build.cache_root ()) ~dir) needed in
+    let found = List.map (Driver.Native.find t ~runtime ~mode:libs ~cache:(Driver.Build.cache_root ()) ~dir) needed in
     Driver.Jobs.run ~explain:false (List.concat_map (fun (f : Driver.Native.found) -> f.jobs) found);
     List.concat_map (fun (f : Driver.Native.found) ->
         [ "--native"; f.lib.name ]
@@ -53,7 +53,7 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
       | [] -> out
       | needed -> String.concat "-" ((out ^ "-native") :: List.map (fun (l : Driver.Native.t) -> l.name) needed
                                      @ (if libs = Driver.Native.Auto then [] else [ Driver.Native.mode_name libs ])) in
-    let opts = opts @ native_args ~libs ~dir:out in
+    let opts = opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out in
     let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
     let cmd = Filename.quote_command python ([ script; "-o"; out ] @ opts) in
     let ic = Unix.open_process_in cmd in
@@ -107,7 +107,7 @@ let shvm_with_host ?runtime ?entry ~libs ~(project : Semantic.Project.t) ~(progr
              @ (match entry with Some e -> [ "--host-source"; e ] | None -> [])
              @ (match project.main with Some m -> [ "--host-main"; absolute m ] | None -> [])
              @ (if modules then [ "--modules" ] else [])
-             @ vm_option_args project @ native_args ~libs ~dir in
+             @ vm_option_args project @ native_args ~runtime:(Filename.concat (runtime_root ?runtime ()) "runtime") ~libs ~dir in
   let ic = Unix.open_process_in (Filename.quote_command python args) in
   let path = try String.trim (input_line ic) with End_of_file -> "" in
   (match Unix.close_process_in ic with

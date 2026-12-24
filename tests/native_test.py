@@ -16,6 +16,7 @@ auto (Windows has no usual place for a library, and its register VM is not built
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import subprocess
 import sys
@@ -118,6 +119,8 @@ class Checks:
         (tmp / "db.py").write_text(DATABASE)
         (tmp / "both.py").write_text(BOTH)
         (tmp / "handles.py").write_text(HANDLES)
+        (tmp / "hash.py").write_text('import hashlib\n\nfrom snakehead import third_party_notices\n\n'
+                                     'print(hashlib.sha256(b"abc").hexdigest())\nprint("INRIA, CMU and Microsoft" in third_party_notices())\n')
         (tmp / "plain.py").write_text('print("plain")\n')
         # no C library to be found: an empty pkg-config path and an empty system (the search comes
         # before anything is compiled for the program)
@@ -234,6 +237,9 @@ def main() -> int:
         c.static_by_pkg_config()
         c.one_directory()
         c.handles()
+        r = c.run("run", "hash.py", "--cc", args.cc, "--libs=system")
+        c.check("hashlib's library is in the repository: nothing to find, its licence in the program",
+                r.returncode == 0 and r.stdout.split() == [hashlib.sha256(b"abc").hexdigest(), "True"], r.stdout + r.stderr)
         if args.fetch:
             c.damaged_cache()
 

@@ -122,6 +122,12 @@ def main() -> int:
             return obj, ""
         return obj, run([a.cxx, *flags, *extra, "-c", str(src), "-o", str(obj)], src)
 
+    def compile_c(src: pathlib.Path, c_flags: list[str], where: pathlib.Path) -> tuple[pathlib.Path, str]:
+        obj = where / (src.stem + ".o")
+        if obj.exists() and obj.stat().st_mtime > src.stat().st_mtime:
+            return obj, ""
+        return obj, run([a.cxx, *c_flags, "-c", str(src), "-o", str(obj)], src)
+
     # a module interface: its BMI (named as the module, where -fprebuilt-module-path finds it), then
     # its object from the BMI
     def interface(src: pathlib.Path, extra: list[str], where: pathlib.Path, newest: float = 0.0) -> tuple[pathlib.Path, str]:
@@ -180,7 +186,13 @@ def main() -> int:
         results += list(ex.map(lambda s: compile_one(s, importer, newest_bmi, hostdir), hosts))
         bindings = [p for n in a.native for p in ((RUNTIME / "modules" / f"snakehead_{n}.cpp") if a.modules else (RUNTIME / "native" / f"{n}.cpp"),
                                                   RUNTIME / "native" / f"{n}_vm.cpp")]
-        results += list(ex.map(lambda s: compile_one(s, [f"-I{HERE}", *own, *a.native_cflag], newest_bmi, nativedir), bindings))
+        kept = [RUNTIME / "native" / profiles.KEPT[n] for n in a.native if n in profiles.KEPT]
+        includes = [f"-I{d}" for k in kept for d in (k, k / "include")]
+        results += list(ex.map(lambda s: compile_one(s, [f"-I{HERE}", *includes, *own, *a.native_cflag], newest_bmi, nativedir), bindings))
+        # (their C: snakehead build gives the objects by --native-link)
+        if not a.native_link:
+            c_flags = [f for f in flags if f != "-std=c++20" and f not in ("-fno-rtti", "-fno-exceptions")] + ["-x", "c", *includes]
+            results += list(ex.map(lambda s: compile_c(s, c_flags, nativedir), [s for k in kept for s in sorted(k.glob("*.c"))]))
     errors = [e for _, e in results if e]
     if errors:
         sys.stderr.write("\n".join(errors))

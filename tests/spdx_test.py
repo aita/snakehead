@@ -11,7 +11,7 @@ runtime/THIRD-PARTY-NOTICES.txt and formal/THIRD-PARTY-NOTICES.txt list them, is
 
 Test inputs and expected outputs (tests/cases, tests/golden and the like) carry no line: a
 line there would move every position the tests check. tools/bench_drafts/langs keeps its own
-licence files.
+licence files, and runtime/native/hacl is a library's sources as they are, each with its licence.
 
     python tests/spdx_test.py          # check
     python tests/spdx_test.py --fix    # add or correct the lines
@@ -32,7 +32,7 @@ NOTICES = (ROOT / "runtime" / "THIRD-PARTY-NOTICES.txt", ROOT / "formal" / "THIR
 # only, not the directories of inputs below them)
 TREES = ("backend", "bench", "compiler", "cpython-compat", "demos", "formal", "runtime", "stdlib", "tools")
 DRIVERS = (":(glob)tests/*.py", ":(glob)tests/parser/*.py")
-SKIP = ("tools/bench_drafts/",)
+SKIP = ("tools/bench_drafts/", "runtime/native/hacl/")
 
 COMMENT = {
     ".py": ("# ", ""), ".pyi": ("# ", ""), ".sh": ("# ", ""),

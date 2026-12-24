@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Decided**, and built for `zlib` and `sqlite3`. Modules that CPython writes over a C library
+A design note for Snakehead 0.3. **Decided**, and built for `zlib`, `sqlite3` and `hashlib`. Modules that CPython writes over a C library
 (`zlib`, `sqlite3`, ...) use that library here too, and are not ported to Python. A program that imports none
 of them pays nothing: no code, no link flag, nothing to install.
 
@@ -123,7 +123,8 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
    `SQLITE_THREADSAFE=1`, SQLite's default; without `load_extension`. The system's has its own options, as under CPython.
 3. **`hashlib`, `hmac`**: the HACL* files that CPython carries (MD5, SHA-1, SHA-2, SHA-3, BLAKE2, HMAC): plain C.
    Not OpenSSL, a large library for the same digests. They have no system package and no archive of
-   their own: kept in the repository, compiled only for a program that imports the module.
+   their own: kept in the repository (`runtime/native/hacl`, 0.45 MB), compiled only for a program that imports the
+   module, whatever `--libs` says. `hmac` is CPython's Python version over them; `pbkdf2_hmac` is in the binding.
 4. **`compression.zstd`, `bz2`, `lzma`**: the objects and one-shot functions first; their file functions with `gzip`.
 5. **`decimal`**: over libmpdec; CPython's own Python version is much slower.
 6. **`xml.parsers.expat`, `xml.etree`**: Expat calls handlers, which are Python: the binding gathers the events of a

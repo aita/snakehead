@@ -4,6 +4,8 @@
    with the build's toolchain, or sources of a pinned version, fetched, checked and compiled here.
    A program that imports none of the modules never comes here. *)
 
+(* The library's own sources. With no [urls] they are in the repository: runtime/native/[top] (and its
+   include/), of the library's revision [version]. *)
 type sources = {
   version : string;
   archive : string;  (** the archive's file name, as SNAKEHEAD_NATIVE_SOURCES has it *)
@@ -49,7 +51,16 @@ let libraries = [
                 (* CPython's Windows build's; no load_extension *)
                 defines = [ "SQLITE_ENABLE_MATH_FUNCTIONS"; "SQLITE_ENABLE_FTS4"; "SQLITE_ENABLE_FTS5"; "SQLITE_ENABLE_RTREE";
                             "SQLITE_THREADSAFE=1"; "SQLITE_OMIT_LOAD_EXTENSION" ] };
-    install = "Debian, Ubuntu: apt install libsqlite3-dev; Fedora: dnf install sqlite-devel" } ]
+    install = "Debian, Ubuntu: apt install libsqlite3-dev; Fedora: dnf install sqlite-devel" };
+  (* (HACL*, as CPython carries it: no system has it, and it has no archive of its own) *)
+  { name = "hashlib"; modules = [ "hashlib" ]; header = ""; test = ""; pkg = ""; link = ""; windows = ""; port = [];
+    sources = { version = "8ba599b2f6c9"; archive = ""; urls = []; sha256 = ""; top = "hacl";
+                files = [ "Hacl_Hash_Blake2b.c"; "Hacl_Hash_Blake2s.c"; "Hacl_Hash_MD5.c"; "Hacl_Hash_SHA1.c"; "Hacl_Hash_SHA2.c";
+                          "Hacl_Hash_SHA3.c"; "Lib_Memzero0.c" ];
+                defines = [ "_BSD_SOURCE"; "_DEFAULT_SOURCE" ] };
+    install = "" } ]
+
+let in_repository l = l.sources.urls = []
 
 (* --libs=MODE, or build(libs=MODE) in snakehead.build *)
 type mode = Auto | System | Static | Source
@@ -206,13 +217,22 @@ let unpacked l ~store =
   end;
   dir
 
+(* The files of a directory, by name and text *)
+let rec tree_digest dir =
+  let files = List.sort compare (Array.to_list (Sys.readdir dir)) in
+  Digest.to_hex (Digest.string (String.concat "" (List.map (fun f ->
+      let p = Filename.concat dir f in
+      f ^ " " ^ (if Sys.is_directory p then tree_digest p else Digest.to_hex (Digest.file p)) ^ "\n") files)))
+
 (* The library compiled from its sources: optimised in a dev build too, without debug information.
    The objects are in the build's directory, and copied from and to the user's cache ([cache]). *)
-let from_sources (toolchain : Toolchain.t) l ~cache ~dir =
+let from_sources (toolchain : Toolchain.t) l ~runtime ~cache ~dir =
   let s = l.sources in
   let root = Filename.concat (Option.value cache ~default:dir) "native" in
-  let src = unpacked l ~store:root in
-  let key = String.concat " " ([ l.name; s.version; s.sha256; Toolchain.flags_key toolchain ] @ s.defines) in
+  let src = if in_repository l then Filename.concat runtime ("native/" ^ s.top) else unpacked l ~store:root in
+  let includes = src :: (if in_repository l then [ Filename.concat src "include" ] else []) in
+  let digest = if in_repository l then tree_digest src else s.sha256 in
+  let key = String.concat " " ([ l.name; s.version; digest; Toolchain.flags_key toolchain ] @ s.defines) in
   let shared = Filename.concat root (Printf.sprintf "%s-%s-%s" l.name s.version (String.sub (Digest.to_hex (Digest.string key)) 0 16)) in
   let own = Filename.concat dir (l.name ^ "-" ^ s.version) in
   Toolchain.mkdir_p own;
@@ -225,13 +245,13 @@ let from_sources (toolchain : Toolchain.t) l ~cache ~dir =
       if not (current obj) && current there then begin copy there obj; copy (there ^ ".key") (obj ^ ".key") end;
       if current obj then (obj, [])
       else
-        let steps = Toolchain.c_compile_steps ~library:true ~defines:s.defines toolchain ~includes:[ src ] ~deps:(obj ^ ".d") (Filename.concat src f) obj in
+        let steps = Toolchain.c_compile_steps ~library:true ~defines:s.defines toolchain ~includes ~deps:(obj ^ ".d") (Filename.concat src f) obj in
         (obj, List.map (fun step ->
              Jobs.job ~label:(Printf.sprintf "compile (%s %s) %s" l.name s.version f) step
                ~on_success:(fun () ->
                    Toolchain.write_file_atomic (obj ^ ".key") key;
                    if cache <> None then (try copy obj there; copy (obj ^ ".key") (there ^ ".key") with Sys_error _ -> ()))) steps)) s.files in
-  { lib = l; cflags = [ (match toolchain.kind with Toolchain.Msvc _ -> "/I" | _ -> "-I") ^ src ]; libs = []; objects = List.map fst units;
+  { lib = l; cflags = List.map (fun d -> (match toolchain.kind with Toolchain.Msvc _ -> "/I" | _ -> "-I") ^ d) includes; libs = []; objects = List.map fst units;
     archives = []; jobs = List.concat_map snd units; inside = true; identity = "sources " ^ key }
 
 (* The error of a library that is not there, at the import that needs it. *)
@@ -244,12 +264,13 @@ let missing l why =
 
 (* The library [l] for this toolchain, as [mode] says; [dir]: the build's directory; [cache]: the
    user's (Build.cache_root). *)
-let find (toolchain : Toolchain.t) ~mode ~cache ~dir l =
+let find (toolchain : Toolchain.t) ~runtime ~mode ~cache ~dir l =
   let sources () =
-    try from_sources toolchain l ~cache ~dir
+    try from_sources toolchain l ~runtime ~cache ~dir
     with Not_fetched why -> missing l (Printf.sprintf ", and its sources could not be fetched (%s)" why) in
   match toolchain.kind, mode with
   | _, Source -> sources ()
+  | _ when in_repository l -> sources ()
   (* (a port is fetched by em++: not for --libs=system, nor where SNAKEHEAD_NATIVE_SOURCES says no network) *)
   | Toolchain.Emscripten _, (Auto | Static) when l.port <> [] && (match Sys.getenv_opt "SNAKEHEAD_NATIVE_SOURCES" with Some d -> d = "" | None -> true) ->
     { lib = l; cflags = l.port; libs = l.port; objects = []; archives = []; jobs = []; inside = true; identity = "port " ^ String.concat " " l.port }
