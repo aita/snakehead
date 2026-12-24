@@ -688,6 +688,8 @@ SNAKEHEAD_INLINE bool two_small(const Any& a, const Any& b)
 SNAKEHEAD_INLINE bool two_small(const Any& a, const Any& b) { return a.type() == &int_type && b.type() == &int_type; }
 #endif
 
+SNAKEHEAD_INLINE bool two_floats(const Any& a, const Any& b) { return a.type() == &float_type && b.type() == &float_type; }
+
 // a op b for the operation's number (Op::Add to Op::Xor, Op::IAdd to Op::IXor), a op b of a comparison
 Any arith(Op op, Any a, Any b);
 bool compares(Op op, Any a, Any b);
@@ -705,6 +707,8 @@ SNAKEHEAD_INLINE Any add(Any a, Any b)
         return Any::of_int(a.int_value() + b.int_value());
 #endif
     }
+    if (two_floats(a, b))
+        return Any::of_float(a.float_value() + b.float_value());
     return arith(Slow, a, b);
 }
 template <Op Slow = Op::Sub>
@@ -719,15 +723,27 @@ SNAKEHEAD_INLINE Any sub(Any a, Any b)
         return Any::of_int(a.int_value() - b.int_value());
 #endif
     }
+    if (two_floats(a, b))
+        return Any::of_float(a.float_value() - b.float_value());
     return arith(Slow, a, b);
 }
 SNAKEHEAD_INLINE Any iadd(Any a, Any b) { return add<Op::IAdd>(a, b); }
 SNAKEHEAD_INLINE Any isub(Any a, Any b) { return sub<Op::ISub>(a, b); }
-Any mul(Any a, Any b);
+Any mul_other(Any a, Any b);
+SNAKEHEAD_INLINE Any mul(Any a, Any b)
+{
+    if (two_floats(a, b))
+        return Any::of_float(a.float_value() * b.float_value());
+    return mul_other(a, b);
+}
 Any truediv(Any a, Any b);
 Any floordiv(Any a, Any b);
 Any mod(Any a, Any b);
 Any bit_and(Any a, Any b);
+Any bit_or(Any a, Any b);
+Any bit_xor(Any a, Any b);
+Any lshift(Any a, Any b);
+Any rshift(Any a, Any b);
 
 #if SNAKEHEAD_BIGINT
 #define SNK_DYN_COMPARE(NAME, OP, SYMBOL)                                                                              \
@@ -735,6 +751,8 @@ Any bit_and(Any a, Any b);
     {                                                                                                                  \
         if (two_small(a, b)) [[likely]]   /* (a small int's word keeps their order) */                                 \
             return a.int_value().word() SYMBOL b.int_value().word();                                                   \
+        if (two_floats(a, b))                                                                                          \
+            return a.float_value() SYMBOL b.float_value();                                                             \
         return compares(Op::OP, a, b);                                                                                 \
     }
 #else
@@ -743,6 +761,8 @@ Any bit_and(Any a, Any b);
     {                                                                                                                  \
         if (two_small(a, b)) [[likely]]                                                                                \
             return a.int_value().value() SYMBOL b.int_value().value();                                                 \
+        if (two_floats(a, b))                                                                                          \
+            return a.float_value() SYMBOL b.float_value();                                                             \
         return compares(Op::OP, a, b);                                                                                 \
     }
 #endif

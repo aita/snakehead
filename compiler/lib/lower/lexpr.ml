@@ -288,7 +288,10 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
   match (op, rest, xs) with
   | ("add" | "sub" | "iadd" | "isub" | "mul" | "truediv" | "floordiv" | "mod"), _, _ -> (f op xs, TAny)
   | "and", _, _ -> (f "bit_and" xs, TAny)
-  | ("pow" | "lshift" | "rshift" | "or" | "xor" | "imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
+  | "or", _, _ -> (f "bit_or" xs, TAny)
+  | "xor", _, _ -> (f "bit_xor" xs, TAny)
+  | ("lshift" | "rshift"), _, _ -> (f op xs, TAny)
+  | ("pow" | "imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
     (f "arith" (number () :: xs), TAny)
   | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _, _ -> (f op xs, TBool)
   | "len", _, _ -> (f "len" xs, TInt)

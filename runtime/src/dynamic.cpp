@@ -5259,10 +5259,8 @@ Any arith(Op op, Any a, Any b)
     return settled(eval(op, "", {a, b}));
 }
 
-Any mul(Any a, Any b)
+Any mul_other(Any a, Any b)
 {
-    if (a.type() == &float_type && b.type() == &float_type)
-        return Any::of_float(a.float_value() * b.float_value());
     if (two_small(a, b))
         return Any::of_int(a.int_value() * b.int_value());
     return arith(Op::Mul, a, b);
@@ -5292,11 +5290,38 @@ Any bit_and(Any a, Any b)
         return Any::of_int(a.int_value() & b.int_value());
     return arith(Op::And, a, b);
 }
+Any bit_or(Any a, Any b)
+{
+    if (two_small(a, b))
+        return Any::of_int(a.int_value() | b.int_value());
+    return arith(Op::Or, a, b);
+}
+Any bit_xor(Any a, Any b)
+{
+    if (two_small(a, b))
+        return Any::of_int(a.int_value() ^ b.int_value());
+    return arith(Op::Xor, a, b);
+}
+Any lshift(Any a, Any b)
+{
+    if (two_small(a, b) && b.int_value() >= Int(0) && b.int_value() < Int(32)) {
+        const std::int64_t x = a.int_value().value();
+        if (x >= -(std::int64_t{1} << 28) && x < std::int64_t{1} << 28)
+            return Any::of_int(Int(x * (std::int64_t{1} << b.int_value().value())));
+    }
+    return arith(Op::LShift, a, b);
+}
+Any rshift(Any a, Any b)
+{
+    if (two_small(a, b) && b.int_value() >= Int(0) && b.int_value() < Int(63))
+        return Any::of_int(Int(a.int_value().value() >> b.int_value().value()));
+    return arith(Op::RShift, a, b);
+}
 
 bool compares(Op op, Any a, Any b)
 {
-    if (a.type() == &float_type && b.type() == &float_type) {
-        const double x = a.float_value(), y = b.float_value();
+    // an int that a double holds exactly, and a float: the comparison of the two doubles
+    if (double x, y; (a.type() == &float_type || b.type() == &float_type) && exact_double(a, x) && exact_double(b, y)) {
         switch (op) {
         case Op::Eq: return x == y;
         case Op::Ne: return x != y;

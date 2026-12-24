@@ -733,20 +733,18 @@ void groups()
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
     // L60: print(a | b, a & b, a - b, a ^ b, a <= b, {3} < a, a.union([10, 11]), a.intersection(b, {4}))
-    snakehead::Any tmp_8 = snakehead::dyn::arith(snakehead::dyn::Op(11), a, b);
+    snakehead::Any tmp_8 = snakehead::dyn::bit_or(a, b);
     snakehead::shadow::root<10>(snk_roots_, tmp_8);
     SNK_CHECK(60);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_9 = snakehead::dyn::bit_and(a, b);
     snakehead::shadow::root<11>(snk_roots_, tmp_9);
     SNK_CHECK(60);
     snakehead::Any tmp_10 = snakehead::dyn::sub(a, b);
     snakehead::shadow::root<12>(snk_roots_, tmp_10);
     SNK_CHECK(60);
-    snakehead::Any tmp_11 = snakehead::dyn::arith(snakehead::dyn::Op(12), a, b);
+    snakehead::Any tmp_11 = snakehead::dyn::bit_xor(a, b);
     snakehead::shadow::root<13>(snk_roots_, tmp_11);
     SNK_CHECK(60);
-    snakehead::shadow::safe_point();
     bool tmp_12 = snakehead::dyn::le(a, b);
     SNK_CHECK(60);
     snakehead::Any tmp_13 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
