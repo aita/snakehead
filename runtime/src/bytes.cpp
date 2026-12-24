@@ -336,8 +336,8 @@ bool bytearray::replace_slice(Bound start, Bound stop, Int step, const std::stri
         o_->items.assign(next.begin(), next.end());
         return true;
     }
-    for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
-        o_->items[static_cast<std::size_t>(i)] = v[k];
+    for (std::int64_t k = 0; k < r.count; ++k)
+        o_->items[static_cast<std::size_t>(r.start + k * r.step)] = v[k];
     return true;
 }
 

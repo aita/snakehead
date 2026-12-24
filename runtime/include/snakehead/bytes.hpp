@@ -261,8 +261,8 @@ public:
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(s.size()));
         std::string out;
         out.reserve(static_cast<std::size_t>(r.count));
-        for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
-            out += s[static_cast<std::size_t>(i)];
+        for (std::int64_t k = 0; k < r.count; ++k)
+            out += s[static_cast<std::size_t>(r.start + k * r.step)];
         return Self::from(out);
     }
 

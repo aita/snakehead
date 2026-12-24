@@ -119,6 +119,17 @@ void long_searches()
         expect(snk_bytes_find(text.data(), text.size(), p.data(), p.size(), 0) == snk_not_found, "a long needle that is not there");
         expect(snk_bytes_rfind(text.data(), text.size(), p.data(), p.size()) == snk_not_found, "nor from the end");
     }
+    // many matches, each after a run that nearly matches: the time of a count is the text's, not the matches' times it
+    std::string runs;
+    while (runs.size() < 8000000)
+        runs += std::string(11200, 'a') + "b";
+    const std::string p = std::string(5599, 'a') + "b";
+    const std::int64_t matches = static_cast<std::int64_t>(runs.size() / 11201);
+    expect(snk_bytes_count(runs.data(), runs.size(), p.data(), p.size()) == matches, "a count of long needles");
+    std::int64_t from_the_end = 0;
+    for (std::size_t to = runs.size(), at; (at = snk_bytes_rfind(runs.data(), to, p.data(), p.size())) != snk_not_found; to = at)
+        ++from_the_end;
+    expect(from_the_end == matches, "the same from the end");
 }
 
 void searches()

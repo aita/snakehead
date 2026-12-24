@@ -73,7 +73,7 @@ unit changes nothing, and it uses `mul_wide`, never a 128-bit type.
 ## Searching
 
 A needle of up to 31 bytes is found by `find_byte` for its first byte and a comparison. A longer one may match in part at every place of a text, which would cost the product of the two sizes: after 8 comparisons for each
-byte of the text the two-way search of Crochemore and Perrin goes on (`core_bytes.cpp`), from the end too. It is linear and needs no memory, so nothing has to be allocated for it.
+byte it went on the two-way search of Crochemore and Perrin goes on (`core_bytes.cpp`), from the end too. It is linear and needs no memory, so nothing has to be allocated for it.
 
 ## Checking UTF-8
 

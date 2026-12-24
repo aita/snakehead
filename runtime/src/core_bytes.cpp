@@ -109,12 +109,14 @@ static size_t find_two_way(sought q, size_t from)
 
 extern "C" {
 
-// The plain search until it has compared 8 n bytes, then the two-way one from there on.
+// The plain search until it has compared more than 8 bytes for each it went on, and 4 needles beside; then the two-way
+// one from there on. What a call costs is so in proportion to how far it went, and the calls of a count or a split,
+// each from the last match on, cost the text's size together.
 size_t snk_bytes_find_long(const char* s, size_t n, const char* p, size_t np, size_t from)
 {
     const uint8_t first = low::load<uint8_t>(p, 0);
     const size_t stop = n - np + 1;   // past the last place a match may start
-    size_t budget = 8 * (n - from) + 256;
+    size_t compared = 0;
     size_t at = from;
     while (at < stop) {
         const size_t next = low::find_byte(low::at(s, at), first, stop - at);
@@ -129,7 +131,8 @@ size_t snk_bytes_find_long(const char* s, size_t n, const char* p, size_t np, si
         if (same == np)
             return at;
         ++at;
-        if (same >= budget) {
+        compared += same;
+        if (compared > 8 * (at - from) + 4 * np) {
             sought q;
             q.s = s;
             q.n = n;
@@ -138,7 +141,6 @@ size_t snk_bytes_find_long(const char* s, size_t n, const char* p, size_t np, si
             q.back = false;
             return find_two_way(q, at);
         }
-        budget -= same;
     }
     return snk_not_found;
 }
@@ -156,15 +158,16 @@ size_t snk_bytes_rfind(const char* s, size_t n, const char* p, size_t np)
                 return at - 1;
         return snk_not_found;
     }
-    // a needle that may match in part at many places: the budget of snk_bytes_find_long
-    size_t budget = 8 * n + 256;
+    // a needle that may match in part at many places: as in snk_bytes_find_long
+    size_t compared = 0;
     for (size_t at = n - np + 1; at > 0; --at) {
         size_t same = 0;
         while (same < np && get(s, at - 1 + same) == get(p, same))
             ++same;
         if (same == np)
             return at - 1;
-        if (same >= budget) {
+        compared += same;
+        if (compared > 8 * (n - np + 1 - at) + 4 * np) {
             sought q;
             q.s = s;
             q.n = at - 1 + np - 1;   // what is left for a match to be in
@@ -174,7 +177,6 @@ size_t snk_bytes_rfind(const char* s, size_t n, const char* p, size_t np)
             const size_t found = q.n < np ? snk_not_found : find_two_way(q, 0);
             return found == snk_not_found ? found : q.n - np - found;
         }
-        budget -= same;
     }
     return snk_not_found;
 }
