@@ -398,6 +398,10 @@ let require_hashable ?(decl = false) what loc t =
     | TClass c when (generic_of c).dhash && find_method c "__hash__" = None ->
       if not (generic_of c).hashed then Implicit.touch ();
       (generic_of c).hashed <- true
+    (* a __hash__ of its own beside the __eq__ @dataclass generates, which finds the key (Passes.check_hashed) *)
+    | TClass c when find_method c "__hash__" <> None && has_gen_eq c ->
+      if not (generic_of c).hashed then Implicit.touch ();
+      (generic_of c).hashed <- true
     | TClass c when find_method c "__hash__" = None && identity_root c <> None ->
       let root = Option.get (identity_root c) in
       if not root.hashed then Implicit.touch ();
