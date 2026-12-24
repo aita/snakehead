@@ -133,4 +133,4 @@ def check_output(args: PathLike | list[str] | str, bufsize: int, executable: Pat
 def getstatusoutput(cmd: list[str] | str, encoding: str | None, errors: str | None) -> tuple[int, str]: may raise ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, RuntimeError, BaseException, AttributeError, OverflowError, subprocess.TimeoutExpired, IndexError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes cmd, encoding, errors
 def getoutput(cmd: list[str] | str, encoding: str | None, errors: str | None) -> str: may raise ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, RuntimeError, BaseException, AttributeError, OverflowError, subprocess.TimeoutExpired, IndexError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes cmd, encoding, errors
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 6af1187b7fc4d5f17712896f53c17bd2
+cpp-interface 8faa812f2126472b5824183580949b46

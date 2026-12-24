@@ -47,9 +47,10 @@ SNK_SMALL void LzmaDecoder_::init_(snakehead::Int format,
     _filters = snakehead::stored<std::variant<snakehead::list<snakehead::Any>, std::monostate>>(this,
                                                                                                 filters);
     // L49: self._stream: LZMADecompressor = LZMADecompressor(format, None, filters)
-    SNK_ROOTS(snakehead::ctx(), decltype(format), decltype(filters));
-    snakehead::shadow::root<0>(snk_roots_, format);
-    snakehead::shadow::root<1>(snk_roots_, filters);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(format), decltype(filters));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, format);
+    snakehead::shadow::root<2>(snk_roots_, filters);
     ::snk::_lzma::LZMADecompressor* lzmadecompressor_1 = snakehead::init_rooted(snakehead::make<::snk::_lzma::LZMADecompressor>(),
                                                                                 format,
                                                                                 std::variant<snakehead::Int,
@@ -65,6 +66,8 @@ SNK_SMALL snakehead::bytes LzmaDecoder_::decompress(snakehead::bytes data,
 {
     SNK_LIB_FRAME(snakehead::bytes);
     // L52: return self._stream.decompress(data, max_length)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes decompress_1 = _stream->decompress(data, max_length);
     SNK_CHECK(52);
     return decompress_1;
@@ -93,6 +96,8 @@ SNK_SMALL ::snk::compression::_streams::Decoder* LzmaDecoder_::another()
 {
     SNK_LIB_FRAME(::snk::compression::_streams::Decoder*);
     // L64: return _LzmaDecoder(self._format, self._filters)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     LzmaDecoder_* _lzmadecoder_1 = snakehead::init_rooted(snakehead::make<LzmaDecoder_>(), _format,
                                                           _filters);
     SNK_CHECK(64);
@@ -105,22 +110,23 @@ std::variant<snakehead::bytes, std::monostate> LzmaDecoder_::follows(snakehead::
 {
     SNK_LIB_FRAME(std::variant<snakehead::bytes, std::monostate>);
     std::variant<snakehead::bytes, std::monostate> result = {};
-    SNK_ROOTS(snakehead::ctx(), decltype(data), decltype(max_length), std::variant<snakehead::bytes,
-              std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, max_length);
-    snakehead::shadow::root<2>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data), decltype(max_length),
+              std::variant<snakehead::bytes, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
+    snakehead::shadow::root<2>(snk_roots_, max_length);
+    snakehead::shadow::root<3>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             // L68: return self._stream.decompress(data, max_length)
             snakehead::bytes decompress_1 = _stream->decompress(data, max_length);
             SNK_CHECK(68);
-            snakehead::shadow::root<2>(snk_roots_, result = std::variant<snakehead::bytes,
+            snakehead::shadow::root<3>(snk_roots_, result = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<0>, decompress_1});
         },
         snakehead::quiet(snakehead::except<::snk::_lzma::LZMAError>([&](::snk::_lzma::LZMAError*) {
-            snakehead::shadow::root<2>(snk_roots_, result = std::variant<snakehead::bytes,
+            snakehead::shadow::root<3>(snk_roots_, result = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<1>});
         })));
     SNK_PASS
@@ -285,16 +291,17 @@ SNK_SMALL snakehead::bytes LZMAFile::_packed(snakehead::bytes data)
     SNK_LIB_FRAME(snakehead::bytes);
     // L153: return b"" if self._compressor is None else self._compressor.compress(data)
     snakehead::bytes value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     if (_compressor == nullptr) {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
+        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "compress"), 153);
         snakehead::bytes compress_1 = snakehead::not_none(_compressor)->compress(data);
         SNK_CHECK(153);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = compress_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = compress_1);
     }
     return value_1;
 }
@@ -305,15 +312,16 @@ SNK_SMALL snakehead::bytes LZMAFile::_rest()
     SNK_LIB_FRAME(snakehead::bytes);
     // L156: return b"" if self._compressor is None else self._compressor.flush()
     snakehead::bytes value_1;
-    SNK_ROOTS(snakehead::ctx(), snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (_compressor == nullptr) {
-        snakehead::shadow::root<0>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
+        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "flush"), 156);
         snakehead::bytes flush_1 = snakehead::not_none(_compressor)->flush();
         SNK_CHECK(156);
-        snakehead::shadow::root<0>(snk_roots_, value_1 = flush_1);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = flush_1);
     }
     return value_1;
 }

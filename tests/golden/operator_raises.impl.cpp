@@ -41,8 +41,9 @@ Money* Money::operator+(Money* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     if (unit != other->unit) {
         // L15: raise Mismatch(f"{self.unit} + {other.unit}")
         SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::format(unit, " + ", other->unit))),
@@ -59,8 +60,9 @@ Money* Money::operator-(Money* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     if (unit != other->unit) {
         // L20: raise Mismatch(f"{self.unit} - {other.unit}")
         SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::format(unit, " - ", other->unit))),
@@ -104,8 +106,9 @@ Money* Tagged::operator+(Money* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     if (other->amount == 0) {
         // L32: raise Mismatch("nothing to add")
         SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::str("nothing to add"))),

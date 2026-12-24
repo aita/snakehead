@@ -152,9 +152,10 @@ SNK_SMALL void Flags::init_()
 // L192: def add_pending(self, key, flag):
 SNK_SMALL void Flags::add_pending(snakehead::Any key, snakehead::Any flag)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(flag));
-    snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::shadow::root<1>(snk_roots_, flag);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(flag));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, flag);
     _pending_flags.append(snakehead::box(std::pair<snakehead::Any, snakehead::Any>{key, flag}));
 }
 

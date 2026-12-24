@@ -25,11 +25,12 @@ SNK_SMALL void Ring::init_(snakehead::Int size)
     static constexpr snakehead::Function fn_{"__init__", "relations_claims.py", 77};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(size));
-    snakehead::shadow::root<0>(snk_roots_, size);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(size));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, size);
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{0} * size);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     at = 0;
 }

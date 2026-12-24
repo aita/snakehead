@@ -41,8 +41,9 @@ SNK_SMALL snakehead::str Shape::describe(snakehead::str prefix, snakehead::Int n
     static constexpr snakehead::Function fn_{"describe", "reflect_methods.py", 18};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     return snakehead::format(prefix, n * size);
 }
 

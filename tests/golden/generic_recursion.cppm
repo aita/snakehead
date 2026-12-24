@@ -66,9 +66,10 @@ template <class T> snakehead::Int Node<T>::count()
     }
     // L66: return 1 + self.next.count()
     SNK_REQUIRE(snakehead::not_none_attr_ok(next, "count"), 66);
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int count_1 = snakehead::not_none(next)->count();
-    snakehead::shadow::root<0>(snk_roots_, count_1);
+    snakehead::shadow::root<1>(snk_roots_, count_1);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     return 1 + count_1;

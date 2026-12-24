@@ -18,54 +18,54 @@ file assignment_expr_idioms.impl.cpp assignment_expr_idioms.py
 f 51 58 41 next
 61 47 def all(self) -> list[str]:
 66 48 out: list[str] = []
-75 49 while (c := self.next()) != "":
-86 50 if (up := c.upper()) in ("A", "B"):
-88 51 continue
-90 52 out.append(up)
-93 53 return out
-f 62 94 47 all
-97 55 def load(self, k: int) -> int:
-105 56 if (cur := self.cur) is None:
-107 57 self.cur = cur = P(k)
-111 58 return cur.v
-f 98 112 55 load
-129 11 def mk(k: int) -> P | None:
-134 12 return P(k, P(k + 1)) if k > 1 else None
-f 130 136 11 mk
-139 15 def early(k: int) -> int:
-148 16 if (m := mk(k)) is None:
-152 17 return 0
-154 18 return m.v
-f 140 155 15 early
-158 21 def find(d: dict[str, int], k: str) -> int:
-171 22 if (v := d.get(k)) is not None:
-175 23 return v
-182 24 if k in d and (w := d[k]) > 3:
-190 25 return w
-192 26 return -1
-f 159 193 21 find
-196 29 def attr(p: P | None) -> int:
-205 30 if p is not None and (n := p.nxt) is not None and (q := n.v) > 2:
-215 31 return p.v + n.v + q
-217 32 return 0
-f 197 218 29 attr
-221 61 def main() -> None:
-238 62 print(early(0), early(3))
-248 63 print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
-263 64 print(attr(None), attr(mk(4)), attr(P(1)))
-282 65 print([z.v for x in range(5) if (z := mk(x)) is not None])
-307 66 print({x: y for x in range(5) if (y := x * x) % 2 == 0})
-328 67 lx = Lexer("abcdab")
-332 68 print(lx.all(), lx.load(4), lx.load(5))
-348 69 r = g.v if (g := mk(3)) is not None else 0
-352 70 print(r)
-354 71 total, sq = 0, 0
-357 72 for i in range(3):
-364 73 total += (sq := i * i) + sq
-370 74 print(total, sq if total else 0)
-377 75 print(max(xs := [3, 1, 2]), xs, len(s := "abc"), s)
-391 76 text = "a,b;c"
-394 77 print([p for part in text.split(";") if len(p := part.strip()) > 1])
-f 222 420 61 main
-423 80 main()
-f 424 431 1 <module>
+77 49 while (c := self.next()) != "":
+88 50 if (up := c.upper()) in ("A", "B"):
+90 51 continue
+92 52 out.append(up)
+95 53 return out
+f 62 96 47 all
+99 55 def load(self, k: int) -> int:
+107 56 if (cur := self.cur) is None:
+109 57 self.cur = cur = P(k)
+113 58 return cur.v
+f 100 114 55 load
+131 11 def mk(k: int) -> P | None:
+136 12 return P(k, P(k + 1)) if k > 1 else None
+f 132 138 11 mk
+141 15 def early(k: int) -> int:
+150 16 if (m := mk(k)) is None:
+154 17 return 0
+156 18 return m.v
+f 142 157 15 early
+160 21 def find(d: dict[str, int], k: str) -> int:
+173 22 if (v := d.get(k)) is not None:
+177 23 return v
+184 24 if k in d and (w := d[k]) > 3:
+192 25 return w
+194 26 return -1
+f 161 195 21 find
+198 29 def attr(p: P | None) -> int:
+207 30 if p is not None and (n := p.nxt) is not None and (q := n.v) > 2:
+217 31 return p.v + n.v + q
+219 32 return 0
+f 199 220 29 attr
+223 61 def main() -> None:
+240 62 print(early(0), early(3))
+250 63 print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
+265 64 print(attr(None), attr(mk(4)), attr(P(1)))
+284 65 print([z.v for x in range(5) if (z := mk(x)) is not None])
+309 66 print({x: y for x in range(5) if (y := x * x) % 2 == 0})
+330 67 lx = Lexer("abcdab")
+334 68 print(lx.all(), lx.load(4), lx.load(5))
+350 69 r = g.v if (g := mk(3)) is not None else 0
+354 70 print(r)
+356 71 total, sq = 0, 0
+359 72 for i in range(3):
+366 73 total += (sq := i * i) + sq
+372 74 print(total, sq if total else 0)
+379 75 print(max(xs := [3, 1, 2]), xs, len(s := "abc"), s)
+393 76 text = "a,b;c"
+396 77 print([p for part in text.split(";") if len(p := part.strip()) > 1])
+f 224 422 61 main
+425 80 main()
+f 426 433 1 <module>

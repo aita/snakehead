@@ -39,29 +39,30 @@ snakehead::Int Grid::total()
     SNK_ENTER();
     snakehead::Int t = 0;
     std::int64_t snk_h_count21_22 = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, t);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, t);
     for (snakehead::list<snakehead::Int> snk_h_counted21_22 : rows) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_counted21_22);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_counted21_22);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(21);
         auto snk_held_1 = std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{snk_h_count21_22,
                                                                                      snk_h_counted21_22};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
         auto& [y, row] = snk_held_1;
         snk_h_count21_22 += 1;
         std::int64_t snk_h_count22_24 = 1;
         for (snakehead::Int snk_h_counted22_24 : row) {
-            snakehead::shadow::root<3>(snk_roots_, snk_h_counted22_24);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_counted22_24);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(22);
             auto snk_held_2 = std::pair<snakehead::Int, snakehead::Int>{snk_h_count22_24,
                                                                         snk_h_counted22_24};
-            snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+            snakehead::shadow::root<5>(snk_roots_, snk_held_2);
             auto& [x, v] = snk_held_2;
             snk_h_count22_24 += 1;
-            snakehead::shadow::root<0>(snk_roots_,
+            snakehead::shadow::root<1>(snk_roots_,
                                        t = snakehead::own::add<3>(t, snakehead::own::mul<1>(snakehead::Int::from_i128(snakehead::i128(x.value()) * y.value()), v)));
         }
     }

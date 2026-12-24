@@ -49,6 +49,8 @@ snakehead::str DefragResult::repr_() const
 // L289: def geturl(self) -> str:
 SNK_SMALL snakehead::str DefragResult::geturl()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::len(fragment) != 0 ? snakehead::format(url, "#", fragment) : url;
 }
 
@@ -93,6 +95,8 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> SplitResult::username()
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     // L302: return _userinfo(self.netloc)[0]
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> _userinfo_1 = ::snk::urllib::parse::_userinfo(netloc);
     SNK_CHECK(302);
     return std::get<0>(_userinfo_1);
@@ -103,6 +107,8 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> SplitResult::password()
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     // L306: return _userinfo(self.netloc)[1]
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> _userinfo_1 = ::snk::urllib::parse::_userinfo(netloc);
     SNK_CHECK(306);
     return std::get<1>(_userinfo_1);
@@ -113,6 +119,8 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> SplitResult::hostname()
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     // L310: return _hostname(self.netloc)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::variant<snakehead::str, std::monostate> _hostname_1 = ::snk::urllib::parse::_hostname(netloc);
     SNK_CHECK(310);
     return _hostname_1;
@@ -123,6 +131,8 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> SplitResult::port()
 {
     SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
     // L314: return _port(self.netloc)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::variant<snakehead::Int, std::monostate> _port_1 = ::snk::urllib::parse::_port(netloc);
     SNK_CHECK(314);
     return _port_1;
@@ -131,6 +141,8 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> SplitResult::port()
 // L316: def geturl(self) -> str:
 SNK_SMALL snakehead::str SplitResult::geturl()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return ::snk::urllib::parse::_unsplit(scheme, netloc, path, query, fragment, "");
 }
 
@@ -180,6 +192,8 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> ParseResult::username()
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     // L330: return _userinfo(self.netloc)[0]
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> _userinfo_1 = ::snk::urllib::parse::_userinfo(netloc);
     SNK_CHECK(330);
     return std::get<0>(_userinfo_1);
@@ -190,6 +204,8 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> ParseResult::password()
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     // L334: return _userinfo(self.netloc)[1]
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> _userinfo_1 = ::snk::urllib::parse::_userinfo(netloc);
     SNK_CHECK(334);
     return std::get<1>(_userinfo_1);
@@ -200,6 +216,8 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> ParseResult::hostname()
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     // L338: return _hostname(self.netloc)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::variant<snakehead::str, std::monostate> _hostname_1 = ::snk::urllib::parse::_hostname(netloc);
     SNK_CHECK(338);
     return _hostname_1;
@@ -210,6 +228,8 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> ParseResult::port()
 {
     SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
     // L342: return _port(self.netloc)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::variant<snakehead::Int, std::monostate> _port_1 = ::snk::urllib::parse::_port(netloc);
     SNK_CHECK(342);
     return _port_1;
@@ -218,6 +238,8 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> ParseResult::port()
 // L344: def geturl(self) -> str:
 SNK_SMALL snakehead::str ParseResult::geturl()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return ::snk::urllib::parse::_unsplit(scheme, netloc, path, query, fragment, params);
 }
 

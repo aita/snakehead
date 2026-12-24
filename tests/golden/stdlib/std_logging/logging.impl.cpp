@@ -633,6 +633,8 @@ void Handler::emit(snakehead::Any record)
 void Handler::handle(snakehead::Any record)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     emit(record);
     SNK_CHECK(163);
 }
@@ -1272,16 +1274,17 @@ void Logger::debug(snakehead::Any msg, snakehead::tuple_of<snakehead::Any> args,
     SNK_LIB_FRAME(void);
     // L285: if self.isEnabledFor(DEBUG):
     //           self._log(DEBUG, msg, args, kwargs)
-    SNK_ROOTS(snakehead::ctx(), decltype(msg), decltype(args), decltype(kwargs));
-    snakehead::shadow::root<0>(snk_roots_, msg);
-    snakehead::shadow::root<1>(snk_roots_, args);
-    snakehead::shadow::root<2>(snk_roots_, kwargs);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(args), decltype(kwargs));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
+    snakehead::shadow::root<2>(snk_roots_, args);
+    snakehead::shadow::root<3>(snk_roots_, kwargs);
     bool isEnabledFor_1 = isEnabledFor(::snk::logging::DEBUG);
     SNK_CHECK(285);
     if (isEnabledFor_1) {
         _log(::snk::logging::DEBUG, msg, snakehead::box(args), snakehead::box(kwargs));
-        snakehead::shadow::root<1>(snk_roots_, args);
-        snakehead::shadow::root<2>(snk_roots_, kwargs);
+        snakehead::shadow::root<2>(snk_roots_, args);
+        snakehead::shadow::root<3>(snk_roots_, kwargs);
         SNK_CHECK(286);
     }
 }
@@ -1294,16 +1297,17 @@ void Logger::info(snakehead::Any msg, snakehead::tuple_of<snakehead::Any> args,
     SNK_LIB_FRAME(void);
     // L290: if self.isEnabledFor(INFO):
     //           self._log(INFO, msg, args, kwargs)
-    SNK_ROOTS(snakehead::ctx(), decltype(msg), decltype(args), decltype(kwargs));
-    snakehead::shadow::root<0>(snk_roots_, msg);
-    snakehead::shadow::root<1>(snk_roots_, args);
-    snakehead::shadow::root<2>(snk_roots_, kwargs);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(args), decltype(kwargs));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
+    snakehead::shadow::root<2>(snk_roots_, args);
+    snakehead::shadow::root<3>(snk_roots_, kwargs);
     bool isEnabledFor_1 = isEnabledFor(::snk::logging::INFO);
     SNK_CHECK(290);
     if (isEnabledFor_1) {
         _log(::snk::logging::INFO, msg, snakehead::box(args), snakehead::box(kwargs));
-        snakehead::shadow::root<1>(snk_roots_, args);
-        snakehead::shadow::root<2>(snk_roots_, kwargs);
+        snakehead::shadow::root<2>(snk_roots_, args);
+        snakehead::shadow::root<3>(snk_roots_, kwargs);
         SNK_CHECK(291);
     }
 }
@@ -1316,16 +1320,17 @@ void Logger::warning(snakehead::Any msg, snakehead::tuple_of<snakehead::Any> arg
     SNK_LIB_FRAME(void);
     // L295: if self.isEnabledFor(WARNING):
     //           self._log(WARNING, msg, args, kwargs)
-    SNK_ROOTS(snakehead::ctx(), decltype(msg), decltype(args), decltype(kwargs));
-    snakehead::shadow::root<0>(snk_roots_, msg);
-    snakehead::shadow::root<1>(snk_roots_, args);
-    snakehead::shadow::root<2>(snk_roots_, kwargs);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(args), decltype(kwargs));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
+    snakehead::shadow::root<2>(snk_roots_, args);
+    snakehead::shadow::root<3>(snk_roots_, kwargs);
     bool isEnabledFor_1 = isEnabledFor(::snk::logging::WARNING);
     SNK_CHECK(295);
     if (isEnabledFor_1) {
         _log(::snk::logging::WARNING, msg, snakehead::box(args), snakehead::box(kwargs));
-        snakehead::shadow::root<1>(snk_roots_, args);
-        snakehead::shadow::root<2>(snk_roots_, kwargs);
+        snakehead::shadow::root<2>(snk_roots_, args);
+        snakehead::shadow::root<3>(snk_roots_, kwargs);
         SNK_CHECK(296);
     }
 }
@@ -1366,16 +1371,17 @@ void Logger::error(snakehead::Any msg, snakehead::tuple_of<snakehead::Any> args,
     SNK_LIB_FRAME(void);
     // L303: if self.isEnabledFor(ERROR):
     //           self._log(ERROR, msg, args, kwargs)
-    SNK_ROOTS(snakehead::ctx(), decltype(msg), decltype(args), decltype(kwargs));
-    snakehead::shadow::root<0>(snk_roots_, msg);
-    snakehead::shadow::root<1>(snk_roots_, args);
-    snakehead::shadow::root<2>(snk_roots_, kwargs);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(args), decltype(kwargs));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
+    snakehead::shadow::root<2>(snk_roots_, args);
+    snakehead::shadow::root<3>(snk_roots_, kwargs);
     bool isEnabledFor_1 = isEnabledFor(::snk::logging::ERROR_);
     SNK_CHECK(303);
     if (isEnabledFor_1) {
         _log(::snk::logging::ERROR_, msg, snakehead::box(args), snakehead::box(kwargs));
-        snakehead::shadow::root<1>(snk_roots_, args);
-        snakehead::shadow::root<2>(snk_roots_, kwargs);
+        snakehead::shadow::root<2>(snk_roots_, args);
+        snakehead::shadow::root<3>(snk_roots_, kwargs);
         SNK_CHECK(304);
     }
 }
@@ -1420,16 +1426,17 @@ void Logger::critical(snakehead::Any msg, snakehead::tuple_of<snakehead::Any> ar
     SNK_LIB_FRAME(void);
     // L314: if self.isEnabledFor(CRITICAL):
     //           self._log(CRITICAL, msg, args, kwargs)
-    SNK_ROOTS(snakehead::ctx(), decltype(msg), decltype(args), decltype(kwargs));
-    snakehead::shadow::root<0>(snk_roots_, msg);
-    snakehead::shadow::root<1>(snk_roots_, args);
-    snakehead::shadow::root<2>(snk_roots_, kwargs);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(args), decltype(kwargs));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
+    snakehead::shadow::root<2>(snk_roots_, args);
+    snakehead::shadow::root<3>(snk_roots_, kwargs);
     bool isEnabledFor_1 = isEnabledFor(::snk::logging::CRITICAL);
     SNK_CHECK(314);
     if (isEnabledFor_1) {
         _log(::snk::logging::CRITICAL, msg, snakehead::box(args), snakehead::box(kwargs));
-        snakehead::shadow::root<1>(snk_roots_, args);
-        snakehead::shadow::root<2>(snk_roots_, kwargs);
+        snakehead::shadow::root<2>(snk_roots_, args);
+        snakehead::shadow::root<3>(snk_roots_, kwargs);
         SNK_CHECK(315);
     }
 }
@@ -1467,18 +1474,20 @@ void Logger::log(snakehead::Int level, snakehead::Any msg, snakehead::tuple_of<s
                  snakehead::dict<snakehead::str, snakehead::Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(level), decltype(msg), decltype(args), decltype(kwargs));
-    snakehead::shadow::root<0>(snk_roots_, level);
-    snakehead::shadow::root<1>(snk_roots_, msg);
-    snakehead::shadow::root<2>(snk_roots_, args);
-    snakehead::shadow::root<3>(snk_roots_, kwargs);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(level), decltype(msg), decltype(args),
+              decltype(kwargs));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, level);
+    snakehead::shadow::root<2>(snk_roots_, msg);
+    snakehead::shadow::root<3>(snk_roots_, args);
+    snakehead::shadow::root<4>(snk_roots_, kwargs);
     if (!snakehead::any_is_int(snakehead::box(level))) {
-        snakehead::shadow::root<0>(snk_roots_, level);
+        snakehead::shadow::root<1>(snk_roots_, level);
         // L322: raise TypeError("level must be an integer")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("level must be an integer"))),
                   322);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, level);
+        snakehead::shadow::root<1>(snk_roots_, level);
     }
     // L323: if self.isEnabledFor(level):
     //           self._log(level, msg, args, kwargs)
@@ -1486,8 +1495,8 @@ void Logger::log(snakehead::Int level, snakehead::Any msg, snakehead::tuple_of<s
     SNK_CHECK(323);
     if (isEnabledFor_1) {
         _log(level, msg, snakehead::box(args), snakehead::box(kwargs));
-        snakehead::shadow::root<2>(snk_roots_, args);
-        snakehead::shadow::root<3>(snk_roots_, kwargs);
+        snakehead::shadow::root<3>(snk_roots_, args);
+        snakehead::shadow::root<4>(snk_roots_, kwargs);
         SNK_CHECK(324);
     }
 }

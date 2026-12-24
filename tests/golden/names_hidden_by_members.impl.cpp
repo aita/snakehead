@@ -88,12 +88,14 @@ snakehead::str A::go(Color c, V* v)
     static constexpr snakehead::Function fn_{"go", "names_hidden_by_members.py", 42};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v), snakehead::stack<V>, snakehead::list<Color>);
-    snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(v), snakehead::stack<V>,
+              snakehead::list<Color>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::stack<V> v_obj;
-    snakehead::shadow::root<1>(snk_roots_, v_obj);
+    snakehead::shadow::root<2>(snk_roots_, v_obj);
     snakehead::list<Color> fs{c, Color::RED};
-    snakehead::shadow::root<2>(snk_roots_, fs);
+    snakehead::shadow::root<3>(snk_roots_, fs);
     return snakehead::format(snakehead::int_text(::snk::names_hidden_by_members::LIMIT + LIMIT),
                              " ", "mod" + NAME, " ", ::snk::names_hidden_by_members::RATE + RATE,
                              " ", snakehead::str(repr_text(c)), " ", c, " ",

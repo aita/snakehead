@@ -13,148 +13,148 @@ file frame_reuse_shapes.impl.cpp frame_reuse_shapes.py
 23 8 self.n = n
 24 9 self.big = big
 41 13 def __init__(self, n: int) -> None:
-48 14 super().__init__(n, [n])
-51 15 if n == 7:
-53 16 raise ValueError("seven")
-f 42 56 13 __init__
-101 66 def __enter__(self) -> "Guard":
-103 67 return self
-107 69 def __exit__(self, t: object, v: object, tb: object) -> bool:
-109 70 return True
-136 159 a = Acc(1, [1])
-137 160 for i in range(n):
-148 161 yield a.n
-157 162 a = Acc(a.n + i, [a.n])
-160 163 yield a.big[0]
-c 125 174 158 gen
-218 31 def peek(a: Acc) -> int:
-220 32 return a.n * 2 + len(a.big)
-224 35 def fresh(n: int) -> Acc:
-229 36 return Acc(n, [n])
-f 225 230 35 fresh
-233 39 def through_call() -> int:
-241 40 a = Acc(1, [1])
-244 41 for i in range(5):
-250 42 a = Acc(peek(a), [peek(a), i])
-254 43 return a.n + a.big[0]
-f 234 255 39 through_call
-258 46 def through_field() -> int:
-266 47 a = Acc(1, [1])
-269 48 for i in range(5):
-275 49 a = Acc(a.big[0] + 1, a.big + [i])
-279 50 return a.n + len(a.big)
-f 259 280 46 through_field
-283 53 def in_finally() -> int:
-291 54 a = Sub(0)
-295 55 try:
-298 56 for i in range(1, 9):
-305 57 a = Sub(i)
-l 296 311
-l 312 313
-315 61 print("finally", a.n, a.big)
-l 314 317
-318 55 try:
-319 62 return a.n
-f 284 320 53 in_finally
-323 73 def in_with() -> int:
-331 74 a = Sub(0)
-335 75 with Guard():
-340 76 for i in range(5, 9):
-347 77 a = Sub(i)
-l 338 353
-355 75 with Guard():
-356 78 return a.n + a.big[0]
-f 324 357 73 in_with
-360 81 def nested() -> int:
-373 82 total = 0
-375 83 for i in range(3):
-381 84 a = Acc(i, [i])
-384 85 for j in range(3):
-390 86 b = Acc(a.n + j, [j])
-393 87 a = Acc(b.n + 1, b.big)
-395 88 total += a.n * b.n
-400 89 total += a.big[0]
-405 90 return total
-f 361 406 81 nested
-409 93 def in_while() -> int:
-417 94 a = Acc(1, [1])
-420 95 while a.n < 100:
-423 96 old = a
-424 97 a = Acc(old.n * 3, [old.n])
-427 98 return a.n + a.big[0]
-f 410 428 93 in_while
-431 101 def conditional(k: int) -> int:
-440 102 a = Acc(1, [1])
-443 103 for i in range(6):
-449 104 a = Acc(i, [a.n]) if i % 2 == k else a
-453 105 return a.n + a.big[0]
-f 432 454 101 conditional
-457 108 def two_locals() -> int:
-465 109 a = Acc(1, [1])
-468 110 b = Acc(2, [2])
-470 111 for i in range(5):
-477 112 a, b = b, Acc(a.n + b.n, [a.n])
-483 113 return a.n * 1000 + b.n
-f 458 484 108 two_locals
-487 116 def values() -> int:
-492 117 v = V(1, 2)
-496 118 for i in range(5):
-502 119 v = V(v.y, v.x + v.y)
-505 120 w = V(3, 4)
-507 121 for i in range(3):
-513 122 w = V(w.y, V(w.x, w.y).x)
-516 123 return v.x * 1000 + v.y + w.x * 100000 + w.y
-f 488 518 116 values
-521 126 def nested_objects() -> int:
-529 127 p = Pair(Acc(1, [1]), 0)
-534 128 for i in range(4):
-540 129 p = Pair(Acc(p.left.n + 1, p.left.big), p.k + i)
-544 130 return p.left.n * 100 + p.k + p.left.big[0]
-f 522 545 126 nested_objects
-548 133 def containers() -> int:
-553 134 xs = [1, 2]
-554 135 d = {1: 2}
-562 136 for i in range(4):
-564 137 xs = [xs[1], xs[0] + xs[1]]
-566 138 d = {i: d.get(i - 1, 1) + len(d)}
-569 139 t = 0
-571 140 for i in range(3):
-577 141 ys = [i, t]
-579 142 for y in ys:
-586 143 ys = [y + 1, ys[0]]
-588 144 t += ys[0] + ys[1]
-593 145 return xs[0] * 100 + xs[1] + d[3] + t
-f 549 595 133 containers
-598 148 def targets() -> int:
-603 149 t = 0
-606 150 for a in [Acc(1, [1]), Acc(2, [2])]:
-614 151 for i in range(2):
-620 152 a = Acc(a.n + i, a.big)
-622 153 t += a.n
-625 154 t += a.big[0]
-628 155 return t
-f 599 629 148 targets
-631 169 def step(k: int) -> int:
-640 170 b = Acc(k, [k])
-644 171 for i in range(3):
-650 172 b = Acc(b.n + a.n, b.big + [i])
-654 173 return b.n + len(b.big)
-f 632 655 169 step
-662 174 get: Callable[[], int] = lambda: a.n
-673 166 def closure() -> int:
-679 167 a = Acc(1, [1])
-681 169 def step(k: int) -> int:
-682 174 get: Callable[[], int] = lambda: a.n
-683 175 t = 0
-691 176 for i in range(3):
-698 177 a = Acc(a.n + step(i), [i])
-704 178 t += get()
-707 179 return t
-f 674 708 166 closure
-711 182 def main() -> None:
-721 183 print(through_call(), through_field(), in_finally(), in_with(), nested(), in_while())
-748 184 print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
-778 185 print(list(gen(4)), closure(), peek(fresh(3)))
-f 712 805 182 main
-808 188 main()
-f 809 816 1 <module>
+49 14 super().__init__(n, [n])
+52 15 if n == 7:
+54 16 raise ValueError("seven")
+f 42 57 13 __init__
+102 66 def __enter__(self) -> "Guard":
+104 67 return self
+108 69 def __exit__(self, t: object, v: object, tb: object) -> bool:
+110 70 return True
+137 159 a = Acc(1, [1])
+138 160 for i in range(n):
+149 161 yield a.n
+158 162 a = Acc(a.n + i, [a.n])
+161 163 yield a.big[0]
+c 126 175 158 gen
+219 31 def peek(a: Acc) -> int:
+221 32 return a.n * 2 + len(a.big)
+225 35 def fresh(n: int) -> Acc:
+230 36 return Acc(n, [n])
+f 226 231 35 fresh
+234 39 def through_call() -> int:
+242 40 a = Acc(1, [1])
+245 41 for i in range(5):
+251 42 a = Acc(peek(a), [peek(a), i])
+255 43 return a.n + a.big[0]
+f 235 256 39 through_call
+259 46 def through_field() -> int:
+267 47 a = Acc(1, [1])
+270 48 for i in range(5):
+276 49 a = Acc(a.big[0] + 1, a.big + [i])
+280 50 return a.n + len(a.big)
+f 260 281 46 through_field
+284 53 def in_finally() -> int:
+292 54 a = Sub(0)
+296 55 try:
+299 56 for i in range(1, 9):
+306 57 a = Sub(i)
+l 297 312
+l 313 314
+316 61 print("finally", a.n, a.big)
+l 315 318
+319 55 try:
+320 62 return a.n
+f 285 321 53 in_finally
+324 73 def in_with() -> int:
+332 74 a = Sub(0)
+336 75 with Guard():
+341 76 for i in range(5, 9):
+348 77 a = Sub(i)
+l 339 354
+356 75 with Guard():
+357 78 return a.n + a.big[0]
+f 325 358 73 in_with
+361 81 def nested() -> int:
+374 82 total = 0
+376 83 for i in range(3):
+382 84 a = Acc(i, [i])
+385 85 for j in range(3):
+391 86 b = Acc(a.n + j, [j])
+394 87 a = Acc(b.n + 1, b.big)
+396 88 total += a.n * b.n
+401 89 total += a.big[0]
+406 90 return total
+f 362 407 81 nested
+410 93 def in_while() -> int:
+418 94 a = Acc(1, [1])
+421 95 while a.n < 100:
+424 96 old = a
+425 97 a = Acc(old.n * 3, [old.n])
+428 98 return a.n + a.big[0]
+f 411 429 93 in_while
+432 101 def conditional(k: int) -> int:
+441 102 a = Acc(1, [1])
+444 103 for i in range(6):
+450 104 a = Acc(i, [a.n]) if i % 2 == k else a
+454 105 return a.n + a.big[0]
+f 433 455 101 conditional
+458 108 def two_locals() -> int:
+466 109 a = Acc(1, [1])
+469 110 b = Acc(2, [2])
+471 111 for i in range(5):
+478 112 a, b = b, Acc(a.n + b.n, [a.n])
+484 113 return a.n * 1000 + b.n
+f 459 485 108 two_locals
+488 116 def values() -> int:
+493 117 v = V(1, 2)
+497 118 for i in range(5):
+503 119 v = V(v.y, v.x + v.y)
+506 120 w = V(3, 4)
+508 121 for i in range(3):
+514 122 w = V(w.y, V(w.x, w.y).x)
+517 123 return v.x * 1000 + v.y + w.x * 100000 + w.y
+f 489 519 116 values
+522 126 def nested_objects() -> int:
+530 127 p = Pair(Acc(1, [1]), 0)
+535 128 for i in range(4):
+541 129 p = Pair(Acc(p.left.n + 1, p.left.big), p.k + i)
+545 130 return p.left.n * 100 + p.k + p.left.big[0]
+f 523 546 126 nested_objects
+549 133 def containers() -> int:
+554 134 xs = [1, 2]
+555 135 d = {1: 2}
+563 136 for i in range(4):
+565 137 xs = [xs[1], xs[0] + xs[1]]
+567 138 d = {i: d.get(i - 1, 1) + len(d)}
+570 139 t = 0
+572 140 for i in range(3):
+578 141 ys = [i, t]
+580 142 for y in ys:
+587 143 ys = [y + 1, ys[0]]
+589 144 t += ys[0] + ys[1]
+594 145 return xs[0] * 100 + xs[1] + d[3] + t
+f 550 596 133 containers
+599 148 def targets() -> int:
+604 149 t = 0
+607 150 for a in [Acc(1, [1]), Acc(2, [2])]:
+615 151 for i in range(2):
+621 152 a = Acc(a.n + i, a.big)
+623 153 t += a.n
+626 154 t += a.big[0]
+629 155 return t
+f 600 630 148 targets
+632 169 def step(k: int) -> int:
+641 170 b = Acc(k, [k])
+645 171 for i in range(3):
+651 172 b = Acc(b.n + a.n, b.big + [i])
+655 173 return b.n + len(b.big)
+f 633 656 169 step
+663 174 get: Callable[[], int] = lambda: a.n
+674 166 def closure() -> int:
+680 167 a = Acc(1, [1])
+682 169 def step(k: int) -> int:
+683 174 get: Callable[[], int] = lambda: a.n
+684 175 t = 0
+692 176 for i in range(3):
+699 177 a = Acc(a.n + step(i), [i])
+705 178 t += get()
+708 179 return t
+f 675 709 166 closure
+712 182 def main() -> None:
+722 183 print(through_call(), through_field(), in_finally(), in_with(), nested(), in_while())
+749 184 print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
+779 185 print(list(gen(4)), closure(), peek(fresh(3)))
+f 713 806 182 main
+809 188 main()
+f 810 817 1 <module>

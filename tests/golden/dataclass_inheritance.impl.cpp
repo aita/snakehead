@@ -78,6 +78,8 @@ snakehead::str Shape::describe()
     static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 22};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(name, " with ", sides, " sides");
 }
 
@@ -300,6 +302,8 @@ SNK_SMALL void Custom::init_(snakehead::str name, snakehead::Int depth)
 // L66: def describe(self) -> str:
 SNK_SMALL snakehead::str Custom::describe()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return "custom " + name;
 }
 

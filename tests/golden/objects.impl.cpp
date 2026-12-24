@@ -33,6 +33,8 @@ SNK_SMALL snakehead::str Shape::describe()
     static constexpr snakehead::Function fn_{"describe", "objects.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(name, " with ", sides, " sides");
 }
 
@@ -104,6 +106,8 @@ SNK_SMALL snakehead::str Labelled::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("<", label, ">");
 }
 
@@ -204,6 +208,8 @@ SNK_SMALL snakehead::str Segment::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(a->x, ",", a->y, "->", b->x, ",", b->y);
 }
 

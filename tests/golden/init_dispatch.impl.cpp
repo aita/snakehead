@@ -353,6 +353,8 @@ SNK_SMALL void Middle::init_(snakehead::str k)
 // L108: def kind(self) -> str:
 snakehead::str Middle::kind()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return "middle " + k;
 }
 
@@ -373,6 +375,8 @@ const snakehead::Descriptor Middle::descriptor{"Middle", &Root::descriptor, &Mid
 // L113: def kind(self) -> str:
 SNK_SMALL snakehead::str Leaf::kind()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return "leaf " + k;
 }
 

@@ -54,204 +54,204 @@ file threading.impl.cpp ../../stdlib/threading.py
 162 162 def locked(self) -> bool:
 164 164 return _lock_locked(self._block)
 168 166 def __enter__(self) -> bool:
-172 167 return self.acquire()
-178 169 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-181 170 self.release()
-187 174 def _acquire_restore(self, count: int, owner: int) -> None:
-193 175 _lock_restore(self._block)
-194 176 self._count = count
-195 177 self._owner = owner
-199 179 def _release_save(self) -> int:
-202 180 if self._count == 0:
-205 181 raise RuntimeError("cannot release un-acquired lock")
-208 182 count = self._count
-209 183 self._count = 0
-210 184 self._owner = 0
-211 185 _lock_release(self._block)
-213 186 return count
-217 188 def _is_owned(self) -> bool:
-219 189 return self._owner == get_ident()
-237 203 def __init__(self, lock: Lock | RLock | None = None) -> None:
-239 205 self._lock: Lock | None = None
-240 206 self._rlock: RLock | None = None
-244 207 if lock is None:
-245 208 self._rlock = RLock()
-246 209 elif isinstance(lock, Lock):
-247 210 self._lock = lock
-250 212 self._rlock = lock
-254 213 self._waiters: list[Lock] = []
-260 215 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-263 217 lock = self._lock
-266 218 if lock is not None:
-268 219 return lock.acquire(blocking, timeout)
-273 220 rlock = self._rlock
-275 221 assert rlock is not None
-280 222 return rlock.acquire(blocking, timeout)
-287 224 def release(self) -> None:
-290 226 lock = self._lock
-291 227 if lock is not None:
-292 228 lock.release()
-294 229 return
-296 230 rlock = self._rlock
-297 231 assert rlock is not None
-301 232 rlock.release()
-307 234 def locked(self) -> bool:
-310 236 lock = self._lock
-311 237 if lock is not None:
-312 238 return lock.locked()
-314 239 rlock = self._rlock
-315 240 assert rlock is not None
-319 241 return rlock.locked()
-323 243 def __enter__(self) -> bool:
-327 244 return self.acquire()
-333 246 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-336 247 self.release()
-342 249 def _is_owned(self) -> bool:
-345 251 lock = self._lock
-348 252 if lock is not None:
-352 253 if lock.acquire(False):
-355 254 lock.release()
-357 255 return False
-359 256 return True
-362 257 rlock = self._rlock
-364 258 assert rlock is not None
-368 259 return rlock._is_owned()
-381 261 def wait(self, timeout: float | None = None) -> bool:
-387 272 if not self._is_owned():
-391 273 raise RuntimeError("cannot wait on un-acquired lock")
-394 274 waiter = Lock()
-396 275 waiter.acquire()
-398 276 self._waiters.append(waiter)
-399 277 rlock = self._rlock
-401 278 count = 0
-403 279 if rlock is not None:
-404 280 count = rlock._release_save()
-407 282 self.release()
-410 283 gotit = False
-411 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
-414 285 if timeout is None:
-416 286 gotit = waiter.acquire()
-419 287 elif timeout > 0:
-421 288 gotit = waiter.acquire(True, timeout)
-426 290 gotit = waiter.acquire(False)
-l 412 430
-433 292 if rlock is not None:
-434 293 rlock._acquire_restore(count, get_ident())
-435 294 elif self._lock is not None:
-437 295 _lock_restore(self._lock)
-445 296 if not gotit and waiter in self._waiters:
-447 297 self._waiters.remove(waiter)
-l 431 453
-454 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
-455 298 return gotit
-464 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
-468 307 waittime = timeout
-469 308 endtime = -1.0
-473 309 result = predicate()
-474 310 while not result:
-475 311 if waittime is not None:
-476 312 if endtime < 0:
-477 313 endtime = _time() + waittime
-480 315 waittime = endtime - _time()
-482 316 if waittime <= 0:
-484 317 break
-490 318 self.wait(waittime)
-492 319 result = predicate()
-494 320 return result
-502 322 def notify(self, n: int = 1) -> None:
-509 328 if not self._is_owned():
-513 329 raise RuntimeError("cannot notify on un-acquired lock")
-516 330 waiters = self._waiters
-518 331 while len(waiters) > 0 and n > 0:
-519 332 waiter = waiters.pop(0)
-521 333 waiter.release()
-523 334 n -= 1
-532 336 def notify_all(self) -> None:
-535 342 self.notify(len(self._waiters))
-555 357 def __init__(self) -> None:
-559 358 self._cond = Condition(Lock())
-561 359 self._flag = False
-566 361 def is_set(self) -> bool:
-568 363 return self._flag
-576 365 def set(self) -> None:
-580 371 with self._cond:
-585 372 self._flag = True
-586 373 self._cond.notify_all()
-l 583 588
-590 371 with self._cond:
-598 375 def clear(self) -> None:
-602 381 with self._cond:
-606 382 self._flag = False
-l 605 607
-609 381 with self._cond:
-620 384 def wait(self, timeout: float | None = None) -> bool:
-625 393 with self._cond:
-630 394 signaled = self._flag
-631 395 if not signaled:
-633 396 signaled = self._cond.wait(timeout)
-637 397 return signaled
-l 628 638
+174 167 return self.acquire()
+180 169 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+183 170 self.release()
+189 174 def _acquire_restore(self, count: int, owner: int) -> None:
+195 175 _lock_restore(self._block)
+196 176 self._count = count
+197 177 self._owner = owner
+201 179 def _release_save(self) -> int:
+204 180 if self._count == 0:
+207 181 raise RuntimeError("cannot release un-acquired lock")
+210 182 count = self._count
+211 183 self._count = 0
+212 184 self._owner = 0
+213 185 _lock_release(self._block)
+215 186 return count
+219 188 def _is_owned(self) -> bool:
+221 189 return self._owner == get_ident()
+239 203 def __init__(self, lock: Lock | RLock | None = None) -> None:
+241 205 self._lock: Lock | None = None
+242 206 self._rlock: RLock | None = None
+246 207 if lock is None:
+247 208 self._rlock = RLock()
+248 209 elif isinstance(lock, Lock):
+249 210 self._lock = lock
+252 212 self._rlock = lock
+256 213 self._waiters: list[Lock] = []
+262 215 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+265 217 lock = self._lock
+269 218 if lock is not None:
+271 219 return lock.acquire(blocking, timeout)
+276 220 rlock = self._rlock
+278 221 assert rlock is not None
+283 222 return rlock.acquire(blocking, timeout)
+290 224 def release(self) -> None:
+293 226 lock = self._lock
+294 227 if lock is not None:
+295 228 lock.release()
+297 229 return
+299 230 rlock = self._rlock
+300 231 assert rlock is not None
+304 232 rlock.release()
+310 234 def locked(self) -> bool:
+313 236 lock = self._lock
+314 237 if lock is not None:
+315 238 return lock.locked()
+317 239 rlock = self._rlock
+318 240 assert rlock is not None
+322 241 return rlock.locked()
+326 243 def __enter__(self) -> bool:
+332 244 return self.acquire()
+338 246 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+341 247 self.release()
+347 249 def _is_owned(self) -> bool:
+350 251 lock = self._lock
+354 252 if lock is not None:
+358 253 if lock.acquire(False):
+361 254 lock.release()
+363 255 return False
+365 256 return True
+368 257 rlock = self._rlock
+370 258 assert rlock is not None
+374 259 return rlock._is_owned()
+387 261 def wait(self, timeout: float | None = None) -> bool:
+394 272 if not self._is_owned():
+398 273 raise RuntimeError("cannot wait on un-acquired lock")
+401 274 waiter = Lock()
+403 275 waiter.acquire()
+405 276 self._waiters.append(waiter)
+406 277 rlock = self._rlock
+408 278 count = 0
+410 279 if rlock is not None:
+411 280 count = rlock._release_save()
+414 282 self.release()
+417 283 gotit = False
+418 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
+421 285 if timeout is None:
+423 286 gotit = waiter.acquire()
+426 287 elif timeout > 0:
+428 288 gotit = waiter.acquire(True, timeout)
+433 290 gotit = waiter.acquire(False)
+l 419 437
+440 292 if rlock is not None:
+441 293 rlock._acquire_restore(count, get_ident())
+442 294 elif self._lock is not None:
+444 295 _lock_restore(self._lock)
+452 296 if not gotit and waiter in self._waiters:
+454 297 self._waiters.remove(waiter)
+l 438 460
+461 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
+462 298 return gotit
+471 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
+475 307 waittime = timeout
+476 308 endtime = -1.0
+482 309 result = predicate()
+483 310 while not result:
+484 311 if waittime is not None:
+485 312 if endtime < 0:
+486 313 endtime = _time() + waittime
+489 315 waittime = endtime - _time()
+491 316 if waittime <= 0:
+493 317 break
+499 318 self.wait(waittime)
+501 319 result = predicate()
+503 320 return result
+511 322 def notify(self, n: int = 1) -> None:
+519 328 if not self._is_owned():
+523 329 raise RuntimeError("cannot notify on un-acquired lock")
+526 330 waiters = self._waiters
+528 331 while len(waiters) > 0 and n > 0:
+529 332 waiter = waiters.pop(0)
+531 333 waiter.release()
+533 334 n -= 1
+542 336 def notify_all(self) -> None:
+547 342 self.notify(len(self._waiters))
+567 357 def __init__(self) -> None:
+571 358 self._cond = Condition(Lock())
+573 359 self._flag = False
+578 361 def is_set(self) -> bool:
+580 363 return self._flag
+588 365 def set(self) -> None:
+593 371 with self._cond:
+598 372 self._flag = True
+599 373 self._cond.notify_all()
+l 596 601
+603 371 with self._cond:
+611 375 def clear(self) -> None:
+616 381 with self._cond:
+620 382 self._flag = False
+l 619 621
+623 381 with self._cond:
+634 384 def wait(self, timeout: float | None = None) -> bool:
 640 393 with self._cond:
-663 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-667 593 self._target = target
-669 595 self.name = _newname(_target_name) if name is None or name == "" else name
-687 596 self._ident: int = 0  # set before the thread runs
-688 597 self._started: int = 0
-689 598 self._done: int = 0
-697 600 def start(self) -> None:
-702 606 _thread_start(self, self.name, self.run)
-713 608 def run(self) -> None:
-717 615 target = self._target
-720 616 if target is not None:
-721 617 target()
-733 619 def join(self, timeout: float | None = None) -> None:
-738 626 if self._started == 0:
-740 627 raise RuntimeError("cannot join thread before it is started")
-743 628 if self._ident == get_ident():
-745 629 raise RuntimeError("cannot join current thread")
-748 630 if timeout is None:
-749 631 _thread_join(self, -1.0)
-752 633 _check_range(timeout)
-754 634 _thread_join(self, max(timeout, 0.0))
-762 637 def ident(self) -> int | None:
-764 639 ident = self._ident
-765 640 return ident if ident != 0 else None
-771 642 def is_alive(self) -> bool:
-773 644 return self._started != 0 and not _thread_done(self)
-796 34 def get_ident() -> int:
-806 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-816 49 def _lock_release(lock: Lock) -> None: ...
-824 53 def _lock_locked(lock: Lock) -> bool: ...
-830 58 def _lock_restore(lock: Lock) -> None: ...
-836 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-844 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-854 70 def _thread_done(thread: Thread) -> bool: ...
-860 74 def _isnan(x: float) -> bool: ...
-866 77 def _check_range(timeout: float) -> None:
-869 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-871 79 raise ValueError("Invalid value NaN (not a number)")
-874 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-876 81 raise OverflowError("timestamp out of range for platform time_t")
-882 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-885 85 _check_range(timeout)
-887 86 if not blocking and timeout != -1.0:
-889 87 raise ValueError("can't specify a timeout for a non-blocking call")
-892 88 if timeout < 0 and timeout != -1.0:
-894 89 raise ValueError("timeout value must be a non-negative number")
-900 346 def _time() -> float: ...
-906 567 def _newname(target: str) -> str:
-913 569 with _counter_lock:
-917 570 _counter += 1
-919 571 n = _counter
-l 916 921
-923 569 with _counter_lock:
-924 572 if target != "":
-925 573 return f"Thread-{n} ({target})"
-928 574 return f"Thread-{n}"
-936 30 TIMEOUT_MAX: float = 9223372036.0
-939 400 _counter_lock = Lock()
-941 401 _counter: int = 0
-945 30 TIMEOUT_MAX: float = 9223372036.0
+645 394 signaled = self._flag
+646 395 if not signaled:
+648 396 signaled = self._cond.wait(timeout)
+652 397 return signaled
+l 643 653
+655 393 with self._cond:
+678 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+682 593 self._target = target
+684 595 self.name = _newname(_target_name) if name is None or name == "" else name
+702 596 self._ident: int = 0  # set before the thread runs
+703 597 self._started: int = 0
+704 598 self._done: int = 0
+712 600 def start(self) -> None:
+717 606 _thread_start(self, self.name, self.run)
+728 608 def run(self) -> None:
+732 615 target = self._target
+735 616 if target is not None:
+736 617 target()
+748 619 def join(self, timeout: float | None = None) -> None:
+753 626 if self._started == 0:
+755 627 raise RuntimeError("cannot join thread before it is started")
+758 628 if self._ident == get_ident():
+760 629 raise RuntimeError("cannot join current thread")
+763 630 if timeout is None:
+764 631 _thread_join(self, -1.0)
+767 633 _check_range(timeout)
+769 634 _thread_join(self, max(timeout, 0.0))
+777 637 def ident(self) -> int | None:
+779 639 ident = self._ident
+780 640 return ident if ident != 0 else None
+786 642 def is_alive(self) -> bool:
+788 644 return self._started != 0 and not _thread_done(self)
+811 34 def get_ident() -> int:
+821 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+831 49 def _lock_release(lock: Lock) -> None: ...
+839 53 def _lock_locked(lock: Lock) -> bool: ...
+845 58 def _lock_restore(lock: Lock) -> None: ...
+851 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+859 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+869 70 def _thread_done(thread: Thread) -> bool: ...
+875 74 def _isnan(x: float) -> bool: ...
+881 77 def _check_range(timeout: float) -> None:
+884 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+886 79 raise ValueError("Invalid value NaN (not a number)")
+889 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+891 81 raise OverflowError("timestamp out of range for platform time_t")
+897 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+900 85 _check_range(timeout)
+902 86 if not blocking and timeout != -1.0:
+904 87 raise ValueError("can't specify a timeout for a non-blocking call")
+907 88 if timeout < 0 and timeout != -1.0:
+909 89 raise ValueError("timeout value must be a non-negative number")
+915 346 def _time() -> float: ...
+921 567 def _newname(target: str) -> str:
+928 569 with _counter_lock:
+932 570 _counter += 1
+934 571 n = _counter
+l 931 936
+938 569 with _counter_lock:
+939 572 if target != "":
+940 573 return f"Thread-{n} ({target})"
+943 574 return f"Thread-{n}"
+951 30 TIMEOUT_MAX: float = 9223372036.0
+954 400 _counter_lock = Lock()
+956 401 _counter: int = 0
+960 30 TIMEOUT_MAX: float = 9223372036.0
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 88 129 class Record:
 182 173 class _BuiltIn:
@@ -265,224 +265,224 @@ file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 328 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 51 145 def with_values(self) -> Record:
-55 147 return self._with_values({})
-61 149 def _with_values(self, values: dict[str, Any]) -> Record:
-63 150 merged: dict[str, Any] = {}
-74 151 for k, v in values.items():
-82 152 merged[k] = v
-86 153 for k, v in self.values.items():
-95 154 if k not in merged:
-97 155 merged[k] = v
-105 156 return self._holding(merged)
-109 158 def _holding(self, values: dict[str, Any]) -> Record:
-113 159 return Record(self.time_ns, self.level, self.logger, self.msg, values, self.file, self.line, self.func, self.thread, self.span,
-114 160 self.trace_id, self.span_id)
-146 176 def __init__(self, sink: Sink, plan: int, low: int) -> None:
-149 177 self.sink = sink
-150 178 self.plan = plan
-151 179 self.low = low
-170 208 def __init__(self, plan: int) -> None:
-172 209 self.plan = plan
-176 211 def write(self, r: Record) -> None:
-178 212 _write(self.plan, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func, r.thread, r.span, r.trace_id, r.span_id)
-201 227 def __init__(self, stream: SupportsWrite, kind: int, color: bool, time: bool) -> None:
-203 228 self.stream = stream
-204 229 self.kind = kind
-205 230 self.color = color
-206 231 self.time = time
-210 233 def write(self, r: Record) -> None:
-214 234 self.stream.write(_format(self.kind, self.color, self.time, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func,
-215 235 r.thread, r.span, r.trace_id, r.span_id))
-239 241 def __init__(self, number: int) -> None:
-241 242 self.number = number
-245 244 def write(self, s: str, /) -> int:
-247 245 return 0
-268 290 def __init__(self, sinks: tuple[tuple[int, Sink], ...]) -> None:
-271 291 self.sinks = sinks
-277 293 def write(self, r: Record) -> None:
-284 294 for level, sink in self.sinks:
-291 295 if _level(r.level) >= _level(level):
-293 296 try:
-296 297 sink(r)
-l 294 299
-301 299 _sink_raised(e)
-l 300 302
-303 296 try:
-323 343 def __init__(self) -> None:
-329 344 self.sink: Sink = stderr()
-333 345 self.stacks: dict[int, list[Sink]] = {}  # of each thread in a `with log.to(...)`
-356 430 def __init__(self) -> None:
-360 431 self.records: list[Record] = []
-365 433 def messages(self) -> list[str]:
-367 434 return [r.msg for r in self.records]
-377 436 def _keep(self, r: Record) -> None:
-379 437 self.records.append(r)
-396 442 def __init__(self) -> None:
-400 443 self.capture = Capture()
-404 445 def __enter__(self) -> Capture:
-407 446 _push(self.capture._keep)
-409 447 return self.capture
-413 449 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: object) -> None:
-416 450 _pop()
-436 472 def __init__(self, name: str, values: dict[str, Any]) -> None:
-439 473 self._name = name
-440 474 self._values = values
-445 477 def name(self) -> str:
-447 478 return self._name
-451 480 def debug(self, msg: str, /) -> None:
-454 481 _untyped()
-458 482 _deliver({}, self._name, DEBUG, msg, "", 0, "")
-464 484 def info(self, msg: str, /) -> None:
-467 485 _untyped()
-471 486 _deliver({}, self._name, INFO, msg, "", 0, "")
-477 488 def warning(self, msg: str, /) -> None:
-480 489 _untyped()
-484 490 _deliver({}, self._name, WARNING, msg, "", 0, "")
-490 492 def error(self, msg: str, /) -> None:
-493 493 _untyped()
-497 494 _deliver({}, self._name, ERROR, msg, "", 0, "")
-503 496 def log(self, level: int, msg: str, /) -> None:
-506 497 _untyped()
-511 498 _deliver({}, self._name, level, msg, "", 0, "")
-517 500 def enabled(self, level: int, /) -> bool:
-519 501 return _wanted(self._name, level)
-524 503 def bind(self) -> Logger:
-528 505 return self._bind({})
-534 507 def _bind(self, values: dict[str, Any]) -> Logger:
-539 509 for k, v in self._values.items():
-545 510 if k not in values:
-546 511 values[k] = v
-550 512 return Logger(self._name, values)
-573 32 def _level(n: int) -> int:
-575 34 return max(1 - _NEVER, min(n, _NEVER - 1))
-580 43 def _set_level(level: int) -> None: ...
-586 47 def _set_levels(spec: str) -> None: ...
-592 51 def _set_redact(keys: str) -> None: ...
-598 55 def _set_values(values: dict[str, Any]) -> None: ...
-604 59 def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...
-610 71 def _tee_plan(parts: str) -> int: ...
-616 75 def _set_route(plan: int, low: int) -> None: ...
-622 79 def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None: ...
-630 83 def _push_route(plan: int, low: int) -> None: ...
-636 87 def _pop_route() -> None: ...
-642 91 def _enter_sink() -> bool: ...
-648 95 def _leave_sink() -> None: ...
-654 99 def _complain(kind: int, text: str) -> None: ...
-660 103 def _wanted(name: str, level: int) -> bool: ...
-666 107 def _now() -> int: ...
-672 111 def _thread() -> int: ...
-678 115 def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str,
-689 120 def _format(kind: int, color: bool, time: bool, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str,
-701 125 def _safe_str(exc: BaseException, /) -> str: ...
-707 190 def _same(a: Sink, b: Sink) -> bool: ...
-713 193 def _known(sink: Sink) -> _BuiltIn:
-717 194 for b in _made:
-722 195 if _same(b.sink, sink):
-724 196 return b
-730 197 return _BuiltIn(sink, 0, -_NEVER)
-735 200 def _remember(sink: Sink, plan: int, low: int) -> Sink:
-743 201 if len(_made) >= _KEPT:
-744 202 del _made[0]
-747 203 _made.append(_BuiltIn(sink, plan, low))
-749 204 return sink
-753 215 def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
-761 216 return _sink_of(_plan(kind, stream, color, time))
-772 219 def _sink_of(plan: int) -> Sink:
-775 220 for b in _made:
-776 221 if b.plan == plan and b.low == _NEVER:
-777 222 return b.sink
-783 223 return _remember(_Planned(plan).write, plan, _NEVER)
-796 248 def stderr() -> Sink:
-800 250 return _planned(1, 2, False, True)
-807 253 def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink:
-812 255 if isinstance(stream, _Std):
-815 256 return _planned(2, stream.number, color, time)
-824 257 return _Streamed(stream, 2, color, time).write
-830 260 def Json(stream: SupportsWrite, /) -> Sink:
-835 262 if isinstance(stream, _Std):
-838 263 return _planned(3, stream.number, False, True)
-847 264 return _Streamed(stream, 3, False, True).write
-856 280 def _said(e: Exception) -> str:
-860 281 name, text = type(e).__name__, _safe_str(e)
-866 282 return f"{name}: {text}" if text else name
-870 285 def _sink_raised(e: Exception) -> None:
-874 286 _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
-884 302 def tee(*sinks: tuple[int, Sink]) -> Sink:
-892 304 sink = _Tee(sinks).write
-895 305 parts = ""
-898 306 low = _NEVER
-900 307 for level, s in sinks:
-903 308 b = _known(s)
-905 309 if b.plan != 0:
-906 310 parts += f"{_level(level)}:{b.plan} "
-910 311 if b.low != _NEVER:
-911 312 low = min(low, max(_level(level), b.low))
-918 313 return _remember(sink, _tee_plan(parts), low)
-928 352 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
-945 355 if values is not None:
-946 356 for k in values:
-952 357 if k in _OWN_KEYS:
-956 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
-964 359 if redact is not None:
-966 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
-983 361 if values is not None:
-984 362 _set_values(values)
-987 363 if level is not None:
-988 364 _set_level(level)
-991 365 if levels is not None:
-993 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-1011 367 if sink is not None:
-1012 368 b = _known(sink)
-1014 369 _state.sink = sink
-1016 370 _set_deliver(_deliver)
-1017 371 _set_route(b.plan, b.low)
-1022 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
-1038 375 if _enter_sink():
-1039 376 try:
-1042 377 thread = _thread()
-1044 378 stack = _state.stacks.get(thread)
-1047 379 sink = stack[-1] if stack is not None else _state.sink
-1051 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 1040 1055
-1057 382 _sink_raised(e)
-l 1056 1058
-1060 384 _leave_sink()
-l 1059 1061
-1062 376 try:
-1071 387 def _push(sink: Sink) -> None:
-1076 388 b = _known(sink)
-1078 389 thread = _thread()
-1080 390 stack = _state.stacks.get(thread)
-1083 391 if stack is None:
-1084 392 _state.stacks[thread] = [sink]
-1087 394 stack.append(sink)
-1092 395 _set_deliver(_deliver)
-1093 396 _push_route(b.plan, b.low)
-1097 399 def _pop() -> None:
-1100 400 _pop_route()
-1101 401 thread = _thread()
-1102 402 stack = _state.stacks.get(thread)
-1103 403 if stack is not None:
-1104 404 stack.pop()
-1106 405 if not stack:
-1107 406 del _state.stacks[thread]
-1119 453 def capture() -> _Capturing:
-1121 455 return _Capturing()
-1129 464 def _untyped() -> None:
-1133 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-1142 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-1145 516 return Logger(name, values)
-1149 524 def info(msg: str, /) -> None:
-1152 525 _untyped()
-1156 526 _deliver({}, "", INFO, msg, "", 0, "")
-1162 548 def bind() -> Logger:
-1164 549 return _logger("", {})
-1168 552 def logger(name: str, /) -> Logger:
-1172 553 return _logger(name, {})
-1176 185 _made: Final[list[_BuiltIn]] = []
-1182 348 _state: Final = _State()
-1187 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-1196 185 _made: Final[list[_BuiltIn]] = []
+57 147 return self._with_values({})
+63 149 def _with_values(self, values: dict[str, Any]) -> Record:
+65 150 merged: dict[str, Any] = {}
+76 151 for k, v in values.items():
+84 152 merged[k] = v
+88 153 for k, v in self.values.items():
+97 154 if k not in merged:
+99 155 merged[k] = v
+107 156 return self._holding(merged)
+111 158 def _holding(self, values: dict[str, Any]) -> Record:
+116 159 return Record(self.time_ns, self.level, self.logger, self.msg, values, self.file, self.line, self.func, self.thread, self.span,
+117 160 self.trace_id, self.span_id)
+149 176 def __init__(self, sink: Sink, plan: int, low: int) -> None:
+152 177 self.sink = sink
+153 178 self.plan = plan
+154 179 self.low = low
+173 208 def __init__(self, plan: int) -> None:
+175 209 self.plan = plan
+179 211 def write(self, r: Record) -> None:
+181 212 _write(self.plan, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func, r.thread, r.span, r.trace_id, r.span_id)
+204 227 def __init__(self, stream: SupportsWrite, kind: int, color: bool, time: bool) -> None:
+206 228 self.stream = stream
+207 229 self.kind = kind
+208 230 self.color = color
+209 231 self.time = time
+213 233 def write(self, r: Record) -> None:
+218 234 self.stream.write(_format(self.kind, self.color, self.time, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func,
+219 235 r.thread, r.span, r.trace_id, r.span_id))
+243 241 def __init__(self, number: int) -> None:
+245 242 self.number = number
+249 244 def write(self, s: str, /) -> int:
+251 245 return 0
+272 290 def __init__(self, sinks: tuple[tuple[int, Sink], ...]) -> None:
+275 291 self.sinks = sinks
+281 293 def write(self, r: Record) -> None:
+289 294 for level, sink in self.sinks:
+296 295 if _level(r.level) >= _level(level):
+298 296 try:
+301 297 sink(r)
+l 299 304
+306 299 _sink_raised(e)
+l 305 307
+308 296 try:
+328 343 def __init__(self) -> None:
+334 344 self.sink: Sink = stderr()
+338 345 self.stacks: dict[int, list[Sink]] = {}  # of each thread in a `with log.to(...)`
+361 430 def __init__(self) -> None:
+365 431 self.records: list[Record] = []
+370 433 def messages(self) -> list[str]:
+372 434 return [r.msg for r in self.records]
+382 436 def _keep(self, r: Record) -> None:
+384 437 self.records.append(r)
+401 442 def __init__(self) -> None:
+405 443 self.capture = Capture()
+409 445 def __enter__(self) -> Capture:
+414 446 _push(self.capture._keep)
+416 447 return self.capture
+420 449 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: object) -> None:
+423 450 _pop()
+443 472 def __init__(self, name: str, values: dict[str, Any]) -> None:
+446 473 self._name = name
+447 474 self._values = values
+452 477 def name(self) -> str:
+454 478 return self._name
+458 480 def debug(self, msg: str, /) -> None:
+461 481 _untyped()
+466 482 _deliver({}, self._name, DEBUG, msg, "", 0, "")
+472 484 def info(self, msg: str, /) -> None:
+475 485 _untyped()
+480 486 _deliver({}, self._name, INFO, msg, "", 0, "")
+486 488 def warning(self, msg: str, /) -> None:
+489 489 _untyped()
+494 490 _deliver({}, self._name, WARNING, msg, "", 0, "")
+500 492 def error(self, msg: str, /) -> None:
+503 493 _untyped()
+508 494 _deliver({}, self._name, ERROR, msg, "", 0, "")
+514 496 def log(self, level: int, msg: str, /) -> None:
+517 497 _untyped()
+523 498 _deliver({}, self._name, level, msg, "", 0, "")
+529 500 def enabled(self, level: int, /) -> bool:
+531 501 return _wanted(self._name, level)
+536 503 def bind(self) -> Logger:
+542 505 return self._bind({})
+548 507 def _bind(self, values: dict[str, Any]) -> Logger:
+554 509 for k, v in self._values.items():
+560 510 if k not in values:
+561 511 values[k] = v
+565 512 return Logger(self._name, values)
+588 32 def _level(n: int) -> int:
+590 34 return max(1 - _NEVER, min(n, _NEVER - 1))
+595 43 def _set_level(level: int) -> None: ...
+601 47 def _set_levels(spec: str) -> None: ...
+607 51 def _set_redact(keys: str) -> None: ...
+613 55 def _set_values(values: dict[str, Any]) -> None: ...
+619 59 def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...
+625 71 def _tee_plan(parts: str) -> int: ...
+631 75 def _set_route(plan: int, low: int) -> None: ...
+637 79 def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None: ...
+645 83 def _push_route(plan: int, low: int) -> None: ...
+651 87 def _pop_route() -> None: ...
+657 91 def _enter_sink() -> bool: ...
+663 95 def _leave_sink() -> None: ...
+669 99 def _complain(kind: int, text: str) -> None: ...
+675 103 def _wanted(name: str, level: int) -> bool: ...
+681 107 def _now() -> int: ...
+687 111 def _thread() -> int: ...
+693 115 def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str,
+704 120 def _format(kind: int, color: bool, time: bool, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str,
+716 125 def _safe_str(exc: BaseException, /) -> str: ...
+722 190 def _same(a: Sink, b: Sink) -> bool: ...
+728 193 def _known(sink: Sink) -> _BuiltIn:
+732 194 for b in _made:
+737 195 if _same(b.sink, sink):
+739 196 return b
+745 197 return _BuiltIn(sink, 0, -_NEVER)
+750 200 def _remember(sink: Sink, plan: int, low: int) -> Sink:
+758 201 if len(_made) >= _KEPT:
+759 202 del _made[0]
+762 203 _made.append(_BuiltIn(sink, plan, low))
+764 204 return sink
+768 215 def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
+776 216 return _sink_of(_plan(kind, stream, color, time))
+787 219 def _sink_of(plan: int) -> Sink:
+790 220 for b in _made:
+791 221 if b.plan == plan and b.low == _NEVER:
+792 222 return b.sink
+798 223 return _remember(_Planned(plan).write, plan, _NEVER)
+811 248 def stderr() -> Sink:
+815 250 return _planned(1, 2, False, True)
+822 253 def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink:
+827 255 if isinstance(stream, _Std):
+830 256 return _planned(2, stream.number, color, time)
+839 257 return _Streamed(stream, 2, color, time).write
+845 260 def Json(stream: SupportsWrite, /) -> Sink:
+850 262 if isinstance(stream, _Std):
+853 263 return _planned(3, stream.number, False, True)
+862 264 return _Streamed(stream, 3, False, True).write
+871 280 def _said(e: Exception) -> str:
+875 281 name, text = type(e).__name__, _safe_str(e)
+881 282 return f"{name}: {text}" if text else name
+885 285 def _sink_raised(e: Exception) -> None:
+889 286 _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
+899 302 def tee(*sinks: tuple[int, Sink]) -> Sink:
+907 304 sink = _Tee(sinks).write
+910 305 parts = ""
+913 306 low = _NEVER
+915 307 for level, s in sinks:
+918 308 b = _known(s)
+920 309 if b.plan != 0:
+921 310 parts += f"{_level(level)}:{b.plan} "
+925 311 if b.low != _NEVER:
+926 312 low = min(low, max(_level(level), b.low))
+933 313 return _remember(sink, _tee_plan(parts), low)
+943 352 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
+960 355 if values is not None:
+961 356 for k in values:
+967 357 if k in _OWN_KEYS:
+971 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
+979 359 if redact is not None:
+981 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
+998 361 if values is not None:
+999 362 _set_values(values)
+1002 363 if level is not None:
+1003 364 _set_level(level)
+1006 365 if levels is not None:
+1008 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
+1026 367 if sink is not None:
+1027 368 b = _known(sink)
+1029 369 _state.sink = sink
+1031 370 _set_deliver(_deliver)
+1032 371 _set_route(b.plan, b.low)
+1037 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
+1053 375 if _enter_sink():
+1054 376 try:
+1057 377 thread = _thread()
+1059 378 stack = _state.stacks.get(thread)
+1062 379 sink = stack[-1] if stack is not None else _state.sink
+1066 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 1055 1070
+1072 382 _sink_raised(e)
+l 1071 1073
+1075 384 _leave_sink()
+l 1074 1076
+1077 376 try:
+1086 387 def _push(sink: Sink) -> None:
+1091 388 b = _known(sink)
+1093 389 thread = _thread()
+1095 390 stack = _state.stacks.get(thread)
+1098 391 if stack is None:
+1099 392 _state.stacks[thread] = [sink]
+1102 394 stack.append(sink)
+1107 395 _set_deliver(_deliver)
+1108 396 _push_route(b.plan, b.low)
+1112 399 def _pop() -> None:
+1115 400 _pop_route()
+1116 401 thread = _thread()
+1117 402 stack = _state.stacks.get(thread)
+1118 403 if stack is not None:
+1119 404 stack.pop()
+1121 405 if not stack:
+1122 406 del _state.stacks[thread]
+1134 453 def capture() -> _Capturing:
+1136 455 return _Capturing()
+1144 464 def _untyped() -> None:
+1148 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+1157 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+1160 516 return Logger(name, values)
+1164 524 def info(msg: str, /) -> None:
+1167 525 _untyped()
+1171 526 _deliver({}, "", INFO, msg, "", 0, "")
+1177 548 def bind() -> Logger:
+1179 549 return _logger("", {})
+1183 552 def logger(name: str, /) -> Logger:
+1187 553 return _logger(name, {})
+1191 185 _made: Final[list[_BuiltIn]] = []
+1197 348 _state: Final = _State()
+1202 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+1211 185 _made: Final[list[_BuiltIn]] = []
 file threads_log.cppm threads_log.py
 0 78 main()
 23 8 class Lines:

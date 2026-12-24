@@ -29,8 +29,9 @@ SNK_SMALL V* V::operator+(V* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print_with(" ", " ", snakehead::format(n, "+", other->n));
     snakehead::shadow::safe_point();
     return snakehead::init(snakehead::make<V>(), n + other->n);
@@ -42,10 +43,11 @@ SNK_SMALL V* V::snk_u_ZuZuradd_Zu(snakehead::Int other)
     static constexpr snakehead::Function fn_{"__radd__", "sum_objects.py", 14};
     SNK_FRAME(V*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print_with(" ", " ", snakehead::format(other, "+r", n));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::shadow::safe_point();
     return snakehead::init(snakehead::make<V>(), n + other);
 }
@@ -76,8 +78,9 @@ SNK_SMALL Num* Num::operator+(std::variant<Num*, snakehead::Int> other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     if (other.index() == 1) {
         return snakehead::init(snakehead::make<Num>(), n + *std::get_if<1>(&other));
     }
@@ -91,9 +94,10 @@ SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(std::variant<Num*, snakehead::Int> other)
     SNK_FRAME(Num*);
     SNK_ENTER();
     // L29: return self + other
-    SNK_ROOTS(depth_.context(), Num*);
+    SNK_ROOTS(depth_.context(), decltype(this), Num*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Num* _add_1 = operator+(other);
-    snakehead::shadow::root<0>(snk_roots_, _add_1);
+    snakehead::shadow::root<1>(snk_roots_, _add_1);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     return _add_1;

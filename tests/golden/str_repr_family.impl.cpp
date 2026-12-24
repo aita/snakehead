@@ -257,12 +257,13 @@ SNK_SMALL snakehead::str Euros::format_(snakehead::str spec)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(spec), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, spec);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(spec), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, spec);
     if (spec == "") {
         // L88: return str(self)
         snakehead::str _str_1 = str_();
-        snakehead::shadow::root<1>(snk_roots_, _str_1);
+        snakehead::shadow::root<2>(snk_roots_, _str_1);
         SNK_CHECK(88);
         snakehead::shadow::safe_point();
         return _str_1;
@@ -271,9 +272,9 @@ SNK_SMALL snakehead::str Euros::format_(snakehead::str spec)
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(cents, 100, truediv_1), 89);
     snakehead::str tmp_1 = snakehead::format_float(truediv_1, snakehead::format(spec));
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, spec);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, spec);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
     return snakehead::format("EUR ", tmp_1);
@@ -287,6 +288,8 @@ SNK_SMALL snakehead::str Euros::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(cents, " cents");
 }
 
@@ -349,6 +352,8 @@ SNK_SMALL snakehead::str Pixel::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("pixel at ", x, ",", y);
 }
 

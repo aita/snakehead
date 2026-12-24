@@ -144,6 +144,8 @@ SNK_SMALL snakehead::Int ZstdDict::snk_u_ZuZulen_Zu()
 SNK_SMALL snakehead::str ZstdDict::repr_()
 {
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("<ZstdDict dict_id=", dict_id, " dict_size=",
                              snakehead::len(dict_content), ">");
 }
@@ -346,9 +348,10 @@ SNK_SMALL snakehead::bytes ZstdCompressor::_run(snakehead::bytes data, snakehead
 snakehead::bytes ZstdCompressor::compress(snakehead::bytes data, snakehead::Int mode)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), decltype(data), decltype(mode));
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, mode);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data), decltype(mode));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
+    snakehead::shadow::root<2>(snk_roots_, mode);
     if (!(0 <= mode && mode <= 2)) {
         // L487: raise ValueError("mode argument wrong value, it should be one of ZstdCompressor.CONTINUE, "
         //                        "ZstdCompressor.FLUSH_BLOCK, ZstdCompressor.FLUSH_FRAME.")
@@ -374,8 +377,9 @@ snakehead::bytes ZstdCompressor::compress(snakehead::bytes data, snakehead::Int 
 snakehead::bytes ZstdCompressor::flush(snakehead::Int mode)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), decltype(mode));
-    snakehead::shadow::root<0>(snk_roots_, mode);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(mode));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, mode);
     if (!(1 <= mode && mode <= 2)) {
         // L503: raise ValueError("mode argument wrong value, it should be ZstdCompressor.FLUSH_FRAME or "
         //                        "ZstdCompressor.FLUSH_BLOCK.")

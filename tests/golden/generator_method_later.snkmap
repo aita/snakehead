@@ -11,13 +11,13 @@ file generator_method_later.cppm generator_method_later.py
 144 42 def tags(self) -> list[T]:
 149 43 out: list[T] = []
 151 44 for _ in self.bag.each():
-161 45 out.append(self.tag)
-165 44 for _ in self.bag.each():
-167 46 return out
-f 145 168 42 tags
-171 48 def highest(self) -> int:
-177 49 return max(i for i in self.bag.each())
-f 172 208 48 highest
+162 45 out.append(self.tag)
+166 44 for _ in self.bag.each():
+168 46 return out
+f 145 169 42 tags
+172 48 def highest(self) -> int:
+178 49 return max(i for i in self.bag.each())
+f 173 209 48 highest
 file generator_method_later.impl.cpp generator_method_later.py
 60 11 for i in range(self.n):
 71 12 yield i

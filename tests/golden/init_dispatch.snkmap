@@ -72,36 +72,36 @@ f 309 321 95 __init__
 348 106 super().__init__()
 f 343 351 104 __init__
 354 108 def kind(self) -> str:
-356 109 return "middle " + self.k
-374 113 def kind(self) -> str:
-376 114 return "leaf " + self.k
-393 123 def __init__(self, xs: list[int]) -> None:
-399 124 self.n = xs[0] + grow_list(xs)
-f 394 407 123 __init__
-422 128 def __init__(self, n: int) -> None:
-424 129 self.n = n
-440 133 def __init__(self, xs: list[int]) -> None:
-446 134 super().__init__(xs[0] + grow_list(xs))
-f 441 454 133 __init__
-472 138 def __init__(self, xs: list[int]) -> None:
-478 139 super().__init__(len([x for x in xs]))
-f 473 485 138 __init__
-504 35 def grow(k: int) -> int:
-510 36 return self.scale() * k
-f 505 512 35 grow
-515 24 def label_of(w: "Widget") -> str:
-521 25 return "widget of " + w.kind()
-f 516 525 24 label_of
-528 117 def grow_list(xs: list[int]) -> int:
-530 118 xs.append(1)
-531 119 return len(xs)
-535 142 def main() -> None:
-575 143 print(Derived().name, Base().name)
-592 144 big = BigWidget(3)
-596 145 plain = Widget(3)
-600 146 print(big.label, big.size, plain.label, plain.size)
-605 147 print(Special().text, Named().text)
-623 148 print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
-644 149 print(Leaf("x").tag, Middle("y").tag, Root().tag)
-671 150 print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
-f 536 697 142 main
+358 109 return "middle " + self.k
+376 113 def kind(self) -> str:
+380 114 return "leaf " + self.k
+397 123 def __init__(self, xs: list[int]) -> None:
+403 124 self.n = xs[0] + grow_list(xs)
+f 398 411 123 __init__
+426 128 def __init__(self, n: int) -> None:
+428 129 self.n = n
+444 133 def __init__(self, xs: list[int]) -> None:
+450 134 super().__init__(xs[0] + grow_list(xs))
+f 445 458 133 __init__
+476 138 def __init__(self, xs: list[int]) -> None:
+482 139 super().__init__(len([x for x in xs]))
+f 477 489 138 __init__
+508 35 def grow(k: int) -> int:
+514 36 return self.scale() * k
+f 509 516 35 grow
+519 24 def label_of(w: "Widget") -> str:
+525 25 return "widget of " + w.kind()
+f 520 529 24 label_of
+532 117 def grow_list(xs: list[int]) -> int:
+534 118 xs.append(1)
+535 119 return len(xs)
+539 142 def main() -> None:
+579 143 print(Derived().name, Base().name)
+596 144 big = BigWidget(3)
+600 145 plain = Widget(3)
+604 146 print(big.label, big.size, plain.label, plain.size)
+609 147 print(Special().text, Named().text)
+627 148 print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
+648 149 print(Leaf("x").tag, Middle("y").tag, Root().tag)
+675 150 print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
+f 540 701 142 main

@@ -21,22 +21,22 @@ file skipped.impl.cpp skipped.py
 0 37 main()
 24 10 def __init__(self, n: int, ready: bool) -> None:
 29 11 self.ready = ready
-32 12 if ready:
-33 13 super().__init__(n)
-f 25 37 10 __init__
-40 15 def describe(self) -> str:
-46 16 return "maybe " + str(self.n)
-f 41 51 15 describe
-70 20 def __init__(self) -> None:
-72 21 self.n = 3
-90 24 def main() -> None:
-107 25 print(show(Maybe(2, True)), show(Part(1)))
-126 26 m = Maybe(5, False)
-130 27 print(m.ready)
-132 28 m.label = "set later"
-134 29 m.n = 6
-136 30 print(show(m))
-141 31 o = Own()
-145 32 print(o.n)
-150 33 print(show(o))
-f 91 155 24 main
+33 12 if ready:
+34 13 super().__init__(n)
+f 25 38 10 __init__
+41 15 def describe(self) -> str:
+47 16 return "maybe " + str(self.n)
+f 42 52 15 describe
+71 20 def __init__(self) -> None:
+73 21 self.n = 3
+91 24 def main() -> None:
+108 25 print(show(Maybe(2, True)), show(Part(1)))
+127 26 m = Maybe(5, False)
+131 27 print(m.ready)
+133 28 m.label = "set later"
+135 29 m.n = 6
+137 30 print(show(m))
+142 31 o = Own()
+146 32 print(o.n)
+151 33 print(show(o))
+f 92 156 24 main

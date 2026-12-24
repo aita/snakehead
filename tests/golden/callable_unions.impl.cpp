@@ -34,8 +34,9 @@ SNK_SMALL snakehead::str Adder::text(snakehead::Int n)
     static constexpr snakehead::Function fn_{"text", "callable_unions.py", 29};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     return snakehead::format("m", n + by);
 }
 
@@ -48,24 +49,25 @@ SNK_SMALL snakehead::str Adder::shown(snakehead::Int n)
     std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> show = this->show;
     // L34: return show + "!" if isinstance(show, str) else show(n)
     snakehead::str value_1;
-    SNK_ROOTS(depth_.context(), decltype(n),
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n),
               std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>,
               snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, show);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::root<2>(snk_roots_, show);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
     if (show.index() == 1) {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = *std::get_if<1>(&show) + "!");
-        snakehead::shadow::root<1>(snk_roots_, show);
+        snakehead::shadow::root<3>(snk_roots_, value_1 = *std::get_if<1>(&show) + "!");
+        snakehead::shadow::root<2>(snk_roots_, show);
         snakehead::shadow::safe_point();
     } else {
         snakehead::str result_1 = (*std::get_if<0>(&show))(n);
-        snakehead::shadow::root<3>(snk_roots_, result_1);
-        snakehead::shadow::root<1>(snk_roots_, show);
-        snakehead::shadow::root<0>(snk_roots_, n);
+        snakehead::shadow::root<4>(snk_roots_, result_1);
+        snakehead::shadow::root<2>(snk_roots_, show);
+        snakehead::shadow::root<1>(snk_roots_, n);
         SNK_CHECK(34);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<2>(snk_roots_, value_1 = result_1);
+        snakehead::shadow::root<3>(snk_roots_, value_1 = result_1);
     }
     return value_1;
 }

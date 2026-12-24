@@ -2018,14 +2018,15 @@ snakehead::list<snakehead::Any> Calendar::monthdatescalendar(snakehead::Int year
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
     // L290: return self._weeks_of_dates(year, month)
-    SNK_ROOTS(snakehead::ctx(), decltype(year), decltype(month));
-    snakehead::shadow::root<0>(snk_roots_, year);
-    snakehead::shadow::root<1>(snk_roots_, month);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(year), decltype(month));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, year);
+    snakehead::shadow::root<2>(snk_roots_, month);
     snakehead::Any _weeks_of_dates_1 = _weeks_of_dates(snakehead::box(year), snakehead::box(month));
-    snakehead::shadow::root<0>(snk_roots_, year);
-    snakehead::shadow::root<1>(snk_roots_, month);
+    snakehead::shadow::root<1>(snk_roots_, year);
+    snakehead::shadow::root<2>(snk_roots_, month);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(290);
     snakehead::list<snakehead::Any> tmp_1 = snakehead::dyn::to_list(_weeks_of_dates_1);
     SNK_CHECK(290);
@@ -2405,6 +2406,8 @@ void TextCalendar::prweek(snakehead::Any theweek, snakehead::Int width)
 {
     SNK_LIB_FRAME(void);
     // L351: print(self.formatweek(theweek, width), end='')
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str formatweek_1 = formatweek(theweek, width);
     SNK_CHECK(351);
     snakehead::print_with(" ", "", formatweek_1);
@@ -2656,6 +2659,8 @@ void TextCalendar::prmonth(snakehead::Int theyear, snakehead::Int themonth, snak
 {
     SNK_LIB_FRAME(void);
     // L400: print(self.formatmonth(theyear, themonth, w, l), end='')
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str formatmonth_1 = formatmonth(theyear, themonth, w, l);
     SNK_CHECK(400);
     snakehead::print_with(" ", "", formatmonth_1);
@@ -3319,6 +3324,8 @@ void TextCalendar::pryear(snakehead::Int theyear, snakehead::Int w, snakehead::I
 {
     SNK_LIB_FRAME(void);
     // L458: print(self.formatyear(theyear, w, l, c, m), end='')
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str formatyear_1 = formatyear(theyear, w, l, c, m);
     SNK_CHECK(458);
     snakehead::print_with(" ", "", formatyear_1);

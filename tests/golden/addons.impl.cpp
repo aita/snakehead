@@ -27,6 +27,8 @@ snakehead::str Plugin::run()
     static constexpr snakehead::Function fn_{"run", "addons.py", 9};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("plugin ", n);
 }
 
@@ -48,6 +50,8 @@ SNK_SMALL snakehead::str Upper::run()
     static constexpr snakehead::Function fn_{"run", "addons.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("UPPER ", n);
 }
 

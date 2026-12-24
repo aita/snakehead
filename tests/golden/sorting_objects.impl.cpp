@@ -56,6 +56,8 @@ SNK_SMALL snakehead::str Loud::repr_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("L", n);
 }
 
@@ -72,8 +74,9 @@ bool Loud::snk_u_ZuZult_Zu(Loud* other)
     SNK_CHECK(32);
     snakehead::str snk_h_print_text2_32_8 = other->str_();
     SNK_CHECK(32);
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print("lt", snk_h_print_text1_32_8, snk_h_print_text2_32_8);
     snakehead::shadow::safe_point();
     return n < other->n;

@@ -5,113 +5,113 @@ file relations_claims.cppm relations_claims.py
 file relations_claims.impl.cpp relations_claims.py
 0 129 main()
 23 77 def __init__(self, size: int) -> None:
-30 78 self.items = [0] * size
-34 79 self.at = 0
-f 24 35 77 __init__
-39 82 def push(self, x: int) -> None:
-44 83 if 0 <= self.at < len(self.items):
-46 84 self.items[self.at] = x
-47 85 self.at = (self.at + 1) % len(self.items)
-67 10 def bisect(xs: list[int], x: int) -> int:
-72 11 lo, hi = 0, len(xs)
-73 12 while lo < hi:
-75 13 mid = (lo + hi) // 2
-76 14 if xs[mid] < x:
-77 15 lo = mid + 1
-79 17 hi = mid
-82 18 return lo
-f 68 83 10 bisect
-88 23 def between(xs: list[int], lo: int, hi: int) -> int:
-91 24 if 0 <= lo and lo < hi and hi <= len(xs):
-92 25 return xs[lo]
-94 26 return -1
-100 31 def insertion_sort(xs: list[i32]) -> None:
-112 32 for i in range(1, len(xs)):
-123 33 x = xs[i]
-124 34 j = i - 1
-125 35 while j >= 0 and xs[j] > x:
-127 36 xs[j + 1] = xs[j]
-128 37 j -= 1
-130 38 xs[j + 1] = x
-134 32 for i in range(1, len(xs)):
-137 33 x = xs[i]
-138 34 j = i - 1
-139 35 while j >= 0 and xs[j] > x:
-141 36 xs[j + 1] = xs[j]
-142 37 j -= 1
-144 38 xs[j + 1] = x
-f 101 148 31 insertion_sort
-153 43 def count_positive(xs: list[int]) -> int:
-158 44 n = 0
-159 45 i = 0
-160 46 while i < len(xs):
-162 47 if xs[i] > 0:
-163 48 n += 1
-165 49 i += 1
-167 50 return n
-f 154 168 43 count_positive
-172 54 def rotate(xs: list[int], k: int) -> list[int]:
-177 55 out = [0 for _ in xs]
-194 56 for i in range(len(xs)):
-217 57 out[(i + k) % len(xs)] = xs[i]
-224 56 for i in range(len(xs)):
-228 57 out[(i + k) % len(xs)] = xs[i]
-233 58 return out
-f 173 234 54 rotate
-238 62 def drain(xs: list[int]) -> int:
-243 63 t = 0
-247 64 while xs:
-250 65 t += xs.pop()
-252 66 return t
-f 239 253 62 drain
-257 70 def spread(total: int, parts: int) -> int:
-259 71 if parts <= 0:
-260 72 return 0
-262 73 return total // parts + total % parts + (total >> parts)
-268 88 def caught(xs: list[int], i: int) -> int:
-278 90 try:
-280 91 first = xs[i]
-281 92 return first + xs[i]
-l 279 282
-284 94 print("caught", e)
-286 95 return -1
-l 283 287
-290 90 try:
-f 269 293 88 caught
-297 98 def changed(xs: list[int], ys: list[int]) -> int:
-302 100 t = 0
-309 101 for i in range(len(ys)):
-335 102 xs.pop()
-337 103 try:
-339 104 t += ys[i]
-l 338 341
-343 106 t += 100
-l 342 345
-346 103 try:
-352 101 for i in range(len(ys)):
-356 102 xs.pop()
-358 103 try:
-360 104 t += ys[i]
-l 359 362
-364 106 t += 100
-l 363 366
-367 103 try:
-371 107 return t
-f 298 372 98 changed
-375 110 def main() -> None:
-387 111 xs = [1, 3, 5, 7, 9]
-390 112 print([bisect(xs, x) for x in range(11)], bisect([], 3))
-415 113 print(between(xs, 1, 4), between(xs, 4, 4), between(xs, 0, 99), between(xs, -1, 2))
-420 114 ys = [i32(x) for x in (5, -2, 9, 0, 5)]
-434 115 insertion_sort(ys)
-437 116 print(ys, count_positive([1, -1, 2]))
-444 117 print(rotate(xs, 2), rotate(xs, -7), rotate([], 3))
-464 118 print(drain([1, 2, 3]), drain([]), spread(100, 7), spread(1, 0), spread(10**30, 7))
-478 119 r = Ring(3)
-482 120 for i in range(5):
-486 121 r.push(i)
-489 122 print(r.items, r.at)
-493 123 print(caught(xs, 2), caught(xs, -1), caught(xs, 5))
-506 124 same = [1, 2, 3, 4]
-508 125 print(changed(same, same), changed([1, 2, 3], [4, 5, 6]))
-f 376 517 110 main
+31 78 self.items = [0] * size
+35 79 self.at = 0
+f 24 36 77 __init__
+40 82 def push(self, x: int) -> None:
+45 83 if 0 <= self.at < len(self.items):
+47 84 self.items[self.at] = x
+48 85 self.at = (self.at + 1) % len(self.items)
+68 10 def bisect(xs: list[int], x: int) -> int:
+73 11 lo, hi = 0, len(xs)
+74 12 while lo < hi:
+76 13 mid = (lo + hi) // 2
+77 14 if xs[mid] < x:
+78 15 lo = mid + 1
+80 17 hi = mid
+83 18 return lo
+f 69 84 10 bisect
+89 23 def between(xs: list[int], lo: int, hi: int) -> int:
+92 24 if 0 <= lo and lo < hi and hi <= len(xs):
+93 25 return xs[lo]
+95 26 return -1
+101 31 def insertion_sort(xs: list[i32]) -> None:
+113 32 for i in range(1, len(xs)):
+124 33 x = xs[i]
+125 34 j = i - 1
+126 35 while j >= 0 and xs[j] > x:
+128 36 xs[j + 1] = xs[j]
+129 37 j -= 1
+131 38 xs[j + 1] = x
+135 32 for i in range(1, len(xs)):
+138 33 x = xs[i]
+139 34 j = i - 1
+140 35 while j >= 0 and xs[j] > x:
+142 36 xs[j + 1] = xs[j]
+143 37 j -= 1
+145 38 xs[j + 1] = x
+f 102 149 31 insertion_sort
+154 43 def count_positive(xs: list[int]) -> int:
+159 44 n = 0
+160 45 i = 0
+161 46 while i < len(xs):
+163 47 if xs[i] > 0:
+164 48 n += 1
+166 49 i += 1
+168 50 return n
+f 155 169 43 count_positive
+173 54 def rotate(xs: list[int], k: int) -> list[int]:
+178 55 out = [0 for _ in xs]
+195 56 for i in range(len(xs)):
+218 57 out[(i + k) % len(xs)] = xs[i]
+225 56 for i in range(len(xs)):
+229 57 out[(i + k) % len(xs)] = xs[i]
+234 58 return out
+f 174 235 54 rotate
+239 62 def drain(xs: list[int]) -> int:
+244 63 t = 0
+248 64 while xs:
+251 65 t += xs.pop()
+253 66 return t
+f 240 254 62 drain
+258 70 def spread(total: int, parts: int) -> int:
+260 71 if parts <= 0:
+261 72 return 0
+263 73 return total // parts + total % parts + (total >> parts)
+269 88 def caught(xs: list[int], i: int) -> int:
+279 90 try:
+281 91 first = xs[i]
+282 92 return first + xs[i]
+l 280 283
+285 94 print("caught", e)
+287 95 return -1
+l 284 288
+291 90 try:
+f 270 294 88 caught
+298 98 def changed(xs: list[int], ys: list[int]) -> int:
+303 100 t = 0
+310 101 for i in range(len(ys)):
+336 102 xs.pop()
+338 103 try:
+340 104 t += ys[i]
+l 339 342
+344 106 t += 100
+l 343 346
+347 103 try:
+353 101 for i in range(len(ys)):
+357 102 xs.pop()
+359 103 try:
+361 104 t += ys[i]
+l 360 363
+365 106 t += 100
+l 364 367
+368 103 try:
+372 107 return t
+f 299 373 98 changed
+376 110 def main() -> None:
+388 111 xs = [1, 3, 5, 7, 9]
+391 112 print([bisect(xs, x) for x in range(11)], bisect([], 3))
+416 113 print(between(xs, 1, 4), between(xs, 4, 4), between(xs, 0, 99), between(xs, -1, 2))
+421 114 ys = [i32(x) for x in (5, -2, 9, 0, 5)]
+435 115 insertion_sort(ys)
+438 116 print(ys, count_positive([1, -1, 2]))
+445 117 print(rotate(xs, 2), rotate(xs, -7), rotate([], 3))
+465 118 print(drain([1, 2, 3]), drain([]), spread(100, 7), spread(1, 0), spread(10**30, 7))
+479 119 r = Ring(3)
+483 120 for i in range(5):
+487 121 r.push(i)
+490 122 print(r.items, r.at)
+494 123 print(caught(xs, 2), caught(xs, -1), caught(xs, 5))
+507 124 same = [1, 2, 3, 4]
+509 125 print(changed(same, same), changed([1, 2, 3], [4, 5, 6]))
+f 377 518 110 main

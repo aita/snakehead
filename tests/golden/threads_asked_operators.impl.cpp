@@ -58,8 +58,9 @@ bool W::eq_(W* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     give("eq");
     snakehead::shadow::safe_point();
     return snakehead::load(n) == snakehead::load(other->n);
@@ -73,6 +74,8 @@ snakehead::Int W::hash_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     give("hash");
     snakehead::shadow::safe_point();
     return 7;
@@ -86,6 +89,8 @@ snakehead::str W::repr_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     give("repr");
     snakehead::shadow::safe_point();
     return "W";

@@ -150,20 +150,21 @@ void Pools_::opened(ThreadPoolExecutor* executor)
 void Pools_::closed(ThreadPoolExecutor* executor)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(executor), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, executor);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(executor), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, executor);
     {
         auto snk_held_54 = snakehead::load(lock);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_54);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_54);
         snakehead::with_(snk_fn_, 189, snk_held_54, [&](bool) {
             SNK_LIB_FRAME(void);
             if (snakehead::load(open).contains(executor)) {
-                snakehead::shadow::root<0>(snk_roots_, executor);
+                snakehead::shadow::root<1>(snk_roots_, executor);
                 snakehead::load(open).remove(executor);
-                snakehead::shadow::root<0>(snk_roots_, executor);
+                snakehead::shadow::root<1>(snk_roots_, executor);
                 SNK_CHECK(191);
             } else {
-                snakehead::shadow::root<0>(snk_roots_, executor);
+                snakehead::shadow::root<1>(snk_roots_, executor);
             }
         });
     }
@@ -175,20 +176,21 @@ void Pools_::end()
 {
     SNK_LIB_FRAME(void);
     snakehead::list<ThreadPoolExecutor*> still;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<ThreadPoolExecutor*>, snakehead::shadow::ErasedWide,
-              ThreadPoolExecutor*);
-    snakehead::shadow::root<0>(snk_roots_, still);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<ThreadPoolExecutor*>,
+              snakehead::shadow::ErasedWide, ThreadPoolExecutor*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, still);
     {
         auto snk_held_55 = snakehead::load(lock);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_55);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_55);
         snakehead::with_(snk_fn_, 194, snk_held_55, [&](bool) {
             snakehead::store(ended, true);
-            snakehead::shadow::root<0>(snk_roots_, still = snakehead::load(open).copy());
+            snakehead::shadow::root<1>(snk_roots_, still = snakehead::load(open).copy());
         });
     }
     SNK_PASS
     for (ThreadPoolExecutor* executor : still) {
-        snakehead::shadow::root<2>(snk_roots_, executor);
+        snakehead::shadow::root<3>(snk_roots_, executor);
         executor->_wake();
         SNK_CHECK(198);
     }
@@ -373,12 +375,13 @@ void ThreadPoolExecutor::_worker()
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), Work_*);
+    SNK_ROOTS(depth_.context(), decltype(this), Work_*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     while (true) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(121);
         Work_* work = _next();
-        snakehead::shadow::root<0>(snk_roots_, work);
+        snakehead::shadow::root<1>(snk_roots_, work);
         SNK_CHECK(122);
         if (work == nullptr) {
             return;
@@ -392,10 +395,11 @@ void ThreadPoolExecutor::_worker()
 void ThreadPoolExecutor::_wake()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_49 = snakehead::load(_changed);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_49);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_49);
         snakehead::with_(snk_fn_, 128, snk_held_49, [&](bool) {
             SNK_LIB_FRAME(void);
             snakehead::load(_changed)->notify_all();
@@ -498,6 +502,8 @@ bool ThreadPoolExecutor::exit_(snakehead::BaseException*)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     shutdown(true, false);
     SNK_CHECK(163);
     return false;

@@ -82,8 +82,9 @@ struct Labeler : snakehead::Object {
         SNK_FRAME(std::pair<snakehead::str, T>);
         SNK_ENTER();
         count += 1;
-        SNK_ROOTS(depth_.context(), decltype(x));
-        snakehead::shadow::root<0>(snk_roots_, x);
+        SNK_ROOTS(depth_.context(), decltype(this), decltype(x));
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::root<1>(snk_roots_, x);
         return {snakehead::format(prefix, count), x};
     }
 

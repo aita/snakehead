@@ -25,6 +25,8 @@ SNK_SMALL void Here::init_(snakehead::str name)
 // L14: def __fspath__(self) -> str:
 snakehead::str Here::snk_u_ZuZufspath_Zu()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return "/" + name;
 }
 

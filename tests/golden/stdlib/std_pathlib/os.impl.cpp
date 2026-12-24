@@ -1343,6 +1343,8 @@ SNK_SMALL void DirEntry::init_(snakehead::str directory, snakehead::str name, sn
 SNK_SMALL snakehead::str DirEntry::repr_()
 {
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("<DirEntry ", snakehead::repr(name), ">");
 }
 
@@ -1358,6 +1360,8 @@ SNK_SMALL snakehead::str DirEntry::snk_u_ZuZufspath_Zu()
 SNK_SMALL bool DirEntry::is_dir(bool follow_symlinks)
 {
     SNK_LIB_FRAME(bool);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (_kind == "u" || follow_symlinks && _kind == "l") {
         // L199: return path.isdir(self.path) if follow_symlinks else _kind_of(self.path) == 0o040000
         bool value_1;
@@ -1382,6 +1386,8 @@ SNK_SMALL bool DirEntry::is_dir(bool follow_symlinks)
 SNK_SMALL bool DirEntry::is_file(bool follow_symlinks)
 {
     SNK_LIB_FRAME(bool);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (_kind == "u" || follow_symlinks && _kind == "l") {
         // L205: return path.isfile(self.path) if follow_symlinks else _kind_of(self.path) == 0o100000
         bool value_1;
@@ -1407,6 +1413,8 @@ SNK_SMALL bool DirEntry::is_junction()
 {
     SNK_LIB_FRAME(bool);
     // L210: return path.isjunction(self.path)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool isjunction_1 = ::snk::snakehead_osbase::isjunction(std::variant<::snk::snakehead_files::PathLike*,
                                                             snakehead::str>{std::in_place_index<1>, path});
     SNK_CHECK(210);
@@ -1420,6 +1428,8 @@ SNK_SMALL bool DirEntry::is_symlink()
     SNK_LIB_FRAME(bool);
     // L214: return path.islink(self.path) if self._kind == "u" else self._kind == "l"
     bool value_1;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (_kind == "u") {
         bool islink_1 = ::snk::posixpath::islink(std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::str>{std::in_place_index<1>, path});
@@ -1437,6 +1447,8 @@ SNK_SMALL ::snk::snakehead_osbase::stat_result* DirEntry::stat(bool follow_symli
 {
     SNK_LIB_FRAME(::snk::snakehead_osbase::stat_result*);
     // L218: return stat(self.path, follow_symlinks=follow_symlinks)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(std::variant<::snk::snakehead_files::PathLike*,
                                                                                  snakehead::Int,
                                                                                  snakehead::str>{std::in_place_index<2>, path},
@@ -1451,6 +1463,8 @@ SNK_SMALL snakehead::Int DirEntry::inode()
 {
     SNK_LIB_FRAME(snakehead::Int);
     // L222: return lstat(self.path).st_ino
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::snakehead_osbase::stat_result* lstat_1 = ::snk::snakehead_osbase::lstat(std::variant<::snk::snakehead_files::PathLike*,
                                                                                    snakehead::str>{std::in_place_index<1>, path});
     SNK_CHECK(222);
@@ -1625,6 +1639,8 @@ ScandirIterator* ScandirIterator::enter_()
 bool ScandirIterator::exit_(snakehead::BaseException*)
 {
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     close();
     return false;
 }

@@ -168,10 +168,11 @@ void Pattern::init_(snakehead::str pattern, bool fold, snakehead::str sep)
 // L125: def matches(self, name: str) -> bool:
 bool Pattern::matches(snakehead::str name)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(name));
-    snakehead::shadow::root<0>(snk_roots_, name);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, name);
     if (_fold) {
-        snakehead::shadow::root<0>(snk_roots_, name = name.lower());
+        snakehead::shadow::root<1>(snk_roots_, name = name.lower());
     }
     snakehead::list<Piece*> pieces = _pieces;
     std::int64_t n = snakehead::len(name).value();

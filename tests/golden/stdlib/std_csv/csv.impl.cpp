@@ -531,6 +531,8 @@ void Parser_::_add(snakehead::str c)
 // L67: def save(self) -> None:
 void Parser_::save()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     fields.append(snakehead::str("").join(_chars));
     _chars.clear();
     size = 0;
@@ -1038,12 +1040,13 @@ snakehead::list<snakehead::str> Reader::snk_u_ZuZunext_Zu()
     SNK_ENTER_POLL();
     Parser_* parser = _parser;
     ::snk::csv::_core::Dialect* dialect = this->dialect;
-    SNK_ROOTS(depth_.context(), Parser_*, ::snk::csv::_core::Dialect*, std::variant<snakehead::str,
-              std::monostate>, snakehead::list<snakehead::str>,
+    SNK_ROOTS(depth_.context(), decltype(this), Parser_*, ::snk::csv::_core::Dialect*,
+              std::variant<snakehead::str, std::monostate>, snakehead::list<snakehead::str>,
               std::variant<snakehead::list<snakehead::str>, std::monostate>,
               snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, parser);
-    snakehead::shadow::root<1>(snk_roots_, dialect);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, parser);
+    snakehead::shadow::root<2>(snk_roots_, dialect);
     parser->reset();
     snakehead::shadow::safe_point();
     while (true) {
@@ -1052,7 +1055,7 @@ snakehead::list<snakehead::str> Reader::snk_u_ZuZunext_Zu()
         std::variant<snakehead::str, std::monostate> line = snakehead::next_or(_lines,
                                                                                std::variant<snakehead::str,
                                                                                std::monostate>{std::in_place_index<1>});
-        snakehead::shadow::root<2>(snk_roots_, line);
+        snakehead::shadow::root<3>(snk_roots_, line);
         SNK_CHECK(227);
         if (line.index() == 1) {
             if (parser->size != 0 || parser->state_ == ::snk::csv::IN_QUOTED_FIELD_) {
@@ -1077,7 +1080,7 @@ snakehead::list<snakehead::str> Reader::snk_u_ZuZunext_Zu()
                 }
                 parser->save();
                 snakehead::list<snakehead::str> fields = parser->fields;
-                snakehead::shadow::root<3>(snk_roots_, fields);
+                snakehead::shadow::root<4>(snk_roots_, fields);
                 parser->reset();
                 return fields;
             }
@@ -1088,20 +1091,20 @@ snakehead::list<snakehead::str> Reader::snk_u_ZuZunext_Zu()
         if (parser->state_ == ::snk::csv::START_RECORD_) {
             std::variant<snakehead::list<snakehead::str>, std::monostate> whole = ::snk::csv::_whole_line(*std::get_if<0>(&line),
                                                                                                           dialect);
-            snakehead::shadow::root<4>(snk_roots_, whole);
-            snakehead::shadow::root<2>(snk_roots_, line);
+            snakehead::shadow::root<5>(snk_roots_, whole);
+            snakehead::shadow::root<3>(snk_roots_, line);
             SNK_CHECK(239);
             if (whole.index() != 1) {
                 return *std::get_if<0>(&whole);
             }
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
         }
         {
             auto&& snk_held_23 = (*std::get_if<0>(&line)).chars();
-            snakehead::shadow::root<5>(snk_roots_, snk_held_23);
-            snakehead::shadow::root<2>(snk_roots_, line);
+            snakehead::shadow::root<6>(snk_roots_, snk_held_23);
+            snakehead::shadow::root<3>(snk_roots_, line);
             for (snakehead::str c : snk_held_23) {
-                snakehead::shadow::root<6>(snk_roots_, c);
+                snakehead::shadow::root<7>(snk_roots_, c);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(242);
                 parser->process(c);
@@ -1114,8 +1117,8 @@ snakehead::list<snakehead::str> Reader::snk_u_ZuZunext_Zu()
             return parser->fields;
         }
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::unreachable();
     snakehead::shadow::safe_point();
 }

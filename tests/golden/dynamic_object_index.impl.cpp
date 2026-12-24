@@ -26,12 +26,13 @@ SNK_SMALL snakehead::Int At::snk_u_ZuZuindex_Zu()
     static constexpr snakehead::Function fn_{"__index__", "dynamic_object_index.py", 9};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::print_with(" ", " ", "at", n);
     snakehead::shadow::safe_point();
     // L11: return self.n
     snakehead::Int tmp_1 = snakehead::dyn::to_int(n);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     return tmp_1;

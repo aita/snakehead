@@ -121,6 +121,8 @@ void HMAC::init_(snakehead::bytes key, std::variant<snakehead::bytes, std::monos
 // L99: def name(self) -> str:
 snakehead::str HMAC::name()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("hmac-", _inner->name);
 }
 
@@ -220,9 +222,10 @@ snakehead::str HMAC::hexdigest()
 {
     SNK_LIB_FRAME(snakehead::str);
     // L130: return self.digest().hex()
-    SNK_ROOTS(snakehead::ctx(), snakehead::bytes);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes digest_1 = digest();
-    snakehead::shadow::root<0>(snk_roots_, digest_1);
+    snakehead::shadow::root<1>(snk_roots_, digest_1);
     SNK_CHECK(130);
     return digest_1.hex();
 }

@@ -57,6 +57,8 @@ SNK_SMALL snakehead::bytes ZstdDecoder_::decompress(snakehead::bytes data,
 {
     SNK_LIB_FRAME(snakehead::bytes);
     // L41: return self._stream.decompress(data, max_length)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes decompress_1 = snakehead::load(_stream)->decompress(data, max_length);
     SNK_CHECK(41);
     return decompress_1;
@@ -85,6 +87,8 @@ SNK_SMALL ::snk::compression::_streams::Decoder* ZstdDecoder_::another()
 {
     SNK_LIB_FRAME(::snk::compression::_streams::Decoder*);
     // L53: return _ZstdDecoder(self._zstd_dict, self._options)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ZstdDecoder_* _zstddecoder_1 = snakehead::init_rooted(snakehead::make<ZstdDecoder_>(),
                                                           snakehead::load(_zstd_dict),
                                                           snakehead::load(_options));
@@ -253,18 +257,20 @@ SNK_SMALL snakehead::bytes ZstdFile::_packed(snakehead::bytes data)
     SNK_LIB_FRAME(snakehead::bytes);
     // L112: return b"" if self._compressor is None else self._compressor.compress(data)
     snakehead::bytes value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::bytes, ::snk::_zstd::ZstdCompressor*);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data), snakehead::bytes,
+              ::snk::_zstd::ZstdCompressor*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     if (snakehead::load(_compressor) == nullptr) {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
+        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
     } else {
         ::snk::_zstd::ZstdCompressor* value_2 = snakehead::load(_compressor);
-        snakehead::shadow::root<2>(snk_roots_, value_2);
+        snakehead::shadow::root<3>(snk_roots_, value_2);
         SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "compress"), 112);
         snakehead::bytes compress_1 = snakehead::not_none(value_2)->compress(data, 0);
         SNK_CHECK(112);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = compress_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = compress_1);
     }
     return value_1;
 }
@@ -338,6 +344,8 @@ void ZstdFile::flush()
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snk_h_own_5_flush_ZZstdFile(1);
     SNK_CHECK(125);
     snakehead::shadow::safe_point();

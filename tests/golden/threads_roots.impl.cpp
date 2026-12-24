@@ -153,6 +153,8 @@ void Spins::wait()
     SNK_FRAME(void);
     SNK_ENTER();
     double t = 0.0;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     while (snakehead::load_global(::snk::threads_roots::GATE)->locked()) {
         SNK_SAFEPOINT(55);
         t += 0.5;

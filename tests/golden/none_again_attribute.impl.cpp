@@ -26,6 +26,8 @@ SNK_SMALL void Item::init_(snakehead::str name)
 // L10: def describe(self) -> str:
 SNK_SMALL snakehead::str Item::describe()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return "item " + name;
 }
 

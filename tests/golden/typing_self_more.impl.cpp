@@ -36,8 +36,9 @@ SNK_SMALL E* E::of(snakehead::Int n)
     static constexpr snakehead::Function fn_{"of", "typing_self_more.py", 12};
     SNK_FRAME(E*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     return snk_h_new_2_E_2(snakehead::box(snakehead::str("n")), snakehead::box(n));
 }
 

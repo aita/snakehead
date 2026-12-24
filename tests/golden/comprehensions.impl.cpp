@@ -61,14 +61,15 @@ snakehead::list<snakehead::Int> Box::big()
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_39_15;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_39_15);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::Int>,
+              snakehead::shadow::ErasedWide, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_39_15);
     {
         auto&& snk_held_1 = xs;
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         for (snakehead::Int snk_h_v_x_39_15 : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_39_15);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_39_15);
             SNK_SAFEPOINT(39);
             if (snk_h_v_x_39_15 > snakehead::len(xs)) {
                 snakehead::shadow::safe_point();

@@ -11,32 +11,32 @@ file recursion_values.impl.cpp recursion_values.py
 36 34 def __init__(self, side: int) -> None:
 38 35 self.side = side
 42 37 def area(self) -> int:
-49 38 return apply_int(inc, self.side) * self.side
-f 43 55 37 area
-72 42 def area(self) -> int:
-79 43 return apply_int(callback, 3)
-f 73 85 42 area
-101 7 def inc(n: int) -> int:
-103 8 return n + 1
-107 11 def shout(s: str) -> str:
-111 12 return s + "!"
-115 15 def apply_int(f: Callable[[int], int], x: int) -> int:
-124 16 return f(x)
-f 117 130 15 apply_int
-133 19 def apply_str(f: Callable[[str], str], x: str) -> str:
-141 20 return f(x)
-f 135 142 19 apply_str
-145 23 def callback(n: int) -> int:
-153 25 return len(apply_str(shout, "x")) + n
-f 146 159 23 callback
-162 46 def total(shapes: list[Shape]) -> int:
-167 47 n = 0
-171 48 for s in shapes:
-176 49 n += s.area()
-180 50 return n
-f 163 181 46 total
-184 53 def main() -> None:
-191 54 print(apply_int(callback, 1), apply_str(shout, "a"))
-202 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
-205 56 print(total(shapes))
-f 185 209 53 main
+50 38 return apply_int(inc, self.side) * self.side
+f 43 56 37 area
+73 42 def area(self) -> int:
+80 43 return apply_int(callback, 3)
+f 74 86 42 area
+102 7 def inc(n: int) -> int:
+104 8 return n + 1
+108 11 def shout(s: str) -> str:
+112 12 return s + "!"
+116 15 def apply_int(f: Callable[[int], int], x: int) -> int:
+125 16 return f(x)
+f 118 131 15 apply_int
+134 19 def apply_str(f: Callable[[str], str], x: str) -> str:
+142 20 return f(x)
+f 136 143 19 apply_str
+146 23 def callback(n: int) -> int:
+154 25 return len(apply_str(shout, "x")) + n
+f 147 160 23 callback
+163 46 def total(shapes: list[Shape]) -> int:
+168 47 n = 0
+172 48 for s in shapes:
+177 49 n += s.area()
+181 50 return n
+f 164 182 46 total
+185 53 def main() -> None:
+192 54 print(apply_int(callback, 1), apply_str(shout, "a"))
+203 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
+206 56 print(total(shapes))
+f 186 210 53 main

@@ -84,6 +84,8 @@ SNK_SMALL bool Gate::exit_(snakehead::BaseException*)
     snakehead::Unrooted unrooted_;
     snakehead::store(this, inside,
                      snakehead::stored<snakehead::Int>(this, snakehead::load(inside) - 1));
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (!(snakehead::load(word) == snakehead::format("g", snakehead::load(n)))) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(25);

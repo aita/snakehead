@@ -107,8 +107,9 @@ void Dis_::line(snakehead::Int start, snakehead::str text, snakehead::Int to)
 // L696: def more(self, text: str) -> None:
 SNK_SMALL void Dis_::more(snakehead::str text)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(text));
-    snakehead::shadow::root<0>(snk_roots_, text);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(text));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, text);
     snakehead::print(snakehead::str(" ") * snakehead::own::add<2>(snakehead::load(offset_width),
                                                                   2 * snakehead::load(level)) + text);
 }
