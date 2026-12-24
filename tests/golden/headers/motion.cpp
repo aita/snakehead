@@ -1401,14 +1401,14 @@ void in_place()
     snakehead::shadow::safe_point();
     snakehead::list<vectors::Vec*> path{vec_1, vec_2};
     snakehead::shadow::root<17>(snk_roots_, path);
-    vectors::Vec* snk_h_aug_item156_4 = path[1];
+    vectors::Vec* snk_h_aug_item156_4 = path.unchecked(1);
     snakehead::shadow::root<18>(snk_roots_, snk_h_aug_item156_4);
     snakehead::shadow::root<18>(snk_roots_,
-                                snk_h_aug_item156_4 = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->add(a...); }, snk_h_aug_item156_4, path[0]));
+                                snk_h_aug_item156_4 = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->add(a...); }, snk_h_aug_item156_4, path.unchecked(0)));
     snakehead::shadow::root<18>(snk_roots_, snk_h_aug_item156_4);
     SNK_CHECK(156);
     snakehead::shadow::safe_point();
-    path.set(1, snk_h_aug_item156_4);
+    path.set_unchecked(1, snk_h_aug_item156_4);
     vectors::Vec* snk_h_aug_item157_4 = path[-2];
     snakehead::shadow::root<19>(snk_roots_, snk_h_aug_item157_4);
     snakehead::shadow::root<19>(snk_roots_,
@@ -2104,7 +2104,7 @@ void unpacking()
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected at least 1, got ", snakehead::len(snk_h_items200_4), ")"))),
                   200);
     }
-    vectors::Cell* first = snk_h_items200_4[0];
+    vectors::Cell* first = snk_h_items200_4.unchecked(0);
     snakehead::shadow::root<38>(snk_roots_, first);
     snakehead::list<vectors::Cell*> rest = snk_h_items200_4.slice(1,
                                                                   snakehead::int_constant<std::int64_t{9223372036854775807}>());

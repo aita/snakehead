@@ -1,0 +1,8 @@
+A.__round__: noraise; noalloc
+A.$dflt___round__: noraise; may allocate: line 4 calls B.__round__, which makes an int that has no range (`ndigits` is a parameter of plain int), which may be a big int, which allocates (line 10)
+B.__round__: noraise; may allocate: line 10 makes an int that has no range (`ndigits` is a parameter of plain int), which may be a big int, which allocates
+B.$dflt___round__: noraise; may allocate: line 9 calls B.__round__, which makes an int that has no range (`ndigits` is a parameter of plain int), which may be a big int, which allocates (line 10)
+D.__round__: noraise; may allocate: line 23 calls B.__round__, which makes an int that has no range (`ndigits` is a parameter of plain int), which may be a big int, which allocates (line 10)
+D.$dflt___round__: noraise; may allocate: line 22 calls D.__round__, which calls B.__round__, which makes an int that has no range (`ndigits` is a parameter of plain int), which may be a big int, which allocates (line 10)
+$init: noraise; may allocate: line 13 allocates a A object (it escapes: stored in a literal at line 13)
+$start: noraise; may allocate: line 13 calls $init, which allocates a A object (it escapes: stored in a literal at line 13) (line 13)

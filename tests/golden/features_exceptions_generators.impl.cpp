@@ -828,10 +828,7 @@ snakehead::Int risky(snakehead::Int n)
         snakehead::shadow::safe_point();
         SNK_RAISE(notfound_1, 50);
     }
-    // L51: return 100 // n
-    snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(snakehead::Int(100), n, floordiv_1), 51);
-    return floordiv_1;
+    return snakehead::floordiv(snakehead::Int(100), n);
 }
 
 // L54: def catch(n: int) -> str:

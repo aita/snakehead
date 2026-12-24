@@ -19,37 +19,36 @@ f 43 48 29 add
 61 37 return total
 f 52 62 33 length
 65 40 def first(ships: list[Target]) -> Optional[Ship]:
-68 41 if len(ships) == 0:
-69 42 return None
-71 43 return ships[0]
-f 66 72 40 first
-75 46 def describe(s: MaybeShip) -> str:
-77 47 if s is None:
-78 48 return "nobody"
-80 49 return s.name
-84 52 def show(x: Score) -> str:
-91 53 if isinstance(x, int):
-92 54 return "int " + str(x)
-94 55 return "str " + x
-f 85 95 52 show
-98 58 def mode_name(m: Mode) -> str:
-100 59 return m
-104 62 def main() -> None:
-110 63 print(add((1.0, 2.0), (0.5, 0.25)))
-122 64 print(length([(1.0, -1.0), (2.0, 0.5)]))
-127 65 g: Grid = {(0, 0): 1}
-131 66 g[(1, 2)] = 3
-132 67 print(g[(1, 2)], len(g))
-136 68 print(describe(first([Ship("a"), Ship("b")])), describe(first([])))
-151 69 print(show(3), show("x"))
-162 70 bs: Boxes = [Box(1), Box(2)]
-166 71 print(sum(b.item for b in bs))
-179 72 names: Named = {"s": Ship("s")}
-182 73 print(names["s"].name, mode_name("run"))
-185 74 o: Optional[int] = None
-187 75 u: Union[int, None] = 4
-190 76 print(o, u)
-194 77 w: Other = None
-196 78 k: Tally = 3
-198 79 print(w is None, k + 1, describe(first([Ship("z")])))
-f 105 206 62 main
+67 41 if len(ships) == 0:
+68 42 return None
+70 43 return ships[0]
+74 46 def describe(s: MaybeShip) -> str:
+76 47 if s is None:
+77 48 return "nobody"
+79 49 return s.name
+83 52 def show(x: Score) -> str:
+90 53 if isinstance(x, int):
+91 54 return "int " + str(x)
+93 55 return "str " + x
+f 84 94 52 show
+97 58 def mode_name(m: Mode) -> str:
+99 59 return m
+103 62 def main() -> None:
+109 63 print(add((1.0, 2.0), (0.5, 0.25)))
+121 64 print(length([(1.0, -1.0), (2.0, 0.5)]))
+126 65 g: Grid = {(0, 0): 1}
+130 66 g[(1, 2)] = 3
+131 67 print(g[(1, 2)], len(g))
+134 68 print(describe(first([Ship("a"), Ship("b")])), describe(first([])))
+138 69 print(show(3), show("x"))
+149 70 bs: Boxes = [Box(1), Box(2)]
+153 71 print(sum(b.item for b in bs))
+166 72 names: Named = {"s": Ship("s")}
+169 73 print(names["s"].name, mode_name("run"))
+172 74 o: Optional[int] = None
+174 75 u: Union[int, None] = 4
+177 76 print(o, u)
+181 77 w: Other = None
+183 78 k: Tally = 3
+184 79 print(w is None, k + 1, describe(first([Ship("z")])))
+f 104 188 62 main

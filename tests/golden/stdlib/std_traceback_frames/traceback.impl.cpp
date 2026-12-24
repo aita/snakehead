@@ -82,7 +82,7 @@ SNK_SMALL void FrameSummary::init_(snakehead::str filename, std::variant<snakehe
         snakehead::shadow::root<2>(snk_roots_, line);
         SNK_CHECK(111);
         snakehead::shadow::root<3>(snk_roots_, text = std::variant<snakehead::str,
-                                   std::monostate>{std::in_place_index<0>, tmp_1[0].strip()});
+                                   std::monostate>{std::in_place_index<0>, tmp_1.unchecked(0).strip()});
     } else if (lineno.index() != 1) {
         snakehead::shadow::root<3>(snk_roots_, text = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, ""});

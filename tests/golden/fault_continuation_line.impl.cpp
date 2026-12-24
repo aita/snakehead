@@ -32,17 +32,11 @@ void main()
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     std::int64_t a = 1;
     std::int64_t b = 2;
-    // L16: print("start",
-    //            xs[2],
-    //            a // b)
-    snakehead::Int snk_u =
-            xs[2];
-    std::int64_t floordiv64_1{};
-    SNK_REQUIRE(snakehead::floordiv64(a, b, floordiv64_1), 18);
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::print("start", snk_u,
-            snakehead::line_arg(floordiv64_1));
+    snakehead::print("start",
+            snakehead::line_arg(xs.unchecked(2)),
+            snakehead::line_arg(snakehead::floordiv64(a, b)));
     snakehead::shadow::safe_point();
     // L19: print(pick(xs,
     //                 2))

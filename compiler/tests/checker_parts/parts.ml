@@ -2,9 +2,9 @@
 (* What the parts of the checker that depend on nothing else of it give, for tests/checker_parts_test.py: the
    port (selfhost/print_checker_parts.py) must write the same.
 
-       parts [--no-bigint] QUESTIONS OUTPUT      a line each: `fold OP A B`, `big OP A B`, `range OP LO HI LO HI N`,
+       parts [--int N] QUESTIONS OUTPUT      a line each: `fold OP A B`, `big OP A B`, `range OP LO HI LO HI N`,
                                                  `template TEXT`, `percent TEXT`, `spec TEXT` (TEXT in hex)
-       parts [--no-bigint] --hir LIST            lines of `JSON OUTPUT`: a program's constant expressions, and
+       parts [--int N] --hir LIST            lines of `JSON OUTPUT`: a program's constant expressions, and
                                                  what keeps each function from being a job, the ranges of its ints, and the
                                                  operations on its types *)
 
@@ -149,7 +149,7 @@ let rec spelled (t : ty) =
     g.cmod ^ "." ^ g.cname ^ (if c.cself then "#self" else if c.origin <> None then "[" ^ many c.targs ^ "]" else "")
   | TEnum e -> e.emod ^ "." ^ e.ename
   | TList t -> "list[" ^ spelled t ^ "]" | TArray t -> "array[" ^ spelled t ^ "]" | TSet t -> "set[" ^ spelled t ^ "]" | TFrozenSet t -> "frozenset[" ^ spelled t ^ "]"
-  | TOptional t -> "opt[" ^ spelled t ^ "]" | TIter t -> "iter[" ^ spelled t ^ "]" | TTupleOf t -> "tupleof[" ^ spelled t ^ "]"
+  | TMaybe t -> "maybe[" ^ spelled t ^ "]" | TOptional t -> "opt[" ^ spelled t ^ "]" | TIter t -> "iter[" ^ spelled t ^ "]" | TTupleOf t -> "tupleof[" ^ spelled t ^ "]"
   | TCoro t -> "coro[" ^ spelled t ^ "]" | TJob t -> "job[" ^ spelled t ^ "]" | TType t -> "type[" ^ spelled t ^ "]"
   | TTuple ts -> "tuple[" ^ many ts ^ "]" | TUnion ts -> "union[" ^ many ts ^ "]" | TDict (k, v) -> "dict[" ^ many [ k; v ] ^ "]"
   | TDictView (w, k, v) -> dview_name w ^ "[" ^ many [ k; v ] ^ "]" | TGen (y, s, r) -> "gen[" ^ many [ y; s; r ] ^ "]"
@@ -192,14 +192,14 @@ let type_answers (p : program) =
   Semantic.Context.pctx.instances <- List.filter is_instance_cls classes;
   Semantic.Context.fctx.cls <- List.find_opt (fun (c : cls) -> c.tparams <> []) classes;   (* its body is being read *)
   List.iteri (fun i (s, t) ->
-      line "%s: %s" s (flags T.[ is_reference t; compared_by_eq t; own_eq t; hashable t; ordered t; mentions_any t; mentions_self t; has_type_var t; any_reads_as t; dyn_boxed t;
+      line "%s: %s" s (flags T.[ is_reference t; compared_by_eq t; own_eq t; hashable t; ordered t; mentions_any t; mentions_self t; has_type_var t; any_reads_as t; unboxable t = None;
                                  dyn_tuple_item t; dyn_reads_as t; dyn_union_member t; immutable t; deep_copied t ]);
       line "  any %s" (Option.value (T.unboxable t) ~default:"");
       line "  is %s" (match T.class_of_value t with Some c -> spelled (TClass c) | None -> "-");
       line "  key %s" (attempt (fun () -> T.require_hashable (match i mod 3 with 0 -> `Either | 1 -> `Key | _ -> `Elt) (at 1) t; "fine"));
       line "  mapped %s" (spelled (T.map_ty (fun u -> TOptional u) t));
       line "  none %s" (attempt (fun () -> spelled (T.union_ty (at 9) [ (at 1, t); (at 2, TNone) ])));
-      match t with
+      match T.held t with
       | TClass c ->
         let g = generic_of c in
         let name = function None -> "-" | Some (c : cls) -> spelled (TClass c) in
@@ -229,16 +229,23 @@ let lines s = List.filter (fun l -> l <> "") (String.split_on_char '\n' s)
 
 let () =
   let args = List.tl (Array.to_list Sys.argv) in
-  let bigint, args = match args with "--no-bigint" :: rest -> (false, rest) | _ -> (true, args) in
+  let size, args = match args with
+    | "--int" :: n :: rest -> (Option.get (Syntax.Int_mode.size_of_text n), rest)
+    | _ -> (Syntax.Int_mode.Big, args) in
   match args with
   | [ "--hir"; list ] ->
     List.iter (fun job -> match String.split_on_char ' ' job with
         | [ json; out ] ->
           let _, p = Hirjson.Read.of_string (read json) in
-          Syntax.Int_mode.bigint := bigint;
-          write out (constants p ^ jobs p ^ ranges p ^ type_answers p)
+          Syntax.Int_mode.set size;
+          (* in this order: a question of type_answers that passes makes a class's methods
+             implementations of a Protocol's, which a job then reaches *)
+          let told = constants p in
+          let told = told ^ jobs p in
+          let told = told ^ ranges p in
+          write out (told ^ type_answers p)
         | _ -> failwith job) (lines (read list))
   | [ questions; out ] ->
-    Syntax.Int_mode.bigint := bigint;
+    Syntax.Int_mode.set size;
     write out (String.concat "" (List.map (fun l -> question l ^ "\n") (lines (read questions))))
-  | _ -> prerr_endline "usage: parts [--no-bigint] QUESTIONS OUTPUT | --hir LIST"; exit 2
+  | _ -> prerr_endline "usage: parts [--int big|64|32] QUESTIONS OUTPUT | --hir LIST"; exit 2

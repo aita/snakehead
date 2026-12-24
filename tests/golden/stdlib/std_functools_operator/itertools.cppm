@@ -156,7 +156,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
                 state = -1;
                 return false;
             }
-            total = first[0];
+            total = first.unchecked(0);
         }
         // L102: yield total
         snakehead::shadow::root<1>(snk_roots_, out = total);

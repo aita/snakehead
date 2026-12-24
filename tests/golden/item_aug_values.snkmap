@@ -39,29 +39,29 @@ l 157 162
 164 38 print("ZeroDivisionError", e)
 l 163 166
 168 35 try:
-169 39 try:
-171 40 xs[5] = 1
-l 170 172
-174 42 print("IndexError", e)
-l 173 176
-177 39 try:
-179 43 try:
-181 44 xs[-9] += 1
-l 180 182
-184 46 print("IndexError", e)
-l 183 186
-187 43 try:
-189 47 try:
-191 48 d["zz"] += 1
-l 190 193
-195 50 print("KeyError", e)
-l 194 197
-198 47 try:
-200 51 try:
-202 52 b[2] += 300
-l 201 203
-205 54 print("ValueError", e)
-l 204 207
-208 51 try:
-209 55 print(xs, d, b)
-f 25 217 7 main
+170 39 try:
+172 40 xs[5] = 1
+l 171 173
+175 42 print("IndexError", e)
+l 174 177
+178 39 try:
+180 43 try:
+182 44 xs[-9] += 1
+l 181 183
+185 46 print("IndexError", e)
+l 184 187
+188 43 try:
+190 47 try:
+192 48 d["zz"] += 1
+l 191 194
+196 50 print("KeyError", e)
+l 195 198
+199 47 try:
+201 51 try:
+203 52 b[2] += 300
+l 202 204
+206 54 print("ValueError", e)
+l 205 208
+209 51 try:
+210 55 print(xs, d, b)
+f 25 218 7 main

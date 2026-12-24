@@ -383,12 +383,12 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<::snk::collections::defaultdict<snakehead::str, snakehead::Int>*> held{d};
     snakehead::shadow::root<31>(snk_roots_, held);
-    ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* snk_h_aug_item54_4 = held[0];
+    ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* snk_h_aug_item54_4 = held.unchecked(0);
     snakehead::shadow::root<32>(snk_roots_, snk_h_aug_item54_4);
     snakehead::shadow::root<32>(snk_roots_,
                                 snk_h_aug_item54_4 = snk_h_aug_item54_4->snk_u_ZuZuior_Zu(snakehead::dict<snakehead::str, snakehead::Int>{{"e", 5}}));
     SNK_CHECK(54);
-    held.set(0, snk_h_aug_item54_4);
+    held.set_unchecked(0, snk_h_aug_item54_4);
     // L55: print(d)
     snakehead::str _str_1 = d->str_();
     snakehead::shadow::root<33>(snk_roots_, _str_1);

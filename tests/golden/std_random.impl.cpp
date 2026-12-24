@@ -836,7 +836,6 @@ void errors()
             snakehead::list<snakehead::Int> empty{1};
             snakehead::shadow::root<1>(snk_roots_, empty);
             empty.pop();
-            SNK_CHECK(96);
             snakehead::shadow::safe_point();
             ::snk::random::choice<snakehead::Int>(empty);
             SNK_CHECK(97);

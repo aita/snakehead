@@ -32,19 +32,19 @@ f 155 227 22 show
 314 43 a.scale = 2.5
 316 44 b.owner = a
 319 45 print(a.show(), b.show(), Base.count, Low.count, Base.label, Low.label)
-329 46 print(Low().show(), type(b).label)
-342 47 b.owner.label = "through"
-367 48 print(
-369 49 a.label,
-379 48 print(
-380 52 getattr(q, "scale"),
-390 48 print(
-392 53 getattr(b, "label", "none"),
-402 48 print(
-409 55 setattr(q, "sides", 9)
-412 56 print(q.sides, Quiet.sides, Quiet().sides)
-445 57 xs = [a, b]
-447 58 xs[1].sides = 77
-450 59 print([x.sides for x in xs])
-f 249 477 1 <module>
-480 8 scale: float = 1.5
+330 46 print(Low().show(), type(b).label)
+343 47 b.owner.label = "through"
+368 48 print(
+370 49 a.label,
+380 48 print(
+381 52 getattr(q, "scale"),
+391 48 print(
+393 53 getattr(b, "label", "none"),
+403 48 print(
+410 55 setattr(q, "sides", 9)
+413 56 print(q.sides, Quiet.sides, Quiet().sides)
+446 57 xs = [a, b]
+448 58 xs[1].sides = 77
+451 59 print([x.sides for x in xs])
+f 249 478 1 <module>
+481 8 scale: float = 1.5

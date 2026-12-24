@@ -168,7 +168,7 @@ template <> inline snakehead::Int positive<snakehead::Int>(snakehead::list<snake
     n = snakehead::len(xs).value();
     bool and_1 = n > 1;
     if (and_1) {
-        last = xs[n - 1];
+        last = xs.unchecked(n - 1);
         and_1 = last > 0;
     }
     if (and_1) {
@@ -194,7 +194,7 @@ template <> inline double positive<double>(snakehead::list<double> xs)
     n = snakehead::len(xs).value();
     bool and_1 = n > 1;
     if (and_1) {
-        last = xs[n - 1];
+        last = xs.unchecked(n - 1);
         and_1 = last > 0;
     }
     if (and_1) {

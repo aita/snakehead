@@ -251,7 +251,6 @@ void snk_h_top()
             snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::str snk_h_print_text6_17_4 = snk_h_print_arg6_17_4->str_();
             snakehead::shadow::unroot<17>(snk_roots_);
-            SNK_CHECK(17);
             snakehead::print(snk_h_print_text0_17_4, snk_h_print_arg1_17_4, snk_h_print_arg2_17_4,
                              snk_h_print_arg3_17_4, snk_h_print_arg4_17_4, snk_h_print_arg5_17_4,
                              snk_h_print_text6_17_4);
@@ -339,7 +338,6 @@ void snk_h_top()
             snakehead::str snk_h_print_text0_22_4 = snk_h_print_arg0_22_4->str_();
             snakehead::shadow::root<30>(snk_roots_, snk_h_print_text0_22_4);
             snakehead::shadow::unroot<24>(snk_roots_);
-            SNK_CHECK(22);
             snakehead::print(snk_h_print_text0_22_4, snk_h_print_arg1_22_4, snk_h_print_arg2_22_4,
                              snk_h_print_arg3_22_4, snk_h_print_arg4_22_4,
                              ::snk::std_ipaddress::union_text_(snk_h_print_arg5_22_4));
@@ -452,7 +450,6 @@ void snk_h_top()
     snakehead::str snk_h_print_text3_27_0 = snk_h_print_arg3_27_0->str_();
     snakehead::shadow::root<46>(snk_roots_, snk_h_print_text3_27_0);
     snakehead::shadow::unroot<40>(snk_roots_);
-    SNK_CHECK(27);
     snakehead::str snk_h_print_text4_27_0 = snk_h_print_arg4_27_0->str_();
     snakehead::shadow::unroot<42>(snk_roots_);
     SNK_CHECK(27);
@@ -594,7 +591,6 @@ void snk_h_top()
                                 SNK_CHECK(35);
                                 snakehead::str _str_1 = ipv6address_5->str_();
                                 snakehead::shadow::unroot<61>(snk_roots_);
-                                SNK_CHECK(35);
                                 snakehead::shadow::root<59>(snk_roots_, value_1 = _str_1);
                             }
                             snakehead::print(value_1);

@@ -457,11 +457,11 @@ void snk_h_top()
             ::snk::std_heapq_objects::i = i_i_1;
             ::snk::std_heapq_objects::snk_h_set_i = true;
             // L43: q.push(Job(i * 7 % 5, chr(97 + i)))
-            snakehead::str tmp_1 = snakehead::chr(97 + ::snk::std_heapq_objects::i);
+            snakehead::str tmp_1 = snakehead::chr(97 + ::snk::std_heapq_objects::i.value());
             snakehead::shadow::root<1>(snk_roots_, tmp_1);
             SNK_CHECK(43);
             ::snk::std_heapq_objects::q->push(snakehead::init(snakehead::make<Job>(),
-                                                              snakehead::own::mod<1>(::snk::std_heapq_objects::i * 7, snakehead::Int(5)),
+                                                              snakehead::small(snakehead::mod64(::snk::std_heapq_objects::i.value() * 7, 5)),
                                                               tmp_1));
             snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(43);

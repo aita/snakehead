@@ -743,7 +743,7 @@ void main()
                         // L97: next(x for x in [1, 2, 3] if fail(x) > n))
                         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 97);
                     }
-                    snakehead::Int snk_h_part_next_97_18 = snk_h_comp_97_18[0];
+                    snakehead::Int snk_h_part_next_97_18 = snk_h_comp_97_18.unchecked(0);
                     snakehead::shadow::unroot<52>(snk_roots_);
                     snakehead::print(snk_h_part_next_97_18);
                 },

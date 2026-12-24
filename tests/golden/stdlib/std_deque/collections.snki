@@ -34,7 +34,7 @@ class deque: heap
   def copy() -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate
   def __copy__() -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate
   def reverse() -> None: noalloc
-  def rotate(n: int) -> None: may raise ZeroDivisionError, IndexError, ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes n
+  def rotate(n: int) -> None: may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes n
   def insert(i: int, x: T) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes x
   def count(x: T) -> int: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate; escapes x
   def index(x: T, start: int, stop: int | None) -> int: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate; escapes x, stop
@@ -44,4 +44,4 @@ class deque: heap
   def __mul__(value: int) -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate
   def __imul__(value: int) -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
   def __eq__(other: deque[T]) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
-cpp-interface d020b9ef3510cdc7068ebbe022f466f0
+cpp-interface f06db6aa7d22d59d6ec6203aa1672a21

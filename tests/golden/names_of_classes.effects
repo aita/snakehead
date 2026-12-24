@@ -7,12 +7,12 @@ A.B_: noraise; may allocate: line 50 allocates a B object (it escapes: stored in
 A.cb: noraise; may allocate: line 53 makes a function value, which allocates
 make: noraise; may allocate: line 70 allocates a B object (it escapes: returned at line 70)
 f: noraise; may allocate: line 74 calls make, which allocates a B object (it escapes: returned at line 70) (line 70)
-g: may raise IndexError; may allocate: line 80 calls make, which allocates a B object (it escapes: returned at line 70) (line 70)
+g: noraise; may allocate: line 80 calls make, which allocates a B object (it escapes: returned at line 70) (line 70)
 Fib.__init__: noraise; noalloc
 Fib.Fib: noraise; noalloc
 Fib.int: noraise; noalloc
 S.__init__: noraise; noalloc
 S.again: noraise; may allocate: line 107 makes an int that has no range (`S().S` is a field of plain int), which may be a big int, which allocates
-$init: may raise AssertionError, IndexError; may allocate: line 62 allocates a A object (it escapes: stored in a module variable at line 62)
-$start: may raise AssertionError, IndexError; may allocate: line 62 calls $init, which allocates a A object (it escapes: stored in a module variable at line 62) (line 62)
+$init: may raise AssertionError; may allocate: line 62 allocates a A object (it escapes: stored in a module variable at line 62)
+$start: may raise AssertionError; may allocate: line 62 calls $init, which allocates a A object (it escapes: stored in a module variable at line 62) (line 62)
 lambda (line 53): noraise; may allocate: line 53 allocates a B object (it escapes: returned at line 53)

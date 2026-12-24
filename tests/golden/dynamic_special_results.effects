@@ -1,0 +1,16 @@
+pick: noraise; noalloc
+A.__init__: noraise; noalloc
+A.__len__: may raise TypeError; noalloc
+A.__float__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 21 runs a dynamic operation, which may do anything
+C.__init__: noraise; noalloc
+C.__len__: may raise TypeError; noalloc
+attempt: noraise; may allocate: line 34 runs a dynamic operation, which may do anything
+main: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 allocates a A object (it escapes: captured by a closure at line 41)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 calls main, which allocates a A object (it escapes: captured by a closure at line 41) (line 40)
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 calls $init, which calls main, which allocates a A object (it escapes: captured by a closure at line 41) (line 40)
+lambda (line 41): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 41 runs a dynamic operation, which may do anything
+lambda (line 42): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 42 allocates a A object (it escapes: passed to a built-in at line 42)
+lambda (line 43): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 runs a dynamic operation, which may do anything
+lambda (line 44): may raise TypeError, ValueError; noalloc
+lambda (line 45): may raise TypeError, ValueError; noalloc
+lambda (line 46): may raise TypeError, ValueError; noalloc

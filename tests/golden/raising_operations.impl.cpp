@@ -565,7 +565,7 @@ double direct(snakehead::Int k, snakehead::Int n, snakehead::Int z)
                         // L94: t = [n / 3, 1.0][0]
                         double truediv_3{};
                         SNK_REQUIRE(snakehead::truediv(n, 3, truediv_3), 94);
-                        t = snakehead::list<double>{truediv_3, 1.0}[0];
+                        t = snakehead::list<double>{truediv_3, 1.0}.unchecked(0);
                     } else if (k == 5) {
                         // L95: t = {1: n / 3}[1]
                         double truediv_4{};

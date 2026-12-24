@@ -132,7 +132,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::str>* ndiff_1 = ::snk::difflib::ndiff(tmp_2, tmp_3,
                                                                          snakehead::Any(),
-                                                                         ::snk::difflib::snk_h_default_ndiff_charjunk);
+                                                                         ::snk::difflib::snk_h_default_ndiffZd_charjunk);
     snakehead::shadow::root<13>(snk_roots_, ndiff_1);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::str>* generator_1 = ndiff_1;

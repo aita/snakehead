@@ -90,7 +90,8 @@ OP(ISINST)   /* W class: R[A] = isinstance(R[B], class) */
 OP(ECHO)     /* W type: the REPL's echo of an expression's value (repr; nothing for None) */
 OP(CHECK)    /* an assert: if not R[A], AssertionError(R[B] if C) */
 OP(NOTNONE)  /* W const: a narrowed field read again, None by now: B = 1 its attribute K[W] read
-                (AttributeError), 2 stored, 0 passed on (TypeError; K[W] is "where|expected") */
+                (AttributeError), 2 stored, 0 passed on (TypeError; K[W] is "where|expected");
+                B = 3 a TypeError of the text K[W], 4 a KeyError of None (image version 28) */
 /* Generators (docs/design/microcontroller.md, 9.4): a generator keeps its frame's registers
    while it is suspended; resuming it copies them into a window above the resumer's. */
 OP(GEN)      /* a generator function's first instruction: the call's result is a new generator

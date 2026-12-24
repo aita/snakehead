@@ -78,6 +78,8 @@ def py_scanstring(s, end, strict=True):
     after the end quote."""
     if end > sys.maxsize:
         raise OverflowError("Python int too large to convert to C ssize_t")
+    if end < 0 or end > len(s):
+        raise ValueError("end is out of bounds")
     scanner = Scanner(s, bool(strict))
     try:
         text = scanner.string(scanner.byte_at(end))

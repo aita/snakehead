@@ -88,52 +88,52 @@ f 411 434 90 in_a_branch
 617 110 t += total(other.next)
 625 107 for x in range(w):
 629 108 other = Node(row[x].tag, row[x - 1])
-632 109 row[x] = other
-634 110 t += total(other.next)
-642 111 return t % 1000003
-f 438 643 103 grids
-647 114 def big_locals(c: Counter, n: int) -> int:
-652 116 a = 3**50 + n
-655 117 b = a * a
-660 118 for i in range(5):
-667 119 b = b - c.bump(i) + a
-674 120 return b % (a - 1) + a
-f 648 677 114 big_locals
-681 123 def replaced(c: Counter, n: int) -> int:
-686 125 t = 0
-687 126 v = 3**60
-697 127 for i in range(1, n):
-723 128 v = 7**40 * i
-727 129 t += c.bump(i)
-730 130 t += v % 1000003
-731 131 v = v - t
-733 132 t += c.bump(i)
-736 133 t += v % 999983
-742 127 for i in range(1, n):
-746 128 v = 7**40 * i
-750 129 t += c.bump(i)
-753 130 t += v % 1000003
-754 131 v = v - t
-756 132 t += c.bump(i)
-759 133 t += v % 999983
-763 134 return t
-f 682 764 123 replaced
-767 137 def main() -> None:
-772 138 counters: list[Counter] = [Counter(), Loud(), Counter()]
-776 139 print([through_base(c, k) for k in range(12) for c in counters])
-810 140 nodes = [Node(i, Node(i * i, None) if i % 2 else None) for i in range(40)]
-827 141 try:
-831 142 print(sum(check(n, 30) for n in nodes))
-l 828 845
-849 144 print(e, e.node.tag, total(e.node))
-l 846 864
-865 141 try:
-867 145 print(length(chain(10000)))
-873 146 kept = in_a_branch(nodes)
-878 147 print([(k.tag, total(k)) for k in kept])
-897 148 print(grids(20, 15))
-901 149 bags = [Bag(k) for k in range(6)]
-921 150 print([(b.label, sum(n.tag for n in b.items)) for b in bags])
-950 151 print([big_locals(c, k) for k, c in enumerate(counters)])
-973 152 print([replaced(c, 30) for c in counters])
-f 768 989 137 main
+631 109 row[x] = other
+633 110 t += total(other.next)
+641 111 return t % 1000003
+f 438 642 103 grids
+646 114 def big_locals(c: Counter, n: int) -> int:
+651 116 a = 3**50 + n
+654 117 b = a * a
+659 118 for i in range(5):
+666 119 b = b - c.bump(i) + a
+673 120 return b % (a - 1) + a
+f 647 676 114 big_locals
+680 123 def replaced(c: Counter, n: int) -> int:
+685 125 t = 0
+686 126 v = 3**60
+696 127 for i in range(1, n):
+722 128 v = 7**40 * i
+726 129 t += c.bump(i)
+729 130 t += v % 1000003
+730 131 v = v - t
+732 132 t += c.bump(i)
+735 133 t += v % 999983
+741 127 for i in range(1, n):
+745 128 v = 7**40 * i
+749 129 t += c.bump(i)
+752 130 t += v % 1000003
+753 131 v = v - t
+755 132 t += c.bump(i)
+758 133 t += v % 999983
+762 134 return t
+f 681 763 123 replaced
+766 137 def main() -> None:
+771 138 counters: list[Counter] = [Counter(), Loud(), Counter()]
+775 139 print([through_base(c, k) for k in range(12) for c in counters])
+809 140 nodes = [Node(i, Node(i * i, None) if i % 2 else None) for i in range(40)]
+826 141 try:
+830 142 print(sum(check(n, 30) for n in nodes))
+l 827 844
+848 144 print(e, e.node.tag, total(e.node))
+l 845 863
+864 141 try:
+866 145 print(length(chain(10000)))
+872 146 kept = in_a_branch(nodes)
+877 147 print([(k.tag, total(k)) for k in kept])
+896 148 print(grids(20, 15))
+900 149 bags = [Bag(k) for k in range(6)]
+920 150 print([(b.label, sum(n.tag for n in b.items)) for b in bags])
+949 151 print([big_locals(c, k) for k, c in enumerate(counters)])
+972 152 print([replaced(c, 30) for c in counters])
+f 767 988 137 main

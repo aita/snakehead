@@ -99,104 +99,104 @@ f 162 177 16 name
 204 21 return text
 f 195 205 19 note
 208 23 def maybe(self, x):
-247 24 return int(x * 2) if x > 1 else None
-f 238 273 23 maybe
-276 27 def size(self):
-295 28 return 9
-f 291 296 27 size
-311 32 def count(self, n, step=1, more=0):
-324 33 return super().count(n, step, more) + 100
-f 313 338 32 count
-341 35 def name(self, x):
-359 36 raise ValueError("no name")
-f 354 361 35 name
-376 40 def ident(self, x):
-396 41 return self
-f 392 397 40 ident
-400 43 def name(self, x):
-f 415 420 43 name
-435 71 def __init__(self, n):
-437 72 self.n = n
-441 74 def off(self, k=3, extra=None):
-456 75 return self.n
-460 77 def __eq__(self, o):
-491 78 if self.n == 13:
-497 79 raise bases.Bad("eq")
-501 80 return isinstance(o, V) and self.n == o.n
-f 482 520 77 __eq__
-523 82 def __hash__(self):
-530 83 return self.n
-f 524 533 82 __hash__
-536 85 def __repr__(self):
-546 86 return "V%d" % self.n
-f 537 558 85 __repr__
-561 88 def __lt__(self, o):
-586 89 return self.n > o.n
-f 581 603 88 __lt__
-606 91 def __add__(self, n):
-641 92 return self.n * n
-f 633 647 91 __add__
-664 96 def pair(self, n):
-684 97 return n, "x"
-f 680 686 96 pair
-689 99 def names(self):
-715 100 return ["x", "y"]
-f 711 717 99 names
-720 102 def off(self):
-753 103 return None
-f 749 754 102 off
-769 6 import bases
-799 0 
-811 47 bases.run(A())
-813 48 a = A()
-825 50 a.count(2),
-830 51 a.count(2, 3, 4),
-835 52 a.count(2, more=9),
-840 53 a.ident(bases.Item(3)),
-845 54 a.name(1),
-850 55 a.note("x"),
-855 56 a.maybe(0.5),
-860 57 a.size,
-865 49 print(
-866 50 a.count(2),
-867 51 a.count(2, 3, 4),
-868 52 a.count(2, more=9),
-869 53 a.ident(bases.Item(3)),
-870 54 a.name(1),
-871 55 a.note("x"),
-872 56 a.maybe(0.5),
-873 57 a.size,
-875 59 b = B()
-878 60 print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
-910 61 for o in [a, b]:
-922 62 print(o.count(3), o.count(3, more=1))
-935 63 print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
-955 64 f = b.count
-963 65 print(f(2, more=1))
-972 66 print(bases.Base().count(2))
-980 67 print(C().ident(bases.Item(1)) is None, C().name(3))
-994 106 u = bases.U()
-997 107 print(u.off(), u.off(8), u.off(k=9))
-1018 108 bases.show(u)
-1025 109 bases.show(V(4))
-1028 110 bases.same(V(1), V(2))
-1032 111 bases.same(V(13), V(2))
-1037 112 bases.same(u, bases.U())
-1045 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
-1083 114 try:
-1086 115 [u][0].off(1, 2)
-l 1084 1090
-1092 117 print(e)
-l 1091 1094
-1095 114 try:
-1096 118 try:
-1100 119 [V(1)][0].off(1, 2, 3)
-l 1097 1109
-1111 121 print(e)
-l 1110 1113
-1114 118 try:
-1115 122 x = X()
-1118 123 print(x.pair(1), x.names(), x.off())
-1139 124 bases.show(x)
-f 770 1180 1 <module>
-1183 6 import bases
+248 24 return int(x * 2) if x > 1 else None
+f 239 274 23 maybe
+277 27 def size(self):
+296 28 return 9
+f 292 297 27 size
+312 32 def count(self, n, step=1, more=0):
+325 33 return super().count(n, step, more) + 100
+f 314 339 32 count
+342 35 def name(self, x):
+360 36 raise ValueError("no name")
+f 355 362 35 name
+377 40 def ident(self, x):
+397 41 return self
+f 393 398 40 ident
+401 43 def name(self, x):
+f 416 421 43 name
+436 71 def __init__(self, n):
+438 72 self.n = n
+442 74 def off(self, k=3, extra=None):
+457 75 return self.n
+461 77 def __eq__(self, o):
+492 78 if self.n == 13:
+498 79 raise bases.Bad("eq")
+502 80 return isinstance(o, V) and self.n == o.n
+f 483 521 77 __eq__
+524 82 def __hash__(self):
+531 83 return self.n
+f 525 534 82 __hash__
+537 85 def __repr__(self):
+547 86 return "V%d" % self.n
+f 538 559 85 __repr__
+562 88 def __lt__(self, o):
+587 89 return self.n > o.n
+f 582 604 88 __lt__
+607 91 def __add__(self, n):
+642 92 return self.n * n
+f 634 648 91 __add__
+665 96 def pair(self, n):
+699 97 return n, "x"
+f 693 701 96 pair
+704 99 def names(self):
+730 100 return ["x", "y"]
+f 726 732 99 names
+735 102 def off(self):
+769 103 return None
+f 765 770 102 off
+785 6 import bases
+815 0 
+827 47 bases.run(A())
+829 48 a = A()
+841 50 a.count(2),
+846 51 a.count(2, 3, 4),
+851 52 a.count(2, more=9),
+856 53 a.ident(bases.Item(3)),
+861 54 a.name(1),
+866 55 a.note("x"),
+871 56 a.maybe(0.5),
+876 57 a.size,
+881 49 print(
+882 50 a.count(2),
+883 51 a.count(2, 3, 4),
+884 52 a.count(2, more=9),
+885 53 a.ident(bases.Item(3)),
+886 54 a.name(1),
+887 55 a.note("x"),
+888 56 a.maybe(0.5),
+889 57 a.size,
+891 59 b = B()
+894 60 print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
+926 61 for o in [a, b]:
+938 62 print(o.count(3), o.count(3, more=1))
+951 63 print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
+971 64 f = b.count
+979 65 print(f(2, more=1))
+988 66 print(bases.Base().count(2))
+996 67 print(C().ident(bases.Item(1)) is None, C().name(3))
+1010 106 u = bases.U()
+1013 107 print(u.off(), u.off(8), u.off(k=9))
+1034 108 bases.show(u)
+1041 109 bases.show(V(4))
+1044 110 bases.same(V(1), V(2))
+1048 111 bases.same(V(13), V(2))
+1053 112 bases.same(u, bases.U())
+1061 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
+1099 114 try:
+1102 115 [u][0].off(1, 2)
+l 1100 1106
+1108 117 print(e)
+l 1107 1110
+1111 114 try:
+1112 118 try:
+1116 119 [V(1)][0].off(1, 2, 3)
+l 1113 1125
+1127 121 print(e)
+l 1126 1129
+1130 118 try:
+1131 122 x = X()
+1134 123 print(x.pair(1), x.names(), x.off())
+1189 124 bases.show(x)
+f 786 1196 1 <module>
+1199 6 import bases

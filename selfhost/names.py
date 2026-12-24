@@ -30,6 +30,12 @@ CPP_KEYWORDS = [
     "gc_type", "trace_fields",
     # a function of the C library that no macro covers
     "longjmp",
+    # MSVC's own keywords, which it reads with one underscore too (`_leave` is its `__leave`)
+    "_alignof", "_asm", "_assume", "_based", "_builtin_alignof", "_cdecl", "_clrcall", "_declspec", "_event", "_except",
+    "_fastcall", "_finally", "_forceinline", "_hook", "_identifier", "_if_exists", "_if_not_exists", "_inline", "_int8",
+    "_int16", "_int32", "_int64", "_interface", "_leave", "_multiple_inheritance", "_noop", "_pragma", "_ptr32", "_ptr64",
+    "_raise", "_single_inheritance", "_sptr", "_stdcall", "_super", "_thiscall", "_try", "_unaligned", "_unhook", "_uptr",
+    "_uuidof", "_vectorcall", "_virtual_inheritance", "_w64",
 ]  # fmt: skip
 ESCAPED = {n: True for n in CPP_KEYWORDS + [n for line in NAMES for n in line.split(" ")]}
 

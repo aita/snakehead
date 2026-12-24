@@ -15,6 +15,7 @@
 #include "jobs.hpp"
 #include "list.hpp"
 #include "modules.hpp"
+#include "re.hpp"
 #include "reflect.hpp"
 #include "str.hpp"
 #include "threads.hpp"

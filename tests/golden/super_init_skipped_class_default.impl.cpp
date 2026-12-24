@@ -335,7 +335,7 @@ void main()
     snakehead::shadow::safe_point();
     // L80: print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
     bool snk_u = snakehead::field_is_readable(c, &Pair::fields_set_, 1, 1);
-    bool tmp_1 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"y"}[0]);
+    bool tmp_1 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"y"}.unchecked(0));
     snakehead::shadow::root<3>(snk_roots_, c);
     SNK_CHECK(80);
     SNK_REQUIRE(snakehead::field_readable_ok(c, &Pair::fields_set_, 1, 1, "y"), 80);
@@ -473,7 +473,7 @@ void main()
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set_field(b, &Point::w, &Point::fields_set_, 1, &Point::fields_order_, 1) = 4;
-    snakehead::reflect::setattr(e, snakehead::list<snakehead::str>{"w"}[0],
+    snakehead::reflect::setattr(e, snakehead::list<snakehead::str>{"w"}.unchecked(0),
                                 snakehead::box(snakehead::Int(1)));
     snakehead::shadow::root<19>(snk_roots_, e);
     SNK_CHECK(92);

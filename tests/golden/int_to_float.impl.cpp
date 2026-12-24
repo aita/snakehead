@@ -134,7 +134,7 @@ void main()
     snakehead::list<double> xs{1.0, 2.5, 3.0};
     snakehead::shadow::root<2>(snk_roots_, xs);
     xs.append(4.0);
-    xs.set(0, 7.0);
+    xs.set_unchecked(0, 7.0);
     // L49: print(sum(xs, 0.0), [v * 1.0 for v in xs])
     double snk_u_2 = snakehead::list_fsum(xs, 0.0);
     snakehead::shadow::root<2>(snk_roots_, xs);

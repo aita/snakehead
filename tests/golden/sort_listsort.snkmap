@@ -86,7 +86,7 @@ file heapq.cppm ../../stdlib/heapq.py
 604 384 pos = childpos
 605 385 childpos = 2 * pos + 1
 607 386 h[pos] = newitem
-611 387 _merge_siftdown(h, startpos, pos, values, orders, reverse)
+608 387 _merge_siftdown(h, startpos, pos, values, orders, reverse)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file sort_listsort.cppm sort_listsort.py
 0 154 main()
@@ -234,13 +234,13 @@ f 516 708 103 big_cases
 840 138 for _ in range(size):
 848 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
 863 140 n = 2 + g.next() % size
-868 141 small = signature(heapq.nsmallest(n, zs))
-876 142 large = signature(heapq.nlargest(n, zs))
-883 143 total = (total * 31 + small * 7 + large) % 1000000007
-888 144 print("heap paths", total)
-f 712 890 124 heapq_cases
-893 147 def main() -> None:
-898 148 small_cases()
-901 149 heapq_cases()
-903 150 big_cases()
-f 894 905 147 main
+866 141 small = signature(heapq.nsmallest(n, zs))
+874 142 large = signature(heapq.nlargest(n, zs))
+881 143 total = (total * 31 + small * 7 + large) % 1000000007
+886 144 print("heap paths", total)
+f 712 888 124 heapq_cases
+891 147 def main() -> None:
+896 148 small_cases()
+899 149 heapq_cases()
+901 150 big_cases()
+f 892 903 147 main

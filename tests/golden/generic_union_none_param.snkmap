@@ -7,16 +7,15 @@ file generic_union_none_param.cppm generic_union_none_param.py
 68 10 return d
 70 11 return x
 74 14 def lst[T](xs: list[T] | None, d: T) -> T:
-77 15 if xs is None or not xs:
-78 16 return d
-80 17 return xs[0]
-f 75 81 14 lst
-87 26 def first[T](x: T | None) -> T | None:
-89 27 return x
-93 30 def later[T](d: T, x: T | None) -> T:
-95 31 if x is None:
-96 32 return d
-98 33 return x
+76 15 if xs is None or not xs:
+77 16 return d
+79 17 return xs[0]
+86 26 def first[T](x: T | None) -> T | None:
+88 27 return x
+92 30 def later[T](d: T, x: T | None) -> T:
+94 31 if x is None:
+95 32 return d
+97 33 return x
 file generic_union_none_param.impl.cpp generic_union_none_param.py
 0 87 main()
 25 51 def __init__(self, v: int) -> None:
@@ -50,16 +49,16 @@ f 88 98 61 node_text
 114 69 print(opt(None, "z"))
 118 70 print(opt("a", "b"))
 122 71 print(opt(maybe(5), 7), opt(maybe(1), 7))
-126 72 print(lst([5], 0))
-135 73 print(lst(None, 1.5))
-141 74 empty: list[str] = []
-144 75 print(lst(empty, "empty"))
-152 76 words: list[str] | None = ["x", "y"]
-156 77 print(lst(words, "none"))
-162 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
-165 79 print(first(is_or_s(2)), first(is_or_s(0)))
-172 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
-176 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
-213 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
-239 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
-f 102 243 67 main
+125 72 print(lst([5], 0))
+129 73 print(lst(None, 1.5))
+133 74 empty: list[str] = []
+135 75 print(lst(empty, "empty"))
+139 76 words: list[str] | None = ["x", "y"]
+142 77 print(lst(words, "none"))
+144 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
+147 79 print(first(is_or_s(2)), first(is_or_s(0)))
+152 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
+156 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
+193 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
+219 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
+f 102 223 67 main

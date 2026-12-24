@@ -1230,7 +1230,7 @@ void main()
             snakehead::shadow::safe_point();
             // L164: [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
             snakehead::fn<void()> _call2_2 = ::snk::threading::_call2<snakehead::list<Key*>, snakehead::Int>(::snk::threads_twice::take_out,
-                                                                                                             shared[0],
+                                                                                                             shared.unchecked(0),
                                                                                                              100);
             snakehead::shadow::root<31>(snk_roots_, _call2_2);
             ::snk::threading::Thread* thread_4 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),

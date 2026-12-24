@@ -96,14 +96,14 @@ f 888 980 187 show
 1052 207 sb: B = SkipSlotsOverB()
 1055 208 print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"), shape(sb))
 1076 209 s: Slots = SkipSlots()
-1078 210 print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
-1084 211 o: Slots = SkipOverSlots()
-1088 212 print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
-1115 213 g: Slots = SkipOverSlotsAgain()
-1119 214 print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
-1134 215 r = SkipOverride()
-1136 216 r.x = 1
-1138 217 print(repr(r), names_b(r))
-1149 218 r.y += "!"
-1155 219 print(repr(r), names_b(r))
-f 984 1166 194 main
+1079 210 print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
+1087 211 o: Slots = SkipOverSlots()
+1091 212 print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
+1118 213 g: Slots = SkipOverSlotsAgain()
+1122 214 print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
+1137 215 r = SkipOverride()
+1139 216 r.x = 1
+1141 217 print(repr(r), names_b(r))
+1152 218 r.y += "!"
+1158 219 print(repr(r), names_b(r))
+f 984 1169 194 main

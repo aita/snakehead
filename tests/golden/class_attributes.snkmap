@@ -65,24 +65,24 @@ f 158 190 82 kept
 248 48 Counter.made, Sub.made, s.made, c.made, Counter.count(), Sub.count(), Counter.total
 256 50 o = Own()
 261 51 print(Own.made, o.made, Own.count(), Counter.made)
-274 52 if Counter.last is not None:
-275 53 print(Counter.last.n)
-278 54 Counter.reset()
-281 55 print(Counter.made, Counter.label, Counter.names, Own.made, o.label)
-288 56 Counter.names.append("q")
-289 57 for i in range(3):
-292 58 Counter.made += i
-296 59 print(s.names, Counter.made)
-299 63 made = 0
-300 71 label = "low"
-301 94 Cell(1)
-303 95 Cell("a")
-305 96 print(Cell.made)
-308 97 low = Low(1)
-313 98 print(low.show(), kept(), low.show(), Counter.label, Low.count())
-339 99 Counter.made = Counter.total = 3
-341 100 print(Counter.made, Counter.total > 2.5)
-344 101 first, Counter.label = "f", "g"
-349 102 print(first, Counter.label)
-f 194 352 1 <module>
-355 8 made = 0
+275 52 if Counter.last is not None:
+276 53 print(Counter.last.n)
+279 54 Counter.reset()
+282 55 print(Counter.made, Counter.label, Counter.names, Own.made, o.label)
+289 56 Counter.names.append("q")
+290 57 for i in range(3):
+293 58 Counter.made += i
+297 59 print(s.names, Counter.made)
+300 63 made = 0
+301 71 label = "low"
+302 94 Cell(1)
+304 95 Cell("a")
+306 96 print(Cell.made)
+309 97 low = Low(1)
+314 98 print(low.show(), kept(), low.show(), Counter.label, Low.count())
+340 99 Counter.made = Counter.total = 3
+342 100 print(Counter.made, Counter.total > 2.5)
+345 101 first, Counter.label = "f", "g"
+350 102 print(first, Counter.label)
+f 194 353 1 <module>
+356 8 made = 0

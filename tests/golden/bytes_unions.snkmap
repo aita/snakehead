@@ -1,0 +1,113 @@
+snakehead-sourcemap 1
+file bytes_unions.cppm bytes_unions.py
+49 4 class Box:
+64 75 class Text[S: (str, bytes)]:
+86 76 def __init__(self, s: S) -> None:
+88 77 self.s: S = s
+92 82 def twice(self) -> "Text[S]":
+97 83 return Text(self.s + self.s)
+f 93 98 82 twice
+151 59 def join[T: (str, bytes)](a: T, b: T) -> T:
+159 60 return a + b
+f 152 160 59 join
+164 63 def first[T: (str, bytes)](a: T, n: int) -> T:
+171 64 return a[:n]
+f 165 172 63 first
+174 63 def first[T: (str, bytes)](a: T, n: int) -> T:
+181 64 return a[:n]
+f 175 182 63 first
+186 67 def same[T: (str, bytes)](a: T, b: T) -> bool:
+188 68 return a == b
+191 67 def same[T: (str, bytes)](a: T, b: T) -> bool:
+193 68 return a == b
+198 71 def shown[T: (str, bytes)](a: T) -> str:
+205 72 return f"{a!r}:{len(a)}"
+f 199 206 71 shown
+208 71 def shown[T: (str, bytes)](a: T) -> str:
+215 72 return f"{a!r}:{len(a)}"
+f 209 216 71 shown
+file bytes_unions.impl.cpp bytes_unions.py
+21 5 def __init__(self, v: str | bytes | None) -> None:
+23 6 self.v = v
+28 8 def size(self) -> int:
+32 9 if self.v is None:
+33 10 return -1
+35 11 if isinstance(self.v, str):
+37 12 return len(self.v)
+42 13 return len(self.v) * 10
+f 29 45 8 size
+60 79 def cut(self, a: int, b: int) -> S:
+65 80 return self.s[a:b]
+f 61 66 79 cut
+69 79 def cut(self, a: int, b: int) -> S:
+74 80 return self.s[a:b]
+f 70 75 79 cut
+78 85 def starts(self, p: S) -> bool:
+83 86 return self.s.startswith(p)
+f 79 84 85 starts
+87 85 def starts(self, p: S) -> bool:
+92 86 return self.s.startswith(p)
+f 88 93 85 starts
+96 88 def __len__(self) -> int:
+98 89 return len(self.s)
+102 88 def __len__(self) -> int:
+104 89 return len(self.s)
+108 16 def kind(x: int | str | bytes | bytearray | None) -> str:
+114 17 if x is None:
+115 18 return "None"
+119 19 if isinstance(x, bytes):
+120 20 return f"bytes {x!r} {len(x)}"
+123 21 if isinstance(x, bytearray):
+124 22 x.append(33)
+128 23 return f"bytearray {x!r}"
+130 24 if isinstance(x, str):
+131 25 return "str " + x
+133 26 return f"int {x + 1}"
+f 110 134 16 kind
+137 29 def either(x: str | bytes) -> bool:
+139 30 return isinstance(x, (str, bytes))
+143 33 def flip(x: str | bytes) -> str | bytes:
+151 34 if isinstance(x, str):
+153 35 return x.encode()
+161 36 return x.decode()
+f 145 168 33 flip
+171 39 def matched(x: int | bytes | bytearray | str) -> str:
+179 41 case bytes():
+180 42 return "b" + x.hex()
+181 43 case bytearray(b):
+186 44 return f"ba{len(b)}"
+187 45 case str(s):
+192 46 return s
+194 48 return "i"
+f 173 196 39 matched
+199 51 def default(x: bytes | None = None) -> int:
+201 52 return -1 if x is None else len(x)
+205 55 def optional(n: int) -> bytes | None:
+211 56 return None if n == 0 else bytes([64 + n])
+f 206 228 55 optional
+231 92 def main() -> None:
+256 93 ba = bytearray(b"xy")
+261 94 for x in (kind(1), kind("a"), kind(b"a\x00"), kind(b""), kind(ba), kind(None)):
+307 95 print(x)
+311 96 print(ba)
+316 97 print(Box("abc").size(), Box(b"abc").size(), Box(None).size(), Box(b"").size())
+345 98 print(either("a"), either(b""), flip("é"), flip(b"abc"))
+364 99 xs: list[str | bytes] = ["a", b"b", b"", ""]
+375 100 print(xs, [flip(x) for x in xs])
+391 101 print(xs == ["a", b"b", b"", ""], xs[0] == xs[1], xs[0] == "a", xs[1] == b"b")
+398 102 o = optional(1)
+402 103 print(o, optional(0), optional(0) is None)
+413 104 if o is not None:
+414 105 print(o[0], o + b"!")
+421 106 print(matched(b"az"), matched(bytearray(b"az")), matched("s"), matched(3))
+450 107 print(default(), default(b""), default(b"abc"))
+455 108 print(join("a", "b"), join(b"a", b"b"), first("hello", 2), first(b"hello", 2))
+482 109 print(same("a", "a"), same(b"a", b"b"), shown("a"), shown(b"a"))
+499 110 t = Text("abc")
+502 111 b = Text(b"abc")
+507 112 print(t.cut(1, 3), b.cut(1, 3), len(t.twice()), b.twice().s, t.starts("ab"), b.starts(b"b"))
+540 113 d: dict[str, str | bytes] = {"s": "x", "b": b"x"}
+544 114 print(d, d["b"])
+f 232 549 92 main
+552 117 main()
+f 553 560 1 <module>

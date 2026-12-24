@@ -41,7 +41,7 @@ SNK_SMALL snakehead::Int Shape::area(snakehead::Int times)
     static constexpr snakehead::Function fn_{"area", "threads_cache.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return ::snk::threads_cache::snk_h_cached_method_5_Shape_area(3, this, times);
+    return ::snk::threads_cache::snk_h_cached_ShapeZd_area(3, this, times);
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -284,8 +284,8 @@ void snk_h_clear_every()
 }
 
 // L22: e def area(self, times: int) -> int:
-snakehead::Int snk_h_cached_method_5_Shape_area(snakehead::Int snk_h_how, Shape* snk_h_self,
-                                                snakehead::Int times)
+snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_self,
+                                         snakehead::Int times)
 {
     snakehead::Int result = 0;
     bool returning = false;
@@ -298,13 +298,13 @@ snakehead::Int snk_h_cached_method_5_Shape_area(snakehead::Int snk_h_how, Shape*
     snakehead::shadow::root<1>(snk_roots_, times);
     snakehead::shadow::root<2>(snk_roots_, result);
     snakehead::shadow::root<3>(snk_roots_, snk_h_key);
-    if (snakehead::load_global(::snk::threads_cache::snk_h_cache_method_5_Shape_area).contains(snk_h_key)) {
+    if (snakehead::load_global(::snk::threads_cache::snk_h_cache_ShapeZd_area).contains(snk_h_key)) {
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
         snakehead::try_(
             [&] {
-                snakehead::count_lookup(::snk::threads_cache::snk_h_hits_method_5_Shape_area);
+                snakehead::count_lookup(::snk::threads_cache::snk_h_hits_ShapeZd_area);
                 snakehead::shadow::root<2>(snk_roots_,
-                                           result = snakehead::load_global(::snk::threads_cache::snk_h_cache_method_5_Shape_area)[snk_h_key]);
+                                           result = snakehead::load_global(::snk::threads_cache::snk_h_cache_ShapeZd_area)[snk_h_key]);
                 returning = true;
             },
             snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
@@ -316,36 +316,36 @@ snakehead::Int snk_h_cached_method_5_Shape_area(snakehead::Int snk_h_how, Shape*
     } else {
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
     }
-    snakehead::count_lookup(::snk::threads_cache::snk_h_misses_method_5_Shape_area);
+    snakehead::count_lookup(::snk::threads_cache::snk_h_misses_ShapeZd_area);
     snakehead::Int snk_h_result = snk_h_self->_cached_threads_cache_5_Shape_area(times);
-    snakehead::load_global(::snk::threads_cache::snk_h_cache_method_5_Shape_area).set(snk_h_key,
-                                                                                      snk_h_result);
+    snakehead::load_global(::snk::threads_cache::snk_h_cache_ShapeZd_area).set(snk_h_key,
+                                                                               snk_h_result);
     return snk_h_result;
 }
 
 // L22: def area(self, times: int) -> int:
-snakehead::Int snk_h_value_method_5_Shape_area(Shape* snk_h_self, snakehead::Int times)
+snakehead::Int snk_h_value_ShapeZd_area(Shape* snk_h_self, snakehead::Int times)
 {
-    return ::snk::threads_cache::snk_h_cached_method_5_Shape_area(3, snk_h_self, times);
+    return ::snk::threads_cache::snk_h_cached_ShapeZd_area(3, snk_h_self, times);
 }
 
 // L22: def area(self, times: int) -> int:
-::snk::functools::CacheInfo* snk_h_info_method_5_Shape_area()
+::snk::functools::CacheInfo* snk_h_info_ShapeZd_area()
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
-                                  snakehead::load_global(::snk::threads_cache::snk_h_hits_method_5_Shape_area),
-                                  snakehead::load_global(::snk::threads_cache::snk_h_misses_method_5_Shape_area),
+                                  snakehead::load_global(::snk::threads_cache::snk_h_hits_ShapeZd_area),
+                                  snakehead::load_global(::snk::threads_cache::snk_h_misses_ShapeZd_area),
                                   std::variant<snakehead::Int,
                                   std::monostate>{std::in_place_index<1>},
-                                  snakehead::len(snakehead::load_global(::snk::threads_cache::snk_h_cache_method_5_Shape_area)));
+                                  snakehead::len(snakehead::load_global(::snk::threads_cache::snk_h_cache_ShapeZd_area)));
 }
 
 // L22: def area(self, times: int) -> int:
-void snk_h_clear_method_5_Shape_area()
+void snk_h_clear_ShapeZd_area()
 {
-    snakehead::load_global(::snk::threads_cache::snk_h_cache_method_5_Shape_area).clear();
-    snakehead::store_global(::snk::threads_cache::snk_h_hits_method_5_Shape_area, 0);
-    snakehead::store_global(::snk::threads_cache::snk_h_misses_method_5_Shape_area, 0);
+    snakehead::load_global(::snk::threads_cache::snk_h_cache_ShapeZd_area).clear();
+    snakehead::store_global(::snk::threads_cache::snk_h_hits_ShapeZd_area, 0);
+    snakehead::store_global(::snk::threads_cache::snk_h_misses_ShapeZd_area, 0);
 }
 
 // L30: def work(seed: int, bad: list[str]) -> None:
@@ -389,11 +389,11 @@ void work(snakehead::Int seed, snakehead::list<snakehead::str> bad)
             snakehead::shadow::root<3>(snk_roots_, s);
             // L38: if s.area(n) != s.side * s.side * n:
             //          bad.append("area")
-            snakehead::Int snk_h_cached_method_5_Shape_area_1 = ::snk::threads_cache::snk_h_cached_method_5_Shape_area(3,
-                                                                                                                       s,
-                                                                                                                       snakehead::small(n));
-            if (snk_h_cached_method_5_Shape_area_1 != snakehead::own::mul<1>(snakehead::load(s->side) * snakehead::load(s->side),
-                                                                             snakehead::small(n))) {
+            snakehead::Int snk_h_cached_ShapeZd_area_1 = ::snk::threads_cache::snk_h_cached_ShapeZd_area(3,
+                                                                                                         s,
+                                                                                                         snakehead::small(n));
+            if (snk_h_cached_ShapeZd_area_1 != snakehead::own::mul<1>(snakehead::load(s->side) * snakehead::load(s->side),
+                                                                      snakehead::small(n))) {
                 bad.append("area");
             }
             snakehead::shadow::unroot<3>(snk_roots_);
@@ -495,13 +495,13 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_cache::snk_h_hits_every, 0);
     snakehead::store_global(::snk::threads_cache::snk_h_misses_every, 0);
-    snakehead::store_global(::snk::threads_cache::snk_h_cache_method_5_Shape_area,
+    snakehead::store_global(::snk::threads_cache::snk_h_cache_ShapeZd_area,
                             snakehead::stored_global<snakehead::dict<std::tuple<snakehead::Int,
                             Shape*, snakehead::Int>,
                             snakehead::Int>>(snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>, snakehead::Int>()));
     snakehead::shadow::safe_point();
-    snakehead::store_global(::snk::threads_cache::snk_h_hits_method_5_Shape_area, 0);
-    snakehead::store_global(::snk::threads_cache::snk_h_misses_method_5_Shape_area, 0);
+    snakehead::store_global(::snk::threads_cache::snk_h_hits_ShapeZd_area, 0);
+    snakehead::store_global(::snk::threads_cache::snk_h_misses_ShapeZd_area, 0);
     snakehead::list<Shape*> snk_h_comp_27_22;
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_27_22);
     for (std::int64_t snk_h_v_i_27_22 = 0; snk_h_v_i_27_22 < 20; ) {

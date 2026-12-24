@@ -99,16 +99,16 @@ f 394 437 90 checked
 453 98 def main() -> None:
 463 99 a: list[K] = [L(None), L(None)]
 476 100 print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
-487 101 t: list[K] = [Tried(None), Tried(None), Tried(1)]
-505 102 print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
-524 103 u: list[K] = [Told(None), Told(None)]
-537 104 print(u[0] == u[0], u[0] == u[1], u[0] in u)
-549 105 c: list[K] = [Caught(1), Caught(2)]
-564 106 print(c[0] == c[1], c[0] != c[1])
-575 107 f: list[K] = [Late(None), Late(1)]
-588 108 print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
-604 109 b: list[K] = [Branch(None), Branch(7), K(None)]
-624 110 print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
-f 454 662 98 main
-665 113 main()
-f 666 673 1 <module>
+488 101 t: list[K] = [Tried(None), Tried(None), Tried(1)]
+506 102 print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
+525 103 u: list[K] = [Told(None), Told(None)]
+538 104 print(u[0] == u[0], u[0] == u[1], u[0] in u)
+550 105 c: list[K] = [Caught(1), Caught(2)]
+565 106 print(c[0] == c[1], c[0] != c[1])
+576 107 f: list[K] = [Late(None), Late(1)]
+589 108 print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
+605 109 b: list[K] = [Branch(None), Branch(7), K(None)]
+625 110 print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
+f 454 663 98 main
+666 113 main()
+f 667 674 1 <module>

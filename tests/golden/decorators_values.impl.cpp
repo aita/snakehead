@@ -278,15 +278,15 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, repeat_1);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    ::snk::decorators_values::_decorated_inc_2 = snakehead::stored_global<snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)>>(repeat_1);
+    ::snk::decorators_values::snk_u_Zudecorated_incZd_2 = snakehead::stored_global<snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)>>(repeat_1);
     SNK_CHECK(43);
     // L43: repeat(3)
-    snakehead::fn<snakehead::Int(snakehead::Int)> result_1 = ::snk::decorators_values::_decorated_inc_2(::snk::decorators_values::_decorated_inc);
+    snakehead::fn<snakehead::Int(snakehead::Int)> result_1 = ::snk::decorators_values::snk_u_Zudecorated_incZd_2(::snk::decorators_values::_decorated_inc);
     snakehead::shadow::root<1>(snk_roots_, result_1);
     SNK_CHECK(43);
-    ::snk::decorators_values::_decorated_inc_3 = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(result_1);
+    ::snk::decorators_values::snk_u_Zudecorated_incZd_3 = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(result_1);
     // L42: twice
-    snakehead::fn<snakehead::Int(snakehead::Int)> twice_1 = ::snk::decorators_values::twice(::snk::decorators_values::_decorated_inc_3);
+    snakehead::fn<snakehead::Int(snakehead::Int)> twice_1 = ::snk::decorators_values::twice(::snk::decorators_values::snk_u_Zudecorated_incZd_3);
     snakehead::shadow::root<2>(snk_roots_, twice_1);
     SNK_CHECK(42);
     ::snk::decorators_values::inc = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(twice_1);

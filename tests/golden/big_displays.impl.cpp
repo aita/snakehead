@@ -1245,7 +1245,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(pairs[std::pair<snakehead::Int, snakehead::Int>{139, 1}],
                      snakehead::len(pairs), snakehead::len(some), some.contains(13),
-                     some.contains(311), strs[299], snakehead::len(strs));
+                     some.contains(311), strs.unchecked(299), snakehead::len(strs));
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);

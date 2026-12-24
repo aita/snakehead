@@ -99,47 +99,47 @@ f 404 423 73 w
 432 80 return x
 439 32 def inner(y: int) -> int:
 444 33 return f(y) * n
-f 440 445 32 inner
-449 35 g: Callable[[int], int] = lambda q: q + n
-457 78 @scaled(1)
-462 32 def inner(y: int) -> int:
-463 35 g: Callable[[int], int] = lambda q: q + n
-469 36 return inner(x) + g(0)
-f 458 480 78 w
-487 83 @scaled(100)
-489 85 return x
-496 32 def inner(y: int) -> int:
-501 33 return f(y) * n
-f 497 502 32 inner
-506 35 g: Callable[[int], int] = lambda q: q + n
-514 83 @scaled(100)
-519 32 def inner(y: int) -> int:
-520 35 g: Callable[[int], int] = lambda q: q + n
-526 36 return inner(x) + g(0)
-f 515 537 83 w
-544 88 @ordered
-546 90 return x
-553 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-f 554 559 45 <lambda>
-564 88 @ordered
-570 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-582 46 return f(x)
-f 565 583 88 w
-590 93 @ordered
-592 95 return -x
-599 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-f 600 605 45 <lambda>
-610 93 @ordered
-616 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-628 46 return f(x)
-f 611 629 93 w
-632 78 @scaled(1)
-638 83 @scaled(100)
-642 98 print(one(5), two("ab"), one(6))
-657 99 print(three(1), four("a"))
-666 100 print(a(1), b(1))
-675 101 print(up(5), down(5))
-683 102 bad(0.5)
-685 103 bad(2.0)
-f 633 687 1 <module>
-690 78 @scaled(1)
+f 440 446 32 inner
+450 35 g: Callable[[int], int] = lambda q: q + n
+458 78 @scaled(1)
+463 32 def inner(y: int) -> int:
+464 35 g: Callable[[int], int] = lambda q: q + n
+470 36 return inner(x) + g(0)
+f 459 481 78 w
+488 83 @scaled(100)
+490 85 return x
+497 32 def inner(y: int) -> int:
+502 33 return f(y) * n
+f 498 504 32 inner
+508 35 g: Callable[[int], int] = lambda q: q + n
+516 83 @scaled(100)
+521 32 def inner(y: int) -> int:
+522 35 g: Callable[[int], int] = lambda q: q + n
+528 36 return inner(x) + g(0)
+f 517 539 83 w
+546 88 @ordered
+548 90 return x
+555 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+f 556 561 45 <lambda>
+566 88 @ordered
+572 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+584 46 return f(x)
+f 567 585 88 w
+592 93 @ordered
+594 95 return -x
+601 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+f 602 607 45 <lambda>
+612 93 @ordered
+618 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+630 46 return f(x)
+f 613 631 93 w
+634 78 @scaled(1)
+640 83 @scaled(100)
+644 98 print(one(5), two("ab"), one(6))
+659 99 print(three(1), four("a"))
+668 100 print(a(1), b(1))
+677 101 print(up(5), down(5))
+685 102 bad(0.5)
+687 103 bad(2.0)
+f 635 689 1 <module>
+692 78 @scaled(1)

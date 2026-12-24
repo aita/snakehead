@@ -68,8 +68,8 @@ struct Ints : Bag<snakehead::Int> {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::Int snk_h_class_Bag_made{};
-inline std::variant<snakehead::Int, std::monostate> snk_h_class_Ints_default = std::variant<snakehead::Int, std::monostate>{std::monostate{}};
+inline snakehead::Int snk_h_class_BagZd_made{};
+inline std::variant<snakehead::Int, std::monostate> snk_h_class_IntsZd_default = std::variant<snakehead::Int, std::monostate>{std::monostate{}};
 inline Ints* a{};
 inline Ints* b{};
 
@@ -77,8 +77,8 @@ inline Ints* b{};
 template <class T> void Bag<T>::init_(snakehead::list<T> xs)
 {
     this->xs = snakehead::stored<snakehead::list<T>>(this, xs);
-    ::snk::generic_base_operators::snk_h_class_Bag_made += 1;
-    ::snk::generic_base_operators::snk_h_class_Bag_made = snakehead::stored_global<snakehead::Int>(::snk::generic_base_operators::snk_h_class_Bag_made);
+    ::snk::generic_base_operators::snk_h_class_BagZd_made += 1;
+    ::snk::generic_base_operators::snk_h_class_BagZd_made = snakehead::stored_global<snakehead::Int>(::snk::generic_base_operators::snk_h_class_BagZd_made);
 }
 
 // L15: def __len__(self) -> int:
@@ -140,8 +140,8 @@ template <class T> Bag<T>* Bag<T>::snk_u_ZuZuiadd_Zu(Bag<T>* o)
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_Bag_made);
-    snakehead::trace(snk_h_tracer, snk_h_class_Ints_default);
+    snakehead::trace(snk_h_tracer, snk_h_class_BagZd_made);
+    snakehead::trace(snk_h_tracer, snk_h_class_IntsZd_default);
     snakehead::trace(snk_h_tracer, a);
     snakehead::trace(snk_h_tracer, b);
 }

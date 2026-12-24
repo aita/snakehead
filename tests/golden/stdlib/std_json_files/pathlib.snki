@@ -1,0 +1,128 @@
+snakehead-interface 1
+module pathlib (../../stdlib/pathlib.py)
+imports ntpath os posixpath shutil stat io snakehead_files snakehead_glob snakehead_pattern os.path
+def _text_of(arg: PathLike | PurePath | str, windows: bool) -> str: may allocate; escapes arg
+def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str: may allocate; escapes tail
+class PurePath: heap
+  field _windows: bool
+  field _drv: str
+  field _root: str
+  field _str: str
+  field _tail: list[str]
+  def __init__(args: tuple[PathLike | PurePath | str, ...]) -> None: may raise NotImplementedError, ValueError; may allocate
+  def _is_windows() -> bool: virtual; noalloc; overridden in pathlib.PurePosixPath, pathlib.PureWindowsPath, pathlib.PosixPath, pathlib.WindowsPath
+  def _made(path: str) -> Self: may raise NotImplementedError, ValueError; may allocate; escapes path
+  def _of_parts(drv: str, root: str, tail: list[str]) -> Self: may raise NotImplementedError, ValueError; may allocate; escapes tail
+  def _joined(others: list[PathLike | PurePath | str]) -> str: may allocate
+  def with_segments(pathsegments: tuple[PathLike | PurePath | str, ...]) -> Self: may raise NotImplementedError, ValueError; may allocate
+  def joinpath(pathsegments: tuple[PathLike | PurePath | str, ...]) -> Self: may raise NotImplementedError, ValueError; may allocate
+  def __truediv__(key: PathLike | PurePath | str) -> Self: may raise NotImplementedError, ValueError; may allocate; escapes key
+  def __rtruediv__(key: PathLike | PurePath | str) -> Self: may raise NotImplementedError, ValueError; may allocate; escapes key
+  def _kind() -> str: may allocate
+  def __repr__() -> str: may allocate
+  def __fspath__() -> str: noalloc
+  def __str__() -> str: noalloc
+  def _normcase() -> str: may allocate
+  def __hash__() -> int: may allocate
+  def __eq__(other: PurePath) -> bool: may allocate
+  def _compared(other: PurePath) -> int: may raise TypeError, ValueError; may allocate
+  def _snk_sort_key() -> list[str]: may raise ValueError; may allocate
+  def __lt__(other: PurePath) -> bool: may raise TypeError, ValueError; may allocate
+  def __le__(other: PurePath) -> bool: may raise TypeError, ValueError; may allocate
+  def __gt__(other: PurePath) -> bool: may raise TypeError, ValueError; may allocate
+  def __ge__(other: PurePath) -> bool: may raise TypeError, ValueError; may allocate
+  def as_posix() -> str: may allocate
+  def drive() -> str: noalloc
+  def root() -> str: noalloc
+  def anchor() -> str: may allocate
+  def parts() -> tuple[str, ...]: may allocate
+  def parent() -> Self: may raise NotImplementedError, ValueError; may allocate; escapes self
+  def parents() -> tuple[PurePath, ...]: may raise NotImplementedError, ValueError; may allocate
+  def name() -> str: noalloc
+  def with_name(name: str) -> Self: may raise ValueError, NotImplementedError; may allocate; escapes name
+  def with_stem(stem: str) -> Self: may raise ValueError, NotImplementedError; may allocate; escapes stem
+  def with_suffix(suffix: str) -> Self: may raise ValueError, NotImplementedError; may allocate
+  def stem() -> str: may allocate
+  def suffix() -> str: may allocate
+  def suffixes() -> list[str]: may raise ValueError; may allocate
+  def _starts_with(other: PurePath) -> bool: may raise NotImplementedError, ValueError; may allocate
+  def relative_to(other: PathLike | PurePath | str, walk_up: bool) -> Self: may raise NotImplementedError, ValueError, MemoryError; may allocate; escapes other
+  def is_relative_to(other: PathLike | PurePath | str) -> bool: may raise NotImplementedError, ValueError; may allocate; escapes other
+  def is_absolute() -> bool: may allocate
+  def as_uri() -> str: may raise ValueError, UnicodeEncodeError, LookupError; may allocate
+  def _folds(case_sensitive: bool | None) -> bool: noalloc
+  def full_match(pattern: PathLike | PurePath | str, case_sensitive: bool | None) -> bool: may raise NotImplementedError, ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes pattern
+  def match(path_pattern: PathLike | PurePath | str, case_sensitive: bool | None) -> bool: may raise NotImplementedError, ValueError, IndexError, KeyError; may allocate; escapes path_pattern
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: virtual; may raise NotImplementedError, ValueError; may allocate; escapes $maker_arg0; overridden in pathlib.PurePosixPath, pathlib.PureWindowsPath, pathlib.Path
+def _quoted(path: str) -> str: may raise UnicodeEncodeError, LookupError, ValueError; may allocate; escapes path
+class PurePosixPath(PurePath): heap
+  def _is_windows() -> bool: noalloc
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: may raise NotImplementedError, ValueError; may allocate; escapes $maker_arg0
+class PureWindowsPath(PurePath): heap
+  def _is_windows() -> bool: noalloc
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: may raise NotImplementedError, ValueError; may allocate; escapes $maker_arg0
+class Path(PurePath): heap
+  def _snk_narrow_parents() -> tuple[Path, ...]: may raise NotImplementedError, ValueError, TypeError; may allocate
+  def cwd() -> Self: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError; may allocate
+  def home() -> Self: may raise RuntimeError, NotImplementedError, ValueError; may allocate
+  def stat(follow_symlinks: bool) -> stat_result: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate
+  def lstat() -> stat_result: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def _mode(follow_symlinks: bool) -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate
+  def exists(follow_symlinks: bool) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate
+  def is_dir(follow_symlinks: bool) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate
+  def is_file(follow_symlinks: bool) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate
+  def is_mount() -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError; may allocate
+  def is_junction() -> bool: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate
+  def is_symlink() -> bool: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError; may allocate
+  def is_block_device() -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate
+  def is_char_device() -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate
+  def is_fifo() -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate
+  def is_socket() -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate
+  def samefile(other_path: PathLike | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes other_path
+  def read_bytes() -> bytes: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, RecursionError, KeyboardInterrupt, BaseException, io.UnsupportedOperation; may allocate
+  def read_text(encoding: str | None, errors: str | None, newline: str | None) -> str: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate; escapes encoding, errors, newline
+  def write_bytes(data: bytes) -> int: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, BaseException; may allocate
+  def write_text(data: str, encoding: str | None, errors: str | None, newline: str | None) -> int: may raise ValueError, BaseException, TypeError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes data, encoding, errors, newline
+  def iterdir() -> Iterator[Path]: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError, NotImplementedError; may allocate
+  def _pattern_parts(pattern: str) -> list[str]: may raise NotImplementedError, ValueError; may allocate; escapes pattern
+  def _selected(parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator[Path]: may allocate; escapes self, parts, case_sensitive, recurse_symlinks
+  def glob(pattern: str, case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator[Path]: may raise NotImplementedError, ValueError; may allocate; escapes self, pattern, case_sensitive, recurse_symlinks
+  def rglob(pattern: str, case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator[Path]: may raise NotImplementedError, ValueError; may allocate; escapes self, pattern, case_sensitive, recurse_symlinks
+  def walk(top_down: bool, on_error: Callable[[OSError], None] | None, follow_symlinks: bool) -> Iterator[tuple[Path, list[str], list[str]]]: may allocate; escapes self, top_down, on_error, follow_symlinks
+  def absolute() -> Self: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError; may allocate; escapes self
+  def resolve(strict: bool) -> Self: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, KeyError, NotImplementedError; may allocate
+  def readlink() -> Self: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, NotImplementedError; may allocate
+  def touch(mode: int, exist_ok: bool) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes mode
+  def mkdir(mode: int, parents: bool, exist_ok: bool) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, NotImplementedError, RecursionError, KeyboardInterrupt; may allocate; escapes self, mode
+  def chmod(mode: int) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes mode
+  def unlink(missing_ok: bool) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate
+  def rmdir() -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def rename(target: PathLike | str) -> Self: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, NotImplementedError; may allocate; escapes target
+  def replace(target: PathLike | str) -> Self: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, NotImplementedError; may allocate; escapes target
+  def _refuse(why: str, target: PurePath) -> OSError: may allocate; escapes why
+  def _distinct(target: PurePath) -> None: may raise OSError, NotImplementedError, ValueError; may allocate; escapes self
+  def _different(target: Path) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError; may allocate; escapes target
+  def _copy(target: str, follow_symlinks: bool, preserve_metadata: bool) -> None: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError, KeyError, AttributeError, ZeroDivisionError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, KeyboardInterrupt, BaseException, FileNotFoundError, IsADirectoryError; may allocate; escapes target
+  def _into(target_dir: PathLike | str) -> str: may raise ValueError; may allocate; escapes target_dir
+  def copy(target: PathLike | str, follow_symlinks: bool, preserve_metadata: bool) -> Self: may raise ValueError, TypeError, OSError, Exception, LookupError, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeEncodeError, UnicodeDecodeError, KeyError, AttributeError, ZeroDivisionError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, KeyboardInterrupt, BaseException, FileNotFoundError, IsADirectoryError; may allocate; escapes self, target
+  def copy_into(target_dir: PathLike | str, follow_symlinks: bool, preserve_metadata: bool) -> Self: may raise ValueError, TypeError, OSError, Exception, LookupError, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeEncodeError, UnicodeDecodeError, KeyError, AttributeError, ZeroDivisionError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, KeyboardInterrupt, BaseException, FileNotFoundError, IsADirectoryError; may allocate; escapes self, target_dir
+  def move(target: PathLike | str) -> Self: may raise ValueError, TypeError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError, KeyError, AttributeError, ZeroDivisionError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, KeyboardInterrupt, BaseException, FileNotFoundError, IsADirectoryError; may allocate; escapes self, target
+  def move_into(target_dir: PathLike | str) -> Self: may raise ValueError, TypeError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError, KeyError, AttributeError, ZeroDivisionError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, KeyboardInterrupt, BaseException, FileNotFoundError, IsADirectoryError; may allocate; escapes self, target_dir
+  def symlink_to(target: PathLike | str, target_is_directory: bool) -> None: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate; escapes target
+  def hardlink_to(target: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes target
+  def expanduser() -> Self: may raise RuntimeError, NotImplementedError, ValueError, TypeError; may allocate; escapes self
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: virtual; may raise NotImplementedError, ValueError; may allocate; escapes $maker_arg0; overridden in pathlib.PosixPath, pathlib.WindowsPath
+  def $new_1_Path_1($maker_arg0: PathLike | PurePath | str) -> Path: virtual; may raise NotImplementedError, ValueError; may allocate; escapes $maker_arg0; overridden in pathlib.PosixPath, pathlib.WindowsPath
+def _snk_method_open(self: Path, mode: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None) -> BufferedRandom | BufferedReader | BufferedWriter | FileIO | TextIOWrapper: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate; escapes mode, buffering, encoding, errors, newline
+class PosixPath(Path): heap
+  def _is_windows() -> bool: may raise NotImplementedError; noalloc
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: may raise NotImplementedError, ValueError; may allocate; escapes $maker_arg0
+  def $new_1_Path_1($maker_arg0: PathLike | PurePath | str) -> Path: may raise NotImplementedError, ValueError; may allocate; escapes $maker_arg0
+class WindowsPath(Path): heap
+  def _is_windows() -> bool: may raise NotImplementedError; noalloc
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: may raise NotImplementedError, ValueError; may allocate; escapes $maker_arg0
+  def $new_1_Path_1($maker_arg0: PathLike | PurePath | str) -> Path: may raise NotImplementedError, ValueError; may allocate; escapes $maker_arg0
+def Path__selected(self: Path, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator[Path]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, AttributeError, KeyError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, UnicodeEncodeError; may allocate; escapes self, parts, case_sensitive, recurse_symlinks
+def Path_walk(self: Path, top_down: bool, on_error: Callable[[OSError], None] | None, follow_symlinks: bool) -> Iterator[tuple[Path, list[str], list[str]]]: generator; may raise NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, KeyError, RecursionError, KeyboardInterrupt, ZeroDivisionError, BaseException, AttributeError, AssertionError, NameError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, io.UnsupportedOperation, OSError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError; may allocate; escapes self, top_down, on_error, follow_symlinks
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 628ac1be7808c791228dcf6e159568b0

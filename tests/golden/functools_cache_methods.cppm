@@ -20,15 +20,15 @@ import functools;
 
 export namespace snk::functools_cache_methods {
 
-struct Grid;
 struct Node;
-snakehead::Int snk_h_cached_method_4_Grid_ways(snakehead::Int snk_h_how, const Grid& snk_h_self,
-                                               snakehead::Int x, snakehead::Int y);
-snakehead::str snk_h_cached_method_4_Grid_name(snakehead::Int snk_h_how, const Grid& snk_h_self,
-                                               snakehead::str p, snakehead::Int n);
-void snk_h_cached_method_4_Grid_show(snakehead::Int snk_h_how, const Grid& snk_h_self);
-snakehead::Int snk_h_cached_method_4_Node_total(snakehead::Int snk_h_how, Node* snk_h_self,
-                                                snakehead::Int n);
+struct Grid;
+snakehead::Int snk_h_cached_GridZd_ways(snakehead::Int snk_h_how, const Grid& snk_h_self,
+                                        snakehead::Int x, snakehead::Int y);
+snakehead::str snk_h_cached_GridZd_name(snakehead::Int snk_h_how, const Grid& snk_h_self,
+                                        snakehead::str p, snakehead::Int n);
+void snk_h_cached_GridZd_show(snakehead::Int snk_h_how, const Grid& snk_h_self);
+snakehead::Int snk_h_cached_NodeZd_total(snakehead::Int snk_h_how, Node* snk_h_self,
+                                         snakehead::Int n);
 
 // L8: @dataclass(frozen=True)
 // L9: class Grid:
@@ -110,71 +110,69 @@ struct Leaf : Node {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::dict<std::tuple<snakehead::Int, Grid, snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_method_4_Grid_ways = snakehead::dict<std::tuple<snakehead::Int, Grid, snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_method_4_Grid_ways{};
-inline snakehead::Int snk_h_misses_method_4_Grid_ways{};
-inline snakehead::dict<std::tuple<snakehead::Int, Grid, snakehead::str, snakehead::Int>, snakehead::str> snk_h_cache_method_4_Grid_name = snakehead::dict<std::tuple<snakehead::Int, Grid, snakehead::str, snakehead::Int>, snakehead::str>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_method_4_Grid_name{};
-inline snakehead::Int snk_h_misses_method_4_Grid_name{};
-inline snakehead::dict<std::pair<snakehead::Int, Grid>, bool> snk_h_cache_method_4_Grid_show = snakehead::dict<std::pair<snakehead::Int, Grid>, bool>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_method_4_Grid_show{};
-inline snakehead::Int snk_h_misses_method_4_Grid_show{};
-inline snakehead::dict<std::tuple<snakehead::Int, Node*, snakehead::Int>, snakehead::Int> snk_h_cache_method_4_Node_total = snakehead::dict<std::tuple<snakehead::Int, Node*, snakehead::Int>, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_method_4_Node_total{};
-inline snakehead::Int snk_h_misses_method_4_Node_total{};
+inline snakehead::dict<std::tuple<snakehead::Int, Grid, snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_GridZd_ways = snakehead::dict<std::tuple<snakehead::Int, Grid, snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(nullptr);
+inline snakehead::Int snk_h_hits_GridZd_ways{};
+inline snakehead::Int snk_h_misses_GridZd_ways{};
+inline snakehead::dict<std::tuple<snakehead::Int, Grid, snakehead::str, snakehead::Int>, snakehead::str> snk_h_cache_GridZd_name = snakehead::dict<std::tuple<snakehead::Int, Grid, snakehead::str, snakehead::Int>, snakehead::str>::of_object(nullptr);
+inline snakehead::Int snk_h_hits_GridZd_name{};
+inline snakehead::Int snk_h_misses_GridZd_name{};
+inline snakehead::dict<std::pair<snakehead::Int, Grid>, bool> snk_h_cache_GridZd_show = snakehead::dict<std::pair<snakehead::Int, Grid>, bool>::of_object(nullptr);
+inline snakehead::Int snk_h_hits_GridZd_show{};
+inline snakehead::Int snk_h_misses_GridZd_show{};
+inline snakehead::dict<std::tuple<snakehead::Int, Node*, snakehead::Int>, snakehead::Int> snk_h_cache_NodeZd_total = snakehead::dict<std::tuple<snakehead::Int, Node*, snakehead::Int>, snakehead::Int>::of_object(nullptr);
+inline snakehead::Int snk_h_hits_NodeZd_total{};
+inline snakehead::Int snk_h_misses_NodeZd_total{};
 
 // L13: e def ways(self, x: int, y: int) -> int:
-snakehead::Int snk_h_cached_method_4_Grid_ways(snakehead::Int snk_h_how, const Grid& snk_h_self,
-                                               snakehead::Int x, snakehead::Int y);
+snakehead::Int snk_h_cached_GridZd_ways(snakehead::Int snk_h_how, const Grid& snk_h_self,
+                                        snakehead::Int x, snakehead::Int y);
 
 // L13: def ways(self, x: int, y: int) -> int:
-snakehead::Int snk_h_value_method_4_Grid_ways(const Grid& snk_h_self, snakehead::Int x,
-                                              snakehead::Int y);
+snakehead::Int snk_h_value_GridZd_ways(const Grid& snk_h_self, snakehead::Int x, snakehead::Int y);
 
 // L13: def ways(self, x: int, y: int) -> int:
-::snk::functools::CacheInfo* snk_h_info_method_4_Grid_ways();
+::snk::functools::CacheInfo* snk_h_info_GridZd_ways();
 
 // L13: def ways(self, x: int, y: int) -> int:
-void snk_h_clear_method_4_Grid_ways();
+void snk_h_clear_GridZd_ways();
 
 // L21: cache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
-snakehead::str snk_h_cached_method_4_Grid_name(snakehead::Int snk_h_how, const Grid& snk_h_self,
-                                               snakehead::str p, snakehead::Int n);
+snakehead::str snk_h_cached_GridZd_name(snakehead::Int snk_h_how, const Grid& snk_h_self,
+                                        snakehead::str p, snakehead::Int n);
 
 // L21: ache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
-snakehead::str snk_h_value_method_4_Grid_name(const Grid& snk_h_self, snakehead::str p,
-                                              snakehead::Int n);
+snakehead::str snk_h_value_GridZd_name(const Grid& snk_h_self, snakehead::str p, snakehead::Int n);
 
 // L21: he(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
-::snk::functools::CacheInfo* snk_h_info_method_4_Grid_name();
+::snk::functools::CacheInfo* snk_h_info_GridZd_name();
 
 // L21: e(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
-void snk_h_clear_method_4_Grid_name();
+void snk_h_clear_GridZd_name();
 
 // L26: e def show(self) -> None:
-void snk_h_cached_method_4_Grid_show(snakehead::Int snk_h_how, const Grid& snk_h_self);
+void snk_h_cached_GridZd_show(snakehead::Int snk_h_how, const Grid& snk_h_self);
 
 // L26: def show(self) -> None:
-void snk_h_value_method_4_Grid_show(const Grid& snk_h_self);
+void snk_h_value_GridZd_show(const Grid& snk_h_self);
 
 // L26: def show(self) -> None:
-::snk::functools::CacheInfo* snk_h_info_method_4_Grid_show();
+::snk::functools::CacheInfo* snk_h_info_GridZd_show();
 
 // L26: def show(self) -> None:
-void snk_h_clear_method_4_Grid_show();
+void snk_h_clear_GridZd_show();
 
 // L42: e def total(self, n: int) -> int:
-snakehead::Int snk_h_cached_method_4_Node_total(snakehead::Int snk_h_how, Node* snk_h_self,
-                                                snakehead::Int n);
+snakehead::Int snk_h_cached_NodeZd_total(snakehead::Int snk_h_how, Node* snk_h_self,
+                                         snakehead::Int n);
 
 // L42: def total(self, n: int) -> int:
-snakehead::Int snk_h_value_method_4_Node_total(Node* snk_h_self, snakehead::Int n);
+snakehead::Int snk_h_value_NodeZd_total(Node* snk_h_self, snakehead::Int n);
 
 // L42: def total(self, n: int) -> int:
-::snk::functools::CacheInfo* snk_h_info_method_4_Node_total();
+::snk::functools::CacheInfo* snk_h_info_NodeZd_total();
 
 // L42: def total(self, n: int) -> int:
-void snk_h_clear_method_4_Node_total();
+void snk_h_clear_NodeZd_total();
 
 // L53: def apply(f: Callable[[int], int], n: int) -> int:
 SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n);
@@ -185,18 +183,18 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_cache_method_4_Grid_ways);
-    snakehead::trace(snk_h_tracer, snk_h_hits_method_4_Grid_ways);
-    snakehead::trace(snk_h_tracer, snk_h_misses_method_4_Grid_ways);
-    snakehead::trace(snk_h_tracer, snk_h_cache_method_4_Grid_name);
-    snakehead::trace(snk_h_tracer, snk_h_hits_method_4_Grid_name);
-    snakehead::trace(snk_h_tracer, snk_h_misses_method_4_Grid_name);
-    snakehead::trace(snk_h_tracer, snk_h_cache_method_4_Grid_show);
-    snakehead::trace(snk_h_tracer, snk_h_hits_method_4_Grid_show);
-    snakehead::trace(snk_h_tracer, snk_h_misses_method_4_Grid_show);
-    snakehead::trace(snk_h_tracer, snk_h_cache_method_4_Node_total);
-    snakehead::trace(snk_h_tracer, snk_h_hits_method_4_Node_total);
-    snakehead::trace(snk_h_tracer, snk_h_misses_method_4_Node_total);
+    snakehead::trace(snk_h_tracer, snk_h_cache_GridZd_ways);
+    snakehead::trace(snk_h_tracer, snk_h_hits_GridZd_ways);
+    snakehead::trace(snk_h_tracer, snk_h_misses_GridZd_ways);
+    snakehead::trace(snk_h_tracer, snk_h_cache_GridZd_name);
+    snakehead::trace(snk_h_tracer, snk_h_hits_GridZd_name);
+    snakehead::trace(snk_h_tracer, snk_h_misses_GridZd_name);
+    snakehead::trace(snk_h_tracer, snk_h_cache_GridZd_show);
+    snakehead::trace(snk_h_tracer, snk_h_hits_GridZd_show);
+    snakehead::trace(snk_h_tracer, snk_h_misses_GridZd_show);
+    snakehead::trace(snk_h_tracer, snk_h_cache_NodeZd_total);
+    snakehead::trace(snk_h_tracer, snk_h_hits_NodeZd_total);
+    snakehead::trace(snk_h_tracer, snk_h_misses_NodeZd_total);
 }
 
 // functools_cache_methods.py's top, which the initialisation runs.

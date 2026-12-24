@@ -272,7 +272,7 @@ A* A::snk_h_new_0_A_1(snakehead::Int snk_h_maker_arg0)
 // L7: class A:
 snakehead::list<snakehead::str> A::snk_h_get0_names()
 {
-    return ::snk::class_level_final::snk_h_class_A_names;
+    return ::snk::class_level_final::snk_h_class_AZd_names;
 }
 
 // L33: class Last(A):
@@ -286,7 +286,7 @@ A* Last::snk_h_new_0_A_1(snakehead::Int snk_h_maker_arg0)
 // L33: class Last(A):
 snakehead::list<snakehead::str> Last::snk_h_get0_names()
 {
-    return ::snk::class_level_final::snk_h_class_Last_names;
+    return ::snk::class_level_final::snk_h_class_LastZd_names;
 }
 
 // class_level_final.py's top, which the initialisation runs.
@@ -303,7 +303,7 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, mid_obj);
     snakehead::stack<Low> low_obj;
     snakehead::shadow::root<1>(snk_roots_, low_obj);
-    ::snk::class_level_final::snk_h_class_A_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"a"});
+    ::snk::class_level_final::snk_h_class_AZd_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"a"});
     // L29: print(type(A.make(1)).__name__, A.count())
     A* make_1 = snakehead::class_object<A>()->make(1);
     snakehead::shadow::root<2>(snk_roots_, make_1);
@@ -322,8 +322,8 @@ void snk_h_top()
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::class_level_final::snk_h_class_Last_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"l",
-                                                                                                                                                 "m"});
+    ::snk::class_level_final::snk_h_class_LastZd_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"l",
+                                                                                                                                                   "m"});
     // L70: print(type(Last.make(2)).__name__, type(Last.own(3)).__name__, Last.count())
     A* make_2 = snakehead::class_object<Last>()->make(2);
     snakehead::shadow::root<5>(snk_roots_, make_2);

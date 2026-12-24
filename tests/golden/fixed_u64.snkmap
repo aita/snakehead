@@ -23,6 +23,6 @@ f 61 67 19 bump
 95 32 xs: list[u64] = [u64(1), u64(2)]
 97 33 xs.append(u64(3))
 98 34 print(xs[0] + xs[2], len(xs))
-101 35 n = -3
-102 36 print(u64(n), u64(n) + 4)
-f 71 105 23 main
+102 35 n = -3
+103 36 print(u64(n), u64(n) + 4)
+f 71 106 23 main

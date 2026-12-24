@@ -202,7 +202,7 @@ void main()
     }
     snakehead::print(tag_obj.make()->label());
     snakehead::shadow::safe_point();
-    snakehead::print(shapes[0] != nullptr);
+    snakehead::print(shapes.unchecked(0) != nullptr);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }

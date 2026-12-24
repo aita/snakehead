@@ -24,26 +24,25 @@ f 102 111 30 __init__
 119 35 return sum(self.items)
 f 115 120 34 total
 123 38 def first(self) -> int | None:
-126 39 return self.items[0] if self.items else None
-f 124 128 38 first
-131 42 def last(self) -> int:
-134 43 return self.items[-1]
-f 132 135 42 last
-150 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
-168 47 for s in shapes:
-178 48 print(s.label, s.area)
-187 49 print(shapes[0], shapes[0].area * 2)
-193 50 c = Counter()
-201 51 print(c.total, c.first)
-211 52 c.items.append(5)
-212 53 c.items.append(7)
-214 54 print(c.total, c.first, c.last)
-229 55 c2 = Counter()
-236 56 try:
-240 57 print(c2.last)
-l 237 244
-246 59 print("IndexError", e)
-l 245 248
-249 56 try:
-f 151 251 1 <module>
-254 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
+125 39 return self.items[0] if self.items else None
+130 42 def last(self) -> int:
+133 43 return self.items[-1]
+f 131 134 42 last
+149 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
+166 47 for s in shapes:
+176 48 print(s.label, s.area)
+185 49 print(shapes[0], shapes[0].area * 2)
+191 50 c = Counter()
+199 51 print(c.total, c.first)
+205 52 c.items.append(5)
+206 53 c.items.append(7)
+208 54 print(c.total, c.first, c.last)
+222 55 c2 = Counter()
+229 56 try:
+233 57 print(c2.last)
+l 230 237
+239 59 print("IndexError", e)
+l 238 241
+242 56 try:
+f 150 244 1 <module>
+247 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]

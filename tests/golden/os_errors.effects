@@ -1,0 +1,12 @@
+[../../stdlib/snakehead_sys.py]
+_platform: noraise; may allocate: line 21 allocates a str
+float_info.__init__: noraise; noalloc
+float_info.__repr__: noraise; may allocate: line 50 allocates a str
+$init: noraise; may allocate: line 24 allocates a str
+[os_errors.py]
+NamedError.__init__: noraise; may allocate: line 12 allocates the exception's args
+name: may raise TypeError, AttributeError; may allocate: line 18 allocates a str
+show: may raise Exception, TypeError, AttributeError; may allocate: line 25 allocates a str
+main: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 30 allocates a OSError
+$init: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 1 calls $init, which allocates a str (line 24)
+$start: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 1 calls $init, which calls $init, which allocates a str (line 24)

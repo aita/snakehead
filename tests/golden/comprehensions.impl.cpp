@@ -739,7 +739,7 @@ void main()
     snakehead::shadow::root<46>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<45>(snk_roots_);
     snakehead::shadow::safe_point();
-    bool and_1 = xs[0] > 1;
+    bool and_1 = xs.unchecked(0) > 1;
     if (and_1) {
         bool snk_h_comp_65_35 = false;
         for (snakehead::Int snk_h_v_x_65_35 : xs) {

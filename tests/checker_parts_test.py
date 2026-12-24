@@ -3,7 +3,7 @@
 selfhost/ranges.py: the operations on ranges; range_walk.py: the range of every int of a function; format_parse.py: the languages of str.format, % and format specs; jobs_check.py: what a
 job may reach; type_ops.py: operations on types) against the OCaml ones (compiler/lib/semantic/types.ml, ranges.ml, format_parse.ml, jobs_check.ml): the answers to the
 questions made here, every operation on the edges of a word and of the tracked bits and on random numbers, and random format strings; what the
-constant expressions of the test programs fold to, what keeps each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs; with ints of any size and without (compiler/tests/checker_parts/parts.ml and
+constant expressions of the test programs fold to, what keeps each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs; with ints of any size, of 64 bits and of 32 (compiler/tests/checker_parts/parts.ml and
 selfhost/print_checker_parts.py write them).
 
     python tests/checker_parts_test.py                # the port under CPython
@@ -113,41 +113,46 @@ def main() -> int:
         programs = [*sorted((tests / "cases").glob("*.py")), *sorted((tests / "ffi").glob("*.py")), *sorted((tests / "hosts").glob("*/*.py")),
                     tests / "checker_parts" / "leaves.py", *sorted((tests / "ranges").glob("*.py")), ROOT / "selfhost" / "vmgen.py", ROOT / "selfhost" / "print_passes.py"]
 
-        def hir(p: Path) -> Path | None:
-            to = out / f"{p.parent.name}.{p.stem}.json"
-            r = subprocess.run([str(args.snakehead), "hir", "--no-cpython-may-diff-warnings", str(p), "-o", str(to)], capture_output=True, text=True)
+        # (what the program's int holds: the operands of a fold are such)
+        narrow = [" ".join(str((int(w) + 2**31) % 2**32 - 2**31) if w.lstrip("-").isdigit() else w for w in q.split(" ")) if q.startswith(("fold", "nested", "big")) else q for q in asked]
+        (out / "questions.32").write_text("\n".join(narrow) + "\n", encoding="utf-8")
+
+        def hir(job: tuple[Path, str]) -> Path | None:
+            p, size = job
+            to = out / f"{p.parent.name}.{p.stem}.{size}.json"
+            r = subprocess.run([str(args.snakehead), "hir", "--int", size, "--no-cpython-may-diff-warnings", "--no-cpython-diff-warnings", str(p), "-o", str(to)], capture_output=True, text=True)
             return to if r.returncode == 0 else None
 
         with ThreadPoolExecutor(os.cpu_count()) as pool:
-            written = [p for p in pool.map(hir, programs) if p is not None]
-        print(f"{len(asked)} questions, {len(written)} of {len(programs)} programs")
-        ok &= len(written) > 0
-        for mode in ([], ["--no-bigint"]):
-            tag = "wraps" if mode else "big"
+            big, small = ([p for p in pool.map(hir, [(p, size) for p in programs]) if p is not None] for size in ("big", "32"))
+        print(f"{len(asked)} questions, {len(big)} of {len(programs)} programs, {len(small)} with ints of 32 bits")
+        ok &= len(big) > 0 and len(small) > 0
+        # (ints of 64 bits: asked of the programs as they are with ints of any size, too)
+        for tag, written, asking in (("big", big, "questions"), ("64", big, "questions"), ("32", small, "questions.32")):
             for side, cmd in sides.items():
                 jobs = out / f"{side}.{tag}.list"
                 jobs.write_text("".join(f"{p} {p}.{side}.{tag}\n" for p in written), encoding="utf-8")
-                for what in ([str(out / "questions"), str(out / f"questions.{side}.{tag}")], ["--hir", str(jobs)]):
-                    r = subprocess.run([*cmd, *mode, *what], capture_output=True, text=True, env=env)
+                for what in ([str(out / asking), str(out / f"{asking}.{side}.{tag}")], ["--hir", str(jobs)]):
+                    r = subprocess.run([*cmd, "--int", tag, *what], capture_output=True, text=True, env=env)
                     if r.returncode != 0:
                         print(f"FAIL {side} {tag}: {r.stdout[-1000:]}{r.stderr[-3000:]}")
                         return 1
                 if side == "ocaml":
-                    if not mode:
+                    if tag == "big":
                         found = [re.search(r"runs as a job \(submit\(\) at line \d+\), (\w+ \w+ \w+)", line) for p in written for line in Path(f"{p}.ocaml.big").read_text(encoding="utf-8").splitlines()]
                         refused.update(m.group(1) for m in found if m)
                         print("functions no job may be, by why: " + ", ".join(f"{n} {why}" for why, n in refused.most_common()))
                     continue
                 differ = same = 0
-                for p in [out / "questions", *written]:
+                for p in [out / asking, *written]:
                     want = Path(f"{p}.ocaml.{tag}").read_text(encoding="utf-8").splitlines()
                     got = Path(f"{p}.{side}.{tag}").read_text(encoding="utf-8").splitlines()
                     wrong = [i for i in range(max(len(want), len(got))) if want[i:i + 1] != got[i:i + 1]]
                     same += len(want) - len(wrong)
                     differ += len(wrong)
                     for i in wrong[:10]:
-                        print(f"FAIL {side} {tag}, {asked[i] if p.name == 'questions' else p.stem}:\n  want {want[i:i + 1]}\n  got  {got[i:i + 1]}")
-                print(f"{side}, {'ints that wrap' if mode else 'ints of any size'}: {same} answers the same, {differ} differ")
+                        print(f"FAIL {side} {tag}, {(narrow if tag == '32' else asked)[i] if p.name == asking else p.stem}:\n  want {want[i:i + 1]}\n  got  {got[i:i + 1]}")
+                print(f"{side}, {'ints of any size' if tag == 'big' else f'ints of {tag} bits'}: {same} answers the same, {differ} differ")
                 ok &= differ == 0
     print("checker parts: the same answers" if ok else "checker parts: FAILED")
     return 0 if ok else 1

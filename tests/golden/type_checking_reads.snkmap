@@ -26,81 +26,81 @@ file string.impl.cpp ../../stdlib/string.py
 81 98 c = t[i]
 82 99 if c == "$":
 83 100 return ("escaped", "", i + 1)
-92 101 if _is_id_start(c):
-93 102 k = i + 1
-94 103 while k < n and _is_id_cont(t[k]):
-95 104 k += 1
-97 105 return ("named", t[i:k], k)
-99 106 if c == "{":
-100 107 k = i + 1
-101 108 if k < n and _is_id_start(t[k]):
-102 109 m = k + 1
-104 110 while m < n and _is_id_cont(t[m]):
-105 111 m += 1
-107 112 if m < n and t[m] == "}":
-108 113 return ("braced", t[k:m], m + 1)
-112 114 return ("invalid", "", i)
-118 116 def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
-122 119 out: list[str] = []
-123 120 i = 0
-124 121 n = len(self.template)
-130 122 while i < n:
-131 123 j = self.template.find("$", i)
-134 124 if j < 0:
-135 125 out.append(self.template[i:])
-138 126 break
-140 127 out.append(self.template[i:j])
-143 128 kind, name, k = self._match(j + 1)
-147 129 if kind == "escaped":
-148 130 out.append("$")
-149 131 elif kind == "invalid":
-150 132 if safe:
-151 133 out.append("$")
-153 135 self._invalid(j + 1)
-156 136 elif name in mapping:
-157 137 out.append(str(mapping[name]))
-158 138 elif safe:
-159 139 out.append(self.template[j:k])
-162 141 out.append(str(mapping[name]))
-164 142 i = k
-167 143 return "".join(out)
-173 145 def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
-179 148 if mapping is None:
-181 149 return self._substitute({}, False)
-187 150 return self._substitute(mapping, False)
-195 152 def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
-201 154 if mapping is None:
-203 155 return self._substitute({}, True)
-209 156 return self._substitute(mapping, True)
-217 158 def is_valid(self) -> bool:
-220 160 i = 0
-221 161 n = len(self.template)
-224 162 while i < n:
-225 163 j = self.template.find("$", i)
-228 164 if j < 0:
-229 165 return True
-231 166 kind, _name, k = self._match(j + 1)
-235 167 if kind == "invalid":
-236 168 return False
-238 169 i = k
-240 170 return True
-245 172 def get_identifiers(self) -> list[str]:
-248 174 ids: list[str] = []
-249 175 i = 0
-250 176 n = len(self.template)
-255 177 while i < n:
-256 178 j = self.template.find("$", i)
-259 179 if j < 0:
-260 180 break
-262 181 kind, name, k = self._match(j + 1)
-266 182 if (kind == "named" or kind == "braced") and name not in ids:
-267 183 ids.append(name)
-269 184 i = k
-271 185 return ids
-292 59 def _is_id_start(c: str) -> bool:
-294 61 return c == "_" or ("a" <= c <= "z") or ("A" <= c <= "Z")
-299 64 def _is_id_cont(c: str) -> bool:
-301 66 return _is_id_start(c) or ("0" <= c <= "9")
+90 101 if _is_id_start(c):
+91 102 k = i + 1
+92 103 while k < n and _is_id_cont(t[k]):
+93 104 k += 1
+95 105 return ("named", t[i:k], k)
+97 106 if c == "{":
+98 107 k = i + 1
+99 108 if k < n and _is_id_start(t[k]):
+100 109 m = k + 1
+101 110 while m < n and _is_id_cont(t[m]):
+102 111 m += 1
+104 112 if m < n and t[m] == "}":
+105 113 return ("braced", t[k:m], m + 1)
+109 114 return ("invalid", "", i)
+115 116 def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
+119 119 out: list[str] = []
+120 120 i = 0
+121 121 n = len(self.template)
+127 122 while i < n:
+128 123 j = self.template.find("$", i)
+131 124 if j < 0:
+132 125 out.append(self.template[i:])
+135 126 break
+137 127 out.append(self.template[i:j])
+140 128 kind, name, k = self._match(j + 1)
+144 129 if kind == "escaped":
+145 130 out.append("$")
+146 131 elif kind == "invalid":
+147 132 if safe:
+148 133 out.append("$")
+150 135 self._invalid(j + 1)
+153 136 elif name in mapping:
+154 137 out.append(str(mapping[name]))
+155 138 elif safe:
+156 139 out.append(self.template[j:k])
+159 141 out.append(str(mapping[name]))
+161 142 i = k
+164 143 return "".join(out)
+170 145 def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
+176 148 if mapping is None:
+178 149 return self._substitute({}, False)
+184 150 return self._substitute(mapping, False)
+192 152 def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
+198 154 if mapping is None:
+200 155 return self._substitute({}, True)
+206 156 return self._substitute(mapping, True)
+214 158 def is_valid(self) -> bool:
+217 160 i = 0
+218 161 n = len(self.template)
+221 162 while i < n:
+222 163 j = self.template.find("$", i)
+225 164 if j < 0:
+226 165 return True
+228 166 kind, _name, k = self._match(j + 1)
+232 167 if kind == "invalid":
+233 168 return False
+235 169 i = k
+237 170 return True
+242 172 def get_identifiers(self) -> list[str]:
+245 174 ids: list[str] = []
+246 175 i = 0
+247 176 n = len(self.template)
+252 177 while i < n:
+253 178 j = self.template.find("$", i)
+256 179 if j < 0:
+257 180 break
+259 181 kind, name, k = self._match(j + 1)
+263 182 if (kind == "named" or kind == "braced") and name not in ids:
+264 183 ids.append(name)
+266 184 i = k
+268 185 return ids
+289 59 def _is_id_start(c: str) -> bool:
+291 61 return c == "_" or ("a" <= c <= "z") or ("A" <= c <= "Z")
+296 64 def _is_id_cont(c: str) -> bool:
+298 66 return _is_id_start(c) or ("0" <= c <= "9")
 file type_checking_reads.cppm type_checking_reads.py
 26 64 class Holder:
 59 80 print(list(map(lambda pi: pi + 1.0, [1.0])))

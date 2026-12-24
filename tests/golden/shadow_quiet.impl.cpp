@@ -551,7 +551,7 @@ snakehead::Int grids(snakehead::Int w, snakehead::Int h)
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(104);
                         snk_h_comp_104_12.append(snakehead::init(snakehead::make<Node>(),
-                                                                 snk_h_v_x_104_12_big_1 * snakehead::Int(snk_h_v_y_104_11),
+                                                                 snk_h_v_x_104_12_big_1 * snakehead::small(snk_h_v_y_104_11),
                                                                  nullptr));
                     }
                 } else {
@@ -564,7 +564,7 @@ snakehead::Int grids(snakehead::Int w, snakehead::Int h)
                         for (; snk_h_v_x_104_12 < snk_h_v_x_104_12_end_1; snk_h_v_x_104_12++) {
                             snakehead::shadow::safe_point();
                             snk_h_comp_104_12.append(snakehead::init(snakehead::make<Node>(),
-                                                                     snakehead::Int(snk_h_v_x_104_12) * snakehead::Int(snk_h_v_y_104_11),
+                                                                     snakehead::Int(snk_h_v_x_104_12) * snakehead::small(snk_h_v_y_104_11),
                                                                      nullptr));
                         }
                     }
@@ -610,9 +610,9 @@ snakehead::Int grids(snakehead::Int w, snakehead::Int h)
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(107);
                 Node* other = snakehead::init(snakehead::make<Node>(), row[x_big_1]->tag,
-                                              row[x_big_1 - 1]);
+                                              row[x_big_1.value() - 1]);
                 snakehead::shadow::root<22>(snk_roots_, other);
-                row.set(x_big_1, other);
+                row.set_unchecked(x_big_1.value(), other);
                 // L110: t += total(other.next)
                 snakehead::Int total_1 = ::snk::shadow_quiet::total(other->next);
                 snakehead::shadow::unroot<22>(snk_roots_);
@@ -626,10 +626,9 @@ snakehead::Int grids(snakehead::Int w, snakehead::Int h)
                 const std::int64_t x_end_1 = snakehead::range_block_end(x, x_b_1, 1);
                 for (; x < x_end_1; x++) {
                     snakehead::shadow::safe_point();
-                    Node* other = snakehead::init(snakehead::make<Node>(), row[x]->tag,
-                                                  row[snakehead::Int(x) - 1]);
+                    Node* other = snakehead::init(snakehead::make<Node>(), row[x]->tag, row[x - 1]);
                     snakehead::shadow::root<22>(snk_roots_, other);
-                    row.set(x, other);
+                    row.set_unchecked(x, other);
                     // L110: t += total(other.next)
                     snakehead::Int total_2 = ::snk::shadow_quiet::total(other->next);
                     snakehead::shadow::unroot<22>(snk_roots_);

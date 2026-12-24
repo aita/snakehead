@@ -272,7 +272,7 @@ void main()
     snakehead::shadow::root<13>(snk_roots_, c);
     SNK_CHECK(123);
     // L124: print(c(words[0]), c(words[1]))
-    snakehead::Int result_2 = c(words[0]);
+    snakehead::Int result_2 = c(words.unchecked(0));
     snakehead::shadow::root<14>(snk_roots_, result_2);
     SNK_CHECK(124);
     snakehead::shadow::safe_point();

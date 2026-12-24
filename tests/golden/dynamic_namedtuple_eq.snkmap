@@ -1,0 +1,51 @@
+snakehead-sourcemap 1
+file dynamic_namedtuple_eq.cppm dynamic_namedtuple_eq.py
+20 7 class R(NamedTuple):
+51 21 class U(NamedTuple):
+79 43 show(lambda: r[2])
+87 44 show(lambda: mk())
+file dynamic_namedtuple_eq.impl.cpp dynamic_namedtuple_eq.py
+27 11 def __eq__(self, o):
+38 12 return isinstance(o, tuple) and self[0] == o[0]
+f 28 62 11 __eq__
+65 14 def __ne__(self, o):
+74 15 return not self == o
+f 66 80 14 __ne__
+83 17 def __hash__(self):
+93 18 return hash(self[0])
+f 84 105 17 __hash__
+108 7 class R(NamedTuple):
+f 109 141 7 _make
+163 24 def __eq__(self, o):
+165 25 return True
+169 21 class U(NamedTuple):
+f 170 202 21 _make
+217 28 def show(f):
+224 29 try:
+228 30 print(f())
+l 225 236
+238 32 print(type(e).__name__, e)
+l 237 241
+242 29 try:
+f 218 243 28 show
+245 43 show(lambda: r[2])
+f 246 258 43 <lambda>
+265 44 show(lambda: mk())
+f 266 277 44 <lambda>
+285 35 def main():
+308 36 mk, mu = [R, U]
+349 37 r, u = mk(1), mu(5)
+367 38 print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r + (2,), r * 2, r._fields, r._asdict())
+434 39 x, y = r
+443 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
+517 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
+597 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
+619 43 show(lambda: r[2])
+624 44 show(lambda: mk())
+f 286 679 35 main
+682 0 
+691 7 class R(NamedTuple):
+694 21 class U(NamedTuple):
+696 47 main()
+f 683 698 1 <module>
+701 0 

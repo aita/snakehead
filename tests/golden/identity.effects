@@ -1,4 +1,4 @@
 Node.__init__: noraise; noalloc
 Node.__eq__: noraise; noalloc
 root_of: may raise TypeError; noalloc
-main: may raise TypeError, IndexError; may allocate: line 27 allocates a Node object (it escapes: stored in a field at line 30)
+main: may raise TypeError; may allocate: line 27 allocates a Node object (it escapes: stored in a field at line 30)

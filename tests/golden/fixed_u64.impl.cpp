@@ -95,7 +95,8 @@ void main()
     snakehead::list<std::uint64_t> xs{static_cast<std::uint64_t>(1), static_cast<std::uint64_t>(2)};
     snakehead::shadow::root<2>(snk_roots_, xs);
     xs.append(static_cast<std::uint64_t>(3));
-    snakehead::print(snakehead::fixed_add<std::uint64_t>(xs[0], xs[2]), snakehead::len(xs));
+    snakehead::print(snakehead::fixed_add<std::uint64_t>(xs.unchecked(0), xs.unchecked(2)),
+                     snakehead::len(xs));
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t n = -3;

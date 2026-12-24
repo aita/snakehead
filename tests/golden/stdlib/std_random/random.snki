@@ -14,12 +14,12 @@ class Random: heap
   def _start(x: int | None) -> None: virtual; may raise IndexError; may allocate; escapes x; overridden in random._Shared
   def seed(a: int | None) -> None: virtual; may raise IndexError; may allocate; escapes a; overridden in random._Shared
   def _init_by_array(key: list[u32]) -> None: may raise IndexError; may allocate
-  def _next() -> u32: virtual; may raise IndexError; may allocate; overridden in random._Shared
+  def _next() -> u32: virtual; may raise IndexError; noalloc; overridden in random._Shared
   def random() -> float: virtual; may raise IndexError; may allocate; overridden in random._Shared
   def getrandbits(k: int) -> int: may raise OverflowError, ValueError, IndexError; may allocate
   def randbytes(n: int) -> bytes: may raise ValueError, OverflowError, IndexError; may allocate; escapes n
   def _bytes_of_words(n: int) -> bytes: may raise IndexError, ValueError; may allocate; escapes n
-  def _step_below(start: int, last: u64, step: u64) -> int: may raise IndexError, ValueError; may allocate; escapes start
+  def _step_below(start: int, last: u64, step: u64) -> int: may raise IndexError; may allocate; escapes start
   def _randbelow(n: int) -> int: may raise OverflowError, ValueError, IndexError; may allocate; escapes n
   def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate; escapes start, stop, step
   def randint(a: int, b: int) -> int: may raise ValueError, IndexError, OverflowError; may allocate; escapes a, b
@@ -69,4 +69,4 @@ def paretovariate(alpha: float) -> float: may raise IndexError, OverflowError, Z
 def weibullvariate(alpha: float, beta: float) -> float: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate
 def binomialvariate(n: int, p: float) -> int: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate; escapes n
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface f542360f0f708af60d6cb7a0c1de2fba
+cpp-interface 7d490f3c2f630789872b664b18196479

@@ -437,7 +437,7 @@ snakehead::Int bounds(snakehead::list<snakehead::Int> xs)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = snakehead::len(xs);
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, t);
     snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -451,28 +451,28 @@ snakehead::Int bounds(snakehead::list<snakehead::Int> xs)
             snakehead::shadow::root<2>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(92);
-            snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, xs[i]));
+            snakehead::shadow::root<1>(snk_roots_,
+                                       t = snakehead::own::add<1>(t, xs.unchecked(i.value())));
             // L94: if (i := i + 1) < len(xs):
             //          t += xs[i] * 10
-            snakehead::shadow::root<3>(snk_roots_, i = i + 1);
+            snakehead::shadow::root<3>(snk_roots_, i = snakehead::small(i.value() + 1));
             if (i < snakehead::len(xs)) {
-                snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<3>(t, xs[i] * 10));
+                snakehead::shadow::root<1>(snk_roots_,
+                                           t = snakehead::own::add<3>(t, xs.unchecked(i.value()) * 10));
             }
         }
         snakehead::shadow::safe_point();
     }
-    snakehead::Int n = snakehead::len(xs);
-    snakehead::shadow::root<4>(snk_roots_, n);
-    snakehead::Int j = 0;
-    snakehead::shadow::root<5>(snk_roots_, j);
+    std::int64_t n = snakehead::len(xs).value();
+    std::int64_t j = 0;
     while (j < n) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(98);
         // L99: t += xs[j] if (n := n - 1) > j else 0
-        snakehead::shadow::root<4>(snk_roots_, n = n - 1);
+        n = n - 1;
         snakehead::shadow::root<1>(snk_roots_,
-                                   t = snakehead::own::add<1>(t, n > j ? xs[j] : snakehead::Int(0)));
-        snakehead::shadow::root<5>(snk_roots_, j += 1);
+                                   t = snakehead::own::add<1>(t, n > j ? xs.unchecked(j) : snakehead::Int(0)));
+        j += 1;
     }
     // L101: if j < 3 and (j := 7) > 5:
     //           try:
@@ -481,7 +481,7 @@ snakehead::Int bounds(snakehead::list<snakehead::Int> xs)
     //               print(e, j)
     bool and_1 = j < 3;
     if (and_1) {
-        snakehead::shadow::root<5>(snk_roots_, j = 7);
+        j = 7;
         and_1 = j > 5;
     }
     if (and_1) {
@@ -491,7 +491,6 @@ snakehead::Int bounds(snakehead::list<snakehead::Int> xs)
             },
             snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
                 snakehead::print(snakehead::exception_str(e), j);
-                snakehead::shadow::root<5>(snk_roots_, j);
                 snakehead::shadow::safe_point();
             }));
         snakehead::onward_if_raised();

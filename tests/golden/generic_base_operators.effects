@@ -1,4 +1,4 @@
-Bag.__init__: noraise; may allocate: line 13 makes an int that has no range (`$class_Bag_made` is a module variable), which may be a big int, which allocates
+Bag.__init__: noraise; may allocate: line 13 makes an int that has no range (`$class_Bag$_made` is a module variable), which may be a big int, which allocates
 Bag.__len__: noraise; noalloc
 Bag.__iter__: noraise; may allocate: line 19 allocates an iterator
 Bag.__getitem__: may raise IndexError; noalloc

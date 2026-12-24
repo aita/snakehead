@@ -1,0 +1,58 @@
+snakehead-interface 1
+module collections (../../stdlib/collections.py)
+imports 
+def _merged[K, V](maps: list[dict[K, V]]) -> dict[K, V]: may raise ValueError, KeyError, IndexError; may allocate; escapes maps
+def _chain_values[K, V](cm: ChainMap[K, V], keys: Iterator[K]) -> Iterator[V]: generator; may raise ValueError, KeyError, IndexError; may allocate; escapes cm, keys
+def _chain_items[K, V](cm: ChainMap[K, V], keys: Iterator[K]) -> Iterator[tuple[K, V]]: generator; may raise ValueError, KeyError, IndexError; may allocate; escapes cm, keys
+class chainmap_keys: heap
+  field _cm: ChainMap[K, V]
+  def __init__(cm: ChainMap[K, V]) -> None: noalloc; escapes cm
+  def __len__() -> int: may raise ValueError, KeyError, IndexError; may allocate
+  def __iter__() -> Iterator[K]: may raise ValueError, KeyError, IndexError; may allocate
+  def __contains__(key: K) -> bool: may raise ValueError; noalloc
+  def __repr__() -> str: may allocate
+class chainmap_values: heap
+  field _cm: ChainMap[K, V]
+  def __init__(cm: ChainMap[K, V]) -> None: noalloc; escapes cm
+  def __len__() -> int: may raise ValueError, KeyError, IndexError; may allocate
+  def __iter__() -> Iterator[V]: may raise ValueError, KeyError, IndexError; may allocate
+  def __contains__(value: V) -> bool: may raise ValueError, KeyError, IndexError; may allocate; escapes value
+  def __repr__() -> str: may allocate
+class chainmap_items: heap
+  field _cm: ChainMap[K, V]
+  def __init__(cm: ChainMap[K, V]) -> None: noalloc; escapes cm
+  def __len__() -> int: may raise ValueError, KeyError, IndexError; may allocate
+  def __iter__() -> Iterator[tuple[K, V]]: may raise ValueError, KeyError, IndexError; may allocate
+  def __contains__(item: tuple[K, V]) -> bool: may raise ValueError, KeyError, IndexError; may allocate; escapes item
+  def __repr__() -> str: may allocate
+class ChainMap: heap
+  field maps: list[dict[K, V]]
+  def __init__(maps: tuple[dict[K, V], ...]) -> None: may allocate
+  def _dict() -> dict[K, V]: may raise ValueError, KeyError, IndexError; may allocate
+  def _as_dict() -> dict[K, V]: may raise ValueError, KeyError, IndexError; may allocate
+  def __getitem__(key: K) -> V: may raise ValueError, KeyError, IndexError; noalloc; escapes key
+  def get(key: K, default: V | None) -> V | None: may raise ValueError, KeyError; noalloc; escapes key, default
+  def __len__() -> int: may raise ValueError, KeyError, IndexError; may allocate
+  def __iter__() -> Iterator[K]: may raise ValueError, KeyError, IndexError; may allocate
+  def __contains__(key: K) -> bool: may raise ValueError; noalloc
+  def __bool__() -> bool: noalloc
+  def __repr__() -> str: may allocate
+  def keys() -> chainmap_keys[K, V]: may allocate; escapes self
+  def values() -> chainmap_values[K, V]: may allocate; escapes self
+  def items() -> chainmap_items[K, V]: may allocate; escapes self
+  def _with(maps: list[dict[K, V]]) -> ChainMap[K, V]: may raise IndexError; may allocate; escapes maps
+  def copy() -> ChainMap[K, V]: may raise IndexError, ValueError; may allocate
+  def __copy__() -> ChainMap[K, V]: may raise IndexError, ValueError; may allocate
+  def new_child(m: dict[K, V] | None) -> ChainMap[K, V]: may raise IndexError; may allocate; escapes m
+  def parents() -> ChainMap[K, V]: may raise IndexError; may allocate
+  def __setitem__(key: K, value: V) -> None: may raise ValueError, IndexError; may allocate; escapes key, value
+  def __delitem__(key: K) -> None: may raise ValueError, IndexError, KeyError; noalloc; escapes key
+  def popitem() -> tuple[K, V]: may raise IndexError, KeyError; noalloc
+  def pop(key: K) -> V: may raise ValueError, IndexError, KeyError; noalloc; escapes key
+  def setdefault(key: K, default: V) -> V: may raise ValueError, KeyError, IndexError; may allocate; escapes key, default
+  def update(other: dict[K, V]) -> None: may raise ValueError, IndexError; may allocate; escapes other
+  def clear() -> None: may raise IndexError; noalloc
+  def __eq__(other: ChainMap[K, V]) -> bool: may raise ValueError, KeyError, IndexError; may allocate
+  def __or__(value: dict[K, V]) -> ChainMap[K, V]: may raise IndexError, ValueError; may allocate; escapes value
+  def __ior__(value: dict[K, V]) -> ChainMap[K, V]: may raise ValueError, IndexError; may allocate; escapes self, value
+cpp-interface 8422bf203b60db2cc4a4c19dc11d7df5

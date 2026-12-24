@@ -20,144 +20,144 @@ file binascii.impl.cpp ../../stdlib/binascii.py
 118 56 raise ValueError("sep must be ASCII.")
 121 57 group = abs(bytes_per_sep)
 124 58 for i in range(n):
-127 60 if group and i and ((n - i) % group == 0 if bytes_per_sep > 0 else i % group == 0):
-145 61 out.append(mark)
-148 62 b = data[i]
-149 63 out.append(_HEX[b >> 4])
-151 64 out.append(_HEX[b & 15])
-156 65 return bytes(out)
-161 68 def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
-166 70 return b2a_hex(data, sep, bytes_per_sep)
-176 73 def _digit(c: int) -> int:
-179 74 if 48 <= c <= 57:
-180 75 return c - 48
-182 76 if 97 <= c <= 102:
-183 77 return c - 87
-185 78 if 65 <= c <= 70:
-186 79 return c - 55
-189 80 raise Error("Non-hexadecimal digit found")
-199 83 def a2b_hex(hexstr: bytes, /) -> bytes:
-205 85 if len(hexstr) % 2:
-207 86 raise Error("Odd-length string")
-210 87 out = bytearray()
-214 88 for i in range(0, len(hexstr), 2):
-235 89 out.append(_digit(hexstr[i]) << 4 | _digit(hexstr[i + 1]))
-256 90 return bytes(out)
-261 93 def unhexlify(hexstr: bytes, /) -> bytes:
-265 95 return a2b_hex(hexstr)
-272 98 def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
-277 100 out = bytearray()
-279 101 n = len(data)
-280 102 whole = n - n % 3
-283 103 for i in range(0, whole, 3):
-284 104 v = data[i] << 16 | data[i + 1] << 8 | data[i + 2]
-286 105 out.append(_BASE64[v >> 18])
-288 106 out.append(_BASE64[(v >> 12) & 63])
-291 107 out.append(_BASE64[(v >> 6) & 63])
-294 108 out.append(_BASE64[v & 63])
-297 109 if n % 3 == 1:
-298 110 v = data[whole]
-299 111 out.append(_BASE64[v >> 2])
-301 112 out.append(_BASE64[(v & 3) << 4])
-304 113 out.extend(b"==")
-305 114 elif n % 3 == 2:
-306 115 v = data[whole] << 8 | data[whole + 1]
-308 116 out.append(_BASE64[v >> 10])
-310 117 out.append(_BASE64[(v >> 4) & 63])
-313 118 out.append(_BASE64[(v & 15) << 2])
-316 119 out.extend(b"=")
-319 120 if newline:
-320 121 out.extend(b"\n")
-322 122 return bytes(out)
-327 125 def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
-334 127 out = bytearray()
-336 128 quad = 0  # the position in the group of four
-337 129 left = 0
-339 130 pads = 0
-374 131 for i in range(len(data)):
-394 132 c = data[i]
-396 133 if c == 61:  # =
-397 134 pads += 1
-398 135 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
-399 136 continue
-401 137 if quad == 1:
-402 138 break  # the error is the number of data characters
-405 139 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
-408 140 v = _BASE64_VALUES[c]
-410 141 if v >= 64:
-411 142 if strict_mode:
-413 143 raise Error("Only base64 data is allowed")
-416 144 continue
-418 145 if strict_mode and pads:
-419 146 if quad + pads == 4:
-421 147 raise Error("Excess data after padding")
-425 148 raise Error("Discontinuous padding not allowed")
-428 149 pads = 0
-429 150 if quad == 0:
-430 151 quad = 1
-431 152 left = v
-432 153 elif quad == 1:
-433 154 quad = 2
-434 155 out.append((left << 2 | v >> 4) & 255)
-437 156 left = v & 15
-439 157 elif quad == 2:
-440 158 quad = 3
-441 159 out.append((left << 4 | v >> 2) & 255)
-444 160 left = v & 3
-447 162 quad = 0
-448 163 out.append((left << 6 | v) & 255)
-450 164 left = 0
-455 132 c = data[i]
-457 133 if c == 61:  # =
-458 134 pads += 1
-459 135 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
-460 136 continue
-462 137 if quad == 1:
-463 138 break  # the error is the number of data characters
-466 139 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
-469 140 v = _BASE64_VALUES[c]
-471 141 if v >= 64:
-472 142 if strict_mode:
-474 143 raise Error("Only base64 data is allowed")
-477 144 continue
-479 145 if strict_mode and pads:
-480 146 if quad + pads == 4:
-482 147 raise Error("Excess data after padding")
-486 148 raise Error("Discontinuous padding not allowed")
-489 149 pads = 0
-490 150 if quad == 0:
-491 151 quad = 1
-492 152 left = v
-493 153 elif quad == 1:
-494 154 quad = 2
-495 155 out.append((left << 2 | v >> 4) & 255)
-498 156 left = v & 15
-500 157 elif quad == 2:
-501 158 quad = 3
-502 159 out.append((left << 4 | v >> 2) & 255)
-505 160 left = v & 3
-508 162 quad = 0
-509 163 out.append((left << 6 | v) & 255)
-511 164 left = 0
-515 165 if quad == 1:
-518 166 raise Error("Invalid base64-encoded string: number of data characters "
-522 168 if quad and quad + pads < 4:
-524 169 raise Error("Incorrect padding")
-527 170 return bytes(out)
-535 173 def _crc_table() -> list[int]:
-537 174 table: list[int] = []
-538 175 for n in range(256):
-539 176 c = n
-540 177 for k in range(8):
-541 178 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
-544 179 table.append(c)
-546 180 return table
-554 29 _HEX = b"0123456789abcdef"
-558 30 _HEX_UPPER = b"0123456789ABCDEF"
-559 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-561 42 _BASE64_VALUES = _values(_BASE64)
-566 183 _CRC = _crc_table()
-571 29 _HEX = b"0123456789abcdef"
+125 60 if group and i and ((n - i) % group == 0 if bytes_per_sep > 0 else i % group == 0):
+126 61 out.append(mark)
+129 62 b = data[i]
+130 63 out.append(_HEX[b >> 4])
+132 64 out.append(_HEX[b & 15])
+137 65 return bytes(out)
+142 68 def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+147 70 return b2a_hex(data, sep, bytes_per_sep)
+157 73 def _digit(c: int) -> int:
+160 74 if 48 <= c <= 57:
+161 75 return c - 48
+163 76 if 97 <= c <= 102:
+164 77 return c - 87
+166 78 if 65 <= c <= 70:
+167 79 return c - 55
+170 80 raise Error("Non-hexadecimal digit found")
+180 83 def a2b_hex(hexstr: bytes, /) -> bytes:
+186 85 if len(hexstr) % 2:
+188 86 raise Error("Odd-length string")
+191 87 out = bytearray()
+195 88 for i in range(0, len(hexstr), 2):
+216 89 out.append(_digit(hexstr[i]) << 4 | _digit(hexstr[i + 1]))
+237 90 return bytes(out)
+242 93 def unhexlify(hexstr: bytes, /) -> bytes:
+246 95 return a2b_hex(hexstr)
+253 98 def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
+258 100 out = bytearray()
+260 101 n = len(data)
+261 102 whole = n - n % 3
+264 103 for i in range(0, whole, 3):
+265 104 v = data[i] << 16 | data[i + 1] << 8 | data[i + 2]
+267 105 out.append(_BASE64[v >> 18])
+269 106 out.append(_BASE64[(v >> 12) & 63])
+271 107 out.append(_BASE64[(v >> 6) & 63])
+273 108 out.append(_BASE64[v & 63])
+276 109 if n % 3 == 1:
+277 110 v = data[whole]
+278 111 out.append(_BASE64[v >> 2])
+280 112 out.append(_BASE64[(v & 3) << 4])
+282 113 out.extend(b"==")
+283 114 elif n % 3 == 2:
+284 115 v = data[whole] << 8 | data[whole + 1]
+286 116 out.append(_BASE64[v >> 10])
+288 117 out.append(_BASE64[(v >> 4) & 63])
+290 118 out.append(_BASE64[(v & 15) << 2])
+292 119 out.extend(b"=")
+295 120 if newline:
+296 121 out.extend(b"\n")
+298 122 return bytes(out)
+303 125 def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
+310 127 out = bytearray()
+312 128 quad = 0  # the position in the group of four
+313 129 left = 0
+315 130 pads = 0
+350 131 for i in range(len(data)):
+370 132 c = data[i]
+372 133 if c == 61:  # =
+373 134 pads += 1
+374 135 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
+375 136 continue
+377 137 if quad == 1:
+378 138 break  # the error is the number of data characters
+381 139 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
+384 140 v = _BASE64_VALUES[c]
+386 141 if v >= 64:
+387 142 if strict_mode:
+389 143 raise Error("Only base64 data is allowed")
+392 144 continue
+394 145 if strict_mode and pads:
+395 146 if quad + pads == 4:
+397 147 raise Error("Excess data after padding")
+401 148 raise Error("Discontinuous padding not allowed")
+404 149 pads = 0
+405 150 if quad == 0:
+406 151 quad = 1
+407 152 left = v
+408 153 elif quad == 1:
+409 154 quad = 2
+410 155 out.append((left << 2 | v >> 4) & 255)
+413 156 left = v & 15
+415 157 elif quad == 2:
+416 158 quad = 3
+417 159 out.append((left << 4 | v >> 2) & 255)
+420 160 left = v & 3
+423 162 quad = 0
+424 163 out.append((left << 6 | v) & 255)
+426 164 left = 0
+431 132 c = data[i]
+433 133 if c == 61:  # =
+434 134 pads += 1
+435 135 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
+436 136 continue
+438 137 if quad == 1:
+439 138 break  # the error is the number of data characters
+442 139 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
+445 140 v = _BASE64_VALUES[c]
+447 141 if v >= 64:
+448 142 if strict_mode:
+450 143 raise Error("Only base64 data is allowed")
+453 144 continue
+455 145 if strict_mode and pads:
+456 146 if quad + pads == 4:
+458 147 raise Error("Excess data after padding")
+462 148 raise Error("Discontinuous padding not allowed")
+465 149 pads = 0
+466 150 if quad == 0:
+467 151 quad = 1
+468 152 left = v
+469 153 elif quad == 1:
+470 154 quad = 2
+471 155 out.append((left << 2 | v >> 4) & 255)
+474 156 left = v & 15
+476 157 elif quad == 2:
+477 158 quad = 3
+478 159 out.append((left << 4 | v >> 2) & 255)
+481 160 left = v & 3
+484 162 quad = 0
+485 163 out.append((left << 6 | v) & 255)
+487 164 left = 0
+491 165 if quad == 1:
+494 166 raise Error("Invalid base64-encoded string: number of data characters "
+498 168 if quad and quad + pads < 4:
+500 169 raise Error("Incorrect padding")
+503 170 return bytes(out)
+511 173 def _crc_table() -> list[int]:
+513 174 table: list[int] = []
+514 175 for n in range(256):
+515 176 c = n
+516 177 for k in range(8):
+517 178 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
+520 179 table.append(c)
+522 180 return table
+530 29 _HEX = b"0123456789abcdef"
+533 30 _HEX_UPPER = b"0123456789ABCDEF"
+534 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+536 42 _BASE64_VALUES = _values(_BASE64)
+539 183 _CRC = _crc_table()
+544 29 _HEX = b"0123456789abcdef"
 file base64.cppm ../../stdlib/base64.py
 file base64.impl.cpp ../../stdlib/base64.py
 32 22 def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes:
@@ -173,212 +173,212 @@ file base64.impl.cpp ../../stdlib/base64.py
 102 34 if altchars:
 103 35 assert len(altchars) == 2
 108 36 return _swap(encoded, 43, 47, altchars[0], altchars[1])
-112 37 return encoded
-117 40 def b64decode(s: bytes, altchars: bytes = b"", validate: bool = False) -> bytes:
-123 42 if altchars:
-124 43 assert len(altchars) == 2
-128 44 s = _swap(s, altchars[0], altchars[1], 43, 47)
-134 45 return binascii.a2b_base64(s, strict_mode=validate)
-141 48 def standard_b64encode(s: bytes) -> bytes:
-147 50 return b64encode(s)
-154 58 def urlsafe_b64encode(s: bytes) -> bytes:
-160 60 return _swap(b64encode(s), 43, 47, 45, 95)
-170 63 def urlsafe_b64decode(s: bytes) -> bytes:
-175 65 return b64decode(_swap(s, 45, 95, 43, 47))
-189 74 def _b32encode(alphabet: bytes, s: bytes) -> bytes:
-192 75 leftover = len(s) % 5
+113 37 return encoded
+118 40 def b64decode(s: bytes, altchars: bytes = b"", validate: bool = False) -> bytes:
+124 42 if altchars:
+125 43 assert len(altchars) == 2
+129 44 s = _swap(s, altchars[0], altchars[1], 43, 47)
+135 45 return binascii.a2b_base64(s, strict_mode=validate)
+142 48 def standard_b64encode(s: bytes) -> bytes:
+148 50 return b64encode(s)
+155 58 def urlsafe_b64encode(s: bytes) -> bytes:
+161 60 return _swap(b64encode(s), 43, 47, 45, 95)
+171 63 def urlsafe_b64decode(s: bytes) -> bytes:
+176 65 return b64decode(_swap(s, 45, 95, 43, 47))
+190 74 def _b32encode(alphabet: bytes, s: bytes) -> bytes:
+193 75 leftover = len(s) % 5
 199 77 if leftover:
 200 78 s = s + b"\0" * (5 - leftover)
 203 79 encoded = bytearray()
-212 80 for i in range(0, len(s), 5):
-232 81 c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
-235 82 for shift in range(35, -1, -5):
-237 83 encoded.append(alphabet[(c >> shift) & 31])
-245 81 c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
-248 82 for shift in range(35, -1, -5):
-250 83 encoded.append(alphabet[(c >> shift) & 31])
-259 85 pad = 0 if leftover == 0 else 6 if leftover == 1 else 4 if leftover == 2 else 3 if leftover == 3 else 1
-262 86 for i in range(len(encoded) - pad, len(encoded)):
-282 87 encoded[i] = 61
-289 88 return bytes(encoded)
-293 91 def _b32decode(alphabet: bytes, s: bytes, casefold: bool, map01: bytes) -> bytes:
-305 92 rev = [-1] * 256
-308 93 for i in range(32):
-309 94 rev[alphabet[i]] = i
-312 95 if len(s) % 8:
-314 96 raise binascii.Error("Incorrect padding")
-317 98 if map01:
-318 99 assert len(map01) == 1
-322 100 s = _swap(s, 48, 49, 79, map01[0])
-326 101 if casefold:
-327 102 s = s.upper()
-329 104 length = len(s)
-330 105 s = s.rstrip(b"=")
-331 106 padchars = length - len(s)
-332 108 decoded = bytearray()
-334 109 acc = 0
-345 110 for i in range(0, len(s), 8):
-365 111 acc = 0
-372 112 for k in range(i, min(i + 8, len(s))):
-394 113 v = rev[s[k]]
-396 114 if v < 0:
-398 115 raise binascii.Error("Non-base32 digit found")
-401 116 acc = (acc << 5) + v
-406 117 for shift in range(32, -1, -8):
-408 118 decoded.append((acc >> shift) & 255)
-416 111 acc = 0
-423 112 for k in range(i, min(i + 8, len(s))):
-444 113 v = rev[s[k]]
-446 114 if v < 0:
-448 115 raise binascii.Error("Non-base32 digit found")
-451 116 acc = (acc << 5) + v
-457 113 v = rev[s[k]]
-459 114 if v < 0:
-461 115 raise binascii.Error("Non-base32 digit found")
-464 116 acc = (acc << 5) + v
-469 117 for shift in range(32, -1, -8):
-471 118 decoded.append((acc >> shift) & 255)
-480 120 if length % 8 or padchars not in (0, 1, 3, 4, 6):
-483 121 raise binascii.Error("Incorrect padding")
-486 122 if padchars and decoded:
-488 123 acc <<= 5 * padchars
-494 124 leftover = (43 - 5 * padchars) // 8  # 1: 4, 3: 3, 4: 2, 6: 1
-495 125 for i in range(5):
-496 126 decoded.pop()
-499 127 for i in range(leftover):
-501 128 decoded.append((acc >> (32 - 8 * i)) & 255)
-507 129 return bytes(decoded)
-516 132 def b32encode(s: bytes) -> bytes:
-520 134 return _b32encode(_b32alphabet, s)
-527 137 def b32decode(s: bytes, casefold: bool = False, map01: bytes = b"") -> bytes:
-531 139 return _b32decode(_b32alphabet, s, casefold, map01)
-539 142 def b32hexencode(s: bytes) -> bytes:
-543 144 return _b32encode(_b32hexalphabet, s)
-550 147 def b32hexdecode(s: bytes, casefold: bool = False) -> bytes:
-556 149 return _b32decode(_b32hexalphabet, s, casefold, b"")
-565 154 def b16encode(s: bytes) -> bytes:
-570 156 return binascii.hexlify(s).upper()
-578 159 def b16decode(s: bytes, casefold: bool = False) -> bytes:
-584 161 if casefold:
-585 162 s = s.upper()
-591 163 for i in range(len(s)):
-611 164 c = s[i]
-613 165 if not (48 <= c <= 57 or 65 <= c <= 70):
-615 166 raise binascii.Error("Non-base16 digit found")
-621 164 c = s[i]
-623 165 if not (48 <= c <= 57 or 65 <= c <= 70):
-625 166 raise binascii.Error("Non-base16 digit found")
-631 167 return binascii.unhexlify(s)
-638 176 def b85encode(b: bytes, pad: bool = False) -> bytes:
-641 178 padding = (-len(b)) % 4
-645 179 if padding:
-646 180 b = b + b"\0" * padding
-649 181 out = bytearray()
-661 182 for i in range(0, len(b), 4):
+210 80 for i in range(0, len(s), 5):
+230 81 c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
+232 82 for shift in range(35, -1, -5):
+233 83 encoded.append(alphabet[(c >> shift) & 31])
+239 81 c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
+241 82 for shift in range(35, -1, -5):
+242 83 encoded.append(alphabet[(c >> shift) & 31])
+249 85 pad = 0 if leftover == 0 else 6 if leftover == 1 else 4 if leftover == 2 else 3 if leftover == 3 else 1
+252 86 for i in range(len(encoded) - pad, len(encoded)):
+272 87 encoded[i] = 61
+279 88 return bytes(encoded)
+283 91 def _b32decode(alphabet: bytes, s: bytes, casefold: bool, map01: bytes) -> bytes:
+295 92 rev = [-1] * 256
+298 93 for i in range(32):
+299 94 rev[alphabet[i]] = i
+302 95 if len(s) % 8:
+304 96 raise binascii.Error("Incorrect padding")
+307 98 if map01:
+308 99 assert len(map01) == 1
+312 100 s = _swap(s, 48, 49, 79, map01[0])
+317 101 if casefold:
+318 102 s = s.upper()
+320 104 length = len(s)
+321 105 s = s.rstrip(b"=")
+322 106 padchars = length - len(s)
+323 108 decoded = bytearray()
+325 109 acc = 0
+336 110 for i in range(0, len(s), 8):
+356 111 acc = 0
+363 112 for k in range(i, min(i + 8, len(s))):
+385 113 v = rev[s[k]]
+387 114 if v < 0:
+389 115 raise binascii.Error("Non-base32 digit found")
+392 116 acc = (acc << 5) + v
+397 117 for shift in range(32, -1, -8):
+398 118 decoded.append((acc >> shift) & 255)
+405 111 acc = 0
+412 112 for k in range(i, min(i + 8, len(s))):
+433 113 v = rev[s[k]]
+435 114 if v < 0:
+437 115 raise binascii.Error("Non-base32 digit found")
+440 116 acc = (acc << 5) + v
+446 113 v = rev[s[k]]
+448 114 if v < 0:
+450 115 raise binascii.Error("Non-base32 digit found")
+453 116 acc = (acc << 5) + v
+458 117 for shift in range(32, -1, -8):
+459 118 decoded.append((acc >> shift) & 255)
+467 120 if length % 8 or padchars not in (0, 1, 3, 4, 6):
+470 121 raise binascii.Error("Incorrect padding")
+473 122 if padchars and decoded:
+475 123 acc <<= 5 * padchars
+480 124 leftover = (43 - 5 * padchars) // 8  # 1: 4, 3: 3, 4: 2, 6: 1
+481 125 for i in range(5):
+482 126 decoded.pop()
+485 127 for i in range(leftover):
+486 128 decoded.append((acc >> (32 - 8 * i)) & 255)
+491 129 return bytes(decoded)
+500 132 def b32encode(s: bytes) -> bytes:
+504 134 return _b32encode(_b32alphabet, s)
+511 137 def b32decode(s: bytes, casefold: bool = False, map01: bytes = b"") -> bytes:
+515 139 return _b32decode(_b32alphabet, s, casefold, map01)
+523 142 def b32hexencode(s: bytes) -> bytes:
+527 144 return _b32encode(_b32hexalphabet, s)
+534 147 def b32hexdecode(s: bytes, casefold: bool = False) -> bytes:
+540 149 return _b32decode(_b32hexalphabet, s, casefold, b"")
+549 154 def b16encode(s: bytes) -> bytes:
+554 156 return binascii.hexlify(s).upper()
+562 159 def b16decode(s: bytes, casefold: bool = False) -> bytes:
+568 161 if casefold:
+569 162 s = s.upper()
+575 163 for i in range(len(s)):
+595 164 c = s[i]
+597 165 if not (48 <= c <= 57 or 65 <= c <= 70):
+599 166 raise binascii.Error("Non-base16 digit found")
+605 164 c = s[i]
+607 165 if not (48 <= c <= 57 or 65 <= c <= 70):
+609 166 raise binascii.Error("Non-base16 digit found")
+615 167 return binascii.unhexlify(s)
+622 176 def b85encode(b: bytes, pad: bool = False) -> bytes:
+625 178 padding = (-len(b)) % 4
+629 179 if padding:
+630 180 b = b + b"\0" * padding
+633 181 out = bytearray()
+643 182 for i in range(0, len(b), 4):
+663 183 word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
+665 184 out.append(_b85alphabet[word // 52200625])
+667 185 out.append(_b85alphabet[word // 614125 % 85])
+670 186 out.append(_b85alphabet[word // 7225 % 85])
+673 187 out.append(_b85alphabet[word // 85 % 85])
+676 188 out.append(_b85alphabet[word % 85])
 681 183 word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
-684 184 out.append(_b85alphabet[word // 52200625])
-687 185 out.append(_b85alphabet[word // 614125 % 85])
-690 186 out.append(_b85alphabet[word // 7225 % 85])
-693 187 out.append(_b85alphabet[word // 85 % 85])
-696 188 out.append(_b85alphabet[word % 85])
-701 183 word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
-704 184 out.append(_b85alphabet[word // 52200625])
-707 185 out.append(_b85alphabet[word // 614125 % 85])
-710 186 out.append(_b85alphabet[word // 7225 % 85])
-713 187 out.append(_b85alphabet[word // 85 % 85])
-716 188 out.append(_b85alphabet[word % 85])
-721 189 if padding and not pad:
-722 190 for i in range(padding):
-723 191 out.pop()
-727 192 return bytes(out)
-732 195 def b85decode(b: bytes) -> bytes:
-740 197 rev = [-1] * 256
-743 198 for i in range(85):
-744 199 rev[_b85alphabet[i]] = i
-746 200 padding = (-len(b)) % 5
-747 201 b = b + b"~" * padding
-748 202 out = bytearray()
-763 203 for i in range(0, len(b), 5):
-783 204 acc = 0
-790 205 for k in range(i, i + 5):
-811 206 v = rev[b[k]]
-813 207 if v < 0:
-815 208 raise ValueError(f"bad base85 character at position {k}")
-818 209 acc = acc * 85 + v
-822 210 if acc > 0xFFFFFFFF:
-824 211 raise ValueError(f"base85 overflow in hunk starting at byte {i}")
-827 212 for shift in range(24, -1, -8):
-829 213 out.append((acc >> shift) & 255)
-837 204 acc = 0
-839 205 for k in range(i, i + 5):
-840 206 v = rev[b[k]]
-842 207 if v < 0:
-844 208 raise ValueError(f"bad base85 character at position {k}")
-847 209 acc = acc * 85 + v
-850 210 if acc > 0xFFFFFFFF:
-852 211 raise ValueError(f"base85 overflow in hunk starting at byte {i}")
-855 212 for shift in range(24, -1, -8):
-857 213 out.append((acc >> shift) & 255)
-866 214 if padding:
-867 215 for i in range(padding):
-868 216 out.pop()
-872 217 return bytes(out)
-877 225 def encodebytes(s: bytes) -> bytes:
-883 227 out = bytearray()
-887 228 for i in range(0, len(s), _MAXBINSIZE):
-908 229 out.extend(binascii.b2a_base64(s[i:i + _MAXBINSIZE]))
-924 230 return bytes(out)
-929 233 def decodebytes(s: bytes) -> bytes:
-933 235 return binascii.a2b_base64(s)
-939 14 import binascii
-944 70 _b32alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
-945 71 _b32hexalphabet = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
-946 172 _b85alphabet = (b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-950 14 import binascii
+683 184 out.append(_b85alphabet[word // 52200625])
+685 185 out.append(_b85alphabet[word // 614125 % 85])
+688 186 out.append(_b85alphabet[word // 7225 % 85])
+691 187 out.append(_b85alphabet[word // 85 % 85])
+694 188 out.append(_b85alphabet[word % 85])
+699 189 if padding and not pad:
+700 190 for i in range(padding):
+701 191 out.pop()
+705 192 return bytes(out)
+710 195 def b85decode(b: bytes) -> bytes:
+718 197 rev = [-1] * 256
+721 198 for i in range(85):
+722 199 rev[_b85alphabet[i]] = i
+724 200 padding = (-len(b)) % 5
+725 201 b = b + b"~" * padding
+726 202 out = bytearray()
+741 203 for i in range(0, len(b), 5):
+761 204 acc = 0
+768 205 for k in range(i, i + 5):
+789 206 v = rev[b[k]]
+791 207 if v < 0:
+793 208 raise ValueError(f"bad base85 character at position {k}")
+796 209 acc = acc * 85 + v
+800 210 if acc > 0xFFFFFFFF:
+802 211 raise ValueError(f"base85 overflow in hunk starting at byte {i}")
+805 212 for shift in range(24, -1, -8):
+806 213 out.append((acc >> shift) & 255)
+813 204 acc = 0
+815 205 for k in range(i, i + 5):
+816 206 v = rev[b[k]]
+818 207 if v < 0:
+820 208 raise ValueError(f"bad base85 character at position {k}")
+823 209 acc = acc * 85 + v
+826 210 if acc > 0xFFFFFFFF:
+828 211 raise ValueError(f"base85 overflow in hunk starting at byte {i}")
+831 212 for shift in range(24, -1, -8):
+832 213 out.append((acc >> shift) & 255)
+840 214 if padding:
+841 215 for i in range(padding):
+842 216 out.pop()
+846 217 return bytes(out)
+851 225 def encodebytes(s: bytes) -> bytes:
+857 227 out = bytearray()
+861 228 for i in range(0, len(s), _MAXBINSIZE):
+882 229 out.extend(binascii.b2a_base64(s[i:i + _MAXBINSIZE]))
+898 230 return bytes(out)
+903 233 def decodebytes(s: bytes) -> bytes:
+907 235 return binascii.a2b_base64(s)
+913 14 import binascii
+916 70 _b32alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+917 71 _b32hexalphabet = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
+918 172 _b85alphabet = (b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+922 14 import binascii
 file std_base64.cppm std_base64.py
 file std_base64.impl.cpp std_base64.py
 22 2 import base64
-40 3 import binascii
-43 5 samples = [b"", b"f", b"fo", b"foo", b"foob", b"fooba", b"foobar", bytes(range(256)), b"\xff" * 7, b"\0" * 9]
-95 6 for data in samples:
-106 7 print(base64.b64encode(data), base64.standard_b64encode(data), base64.urlsafe_b64encode(data),
-116 8 base64.b64encode(data, b"*&"))
-120 7 print(base64.b64encode(data), base64.standard_b64encode(data), base64.urlsafe_b64encode(data),
-121 8 base64.b64encode(data, b"*&"))
-131 9 print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
-146 10 base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
+39 3 import binascii
+41 5 samples = [b"", b"f", b"fo", b"foo", b"foob", b"fooba", b"foobar", bytes(range(256)), b"\xff" * 7, b"\0" * 9]
+93 6 for data in samples:
+104 7 print(base64.b64encode(data), base64.standard_b64encode(data), base64.urlsafe_b64encode(data),
+114 8 base64.b64encode(data, b"*&"))
+118 7 print(base64.b64encode(data), base64.standard_b64encode(data), base64.urlsafe_b64encode(data),
+119 8 base64.b64encode(data, b"*&"))
+129 9 print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
+144 10 base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
+153 9 print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
+154 10 base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
 155 9 print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
-156 10 base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
-157 9 print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
-159 11 print(base64.b32encode(data), base64.b32hexencode(data), base64.b16encode(data))
-174 12 print(base64.b32decode(base64.b32encode(data)) == data, base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
-190 13 base64.b16decode(base64.b16encode(data)) == data)
+157 11 print(base64.b32encode(data), base64.b32hexencode(data), base64.b16encode(data))
+172 12 print(base64.b32decode(base64.b32encode(data)) == data, base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
+188 13 base64.b16decode(base64.b16encode(data)) == data)
+192 12 print(base64.b32decode(base64.b32encode(data)) == data, base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
+193 13 base64.b16decode(base64.b16encode(data)) == data)
 194 12 print(base64.b32decode(base64.b32encode(data)) == data, base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
-195 13 base64.b16decode(base64.b16encode(data)) == data)
-196 12 print(base64.b32decode(base64.b32encode(data)) == data, base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
-198 14 print(base64.b85encode(data), base64.b85encode(data, True), base64.b85decode(base64.b85encode(data)) == data)
-216 15 print(base64.encodebytes(data), base64.decodebytes(base64.encodebytes(data)) == data)
-230 16 for text in [b"MZXW6===", b"mzxw6===", b"MZXW6==", b"MZXW6YQ", b"1ZXW6===", b"========", b"M1======", b"MY======"]:
-247 17 for fold, mapped in [(False, b"I"), (True, b"L")]:
-263 18 try:
-267 19 print(text, base64.b32decode(text, fold, mapped))
-l 264 272
-274 21 print(text, e)
-l 273 275
-276 18 try:
-281 22 for text in [b"0A", b"0a", b"0", b"0G"]:
-294 23 try:
-298 24 print(base64.b16decode(text), base64.b16decode(text, True))
-l 295 308
-310 26 print(e)
-l 309 311
-312 23 try:
-315 27 for text in [b"~~~~~", b"ab,de", b"a", b"abcdefg"]:
-328 28 try:
-332 29 print(base64.b85decode(text))
-l 329 335
-337 31 print(e)
-l 336 338
-339 28 try:
-f 23 342 1 <module>
-345 2 import base64
+196 14 print(base64.b85encode(data), base64.b85encode(data, True), base64.b85decode(base64.b85encode(data)) == data)
+214 15 print(base64.encodebytes(data), base64.decodebytes(base64.encodebytes(data)) == data)
+228 16 for text in [b"MZXW6===", b"mzxw6===", b"MZXW6==", b"MZXW6YQ", b"1ZXW6===", b"========", b"M1======", b"MY======"]:
+245 17 for fold, mapped in [(False, b"I"), (True, b"L")]:
+261 18 try:
+265 19 print(text, base64.b32decode(text, fold, mapped))
+l 262 270
+272 21 print(text, e)
+l 271 273
+274 18 try:
+279 22 for text in [b"0A", b"0a", b"0", b"0G"]:
+292 23 try:
+296 24 print(base64.b16decode(text), base64.b16decode(text, True))
+l 293 306
+308 26 print(e)
+l 307 309
+310 23 try:
+313 27 for text in [b"~~~~~", b"ab,de", b"a", b"abcdefg"]:
+326 28 try:
+330 29 print(base64.b85decode(text))
+l 327 333
+335 31 print(e)
+l 334 336
+337 28 try:
+f 23 340 1 <module>
+343 2 import base64

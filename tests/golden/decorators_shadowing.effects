@@ -11,7 +11,7 @@ _decorated_c: noraise; may allocate: line 135 makes an int that has no range (`x
 _decorated_d: noraise; may allocate: line 140 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 _decorated_caught_one: noraise; may allocate: line 145 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 _decorated_e: noraise; may allocate: line 151 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
-_decorated_e_2: noraise; may allocate: line 71 allocates a str
+_decorated_e$_2: noraise; may allocate: line 71 allocates a str
 e: noraise; may allocate: line 71 allocates a str
 _decorated_g: noraise; may allocate: line 156 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 g: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 85 calls _decorated_g, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 156)

@@ -3,7 +3,7 @@ Circle.area: noraise; noalloc
 describe: noraise; may allocate: line 33 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
 size: may raise OverflowError; may allocate: line 41 makes an int that has no range (`s.x` is a field of plain int), which may be a big int, which allocates
 parse: may raise IndexError, ValueError; may allocate: line 45 allocates a str
-first_word: may raise IndexError; noalloc
+first_word: noraise; noalloc
 Slot.__init__: noraise; noalloc
 Slot.put: noraise; noalloc
 main: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 65 calls describe, which makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates (line 33)

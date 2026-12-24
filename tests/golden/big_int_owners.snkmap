@@ -26,23 +26,23 @@ f 24 64 6 twice
 131 25 x = 13**190 + n
 135 26 y = 17**190 + n
 140 27 print(keep[0] % 1000003, keep[1] % 1000003, x % 1000003, y % 1000003)
-143 28 return get
-f 79 144 17 shared
-147 31 def rotated(n: int) -> None:
-152 32 a = 3**99 + n
-155 33 b = 5**99 + n
-158 34 c = 7**99 + n
-166 35 for i in range(5):
-169 36 a, b, c = b, c, a
-180 37 if i == 2:
-181 38 continue
-183 39 a = a + b
-184 40 t = c
-185 41 c = t * 2
-187 42 print(a, b, c)
-f 148 192 31 rotated
-195 45 def main() -> None:
-201 46 twice(1)
-205 47 print(shared(1)() % 1000003)
-211 48 rotated(1)
-f 196 213 45 main
+144 28 return get
+f 79 145 17 shared
+148 31 def rotated(n: int) -> None:
+153 32 a = 3**99 + n
+156 33 b = 5**99 + n
+159 34 c = 7**99 + n
+167 35 for i in range(5):
+170 36 a, b, c = b, c, a
+181 37 if i == 2:
+182 38 continue
+184 39 a = a + b
+185 40 t = c
+186 41 c = t * 2
+188 42 print(a, b, c)
+f 149 193 31 rotated
+196 45 def main() -> None:
+202 46 twice(1)
+206 47 print(shared(1)() % 1000003)
+212 48 rotated(1)
+f 197 214 45 main

@@ -506,8 +506,8 @@ snakehead::Int pairs(snakehead::Int rounds)
                 // L46: xs[i] = (Node(was + 1), [was + 1])
                 Node* node_2 = snakehead::init_rooted(snakehead::make<Node>(), was + 1);
                 SNK_CHECK(46);
-                xs.set(i, std::pair<Node*,
-                       snakehead::list<snakehead::Int>>{node_2, snakehead::list<snakehead::Int>{was + 1}});
+                xs.set_unchecked(i, std::pair<Node*,
+                                 snakehead::list<snakehead::Int>>{node_2, snakehead::list<snakehead::Int>{was + 1}});
                 i += 1;
                 ::snk::unpacked_loop_roots::waste(20);
                 SNK_CHECK(48);
@@ -553,8 +553,8 @@ snakehead::Int pairs(snakehead::Int rounds)
                     // L46: xs[i] = (Node(was + 1), [was + 1])
                     Node* node_3 = snakehead::init_rooted(snakehead::make<Node>(), was + 1);
                     SNK_CHECK(46);
-                    xs.set(i, std::pair<Node*,
-                           snakehead::list<snakehead::Int>>{node_3, snakehead::list<snakehead::Int>{was + 1}});
+                    xs.set_unchecked(i, std::pair<Node*,
+                                     snakehead::list<snakehead::Int>>{node_3, snakehead::list<snakehead::Int>{was + 1}});
                     i += 1;
                     ::snk::unpacked_loop_roots::waste(20);
                     SNK_CHECK(48);
@@ -687,7 +687,7 @@ snakehead::Int enumerated(snakehead::Int rounds)
                 // L65: xs[i] = Node(was + 1)
                 Node* node_2 = snakehead::init_rooted(snakehead::make<Node>(), was + 1);
                 SNK_CHECK(65);
-                xs.set(i, node_2);
+                xs.set_unchecked(i.value(), node_2);
                 ::snk::unpacked_loop_roots::waste(20);
                 SNK_CHECK(66);
                 // L67: if not whole(x, was):
@@ -727,7 +727,7 @@ snakehead::Int enumerated(snakehead::Int rounds)
                 Node* node_3 = snakehead::init_rooted(snakehead::make<Node>(), was);
                 SNK_CHECK(71);
                 xs.set(was % 30, node_3);
-                ys.set(y[0], snakehead::list<snakehead::Int>{y[0]});
+                ys.set(y.unchecked(0), snakehead::list<snakehead::Int>{y[0]});
                 ::snk::unpacked_loop_roots::waste(20);
                 SNK_CHECK(73);
                 // L74: if not whole(x, was) or len(y) != 1:
@@ -773,7 +773,7 @@ snakehead::Int enumerated(snakehead::Int rounds)
                     // L65: xs[i] = Node(was + 1)
                     Node* node_4 = snakehead::init_rooted(snakehead::make<Node>(), was + 1);
                     SNK_CHECK(65);
-                    xs.set(i, node_4);
+                    xs.set_unchecked(i.value(), node_4);
                     ::snk::unpacked_loop_roots::waste(20);
                     SNK_CHECK(66);
                     // L67: if not whole(x, was):
@@ -813,7 +813,7 @@ snakehead::Int enumerated(snakehead::Int rounds)
                     Node* node_5 = snakehead::init_rooted(snakehead::make<Node>(), was);
                     SNK_CHECK(71);
                     xs.set(was % 30, node_5);
-                    ys.set(y[0], snakehead::list<snakehead::Int>{y[0]});
+                    ys.set(y.unchecked(0), snakehead::list<snakehead::Int>{y[0]});
                     ::snk::unpacked_loop_roots::waste(20);
                     SNK_CHECK(73);
                     // L74: if not whole(x, was) or len(y) != 1:

@@ -137,7 +137,7 @@ l 1328 1338
 1582 253 for key, value in state.items():
 1585 255 if slotstate is not None:
 1590 256 for key, value in slotstate.items():
-1615 257 setattr(y, key, value)
+1615 257 __put__(y, key, value)
 1623 256 for key, value in slotstate.items():
 1630 259 if listiter is not None:
 1638 260 if deep:
@@ -259,32 +259,32 @@ l 254 257
 260 84 loose.show(loose.make(Bag))
 266 85 b = Box()
 271 86 c = copy.deepcopy(b)
-280 87 c.xs.append(5)
-281 88 print(c.xs, c.ys, b.xs, b.ys)
-284 89 s = copy.copy(b)
-293 90 s.xs.append(6)
-294 91 print(b.xs, s.ys)
-296 92 b.xs.pop()
-299 93 loose.reads(b)
-303 94 n = Node("n")
-307 95 m = Node("m")
-311 96 n.peers.append(m)
-312 97 n.peers.append(n)
-313 98 m.other = n.peers
-314 99 m.peers = n.peers
-316 100 k = copy.deepcopy(n)
-326 101 k.peers.append(Node("new"))
-333 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
-337 103 shared = [1, 2]
-339 104 ds = [D(shared, shared), D(shared, [1, 2])]
-344 105 es = copy.deepcopy(ds)
-373 106 es[0].a.append(3)
-374 107 print(es, ds)
-380 108 h = Holder(Square(2.0))
-384 109 h.swap(Square(3.0))
-386 110 print(h.shape.area(), Node("a", n).first is n)
-f 226 397 77 main
-400 6 import copy
-406 113 main()
-f 401 409 1 <module>
-412 6 import copy
+281 87 c.xs.append(5)
+282 88 print(c.xs, c.ys, b.xs, b.ys)
+285 89 s = copy.copy(b)
+295 90 s.xs.append(6)
+296 91 print(b.xs, s.ys)
+298 92 b.xs.pop()
+301 93 loose.reads(b)
+305 94 n = Node("n")
+309 95 m = Node("m")
+313 96 n.peers.append(m)
+314 97 n.peers.append(n)
+315 98 m.other = n.peers
+316 99 m.peers = n.peers
+318 100 k = copy.deepcopy(n)
+329 101 k.peers.append(Node("new"))
+336 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
+341 103 shared = [1, 2]
+343 104 ds = [D(shared, shared), D(shared, [1, 2])]
+348 105 es = copy.deepcopy(ds)
+378 106 es[0].a.append(3)
+379 107 print(es, ds)
+385 108 h = Holder(Square(2.0))
+389 109 h.swap(Square(3.0))
+391 110 print(h.shape.area(), Node("a", n).first is n)
+f 226 402 77 main
+405 6 import copy
+411 113 main()
+f 406 414 1 <module>
+417 6 import copy

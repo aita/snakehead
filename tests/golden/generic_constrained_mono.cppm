@@ -74,7 +74,7 @@ template <class T> T total(snakehead::list<T> xs)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(xs), T, T);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    T t = xs[0] - xs[0];
+    T t = xs[0] - xs.unchecked(0);
     snakehead::shadow::root<1>(snk_roots_, t);
     snakehead::shadow::safe_point();
     for (T x : xs) {

@@ -143,9 +143,9 @@ void Tag::init_()
 // L59: def next_id(cls) -> int:
 snakehead::Int Tag::next_id()
 {
-    ::snk::class_constant_names::snk_h_class_Tag_made += 1;
-    ::snk::class_constant_names::snk_h_class_Tag_made = snakehead::stored_global<snakehead::Int>(::snk::class_constant_names::snk_h_class_Tag_made);
-    return ::snk::class_constant_names::snk_h_class_Tag_made;
+    ::snk::class_constant_names::snk_h_class_TagZd_made += 1;
+    ::snk::class_constant_names::snk_h_class_TagZd_made = snakehead::stored_global<snakehead::Int>(::snk::class_constant_names::snk_h_class_TagZd_made);
+    return ::snk::class_constant_names::snk_h_class_TagZd_made;
 }
 
 // class_constant_names.py's top, which the initialisation runs.
@@ -176,7 +176,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::init_rooted(low_obj.make(), 1, 9)->b, Low::snk_h_value_b);
     snakehead::shadow::safe_point();
-    ::snk::class_constant_names::snk_h_class_Tag_made = 0;
+    ::snk::class_constant_names::snk_h_class_TagZd_made = 0;
     // L64: print(Tag().id, Tag().id)
     Tag* tag_1 = snakehead::init(tag_obj.make());
     snakehead::shadow::root<5>(snk_roots_, tag_1);

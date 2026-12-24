@@ -588,7 +588,6 @@ let is_null (x : expr) = match x.e with
 
 let later_names = [
   ("typeof", "a C type is written as a string where it is used");
-  ("gc", "free the memory by calling the library's function");
   ("callback", "the ABI mode's callbacks are not supported");
   ("dlopen", "ABI mode is not supported: name the library in the build file's set_source");
   ("new_allocator", "it comes later"); ("getctype", "it comes later");
@@ -597,13 +596,13 @@ let later_names = [
 let unknown loc ffi attr =
   match List.assoc_opt attr later_names with
   | Some why -> error loc "%s.%s is not supported yet: %s" ffi attr why
-  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove, from_buffer, unpack, new_handle, from_handle, release)" ffi attr
+  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove, gc, from_buffer, unpack, new_handle, from_handle, release)" ffi attr
 
 (* ffi.name as a value *)
 let ffi_attribute (m : Ffi.cmod) loc ffi attr =
   match attr with
   | "NULL" -> null m loc
-  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" | "from_buffer" | "unpack" | "new_handle" | "from_handle" | "release" -> error loc "%s.%s can only be called here" ffi attr
+  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" | "gc" | "from_buffer" | "unpack" | "new_handle" | "from_handle" | "release" -> error loc "%s.%s can only be called here" ffi attr
   | _ -> unknown loc ffi attr
 
 (* The C type a call names in its first argument *)
@@ -706,8 +705,8 @@ let rec addressof (chk : chk) loc (x : expr) (steps : A.expr list) : expr =
          if rest = [] then p else addressof chk loc p rest))
   | _ -> error loc "ffi.addressof() takes a struct, a union or an array cdata, not %s" (describe x.ty)
 
-(* A call ffi.attr(args) *)
-let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws : A.keyword list) : expr =
+(* A call ffi.attr(args); [lib_module]: the generated module whose `lib` a name is *)
+let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws : A.keyword list) : expr =
   let what = ffi ^ "." ^ attr ^ "()" in
   let bind names = Bytes_check.bind loc what names args kws in
   let maxlen = function None -> mk (Int (-1L)) TInt loc | Some a -> expect_ty a.A.loc ~target:TInt (chk ~expected:TInt a) in
@@ -853,6 +852,31 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
       let s = side ~to_:false s in
       rt ~allocates:nothing ~fails:true ~writes:true "memmove" [] TNone loc [ d; s; maxlen (Some n) ] (seq 3)
     | _ -> error loc "%s takes a destination, a source and a size" what)
+  | "gc" -> (
+    (* ffi.gc(p, lib.f): a cdata of its own, whose finalizer calls the C function *)
+    match bind [ "cdata"; "destructor"; "size" ] with
+    | [ Some a; Some d; None ] -> (
+      let x = chk a in
+      let t = match data_of x.ty with
+        | Some (Data (_, ({ d = Cdef.Ptr _; _ } as t))) -> t
+        | _ -> error a.loc "%s takes a pointer cdata, not %s" what (describe x.ty) in
+      match d.desc with
+      | A.Attribute ({ desc = A.Name l; _ }, name) when lib_module l <> None -> (
+        let lm = Option.get (lib_module l) in
+        match List.find_opt (fun (f : Cdef.fn) -> f.name = name) lm.fns with
+        | None -> error d.loc "%s.%s is not a C function of the cdef" l name
+        | Some { args = [ { d = Cdef.Ptr b; _ } ]; ret = { d = Cdef.Void | Cdef.Scalar _; _ }; _ } as f ->
+          let item = match t.d with Cdef.Ptr b -> b | _ -> t in
+          if not (is_void b || same_type b item) then
+            error d.loc "%s.%s takes a '%s', not %s" l name (Cdef.show (pointer_to b)) (describe x.ty);
+          if Ffi.defines_callbacks lm then
+            error d.loc "%s: a destructor of a module with functions that C calls (extern \"Python\") is not supported: the collector cannot run the program's code" what;
+          rt ~allocates ("Destructor{&" ^ Ffi.wrapper_cpp lm (Option.get f) ^ "}") [] x.ty loc [ x ] [ 0 ]
+        | Some _ -> error d.loc "%s: the destructor takes one pointer and returns nothing or a number" what)
+      | A.Constant A.None_ -> error d.loc "%s(p, None), which takes the destructor away, is not supported" what
+      | _ -> error d.loc "%s takes a C function as its destructor, lib.NAME" what)
+    | [ _; _; Some s ] -> error s.loc "%s's size is not supported" what
+    | _ -> error loc "%s takes a cdata and a C function" what)
   | _ -> unknown loc ffi attr
 
 (* -- operators and built-ins --------------------------------------------------------------- *)

@@ -29,10 +29,8 @@ void snk_h_top()
               snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::bytes,
               snakehead::bytes);
     ::snk::binascii::snk_h_init();
-    SNK_CHECK(2);
     snakehead::shadow::safe_point();
     ::snk::quopri::snk_h_init();
-    SNK_CHECK(3);
     // L5: SAMPLES: list[bytes] = [
     //         b"", b"hello", b"a=b", b"trailing space \nand tab\t\n", b".\n..a\n", b"x" * 200, b"word " * 40, b"\x00\xff\x80~\x7f",
     //         b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),

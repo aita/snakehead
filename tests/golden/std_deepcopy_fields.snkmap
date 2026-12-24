@@ -137,7 +137,7 @@ l 1328 1338
 1582 253 for key, value in state.items():
 1585 255 if slotstate is not None:
 1590 256 for key, value in slotstate.items():
-1615 257 setattr(y, key, value)
+1615 257 __put__(y, key, value)
 1623 256 for key, value in slotstate.items():
 1630 259 if listiter is not None:
 1638 260 if deep:
@@ -202,14 +202,14 @@ f 61 111 25 __init__
 167 49 r.kids.append(k)
 168 50 k.o = 4
 172 51 s = copy.deepcopy(r)
-181 52 k.name = "changed"
-182 53 r.ps[0].x = 9
-183 54 r.tp[0].x = 8
-186 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
-219 56 s2 = copy.copy(r)
-239 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
-f 150 245 46 main
-248 3 import copy
-254 60 main()
-f 249 257 1 <module>
-260 3 import copy
+183 52 k.name = "changed"
+184 53 r.ps[0].x = 9
+185 54 r.tp[0].x = 8
+188 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
+230 56 s2 = copy.copy(r)
+241 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
+f 150 247 46 main
+250 3 import copy
+256 60 main()
+f 251 259 1 <module>
+262 3 import copy

@@ -6,44 +6,44 @@ file generator_fault_outside.cppm generator_fault_outside.py
 76 29 def stack() -> Iterator[int]:
 file generator_fault_outside.impl.cpp generator_fault_outside.py
 0 51 main()
-21 9 def __init__(self, name: str) -> None:
-23 10 self.name = name
-27 12 def __enter__(self) -> "Scope":
-32 13 print("enter", self.name)
-33 14 return self
-f 28 34 12 __enter__
-37 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-42 18 print("exit", self.name, exc is not None)
-f 38 44 16 __exit__
-68 23 yield 1
-78 24 yield 2
-c 62 90 21 leaf
-97 26 print("leaf finally")
-c 94 98 21 leaf
-116 22 try:
-c 102 138 21 leaf
-200 31 try:
-208 36 print("stack sees it")
-210 37 raise e
-215 31 try:
-c 193 222 29 stack
-229 39 print("stack finally")
-c 226 230 29 stack
-240 32 for v in leaf():
-c 234 255 29 stack
-270 33 with Scope("stack"):
-c 259 296 29 stack
-306 34 yield v
-c 300 318 29 stack
-336 30 try:
-c 322 358 29 stack
-425 42 def main() -> None:
-430 43 xs = [10]
-431 44 k = 0
-433 45 for s in stack():
+22 9 def __init__(self, name: str) -> None:
+24 10 self.name = name
+28 12 def __enter__(self) -> "Scope":
+33 13 print("enter", self.name)
+34 14 return self
+f 29 35 12 __enter__
+38 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+43 18 print("exit", self.name, exc is not None)
+f 39 45 16 __exit__
+69 23 yield 1
+79 24 yield 2
+c 63 91 21 leaf
+98 26 print("leaf finally")
+c 95 99 21 leaf
+117 22 try:
+c 103 139 21 leaf
+201 31 try:
+209 36 print("stack sees it")
+211 37 raise e
+216 31 try:
+c 194 223 29 stack
+230 39 print("stack finally")
+c 227 231 29 stack
+241 32 for v in leaf():
+c 235 256 29 stack
+271 33 with Scope("stack"):
+c 260 297 29 stack
+307 34 yield v
+c 301 319 29 stack
+337 30 try:
+c 323 359 29 stack
+426 42 def main() -> None:
+431 43 xs = [10]
+432 44 k = 0
+434 45 for s in stack():
 447 46 print("got", s, xs[k])
 449 47 k += 1
 l 441 454
 l 455 459
 460 45 for s in stack():
-f 426 461 42 main
+f 427 461 42 main

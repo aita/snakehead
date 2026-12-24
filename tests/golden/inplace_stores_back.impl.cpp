@@ -71,16 +71,10 @@ bool K::eq_(K* o)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(o), snakehead::fn<void()>);
+    SNK_ROOTS(depth_.context(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
     if (snakehead::len(::snk::inplace_stores_back::ACT) != 0) {
-        // L14: ACT.pop()()
-        snakehead::fn<void()> tmp_1 = ::snk::inplace_stores_back::ACT.pop();
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        SNK_CHECK(14);
-        snakehead::shadow::safe_point();
-        tmp_1();
-        snakehead::shadow::unroot<1>(snk_roots_);
+        ::snk::inplace_stores_back::ACT.pop()();
         SNK_CHECK(14);
         snakehead::shadow::safe_point();
     }

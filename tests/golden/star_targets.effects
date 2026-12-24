@@ -1,9 +1,9 @@
-P.__init__: may raise ValueError, IndexError; may allocate: line 10 allocates a list
+P.__init__: may raise ValueError; may allocate: line 10 allocates a list
 gen: noraise; may allocate: line 13 is a generator, whose call allocates its frame
-lists: may raise ValueError, IndexError; may allocate: line 19 allocates a list
-others: may raise ValueError, IndexError; may allocate: line 32 allocates a list
-targets: may raise ValueError, IndexError; may allocate: line 54 allocates a list
-short: may raise IndexError; may allocate: line 70 allocates a list
-main: may raise ValueError, IndexError; may allocate: line 77 allocates a list
-$init: may raise ValueError, IndexError; may allocate: line 87 calls main, which allocates a list (line 77)
-$start: may raise ValueError, IndexError; may allocate: line 87 calls $init, which calls main, which allocates a list (line 77)
+lists: may raise ValueError; may allocate: line 19 allocates a list
+others: may raise ValueError; may allocate: line 32 allocates a list
+targets: may raise ValueError; may allocate: line 54 allocates a list
+short: noraise; may allocate: line 70 allocates a list
+main: may raise ValueError; may allocate: line 77 allocates a list
+$init: may raise ValueError; may allocate: line 87 calls main, which allocates a list (line 77)
+$start: may raise ValueError; may allocate: line 87 calls $init, which calls main, which allocates a list (line 77)

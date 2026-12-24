@@ -328,7 +328,7 @@ void main()
         SNK_CHECK(76);
         snakehead::print(a->name);
     }
-    ::snk::creatures::Animal* leo = zoo[3];
+    ::snk::creatures::Animal* leo = zoo.unchecked(3);
     snakehead::shadow::root<7>(snk_roots_, leo);
     snakehead::shadow::unroot<0>(snk_roots_);
     // L79: print(getattr(leo, "mane"))

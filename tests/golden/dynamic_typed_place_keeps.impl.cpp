@@ -99,17 +99,18 @@ snakehead::Any handed(snakehead::Any k)
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                 {k, snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_,
                                b = snakehead::box(snakehead::init(snakehead::make<N>(), tmp_1)));
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L31: return keep(b)
     N* tmp_2 = snakehead::dyn::to_object<N>(b, false);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::Int keep_1 = ::snk::dynamic_typed_place_keeps::keep(tmp_2);
@@ -137,17 +138,18 @@ SNK_SMALL snakehead::Any boxed(snakehead::Any k)
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                 {k, snakehead::box(snakehead::Int(20))});
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_,
                                b = snakehead::box(snakehead::init(snakehead::make<N>(), tmp_1)));
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     // L36: return Box(b).o.n
     N* tmp_2 = snakehead::dyn::to_object<N>(b, false);
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, b);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     Box* box_1 = snakehead::init_rooted(box_obj.make(), tmp_2);
@@ -174,16 +176,17 @@ SNK_SMALL snakehead::Any back(snakehead::Any k)
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                 {k, snakehead::box(snakehead::Int(50))});
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_,
                                b = snakehead::box(snakehead::init(snakehead::make<N>(), tmp_1)));
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     N* c = snakehead::dyn::to_object<N>(b, false);
     snakehead::shadow::root<3>(snk_roots_, c);
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     return snakehead::box(c);

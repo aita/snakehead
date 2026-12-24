@@ -626,11 +626,8 @@ void big(snakehead::Int n)
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_k_34_14_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(34);
-            // L34: 1 << (k * 20) for k in range(n)]), max([(1 << (k * 20)) % 1000003 for k in range(n)]))
-            snakehead::Int lshift_1{};
-            SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snk_h_v_k_34_14_big_1 * 20, lshift_1),
-                        34);
-            snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_34_14 += lshift_1);
+            snakehead::shadow::root<1>(snk_roots_,
+                                       snk_h_sum_of_comp_34_14 += snakehead::lshift(snakehead::Int(1), snk_h_v_k_34_14_big_1 * 20));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -642,11 +639,8 @@ void big(snakehead::Int n)
                                                                                   1);
             for (; snk_h_v_k_34_14 < snk_h_v_k_34_14_end_1; snk_h_v_k_34_14++) {
                 snakehead::shadow::safe_point();
-                // L34: 1 << (k * 20) for k in range(n)]), max([(1 << (k * 20)) % 1000003 for k in range(n)]))
-                snakehead::Int lshift_2{};
-                SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::Int(snk_h_v_k_34_14) * 20, lshift_2),
-                            34);
-                snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_34_14 += lshift_2);
+                snakehead::shadow::root<1>(snk_roots_,
+                                           snk_h_sum_of_comp_34_14 += snakehead::lshift(snakehead::Int(1), snakehead::Int(snk_h_v_k_34_14) * 20));
             }
         }
     }
@@ -680,11 +674,7 @@ void big(snakehead::Int n)
             snakehead::shadow::root<9>(snk_roots_, snk_h_v_k_34_54_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(34);
-            // L34: (1 << (k * 20)) % 1000003 for k in range(n)]))
-            snakehead::Int lshift_3{};
-            SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snk_h_v_k_34_54_big_1 * 20, lshift_3),
-                        34);
-            std::int64_t snk_h_item_of_comp_34_54 = snakehead::own::mod<1>(lshift_3,
+            std::int64_t snk_h_item_of_comp_34_54 = snakehead::own::mod<1>(snakehead::lshift(snakehead::Int(1), snk_h_v_k_34_54_big_1 * 20),
                                                                            snakehead::Int(1000003)).value();
             if (!snk_h_seen_of_comp_34_54) {
                 snakehead::shadow::root<6>(snk_roots_,
@@ -705,11 +695,7 @@ void big(snakehead::Int n)
                                                                                   1);
             for (; snk_h_v_k_34_54 < snk_h_v_k_34_54_end_1; snk_h_v_k_34_54++) {
                 snakehead::shadow::safe_point();
-                // L34: (1 << (k * 20)) % 1000003 for k in range(n)]))
-                snakehead::Int lshift_4{};
-                SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::Int(snk_h_v_k_34_54) * 20, lshift_4),
-                            34);
-                std::int64_t snk_h_item_of_comp_34_54 = snakehead::own::mod<1>(lshift_4,
+                std::int64_t snk_h_item_of_comp_34_54 = snakehead::own::mod<1>(snakehead::lshift(snakehead::Int(1), snakehead::Int(snk_h_v_k_34_54) * 20),
                                                                                snakehead::Int(1000003)).value();
                 if (!snk_h_seen_of_comp_34_54) {
                     snakehead::shadow::root<6>(snk_roots_,
@@ -764,11 +750,8 @@ void big(snakehead::Int n)
             snakehead::shadow::root<14>(snk_roots_, snk_h_v_k_35_14_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(35);
-            // L35: -(1 << (k * 20)) for k in range(n)]))
-            snakehead::Int lshift_5{};
-            SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snk_h_v_k_35_14_big_1 * 20, lshift_5),
-                        35);
-            snakehead::Int snk_h_item_of_comp_35_14 = snakehead::own::neg(lshift_5);
+            snakehead::Int snk_h_item_of_comp_35_14 = snakehead::own::neg(snakehead::lshift(snakehead::Int(1),
+                                                                                            snk_h_v_k_35_14_big_1 * 20));
             if (!snk_h_seen_of_comp_35_14) {
                 snakehead::shadow::root<11>(snk_roots_,
                                             snk_h_min_of_comp_35_14 = snk_h_item_of_comp_35_14);
@@ -788,11 +771,8 @@ void big(snakehead::Int n)
                                                                                   1);
             for (; snk_h_v_k_35_14 < snk_h_v_k_35_14_end_1; snk_h_v_k_35_14++) {
                 snakehead::shadow::safe_point();
-                // L35: -(1 << (k * 20)) for k in range(n)]))
-                snakehead::Int lshift_6{};
-                SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::Int(snk_h_v_k_35_14) * 20, lshift_6),
-                            35);
-                snakehead::Int snk_h_item_of_comp_35_14 = snakehead::own::neg(lshift_6);
+                snakehead::Int snk_h_item_of_comp_35_14 = snakehead::own::neg(snakehead::lshift(snakehead::Int(1),
+                                                                                                snakehead::Int(snk_h_v_k_35_14) * 20));
                 if (!snk_h_seen_of_comp_35_14) {
                     snakehead::shadow::root<11>(snk_roots_,
                                                 snk_h_min_of_comp_35_14 = snk_h_item_of_comp_35_14);

@@ -1,0 +1,10 @@
+snakehead-sourcemap 1
+file or_nested.cppm or_nested.py
+file or_nested.impl.cpp or_nested.py
+17 2 def pick(s: str) -> str:
+19 3 return s
+23 6 def main() -> None:
+28 7 print(
+f 24 29 6 main
+32 12 main()
+f 33 39 1 <module>

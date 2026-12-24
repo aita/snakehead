@@ -115,9 +115,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::class_constants {
 
 constexpr std::int64_t LIMIT = 10;
-constexpr Color snk_h_class_Shape_default_color = Color::RED;
-constexpr Color snk_h_class_Triangle_default_color = Color::BLUE;
-constexpr std::int64_t snk_h_class_Stack_LIMIT = 3;
+constexpr Color snk_h_class_ShapeZd_default_color = Color::RED;
+constexpr Color snk_h_class_TriangleZd_default_color = Color::BLUE;
+constexpr std::int64_t snk_h_class_StackZd_LIMIT = 3;
 
 // L23: class Shape:
 struct Shape : snakehead::Object {
@@ -252,7 +252,7 @@ template <class T> void Stack<T>::init_()
 // L95: def push(self, x: T) -> bool:
 template <class T> bool Stack<T>::push(T x)
 {
-    if (snakehead::len(items) >= snk_h_class_Stack_LIMIT) {
+    if (snakehead::len(items) >= snk_h_class_StackZd_LIMIT) {
         return false;
     }
     items.append(x);
@@ -304,17 +304,17 @@ struct NotFound : AppError {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> snk_h_class_Shape_names = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> snk_h_class_Shape_made = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, double> snk_h_class_Shape_weights = snakehead::dict<snakehead::str, double>::of_object(nullptr);
-inline std::variant<snakehead::str, std::monostate> snk_h_class_Shape_note = std::variant<snakehead::str, std::monostate>{std::monostate{}};
-inline std::pair<snakehead::Int, snakehead::str> snk_h_class_Shape_pair{};
-inline snakehead::list<snakehead::str> snk_h_class_Shape_all_names = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> snk_h_class_Shape_squares = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::str> snk_h_class_Triangle_names = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> snk_h_class_Right_names = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::tuple_of<snakehead::str> snk_h_class_Item_KINDS = snakehead::tuple_of<snakehead::str>(snakehead::list<snakehead::str>::of_object(nullptr));
-inline snakehead::list<snakehead::str> snk_h_class_Item_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_ShapeZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> snk_h_class_ShapeZd_made = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, double> snk_h_class_ShapeZd_weights = snakehead::dict<snakehead::str, double>::of_object(nullptr);
+inline std::variant<snakehead::str, std::monostate> snk_h_class_ShapeZd_note = std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline std::pair<snakehead::Int, snakehead::str> snk_h_class_ShapeZd_pair{};
+inline snakehead::list<snakehead::str> snk_h_class_ShapeZd_all_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> snk_h_class_ShapeZd_squares = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_TriangleZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_RightZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::tuple_of<snakehead::str> snk_h_class_ItemZd_KINDS = snakehead::tuple_of<snakehead::str>(snakehead::list<snakehead::str>::of_object(nullptr));
+inline snakehead::list<snakehead::str> snk_h_class_ItemZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L15: def noisy(what: str) -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> noisy(snakehead::str what);
@@ -328,17 +328,17 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_Shape_names);
-    snakehead::trace(snk_h_tracer, snk_h_class_Shape_made);
-    snakehead::trace(snk_h_tracer, snk_h_class_Shape_weights);
-    snakehead::trace(snk_h_tracer, snk_h_class_Shape_note);
-    snakehead::trace(snk_h_tracer, snk_h_class_Shape_pair);
-    snakehead::trace(snk_h_tracer, snk_h_class_Shape_all_names);
-    snakehead::trace(snk_h_tracer, snk_h_class_Shape_squares);
-    snakehead::trace(snk_h_tracer, snk_h_class_Triangle_names);
-    snakehead::trace(snk_h_tracer, snk_h_class_Right_names);
-    snakehead::trace(snk_h_tracer, snk_h_class_Item_KINDS);
-    snakehead::trace(snk_h_tracer, snk_h_class_Item_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_made);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_weights);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_note);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_pair);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_all_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_squares);
+    snakehead::trace(snk_h_tracer, snk_h_class_TriangleZd_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_RightZd_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_ItemZd_KINDS);
+    snakehead::trace(snk_h_tracer, snk_h_class_ItemZd_names);
 }
 
 // class_constants.py's top, which the initialisation runs.

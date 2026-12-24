@@ -1,0 +1,35 @@
+snakehead-interface 1
+module iterator_classes (iterator_classes.py)
+imports itertools
+class Count: heap
+  field i: int
+  field stop: int
+  def __init__(stop: int) -> None: noalloc; escapes stop
+  def __iter__() -> Count: noalloc; escapes self
+  def __next__() -> int: virtual; may raise StopIteration, RecursionError; may allocate; overridden in iterator_classes.Doubled
+  def _snk_iterate() -> Iterator[int]: virtual; may raise RecursionError; may allocate; escapes self; overridden in iterator_classes.Doubled
+class Doubled(Count): heap
+  def __next__() -> int: may raise StopIteration, RecursionError; may allocate
+  def _snk_iterate() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
+class Lines: heap
+  field rest: list[str]
+  def __init__(text: str) -> None: may raise ValueError, RecursionError; may allocate
+  def __iter__() -> Iterator[str]: may raise RecursionError; may allocate; escapes self
+  def __next__() -> str: may raise StopIteration, IndexError, KeyError, ValueError, RecursionError; noalloc
+  def _snk_iterate() -> Iterator[str]: may raise RecursionError; may allocate; escapes self
+class Bag: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __iter__() -> Count: may raise RecursionError; may allocate
+class Broken: heap
+  def __iter__() -> Broken: noalloc; escapes self
+  def __next__() -> int: may raise ValueError, RecursionError; noalloc
+  def _snk_iterate() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
+def main() -> None: may raise StopIteration, RecursionError, KeyboardInterrupt, ValueError, IndexError, KeyError, TypeError; may allocate
+def Count__snk_iterate(self: Count) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
+def Doubled__snk_iterate(self: Doubled) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
+def Lines__snk_iterate(self: Lines) -> Iterator[str]: generator; may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; noalloc; escapes self
+def Broken__snk_iterate(self: Broken) -> Iterator[int]: generator; may raise ValueError, RecursionError, KeyboardInterrupt; noalloc; escapes self
+def $init() -> None: may raise StopIteration, RecursionError, KeyboardInterrupt, ValueError, IndexError, KeyError, TypeError; may allocate
+def $start() -> None: may raise StopIteration, RecursionError, KeyboardInterrupt, ValueError, IndexError, KeyError, TypeError; may allocate
+cpp-interface 2542c059bb1eb9e1ef93eb172b58ebcf

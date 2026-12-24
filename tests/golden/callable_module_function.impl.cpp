@@ -205,7 +205,7 @@ void snk_h_top()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::print(::snk::callable_module_function::h[1]("s"));
+    snakehead::print(::snk::callable_module_function::h.unchecked(1)("s"));
     snakehead::shadow::safe_point();
 }
 

@@ -621,21 +621,21 @@ void stores()
     std::int64_t snk_h_held_read107_7 = i;
     snakehead::Int snk_h_held_index107_7 = snk_h_held_read107_7;
     // L107: xs[i] += (i := 2)
-    snakehead::Int old_2 = snk_h_held_object107_4[snk_h_held_index107_7];
+    snakehead::Int old_2 = snk_h_held_object107_4.unchecked(snk_h_held_index107_7.value());
     i = 2;
-    snk_h_held_object107_4.set(snk_h_held_index107_7, old_2 + i);
+    snk_h_held_object107_4.set_unchecked(snk_h_held_index107_7.value(), old_2 + i);
     // L108: xs[i] = (i := 1)
     i = 1;
     snakehead::Int snk_h_held_value108_13 = i;
-    xs.set(i, snk_h_held_value108_13);
+    xs.set_unchecked(i, snk_h_held_value108_13);
     // L109: xs[i], xs[i - 1] = i, (i := 2)
     std::int64_t snk_h_held_read109_23 = i;
     i = 2;
     auto snk_held_3 = std::pair<snakehead::Int, snakehead::Int>{snk_h_held_read109_23, i};
     snakehead::shadow::root<14>(snk_roots_, snk_held_3);
     auto& [snk_h_unpacked109_4_0, snk_h_unpacked109_11_1] = snk_held_3;
-    xs.set(i, snk_h_unpacked109_4_0);
-    xs.set(i - 1, snk_h_unpacked109_11_1);
+    xs.set_unchecked(i, snk_h_unpacked109_4_0);
+    xs.set_unchecked(i - 1, snk_h_unpacked109_11_1);
     snakehead::print(xs, i);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_held_object111_4 = h->items;

@@ -287,7 +287,7 @@ void main()
                                    snakehead::make<Shape_of<Fragile*>>(snakehead::init(snakehead::make<Fragile>()))};
     snakehead::shadow::root<10>(snk_roots_, shapes);
     // L118: print(safe_area(shapes[1]), len(shapes))
-    double safe_area_3 = ::snk::protocols::safe_area<Shape*>(shapes[1]);
+    double safe_area_3 = ::snk::protocols::safe_area<Shape*>(shapes.unchecked(1));
     SNK_CHECK(118);
     snakehead::print(safe_area_3, snakehead::len(shapes));
     snakehead::shadow::unroot<10>(snk_roots_);

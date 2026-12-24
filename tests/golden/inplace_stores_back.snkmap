@@ -14,44 +14,44 @@ f 31 39 19 __init__
 63 10 return 1
 67 12 def __eq__(self, o: object) -> bool:
 76 13 if ACT:
-78 14 ACT.pop()()
-87 15 return isinstance(o, K) and self.x == o.x
-f 68 88 12 __eq__
-91 28 def swap() -> None:
-96 30 G = {K(9)}
-f 92 98 28 swap
-100 37 def field() -> None:
-105 38 h.s = {K(9)}
-107 39 h.d = {K(8): 8}
-f 101 109 37 field
-117 33 def main() -> None:
-125 35 h = H()
-129 37 def field() -> None:
-131 41 ACT.append(field)
-133 42 h.s |= {K(3)}
-140 43 print(len(h.s))
-142 44 ACT.append(field)
-144 45 h.s -= {K(3), K(1)}
-151 46 print(len(h.s))
-153 47 ACT.append(field)
-155 48 h.s &= {K(3), K(1)}
-162 49 print(len(h.s))
-164 50 h.s = {K(1), K(4)}
-166 51 ACT.append(field)
-168 52 h.s ^= {K(3), K(1)}
-175 53 print(len(h.s))
-177 54 ACT.append(field)
-180 55 h.d.update({K(3): 3})
-187 56 print(len(h.d))
-190 57 ACT.append(swap)
-192 58 G |= {K(3)}
-200 59 print(len(G))
-202 60 ACT.append(swap)
-204 61 G -= {K(3)}
-212 62 print(len(G))
-f 118 214 33 main
-217 24 ACT: list[Callable[[], None]] = []
-224 25 G = {K(1), K(2)}
-226 65 main()
-f 218 228 1 <module>
-231 24 ACT: list[Callable[[], None]] = []
+77 14 ACT.pop()()
+81 15 return isinstance(o, K) and self.x == o.x
+f 68 82 12 __eq__
+85 28 def swap() -> None:
+90 30 G = {K(9)}
+f 86 92 28 swap
+94 37 def field() -> None:
+99 38 h.s = {K(9)}
+101 39 h.d = {K(8): 8}
+f 95 103 37 field
+111 33 def main() -> None:
+119 35 h = H()
+123 37 def field() -> None:
+125 41 ACT.append(field)
+127 42 h.s |= {K(3)}
+134 43 print(len(h.s))
+136 44 ACT.append(field)
+138 45 h.s -= {K(3), K(1)}
+145 46 print(len(h.s))
+147 47 ACT.append(field)
+149 48 h.s &= {K(3), K(1)}
+156 49 print(len(h.s))
+158 50 h.s = {K(1), K(4)}
+160 51 ACT.append(field)
+162 52 h.s ^= {K(3), K(1)}
+169 53 print(len(h.s))
+171 54 ACT.append(field)
+174 55 h.d.update({K(3): 3})
+181 56 print(len(h.d))
+184 57 ACT.append(swap)
+186 58 G |= {K(3)}
+194 59 print(len(G))
+196 60 ACT.append(swap)
+198 61 G -= {K(3)}
+206 62 print(len(G))
+f 112 208 33 main
+211 24 ACT: list[Callable[[], None]] = []
+218 25 G = {K(1), K(2)}
+220 65 main()
+f 212 222 1 <module>
+225 24 ACT: list[Callable[[], None]] = []

@@ -48,7 +48,7 @@ snakehead::Int Ints::total()
         snk_h_attribute_value_0 = snakehead::get_field(this, &Ints::default_, &Ints::fields_set_, 0,
                                                        "default");
     } else {
-        snk_h_attribute_value_0 = ::snk::generic_base_operators::snk_h_class_Ints_default;
+        snk_h_attribute_value_0 = ::snk::generic_base_operators::snk_h_class_IntsZd_default;
     }
     snakehead::Int value_1;
     SNK_ROOTS(depth_.context(), decltype(this), std::variant<snakehead::Int, std::monostate>,
@@ -68,7 +68,7 @@ snakehead::Int Ints::total()
                                        snk_h_attribute_value_1 = snakehead::get_field(this, &Ints::default_, &Ints::fields_set_, 0, "default"));
         } else {
             snakehead::shadow::root<3>(snk_roots_,
-                                       snk_h_attribute_value_1 = ::snk::generic_base_operators::snk_h_class_Ints_default);
+                                       snk_h_attribute_value_1 = ::snk::generic_base_operators::snk_h_class_IntsZd_default);
         }
         SNK_REQUIRE(snakehead::holds_member<0>(snk_h_attribute_value_1, nullptr, "int", "int|NoneType"),
                     39);
@@ -122,9 +122,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "generic_base_operators.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::generic_base_operators::snk_h_class_Bag_made = 0;
-    ::snk::generic_base_operators::snk_h_class_Ints_default = snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int,
-                                                                                                                                     std::monostate>{std::in_place_index<1>});
+    ::snk::generic_base_operators::snk_h_class_BagZd_made = 0;
+    ::snk::generic_base_operators::snk_h_class_IntsZd_default = snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int,
+                                                                                                                                       std::monostate>{std::in_place_index<1>});
     ::snk::generic_base_operators::a = snakehead::stored_global<Ints*>(snakehead::init(snakehead::make<Ints>(),
                                                                                        snakehead::list<snakehead::Int>{1, 2}));
     // L44: a += Ints([5])
@@ -215,7 +215,7 @@ void snk_h_top()
             snakehead::line_arg(_getitem_1), snk_u, snk_h_comp_50_4,
             snakehead::line_arg(total_1),
             snakehead::line_arg(tmp_3),
-            tmp_4 != 0, ::snk::generic_base_operators::snk_h_class_Bag_made);
+            tmp_4 != 0, ::snk::generic_base_operators::snk_h_class_BagZd_made);
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_50_4);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();

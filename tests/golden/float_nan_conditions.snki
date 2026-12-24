@@ -1,0 +1,26 @@
+snakehead-interface 1
+module float_nan_conditions (float_nan_conditions.py)
+imports math
+def u0() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u1() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u2() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u3() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u4() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u5() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u6() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u7() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u8() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u9() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u10() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u11() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u12() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u13() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u14() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u15() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u16() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u17() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u18() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def u19() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface 7443dfbc949dd00f6257917df0db9c31

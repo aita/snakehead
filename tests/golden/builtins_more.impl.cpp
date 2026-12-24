@@ -1435,7 +1435,7 @@ void iterators()
         for (; snk_h_v_i_130_16_block_1-- != 0; snk_h_v_i_130_16 = snakehead::range_next(snk_h_v_i_130_16,
                                                                                          -1)) {
             snakehead::shadow::safe_point();
-            snk_h_comp_130_16.append(snakehead::Int(snk_h_v_i_130_16) * snakehead::Int(snk_h_v_i_130_16));
+            snk_h_comp_130_16.append(snakehead::small(snk_h_v_i_130_16 * snk_h_v_i_130_16));
         }
     }
     snakehead::shadow::safe_point();

@@ -75,12 +75,10 @@ void snk_h_top()
     std::int64_t fixed_floordiv_1{};
     SNK_REQUIRE(snakehead::fixed_floordiv<std::int64_t>(static_cast<std::int64_t>(5), static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()), fixed_floordiv_1),
                 17);
-    std::int64_t fixed_mod_1{};
-    SNK_REQUIRE(snakehead::fixed_mod<std::int64_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()), static_cast<std::int64_t>(3), fixed_mod_1),
-                17);
     snakehead::print(static_cast<std::int64_t>(fixed_rshift_1),
                      static_cast<std::int64_t>(fixed_rshift_2),
-                     static_cast<std::int64_t>(fixed_lshift_1), fixed_floordiv_1, fixed_mod_1);
+                     static_cast<std::int64_t>(fixed_lshift_1), fixed_floordiv_1,
+                     snakehead::fixed_mod<std::int64_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()), static_cast<std::int64_t>(3)));
     snakehead::shadow::safe_point();
     ::snk::fixed_of_big::z = static_cast<std::int64_t>(5);
     ::snk::fixed_of_big::z = snakehead::fixed_mul<std::int64_t>(::snk::fixed_of_big::z,
@@ -88,12 +86,12 @@ void snk_h_top()
     ::snk::fixed_of_big::xs = snakehead::stored_global<snakehead::list<std::int32_t>>(snakehead::list<std::int32_t>{static_cast<std::int32_t>(5),
                                                                                                                     static_cast<std::int32_t>(6)});
     std::int32_t r_1{};
-    SNK_REQUIRE(snakehead::fixed_lshift<std::int32_t>(::snk::fixed_of_big::xs[0], snakehead::Int(::snk::fixed_of_big::big(0)).clamped(), r_1),
+    SNK_REQUIRE(snakehead::fixed_lshift<std::int32_t>(::snk::fixed_of_big::xs.unchecked(0), snakehead::Int(::snk::fixed_of_big::big(0)).clamped(), r_1),
                 21);
     snakehead::shadow::safe_point();
-    ::snk::fixed_of_big::xs.set(0, r_1);
-    ::snk::fixed_of_big::xs.set(1,
-                                snakehead::fixed_add<std::int32_t>(::snk::fixed_of_big::xs[1], static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(1).low_bits())))));
+    ::snk::fixed_of_big::xs.set_unchecked(0, r_1);
+    ::snk::fixed_of_big::xs.set_unchecked(1,
+                                          snakehead::fixed_add<std::int32_t>(::snk::fixed_of_big::xs.unchecked(1), static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(1).low_bits())))));
     ::snk::fixed_of_big::y = static_cast<std::uint8_t>(5);
     std::uint8_t r_2{};
     SNK_REQUIRE(snakehead::fixed_rshift<std::uint8_t>(::snk::fixed_of_big::y, snakehead::Int(::snk::fixed_of_big::big(0)).clamped(), r_2),

@@ -1,0 +1,108 @@
+line 40, in past: t[i ^ j]: `i ^ j < len(t)` is not proven
+line 50, in short: t[i ^ j]: `i ^ j < len(t)` is not proven: it may be len(t)
+line 59, in negative: t[i ^ j]: neither `i ^ j >= 0` nor `i ^ j < len(t)` is proven
+3 of 13 list indexes keep their bounds check
+line 10, in crc: 0 <= (c ^ b) & 0xFF
+    h1: 256*(c ^ b // 256) <= c ^ b
+    h2: c ^ b + 1 <= 256*(c ^ b // 256)
+    s1 = h1 + h2
+line 10, in crc: (c ^ b) & 0xFF < len(table)
+    h1: 256 <= len(table)
+    h2: c ^ b <= 256*(c ^ b // 256) + 255
+    h3: len(table) + 256*(c ^ b // 256) <= c ^ b
+    s1 = h1 + h3; s2 = s1 + h2
+line 19, in pearson: 0 <= h ^ b
+    h1: 0 <= h ^ b
+    h2: h ^ b + 1 <= 0
+    s1 = h1 + h2
+line 19, in pearson: h ^ b < len(table)
+    h1: 256 <= len(table)
+    h2: h ^ b <= 255
+    h3: len(table) <= h ^ b
+    s1 = h3 + h2; s2 = h1 + s1
+line 26, in both: 0 <= a[0] | b[0]
+    h1: 0 <= a[0] | b[0]
+    h2: a[0] | b[0] + 1 <= 0
+    s1 = h1 + h2
+line 26, in both: a[0] | b[0] < len(table)
+    h1: 256 <= len(table)
+    h2: a[0] | b[0] <= 255
+    h3: len(table) <= a[0] | b[0]
+    s1 = h1 + h3; s2 = s1 + h2
+line 26, in both: 0 < len(a)
+    h1: 1 <= len(a)
+    h2: len(a) <= 0
+    s1 = h1 + h2
+line 26, in both: 0 < len(b)
+    h1: 1 <= len(b)
+    h2: len(b) <= 0
+    s1 = h1 + h2
+line 26, in both: 0 <= a[0] ^ 255
+    h1: 0 <= a[0] ^ 255
+    h2: a[0] ^ 255 + 1 <= 0
+    s1 = h1 + h2
+line 26, in both: a[0] ^ 255 < len(table)
+    h1: 256 <= len(table)
+    h2: a[0] ^ 255 <= 255
+    h3: len(table) <= a[0] ^ 255
+    s1 = h3 + h2; s2 = h1 + s1
+line 26, in both: 0 < len(a)
+    h1: 1 <= len(a)
+    h2: len(a) <= 0
+    s1 = h1 + h2
+line 32, in edge: 0 <= i ^ j
+    h1: 0 <= i ^ j
+    h2: i ^ j + 1 <= 0
+    s1 = h1 + h2
+line 32, in edge: i ^ j < len(t)
+    h1: i ^ j <= 7
+    h2: 8 <= i ^ j
+    s1 = h2 + h1
+line 32, in edge: 0 <= i | j
+    h1: 0 <= i | j
+    h2: i | j + 1 <= 0
+    s1 = h1 + h2
+line 32, in edge: i | j < len(t)
+    h1: i | j <= 7
+    h2: 8 <= i | j
+    s1 = h2 + h1
+line 66, in none: 0 <= i ^ j
+    h1: 0 <= i ^ j
+    h2: i ^ j + 1 <= 0
+    s1 = h1 + h2
+line 66, in none: i ^ j < len(t)
+    h1: i ^ j <= 0
+    h2: 1 <= i ^ j
+    s1 = h2 + h1
+line 66, in none: 0 <= i | j
+    h1: 0 <= i | j
+    h2: i | j + 1 <= 0
+    s1 = h1 + h2
+line 66, in none: i | j < len(t)
+    h1: i | j <= 0
+    h2: 1 <= i | j
+    s1 = h2 + h1
+line 73, in masked: 0 <= n
+    h1: 0 <= (i - 8*(i // 8)) | j & 8
+    h2: (i - 8*(i // 8)) | j & 8 + 1 <= 0
+    s1 = h1 + h2
+line 73, in masked: n < len(t)
+    h1: (i - 8*(i // 8)) | j & 8 <= 15
+    h2: 16 <= (i - 8*(i // 8)) | j & 8
+    s1 = h2 + h1
+line 73, in masked: 0 <= (i & 15) ^ 9
+    h1: 0 <= (i - 16*(i // 16)) ^ 9
+    h2: (i - 16*(i // 16)) ^ 9 + 1 <= 0
+    s1 = h1 + h2
+line 73, in masked: (i & 15) ^ 9 < len(t)
+    h1: (i - 16*(i // 16)) ^ 9 <= 15
+    h2: 16 <= (i - 16*(i // 16)) ^ 9
+    s1 = h2 + h1
+line 81, in grown: 0 <= h
+    h1: 0 <= h ^ (x - 64*(x // 64))
+    h2: h ^ (x - 64*(x // 64)) + 1 <= 0
+    s1 = h1 + h2
+line 81, in grown: h < len(t)
+    h1: h ^ (x - 64*(x // 64)) <= 63
+    h2: 64 <= h ^ (x - 64*(x // 64))
+    s1 = h2 + h1

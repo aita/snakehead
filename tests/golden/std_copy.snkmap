@@ -137,7 +137,7 @@ l 1328 1338
 1582 253 for key, value in state.items():
 1585 255 if slotstate is not None:
 1590 256 for key, value in slotstate.items():
-1615 257 setattr(y, key, value)
+1615 257 __put__(y, key, value)
 1623 256 for key, value in slotstate.items():
 1630 259 if listiter is not None:
 1638 260 if deep:
@@ -202,29 +202,29 @@ g 132
 161 49 a.next = b
 162 50 b.next = a
 173 51 s = copy.copy(a)
-182 52 s.tags.append("shared")
-183 53 s.name = "s"
-185 54 print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
-211 55 d = copy.deepcopy(a)
-220 56 d.tags.append("own")
-221 57 if d.next is not None:
-223 58 d.next.name = "b2"
-229 59 if d.next.next is not None:
-232 60 d.next.next.name = "the copy itself"
-243 61 print(a.tags, d.tags, b.name, d.name, d.color, d.at)
-246 62 leaf = copy.deepcopy(Leaf("leaf"))
-259 63 print(leaf.name, leaf.weight, leaf.tags, type(leaf).__name__)
-263 64 print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
-289 65 f = Frozen(1, ["x"])
-294 66 g = copy.deepcopy(f)
-303 67 g.names.append("y")
-305 68 print(f, g, f == copy.copy(f))
-319 69 numbers = [3, 1, 2]
-322 70 more = copy.copy(numbers)
-358 71 more.sort()
-361 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
-f 155 389 46 main
-392 4 import copy
-f 393 398 1 <module>
-415 46 def main() -> None:
-420 76 main()
+183 52 s.tags.append("shared")
+184 53 s.name = "s"
+186 54 print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
+212 55 d = copy.deepcopy(a)
+222 56 d.tags.append("own")
+223 57 if d.next is not None:
+225 58 d.next.name = "b2"
+231 59 if d.next.next is not None:
+234 60 d.next.next.name = "the copy itself"
+245 61 print(a.tags, d.tags, b.name, d.name, d.color, d.at)
+248 62 leaf = copy.deepcopy(Leaf("leaf"))
+262 63 print(leaf.name, leaf.weight, leaf.tags, type(leaf).__name__)
+266 64 print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
+294 65 f = Frozen(1, ["x"])
+299 66 g = copy.deepcopy(f)
+309 67 g.names.append("y")
+311 68 print(f, g, f == copy.copy(f))
+326 69 numbers = [3, 1, 2]
+329 70 more = copy.copy(numbers)
+365 71 more.sort()
+368 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
+f 155 396 46 main
+399 4 import copy
+f 400 405 1 <module>
+422 46 def main() -> None:
+427 76 main()

@@ -225,7 +225,7 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d, std::v
         snakehead::shadow::root<11>(snk_roots_, snk_h_part_union_54_30);
         snakehead::shadow::unroot<11>(snk_roots_);
         snakehead::shadow::safe_point();
-        std::variant<A*, Plain*> snk_h_part_union_54_47 = (*std::get_if<1>(&p))->kids[0];
+        std::variant<A*, Plain*> snk_h_part_union_54_47 = (*std::get_if<1>(&p))->kids.unchecked(0);
         snakehead::shadow::root<13>(snk_roots_, snk_h_part_union_54_47);
         snakehead::shadow::root<2>(snk_roots_, p);
         snakehead::shadow::safe_point();

@@ -556,7 +556,7 @@ void plain()
     snakehead::shadow::safe_point();
     snakehead::list<::snk::collections::deque<snakehead::Int>*> m{d};
     snakehead::shadow::root<27>(snk_roots_, m);
-    ::snk::collections::deque<snakehead::Int>* snk_h_aug_item139_4 = m[0];
+    ::snk::collections::deque<snakehead::Int>* snk_h_aug_item139_4 = m.unchecked(0);
     snakehead::shadow::root<28>(snk_roots_, snk_h_aug_item139_4);
     // L139: m[0] += deque([3])
     ::snk::collections::deque<snakehead::Int>* deque_1 = snakehead::init_rooted(snakehead::make<::snk::collections::deque<snakehead::Int>>(),
@@ -572,7 +572,7 @@ void plain()
     snakehead::shadow::root<28>(snk_roots_,
                                 snk_h_aug_item139_4 = snk_h_aug_item139_4->snk_u_ZuZuiadd_Zu(_iter_of_1));
     SNK_CHECK(139);
-    m.set(0, snk_h_aug_item139_4);
+    m.set_unchecked(0, snk_h_aug_item139_4);
     snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::dict<snakehead::str, ::snk::collections::deque<snakehead::Int>*> k = snakehead::dict<snakehead::str, ::snk::collections::deque<snakehead::Int>*>{{"x",
                                                                                                                                                                  d}};
@@ -586,7 +586,7 @@ void plain()
     k.set("x", snk_h_aug_item141_4);
     snakehead::shadow::unroot<31>(snk_roots_);
     // L142: print(d, m[0] is d, k["x"] is d)
-    bool snk_h_print_arg1_142_4 = snakehead::same_object(m[0], d);
+    bool snk_h_print_arg1_142_4 = snakehead::same_object(m.unchecked(0), d);
     snakehead::shadow::unroot<27>(snk_roots_);
     bool snk_h_print_arg2_142_4 = snakehead::same_object(k["x"], d);
     snakehead::shadow::unroot<30>(snk_roots_);

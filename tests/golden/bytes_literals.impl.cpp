@@ -215,7 +215,7 @@ void main()
             snakehead::shadow::unroot<6>(snk_roots_);
         }
     }
-    snakehead::print(kept, kept[0] == kept[3],
+    snakehead::print(kept, kept.unchecked(0) == kept.unchecked(3),
                      ::snk::bytes_literals::pick(0) == snakehead::bytes_literal<"zero">());
     snakehead::shadow::root<4>(snk_roots_, kept);
     snakehead::shadow::safe_point();

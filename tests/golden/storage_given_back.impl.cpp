@@ -185,7 +185,7 @@ void strs(snakehead::str z, snakehead::Int one, snakehead::Int zero)
     snakehead::shadow::root<26>(snk_roots_, tmp_1);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    snakehead::str y = tmp_1[0];
+    snakehead::str y = tmp_1.unchecked(0);
     snakehead::shadow::root<27>(snk_roots_, y);
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::root<3>(snk_roots_, s = snakehead::own::append(s, s_room, "m"));

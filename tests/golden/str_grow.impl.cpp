@@ -671,8 +671,8 @@ void wide()
                                    s = snakehead::own::append(s, s_room, snakehead::str("aé日😀")[snakehead::mod64(i, 4)]));
         snakehead::shadow::root<0>(snk_roots_, s);
         if (snakehead::mod64(i, 100) == 99) {
-            snakehead::print(snakehead::len(s), s[i], s[snakehead::floordiv64(i, 2)], s[-1],
-                             s[-snakehead::floordiv64(i, 3) - 1], s.slice(3, 9));
+            snakehead::print(snakehead::len(s), s[i], s.unchecked(snakehead::floordiv64(i, 2)),
+                             s[-1], s[-snakehead::floordiv64(i, 3) - 1], s.slice(3, 9));
         }
     }
     snakehead::str t = snakehead::own::share(s, s_room);
@@ -693,13 +693,13 @@ void wide()
         for (; i < i_end_1; i = snakehead::range_step(i, 7, i_end_1)) {
             snakehead::shadow::safe_point();
             // L180: total += ord(t[i]) + ord(t[n - 1 - i])
-            snakehead::Int tmp_1 = snakehead::ord(t[i]);
+            snakehead::Int tmp_1 = snakehead::ord(t.unchecked(i));
             SNK_CHECK(180);
-            snakehead::Int tmp_2 = snakehead::ord(t[n - 1 - i]);
+            snakehead::Int tmp_2 = snakehead::ord(t.unchecked(n - 1 - i));
             SNK_CHECK(180);
             snakehead::shadow::root<2>(snk_roots_, total += tmp_1.value() + tmp_2.value());
             // L181: assert t[i] == t[i : i + 1] == "aé日😀"[i % 4]
-            snakehead::str tmp_3 = t[i];
+            snakehead::str tmp_3 = t.unchecked(i);
             snakehead::shadow::root<3>(snk_roots_, tmp_3);
             snakehead::str tmp_4 = t.slice(i, i + 1);
             snakehead::shadow::root<4>(snk_roots_, tmp_4);
@@ -712,7 +712,8 @@ void wide()
             snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
-    snakehead::print(total, t[64], t[63], t[128], t[n - 1], t.slice(640, 643), t.slice(127, 129));
+    snakehead::print(total, t[64], t.unchecked(63), t[128], t.unchecked(n - 1), t.slice(640, 643),
+                     t.slice(127, 129));
     snakehead::shadow::root<2>(snk_roots_, total);
     snakehead::shadow::safe_point();
     // L183: print(t.find("😀", 500), t.rfind("日", 0, 400), t.count("é", 60, 200), t[600:20:-99])
@@ -739,7 +740,8 @@ void wide()
     snakehead::str u = t + t;
     snakehead::shadow::root<9>(snk_roots_, u);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(u), u[n], u[n - 1], u[n + 65], (t * 3)[2 * n + 1]);
+    snakehead::print(snakehead::len(u), u.unchecked(n), u.unchecked(n - 1), u.unchecked(n + 65),
+                     (t * 3)[2 * n + 1]);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str j = snakehead::str("・").join(snakehead::list<snakehead::str>{t, "x", t});

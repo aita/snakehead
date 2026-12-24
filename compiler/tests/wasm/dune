@@ -1,5 +1,6 @@
 ; dune test: a WebAssembly fault report rewritten with the source map (frames given by the
 ; test, so neither emsdk nor node is needed)
+
 (test
  (name symbolize_test)
  (libraries driver))

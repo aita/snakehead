@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// collections: deque, defaultdict, Counter and OrderedDict.
+// collections: deque, defaultdict, Counter, OrderedDict and ChainMap.
 //
 // `collections.abc` is the compiler's own (its names are types), not a submodule of this one.
 //
@@ -12,11 +12,14 @@
 // (deriving from dict, and overloads of methods, are not supported yet), so none is accepted where a
 // dict[K, V] is expected: write dict(d). What a dict has and the class does not define is called on
 // the dict it holds. Every type is typeshed's or narrower. Not yet: deque's < <= > >= (they need an
-// order of T), ChainMap, namedtuple (typing.NamedTuple is supported), UserDict, UserList, UserString,
+// order of T), namedtuple (typing.NamedTuple is supported), UserDict, UserList, UserString,
 // fromkeys(), a mapping and keywords in one call, and a class of the program's deriving from one of
 // these.
 //
-// OrderedDict (its linked list) and Counter, and the public docstrings, are adapted from CPython
+// A ChainMap is of dicts. get(k, d) is a V | None, pop() takes no default, update() takes one dict,
+// and the KeyError of del and pop() does not name the key (a K has no repr there).
+//
+// OrderedDict (its linked list), ChainMap and Counter, and the public docstrings, are adapted from CPython
 // 3.14's Lib/collections/__init__.py (the docstrings of what CPython writes in C from
 // Modules/_collectionsmodule.c and Objects/odictobject.c). Copyright (c) 2001 Python Software
 // Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's
@@ -37,7 +40,7 @@ import snakehead;
 
 export namespace snk::collections {
 
-// L352: class defaultdict[K, V]:
+// L356: class defaultdict[K, V]:
 // defaultdict(default_factory=None, /, [...]) --> dict with default factory
 //
 // The default factory is called without arguments to produce
@@ -54,70 +57,70 @@ struct defaultdict : snakehead::Object {
     bool _in_repr{};
     snakehead::dict<K, V> _d{};
 
-    // L367: def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None, _shown: str = "<function>") -> None:
+    // L371: def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None, _shown: str = "<function>") -> None:
     void init_(snakehead::fn<V()> default_factory = nullptr, snakehead::Iterator<std::pair<K,
                V>>* iterable = nullptr, std::variant<snakehead::dict<K, V>,
                std::monostate> _mapping = std::variant<snakehead::dict<K, V>,
                std::monostate>{std::in_place_index<1>}, snakehead::str _shown = "<function>");
 
-    // L379: def _dict(self) -> dict[K, V]:
+    // L383: def _dict(self) -> dict[K, V]:
     snakehead::dict<K, V> _dict();
 
-    // L382: def _as_dict(self) -> dict[K, V]:
+    // L386: def _as_dict(self) -> dict[K, V]:
     snakehead::dict<K, V> _as_dict();
 
-    // L385: def __len__(self) -> int:
+    // L389: def __len__(self) -> int:
     snakehead::Int snk_u_ZuZulen_Zu();
 
-    // L388: def __iter__(self) -> Iterator[K]:
+    // L392: def __iter__(self) -> Iterator[K]:
     snakehead::Iterator<K>* snk_u_ZuZuiter_Zu();
 
-    // L391: def __reversed__(self) -> Iterator[K]:
+    // L395: def __reversed__(self) -> Iterator[K]:
     snakehead::Iterator<K>* snk_u_ZuZureversed_Zu();
 
-    // L394: def __contains__(self, key: K, /) -> bool:
+    // L398: def __contains__(self, key: K, /) -> bool:
     bool snk_u_ZuZucontains_Zu(K key);
 
-    // L397: def __getitem__(self, key: K, /) -> V:
+    // L401: def __getitem__(self, key: K, /) -> V:
     V snk_u_ZuZugetitem_Zu(K key);
 
-    // L405: def __setitem__(self, key: K, value: V, /) -> None:
+    // L409: def __setitem__(self, key: K, value: V, /) -> None:
     void snk_u_ZuZusetitem_Zu(K key, V value);
 
-    // L408: def __delitem__(self, key: K, /) -> None:
+    // L412: def __delitem__(self, key: K, /) -> None:
     void snk_u_ZuZudelitem_Zu(K key);
 
-    // L411: def __repr__(self) -> str:
+    // L415: def __repr__(self) -> str:
     snakehead::str repr_();
 
-    // L421: def popitem(self) -> tuple[K, V]:
+    // L425: def popitem(self) -> tuple[K, V]:
     // Remove and return a (key, value) pair as a 2-tuple.
     //
     // Pairs are returned in LIFO (last-in, first-out) order.
     // Raises KeyError if the dict is empty.
     std::pair<K, V> popitem();
 
-    // L429: def copy(self) -> "defaultdict[K, V]":
+    // L433: def copy(self) -> "defaultdict[K, V]":
     // D.copy() -> a shallow copy of D.
     defaultdict<K, V>* copy();
 
-    // L433: def __copy__(self) -> "defaultdict[K, V]":
+    // L437: def __copy__(self) -> "defaultdict[K, V]":
     // D.copy() -> a shallow copy of D.
     defaultdict<K, V>* snk_u_ZuZucopy_Zu();
 
-    // L437: def __eq__(self, other: object) -> bool:
+    // L441: def __eq__(self, other: object) -> bool:
     bool eq_(defaultdict<K, V>* other);
 
-    // L442: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+    // L446: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
     defaultdict<K, V>* snk_u_ZuZuor_Zu(snakehead::dict<K, V> value);
 
-    // L447: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+    // L451: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
     defaultdict<K, V>* snk_u_ZuZuior_Zu(snakehead::dict<K, V> value);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L367: def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None, _shown: str = "<function>") -> None:
+// L371: def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None, _shown: str = "<function>") -> None:
 template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> default_factory,
                                                           snakehead::Iterator<std::pair<K,
                                                           V>>* iterable,
@@ -136,23 +139,23 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
     snakehead::shadow::root<2>(snk_roots_, _mapping);
     _d = snakehead::stored<snakehead::dict<K, V>>(this, snakehead::dict<K, V>());
     if (iterable != nullptr) {
-        std::pair<K, V> snk_h_item374_16;
-        snakehead::shadow::root<3>(snk_roots_, snk_h_item374_16);
-        // L374: for k, v in iterable:
+        std::pair<K, V> snk_h_item378_16;
+        snakehead::shadow::root<3>(snk_roots_, snk_h_item378_16);
+        // L378: for k, v in iterable:
         //           self._d[k] = v
         snakehead::Iterator<std::pair<K, V>>* generator_1 = iterable;
         snakehead::shadow::root<4>(snk_roots_, generator_1);
-        while (generator_1->next(snk_h_item374_16)) {
-            snakehead::shadow::root<3>(snk_roots_, snk_h_item374_16);
-            auto snk_held_1 = snk_h_item374_16;
+        while (generator_1->next(snk_h_item378_16)) {
+            snakehead::shadow::root<3>(snk_roots_, snk_h_item378_16);
+            auto snk_held_1 = snk_h_item378_16;
             snakehead::shadow::root<5>(snk_roots_, snk_held_1);
             auto& [k, v] = snk_held_1;
             _d.set(k, v);
         }
-        snakehead::shadow::root<3>(snk_roots_, snk_h_item374_16);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_item378_16);
         snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::unroot<3>(snk_roots_);
-        SNK_CHECK(374);
+        SNK_CHECK(378);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     if (_mapping.index() != 1) {
@@ -161,43 +164,43 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
     }
 }
 
-// L379: def _dict(self) -> dict[K, V]:
+// L383: def _dict(self) -> dict[K, V]:
 template <class K, class V> snakehead::dict<K, V> defaultdict<K, V>::_dict()
 {
     return _d;
 }
 
-// L382: def _as_dict(self) -> dict[K, V]:
+// L386: def _as_dict(self) -> dict[K, V]:
 template <class K, class V> snakehead::dict<K, V> defaultdict<K, V>::_as_dict()
 {
     return _d;
 }
 
-// L385: def __len__(self) -> int:
+// L389: def __len__(self) -> int:
 template <class K, class V> snakehead::Int defaultdict<K, V>::snk_u_ZuZulen_Zu()
 {
     return snakehead::len(_d);
 }
 
-// L388: def __iter__(self) -> Iterator[K]:
+// L392: def __iter__(self) -> Iterator[K]:
 template <class K, class V> snakehead::Iterator<K>* defaultdict<K, V>::snk_u_ZuZuiter_Zu()
 {
     return snakehead::iter_view(_d.keys_view());
 }
 
-// L391: def __reversed__(self) -> Iterator[K]:
+// L395: def __reversed__(self) -> Iterator[K]:
 template <class K, class V> snakehead::Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Zu()
 {
     return snakehead::reversed_view(_d.keys_view());
 }
 
-// L394: def __contains__(self, key: K, /) -> bool:
+// L398: def __contains__(self, key: K, /) -> bool:
 template <class K, class V> bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
     return _d.contains(key);
 }
 
-// L397: def __getitem__(self, key: K, /) -> V:
+// L401: def __getitem__(self, key: K, /) -> V:
 template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
     snakehead::fn<V()> factory = default_factory;
@@ -215,21 +218,21 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
     return value;
 }
 
-// L405: def __setitem__(self, key: K, value: V, /) -> None:
+// L409: def __setitem__(self, key: K, value: V, /) -> None:
 template <class K, class V> void defaultdict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
 {
     _d.set(key, value);
 }
 
-// L408: def __delitem__(self, key: K, /) -> None:
+// L412: def __delitem__(self, key: K, /) -> None:
 template <class K, class V> void defaultdict<K, V>::snk_u_ZuZudelitem_Zu(K key)
 {
     SNK_LIB_FRAME(void);
     _d.erase(key);
-    SNK_CHECK(409);
+    SNK_CHECK(413);
 }
 
-// L411: def __repr__(self) -> str:
+// L415: def __repr__(self) -> str:
 template <class K, class V> snakehead::str defaultdict<K, V>::repr_()
 {
     snakehead::Unrooted unrooted_;
@@ -257,7 +260,7 @@ template <class K, class V> snakehead::str defaultdict<K, V>::repr_()
     return result;
 }
 
-// L421: def popitem(self) -> tuple[K, V]:
+// L425: def popitem(self) -> tuple[K, V]:
 // Remove and return a (key, value) pair as a 2-tuple.
 //
 // Pairs are returned in LIFO (last-in, first-out) order.
@@ -265,45 +268,45 @@ template <class K, class V> snakehead::str defaultdict<K, V>::repr_()
 template <class K, class V> std::pair<K, V> defaultdict<K, V>::popitem()
 {
     SNK_LIB_FRAME(std::pair<K, V>);
-    // L427: return self._d.popitem()
+    // L431: return self._d.popitem()
     std::pair<K, V> tmp_1 = _d.popitem();
-    SNK_CHECK(427);
+    SNK_CHECK(431);
     return tmp_1;
 }
 
-// L429: def copy(self) -> "defaultdict[K, V]":
+// L433: def copy(self) -> "defaultdict[K, V]":
 // D.copy() -> a shallow copy of D.
 template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::copy()
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);
-    // L431: return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
+    // L435: return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
     defaultdict<K, V>* defaultdict_1 = snakehead::init_rooted(snakehead::make<defaultdict<K, V>>(),
                                                               default_factory, nullptr,
                                                               std::variant<snakehead::dict<K, V>,
                                                               std::monostate>{std::in_place_index<0>, _d},
                                                               _shown);
-    SNK_CHECK(431);
+    SNK_CHECK(435);
     return defaultdict_1;
 }
 
-// L433: def __copy__(self) -> "defaultdict[K, V]":
+// L437: def __copy__(self) -> "defaultdict[K, V]":
 // D.copy() -> a shallow copy of D.
 template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy_Zu()
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);
-    // L435: return self.copy()
+    // L439: return self.copy()
     defaultdict<K, V>* copy_1 = copy();
-    SNK_CHECK(435);
+    SNK_CHECK(439);
     return copy_1;
 }
 
-// L437: def __eq__(self, other: object) -> bool:
+// L441: def __eq__(self, other: object) -> bool:
 template <class K, class V> bool defaultdict<K, V>::eq_(defaultdict<K, V>* other)
 {
     return snakehead::py_eq(_d, other->_d);
 }
 
-// L442: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+// L446: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
 template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Zu(snakehead::dict<K,
                                                                                   V> value)
 {
@@ -312,13 +315,13 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Z
     snakehead::shadow::root<0>(snk_roots_, value);
     defaultdict<K, V>* d = copy();
     snakehead::shadow::root<1>(snk_roots_, d);
-    SNK_CHECK(443);
+    SNK_CHECK(447);
     d->_d.update(value);
     snakehead::shadow::root<0>(snk_roots_, value);
     return d;
 }
 
-// L447: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+// L451: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
 template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuior_Zu(snakehead::dict<K,
                                                                                    V> value)
 {

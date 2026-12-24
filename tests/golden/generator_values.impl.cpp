@@ -209,14 +209,7 @@ bool averager::snk_h_step(double& out)
             }
             total += x;
             n += 1;
-            // L31: avg = total / n
-            div_1 = double{};
-            if (!snakehead::div(total, snakehead::to_float(n), div_1)) {
-                snakehead::tb_here(&fn_, 31);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            avg = div_1;
+            avg = total / snakehead::to_float(n);
         }
         // L32: return n
         returned = n;
@@ -258,7 +251,6 @@ void averager::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->avg);
     snakehead::trace(t, this->x);
-    snakehead::trace(t, this->div_1);
 }
 
 const snakehead::GcType averager::gc_type{sizeof(averager), &snakehead::trace_object<averager>,

@@ -43,7 +43,8 @@ line 51, in dropped: local c: none; `c = b * 2` on line 51 has none: `b` has no 
 line 51, in dropped: b * 2: none; `b` has no range
 line 53, in dropped: local lo: [0, 0]; 64 bits
 line 54, in dropped: len(xs): [0, 2**48]; 64 bits
-line 56, in dropped: a * 2: none; `a` is a parameter of plain int
+line 56, in dropped: a * 2: [20, 2**49 - 2]; 64 bits
+line 56, in dropped: a: [10, 2**48 - 1]; tagged (by a fact)
 line 61, in selected: local x: [0, 9]; tagged
 line 61, in selected: n if 0 <= n < 10 else 0: [0, 9]; tagged
 line 61, in selected: n: [0, 9]; tagged (by a fact)

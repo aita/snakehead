@@ -215,7 +215,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, snk_h_aug_item62_4);
     snakehead::shadow::root<8>(snk_roots_,
                                snk_h_aug_item62_4 = snk_h_aug_item62_4.snk_u_ZuZumatmul_Zu(h->m));
-    snk_h_object62_4.set(1, snk_h_aug_item62_4);
+    snk_h_object62_4.set_unchecked(1, snk_h_aug_item62_4);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::print(h->m, h->ms, h->m.snk_u_ZuZumatmul_Zu(M{2.0}).x);
     snakehead::shadow::unroot<6>(snk_roots_);

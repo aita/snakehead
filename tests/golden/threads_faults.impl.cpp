@@ -25,11 +25,8 @@ void refuse(snakehead::Int k)
     static constexpr snakehead::Function fn_{"refuse", "threads_faults.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L10: big = 1 << (70 + k % 2)
-    snakehead::Int lshift_1{};
-    SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::small(70 + static_cast<std::int64_t>(k.low_bits() & 1ULL)), lshift_1),
-                10);
-    snakehead::Int big = lshift_1;
+    snakehead::Int big = snakehead::lshift(snakehead::Int(1),
+                                           snakehead::small(70 + static_cast<std::int64_t>(k.low_bits() & 1ULL)));
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, big);

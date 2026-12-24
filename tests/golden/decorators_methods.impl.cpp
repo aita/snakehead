@@ -193,7 +193,7 @@ snakehead::Int C::m(snakehead::Int x)
     // L23: for _ in range(n):
     //          t += f(c, x)
     snakehead::Int _from_1 = snakehead::Int(0);
-    snakehead::Int _to_1 = ::snk::decorators_methods::_decorated_C_m_n;
+    snakehead::Int _to_1 = ::snk::decorators_methods::snk_u_Zudecorated_CZd_mZd_n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
@@ -247,7 +247,7 @@ snakehead::Int C::_decorated_decorators_methods_1_C_both(snakehead::Int x)
 }
 
 // L58: times(2) def both(self, x: int) -> int:
-snakehead::Int C::_decorated_decorators_methods_1_C_both_2(snakehead::Int x)
+snakehead::Int C::snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"inner", "decorators_methods.py", 58};
     SNK_FRAME(snakehead::Int);
@@ -256,7 +256,7 @@ snakehead::Int C::_decorated_decorators_methods_1_C_both_2(snakehead::Int x)
     // L23: for _ in range(n):
     //          t += f(c, x)
     snakehead::Int _from_1 = snakehead::Int(0);
-    snakehead::Int _to_1 = ::snk::decorators_methods::_decorated_C_both_n;
+    snakehead::Int _to_1 = ::snk::decorators_methods::snk_u_Zudecorated_CZd_bothZd_n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
@@ -309,7 +309,7 @@ snakehead::Int C::both(snakehead::Int x)
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::print("call", "inner");
     snakehead::shadow::safe_point();
-    snakehead::Int r = _decorated_decorators_methods_1_C_both_2(x);
+    snakehead::Int r = snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(x);
     snakehead::shadow::root<1>(snk_roots_, r);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(12);
@@ -333,15 +333,15 @@ snakehead::str C::name()
     static constexpr snakehead::Function fn_{"inner", "decorators_methods.py", 63};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    std::variant<snakehead::str, std::monostate> _decorated_C_name_n_2 = ::snk::decorators_methods::_decorated_C_name_n;
+    std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_CZd_nameZd_nZd_2 = ::snk::decorators_methods::snk_u_Zudecorated_CZd_nameZd_n;
     SNK_ROOTS(depth_.context(), std::variant<snakehead::str, std::monostate>, snakehead::str,
               snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, _decorated_C_name_n_2);
-    if (_decorated_C_name_n_2.index() != 1) {
+    snakehead::shadow::root<0>(snk_roots_, snk_u_Zudecorated_CZd_nameZd_nZd_2);
+    if (snk_u_Zudecorated_CZd_nameZd_nZd_2.index() != 1) {
         // L36: return n.upper() + f(self)
-        snakehead::str tmp_1 = (*std::get_if<0>(&_decorated_C_name_n_2)).upper();
+        snakehead::str tmp_1 = (*std::get_if<0>(&snk_u_Zudecorated_CZd_nameZd_nZd_2)).upper();
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, _decorated_C_name_n_2);
+        snakehead::shadow::root<0>(snk_roots_, snk_u_Zudecorated_CZd_nameZd_nZd_2);
         snakehead::shadow::safe_point();
         snakehead::str _decorated_decorators_methods_1_C_name_1 = _decorated_decorators_methods_1_C_name();
         snakehead::shadow::root<2>(snk_roots_, _decorated_decorators_methods_1_C_name_1);
@@ -374,7 +374,7 @@ snakehead::Int C::more(snakehead::Int x)
     // L23: for _ in range(n):
     //          t += f(c, x)
     snakehead::Int _from_1 = snakehead::Int(0);
-    snakehead::Int _to_1 = ::snk::decorators_methods::_decorated_C_more_n;
+    snakehead::Int _to_1 = ::snk::decorators_methods::snk_u_Zudecorated_CZd_moreZd_n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
@@ -429,11 +429,11 @@ snakehead::str C::plain()
     static constexpr snakehead::Function fn_{"inner", "decorators_methods.py", 71};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    std::variant<snakehead::str, std::monostate> _decorated_C_plain_n_2 = ::snk::decorators_methods::_decorated_C_plain_n;
+    std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_CZd_plainZd_nZd_2 = ::snk::decorators_methods::snk_u_Zudecorated_CZd_plainZd_n;
     SNK_ROOTS(depth_.context(), std::variant<snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, _decorated_C_plain_n_2);
-    if (_decorated_C_plain_n_2.index() != 1) {
-        return (*std::get_if<0>(&_decorated_C_plain_n_2)).upper() +
+    snakehead::shadow::root<0>(snk_roots_, snk_u_Zudecorated_CZd_plainZd_nZd_2);
+    if (snk_u_Zudecorated_CZd_plainZd_nZd_2.index() != 1) {
+        return (*std::get_if<0>(&snk_u_Zudecorated_CZd_plainZd_nZd_2)).upper() +
                _decorated_decorators_methods_1_C_plain();
     }
     return _decorated_decorators_methods_1_C_plain();
@@ -840,13 +840,13 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decorators_methods.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::decorators_methods::_decorated_C_m_n = 3;
-    ::snk::decorators_methods::_decorated_C_both_n = 2;
-    ::snk::decorators_methods::_decorated_C_name_n = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
-                                                                                                                            std::monostate>{std::in_place_index<0>, "ab"});
-    ::snk::decorators_methods::_decorated_C_more_n = 1;
-    ::snk::decorators_methods::_decorated_C_plain_n = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
-                                                                                                                             std::monostate>{std::in_place_index<1>});
+    ::snk::decorators_methods::snk_u_Zudecorated_CZd_mZd_n = 3;
+    ::snk::decorators_methods::snk_u_Zudecorated_CZd_bothZd_n = 2;
+    ::snk::decorators_methods::snk_u_Zudecorated_CZd_nameZd_n = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
+                                                                                                                                       std::monostate>{std::in_place_index<0>, "ab"});
+    ::snk::decorators_methods::snk_u_Zudecorated_CZd_moreZd_n = 1;
+    ::snk::decorators_methods::snk_u_Zudecorated_CZd_plainZd_n = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
+                                                                                                                                        std::monostate>{std::in_place_index<1>});
     ::snk::decorators_methods::main();
     SNK_CHECK(121);
     snakehead::shadow::safe_point();

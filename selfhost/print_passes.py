@@ -22,9 +22,10 @@ import suspend
 import threads
 import walrus
 from ast_text import read_module, write_module
+from ast_walk import blocks, contains_yield, yield_in_cleanup
 from hostio import read_text, write_text
 from image import NotPorted
-from pyast import SourceError, Stmt
+from pyast import ClassDef, FunctionDef, SourceError, Stmt
 
 PASSES = ["cpython_warnings", "walrus", "suspend", "ctxmgr", "threads", "decorate", "mangle", "dynamic"]
 
@@ -60,6 +61,21 @@ def show_facts(facts: ctxmgr.Facts) -> list[str]:
     return sorted(out)
 
 
+def yields(body: list[Stmt], out: list[str]) -> None:
+    """What each function's body yields: anything, and in what dropping the generator leaves to run."""
+    for s in body:
+        match s.s:
+            case FunctionDef() as f:
+                says = f"{str(contains_yield(f.body)).lower()} {str(yield_in_cleanup(f.body)).lower()}"
+                out.append(f"yields {f.name} {s.loc.line} {says}\n")
+                yields(f.body, out)
+            case ClassDef() as c:
+                yields(c.body, out)
+            case _:
+                for b in blocks(s):
+                    yields(b, out)
+
+
 def main() -> None:
     # (the passes walk trees: as deep as the native stack holds)
     sys.setrecursionlimit(100_000)
@@ -90,6 +106,8 @@ def main() -> None:
             except NotPorted as e:
                 out.append(f"== {name} not ported: {e.what}\n")
                 break
+        else:
+            yields(body, out)
         write_text(to, "".join(out))
         programs += 1
     print(f"{programs} programs; " + ", ".join(f"{name} {s:.3f} s" for name, s in seconds.items()))

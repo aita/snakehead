@@ -30,4 +30,4 @@ class Square(Shape): heap
   def $new_1_Shape_0() -> Shape: may allocate
 def $init() -> None: may raise RecursionError, TypeError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, TypeError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface 05e70f36df45540766cb0a6e4021c548
+cpp-interface f6676443df94efbcfd07837ce598ceee

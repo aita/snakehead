@@ -1,0 +1,72 @@
+snakehead-sourcemap 1
+file any_bytes.cppm any_bytes.py
+19 61 class Shape:
+27 65 class Sq(Shape):
+file any_bytes.impl.cpp any_bytes.py
+28 66 def __repr__(self) -> str:
+30 67 return "Sq"
+47 8 def row(n: int) -> tuple[Any, ...]:
+54 9 return (n, "s", b"\x00\xff", None, 1.5)
+f 48 58 8 row
+61 12 def execute(sql: str, params: list[Any]) -> list[tuple[Any, ...]]:
+67 13 out: list[tuple[Any, ...]] = []
+73 14 for p in params:
+77 15 if isinstance(p, bytes):
+80 16 out.append((len(p), p))
+89 17 elif isinstance(p, bytearray):
+92 18 p[0] = 65
+97 19 out.append((bytes(p),))
+106 20 elif isinstance(p, (int, str)):
+108 21 out.append((p,))
+112 23 out.append(row(2))
+119 24 return out
+f 63 120 12 execute
+123 27 def main() -> None:
+136 28 r = row(1)
+140 29 b = narrow(bytes, r[2])
+144 30 print(b, len(b), b + b"z")
+147 31 ba = bytearray(b"xyz")
+150 32 rows = execute("q", [b"abc", ba, 7, None])
+156 33 print(ba, len(rows))
+160 34 print(narrow(bytes, rows[0][1]), narrow(bytes, rows[1][0]), narrow(bytes, rows[3][2]).hex())
+176 35 v: Any = b"q"
+180 36 print(isinstance(v, bytes), isinstance(v, (str, bytearray)), isinstance(v, bytes) and v == b"q")
+201 37 d: dict[str, Any] = {"k": b"v", "a": ba}
+206 38 w = d["a"]
+208 39 if isinstance(w, bytearray):
+210 40 w += b"!"
+226 41 print(ba, isinstance(d["k"], bytes))
+229 42 try:
+232 43 narrow(bytes, r[1])
+l 230 235
+237 45 print(e)
+l 236 239
+240 42 try:
+243 46 u: bytes | None = narrow(bytes, d["k"]) if "k" in d else None
+260 47 x: Any = u
+274 48 print(x is None, [y is None for y in r], len(row(3)))
+292 49 print(narrow(bytes, b"plain"), 0 if u is None else len(u))
+297 50 m: bytes | int = b"m"
+301 51 if len(rows) > 9:
+302 52 m = 3
+305 53 rows.append((1, None))
+308 54 print(rows[-1][1] is None)
+311 55 print(m == b"m")
+f 124 316 27 main
+319 70 def more(n: int) -> None:
+324 71 a: tuple[int | None, ...] = (1, None, n)
+330 72 b: tuple[int | str, ...] = ("x", n)
+334 73 c: tuple[Shape, ...] = (Sq(), Shape())
+345 74 d: list[tuple[Any, ...]] = [(None,), (), (None, b"z")] if n < 0 else [(None,), (n, None)]
+353 75 print(a, b, len(c), [len(x) for x in d], a[2] == 5)
+374 76 for x in a:
+378 77 print(x is None)
+f 320 380 70 more
+383 83 def f(b: bytes) -> None:
+388 84 print(narrow(bytes, b))
+f 384 390 83 f
+393 58 main()
+401 80 more(5)
+403 87 f(b"2")
+f 394 406 1 <module>
+409 58 main()

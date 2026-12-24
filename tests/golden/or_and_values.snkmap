@@ -63,10 +63,10 @@ f 149 157 60 sized
 370 87 print(t)
 372 88 if not (xs or d) or (k.n and xs):
 373 89 print("cond")
-380 90 while (xs and xs.pop()):
-391 91 print("popped", xs)
-f 161 394 64 main
-397 19 calls: list[str] = []
-404 94 main()
-f 398 406 1 <module>
-409 19 calls: list[str] = []
+378 90 while (xs and xs.pop()):
+381 91 print("popped", xs)
+f 161 386 64 main
+389 19 calls: list[str] = []
+396 94 main()
+f 390 398 1 <module>
+401 19 calls: list[str] = []

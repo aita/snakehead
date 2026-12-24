@@ -1,0 +1,8 @@
+P.__init__: noraise; noalloc
+walk: noraise; may allocate: line 98 is a generator, whose call allocates its frame
+texts: noraise; may allocate: line 103 is a generator, whose call allocates its frame
+objs: noraise; may allocate: line 112 allocates a P object (it escapes: stored in a literal at line 112)
+wide: noraise; may allocate: line 117 is a generator, whose call allocates its frame
+many: noraise; noalloc
+$init: may raise KeyError, ValueError; may allocate: line 134 allocates a str
+$start: may raise KeyError, ValueError; may allocate: line 130 calls $init, which allocates a str (line 134)

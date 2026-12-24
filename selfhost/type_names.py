@@ -68,16 +68,16 @@ def ty_name(p: Program, t: Ty) -> str:
             return f"set[{ty_name(p, e)}]"
         case TFrozenSet(e):
             return f"frozenset[{ty_name(p, e)}]"
-        case TOptional(e):
-            return f"{ty_name(p, e)} | None"
+        case TOptional(e, maybe):
+            return f"{ty_name(p, e)} | {'Any' if maybe else 'None'}"
         case TIter(e):
             return f"Iterator[{ty_name(p, e)}]"
         case TTupleOf(e):
             return f"tuple[{ty_name(p, e)}, ...]"
         case TTuple(ts):
             return f"tuple[{ty_names(p, ts)}]"
-        case TUnion(ts):
-            return " | ".join([ty_name(p, u) for u in ts])
+        case TUnion(ts, maybe):
+            return f"{ty_name(p, ts[0])} | Any" if maybe else " | ".join([ty_name(p, u) for u in ts])
         case TDict(key, value):
             return f"dict[{ty_name(p, key)}, {ty_name(p, value)}]"
         case TDictView(view, key, value):

@@ -10,6 +10,7 @@ module;
 module dynamic_sort_changed;
 
 import snakehead;
+import _dyn_builtins;
 
 namespace snk::dynamic_sort_changed {
 
@@ -123,24 +124,6 @@ snakehead::Any bad(snakehead::Any x)
     return x;
 }
 
-snakehead::Any lambda_closure_2::operator()(snakehead::Any _value)
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_sort_changed.py", 38};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
-    // L38: ord, reverse=True))
-    SNK_ROOTS(depth_.context(), decltype(_value), snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, _value);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "ord", {_value});
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
-    return tmp_1;
-}
-
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
-
 // L24: def main():
 void main()
 {
@@ -243,9 +226,9 @@ void main()
     snakehead::Any snk_u = snakehead::box(snakehead::str("bca"));
     snakehead::shadow::root<10>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Any snk_u_1 = snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_2{}),
-                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"_value", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info; }(),
-                                                      [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
+    snakehead::Any snk_u_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::_dyn_builtins::ord_>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::_dyn_builtins::ord_,
+                                                                                                                                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"c", 1, false}}; static constexpr snakehead::dyn::FuncInfo info{"<built-in>ord", ps, 1}; return &info; }(),
+                                                                                                                                                                      [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
     snakehead::shadow::root<11>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(49), "sorted/key,reverse",
@@ -294,12 +277,12 @@ void snk_h_init()
     }
 }
 
-// L41: main()
+// L0: def grow(xs):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::dynamic_sort_changed::snk_h_init();
-    SNK_CHECK(41);
+    SNK_CHECK(0);
 }
 
 }  // namespace snk::dynamic_sort_changed

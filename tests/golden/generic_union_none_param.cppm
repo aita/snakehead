@@ -73,11 +73,10 @@ template <class T> T opt(std::variant<T, std::monostate> x, T d)
 // L14: def lst[T](xs: list[T] | None, d: T) -> T:
 template <class T> T lst(std::variant<snakehead::list<T>, std::monostate> xs, T d)
 {
-    static constexpr snakehead::Function fn_{"lst", "generic_union_none_param.py", 14};
     if (xs.index() == 1 || snakehead::len(*std::get_if<0>(&xs)) == 0) {
         return d;
     }
-    return (*std::get_if<0>(&xs))[0];
+    return (*std::get_if<0>(&xs)).unchecked(0);
 }
 
 // L20: def maybe(n: int) -> int | None:

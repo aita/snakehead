@@ -4,8 +4,8 @@ range_walk.py,
 format_parse.py, jobs_check.py, type_ops.py), in the form of
 compiler/tests/checker_parts/parts.ml, to compare with the OCaml's (tests/checker_parts_test.py).
 
-    print_checker_parts.py [--no-bigint] QUESTIONS OUTPUT
-    print_checker_parts.py [--no-bigint] --hir LIST          lines of `JSON OUTPUT`"""
+    print_checker_parts.py [--int big|64|32] QUESTIONS OUTPUT
+    print_checker_parts.py [--int big|64|32] --hir LIST          lines of `JSON OUTPUT`"""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ from pyast import Loc, SourceError
 from range_walk import Analysis, Info
 from ranges import NEG_INF, POS_INF, Bound, Range, Ranges, fin, show_bound
 from type_names import ty_name
-from type_ops import OneOf, Ordered, Types, Unifier, Upper, is_plain
+from type_ops import OneOf, Ordered, Types, Unifier, Upper, is_plain, maybe_item
 
 
 def number(n: int | None) -> str:
@@ -317,6 +317,9 @@ class TypeAnswers:
 
     def spelled(self, t: Ty) -> str:
         """A type with each class's module, and its Self told from it."""
+        item = maybe_item(t)
+        if item is not None:
+            return f"maybe[{self.spelled(item)}]"
         match t:
             case TClass(i):
                 c = self.p.classes[i]
@@ -455,7 +458,7 @@ class TypeAnswers:
     def one(self, k: int, s: str, t: Ty) -> None:
         q = self.types
         first = [q.is_reference(t), q.compared_by_eq(t), q.own_eq(t), q.hashable(t), q.ordered(t), q.mentions_any(t)]
-        second = [q.mentions_self(t), q.has_type_var(t), q.any_reads_as(t), q.dyn_boxed(t), q.dyn_tuple_item(t)]
+        second = [q.mentions_self(t), q.has_type_var(t), q.any_reads_as(t), q.unboxable(t) == "", q.dyn_tuple_item(t)]
         third = [q.dyn_reads_as(t), q.dyn_union_member(t), q.immutable(t), q.deep_copied(t)]
         self.out.append(f"{s}: {self.flags(first + second + third)}")
         self.out.append(f"  any {q.unboxable(t)}")
@@ -531,18 +534,18 @@ class TypeAnswers:
 def main() -> None:
     sys.setrecursionlimit(100_000)
     args = sys.argv[1:]
-    big = True
-    if len(args) > 0 and args[0] == "--no-bigint":
-        big = False
-        args = args[1:]
+    size = "big"
+    if len(args) > 1 and args[0] == "--int":
+        size = args[1]
+        args = args[2:]
     if len(args) != 2:
-        print("usage: print_checker_parts.py [--no-bigint] QUESTIONS OUTPUT | --hir LIST")
+        print("usage: print_checker_parts.py [--int big|64|32] QUESTIONS OUTPUT | --hir LIST")
         sys.exit(2)
-    printer = Printer(Ints(64, big))
+    printer = Printer(Ints(64 if size == "big" else int(size), size == "big"))
     if args[0] == "--hir":
         for job in read_text(args[1]).splitlines():
             path, _, out = job.partition(" ")
-            p = read_document(parse(read_text(path))).program
+            p = read_document(parse(read_text(path)), True).program
             write_text(out, printer.constants(p) + jobs(p) + printer.program_ranges(p) + TypeAnswers(p).text())
     else:
         write_text(args[1], "".join([printer.question(q) + "\n" for q in read_text(args[0]).splitlines()]))

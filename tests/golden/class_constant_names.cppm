@@ -132,13 +132,13 @@ struct snk_h_type_Own : snakehead::Object {
 };
 
 inline B* b{};
-inline snakehead::Int snk_h_class_Tag_made{};
+inline snakehead::Int snk_h_class_TagZd_made{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, snk_h_class_Tag_made);
+    snakehead::trace(snk_h_tracer, snk_h_class_TagZd_made);
 }
 
 // class_constant_names.py's top, which the initialisation runs.

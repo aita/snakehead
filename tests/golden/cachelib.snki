@@ -19,9 +19,9 @@ class Shape: value dataclass frozen
   dataclass eq hash repr; init(n: int)
   def _cached_cachelib_5_Shape_area(k: int) -> int: may raise RecursionError; may allocate
   def area(k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes self, k
-def $cached_method_5_Shape_area($how: int, $self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, $self, k
-def $value_method_5_Shape_area($self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $self, k
-def $info_method_5_Shape_area() -> CacheInfo: may allocate
-def $clear_method_5_Shape_area() -> None: noalloc
+def $cached_Shape$_area($how: int, $self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, $self, k
+def $value_Shape$_area($self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $self, k
+def $info_Shape$_area() -> CacheInfo: may allocate
+def $clear_Shape$_area() -> None: noalloc
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 09499985c6d21d2ed2b37b2ff3be38a7
+cpp-interface 86e999fc78f9ef877c000339ebb03bb7

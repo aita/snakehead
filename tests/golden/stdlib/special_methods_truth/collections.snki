@@ -12,8 +12,8 @@ class deque: heap
   field _in_repr: bool
   def __init__(iterable: Iterator[T] | None, maxlen: int | None) -> None: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate; escapes maxlen
   def maxlen() -> int | None: noalloc
-  def _fill_left() -> None: may raise IndexError, ValueError; may allocate
-  def _fill_right() -> None: may raise IndexError, ValueError; may allocate
+  def _fill_left() -> None: may raise ValueError; may allocate
+  def _fill_right() -> None: may raise ValueError; may allocate
   def append(x: T) -> None: may raise IndexError, ValueError, KeyError; may allocate; escapes x
   def appendleft(x: T) -> None: may raise IndexError, ValueError, KeyError; may allocate; escapes x
   def pop() -> T: may raise IndexError, ValueError, KeyError; may allocate
@@ -34,7 +34,7 @@ class deque: heap
   def copy() -> deque[T]: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate
   def __copy__() -> deque[T]: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate
   def reverse() -> None: noalloc
-  def rotate(n: int) -> None: may raise ZeroDivisionError, IndexError, ValueError, KeyError; may allocate; escapes n
+  def rotate(n: int) -> None: may raise ValueError, IndexError, KeyError; may allocate; escapes n
   def insert(i: int, x: T) -> None: may raise IndexError; may allocate; escapes x
   def count(x: T) -> int: may raise IndexError, RuntimeError; may allocate; escapes x
   def index(x: T, start: int, stop: int | None) -> int: may raise IndexError, RuntimeError, ValueError; may allocate; escapes x, stop
@@ -104,4 +104,4 @@ class Counter: heap
   def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
   def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
 def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; noalloc; escapes self
-cpp-interface fe4158aff145532044993d9755267397
+cpp-interface ee5b81e2b3ff09f51da3b108e497fe8f

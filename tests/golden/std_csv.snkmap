@@ -216,11 +216,11 @@ file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 311 54 dialect = self._dialect
 312 55 for row in rows:
 319 56 write(join_strs(row, dialect))
-356 59 def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-370 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
-382 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-385 0 
-389 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+357 59 def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+371 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+383 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+386 0 
+390 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 file csv.cppm ../../stdlib/csv/__init__.py
 130 43 class _Parser:
 158 283 class DictWriter:
@@ -502,41 +502,41 @@ file csv.impl.cpp ../../stdlib/csv/__init__.py
 763 183 while True:
 766 184 if at < n and body[at] == quote:
 768 186 start = at + 1
-770 187 end = body.find(quote, start)
-773 188 doubled = False
-774 189 while double and 0 <= end < n - 1 and body[end + 1] == quote:
-776 190 doubled = True
-777 191 end = body.find(quote, end + 2)
-782 192 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
-783 193 return None
-785 194 text = body[start:end]
-789 195 fields.append(text.replace(pair, quote) if doubled else text)
-793 196 at = end + 1
-796 198 end = body.find(delimiter, at)
-799 199 if end < 0:
-800 200 end = n
-802 201 fields.append(body[at:end])
-805 202 at = end
-807 203 if at >= n:
-808 204 return fields
-811 205 at += 1  # the delimiter
-827 229 def reader(csvfile: Iterable[str], dialect: str = "excel", *, delimiter: str | None = None,
-849 234 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
-857 236 how = made.quoting
-859 237 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
-861 239 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
-864 240 return _rows(csvfile, _Parser(made))
-870 243 def DictReader(f: Iterable[str], fieldnames: list[str] | None = None, restval: str | None = None,
-898 249 rows = reader(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar,
-909 252 return _dict_rows(rows, [] if fieldnames is None else list(fieldnames), fieldnames is not None, restval)
-919 279 def _is_str(value: object) -> bool:
-921 280 return isinstance(value, str)
-929 23 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
-935 26 from ._writer import Writer, writer
-937 38 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
-952 39 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
-965 40 _AFTER_ESCAPED_CRNL = 8
-969 23 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
+769 187 end = body.find(quote, start)
+771 188 doubled = False
+772 189 while double and 0 <= end < n - 1 and body[end + 1] == quote:
+774 190 doubled = True
+775 191 end = body.find(quote, end + 2)
+780 192 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
+781 193 return None
+783 194 text = body[start:end]
+786 195 fields.append(text.replace(pair, quote) if doubled else text)
+790 196 at = end + 1
+793 198 end = body.find(delimiter, at)
+796 199 if end < 0:
+797 200 end = n
+799 201 fields.append(body[at:end])
+802 202 at = end
+804 203 if at >= n:
+805 204 return fields
+808 205 at += 1  # the delimiter
+824 229 def reader(csvfile: Iterable[str], dialect: str = "excel", *, delimiter: str | None = None,
+846 234 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
+854 236 how = made.quoting
+856 237 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
+858 239 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
+861 240 return _rows(csvfile, _Parser(made))
+867 243 def DictReader(f: Iterable[str], fieldnames: list[str] | None = None, restval: str | None = None,
+895 249 rows = reader(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar,
+906 252 return _dict_rows(rows, [] if fieldnames is None else list(fieldnames), fieldnames is not None, restval)
+916 279 def _is_str(value: object) -> bool:
+918 280 return isinstance(value, str)
+926 23 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
+932 26 from ._writer import Writer, writer
+934 38 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
+949 39 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
+962 40 _AFTER_ESCAPED_CRNL = 8
+966 23 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
 file std_csv.cppm std_csv.py
 19 5 class Out:
 file std_csv.impl.cpp std_csv.py

@@ -20,7 +20,7 @@ class Alone: heap
   def __gt__(other: Alone) -> bool: noalloc
 def made(n: int, dev: bool) -> Version: may raise RecursionError; may allocate; escapes n
 def shown(vs: list[Version]) -> str: may raise KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError, KeyError; may allocate
-def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError, KeyError; may allocate
-def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError, KeyError; may allocate
+def main() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
+def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
 cpp-interface 39afa990f50181de1a23f06908a62902

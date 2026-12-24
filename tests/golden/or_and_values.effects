@@ -11,6 +11,6 @@ both: noraise; noalloc
 boolean: noraise; noalloc
 name_len: noraise; noalloc
 sized: may raise ValueError; noalloc
-main: may raise ValueError, IndexError, KeyError; may allocate: line 67 allocates a C object (it escapes: passed to node, which keeps it at line 68)
-$init: may raise ValueError, IndexError, KeyError; may allocate: line 19 allocates a list
-$start: may raise ValueError, IndexError, KeyError; may allocate: line 19 calls $init, which allocates a list (line 19)
+main: may raise ValueError; may allocate: line 67 allocates a C object (it escapes: passed to node, which keeps it at line 68)
+$init: may raise ValueError; may allocate: line 19 allocates a list
+$start: may raise ValueError; may allocate: line 19 calls $init, which allocates a list (line 19)

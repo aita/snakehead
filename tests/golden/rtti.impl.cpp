@@ -533,10 +533,10 @@ void main()
     snakehead::shadow::root<13>(snk_roots_, either_2);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
-    const snakehead::Descriptor* t = snakehead::type_of(shapes[1]);
+    const snakehead::Descriptor* t = snakehead::type_of(shapes.unchecked(1));
     snakehead::shadow::root<14>(snk_roots_, t);
     snakehead::print(t == &Square::descriptor, t == &Shape::descriptor,
-                     t == snakehead::type_of(shapes[2]), snakehead::type_repr(t),
+                     t == snakehead::type_of(shapes.unchecked(2)), snakehead::type_repr(t),
                      snakehead::type_repr(t));
     snakehead::shadow::root<14>(snk_roots_, t);
     snakehead::shadow::unroot<14>(snk_roots_);
@@ -568,7 +568,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(held_1, held_2, held_3, held_4);
     snakehead::shadow::safe_point();
-    snakehead::print(shapes[2] != nullptr, snakehead::is<Square>(shapes[2]));
+    snakehead::print(shapes.unchecked(2) != nullptr, snakehead::is<Square>(shapes.unchecked(2)));
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     Point p{1, 2};

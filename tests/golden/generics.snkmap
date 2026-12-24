@@ -44,17 +44,17 @@ f 176 186 57 ends
 189 61 def reversed_copy[T](xs: list[T]) -> list[T]:
 194 62 out: list[T] = []
 195 63 i = len(xs) - 1
-200 64 while i >= 0:
-203 65 out.append(xs[i])
-204 66 i -= 1
-206 67 return out
-f 190 207 61 reversed_copy
-210 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
-224 74 print(map_list(["ab", "cde"], lambda s: len(s)))
-231 76 alive = keep(units, lambda u: u.hp > 0)
-238 77 print(len(alive), map_list(alive, lambda u: u.name))
-245 85 print(first(map_list(units, lambda u: u.hp)))
-252 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+199 64 while i >= 0:
+202 65 out.append(xs[i])
+203 66 i -= 1
+205 67 return out
+f 190 206 61 reversed_copy
+209 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
+223 74 print(map_list(["ab", "cde"], lambda s: len(s)))
+230 76 alive = keep(units, lambda u: u.hp > 0)
+237 77 print(len(alive), map_list(alive, lambda u: u.name))
+244 85 print(first(map_list(units, lambda u: u.hp)))
+251 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
 file generics.impl.cpp generics.py
 0 91 main()
 43 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))

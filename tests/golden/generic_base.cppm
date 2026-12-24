@@ -18,7 +18,7 @@ import snakehead;
 
 export namespace snk::generic_base {
 
-constexpr std::int64_t snk_h_class_Box_cap = 4;
+constexpr std::int64_t snk_h_class_BoxZd_cap = 4;
 
 // L6: class Box[T]:
 template <class T>
@@ -384,8 +384,8 @@ struct IntFault : Fault<snakehead::Int> {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> snk_h_class_Box_tags = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> snk_h_class_IntBox_tags = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_BoxZd_tags = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_IntBoxZd_tags = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L10: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
@@ -514,13 +514,13 @@ template <class T> Box<T>* Box<T>::same()
 // L6: class Box[T]:
 template <class T> snakehead::Int Box<T>::snk_h_get0_cap()
 {
-    return snk_h_class_Box_cap;
+    return snk_h_class_BoxZd_cap;
 }
 
 // L6: class Box[T]:
 template <class T> snakehead::list<snakehead::str> Box<T>::snk_h_get0_tags()
 {
-    return ::snk::generic_base::snk_h_class_Box_tags;
+    return ::snk::generic_base::snk_h_class_BoxZd_tags;
 }
 
 // L138: def total(boxes: list[Box[int]]) -> int:
@@ -549,8 +549,8 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_Box_tags);
-    snakehead::trace(snk_h_tracer, snk_h_class_IntBox_tags);
+    snakehead::trace(snk_h_tracer, snk_h_class_BoxZd_tags);
+    snakehead::trace(snk_h_tracer, snk_h_class_IntBoxZd_tags);
 }
 
 // generic_base.py's top, which the initialisation runs.

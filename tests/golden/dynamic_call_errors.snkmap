@@ -1,0 +1,34 @@
+snakehead-sourcemap 1
+file dynamic_call_errors.cppm dynamic_call_errors.py
+19 29 class A:
+59 42 def inner(q, *, w):
+66 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+file dynamic_call_errors.impl.cpp dynamic_call_errors.py
+19 30 def m(self, a, *, k=1):
+22 33 def n(self):
+25 37 def c(cls, a, b=1):
+40 5 def f0():
+43 9 def f1(a, /, b, *, c, d=1):
+46 13 def f2(a=1, *r, k, **kw):
+f 48 54 13 f2
+57 17 def f3(a=1):
+60 21 def f4(*, k=1, j=2):
+63 25 def f5(count, name_of, /, data, verbose=False):
+68 42 def inner(q, *, w):
+72 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+80 41 def main():
+94 42 def inner(q, *, w):
+112 45 a = A()
+122 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+187 47 for args in ((), (1,), (1, 2), (1, 2, 3)):
+204 48 for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b": 2}, {"b": 1, "a": 2}, {"w": 1}, {"dat": 1}, {"Verbose": 1, "data": 2}, {"name_of": 1, "count": 2}):
+259 49 try:
+263 50 f(*args, **kw)
+276 51 print(args, kw, "ok")
+l 260 279
+281 53 print(args, kw, e)
+l 280 284
+285 49 try:
+f 81 292 41 main
+295 56 main()
+f 296 303 1 <module>
