@@ -1854,7 +1854,7 @@ bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any&
             out = of_str(str("..."));
             return true;
         }
-        std::string s = type_attr_name(v.type()).text() + "(";
+        std::string s = type_attr_qualname(v.type()).text() + "(";
         const char* sep = "";
         for (std::uint16_t i = 0; i < t->ndata; i++)
             if ((t->data[i].in & data_repr) != 0) {
@@ -4319,7 +4319,7 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             if (s.npos != 1 || s.nkw != 0)
                 type_error(shown() + "(...) of an Enum takes a member's value");
             if (!enum_find(members, args[0], m))
-                fault_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not a valid " + shown(); });
+                fault_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not a valid " + type_attr_qualname(f.type_value()).text(); });
             return m;
         }
         if (t == nullptr || t->make == nullptr)

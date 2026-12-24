@@ -5290,7 +5290,7 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                     throw_text<TypeError>(std::string(snakehead::type_short_name(d)) + "(...) of an Enum takes a member's value");
                 if (enum_find(members, x[1], &m))
                     return m;
-                throw_text<ValueError>(any_text(x[1], false) + " is not a valid " + snakehead::type_short_name(d));
+                throw_text<ValueError>(any_text(x[1], false) + " is not a valid " + std::string(snakehead::type_attr_qualname(d).view()));
             }
             VClass* vc = nullptr;
             for (auto& [n_, c] : linker.classes)
