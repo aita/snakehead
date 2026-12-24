@@ -2,7 +2,9 @@
 // Snakehead runtime, text: to_text (float repr in Python's spelling), print.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
+#include <atomic>
 #include <cerrno>
+#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -14,6 +16,10 @@
 #include <vector>
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
+#endif
+#if defined(_WIN32)
+#include <fcntl.h>   // _O_BINARY
+#include <io.h>      // _setmode
 #endif
 #endif
 
@@ -160,6 +166,26 @@ char32_t surrogate_value(const std::string& s, std::size_t at)
 
 }  // namespace
 
+namespace {
+
+bool marks_escaped = false;
+
+#if !defined(__EMSCRIPTEN__)
+bool put(std::FILE* stream, const std::string& text)
+{
+    if (!marks_escaped || stream != stdout || text.find('\x1e') == std::string::npos)
+        return std::fwrite(text.data(), 1, text.size(), stream) == text.size();
+    for (const char c : text)
+        if (std::fputc(c, stream) == EOF || (c == '\x1e' && std::fputc(c, stream) == EOF))
+            return false;
+    return true;
+}
+#endif
+
+}  // namespace
+
+void escape_marks(bool on) noexcept { marks_escaped = on; }
+
 void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
 {
     if (!has_surrogate(piece)) {
@@ -201,6 +227,66 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
     fault_message(FaultKind::UnicodeEncodeError, message, n);
 }
 
+std::atomic<bool> detail::output_errors_raise{false};
+
+namespace {
+
+std::atomic<int> output_error[2];
+// the last error of stdout that was told: what it kept from being written is lost, which the end says too
+// (CPython still has the bytes, and fails to write them again)
+std::atomic<int> output_lost{0};
+
+// A write to a standard stream, [ok] or not: the first error is kept until it is told (a flush, a safe
+// point, the program's end). The stream may be written again after it, as CPython's.
+void note_output(std::FILE* stream, bool ok)
+{
+    if (ok) [[likely]]
+        return;
+#if defined(_WIN32)
+    if (_fileno(stream) < 0)   // no console and no redirection: there is no output (set_stand_alone)
+        return;
+#endif
+    const int code = errno != 0 ? errno : EIO;
+    std::clearerr(stream);
+    int none = 0;
+    output_error[stream == stderr ? 1 : 0].compare_exchange_strong(none, code);
+#if !defined(__EMSCRIPTEN__)
+    if (stream == stdout && detail::output_errors_raise.load(std::memory_order_relaxed))
+        detail::interrupt_state.fetch_or(detail::interrupt_output, std::memory_order_relaxed);
+#endif
+}
+
+}  // namespace
+
+int detail::take_output_error(int which)
+{
+    if (which == 1)
+        interrupt_state.fetch_and(~interrupt_output, std::memory_order_relaxed);
+    const int code = output_error[which == 2 ? 1 : 0].exchange(0);
+    if (code != 0 && which == 1)
+        output_lost.store(code, std::memory_order_relaxed);
+    return code;
+}
+
+int finish_output(int status)
+{
+    flush_stream(stdout);
+    static_cast<void>(detail::take_output_error(1));
+    const int code = output_lost.load(std::memory_order_relaxed);
+    if (code == 0) {
+#if defined(_WIN32)
+        if (_fileno(stderr) < 0)
+            return status;
+#endif
+        // (nobody can be told of an error of stderr's, but by the status)
+        return std::fflush(stderr) != 0 || std::ferror(stderr) != 0 || detail::take_output_error(2) != 0 ? 120 : status;
+    }
+    std::fprintf(stderr, "Exception ignored while flushing sys.stdout:\n%s: [Errno %d] %s\n",
+                 descriptor_of(detail::system_error(code))->name, code, std::strerror(code));
+    std::fflush(stderr);
+    return 120;
+}
+
 void write_line(std::FILE* stream, const std::string& line)
 {
 #if defined(SNAKEHEAD_HOST_TRACE)
@@ -217,8 +303,7 @@ void write_line(std::FILE* stream, const std::string& line)
             const std::string text = line + "\n";
             snakehead_write_bytes(stream == stderr ? 2 : 1, text.data(), static_cast<int>(text.size()));
 #else
-            std::fwrite(line.data(), 1, line.size(), stream);
-            std::fputc('\n', stream);
+            note_output(stream, put(stream, line) && std::fputc('\n', stream) != EOF);
 #endif
             return;
         }
@@ -233,10 +318,10 @@ void write_line(std::FILE* stream, const std::string& line)
     sink(stream, whole, data);
 }
 
-void flush_output(bool err)
+void flush_printed(bool err)
 {
 #if !defined(__EMSCRIPTEN__)
-    std::fflush(err ? stderr : stdout);
+    flush_stream(err ? stderr : stdout);
 #else
     (void)err;   // (written as it is printed)
 #endif
@@ -254,7 +339,7 @@ void write_text(std::FILE* stream, const std::string& text)
 #if defined(__EMSCRIPTEN__)
             snakehead_write_bytes(stream == stderr ? 2 : 1, text.data(), static_cast<int>(text.size()));
 #else
-            std::fwrite(text.data(), 1, text.size(), stream);
+            note_output(stream, put(stream, text));
 #endif
             return;
         }
@@ -290,7 +375,36 @@ void detail::write_whole(bool err, std::string_view text)
             std::clearerr(stream);
         }
     }
+    note_output(stream, text.empty());
 #endif
+}
+
+void write_raw(std::FILE* stream, std::string_view data)
+{
+    {
+        std::lock_guard<snakehead::os::mutex> hold(output_lock);
+        if (line_sink == nullptr) {
+#if defined(__EMSCRIPTEN__)
+            snakehead_write_bytes(stream == stderr ? 2 : 1, data.data(), static_cast<int>(data.size()));
+#elif defined(_WIN32)
+            // the stream translates "\n": its bytes as they are, for this write
+            std::fflush(stream);
+            const int before = _setmode(_fileno(stream), _O_BINARY);
+            note_output(stream, std::fwrite(data.data(), 1, data.size(), stream) == data.size() && std::fflush(stream) == 0);
+            if (before != -1)
+                _setmode(_fileno(stream), before);
+#else
+            note_output(stream, std::fwrite(data.data(), 1, data.size(), stream) == data.size());
+#endif
+            return;
+        }
+    }
+    write_text(stream, std::string(data));
+}
+
+void flush_stream(std::FILE* stream)
+{
+    note_output(stream, std::fflush(stream) == 0);
 }
 
 void flush_partial_lines()

@@ -878,7 +878,7 @@ void objects()
     snakehead::shadow::safe_point();
     ::snk::datetime::datetime* b_105_50_ = snakehead::init(datetime_obj_1.make(), 2026, 12, 24, 9,
                                                            57, 16, 5,
-                                                           ::snk::datetime::snk_h_class_timezone_utc,
+                                                           ::snk::datetime::snk_h_class_timezoneZd_utc,
                                                            0);
     snakehead::shadow::root<32>(snk_roots_, b_105_50_);
     SNK_CHECK(104);

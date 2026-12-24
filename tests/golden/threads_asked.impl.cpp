@@ -96,7 +96,7 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
     std::int64_t i;
     const bool xs_own_1 = xs.unshared();
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, t);
     for (std::int64_t i = 0; i < n; ) {
@@ -159,15 +159,14 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
             }
         }
     }
-    snakehead::Int k = 0;
-    snakehead::shadow::root<7>(snk_roots_, k);
+    std::int64_t k = 0;
     const bool xs_own_4 = xs.unshared();
-    while (k < xs.size_asked(xs_own_4)) {
+    while (snakehead::small(k) < xs.size_asked(xs_own_4)) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(40);
         snakehead::shadow::root<1>(snk_roots_,
                                    t = snakehead::own::add<3>(t, xs.at_asked(xs_own_4, k) * xs.at_asked(xs_own_4, -1)));
-        snakehead::shadow::root<7>(snk_roots_, k += 1);
+        k += 1;
     }
     return t;
 }

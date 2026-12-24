@@ -69,38 +69,37 @@ snakehead::Int f1(N* a)
     static constexpr snakehead::Function fn_{"f1", "global_narrowed_silent.py", 24};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), decltype(a), snakehead::list<snakehead::Int>,
               std::pair<snakehead::Int, snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
     if (::snk::global_narrowed_silent::cur != nullptr) {
         a->hits += 1;
         std::int64_t k = (a->hits > 0 ? snakehead::Int(1) : snakehead::Int(2)).value();
-        snakehead::Int t = snakehead::small(snakehead::len(a->xs).value() + snakehead::len(a->name).value());
-        snakehead::shadow::root<1>(snk_roots_, t);
+        std::int64_t t = snakehead::len(a->xs).value() + snakehead::len(a->name).value();
         if (snakehead::len(a->xs) != 0) {
-            snakehead::shadow::root<1>(snk_roots_, t += 1);
+            t += 1;
         }
         snakehead::list<snakehead::Int> ys{1, k};
-        snakehead::shadow::root<2>(snk_roots_, ys);
+        snakehead::shadow::root<1>(snk_roots_, ys);
         std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{k,
                                                                                                 t};
-        snakehead::shadow::root<3>(snk_roots_, p);
+        snakehead::shadow::root<2>(snk_roots_, p);
         snakehead::str s = snakehead::format(k, a->name, "-", snakehead::format_int(k, "3"));
-        snakehead::shadow::root<4>(snk_roots_, s);
+        snakehead::shadow::root<3>(snk_roots_, s);
         snakehead::shadow::safe_point();
-        snakehead::Int m = snakehead::min_of<snakehead::Int>(k,
-                                                             t) + snakehead::max_of<snakehead::Int>(snakehead::max_of<snakehead::Int>(1, k), 3);
+        std::int64_t m = snakehead::min_of<snakehead::Int>(k,
+                                                           t).value() + snakehead::max_of<snakehead::Int>(snakehead::max_of<snakehead::Int>(1, k), 3).value();
         if (0 < k && k < 10) {
-            snakehead::shadow::root<1>(snk_roots_, t += m);
+            t += m;
         }
         snakehead::print(k, s, snakehead::len(ys), std::get<0>(p) > 0);
-        snakehead::shadow::root<3>(snk_roots_, p);
-        snakehead::shadow::root<4>(snk_roots_, s);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::root<2>(snk_roots_, p);
+        snakehead::shadow::root<3>(snk_roots_, s);
         snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::safe_point();
-        return ::snk::global_narrowed_silent::cur->n + t;
+        return ::snk::global_narrowed_silent::cur->n + snakehead::small(t);
     }
     return 0;
 }

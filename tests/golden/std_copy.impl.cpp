@@ -193,6 +193,7 @@ void main()
     snakehead::shadow::safe_point();
     Node* s = snakehead::dyn::to_object<Node>(copy_1, false);
     snakehead::shadow::root<3>(snk_roots_, s);
+    snakehead::shadow::root<2>(snk_roots_, copy_1);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     s->tags.append("shared");
@@ -231,6 +232,7 @@ void main()
     snakehead::shadow::safe_point();
     Node* d = snakehead::dyn::to_object<Node>(deepcopy_1, false);
     snakehead::shadow::root<10>(snk_roots_, d);
+    snakehead::shadow::root<9>(snk_roots_, deepcopy_1);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     d->tags.append("own");
@@ -270,6 +272,7 @@ void main()
     snakehead::shadow::safe_point();
     Leaf* leaf = snakehead::dyn::to_object<Leaf>(deepcopy_2, false);
     snakehead::shadow::root<14>(snk_roots_, leaf);
+    snakehead::shadow::root<13>(snk_roots_, deepcopy_2);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
     snakehead::print(leaf->name, leaf->weight, leaf->tags,
@@ -286,6 +289,7 @@ void main()
     snakehead::shadow::safe_point();
     Counted* tmp_1 = snakehead::dyn::to_object<Counted>(copy_2, false);
     snakehead::shadow::root<17>(snk_roots_, tmp_1);
+    snakehead::shadow::root<16>(snk_roots_, copy_2);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_4 = tmp_1->n;
@@ -300,6 +304,7 @@ void main()
     snakehead::shadow::safe_point();
     Counted* tmp_2 = snakehead::dyn::to_object<Counted>(deepcopy_3, false);
     snakehead::shadow::root<21>(snk_roots_, tmp_2);
+    snakehead::shadow::root<20>(snk_roots_, deepcopy_3);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_5 = tmp_2->n;
@@ -320,6 +325,7 @@ void main()
     snakehead::shadow::safe_point();
     Frozen* g = snakehead::dyn::to_object<Frozen>(deepcopy_4, false);
     snakehead::shadow::root<25>(snk_roots_, g);
+    snakehead::shadow::root<24>(snk_roots_, deepcopy_4);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     g->names.append("y");
@@ -331,6 +337,7 @@ void main()
     snakehead::shadow::safe_point();
     Frozen* tmp_3 = snakehead::dyn::to_object<Frozen>(copy_3, false);
     snakehead::shadow::root<27>(snk_roots_, tmp_3);
+    snakehead::shadow::root<26>(snk_roots_, copy_3);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::print(f, g, f->eq_(tmp_3));

@@ -1,0 +1,11 @@
+snakehead-interface 1
+module dynamic_std_functions (dynamic_std_functions.py)
+imports math statistics
+def apply(f: Any, _dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> None: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, TypeError, ValueError, statistics.StatisticsError; may allocate; escapes f, _dyn_a, _dyn_k
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError, KeyboardInterrupt; may allocate
+def $called_fsum_of_math(seq: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError, KeyboardInterrupt; may allocate; escapes seq
+def $called_floor_of_math(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError; may allocate; escapes x
+def _genexpr_22_17_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError, KeyboardInterrupt; may allocate; escapes _gen_iter
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError, KeyboardInterrupt; may allocate
+cpp-interface cf1eec52df5a660afd1dd1aa96c445ae

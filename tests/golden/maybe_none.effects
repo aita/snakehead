@@ -1,0 +1,19 @@
+Node.__init__: noraise; noalloc
+Node.shout: noraise; may allocate: line 13 allocates a str
+Holder.__init__: noraise; noalloc
+Holder.show: may raise TypeError; may allocate: line 21 allocates a str
+text: noraise; may allocate: line 25 allocates a str
+number: noraise; noalloc
+node: noraise; may allocate: line 33 allocates a str
+words: may raise MemoryError; may allocate: line 37 allocates a list
+length: noraise; noalloc
+pick: may raise TypeError; may allocate: line 45 calls text, which allocates a str (line 25)
+names: noraise; may allocate: line 48 is a generator, whose call allocates its frame
+same: noraise; noalloc
+twice: noraise; may allocate: line 58 allocates a str where S is str
+shown: noraise; may allocate: line 62 calls Node.shout, which allocates a str (line 13)
+generic: may raise AttributeError; may allocate: line 66 calls text, which allocates a str (line 25)
+uses: may raise TypeError; may allocate: line 76 calls text, which allocates a str (line 25)
+errors: may raise OverflowError, IndexError, ValueError, MemoryError; may allocate: line 100 calls text, which allocates a str (line 25)
+passed: noraise; may allocate: line 184 calls text, which allocates a str (line 25)
+main: may raise TypeError, OverflowError, IndexError, ValueError, MemoryError, AttributeError, KeyError; may allocate: line 199 calls uses, which calls text, which allocates a str (line 25)

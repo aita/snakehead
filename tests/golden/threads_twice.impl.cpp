@@ -1266,7 +1266,7 @@ void main()
             // L164: [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
             ::snk::threading::Thread* thread_4 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                         ::snk::threading::_call2<snakehead::list<Key*>,
-                                                                        snakehead::Int>(::snk::threads_twice::take_out, shared[0], 100),
+                                                                        snakehead::Int>(::snk::threads_twice::take_out, shared.unchecked(0), 100),
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "take_out");

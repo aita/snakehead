@@ -35,6 +35,7 @@ from hir import (
     Ty,
     ValueTag,
     Var,
+    Widen,
     find_method,
     generic_of,
     is_default_text,
@@ -137,7 +138,7 @@ def constant(g: Gen, x: Expr) -> tuple[int, Ty] | None:
     """A constant (1 + its index; 0: None) and its type, or None."""
     im = g.image
     match x.e:
-        case Test("to_union", y):
+        case Test("to_union", y) | Widen(y):
             return constant(g, y)
         case ToFloat(Expr(e=IntLit(n))) if INT_MIN <= n <= INT_MAX:
             return (1 + im.float_const(float_bits(n)), FLOAT)
@@ -322,6 +323,15 @@ def generated(c: Cls, name: str) -> Cls | None:
     return None
 
 
+def nearest_named_tuple(c: Cls) -> Cls | None:
+    k: Cls | None = c
+    while k is not None and not k.builtin:
+        if generic_of(k).kind == "named_tuple":
+            return k
+        k = k.base
+    return None
+
+
 @dataclass
 class Member:
     name: str
@@ -383,6 +393,8 @@ def emit_class(g: Gen, c: Cls) -> None:
         raise Unsupported("a class attribute of a class whose fields may not be set in the VM", line)
     b = bytearray()
     module = g.python_names.get(c.module, "")
+    if module == "re._constants":
+        module = "re"  # re.PatternError's own __module__
     text(b, class_link(g, c).encode("utf-8"))
     text(b, d.name.encode("utf-8"))
     text(b, ("__main__" if module == "" else module).encode("utf-8"))
@@ -408,6 +420,8 @@ def emit_class(g: Gen, c: Cls) -> None:
 
     repr_of = generated(c, "__repr__")
     eq_of = generated(c, "__eq__")
+    # a NamedTuple with an __eq__ of its own, or one below it: a tuple of its fields all the same
+    own_eq = nearest_named_tuple(c) if eq_of is None else None
     hashed = False
     if eq_of is not None:
         e = generic_of(eq_of)
@@ -420,7 +434,7 @@ def emit_class(g: Gen, c: Cls) -> None:
     u8(
         b,
         (1 if repr_of is not None else 0)
-        | (2 if eq_of is not None else 0)
+        | (2 if eq_of is not None or own_eq is not None else 0)
         | (4 if closed(d) else 0)
         | (8 if any(k.dslots for k in chain(c)) else 0)
         | (16 if ordered else 0)
@@ -432,8 +446,10 @@ def emit_class(g: Gen, c: Cls) -> None:
     if repr_of is not None:
         put_indices(b, 0, [index_of(f.name) for f in dc_fields(repr_of) if f.in_repr])
     if eq_of is not None:
-        order_flag = 1 << 30 if generic_of(eq_of).dorder else 0  # (for a comparison of dynamic code)
+        order_flag = (1 << 30 if generic_of(eq_of).dorder else 0) | (1 << 29 if generic_of(eq_of).kind == "named_tuple" else 0)  # (for a comparison of dynamic code)
         put_indices(b, order_flag, [index_of(f.name) for f in dc_fields(eq_of) if f.in_compare])
+    if own_eq is not None:
+        put_indices(b, 3 << 28, [index_of(f.name) for f in dc_fields(own_eq)])
     if ordered:
         put_indices(b, 0, [index_of(name) for name in names])
     if facts_needed:

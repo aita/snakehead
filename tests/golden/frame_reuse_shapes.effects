@@ -14,7 +14,7 @@ conditional: may raise IndexError; may allocate: line 102 allocates a list
 two_locals: noraise; may allocate: line 109 allocates a list
 values: noraise; may allocate: line 119 makes an int that has no range (`v.x` is a field of plain int), which may be a big int, which allocates
 nested_objects: may raise IndexError; may allocate: line 127 allocates a list
-containers: may raise IndexError, KeyError; may allocate: line 134 allocates a list
+containers: may raise KeyError; may allocate: line 134 allocates a list
 targets: may raise IndexError; may allocate: line 150 allocates a list
 gen: may raise IndexError; may allocate: line 158 is a generator, whose call allocates its frame
 closure: noraise; may allocate: line 167 allocates a list

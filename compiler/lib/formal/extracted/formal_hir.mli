@@ -2000,15 +2000,23 @@ val unop : uop -> range -> range
 
 val inside_of : range -> range -> bool
 
-val int64 : range
+type intsize =
+| AnySize
+| Bits of Big_int_Z.big_int
+
+val any_size : intsize -> bool
+
+val half : Big_int_Z.big_int -> Big_int_Z.big_int
+
+val word : intsize -> range
 
 val wraps : iop -> bool
 
-val wrapping : bool -> range -> range
+val wrapping : intsize -> range -> range
 
-val op_range : bool -> iop -> range -> range -> range
+val op_range : intsize -> iop -> range -> range -> range
 
-val un_range : bool -> uop -> range -> range
+val un_range : intsize -> uop -> range -> range
 
 type cmp =
 | CLt
@@ -2122,10 +2130,10 @@ val facts_of : cmp -> exp -> exp -> range -> range -> fact0 list
 
 val cut : fact0 list -> int -> range -> range
 
-val rng : bool -> (int -> range) -> fact0 list -> exp -> range option
+val rng : intsize -> (int -> range) -> fact0 list -> exp -> range option
 
 val cfacts :
-  bool -> (int -> range) -> fact0 list -> cnd -> (fact0 list * fact0 list)
+  intsize -> (int -> range) -> fact0 list -> cnd -> (fact0 list * fact0 list)
   option
 
 val defs : stm -> int list
@@ -2140,7 +2148,7 @@ val range_steps :
   range -> range -> Big_int_Z.big_int -> Big_int_Z.big_int option
 
 val walk :
-  bool -> (int -> range) -> fact0 list -> stm -> (fact0 list * sk) option
+  intsize -> (int -> range) -> fact0 list -> stm -> (fact0 list * sk) option
 
 val tops : int -> bool -> sk -> Big_int_Z.big_int option
 
@@ -2153,7 +2161,7 @@ val fitsb : range -> bool
 
 val range_of : range list -> int -> range
 
-val ranges_ok : bool -> range list -> stm -> bool
+val ranges_ok : intsize -> range list -> stm -> bool
 
 type binding = (int * ty) list
 

@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "c_macro_names.py",
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::c_macro_names::snk_h_start, argc, argv, &snk_module_, 54);
+    return snakehead::run_main(snk::c_macro_names::snk_h_start, argc, argv, &snk_module_, 70);
 }

@@ -6,4 +6,4 @@ Late.__init__: noraise; noalloc
 Late.hook: noraise; noalloc
 f100_of: may raise AttributeError; noalloc
 describe: may raise AttributeError; may allocate: line 253 allocates a str
-main: may raise AttributeError, IndexError, TypeError, OverflowError; may allocate: line 259 allocates a Lazy object (beyond the frame's size budget)
+main: may raise AttributeError, TypeError, OverflowError; may allocate: line 259 allocates a Lazy object (beyond the frame's size budget)

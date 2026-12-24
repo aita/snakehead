@@ -358,10 +358,23 @@ Int entropy();               // a seed no other call of the run has given (seed(
 
 }  // namespace snakehead::random
 
+SNAKEHEAD_EXPORT namespace snakehead::decimal {
+
+Int thread_number();         // a number of the calling thread's own, given to no other (getcontext())
+
+}  // namespace snakehead::decimal
+
 // struct (snakehead/stdlib/struct.py): the typed reads and writes of one item of a format. The
 // offsets are checked before (once for a whole format, by the module), so these check nothing but
 // a float too large for its format.
 SNAKEHEAD_EXPORT namespace snakehead::structs {
+
+// What a format is read from: the bytearray itself, or a copy where another thread may change it,
+// so that the bounds tested once hold for every read (T7), and the items are of one moment.
+template <class Buffer>   // (a bytearray, an array)
+SNAKEHEAD_INLINE Buffer snapshot(const Buffer& b) { return b.stable(); }
+// an array's length in bytes
+SNAKEHEAD_INLINE Int byte_length(ByteView b) { return Int(static_cast<std::int64_t>(b.size)); }
 
 // the size bytes at `at`, least significant first where little
 SNAKEHEAD_INLINE std::uint64_t load(ByteView b, Int at, Int size, bool little)
@@ -431,16 +444,38 @@ SNAKEHEAD_INLINE bytes read_pascal(ByteView b, Int at, Int n)
     return read_bytes(b, at + Int(1), Int(length));
 }
 
-SNAKEHEAD_INLINE void store(const bytearray& out, Int at, Int size, bool little, std::uint64_t v)
+// n bytes to `at` of a bytearray or of an array's own bytes, in one write under its lock. (The place was checked
+// before: only another thread can have made the buffer shorter since.)
+template <class Out>
+SNAKEHEAD_INLINE void put(const Out& out, std::int64_t at, const unsigned char* from, std::int64_t n)
+{
+    if (n == 0)
+        return;
+    bool there = false;
+    {
+        const LockedWrite hold(out.object());
+        auto& items = out.object()->items;
+        there = static_cast<std::uint64_t>(at) + static_cast<std::uint64_t>(n) <= items.size();
+        if (there) [[likely]]
+            std::memcpy(items.begin() + at, from, static_cast<std::size_t>(n));
+    }
+    if (!there) [[unlikely]]
+        fault(FaultKind::IndexError, "the buffer became shorter while it was packed");
+}
+
+template <class Out>
+SNAKEHEAD_INLINE void store(const Out& out, Int at, Int size, bool little, std::uint64_t v)
 {
     const std::int64_t n = size.value();
-    const std::int64_t start = at.value();
+    unsigned char raw[8];
     for (std::int64_t i = 0; i < n; ++i)
-        out.set(Int(start + (little ? i : n - 1 - i)), Int(static_cast<std::int64_t>((v >> (8 * i)) & 255)));
+        raw[little ? i : n - 1 - i] = static_cast<unsigned char>(v >> (8 * i));
+    put(out, at.value(), raw, n);
 }
 
 // an int already known to fit: its low size bytes (two's complement)
-SNAKEHEAD_INLINE void write_int(const bytearray& out, Int at, Int size, bool little, Int value)
+template <class Out>
+SNAKEHEAD_INLINE void write_int(const Out& out, Int at, Int size, bool little, Int value)
 {
     std::uint64_t bits;
     if (value < Int(0) || value <= INT64_MAX)
@@ -450,7 +485,8 @@ SNAKEHEAD_INLINE void write_int(const bytearray& out, Int at, Int size, bool lit
     store(out, at, size, little, bits);
 }
 
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE void write_float(const bytearray& out, Int at, Int size, bool little, double x)
+template <class Out>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void write_float(const Out& out, Int at, Int size, bool little, double x)
 {
     expect_clear();
     std::uint64_t bits = 0;
@@ -498,13 +534,18 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void write_float(const bytearray& out, Int at,
 }
 
 // at most n bytes of value, the rest of the n zero ('s'; value empty: pad bytes)
-SNAKEHEAD_INLINE void write_bytes(const bytearray& out, Int at, Int n, ByteView value)
+template <class Out>
+SNAKEHEAD_INLINE void write_bytes(const Out& out, Int at, Int n, ByteView value)
 {
-    for (std::int64_t i = 0; i < n.value(); ++i)
-        out.set(at + Int(i), Int(i < static_cast<std::int64_t>(value.size) ? value.data[i] : 0));
+    static constexpr unsigned char zeros[64] = {};
+    const std::int64_t given = std::min(n.value(), static_cast<std::int64_t>(value.size));
+    put(out, at.value(), value.data, given);
+    for (std::int64_t i = given; i < n.value(); i += 64)
+        put(out, at.value() + i, zeros, std::min<std::int64_t>(64, n.value() - i));
 }
 
-SNAKEHEAD_INLINE void write_pascal(const bytearray& out, Int at, Int n, ByteView value)
+template <class Out>
+SNAKEHEAD_INLINE void write_pascal(const Out& out, Int at, Int n, ByteView value)
 {
     if (n == Int(0))
         return;
@@ -512,12 +553,19 @@ SNAKEHEAD_INLINE void write_pascal(const bytearray& out, Int at, Int n, ByteView
     if (length > n.value() - 1)
         length = n.value() - 1;
     write_bytes(out, at + Int(1), n - Int(1), value);
-    out.set(at, Int(length > 255 ? 255 : length));
+    const auto count = static_cast<unsigned char>(length > 255 ? 255 : length);
+    put(out, at.value(), &count, 1);
 }
 
 // the sizes of the native types that differ between platforms ('l', 'L'; 'n', 'N', 'P')
 SNAKEHEAD_INLINE Int native_long() { return Int(static_cast<std::int64_t>(sizeof(long))); }
 SNAKEHEAD_INLINE Int native_pointer() { return Int(static_cast<std::int64_t>(sizeof(void*))); }
+
+// A value of dynamic code as pack() takes it: an object of a program's class as what its __index__() (kind 0),
+// its __float__() or __index__() (1) or bool() of it (2) gives; other values as they are, but for bool(), which
+// is of any; the name of its type (3). In a program without dynamic code no object comes here.
+SNAKEHEAD_RAISES Any number(const Any& value, Int kind);
+extern Any (*number_of_object)(const Any& value, std::int64_t kind);   // (dynamic.cpp's, where the program has dynamic code)
 
 }  // namespace snakehead::structs
 
@@ -727,5 +775,19 @@ inline double abs(double x) { return std::fabs(x); }
 // abs(x) for an int (with --no-bigint the most negative int, whose negation does not fit, wraps
 // to itself)
 SNAKEHEAD_INLINE Int abs_int(Int x) { return x.sign() < 0 ? -x : x; }
+
+// sys.platform
+inline str sys_platform()
+{
+#if defined(_WIN32)
+    return str("win32");
+#elif defined(__APPLE__)
+    return str("darwin");
+#elif defined(__EMSCRIPTEN__)
+    return str("emscripten");
+#else
+    return str("linux");
+#endif
+}
 
 }  // namespace snakehead

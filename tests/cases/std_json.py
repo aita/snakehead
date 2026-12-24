@@ -36,6 +36,15 @@ def main() -> None:
             print("no error")
         except JSONDecodeError as e:
             print(repr(bad), "->", e, "|", e.msg, e.pos, e.lineno, e.colno)
+    # texts of other characters than ASCII, with an escape first, last and between
+    wide = '{"名前": "日本", "é": ["\\n日", "日\\n", "日\\n本\\u00e9", "", "\\\\"], "名前 ": "a", "n": [12, -0.5e1]} '
+    print(json.dumps(json.loads(wide), ensure_ascii=False), json.dumps(json.loads(wide)))
+    for bad in ['["日", ]', '["日", x]', '{"日": }', '{"日": -}', "[-]", "[tru]", '["日\\q"]', '"日']:
+        try:
+            json.loads(bad)
+            print("no error")
+        except JSONDecodeError as e:
+            print(repr(bad), "->", e, "|", e.pos)
     loop: list[Any] = []
     loop.append(loop)
     try:

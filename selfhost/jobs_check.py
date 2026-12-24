@@ -139,11 +139,31 @@ class Job:
         self.meths: dict[int, bool] = {}
         self.classes: dict[int, bool] = {}
         self.enums: dict[int, bool] = {}
+        # in a module of stdlib/: where the program's code entered it, and by what
+        self.entered: tuple[Place, str] | None = None
+        # the names of the modules of stdlib/ as Python has them, by their C++ names
+        self.library = {m.name: m.python_name or m.name for m in p.modules if "stdlib/" in m.path}
+
+    def enter(self, module: str, at: Place, name: str) -> bool:
+        """Notes that the program's code enters stdlib/ here, if it does; the caller calls leave() after the walk."""
+        if self.entered is not None or module not in self.library:
+            return False
+        self.entered = (at, f"{self.library[module]}.{name}")
+        return True
+
+    def leave(self, entered: bool) -> None:
+        if entered:
+            self.entered = None
 
     def fail(self, path: list[str], at: Place, what: str) -> None:
+        ends = "a job runs on another thread and reaches nothing of the caller's"
+        if self.entered is not None:
+            (line, col), name = self.entered
+            who = f"{self.root.name}, which runs as a job (submit() at line {self.line}), uses {name}"
+            raise JobError(line, col, f"{who}, which a job cannot use yet (it {what}): {ends}")
         chain = "" if len(path) < 2 else f" (through {', '.join(path[1:])})"
         who = f"{self.root.name}, which runs as a job (submit() at line {self.line}), {what}{chain}"
-        raise JobError(at[0], at[1], who + ": a job runs on another thread and reaches nothing of the caller's")
+        raise JobError(at[0], at[1], f"{who}: {ends}")
 
     # -- what runs --
 
@@ -161,6 +181,11 @@ class Job:
         self.ty(inside, at, f.result)
 
     def meth(self, path: list[str], at: Place, m: Meth, implicit: bool = False) -> None:
+        entered = self.enter(m.cls.module, at, m.cls.name)
+        self.meth_inside(path, at, m, implicit)
+        self.leave(entered)
+
+    def meth_inside(self, path: list[str], at: Place, m: Meth, implicit: bool) -> None:
         name = f"{m.cls.name}.{m.name}"
         if m.host:
             self.fail(path, at, f"{'may call (implicitly)' if implicit else 'calls'} {name} of a host class")
@@ -182,7 +207,9 @@ class Job:
             case CFunc(f) | CGeneric(f, _):
                 if f.host:
                     self.fail(path, at, f"calls the host function {f.name}")
+                entered = self.enter(f.module, at, f.name)
                 self.func(path, f)
+                self.leave(entered)
             case CMethod(m) | CGenericMethod(m, _) | CSuper(m):
                 self.meth(path, at, m)
             case CCtor(k, _):
@@ -209,6 +236,11 @@ class Job:
     def cls(self, path: list[str], at: Place, c: Cls) -> None:
         """Every dunder method of the class, its bases' and its subclasses' (the runtime may call them without a call in
         the HIR), and the classes of its fields."""
+        entered = self.enter(c.module, at, c.name)
+        self.cls_inside(path, at, c)
+        self.leave(entered)
+
+    def cls_inside(self, path: list[str], at: Place, c: Cls) -> None:
         if c.index in self.classes:
             return
         self.classes[c.index] = True

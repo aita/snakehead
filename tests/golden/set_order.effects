@@ -2,6 +2,6 @@ Rng.__init__: noraise; noalloc
 Rng.below: may raise ZeroDivisionError; may allocate: line 9 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 digest: may raise TypeError; may allocate: line 15 allocates a str
 run: may raise ZeroDivisionError, IndexError, Exception, TypeError; may allocate: line 22 allocates a set
-main: may raise IndexError, ZeroDivisionError, Exception, TypeError; may allocate: line 64 allocates a list
-$init: may raise IndexError, ZeroDivisionError, Exception, TypeError; may allocate: line 67 calls main, which allocates a list (line 64)
-$start: may raise IndexError, ZeroDivisionError, Exception, TypeError; may allocate: line 67 calls $init, which calls main, which allocates a list (line 64)
+main: may raise ZeroDivisionError, IndexError, Exception, TypeError; may allocate: line 64 allocates a list
+$init: may raise ZeroDivisionError, IndexError, Exception, TypeError; may allocate: line 67 calls main, which allocates a list (line 64)
+$start: may raise ZeroDivisionError, IndexError, Exception, TypeError; may allocate: line 67 calls $init, which calls main, which allocates a list (line 64)

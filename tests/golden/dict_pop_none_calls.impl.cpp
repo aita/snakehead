@@ -57,18 +57,12 @@ bool K::eq_(K* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::fn<void()>);
+    SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
     snakehead::print_with(" ", "; ", "eq", x, other->x);
     snakehead::shadow::safe_point();
     if (snakehead::len(::snk::dict_pop_none_calls::ACT) != 0) {
-        // L18: ACT.pop()()
-        snakehead::fn<void()> tmp_1 = ::snk::dict_pop_none_calls::ACT.pop();
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        SNK_CHECK(18);
-        snakehead::shadow::safe_point();
-        tmp_1();
-        snakehead::shadow::unroot<1>(snk_roots_);
+        ::snk::dict_pop_none_calls::ACT.pop()();
         SNK_CHECK(18);
         snakehead::shadow::safe_point();
     }

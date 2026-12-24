@@ -170,7 +170,7 @@ template <Sized2_protocol Sized2_extra> std::pair<snakehead::Int, snakehead::str
     // L42: return (xs[0].size(), xs[0].unit)
     snakehead::Int size_1 = xs[0]->size();
     SNK_CHECK(42);
-    return {size_1, xs[0]->unit};
+    return {size_1, xs.unchecked(0)->unit};
 }
 
 // L45: def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:

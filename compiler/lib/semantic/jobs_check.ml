@@ -37,13 +37,27 @@ let rec immutable (t : ty) =
   | TClass c -> c.value && c.chost = None
   | _ -> false
 
+let pyname md = Option.value (Hashtbl.find_opt mod_pynames md) ~default:md
+
 (* threading.Thread, or a class derived from it. *)
 let rec is_thread (c : cls) =
   exc_type_name c = "threading.Thread" || (match c.base with Some b -> is_thread b | None -> false)
 
 let check_job (site : loc) (root : func) =
   let seen_f = ref [] and seen_m = ref [] and seen_c = ref [] and seen_e = ref [] in
+  (* in a module of stdlib/: where the program's code entered it, and by what *)
+  let entered : (loc * string) option ref = ref None in
+  let within md loc name f =
+    if !entered = None && Stdmods.is_std_module md then begin
+      entered := Some (loc, name);
+      Fun.protect ~finally:(fun () -> entered := None) f
+    end else f () in
   let fail path loc what =
+    match !entered with
+    | Some (at, name) ->
+      Syntax.Diag.error at "%s, which runs as a job (submit() at line %d), uses %s, which a job cannot use yet (it %s): a job runs on another thread and reaches nothing of the caller's"
+        root.name site.line name what
+    | None ->
     let chain = match List.rev path with
       | [] | [ _ ] -> ""
       | _ :: rest -> Printf.sprintf " (through %s)" (String.concat ", " rest) in
@@ -61,6 +75,7 @@ let check_job (site : loc) (root : func) =
       end
     end
   and meth ?(implicit = false) path loc (m : meth) =
+    within m.mcls.cmod loc (pyname m.mcls.cmod ^ "." ^ m.mcls.cname) @@ fun () ->
     if m.mhost <> None then
       fail path loc
         (Printf.sprintf "%s %s.%s of a host class" (if implicit then "may call (implicitly)" else "calls") m.mcls.cname m.mname);
@@ -77,6 +92,7 @@ let check_job (site : loc) (root : func) =
      subclasses' (the runtime may call them without a call in the HIR), and the classes of its
      fields. *)
   and cls path loc (c : cls) =
+    within c.cmod loc (pyname c.cmod ^ "." ^ c.cname) @@ fun () ->
     if not (List.memq c !seen_c) then begin
       seen_c := c :: !seen_c;
       if c.chost <> None then fail path loc (Printf.sprintf "uses a value of the host class %s" c.cname);
@@ -101,7 +117,7 @@ let check_job (site : loc) (root : func) =
   and ty path loc (t : ty) =
     match t with
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TFixed _ | TExcType | TTraceback | TVar _ | TAny -> ()
-    | TList t | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t | TType t -> ty path loc t
+    | TList t | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t | TType t | TMaybe t -> ty path loc t
     | TArray _ -> fail path loc "holds an array.array, which a job does not take or give yet (pass its tobytes() or tolist())"
     | TExecutor -> fail path loc "uses an InterpreterPoolExecutor (a job inside a job is not supported yet)"
     | TTuple ts | TUnion ts -> List.iter (ty path loc) ts
@@ -115,7 +131,7 @@ let check_job (site : loc) (root : func) =
     (* a log call's way to a sink of the program's: the runtime does not give it a job's records *)
     | Func f when Log_calls.is_log_module f.fmod && f.name = "_deliver" -> ()
     | Func f | Generic (f, _) when f.extern <> None -> fail path loc (Printf.sprintf "calls the host function %s" f.name)
-    | Func f | Generic (f, _) -> func path f
+    | Func f | Generic (f, _) -> within f.fmod loc (pyname f.fmod ^ "." ^ f.name) (fun () -> func path f)
     | Method m | GenericMethod (m, _) | Super m -> meth path loc m
     | Ctor (c, _) when c.chost <> None -> fail path loc (Printf.sprintf "makes an object of the host class %s" c.cname)
     | Ctor (c, _) when is_thread c -> fail path loc "makes a Thread (a job starts no threads)"

@@ -26,8 +26,11 @@ int run(Image* image, bool program = true);
 // The REPL's device side: reads framed images ("SHRP", a u32 length, the image) with
 // read(data, buf, n) (all n bytes, or false at the end), runs each, and after each writes
 // "\x1e" and its status digit and a newline on stdout, so the host knows the chunk is
-// done. Returns at the end of the stream.
-void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data);
+// done ("\x1e" "4", a space and the exit status for one an uncaught SystemExit left). Returns at
+// the end of the stream. An image of length 0 asks what the device does beside that
+// (docs/design/repl.md, 2): it answers "features:", "exit", "shown" (a chunk's last value shown
+// is kept in the module's $last) and `features`, each after a space, and status 0.
+void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data, const char* features = "");
 
 // For a host that drives the program itself (build(main=...)): the program's image, which
 // `snakehead vm` links into the executable, is loaded and its modules' top level run at the

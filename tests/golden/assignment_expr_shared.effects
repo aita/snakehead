@@ -7,7 +7,7 @@ chain: may raise IndexError; may allocate: line 52 is a generator, whose call al
 deep: may raise AttributeError; may allocate: line 65 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 strings: noraise; may allocate: line 74 allocates a str
 big: noraise; may allocate: line 83 makes an int that has no range (`x` has no range), which may be a big int, which allocates
-bounds: may raise IndexError; may allocate: line 93 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+bounds: noraise; may allocate: line 93 makes an int that has no range (`t` has no range), which may be a big int, which allocates
 held: noraise; may allocate: line 110 allocates a Node object (it escapes: stored in a literal at line 112)
 main: may raise AttributeError, IndexError; may allocate: line 123 calls held, which allocates a Node object (it escapes: stored in a literal at line 112) (line 110)
 $init: noraise; noalloc

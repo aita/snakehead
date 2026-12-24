@@ -11,7 +11,7 @@ class C: heap
   def _decorated_decorators_methods_1_C_m(x: int) -> int: may raise RecursionError; may allocate
   def m(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
   def _decorated_decorators_methods_1_C_both(x: int) -> int: may raise RecursionError; may allocate
-  def _decorated_decorators_methods_1_C_both_2(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+  def _decorated_decorators_methods_1_C_both$_2(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
   def both(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
   def _decorated_decorators_methods_1_C_name() -> str: may raise RecursionError; may allocate
   def name() -> str: may raise RecursionError; may allocate
@@ -38,4 +38,4 @@ class B(A): heap
 def main() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 32d62de14ce159f32591ec197a75e92c
+cpp-interface a0640bcee5b4efb34cac2b8f8285a64a

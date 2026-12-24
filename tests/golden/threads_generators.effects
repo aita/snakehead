@@ -4,7 +4,7 @@ _lock_acquire: noraise; noalloc
 _lock_release: may raise RuntimeError; noalloc
 _lock_locked: noraise; noalloc
 _lock_restore: noraise; noalloc
-_thread_start: may raise IndexError, KeyError, ValueError, RuntimeError, TypeError, StopIteration, OverflowError, AssertionError; may allocate: line 62 allocates a thread
+_thread_start: may raise ValueError, RuntimeError, TypeError, StopIteration, OverflowError, AssertionError, IndexError, KeyError; may allocate: line 62 allocates a thread
 _thread_join: noraise; noalloc
 _thread_done: noraise; noalloc
 _isnan: noraise; noalloc
@@ -44,8 +44,8 @@ Event.clear: may raise ValueError, OverflowError, AssertionError, RuntimeError; 
 Event.wait: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 393 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 _newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
 Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
-Thread.start: may raise IndexError, KeyError, ValueError, RuntimeError, TypeError, StopIteration, OverflowError, AssertionError; may allocate: line 443 makes a function value, which allocates
-Thread.run: may raise IndexError, KeyError, ValueError, RuntimeError, TypeError, StopIteration, OverflowError, AssertionError; may allocate: line 454 calls a function value, which may do anything
+Thread.start: may raise ValueError, RuntimeError, TypeError, StopIteration, OverflowError, AssertionError, IndexError, KeyError; may allocate: line 443 makes a function value, which allocates
+Thread.run: may raise ValueError, RuntimeError, TypeError, StopIteration, OverflowError, AssertionError, IndexError, KeyError; may allocate: line 454 calls a function value, which may do anything
 Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Thread.ident: noraise; noalloc
 Thread.is_alive: noraise; noalloc
@@ -55,8 +55,8 @@ run (line 526): may raise ValueError, OverflowError, AssertionError, RuntimeErro
 [threads_generators.py]
 gen: noraise; may allocate: line 7 is a generator, whose call allocates its frame
 Holder.__init__: noraise; noalloc
-churn: may raise IndexError, KeyError, ValueError; may allocate: line 19 allocates a list
+churn: noraise; may allocate: line 19 allocates a list
 make: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError, StopIteration; may allocate: line 29 creates a generator, which allocates its frame
-main: may raise RuntimeError, IndexError, KeyError, ValueError, TypeError, StopIteration, OverflowError, AssertionError; may allocate: line 41 allocates a list
+main: may raise RuntimeError, ValueError, TypeError, StopIteration, OverflowError, AssertionError, KeyError, IndexError; may allocate: line 41 allocates a list
 $init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
-$start: may raise RuntimeError, IndexError, KeyError, ValueError, TypeError, StopIteration, OverflowError, AssertionError; may allocate: line 40 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise RuntimeError, ValueError, TypeError, StopIteration, OverflowError, AssertionError, KeyError, IndexError; may allocate: line 40 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

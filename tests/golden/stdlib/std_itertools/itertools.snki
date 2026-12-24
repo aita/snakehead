@@ -3,15 +3,15 @@ module itertools (../../stdlib/itertools.py)
 imports 
 def _as_tuple[T](items: tuple[T, ...]) -> tuple[T, ...]: noalloc; escapes items
 def count(start: int, step: int) -> Iterator[int]: generator; may allocate; escapes start, step
-def cycle[T](iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes iterable
+def cycle[T](iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes iterable
 def repeat[T](object: T, times: int | None) -> Iterator[T]: generator; noalloc; escapes object, times
-def accumulate[T](iterable: Iterator[T], func: Callable[[T, T], T] | None, initial: T | None) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes iterable, func, initial
+def accumulate[T](iterable: Iterator[T], func: Callable[[T, T], T] | None, initial: T | None) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes iterable, func, initial
 def batched[T](iterable: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]: may raise ValueError; may allocate; escapes iterable, n, strict
-def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes it, n, strict
-def chain[T](iterables: tuple[Iterator[T], ...]) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes iterables
-def compress[T](data: Iterator[T], selectors: Iterator[bool]) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes data, selectors
-def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes predicate, iterable
-def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes predicate, iterable
+def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes it, n, strict
+def chain[T](iterables: tuple[Iterator[T], ...]) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes iterables
+def compress[T](data: Iterator[T], selectors: Iterator[bool]) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes data, selectors
+def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes predicate, iterable
+def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes predicate, iterable
 def groupby[T](iterable: Iterator[T], key: Callable[[T], T] | None) -> Iterator[tuple[T, Iterator[T]]]: may allocate; escapes iterable, key
 class _GroupBy: heap
   field it: Iterator[T]
@@ -22,34 +22,34 @@ class _GroupBy: heap
   field same: bool
   field id: int
   def __init__(it: Iterator[T], key: Callable[[T], T] | None) -> None: may allocate; escapes it, key
-  def advance() -> bool: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate
+  def advance() -> bool: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate
   def same_key() -> bool: may raise IndexError; noalloc
   def groups() -> Iterator[tuple[T, Iterator[T]]]: may allocate; escapes self
   def grouper(id: int) -> Iterator[T]: may allocate; escapes self, id
-def zip_longest[T](a: Iterator[T], b: Iterator[T], fillvalue: T | None) -> Iterator[tuple[T | None, T | None]]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes a, b, fillvalue
-def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, IndexError, ValueError; may allocate; escapes iterable
-def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes it, start, stop, step
-def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate
-def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate
-def pairwise[T](iterable: Iterator[T]) -> Iterator[tuple[T, T]]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes iterable
-def takewhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes predicate, iterable
+def zip_longest[T](a: Iterator[T], b: Iterator[T], fillvalue: T | None) -> Iterator[tuple[T | None, T | None]]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes a, b, fillvalue
+def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, ValueError; may allocate; escapes iterable
+def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes it, start, stop, step
+def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate
+def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate
+def pairwise[T](iterable: Iterator[T]) -> Iterator[tuple[T, T]]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes iterable
+def takewhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes predicate, iterable
 def tee[T](iterable: Iterator[T], n: int) -> tuple[Iterator[T], ...]: may raise ValueError; may allocate; escapes iterable
 class _TeeData: heap
   field it: Iterator[T]
   field values: list[T]
   field done: bool
   def __init__(it: Iterator[T]) -> None: may allocate; escapes it
-  def fill(i: int) -> bool: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate
+  def fill(i: int) -> bool: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate
   def reader() -> Iterator[T]: may allocate; escapes self
-def product[T](iterables: tuple[Iterator[T], ...], repeat: int) -> Iterator[tuple[T, ...]]: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes repeat
+def product[T](iterables: tuple[Iterator[T], ...], repeat: int) -> Iterator[tuple[T, ...]]: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes repeat
 def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]: generator; may allocate; escapes given, repeat
-def permutations[T](iterable: Iterator[T], r: int | None) -> Iterator[tuple[T, ...]]: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes r
+def permutations[T](iterable: Iterator[T], r: int | None) -> Iterator[tuple[T, ...]]: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes r
 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
-def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes r
+def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes r
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
-def combinations_with_replacement[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes r
+def combinations_with_replacement[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes r
 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
 def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes self
-def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes self, id
-def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes self
-cpp-interface ba52f35326ed1b241256195f1e9a2ae9
+def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes self, id
+def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes self
+cpp-interface 467789fcbdba9a3fa8211f7dc2611d54

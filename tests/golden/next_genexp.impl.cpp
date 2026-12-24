@@ -123,7 +123,7 @@ snakehead::Int first_over(snakehead::list<snakehead::Int> xs, snakehead::Int n)
         // L22: next(x for x in xs if seen(x) > n)
         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 22);
     }
-    snakehead::Int snk_h_part_next_22_11 = snk_h_comp_22_11[0];
+    snakehead::Int snk_h_part_next_22_11 = snk_h_comp_22_11.unchecked(0);
     return snk_h_part_next_22_11;
 }
 
@@ -469,7 +469,7 @@ void main()
                 // L67: next(x for x in xs) for xs in [[1], [2, 3]]])
                 SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 67);
             }
-            snakehead::Int snk_h_part_next_67_11 = snk_h_comp_67_11[0];
+            snakehead::Int snk_h_part_next_67_11 = snk_h_comp_67_11.unchecked(0);
             snakehead::shadow::unroot<33>(snk_roots_);
             snk_h_comp_67_10.append(snk_h_part_next_67_11);
         }

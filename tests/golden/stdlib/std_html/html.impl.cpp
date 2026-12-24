@@ -187,8 +187,8 @@ snakehead::str unescape(snakehead::str s)
             }
         } else {
             snakehead::shadow::root<4>(snk_roots_, start);
-            while (end < snakehead::len(s) && end - start < 32 && !snakehead::text_has("\t\n\014 <&#;",
-                                                                                       s.code_at(end))) {
+            while (end < snakehead::len(s) && end.value() - start.value() < 32 && !snakehead::text_has("\t\n\014 <&#;",
+                                                                                                       s.code_unchecked(end.value()))) {
                 snakehead::shadow::root<5>(snk_roots_, end += 1);
             }
             if (end > start) {

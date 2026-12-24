@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "bytes_codec_handle
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::bytes_codec_handlers::main, argc, argv, &snk_module_, 51);
+    return snakehead::run_main(snk::bytes_codec_handlers::main, argc, argv, &snk_module_, 52);
 }

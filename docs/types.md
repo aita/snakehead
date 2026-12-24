@@ -60,12 +60,15 @@ covered. What the raise sets prove cannot raise, and so what `@noraise` accepts 
 - calls of functions and methods whose raise sets are empty (but for `RecursionError`), and of
   the built-ins whose facts say they cannot fail (`len`, `abs` and `max` of floats, ...);
 - a loop over a list; `in` on a dict or set keyed by a type that cannot be a float (a nan key is
-  a `ValueError`).
+  a `ValueError`);
+- what relations between values prove (docs/design/relations.md): an index inside its container
+  (`xs[i]` under `for i in range(len(xs))`, after `if 0 <= i < len(xs):`, in a binary search), `//`,
+  `/` and `%` by a value that is not 0, a shift by a count that is not negative, `xs.pop()` of a list
+  that is not empty.
 
-Not proven, so under `@noraise` they need a `try`: any index (`xs[i]` is an `IndexError` even
-under `for i in range(len(xs))`: the bounds proof of `--checks` lives in the lowering, which runs
-after the claims), a dict lookup after `k in d`, a field narrowed by a test (read through a check,
-`TypeError`, SPEC.md 4.3 row 10: read it into a local), a division by a variable, any call of a host function or method
+Not proven, so under `@noraise` they need a `try`: an index or a division relations do not prove
+(`snakehead check --checks` says which inequality is missing), a dict lookup after `k in d`, a field
+narrowed by a test (read through a check, `TypeError`, SPEC.md 4.3 row 10: read it into a local), any call of a host function or method
 (the host may report an error), resuming a generator, and a call of a function value whose type's
 values may raise.
 
@@ -191,8 +194,7 @@ order, with the order Python evaluates them in.
   it), and `==`, `!=`, `<`, `<=`, `>`, `>=` compare item by item as a list's do (above); the
   other operand may be a fixed tuple of `T`s of any length, converted, as mypy types it
   (`tests/cases/tuple_of_ops.py`). It cannot be changed (no store, no method that writes,
-  rejected), unpacked into names (its length is known only when the program runs), or be a dict
-  key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
+  rejected), or be a dict key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
   (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of the item type, or of a class below it (`spreads_as`): they are read into the call's own tuple.
   `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
@@ -403,7 +405,7 @@ are rejected.
   one may default to None.
 - Every type parameter must appear in a parameter's type, so that a call can infer it.
 - A type parameter used as a dict key or set element must be hashable where it is called.
-- Bounds and constraints: with `T: Shape` (a class, or `int`, `float`, `str`, `bool`) a value of
+- Bounds and constraints: with `T: Shape` (a class, or `int`, `float`, `str`, `bool`, `bytes`) a value of
   `T` is used as the bound (its methods and fields, an int's operators), and a call must bind
   `T` to a subclass of the bound (to exactly `int` for `T: int`: a bool would be a C++ bool where
   the body computes with ints). With `T: (int, str)` a call must bind one of them, and two values
@@ -437,6 +439,10 @@ are rejected.
   inside such a function or method (a lambda, or a nested def) is checked per
   combination too, and each combination's closure struct has its own name
   (`tests/cases/generic_constrained_closure.py`, `tests/cases/generic_constrained_generator.py`).
+  In such a body `if isinstance(x, str)` (a str, a bytes or a bytearray, or a tuple of them) of a
+  local of one of those types or a number is known, and only the branch that runs is checked, as
+  mypy checks it: `if isinstance(s, str): return s` and then `return s.decode()`
+  (`Check.static_test`, `tests/cases/generic_constrained_branches.py`).
   An unannotated lambda whose type the constrained parameter changes needs a hint
   (`f: Callable[[T], T] = lambda ...`): inference cannot write one signature for both
   combinations (`tests/rejects/constrained_mono_closure_hint.py`).
@@ -570,6 +576,11 @@ instead, converted at the call ("The host API and the project file").
   an `if` whose body returns, raises, breaks or continues. Narrowed to one
   member, the local reads as that member; narrowed to several, it is still the union, and later
   tests narrow further.
+- A `T | None` as a condition (`if x:`, `not x`, `x and x.n`): not None, and then the T's own truth
+  (an object without `__bool__` and `__len__` is true). Where it holds `x` is a T, as mypy narrows
+  it; where it does not, it is still a `T | None`. A union with more members is no condition yet.
+- An assignment to a local of a union (or a `T | None`) narrows it to the value's type, as mypy
+  does: after `n = n or 10` of an `int | None`, `n` is an int.
 - A field (of self or of a local) narrows as a local does, `if self.next is not None:
   self.next.name`; so does a field path through more objects, `if self.mid.leaf is not None:
   self.mid.leaf.v`, `isinstance(m.body.shape, Circle)` (item 3). An assignment to a field
@@ -647,17 +658,31 @@ instead, converted at the call ("The host API and the project file").
   None or a union of some of the members; both convert to the union of all
   (`Builtins.union_operands`). Rejected where a member's class has an `__eq__` of its own:
   CPython calls it with a value of another member, which it may find equal (tests/rejects/union_eq_own_eq.py).
+  Not so where the members are all classes below one with an `__eq__` (or None): they are compared as
+  objects of that class (`Types.union_family`, tests/cases/union_family_equal.py).
 - A local narrowed to some of its members converts to the union of those where it is expected
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
   `int | str`. A field so narrowed is checked again there: another member by then is a TypeError
   (`field 'v' of 'Box': expected int | str, got NoneType`).
-- `isinstance(x, (A, B))` tests each type and narrows to those members.
+- `isinstance(x, (A, B))` tests each type and narrows to those members. A str, a bytes or a
+  bytearray in the tuple that is no member of the union, beside one that is, is never held (a body
+  checked for `T = str` may ask `isinstance(x, (str, bytes))` of a `T | Callable[...]`).
+- A `Callable` may be a member (`str | Callable[[Match[str]], str]`): a lambda, a function's name, a
+  method or a class given where the union is expected is taken as it. One `Callable` alone, which
+  `isinstance` with the other members tells apart; such a union is not printed or compared
+  (`tests/cases/callable_unions.py`).
+- A constrained type parameter may stand beside instances of generic classes and Callables
+  (`def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]`): a call gives S from either
+  member (`Check.unify_members`). For each constraint the union must have as many members, in the
+  same canonical order, since the template's `std::variant` is written once
+  (`tests/cases/generic_param_unions.py`, `tests/rejects/union_param_and_constraint.py`).
 - `print`, `str()`, `repr()` and f-strings show the member it holds, as CPython does; so do
   containers of unions (`[1, 'two']`).
 - Unions of ints, strs, bools, plain Enum members, None and frozen dataclasses (those with the
   `__hash__` and `__eq__` @dataclass generates) are dict keys and set elements, and so are tuples
   of them, `tuple[T, ...]` included. A frozen dataclass may hold such unions and tuples in its
   fields, itself among them (tests/cases/union_classes.py).
+  So are unions of classes below one with an `__eq__`, each with a `__hash__`.
   Members whose values compare equal across types (an int and a float, an IntEnum member and an
   int) are rejected: the runtime compares the member first.
 - A conditional expression whose branches have different types is a union where one is
@@ -745,7 +770,9 @@ same tree as CPython's `ast`).
 
 `Any` only where it is written (SPEC.md 3.2): `x: Any`, `list[Any]`, `dict[str, Any]`,
 `-> Any`, a field or a parameter of type `Any`. `Any | None` is `Any` (a box holds None too);
-a union of `Any` with other types is rejected.
+a union of `Any` with one other type is a `T | Any` (below); with more it is rejected. It holds None, a bool,
+an int, a float, a str, a bytes, a bytearray (the same one: what changes it is seen), a tuple of those, a
+`list[Any]`, a `dict[str, Any]` or an object of a class, which `isinstance()` and `snakehead.narrow()` read back.
 
 - **The box.** An `Any` is a `snakehead::Any` (`runtime/include/snakehead/any.hpp`), a value of 16
   bytes: a tag and a payload. The tag is a `snakehead::Descriptor`, the type identity the collector
@@ -758,12 +785,13 @@ a union of `Any` with other types is rejected.
   a `trace_fields`, so a field, a container element or a cell of type `Any` is traced like any
   other value; the write barrier shades it as it shades a pointer.
 - **Storing** a value where an `Any` is expected boxes it (`snakehead::box`): None, a bool, an int,
-  a float, a str, a `list[Any]`, a `dict[str, Any]`, an object of a script class (not generic,
+  a float, a str, a bytes, a bytearray, a tuple of values that can be stored (a tuple of their boxes,
+  which is a copy: a tuple does not change), a `list[Any]`, a `dict[str, Any]`, an object of a script class (not generic,
   not a value struct), `T | None` of one, a union of those (the member it holds), a value of a
   Literal type of ints, strs or bools (as its type's value). A dataclass, a heap NamedTuple and
   an exception are objects of their class. Other types are rejected, since `isinstance` could
   not give them back: a `list[int]` (isinstance narrows to `list[Any]`; build the list as a
-  `list[Any]`), a tuple, a set, an Enum member, a function, a generator, a type object, an
+  `list[Any]`), a set, an Enum member, a function, a generator, a type object, an
   instance of a generic class, a host class's object, a value struct (a frozen dataclass or a
   NamedTuple whose fields are all values: a C++ value with no header; its type's descriptor
   exists, and a box of one, a heap copy tagged with it, is step 2), a Protocol value (an
@@ -778,7 +806,8 @@ a union of `Any` with other types is rejected.
   through the tag's display of ancestors, so a subclass's object narrows to its base) and
   narrows a local,
   or a field of a local or self, to `T` where it holds, as for a union: `int`, `float`, `bool`,
-  `str`, `list` (to `list[Any]`), `dict` (to `dict[str, Any]`) or a class. A Protocol or a
+  `str`, `bytes`, `bytearray`, `list` (to `list[Any]`), `tuple` (to `tuple[Any, ...]`), `dict` (to
+  `dict[str, Any]`) or a class (`tests/cases/any_bytes_tuples.py`). A Protocol or a
   TypedDict as `T` is rejected, as for any value, and an `Any` where one is expected is
   rejected too (narrow it to a class first). Where the test fails the value stays an `Any`. A
   narrowed `Any` reads as its `T` (`snakehead::unbox_int` ...), the tag itself checked again (a
@@ -810,6 +839,32 @@ a union of `Any` with other types is rejected.
   row 10's text here, `expected int, got str`).
   An overload giving another type (a tuple, `None`...) under an `Any` result is rejected.
   An `Any` argument picks no overload until it is narrowed: it fits no concrete parameter.
+
+### T | Any
+
+typeshed types what is a `T` or `None`, but which a program seldom has to test for None, `T | Any`
+(`Match.group()`), and mypy lets it be used as a `T`. Snakehead reads such an annotation as "a T
+that may be None" (`Hir.TMaybe`), in a standard module or in the program; it holds nothing else.
+
+- It is held as a `T | None` and is one wherever None may go: printed, compared with `==`, tested
+  (`x is None`, `if x:`, `match`), which narrows it, stored in a `T | None` or in another
+  `T | Any`. A variable, a list's items, a dict's values without an annotation keep the type.
+- Where a `T` is needed, it is read as one, and None there raises (`Types.settle`, which wraps it
+  in a `NotNone` with its use, `Hir.none_use`). What it raises is what CPython does, with its text:
+  an attribute or a method is AttributeError (`'NoneType' object has no attribute 'upper'`);
+  arithmetic, an order, an index, `len()`, `int()`, a loop, a call and the like are TypeError
+  (`Check.none_operands`, `none_ordered`, `none_argument`); a key looked up in a dict of `T`s is
+  KeyError, and None is `in` no container of `T`s.
+- Passed to a parameter, returned, or assigned to a variable of type `T`, None is a TypeError of
+  Snakehead's own (`expected str, got NoneType`): a `T` cannot hold it, while CPython goes on until
+  it is used. An operand is tested as it is evaluated, before the operands after it.
+- A `list[T | Any]` is not held as a `list[T]` is, though mypy takes one for the other. Where the
+  other is expected, a new value (a call's result, a display) becomes a new list of its items, each
+  read as a `T`, and so does a dict; a tuple, which cannot change, always does. One that a variable
+  holds is an error, which says to annotate it where it is made
+  (`tests/rejects/maybe_list_passed.py`).
+
+`tests/cases/maybe_none.py`, `maybe_none_kinds.py` and `maybe_none_places.py`.
 
 ## mypy --strict
 

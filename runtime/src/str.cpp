@@ -24,6 +24,7 @@
 #include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
+#include "snakehead/re.hpp"
 #include "snakehead/core/message.hpp"
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/number.hpp"
@@ -66,7 +67,9 @@ str type_repr(const Descriptor* d)
 {
     if ((d->flags & DescFlags::type_form) != 0)   // list[int], int | None: as written
         return str(std::string_view(d->name));
-    const bool enum_ = d->kind == Kind::Enum;
+    bool enum_ = d->kind == Kind::Enum;
+    for (const Descriptor* b = d; b != nullptr && !enum_; b = b->base)   // (one of dynamic code: a class derived from stdlib/_enum.py's)
+        enum_ = b->module != nullptr && std::strcmp(b->module, "_enum") == 0;
     std::string out = enum_ ? "<enum '" : "<class '";
     if (d->module != nullptr && std::strcmp(d->module, "builtins") != 0 && !enum_) {
         out += d->module;
@@ -609,7 +612,9 @@ bool str::endswith(const str& suffix) const { return view().ends_with(suffix.vie
 Int str::find(const str& part) const
 {
     const std::size_t at = find_in(view(), part.view());
-    return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
+    if (at == std::string_view::npos)
+        return -1;
+    return all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at));
 }
 
 Int str::count(const str& part) const
@@ -883,8 +888,10 @@ str str::zfill(Int width) const
 
 Int str::rfind(const str& part) const
 {
-    const std::size_t at = rfind_in(view(), part.view());
-    return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
+    const auto at = rfind_in(view(), part.view());
+    if (at == std::string_view::npos)
+        return -1;
+    return all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at));
 }
 
 Int str::find(const str& part, Bound start, Bound end) const
@@ -897,7 +904,10 @@ Int str::find(const str& part, Bound start, Bound end) const
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
     const std::size_t at = find_in(t.substr(from, to - from), part.view());
-    return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
+    if (at == std::string_view::npos)
+        return -1;
+    // (an ASCII text's bytes are its code points)
+    return a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at)));
 }
 
 Int str::rfind(const str& part, Bound start, Bound end) const
@@ -910,7 +920,10 @@ Int str::rfind(const str& part, Bound start, Bound end) const
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
     const std::size_t at = rfind_in(t.substr(from, to - from), part.view());
-    return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
+    if (at == std::string_view::npos)
+        return -1;
+    // (an ASCII text's bytes are its code points)
+    return a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at)));
 }
 
 Int str::count(const str& part, Bound start, Bound end) const
@@ -1593,5 +1606,50 @@ bool parse_float(std::string_view text, double& out)
 }
 
 }  // namespace detail
+
+// The module re's places (snakehead/re.hpp): between a str's code points and its bytes.
+namespace re {
+
+std::int64_t offset_of_index(const str& s, std::int64_t index)
+{
+    const StrObject* o = s.object();
+    if (o == nullptr || o->length == static_cast<std::int64_t>(o->size))
+        return index;
+    if (index >= o->length)
+        return static_cast<std::int64_t>(o->size);
+    return static_cast<std::int64_t>(offset_of(s, index));
+}
+
+std::int64_t index_of_offset(const str& s, std::int64_t offset)
+{
+    StrObject* o = s.object();
+    if (o == nullptr || o->length == static_cast<std::int64_t>(o->size))
+        return offset;
+    std::int64_t low = 0;   // the largest k whose code point k * index_step is not past the offset
+    std::size_t from = 0;
+    if (o->indexed) {
+        for (std::int64_t high = o->length / index_step; low < high;) {
+            const std::int64_t k = low + (high - low + 1) / 2;
+            const std::size_t at = indexed_offset(o, k);
+            if (static_cast<std::int64_t>(at) <= offset) {
+                low = k;
+                from = at;
+            } else {
+                high = k - 1;
+            }
+        }
+    }
+    return low * index_step + code_points(s.view().substr(from, static_cast<std::size_t>(offset) - from));
+}
+
+str part_of(const str& s, std::int64_t a, std::int64_t b)
+{
+    const std::string_view t = s.view();
+    if (a == 0 && b == static_cast<std::int64_t>(t.size()))
+        return s;
+    return str(t.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)));
+}
+
+}  // namespace re
 
 }  // namespace snakehead

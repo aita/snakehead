@@ -35,12 +35,8 @@ snakehead::str f(snakehead::Int k, snakehead::Int v)
         return snakehead::format(snakehead::fixed_rshift<std::uint64_t>(c, 3));
     }
     if (k == 3) {
-        // L12: return f"{c // d} {c % d}"
-        std::uint64_t fixed_floordiv_1{};
-        SNK_REQUIRE(snakehead::fixed_floordiv<std::uint64_t>(c, d, fixed_floordiv_1), 12);
-        std::uint64_t fixed_mod_1{};
-        SNK_REQUIRE(snakehead::fixed_mod<std::uint64_t>(c, d, fixed_mod_1), 12);
-        return snakehead::format(fixed_floordiv_1, " ", fixed_mod_1);
+        return snakehead::format(snakehead::fixed_floordiv<std::uint64_t>(c, d), " ",
+                                 snakehead::fixed_mod<std::uint64_t>(c, d));
     }
     if (k == 4) {
         return snakehead::format(snakehead::cmp_gt(c, d));

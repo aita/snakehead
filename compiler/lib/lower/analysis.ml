@@ -362,7 +362,11 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
   | ToFloat a | Widen a | ToUnion (_, a) | WidenUnion a | UnionCast a | UnionGet (a, _) | IsInstance (a, _) | Neg a -> stop_is_stable a body
   | _ -> false
 
-(* -- range proofs: list indexes that need no bounds check (R1-R2) ----------------
+(* -- range proofs of a program with threads (R1-R2) --------------------------------
+
+   Semantic.Relations proves the indexes (unchecked, below), but nothing of a list another thread may reach. In a
+   program with threads a loop asks once whether one does (find_asks), and where none does, an index
+   proven here needs no check; under --threads=racy, whose loops see no other thread's change, none is asked.
 
    An index xs[e] is unchecked only when xs is a local list (or str) and e >= 0 and
    e <= len(xs) - 1 hold wherever it runs. What is known of an int expression: [lo] (e >= lo)
@@ -676,8 +680,31 @@ let find_asks (body : stmt list) =
    ([asks_for]). *)
 let unchecked_unshared (l : expr) = match Phys.find_opt verdicts l with Some (Error w) -> w == threads_resize | _ -> false
 
-(* Whether the lowering may write xs.unchecked(i) for xs[i]: proven by prove_indices. *)
-let unchecked (l : expr) = match Phys.find_opt verdicts l with Some (Ok ()) -> true | _ -> false
+(* -- indexes that need no bounds check ----------------------------------------------
+
+   Relations (docs/design/relations.md) proves them before the effects are found, since an index
+   that cannot raise is part of what a function may raise; the lowering reads the answer. *)
+
+(* Whether the lowering may write xs.unchecked(i) for xs[i]: 0 <= i < len(xs) is proven, and the
+   container has the entry. *)
+let unchecked (l : expr) =
+  (match l.ty with TList _ | TStr | TBytes | TByteArray -> true | _ -> false)
+  && (Semantic.Relations.index l = Semantic.Relations.Inside
+      || (!Syntax.Threads.on && match Phys.find_opt verdicts l with Some (Ok ()) -> true | _ -> false))
+
+(* The indexes of a function's body with their answers, (list, index, answer), in the order met *)
+let answered_indexes (body : stmt list) =
+  let met = ref [] in
+  let add l i = met := (l, i, Semantic.Relations.index l) :: !met in
+  let rec expr (x : expr) =
+    (match x.e with Index (l, i) -> add l i | Comp (b, _) -> List.iter stmt b | _ -> ());
+    List.iter expr (children x)
+  and stmt (s : stmt) =
+    (match s.s with SetIndex (l, i, _) | AugIndex (l, i, _, _) -> add l i | _ -> ());
+    List.iter expr (stmt_exprs s);
+    List.iter (List.iter stmt) (stmt_blocks s) in
+  List.iter stmt body;
+  List.rev !met
 
 (* `snakehead check --checks`: each list index of a module that keeps its bounds check, with why,
    in source order, then how many keep it. *)
@@ -707,20 +734,23 @@ let checks_report (m : module_) : string list =
   in
   let found =
     List.concat_map (fun (name, generator, params, body) ->
-        let place = place ~generator body ~params:(Semantic.Cpp_shape.place_params ~params body) in
-        let proofs = prove_indices place body in
-        if Syntax.Threads.atomic () && not generator then find_asks body;
+        if !Syntax.Threads.on then begin
+          let place = place ~generator body ~params:(Semantic.Cpp_shape.place_params ~params body) in
+          ignore (prove_indices place body);
+          if Syntax.Threads.atomic () && not generator then find_asks body
+        end;
         List.filter_map (fun ((l : expr), i, v) ->
             (* (behind the loop's one test, for a list no other thread reaches) *)
-            let v = if unchecked_unshared l && asks_for l <> None then Ok () else v in
+            let v = if unchecked l || (!Syntax.Threads.on && unchecked_unshared l && asks_for l <> None) then Semantic.Relations.Inside else v in
             match l.ty with
             | TList _ -> Some (l.loc, name, text l i, v)
-            | _ -> None) proofs) funcs
+            | _ -> None) (answered_indexes body)) funcs
   in
   let at (loc : Syntax.Ast.loc) = (loc.line, loc.col) in
   let found = List.stable_sort (fun (a, _, _, _) (b, _, _, _) -> compare (at a) (at b)) found in
   let kept = List.filter_map (fun ((loc : Syntax.Ast.loc), name, t, v) ->
       match v with
-      | Ok () -> None
-      | Error why -> Some (Printf.sprintf "line %d, in %s: %s: %s" loc.line name t why)) found in
+      | Semantic.Relations.Inside -> None
+      | Safe -> Some (Printf.sprintf "line %d, in %s: %s: it may count from the end, which the check adds; it cannot raise" loc.line name t)
+      | Kept why -> Some (Printf.sprintf "line %d, in %s: %s: %s" loc.line name t why)) found in
   kept @ [ Printf.sprintf "%d of %d list indexes keep their bounds check" (List.length kept) (List.length found) ]

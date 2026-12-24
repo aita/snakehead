@@ -156,7 +156,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_37_10);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
-    bool same = snakehead::same_object(seen[0], a);
+    bool same = snakehead::same_object(seen.unchecked(0), a);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(same);

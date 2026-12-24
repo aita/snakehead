@@ -287,7 +287,7 @@ snakehead::Int local()
         snakehead::shadow::root<4>(snk_roots_,
                                    snk_h_sum_of_comp_28_14 = snakehead::own::add<3>(snk_h_sum_of_comp_28_14, snk_h_v_cache_28_14 * 2));
     }
-    return snk_h_sum_of_comp_28_14 + lru_cache[0];
+    return snk_h_sum_of_comp_28_14 + lru_cache.unchecked(0);
 }
 
 // functools_cache_names.py's top, which the initialisation runs.

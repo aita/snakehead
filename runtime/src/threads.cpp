@@ -551,6 +551,16 @@ void open_main()
     link(w, r);
 }
 
+namespace {
+std::atomic<void (*)()> when_cut_short{nullptr};
+}
+extern "C" void snakehead_when_cut_short(void (*run)()) { when_cut_short.store(run); }
+void cut_short() noexcept
+{
+    if (void (*const run)() = when_cut_short.load())
+        run();
+}
+
 bool wait_all()
 {
     if (self == nullptr)

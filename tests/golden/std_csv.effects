@@ -28,7 +28,7 @@ _whole_line: may raise IndexError, ValueError; may allocate: line 163 allocates 
 _rows: may raise ValueError, IndexError, Error; may allocate: line 208 is a generator, whose call allocates its frame
 reader: may raise Error, KeyError, TypeError, ValueError; may allocate: line 234 calls make_dialect, which allocates a Dialect object (its field quotechar is a str | None) (line 98)
 DictReader: may raise Error, KeyError, TypeError, ValueError; may allocate: line 249 calls reader, which calls make_dialect, which allocates a Dialect object (its field quotechar is a str | None) (line 98)
-_dict_rows: may raise ValueError, Error, IndexError; may allocate: line 255 is a generator, whose call allocates its frame
+_dict_rows: may raise ValueError, IndexError, Error; may allocate: line 255 is a generator, whose call allocates its frame
 _is_str: noraise; noalloc
 DictWriter.__init__: may raise ValueError, Error, KeyError, TypeError; may allocate: line 291 allocates a list
 DictWriter.writeheader: may raise ValueError, KeyError, IndexError, Error; may allocate: line 302 allocates a dict

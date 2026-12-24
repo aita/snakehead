@@ -1,0 +1,10 @@
+Address.__init__: noraise; noalloc
+Address.__eq__: noraise; noalloc
+Address.__hash__: noraise; noalloc
+V6.__eq__: noraise; noalloc
+V6.__hash__: noraise; noalloc
+make: noraise; may allocate: line 40 allocates a V4 object (it escapes: returned at line 40)
+maybe: noraise; may allocate: line 47 allocates a V4 object (it escapes: returned at line 47)
+main: may raise KeyError, ValueError; may allocate: line 51 allocates a list
+$init: may raise KeyError, ValueError; may allocate: line 68 calls main, which allocates a list (line 51)
+$start: may raise KeyError, ValueError; may allocate: line 68 calls $init, which calls main, which allocates a list (line 51)

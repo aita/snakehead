@@ -112,8 +112,8 @@ snakehead::Int run(snakehead::Int steps)
             snakehead::shadow::root<5>(snk_roots_, step_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(18);
-            auto snk_held_1 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets[step_big_1 % 3],
-                                                                                                        sets[snakehead::own::mod<1>(step_big_1 + 1, snakehead::Int(3))]};
+            auto snk_held_1 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets.unchecked((step_big_1 % 3).value()),
+                                                                                                        sets.unchecked(snakehead::own::mod<1>(step_big_1 + 1, snakehead::Int(3)).value())};
             snakehead::shadow::root<7>(snk_roots_, snk_held_1);
             auto& [a, b] = snk_held_1;
             // L20: p, q = pick(boxes, step % 3), pick(boxes, 1)
@@ -174,8 +174,8 @@ snakehead::Int run(snakehead::Int steps)
             const std::int64_t step_end_1 = snakehead::range_block_end(step, step_b_1, 1);
             for (; step < step_end_1; step++) {
                 snakehead::shadow::safe_point();
-                auto snk_held_4 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets[snakehead::Int(step) % 3],
-                                                                                                            sets[snakehead::own::mod<1>(snakehead::Int(step) + 1, snakehead::Int(3))]};
+                auto snk_held_4 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets.unchecked((snakehead::Int(step) % 3).value()),
+                                                                                                            sets.unchecked(snakehead::own::mod<1>(snakehead::Int(step) + 1, snakehead::Int(3)).value())};
                 snakehead::shadow::root<11>(snk_roots_, snk_held_4);
                 auto& [a, b] = snk_held_4;
                 // L20: p, q = pick(boxes, step % 3), pick(boxes, 1)

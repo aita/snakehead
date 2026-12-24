@@ -16,6 +16,7 @@
 #include "list.hpp"
 #include "log.hpp"
 #include "modules.hpp"
+#include "re.hpp"
 #include "reflect.hpp"
 #include "str.hpp"
 #include "threads.hpp"

@@ -1,0 +1,6 @@
+tests/warnings/same_place/far.py:1:1: warning: may differ from CPython: down is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's [cpython-may-diff]
+  hint: keep the depth well below CPython's limit (1000), or make it a loop
+tests/warnings/same_place/near.py:1:1: warning: may differ from CPython: down is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's [cpython-may-diff]
+  hint: keep the depth well below CPython's limit (1000), or make it a loop
+tests/warnings/same_place/same_place.py:10:1: warning: may differ from CPython: generator each yields inside try/finally or with: dropped unfinished, it is closed later than CPython closes it (when the collector reclaims it, or at the program's end) [cpython-may-diff]
+  hint: close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it

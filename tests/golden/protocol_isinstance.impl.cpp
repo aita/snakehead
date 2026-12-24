@@ -583,7 +583,7 @@ void main()
             snakehead::shadow::root<55>(snk_roots_, h);
         }
     }
-    HasArea* maybe = snakehead::len(held) > 1 ? held[0] : nullptr;
+    HasArea* maybe = snakehead::len(held) > 1 ? held.unchecked(0) : nullptr;
     snakehead::shadow::root<56>(snk_roots_, maybe);
     snakehead::shadow::unroot<54>(snk_roots_);
     snakehead::print(snakehead::is<Square>(snakehead::proto_object(maybe)),

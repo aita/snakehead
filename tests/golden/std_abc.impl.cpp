@@ -233,7 +233,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, label_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(shapes[0] != nullptr);
+    snakehead::print(shapes.unchecked(0) != nullptr);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }

@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Codec error handlers: "ignore", "replace" and "backslashreplace" for utf-8, ascii and
+// Codec error handlers: "ignore", "replace", "backslashreplace",
+// "surrogateescape" and "surrogatepass" for utf-8, ascii and
 // latin-1, given as a literal and as a value the program computes; Snakehead's results agree with
 // CPython's. "strict" still raises the codec's error, which the test catches.
 module;
@@ -18,13 +19,13 @@ import snakehead;
 
 export namespace snk::bytes_codec_handlers {
 
-// L6: def decoded(b: bytes, enc: str, errors: str) -> None:
+// L7: def decoded(b: bytes, enc: str, errors: str) -> None:
 void decoded(snakehead::bytes b, snakehead::str enc, snakehead::str errors);
 
-// L13: def encoded(s: str, enc: str, errors: str) -> None:
+// L14: def encoded(s: str, enc: str, errors: str) -> None:
 void encoded(snakehead::str s, snakehead::str enc, snakehead::str errors);
 
-// L20: def main() -> None:
+// L21: def main() -> None:
 void main();
 
 }  // namespace snk::bytes_codec_handlers

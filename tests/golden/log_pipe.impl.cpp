@@ -159,7 +159,7 @@ void main()
               ::snk::_snakehead_log::Capture*, std::variant<snakehead::dict<snakehead::str,
               snakehead::Any>, std::monostate>, ::snk::_snakehead_log::Record*,
               ::snk::_snakehead_log::Record*, ::snk::_snakehead_log::Record*,
-              snakehead::list<snakehead::str>);
+              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::fn<void(::snk::_snakehead_log::Record*)> out_ = ::snk::_snakehead_log::Text(snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(snakehead::make<Out>()),
                                                                                            false,
                                                                                            false);
@@ -452,13 +452,19 @@ void main()
     snakehead::shadow::root<17>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     snakehead::Int number_1 = ::snk::log_pipe::number(r, "a");
+    snakehead::shadow::root<18>(snk_roots_, number_1);
     SNK_CHECK(58);
     snakehead::Int number_2 = ::snk::log_pipe::number(r, "b");
+    snakehead::shadow::root<19>(snk_roots_, number_2);
     SNK_CHECK(58);
     snakehead::Int number_3 = ::snk::log_pipe::number(cap->records[0], "b");
+    snakehead::shadow::root<20>(snk_roots_, number_3);
     SNK_CHECK(58);
     snakehead::print(snk_u, number_1, number_2, number_3, r->msg == "kept",
-                     r->line == cap->records[0]->line);
+                     r->line == cap->records.unchecked(0)->line);
+    snakehead::shadow::root<18>(snk_roots_, number_1);
+    snakehead::shadow::root<19>(snk_roots_, number_2);
+    snakehead::shadow::root<20>(snk_roots_, number_3);
     snakehead::shadow::root<17>(snk_roots_, snk_u);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);

@@ -246,7 +246,7 @@ void snk_h_top()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     // L65: print(h[1]("s"))
-    snakehead::str result_10 = ::snk::callable_module_function::h[1]("s");
+    snakehead::str result_10 = ::snk::callable_module_function::h.unchecked(1)("s");
     snakehead::shadow::root<10>(snk_roots_, result_10);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();

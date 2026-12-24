@@ -235,7 +235,7 @@ bool g::snk_h_step(snakehead::Int& out)
         xs = snakehead::list<snakehead::Int>{1, 2, 3};
         i = 0;
         operand_10 = i;
-        current_2 = xs[operand_10];
+        current_2 = xs.unchecked(operand_10.value());
         // L23: yield i))
         snakehead::shadow::root<1>(snk_roots_, out = i);
         state = 9;
@@ -257,7 +257,7 @@ bool g::snk_h_step(snakehead::Int& out)
         // L23: xs[i] += (i := (yield i))
         i = sent_9;
         current_2 += i;
-        xs.set(operand_10, current_2);
+        xs.set_unchecked(operand_10.value(), current_2);
         snakehead::print(xs, i, x);
         snakehead::shadow::safe_point();
         // L25: yield i))
