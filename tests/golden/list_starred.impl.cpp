@@ -26,7 +26,7 @@ void A::init_(snakehead::Int x)
 // (the __repr__ @dataclass generates)
 snakehead::str A::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ")");
 }
 
 void A::trace_fields(snakehead::Tracer& t) const

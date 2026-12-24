@@ -19,6 +19,15 @@ namespace {
 
 int taken = 0;
 
+// by the runtime, whose buffer the program prints to: the lines of the two stay in order (docs/hosts.md)
+template<class... Ts>
+void say(const char* format, Ts... values)
+{
+    char text[8192];
+    const int n = std::snprintf(text, sizeof text, format, values...);
+    snakehead::write_text(snakehead::Stream::out, std::string(text, static_cast<std::size_t>(n)));
+}
+
 // the C++ sink: the views, and the record as JSON without its time
 void to_log(const snakehead::log::HostRecord& r, void* data)
 {
@@ -29,7 +38,7 @@ void to_log(const snakehead::log::HostRecord& r, void* data)
     char line[4096];
     const std::size_t n = snakehead::log::to_json(r, line, sizeof line);
     const std::string json(line, n);
-    std::printf("host: %d %.*s%s | %s", r.level, static_cast<int>(r.logger.size()), r.logger.data(), keys.c_str(),
+    say("host: %d %.*s%s | %s", r.level, static_cast<int>(r.logger.size()), r.logger.data(), keys.c_str(),
                 json.substr(json.find(',') + 1).c_str());
 }
 
@@ -38,7 +47,7 @@ void to_c_log(const struct snakehead_log_record* r, void*)
 {
     char line[256];
     const std::size_t n = snakehead_log_line(r, line, sizeof line);
-    std::printf("C host: %d %.*s | %.*s", r->level, static_cast<int>(r->msg.size), r->msg.data, static_cast<int>(n - 13), line + 13);
+    say("C host: %d %.*s | %.*s", r->level, static_cast<int>(r->msg.size), r->msg.data, static_cast<int>(n - 13), line + 13);
 }
 
 void own(int level, const char* msg)
@@ -70,8 +79,7 @@ void run()
     snakehead_log_set_level("journal", 40);
     snk::journal::work(5);
     own(snakehead::log::level_warning, "through C");
-    std::printf("%d taken\n", taken);
-    std::fflush(stdout);
+    say("%d taken\n", taken);
 }
 
 }  // namespace

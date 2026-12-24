@@ -64,9 +64,9 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     snakehead::fn<T(T, T)> func;
     std::variant<T, std::monostate> initial;
     snakehead::Iterator<T>* it = nullptr;
-    T total{};
+    T total = snakehead::unset<T>();
     snakehead::list<T> first;
-    T element{};
+    T element = snakehead::unset<T>();
     snakehead::list<T> _take_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -244,7 +244,7 @@ namespace snk::itertools {
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    T x{};
+    T x = snakehead::unset<T>();
     // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;

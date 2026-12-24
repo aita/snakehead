@@ -540,7 +540,7 @@ void snk_h_top()
     // L45: print(list(reversed(Color)), list(enumerate(Level)))
     snakehead::list<Color> snk_h_comp_45_11;
     snakehead::shadow::root<44>(snk_roots_, snk_h_comp_45_11);
-    Color snk_h_elt_45_11{};
+    Color snk_h_elt_45_11 = snakehead::unset<Color>();
     snakehead::shadow::root<45>(snk_roots_, snk_h_elt_45_11);
     // L45: reversed(Color)), list(enumerate(Level)))
     snakehead::list<Color> snk_h_comp_45_20;
@@ -639,7 +639,7 @@ void snk_h_top()
     SNK_CHECK(46);
     snakehead::list<Color> snk_h_comp_46_55;
     snakehead::shadow::root<61>(snk_roots_, snk_h_comp_46_55);
-    Color snk_h_elt_46_55{};
+    Color snk_h_elt_46_55 = snakehead::unset<Color>();
     snakehead::shadow::root<62>(snk_roots_, snk_h_elt_46_55);
     // L46: filter(lambda c: c.value > 1, Color)))
     snakehead::fn<bool(Color)> snk_u_8 = lambda_closure_3{};
@@ -1429,7 +1429,7 @@ void snk_h_top()
     // L63: print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
     snakehead::list<Color> snk_h_comp_63_11;
     snakehead::shadow::root<193>(snk_roots_, snk_h_comp_63_11);
-    Color snk_h_elt_63_11{};
+    Color snk_h_elt_63_11 = snakehead::unset<Color>();
     snakehead::shadow::root<194>(snk_roots_, snk_h_elt_63_11);
     // L63: itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
     snakehead::list<Color> snk_h_comp_63_27;
@@ -1477,7 +1477,7 @@ void snk_h_top()
     SNK_PASS
     snakehead::list<Level> snk_h_comp_63_54;
     snakehead::shadow::root<200>(snk_roots_, snk_h_comp_63_54);
-    Level snk_h_elt_63_54{};
+    Level snk_h_elt_63_54 = snakehead::unset<Level>();
     snakehead::shadow::root<201>(snk_roots_, snk_h_elt_63_54);
     // L63: itertools.islice(Level, 2)))
     snakehead::list<Level> snk_h_comp_63_71;

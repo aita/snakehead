@@ -335,9 +335,11 @@ let var_ty (v : var) =
   else cty v.vty
 
 (* The initialiser of a local declared before it has a value. A type parameter's may be a pointer, which C++ leaves
-   with whatever the stack held, and the collector may come by before the first assignment: `T x{}`. (A type that is a pointer
-   on its face is Shadow's: its slot stays null.) *)
-let unset_init (t : ty) = match t with TVar _ -> C.Brace [] | _ -> C.NoInit
+   with whatever the stack held, and the collector may come by before the first assignment; and `T x{}` of a list makes one:
+   `T x = snakehead::unset<T>()`, which refers to nothing and allocates nothing. (A type that is a pointer on its face is
+   Shadow's: its slot stays null.) *)
+let unset_value t = C.Eq (C.Call (C.Id ("snakehead::unset<" ^ t ^ ">"), []))
+let unset_init (t : ty) = match t with TVar _ -> unset_value (cty t) | _ -> C.NoInit
 
 let rec error_value (t : ty) : C.expr option =
   match t with
@@ -440,7 +442,7 @@ let float_literal f text =
 (* A value that can refer to a heap object: storing it into the heap needs the write barrier. *)
 let rec holds_references = function
   | TInt -> !Syntax.Int_mode.bigint   (* a big int is a Big on the heap *)
-  | TFloat | TBool | TNone | TEnum _ | TFixed _ | TExcType | TTraceback | TType _ -> false
+  | TFloat | TBool | TNone | TEnum _ | TFixed _ | TExcType | TType _ -> false   (* (a class: its descriptor, no object; a traceback is one) *)
   | TClass c when c.value -> List.exists (fun (f : field) -> holds_references f.fty) c.fields
   | TTuple ts | TUnion ts -> List.exists holds_references ts
   | TLiteral (b, _) -> holds_references b

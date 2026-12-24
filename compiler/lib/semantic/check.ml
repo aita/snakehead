@@ -354,9 +354,6 @@ let settling uses f =
   settles := uses @ saved;
   Fun.protect ~finally:(fun () -> settles := saved) f
 
-(* The statements check_stmt_ is in that call a function that never returns *)
-let never_checked : A.stmt list ref = ref []
-
 let pool_module = "concurrent.futures.thread"
 
 (* gc's, of stdlib/gc.py *)
@@ -367,6 +364,17 @@ let collected_count loc =
 let collections_held loc =
   Syntax.Diag.warn Syntax.Diag.May_diff loc ~hint:"call gc.enable() again soon, or gc.collect() now and then"
     "after gc.disable() nothing the program lets go of is freed, where CPython still frees what no reference is left to"
+(* The statements check_stmt_ is in that call a function that never returns *)
+let never_checked : A.stmt list ref = ref []
+(* Whether the program has a class defined inside another, whose __qualname__ is not its __name__ *)
+let inner_classes () = List.exists (fun (c : cls) -> Syntax.Nested.is_inner c.cname) !all_classes
+
+(* a.B of an object, where B is a class defined inside its class *)
+let rec of_inner_class loc (c : cls) attr =
+  let full = c.cname ^ "." ^ attr in
+  if List.exists (fun (k : cls) -> k.cmod = c.cmod && k.cname = full) !all_classes then
+    error loc "%s is a class defined inside %s, which is read from an object only as self.%s in a method yet: write %s" attr c.cname attr full;
+  Option.iter (fun b -> of_inner_class loc b attr) c.base
 
 (* (Crossing.ask: where the parts of this knot ask one another) *)
 let rec check_expr fs ?expected (e : A.expr) : expr =
@@ -2305,7 +2313,7 @@ and check_attribute fs loc (base : A.expr) attr =
     | Some (GModule _) -> error loc "%s.%s is not supported" m attr
     | Some (GClass c) when lookup_local fs m = None && List.mem attr [ "__name__"; "__qualname__"; "__module__" ] ->
       (* a class's names, known when compiling *)
-      mk (Str (if attr = "__module__" then py_module_of c else c.cname)) TStr loc
+      mk (Str (match attr with "__module__" -> py_module_of c | "__name__" -> Syntax.Nested.own_name c.cname | _ -> c.cname)) TStr loc
     | Some (GClass c) when const_owner c attr <> None -> class_constant fs loc c attr None
     (* C.x of a class attribute of dynamic code: its module variable, of C or the nearest base *)
     | Some (GClass c) when dynamic_now () && lookup_local fs m = None && class_attr_owner fs c attr <> None ->
@@ -2424,7 +2432,7 @@ and field_access fs loc (b : expr) attr =
             (* dynamic code: looked up when it runs (a class attribute of the object's class) *)
             if dynamic_now () && unboxable b.ty = None then
               if attr = "__class__" then dyn "builtin:type" TAny loc [ to_any loc b ] else dyn ("getattr:" ^ attr) TAny loc [ b ]
-            else error loc "%s has no attribute %s" c.cname attr))))
+            else (of_inner_class loc c attr; error loc "%s has no attribute %s" c.cname attr)))))
   | TOptional (TClass _) | TOptional TTraceback -> error loc "this value may be None: test `is not None` first"
   | TTraceback -> traceback_attribute loc b attr
   | TAny when dynamic_now () && attr = "__class__" -> dyn "builtin:type" TAny loc [ b ]
@@ -2436,6 +2444,9 @@ and field_access fs loc (b : expr) attr =
   | TExcType -> field_access fs loc { b with ty = TType (TClass Exceptions.base_exc) } attr   (* __exit__'s exc_type *)
   | TType _ -> (
     match attr with
+    (* (one a class defined inside another may have) *)
+    | "__qualname__" when (match b.ty with TType (TClass c | TOptional (TClass c)) -> not c.cbuiltin | _ -> true) && inner_classes () ->
+      call_rt (runtime ~allocates:(Some "allocates a str") (CFunc "snakehead::type_attr_qualname")) TStr loc [ b ]
     | "__name__" | "__qualname__" ->
       call_rt (runtime ~allocates:(Some "allocates a str") (CFunc "snakehead::type_attr_name")) TStr loc [ b ]
     | "__module__" -> call_rt (runtime ~allocates:(Some "allocates a str") (CFunc "snakehead::type_attr_module")) TStr loc [ b ]
@@ -6529,6 +6540,11 @@ and structural_attr_check loc n (c : cls) attr =
     error loc "%s(x, %S) of a %s value: %s has no member %s, and the class of the object stored as one is not known when compiling" n attr c.cname
       c.cname attr
 
+(* Whether that attribute is a class defined inside the class (Syntax.Nested) *)
+and inner_attr fs (c : cls) attr =
+  let rec go (c : cls) = Hashtbl.mem fs.menv.globals (c.cname ^ "." ^ attr) || (match c.base with Some b -> go b | None -> false) in
+  go c && class_attr_owner fs c attr <> None
+
 (* The module variable holding class attribute [attr] of dynamic code of [c] or its nearest
    base (Dynamic.class_attrs) *)
 and class_attr_owner fs (c : cls) attr =
@@ -7430,6 +7446,8 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   | None when is_namedtuple c && attr = "_replace" && dynamic_now () && (match b.e with Local _ | Self | Field ({ e = Local _ | Self; _ }, _, _) -> false | _ -> true) ->
     (* (of a value that is no name: held as an Any, whose method the runtimes have) *)
     method_by_name fs loc (to_any loc b) attr args kws
+  (* self.B(...) of a class defined inside the class (a class attribute of dynamic code) *)
+  | None when dynamic_now () && inner_attr fs c attr -> method_by_name fs loc (to_any loc b) attr args kws
   | None when is_namedtuple c && attr = "_replace" -> nt_replace fs loc b c args kws
   | None when is_typeddict c && attr = "get" -> td_get fs loc b c args kws
   | None when is_typeddict c -> error loc "a TypedDict's %s() is not supported yet (d[k], d.get(k), `k in d`, len(d) and del d[k] are)" attr
@@ -7644,7 +7662,7 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
     | None when Dunders.as_dict b.ty <> None && String.length attr > 0 && attr.[0] <> '_' ->
       (* a method of dict's that the class leaves to the dict it holds (get, keys, items...) *)
       method_call fs loc f (dunder_of fs loc b c "_dict" [] ~order:[ 0 ]) attr args kws
-    | _ -> error loc "%s has no method %s" c.cname attr)
+    | _ -> of_inner_class loc c attr; error loc "%s has no method %s" c.cname attr)
 
 (* o.x of an attribute of the class that objects are given one of too: the object's where it is set,
    else what the class of the object gives *)
@@ -15077,6 +15095,8 @@ let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
    a constant used there before the statement binding it is CPython's NameError, rejected when
    compiling (W.top_uses; annotations are not uses: CPython evaluates them lazily). *)
 let check_def_time ~mod_name (body : A.stmt list) =
+  let around n = function Some c -> String.starts_with ~prefix:(n ^ ".") c | None -> false in
+  let inside own n = match own with Some c -> String.starts_with ~prefix:(c ^ ".") n | None -> false in
   List.iter (fun (s : A.stmt) ->
       let scope = match s.s with
         | A.FunctionDef f -> Some (W.def_time s.sloc, Printf.sprintf "the def statement of %s" f.fname)
@@ -15089,14 +15109,16 @@ let check_def_time ~mod_name (body : A.stmt list) =
           let late = List.filter (fun (u : W.top_use) -> 
               (* (a constant of a class names its variable, assigned after the class: Class_consts) *)
               not (Hashtbl.mem Class_consts.constant_of u.tu_name && own <> None && u.tu_line <= s.sloc.end_line)
-              && (u.tu_line > s.sloc.line || (Some u.tu_name = own && u.tu_line = s.sloc.line)))
+              (* (a class defined inside this one is there above it, though its line is below: Syntax.Nested) *)
+              && not (inside own u.tu_name)
+              && (u.tu_line > s.sloc.line || (Some u.tu_name = own && u.tu_line = s.sloc.line) || around u.tu_name own))
               (W.uses_in_scope mod_name loc) in
           match List.sort (fun (a : W.top_use) b -> compare a.tu_line b.tu_line) late with
           | [] -> ()
           | u :: _ when u.tu_import ->
             error s.sloc "%s uses %s, which the import at line %d binds only later in the module's top: CPython raises NameError here (import it before this line)"
               what u.tu_name u.tu_line
-          | u :: _ when Some u.tu_name = own ->
+          | u :: _ when Some u.tu_name = own || around u.tu_name own ->
             error s.sloc "%s uses %s itself, which is bound only when the class statement ends: CPython raises NameError here (use it in a method's body, or after the class)"
               what u.tu_name
           | u :: _ ->

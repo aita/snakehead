@@ -122,7 +122,7 @@ const snakehead::Descriptor Made::descriptor{"Made", nullptr, &Made::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Made>};
 
-// L118: def __str__(self) -> str:
+// L187: def __str__(self) -> str:
 SNK_SMALL snakehead::str Text::str_()
 {
     return "text";
@@ -136,10 +136,10 @@ const snakehead::Descriptor Text::descriptor{"Text", nullptr, &Text::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Text>};
 
-// L123: def __repr__(self) -> str:
+// L192: def __repr__(self) -> str:
 SNK_SMALL snakehead::str Shown::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "recursion_leaf.py", 123};
+    static constexpr snakehead::Function fn_{"__repr__", "recursion_leaf.py", 192};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
@@ -220,10 +220,1067 @@ double fall(snakehead::Int n, Point* p, const Large& x)
     return fall_1 + snakehead::to_float(s) + t;
 }
 
-// L90: def bottom() -> str:
+// L90: def wide(k: int) -> int:
+// It calls nothing, but a build without optimisation keeps some hundred bytes for each operator, most of what
+// is free where a RecursionError is caught at the end of the native stack: it tests the stack itself too.
+snakehead::Int wide(snakehead::Int k)
+{
+    static constexpr snakehead::Function fn_{"wide", "recursion_leaf.py", 90};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L93: total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    //              + k ** k // k + k ** k // k + k ** k // k + k ** k // k)
+    snakehead::Int ipow_1{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_1), 93);
+    snakehead::Int floordiv_1{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_1, k, floordiv_1), 93);
+    snakehead::Int ipow_2{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_2), 93);
+    snakehead::Int floordiv_2{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_2, k, floordiv_2), 93);
+    snakehead::Int ipow_3{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_3), 93);
+    snakehead::Int floordiv_3{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_3, k, floordiv_3), 93);
+    snakehead::Int ipow_4{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_4), 93);
+    snakehead::Int floordiv_4{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_4, k, floordiv_4), 93);
+    snakehead::Int ipow_5{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_5), 94);
+    snakehead::Int floordiv_5{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_5, k, floordiv_5), 94);
+    snakehead::Int ipow_6{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_6), 94);
+    snakehead::Int floordiv_6{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_6, k, floordiv_6), 94);
+    snakehead::Int ipow_7{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_7), 94);
+    snakehead::Int floordiv_7{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_7, k, floordiv_7), 94);
+    snakehead::Int ipow_8{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_8), 94);
+    snakehead::Int floordiv_8{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_8, k, floordiv_8), 94);
+    snakehead::Int ipow_9{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_9), 95);
+    snakehead::Int floordiv_9{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_9, k, floordiv_9), 95);
+    snakehead::Int ipow_10{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_10), 95);
+    snakehead::Int floordiv_10{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_10, k, floordiv_10), 95);
+    snakehead::Int ipow_11{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_11), 95);
+    snakehead::Int floordiv_11{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_11, k, floordiv_11), 95);
+    snakehead::Int ipow_12{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_12), 95);
+    snakehead::Int floordiv_12{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_12, k, floordiv_12), 95);
+    snakehead::Int ipow_13{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_13), 96);
+    snakehead::Int floordiv_13{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_13, k, floordiv_13), 96);
+    snakehead::Int ipow_14{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_14), 96);
+    snakehead::Int floordiv_14{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_14, k, floordiv_14), 96);
+    snakehead::Int ipow_15{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_15), 96);
+    snakehead::Int floordiv_15{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_15, k, floordiv_15), 96);
+    snakehead::Int ipow_16{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_16), 96);
+    snakehead::Int floordiv_16{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_16, k, floordiv_16), 96);
+    snakehead::Int ipow_17{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_17), 97);
+    snakehead::Int floordiv_17{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_17, k, floordiv_17), 97);
+    snakehead::Int ipow_18{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_18), 97);
+    snakehead::Int floordiv_18{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_18, k, floordiv_18), 97);
+    snakehead::Int ipow_19{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_19), 97);
+    snakehead::Int floordiv_19{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_19, k, floordiv_19), 97);
+    snakehead::Int ipow_20{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_20), 97);
+    snakehead::Int floordiv_20{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_20, k, floordiv_20), 97);
+    snakehead::Int ipow_21{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_21), 98);
+    snakehead::Int floordiv_21{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_21, k, floordiv_21), 98);
+    snakehead::Int ipow_22{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_22), 98);
+    snakehead::Int floordiv_22{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_22, k, floordiv_22), 98);
+    snakehead::Int ipow_23{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_23), 98);
+    snakehead::Int floordiv_23{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_23, k, floordiv_23), 98);
+    snakehead::Int ipow_24{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_24), 98);
+    snakehead::Int floordiv_24{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_24, k, floordiv_24), 98);
+    snakehead::Int ipow_25{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_25), 99);
+    snakehead::Int floordiv_25{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_25, k, floordiv_25), 99);
+    snakehead::Int ipow_26{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_26), 99);
+    snakehead::Int floordiv_26{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_26, k, floordiv_26), 99);
+    snakehead::Int ipow_27{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_27), 99);
+    snakehead::Int floordiv_27{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_27, k, floordiv_27), 99);
+    snakehead::Int ipow_28{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_28), 99);
+    snakehead::Int floordiv_28{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_28, k, floordiv_28), 99);
+    snakehead::Int ipow_29{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_29), 100);
+    snakehead::Int floordiv_29{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_29, k, floordiv_29), 100);
+    snakehead::Int ipow_30{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_30), 100);
+    snakehead::Int floordiv_30{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_30, k, floordiv_30), 100);
+    snakehead::Int ipow_31{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_31), 100);
+    snakehead::Int floordiv_31{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_31, k, floordiv_31), 100);
+    snakehead::Int ipow_32{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_32), 100);
+    snakehead::Int floordiv_32{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_32, k, floordiv_32), 100);
+    snakehead::Int ipow_33{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_33), 101);
+    snakehead::Int floordiv_33{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_33, k, floordiv_33), 101);
+    snakehead::Int ipow_34{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_34), 101);
+    snakehead::Int floordiv_34{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_34, k, floordiv_34), 101);
+    snakehead::Int ipow_35{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_35), 101);
+    snakehead::Int floordiv_35{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_35, k, floordiv_35), 101);
+    snakehead::Int ipow_36{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_36), 101);
+    snakehead::Int floordiv_36{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_36, k, floordiv_36), 101);
+    snakehead::Int ipow_37{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_37), 102);
+    snakehead::Int floordiv_37{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_37, k, floordiv_37), 102);
+    snakehead::Int ipow_38{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_38), 102);
+    snakehead::Int floordiv_38{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_38, k, floordiv_38), 102);
+    snakehead::Int ipow_39{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_39), 102);
+    snakehead::Int floordiv_39{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_39, k, floordiv_39), 102);
+    snakehead::Int ipow_40{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_40), 102);
+    snakehead::Int floordiv_40{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_40, k, floordiv_40), 102);
+    snakehead::Int ipow_41{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_41), 103);
+    snakehead::Int floordiv_41{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_41, k, floordiv_41), 103);
+    snakehead::Int ipow_42{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_42), 103);
+    snakehead::Int floordiv_42{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_42, k, floordiv_42), 103);
+    snakehead::Int ipow_43{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_43), 103);
+    snakehead::Int floordiv_43{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_43, k, floordiv_43), 103);
+    snakehead::Int ipow_44{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_44), 103);
+    snakehead::Int floordiv_44{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_44, k, floordiv_44), 103);
+    snakehead::Int ipow_45{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_45), 104);
+    snakehead::Int floordiv_45{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_45, k, floordiv_45), 104);
+    snakehead::Int ipow_46{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_46), 104);
+    snakehead::Int floordiv_46{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_46, k, floordiv_46), 104);
+    snakehead::Int ipow_47{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_47), 104);
+    snakehead::Int floordiv_47{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_47, k, floordiv_47), 104);
+    snakehead::Int ipow_48{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_48), 104);
+    snakehead::Int floordiv_48{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_48, k, floordiv_48), 104);
+    snakehead::Int ipow_49{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_49), 105);
+    snakehead::Int floordiv_49{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_49, k, floordiv_49), 105);
+    snakehead::Int ipow_50{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_50), 105);
+    snakehead::Int floordiv_50{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_50, k, floordiv_50), 105);
+    snakehead::Int ipow_51{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_51), 105);
+    snakehead::Int floordiv_51{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_51, k, floordiv_51), 105);
+    snakehead::Int ipow_52{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_52), 105);
+    snakehead::Int floordiv_52{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_52, k, floordiv_52), 105);
+    snakehead::Int ipow_53{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_53), 106);
+    snakehead::Int floordiv_53{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_53, k, floordiv_53), 106);
+    snakehead::Int ipow_54{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_54), 106);
+    snakehead::Int floordiv_54{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_54, k, floordiv_54), 106);
+    snakehead::Int ipow_55{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_55), 106);
+    snakehead::Int floordiv_55{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_55, k, floordiv_55), 106);
+    snakehead::Int ipow_56{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_56), 106);
+    snakehead::Int floordiv_56{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_56, k, floordiv_56), 106);
+    snakehead::Int ipow_57{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_57), 107);
+    snakehead::Int floordiv_57{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_57, k, floordiv_57), 107);
+    snakehead::Int ipow_58{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_58), 107);
+    snakehead::Int floordiv_58{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_58, k, floordiv_58), 107);
+    snakehead::Int ipow_59{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_59), 107);
+    snakehead::Int floordiv_59{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_59, k, floordiv_59), 107);
+    snakehead::Int ipow_60{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_60), 107);
+    snakehead::Int floordiv_60{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_60, k, floordiv_60), 107);
+    snakehead::Int ipow_61{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_61), 108);
+    snakehead::Int floordiv_61{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_61, k, floordiv_61), 108);
+    snakehead::Int ipow_62{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_62), 108);
+    snakehead::Int floordiv_62{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_62, k, floordiv_62), 108);
+    snakehead::Int ipow_63{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_63), 108);
+    snakehead::Int floordiv_63{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_63, k, floordiv_63), 108);
+    snakehead::Int ipow_64{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_64), 108);
+    snakehead::Int floordiv_64{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_64, k, floordiv_64), 108);
+    snakehead::Int ipow_65{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_65), 109);
+    snakehead::Int floordiv_65{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_65, k, floordiv_65), 109);
+    snakehead::Int ipow_66{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_66), 109);
+    snakehead::Int floordiv_66{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_66, k, floordiv_66), 109);
+    snakehead::Int ipow_67{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_67), 109);
+    snakehead::Int floordiv_67{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_67, k, floordiv_67), 109);
+    snakehead::Int ipow_68{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_68), 109);
+    snakehead::Int floordiv_68{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_68, k, floordiv_68), 109);
+    snakehead::Int ipow_69{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_69), 110);
+    snakehead::Int floordiv_69{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_69, k, floordiv_69), 110);
+    snakehead::Int ipow_70{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_70), 110);
+    snakehead::Int floordiv_70{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_70, k, floordiv_70), 110);
+    snakehead::Int ipow_71{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_71), 110);
+    snakehead::Int floordiv_71{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_71, k, floordiv_71), 110);
+    snakehead::Int ipow_72{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_72), 110);
+    snakehead::Int floordiv_72{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_72, k, floordiv_72), 110);
+    snakehead::Int ipow_73{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_73), 111);
+    snakehead::Int floordiv_73{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_73, k, floordiv_73), 111);
+    snakehead::Int ipow_74{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_74), 111);
+    snakehead::Int floordiv_74{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_74, k, floordiv_74), 111);
+    snakehead::Int ipow_75{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_75), 111);
+    snakehead::Int floordiv_75{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_75, k, floordiv_75), 111);
+    snakehead::Int ipow_76{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_76), 111);
+    snakehead::Int floordiv_76{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_76, k, floordiv_76), 111);
+    snakehead::Int ipow_77{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_77), 112);
+    snakehead::Int floordiv_77{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_77, k, floordiv_77), 112);
+    snakehead::Int ipow_78{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_78), 112);
+    snakehead::Int floordiv_78{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_78, k, floordiv_78), 112);
+    snakehead::Int ipow_79{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_79), 112);
+    snakehead::Int floordiv_79{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_79, k, floordiv_79), 112);
+    snakehead::Int ipow_80{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_80), 112);
+    snakehead::Int floordiv_80{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_80, k, floordiv_80), 112);
+    snakehead::Int ipow_81{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_81), 113);
+    snakehead::Int floordiv_81{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_81, k, floordiv_81), 113);
+    snakehead::Int ipow_82{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_82), 113);
+    snakehead::Int floordiv_82{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_82, k, floordiv_82), 113);
+    snakehead::Int ipow_83{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_83), 113);
+    snakehead::Int floordiv_83{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_83, k, floordiv_83), 113);
+    snakehead::Int ipow_84{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_84), 113);
+    snakehead::Int floordiv_84{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_84, k, floordiv_84), 113);
+    snakehead::Int ipow_85{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_85), 114);
+    snakehead::Int floordiv_85{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_85, k, floordiv_85), 114);
+    snakehead::Int ipow_86{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_86), 114);
+    snakehead::Int floordiv_86{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_86, k, floordiv_86), 114);
+    snakehead::Int ipow_87{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_87), 114);
+    snakehead::Int floordiv_87{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_87, k, floordiv_87), 114);
+    snakehead::Int ipow_88{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_88), 114);
+    snakehead::Int floordiv_88{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_88, k, floordiv_88), 114);
+    snakehead::Int ipow_89{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_89), 115);
+    snakehead::Int floordiv_89{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_89, k, floordiv_89), 115);
+    snakehead::Int ipow_90{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_90), 115);
+    snakehead::Int floordiv_90{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_90, k, floordiv_90), 115);
+    snakehead::Int ipow_91{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_91), 115);
+    snakehead::Int floordiv_91{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_91, k, floordiv_91), 115);
+    snakehead::Int ipow_92{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_92), 115);
+    snakehead::Int floordiv_92{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_92, k, floordiv_92), 115);
+    snakehead::Int ipow_93{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_93), 116);
+    snakehead::Int floordiv_93{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_93, k, floordiv_93), 116);
+    snakehead::Int ipow_94{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_94), 116);
+    snakehead::Int floordiv_94{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_94, k, floordiv_94), 116);
+    snakehead::Int ipow_95{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_95), 116);
+    snakehead::Int floordiv_95{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_95, k, floordiv_95), 116);
+    snakehead::Int ipow_96{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_96), 116);
+    snakehead::Int floordiv_96{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_96, k, floordiv_96), 116);
+    snakehead::Int ipow_97{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_97), 117);
+    snakehead::Int floordiv_97{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_97, k, floordiv_97), 117);
+    snakehead::Int ipow_98{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_98), 117);
+    snakehead::Int floordiv_98{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_98, k, floordiv_98), 117);
+    snakehead::Int ipow_99{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_99), 117);
+    snakehead::Int floordiv_99{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_99, k, floordiv_99), 117);
+    snakehead::Int part_1 = snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(floordiv_1, floordiv_2), floordiv_3),
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            floordiv_4),
+            snakehead::line_arg(floordiv_5)), floordiv_6), floordiv_7), floordiv_8),
+            snakehead::line_arg(floordiv_9)), floordiv_10), floordiv_11), floordiv_12),
+            snakehead::line_arg(floordiv_13)), floordiv_14), floordiv_15), floordiv_16),
+            snakehead::line_arg(floordiv_17)), floordiv_18), floordiv_19), floordiv_20),
+            snakehead::line_arg(floordiv_21)), floordiv_22), floordiv_23), floordiv_24),
+            snakehead::line_arg(floordiv_25)), floordiv_26), floordiv_27), floordiv_28),
+            snakehead::line_arg(floordiv_29)), floordiv_30), floordiv_31), floordiv_32),
+            snakehead::line_arg(floordiv_33)), floordiv_34), floordiv_35), floordiv_36),
+            snakehead::line_arg(floordiv_37)), floordiv_38), floordiv_39), floordiv_40),
+            snakehead::line_arg(floordiv_41)), floordiv_42), floordiv_43), floordiv_44),
+            snakehead::line_arg(floordiv_45)), floordiv_46), floordiv_47), floordiv_48),
+            snakehead::line_arg(floordiv_49)), floordiv_50), floordiv_51), floordiv_52),
+            snakehead::line_arg(floordiv_53)), floordiv_54), floordiv_55), floordiv_56),
+            snakehead::line_arg(floordiv_57)), floordiv_58), floordiv_59), floordiv_60),
+            snakehead::line_arg(floordiv_61)), floordiv_62), floordiv_63), floordiv_64),
+            snakehead::line_arg(floordiv_65)), floordiv_66), floordiv_67), floordiv_68),
+            snakehead::line_arg(floordiv_69)), floordiv_70), floordiv_71), floordiv_72),
+            snakehead::line_arg(floordiv_73)), floordiv_74), floordiv_75), floordiv_76),
+            snakehead::line_arg(floordiv_77)), floordiv_78), floordiv_79), floordiv_80),
+            snakehead::line_arg(floordiv_81)), floordiv_82), floordiv_83), floordiv_84),
+            snakehead::line_arg(floordiv_85)), floordiv_86), floordiv_87), floordiv_88),
+            snakehead::line_arg(floordiv_89)), floordiv_90), floordiv_91), floordiv_92),
+            snakehead::line_arg(floordiv_93)), floordiv_94), floordiv_95), floordiv_96),
+            snakehead::line_arg(floordiv_97)), floordiv_98), floordiv_99);
+    snakehead::Int ipow_100{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_100), 117);
+    snakehead::Int floordiv_100{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_100, k, floordiv_100), 117);
+    snakehead::Int ipow_101{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_101), 118);
+    snakehead::Int floordiv_101{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_101, k, floordiv_101), 118);
+    snakehead::Int ipow_102{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_102), 118);
+    snakehead::Int floordiv_102{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_102, k, floordiv_102), 118);
+    snakehead::Int ipow_103{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_103), 118);
+    snakehead::Int floordiv_103{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_103, k, floordiv_103), 118);
+    snakehead::Int ipow_104{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_104), 118);
+    snakehead::Int floordiv_104{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_104, k, floordiv_104), 118);
+    snakehead::Int ipow_105{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_105), 119);
+    snakehead::Int floordiv_105{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_105, k, floordiv_105), 119);
+    snakehead::Int ipow_106{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_106), 119);
+    snakehead::Int floordiv_106{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_106, k, floordiv_106), 119);
+    snakehead::Int ipow_107{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_107), 119);
+    snakehead::Int floordiv_107{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_107, k, floordiv_107), 119);
+    snakehead::Int ipow_108{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_108), 119);
+    snakehead::Int floordiv_108{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_108, k, floordiv_108), 119);
+    snakehead::Int ipow_109{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_109), 120);
+    snakehead::Int floordiv_109{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_109, k, floordiv_109), 120);
+    snakehead::Int ipow_110{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_110), 120);
+    snakehead::Int floordiv_110{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_110, k, floordiv_110), 120);
+    snakehead::Int ipow_111{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_111), 120);
+    snakehead::Int floordiv_111{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_111, k, floordiv_111), 120);
+    snakehead::Int ipow_112{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_112), 120);
+    snakehead::Int floordiv_112{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_112, k, floordiv_112), 120);
+    snakehead::Int ipow_113{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_113), 121);
+    snakehead::Int floordiv_113{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_113, k, floordiv_113), 121);
+    snakehead::Int ipow_114{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_114), 121);
+    snakehead::Int floordiv_114{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_114, k, floordiv_114), 121);
+    snakehead::Int ipow_115{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_115), 121);
+    snakehead::Int floordiv_115{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_115, k, floordiv_115), 121);
+    snakehead::Int ipow_116{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_116), 121);
+    snakehead::Int floordiv_116{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_116, k, floordiv_116), 121);
+    snakehead::Int ipow_117{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_117), 122);
+    snakehead::Int floordiv_117{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_117, k, floordiv_117), 122);
+    snakehead::Int ipow_118{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_118), 122);
+    snakehead::Int floordiv_118{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_118, k, floordiv_118), 122);
+    snakehead::Int ipow_119{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_119), 122);
+    snakehead::Int floordiv_119{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_119, k, floordiv_119), 122);
+    snakehead::Int ipow_120{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_120), 122);
+    snakehead::Int floordiv_120{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_120, k, floordiv_120), 122);
+    snakehead::Int ipow_121{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_121), 123);
+    snakehead::Int floordiv_121{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_121, k, floordiv_121), 123);
+    snakehead::Int ipow_122{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_122), 123);
+    snakehead::Int floordiv_122{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_122, k, floordiv_122), 123);
+    snakehead::Int ipow_123{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_123), 123);
+    snakehead::Int floordiv_123{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_123, k, floordiv_123), 123);
+    snakehead::Int ipow_124{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_124), 123);
+    snakehead::Int floordiv_124{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_124, k, floordiv_124), 123);
+    snakehead::Int ipow_125{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_125), 124);
+    snakehead::Int floordiv_125{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_125, k, floordiv_125), 124);
+    snakehead::Int ipow_126{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_126), 124);
+    snakehead::Int floordiv_126{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_126, k, floordiv_126), 124);
+    snakehead::Int ipow_127{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_127), 124);
+    snakehead::Int floordiv_127{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_127, k, floordiv_127), 124);
+    snakehead::Int ipow_128{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_128), 124);
+    snakehead::Int floordiv_128{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_128, k, floordiv_128), 124);
+    snakehead::Int ipow_129{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_129), 125);
+    snakehead::Int floordiv_129{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_129, k, floordiv_129), 125);
+    snakehead::Int ipow_130{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_130), 125);
+    snakehead::Int floordiv_130{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_130, k, floordiv_130), 125);
+    snakehead::Int ipow_131{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_131), 125);
+    snakehead::Int floordiv_131{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_131, k, floordiv_131), 125);
+    snakehead::Int ipow_132{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_132), 125);
+    snakehead::Int floordiv_132{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_132, k, floordiv_132), 125);
+    snakehead::Int ipow_133{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_133), 126);
+    snakehead::Int floordiv_133{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_133, k, floordiv_133), 126);
+    snakehead::Int ipow_134{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_134), 126);
+    snakehead::Int floordiv_134{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_134, k, floordiv_134), 126);
+    snakehead::Int ipow_135{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_135), 126);
+    snakehead::Int floordiv_135{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_135, k, floordiv_135), 126);
+    snakehead::Int ipow_136{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_136), 126);
+    snakehead::Int floordiv_136{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_136, k, floordiv_136), 126);
+    snakehead::Int ipow_137{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_137), 127);
+    snakehead::Int floordiv_137{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_137, k, floordiv_137), 127);
+    snakehead::Int ipow_138{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_138), 127);
+    snakehead::Int floordiv_138{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_138, k, floordiv_138), 127);
+    snakehead::Int ipow_139{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_139), 127);
+    snakehead::Int floordiv_139{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_139, k, floordiv_139), 127);
+    snakehead::Int ipow_140{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_140), 127);
+    snakehead::Int floordiv_140{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_140, k, floordiv_140), 127);
+    snakehead::Int ipow_141{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_141), 128);
+    snakehead::Int floordiv_141{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_141, k, floordiv_141), 128);
+    snakehead::Int ipow_142{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_142), 128);
+    snakehead::Int floordiv_142{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_142, k, floordiv_142), 128);
+    snakehead::Int ipow_143{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_143), 128);
+    snakehead::Int floordiv_143{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_143, k, floordiv_143), 128);
+    snakehead::Int ipow_144{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_144), 128);
+    snakehead::Int floordiv_144{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_144, k, floordiv_144), 128);
+    snakehead::Int ipow_145{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_145), 129);
+    snakehead::Int floordiv_145{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_145, k, floordiv_145), 129);
+    snakehead::Int ipow_146{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_146), 129);
+    snakehead::Int floordiv_146{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_146, k, floordiv_146), 129);
+    snakehead::Int ipow_147{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_147), 129);
+    snakehead::Int floordiv_147{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_147, k, floordiv_147), 129);
+    snakehead::Int ipow_148{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_148), 129);
+    snakehead::Int floordiv_148{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_148, k, floordiv_148), 129);
+    snakehead::Int ipow_149{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_149), 130);
+    snakehead::Int floordiv_149{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_149, k, floordiv_149), 130);
+    snakehead::Int ipow_150{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_150), 130);
+    snakehead::Int floordiv_150{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_150, k, floordiv_150), 130);
+    snakehead::Int ipow_151{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_151), 130);
+    snakehead::Int floordiv_151{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_151, k, floordiv_151), 130);
+    snakehead::Int ipow_152{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_152), 130);
+    snakehead::Int floordiv_152{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_152, k, floordiv_152), 130);
+    snakehead::Int ipow_153{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_153), 131);
+    snakehead::Int floordiv_153{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_153, k, floordiv_153), 131);
+    snakehead::Int ipow_154{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_154), 131);
+    snakehead::Int floordiv_154{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_154, k, floordiv_154), 131);
+    snakehead::Int ipow_155{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_155), 131);
+    snakehead::Int floordiv_155{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_155, k, floordiv_155), 131);
+    snakehead::Int ipow_156{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_156), 131);
+    snakehead::Int floordiv_156{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_156, k, floordiv_156), 131);
+    snakehead::Int ipow_157{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_157), 132);
+    snakehead::Int floordiv_157{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_157, k, floordiv_157), 132);
+    snakehead::Int ipow_158{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_158), 132);
+    snakehead::Int floordiv_158{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_158, k, floordiv_158), 132);
+    snakehead::Int ipow_159{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_159), 132);
+    snakehead::Int floordiv_159{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_159, k, floordiv_159), 132);
+    snakehead::Int ipow_160{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_160), 132);
+    snakehead::Int floordiv_160{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_160, k, floordiv_160), 132);
+    snakehead::Int ipow_161{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_161), 133);
+    snakehead::Int floordiv_161{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_161, k, floordiv_161), 133);
+    snakehead::Int ipow_162{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_162), 133);
+    snakehead::Int floordiv_162{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_162, k, floordiv_162), 133);
+    snakehead::Int ipow_163{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_163), 133);
+    snakehead::Int floordiv_163{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_163, k, floordiv_163), 133);
+    snakehead::Int ipow_164{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_164), 133);
+    snakehead::Int floordiv_164{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_164, k, floordiv_164), 133);
+    snakehead::Int ipow_165{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_165), 134);
+    snakehead::Int floordiv_165{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_165, k, floordiv_165), 134);
+    snakehead::Int ipow_166{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_166), 134);
+    snakehead::Int floordiv_166{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_166, k, floordiv_166), 134);
+    snakehead::Int ipow_167{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_167), 134);
+    snakehead::Int floordiv_167{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_167, k, floordiv_167), 134);
+    snakehead::Int ipow_168{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_168), 134);
+    snakehead::Int floordiv_168{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_168, k, floordiv_168), 134);
+    snakehead::Int ipow_169{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_169), 135);
+    snakehead::Int floordiv_169{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_169, k, floordiv_169), 135);
+    snakehead::Int ipow_170{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_170), 135);
+    snakehead::Int floordiv_170{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_170, k, floordiv_170), 135);
+    snakehead::Int ipow_171{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_171), 135);
+    snakehead::Int floordiv_171{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_171, k, floordiv_171), 135);
+    snakehead::Int ipow_172{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_172), 135);
+    snakehead::Int floordiv_172{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_172, k, floordiv_172), 135);
+    snakehead::Int ipow_173{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_173), 136);
+    snakehead::Int floordiv_173{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_173, k, floordiv_173), 136);
+    snakehead::Int ipow_174{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_174), 136);
+    snakehead::Int floordiv_174{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_174, k, floordiv_174), 136);
+    snakehead::Int ipow_175{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_175), 136);
+    snakehead::Int floordiv_175{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_175, k, floordiv_175), 136);
+    snakehead::Int ipow_176{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_176), 136);
+    snakehead::Int floordiv_176{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_176, k, floordiv_176), 136);
+    snakehead::Int ipow_177{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_177), 137);
+    snakehead::Int floordiv_177{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_177, k, floordiv_177), 137);
+    snakehead::Int ipow_178{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_178), 137);
+    snakehead::Int floordiv_178{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_178, k, floordiv_178), 137);
+    snakehead::Int ipow_179{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_179), 137);
+    snakehead::Int floordiv_179{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_179, k, floordiv_179), 137);
+    snakehead::Int ipow_180{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_180), 137);
+    snakehead::Int floordiv_180{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_180, k, floordiv_180), 137);
+    snakehead::Int ipow_181{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_181), 138);
+    snakehead::Int floordiv_181{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_181, k, floordiv_181), 138);
+    snakehead::Int ipow_182{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_182), 138);
+    snakehead::Int floordiv_182{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_182, k, floordiv_182), 138);
+    snakehead::Int ipow_183{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_183), 138);
+    snakehead::Int floordiv_183{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_183, k, floordiv_183), 138);
+    snakehead::Int ipow_184{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_184), 138);
+    snakehead::Int floordiv_184{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_184, k, floordiv_184), 138);
+    snakehead::Int ipow_185{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_185), 139);
+    snakehead::Int floordiv_185{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_185, k, floordiv_185), 139);
+    snakehead::Int ipow_186{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_186), 139);
+    snakehead::Int floordiv_186{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_186, k, floordiv_186), 139);
+    snakehead::Int ipow_187{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_187), 139);
+    snakehead::Int floordiv_187{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_187, k, floordiv_187), 139);
+    snakehead::Int ipow_188{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_188), 139);
+    snakehead::Int floordiv_188{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_188, k, floordiv_188), 139);
+    snakehead::Int ipow_189{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_189), 140);
+    snakehead::Int floordiv_189{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_189, k, floordiv_189), 140);
+    snakehead::Int ipow_190{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_190), 140);
+    snakehead::Int floordiv_190{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_190, k, floordiv_190), 140);
+    snakehead::Int ipow_191{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_191), 140);
+    snakehead::Int floordiv_191{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_191, k, floordiv_191), 140);
+    snakehead::Int ipow_192{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_192), 140);
+    snakehead::Int floordiv_192{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_192, k, floordiv_192), 140);
+    snakehead::Int ipow_193{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_193), 141);
+    snakehead::Int floordiv_193{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_193, k, floordiv_193), 141);
+    snakehead::Int ipow_194{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_194), 141);
+    snakehead::Int floordiv_194{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_194, k, floordiv_194), 141);
+    snakehead::Int ipow_195{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_195), 141);
+    snakehead::Int floordiv_195{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_195, k, floordiv_195), 141);
+    snakehead::Int ipow_196{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_196), 141);
+    snakehead::Int floordiv_196{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_196, k, floordiv_196), 141);
+    snakehead::Int ipow_197{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_197), 142);
+    snakehead::Int floordiv_197{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_197, k, floordiv_197), 142);
+    snakehead::Int ipow_198{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_198), 142);
+    snakehead::Int floordiv_198{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_198, k, floordiv_198), 142);
+    snakehead::Int ipow_199{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_199), 142);
+    snakehead::Int floordiv_199{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_199, k, floordiv_199), 142);
+    snakehead::Int part_2 = snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(part_1,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        floordiv_100),
+            snakehead::line_arg(floordiv_101)), floordiv_102), floordiv_103), floordiv_104),
+            snakehead::line_arg(floordiv_105)), floordiv_106), floordiv_107), floordiv_108),
+            snakehead::line_arg(floordiv_109)), floordiv_110), floordiv_111), floordiv_112),
+            snakehead::line_arg(floordiv_113)), floordiv_114), floordiv_115), floordiv_116),
+            snakehead::line_arg(floordiv_117)), floordiv_118), floordiv_119), floordiv_120),
+            snakehead::line_arg(floordiv_121)), floordiv_122), floordiv_123), floordiv_124),
+            snakehead::line_arg(floordiv_125)), floordiv_126), floordiv_127), floordiv_128),
+            snakehead::line_arg(floordiv_129)), floordiv_130), floordiv_131), floordiv_132),
+            snakehead::line_arg(floordiv_133)), floordiv_134), floordiv_135), floordiv_136),
+            snakehead::line_arg(floordiv_137)), floordiv_138), floordiv_139), floordiv_140),
+            snakehead::line_arg(floordiv_141)), floordiv_142), floordiv_143), floordiv_144),
+            snakehead::line_arg(floordiv_145)), floordiv_146), floordiv_147), floordiv_148),
+            snakehead::line_arg(floordiv_149)), floordiv_150), floordiv_151), floordiv_152),
+            snakehead::line_arg(floordiv_153)), floordiv_154), floordiv_155), floordiv_156),
+            snakehead::line_arg(floordiv_157)), floordiv_158), floordiv_159), floordiv_160),
+            snakehead::line_arg(floordiv_161)), floordiv_162), floordiv_163), floordiv_164),
+            snakehead::line_arg(floordiv_165)), floordiv_166), floordiv_167), floordiv_168),
+            snakehead::line_arg(floordiv_169)), floordiv_170), floordiv_171), floordiv_172),
+            snakehead::line_arg(floordiv_173)), floordiv_174), floordiv_175), floordiv_176),
+            snakehead::line_arg(floordiv_177)), floordiv_178), floordiv_179), floordiv_180),
+            snakehead::line_arg(floordiv_181)), floordiv_182), floordiv_183), floordiv_184),
+            snakehead::line_arg(floordiv_185)), floordiv_186), floordiv_187), floordiv_188),
+            snakehead::line_arg(floordiv_189)), floordiv_190), floordiv_191), floordiv_192),
+            snakehead::line_arg(floordiv_193)), floordiv_194), floordiv_195), floordiv_196),
+            snakehead::line_arg(floordiv_197)), floordiv_198), floordiv_199);
+    snakehead::Int ipow_200{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_200), 142);
+    snakehead::Int floordiv_200{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_200, k, floordiv_200), 142);
+    snakehead::Int ipow_201{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_201), 143);
+    snakehead::Int floordiv_201{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_201, k, floordiv_201), 143);
+    snakehead::Int ipow_202{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_202), 143);
+    snakehead::Int floordiv_202{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_202, k, floordiv_202), 143);
+    snakehead::Int ipow_203{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_203), 143);
+    snakehead::Int floordiv_203{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_203, k, floordiv_203), 143);
+    snakehead::Int ipow_204{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_204), 143);
+    snakehead::Int floordiv_204{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_204, k, floordiv_204), 143);
+    snakehead::Int ipow_205{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_205), 144);
+    snakehead::Int floordiv_205{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_205, k, floordiv_205), 144);
+    snakehead::Int ipow_206{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_206), 144);
+    snakehead::Int floordiv_206{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_206, k, floordiv_206), 144);
+    snakehead::Int ipow_207{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_207), 144);
+    snakehead::Int floordiv_207{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_207, k, floordiv_207), 144);
+    snakehead::Int ipow_208{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_208), 144);
+    snakehead::Int floordiv_208{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_208, k, floordiv_208), 144);
+    snakehead::Int ipow_209{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_209), 145);
+    snakehead::Int floordiv_209{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_209, k, floordiv_209), 145);
+    snakehead::Int ipow_210{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_210), 145);
+    snakehead::Int floordiv_210{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_210, k, floordiv_210), 145);
+    snakehead::Int ipow_211{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_211), 145);
+    snakehead::Int floordiv_211{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_211, k, floordiv_211), 145);
+    snakehead::Int ipow_212{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_212), 145);
+    snakehead::Int floordiv_212{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_212, k, floordiv_212), 145);
+    snakehead::Int ipow_213{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_213), 146);
+    snakehead::Int floordiv_213{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_213, k, floordiv_213), 146);
+    snakehead::Int ipow_214{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_214), 146);
+    snakehead::Int floordiv_214{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_214, k, floordiv_214), 146);
+    snakehead::Int ipow_215{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_215), 146);
+    snakehead::Int floordiv_215{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_215, k, floordiv_215), 146);
+    snakehead::Int ipow_216{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_216), 146);
+    snakehead::Int floordiv_216{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_216, k, floordiv_216), 146);
+    snakehead::Int ipow_217{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_217), 147);
+    snakehead::Int floordiv_217{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_217, k, floordiv_217), 147);
+    snakehead::Int ipow_218{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_218), 147);
+    snakehead::Int floordiv_218{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_218, k, floordiv_218), 147);
+    snakehead::Int ipow_219{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_219), 147);
+    snakehead::Int floordiv_219{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_219, k, floordiv_219), 147);
+    snakehead::Int ipow_220{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_220), 147);
+    snakehead::Int floordiv_220{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_220, k, floordiv_220), 147);
+    snakehead::Int ipow_221{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_221), 148);
+    snakehead::Int floordiv_221{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_221, k, floordiv_221), 148);
+    snakehead::Int ipow_222{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_222), 148);
+    snakehead::Int floordiv_222{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_222, k, floordiv_222), 148);
+    snakehead::Int ipow_223{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_223), 148);
+    snakehead::Int floordiv_223{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_223, k, floordiv_223), 148);
+    snakehead::Int ipow_224{};
+    SNK_REQUIRE(snakehead::ipow(k, k, ipow_224), 148);
+    snakehead::Int floordiv_224{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(ipow_224, k, floordiv_224), 148);
+    snakehead::Int total = snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::add<3>(part_2,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          floordiv_200),
+            snakehead::line_arg(floordiv_201)), floordiv_202), floordiv_203), floordiv_204),
+            snakehead::line_arg(floordiv_205)), floordiv_206), floordiv_207), floordiv_208),
+            snakehead::line_arg(floordiv_209)), floordiv_210), floordiv_211), floordiv_212),
+            snakehead::line_arg(floordiv_213)), floordiv_214), floordiv_215), floordiv_216),
+            snakehead::line_arg(floordiv_217)), floordiv_218), floordiv_219), floordiv_220),
+            snakehead::line_arg(floordiv_221)), floordiv_222), floordiv_223), floordiv_224);
+    return total;
+}
+
+// L152: def ended(n: int) -> int:
+snakehead::Int ended(snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"ended", "recursion_leaf.py", 152};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER_POLL();
+    snakehead::Int result = 0;
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, result);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L154: return ended(n + 1)
+            snakehead::Int ended_1 = ::snk::recursion_leaf::ended(n + 1);
+            snakehead::shadow::root<2>(snk_roots_, ended_1);
+            SNK_CHECK(154);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = ended_1);
+        },
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+            SNK_FRAME(void);
+            // L156: return wide(3)
+            snakehead::Int wide_1 = ::snk::recursion_leaf::wide(3);
+            snakehead::shadow::root<3>(snk_roots_, wide_1);
+            SNK_CHECK(156);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = wide_1);
+        }));
+    SNK_PASS
+    return result;
+}
+
+// L159: def bottom() -> str:
 snakehead::str bottom()
 {
-    static constexpr snakehead::Function fn_{"bottom", "recursion_leaf.py", 90};
+    static constexpr snakehead::Function fn_{"bottom", "recursion_leaf.py", 159};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Point>, snakehead::str, Block);
@@ -237,11 +1294,11 @@ snakehead::str bottom()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L94: return str(fall(0, Point(1, 2), Large(b, b, b, b, b, b, b, b)))
+            // L163: return str(fall(0, Point(1, 2), Large(b, b, b, b, b, b, b, b)))
             double fall_1 = ::snk::recursion_leaf::fall(0,
                                                         snakehead::init_rooted(point_obj.make(), 1, 2),
                                                         Large{b, b, b, b, b, b, b, b});
-            SNK_CHECK(94);
+            SNK_CHECK(163);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, result = snakehead::to_str(fall_1));
             snakehead::shadow::safe_point();
@@ -255,16 +1312,16 @@ snakehead::str bottom()
     return result;
 }
 
-// L99: def fresh() -> list[int]:
+// L168: def fresh() -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> fresh()
 {
-    static constexpr snakehead::Function fn_{"fresh", "recursion_leaf.py", 99};
+    static constexpr snakehead::Function fn_{"fresh", "recursion_leaf.py", 168};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     return snakehead::list<snakehead::Int>{::snk::recursion_leaf::inner(1)};
 }
 
-// L109: def pair(n: int) -> Point:
+// L178: def pair(n: int) -> Point:
 SNK_SMALL Point* pair(snakehead::Int n)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(n));
@@ -272,18 +1329,18 @@ SNK_SMALL Point* pair(snakehead::Int n)
     return snakehead::init_rooted(snakehead::make<Point>(), n, n);
 }
 
-// L113: def made(n: int) -> Made:
+// L182: def made(n: int) -> Made:
 SNK_SMALL Made* made(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"made", "recursion_leaf.py", 113};
+    static constexpr snakehead::Function fn_{"made", "recursion_leaf.py", 182};
     SNK_FRAME(Made*);
     SNK_ENTER();
-    // L114: return Made(n)
+    // L183: return Made(n)
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::list<snakehead::Int> fresh_1 = ::snk::recursion_leaf::fresh();
     snakehead::shadow::root<1>(snk_roots_, fresh_1);
-    SNK_CHECK(114);
+    SNK_CHECK(183);
     snakehead::shadow::safe_point();
     return snakehead::init_rooted(snakehead::make<Made>(), n, fresh_1);
 }
@@ -295,11 +1352,11 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-// L127: def deepest(kind: int, p: Point, depth: int) -> int:
+// L196: def deepest(kind: int, p: Point, depth: int) -> int:
 // The depth the recursion reaches with a call of this kind at each.
 snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth)
 {
-    static constexpr snakehead::Function fn_{"deepest", "recursion_leaf.py", 127};
+    static constexpr snakehead::Function fn_{"deepest", "recursion_leaf.py", 196};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     snakehead::Int result = 0;
@@ -318,21 +1375,21 @@ snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth)
                 snakehead::shadow::safe_point();
             } else if (kind == 1) {
                 ::snk::recursion_leaf::caller(depth);
-                SNK_CHECK(133);
+                SNK_CHECK(202);
                 snakehead::shadow::safe_point();
             } else if (kind == 2) {
                 p->total();
                 snakehead::shadow::safe_point();
             } else if (kind == 3) {
                 p->put(snakehead::list<snakehead::Int>{0}, 0);
-                SNK_CHECK(137);
+                SNK_CHECK(206);
                 snakehead::shadow::safe_point();
             } else if (kind == 4) {
                 ::snk::recursion_leaf::pair(depth);
                 snakehead::shadow::safe_point();
             } else if (kind == 5) {
                 ::snk::recursion_leaf::made(depth);
-                SNK_CHECK(141);
+                SNK_CHECK(210);
                 snakehead::shadow::safe_point();
             } else {
                 snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{};
@@ -353,10 +1410,10 @@ snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L148: return deepest(kind, p, depth + 1)
+            // L217: return deepest(kind, p, depth + 1)
             snakehead::Int deepest_1 = ::snk::recursion_leaf::deepest(kind, p, depth + 1);
             snakehead::shadow::root<5>(snk_roots_, deepest_1);
-            SNK_CHECK(148);
+            SNK_CHECK(217);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<3>(snk_roots_, result = deepest_1);
         },
@@ -367,14 +1424,14 @@ snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth)
     return result;
 }
 
-// L153: def many_leaves(n: int) -> int:
+// L222: def many_leaves(n: int) -> int:
 snakehead::Int many_leaves(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"many_leaves", "recursion_leaf.py", 153};
+    static constexpr snakehead::Function fn_{"many_leaves", "recursion_leaf.py", 222};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    // L155: for i in range(n):
+    // L224: for i in range(n):
     //           total += leaf(i)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = n;
@@ -399,7 +1456,7 @@ snakehead::Int many_leaves(snakehead::Int n)
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(155);
+            SNK_SAFEPOINT(224);
             snakehead::shadow::root<0>(snk_roots_,
                                        total = snakehead::own::add<1>(total, ::snk::recursion_leaf::leaf(i_big_1)));
         }
@@ -407,7 +1464,7 @@ snakehead::Int many_leaves(snakehead::Int n)
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(155);
+            SNK_SAFEPOINT(224);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
@@ -419,11 +1476,11 @@ snakehead::Int many_leaves(snakehead::Int n)
     return total;
 }
 
-// L160: def at_the_limit(depth: int, p: Point) -> str:
+// L229: def at_the_limit(depth: int, p: Point) -> str:
 // Out of room by one: the error's own text, and an index error of a leaf before it.
 snakehead::str at_the_limit(snakehead::Int depth, Point* p)
 {
-    static constexpr snakehead::Function fn_{"at_the_limit", "recursion_leaf.py", 160};
+    static constexpr snakehead::Function fn_{"at_the_limit", "recursion_leaf.py", 229};
     SNK_FRAME(snakehead::str);
     SNK_ENTER_POLL();
     snakehead::str result = {};
@@ -435,19 +1492,19 @@ snakehead::str at_the_limit(snakehead::Int depth, Point* p)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L163: return at_the_limit(depth + 1, p)
+            // L232: return at_the_limit(depth + 1, p)
             snakehead::str at_the_limit_1 = ::snk::recursion_leaf::at_the_limit(depth + 1, p);
             snakehead::shadow::root<3>(snk_roots_, at_the_limit_1);
-            SNK_CHECK(163);
+            SNK_CHECK(232);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, result = at_the_limit_1);
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
             SNK_FRAME(void);
-            // L165: return str(e).split(" in ")[0]
+            // L234: return str(e).split(" in ")[0]
             snakehead::list<snakehead::str> tmp_1 = snakehead::exception_str(e).split(" in ");
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            SNK_CHECK(165);
+            SNK_CHECK(234);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, result = tmp_1.unchecked(0));
         }));
@@ -455,16 +1512,16 @@ snakehead::str at_the_limit(snakehead::Int depth, Point* p)
     return result;
 }
 
-// L168: def main() -> None:
+// L237: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "recursion_leaf.py", 168};
+    static constexpr snakehead::Function fn_{"main", "recursion_leaf.py", 237};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Point>, snakehead::stack<Point>,
               snakehead::stack<Point>, snakehead::stack<Text>, snakehead::stack<Shown>,
               snakehead::stack<Shown>, Point*, snakehead::Int, snakehead::list<bool>,
-              snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::stack<Point> point_obj;
     snakehead::shadow::root<0>(snk_roots_, point_obj);
     snakehead::stack<Point> point_obj_1;
@@ -482,34 +1539,34 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int base = ::snk::recursion_leaf::deepest(0, p, 0);
     snakehead::shadow::root<7>(snk_roots_, base);
-    SNK_CHECK(170);
-    // L172: print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
-    snakehead::list<bool> snk_h_comp_172_10;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_172_10);
-    for (std::int64_t snk_h_v_k_172_10 = 0; snk_h_v_k_172_10 < 7; ) {
+    SNK_CHECK(239);
+    // L241: print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
+    snakehead::list<bool> snk_h_comp_241_10;
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_241_10);
+    for (std::int64_t snk_h_v_k_241_10 = 0; snk_h_v_k_241_10 < 7; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(172);
-        const std::int64_t snk_h_v_k_172_10_end_1 = snakehead::range_block_end(snk_h_v_k_172_10, 7,
+        SNK_SAFEPOINT(241);
+        const std::int64_t snk_h_v_k_241_10_end_1 = snakehead::range_block_end(snk_h_v_k_241_10, 7,
                                                                                1);
-        for (; snk_h_v_k_172_10 < snk_h_v_k_172_10_end_1; snk_h_v_k_172_10++) {
+        for (; snk_h_v_k_241_10 < snk_h_v_k_241_10_end_1; snk_h_v_k_241_10++) {
             snakehead::shadow::safe_point();
-            // L172: [abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
-            snakehead::Int deepest_1 = ::snk::recursion_leaf::deepest(snakehead::small(snk_h_v_k_172_10),
+            // L241: [abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
+            snakehead::Int deepest_1 = ::snk::recursion_leaf::deepest(snakehead::small(snk_h_v_k_241_10),
                                                                       p, 0);
-            SNK_CHECK(172);
-            snk_h_comp_172_10.append(snakehead::abs_int(deepest_1 - base) <= 5);
+            SNK_CHECK(241);
+            snk_h_comp_241_10.append(snakehead::abs_int(deepest_1 - base) <= 5);
         }
     }
-    snakehead::print(snk_h_comp_172_10, 990 < base && base < 1001);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_172_10);
+    snakehead::print(snk_h_comp_241_10, 990 < base && base < 1001);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_241_10);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L173: print(many_leaves(5000), at_the_limit(0, p))
+    // L242: print(many_leaves(5000), at_the_limit(0, p))
     snakehead::Int many_leaves_1 = ::snk::recursion_leaf::many_leaves(5000);
     snakehead::shadow::root<9>(snk_roots_, many_leaves_1);
-    SNK_CHECK(173);
+    SNK_CHECK(242);
     snakehead::str at_the_limit_1 = ::snk::recursion_leaf::at_the_limit(0, p);
-    SNK_CHECK(173);
+    SNK_CHECK(242);
     snakehead::print(many_leaves_1, at_the_limit_1);
     snakehead::shadow::root<9>(snk_roots_, many_leaves_1);
     snakehead::shadow::safe_point();
@@ -517,7 +1574,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             p->put(snakehead::list<snakehead::Int>(), 2);
-            SNK_CHECK(176);
+            SNK_CHECK(245);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
@@ -526,9 +1583,9 @@ void main()
         }));
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
-    // L179: print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
+    // L248: print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
     snakehead::Int deepest_2 = ::snk::recursion_leaf::deepest(0, p, 0);
-    SNK_CHECK(179);
+    SNK_CHECK(248);
     bool snk_u = deepest_2 == base;
     snakehead::print(snk_u, p->eq_(snakehead::init_rooted(point_obj_1.make(), 3, 9)),
                      !p->eq_(snakehead::init_rooted(point_obj_2.make(), 1, 1)));
@@ -537,33 +1594,38 @@ void main()
                      shown_obj_1.make()->str_());
     snakehead::shadow::safe_point();
     snakehead::sys::setrecursionlimit(200);
-    SNK_CHECK(181);
+    SNK_CHECK(250);
     snakehead::shadow::safe_point();
-    // L182: print(base - deepest(0, p, 0))
+    // L251: print(base - deepest(0, p, 0))
     snakehead::Int deepest_3 = ::snk::recursion_leaf::deepest(0, p, 0);
     snakehead::shadow::root<10>(snk_roots_, deepest_3);
-    SNK_CHECK(182);
+    SNK_CHECK(251);
     snakehead::print(base - deepest_3);
     snakehead::shadow::safe_point();
     snakehead::sys::setrecursionlimit(1000);
-    SNK_CHECK(183);
+    SNK_CHECK(252);
     snakehead::shadow::safe_point();
-    // L184: print(deepest(0, p, 0) == base, bottom())
+    // L253: print(deepest(0, p, 0) == base, bottom())
     snakehead::Int deepest_4 = ::snk::recursion_leaf::deepest(0, p, 0);
     snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(184);
+    SNK_CHECK(253);
     bool snk_u_1 = deepest_4 == base;
     snakehead::str bottom_1 = ::snk::recursion_leaf::bottom();
-    SNK_CHECK(184);
+    SNK_CHECK(253);
     snakehead::print(snk_u_1, bottom_1);
     snakehead::shadow::safe_point();
     snakehead::sys::setrecursionlimit(100000);
-    SNK_CHECK(185);
+    SNK_CHECK(254);
     snakehead::shadow::safe_point();
-    // L186: print(bottom())
+    // L255: print(bottom(), ended(0))
     snakehead::str bottom_2 = ::snk::recursion_leaf::bottom();
-    SNK_CHECK(186);
-    snakehead::print(bottom_2);
+    snakehead::shadow::root<11>(snk_roots_, bottom_2);
+    SNK_CHECK(255);
+    snakehead::Int ended_1 = ::snk::recursion_leaf::ended(0);
+    SNK_CHECK(255);
+    snakehead::print(bottom_2, ended_1);
+    snakehead::shadow::root<11>(snk_roots_, bottom_2);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
