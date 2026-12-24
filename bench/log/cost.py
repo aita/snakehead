@@ -6,7 +6,9 @@
 
 calls.py is built in the release profile, and valgrind counts a run of many calls of each kind less a run of
 few, less the same for an empty loop. The records go to /dev/null: a write's own instructions are the system's,
-which valgrind does not count.
+which valgrind does not count. `program` and `bind` leave objects behind, and are counted before the first
+collection: how much a collection finds, and how many there are, changes from run to run by more than what is
+measured here. What the collector costs is so not in their figures (bench/README.md has its own programs).
 
 Needs the compiler (dune build), clang++ and lld 18, valgrind.
 """
@@ -26,8 +28,8 @@ ROOT = HERE.parent.parent
 FIGURES = HERE / "figures.json"
 KINDS = ("off", "logger_off", "name_off", "json3", "json6", "text3", "program", "bind")
 FEW, MANY = 1000, 11000
-# (these make objects: a run has one collection more or less by chance, so the least of several counts)
-ALLOCATING, RUNS = ("program", "bind"), 6
+# (few enough for no collection)
+ALLOCATING, FEW_OBJECTS, MANY_OBJECTS = ("program", "bind"), 200, 1000
 TOLERANCE = 0.05
 
 
@@ -40,8 +42,8 @@ def count(exe: Path, kind: str, n: int) -> int:
         return int(m.group(1))
 
 
-def least(exe: Path, kind: str, n: int) -> int:
-    return min(count(exe, kind, n) for _ in range(RUNS if kind in ALLOCATING else 1))
+def calls(kind: str) -> tuple[int, int]:
+    return (FEW_OBJECTS, MANY_OBJECTS) if kind in ALLOCATING else (FEW, MANY)
 
 
 def main() -> int:
@@ -55,8 +57,8 @@ def main() -> int:
         raise SystemExit(built.stderr)
     exe = next(p for p in out.rglob("calls*") if p.name in ("calls", "calls.exe"))
     with ThreadPoolExecutor() as pool:
-        jobs = {k: (pool.submit(least, exe, k, FEW), pool.submit(least, exe, k, MANY)) for k in ("nothing", *KINDS)}
-        each = {k: (many.result() - few.result()) / (MANY - FEW) for k, (few, many) in jobs.items()}
+        jobs = {k: [pool.submit(count, exe, k, n) for n in calls(k)] for k in ("nothing", *KINDS)}
+        each = {k: (many.result() - few.result()) / (calls(k)[1] - calls(k)[0]) for k, (few, many) in jobs.items()}
     now = {k: round(each[k] - each["nothing"], 1) for k in KINDS}
     if a.update:
         FIGURES.write_text(json.dumps(now, indent=2) + "\n", encoding="utf-8")
