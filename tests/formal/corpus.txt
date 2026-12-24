@@ -1,36 +1,36 @@
-# functions accepted: 13283
-# of them with opaque parts: 8015
-# outside the slice: 1230
+# functions accepted: 13459
+# of them with opaque parts: 8152
+# outside the slice: 1242
 # of them rejected for what the checker cannot see: 48
-# raise sets verified: 3777
-# raise sets given the compiler's: 9506
+# raise sets verified: 3802
+# raise sets given the compiler's: 9657
 # raise sets not verified: 0
-# frame placements verified: 11665
-# frame placements given the compiler's: 1618
+# frame placements verified: 11809
+# frame placements given the compiler's: 1650
 # frame placements not verified: 0
 # reuses in a loop verified: 36
 # reuses in a loop not verified: 0
-# side-effect levels verified: 2410
-# side-effect levels given the compiler's: 2592
+# side-effect levels verified: 2425
+# side-effect levels given the compiler's: 2628
 # side-effect levels not verified: 0
-# allocating nothing verified: 1273
-# allocating nothing given the compiler's: 1909
+# allocating nothing verified: 1280
+# allocating nothing given the compiler's: 1929
 # allocating nothing not verified: 0
-# classes whose fields are set before they are read: 1640
-# functions giving integers back early: 416
-# generic functions checked once: 1303
-# generic functions checked per instance: 109
-# functions with their int ranges verified: 7489
+# classes whose fields are set before they are read: 1650
+# functions giving integers back early: 422
+# generic functions checked once: 1305
+# generic functions checked per instance: 111
+# functions with their int ranges verified: 7596
 # functions with an assignment expression, their int ranges not checked: 136
-# int expressions with a range: 72587
-# functions with their int ranges verified, --no-bigint: 7433
-# programs run by the interpreter: 809
+# int expressions with a range: 73774
+# functions with their int ranges verified, --no-bigint: 7540
+# programs run by the interpreter: 812
 # of them held to their expect line: 31
-# functions inferred the same: 14253
-# of them with something to infer: 4517
+# functions inferred the same: 14437
+# of them with something to infer: 4606
 # definitions left to the compiler's inference: 1
-# programs of tests/cases: 747
-# of them with every function in the slice and every claim verified: 372
+# programs of tests/cases: 755
+# of them with every function in the slice and every claim verified: 376
 # of these with none given the compiler's word: 17
 # of these with no opaque part: 15
 tests/cases/alias_beside_module_var.py: accepted 5, outside 0, raise sets 1/4, frames 5/0, levels 1/1, no allocation 1/0, ranges 2/0, run
@@ -84,6 +84,7 @@ tests/cases/class_attributes.py: accepted 14, outside 3, raise sets 1/13, frames
 tests/cases/class_constant_names.py: accepted 6, outside 3, raise sets 3/3, frames 5/1, levels 3/1, no allocation 1/1, ranges 6/0, run
 tests/cases/class_constants.py: accepted 28, outside 6, raise sets 14/14, frames 27/1, levels 13/10, no allocation 11/10, ranges 14/0, generics once 2/0
 tests/cases/class_constants_body.py: accepted 6, outside 0, raise sets 2/4, frames 6/0, levels 2/2, no allocation 2/2, ranges 1/0
+tests/cases/class_constants_unpacked.py: accepted 8, outside 0, raise sets 6/2, frames 8/0, levels 6/0, no allocation 4/0, ranges 7/0
 tests/cases/class_constants_values.py: accepted 11, outside 1, raise sets 5/6, frames 11/0, levels 3/3, no allocation 1/4, ranges 8/0
 tests/cases/class_features.py: accepted 8, outside 1, raise sets 5/3, frames 5/3, levels 5/2, no allocation 1/0, ranges 9/0, run
 tests/cases/class_level_final.py: accepted 26, outside 0, raise sets 21/5, frames 26/0, levels 14/2, no allocation 4/3, ranges 14/0, generics once 1/0
@@ -152,11 +153,13 @@ tests/cases/decorators_state.py: accepted 12, outside 3, raise sets 5/7, frames 
 tests/cases/decorators_traceback.py: accepted 10, outside 2, raise sets 2/8, frames 9/1, levels 1/0, no allocation 3/0, ranges 8/0, run
 tests/cases/decorators_values.py: accepted 14, outside 4, raise sets 3/11, frames 14/0, levels 1/1, ranges 10/0, generics once 1/1, run
 tests/cases/decorators_wrappers.py: accepted 19, outside 2, raise sets 9/10, frames 17/2, levels 2/3, no allocation 2/0, ranges 16/0, run
+tests/cases/default_values_computed.py: accepted 15, outside 0, raise sets 7/8, frames 15/0, levels 3/0, no allocation 1/0, ranges 14/0, run
 tests/cases/dict_changed_in_eq.py: accepted 21, outside 0, raise sets 3/18, frames 21/0, levels 3/0, no allocation 1/0, ranges 10/0
 tests/cases/dict_changed_in_loop.py: accepted 7, outside 1, raise sets 4/3, frames 7/0, levels 4/0, no allocation 2/0, ranges 6/0, run
 tests/cases/dict_comp_order.py: accepted 2, outside 0, raise sets 1/1, frames 2/0, levels 1/0, no allocation 1/0, ranges 2/0, run
 tests/cases/dict_display_probes.py: accepted 6, outside 0, raise sets 2/4, frames 6/0, levels 2/0, no allocation 1/0, ranges 4/0
 tests/cases/dict_dunder_calls.py: accepted 18, outside 1, raise sets 6/12, frames 18/0, levels 6/0, no allocation 1/2, ranges 17/0
+tests/cases/dict_entries_move.py: accepted 3, outside 1, raise sets 0/3, frames 3/0, ranges 3/0
 tests/cases/dict_eval_order.py: accepted 3, outside 1, raise sets 2/1, frames 3/0, levels 2/0, no allocation 2/0, ranges 3/0, run
 tests/cases/dict_get_tuple.py: accepted 2, outside 1, raise sets 0/2, frames 2/0, ranges 1/1
 tests/cases/dict_get_union.py: accepted 4, outside 1, raise sets 1/3, frames 3/1, levels 1/1, ranges 2/1
@@ -223,7 +226,7 @@ tests/cases/eq_any_dunder.py: accepted 8, outside 0, raise sets 3/5, frames 5/3,
 tests/cases/eq_changes_container.py: accepted 8, outside 1, raise sets 4/4, frames 8/0, levels 3/0, no allocation 1/0, ranges 7/0, run
 tests/cases/eq_declined.py: accepted 18, outside 0, raise sets 9/9, frames 14/4, levels 9/6, no allocation 3/5, ranges 8/0, run
 tests/cases/eq_declined_dropped.py: accepted 14, outside 0, raise sets 5/9, frames 10/4, levels 5/4, no allocation 0/6, ranges 2/0, run
-tests/cases/eq_declined_finally.py: accepted 20, outside 0, raise sets 9/11, frames 17/3, levels 9/4, no allocation 0/6, ranges 4/0, run
+tests/cases/eq_declined_finally.py: accepted 23, outside 0, raise sets 10/13, frames 20/3, levels 10/4, no allocation 0/6, ranges 5/0, run
 tests/cases/eq_declined_super.py: accepted 7, outside 0, raise sets 2/5, frames 7/0, levels 2/2, no allocation 0/2, ranges 2/0, run
 tests/cases/eq_none_container.py: accepted 5, outside 0, raise sets 1/4, frames 3/2, levels 1/1, no allocation 0/1, ranges 3/0, run
 tests/cases/eq_of_fields.py: accepted 8, outside 1, raise sets 4/4, frames 7/1, levels 4/2, no allocation 2/1, ranges 6/0, run
@@ -438,6 +441,7 @@ tests/cases/jobs_basic.py: accepted 12, outside 2, raise sets 2/10, frames 11/1,
 tests/cases/jobs_generic.py: accepted 11, outside 0, raise sets 6/5, frames 10/1, levels 4/0, ranges 3/0, generics once 4/0, run
 tests/cases/jobs_many.py: accepted 11, outside 1, raise sets 4/7, frames 10/1, levels 1/0, no allocation 1/0, ranges 7/0, run
 tests/cases/jobs_ordered.py: accepted 6, outside 0, raise sets 0/6, frames 5/1, no allocation 0/1, ranges 4/0, run
+tests/cases/jobs_snakehead_futures.py: accepted 5, outside 0, raise sets 1/4, frames 4/1, levels 1/0, ranges 4/0, run
 tests/cases/jump_cancelled.py: accepted 8, outside 4, raise sets 2/6, frames 8/0, levels 2/0, no allocation 5/0, ranges 9/0, run
 tests/cases/key_collects.py: accepted 22, outside 0, raise sets 12/10, frames 22/0, levels 1/0, ranges 18/0, generics once 1/0, run
 tests/cases/key_error_text.py: accepted 11, outside 0, raise sets 3/8, frames 9/2, levels 3/2, no allocation 1/1, ranges 7/0, run
@@ -578,6 +582,7 @@ tests/cases/raise_fault.py: accepted 9, outside 0, raise sets 1/8, frames 8/1, l
 tests/cases/raising_operand_order.py: accepted 6, outside 1, raise sets 1/5, frames 6/0, levels 1/1, ranges 3/0
 tests/cases/raising_operations.py: accepted 34, outside 0, raise sets 1/33, frames 32/2, levels 0/20, no allocation 0/16, ranges 18/0, run
 tests/cases/raising_values.py: accepted 16, outside 0, raise sets 4/12, frames 15/1, levels 1/0, no allocation 1/1, ranges 10/0, generics once 1/0, run
+tests/cases/range_computed_step.py: accepted 6, outside 1, raise sets 4/2, frames 6/0, ranges 6/0
 tests/cases/range_counter_division.py: accepted 6, outside 0, raise sets 0/6, frames 6/0, levels 0/1, ranges 5/0, run
 tests/cases/range_limits.py: accepted 4, outside 0, raise sets 1/3, frames 4/0, ranges 4/0, run
 tests/cases/range_nested_big.py: accepted 5, outside 0, raise sets 1/4, frames 5/0, ranges 3/0, run
@@ -636,6 +641,7 @@ tests/cases/star_args_order.py: accepted 13, outside 3, raise sets 3/10, frames 
 tests/cases/star_targets.py: accepted 7, outside 2, raise sets 0/7, frames 6/1, ranges 7/0, run
 tests/cases/star_targets_module.py: accepted 9, outside 2, raise sets 2/7, frames 8/1, ranges 8/0, generics once 1/0, run
 tests/cases/std_abc.py: accepted 10, outside 2, raise sets 7/3, frames 7/3, levels 4/2, no allocation 7/2, ranges 1/0, generics once 1/0, run
+tests/cases/std_array.py: accepted 35, outside 0, raise sets 0/35, frames 33/2, levels 0/2, no allocation 0/1, ranges 31/0
 tests/cases/std_base64.py: accepted 28, outside 3, raise sets 1/27, frames 28/0, ranges 21/0, run
 tests/cases/std_binascii.py: accepted 12, outside 2, raise sets 1/11, frames 12/0, levels 0/1, ranges 10/0, run
 tests/cases/std_bisect.py: accepted 16, outside 0, raise sets 5/11, frames 9/7, ranges 8/0, generics once 6/0, run
@@ -650,7 +656,7 @@ tests/cases/std_datetime.py: accepted 196, outside 19, raise sets 43/153, frames
 tests/cases/std_deepcopy_fields.py: accepted 19, outside 0, raise sets 2/17, frames 19/0, levels 1/2, no allocation 1/1, ranges 6/0
 tests/cases/std_defaultdict.py: accepted 190, outside 2, raise sets 47/143, frames 176/14, levels 19/0, no allocation 27/9, ranges 38/0, generics once 53/1
 tests/cases/std_deque.py: accepted 223, outside 8, raise sets 31/192, frames 192/31, levels 7/0, no allocation 18/0, ranges 32/0, generics once 36/1
-tests/cases/std_difflib.py: accepted 66, outside 4, raise sets 5/61, frames 66/0, levels 4/3, no allocation 1/3, ranges 41/1
+tests/cases/std_difflib.py: accepted 66, outside 4, raise sets 5/61, frames 66/0, levels 4/1, no allocation 1/1, ranges 41/1
 tests/cases/std_fnmatch.py: accepted 16, outside 2, raise sets 3/13, frames 14/2, levels 1/4, no allocation 0/2, ranges 8/0, run
 tests/cases/std_functools_operator.py: accepted 70, outside 1, raise sets 31/39, frames 55/15, levels 24/26, no allocation 13/10, ranges 18/0, generics once 15/0, run
 tests/cases/std_getopt.py: accepted 9, outside 2, raise sets 0/9, frames 8/1, ranges 7/0, run
@@ -687,6 +693,7 @@ tests/cases/std_traceback.py: accepted 31, outside 2, raise sets 7/24, frames 17
 tests/cases/std_traceback_frames.py: accepted 19, outside 1, raise sets 11/8, frames 13/6, levels 3/6, no allocation 3/2, ranges 12/0, run
 tests/cases/std_traceback_generators.py: accepted 9, outside 1, raise sets 3/6, frames 7/2, levels 2/0, no allocation 3/0, ranges 4/0, run
 tests/cases/std_traceback_text.py: accepted 28, outside 1, raise sets 5/23, frames 18/10, levels 1/11, no allocation 0/4, ranges 13/0
+tests/cases/std_urllib_parse.py: accepted 44, outside 2, raise sets 1/43, frames 29/15, levels 0/18, no allocation 0/1, ranges 17/0, run
 tests/cases/step_without_alloc.py: accepted 32, outside 7, raise sets 5/27, frames 27/5, levels 4/1, no allocation 2/19, ranges 33/0, generics once 2/0
 tests/cases/stop_iteration_value.py: accepted 7, outside 1, raise sets 1/6, frames 7/0, levels 1/0, ranges 6/0, run
   main: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
@@ -727,6 +734,7 @@ tests/cases/taken_after_arguments.py: accepted 14, outside 1, raise sets 5/9, fr
 tests/cases/taken_source_first.py: accepted 8, outside 2, raise sets 7/1, frames 8/0, levels 1/0, no allocation 0/1, ranges 7/2, run
 tests/cases/text.py: accepted 1, outside 0, raise sets 0/1, frames 1/0, ranges 1/0, run
 tests/cases/text_changes_container.py: accepted 13, outside 3, raise sets 3/10, frames 13/0, levels 3/1, no allocation 2/0, ranges 14/0, run
+tests/cases/threads_array.py: accepted 57, outside 8, raise sets 5/52, frames 43/14, levels 4/18, no allocation 2/20, ranges 24/0, generics once 2/2
 tests/cases/threads_asked.py: accepted 82, outside 8, raise sets 9/73, frames 58/24, levels 5/19, no allocation 2/23, ranges 41/0, generics once 3/3
 tests/cases/threads_basic.py: accepted 27, outside 4, raise sets 4/23, frames 15/12, levels 2/12, no allocation 1/14, ranges 12/0, generics once 1/1
 tests/cases/threads_cache.py: accepted 48, outside 2, raise sets 6/42, frames 36/12, levels 5/15, no allocation 1/17, ranges 31/0, generics once 1/1
