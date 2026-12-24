@@ -65,6 +65,8 @@ type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict o
            | DTuple of int list | DExc | DGen | DFn | DAny | DAnyOf of int list | DTupleOf of int
            | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
            | DKind of int   (* isinstance's: any dict (0), set (1) or frozenset (2) *)
+           | DUnion of int list   (* a parameter's: a union, by its members' types *)
+           | DProtocol of int * int list   (* a parameter's: a Protocol, its name and its members (member_words) *)
            | DType   (* a type object: its descriptor's address *)
            | DBytes of int   (* an Any word that holds a bytes (1) or a bytearray (2) *)
            | DEnum of int * int * (int * int) list * int * int * int   (* (.., what its members are known by to dynamic code + 1: Enum_twins) *)
@@ -581,6 +583,8 @@ let rec type_index loc (t : ty) : int =
   let key = match d with
     | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
     | DKind k -> Printf.sprintf "k%d" k
+    | DUnion ts -> "U" ^ String.concat "," (List.map string_of_int ts)
+    | DProtocol (n, ms) -> Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))
     | DBytes k -> Printf.sprintf "B%d" k
     | DAnyOf ts -> "A" ^ String.concat "," (List.map string_of_int ts)
     | DList (e, 0) -> Printf.sprintf "l%d" e
@@ -629,6 +633,50 @@ let member_kind loc (m : ty) =
   | TSet _ -> kind 1
   | TFrozenSet _ -> kind 2
   | _ -> type_index loc m
+
+(* The type of a function's parameter, which a call from dynamic code checks its argument against
+   (dynamic.inc's dyn_to): of a union every member, where a register holds any Any, and of a
+   Protocol its members, which no class of the image's tells *)
+let rec param_type loc (t : ty) =
+  let special t = match base_ty t with TUnion _ -> true | TClass c -> is_protocol c | _ -> false in
+  let rec flat t = match t with
+    | TUnion us -> List.concat_map flat us
+    | TOptional u -> flat u @ [ TNone ]
+    | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> flat (resolve t)
+    | t -> [ t ] in
+  (* (a host's object, or any value: nothing to check) *)
+  let opaque t = match base_ty t with
+    | TAny | TJob _ | TExecutor | TTraceback | TArray _ -> true
+    | TClass c -> is_host_class c
+    | _ -> false in
+  match base_ty t with
+  | TUnion _ when union_ok t ->
+    let ts = flat (base_ty t) in
+    if List.exists opaque ts then type_index loc t
+    else begin
+      let member m = match base_ty m with TClass c when is_protocol c -> param_type loc m | _ -> member_kind loc m in
+      let ms = List.map member ts in
+      intern !img.types ("U" ^ String.concat "," (List.map string_of_int ms)) (fun () -> DUnion ms)
+    end
+  | TClass c when is_protocol c ->
+    let c = inst c in
+    let word t = try 1 + type_index loc t with Unsupported _ -> 0 in
+    let n = const_index (KStr c.cname) in
+    (* a field: its name, 0, its type; a method: its name, how many parameters and 1, its result's
+       type, theirs (each as emit_func writes it, so equal words are equal types) *)
+    let fields = List.concat_map (fun (f : field) ->
+        let name = const_index (KStr f.fname) in
+        [ name; 0; word f.fty ]) c.fields in
+    let methods = List.concat_map (fun (m : meth) ->
+        let name = const_index (KStr m.mname) in
+        let ret = word m.msig.ret in
+        let ps = List.map (fun (p : param) -> try 1 + param_type loc p.pty with Unsupported _ -> 0) m.msig.params in
+        name :: (List.length ps + 1) :: ret :: ps) c.methods in
+    let ms = fields @ methods in
+    intern !img.types (Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))) (fun () -> DProtocol (n, ms))
+  | TOptional e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
+  | TTupleOf e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
+  | _ -> type_index loc t
 
 (* a tuple's type, for the collector (NEWTUP, DITEMS): none (all ones, its fields traced
    conservatively) for one the table cannot hold *)
@@ -3814,9 +3862,12 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   let ty_word = function
     | None -> 0
     | Some t -> (try 1 + type_index defloc t with Unsupported _ -> 0) in
+  let param_word = function
+    | None -> 0
+    | Some t -> (try 1 + param_type defloc t with Unsupported _ -> 0) in
   let ptys = List.map Option.some ptys in
   let ptys = List.init (nparams - List.length ptys) (fun _ -> None) @ ptys in
-  List.iter (fun t -> u32 b (ty_word t)) ptys;
+  List.iter (fun t -> u32 b (param_word t)) ptys;
   u32 b (ty_word ret);
   (* a generator function's: what it yields *)
   u32 b (ty_word (match ret with Some (TIter t | TGen (t, _, _)) -> Some t | _ -> None));
@@ -4528,7 +4579,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 28;
+  u16 b 32;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -4556,6 +4607,8 @@ let write_image ~entry =
       | DView (t, m) -> Buffer.add_uint8 b 16; u32 b t; u32 b m
       | DType -> Buffer.add_uint8 b 17
       | DKind k -> Buffer.add_uint8 b 19; Buffer.add_uint8 b k
+      | DUnion ts -> Buffer.add_uint8 b 21; u32 b (List.length ts); List.iter (u32 b) ts
+      | DProtocol (n, ms) -> Buffer.add_uint8 b 22; u32 b n; u32 b (List.length ms); List.iter (u32 b) ms
       | DBytes k -> Buffer.add_uint8 b 20; Buffer.add_uint8 b k
       | DEnum (n, k, ms, sf, rf, tw) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf; u32 b tw) types;

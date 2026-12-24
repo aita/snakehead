@@ -51,7 +51,7 @@ from hir import (
 )
 from image import Unsupported, u8, u16, u32, u64, ztext
 from vm_ops import FORGT, JFEQI, MOV
-from vm_types import INT_MAX, INT_MIN, Gen, global_index, type_index
+from vm_types import INT_MAX, INT_MIN, Gen, global_index, param_word, type_index
 
 TOO_MANY = "a function that needs more than 256 registers"
 BIAS = 32768  # an instruction's signed 16-bit field holds its value plus this
@@ -455,7 +455,7 @@ def emit_func(g: Gen, f: Frame, code: Code) -> None:
     for _ in range(f.nparams - len(types)):
         u32(b, 0)
     for t in types:
-        u32(b, type_word(g, t, f.line))
+        u32(b, param_word(g, t, f.line))
     u32(b, type_word(g, f.ret, f.line))
     yields: Ty | None = None
     returns: Ty | None = None
