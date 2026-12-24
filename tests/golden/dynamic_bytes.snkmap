@@ -305,23 +305,23 @@ f 404 417 156 <lambda>
 1393 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
 f 423 1564 101 run
 1567 5 import copy
-1581 0 
-1585 161 run(b"abcd")
-1588 162 try:
-1592 163 raise ValueError(b"bad", bytearray(b"x"))
-l 1589 1594
-1597 165 print(e, repr(e), e.args)
-l 1595 1615
-1616 162 try:
-1618 166 try:
-1622 167 {b"a": 1}[b"zz"]
-l 1619 1632
-1634 169 print("KeyError", e)
-l 1633 1636
-1637 166 try:
-1638 170 h = "616263"
-1641 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
-1683 172 n = 258
-1686 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
-f 1568 1703 1 <module>
-1706 5 import copy
+1582 0 
+1586 161 run(b"abcd")
+1589 162 try:
+1593 163 raise ValueError(b"bad", bytearray(b"x"))
+l 1590 1595
+1599 165 print(e, repr(e), e.args)
+l 1596 1619
+1620 162 try:
+1621 166 try:
+1625 167 {b"a": 1}[b"zz"]
+l 1622 1635
+1637 169 print("KeyError", e)
+l 1636 1639
+1640 166 try:
+1641 170 h = "616263"
+1644 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
+1686 172 n = 258
+1689 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
+f 1568 1706 1 <module>
+1709 5 import copy

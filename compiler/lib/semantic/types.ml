@@ -870,6 +870,16 @@ let suspect () = match !into_hinted with
   | _ -> ()
 let mixed_now () = Hashtbl.length mixed_mods > 0 && Hashtbl.mem mixed_mods !cur_mod
 
+(* In a module with the marker, whether what an expression is worth is known only when it runs ([hinted]: but
+   for operands whose types the source gives, which keep the rule of typed code): true where it is taken as
+   dynamic code; one checked as an ordinary module so far is then taken again (Front.load_program) *)
+let known_when_run ?(hinted = false) loc what =
+  if Hashtbl.mem mixed_mods !cur_mod then true
+  else if hinted then false
+  else if Hashtbl.mem dynamic_mods !cur_mod then true
+  else if Hashtbl.mem marked_mods !cur_mod then error loc "%s is known only when it runs" what
+  else false
+
 (* The hints inference wrote into the modules' trees, by module and place (Infer.apply). Lifetime: one
    program (Front.load_program). *)
 let inferred_anns : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
@@ -976,6 +986,12 @@ let hinted_value (e : expr) = hinted_place e || match e.e with
     (not (Hashtbl.mem mixed_mods f.fmod)) || (match f.fast.body with st :: _ -> Hashtbl.mem hinted_rets (f.fmod, st.sloc) | [] -> false)
   | Call (Method m, _, _) ->
     (not (Hashtbl.mem mixed_mods m.mcls.cmod)) || (match m.mast.body with st :: _ -> Hashtbl.mem hinted_rets (m.mcls.cmod, st.sloc) | [] -> false)
+  | _ -> false
+(* a number whose type the source gives: a hint's, a literal's, or what is counted of such *)
+let rec hinted_number (e : expr) = hinted_value e || match e.e with
+  | Int _ | Float _ | Bool _ | Const _ -> true
+  | Neg x -> hinted_number x
+  | Arith (_, a, b) -> hinted_number a && hinted_number b
   | _ -> false
 let to_any loc (e : expr) =
   if mixed_now () then begin

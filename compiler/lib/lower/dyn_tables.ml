@@ -48,7 +48,9 @@ let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string)
   if t = TAny && self_of <> "" then
     Printf.sprintf "    snakehead::dyn::any_field(%s, [](snakehead::Object* %s) -> snakehead::Any* { return &%s; })," (c_string name) self_of read
   else
-  let get = match box_text ~field:true t read with
+  (* (a value of more than one word, which another thread may be storing: Lexpr.loaded) *)
+  let locked = Syntax.Threads.atomic_fields () && (match t with TUnion _ | TTuple _ -> true | _ -> false) in
+  let get = match box_text ~field:true t (if locked then "snakehead::load(" ^ read ^ ")" else read) with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
   let set = match to_text t "v" with
@@ -57,7 +59,8 @@ let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string)
       let x = if is_member_field t || not (holds_references t) then x
         else if self_of = "" then Printf.sprintf "snakehead::stored_global<%s>(%s)" (cty t) x
         else Printf.sprintf "snakehead::stored<%s>(%s, %s)" (cty t) self_of x in
-      Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
+      if locked then Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { snakehead::store(%s, %s); }" self_of read x
+      else Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
     | None -> "nullptr" in
   (* a typed list, which two fields may hold: copy.deepcopy *)
   let typed_list = match t with TList e -> self_of <> "" && e <> TAny && box_text ~field:true t read <> None | _ -> false in

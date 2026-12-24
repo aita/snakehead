@@ -1569,6 +1569,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_bytes.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_args_1{"args"};
     static constinit const snakehead::dyn::Site site_rfind_1{"rfind"};
     static constinit const snakehead::dyn::Site site_title_1{"title"};
     static constinit const snakehead::dyn::Site site_join_1{"join"};
@@ -1593,12 +1594,15 @@ void snk_h_top()
                       163);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             // L165: print(e, repr(e), e.args)
             snakehead::str snk_h_print_arg1_165_4 = snakehead::exception_repr(e);
             snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg1_165_4);
             snakehead::shadow::safe_point();
-            snakehead::Any snk_h_print_arg2_165_4 = snakehead::box(snakehead::exception_args(e));
+            snakehead::Any snk_h_print_arg2_165_4 = snakehead::dyn::getattr(site_args_1,
+                                                                            snakehead::box(e));
             snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_165_4);
+            SNK_CHECK(165);
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text0_165_4 = snakehead::exception_str(e);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_text0_165_4);
@@ -1613,8 +1617,7 @@ void snk_h_top()
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

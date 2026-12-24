@@ -1539,11 +1539,11 @@ const Field* find_field(const Descriptor* type, std::string_view name)
     return nullptr;
 }
 
-Any field_get(const Field* f, Object* o) { return f->slot != nullptr ? *f->slot(o) : f->get(o); }
+Any field_get(const Field* f, Object* o) { return f->slot != nullptr ? load(*f->slot(o)) : f->get(o); }
 void field_set(const Field* f, Object* o, const Any& v)
 {
     if (f->slot != nullptr)
-        *f->slot(o) = stored<Any>(o, v);
+        store(*f->slot(o), stored<Any>(o, v));
     else
         f->set(o, v);
 }
@@ -5487,7 +5487,9 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             refuse_field_list("a slice's assignment");
         const Int step = slice_step(x[3]);
         const Bound lo = slice_bound(x[1]), hi = slice_bound(x[2]);
-        list_of(x[0]).set_slice(lo, hi, step, is_seq(x[4]) ? list_of(x[4]).stable() : values_of(x[4]));   // (a list is read where it is)
+        const list<Any> given = is_seq(x[4]) ? list_of(x[4]).stable() : values_of(x[4]);   // (a list is read where it is)
+        if (!raised())   // (an __iter__ or a __next__: nothing is replaced)
+            list_of(x[0]).set_slice(lo, hi, step, given);
         return Any();
     }
     case Op::DelSlice: {

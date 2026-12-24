@@ -6,8 +6,9 @@ is the same program with it.
 
 For each program of tests/cases and tests/infer without the line that compiles, `snakehead hir` and
 `snakehead hir --dynamic` print the same document, so both back ends are given the same program. The
-others are listed in CONVERTS: an int reaches a float whose type no hint gives, which an ordinary
-module converts and dynamic code, as CPython, does not.
+others are listed: in CONVERTS an int reaches a float whose type no hint gives, which an ordinary
+module converts and dynamic code, as CPython, does not; in WHEN_RUN a value's type is known only when it
+runs (`2 ** k` of an int without a hint, a SystemExit's code), which an ordinary module takes for one.
 """
 
 import subprocess
@@ -21,6 +22,7 @@ ROOT = HERE.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
 MARKER = "# snakehead: dynamic"
 CONVERTS = {"generic_constrained_bool_int.py", "generic_constrained_default.py", "hunt_accepts.py"}
+WHEN_RUN = {"hash_of_large.py", "int_big.py", "sequences.py", "system_exit.py"}
 
 
 def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:
@@ -38,8 +40,8 @@ def check(path: Path) -> tuple[str, str]:
     if marked.returncode:
         return "FAIL", "refused with the marker: " + marked.stderr.decode(errors="replace").strip()
     same = plain.stdout == marked.stdout
-    if same == (path.name in CONVERTS):
-        return "FAIL", "another program with the marker" if not same else "the same program now: take it out of CONVERTS"
+    if same == (path.name in CONVERTS | WHEN_RUN):
+        return "FAIL", "another program with the marker" if not same else "the same program now: take it out of CONVERTS or WHEN_RUN"
     return "ok", ""
 
 
