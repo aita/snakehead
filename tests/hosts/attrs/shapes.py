@@ -4,6 +4,8 @@ from __future__ import annotations
 
 class Tag:
     def __init__(self, id: int = 0) -> None:
+        if id < 0:
+            raise ValueError("a tag's id is not negative")
         self.id = id
 
 

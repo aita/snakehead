@@ -44,6 +44,7 @@ from vm_code import BIAS, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
+    dyn,
     dynamic,
     flag_function,
     flag_members,
@@ -70,6 +71,7 @@ from vm_expr import (
     is_boxed_type,
     is_tuple_list,
     key_there,
+    narrowed_tuple,
     lappend,
     native,
     read_place,
@@ -181,6 +183,9 @@ NATIVES = {
     "snakehead::time::time_ns": "time.time_ns",
     "snakehead::time::local_offset": "time.local_offset",
     "snakehead::time::local_name_of": "time.local_name",
+    "snakehead::random::seed": "random.seed",
+    "snakehead::random::random": "random.random",
+    "snakehead::random::word": "random.word",
     "snakehead::time::sleep_float": "time.sleep",
     "snakehead::flush_output": "flush",
     "snakehead::time::sleep": "time.sleep_any",
@@ -218,6 +223,11 @@ NATIVES = {
     "snakehead::exception_type_name": "exc.type_name",
     "snakehead::exception_report_str": "exc.report_str",
     "snakehead::len_result": "len_result",
+    "snakehead::reflected_first": "reflected_first",
+    "snakehead::decline": "decline",
+    "snakehead::undeclined": "undeclined",
+    "snakehead::put_aside": "put_aside",
+    "snakehead::put_back": "put_back",
     "snakehead::hash_result": "hash_result",
     "snakehead::exception_args": "exc.args",
     "snakehead::to_tuple": "list.copy",
@@ -698,6 +708,10 @@ def print_(g: Gen, code: Code, line: int, b: Builtin, args: list[Expr], d: int) 
 
 
 def len_(g: Gen, code: Code, line: int, a: Expr, d: int) -> None:
+    narrowed = narrowed_tuple(a)
+    if narrowed is not None:
+        into(g, code, dyn("len", INT, line, [narrowed]), d)
+        return
     match base_ty(a.ty):
         case TList() | TTupleOf():
             one(g, code, LLEN, a, d)
@@ -896,6 +910,14 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
             keyed(g, code, line, "max_by", args, order, d)
         case "sort_by" if b.form == "method":
             keyed(g, code, line, "list.sort_by", args, order, d)
+        case "snakehead::sorted_less":
+            native_call(g, code, line, "sorted_less", args, order, d)
+        case "snakehead::list_min_less":
+            native_call(g, code, line, "min_less", args, order, d)
+        case "snakehead::list_max_less":
+            native_call(g, code, line, "max_less", args, order, d)
+        case "sort_less" if b.form == "method":
+            native_call(g, code, line, "list.sort_less", args, order, d)
         case "snakehead::free_var":
             return False
         case _:

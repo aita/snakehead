@@ -437,7 +437,7 @@ class ExprStmt:
 
 @dataclass(eq=False)
 class Simple:
-    """pass, break or continue."""
+    """Pass, Break or Continue."""
 
     kind: str
 

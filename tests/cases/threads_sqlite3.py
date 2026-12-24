@@ -50,6 +50,20 @@ def add(who: int) -> None:
                         sums.append(-1)
 
 
+# (more texts than the cache holds, from several threads)
+small = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None, cached_statements=2)
+
+
+def texts(who: int) -> None:
+    for n in range(300):
+        for row in small.execute(f"select {n % 7} + {who} * 10"):
+            if isinstance(row, tuple):
+                v = row[0]
+                if not isinstance(v, int) or v != n % 7 + who * 10:
+                    with lock:
+                        sums.append(-2)
+
+
 strict = sqlite3.connect(":memory:")
 said: list[str] = []
 
@@ -72,6 +86,7 @@ def stop() -> None:
 
 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
+threads += [threading.Thread(target=texts, args=(n,)) for n in range(3)]
 threads.append(threading.Thread(target=stop))
 for t in threads:
     t.start()

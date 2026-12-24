@@ -2,7 +2,7 @@
 """The ports of the whole-program analyses after the checker (selfhost/unset.py: the fields that may be read before they are
 set; levels.py: side-effect levels; small.py: the functions to inline; escape.py: which objects live in a frame;
 instances.py: generic functions whose instances have no end; cpp_shape.py and cpp_place.py: how an expression's C++ is written
-and where a local is declared) against the compiler's (compiler/lib/semantic/), on the HIR of
+and where a local is declared; restrictions.py: what the lowering cannot write) against the compiler's (compiler/lib/semantic/), on the HIR of
 the test programs. No program that compiles has instances without an end, so instances.py is asked about documents
 whose generic calls are changed at random: another generic function, other type arguments
 (compiler/tests/analyses/analyses.ml and selfhost/print_analyses.py write the answers).
@@ -71,6 +71,46 @@ def changed(path: Path, count: int) -> list[Path]:
     return out
 
 
+def moved(path: Path, count: int) -> list[Path]:
+    """Documents with some of this one's statements in other blocks too, and expressions in the place of others of their
+    type (none with a comprehension: one inside another is walked twice as often)."""
+    if path.stat().st_size > 400_000:
+        return []
+    text = path.read_text(encoding="utf-8")
+    out = []
+    for n in range(count):
+        rng = random.Random(f"{path.name} {n}")
+        doc = json.loads(text)
+        exprs: dict[int, list[Any]] = {}
+        blocks: list[list[Any]] = []
+        todo = [row["body"] for table in ("functions", "methods") for row in doc[table]]
+        while todo:
+            x = todo.pop()
+            if isinstance(x, dict) and x.get("k") != "comp":
+                if "k" in x and "loc" in x and isinstance(x.get("type"), int):
+                    exprs.setdefault(x["type"], []).append(x)
+                todo.extend(x.values())
+            elif isinstance(x, list):
+                if x and all(isinstance(v, dict) and "id" in v and "loc" in v for v in x):
+                    blocks.append(x)
+                todo.extend(x)
+        if len(blocks) < 2 or not exprs:
+            return out
+        for _ in range(4):
+            into, statement = rng.choice(blocks), json.dumps(rng.choice(rng.choice(blocks)))
+            if '"comp"' not in statement and len(statement) < 20_000:
+                into.insert(rng.randrange(len(into) + 1), json.loads(statement))
+            same = rng.choice(list(exprs.values()))
+            old, new = rng.choice(same), json.dumps(rng.choice(same))
+            if '"comp"' not in new and '"comp"' not in json.dumps(old):
+                old.clear()
+                old.update(json.loads(new))
+        to = path.with_suffix(f".{n}.moved")
+        to.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+        out.append(to)
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     build = ROOT / "_build" / "default" / "compiler"
@@ -106,8 +146,15 @@ def main() -> int:
             written = [p for p in pool.map(hir, programs) if p is not None]
         others = [q for p in written for q in changed(p, args.changed)]
         print(f"{len(written)} of {len(programs)} programs, {len(others)} documents with their generic calls changed")
-        ok &= len(written) > 0 and len(others) > 0
-        for what, docs in (([], written), (["--instances"], written + others)):
+        # the programs the analyses reject, as they were then
+        rejects = [(p, out / f"reject.{i}.json") for i, p in enumerate(sorted((tests / "rejects").rglob("*.py")))]
+        (out / "rejects").write_text("".join(f"{p} {q}\n" for p, q in rejects), encoding="utf-8")
+        r = subprocess.run([str(args.analyses), "--rejected", str(out / "rejects")], capture_output=True, text=True, cwd=ROOT)
+        rejected = [q for _, q in rejects if q.exists()]
+        shuffled = [q for p in written + rejected for q in moved(p, 2)]
+        print(f"{len(rejected)} programs the analyses reject, {len(shuffled)} documents with statements and expressions moved")
+        ok &= r.returncode == 0 and len(written) > 0 and len(others) > 0 and len(rejected) > 0
+        for what, docs in (([], written), (["--instances"], written + others), (["--restrictions"], written + rejected + shuffled)):
             for side, cmd in sides.items():
                 jobs = out / "list"
                 jobs.write_text("".join(f"{p} {p}.{side}\n" for p in docs), encoding="utf-8")
@@ -119,7 +166,9 @@ def main() -> int:
                 if side == "ocaml":
                     wants = texts
                     kinds = Counter(line.split()[0] for want in wants for line in want if not line.startswith(" "))
-                    if what:
+                    if what == ["--restrictions"]:
+                        kinds = Counter("fine" if line.endswith(": fine") else "rejected" for want in wants for line in want)
+                    elif what:
                         kinds = Counter("an end" if want == ["an end"] else "no end" for want in wants)
                     print(", ".join(f"{n} {kind}" for kind, n in kinds.most_common()))
                     continue
@@ -130,7 +179,7 @@ def main() -> int:
                     differ += len(wrong)
                     for i in wrong[:5]:
                         print(f"FAIL {side}, {p.name}:\n  want {want[i:i + 1]}\n  got  {got[i:i + 1]}")
-                print(f"{side}, {'instances' if what else 'analyses'}: {same} lines the same, {differ} differ")
+                print(f"{side}, {what[0][2:] if what else 'analyses'}: {same} lines the same, {differ} differ")
                 ok &= differ == 0
     print("analyses: the same answers" if ok else "analyses: FAILED")
     return 0 if ok else 1

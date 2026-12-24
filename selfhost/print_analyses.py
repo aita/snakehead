@@ -4,11 +4,13 @@ writes the same with the compiler's, and tests/analyses_test.py compares.
 
     print_analyses.py LIST              lines "DOCUMENT OUTPUT": unset.py, levels.py, small.py, escape.py,
                                         cpp_shape.py, cpp_place.py
-    print_analyses.py --instances LIST  only instances.py"""
+    print_analyses.py --instances LIST  only instances.py
+    print_analyses.py --restrictions LIST  only restrictions.py"""
 
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 
 import cpp_shape
 import unset
@@ -29,7 +31,7 @@ from cpp_shape import Shape
 from effects import Effects
 from escape import Escape
 from folding import Ints
-from hir import Cls, Expr, Func, Param, Program, Stmt, Var, children, stmt_exprs, sub_blocks
+from hir import Cls, Const, Expr, Func, Module, Param, Program, Stmt, Var, children, stmt_exprs, sub_blocks
 from hir_json import read_document
 from hostio import read_text, write_text
 from instances import Instances
@@ -37,6 +39,7 @@ from json_value import parse
 from levels import Levels
 from pyast import SourceError
 from ranges import Ranges
+from restrictions import Restrictions
 from small import Small
 from unset import ProtocolReads, Unset
 
@@ -210,19 +213,75 @@ def instances(p: Program) -> str:
         return f"{q.file.split('/')[-1]}:{e.loc.line}:{e.loc.col} {e.text}\n"
 
 
+class Asked:
+    """What restrictions.py says of each definition."""
+
+    def __init__(self, p: Program) -> None:
+        self.p = p
+        Unset(p).run()
+        effects = Effects(p)
+        effects.run()
+        levels = Levels(effects)
+        levels.run()
+        self.r = Restrictions(Shape(effects, levels))
+        self.out: list[str] = []
+
+    def ask(self, what: str, name: str, check: Callable[[], None]) -> None:
+        said = "fine"
+        try:
+            check()
+        except SourceError as e:
+            said = f"{e.loc.line}:{e.loc.col} {e.text}"
+        self.out.append(f"{what} {name}: {said}\n")
+
+    def closure(self, f: Func) -> None:
+        self.ask("closure", func_key(f), lambda: self.r.closure(f))
+
+    def item(self, item: Func | Cls | Const) -> None:
+        match item:
+            case Const() as k:
+                self.ask("const", k.name, lambda: self.r.const(k))
+                self.ask("constant", k.name, lambda: self.r.constant_type(k))
+            case Cls() as c:
+                self.ask("class", named(c), lambda: self.r.cls(c))
+            case Func() as f:
+                self.ask("function", func_key(f), lambda: self.r.func(f))
+
+    def module(self, m: Module) -> None:
+        self.ask("value classes", m.name, lambda: self.r.value_classes(m.classes))
+        for f in m.closures + m.method_closures:
+            self.closure(f)
+        for item in m.items:
+            self.item(item)
+        self.ask("None", m.name, lambda: self.r.none_values_of(m))
+
+    def text(self) -> str:
+        for m in self.p.modules:
+            self.module(m)
+        return "".join(self.out)
+
+
+def restrictions(p: Program) -> str:
+    try:
+        return Asked(p).text()
+    except SourceError as e:  # (of an analysis before them)
+        return f"{e.loc.line}:{e.loc.col} {e.text}\n"
+
+
 def main() -> None:
     sys.setrecursionlimit(100_000)
     args = sys.argv[1:]
-    only_instances = len(args) == 2 and args[0] == "--instances"
-    if only_instances:
+    only = ""
+    if len(args) == 2 and (args[0] == "--instances" or args[0] == "--restrictions"):
+        only = args[0]
         args = args[1:]
     if len(args) != 1:
-        print("usage: print_analyses.py [--instances] LIST")
+        print("usage: print_analyses.py [--instances | --restrictions] LIST")
         sys.exit(2)
     for job in read_text(args[0]).splitlines():
         path, _, out = job.partition(" ")
         p = read_document(parse(read_text(path))).program
-        write_text(out, instances(p) if only_instances else Printer(p).text())
+        write_text(out, instances(p) if only == "--instances" else restrictions(p) if only != "" else Printer(p).text())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,14 @@
+K.__init__: noraise; noalloc
+K.__eq__: may raise Bad; noalloc
+K.__hash__: may raise Bad; noalloc
+K.__repr__: may raise Bad; may allocate: line 32 allocates a str
+K.__lt__: may raise Bad; noalloc
+V.__add__: may raise Bad; noalloc
+index: may raise ValueError; may allocate: line 60 allocates a str
+has: may raise Bad; noalloc
+text: may raise Bad; may allocate: line 71 allocates a str
+main: may raise ValueError, Bad, IndexError, KeyError; may allocate: line 75 allocates a K object (it escapes: stored in a literal at line 82)
+$init: may raise ValueError, Bad, IndexError, KeyError; may allocate: line 162 calls main, which allocates a K object (it escapes: stored in a literal at line 82) (line 75)
+$start: may raise ValueError, Bad, IndexError, KeyError; may allocate: line 162 calls $init, which calls main, which allocates a K object (it escapes: stored in a literal at line 82) (line 75)
+lambda (line 136): may raise Bad; noalloc
+lambda (line 140): may raise Bad; noalloc

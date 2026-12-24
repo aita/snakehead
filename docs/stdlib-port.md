@@ -26,7 +26,6 @@ A module may have both, as `json` does: the typed part answers for the common ca
 | `configparser` | `re`, `ChainMap` |
 | `tomllib` | `re` |
 | `argparse` | `re`; it also reads `os` and `gettext` |
-| `calendar`'s methods that give dates | being written over `datetime` |
 
 ## Not ported, and why
 
