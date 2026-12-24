@@ -588,7 +588,6 @@ void main()
             snakehead::Int item_2{};
             SNK_REQUIRE((snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}.item("missing", item_2)),
                         91);
-            item_2;
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
             SNK_FRAME(void);
@@ -618,7 +617,6 @@ void main()
             // L95: [1][5]
             snakehead::Int item_3{};
             SNK_REQUIRE(snakehead::list<snakehead::Int>{1}.item(5, item_3), 95);
-            item_3;
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* i) {
             SNK_FRAME(void);

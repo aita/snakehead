@@ -46,8 +46,8 @@ file math.cpp ../../stdlib/math.py
 340 420 return _ceil(x)
 347 438 def fabs(x: float, /) -> float:
 354 564 def isfinite(x: float, /) -> bool:
-365 710 def _bit_length(n: int) -> int:
-367 712 return n.bit_length()
+365 712 def _bit_length(n: int) -> int:
+367 714 return n.bit_length()
 375 46 inf: Final = float("inf")
 384 47 nan: Final = float("nan")
 391 46 inf: Final = float("inf")

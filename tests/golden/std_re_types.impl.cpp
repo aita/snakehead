@@ -439,7 +439,7 @@ void main()
               snakehead::tuple_of<snakehead::str>, snakehead::tuple_of<snakehead::str>,
               snakehead::tuple_of<snakehead::str>, snakehead::list<std::pair<snakehead::str,
               snakehead::str>>, snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-              std::pair<snakehead::str, snakehead::str>, ::snk::re::Pattern<snakehead::str>*,
+              snakehead::str, ::snk::re::Pattern<snakehead::str>*,
               snakehead::list<snakehead::tuple_of<snakehead::str>>,
               snakehead::tuple_of<snakehead::str>, snakehead::tuple_of<snakehead::str>,
               ::snk::re::Pattern<snakehead::str>*, snakehead::list<snakehead::str>, snakehead::str,
@@ -901,10 +901,10 @@ void main()
     snakehead::list<std::pair<snakehead::str, snakehead::str>> ps = snk_h_part_settled_result_100_32;
     snakehead::shadow::root<62>(snk_roots_, ps);
     // L101: print(ps, ps[0][1])
-    std::pair<snakehead::str, snakehead::str> item_4{};
-    SNK_REQUIRE(ps.item(0, item_4), 101);
+    snakehead::str item_4{};
+    SNK_REQUIRE(snakehead::item_part<1>(ps, 0, item_4), 101);
     snakehead::shadow::root<63>(snk_roots_, item_4);
-    snakehead::print(ps, std::get<1>(item_4));
+    snakehead::print(ps, item_4);
     snakehead::shadow::root<63>(snk_roots_, item_4);
     snakehead::shadow::root<62>(snk_roots_, ps);
     SNK_CHECK(101);

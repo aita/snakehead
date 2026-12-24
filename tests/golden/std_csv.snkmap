@@ -3856,10 +3856,10 @@ l 984 991
 995 93 for n in [0, 1]:
 1004 94 try:
 1008 95 csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
-l 1005 1058
-1062 97 print(type(e).__name__, e)
-l 1059 1070
-1071 94 try:
-1075 98 print(csv.field_size_limit())
-f 847 1081 1 <module>
-1084 2 import csv
+l 1005 1057
+1061 97 print(type(e).__name__, e)
+l 1058 1069
+1070 94 try:
+1074 98 print(csv.field_size_limit())
+f 847 1080 1 <module>
+1083 2 import csv

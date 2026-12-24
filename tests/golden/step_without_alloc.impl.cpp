@@ -557,7 +557,6 @@ void Operators::init_(snakehead::Int k, Op* o, Op* p)
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(152);
     snakehead::shadow::safe_point();
-    eq_1;
     o->snk_u_ZuZult_Zu(p);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(153);

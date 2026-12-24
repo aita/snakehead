@@ -58,9 +58,8 @@ void main()
               std::monostate>, std::variant<P, std::monostate>, snakehead::dict<snakehead::Int,
               snakehead::list<std::pair<snakehead::Int, bool>>>,
               std::variant<snakehead::list<std::pair<snakehead::Int, bool>>, std::monostate>,
-              snakehead::Int, std::pair<snakehead::Int, bool>,
-              snakehead::dict<std::pair<snakehead::Int, bool>, std::pair<bool, snakehead::Int>>,
-              std::variant<std::pair<bool, snakehead::Int>, std::monostate>,
+              snakehead::Int, snakehead::dict<std::pair<snakehead::Int, bool>, std::pair<bool,
+              snakehead::Int>>, std::variant<std::pair<bool, snakehead::Int>, std::monostate>,
               snakehead::list<std::variant<std::pair<snakehead::Int, bool>, std::monostate>>,
               std::variant<std::pair<snakehead::Int, bool>, std::monostate>,
               snakehead::dict<snakehead::Int, std::variant<double, std::monostate>>,
@@ -270,16 +269,13 @@ void main()
         snakehead::shadow::root<22>(snk_roots_, snk_u_2);
         snakehead::shadow::root<21>(snk_roots_, o);
         snakehead::shadow::safe_point();
-        std::pair<snakehead::Int, bool> item_4{};
-        SNK_REQUIRE((*std::get_if<0>(&o)).item(1, item_4), 56);
-        snakehead::shadow::root<23>(snk_roots_, item_4);
+        bool item_4{};
+        SNK_REQUIRE(snakehead::item_part<1>(*std::get_if<0>(&o), 1, item_4), 56);
         snakehead::shadow::root<21>(snk_roots_, o);
         snakehead::shadow::safe_point();
-        snakehead::print(snk_u_2, std::get<1>(item_4), l);
-        snakehead::shadow::root<23>(snk_roots_, item_4);
+        snakehead::print(snk_u_2, item_4, l);
         snakehead::shadow::root<20>(snk_roots_, l);
         snakehead::shadow::root<22>(snk_roots_, snk_u_2);
-        snakehead::shadow::unroot<23>(snk_roots_);
         SNK_CHECK(56);
         snakehead::shadow::safe_point();
     }
@@ -289,21 +285,21 @@ void main()
                                                                                                                                                                              bool>{1, true},
                                                                                                                                                                              std::pair<bool,
                                                                                                                                                                              snakehead::Int>{false, 7}}};
-    snakehead::shadow::root<24>(snk_roots_, d);
+    snakehead::shadow::root<23>(snk_roots_, d);
     std::variant<std::pair<bool, snakehead::Int>, std::monostate> e = d.get_or_none(std::pair<snakehead::Int,
                                                                                     bool>{1, true});
-    snakehead::shadow::root<25>(snk_roots_, e);
+    snakehead::shadow::root<24>(snk_roots_, e);
     snakehead::shadow::safe_point();
     if (e.index() != 1) {
         snakehead::print(std::get<0>(*std::get_if<0>(&e)), std::get<1>(*std::get_if<0>(&e)) + 1);
-        snakehead::shadow::root<25>(snk_roots_, e);
+        snakehead::shadow::root<24>(snk_roots_, e);
         SNK_CHECK(60);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::print(::snk::dict_get_tuple::union_text_(d.get_or_none(std::pair<snakehead::Int,
                                                                       bool>{2, true})));
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<std::pair<snakehead::Int, bool>, std::monostate>> f{std::variant<std::pair<snakehead::Int,
@@ -312,87 +308,87 @@ void main()
                                                                                      std::variant<std::pair<snakehead::Int,
                                                                                      bool>,
                                                                                      std::monostate>{std::in_place_index<1>}};
-    snakehead::shadow::root<26>(snk_roots_, f);
+    snakehead::shadow::root<25>(snk_roots_, f);
     std::variant<std::pair<snakehead::Int, bool>, std::monostate> g = f.unchecked(0);
-    snakehead::shadow::root<27>(snk_roots_, g);
+    snakehead::shadow::root<26>(snk_roots_, g);
     if (g.index() != 1) {
         snakehead::print(std::get<1>(*std::get_if<0>(&g)), std::get<0>(*std::get_if<0>(&g)), f);
-        snakehead::shadow::root<26>(snk_roots_, f);
-        snakehead::shadow::root<27>(snk_roots_, g);
+        snakehead::shadow::root<25>(snk_roots_, f);
+        snakehead::shadow::root<26>(snk_roots_, g);
         SNK_CHECK(65);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::dict<snakehead::Int, std::variant<double, std::monostate>> h = snakehead::dict<snakehead::Int, std::variant<double, std::monostate>>{{1, std::variant<double, std::monostate>{std::in_place_index<0>, 1.5}},
                                                                                                                                                     {2, std::variant<double, std::monostate>{std::in_place_index<1>}}};
-    snakehead::shadow::root<28>(snk_roots_, h);
+    snakehead::shadow::root<27>(snk_roots_, h);
     // L67: print(h[1], h[2], h.pop(1))
     std::variant<double, std::monostate> item_5{};
     SNK_REQUIRE(h.item(1, item_5), 67);
-    snakehead::shadow::root<29>(snk_roots_, item_5);
+    snakehead::shadow::root<28>(snk_roots_, item_5);
     std::variant<double, std::monostate> item_6{};
     SNK_REQUIRE(h.item(2, item_6), 67);
-    snakehead::shadow::root<30>(snk_roots_, item_6);
+    snakehead::shadow::root<29>(snk_roots_, item_6);
     std::variant<double, std::monostate> tmp_3 = h.pop(1);
-    snakehead::shadow::root<31>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::shadow::root<30>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dict_get_tuple::union_text_(item_5),
                      ::snk::dict_get_tuple::union_text_(item_6),
                      ::snk::dict_get_tuple::union_text_(tmp_3));
+    snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::shadow::unroot<31>(snk_roots_);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, std::pair<snakehead::list<snakehead::Int>, snakehead::str>> aa = snakehead::dict<snakehead::Int, std::pair<snakehead::list<snakehead::Int>, snakehead::str>>{{1,
                                                                                                                                                                                                   std::pair<snakehead::list<snakehead::Int>,
                                                                                                                                                                                                   snakehead::str>{snakehead::list<snakehead::Int>{1, 2}, "x"}}};
-    snakehead::shadow::root<32>(snk_roots_, aa);
+    snakehead::shadow::root<31>(snk_roots_, aa);
     std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::str>, std::monostate> bb = aa.get_or_none(1);
-    snakehead::shadow::root<33>(snk_roots_, bb);
+    snakehead::shadow::root<32>(snk_roots_, bb);
     snakehead::shadow::safe_point();
     if (bb.index() != 1) {
         std::get<0>(*std::get_if<0>(&bb)).append(3);
-        snakehead::shadow::root<33>(snk_roots_, bb);
+        snakehead::shadow::root<32>(snk_roots_, bb);
         snakehead::shadow::safe_point();
         // L72: print(bb[0], aa[1][0], aa)
         snakehead::list<snakehead::Int> snk_u_3 = std::get<0>(*std::get_if<0>(&bb));
-        snakehead::shadow::root<34>(snk_roots_, snk_u_3);
-        snakehead::shadow::root<33>(snk_roots_, bb);
+        snakehead::shadow::root<33>(snk_roots_, snk_u_3);
+        snakehead::shadow::root<32>(snk_roots_, bb);
         snakehead::shadow::safe_point();
         std::pair<snakehead::list<snakehead::Int>, snakehead::str> item_7 = snakehead::unfilled<std::pair<snakehead::list<snakehead::Int>, snakehead::str>>();
         SNK_REQUIRE(aa.item(1, item_7), 72);
-        snakehead::shadow::root<35>(snk_roots_, item_7);
+        snakehead::shadow::root<34>(snk_roots_, item_7);
         snakehead::print(snk_u_3, std::get<0>(item_7), aa);
-        snakehead::shadow::root<32>(snk_roots_, aa);
-        snakehead::shadow::root<35>(snk_roots_, item_7);
-        snakehead::shadow::root<34>(snk_roots_, snk_u_3);
-        snakehead::shadow::unroot<35>(snk_roots_);
+        snakehead::shadow::root<31>(snk_roots_, aa);
+        snakehead::shadow::root<34>(snk_roots_, item_7);
+        snakehead::shadow::root<33>(snk_roots_, snk_u_3);
         snakehead::shadow::unroot<34>(snk_roots_);
+        snakehead::shadow::unroot<33>(snk_roots_);
         SNK_CHECK(72);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<33>(snk_roots_);
-    std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::str>, std::monostate> cc = aa.pop_or_none(1);
-    snakehead::shadow::root<36>(snk_roots_, cc);
     snakehead::shadow::unroot<32>(snk_roots_);
+    std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::str>, std::monostate> cc = aa.pop_or_none(1);
+    snakehead::shadow::root<35>(snk_roots_, cc);
+    snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::safe_point();
     if (cc.index() != 1) {
         // L75: print(cc[0][0] + 1, cc)
         snakehead::Int item_8{};
         SNK_REQUIRE(std::get<0>(*std::get_if<0>(&cc)).item(0, item_8), 75);
-        snakehead::shadow::root<36>(snk_roots_, cc);
-        snakehead::shadow::root<37>(snk_roots_, item_8);
+        snakehead::shadow::root<35>(snk_roots_, cc);
+        snakehead::shadow::root<36>(snk_roots_, item_8);
         snakehead::shadow::safe_point();
         snakehead::print(item_8 + 1, *std::get_if<0>(&cc));
-        snakehead::shadow::root<36>(snk_roots_, cc);
+        snakehead::shadow::root<35>(snk_roots_, cc);
         SNK_CHECK(75);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::unroot<35>(snk_roots_);
     // L76: print(S.get(1) == (2, True), S.get(9) == None, [S.get(i) for i in (1, 7)])
     bool snk_u_4 = snakehead::py_eq(::snk::dict_get_tuple::S.get_or_none(1),
                                     std::variant<std::pair<snakehead::Int, bool>,
@@ -403,43 +399,43 @@ void main()
                                     std::monostate>{std::in_place_index<1>});
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<std::pair<snakehead::Int, bool>, std::monostate>> snk_h_comp_76_51;
-    snakehead::shadow::root<38>(snk_roots_, snk_h_comp_76_51);
+    snakehead::shadow::root<37>(snk_roots_, snk_h_comp_76_51);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, 7};
-        snakehead::shadow::root<39>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<38>(snk_roots_, snk_held_2);
         for (snakehead::Int snk_h_v_i_76_51 : snk_held_2) {
-            snakehead::shadow::root<40>(snk_roots_, snk_h_v_i_76_51);
+            snakehead::shadow::root<39>(snk_roots_, snk_h_v_i_76_51);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(76);
             snk_h_comp_76_51.append(::snk::dict_get_tuple::S.get_or_none(snk_h_v_i_76_51));
-            snakehead::shadow::root<40>(snk_roots_, snk_h_v_i_76_51);
+            snakehead::shadow::root<39>(snk_roots_, snk_h_v_i_76_51);
         }
     }
     snakehead::print(snk_u_4, snk_u_5, snk_h_comp_76_51);
-    snakehead::shadow::root<38>(snk_roots_, snk_h_comp_76_51);
-    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::root<37>(snk_roots_, snk_h_comp_76_51);
+    snakehead::shadow::unroot<37>(snk_roots_);
     SNK_CHECK(76);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_3 = snakehead::list<snakehead::Int>{1, 2};
-        snakehead::shadow::root<41>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<40>(snk_roots_, snk_held_3);
         for (snakehead::Int i : snk_held_3) {
-            snakehead::shadow::root<42>(snk_roots_, i);
+            snakehead::shadow::root<41>(snk_roots_, i);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(77);
             std::variant<std::pair<snakehead::Int, bool>, std::monostate> ee;
-            snakehead::shadow::root<43>(snk_roots_, ee);
+            snakehead::shadow::root<42>(snk_roots_, ee);
             // L78: if (ee := S.get(i)) is not None:
             //          print(ee[0] + ee[1], ee)
-            snakehead::shadow::root<43>(snk_roots_, ee = ::snk::dict_get_tuple::S.get_or_none(i));
-            snakehead::shadow::root<42>(snk_roots_, i);
+            snakehead::shadow::root<42>(snk_roots_, ee = ::snk::dict_get_tuple::S.get_or_none(i));
+            snakehead::shadow::root<41>(snk_roots_, i);
             if (ee.index() != 1) {
                 snakehead::print(std::get<0>(*std::get_if<0>(&ee)) + snakehead::Int(std::get<1>(*std::get_if<0>(&ee))),
                                  *std::get_if<0>(&ee));
-                snakehead::shadow::root<43>(snk_roots_, ee);
+                snakehead::shadow::root<42>(snk_roots_, ee);
                 SNK_CHECK(79);
             }
-            snakehead::shadow::unroot<43>(snk_roots_);
+            snakehead::shadow::unroot<42>(snk_roots_);
         }
     }
 }

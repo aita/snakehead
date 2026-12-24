@@ -86,7 +86,6 @@ void snk_h_top()
             snakehead::Int item_1{};
             SNK_REQUIRE(::snk::bigint_exception_args::d.item(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 2097152u}}; return snakehead::bigint::constant_int(k); }()), item_1),
                         16);
-            item_1;
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);

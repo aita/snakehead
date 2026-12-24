@@ -1053,7 +1053,6 @@ void snk_h_top()
                         SNK_CHECK(95);
                         snakehead::shadow::root<11>(snk_roots_, value_1 = reader_3);
                     }
-                    value_1;
                     snakehead::shadow::unroot<11>(snk_roots_);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::ValueError>([&](snakehead::Exception* e) {

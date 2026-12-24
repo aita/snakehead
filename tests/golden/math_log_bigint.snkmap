@@ -32,8 +32,8 @@ file math.impl.cpp ../../stdlib/math.py
 211 166 if isinstance(x, int):
 213 167 return _log_int(x, 2)
 218 168 return _log10(x)
-229 710 def _bit_length(n: int) -> int:
-231 712 return n.bit_length()
+229 712 def _bit_length(n: int) -> int:
+231 714 return n.bit_length()
 239 46 inf: Final = float("inf")
 248 47 nan: Final = float("nan")
 255 46 inf: Final = float("inf")

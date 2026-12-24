@@ -509,9 +509,15 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       (* a statement's value is not read: a comprehension's loops (or a print() that held its
          arguments before converting them) run for their effects only *)
       split (lblock fx sx b) []
-    | _ ->
+    | _ -> (
+      (* its value is not read: a name or a field says nothing, and what is no call is cast to void
+         (no -Wunused-value in the user's build) *)
       let pre, ce = lexpr fx sx x in
-      split pre [ C.s (C.ExprS ce) ])
+      match ce with
+      | _ when rereadable ce -> if pre = [] then [ comment () ] else split pre []
+      | C.Call (C.Id f, _) when not (String.starts_with ~prefix:"static_cast<" f) -> split pre [ C.s (C.ExprS ce) ]
+      | C.Call (C.Dot _, _) | C.Call (C.Arrow _, _) -> split pre [ C.s (C.ExprS ce) ]
+      | _ -> split pre [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ ce ]))) ]))
   | If (c, b, o) ->
     let pre, cc = lexpr fx sx c in
     let cb = lblock fx sx b and co = lblock fx sx o in

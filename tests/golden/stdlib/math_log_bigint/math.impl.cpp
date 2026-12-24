@@ -224,7 +224,7 @@ SNK_SMALL double log10(std::variant<double, snakehead::Int> x)
 
 namespace snk::math {
 
-// L710: def _bit_length(n: int) -> int:
+// L712: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL snakehead::Int _bit_length(snakehead::Int n)
 {

@@ -287,7 +287,8 @@ is narrowed), and OSError's `[Errno n]` text.
   past 64 bits, a byte out of range and a nan as a key leave their errors the same way. `s[i]` compared
   with a character reads its code point (`code(i, out)`), and an index proven in range keeps
   `unchecked`, with no test. The temporary of a container is declared by `snakehead::unfilled<T>()`, no
-  object, as `T{}` would make one. `Effects.element_tested` says which elements, and both the lowering and
+  object, as `T{}` would make one. `xs[i][0]` of a list of tuples reads the one value
+  (`item_part<0>(xs, i, out)`; with threads the whole tuple, in one read). `Effects.element_tested` says which elements, and both the lowering and
   `Cpp_shape.needs_pre` read it. A loop over a dict that finds it changed ends
   with the RuntimeError ("changed size") pending; where its body or another thread may change it
   (`Effects.loop_may_change`), it is tested for after the loop.

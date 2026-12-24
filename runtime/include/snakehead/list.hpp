@@ -393,6 +393,22 @@ public:
         out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
         return true;
     }
+    // xs[i][K] of tuples: item(), of the one value that is read (a list that no other thread changes)
+    template <std::size_t K, class I, class P>
+    SNAKEHEAD_INLINE bool item_part(I index, P& out) const
+    {
+        std::int64_t at;
+        if (!detail::index_fits(index, at)) [[unlikely]]
+            return false;
+        const auto n = static_cast<std::int64_t>(o_->items.shown_size());
+        const std::int64_t i = at < 0 ? at + n : at;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+            raise_index_error();
+            return false;
+        }
+        out = std::get<K>(o_->items[static_cast<std::size_t>(i)]);
+        return true;
+    }
     // (an index proven in range, as long as no other thread changes the list: unchecked_asked)
     SNAKEHEAD_INLINE bool item_proven(bool unshared, std::int64_t at, T& out) const
     {
@@ -1707,6 +1723,13 @@ template <class S>
 Spread<S> spread(const S& items)
 {
     return {items};
+}
+
+// list::item_part, as a function: K is an argument of its own where the list's type is a template's
+template <std::size_t K, class T, class I, class P>
+[[nodiscard]] SNAKEHEAD_INLINE bool item_part(const list<T>& xs, I index, P& out)
+{
+    return xs.template item_part<K>(index, out);
 }
 
 // tuple[T, ...]: what *args collects (SPEC.md 3.4). A list that no code changes (the

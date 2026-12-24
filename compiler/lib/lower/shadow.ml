@@ -219,6 +219,9 @@ let bare f = match String.index_opt f '<' with Some i when f.[String.length f - 
    what it makes is made again at every depth. *)
 let on_cycle = ref false
 
+(* an element, or one value of a tuple that is one, read into the last argument: list::item as a function *)
+let reads_item f = let f = bare f in f = "snakehead::item_u64" || f = "snakehead::item_part"
+
 let reach_of (g : C.expr) =
   match g with
   | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
@@ -256,7 +259,7 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   | C.Call (C.Dot (a, "index"), []) -> go a   (* a union's member, not a list's index(x) *)
   (* a character of a str compared: nothing allocated, as for s[i] of a list (at_asked, item: Lexpr) *)
   | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
-  | C.Call (C.Id ("snakehead::text_has" | "snakehead::item_u64"), xs) -> List.exists go xs
+  | C.Call (C.Id f, xs) when f = "snakehead::text_has" || reads_item f -> List.exists go xs
   | C.Call (g, xs) -> not (skip g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
@@ -280,7 +283,7 @@ let rec allocates_any (e : C.expr) =
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
   | C.Call (C.Dot (a, "index"), []) -> go a
   | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
-  | C.Call (C.Id ("snakehead::text_has" | "snakehead::item_u64"), xs) -> List.exists go xs
+  | C.Call (C.Id f, xs) when f = "snakehead::text_has" || reads_item f -> List.exists go xs
   | C.Call (g, xs) -> not (roomless g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
@@ -806,7 +809,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         let rec go (e : C.expr) = match e with
           | C.Call (C.Id f, xs) when is_root_fn f -> List.iter go xs
           (* an element read into the last argument *)
-          | C.Call (((C.Dot (_, ("item" | "item_asked" | "item_proven")) | C.Id "snakehead::item_u64") as g), xs) ->
+          | C.Call (((C.Dot (_, ("item" | "item_asked" | "item_proven")) | C.Id _) as g), xs) when (match g with C.Id f -> reads_item f | _ -> true) ->
             (match g with C.Dot (s, _) -> go s | _ -> ());
             List.iter go xs;
             (match List.rev xs with C.Id v :: _ -> add v | _ -> ())

@@ -72,23 +72,23 @@ l 526 582
 583 84 try:
 584 90 try:
 588 91 {"a": 1}["missing"]
-l 585 592
-596 93 print(k, repr(k), len(k.args))
-l 593 613
-614 90 try:
-615 94 try:
-619 95 [1][5]
-l 616 622
-626 97 print(i, repr(i))
-l 623 641
-642 94 try:
-643 98 zero = len(e.args) - 2
-646 99 try:
-650 100 print(1 // zero)
-l 647 654
-658 102 print(z, repr(z))
-l 655 673
-674 99 try:
-f 362 675 54 main
-678 105 main()
-f 679 686 1 <module>
+l 585 591
+595 93 print(k, repr(k), len(k.args))
+l 592 612
+613 90 try:
+614 94 try:
+618 95 [1][5]
+l 615 620
+624 97 print(i, repr(i))
+l 621 639
+640 94 try:
+641 98 zero = len(e.args) - 2
+644 99 try:
+648 100 print(1 // zero)
+l 645 652
+656 102 print(z, repr(z))
+l 653 671
+672 99 try:
+f 362 673 54 main
+676 105 main()
+f 677 684 1 <module>

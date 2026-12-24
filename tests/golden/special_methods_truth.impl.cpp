@@ -142,7 +142,7 @@ void main()
               snakehead::Int>*, std::pair<snakehead::Int, snakehead::Int>, std::pair<snakehead::Int,
               snakehead::Int>, ::snk::collections::defaultdict<snakehead::str, double>*,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::str,
-              ::snk::collections::Counter<snakehead::Int>*, snakehead::Int);
+              ::snk::collections::Counter<snakehead::Int>*);
     snakehead::stack<::snk::collections::deque<snakehead::Int>> deque_obj;
     snakehead::shadow::root<0>(snk_roots_, deque_obj);
     snakehead::stack<::snk::collections::deque<snakehead::Int>> deque_obj_1;
@@ -399,16 +399,12 @@ void main()
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> most_common_1 = c->most_common(std::variant<snakehead::Int,
                                                                                               std::monostate>{std::in_place_index<0>, 1});
     SNK_CHECK(57);
-    std::pair<snakehead::Int, snakehead::Int> item_1{};
-    SNK_REQUIRE(most_common_1.item(0, item_1), 57);
-    snakehead::Int snk_u_1 = std::get<0>(item_1);
-    snakehead::shadow::root<30>(snk_roots_, snk_u_1);
-    snakehead::shadow::safe_point();
+    snakehead::Int item_1{};
+    SNK_REQUIRE(snakehead::item_part<0>(most_common_1, 0, item_1), 57);
     snakehead::str _str_3 = c->str_();
     snakehead::shadow::unroot<29>(snk_roots_);
     SNK_CHECK(57);
-    snakehead::print(snk_u_1, _str_3);
-    snakehead::shadow::root<30>(snk_roots_, snk_u_1);
+    snakehead::print(item_1, _str_3);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
 }

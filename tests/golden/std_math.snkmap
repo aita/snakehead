@@ -212,109 +212,111 @@ file math.impl.cpp ../../stdlib/math.py
 1229 671 def factorial(n: int, /) -> int:
 1235 673 if n < 0:
 1237 674 raise ValueError("factorial() not defined for negative values")
-1240 675 r = 1
-1244 676 for i in range(2, n + 1):
-1265 677 r *= i
-1273 678 return r
-1281 682 def _gcd2(a: int, b: int, /) -> int: ...
-1292 685 def gcd(*integers: int) -> int:
-1294 688 g = 0
-1298 689 for a in integers:
-1300 690 g = _gcd2(g, a)
-1304 691 return g
-1309 694 def lcm(*integers: int) -> int:
-1313 697 for a in integers:
-1315 698 if a == 0:
-1316 699 return 0
-1319 703 r = 1
-1325 704 for a in integers:
-1329 705 q = r // gcd(r, a)
-1334 706 r = (-q if q < 0 else q) * abs(a)
-1336 707 return r
-1345 710 def _bit_length(n: int) -> int:
-1347 712 return n.bit_length()
-1356 715 def isqrt(n: int, /) -> int:
-1363 717 if n < 0:
-1365 718 raise ValueError("isqrt() argument must be nonnegative")
-1368 719 if n == 0:
-1369 720 return 0
-1371 721 c = (_bit_length(n) - 1) // 2
-1374 722 a = 1
-1376 723 d = 0
-1384 724 for s in reversed(range(_bit_length(c))):
-1406 725 prev = d
-1410 726 d = c >> s
-1414 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-1432 725 prev = d
-1436 726 d = c >> s
-1439 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-1452 729 return a - 1 if a > n // a else a
-1469 732 def comb(n: int, k: int, /) -> int:
-1479 745 if n < 0:
-1481 746 raise ValueError("n must be a non-negative integer")
-1484 747 if k < 0:
-1486 748 raise ValueError("k must be a non-negative integer")
-1489 749 if k > n:
-1490 750 return 0
-1492 751 k = min(k, n - k)
-1493 756 factors = [n - k + j for j in range(1, k + 1)]
-1531 757 composite = [False] * (k + 1)
-1535 758 first = n - k + 1
-1558 759 for p in range(2, k + 1):
-1578 760 if composite[p]:
-1579 761 continue
-1581 762 m = 2 * p
-1582 763 while m <= k:
-1583 764 composite[m] = True
-1584 765 m += p
-1586 766 e = 0
-1588 767 q = k
-1589 768 while q > 0:
-1590 769 q //= p
-1591 770 e += q
-1593 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1595 772 while e > 0:
-1599 773 while e > 0 and factors[j] % p == 0:
-1608 774 factors[j] //= p
-1610 775 e -= 1
-1613 776 j += p
-1618 760 if composite[p]:
-1619 761 continue
-1621 762 m = 2 * p
-1622 763 while m <= k:
-1623 764 composite[m] = True
-1624 765 m += p
-1626 766 e = 0
-1628 767 q = k
-1629 768 while q > 0:
-1630 769 q //= p
-1631 770 e += q
-1633 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1635 772 while e > 0:
-1639 773 while e > 0 and factors[j] % p == 0:
-1648 774 factors[j] //= p
-1650 775 e -= 1
-1653 776 j += p
-1657 777 r = 1
-1658 778 for f in factors:
-1659 779 r *= f
-1661 780 return r
-1675 783 def perm(n: int, k: int | None = None, /) -> int:
-1682 795 if k is None:
-1684 796 return factorial(n)
-1688 797 if n < 0:
-1690 798 raise ValueError("n must be a non-negative integer")
-1693 799 if k < 0:
-1696 800 raise ValueError("k must be a non-negative integer")
-1701 801 if k > n:
-1703 802 return 0
-1707 804 r = 1
-1711 805 for i in range(k):
-1733 806 r *= n - i
-1740 807 return r
-1744 46 inf: Final = float("inf")
-1753 47 nan: Final = float("nan")
-1760 46 inf: Final = float("inf")
+1240 675 if n > 9223372036854775807:
+1242 676 raise OverflowError("factorial() argument should not exceed 9223372036854775807")
+1245 677 r = 1
+1249 678 for i in range(2, n + 1):
+1270 679 r *= i
+1278 680 return r
+1286 684 def _gcd2(a: int, b: int, /) -> int: ...
+1297 687 def gcd(*integers: int) -> int:
+1299 690 g = 0
+1303 691 for a in integers:
+1305 692 g = _gcd2(g, a)
+1309 693 return g
+1314 696 def lcm(*integers: int) -> int:
+1318 699 for a in integers:
+1320 700 if a == 0:
+1321 701 return 0
+1324 705 r = 1
+1330 706 for a in integers:
+1334 707 q = r // gcd(r, a)
+1339 708 r = (-q if q < 0 else q) * abs(a)
+1341 709 return r
+1350 712 def _bit_length(n: int) -> int:
+1352 714 return n.bit_length()
+1361 717 def isqrt(n: int, /) -> int:
+1368 719 if n < 0:
+1370 720 raise ValueError("isqrt() argument must be nonnegative")
+1373 721 if n == 0:
+1374 722 return 0
+1376 723 c = (_bit_length(n) - 1) // 2
+1379 724 a = 1
+1381 725 d = 0
+1389 726 for s in reversed(range(_bit_length(c))):
+1411 727 prev = d
+1415 728 d = c >> s
+1419 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+1437 727 prev = d
+1441 728 d = c >> s
+1444 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+1457 731 return a - 1 if a > n // a else a
+1474 734 def comb(n: int, k: int, /) -> int:
+1484 747 if n < 0:
+1486 748 raise ValueError("n must be a non-negative integer")
+1489 749 if k < 0:
+1491 750 raise ValueError("k must be a non-negative integer")
+1494 751 if k > n:
+1495 752 return 0
+1497 753 k = min(k, n - k)
+1498 758 factors = [n - k + j for j in range(1, k + 1)]
+1536 759 composite = [False] * (k + 1)
+1540 760 first = n - k + 1
+1563 761 for p in range(2, k + 1):
+1583 762 if composite[p]:
+1584 763 continue
+1586 764 m = 2 * p
+1587 765 while m <= k:
+1588 766 composite[m] = True
+1589 767 m += p
+1591 768 e = 0
+1593 769 q = k
+1594 770 while q > 0:
+1595 771 q //= p
+1596 772 e += q
+1598 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1600 774 while e > 0:
+1604 775 while e > 0 and factors[j] % p == 0:
+1613 776 factors[j] //= p
+1615 777 e -= 1
+1618 778 j += p
+1623 762 if composite[p]:
+1624 763 continue
+1626 764 m = 2 * p
+1627 765 while m <= k:
+1628 766 composite[m] = True
+1629 767 m += p
+1631 768 e = 0
+1633 769 q = k
+1634 770 while q > 0:
+1635 771 q //= p
+1636 772 e += q
+1638 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1640 774 while e > 0:
+1644 775 while e > 0 and factors[j] % p == 0:
+1653 776 factors[j] //= p
+1655 777 e -= 1
+1658 778 j += p
+1662 779 r = 1
+1663 780 for f in factors:
+1664 781 r *= f
+1666 782 return r
+1680 785 def perm(n: int, k: int | None = None, /) -> int:
+1687 797 if k is None:
+1689 798 return factorial(n)
+1693 799 if n < 0:
+1695 800 raise ValueError("n must be a non-negative integer")
+1698 801 if k < 0:
+1701 802 raise ValueError("k must be a non-negative integer")
+1706 803 if k > n:
+1708 804 return 0
+1712 806 r = 1
+1716 807 for i in range(k):
+1738 808 r *= n - i
+1745 809 return r
+1749 46 inf: Final = float("inf")
+1758 47 nan: Final = float("nan")
+1765 46 inf: Final = float("inf")
 file std_math.cppm std_math.py
 0 113 main()
 file std_math.impl.cpp std_math.py

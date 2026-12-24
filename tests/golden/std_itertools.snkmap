@@ -445,41 +445,41 @@ l 1541 1545
 1571 54 print(g1[0], [x for x in g1[1]], g2[0], next(g2[1]), [x for x in groups][0][0], [x for x in g2[1]])
 l 1586 1595
 l 1596 1600
-l 1647 1656
-l 1657 1661
-1675 56 held = itertools.groupby("aabbcc")
-1679 57 ka = next(held)
-1685 58 print(ka[0], next(ka[1]))
-1701 59 kb = next(held)
-1707 60 print(kb[0], [x for x in ka[1]], next(kb[1]), [x for x in ka[1]], [x for x in kb[1]])
-l 1721 1730
-l 1731 1735
-l 1755 1764
-l 1765 1769
-l 1783 1792
-l 1793 1797
-1814 61 kc = next(held)
-1820 62 print(kc[0], [x for x in kb[1]], [x for x in kc[1]], [k for k, _ in held])
-l 1835 1844
-l 1845 1849
-l 1864 1873
-l 1874 1878
-1914 64 nan = float("nan")
-1918 65 print([(k, [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
-l 1931 1959
-l 1960 1964
-1974 66 print([len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
-l 1991 2017
-l 2018 2022
-2032 67 print([k for k, _ in itertools.groupby([float("inf") - float("inf"), 0.0 * float("inf")])])
-l 2054 2066
-l 2067 2071
-2080 69 print([p for p in itertools.zip_longest([1, 2, 3], [4], fillvalue=0)], [p for p in itertools.zip_longest("ab", "wxyz")])
-2128 70 print([p for p in itertools.zip_longest(none, [5])], [p for p in itertools.zip_longest(none, none)])
-2179 71 print([p for p in itertools.zip_longest(islice(itertools.count(), 3), [10], fillvalue=-1)])
-f 144 2213 15 main
-2216 74 def larger(a: int, b: int) -> int:
-2218 75 return a if a > b else b
-2222 78 def range_list(n: int) -> list[int]:
-2227 79 return [i for i in range(n)]
-f 2223 2273 78 range_list
+l 1645 1654
+l 1655 1659
+1673 56 held = itertools.groupby("aabbcc")
+1677 57 ka = next(held)
+1683 58 print(ka[0], next(ka[1]))
+1699 59 kb = next(held)
+1705 60 print(kb[0], [x for x in ka[1]], next(kb[1]), [x for x in ka[1]], [x for x in kb[1]])
+l 1719 1728
+l 1729 1733
+l 1753 1762
+l 1763 1767
+l 1781 1790
+l 1791 1795
+1812 61 kc = next(held)
+1818 62 print(kc[0], [x for x in kb[1]], [x for x in kc[1]], [k for k, _ in held])
+l 1833 1842
+l 1843 1847
+l 1862 1871
+l 1872 1876
+1912 64 nan = float("nan")
+1916 65 print([(k, [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
+l 1929 1957
+l 1958 1962
+1972 66 print([len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
+l 1989 2015
+l 2016 2020
+2030 67 print([k for k, _ in itertools.groupby([float("inf") - float("inf"), 0.0 * float("inf")])])
+l 2052 2064
+l 2065 2069
+2078 69 print([p for p in itertools.zip_longest([1, 2, 3], [4], fillvalue=0)], [p for p in itertools.zip_longest("ab", "wxyz")])
+2126 70 print([p for p in itertools.zip_longest(none, [5])], [p for p in itertools.zip_longest(none, none)])
+2177 71 print([p for p in itertools.zip_longest(islice(itertools.count(), 3), [10], fillvalue=-1)])
+f 144 2211 15 main
+2214 74 def larger(a: int, b: int) -> int:
+2216 75 return a if a > b else b
+2220 78 def range_list(n: int) -> list[int]:
+2225 79 return [i for i in range(n)]
+f 2221 2271 78 range_list

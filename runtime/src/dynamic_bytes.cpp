@@ -478,16 +478,23 @@ bool bytes_contains(const Any& a, const Any& x)
 }
 
 namespace byte_ops {
-std::int64_t place(const Any& a, const Any& given, const BytesHost& host)
+// The index [given] is, in range or not
+std::int64_t index_of(const Any& given, const BytesHost& host)
 {
     const Any key = host.index(given);
     if (raised())
         return 0;
     if (!whole(key))
         return bad_type(std::string("bytearray indices must be integers or slices, not ") + type_name(key)), 0;
-    const std::int64_t n = array_of(a).size().value(), at = index_sized(key, true), i = at < 0 ? at + n : at;
+    return index_sized(key, true);
+}
+
+std::int64_t place(const Any& a, const Any& given, const BytesHost& host)
+{
+    const std::int64_t at = index_of(given, host);
     if (raised())
         return 0;
+    const std::int64_t n = array_of(a).size().value(), i = at < 0 ? at + n : at;
     if (i < 0 || i >= n)
         return bad_index("bytearray index out of range"), 0;
     return i;
@@ -499,10 +506,10 @@ void bytes_setitem(const Any& a, const Any& key, const Any& x, const BytesHost& 
     using namespace byte_ops;
     if (!is_bytearray(a))
         return no_item_assignment(a);
-    const std::int64_t i = place(a, key, host);
+    const std::int64_t i = index_of(key, host);
     if (raised())
         return;
-    const std::uint8_t b = raised() ? 0 : need_byte(x, host);
+    const std::uint8_t b = need_byte(x, host);   // (before the position, as CPython)
     if (!raised())
         array_of(a).set(Int(i), Int(b));
 }

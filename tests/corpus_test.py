@@ -14,7 +14,7 @@ addresses, the count of a repeated line), where Snakehead builds the files CPyth
 (WINDOWS_STATEMENT_LINES lists CodeView's known differences on Windows).
 A clang build adds -Wreserved-identifier -Werror=reserved-identifier (RESERVED_FLAGS): the
 generated C++ and the runtime's headers use no identifier C++ reserves; with
--Werror=return-type -Werror=tautological-compare they give no warning of those.
+-Werror=return-type -Werror=tautological-compare -Werror=unused-value they give no warning of those.
 With --gc-mini[=BYTES] every program is built with the mini collector of the microcontrollers
 (`--gc mini`: conservative roots, a collection inside an allocation) in a small arena (default
 256 KiB, the Pico's 128 KiB for 64-bit pointers), so that it collects many times in each
@@ -121,6 +121,8 @@ BUILD = ROOT / "build" / "corpus"
 PROGRAMS = [
     ("aobench", "tests/corpus/aobench.py", "tests/corpus/aobench.py", ["16", "1"]),
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
+    # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
+    ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
     ("pixels", "tests/corpus/pixels.py", "tests/corpus/pixels.py", ["64", "48"]),
     # rows computed by jobs, each on a thread and a heap of its own (InterpreterPoolExecutor)
     ("mandel_jobs", "tests/corpus/mandel_jobs.py", "tests/corpus/mandel_jobs.py", ["60", "24", "5"]),
@@ -801,7 +803,7 @@ MINI_ARENA_NEEDS = {
 }
 
 # (-Wno-reserved-module-identifier: a module of the program may be named _scan)
-RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare -Wno-reserved-module-identifier"
+RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare -Werror=unused-value -Wno-reserved-module-identifier"
 
 
 def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:

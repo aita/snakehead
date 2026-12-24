@@ -1252,6 +1252,8 @@ using Native = Image::Native;
 
 Word list_of_strs(const list<str>& xs)
 {
+    if (raised())   // (no list then)
+        return wp(nullptr);
     list<Object*> out;
     for (const str& s : xs)
         out.append(s.object());
@@ -1811,6 +1813,8 @@ template <class S>
 Word wparts(const list<S>& xs)
 {
     list<Object*> out;
+    if (raised())   // (no list then)
+        return wp(nullptr);
     for (std::int64_t i = 0; i < xs.size().value(); i++)
         out.append(wbytes(xs[Int(i)]).p);
     return wp(out.object());

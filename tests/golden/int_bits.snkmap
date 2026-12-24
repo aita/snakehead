@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-44 710 def _bit_length(n: int) -> int:
-46 712 return n.bit_length()
-55 715 def isqrt(n: int, /) -> int:
-62 717 if n < 0:
-64 718 raise ValueError("isqrt() argument must be nonnegative")
-67 719 if n == 0:
-68 720 return 0
-70 721 c = (_bit_length(n) - 1) // 2
-73 722 a = 1
-75 723 d = 0
-83 724 for s in reversed(range(_bit_length(c))):
-105 725 prev = d
-109 726 d = c >> s
-113 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-131 725 prev = d
-135 726 d = c >> s
-138 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-151 729 return a - 1 if a > n // a else a
+44 712 def _bit_length(n: int) -> int:
+46 714 return n.bit_length()
+55 717 def isqrt(n: int, /) -> int:
+62 719 if n < 0:
+64 720 raise ValueError("isqrt() argument must be nonnegative")
+67 721 if n == 0:
+68 722 return 0
+70 723 c = (_bit_length(n) - 1) // 2
+73 724 a = 1
+75 725 d = 0
+83 726 for s in reversed(range(_bit_length(c))):
+105 727 prev = d
+109 728 d = c >> s
+113 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+131 727 prev = d
+135 728 d = c >> s
+138 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+151 731 return a - 1 if a > n // a else a
 157 46 inf: Final = float("inf")
 166 47 nan: Final = float("nan")
 173 46 inf: Final = float("inf")

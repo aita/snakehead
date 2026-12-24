@@ -434,6 +434,13 @@ let item_at fx (l : expr) (cl : C.expr) (ci : C.expr) k ~u64 (out : C.expr) =
   | Some own -> C.Call (C.Dot (cl, "item_asked"), [ C.Id own; ci; out ])
   | None -> runs (C.Call (C.Dot (cl, "item"), [ ci; out ]))
 
+(* Whether [get] (std::get<k>) of x, l[i], reads one value of a tuple in a list that no other thread
+   changes, at an index that is tested (Lexpr.lexpr_k: snakehead::item_part). *)
+let part_of_item get (x : expr) (l : expr) =
+  String.starts_with ~prefix:"std::get<" get && not !Syntax.Threads.on && Semantic.Effects.op_tested x
+  && (match (l.ty, x.ty) with TList (TTuple _ as t), u -> equal_ty t u | _ -> false)
+  && u64_key l (match x.e with Index (_, i) -> i | _ -> x) = None
+
 (* xs[i] = v as a call: containers take values, never give references into their storage
    (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
 (* T7's store entry (SPEC.md 5.3; snakehead::stored): the value cv stored into a holder, given
@@ -1168,6 +1175,14 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let t = fresh_temp fx "value" in
     (pre @ [ C.s (C.Decl (cty x.ty, t, C.Eq c)) ], C.Id t, KNone)
   | Arith _ when (not raw) && Semantic.Effects.arith_tested e -> tested_arith fx sx e (lexpr_shape fx sx ~text ~raw:true e)
+  | Call (Builtin { info = { bcall = CFunc get; _ }; _ }, [ { e = Index (l, i); _ } as x ], _) when part_of_item get x l ->
+    (* xs[i][0] of a list of tuples: the one value of the tuple that is read *)
+    let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
+    let (cl, _), (ci, _) = (List.nth xs 0, List.nth xs 1) in
+    need_parts x.ty;
+    let t = fresh_temp fx "item" in
+    let f = "snakehead::item_part<" ^ String.sub get 9 (String.length get - 9) in   (* std::get<0> *)
+    (pre @ [ unfilled e.ty t; require_stmt fx sx (C.Call (C.Id f, [ cl; ci; C.Id t ])) ], C.Id t, int_k e)
   | _ when (not raw) && Semantic.Effects.op_tested e -> tested_read fx sx e
   | ToFloat ({ e = Widen { ty = TFixed k; _ }; _ }) when past_int k -> lexpr_shape_ fx sx ~text e
   | _ when (not raw) && Semantic.Effects.result_tested e -> tested_result fx sx ~text e

@@ -558,35 +558,27 @@ public:
         std::int64_t given;
         if (!detail::index_fits(index, given)) [[unlikely]]
             return false;
-        const std::int64_t i = shown_position(given);
-        if (i < 0) [[unlikely]]
-            return bytearray(*this).put_shared(given, value);   // (shared, or outside)
-        std::uint8_t b;
+        std::uint8_t b;   // (before the position, as CPython)
         if (!detail::byte_fits(value, b)) [[unlikely]]
             return false;
+        const std::int64_t i = shown_position(given);
+        if (i < 0) [[unlikely]]
+            return bytearray(*this).put_shared(given, b);   // (shared, or outside)
         o_->items[static_cast<std::size_t>(i)] = b;
         return true;
     }
-    SNAKEHEAD_NOINLINE inline bool put_shared(std::int64_t given, Int value) const
+    SNAKEHEAD_NOINLINE inline bool put_shared(std::int64_t given, std::uint8_t b) const
     {
-        bool in_range = false;
         {
-            const Locked hold(o_);
-            in_range = position(given) >= 0;
-        }
-        if (in_range) [[likely]] {
-            std::uint8_t b;
-            if (!detail::byte_fits(value, b)) [[unlikely]]
-                return false;
             const LockedWrite hold(o_);
             const std::int64_t i = position(given);
-            in_range = i >= 0;
-            if (in_range) [[likely]]
+            if (i >= 0) [[likely]] {
                 o_->items[static_cast<std::size_t>(i)] = b;
+                return true;
+            }
         }
-        if (!in_range) [[unlikely]]
-            raise_kind(FaultKind::IndexError, "bytearray index out of range");
-        return in_range;
+        raise_kind(FaultKind::IndexError, "bytearray index out of range");
+        return false;
     }
     // b[i] = v: the index checked, then the byte (ValueError outside 0..255)
     SNAKEHEAD_INLINE void set(Int index, Int value) const

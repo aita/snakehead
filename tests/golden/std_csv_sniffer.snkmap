@@ -5327,169 +5327,169 @@ l 1502 1505
 1605 469 return (quotechar, doublequote, delim, skipinitialspace)
 1624 471 def _guess_delimiter(self, data: str, delimiters: str | None) -> tuple[str, bool]:
 1629 489 lines = [line for line in data.split("\n") if line]
-1662 491 ascii = [chr(c) for c in range(127)]  # 7-bit ASCII
-1673 494 chunk = min(10, len(lines))
-1674 495 iteration = 0
-1676 496 frequency: dict[str, dict[int, int]] = {}
-1678 497 modes: dict[str, tuple[int, int]] = {}
-1680 498 delims: dict[str, tuple[int, int]] = {}
-1682 499 start, end = 0, chunk
-1691 500 while start < len(lines):
-1692 501 iteration += 1
-1696 502 for line in lines[start:end]:
-1701 503 for char in ascii:
-1704 504 meta = frequency.setdefault(char, {})
-1709 506 freq = line.count(char)
-1711 508 meta[freq] = meta.get(freq, 0) + 1
-1718 510 for char in frequency:
-1722 511 items = list(frequency[char].items())
-1728 512 if len(items) == 1 and items[0][0] == 0:
-1729 513 continue
-1731 515 best = 0
-1732 516 rest = 0
-1738 517 for i in range(len(items)):
-1759 518 if items[i][1] > items[best][1]:
-1760 519 best = i
-1762 520 rest += items[i][1]
-1767 518 if items[i][1] > items[best][1]:
-1768 519 best = i
-1770 520 rest += items[i][1]
-1775 521 rest -= items[best][1]
-1782 524 modes[char] = (items[best][0], items[best][1] - rest)
-1787 510 for char in frequency:
-1789 527 total = float(min(chunk * iteration, len(lines)))
-1793 529 consistency = 1.0
-1794 531 threshold = 0.9
-1795 532 while len(delims) == 0 and consistency >= threshold:
-1796 533 for k, v in modes.items():
-1806 534 if v[0] > 0 and v[1] > 0:
-1810 535 if (v[1] / total) >= consistency and (delimiters is None or k in delimiters):
-1818 536 delims[k] = v
-1828 533 for k, v in modes.items():
-1829 537 consistency -= 0.01
-1831 539 if len(delims) == 1:
-1833 540 delim = list(delims.keys())[0]
-1839 541 return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
-1844 544 start = end
-1846 545 end += chunk
-1852 547 if not delims:
-1853 548 return ("", False)
-1855 551 if len(delims) > 1:
-1856 552 for d in self.preferred:
-1858 553 if d in delims:
-1861 554 return (d, lines[0].count(d) == lines[0].count(d + " "))
-1870 558 delim = ""
-1871 559 most = (0, 0)
-1874 560 for k, v in delims.items():
-1884 561 if not delim or v > most or (v == most and k > delim):
-1887 562 delim = k
-1888 563 most = v
-1899 565 return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
-1906 567 def has_header(self, sample: str) -> bool:
-1920 577 rdr = reader(StringIO(sample), self.sniff(sample))
-1954 579 header = next(rdr)  # assume first row is header
-1957 581 columns = len(header)
-1958 582 kinds: dict[int, int | None] = {}  # -1 a number, else the length
-1960 583 for i in range(columns):
-1961 584 kinds[i] = None
-1963 586 checked = 0
-1969 587 for row in rdr:
-1973 589 if checked > 20:
-1974 590 break
-1976 591 checked += 1
-1978 593 if len(row) != columns:
-1979 594 continue  # skip rows that have irregular number of columns
-1981 596 for col in list(kinds.keys()):
-1988 597 kind = -1 if _is_number(row[col]) else len(row[col])
-1993 598 before = kinds[col]
-1997 599 if before is None:  # add new column type
-1998 600 kinds[col] = kind
-2000 601 elif before != kind:
-2002 604 del kinds[col]
-2015 587 for row in rdr:
-2016 608 votes = 0
-2017 609 for col, column in kinds.items():
-2028 610 if column is None:
-2029 611 votes += 1
-2030 612 elif column >= 0:  # it's a length
-2033 613 votes += 1 if len(header[col]) != column else -1
-2042 615 votes += -1 if _is_number(header[col]) else 1
-2050 609 for col, column in kinds.items():
-2051 617 return votes > 0
-2061 161 def _whole_line(line: str, d: Dialect) -> list[str] | None:
-2065 164 n = len(line)
-2066 165 if n > 0 and line[n - 1] == "\n":
-2067 166 n -= 1
-2068 167 if n > 0 and line[n - 1] == "\r":
-2069 168 n -= 1
-2071 169 elif n > 0 and line[n - 1] == "\r":
-2072 170 n -= 1
-2082 171 body = line[:n]
-2087 172 if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
-2116 173 return None
-2119 174 escape = d.escapechar
-2134 175 if escape is not None and escape in body:
-2136 176 return None
-2142 177 quote = d.quotechar
-2157 178 delimiter = d.delimiter
-2173 179 if quote is None or d.quoting == QUOTE_NONE or quote not in body:
-2194 180 return body.split(delimiter)
-2200 181 fields: list[str] = []
-2202 182 at = 0
-2204 183 pair = quote + quote
-2208 184 double = d.doublequote
-2221 185 while True:
-2224 186 if at < n and body[at] == quote:
-2226 188 start = at + 1
-2227 189 end = body.find(quote, start)
-2230 190 doubled = False
-2231 191 while double and 0 <= end < n - 1 and body[end + 1] == quote:
-2233 192 doubled = True
-2234 193 end = body.find(quote, end + 2)
-2239 194 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
-2240 195 return None
-2242 196 text = body[start:end]
-2245 197 fields.append(text.replace(pair, quote) if doubled else text)
-2249 198 at = end + 1
-2252 200 end = body.find(delimiter, at)
-2255 201 if end < 0:
-2256 202 end = n
-2258 203 fields.append(body[at:end])
-2261 204 at = end
-2263 205 if at >= n:
-2264 206 return fields
-2267 207 at += 1  # the delimiter
-2283 249 def reader(csvfile: Iterable[str], dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
-2297 254 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
-2306 256 how = made.quoting
-2321 257 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
-2323 259 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
-2326 260 return Reader(csvfile, made)
-2334 315 def _is_str(value: object) -> bool:
-2336 316 return isinstance(value, str)
-2340 620 def _is_number(text: str) -> bool:
-2346 622 try:
-2349 623 float(text)
-l 2347 2352
-2354 625 return False
-l 2353 2356
-2358 622 try:
-2361 626 return True
-2366 629 def _most(counts: dict[str, int]) -> str:
-2368 631 found = ""
-2369 632 largest = 0
-2370 633 for key, n in counts.items():
-2371 634 if n > largest:
-2373 635 found, largest = key, n
-2379 636 return found
-2387 20 import re
-2393 22 from io import StringIO
-2394 25 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
-2395 28 from ._writer import Writer, writer
-2397 40 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
-2412 41 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
-2425 42 _AFTER_ESCAPED_CRNL = 8
-2429 20 import re
+1661 491 ascii = [chr(c) for c in range(127)]  # 7-bit ASCII
+1672 494 chunk = min(10, len(lines))
+1673 495 iteration = 0
+1675 496 frequency: dict[str, dict[int, int]] = {}
+1677 497 modes: dict[str, tuple[int, int]] = {}
+1679 498 delims: dict[str, tuple[int, int]] = {}
+1681 499 start, end = 0, chunk
+1690 500 while start < len(lines):
+1691 501 iteration += 1
+1695 502 for line in lines[start:end]:
+1700 503 for char in ascii:
+1703 504 meta = frequency.setdefault(char, {})
+1708 506 freq = line.count(char)
+1710 508 meta[freq] = meta.get(freq, 0) + 1
+1717 510 for char in frequency:
+1721 511 items = list(frequency[char].items())
+1727 512 if len(items) == 1 and items[0][0] == 0:
+1728 513 continue
+1730 515 best = 0
+1731 516 rest = 0
+1737 517 for i in range(len(items)):
+1758 518 if items[i][1] > items[best][1]:
+1759 519 best = i
+1761 520 rest += items[i][1]
+1766 518 if items[i][1] > items[best][1]:
+1767 519 best = i
+1769 520 rest += items[i][1]
+1774 521 rest -= items[best][1]
+1777 524 modes[char] = (items[best][0], items[best][1] - rest)
+1782 510 for char in frequency:
+1784 527 total = float(min(chunk * iteration, len(lines)))
+1788 529 consistency = 1.0
+1789 531 threshold = 0.9
+1790 532 while len(delims) == 0 and consistency >= threshold:
+1791 533 for k, v in modes.items():
+1801 534 if v[0] > 0 and v[1] > 0:
+1805 535 if (v[1] / total) >= consistency and (delimiters is None or k in delimiters):
+1813 536 delims[k] = v
+1823 533 for k, v in modes.items():
+1824 537 consistency -= 0.01
+1826 539 if len(delims) == 1:
+1828 540 delim = list(delims.keys())[0]
+1834 541 return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
+1839 544 start = end
+1841 545 end += chunk
+1847 547 if not delims:
+1848 548 return ("", False)
+1850 551 if len(delims) > 1:
+1851 552 for d in self.preferred:
+1853 553 if d in delims:
+1856 554 return (d, lines[0].count(d) == lines[0].count(d + " "))
+1865 558 delim = ""
+1866 559 most = (0, 0)
+1869 560 for k, v in delims.items():
+1879 561 if not delim or v > most or (v == most and k > delim):
+1882 562 delim = k
+1883 563 most = v
+1894 565 return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
+1901 567 def has_header(self, sample: str) -> bool:
+1915 577 rdr = reader(StringIO(sample), self.sniff(sample))
+1949 579 header = next(rdr)  # assume first row is header
+1952 581 columns = len(header)
+1953 582 kinds: dict[int, int | None] = {}  # -1 a number, else the length
+1955 583 for i in range(columns):
+1956 584 kinds[i] = None
+1958 586 checked = 0
+1964 587 for row in rdr:
+1968 589 if checked > 20:
+1969 590 break
+1971 591 checked += 1
+1973 593 if len(row) != columns:
+1974 594 continue  # skip rows that have irregular number of columns
+1976 596 for col in list(kinds.keys()):
+1983 597 kind = -1 if _is_number(row[col]) else len(row[col])
+1988 598 before = kinds[col]
+1992 599 if before is None:  # add new column type
+1993 600 kinds[col] = kind
+1995 601 elif before != kind:
+1997 604 del kinds[col]
+2010 587 for row in rdr:
+2011 608 votes = 0
+2012 609 for col, column in kinds.items():
+2023 610 if column is None:
+2024 611 votes += 1
+2025 612 elif column >= 0:  # it's a length
+2028 613 votes += 1 if len(header[col]) != column else -1
+2037 615 votes += -1 if _is_number(header[col]) else 1
+2045 609 for col, column in kinds.items():
+2046 617 return votes > 0
+2056 161 def _whole_line(line: str, d: Dialect) -> list[str] | None:
+2060 164 n = len(line)
+2061 165 if n > 0 and line[n - 1] == "\n":
+2062 166 n -= 1
+2063 167 if n > 0 and line[n - 1] == "\r":
+2064 168 n -= 1
+2066 169 elif n > 0 and line[n - 1] == "\r":
+2067 170 n -= 1
+2077 171 body = line[:n]
+2082 172 if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
+2111 173 return None
+2114 174 escape = d.escapechar
+2129 175 if escape is not None and escape in body:
+2131 176 return None
+2137 177 quote = d.quotechar
+2152 178 delimiter = d.delimiter
+2168 179 if quote is None or d.quoting == QUOTE_NONE or quote not in body:
+2189 180 return body.split(delimiter)
+2195 181 fields: list[str] = []
+2197 182 at = 0
+2199 183 pair = quote + quote
+2203 184 double = d.doublequote
+2216 185 while True:
+2219 186 if at < n and body[at] == quote:
+2221 188 start = at + 1
+2222 189 end = body.find(quote, start)
+2225 190 doubled = False
+2226 191 while double and 0 <= end < n - 1 and body[end + 1] == quote:
+2228 192 doubled = True
+2229 193 end = body.find(quote, end + 2)
+2234 194 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
+2235 195 return None
+2237 196 text = body[start:end]
+2240 197 fields.append(text.replace(pair, quote) if doubled else text)
+2244 198 at = end + 1
+2247 200 end = body.find(delimiter, at)
+2250 201 if end < 0:
+2251 202 end = n
+2253 203 fields.append(body[at:end])
+2256 204 at = end
+2258 205 if at >= n:
+2259 206 return fields
+2262 207 at += 1  # the delimiter
+2278 249 def reader(csvfile: Iterable[str], dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
+2292 254 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
+2301 256 how = made.quoting
+2316 257 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
+2318 259 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
+2321 260 return Reader(csvfile, made)
+2329 315 def _is_str(value: object) -> bool:
+2331 316 return isinstance(value, str)
+2335 620 def _is_number(text: str) -> bool:
+2341 622 try:
+2344 623 float(text)
+l 2342 2347
+2349 625 return False
+l 2348 2351
+2353 622 try:
+2356 626 return True
+2361 629 def _most(counts: dict[str, int]) -> str:
+2363 631 found = ""
+2364 632 largest = 0
+2365 633 for key, n in counts.items():
+2366 634 if n > largest:
+2368 635 found, largest = key, n
+2374 636 return found
+2382 20 import re
+2388 22 from io import StringIO
+2389 25 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
+2390 28 from ._writer import Writer, writer
+2392 40 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
+2407 41 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
+2420 42 _AFTER_ESCAPED_CRNL = 8
+2424 20 import re
 file std_csv_sniffer.cppm std_csv_sniffer.py
 52 6 class Pipes(csv.Dialect):
 73 14 class Semi(csv.excel):

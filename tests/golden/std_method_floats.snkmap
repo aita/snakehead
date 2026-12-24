@@ -56,8 +56,8 @@ file math.impl.cpp ../../stdlib/math.py
 422 552 def isnan(x: float, /) -> bool:
 429 558 def isinf(x: float, /) -> bool:
 436 564 def isfinite(x: float, /) -> bool:
-447 710 def _bit_length(n: int) -> int:
-449 712 return n.bit_length()
+447 712 def _bit_length(n: int) -> int:
+449 714 return n.bit_length()
 457 46 inf: Final = float("inf")
 466 47 nan: Final = float("nan")
 473 46 inf: Final = float("inf")

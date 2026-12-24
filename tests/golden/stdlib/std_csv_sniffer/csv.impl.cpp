@@ -1639,12 +1639,11 @@ std::pair<snakehead::str, bool> Sniffer::_guess_delimiter(snakehead::str data,
               snakehead::str, snakehead::str, snakehead::dict<snakehead::Int, snakehead::Int>,
               snakehead::Int, snakehead::str, snakehead::dict<snakehead::Int, snakehead::Int>,
               snakehead::list<std::pair<snakehead::Int, snakehead::Int>>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, std::pair<snakehead::Int,
-              snakehead::Int>, snakehead::shadow::ErasedWide, std::pair<snakehead::str,
-              std::pair<snakehead::Int, snakehead::Int>>, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, std::pair<snakehead::Int, snakehead::Int>,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::shadow::ErasedWide, std::pair<snakehead::str, std::pair<snakehead::Int,
-              snakehead::Int>>, snakehead::str);
+              snakehead::Int>>, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              std::pair<snakehead::Int, snakehead::Int>, snakehead::shadow::ErasedWide,
+              std::pair<snakehead::str, std::pair<snakehead::Int, snakehead::Int>>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::shadow::root<1>(snk_roots_, delimiters);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_489_16);
@@ -1772,13 +1771,9 @@ std::pair<snakehead::str, bool> Sniffer::_guess_delimiter(snakehead::str data,
                 }
             }
             // L521: rest -= items[best][1]
-            std::pair<snakehead::Int, snakehead::Int> item_2{};
-            SNK_REQUIRE(items.item(best, item_2), 521);
-            snakehead::shadow::root<27>(snk_roots_, item_2);
-            snakehead::shadow::root<19>(snk_roots_,
-                                        rest = snakehead::own::sub<1>(rest, std::get<1>(item_2)));
-            snakehead::shadow::root<27>(snk_roots_, item_2);
-            snakehead::shadow::unroot<27>(snk_roots_);
+            snakehead::Int item_2{};
+            SNK_REQUIRE(snakehead::item_part<1>(items, best, item_2), 521);
+            snakehead::shadow::root<19>(snk_roots_, rest = snakehead::own::sub<1>(rest, item_2));
             modes.set(char_, std::pair<snakehead::Int,
                       snakehead::Int>{std::get<0>(items.unchecked(best)), std::get<1>(items.unchecked(best)) - rest});
             snakehead::shadow::unroot<22>(snk_roots_);
@@ -1795,10 +1790,10 @@ std::pair<snakehead::str, bool> Sniffer::_guess_delimiter(snakehead::str data,
         while (snakehead::len(delims) == 0 && consistency >= threshold) {
             {
                 auto&& snk_held_48 = modes.items();
-                snakehead::shadow::root<28>(snk_roots_, snk_held_48);
+                snakehead::shadow::root<27>(snk_roots_, snk_held_48);
                 for (std::pair<snakehead::str, std::pair<snakehead::Int,
                      snakehead::Int>> snk_h_item533_20 : snk_held_48) {
-                    snakehead::shadow::root<29>(snk_roots_, snk_h_item533_20);
+                    snakehead::shadow::root<28>(snk_roots_, snk_h_item533_20);
                     // L533: for k, v in modes.items():
                     std::pair<snakehead::str, std::pair<snakehead::Int, snakehead::Int>> values_1 = snk_h_item533_20;
                     snakehead::shadow::root<11>(snk_roots_, k = values_1.first);
@@ -1832,13 +1827,13 @@ std::pair<snakehead::str, bool> Sniffer::_guess_delimiter(snakehead::str data,
             // L540: delim = list(delims.keys())[0]
             snakehead::str item_3{};
             SNK_REQUIRE(delims.keys_view().list().item(0, item_3), 540);
-            snakehead::shadow::root<30>(snk_roots_, item_3);
+            snakehead::shadow::root<29>(snk_roots_, item_3);
             snakehead::shadow::root<13>(snk_roots_, delim = item_3);
-            snakehead::shadow::unroot<30>(snk_roots_);
+            snakehead::shadow::unroot<29>(snk_roots_);
             // L541: return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
             snakehead::str item_4{};
             SNK_REQUIRE(lines.item(0, item_4), 541);
-            snakehead::shadow::root<31>(snk_roots_, item_4);
+            snakehead::shadow::root<30>(snk_roots_, item_4);
             return {delim, item_4.count(delim) == lines.unchecked(0).count(delim + " ")};
         }
         start = end;
@@ -1854,51 +1849,51 @@ std::pair<snakehead::str, bool> Sniffer::_guess_delimiter(snakehead::str data,
     }
     if (snakehead::len(delims) > 1) {
         for (snakehead::str d : preferred) {
-            snakehead::shadow::root<32>(snk_roots_, d);
+            snakehead::shadow::root<31>(snk_roots_, d);
             if (delims.contains(d)) {
-                snakehead::shadow::root<32>(snk_roots_, d);
+                snakehead::shadow::root<31>(snk_roots_, d);
                 // L554: return (d, lines[0].count(d) == lines[0].count(d + " "))
                 snakehead::str item_5{};
                 SNK_REQUIRE(lines.item(0, item_5), 554);
-                snakehead::shadow::root<33>(snk_roots_, item_5);
+                snakehead::shadow::root<32>(snk_roots_, item_5);
                 return {d, item_5.count(d) == lines.unchecked(0).count(d + " ")};
             } else {
-                snakehead::shadow::root<32>(snk_roots_, d);
+                snakehead::shadow::root<31>(snk_roots_, d);
             }
         }
     }
     snakehead::shadow::root<13>(snk_roots_, delim = "");
     std::pair<snakehead::Int, snakehead::Int> most = std::pair<snakehead::Int, snakehead::Int>{0,
                                                                                                0};
-    snakehead::shadow::root<34>(snk_roots_, most);
+    snakehead::shadow::root<33>(snk_roots_, most);
     {
         auto&& snk_held_49 = delims.items();
-        snakehead::shadow::root<35>(snk_roots_, snk_held_49);
+        snakehead::shadow::root<34>(snk_roots_, snk_held_49);
         for (std::pair<snakehead::str, std::pair<snakehead::Int,
              snakehead::Int>> snk_h_item560_12 : snk_held_49) {
-            snakehead::shadow::root<36>(snk_roots_, snk_h_item560_12);
+            snakehead::shadow::root<35>(snk_roots_, snk_h_item560_12);
             // L560: for k, v in delims.items():
             std::pair<snakehead::str, std::pair<snakehead::Int, snakehead::Int>> values_2 = snk_h_item560_12;
             snakehead::shadow::root<11>(snk_roots_, k = values_2.first);
             snakehead::shadow::root<12>(snk_roots_, v = values_2.second);
             if (snakehead::len(delim) == 0 || v > most || snakehead::py_eq(v, most) && k > delim) {
-                snakehead::shadow::root<34>(snk_roots_, most);
+                snakehead::shadow::root<33>(snk_roots_, most);
                 snakehead::shadow::root<12>(snk_roots_, v);
                 snakehead::shadow::root<13>(snk_roots_, delim = k);
-                snakehead::shadow::root<34>(snk_roots_, most = v);
+                snakehead::shadow::root<33>(snk_roots_, most = v);
             } else {
-                snakehead::shadow::root<34>(snk_roots_, most);
+                snakehead::shadow::root<33>(snk_roots_, most);
                 snakehead::shadow::root<12>(snk_roots_, v);
             }
         }
     }
     snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     // L565: return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
     snakehead::str item_6{};
     SNK_REQUIRE(lines.item(0, item_6), 565);
-    snakehead::shadow::root<37>(snk_roots_, item_6);
+    snakehead::shadow::root<36>(snk_roots_, item_6);
     return {delim, item_6.count(delim) == lines.unchecked(0).count(delim + " ")};
 }
 
