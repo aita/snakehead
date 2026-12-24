@@ -44,5 +44,6 @@ Struct.pack_into: may raise IndexError, TypeError, error, ZeroDivisionError, Att
 [std_struct_formats.py]
 anys: may raise TypeError, AttributeError; may allocate: line 14 allocates a str
 main: may raise ValueError, MemoryError, error, ZeroDivisionError, IndexError, TypeError, Exception, AttributeError; may allocate: line 21 allocates a bytearray
+at_top: may raise error; may allocate: line 53 makes an int that has no range (`HEADER.unpack(b"WAD!12345678")` is a call's result of plain int), which may be a big int, which allocates
 $init: may raise IndexError, TypeError, error, ZeroDivisionError, ValueError, MemoryError, Exception, AttributeError; may allocate: line 8 allocates a Struct object (it escapes: stored in a module variable at line 8)
 $start: may raise IndexError, TypeError, error, ZeroDivisionError, ValueError, MemoryError, Exception, AttributeError; may allocate: line 4 calls $init, which allocates a Struct object (it escapes: stored in a module variable at line 8) (line 8)

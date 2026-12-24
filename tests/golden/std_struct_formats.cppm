@@ -19,6 +19,11 @@ export namespace snk::std_struct_formats {
 
 inline ::snk::struct_::Struct* HEADER{};
 inline snakehead::str FMT{};
+inline ::snk::struct_::Struct* PAIR{};
+inline snakehead::Int h{};
+inline snakehead::Int b{};
+inline bool snk_h_set_h{};
+inline bool snk_h_set_b{};
 
 // L12: def anys(x: Any) -> str:
 SNK_SMALL snakehead::str anys(snakehead::Any x);
@@ -26,11 +31,17 @@ SNK_SMALL snakehead::str anys(snakehead::Any x);
 // L20: def main() -> None:
 void main();
 
+// L52: def at_top() -> None:
+void at_top();
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, HEADER);
     snakehead::trace(snk_h_tracer, FMT);
+    snakehead::trace(snk_h_tracer, PAIR);
+    snakehead::trace(snk_h_tracer, h);
+    snakehead::trace(snk_h_tracer, b);
 }
 
 // std_struct_formats.py's top, which the initialisation runs.

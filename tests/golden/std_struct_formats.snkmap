@@ -311,9 +311,20 @@ l 573 576
 577 42 try:
 579 46 print(Struct("<q").pack(2**62), anys(b"ab"), anys(bytearray(3)), anys(1))
 f 61 624 20 main
-627 4 import struct
-634 8 HEADER = struct.Struct("<4sii")
-642 9 FMT = "<" + "HB"
-644 49 main()
-f 628 646 1 <module>
-649 4 import struct
+627 52 def at_top() -> None:
+636 53 print(HEADER.unpack(b"WAD!12345678"), struct.unpack(FMT, b"abc"))
+f 628 693 52 at_top
+696 4 import struct
+710 8 HEADER = struct.Struct("<4sii")
+718 9 FMT = "<" + "HB"
+720 49 main()
+722 57 at_top()
+725 58 PAIR = Struct(FMT)
+734 59 print(PAIR.pack(1, 2), HEADER.unpack(b"WAD!12345678"))
+793 60 for h, b in PAIR.iter_unpack(b"abcdef"):
+891 61 print(h, b)
+l 879 894
+l 895 899
+900 60 for h, b in PAIR.iter_unpack(b"abcdef"):
+f 697 901 1 <module>
+904 4 import struct
