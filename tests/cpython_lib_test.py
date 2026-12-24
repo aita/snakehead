@@ -350,7 +350,7 @@ SUITES: dict[str, Suite] = {
         "TestNormalDist.test_alternative_constructor": "a class made in a method",
         "TestNormalDist.test_sample_generation": "a str as a seed",
         "TestNormalDist.test_overlap": "a list passed to a typed Iterable[float] parameter (math.fsum)",
-        "TestNormalDist.test_translation_and_scaling": "a number left of a NormalDist, or an int right of one in dynamic code",
+        "TestNormalDist.test_translation_and_scaling": "a number left of a NormalDist (typed classes have no __radd__ yet), or an int right of one in dynamic code",
         "TestNormalDist.test_equality": "NormalDist's __eq__ is given no other class that answers it",
         "TestNormalDist.test_copy": "copy of a typed object",
         "TestNormalDist.test_pickle": "no pickle"}),
