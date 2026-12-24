@@ -437,9 +437,9 @@ void main()
         }));
     SNK_PASS
     {
-        auto&& snk_held_4 = snakehead::make<Watch>();
-        snakehead::shadow::root<14>(snk_roots_, snk_held_4);
-        snakehead::with_(snk_fn_, 97, snk_held_4, [&](Watch*) {
+        auto&& snk_held_1 = snakehead::make<Watch>();
+        snakehead::shadow::root<14>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_fn_, 97, snk_held_1, [&](Watch*) {
             SNK_FRAME(void);
             ::snk::std_traceback::through(snakehead::dict<snakehead::str, snakehead::Int>(), "z");
             SNK_CHECK(98);

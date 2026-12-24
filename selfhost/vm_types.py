@@ -14,6 +14,7 @@ from hir import (
     Meth,
     Program,
     TAny,
+    TArray,
     TBool,
     TByteArray,
     TBytes,
@@ -814,7 +815,7 @@ def describe(g: Gen, raw: Ty, line: int) -> int:
             return im.add_type("B1", [20], 1)
         case TByteArray():
             return im.add_type("B2", [20], 2)
-        case TAny() | TJob() | TPlain("executor" | "traceback"):
+        case TAny() | TJob() | TArray() | TPlain("executor" | "traceback"):
             return im.add_type("a", [13])
         case TUnion(ts) if union_ok(g, t):
             return any_of(g, list(ts), line)
@@ -951,6 +952,8 @@ def ty_name(g: Gen, t: Ty) -> str:
             return "bytes"
         case TByteArray():
             return "bytearray"
+        case TArray(item):
+            return f"array[{ty_name(g, item)}]"
         case TNone():
             return "None"
         case TAny():

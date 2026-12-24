@@ -51,6 +51,7 @@ class_attributes
 class_constant_names
 class_constants
 class_constants_body
+class_constants_unpacked
 class_constants_values
 class_features
 class_level_final
@@ -153,11 +154,14 @@ decorators_values
 decorators_wrappers
 decorplaces
 deep
+default_values_computed
+defaults
 dict_changed_in_eq
 dict_changed_in_loop
 dict_comp_order
 dict_display_probes
 dict_dunder_calls
+dict_entries_move
 dict_eval_order
 dict_get_tuple
 dict_hash_once
@@ -459,6 +463,7 @@ jobs_basic
 jobs_generic
 jobs_many
 jobs_ordered
+jobs_snakehead_futures
 jump_cancelled
 key_collects
 key_error_text
@@ -588,6 +593,7 @@ raise_fault
 raising_operand_order
 raising_operations
 raising_values
+range_computed_step
 range_counter_division
 range_limits
 range_nested_big
@@ -664,6 +670,7 @@ star_args_order
 star_targets
 star_targets_module
 std_abc
+std_array
 std_base64
 std_binascii
 std_bisect
@@ -716,6 +723,7 @@ std_traceback
 std_traceback_frames
 std_traceback_generators
 std_traceback_text
+std_urllib_parse
 step_without_alloc
 stop_iteration_value
 storage_given_back
@@ -756,6 +764,7 @@ timeclash
 toplevel
 trace_pair_value_structs
 tracebacks
+tryimport
 tuple_concat
 tuple_len_truth
 tuple_of_ops
@@ -808,6 +817,7 @@ vm_dynamic_basics
 vm_dynamic_bigint
 vm_dynamic_builtins
 vm_dynamic_calls
+vm_dynamic_class_unpacked
 vm_dynamic_classes
 vm_dynamic_compare
 vm_dynamic_compat_builtins
@@ -825,6 +835,7 @@ vm_dynamic_cycles
 vm_dynamic_dataclass
 vm_dynamic_dataclass_hash
 vm_dynamic_decorators
+vm_dynamic_defaults_computed
 vm_dynamic_dicts
 vm_dynamic_eq_object
 vm_dynamic_equals_none

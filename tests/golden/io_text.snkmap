@@ -2113,41 +2113,41 @@ f 2412 2448 236 count
 2459 241 f.write(text.upper() + "\n")
 f 2452 2463 240 shout
 2466 244 def main() -> None:
-2479 245 os.makedirs("build", exist_ok=True)
-2483 246 writing()
-2485 247 encodings()
-2487 248 line_ends()
-2489 249 positions()
-2491 250 memory()
-2493 251 put(b"ab\ncd\n")
-2499 252 with open(PATH) as f:
-2522 253 print(count(f), count(io.StringIO("xyz\n")))
-l 2517 2539
-2540 252 with open(PATH) as f:
-2542 254 shout(sys.stdout, "loud")
-2546 255 print("between")
-2549 256 sys.stdout.write("no newline;")
-2556 257 sys.stdout.flush()   # (without it CPython writes the bytes before the text that waits)
-2563 258 sys.stdout.buffer.write(b" bytes\n")
-2570 259 print("flushed", flush=True)
-2580 260 print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
-2615 261 out = sys.stdout
-2618 262 print("to a name", file=out)
-2621 263 put(b"x" * 8191 + b"\r\nnext\r\nlast")
-2627 264 with open(PATH, newline="\r\n") as f:
-2650 265 print(len(f.readline()), f.tell(), f.readline(), f.tell())
-l 2645 2668
-2669 264 with open(PATH, newline="\r\n") as f:
-2670 266 put(b"x" * 8190 + b"\r\rabc\r\nlast")
-2676 267 with open(PATH, newline="\r\n") as f:
-2699 268 print(len(f.readline()), f.tell(), f.readline(), f.tell())
-l 2694 2717
-2718 267 with open(PATH, newline="\r\n") as f:
-2719 269 os.remove(PATH)
-f 2467 2722 244 main
-2725 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
-2731 4 import os
-2734 8 PATH = "build/io_text.tmp"
-2735 272 main()
-f 2726 2737 1 <module>
-2740 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
+2478 245 os.makedirs("build", exist_ok=True)
+2482 246 writing()
+2484 247 encodings()
+2486 248 line_ends()
+2488 249 positions()
+2490 250 memory()
+2492 251 put(b"ab\ncd\n")
+2498 252 with open(PATH) as f:
+2521 253 print(count(f), count(io.StringIO("xyz\n")))
+l 2516 2538
+2539 252 with open(PATH) as f:
+2541 254 shout(sys.stdout, "loud")
+2545 255 print("between")
+2548 256 sys.stdout.write("no newline;")
+2555 257 sys.stdout.flush()   # (without it CPython writes the bytes before the text that waits)
+2562 258 sys.stdout.buffer.write(b" bytes\n")
+2569 259 print("flushed", flush=True)
+2574 260 print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
+2609 261 out = sys.stdout
+2612 262 print("to a name", file=out)
+2615 263 put(b"x" * 8191 + b"\r\nnext\r\nlast")
+2621 264 with open(PATH, newline="\r\n") as f:
+2644 265 print(len(f.readline()), f.tell(), f.readline(), f.tell())
+l 2639 2662
+2663 264 with open(PATH, newline="\r\n") as f:
+2664 266 put(b"x" * 8190 + b"\r\rabc\r\nlast")
+2670 267 with open(PATH, newline="\r\n") as f:
+2693 268 print(len(f.readline()), f.tell(), f.readline(), f.tell())
+l 2688 2711
+2712 267 with open(PATH, newline="\r\n") as f:
+2713 269 os.remove(PATH)
+f 2467 2716 244 main
+2719 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
+2725 4 import os
+2728 8 PATH = "build/io_text.tmp"
+2729 272 main()
+f 2720 2731 1 <module>
+2734 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""

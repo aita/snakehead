@@ -1060,6 +1060,8 @@ void print_stderr(const Args&... args)
 // is to the stream; a line sink (set_line_sink) gets each line once its newline is written,
 // the start of a line written by an earlier call put before it.
 void write_text(std::FILE* stream, const std::string& text);
+// print(..., flush=True): what was printed to stdout (or stderr) handed on now
+void flush_printed(bool err);
 
 // sys.stdout.buffer's and sys.stderr's bytes (bytes.hpp, write_output): to the stream print() writes
 // to, after what it wrote, without the C library's translation of "\n" (Windows); a line sink gets

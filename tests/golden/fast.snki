@@ -1,0 +1,6 @@
+snakehead-interface 1
+module fast (fast.py)
+imports 
+def twice(n: int) -> int: may raise RecursionError; may allocate
+def $init() -> None: may raise RecursionError; noalloc
+cpp-interface c9a5d635c06da5a2891ca300a4a3b6ea

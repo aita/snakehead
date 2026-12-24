@@ -116,7 +116,7 @@ let find_unclosed (m : A.module_) =
 (* The files of stdlib/io.py that a module uses by names of other modules, or by none: open() and
    input(); sys.stdin, sys.stdout and sys.stderr, calls of io's functions that give them (but for
    print()'s file=sys.stdout and file=sys.stderr, which print() writes to itself); typing's TextIO,
-   BinaryIO and IO[str | bytes], io's classes. And print(..., flush=True) becomes two statements. *)
+   BinaryIO and IO[str | bytes], io's classes. And print(..., file=f, flush=True) becomes two statements. *)
 let files ~allowed (m : A.module_) : A.module_ =
   let used = ref [] and values = ref [] in
   if allowed && not (binds "open" m.body) then find_unclosed m;
@@ -212,22 +212,16 @@ let files ~allowed (m : A.module_) : A.module_ =
     | A.Try (x, hs, o, f) -> [ { s with s = A.Try (b x, List.map (fun (h : A.handler) -> { h with hbody = b h.hbody }) hs, b o, b f) } ]
     | A.Match (x, cases) -> [ { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = b c.mbody }) cases) } ]
     | A.Expr ({ desc = A.Call (({ desc = A.Name "print"; _ } as p), args, kws); _ } as e)
-      when List.exists (fun (k : A.keyword) -> k.arg = Some "flush") kws ->
+      when List.exists (fun (k : A.keyword) -> k.arg = Some "flush") kws
+           (* (the standard streams' is the checker's own: flushed_print) *)
+           && List.exists (fun (k : A.keyword) -> k.arg = Some "file" && (match k.value.desc with
+               | A.Attribute ({ desc = A.Name "sys"; _ }, ("stdout" | "stderr")) -> false | _ -> true)) kws ->
       let flush, kws = List.partition (fun (k : A.keyword) -> k.arg = Some "flush") kws in
-      let own which =   (* (a build without files has no sys.stdout: Snakehead's own flush of it) *)
-        if not (List.mem "_sys_flush" !values) then values := !values @ [ "_sys_flush" ];
-        A.mk (A.Call (A.mk (A.Name "_sys_flush") e.loc, [ int_ e.loc which ], [])) e.loc in
       let target = match List.find_opt (fun (k : A.keyword) -> k.arg = Some "file") kws with
-        | (None | Some { value = { desc = A.Attribute (_, ("stdout" | "stderr")); _ }; _ }) when not allowed ->
-          let is_err = List.exists (fun (k : A.keyword) -> match k.value.desc with A.Attribute (_, "stderr") -> k.arg = Some "file" | _ -> false) kws in
-          own (if is_err then 2 else 1)
-        | Some { value = { desc = A.Attribute (_, f); _ }; _ } when List.mem_assoc f sys_files -> A.mk (file f e.loc) e.loc
         | Some { value = { desc = A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _); _ } as v; _ } -> v
         | Some k -> Diag.error k.value.loc "print(file=..., flush=...) takes the file's name here: assign it to a variable first"
-        | None -> A.mk (file "stdout" e.loc) e.loc in
-      let done_ = if not allowed && (match target.desc with A.Call ({ desc = A.Name "_sys_flush"; _ }, _, _) -> true | _ -> false)
-        then { s with s = A.Expr target }
-        else { s with s = A.Expr (A.mk (A.Call (A.mk (A.Attribute (target, "flush")) e.loc, [], [])) e.loc) } in
+        | None -> assert false in
+      let done_ = { s with s = A.Expr (A.mk (A.Call (A.mk (A.Attribute (target, "flush")) e.loc, [], [])) e.loc) } in
       [ { s with s = A.Expr { e with desc = A.Call (p, args, kws) } };
         (match flush with
          | { value = { desc = A.Constant (A.Bool true); _ }; _ } :: _ -> done_
@@ -238,5 +232,7 @@ let files ~allowed (m : A.module_) : A.module_ =
   if allowed then List.iter (fun n -> if reads n body && not (binds n body) then use n) [ "open"; "input" ];
   (* (sys.exit read alone among calls of it) *)
   let values = List.filter (fun n -> reads n body) !values in
-  let body = List.fold_left (fun body n -> add ~m:"io" n body) body !used in
+  (* (a standard stream that only a print() names is the print()'s own) *)
+  let used = List.filter (fun n -> not (String.starts_with ~prefix:"_sys_" n) || reads n body) !used in
+  let body = List.fold_left (fun body n -> add ~m:"io" n body) body used in
   { A.body = List.fold_left (fun body n -> add ~m:"snakehead_sys" n body) body values }

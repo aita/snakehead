@@ -43,6 +43,9 @@ let as_seq (x : expr) = match x.ty with TDictView _ -> view_list x | _ -> as_seq
    list of its keys, as iterating the dict gives them (its keys view's list, view_list). *)
 let dict_keys_list (x : expr) =
   match x.ty with
+  | TArray t ->   (* an array's items (Array_check), as a list *)
+    let tolist = Builtin_facts.runtime ~allocates:(Some "allocates a list") ~escape:Builtin_facts.in_container (CFunc "snakehead::array_tolist") in
+    Builtin_facts.call_rt tolist (TList t) x.loc [ x ]
   | TDict (k, v) ->
     view_list (Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:Builtin_facts.nothing ~writes:false ~fails:false "keys_view")
                  (TDictView (VKeys, k, v)) x.loc [ x ])
@@ -86,6 +89,7 @@ and map_ty f = function
   | TClass { cself = true; _ } as t -> t
   | TClass ({ origin = Some g; targs; _ }) -> TClass (instantiate g (List.map f targs))
   | TList t -> TList (f t)
+  | TArray t -> TArray (f t)
   | TTupleOf t -> TTupleOf (f t)
   | TSet t -> TSet (f t)
   | TFrozenSet t -> TFrozenSet (f t)
@@ -411,6 +415,17 @@ let ffi_module menv r = match Hashtbl.find_opt menv.globals r with Some (GModule
 let cdata_converted : (ty -> expr -> expr option) ref = ref (fun _ _ -> None)
 
 (* The type an annotation names. *)
+(* Whether an annotation or a callee is array.array: `array` of `from array import array`, or
+   `array.array` of `import array` *)
+let is_array_type menv (e : A.expr) = match e.desc with
+  | A.Name n ->
+    (match Hashtbl.find_opt menv.globals n with
+     | Some g -> g = GTyping "array"
+     (* in a type's own text (ty_name's), which the inference reads back, placed on line 1 *)
+     | None -> n = "array" && e.loc.line = 1)
+  | A.Attribute ({ desc = A.Name m; _ }, ("array" | "ArrayType")) -> Hashtbl.find_opt menv.globals m = Some (GModule MArray)
+  | _ -> false
+
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
   | A.Name n when String.length n > 0 && n.[0] = '?' -> TVar n   (* an inference run's placeholder (Implicit) *)
@@ -430,6 +445,12 @@ let rec ann_ty menv (e : A.expr) : ty =
     | Some _ when fctx.self_ann = `Static -> error e.loc "Static methods cannot use Self type"
     | Some c when c.ckind = CKProtocol -> error e.loc "Self in a Protocol is not supported yet"
     | Some c -> TClass (self_class c))
+  (* array.array[int], array.array[float] (Array_check) *)
+  | A.Subscript (a, t) when is_array_type menv a -> (
+    match ann_ty menv t with
+    | (TInt | TFloat) as t -> TArray t
+    | t -> error e.loc "array[%s] is not supported: an array holds ints (array[int]) or floats (array[float])" (ty_name t))
+  | _ when is_array_type menv e -> error e.loc "write array[int] or array[float] (mypy --strict: missing type arguments for generic type)"
   (* concurrent.futures's (jobs, SPEC.md 5.3) *)
   | A.Subscript ({ desc = A.Name n; _ }, t) when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") -> TJob (ann_ty menv t)
   | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") ->
@@ -1074,13 +1095,29 @@ and settle loc (target : ty) (t : ty) =
    value read as an int (Widen) is stored as it is where the same type is expected. *)
 (* An int where a float is expected (mypy's numeric promotion): a float,
    and a warning, since CPython keeps the int (2 prints as 2, not 2.0). *)
+let int_as_float_text = "an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2)"
+(* [f ()], checking [a], whose value (or each item, of a list) CPython converts to a C double too: no
+   warning of that conversion *)
+let to_c_double (a : A.expr) f =
+  let rec items (a : A.expr) = match a.desc with
+    | A.List xs | A.Tuple xs -> xs
+    | A.ListComp (x, _) | A.GeneratorExp (x, _) -> [ x ]
+    | A.BinOp (a, _, b) -> (a :: items a) @ (b :: items b)
+    | A.IfExp (_, b, c) -> items b @ items c
+    | _ -> [ a ] in
+  let places = a.loc :: List.map (fun (x : A.expr) -> x.A.loc) (items a) in
+  let before = !Syntax.Diag.warnings in
+  let r = f () in
+  Syntax.Diag.warnings := List.filter (fun (w : Syntax.Diag.warning) ->
+      List.memq w before || not (w.what = int_as_float_text && List.mem w.wloc places)) !Syntax.Diag.warnings;
+  r
+
 let int_as_float (e : expr) =
   let hint = match e.e with
     | Int n -> Printf.sprintf "write %Ld.0 (a float literal)" n
     | Neg { e = Int n; _ } -> Printf.sprintf "write -%Ld.0 (a float literal)" n
     | _ -> "write float(x) where the int becomes a float" in
-  Syntax.Diag.warn Syntax.Diag.Diff e.loc ~hint
-    "an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2)";
+  Syntax.Diag.warn Syntax.Diag.Diff e.loc ~hint "%s" int_as_float_text;
   mk (ToFloat e) TFloat e.loc
 
 (* A bool where an int is expected (mypy accepts it, bool deriving from int): an int cannot

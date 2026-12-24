@@ -47,7 +47,6 @@ module;
 module traceback;
 
 import snakehead;
-import io;
 
 namespace snk::traceback {
 
@@ -549,7 +548,6 @@ SNK_SMALL snakehead::str format_exc(std::variant<snakehead::Int, std::monostate>
 // ../../stdlib/traceback.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::io::snk_h_init();
     ::snk::traceback::RECURSIVE_CUTOFF_ = 3;
     ::snk::traceback::CAUSE_ = snakehead::stored_global<snakehead::str>("\nThe above exception was the direct cause of the following exception:\n\n");
     ::snk::traceback::CONTEXT_ = snakehead::stored_global<snakehead::str>("\nDuring handling of the above exception, another exception occurred:\n\n");

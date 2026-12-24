@@ -57,7 +57,8 @@ def main() -> int:
     groups: list[tuple[str, list[Path], Path, list[Path]]] = [
         ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py",
                                       ROOT / "cpython-compat" / "snakehead" / "futures.py",
-                                      ROOT / "cpython-compat" / "_snakehead_futures.py"], ROOT, []),
+                                      ROOT / "cpython-compat" / "snakehead" / "_futures.py",
+                                      ROOT / "cpython-compat" / "snakehead" / "_startup.py"], ROOT, []),
         ("corpus", sorted((ROOT / "tests" / "corpus").glob("*.py")), ROOT, []),
         # not the modules of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): their unannotated
         # names are Any on purpose, which --strict rejects; the compiler and the corpus check them

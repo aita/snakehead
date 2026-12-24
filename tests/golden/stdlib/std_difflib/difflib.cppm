@@ -463,6 +463,7 @@ inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZustyles{};
 inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZutable_template{};
 inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZulegend{};
 inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix{};
+inline snakehead::Any snk_h_default_ndiff_charjunk{};
 
 // L589: def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -1769,9 +1770,8 @@ export namespace snk::difflib {
 // + tree
 // + emu
 SNK_SMALL snakehead::Iterator<snakehead::str>* ndiff(snakehead::Any a, snakehead::Any b,
-                                                     snakehead::Any linejunk = snakehead::Any(),
-                                                     snakehead::Any charjunk = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
-                                                     snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
+                                                     snakehead::Any linejunk,
+                                                     snakehead::Any charjunk);
 
 }  // namespace snk::difflib
 
@@ -1804,6 +1804,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZutable_template);
     snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZulegend);
     snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix);
+    snakehead::trace(snk_h_tracer, snk_h_default_ndiff_charjunk);
 }
 
 // ../../stdlib/difflib.py's top, which the initialisation runs.

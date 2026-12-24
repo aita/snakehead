@@ -431,6 +431,7 @@ void main()
             snakehead::shadow::unroot<15>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -438,9 +439,9 @@ void main()
             snakehead::list<snakehead::Int> xs{1};
             snakehead::shadow::root<16>(snk_roots_, xs);
             {
-                auto&& snk_held_4 = snakehead::list<snakehead::Int>{0, 1, 2};
-                snakehead::shadow::root<17>(snk_roots_, snk_held_4);
-                for (snakehead::Int k : snk_held_4) {
+                auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, 2};
+                snakehead::shadow::root<17>(snk_roots_, snk_held_1);
+                for (snakehead::Int k : snk_held_1) {
                     snakehead::shadow::root<18>(snk_roots_, k);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(92);

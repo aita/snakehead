@@ -293,6 +293,12 @@ let runtime_name (x : expr) = match x.e with
   | Call (Builtin { bk = Runtime; info = { bcall = CFunc n; _ } }, _, _) when any () -> n
   | _ -> ""
 
+(* The array or pointer and the index of the struct that [b] reads, b[i]: a member of it is read and
+   written where it is (p[i].name), with no cdata of the struct made *)
+let struct_item (b : expr) = match (runtime_name b, b.e, data_of b.ty) with
+  | n, Call (_, [ c; i ], _), Some (Data (_, { d = Cdef.Rec _; _ })) when String.starts_with ~prefix:"snakehead::ffi::item_cdata" n -> Some (c, i)
+  | _ -> None
+
 (* The value at a place, as cffi reads it *)
 let load loc (p : place) : expr =
   let m, t = place_type p in
@@ -304,7 +310,8 @@ let load loc (p : place) : expr =
   match p with
   | Item (_, _, b, i) -> rt ~fails:true ~allocates ("item" ^ suffix) targs (ty_of m t) loc [ b; i ] (seq 2)
   | Member (m, r, k, b) ->
-    let x = rt ~fails:true ~allocates ("field" ^ suffix) (targs @ layout_args r k) (ty_of m t) loc [ b ] [ 0 ] in
+    let fn, args = match struct_item b with Some (c, i) -> ("field_of_item", [ c; i ]) | None -> ("field", [ b ]) in
+    let x = rt ~fails:true ~allocates (fn ^ suffix) (targs @ layout_args r k) (ty_of m t) loc args (seq (List.length args)) in
     let n = runtime_name x in
     if not (List.mem_assoc n !members_read) then members_read := (n, (m, r, k)) :: !members_read;
     x
@@ -317,6 +324,10 @@ let place_of (read : expr) : place option =
     | Some (Data (m, { d = Cdef.Ptr t | Cdef.Arr (t, _); _ })) -> Some (Item (m, t, b, i))
     | _ -> None)
   | n, Call (_, [ b ], _) -> Option.map (fun (m, r, k) -> Member (m, r, k, b)) (List.assoc_opt n !members_read)
+  | n, Call (_, [ c; i ], _) when String.starts_with ~prefix:"snakehead::ffi::field_of_item" n -> (
+    match (List.assoc_opt n !members_read, data_of c.ty) with
+    | Some (m, r, k), Some (Data (m', { d = Cdef.Ptr t | Cdef.Arr (t, _); _ })) -> Some (Member (m, r, k, load read.loc (Item (m', t, c, i))))
+    | _ -> None)
   | _ -> None
 
 (* The struct whose members a cdata of type [t] has: the struct itself, or a pointer to it *)
@@ -368,6 +379,7 @@ let array_fill (m : Ffi.cmod) (t : Cdef.ctype) ~whole (x : expr) =
   match (x.ty, t.d) with
   | TBytes, _ when is_byte t -> ("bytes", [], x)
   | TBytes, _ -> error x.loc "initializer for ctype '%s' must be a list, not bytes" whole
+  | TList (TFixed f), Cdef.Scalar (_, cpp, ((Cdef.KInt | Cdef.KFloat) as k)) when fixed_is_float f = (k = Cdef.KFloat) -> ("fixed", [ cpp ], x)
   | TList e, Cdef.Scalar (_, cpp, k) ->
     let want = match k with Cdef.KInt -> TInt | Cdef.KFloat -> TFloat | Cdef.KBool -> TBool | Cdef.KChar -> TBytes in
     if not (equal_ty e want) then error x.loc "initializer for ctype '%s' must be a list of %s, not %s" whole (ty_name want) (ty_name x.ty);
@@ -425,7 +437,9 @@ let rec initialize (chk : chk) (w : writes) loc (p : place) (value : A.expr) =
         | Item (_, _, b, i) -> rt ~allocates:nothing ~fails:true ~writes:true ("set_item" ^ name) targs b.ty loc [ b; i; x ] (seq 3)
         | Member (_, r, k, b) ->
           let targs = targs @ (if name = "" then [ type_arg t ] else []) in
-          rt ~allocates:nothing ~fails:true ~writes:true ("set_field" ^ name) (targs @ layout_args r k) b.ty loc [ b; x ] (seq 2)) in
+          match struct_item b with
+          | Some (c, i) -> rt ~allocates:nothing ~fails:true ~writes:true ("set_field_of_item" ^ name) (targs @ layout_args r k) c.ty loc [ c; i; x ] (seq 3)
+          | None -> rt ~allocates:nothing ~fails:true ~writes:true ("set_field" ^ name) (targs @ layout_args r k) b.ty loc [ b; x ] (seq 2)) in
   let whole_cdata name targs (x : expr) =
     let x = value_first x in
     let c = load loc p in
@@ -499,7 +513,10 @@ let hold_place out (p : place) : place =
   let h (x : expr) = match x.e with Local _ | Self | Int _ | Const _ -> x | _ -> hold out x.loc x in
   match p with
   | Item (m, t, b, i) -> let b = h b in Item (m, t, b, h i)
-  | Member (m, r, k, b) -> Member (m, r, k, h b)
+  | Member (m, r, k, b) ->
+    Member (m, r, k, match struct_item b, b.e with
+        | Some (c, i), Call (f, _, order) -> let c = h c in { b with e = Call (f, [ c; h i ], order) }
+        | _ -> h b)
 
 (* [read] = value, [read] being p[i] or p.name checked as a value: the value first, as CPython
    evaluates it, then the place *)
@@ -543,7 +560,6 @@ let is_null (x : expr) = match x.e with
 
 let later_names = [
   ("typeof", "a C type is written as a string where it is used");
-  ("from_buffer", "copy with ffi.buffer(p, n)[:] = b, or pass a bytes to a `char *` parameter");
   ("new_handle", "it comes later"); ("from_handle", "it comes later");
   ("callback", "the ABI mode's callbacks are not supported");
   ("dlopen", "ABI mode is not supported: name the library in the build file's set_source");
@@ -553,13 +569,13 @@ let later_names = [
 let unknown loc ffi attr =
   match List.assoc_opt attr later_names with
   | Some why -> error loc "%s.%s is not supported yet: %s" ffi attr why
-  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove, gc)" ffi attr
+  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove, gc, from_buffer, release)" ffi attr
 
 (* ffi.name as a value *)
 let ffi_attribute (m : Ffi.cmod) loc ffi attr =
   match attr with
   | "NULL" -> null m loc
-  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" | "gc" -> error loc "%s.%s can only be called here" ffi attr
+  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" | "gc" | "from_buffer" | "release" -> error loc "%s.%s can only be called here" ffi attr
   | _ -> unknown loc ffi attr
 
 (* The C type a call names in its first argument *)
@@ -735,6 +751,32 @@ let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) (m : Ffi.cmod
        | x :: xs -> List.fold_left (fun a b -> mk (Arith (A.Add, a, b)) TInt loc) x xs
        | [] -> assert false)
     | _ -> error loc "%s takes a struct's C type and a member's name" what)
+  | "from_buffer" -> (
+    (* (cffi's order: the C type first, or the buffer alone, a char[]) *)
+    let c, b, writable = match args, kws with
+      | [ b ], [] -> (None, b, None)
+      | [ c; b ], [] -> (Some c, b, None)
+      | [ c; b ], [ { A.arg = Some "require_writable"; value; _ } ] -> (Some c, b, Some value)
+      | _ -> error loc "%s takes a C type and a bytearray" what in
+    (match writable with
+     | None | Some { desc = A.Constant (A.Bool _); _ } -> ()
+     | Some v -> error v.loc "%s: require_writable is True or False here" what);
+    let t = match c with Some c -> c_type m what c | None -> Cdef.parse_type m.env ~at:loc "char[]" in
+    let x = chk b in
+    (match x.ty with
+     | TByteArray | TArray _ -> ()
+     | _ -> error b.loc "%s takes a bytearray or an array here, whose bytes it uses in place, not %s" what (describe x.ty));
+    match t.d with
+    | Cdef.Arr (i, _) when opaque i -> error loc "array item of unknown size: '%s'" (Cdef.show i)
+    | Cdef.Ptr _ | Cdef.Arr _ -> rt ~fails:true ~allocates "from_buffer" [ type_arg t ] (ty_of m t) loc [ x ] [ 0 ]
+    | _ -> error loc "expected a pointer or array ctype, got '%s'" (Cdef.show t))
+  | "release" -> (
+    match args, kws with
+    | [ a ], [] ->
+      let x = chk a in
+      (match data_of x.ty with Some (Data _) -> () | _ -> error a.loc "%s takes a cdata, not %s" what (describe x.ty));
+      rt ~allocates:nothing ~fails:true ~writes:true "release" [] TNone loc [ x ] [ 0 ]
+    | _ -> error loc "%s takes one cdata" what)
   | "memmove" -> (
     match bind [ "dest"; "src"; "n" ] with
     | [ Some d; Some s; Some n ] ->
@@ -742,9 +784,9 @@ let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) (m : Ffi.cmod
         let x = chk a in
         (match (x.ty, data_of x.ty) with
          | _, Some (Data (_, { d = Cdef.Ptr _ | Cdef.Arr _; _ }) | Buffer) -> ()
-         | TByteArray, _ -> ()
+         | (TByteArray | TArray _), _ -> ()
          | TBytes, _ when not to_ -> ()
-         | _ -> error a.loc "%s takes a pointer or array cdata, an ffi.buffer or a bytearray%s, not %s" what (if to_ then "" else " (or a bytes to read)") (describe x.ty));
+         | _ -> error a.loc "%s takes a pointer or array cdata, an ffi.buffer, a bytearray or an array%s, not %s" what (if to_ then "" else " (or a bytes to read)") (describe x.ty));
         x in
       let d = side ~to_:true d in
       let s = side ~to_:false s in

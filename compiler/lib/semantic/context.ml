@@ -9,6 +9,7 @@ open Hir
 
 type modref =
   | MRandom | MSys
+  | MArray  (** array: array.array (Array_check) *)
   | MCffi of string * bool
       (** what a module that cffi generates gives (snakehead.ffi, Ffi): its lib (true), whose
           attributes are the C functions, or its ffi (false); by the module's name *)

@@ -66,9 +66,7 @@ let set_source_later = [
   ("define_macros", "define_macros comes later: write #define in the source string");
   ("undef_macros", "undef_macros comes later");
   ("extra_compile_args", "extra_compile_args comes later");
-  ("extra_link_args", "extra_link_args comes later");
   ("extra_objects", "extra_objects comes later: name the library in snakehead.build's ffi_library");
-  ("runtime_library_dirs", "the library goes next to the executable (snakehead.build's ffi_library), so runtime_library_dirs is not read");
   ("source_extension", "the source is compiled as C");
   ("py_limited_api", "py_limited_api is CPython's");
 ]
@@ -149,10 +147,20 @@ let read_build_file path : cmod =
             | Some "library_dirs" ->
               (* CPython's linker reads them; the compiler finds each library by its key *)
               ignore (lit_strs "library_dirs=" k.value)
+            | Some "runtime_library_dirs" ->
+              (* where CPython's extension looks its libraries up when it runs: the program has
+                 them next to its executable, or by the names of ffi_library *)
+              ignore (lit_strs "runtime_library_dirs=" k.value)
+            | Some "extra_link_args" ->
+              (* the same, as the linker's option; another option would change what is linked *)
+              List.iter (fun (a, loc) ->
+                  if not (String.starts_with ~prefix:"-Wl,-rpath" a) then
+                    error loc "extra_link_args: only -Wl,-rpath,DIR (where CPython looks the library up; not read here) is supported, not %S" a)
+                (lit_strs "extra_link_args=" k.value)
             | Some n -> (
               match List.assoc_opt n set_source_later with
               | Some why -> error k.kloc "set_source's %s= is not supported: %s" n why
-              | None -> error k.kloc "set_source(...) has no %s= that this step reads (libraries, include_dirs, library_dirs)" n)
+              | None -> error k.kloc "set_source(...) has no %s= that this step reads (libraries, include_dirs, library_dirs, runtime_library_dirs, extra_link_args)" n)
             | None -> error k.kloc "** is not allowed in a build file") kws;
         source := Some (mname, csource, !keys, !include_dirs, loc)
       | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ }, meth); _ }, _, _); loc } when is_builder b ->
@@ -207,6 +215,8 @@ let defined : defined list ref = ref []
 (* The same of a program read from its HIR's JSON (Hirjson), which has no cdefs: whether C may
    call the program, and its functions that C calls (module, name). Lifetime: one program. *)
 let read_called_by_c : (string * string) list option ref = ref None
+(* and whether that program has such modules (in_use) *)
+let read_in_use = ref false
 let called_by_c in_module pyname =
   match !read_called_by_c with
   | Some fs -> List.mem (in_module, pyname) fs
@@ -216,7 +226,7 @@ let called_by_c in_module pyname =
 let resets : (unit -> unit) list ref = ref []
 let on_reset (l : 'a list ref) = resets := (fun () -> l := []) :: !resets; l
 
-let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; read_called_by_c := None; List.iter (fun f -> f ()) !resets
+let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; read_called_by_c := None; read_in_use := false; List.iter (fun f -> f ()) !resets
 
 (* The standard library's own build file for the generated module of a name (Stdmods.build_file):
    read when a module imports it, not named in snakehead.build. *)
@@ -230,6 +240,9 @@ let is_module n =
   || (match !std_build_file n with
       | Some path -> Hashtbl.replace modules n (read_build_file path); true
       | None -> false)
+(* Whether the program has such a module: ffi.from_buffer may lend a bytearray, whose resizing
+   raises BufferError meanwhile (stdlib/'s own module lends none) *)
+let in_use () = !read_in_use || Hashtbl.fold (fun n _ own -> own || !std_build_file n = None) modules false
 let find n = Hashtbl.find modules n
 let imports_of cname = Option.value (Hashtbl.find_opt imports cname) ~default:[]
 

@@ -250,9 +250,9 @@ void snk_h_top()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_4 = ::snk::exception_in_args_text::errors;
-        snakehead::shadow::root<8>(snk_roots_, snk_held_4);
-        for (snakehead::Exception* x_item_1 : snk_held_4) {
+        auto&& snk_held_1 = ::snk::exception_in_args_text::errors;
+        snakehead::shadow::root<8>(snk_roots_, snk_held_1);
+        for (snakehead::Exception* x_item_1 : snk_held_1) {
             snakehead::shadow::root<9>(snk_roots_, x_item_1);
             snakehead::shadow::safe_point();
             ::snk::exception_in_args_text::x = x_item_1;
