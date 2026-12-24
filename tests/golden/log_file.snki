@@ -1,12 +1,13 @@
 snakehead-interface 1
 module log_file (log_file.py)
-imports io os tempfile _snakehead_log os.path
+imports snakehead_sys io os tempfile _snakehead_log os.path
 def shown(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate; escapes path
 def kinds(d: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, KeyError, ZeroDivisionError; may allocate; escapes d
 def sizes(d: str) -> None: may raise ValueError, OSError, IndexError, KeyError, RuntimeError, KeyboardInterrupt, Exception, UnicodeEncodeError, LookupError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, io.UnsupportedOperation, RecursionError, ZeroDivisionError; may allocate; escapes d
 def moved(d: str) -> None: may raise ValueError, OSError, IndexError, KeyError, RuntimeError, KeyboardInterrupt, Exception, UnicodeEncodeError, LookupError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, io.UnsupportedOperation, RecursionError, ZeroDivisionError; may allocate; escapes d
+def relative(d: str) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, KeyError, KeyboardInterrupt, BaseException, io.UnsupportedOperation, RecursionError, ZeroDivisionError; may allocate; escapes d
 def fails(d: str) -> None: may raise IndexError, KeyError, KeyboardInterrupt, OSError, Exception, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, io.UnsupportedOperation, ZeroDivisionError; may allocate; escapes d
 def main() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, KeyError, ZeroDivisionError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, RecursionError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, io.UnsupportedOperation, ZeroDivisionError; may allocate
-cpp-interface cc860cfd0dc023b964e1da9363ac4dd7
+cpp-interface 8809646c3c3195ef37a89ab3f89b8522
