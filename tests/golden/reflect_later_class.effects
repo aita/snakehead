@@ -1,0 +1,5 @@
+A.__init__: noraise; noalloc
+B.__init__: noraise; noalloc
+main: may raise TypeError, OverflowError; may allocate: line 17 allocates a A object (it escapes: passed to B(), which keeps it at line 18)
+$init: may raise TypeError, OverflowError; may allocate: line 25 calls main, which allocates a A object (it escapes: passed to B(), which keeps it at line 18) (line 17)
+$start: may raise TypeError, OverflowError; may allocate: line 25 calls $init, which calls main, which allocates a A object (it escapes: passed to B(), which keeps it at line 18) (line 17)

@@ -6139,10 +6139,12 @@ and builtin_vars fs loc args kws =
     error loc "vars() is supported only as what a for loop iterates at once (for k, v in vars(obj).items()): CPython's result is the object's live __dict__";
   if kws <> [] then error loc "vars() takes no keyword arguments";
   let a = match args with [ a ] -> a | _ -> error loc "vars() takes one object (vars() of the locals is not supported)" in
-  let x = reflect_object fs "vars()" a in
+  let x = if dynamic_now () then check_expr fs a else reflect_object fs "vars()" a in
   (match x.ty with
    | TClass c when c.dslots -> error a.loc "vars() of a %s, a dataclass with slots=True: CPython raises TypeError (it has no __dict__)" c.cname
    | _ -> ());
+  (* (dynamic code: with the attributes set after __init__, or by setattr()) *)
+  if dynamic_now () then dyn "builtin:vars" TAny loc [ to_any a.loc x ] else
   reflect_call "vars" (TDict (TStr, TAny)) loc [ x ]
 
 (* A loop over vars(o) iterates a dict made when it starts, where CPython's is live: its body
