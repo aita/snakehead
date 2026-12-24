@@ -5,7 +5,7 @@
        parts [--no-bigint] QUESTIONS OUTPUT      a line each: `fold OP A B`, `big OP A B`, `range OP LO HI LO HI N`,
                                                  `template TEXT`, `percent TEXT`, `spec TEXT` (TEXT in hex)
        parts [--no-bigint] --hir LIST            lines of `JSON OUTPUT`: a program's constant expressions, and
-                                                 what keeps each function from being a job *)
+                                                 what keeps each function from being a job, and the operations on its types *)
 
 open Hir
 module A = Syntax.Ast
@@ -115,6 +115,91 @@ let jobs (p : program) =
   checked "program" (fun () -> Semantic.Jobs_check.program p)
   ^ String.concat "" (List.map (fun (f : func) -> checked f.name (fun () -> Semantic.Jobs_check.check_job f.floc_ f)) (program_funcs p))
 
+(* -- operations on types (Types), on the types of a program -- *)
+
+(* a type with each class's module, and its Self told from it *)
+let rec spelled (t : ty) =
+  let many ts = String.concat "," (List.map spelled ts) in
+  match t with
+  | TClass c ->
+    let g = generic_of c in
+    g.cmod ^ "." ^ g.cname ^ (if c.cself then "#self" else if c.origin <> None then "[" ^ many c.targs ^ "]" else "")
+  | TEnum e -> e.emod ^ "." ^ e.ename
+  | TList t -> "list[" ^ spelled t ^ "]" | TSet t -> "set[" ^ spelled t ^ "]" | TFrozenSet t -> "frozenset[" ^ spelled t ^ "]"
+  | TOptional t -> "opt[" ^ spelled t ^ "]" | TIter t -> "iter[" ^ spelled t ^ "]" | TTupleOf t -> "tupleof[" ^ spelled t ^ "]"
+  | TCoro t -> "coro[" ^ spelled t ^ "]" | TJob t -> "job[" ^ spelled t ^ "]" | TType t -> "type[" ^ spelled t ^ "]"
+  | TTuple ts -> "tuple[" ^ many ts ^ "]" | TUnion ts -> "union[" ^ many ts ^ "]" | TDict (k, v) -> "dict[" ^ many [ k; v ] ^ "]"
+  | TDictView (w, k, v) -> dview_name w ^ "[" ^ many [ k; v ] ^ "]" | TGen (y, s, r) -> "gen[" ^ many [ y; s; r ] ^ "]"
+  | TFunc (ps, r) -> "func[" ^ many ps ^ ";" ^ spelled r ^ "]" | TVar n -> "$" ^ n
+  | TLiteral (b, _) -> spelled b ^ ty_name t
+  | t -> ty_name t
+
+(* the types of the program's fields, functions and expressions, each once, by their spelling *)
+let program_types (p : program) =
+  let found = Hashtbl.create 64 in
+  let add t = let s = spelled t in if not (Hashtbl.mem found s) then Hashtbl.replace found s t in
+  let rec expr (e : expr) = add e.ty; List.iter expr (children e) in
+  let rec block b = List.iter (fun (s : stmt) -> List.iter expr (stmt_exprs s); List.iter block (sub_blocks s)) b in
+  let signature (s : signature) = List.iter (fun (q : param) -> add q.pty) s.params; add s.ret in
+  List.iter (fun (f : func) -> signature f.fsig; block f.body) (program_funcs p);
+  List.iter (fun (c : cls) -> add (TClass c); List.iter (fun (f : field) -> add f.fty) c.fields) (program_classes p);
+  List.iter (fun (m : meth) -> signature m.msig; block m.mbody) (program_meths p);
+  List.sort (fun (a, _) (b, _) -> compare a b) (Hashtbl.fold (fun s t acc -> (s, t) :: acc) found [])
+
+let type_answers (p : program) =
+  let all = program_types p in
+  let out = Buffer.create 4096 in
+  let line fmt = Printf.ksprintf (fun s -> Buffer.add_string out s; Buffer.add_char out '\n') fmt in
+  let at n = { A.no_loc with line = n } in
+  let attempt f = match f () with s -> s | exception Syntax.Diag.Error (l, msg) -> Printf.sprintf "error %d %s" l.line msg in
+  let flags bs = String.concat "" (List.map (fun b -> if b then "1" else "0") bs) in
+  (* the type parameters have bounds of each sort in turn *)
+  let rec vars acc = function TVar n -> n :: acc | TClass c -> List.fold_left vars acc c.targs | _ -> acc in
+  let names = List.sort_uniq compare (List.fold_left (fun acc (_, t) -> vars acc t) [] all) in
+  let a_class = List.find_map (fun (_, t) -> match t with TClass c when c.origin = None -> Some t | _ -> None) all in
+  Semantic.Context.fctx.type_bounds <- List.concat (List.mapi (fun i n -> match (i mod 5, a_class) with
+      | 1, _ -> [ (n, Semantic.Context.TBound TInt) ]
+      | 2, _ -> [ (n, TConstraints [ TInt; TStr ]) ]
+      | 3, _ -> [ (n, TOrdered) ]
+      | 4, Some c -> [ (n, TBound c) ]
+      | _ -> []) names);
+  (* the fields are read already; the instances of the program are the ones there are *)
+  Semantic.Context.ensure_fields_hook := ignore;
+  let classes = List.filter_map (fun (_, t) -> match t with TClass c -> Some c | _ -> None) all in
+  Semantic.Context.pctx.instances <- List.filter is_instance_cls classes;
+  Semantic.Context.fctx.cls <- List.find_opt (fun (c : cls) -> c.tparams <> []) classes;   (* its body is being read *)
+  List.iteri (fun i (s, t) ->
+      line "%s: %s" s (flags T.[ is_reference t; compared_by_eq t; own_eq t; hashable t; ordered t; mentions_any t; mentions_self t; has_type_var t; any_reads_as t; dyn_boxed t;
+                                 dyn_tuple_item t; dyn_reads_as t; dyn_union_member t; immutable t; deep_copied t ]);
+      line "  any %s" (Option.value (T.unboxable t) ~default:"");
+      line "  is %s" (match T.class_of_value t with Some c -> spelled (TClass c) | None -> "-");
+      line "  key %s" (attempt (fun () -> T.require_hashable (match i mod 3 with 0 -> `Either | 1 -> `Key | _ -> `Elt) (at 1) t; "fine"));
+      line "  mapped %s" (spelled (T.map_ty (fun u -> TOptional u) t));
+      line "  none %s" (attempt (fun () -> spelled (T.union_ty (at 9) [ (at 1, t); (at 2, TNone) ])));
+      match t with
+      | TClass c ->
+        let g = generic_of c in
+        let name = function None -> "-" | Some (c : cls) -> spelled (TClass c) in
+        line "  class %s eq %s root %s identity %s self %s" (flags T.[ has_gen_eq c; gen_eq c; dc_eq_dispatches c; hashed_by_fields c; hash_or_eq_below c ])
+          (name (T.generated_by (fun g -> g.deq) "__eq__" c)) (name (Some (T.eq_root c))) (name (T.identity_root c)) (spelled (T.member_ty c (TClass (T.self_class c))));
+        List.iter (fun (f : field) -> line "  .%s %s" f.fname (spelled (T.member_ty c f.fty))) g.fields
+      | TUnion ts -> line "  union %s" (flags T.[ union_eq_ok ts; plain_union ts ])
+      | _ -> ()) all;
+  (* pairs of some of them, spread over the list *)
+  let n = List.length all in
+  let step = max 1 ((n + 44) / 45) in
+  let some = List.filteri (fun i _ -> i mod step = 0) all in
+  let protocols = List.filter is_protocol classes in
+  List.iter (fun (s, t) ->
+      List.iter (fun (r, u) ->
+          let log = Buffer.create 16 in
+          T.unify ~unknown:(fun _ -> true) ~bind:(fun n t -> Printf.bprintf log " %s=%s" n (spelled t)) ~leaf:(fun a b -> Printf.bprintf log " %s/%s" (spelled a) (spelled b)) t u;
+          line "%s <- %s: %s%s" s r (flags T.[ assignable ~target:t u; member_of_union ~target:t u; satisfies u (TBound t); satisfies u (TConstraints [ t; TInt ]); satisfies u TOrdered ])
+            (Buffer.contents log);
+          line "  | %s" (attempt (fun () -> spelled (T.union_ty (at 9) [ (at 1, t); (at 2, u) ])))) some) some;
+  List.iter (fun p -> List.iter (fun c -> line "%s as %s: %s" (spelled (TClass c)) (spelled (TClass p)) (Option.value (T.conform_error c p) ~default:"conforms")) classes) protocols;
+  Buffer.contents out
+
 let read path = In_channel.with_open_bin path In_channel.input_all
 let write path s = Out_channel.with_open_bin path (fun oc -> output_string oc s)
 let lines s = List.filter (fun l -> l <> "") (String.split_on_char '\n' s)
@@ -128,7 +213,7 @@ let () =
         | [ json; out ] ->
           let _, p = Hirjson.Read.of_string (read json) in
           Syntax.Int_mode.bigint := bigint;
-          write out (constants p ^ jobs p)
+          write out (constants p ^ jobs p ^ type_answers p)
         | _ -> failwith job) (lines (read list))
   | [ questions; out ] ->
     Syntax.Int_mode.bigint := bigint;

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Runs the port of the checker's parts that depend on nothing else of it (folding.py, ranges.py,
-format_parse.py, jobs_check.py), in the form of
+format_parse.py, jobs_check.py, type_ops.py), in the form of
 compiler/tests/checker_parts/parts.ml, to compare with the OCaml's (tests/checker_parts_test.py).
 
     print_checker_parts.py [--no-bigint] QUESTIONS OUTPUT
@@ -11,14 +11,55 @@ from __future__ import annotations
 import sys
 
 import jobs_check
+import type_ops
 from folding import Folded, Folding, Ints
 from format_parse import Argument, Conversion, End, FormatError, Lookup, Percent, Template, Text, spec_error
-from hir import Arith, ConstRef, Expr, Func, IntLit, Neg, Program, Stmt, TInt, children, stmt_exprs, sub_blocks
+from hir import (
+    Arith,
+    Cls,
+    ConstRef,
+    Expr,
+    Func,
+    IntLit,
+    Neg,
+    Program,
+    Stmt,
+    TClass,
+    TCoro,
+    TDict,
+    TDictView,
+    TEnum,
+    TFrozenSet,
+    TFunc,
+    TGen,
+    TInt,
+    TIter,
+    TJob,
+    TList,
+    TLiteral,
+    TNone,
+    TOptional,
+    TSet,
+    TStr,
+    TTuple,
+    TTupleOf,
+    TType,
+    TUnion,
+    TVar,
+    Ty,
+    children,
+    generic_of,
+    stmt_exprs,
+    sub_blocks,
+)
 from hir_json import read_document
 from hostio import read_text, write_text
 from jobs_check import JobError, check_job
 from json_value import parse
+from pyast import Loc, SourceError
 from ranges import NEG_INF, POS_INF, Bound, Range, Ranges, fin, show_bound
+from type_names import ty_name
+from type_ops import OneOf, Ordered, Types, Unifier, Upper, is_plain
 
 
 def number(n: int | None) -> str:
@@ -221,6 +262,230 @@ def jobs(p: Program) -> str:
     return out
 
 
+class TypeAnswers:
+    """The operations on types (type_ops.py), on the types of a program."""
+
+    def __init__(self, p: Program) -> None:
+        self.p = p
+        self.types = Types(p)
+        self.found: dict[str, Ty] = {}
+        self.out: list[str] = []
+        self.log = ""
+
+    def spelled_all(self, ts: list[Ty]) -> str:
+        return ",".join([self.spelled(t) for t in ts])
+
+    def spelled(self, t: Ty) -> str:
+        """A type with each class's module, and its Self told from it."""
+        match t:
+            case TClass(i):
+                c = self.p.classes[i]
+                g = generic_of(c)
+                end = "#self" if c.is_self else "" if c.origin is None else f"[{self.spelled_all(c.targs)}]"
+                return f"{g.module}.{g.name}{end}"
+            case TEnum(i):
+                return f"{self.p.enums[i].module}.{self.p.enums[i].name}"
+            case TList(u):
+                return f"list[{self.spelled(u)}]"
+            case TSet(u):
+                return f"set[{self.spelled(u)}]"
+            case TFrozenSet(u):
+                return f"frozenset[{self.spelled(u)}]"
+            case TOptional(u):
+                return f"opt[{self.spelled(u)}]"
+            case TIter(u):
+                return f"iter[{self.spelled(u)}]"
+            case TTupleOf(u):
+                return f"tupleof[{self.spelled(u)}]"
+            case TCoro(u):
+                return f"coro[{self.spelled(u)}]"
+            case TJob(u):
+                return f"job[{self.spelled(u)}]"
+            case TType(u):
+                return f"type[{self.spelled(u)}]"
+            case TTuple(ts):
+                return f"tuple[{self.spelled_all(list(ts))}]"
+            case TUnion(ts):
+                return f"union[{self.spelled_all(list(ts))}]"
+            case TDict(k, v):
+                return f"dict[{self.spelled(k)},{self.spelled(v)}]"
+            case TDictView(w, k, v):
+                return f"dict_{w}[{self.spelled(k)},{self.spelled(v)}]"
+            case TGen(y, s, r):
+                return f"gen[{self.spelled(y)},{self.spelled(s)},{self.spelled(r)}]"
+            case TFunc(params, r):
+                return f"func[{self.spelled_all(list(params))};{self.spelled(r)}]"
+            case TVar(n):
+                return "$" + n
+            case TLiteral(b, _):
+                return self.spelled(b) + ty_name(self.p, t)
+            case _:
+                return ty_name(self.p, t)
+
+    # -- the types of the program's fields, functions and expressions --
+
+    def add(self, t: Ty) -> None:
+        s = self.spelled(t)
+        if s not in self.found:
+            self.found[s] = t
+
+    def expr(self, x: Expr) -> None:
+        self.add(x.ty)
+        for y in children(x):
+            self.expr(y)
+
+    def block(self, ss: list[Stmt]) -> None:
+        for s in ss:
+            for x in stmt_exprs(s):
+                self.expr(x)
+            for b in sub_blocks(s):
+                self.block(b)
+
+    def collect(self) -> None:
+        for m in self.p.modules:
+            for f in m.funcs + m.closures + m.method_closures:
+                for q in f.params:
+                    self.add(q.ty)
+                self.add(f.result)
+                self.block(f.body)
+            for c in m.classes:
+                self.add(TClass(c.index))
+                for fd in c.fields:
+                    self.add(fd.ty)
+                for me in c.methods:
+                    for q in me.params:
+                        self.add(q.ty)
+                    self.add(me.result)
+                    self.block(me.body)
+
+    def vars(self, t: Ty, out: dict[str, bool]) -> None:
+        match t:
+            case TVar(n):
+                out[n] = True
+            case TClass(i):
+                for u in self.p.classes[i].targs:
+                    self.vars(u, out)
+            case _:
+                pass
+
+    def bounds(self, all_types: list[Ty]) -> None:
+        """The type parameters have bounds of each sort in turn."""
+        names: dict[str, bool] = {}
+        a_class: Ty | None = None
+        for t in all_types:
+            self.vars(t, names)
+            match t:
+                case TClass(i) if a_class is None and self.p.classes[i].origin is None:
+                    a_class = t
+                case _:
+                    pass
+        for k, n in enumerate(sorted(names)):
+            if k % 5 == 1:
+                self.types.bounds[n] = Upper(TInt())
+            elif k % 5 == 2:
+                self.types.bounds[n] = OneOf((TInt(), TStr()))
+            elif k % 5 == 3:
+                self.types.bounds[n] = Ordered()
+            elif k % 5 == 4 and a_class is not None:
+                self.types.bounds[n] = Upper(a_class)
+
+    # -- the answers --
+
+    def flags(self, bs: list[bool]) -> str:
+        return "".join(["1" if b else "0" for b in bs])
+
+    def named(self, c: Cls | None) -> str:
+        return "-" if c is None else self.spelled(TClass(c.index))
+
+    def union(self, a: Ty, b: Ty) -> str:
+        try:
+            return self.spelled(self.types.union(Loc(9, 0, 0, 0), [(Loc(1, 0, 0, 0), a), (Loc(2, 0, 0, 0), b)]))
+        except SourceError as e:
+            return f"error {e.loc.line} {e.text}"
+
+    def key(self, what: str, t: Ty) -> str:
+        try:
+            self.types.require_hashable(what, Loc(1, 0, 0, 0), t)
+            return "fine"
+        except SourceError as e:
+            return f"error {e.loc.line} {e.text}"
+
+    def one(self, k: int, s: str, t: Ty) -> None:
+        q = self.types
+        first = [q.is_reference(t), q.compared_by_eq(t), q.own_eq(t), q.hashable(t), q.ordered(t), q.mentions_any(t)]
+        second = [q.mentions_self(t), q.has_type_var(t), q.any_reads_as(t), q.dyn_boxed(t), q.dyn_tuple_item(t)]
+        third = [q.dyn_reads_as(t), q.dyn_union_member(t), q.immutable(t), q.deep_copied(t)]
+        self.out.append(f"{s}: {self.flags(first + second + third)}")
+        self.out.append(f"  any {q.unboxable(t)}")
+        self.out.append(f"  is {self.named(q.class_of(t))}")
+        self.out.append(f"  key {self.key(['', 'key', 'element'][k % 3], t)}")
+        self.out.append(f"  mapped {self.spelled(q.map_type(lambda u: TOptional(u), t))}")
+        self.out.append(f"  none {self.union(t, TNone())}")
+        match t:
+            case TClass(i):
+                self.of_class(self.p.classes[i])
+            case TUnion(ts):
+                self.out.append(f"  union {self.flags([q.union_eq_ok(ts), all(is_plain(self.p, u) for u in ts)])}")
+            case _:
+                pass
+
+    def of_class(self, c: Cls) -> None:
+        q = self.types
+        eq = type_ops.generated_eq(c)
+        asked = [eq is not None, type_ops.generates_eq(c), type_ops.eq_dispatches(c), type_ops.hashed_by_fields(c)]
+        roots = f"root {self.named(type_ops.eq_root(c))} identity {self.named(type_ops.identity_root(c))}"
+        own = self.spelled(q.member_type(c, TClass(q.self_class(c).index)))
+        flags = self.flags(asked + [type_ops.hash_or_eq_below(c)])
+        self.out.append(f"  class {flags} eq {self.named(eq)} {roots} self {own}")
+        for f in generic_of(c).fields:
+            self.out.append(f"  .{f.name} {self.spelled(q.member_type(c, f.ty))}")
+
+    def bound(self, name: str, t: Ty) -> None:
+        self.log += f" {name}={self.spelled(t)}"
+
+    def leaf(self, a: Ty, b: Ty) -> None:
+        self.log += f" {self.spelled(a)}/{self.spelled(b)}"
+
+    def two(self, s: str, t: Ty, r: str, u: Ty) -> None:
+        q = self.types
+        self.log = ""
+        Unifier(q, lambda name: True, self.bound, self.leaf).unify(t, u)
+        asked = [q.assignable(t, u), q.member_of_union(t, u), q.satisfies(u, Upper(t)), q.satisfies(u, OneOf((t, TInt())))]
+        self.out.append(f"{s} <- {r}: {self.flags(asked + [q.satisfies(u, Ordered())])}{self.log}")
+        self.out.append(f"  | {self.union(t, u)}")
+
+    def text(self) -> str:
+        self.collect()
+        spellings = sorted(self.found)
+        all_types = [self.found[s] for s in spellings]
+        self.bounds(all_types)
+        classes: list[Cls] = []
+        for t in all_types:
+            match t:
+                case TClass(i):
+                    classes.append(self.p.classes[i])
+                case _:
+                    pass
+        self.types.instances = [c for c in classes if type_ops.is_instance(c)]
+        for c in classes:
+            if len(c.tparams) > 0 and self.types.inside is None:
+                self.types.inside = c  # its body is being read
+        for k, t in enumerate(all_types):
+            self.one(k, spellings[k], t)
+        # pairs of some of them, spread over the list
+        step = max(1, (len(all_types) + 44) // 45)
+        some = [i for i in range(len(all_types)) if i % step == 0]
+        for i in some:
+            for j in some:
+                self.two(spellings[i], all_types[i], spellings[j], all_types[j])
+        for proto in classes:
+            if type_ops.is_kind(proto, "protocol"):
+                for c in classes:
+                    why = self.types.conform_error(c, proto)
+                    self.out.append(f"{self.named(c)} as {self.named(proto)}: {'conforms' if why == '' else why}")
+        return "\n".join(self.out) + "\n" if len(self.out) > 0 else ""
+
+
 def main() -> None:
     sys.setrecursionlimit(100_000)
     args = sys.argv[1:]
@@ -236,7 +501,7 @@ def main() -> None:
         for job in read_text(args[1]).splitlines():
             path, _, out = job.partition(" ")
             p = read_document(parse(read_text(path))).program
-            write_text(out, printer.constants(p) + jobs(p))
+            write_text(out, printer.constants(p) + jobs(p) + TypeAnswers(p).text())
     else:
         write_text(args[1], "".join([printer.question(q) + "\n" for q in read_text(args[0]).splitlines()]))
 
