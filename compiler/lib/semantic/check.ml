@@ -592,7 +592,14 @@ and operand_value fs ?expected loc op (a : A.expr) (x : expr) (b : A.expr) =
     let test = if may_be_none then a_and [ a_cmp a A.IsNot (A.mk (A.Constant A.None_) a.loc) a.loc; a ] a.loc else a in
     let a, b = if op = A.Or then (a, b) else (b, a) in
     check_ifexp fs ?expected loc test a b in
-  if plain_read x then choice a
+  (* what nothing else may assign between the reads: a constant, or a local no other function and
+     no thread has *)
+  let rec settled (y : expr) = match y.e with
+    | Local v -> not (module_var fs v) && not v.boxed && not (Hashtbl.mem fs.cells v.vname) && not (List.mem v.vname fs.nonlocals)
+    | Field _ -> false
+    | Widen z | UnionGet (z, _) | NotNone (z, _) | NarrowedAs (z, _, None, _) -> settled z
+    | _ -> plain_read y in
+  if settled x then choice a
   else begin
     let v, held = hold_hidden fs loc "operand" a.loc x in
     let value = choice (a_name v.vname a.loc) in

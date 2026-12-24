@@ -21,6 +21,7 @@ assignment_expr_suspend
 assignment_expr_top
 assignment_expr_uses
 attr_narrowing
+aug_narrowed_container
 aug_stores_back
 aug_target_first
 big_displays
@@ -533,6 +534,7 @@ optional_equals_none
 optional_scalar_repr
 optional_subclass
 or_and_values
+or_operand_read_once
 order
 overloads
 override_default_dropped
