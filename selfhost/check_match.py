@@ -19,6 +19,8 @@ from hir import (
     Cls,
     TAny,
     TBool,
+    TByteArray,
+    TBytes,
     TClass,
     TDict,
     TEnum,
@@ -75,7 +77,7 @@ from pyast import (
 from type_names import ty_name
 from type_ops import field_owner, find_field, has_class_value, is_kind, of_program
 
-BUILTIN_TYPES = ["int", "float", "str", "bool", "list", "dict", "tuple", "set", "frozenset"]
+BUILTIN_TYPES = ["int", "float", "str", "bool", "bytes", "bytearray", "list", "dict", "tuple", "set", "frozenset"]
 
 
 @dataclass(eq=False)
@@ -284,6 +286,8 @@ def matches_builtin(n: str, t: Ty) -> bool:
             | ("float", TFloat())
             | ("bool", TBool())
             | ("str", TStr())
+            | ("bytes", TBytes())
+            | ("bytearray", TByteArray())
             | ("list", TList())
             | ("dict", TDict())
             | ("tuple", (TTuple() | TTupleOf()))
@@ -717,7 +721,13 @@ class Matching:
             case "list":
                 return TList(TAny())
             case "dict":
-                return TDict(TStr(), TAny())
+                return TAny() if self.body.dynamic else TDict(TStr(), TAny())
+            case "bytes" if not self.body.dynamic:
+                return TBytes()
+            case "bytearray" if not self.body.dynamic:
+                return TByteArray()
+            case "tuple" if not self.body.dynamic:
+                return TTupleOf(TAny())
             case _:
                 raise SourceError(l, f"{n}() of an Any is not supported (an Any holds no {n})")
 

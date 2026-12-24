@@ -169,8 +169,8 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
     snakehead::shadow::root<3>(snk_roots_, i);
     std::int64_t n = snakehead::len(name).value();
     while (i < snakehead::small(n)) {
-        if (name.code_at(i) != U'$') {
-            parts.append(name[i]);
+        if (name.code_unchecked(i.value()) != U'$') {
+            parts.append(name.unchecked(i.value()));
             snakehead::shadow::root<3>(snk_roots_, i += 1);
             continue;
         }
@@ -178,22 +178,22 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
         snakehead::shadow::root<4>(snk_roots_, end);
         snakehead::str variable;
         snakehead::shadow::root<5>(snk_roots_, variable);
-        if (i + 1 < snakehead::small(n) && name.code_at(i + 1) == U'{') {
-            snakehead::shadow::root<4>(snk_roots_, end = name.find("}", i + 2));
+        if (i.value() + 1 < n && name.code_unchecked(i.value() + 1) == U'{') {
+            snakehead::shadow::root<4>(snk_roots_, end = name.find("}", i.value() + 2));
             if (end < 0) {
                 parts.append(name.slice(i, snakehead::len(name)));
                 snakehead::shadow::root<3>(snk_roots_, i);
                 break;
             }
-            snakehead::shadow::root<5>(snk_roots_, variable = name.slice(i + 2, end));
+            snakehead::shadow::root<5>(snk_roots_, variable = name.slice(i.value() + 2, end));
             snakehead::shadow::root<4>(snk_roots_, end);
             snakehead::shadow::root<4>(snk_roots_, end += 1);
         } else {
-            snakehead::shadow::root<4>(snk_roots_, end = i + 1);
-            while (end < snakehead::small(n) && ::snk::posixpath::_is_word(name[end])) {
+            snakehead::shadow::root<4>(snk_roots_, end = snakehead::small(i.value() + 1));
+            while (end < snakehead::small(n) && ::snk::posixpath::_is_word(name.unchecked(end.value()))) {
                 snakehead::shadow::root<4>(snk_roots_, end += 1);
             }
-            snakehead::shadow::root<5>(snk_roots_, variable = name.slice(i + 1, end));
+            snakehead::shadow::root<5>(snk_roots_, variable = name.slice(i.value() + 1, end));
             snakehead::shadow::root<4>(snk_roots_, end);
         }
         std::variant<snakehead::str, std::monostate> value = ::snk::snakehead_osbase::environ_->get(variable,
@@ -254,7 +254,6 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
             kept.append(part);
         } else if (snakehead::len(kept) != 0) {
             kept.pop();
-            SNK_CHECK(199);
         }
     }
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -367,7 +366,6 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::Int i = ::snk::posixpath::_common(start_parts, path_parts);
     snakehead::shadow::root<11>(snk_roots_, i);
-    SNK_CHECK(282);
     snakehead::list<snakehead::str> parts = snakehead::list<snakehead::str>{".."} * (snakehead::len(start_parts) - i) + path_parts.slice(i,
                                                                                                                                          snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<12>(snk_roots_, parts);
@@ -385,11 +383,11 @@ namespace snk::posixpath {
 // How many parts two paths start with in common.
 snakehead::Int _common(snakehead::list<snakehead::str> a, snakehead::list<snakehead::str> b)
 {
-    snakehead::Int i = 0;
-    while (i < snakehead::len(a) && i < snakehead::len(b) && a[i] == b[i]) {
+    std::int64_t i = 0;
+    while (snakehead::small(i) < snakehead::len(a) && snakehead::small(i) < snakehead::len(b) && a.unchecked(i) == b.unchecked(i)) {
         i += 1;
     }
-    return i;
+    return snakehead::small(i);
 }
 
 }  // namespace snk::posixpath

@@ -44,6 +44,11 @@ let in_dir path =
 (* Whether the C++ module [m] (Hir's module names) is a standard module. *)
 let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
 
+(* The standard modules that are engines, a loop over a program of their own that everything else
+   waits for: the dev profile optimises them too (Toolchain.opt_flags ~engine). C++ module names. *)
+let engines = [ "re._engine" ]
+let is_engine m = List.mem m engines && is_std_module m
+
 (* Whether the module being checked is a standard module: it may take Iterable[T] parameters. *)
 let in_std_module () = is_std_module !Hir.cur_mod
 

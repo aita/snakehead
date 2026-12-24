@@ -35,6 +35,7 @@ from hir import (
     Ty,
     ValueTag,
     Var,
+    Widen,
     find_method,
     generic_of,
     is_default_text,
@@ -137,7 +138,7 @@ def constant(g: Gen, x: Expr) -> tuple[int, Ty] | None:
     """A constant (1 + its index; 0: None) and its type, or None."""
     im = g.image
     match x.e:
-        case Test("to_union", y):
+        case Test("to_union", y) | Widen(y):
             return constant(g, y)
         case ToFloat(Expr(e=IntLit(n))) if INT_MIN <= n <= INT_MAX:
             return (1 + im.float_const(float_bits(n)), FLOAT)
@@ -392,6 +393,8 @@ def emit_class(g: Gen, c: Cls) -> None:
         raise Unsupported("a class attribute of a class whose fields may not be set in the VM", line)
     b = bytearray()
     module = g.python_names.get(c.module, "")
+    if module == "re._constants":
+        module = "re"  # re.PatternError's own __module__
     text(b, class_link(g, c).encode("utf-8"))
     text(b, d.name.encode("utf-8"))
     text(b, ("__main__" if module == "" else module).encode("utf-8"))

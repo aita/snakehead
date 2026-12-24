@@ -8,7 +8,7 @@ trunc: may raise ValueError, OverflowError; may allocate: line 434 makes an int 
 $init: may raise ValueError; noalloc
 [dynamic_math_floor.py]
 Half.__init__: noraise; noalloc
-Half.__float__: may raise TypeError; noalloc
+Half.__float__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
 Index.__index__: noraise; noalloc
 Own.__floor__: noraise; noalloc
 Own.__ceil__: noraise; noalloc

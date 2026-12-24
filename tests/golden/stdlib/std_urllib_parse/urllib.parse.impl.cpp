@@ -1648,9 +1648,7 @@ snakehead::str urljoin(snakehead::str base, snakehead::str url, bool allow_fragm
     if (snakehead::py_contains(::snk::urllib::parse::_uses_netloc, kind)) {
         snakehead::shadow::root<3>(snk_roots_, kind);
         if (netloc.index() != 1 && *std::get_if<0>(&netloc) != "") {
-            return ::snk::urllib::parse::_join_parts(scheme, std::variant<snakehead::str,
-                                                     std::monostate>{std::in_place_index<0>, *std::get_if<0>(&netloc)},
-                                                     path, query, fragment);
+            return ::snk::urllib::parse::_join_parts(scheme, netloc, path, query, fragment);
         }
         netloc = bnetloc;
         snakehead::shadow::root<2>(snk_roots_, snk_held_28);

@@ -65,7 +65,7 @@ SNK_SMALL snakehead::str M::str_()
     static constexpr snakehead::Function fn_{"__str__", "dynamic_namedtuple.py", 22};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "M!";
 }
 
@@ -157,7 +157,7 @@ SNK_SMALL bool Q::eq_(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_namedtuple.py", 29};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -167,7 +167,7 @@ SNK_SMALL snakehead::Int Q::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_namedtuple.py", 32};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -276,7 +276,7 @@ snakehead::Any lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_namedtuple.py", 45};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return f->value;
 }
 
@@ -309,7 +309,7 @@ snakehead::Any lambda_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_namedtuple.py", 47};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return f->value;
 }
 
@@ -447,7 +447,7 @@ snakehead::Any lambda_closure_6::operator()()
     // L51: hash([M(1, [2])][0]))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "hash",
-                                                {snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))})))}[0]});
+                                                {snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))})))}.unchecked(0)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
@@ -482,7 +482,7 @@ snakehead::Any lambda_closure_8::operator()()
     // L53: sorted([[M(3)][0], (1, 9), m]))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "sorted",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(2))))}[0], snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(9))}), m->value})});
+                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(2))))}.unchecked(0), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(9))}), m->value})});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
@@ -501,7 +501,7 @@ snakehead::Any lambda_closure_9::operator()()
     SNK_ENTER();
     // L54: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
     bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                              {snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::Int(2))))}), snakehead::box(snakehead::Int(2))))}[0], snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::Int(2))})}), snakehead::box(snakehead::Int(2))})}));
+                                                              {snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::Int(2))))}), snakehead::box(snakehead::Int(2))))}.unchecked(0), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::Int(2))})}), snakehead::box(snakehead::Int(2))})}));
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);

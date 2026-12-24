@@ -1877,6 +1877,12 @@ void detail::raise_no_attribute(const Object* o, const char* attr)
     raise_kind(FaultKind::AttributeError, text.data(), text.size());
 }
 
+void detail::raise_none_used(const char* text)
+{
+    if (text == nullptr) raise_key_error(Any{});
+    else raise_kind(FaultKind::TypeError, text, std::strlen(text));
+}
+
 void detail::raise_none_store(const char* attr)
 {
     std::string text = "'NoneType' object has no attribute '";

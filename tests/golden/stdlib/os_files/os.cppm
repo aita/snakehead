@@ -523,7 +523,6 @@ struct walk final : snakehead::Generator<std::tuple<snakehead::str, snakehead::l
     snakehead::str child;
     snakehead::str p;
     snakehead::str fspath_1;
-    Place_* tmp_1 = nullptr;
     snakehead::list<snakehead::str> snk_h_counted343_24_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::str>> snk_h_counted343_24_it_1;
     std::pair<snakehead::Int, snakehead::str> values_2;

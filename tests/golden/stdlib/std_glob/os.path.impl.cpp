@@ -48,21 +48,11 @@ SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, sn
                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>> p)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    // L60: return ntpath.join(a, *p) if on_windows else posixpath.join(a, *p)
-    snakehead::str value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(p), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, p);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    if (::snk::snakehead_osbase::on_windows) {
-        snakehead::str join_1 = ::snk::ntpath::join(a, p);
-        SNK_CHECK(60);
-        snakehead::shadow::root<2>(snk_roots_, value_1 = join_1);
-    } else {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = ::snk::posixpath::join(a, p));
-    }
-    return value_1;
+    return ::snk::snakehead_osbase::on_windows ? ::snk::ntpath::join(a,
+                                                                     p) : ::snk::posixpath::join(a, p);
 }
 
 // L63: def split(p: StrPath) -> tuple[str, str]:
@@ -78,13 +68,11 @@ SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::sn
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (::snk::snakehead_osbase::on_windows) {
-        std::pair<snakehead::str, snakehead::str> split_1 = ::snk::ntpath::split(p);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = ::snk::ntpath::split(p));
+    } else {
+        std::pair<snakehead::str, snakehead::str> split_1 = ::snk::posixpath::split(p);
         SNK_CHECK(66);
         snakehead::shadow::root<1>(snk_roots_, value_1 = split_1);
-    } else {
-        std::pair<snakehead::str, snakehead::str> split_2 = ::snk::posixpath::split(p);
-        SNK_CHECK(66);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = split_2);
     }
     return value_1;
 }
@@ -111,13 +99,11 @@ SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*,
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (::snk::snakehead_osbase::on_windows) {
-        snakehead::str dirname_1 = ::snk::ntpath::dirname(p);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = ::snk::ntpath::dirname(p));
+    } else {
+        snakehead::str dirname_1 = ::snk::posixpath::dirname(p);
         SNK_CHECK(97);
         snakehead::shadow::root<1>(snk_roots_, value_1 = dirname_1);
-    } else {
-        snakehead::str dirname_2 = ::snk::posixpath::dirname(p);
-        SNK_CHECK(97);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = dirname_2);
     }
     return value_1;
 }

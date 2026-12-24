@@ -220,7 +220,6 @@ void main()
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "held"}});
         snakehead::shadow::root<4>(snk_roots_, path);
-        SNK_CHECK(24);
         {
             auto&& snk_held_24 = snakehead::list<std::variant<snakehead::str, std::monostate>>{std::variant<snakehead::str,
                                                                                                std::monostate>{std::in_place_index<1>},

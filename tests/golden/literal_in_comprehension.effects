@@ -1,5 +1,5 @@
 reds: noraise; may allocate: line 15 allocates a list
-repeated: may raise IndexError, KeyError; may allocate: line 20 allocates a list
-main: may raise IndexError, KeyError; may allocate: line 33 allocates a list
-$init: may raise IndexError, KeyError; may allocate: line 45 calls main, which allocates a list (line 33)
-$start: may raise IndexError, KeyError; may allocate: line 45 calls $init, which calls main, which allocates a list (line 33)
+repeated: may raise KeyError; may allocate: line 20 allocates a list
+main: may raise KeyError; may allocate: line 33 allocates a list
+$init: may raise KeyError; may allocate: line 45 calls main, which allocates a list (line 33)
+$start: may raise KeyError; may allocate: line 45 calls $init, which calls main, which allocates a list (line 33)

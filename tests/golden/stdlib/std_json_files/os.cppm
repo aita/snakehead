@@ -627,7 +627,7 @@ inline const snakehead::dyn::Method snk_dyn_DirEntry_methods_[] = {
     {"inode", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<DirEntry*>(o)->inode()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_DirEntry_init_[] = {{"directory", 0, false}, {"name", 0, false}, {"kind", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_DirEntry_{&DirEntry::descriptor, snk_dyn_DirEntry_fields_, 3, snk_dyn_DirEntry_methods_, 8, nullptr, 0, nullptr, snk_dyn_DirEntry_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<DirEntry>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_str(a[1]), snakehead::dyn::to_str(a[2])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<DirEntry>};
+inline const snakehead::dyn::ClassTable snk_dyn_DirEntry_{&DirEntry::descriptor, snk_dyn_DirEntry_fields_, 3, snk_dyn_DirEntry_methods_, 8, nullptr, 0, nullptr, snk_dyn_DirEntry_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<DirEntry>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_str(a[1]), snakehead::dyn::to_str(a[2])))); }, "DirEntry.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<DirEntry>};
 inline const bool snk_dyn_DirEntry_registered_ = snakehead::dyn::register_class(&snk_dyn_DirEntry_);
 
 // the names of class ScandirIterator for dynamic code (snakehead::dyn::ClassTable)
@@ -645,7 +645,7 @@ inline const snakehead::dyn::Method snk_dyn_ScandirIterator_methods_[] = {
     {"_snk_iterate", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<ScandirIterator*>(o)->_snk_iterate()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_ScandirIterator_init_[] = {{"entries", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_ScandirIterator_{&ScandirIterator::descriptor, snk_dyn_ScandirIterator_fields_, 2, snk_dyn_ScandirIterator_methods_, 6, nullptr, 0, nullptr, snk_dyn_ScandirIterator_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<ScandirIterator>(), snakehead::dyn::to_list_by<DirEntry*>(a[0], "list[DirEntry]", [](const snakehead::Any& x) -> DirEntry* { return snakehead::dyn::to_object<DirEntry>(x, false); })))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<ScandirIterator>};
+inline const snakehead::dyn::ClassTable snk_dyn_ScandirIterator_{&ScandirIterator::descriptor, snk_dyn_ScandirIterator_fields_, 2, snk_dyn_ScandirIterator_methods_, 6, nullptr, 0, nullptr, snk_dyn_ScandirIterator_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<ScandirIterator>(), snakehead::dyn::to_list_by<DirEntry*>(a[0], "list[DirEntry]", [](const snakehead::Any& x) -> DirEntry* { return snakehead::dyn::to_object<DirEntry>(x, false); })))); }, "ScandirIterator.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<ScandirIterator>};
 inline const bool snk_dyn_ScandirIterator_registered_ = snakehead::dyn::register_class(&snk_dyn_ScandirIterator_);
 
 }  // namespace snk::os

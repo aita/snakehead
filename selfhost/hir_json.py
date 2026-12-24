@@ -177,7 +177,13 @@ def text_bytes(v: Json) -> bytes:
 
 
 def use_name(use: JObj) -> str:
-    return "" if use.text("k") == "passed" else use.text("name")
+    match use.text("k"):
+        case "passed" | "key":
+            return ""
+        case "raises":
+            return use.text("text")
+        case _:
+            return use.text("name")
 
 
 def leading_args(v: Json) -> int:
@@ -278,6 +284,16 @@ class Reader:
     def tys(self, o: JObj, key: str) -> list[Ty]:
         return [self.types[i] for i in ints(o, key)]
 
+    def maybe(self, t: Ty) -> Ty:
+        """A `T | Any`, as the `T | None` it is held as (hir.ml's or_none)."""
+        match t:
+            case TClass(i) if as_obj(self.doc.items("classes")[i]).flag("value"):
+                return TUnion((t, TNone()), True)
+            case TClass() | TIter() | TGen() | TCoro() | TJob() | TFunc() | TType() | TPlain():
+                return TOptional(t, True)
+            case _:
+                return TUnion((t, TNone()), True)
+
     def read_type(self, o: JObj) -> Ty:
         match o.text("k"):
             case "int":
@@ -336,6 +352,8 @@ class Reader:
                 return TVar(o.text("name"))
             case "type":
                 return TType(self.ty(o, "of"))
+            case "maybe":
+                return self.maybe(self.ty(o, "item"))
             case "literal":
                 return TLiteral(self.ty(o, "base"), tuple([literal(as_obj(v)) for v in o.items("values")]))
             case k:

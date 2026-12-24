@@ -94,8 +94,7 @@ snakehead::list<snakehead::str> tree(snakehead::str path)
               std::tuple<snakehead::str, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>>, ::snk::os::walk*, snakehead::shadow::ErasedWide,
               snakehead::str, snakehead::str, snakehead::str, ::snk::io::TextIOWrapper*,
-              ::snk::io::TextIOWrapper*, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
+              ::snk::io::TextIOWrapper*, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, found);
     snakehead::shadow::root<2>(snk_roots_, snk_h_item20_8);
@@ -120,7 +119,6 @@ snakehead::list<snakehead::str> tree(snakehead::str path)
                                                      snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                      snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name}});
             snakehead::shadow::root<7>(snk_roots_, p);
-            SNK_CHECK(23);
             // L24: with open(p, newline="") as f:
             //          found.append(p.replace(os.sep, "/") + "=" + f.read())
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
@@ -165,15 +163,10 @@ snakehead::list<snakehead::str> tree(snakehead::str path)
             snakehead::shadow::safe_point();
             snakehead::shadow::root<5>(snk_roots_, name = name_item_2);
             SNK_SAFEPOINT(26);
-            // L27: found.append(os.path.join(top, name).replace(os.sep, "/") + "/")
-            snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
-                                                          snakehead::str>{std::in_place_index<1>, top},
-                                                          snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name}});
-            snakehead::shadow::root<13>(snk_roots_, join_1);
-            SNK_CHECK(27);
-            found.append(join_1.replace(::snk::os::path::sep, "/") + "/");
-            snakehead::shadow::unroot<13>(snk_roots_);
+            found.append(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
+                                               snakehead::str>{std::in_place_index<1>, top},
+                                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                                               snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name}}).replace(::snk::os::path::sep, "/") + "/");
         }
         snakehead::shadow::unroot<5>(snk_roots_);
     }

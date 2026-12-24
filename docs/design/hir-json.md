@@ -64,6 +64,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 11: `unchecked` of a host container's `__getitem__`.
 - Version 12: `ffi`; the type `array`.
 - Version 13: `int` may be `"wrap32"`.
+- Version 14: the type `maybe` (`T | Any`), and the uses `key` and `raises` of a failed test.
 - Version 15: the document has `host_threads`.
 
 A number is taken when a change is made, on its branch, so one may be missing here.
@@ -163,6 +164,7 @@ module, assigned by its `init`.
 | `enum` | `enum`: enum | |
 | `union` | `members`: [type] | a union other than `optional`, in the canonical order (by name, `none` last) |
 | `literal` | `base`: type; `values`: [node] | `Literal[...]`: `int` (`value`: int64), `str` (`value`: str), `bool` (`value`: bool), `enum` (`member`: position) |
+| `maybe` | `item`: type | `T \| Any`: a T or None, held as a `T \| None` |
 | `fixed` | `fixed`: `i8` `i16` `i32` `i64` `u8` `u16` `u32` `u64` `f32` `f64` | a fixed-width type |
 | `function` | `params`: [type]; `result`: type | `Callable[[A], R]` |
 | `generator` | `yields`, `sends`, `returns`: type | `Generator[Y, S, R]` |
@@ -353,7 +355,7 @@ place needs.
 | `pack` | `items`: `{value, spread}` | the value of a `*args` parameter; `spread`: a `*xs` |
 | `format` | `parts`: `text` (`value`: str), `value` (`value`: expression), `fixed` (`value`; `digits`: `:.2f`) | an f-string |
 | `to_float` | `value`, `overflows` | an int as a float; `overflows`: as `arith`'s, of the int |
-| `widen` | `value` | a fixed-width or Literal value as its plain type |
+| `widen` | `value` | a fixed-width or Literal value as its plain type, a `maybe` as a union with None (or such a union as one) |
 | `to_union` | `member`: position; `value` | a value as a union's member |
 | `widen_union`, `union_cast` | `value` | a union as a wider one; as a narrower one |
 | `union_get`, `is_instance` | `value`, `member` | the member a union is known to hold; whether it holds it |
@@ -370,7 +372,8 @@ place needs.
 
 - `order` lists positions in `args`: the first is evaluated first (Python's order in the source).
 - `use` says which error a failed test is: `passed` (TypeError), `attr` or `attr_store` (`name`: str;
-  AttributeError of a read or a store).
+  AttributeError of a read or a store), `key` (KeyError, a dict's key), `raises` (`text`: str; a
+  TypeError with that text).
 - A comparison's `op`: `eq` `ne` `lt` `le` `gt` `ge` `is` `is_not` `in` `not_in`.
 
 ### Callees

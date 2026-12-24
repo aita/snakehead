@@ -34,6 +34,9 @@ without debug information, which share it) both succeed: the directory's lock ru
 after the other, so each object is keyed as it was compiled, and a build after them finds its
 cache consistent.
 
+The objects of standard modules are kept in the shared cache (the header form, not MSVC): a second
+program compiles its own files alone.
+
 The header form is the default, where a module is a header and a
 source (`m.hpp` with the declarations, `m.cpp` with the bodies, member functions among them) and
 its object is keyed by both and the headers of the modules it includes: the same steps compile
@@ -50,6 +53,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from oracle import require_oracle
@@ -542,6 +546,91 @@ def main() -> int:
                 failed += 1
                 print(f"FAIL {what}: output {run_exe(exe)!r}, expected {expected!r}")
             rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    # the objects of standard modules in the shared cache (the header form): a second program in a
+    # directory of its own takes them; also two cold builds at once, a cache cleared, one that
+    # cannot be written, and what no build has used for long
+    if headers:
+        std_cache = work / "std_cache"
+        std_env = {**env, "SNAKEHEAD_CACHE_DIR": str(std_cache)}
+        std = work / "std"
+        std.mkdir()
+        programs = []
+        for k in range(4):
+            f = std / f"uses_{k}.py"
+            f.write_text(f"import bisect\nimport textwrap\n\nprint(textwrap.indent('a', ' ' * {k}), bisect.bisect_left([1, 2, 3], {k}))\n", encoding="utf-8")
+            programs.append((f, subprocess.run([sys.executable, "-B", str(f)], capture_output=True, text=True, env=py_env).stdout))
+
+        def std_build(k: int, out_dir: str, env2: dict[str, str]) -> tuple[set[str], str]:
+            f, py = programs[k]
+            compiled, _, exe, _ = build(args.snakehead, args.cc, f, work / out_dir, env2, form)
+            got = run_exe(exe)
+            return {c for c in compiled if c != "(runtime)"}, "" if got == py else f"output {got!r}, CPython {py!r}"
+
+        def std_step(what: str, compiled: set[str], wrong: str, expected: set[str]) -> int:
+            problem = wrong or ("" if compiled == expected else f"compiled {sorted(compiled)}, expected {sorted(expected)}")
+            if problem:
+                print(f"FAIL {what}: {problem}")
+            rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | | |")
+            return 1 if problem else 0
+
+        def own(k: int) -> set[str]:
+            return {f"uses_{k}.cpp", f"uses_{k}_main.cpp"}
+
+        shares = args.cc.split("=")[0] != "msvc"
+        modules_of_std = {"bisect.cpp", "textwrap.cpp"}
+        with ThreadPoolExecutor(2) as pool:
+            both = list(pool.map(lambda k: std_build(k, f"std_{k}", std_env), [0, 1]))
+        for k in (0, 1):
+            compiled, wrong = both[k]
+            failed += std_step(f"standard modules, two cold builds at once: program {k}", compiled - modules_of_std, wrong, own(k))
+        failed += std_step("standard modules: another program, in a new directory", *std_build(2, "std_2", std_env), own(2) | (set() if shares else modules_of_std))
+        if shares:
+            # one entry not used for 20 days goes when an object is put in, the others stay
+            # (of the two builds at once each made the runtime, so each may have entries: the one used last)
+            old = max((std_cache / "std").glob("bisect-*"), key=lambda d: max(f.stat().st_mtime for f in d.iterdir()))
+            for f in [*old.iterdir(), std_cache / "std" / "pruned"]:
+                os.utime(f, (time.time() - 20 * 86400,) * 2)
+            for d in (std_cache / "std").glob("textwrap-*"):
+                shutil.rmtree(d)
+            failed += std_step("standard modules: an entry gone, another too old", *std_build(3, "std_3", std_env), own(3) | {"textwrap.cpp"})
+            left = sorted({d.name.split("-")[0] for d in (std_cache / "std").iterdir() if d.is_dir()})
+            if not old.exists():   # (used just now, so it is not too old any more)
+                failed += 1
+                print(f"FAIL standard modules: a used entry was pruned: {left}")
+            for f in [*old.iterdir(), std_cache / "std" / "pruned"]:
+                os.utime(f, (time.time() - 20 * 86400,) * 2)
+            for d in (std_cache / "std").glob("textwrap-*"):
+                shutil.rmtree(d)
+            f = std / "uses_4.py"
+            f.write_text("import textwrap\n\nprint(textwrap.dedent(' a'))\n", encoding="utf-8")
+            programs.append((f, "a\n"))
+            failed += std_step("standard modules: a program that does not use the old entry", *std_build(4, "std_4", std_env), own(4) | {"textwrap.cpp"})
+            if old.exists():
+                failed += 1
+                print("FAIL standard modules: the entry of 20 days ago is still there")
+        # the runtime's objects and its precompiled header too: entries of 20 days ago go when another
+        # is put in (other compiler flags make one), and a program built with them is built again,
+        # though the header its own copy of the precompiled one was made from is gone
+        entries_before = {k: {d for d in (std_cache / k).glob("*") if d.is_dir()} for k in ("runtime", "pch")}
+        for f in std_cache.rglob("*"):
+            if f.is_file():
+                os.utime(f, (time.time() - 20 * 86400,) * 2)
+        other_env = {**std_env, "SNAKEHEAD_CLANG_FLAGS": (std_env.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_CACHE_TEST_LIMIT").strip()}
+        failed += std_step("the runtime's cache: other flags", *std_build(0, "std_6", other_env), own(0) | modules_of_std)
+        kept = [str(d) for ds in entries_before.values() for d in ds if d.exists()]
+        if shares and (kept or not entries_before["runtime"]):
+            failed += 1
+            print(f"FAIL the runtime's cache: entries of 20 days ago are still there: {kept}")
+        text = programs[2][0].read_text(encoding="utf-8")
+        programs[2][0].write_text(text.replace("'a'", "'b'"), encoding="utf-8")
+        programs[2] = (programs[2][0], programs[2][1].replace("a", "b"))
+        failed += std_step("the runtime's cache: an edit of a program whose entries are gone", *std_build(2, "std_2", std_env), {"uses_2.cpp"})
+        failed += std_step("the runtime's cache: a new program after that", *std_build(1, "std_7", std_env), own(1) | modules_of_std)
+        shutil.rmtree(std_cache)
+        failed += std_step("standard modules: no change after the cache was cleared", *std_build(2, "std_2", std_env), set())
+        shutil.rmtree(std_cache, ignore_errors=True)
+        std_cache.write_text("not a directory", encoding="utf-8")
+        failed += std_step("standard modules: a cache that cannot be written", *std_build(3, "std_5", std_env), own(3) | modules_of_std)
     # the shared cache deleted: a program built before is built again after an edit, though the
     # header its copy of the precompiled one was made from is another file now
     cleared, one = work / "cleared_cache", work / "one.py"

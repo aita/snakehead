@@ -47,24 +47,18 @@ struct _iglob final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     snakehead::str name;
     snakehead::str found;
     std::pair<snakehead::str, snakehead::str> values_1;
-    snakehead::str _join_2;
     bool isdir_1;
-    snakehead::str _join_1;
     bool lexists_1;
     snakehead::list<snakehead::str> _glob_in_1;
     snakehead::list<snakehead::str> name_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::str>> name_it_1;
-    snakehead::str _join_4;
     snakehead::list<snakehead::str> _glob_in_3;
     snakehead::list<snakehead::str> name_seq_3;
     snakehead::iterator_of<snakehead::list<snakehead::str>> name_it_3;
-    snakehead::str join_2;
     ::snk::glob::_iglob* _iglob_1 = nullptr;
-    snakehead::str _join_3;
     snakehead::list<snakehead::str> _glob_in_2;
     snakehead::list<snakehead::str> name_seq_2;
     snakehead::iterator_of<snakehead::list<snakehead::str>> name_it_2;
-    snakehead::str join_1;
 
     _iglob(snakehead::str pathname, snakehead::str root_dir, bool recursive, bool dironly,
            bool include_hidden);

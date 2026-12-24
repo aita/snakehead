@@ -239,8 +239,8 @@ def resolve(g: Gen, t: Ty, ask: bool = True) -> Ty:
             return TSet(resolve(g, e, ask))
         case TFrozenSet(e):
             return TFrozenSet(resolve(g, e, ask))
-        case TOptional(e):
-            return TOptional(resolve(g, e, ask))
+        case TOptional(e, maybe):
+            return TOptional(resolve(g, e, ask), maybe)
         case TIter(e):
             return TIter(resolve(g, e, ask))
         case TTupleOf(e):
@@ -253,8 +253,8 @@ def resolve(g: Gen, t: Ty, ask: bool = True) -> Ty:
             return TType(resolve(g, e, ask))
         case TTuple(ts):
             return TTuple(tuple([resolve(g, u, ask) for u in ts]))
-        case TUnion(ts):
-            return TUnion(tuple([resolve(g, u, ask) for u in ts]))
+        case TUnion(ts, maybe):
+            return TUnion(tuple([resolve(g, u, ask) for u in ts]), maybe)
         case TDict(k, v):
             value = resolve(g, v, ask)
             return TDict(resolve(g, k, ask), value)
@@ -642,7 +642,7 @@ def union_member_ok(g: Gen, t: Ty) -> bool:
     match t:
         case TInt() | TFloat() | TBool() | TNone() | TStr() | TList() | TDict() | TAny() | TSet() | TFrozenSet():
             return True
-        case TBytes() | TByteArray():
+        case TBytes() | TByteArray() | TFunc():
             return True
         case TUnion(ts) | TTuple(ts):
             return all(union_member_ok(g, u) for u in ts)

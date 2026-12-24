@@ -30,7 +30,7 @@ SNK_SMALL snakehead::str Sq::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "any_bytes.py", 66};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Sq";
 }
 
@@ -241,7 +241,8 @@ void main()
             snakehead::print(snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
-    SNK_PASS
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     // L46: u: bytes | None = narrow(bytes, d["k"]) if "k" in d else None
     std::variant<snakehead::bytes, std::monostate> value_1;
     snakehead::shadow::root<12>(snk_roots_, value_1);

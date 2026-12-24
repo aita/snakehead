@@ -1183,15 +1183,14 @@ std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::varian
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, p);
     auto snk_held_23 = ::snk::ntpath::splitroot(p);
     snakehead::shadow::root<1>(snk_roots_, snk_held_23);
     auto& [drive, root, tail] = snk_held_23;
-    snakehead::Int i = snakehead::len(tail);
-    snakehead::shadow::root<2>(snk_roots_, i);
-    while (i > 0 && !snakehead::text_has("\\/", tail.code_at(i - 1))) {
-        snakehead::shadow::root<2>(snk_roots_, i -= 1);
+    std::int64_t i = snakehead::len(tail).value();
+    while (i > 0 && !snakehead::text_has("\\/", tail.code_unchecked(i - 1))) {
+        i -= 1;
     }
     return {snakehead::format(drive, root, tail.slice(0, i).rstrip("\\/")),
             tail.slice(i, snakehead::len(tail))};
@@ -1201,13 +1200,9 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    // L157: return split(p)[0]
     SNK_ROOTS(snakehead::ctx(), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, p);
-    std::pair<snakehead::str, snakehead::str> split_1 = ::snk::ntpath::split(p);
-    SNK_CHECK(157);
-    return std::get<0>(split_1);
+    return std::get<0>(::snk::ntpath::split(p));
 }
 
 // ../../stdlib/ntpath.py's top, which the initialisation runs.

@@ -77,10 +77,12 @@ let wants_lld t =
   | Gcc _ -> true
   | Msvc _ | Emscripten _ -> false
 
-let opt_flags t =
+(* ([engine]: a standard module that is one, Semantic.Stdmods.engines) *)
+let opt_flags ?(engine = false) t =
   (* /MT: every object names the C runtime it is linked with, C's too *)
   (match t.kind with Msvc _ when t.static_cxx -> [ "/MT" ] | _ -> [])
   @ match (t.kind, t.profile) with
+  | (Clang _ | Gcc _ | Emscripten _), Dev when engine -> [ "-O1" ]
   (* /Ob1: /Od alone ignores __forceinline, and the runtime's checks an error is located by
      (SNAKEHEAD_INLINE) must be inlined into the caller for the error to be reported at its line *)
   | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
@@ -388,7 +390,7 @@ let int_mode_defines d =
   @ (if !Syntax.Threads.on && !Syntax.Threads.racy then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
 
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
-    ?(generated = false) ?pch src obj =
+    ?(generated = false) ?(engine = false) ?pch src obj =
   (* the generated C++ (not the runtime's, not a host's): no warning of a comparison the Python
      wrote whose C++ is a tautology (x == x of an object or an Enum value); before
      SNAKEHEAD_CLANG_FLAGS, which may turn it back on (the corpus test's -Werror). The nesting
@@ -417,7 +419,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
        replace DWARF with nothing, and the error report would lose its line *)
     let debug = (if t.debug then ("-g" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
-    let flags = clang_flags @ opt_flags t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () in
+    let flags = clang_flags @ opt_flags ~engine t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () in
     (* [pch]: the runtime's headers, precompiled (the header form's; Build.runtime_pch) *)
     let pch_args = match pch with Some p -> [ "-include-pch"; p ] | None -> [] in
     if two_phase t ~interface ~modules then
@@ -429,19 +431,19 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
     let debug = (if t.debug then "-g" :: gcc_no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
-    [ step exe (clang_flags @ opt_flags t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn an error's wasm offset into a line *)
     let debug = (if t.debug then "-g" :: no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
     (* SNAKEHEAD_CLANG_FLAGS too: em++ is clang (the stress mode's defines, tests/corpus_test.py --stress) *)
-    [ step exe (clang_flags @ opt_flags t @ gen_flags @ emscripten_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ emscripten_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = (if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else []) @ check_define "/D" t @ int_mode_defines "/D" in
     let modules =
       if not modules then [ "/DSNAKEHEAD_NO_MODULES" ]
       else List.map (fun d -> "/ifcSearchDir" ^ d) bmi_dirs
            @ (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
-    [ step ~env ~quiet:true cl (msvc_flags @ opt_flags t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
+    [ step ~env ~quiet:true cl (msvc_flags @ opt_flags ~engine t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
                                 @ List.map (fun d -> "/D" ^ d) defines
                                 @ dep_args @ [ "/c"; src; "/Fo" ^ obj ]) ]
 
@@ -625,7 +627,7 @@ let static_cxx_flags t =
    symbol nothing defines is a link error with lld. snakehead.ffi's looked-up functions
    (Ffi.c_unit) are weak references, which GNU ld and lld never resolve from an archive member
    alone. ELF only: Windows' /alternatename pulls the member from a .lib already. *)
-let link_command ?(note = false) ?(as_needed = []) t ~libraries ~undefined objs exe =
+let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefined objs exe =
   let debug = if t.debug then [ "-g" ] else [] in
   match t.kind with
   | Clang c | Gcc c ->
@@ -640,11 +642,17 @@ let link_command ?(note = false) ?(as_needed = []) t ~libraries ~undefined objs 
                             then ", without link-time optimisation" else ""));
         [] in
     let no_tail_merge_lld = if Sys.win32 then "-Wl,/mllvm:-enable-tail-merge=false" else "-Wl,-mllvm,-enable-tail-merge=false" in
-    (* ThinLTO's cache, beside the executable: a link after an edit generates code again only for
-       the modules whose summaries changed, not for the runtime *)
-    let cache = Filename.concat (Filename.dirname exe) "thinlto-cache" in
-    let lto_cache = if Sys.win32 then "-Wl,/lldltocache:" ^ cache else "-Wl,--thinlto-cache-dir=" ^ cache in
-    let lto_args = if lto t then [ "-flto=thin"; "-O2"; lto_cache ] @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
+    (* ThinLTO's cache, in the shared cache ([cache]; beside the executable without one): a link
+       generates code again only for the modules whose bitcode or imports changed, not for the
+       runtime. lld names an entry by everything it is made from, writes it beside and renames it, and
+       prunes the directory itself, at most every 20 minutes: what no link has used for 14 days, then
+       the oldest past 1 GB *)
+    let cache = match cache with Some c -> c | None -> Filename.concat (Filename.dirname exe) "thinlto-cache" in
+    let policy = "prune_interval=20m:prune_after=336h:cache_size_bytes=1g" in
+    let lto_cache =
+      if Sys.win32 then [ "-Wl,/lldltocache:" ^ cache; "-Wl,/lldltocachepolicy:" ^ policy ]
+      else [ "-Wl,--thinlto-cache-dir=" ^ cache; "-Wl,--thinlto-cache-policy=" ^ policy ] in
+    let lto_args = if lto t then [ "-flto=thin"; "-O2" ] @ lto_cache @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
     let pulls =
       if undefined = [] || not (Lazy.force elf) then []
       else
@@ -698,9 +706,9 @@ let write_manifest exe =
 |} in
   Out_channel.with_open_bin (manifest_file exe) (fun oc -> Out_channel.output_string oc text)
 
-let link t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
+let link ?cache t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
   (match t.kind with Msvc _ -> write_manifest exe | _ -> ());
-  let prog, env, loud, args = link_command ~note:true ~as_needed t ~libraries ~undefined objs exe in
+  let prog, env, loud, args = link_command ~note:true ?cache ~as_needed t ~libraries ~undefined objs exe in
   run_exn ?env ~quiet:(not loud) prog args
 
 (* What decides how [link] links, besides the objects' own keys and the libraries' contents: the

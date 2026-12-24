@@ -21,7 +21,7 @@ SNK_SMALL void Half::init_(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_math_floor.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Any>(this, v);
 }
 
@@ -32,9 +32,19 @@ SNK_SMALL double Half::snk_u_ZuZufloat_Zu()
     SNK_FRAME(double);
     SNK_ENTER();
     // L12: return self.v
-    double tmp_1 = snakehead::dyn::to_float(v);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "float_result",
+                                                {snakehead::box(this), v});
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(12);
-    return tmp_1;
+    snakehead::shadow::safe_point();
+    double tmp_2 = snakehead::dyn::to_float(tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(12);
+    snakehead::shadow::safe_point();
+    return tmp_2;
 }
 
 void Half::trace_fields(snakehead::Tracer& t) const
@@ -55,7 +65,7 @@ SNK_SMALL snakehead::Int Index::snk_u_ZuZuindex_Zu()
 {
     static constexpr snakehead::Function fn_{"__index__", "dynamic_math_floor.py", 16};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
 }
 

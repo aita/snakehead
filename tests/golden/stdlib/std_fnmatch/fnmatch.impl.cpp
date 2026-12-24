@@ -203,11 +203,7 @@ SNK_SMALL snakehead::str translate(snakehead::str pat)
     snakehead::shadow::root<0>(snk_roots_, snk_held_3);
     auto& [parts, star_indices] = snk_held_3;
     SNK_CHECK(76);
-    // L77: return join_translated_parts(parts, star_indices)
-    snakehead::str join_translated_parts_1 = ::snk::snakehead_pattern::join_translated_parts(parts,
-                                                                                             star_indices);
-    SNK_CHECK(77);
-    return join_translated_parts_1;
+    return ::snk::snakehead_pattern::join_translated_parts(parts, star_indices);
 }
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.

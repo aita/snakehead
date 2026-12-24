@@ -1181,15 +1181,14 @@ std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::varian
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, p);
     auto snk_held_19 = ::snk::ntpath::splitroot(p);
     snakehead::shadow::root<1>(snk_roots_, snk_held_19);
     auto& [drive, root, tail] = snk_held_19;
-    snakehead::Int i = snakehead::len(tail);
-    snakehead::shadow::root<2>(snk_roots_, i);
-    while (i > 0 && !snakehead::text_has("\\/", tail.code_at(i - 1))) {
-        snakehead::shadow::root<2>(snk_roots_, i -= 1);
+    std::int64_t i = snakehead::len(tail).value();
+    while (i > 0 && !snakehead::text_has("\\/", tail.code_unchecked(i - 1))) {
+        i -= 1;
     }
     return {snakehead::format(drive, root, tail.slice(0, i).rstrip("\\/")),
             tail.slice(i, snakehead::len(tail))};
@@ -1199,26 +1198,18 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 // Returns the final component of a pathname
 SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    // L152: return split(p)[1]
     SNK_ROOTS(snakehead::ctx(), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, p);
-    std::pair<snakehead::str, snakehead::str> split_1 = ::snk::ntpath::split(p);
-    SNK_CHECK(152);
-    return std::get<1>(split_1);
+    return std::get<1>(::snk::ntpath::split(p));
 }
 
 // L155: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    // L157: return split(p)[0]
     SNK_ROOTS(snakehead::ctx(), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, p);
-    std::pair<snakehead::str, snakehead::str> split_1 = ::snk::ntpath::split(p);
-    SNK_CHECK(157);
-    return std::get<0>(split_1);
+    return std::get<0>(::snk::ntpath::split(p));
 }
 
 // L289: def normpath(path: StrPath) -> str:
@@ -1258,7 +1249,6 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
         if (part == "..") {
             if (snakehead::len(kept) != 0 && kept[-1] != "..") {
                 kept.pop();
-                SNK_CHECK(299);
                 continue;
             }
             if (snakehead::len(root) != 0) {
@@ -1292,7 +1282,6 @@ snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*, snakehead
                                                                                                                                                  getcwd_1};
         snakehead::shadow::root<1>(snk_roots_,
                                    name = ::snk::ntpath::join(path_1, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name}}));
-        SNK_CHECK(314);
     }
     // L315: return normpath(name)
     snakehead::str normpath_1 = ::snk::ntpath::normpath(std::variant<::snk::snakehead_files::PathLike*,
@@ -1383,7 +1372,6 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
                                             snakehead::str>{std::in_place_index<1>, whole});
     snakehead::shadow::root<7>(snk_roots_, snk_held_21);
     auto& [head, tail] = snk_held_21;
-    SNK_CHECK(340);
     if (snakehead::len(tail) == 0) {
         return whole;
     }
@@ -1396,11 +1384,9 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
     SNK_CHECK(343);
     std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path_1 = std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
                                                                                                                                              realpath_1};
-    snakehead::str join_1 = ::snk::ntpath::join(path_1,
-                                                snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, tail}});
-    SNK_CHECK(343);
-    return join_1;
+    return ::snk::ntpath::join(path_1,
+                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                               snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, tail}});
 }
 
 // ../../stdlib/ntpath.py's top, which the initialisation runs.

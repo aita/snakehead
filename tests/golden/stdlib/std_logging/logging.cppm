@@ -231,10 +231,10 @@ inline snakehead::Int WARN{};
 inline snakehead::Int INFO{};
 inline snakehead::Int DEBUG{};
 inline snakehead::Int NOTSET{};
-inline snakehead::Any snk_h_default_Handler_ZuZuinit_ZuZulevel{};
-inline snakehead::Any snk_h_default_Logger_ZuZuinit_ZuZulevel{};
+inline snakehead::Any snk_h_default_HandlerZd_ZuZuinit_ZuZd_level{};
+inline snakehead::Any snk_h_default_LoggerZd_ZuZuinit_ZuZd_level{};
 inline snakehead::dict<snakehead::str, snakehead::Any> _loggers = snakehead::dict<snakehead::str, snakehead::Any>::of_object(nullptr);
-inline snakehead::Int snk_h_default_disable_level{};
+inline snakehead::Int snk_h_default_disableZd_level{};
 
 // L46: def getLevelName(level: Any) -> Any:
 // Return the textual representation of logging level 'level' (or the level of a name).
@@ -328,10 +328,10 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, INFO);
     snakehead::trace(snk_h_tracer, DEBUG);
     snakehead::trace(snk_h_tracer, NOTSET);
-    snakehead::trace(snk_h_tracer, snk_h_default_Handler_ZuZuinit_ZuZulevel);
-    snakehead::trace(snk_h_tracer, snk_h_default_Logger_ZuZuinit_ZuZulevel);
+    snakehead::trace(snk_h_tracer, snk_h_default_HandlerZd_ZuZuinit_ZuZd_level);
+    snakehead::trace(snk_h_tracer, snk_h_default_LoggerZd_ZuZuinit_ZuZd_level);
     snakehead::trace(snk_h_tracer, _loggers);
-    snakehead::trace(snk_h_tracer, snk_h_default_disable_level);
+    snakehead::trace(snk_h_tracer, snk_h_default_disableZd_level);
 }
 
 // ../../stdlib/logging/__init__.py's top, which the initialisation runs.
@@ -356,7 +356,7 @@ inline const snakehead::dyn::Method snk_dyn_LogRecord_methods_[] = {
     {"getMessage", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<LogRecord*>(o)->getMessage()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_LogRecord_init_[] = {{"name", 0, false}, {"level", 0, false}, {"msg", 0, false}, {"args", 0, false}, {"exc_text", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_LogRecord_{&LogRecord::descriptor, snk_dyn_LogRecord_fields_, 9, snk_dyn_LogRecord_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->dyn_attrs_; }, snk_dyn_LogRecord_init_, 5, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<LogRecord>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_int(a[1]), a[2], a[3], snakehead::dyn::to_str(a[4])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<LogRecord>};
+inline const snakehead::dyn::ClassTable snk_dyn_LogRecord_{&LogRecord::descriptor, snk_dyn_LogRecord_fields_, 9, snk_dyn_LogRecord_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->dyn_attrs_; }, snk_dyn_LogRecord_init_, 5, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<LogRecord>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_int(a[1]), a[2], a[3], snakehead::dyn::to_str(a[4])))); }, "LogRecord.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<LogRecord>};
 inline const bool snk_dyn_LogRecord_registered_ = snakehead::dyn::register_class(&snk_dyn_LogRecord_);
 
 // the names of class Formatter for dynamic code (snakehead::dyn::ClassTable)
@@ -372,7 +372,7 @@ inline const snakehead::dyn::Method snk_dyn_Formatter_methods_[] = {
     {"format", snk_dyn_Formatter_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Formatter*>(o)->format(a[0])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Formatter_init_[] = {{"fmt", 0, true}, {"datefmt", 0, true}, {"style", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Formatter_{&Formatter::descriptor, snk_dyn_Formatter_fields_, 2, snk_dyn_Formatter_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Formatter*>(o)->dyn_attrs_; }, snk_dyn_Formatter_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Formatter>(), (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[0], "str | None")), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("%") : snakehead::dyn::to_str(a[2]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Formatter>};
+inline const snakehead::dyn::ClassTable snk_dyn_Formatter_{&Formatter::descriptor, snk_dyn_Formatter_fields_, 2, snk_dyn_Formatter_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Formatter*>(o)->dyn_attrs_; }, snk_dyn_Formatter_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Formatter>(), (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[0], "str | None")), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("%") : snakehead::dyn::to_str(a[2]))))); }, "Formatter.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Formatter>};
 inline const bool snk_dyn_Formatter_registered_ = snakehead::dyn::register_class(&snk_dyn_Formatter_);
 
 // the names of class Handler for dynamic code (snakehead::dyn::ClassTable)
@@ -395,7 +395,7 @@ inline const snakehead::dyn::Method snk_dyn_Handler_methods_[] = {
     {"handleError", snk_dyn_Handler_params5_, 2, nullptr},
 };
 inline const snakehead::dyn::Param snk_dyn_Handler_init_[] = {{"level", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Handler_{&Handler::descriptor, snk_dyn_Handler_fields_, 2, snk_dyn_Handler_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Handler*>(o)->dyn_attrs_; }, snk_dyn_Handler_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Handler>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(::snk::logging::snk_h_default_Handler_ZuZuinit_ZuZulevel) : a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Handler>};
+inline const snakehead::dyn::ClassTable snk_dyn_Handler_{&Handler::descriptor, snk_dyn_Handler_fields_, 2, snk_dyn_Handler_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Handler*>(o)->dyn_attrs_; }, snk_dyn_Handler_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Handler>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(::snk::logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0])))); }, "Handler.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Handler>};
 inline const bool snk_dyn_Handler_registered_ = snakehead::dyn::register_class(&snk_dyn_Handler_);
 
 // the names of class StreamHandler for dynamic code (snakehead::dyn::ClassTable)
@@ -407,7 +407,7 @@ inline const snakehead::dyn::Method snk_dyn_StreamHandler_methods_[] = {
     {"emit", snk_dyn_StreamHandler_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<StreamHandler*>(o)->emit(a[0]); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_StreamHandler_init_[] = {{"stream", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_StreamHandler_{&StreamHandler::descriptor, snk_dyn_StreamHandler_fields_, 1, snk_dyn_StreamHandler_methods_, 1, nullptr, 0, nullptr, snk_dyn_StreamHandler_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<StreamHandler>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<StreamHandler>};
+inline const snakehead::dyn::ClassTable snk_dyn_StreamHandler_{&StreamHandler::descriptor, snk_dyn_StreamHandler_fields_, 1, snk_dyn_StreamHandler_methods_, 1, nullptr, 0, nullptr, snk_dyn_StreamHandler_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<StreamHandler>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0])))); }, "StreamHandler.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<StreamHandler>};
 inline const bool snk_dyn_StreamHandler_registered_ = snakehead::dyn::register_class(&snk_dyn_StreamHandler_);
 
 // the names of class NullHandler for dynamic code (snakehead::dyn::ClassTable)
@@ -418,7 +418,7 @@ inline const snakehead::dyn::Method snk_dyn_NullHandler_methods_[] = {
     {"emit", snk_dyn_NullHandler_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<NullHandler*>(o)->emit(a[0]); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_NullHandler_init_[] = {{"level", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_NullHandler_{&NullHandler::descriptor, nullptr, 0, snk_dyn_NullHandler_methods_, 2, nullptr, 0, nullptr, snk_dyn_NullHandler_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<NullHandler>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(::snk::logging::snk_h_default_Handler_ZuZuinit_ZuZulevel) : a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<NullHandler>};
+inline const snakehead::dyn::ClassTable snk_dyn_NullHandler_{&NullHandler::descriptor, nullptr, 0, snk_dyn_NullHandler_methods_, 2, nullptr, 0, nullptr, snk_dyn_NullHandler_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<NullHandler>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(::snk::logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0])))); }, "Handler.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<NullHandler>};
 inline const bool snk_dyn_NullHandler_registered_ = snakehead::dyn::register_class(&snk_dyn_NullHandler_);
 
 // the names of class Logger for dynamic code (snakehead::dyn::ClassTable)
@@ -467,7 +467,7 @@ inline const snakehead::dyn::Method snk_dyn_Logger_methods_[] = {
     {"log", snk_dyn_Logger_params17_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Logger*>(o)->log(snakehead::dyn::to_int(a[0]), a[1], snakehead::dyn::to_tuple(a[2]), snakehead::dyn::to_dict(a[3])); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Logger_init_[] = {{"name", 0, false}, {"level", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Logger_{&Logger::descriptor, snk_dyn_Logger_fields_, 6, snk_dyn_Logger_methods_, 18, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Logger*>(o)->dyn_attrs_; }, snk_dyn_Logger_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Logger>(), snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(::snk::logging::snk_h_default_Logger_ZuZuinit_ZuZulevel) : a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Logger>};
+inline const snakehead::dyn::ClassTable snk_dyn_Logger_{&Logger::descriptor, snk_dyn_Logger_fields_, 6, snk_dyn_Logger_methods_, 18, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Logger*>(o)->dyn_attrs_; }, snk_dyn_Logger_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Logger>(), snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(::snk::logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level) : a[1])))); }, "Logger.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Logger>};
 inline const bool snk_dyn_Logger_registered_ = snakehead::dyn::register_class(&snk_dyn_Logger_);
 
 }  // namespace snk::logging

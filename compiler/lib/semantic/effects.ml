@@ -277,7 +277,7 @@ let rec hashed_in (t : ty) =
   match t with
   | TDict (k, v) | TDictView (_, k, v) -> classes_in k @ hashed_in v
   | TSet x | TFrozenSet x -> classes_in x
-  | TList x | TTupleOf x | TOptional x -> hashed_in x
+  | TList x | TTupleOf x | TOptional x | TMaybe x -> hashed_in x
   | TTuple xs | TUnion xs -> List.concat_map hashed_in xs
   | _ -> []
 
@@ -730,7 +730,7 @@ let rec hashes_float (t : ty) =
   match t with
   | TFloat | TVar _ -> true
   | TTuple xs | TUnion xs -> List.exists hashes_float xs
-  | TTupleOf x | TOptional x -> hashes_float x
+  | TTupleOf x | TOptional x | TMaybe x -> hashes_float x
   | _ -> false
 
 let keyed_by_float (t : ty) =
@@ -811,7 +811,8 @@ let op_raises (e : expr) =
   | Widen { ty = TFixed k; _ } when past_int k && not !Syntax.Int_mode.bigint -> [ overflow ]   (* past the int's bits *)
   | ToFloat x when float_overflows x -> [ overflow ]   (* the runtime's jump, as an index's (snakehead::to_float) *)
   | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
-  | NotNone (_, Passed) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
+  | NotNone (_, KeyOf) -> [ key_error ]
+  | NotNone (_, (Passed | Raises _)) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
   | Field (o, _, f) when checked o f -> [ attribute_error ]   (* not set yet *)
   | NarrowedAs _ -> [ type_error; attribute_error ]   (* another object again; no such attribute *)
   (* a built-in that hashes a nan into or out of a dict or set: a lookup, a store, `in`, a
@@ -1178,7 +1179,7 @@ let rec operator_makes (ty : ty) =
   | TFrozenSet _ -> Some "allocates a frozenset"
   | TInt | TFloat | TBool | TNone | TFixed _ | TEnum _ | TTuple _ | TVar _ -> None
   | TLiteral (t, _) -> operator_makes t
-  | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TExcType | TTraceback | TFunc _ | TUnion _ | TAny
+  | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TExcType | TTraceback | TFunc _ | TUnion _ | TMaybe _ | TAny
   | TType _ -> Some "may allocate"
 
 (* x op= y: a list, a bytearray, a set or a dict grows in place, the others are made anew *)

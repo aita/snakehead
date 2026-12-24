@@ -16,27 +16,27 @@ file math.impl.cpp ../../stdlib/math.py
 129 116 e = _bit_length(x)
 130 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
 133 118 return _log_by(float(x), which)
-138 119 m = x >> (e - 64)
-143 120 if m << (e - 64) != x:
-146 121 m |= 1   # (what is cut off, for the rounding of float(m))
-149 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-169 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-173 144 if base is None:
-175 145 return _ln(x)
-180 146 return _ln(x) / _ln(base)
-192 153 def log2(x: int | float, /) -> float:
-195 155 if isinstance(x, int):
-197 156 return _log_int(x, 1)
-202 157 return _log2(x)
-209 164 def log10(x: int | float, /) -> float:
-212 166 if isinstance(x, int):
-214 167 return _log_int(x, 2)
-219 168 return _log10(x)
-230 710 def _bit_length(n: int) -> int:
-232 712 return n.bit_length()
-240 46 inf: Final = float("inf")
-249 47 nan: Final = float("nan")
-256 46 inf: Final = float("inf")
+137 119 m = x >> (e - 64)
+138 120 if m << (e - 64) != x:
+139 121 m |= 1   # (what is cut off, for the rounding of float(m))
+142 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+162 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+166 144 if base is None:
+168 145 return _ln(x)
+173 146 return _ln(x) / _ln(base)
+185 153 def log2(x: int | float, /) -> float:
+188 155 if isinstance(x, int):
+190 156 return _log_int(x, 1)
+195 157 return _log2(x)
+202 164 def log10(x: int | float, /) -> float:
+205 166 if isinstance(x, int):
+207 167 return _log_int(x, 2)
+212 168 return _log10(x)
+223 710 def _bit_length(n: int) -> int:
+225 712 return n.bit_length()
+233 46 inf: Final = float("inf")
+242 47 nan: Final = float("nan")
+249 46 inf: Final = float("inf")
 file dynamic_math_log.cppm dynamic_math_log.py
 file dynamic_math_log.impl.cpp dynamic_math_log.py
 22 7 def show(f, *a):

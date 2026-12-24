@@ -136,7 +136,7 @@ SNK_SMALL void Box::init_(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_copy_frozen.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Any>(this, v);
     w = snakehead::stored<snakehead::Any>(this, v);
 }

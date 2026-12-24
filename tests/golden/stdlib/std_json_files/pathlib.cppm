@@ -536,7 +536,6 @@ struct Path_Zuselected final : snakehead::Generator<Path*, snakehead::NoneType, 
     ::snk::snakehead_glob::Globber* globber = nullptr;
     snakehead::str start;
     snakehead::str path;
-    snakehead::str join_1;
     ::snk::snakehead_glob::Globber_select* Globber_select_1 = nullptr;
     PurePath* _made_1 = nullptr;
     Path* tmp_1 = nullptr;
@@ -583,8 +582,6 @@ struct Path_walk final : snakehead::Generator<std::tuple<Path*, snakehead::list<
     PurePath* _made_2 = nullptr;
     Path* tmp_2 = nullptr;
     snakehead::Iterator<snakehead::str>* generator_1 = nullptr;
-    snakehead::str value_1;
-    snakehead::str join_1;
 
     Path_walk(Path* self, bool top_down = true,
               snakehead::fn<void(snakehead::OSError*)> on_error = nullptr,
@@ -716,16 +713,16 @@ inline const snakehead::dyn::Field snk_dyn_PurePath_attrs_[] = {
     {"drive", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->drive()); }, &snakehead::dyn::property_set},
     {"root", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->root()); }, &snakehead::dyn::property_set},
     {"anchor", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->anchor()); }, &snakehead::dyn::property_set},
-    {"parts", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the property 'parts' of a 'PurePath'"); }, &snakehead::dyn::property_set},
+    {"parts", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<PurePath*>(o)->parts()); }, &snakehead::dyn::property_set},
     {"parent", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->parent()); }, &snakehead::dyn::property_set},
-    {"parents", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the property 'parents' of a 'PurePath'"); }, &snakehead::dyn::property_set},
+    {"parents", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<PurePath*>(o)->parents()); }, &snakehead::dyn::property_set},
     {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->name()); }, &snakehead::dyn::property_set},
     {"stem", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->stem()); }, &snakehead::dyn::property_set},
     {"suffix", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->suffix()); }, &snakehead::dyn::property_set},
     {"suffixes", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<PurePath*>(o)->suffixes()); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_PurePath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PurePath_{&PurePath::descriptor, snk_dyn_PurePath_fields_, 5, snk_dyn_PurePath_methods_, 33, snk_dyn_PurePath_attrs_, 10, nullptr, snk_dyn_PurePath_init_, 1, nullptr, 0, nullptr, 0, &snakehead::dyn::clone_object<PurePath>};
+inline const snakehead::dyn::ClassTable snk_dyn_PurePath_{&PurePath::descriptor, snk_dyn_PurePath_fields_, 5, snk_dyn_PurePath_methods_, 33, snk_dyn_PurePath_attrs_, 10, nullptr, snk_dyn_PurePath_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<PurePath>};
 inline const bool snk_dyn_PurePath_registered_ = snakehead::dyn::register_class(&snk_dyn_PurePath_);
 
 // the names of class PurePosixPath for dynamic code (snakehead::dyn::ClassTable)
@@ -733,7 +730,7 @@ inline const snakehead::dyn::Method snk_dyn_PurePosixPath_methods_[] = {
     {"_is_windows", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePosixPath*>(o)->_is_windows()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_PurePosixPath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PurePosixPath_{&PurePosixPath::descriptor, nullptr, 0, snk_dyn_PurePosixPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_PurePosixPath_init_, 1, nullptr, 0, nullptr, 0, &snakehead::dyn::clone_object<PurePosixPath>};
+inline const snakehead::dyn::ClassTable snk_dyn_PurePosixPath_{&PurePosixPath::descriptor, nullptr, 0, snk_dyn_PurePosixPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_PurePosixPath_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<PurePosixPath>};
 inline const bool snk_dyn_PurePosixPath_registered_ = snakehead::dyn::register_class(&snk_dyn_PurePosixPath_);
 
 // the names of class PureWindowsPath for dynamic code (snakehead::dyn::ClassTable)
@@ -741,7 +738,7 @@ inline const snakehead::dyn::Method snk_dyn_PureWindowsPath_methods_[] = {
     {"_is_windows", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PureWindowsPath*>(o)->_is_windows()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_PureWindowsPath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PureWindowsPath_{&PureWindowsPath::descriptor, nullptr, 0, snk_dyn_PureWindowsPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_PureWindowsPath_init_, 1, nullptr, 0, nullptr, 0, &snakehead::dyn::clone_object<PureWindowsPath>};
+inline const snakehead::dyn::ClassTable snk_dyn_PureWindowsPath_{&PureWindowsPath::descriptor, nullptr, 0, snk_dyn_PureWindowsPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_PureWindowsPath_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<PureWindowsPath>};
 inline const bool snk_dyn_PureWindowsPath_registered_ = snakehead::dyn::register_class(&snk_dyn_PureWindowsPath_);
 
 // the names of class Path for dynamic code (snakehead::dyn::ClassTable)
@@ -828,10 +825,10 @@ inline const snakehead::dyn::Method snk_dyn_Path_methods_[] = {
     {"expanduser", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Path*>(o)->expanduser()); }},
 };
 inline const snakehead::dyn::Field snk_dyn_Path_attrs_[] = {
-    {"_snk_narrow_parents", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the property '_snk_narrow_parents' of a 'Path'"); }, &snakehead::dyn::property_set},
+    {"_snk_narrow_parents", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Path*>(o)->_snk_narrow_parents()); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_Path_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Path_{&Path::descriptor, nullptr, 0, snk_dyn_Path_methods_, 48, snk_dyn_Path_attrs_, 1, nullptr, snk_dyn_Path_init_, 1, nullptr, 0, nullptr, 0, &snakehead::dyn::clone_object<Path>};
+inline const snakehead::dyn::ClassTable snk_dyn_Path_{&Path::descriptor, nullptr, 0, snk_dyn_Path_methods_, 48, snk_dyn_Path_attrs_, 1, nullptr, snk_dyn_Path_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Path>};
 inline const bool snk_dyn_Path_registered_ = snakehead::dyn::register_class(&snk_dyn_Path_);
 
 // the names of class PosixPath for dynamic code (snakehead::dyn::ClassTable)
@@ -839,7 +836,7 @@ inline const snakehead::dyn::Method snk_dyn_PosixPath_methods_[] = {
     {"_is_windows", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PosixPath*>(o)->_is_windows()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_PosixPath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PosixPath_{&PosixPath::descriptor, nullptr, 0, snk_dyn_PosixPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_PosixPath_init_, 1, nullptr, 0, nullptr, 0, &snakehead::dyn::clone_object<PosixPath>};
+inline const snakehead::dyn::ClassTable snk_dyn_PosixPath_{&PosixPath::descriptor, nullptr, 0, snk_dyn_PosixPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_PosixPath_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<PosixPath>};
 inline const bool snk_dyn_PosixPath_registered_ = snakehead::dyn::register_class(&snk_dyn_PosixPath_);
 
 // the names of class WindowsPath for dynamic code (snakehead::dyn::ClassTable)
@@ -847,7 +844,7 @@ inline const snakehead::dyn::Method snk_dyn_WindowsPath_methods_[] = {
     {"_is_windows", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<WindowsPath*>(o)->_is_windows()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_WindowsPath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_WindowsPath_{&WindowsPath::descriptor, nullptr, 0, snk_dyn_WindowsPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_WindowsPath_init_, 1, nullptr, 0, nullptr, 0, &snakehead::dyn::clone_object<WindowsPath>};
+inline const snakehead::dyn::ClassTable snk_dyn_WindowsPath_{&WindowsPath::descriptor, nullptr, 0, snk_dyn_WindowsPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_WindowsPath_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<WindowsPath>};
 inline const bool snk_dyn_WindowsPath_registered_ = snakehead::dyn::register_class(&snk_dyn_WindowsPath_);
 
 }  // namespace snk::pathlib

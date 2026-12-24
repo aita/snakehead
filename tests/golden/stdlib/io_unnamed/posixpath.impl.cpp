@@ -267,7 +267,6 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
             kept.append(part);
         } else if (snakehead::len(kept) != 0) {
             kept.pop();
-            SNK_CHECK(199);
         }
     }
     snakehead::shadow::unroot<4>(snk_roots_);

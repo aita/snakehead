@@ -703,15 +703,8 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_reading::ROOT,
                             snakehead::stored_global<snakehead::str>(mkdtemp_1));
     SNK_CHECK(10);
-    // L11: PATH = os.path.join(ROOT, "shared.bin")
-    snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
-                                                  snakehead::str>{std::in_place_index<1>, snakehead::load_global(::snk::threads_reading::ROOT)},
-                                                  snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                  snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "shared.bin"}});
-    SNK_CHECK(11);
     snakehead::store_global(::snk::threads_reading::PATH,
-                            snakehead::stored_global<snakehead::str>(join_1));
-    SNK_CHECK(11);
+                            snakehead::stored_global<snakehead::str>(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, snakehead::load_global(::snk::threads_reading::ROOT)}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "shared.bin"}})));
     snakehead::store_global(::snk::threads_reading::LINES, 6000);
     // L14: with open(PATH, "wb") as w:
     //          for i in range(LINES):

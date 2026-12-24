@@ -154,6 +154,9 @@ UNTYPED = {
     ("tests/cases/union_classes.py", "main"): "x, k, fs, err, t",
     ("tests/cases/union_containers_narrowed.py", "main"): "shared, a dict of a type a parameter gives, and print's parts",
     ("tests/cases/std_json.py", "main"): "no local",
+    ("tests/cases/bool_values.py", "main"): "the parts of an `or` and an `and` whose value is kept",
+    ("tests/cases/declared_types_kept.py", "Grid.reset"): "no local",
+    ("tests/cases/std_re_threads.py", "main"): "a comprehension's list",
     ("tests/cases/dict_reversed.py", "$init"): "the iterators of reversed(d)",
     ("tests/cases/std_pprint.py", "main"): "a comprehension's list",
     ("tests/cases/declared_types_kept.py", "Grid.reset"): "a comprehension's list of empty ones, by the field it goes to",
@@ -186,6 +189,7 @@ DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("
             ("dynamic_list_of_tuples.py", "dl"), ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
+            ("dynamic_bytes_errors.py", "lambda (value)"), ("star_args_derived.py", "main"),
             ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)")}
 
 
@@ -582,7 +586,9 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             # a field only a function outside the slice fills: any element type fits what is left
             ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
-            ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__")}
+            ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),
+            # a field given itself `or` a list later, whose first operand the verified inference takes for one that may be None
+            ("or_and_values.py", "C.__init__")}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:

@@ -1297,13 +1297,7 @@ bool walk::snk_h_step(std::tuple<snakehead::str, snakehead::list<snakehead::str>
                                                         snakehead::list<snakehead::str>>,
                                                         std::monostate>{std::in_place_index<1>})};
         while (snakehead::len(left) != 0) {
-            // L323: place = left.pop()
-            tmp_1 = left.pop();
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            place = tmp_1;
+            place = left.pop();
             here = place->path;
             listed = place->listed;
             if (listed.index() != 1) {
@@ -1368,7 +1362,7 @@ bool walk::snk_h_step(std::tuple<snakehead::str, snakehead::list<snakehead::str>
                 }
                 // L347: found = DirEntry(here, entry, kinds[i])
                 direntry_1 = snakehead::init_rooted(snakehead::make<DirEntry>(), here, entry,
-                                                    kinds[i]);
+                                                    kinds.unchecked(i.value()));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
@@ -1534,7 +1528,6 @@ void walk::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->child);
     snakehead::trace(t, this->p);
     snakehead::trace(t, this->fspath_1);
-    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->snk_h_counted343_24_seq_1);
     snakehead::trace(t, this->snk_h_counted343_24_it_1);
     snakehead::trace(t, this->values_2);
@@ -2077,7 +2070,7 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
             snakehead::shadow::root<7>(snk_roots_, snk_h_v_i_269_27_range_1);
             // L269: [DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
             DirEntry* direntry_1 = snakehead::init_rooted(snakehead::make<DirEntry>(), p,
-                                                          names[snk_h_v_i_269_27_big_1],
+                                                          names.unchecked(snk_h_v_i_269_27_big_1.value()),
                                                           kinds[snk_h_v_i_269_27_big_1]);
             SNK_CHECK(269);
             snk_h_comp_269_27.append(direntry_1);
@@ -2086,7 +2079,7 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
         for (std::int64_t snk_h_v_i_269_27 = snk_h_v_i_269_27_a_1; snk_h_v_i_269_27 < snk_h_v_i_269_27_b_1; snk_h_v_i_269_27++) {
             // L269: [DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
             DirEntry* direntry_2 = snakehead::init_rooted(snakehead::make<DirEntry>(), p,
-                                                          names[snk_h_v_i_269_27],
+                                                          names.unchecked(snk_h_v_i_269_27),
                                                           kinds[snk_h_v_i_269_27]);
             SNK_CHECK(269);
             snk_h_comp_269_27.append(direntry_2);

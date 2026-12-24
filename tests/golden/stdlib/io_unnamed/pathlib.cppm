@@ -536,7 +536,6 @@ struct Path_Zuselected final : snakehead::Generator<Path*, snakehead::NoneType, 
     ::snk::snakehead_glob::Globber* globber = nullptr;
     snakehead::str start;
     snakehead::str path;
-    snakehead::str join_1;
     ::snk::snakehead_glob::Globber_select* Globber_select_1 = nullptr;
     PurePath* _made_1 = nullptr;
     Path* tmp_1 = nullptr;
@@ -583,8 +582,6 @@ struct Path_walk final : snakehead::Generator<std::tuple<Path*, snakehead::list<
     PurePath* _made_2 = nullptr;
     Path* tmp_2 = nullptr;
     snakehead::Iterator<snakehead::str>* generator_1 = nullptr;
-    snakehead::str value_1;
-    snakehead::str join_1;
 
     Path_walk(Path* self, bool top_down = true,
               snakehead::fn<void(snakehead::OSError*)> on_error = nullptr,

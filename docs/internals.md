@@ -249,6 +249,9 @@ python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [
                                                     # set they walk (tests/fuzz/loops.py). Not in the CI
 python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
 python tests/dynamic_signatures_test.py [--shvm EXE] [--shard K/N] [--sample]   # every kind of signature of a typed module called from dynamic code: runs as in CPython or is refused with a message
+python tests/re_test.py [--vm] [--random N]         # stdlib/re against CPython's re: the code of the patterns CPython's test_re
+                                                    # compiles (tests/re/patterns.jsonl), and of N made from them at random; the same
+                                                    # of where they match (tests/re/texts.jsonl)
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python tests/demos_test.py                          # demos/: snakehead check and mypy --strict (nothing is run)
 python -m unittest discover -s tests/cpython-compat         # the support package

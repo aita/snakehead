@@ -362,7 +362,6 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::io::snk_h_init();
     ::snk::binascii::snk_h_init();
-    SNK_CHECK(3);
     snakehead::shadow::safe_point();
     ::snk::os::snk_h_init();
     SNK_CHECK(4);

@@ -31,7 +31,7 @@ def _class_name(name: str) -> str: may allocate; escapes name
 def _pad(text: str, width: int, pad: str) -> str: may raise MemoryError, OverflowError; may allocate; escapes text
 def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str: may raise MemoryError, OverflowError; may allocate
 def _text(value: str, flag: str, width: int) -> str: may raise MemoryError, OverflowError; may allocate; escapes value
-def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second: int, microsecond: int, offset: timedelta | None, zone: str) -> str: may raise IndexError, MemoryError, OverflowError, ZeroDivisionError, KeyboardInterrupt, TypeError, Exception, RecursionError; may allocate; escapes year, month, day
+def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second: int, microsecond: int, offset: timedelta | None, zone: str) -> str: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, KeyboardInterrupt, TypeError, Exception, RecursionError; may allocate; escapes year, month, day
 def _iso_week(ordinal: int, year: int) -> tuple[int, int]: may raise IndexError; may allocate; escapes year
 def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second: int) -> str: may raise IndexError, KeyboardInterrupt, TypeError, MemoryError, OverflowError, Exception, RecursionError; may allocate; escapes format, year, month, day
 def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str: may raise ValueError; may allocate; escapes hh, mm, ss, us
@@ -100,8 +100,8 @@ class date: heap
   def fromisocalendar(year: int, week: int, day: int) -> date: may raise ValueError, IndexError, ZeroDivisionError; may allocate
   def __repr__() -> str: may allocate
   def ctime() -> str: may raise IndexError; may allocate
-  def strftime(format: str) -> str: may raise IndexError, MemoryError, OverflowError, ZeroDivisionError, KeyboardInterrupt, TypeError, Exception, RecursionError; may allocate
-  def __format__(fmt: str) -> str: may raise IndexError, MemoryError, OverflowError, ZeroDivisionError, KeyboardInterrupt, TypeError, Exception, RecursionError; may allocate
+  def strftime(format: str) -> str: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, KeyboardInterrupt, TypeError, Exception, RecursionError; may allocate
+  def __format__(fmt: str) -> str: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, KeyboardInterrupt, TypeError, Exception, RecursionError; may allocate
   def isoformat() -> str: may allocate
   def __str__() -> str: may allocate
   def replace(year: int | None, month: int | None, day: int | None) -> date: may raise ValueError, IndexError; may allocate; escapes year, month, day
@@ -168,9 +168,9 @@ class time: heap
   def __repr__() -> str: may raise ZeroDivisionError, TypeError; may allocate
   def isoformat(timespec: str) -> str: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError; may allocate
   def __str__() -> str: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError; may allocate
-  def strftime(format: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError, MemoryError, OverflowError, KeyboardInterrupt, Exception, RecursionError; may allocate
+  def strftime(format: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception, RecursionError; may allocate
   def _zone() -> str: may raise NotImplementedError, ZeroDivisionError; may allocate
-  def __format__(fmt: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError, MemoryError, OverflowError, KeyboardInterrupt, Exception, RecursionError; may allocate
+  def __format__(fmt: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception, RecursionError; may allocate
   def utcoffset() -> timedelta | None: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
   def tzname() -> str | None: may raise NotImplementedError, ZeroDivisionError; may allocate
   def dst() -> timedelta | None: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
@@ -221,8 +221,8 @@ class datetime: heap
   def isoformat(sep: str, timespec: str) -> str: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate
   def __repr__() -> str: may raise ZeroDivisionError, TypeError; may allocate
   def __str__() -> str: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate
-  def strftime(format: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError, MemoryError, OverflowError, KeyboardInterrupt, Exception, RecursionError; may allocate
-  def __format__(fmt: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError, MemoryError, OverflowError, KeyboardInterrupt, Exception, RecursionError; may allocate
+  def strftime(format: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception, RecursionError; may allocate
+  def __format__(fmt: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception, RecursionError; may allocate
   def timestamp() -> float: may raise OverflowError, IndexError, Exception, NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
   def _naive_seconds() -> int: may raise IndexError; may allocate
   def _mktime() -> int: may raise IndexError, Exception; may allocate
@@ -244,4 +244,4 @@ class datetime: heap
 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime: may raise ZeroDivisionError, ValueError, IndexError; may allocate; escapes t, us, tz, fold
 def _mktime(t: int, fold: int) -> int: may raise Exception; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate
-cpp-interface 57c1f724d7b4b8723a9311dae0af966c
+cpp-interface 6a939e9b2546c254eaa5bb03189b08bd

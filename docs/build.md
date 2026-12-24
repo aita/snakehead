@@ -130,6 +130,20 @@ and `run` build a header and a source per module unless it is given. Three chang
   cache entry is used only when every file is there and its `<object>.key` holds this key. The
   build directory's lock still serialises builds into it; two builds that miss the cache at once
   simply compile twice and publish equal files.
+- **Standard modules' objects in the shared cache** (`Build.std_cache_root`; the header form with
+  clang or GCC): `std/<module>-<key>/` holds a module's C++, the headers it includes and its object, which
+  is compiled from there, so that its debug information does not name one program's build directory. The
+  C++ of most standard modules is the same in every program, so a second program compiles its own
+  files alone; the key holds all of the C++ and every option an object is keyed by.
+- **ThinLTO's cache in the shared cache** (`thinlto/`, the release profile; beside the executable without a
+  shared cache): lld names each entry by all it is made from, and prunes it itself, at most every 20 minutes:
+  14 days unused, 1 GB.
+- **The limits of the shared cache** (`Build.prune_cache`): in each of `runtime/`, `pch/` and `std/`, when
+  something is put in, at most once a day, entries no build used for 14 days go, then the least recently used
+  past 1 GB; none used within a day goes. A build that finds its entry gone makes it again, the
+  precompiled header too, which clang refuses once the header it was made from is another file.
+- **To clear the shared cache, delete its directory.** The next build makes what it needs; one already
+  built stays up to date.
 - **A precompiled header of the runtime's headers** (`Build.runtime_pch`): the header form's
   units each include `snakehead/snakehead.hpp`, `snakehead/check.hpp` and
   `snakehead/class/class.hpp`, about 9,000 lines; one clang `-include-pch` of them, cached by the

@@ -100,7 +100,7 @@ inline const snakehead::dyn::Field snk_dyn_float_info_fields_[] = {
 inline const snakehead::dyn::Method snk_dyn_float_info_methods_[] = {
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->repr_()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_float_info_{&float_info::descriptor, snk_dyn_float_info_fields_, 11, snk_dyn_float_info_methods_, 1, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<float_info>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<float_info>};
+inline const snakehead::dyn::ClassTable snk_dyn_float_info_{&float_info::descriptor, snk_dyn_float_info_fields_, 11, snk_dyn_float_info_methods_, 1, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<float_info>()))); }, "float_info.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<float_info>};
 inline const bool snk_dyn_float_info_registered_ = snakehead::dyn::register_class(&snk_dyn_float_info_);
 
 }  // namespace snk::snakehead_sys

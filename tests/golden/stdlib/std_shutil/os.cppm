@@ -536,18 +536,15 @@ struct walk final : snakehead::Generator<std::tuple<snakehead::str, snakehead::l
     DirEntry* found = nullptr;
     snakehead::str child;
     snakehead::str p;
-    Place_* tmp_1 = nullptr;
     snakehead::list<snakehead::str> snk_h_counted343_24_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::str>> snk_h_counted343_24_it_1;
     std::pair<snakehead::Int, snakehead::str> values_2;
-    DirEntry* direntry_1 = nullptr;
     bool is_dir_1;
     bool and_1;
     bool or_1;
     bool is_symlink_1;
     snakehead::Iterator<snakehead::str>* generator_2 = nullptr;
     snakehead::Iterator<snakehead::str>* generator_1 = nullptr;
-    snakehead::str join_1;
     bool or_2;
     bool islink_1;
 

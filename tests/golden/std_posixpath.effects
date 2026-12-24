@@ -36,16 +36,16 @@ normcase: noraise; noalloc
 isabs: noraise; noalloc
 join: noraise; may allocate: line 55 allocates a str
 split: may raise MemoryError, OverflowError; may allocate: line 65 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-splitext: may raise IndexError; may allocate: line 78 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+splitext: may raise IndexError; may allocate: line 84 allocates a str
 splitdrive: noraise; noalloc
 splitroot: noraise; may allocate: line 104 allocates a str
 basename: noraise; may allocate: line 111 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 dirname: may raise MemoryError, OverflowError; may allocate: line 116 calls split, which makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 65)
-normpath: may raise ValueError, IndexError, KeyError; may allocate: line 191 calls splitroot, which allocates a str (line 104)
-_common: may raise IndexError; may allocate: line 291 makes an int that has no range (`i` has no range), which may be a big int, which allocates
-commonpath: may raise ValueError, IndexError; may allocate: line 297 allocates a list
-commonprefix: may raise ValueError, IndexError; may allocate: line 406 allocates a list
+normpath: may raise ValueError; may allocate: line 191 calls splitroot, which allocates a str (line 104)
+_common: noraise; noalloc
+commonpath: may raise ValueError; may allocate: line 297 allocates a list
+commonprefix: may raise ValueError; may allocate: line 406 allocates a list
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [std_posixpath.py]
-$init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError; may allocate: line 2 calls $init, which calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
-$start: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError; may allocate: line 2 calls $init, which calls $init, which calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
+$init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 2 calls $init, which calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
+$start: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 2 calls $init, which calls $init, which calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)

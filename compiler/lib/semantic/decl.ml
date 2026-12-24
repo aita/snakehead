@@ -172,6 +172,9 @@ let init_shape (c : cls) (body : A.stmt list) =
     (match k.base with Some b -> base_fields b | None -> []) @ List.map (fun f -> f.fname) k.fields
     @ List.filter_map (fun (m : meth) -> if is_host_property m then Some m.mname else None) k.methods in
   let inherited = match c.base with Some b -> base_fields b | None -> [] in
+  (* (a property's setter would run with self) *)
+  let rec has_method (k : cls) f =
+    List.exists (fun (m : meth) -> m.mname = f) k.methods || (match k.base with Some b -> has_method b f | None -> false) in
   (* the base's fields exist once super().__init__ ran (from the start when it does not call it:
      a base without an __init__ of its own) *)
   let super_at = List.find_index W.is_super_init body in
@@ -229,6 +232,10 @@ let init_shape (c : cls) (body : A.stmt list) =
   List.iteri (fun i (s : A.stmt) ->
       if i <= !last then begin
         match s.s with
+        (* `self.next = self`: a store into the object, which nothing reads then *)
+        | (A.Assign (_, { desc = A.Name "self"; _ }) | A.AnnAssign (_, _, Some { desc = A.Name "self"; _ }, _))
+          when List.for_all (fun t -> match self_target t with Some f -> not (has_method c f) | None -> false) (targets s) ->
+          List.iter (fun t -> Option.iter (fun f -> Hashtbl.replace assigned f ()) (self_target t)) (targets s)
         | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
           uses_self v;
           List.iter (fun t -> match self_target t with Some f -> Hashtbl.replace assigned f () | None -> uses_self t) (targets s)
@@ -1424,7 +1431,8 @@ let text_defaults (cls : cls) =
 let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
   fctx.cls <- Some cls;
-  Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.cls <- None) @@ fun () ->
+  fctx.type_bounds <- type_param_bounds menv cls.tparams;
+  Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []; fctx.cls <- None) @@ fun () ->
   if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
   let own = ref [] and kw_marker = ref false in
   let class_kw = List.memq cls !dc_kw_only in
@@ -2249,7 +2257,8 @@ let early_value_structs menv classes =
       if not (cls.frozen && cls.base = None) then (cls, [])
       else begin
         fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
-        Fun.protect ~finally:(fun () -> fctx.type_vars <- []) @@ fun () ->
+        fctx.type_bounds <- type_param_bounds menv cls.tparams;
+        Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []) @@ fun () ->
         (cls, List.filter_map (fun (s : A.stmt) ->
              match s.s with
              | A.AnnAssign ({ desc = A.Name _; _ }, ann, _, _)

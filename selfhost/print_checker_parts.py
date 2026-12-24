@@ -63,7 +63,7 @@ from pyast import Loc, SourceError
 from range_walk import Analysis, Info
 from ranges import NEG_INF, POS_INF, Bound, Range, Ranges, fin, show_bound
 from type_names import ty_name
-from type_ops import OneOf, Ordered, Types, Unifier, Upper, is_plain
+from type_ops import OneOf, Ordered, Types, Unifier, Upper, is_plain, maybe_item
 
 
 def number(n: int | None) -> str:
@@ -317,6 +317,9 @@ class TypeAnswers:
 
     def spelled(self, t: Ty) -> str:
         """A type with each class's module, and its Self told from it."""
+        item = maybe_item(t)
+        if item is not None:
+            return f"maybe[{self.spelled(item)}]"
         match t:
             case TClass(i):
                 c = self.p.classes[i]

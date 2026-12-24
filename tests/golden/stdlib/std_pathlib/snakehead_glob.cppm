@@ -98,13 +98,12 @@ struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehea
     ::snk::snakehead_pattern::Segment* segment_1 = nullptr;
     bool or_1;
     bool match_from_1;
-    snakehead::str tmp_2;
     snakehead::list<::snk::os::DirEntry*> _entries_1;
     snakehead::list<::snk::os::DirEntry*> entry_seq_1;
     snakehead::iterator_of<snakehead::list<::snk::os::DirEntry*>> entry_it_1;
     bool is_dir_1;
     bool or_2;
-    snakehead::list<snakehead::str> tmp_3;
+    snakehead::list<snakehead::str> tmp_2;
     bool match_from_2;
     ::snk::snakehead_glob::Globber_select* inner_1 = nullptr;
     ::snk::snakehead_glob::Globber_select* inner_2 = nullptr;

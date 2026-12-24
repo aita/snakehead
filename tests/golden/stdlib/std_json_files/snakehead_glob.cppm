@@ -98,13 +98,12 @@ struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehea
     ::snk::snakehead_pattern::Segment* segment_1 = nullptr;
     bool or_1;
     bool match_from_1;
-    snakehead::str tmp_2;
     snakehead::list<::snk::os::DirEntry*> _entries_1;
     snakehead::list<::snk::os::DirEntry*> entry_seq_1;
     snakehead::iterator_of<snakehead::list<::snk::os::DirEntry*>> entry_it_1;
     bool is_dir_1;
     bool or_2;
-    snakehead::list<snakehead::str> tmp_3;
+    snakehead::list<snakehead::str> tmp_2;
     bool match_from_2;
     ::snk::snakehead_glob::Globber_select* inner_1 = nullptr;
     ::snk::snakehead_glob::Globber_select* inner_2 = nullptr;
@@ -225,7 +224,7 @@ inline const snakehead::dyn::Method snk_dyn_Globber_methods_[] = {
     {"_recursive", snk_dyn_Globber_params2_, 5, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Globber*>(o)->_recursive(snakehead::dyn::to_str(a[0]), snakehead::dyn::to_str(a[1]), snakehead::dyn::to_list_str(a[2]), snakehead::dyn::to_int(a[3]), snakehead::dyn::to_bool(a[4]))); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Globber_init_[] = {{"sep", 0, false}, {"fold", 0, false}, {"pedantic", 0, false}, {"follow_symlinks", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Globber_{&Globber::descriptor, snk_dyn_Globber_fields_, 4, snk_dyn_Globber_methods_, 3, nullptr, 0, nullptr, snk_dyn_Globber_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Globber>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_bool(a[1]), snakehead::dyn::to_bool(a[2]), snakehead::dyn::to_bool(a[3])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Globber>};
+inline const snakehead::dyn::ClassTable snk_dyn_Globber_{&Globber::descriptor, snk_dyn_Globber_fields_, 4, snk_dyn_Globber_methods_, 3, nullptr, 0, nullptr, snk_dyn_Globber_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Globber>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_bool(a[1]), snakehead::dyn::to_bool(a[2]), snakehead::dyn::to_bool(a[3])))); }, "Globber.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Globber>};
 inline const bool snk_dyn_Globber_registered_ = snakehead::dyn::register_class(&snk_dyn_Globber_);
 
 }  // namespace snk::snakehead_glob

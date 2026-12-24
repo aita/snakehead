@@ -28,7 +28,7 @@ class stat_result: heap
 def _seconds(ns: int) -> float: may raise OverflowError; may allocate
 def _stat(path: str, follow: int) -> stat_result: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path, follow
 def stat(path: PathLike | int | str, follow_symlinks: bool) -> stat_result: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes path
-def isjunction(path: PathLike | str) -> bool: may raise IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, UnicodeEncodeError, LookupError; may allocate; escapes path
+def isjunction(path: PathLike | str) -> bool: may raise RecursionError, KeyboardInterrupt, Exception, ValueError, UnicodeEncodeError, LookupError; may allocate; escapes path
 def lstat(path: PathLike | str) -> stat_result: may raise RecursionError, KeyboardInterrupt, Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
 class Environ: heap
   field _data: dict[str, str]

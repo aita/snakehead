@@ -14,12 +14,12 @@ class Random: heap
   def _start(x: int | None) -> None: virtual; may raise IndexError; may allocate; escapes x; overridden in random._Shared
   def seed(a: int | None) -> None: virtual; may raise IndexError; may allocate; escapes a; overridden in random._Shared
   def _init_by_array(key: list[u32]) -> None: may raise IndexError; may allocate
-  def _next() -> u32: virtual; may raise IndexError; may allocate; overridden in random._Shared
+  def _next() -> u32: virtual; may raise IndexError; noalloc; overridden in random._Shared
   def random() -> float: virtual; may raise IndexError; may allocate; overridden in random._Shared
   def getrandbits(k: int) -> int: may raise OverflowError, ValueError, IndexError; may allocate
   def randbytes(n: int) -> bytes: may raise ValueError, OverflowError, IndexError; may allocate; escapes n
   def _bytes_of_words(n: int) -> bytes: may raise IndexError, ValueError; may allocate; escapes n
-  def _step_below(start: int, last: u64, step: u64) -> int: may raise IndexError, ValueError; may allocate; escapes start
+  def _step_below(start: int, last: u64, step: u64) -> int: may raise IndexError; may allocate; escapes start
   def _randbelow(n: int) -> int: may raise OverflowError, ValueError, IndexError; may allocate; escapes n
   def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate; escapes start, stop, step
   def randint(a: int, b: int) -> int: may raise ValueError, IndexError, OverflowError; may allocate; escapes a, b
@@ -48,4 +48,4 @@ class _Shared(Random): heap
   def _next() -> u32: may allocate
   def random() -> float: noalloc
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface 19fa48745a6d7c1d09348307cb36a70a
+cpp-interface b66c07131acba15a585d405011f1f752

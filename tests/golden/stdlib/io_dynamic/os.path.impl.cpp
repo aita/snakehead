@@ -43,13 +43,11 @@ SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::sn
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (::snk::snakehead_osbase::on_windows) {
-        std::pair<snakehead::str, snakehead::str> split_1 = ::snk::ntpath::split(p);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = ::snk::ntpath::split(p));
+    } else {
+        std::pair<snakehead::str, snakehead::str> split_1 = ::snk::posixpath::split(p);
         SNK_CHECK(66);
         snakehead::shadow::root<1>(snk_roots_, value_1 = split_1);
-    } else {
-        std::pair<snakehead::str, snakehead::str> split_2 = ::snk::posixpath::split(p);
-        SNK_CHECK(66);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = split_2);
     }
     return value_1;
 }
@@ -58,20 +56,9 @@ SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::sn
 // Returns the final component of a pathname
 snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    // L92: return ntpath.basename(p) if on_windows else posixpath.basename(p)
-    snakehead::str value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    if (::snk::snakehead_osbase::on_windows) {
-        snakehead::str basename_1 = ::snk::ntpath::basename(p);
-        SNK_CHECK(92);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = basename_1);
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = ::snk::posixpath::basename(p));
-    }
-    return value_1;
+    return ::snk::snakehead_osbase::on_windows ? ::snk::ntpath::basename(p) : ::snk::posixpath::basename(p);
 }
 
 // ../../stdlib/os/path.py's top, which the initialisation runs.

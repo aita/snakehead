@@ -74,9 +74,7 @@ void main()
     bool snk_u = !loads_1.is_none();
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::str name_1 = p->name();
-    SNK_CHECK(11);
-    snakehead::print(snk_u, name_1);
+    snakehead::print(snk_u, p->name());
     snakehead::shadow::safe_point();
     // L12: with p.open("rb") as f:
     //          print([len(line) for line in f], isinstance(f, io.BufferedReader))

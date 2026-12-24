@@ -3,11 +3,11 @@ module tempfile (../../stdlib/tempfile.py)
 imports os io shutil snakehead_files os.path
 const TMP_MAX: int = 20
 def _random_name() -> str: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
-def _candidate_tempdir_list() -> list[str]: may raise IndexError, Exception, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+def _candidate_tempdir_list() -> list[str]: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
 def _usable(directory: str) -> bool: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes directory
-def gettempdir() -> str: may raise IndexError, Exception, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError; may allocate
-def _place(dir: PathLike | str | None) -> str: may raise IndexError, Exception, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError; may allocate; escapes dir
-def mkdtemp(suffix: str | None, prefix: str | None, dir: PathLike | str | None) -> str: may raise IndexError, Exception, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError; may allocate; escapes dir
+def gettempdir() -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError; may allocate
+def _place(dir: PathLike | str | None) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError; may allocate; escapes dir
+def mkdtemp(suffix: str | None, prefix: str | None, dir: PathLike | str | None) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError; may allocate; escapes dir
 class _Doomed: heap
   field _record: cdata_struct_Ssys_file_P_Msnakehead_system
   def __init__(path: str, kind: int) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate; escapes path, kind
@@ -17,7 +17,7 @@ class TemporaryDirectory: heap
   field _ignore_cleanup_errors: bool
   field _delete: bool
   field _doomed: _Doomed
-  def __init__(suffix: str | None, prefix: str | None, dir: PathLike | str | None, ignore_cleanup_errors: bool, delete: bool) -> None: may raise IndexError, Exception, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError; may allocate; escapes dir, ignore_cleanup_errors, delete
+  def __init__(suffix: str | None, prefix: str | None, dir: PathLike | str | None, ignore_cleanup_errors: bool, delete: bool) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError; may allocate; escapes dir, ignore_cleanup_errors, delete
   def __repr__() -> str: may allocate
   def __enter__() -> str: noalloc
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError, BaseException, KeyboardInterrupt, RecursionError; may allocate

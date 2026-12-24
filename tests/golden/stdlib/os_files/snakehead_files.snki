@@ -4,7 +4,7 @@ imports
 const EINTR: int = -4
 class PathLike: heap
   def __fspath__() -> str: virtual; noalloc; overridden in os_files.Named
-def fspath(path: PathLike | str) -> str: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes path
+def fspath(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt; may allocate; escapes path
 def check_signals() -> None: may raise Exception; may allocate
 def taken(n: int) -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError; may allocate; escapes n
 def _text(code: int) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code

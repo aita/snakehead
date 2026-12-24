@@ -1110,7 +1110,8 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     // L314: n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
     SNK_ROOTS(depth_.context(), decltype(path), decltype(onexc), snakehead::bytes, snakehead::Int,
               snakehead::bytes, snakehead::list<snakehead::bytes>, snakehead::bytes, snakehead::str,
-              snakehead::Int, snakehead::str, snakehead::OSError*, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::Int, snakehead::OSError*,
+              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, onexc);
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(::snk::snakehead_files::fspath(path));
@@ -1122,7 +1123,6 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
                                                                        ignore_errors || onexc != nullptr ? snakehead::Int(1) : snakehead::Int(0)));
     snakehead::shadow::root<3>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, encode_path_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(314);
     snakehead::shadow::safe_point();
     if (n < 0) {
@@ -1166,7 +1166,6 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     SNK_CHECK(319);
     snakehead::list<snakehead::bytes> tmp_1 = taken_1.split(snakehead::bytes_literal<"\000">());
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(319);
     snakehead::shadow::safe_point();
     for (snakehead::bytes note : tmp_1) {
@@ -1177,26 +1176,29 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
         if (snakehead::len(note) == 0) {
             continue;
         }
-        snakehead::str what = snakehead::chr(note[0]);
+        snakehead::str what = snakehead::chr(note.unchecked(0));
         snakehead::shadow::root<7>(snk_roots_, what);
         SNK_CHECK(322);
         snakehead::Int space = note.find(snakehead::bytes_literal<" ">());
         snakehead::shadow::root<8>(snk_roots_, space);
-        snakehead::str failed = ::snk::snakehead_files::decode_name(note.slice(space + 1,
+        snakehead::str failed = ::snk::snakehead_files::decode_name(note.slice(space.value() + 1,
                                                                                snakehead::int_constant<std::int64_t{9223372036854775807}>()));
         snakehead::shadow::root<9>(snk_roots_, failed);
         SNK_CHECK(324);
         // L325: e = path_error(int(note[1:space].decode("ascii")), failed)
         snakehead::str tmp_2 = note.slice(1, space).decode_ascii();
+        snakehead::shadow::root<10>(snk_roots_, tmp_2);
         snakehead::shadow::root<8>(snk_roots_, space);
         SNK_CHECK(325);
         snakehead::Int tmp_3 = snakehead::parse_int(tmp_2);
+        snakehead::shadow::root<11>(snk_roots_, tmp_3);
+        snakehead::shadow::root<10>(snk_roots_, tmp_2);
         SNK_CHECK(325);
         snakehead::OSError* e = ::snk::snakehead_files::path_error(tmp_3, failed);
-        snakehead::shadow::root<10>(snk_roots_, e);
+        snakehead::shadow::root<12>(snk_roots_, e);
         SNK_CHECK(325);
         if (what == "i") {
-            snakehead::shadow::root<10>(snk_roots_,
+            snakehead::shadow::root<12>(snk_roots_,
                                         e = snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("Cannot call rmtree on a symbolic link"))));
         }
         if (onexc == nullptr) {
@@ -1206,7 +1208,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
                 snakehead::shadow::root<8>(snk_roots_, space);
                 SNK_CHECK(331);
                 snakehead::Int tmp_5 = snakehead::parse_int(tmp_4);
-                snakehead::shadow::root<11>(snk_roots_, tmp_5);
+                snakehead::shadow::root<13>(snk_roots_, tmp_5);
                 SNK_CHECK(331);
                 snakehead::str dirname_1 = ::snk::os::path::dirname(std::variant<::snk::snakehead_files::PathLike*,
                                                                     snakehead::str>{std::in_place_index<1>, failed});
@@ -1225,13 +1227,10 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
             snakehead::shadow::root<8>(snk_roots_, space);
             SNK_CHECK(335);
             snakehead::Int tmp_7 = snakehead::parse_int(tmp_6);
-            snakehead::shadow::root<12>(snk_roots_, tmp_7);
+            snakehead::shadow::root<14>(snk_roots_, tmp_7);
             SNK_CHECK(335);
-            snakehead::str basename_1 = ::snk::os::path::basename(std::variant<::snk::snakehead_files::PathLike*,
-                                                                  snakehead::str>{std::in_place_index<1>, failed});
-            SNK_CHECK(335);
-            snakehead::shadow::root<10>(snk_roots_,
-                                        e = ::snk::snakehead_files::path_error(tmp_7, basename_1));
+            snakehead::shadow::root<12>(snk_roots_,
+                                        e = ::snk::snakehead_files::path_error(tmp_7, ::snk::os::path::basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, failed})));
             SNK_CHECK(335);
         }
         if (what == "r") {
@@ -1249,18 +1248,19 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
                 })),
                 snakehead::except<snakehead::OSError>([&](snakehead::OSError* again) {
                     continuing = false;
-                    snakehead::shadow::root<10>(snk_roots_, e = again);
+                    snakehead::shadow::root<12>(snk_roots_, e = again);
                 }));
             SNK_PASS
             if (continuing)
                 continue;
         }
-        onexc(what == "u" ? ::snk::shutil::_unlink : what == "r" ? ::snk::shutil::_rmdir : ::snk::shutil::_list,
+        onexc(what == "u" ? snakehead::fn<void(snakehead::str)>(::snk::shutil::_unlink) : what == "r" ? snakehead::fn<void(snakehead::str)>(::snk::shutil::_rmdir) : snakehead::fn<void(snakehead::str)>(::snk::shutil::_list),
               failed, e);
-        snakehead::shadow::root<10>(snk_roots_, e);
+        snakehead::shadow::root<12>(snk_roots_, e);
         snakehead::shadow::root<9>(snk_roots_, failed);
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<12>(snk_roots_);
         snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
         snakehead::shadow::unroot<7>(snk_roots_);
         SNK_CHECK(345);
     }

@@ -54,8 +54,8 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> must(std::variant<snakehe
     static constexpr snakehead::Function fn_{"must", "overload_keyword_only.py", 28};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
     SNK_ENTER_LEAF();
-    return n.index() == 1 ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
-                                                                         *std::get_if<1>(&n)} : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, *std::get_if<0>(&n) + k};
+    return n.index() == 1 ? n : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
+                                                                             *std::get_if<0>(&n) + k};
 }
 
 // L32: def main() -> None:

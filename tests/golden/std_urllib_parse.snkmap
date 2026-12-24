@@ -383,44 +383,44 @@ g 166
 1648 587 if kind in _uses_netloc:
 1650 588 if netloc is not None and netloc != "":
 1651 589 return _join_parts(scheme, netloc, path, query, fragment)
-1655 590 netloc = bnetloc
-1661 591 if not path:
-1662 592 path = bpath
-1664 593 if query is None:
-1665 594 query = bquery
-1667 595 if fragment is None:
-1668 596 fragment = bfragment
-1672 597 return _join_parts(scheme, netloc, path, query, fragment)
-1674 598 base_parts = bpath.split("/")
-1677 599 if base_parts[-1] != "":
-1678 602 base_parts.pop()
-1680 604 segments = path.split("/")
-1683 605 if path[:1] != "/":
-1684 606 segments = base_parts + segments
-1685 609 if len(segments) > 2:
-1687 610 segments = [segments[0], *[s for s in segments[1:-1] if s], segments[-1]]
-1710 611 resolved: list[str] = []
-1712 612 for seg in segments:
-1714 613 if seg == "..":
-1715 614 if resolved:
-1716 615 resolved.pop()
-1718 616 elif seg != ".":
-1719 617 resolved.append(seg)
-1722 618 if segments[-1] == "." or segments[-1] == "..":
-1723 621 resolved.append("")
-1725 622 joined = "/".join(resolved)
-1729 623 return _join_parts(scheme, netloc, joined if joined else "/", query, fragment)
-1740 626 def urldefrag(url: str) -> DefragResult:
-1743 633 frag: str | None = ""
-1745 634 defrag = url
-1756 635 if "#" in url:
-1758 636 s, n, p, q, frag = _split(url, None, True)
-1779 637 defrag = _join_parts(s, n, p, q, None)
-1787 638 return DefragResult(defrag, "" if frag is None else frag)
-1792 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
-1814 26 _uses_netloc: Final = ("", "ftp", "http", "gopher", "nntp", "telnet", "imap", "wais", "file", "mms", "https",
-1841 29 _uses_params: Final = ("", "ftp", "hdl", "prospero", "http", "imap", "https", "shttp", "rtsp", "rtsps", "rtspu",
-1860 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
+1653 590 netloc = bnetloc
+1659 591 if not path:
+1660 592 path = bpath
+1662 593 if query is None:
+1663 594 query = bquery
+1665 595 if fragment is None:
+1666 596 fragment = bfragment
+1670 597 return _join_parts(scheme, netloc, path, query, fragment)
+1672 598 base_parts = bpath.split("/")
+1675 599 if base_parts[-1] != "":
+1676 602 base_parts.pop()
+1678 604 segments = path.split("/")
+1681 605 if path[:1] != "/":
+1682 606 segments = base_parts + segments
+1683 609 if len(segments) > 2:
+1685 610 segments = [segments[0], *[s for s in segments[1:-1] if s], segments[-1]]
+1708 611 resolved: list[str] = []
+1710 612 for seg in segments:
+1712 613 if seg == "..":
+1713 614 if resolved:
+1714 615 resolved.pop()
+1716 616 elif seg != ".":
+1717 617 resolved.append(seg)
+1720 618 if segments[-1] == "." or segments[-1] == "..":
+1721 621 resolved.append("")
+1723 622 joined = "/".join(resolved)
+1727 623 return _join_parts(scheme, netloc, joined if joined else "/", query, fragment)
+1738 626 def urldefrag(url: str) -> DefragResult:
+1741 633 frag: str | None = ""
+1743 634 defrag = url
+1754 635 if "#" in url:
+1756 636 s, n, p, q, frag = _split(url, None, True)
+1777 637 defrag = _join_parts(s, n, p, q, None)
+1785 638 return DefragResult(defrag, "" if frag is None else frag)
+1790 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
+1812 26 _uses_netloc: Final = ("", "ftp", "http", "gopher", "nntp", "telnet", "imap", "wais", "file", "mms", "https",
+1839 29 _uses_params: Final = ("", "ftp", "hdl", "prospero", "http", "imap", "https", "shttp", "rtsp", "rtsps", "rtspu",
+1858 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
 file std_urllib_parse.cppm std_urllib_parse.py
 file std_urllib_parse.impl.cpp std_urllib_parse.py
 24 2 from urllib import parse

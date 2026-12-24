@@ -22,6 +22,8 @@ SNK_SMALL snakehead::Any R::snk_u_ZuZurmul_Zu(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__rmul__", "dynamic_mul_errors.py", 7};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{snakehead::box(snakehead::str("r")), o});
 }
@@ -45,6 +47,9 @@ SNK_SMALL snakehead::Any M::operator*(snakehead::Any o)
     SNK_FRAME(snakehead::Any);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{snakehead::box(snakehead::str("m")), o});
 }
@@ -78,7 +83,7 @@ SNK_SMALL snakehead::Int Three::snk_u_ZuZuindex_Zu()
 {
     static constexpr snakehead::Function fn_{"__index__", "dynamic_mul_errors.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3;
 }
 

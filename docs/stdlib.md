@@ -113,7 +113,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   carries under another licence (MT19937, csiphash, unicodeobject.c's Secret Labs notice) keeps
   that notice verbatim. The canonical texts are in the repository's `licenses/`;
   `tests/licenses` checks the copies. Today: bisect, collections, functools (reduce), heapq, itertools,
-  math and textwrap, contextlib, string and traceback, and in the runtime math's C++
+  math and textwrap, contextlib, string, re and traceback, and in the runtime math's C++
   (`src/math.cpp`, `modules.hpp`). The public functions and classes of every standard module
   carry CPython 3.14's docstrings (with a "Snakehead:" line where the module is narrower than
   the text says), so abc, operator, statistics and time carry the notice for those alone.
@@ -418,6 +418,17 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `covariance`, `correlation`, `linear_regression`, of floats; `tests/modules/std_statistics_spread/`.
   - `textwrap`: CPython 3.14's `wrap`, `fill`, `shorten`, `TextWrapper`, `dedent` and `indent`, the
     words split by hand as its regular expressions split them.
+  - `re` ([design/re.md](design/re.md)): CPython 3.14's module. The parser and the compiler of patterns
+    are ported (`re/_parser.py`, `re/_compiler.py`), their code CPython's word for word
+    (`tests/re_test.py`), and so is the matching engine (`re/_engine.py`, from `sre_lib.h`).
+    `Pattern` and `Match` are generic over str and bytes, with typeshed's types: what a group
+    holds is a `str | Any` (types.md, "T | Any"), `group()` and `m[0]` a str. `findall()` gives
+    `list[Any]`, as typeshed says, but for a pattern written in the call, or bound once to a name
+    (`re.compile()` of one too), the compiler counts the groups (`Re_groups`) and it gives a
+    `list[str]`, or a `list[tuple[str, ...]]` with two groups or more; `split()` of one without
+    groups gives a `list[str]`. A variable or a result annotated with another type mypy accepts
+    (`list[tuple[str, str]]`) takes it, each item tested. `tests/cases/std_re.py`,
+    `std_re_types.py`.
   - `threading`: `Thread` (`target=`, `args=` a tuple written at the call, of up to six, `name=`;
     `start`, `join`, `is_alive`, `run` overridden in a subclass), `Lock`, `RLock`, `Condition`,
     `Event`, `get_ident`, `TIMEOUT_MAX`, on real threads (SPEC.md 5.3). The program ends when its
@@ -504,6 +515,11 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   `build(files=False)` takes them from any program: an error at the import of `io`, `os`, `errno`,
   `ntpath`, `glob`, `shutil`, `tempfile` or `pathlib`, or at the call of `open()`. `fnmatch` is there without
   files, and so is `posixpath`, with the functions that read the string alone (`stdlib/nofiles/`).
+- **Engines.** The dev profile does not optimise, which a module that is a loop over a program of its own
+  pays many times over: those listed in `Stdmods.engines` (today `re._engine`) are built with `-O1`
+  there (clang, GCC and Emscripten; not MSVC), without the precompiled header, which clang takes
+  only at the optimisation it was made with: `re` is then 2.8 times CPython's time instead of 8, and a
+  program's first build takes about 4 seconds more.
 - **The dynamic tier.** A module whose speed does not matter is CPython's own `Lib/*.py`, nearly
   unchanged, as dynamic code (`# snakehead: dynamic`, SPEC.md 3.2;
   docs/design/microcontroller.md 9.8, "What library code asked for"). Its public signatures carry
@@ -527,8 +543,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   `pathlib.windows` and `shutil` of that script) run on the register VM alone, and leave out the checks of
   bytes; the files that `pathlib`'s and `shutil`'s tests write are made of text. Those of `io`, `os`, `stat`
   and `tempfile` are not taken: they are mostly of bytes, mocks and modules as values.
-- **Modules that wait for others**: `configparser` (`re`, `ChainMap`), `tomllib` (`re`),
-  `argparse` (`re`; it also reads `os` and `gettext`), `html.parser` (`re`).
+- **Not written yet**: `tomllib` and `html.parser` (over `re`), `configparser` (`re`, `ChainMap`),
+  `argparse` (`re`; it also reads `os` and `gettext`).
 - **Unsupported modules** : importing `subprocess`, `socket`,
   `signal`, `asyncio`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function) is an error
@@ -640,6 +656,7 @@ module was the root.
 | `fractions` | `Fraction` of ints, floats, strs and Fractions: its operators, comparisons, hash, formats and `limit_denominator` (dynamic tier: CPython's own code; 25 of its 50 tests, most others need `decimal`, `complex`, the `numbers` module's classes or classes derived from `int`) | an operator's result to typed code is an Any (`narrow(Fraction, a + b)`); `from_float` and `from_number` are reached by dynamic code alone; no `__slots__` | overloaded methods (the operators' types); class methods | `numbers`, `decimal` |
 | `html` | `escape`, `unescape`, `html.entities` (typed; `unescape` without `re`; all of `test_html`) | | | `html.parser` (it reads with `re`) |
 | `pprint` | `pprint`, `pp`, `pformat`, `saferepr`, `isreadable`, `isrecursive`, `PrettyPrinter` (dynamic tier: CPython's own code; 13 of its 45 tests, most others print `collections`, dataclasses or classes derived from built-in types) | dicts, lists, tuples, sets and strs are laid out; a dataclass is its `repr()` on one line; no stream is `print()` | what no Any holds (a `dict[str, int]`: build it as a `dict[str, Any]`) | the types of `collections` |
+| `re` | all of it but the last columns: the functions, `Pattern`, `Match`, the flags, `PatternError` | `group()` of several and `group(0)`, `findall()` and `split()` are typed by what the call says (above) | `\N{NAME}` (it needs `unicodedata`); in a job (the cache is a module variable); a `Pattern` kept in a module variable is out of a job's reach too | `Scanner`, `template()`; pickling and copying a `Pattern`; the FutureWarning of a possible nested set and the DeprecationWarning of `count` and `maxsplit` by position |
 | `shlex` | `split`, `join`, `quote`, `shlex` (dynamic tier: CPython's own code; 16 of its 19 tests) | `split` and `quote` take a str; no standard input to read by default; `sourcehook` opens no file (override it) | a loop over a `shlex` in typed code (its `__iter__` gives an object with `__next__`: call `get_token()`) | |
 | `textwrap` | `wrap`, `fill`, `shorten`, `TextWrapper`, `dedent`, `indent` (a `stdlib/` module; 62 of the 68 tests of `test_textwrap.py`) | `wrap`, `fill` and `shorten` take `TextWrapper`'s settings by name (no `**kwargs`); no `wordsep_re` and the other patterns to replace | | |
 | `statistics` | `mean`, `fmean`, `geometric_mean`, `harmonic_mean`, `median`, `median_low`, `median_high`, `median_grouped`, `NormalDist`, `mode`, `multimode`, `quantiles`, `variance`, `pvariance`, `stdev`, `pstdev`, `covariance`, `correlation`, `linear_regression`, `StatisticsError` (a `stdlib/` module; computed exactly where CPython is; 17 of the 43 tests of `test_statistics.py`'s classes of these) | the data are floats: of ints a result is a float where CPython may give an int (`mean`, `median`, `variance`, `harmonic_mean` of a zero), ints past 2**53 are rounded first; `mode` and `multimode` take the values a dict keys on; `weights` is a list; a number cannot stand left of a `NormalDist` while typed classes have no `__radd__`, `__rsub__`, `__rmul__` (a compile error: write `d + 5`), its seed is an int and it is not pickled or copied; needs ints of any size (a compile-time error with `--int 64` or `32`) | a result type by the arguments' types (overloads); dynamic code cannot pass a list to an `Iterable[float]` parameter | `kde`, `kde_random`; `Fraction` and `Decimal` data |

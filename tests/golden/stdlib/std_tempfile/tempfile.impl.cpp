@@ -1517,7 +1517,7 @@ snakehead::str _random_name()
     snakehead::bytes urandom_1 = ::snk::os::urandom(8);
     SNK_CHECK(49);
     for (snakehead::Int snk_h_v_b_49_19 : urandom_1) {
-        snk_h_comp_49_19.append(characters[snk_h_v_b_49_19 % 37]);
+        snk_h_comp_49_19.append(characters[snakehead::mod64(snk_h_v_b_49_19.value(), 37)]);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::str("").join(snk_h_comp_49_19);
@@ -1559,11 +1559,9 @@ snakehead::list<snakehead::str> _candidate_tempdir_list()
         snakehead::str expanduser_1 = ::snk::os::path::expanduser(std::variant<::snk::snakehead_files::PathLike*,
                                                                   snakehead::str>{std::in_place_index<1>, "~\\AppData\\Local\\Temp"});
         snakehead::shadow::root<4>(snk_roots_, expanduser_1);
-        SNK_CHECK(63);
         snakehead::str expandvars_1 = ::snk::os::path::expandvars(std::variant<::snk::snakehead_files::PathLike*,
                                                                   snakehead::str>{std::in_place_index<1>, "%SYSTEMROOT%\\Temp"});
         snakehead::shadow::root<5>(snk_roots_, expandvars_1);
-        SNK_CHECK(63);
         dirlist.extend(snakehead::list<snakehead::str>{expanduser_1, expandvars_1, "c:\\temp",
                                                        "c:\\tmp", "\\temp", "\\tmp"});
         snakehead::shadow::unroot<4>(snk_roots_);
@@ -1608,7 +1606,6 @@ bool _usable(snakehead::str directory)
                                                         snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, _random_name_1}});
         snakehead::shadow::root<2>(snk_roots_, filename);
         snakehead::shadow::unroot<1>(snk_roots_);
-        SNK_CHECK(78);
         snakehead::Int fd;
         snakehead::shadow::root<3>(snk_roots_, fd);
         snakehead::try_(
@@ -1825,7 +1822,6 @@ std::pair<snakehead::Int, snakehead::str> mkstemp(std::variant<snakehead::str,
         snakehead::shadow::root<9>(snk_roots_, _random_name_1);
         snakehead::shadow::root<5>(snk_roots_, suf);
         snakehead::shadow::unroot<9>(snk_roots_);
-        SNK_CHECK(153);
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
@@ -1930,7 +1926,6 @@ snakehead::str mkdtemp(std::variant<snakehead::str, std::monostate> suffix,
         snakehead::shadow::root<6>(snk_roots_, _random_name_1);
         snakehead::shadow::root<4>(snk_roots_, suf);
         snakehead::shadow::unroot<6>(snk_roots_);
-        SNK_CHECK(182);
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
@@ -2020,7 +2015,6 @@ snakehead::str mktemp(snakehead::str suffix, snakehead::str prefix,
         snakehead::shadow::root<4>(snk_roots_, _random_name_1);
         snakehead::shadow::root<0>(snk_roots_, suffix);
         snakehead::shadow::unroot<4>(snk_roots_);
-        SNK_CHECK(217);
         // L218: if not os.path.lexists(file):
         //           return file
         bool lexists_1 = ::snk::posixpath::lexists(std::variant<::snk::snakehead_files::PathLike*,

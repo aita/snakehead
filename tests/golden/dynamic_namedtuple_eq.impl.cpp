@@ -165,7 +165,7 @@ SNK_SMALL bool U::eq_(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_namedtuple_eq.py", 24};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 

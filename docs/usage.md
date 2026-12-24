@@ -112,7 +112,7 @@ the optimised build, the one to ship and to time:
 
 | toolchain | dev | release |
 |---|---|---|
-| clang (Linux) | `-O0`; linked by ld.lld (`-fuse-ld=lld`) when found | `-O2 -flto=thin`, linked by lld with ThinLTO (`-O2`, a ThinLTO cache beside the executable) |
+| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: stdlib.md); linked by ld.lld (`-fuse-ld=lld`) when found | `-O2 -flto=thin`, linked by lld with ThinLTO (`-O2`, a ThinLTO cache beside the executable) |
 | clang (Windows) | `-O0`; linked by link.exe, incremental (`-Wl,/INCREMENTAL`) | as on Linux, with lld-link |
 | clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O2` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
@@ -199,8 +199,8 @@ the optimised build, the one to ship and to time:
   (`-Wl,-mllvm,...`, or `/mllvm:` for lld-link; clang's driver does not pass `-mllvm` on to
   lld-link). `tests/corpus_test.py --release` checks the fault lines of every program in the
   release profile, as the plain run checks them in dev, until a traceback's frames come from
-  constants the compiler writes (P1). The ThinLTO cache (`thinlto-cache/` beside the
-  executable) keeps a link after a body edit from generating the runtime's code again.
+  constants the compiler writes (P1). The ThinLTO cache (in the shared cache,
+  [build.md](build.md)) keeps a link from generating again the code of what did not change, the runtime's most of all.
 - **Each profile builds in its own directory**, `<toolchain>-dev` or `<toolchain>-release` under
   `-o` (`build/clang-18-dev`, `build/msvc-release`), with its own runtime objects and cache, so
   switching profiles throws neither cache away. The profile, its optimisation flags, whether the

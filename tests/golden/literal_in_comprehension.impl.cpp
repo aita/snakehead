@@ -261,7 +261,8 @@ snakehead::str repeated(snakehead::str c, snakehead::Int n)
         snakehead::shadow::root<24>(snk_roots_, by);
         snakehead::shadow::unroot<19>(snk_roots_);
         by.set("c", "a");
-        return snakehead::format(both[0], both[-1], snakehead::len(some), by["b"], by["c"]);
+        return snakehead::format(both.unchecked(0), both[-1], snakehead::len(some), by["b"],
+                                 by["c"]);
     }
     return c;
 }

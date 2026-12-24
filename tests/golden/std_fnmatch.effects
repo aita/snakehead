@@ -12,7 +12,7 @@ Pattern.matches: may raise IndexError; may allocate: line 127 allocates a str
 _set_end: may raise IndexError; may allocate: line 200 allocates a str
 _chunks: may raise IndexError, KeyError, ValueError; may allocate: line 212 allocates a str
 translate_part: may raise IndexError, KeyError, ValueError; may allocate: line 237 allocates a list
-join_translated_parts: may raise IndexError; may allocate: line 288 allocates a str
+join_translated_parts: noraise; may allocate: line 288 allocates a str
 $init: noraise; noalloc
 [../../stdlib/fnmatch.py]
 _normcase: noraise; may allocate: line 27 allocates a str

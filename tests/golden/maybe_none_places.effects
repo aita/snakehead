@@ -1,0 +1,7 @@
+give: noraise; noalloc
+setname: noraise; noalloc
+Base.get: noraise; noalloc
+Sub.get: noraise; noalloc
+main: may raise KeyError, AttributeError, TypeError; may allocate: line 46 allocates a K object (its field t is a str | Any)
+$init: noraise; noalloc
+$start: may raise KeyError, AttributeError, TypeError; may allocate: line 72 calls main, which allocates a K object (its field t is a str | Any) (line 46)

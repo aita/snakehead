@@ -1374,8 +1374,7 @@ void symlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src
     // L441: directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
     bool or_1 = target_is_directory;
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(dst), snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::ffi::CData*, snakehead::ffi::CData*,
-              snakehead::Int);
+              snakehead::str, snakehead::ffi::CData*, snakehead::ffi::CData*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, src);
     snakehead::shadow::root<1>(snk_roots_, dst);
     snakehead::shadow::root<2>(snk_roots_, a);
@@ -1387,17 +1386,10 @@ void symlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src
                                                                 snakehead::str>{std::in_place_index<1>, b});
             snakehead::shadow::root<4>(snk_roots_, dirname_1);
             SNK_CHECK(441);
-            snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
-                                                          snakehead::str>{std::in_place_index<1>, dirname_1},
-                                                          snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, a}});
-            snakehead::shadow::root<5>(snk_roots_, join_1);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(441);
             bool isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
                                                    snakehead::Int,
-                                                   snakehead::str>{std::in_place_index<2>, join_1});
-            snakehead::shadow::unroot<5>(snk_roots_);
+                                                   snakehead::str>{std::in_place_index<2>, ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, dirname_1}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, a}})});
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(441);
             and_1 = isdir_1;
         }
@@ -1408,19 +1400,19 @@ void symlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(a);
     SNK_CHECK(442);
     snakehead::ffi::CData* a0 = snakehead::ffi::of_bytes(encode_path_1);
-    snakehead::shadow::root<6>(snk_roots_, a0);
+    snakehead::shadow::root<5>(snk_roots_, a0);
     snakehead::bytes encode_path_2 = ::snk::snakehead_files::encode_path(b);
     SNK_CHECK(442);
     snakehead::ffi::CData* a1 = snakehead::ffi::of_bytes(encode_path_2);
-    snakehead::shadow::root<7>(snk_roots_, a1);
+    snakehead::shadow::root<6>(snk_roots_, a1);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_symlink_,
                                                                        a0, a1,
                                                                        directory ? snakehead::Int(1) : snakehead::Int(0)));
-    snakehead::shadow::root<8>(snk_roots_, r);
-    snakehead::shadow::root<6>(snk_roots_, a0);
-    snakehead::shadow::root<7>(snk_roots_, a1);
+    snakehead::shadow::root<7>(snk_roots_, r);
+    snakehead::shadow::root<5>(snk_roots_, a0);
+    snakehead::shadow::root<6>(snk_roots_, a1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(442);
     if (r < 0) {
         // L444: raise two_path_error(r, a, b)

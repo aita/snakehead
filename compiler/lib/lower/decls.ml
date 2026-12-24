@@ -326,6 +326,11 @@ let shadow_frame ?(this = false) ~recursive ~allocates ~enter ~(hir : stmt list)
 (* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
 let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")
 
+(* The module's functions that have a prototype before their definition (Module_order.used_early).
+   A template's default arguments may not be added after its first declaration, so the definition of
+   one writes none: a call passes every argument, so they only tell the reader. *)
+let prototyped : (string, func) Hashtbl.t ref = ref (Hashtbl.create 1)
+
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
@@ -336,7 +341,9 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) ~leaf:(Semantic.Effects.leaf_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
   let body = trace_entry (m.mod_name ^ ":" ^ f.name) None f.fsig.params @ body in
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
-            name = func_decl_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
+            name = func_decl_cpp f;
+            params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
+                ~defaults:(f.fast.type_params = [] || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
             qual = ""; inits = [];
             body; fsrc = Some (def_id m f.floc_); prefix = small_prefix (Semantic.Small.func_size f) ^ template_prefix f }
 
@@ -1118,7 +1125,7 @@ let other_field (c : cls) n = if c.value then C.Dot (C.Id other, n) else Lexpr.l
 (* == between two values of a field, as CPython's tuple of fields compares them *)
 let field_eq (c : cls) (f : field) =
   let n = Semantic.Names.cpp f.fname in
-  match f.fty with
+  match base_ty f.fty with
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
   (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
   | TClass k when reflects_eq k || eq_declines k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
@@ -1587,6 +1594,7 @@ let var_decl (v : var) =
     | TFrozenSet _ -> Some (cty t ^ "(nullptr)")
     | TTupleOf t' -> Some (Printf.sprintf "%s(snakehead::list<%s>::of_object(nullptr))" (cty t) (cty t'))
     | TOptional t' -> unset t'
+    | TMaybe t' -> unset (or_none t')
     | TTuple ts when List.exists (fun t -> unset t <> None) ts ->
       Some (cty t ^ "{" ^ String.concat ", " (List.map (fun t -> Option.value (unset t) ~default:(cty t ^ "{}")) ts) ^ "}")
     | TUnion ts when List.mem TNone ts -> Some (cty t ^ "{std::monostate{}}")
@@ -1697,7 +1705,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   Cnames.set_closure_names (List.filter_map (fun (f : func) ->
       if List.exists (fun (g, _) -> g == f) !seen then None
       else begin
-        let name = Printf.sprintf "%s_closure_%d" (Semantic.Context.func_cname f) !n in
+        let name = Printf.sprintf "%s_closure_%d" (closure_base f) !n in
         incr n;
         seen := (f, name) :: !seen;
         Some (f, name)
@@ -1710,6 +1718,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let m = { m with items = order.ordered } in
   let out_of_line = order.out_of_line and gens_in_body = order.gens_in_body in
   let used_early = order.used_early and forward = order.forward in
+  prototyped := used_early;
   (* each item, and whether it is exported: private names (_x, or not in __all__) are not *)
   let prev_const = ref false in
   let pending = ref [] in   (* out-of-line methods, emitted after the last class *)
@@ -1745,15 +1754,22 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []
                |> List.filter (fun (g : func) -> g.generator = None)
                |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
-               |> List.map (fun (g : func) ->
+               |> List.concat_map (fun (g : func) ->
                    let constrains (c : cls) =
                      List.exists (fun (t : Syntax.Ast.type_param) -> match Hashtbl.find_opt protocol_tvars t.tname with Some p -> p == c | None -> false)
                        g.fast.type_params in
                    let after = List.fold_left (fun acc i -> match i with IClass c when constrains c -> Some c | _ -> acc) None m.items in
-                   (after,
-                    (not (List.mem g.name m.private_names),
-                     C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_decl_cpp g)
-                                (String.concat ", " (param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params)))))) in
+                   let proto prefix (f : func) name =
+                     (after,
+                      (not (List.mem g.name m.private_names),
+                       C.DText (Printf.sprintf "%s%s %s(%s);" prefix (cty f.fsig.ret) name
+                                  (String.concat ", " (param_decls ~by_value:(assigned_params f.fsig.params f.body) ~defaults:false f.fsig.params))))) in
+                   (* the explicit specialisations of a constrained one too (lower_mono): C++ takes none
+                      after the call that would instantiate it *)
+                   proto (template_prefix g) g (func_decl_cpp g)
+                   :: List.filter_map (fun (tys, (i : func)) ->
+                       if i.fast.type_params <> [] then None
+                       else Some (proto "template <> inline " i (func_decl_cpp g ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"))) g.mono) in
   let pieces = List.concat_map (fun item ->
       if (match item with IEnum _ -> true | _ -> false) then [] else
       let name = match item with IConst k -> k.kname | IClass c -> c.cname | IFunc f -> f.name | IEnum en -> en.ename in

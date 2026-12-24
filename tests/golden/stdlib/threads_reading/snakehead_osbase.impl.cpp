@@ -1466,15 +1466,11 @@ std::variant<snakehead::str, std::monostate> Environ::get(snakehead::str key,
                                                           std::variant<snakehead::str,
                                                           std::monostate> default_)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(default_), std::variant<snakehead::str,
-              std::monostate>);
+    SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(default_));
     snakehead::shadow::root<0>(snk_roots_, key);
     snakehead::shadow::root<1>(snk_roots_, default_);
     std::variant<snakehead::str, std::monostate> value = snakehead::load(_data).get_or_none(_key(key));
-    snakehead::shadow::root<2>(snk_roots_, value);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    return value.index() == 1 ? default_ : std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                                                                        *std::get_if<0>(&value)};
+    return value.index() == 1 ? default_ : value;
 }
 
 // L191: def keys(self) -> list[str]:
@@ -1536,15 +1532,12 @@ std::variant<snakehead::str, std::monostate> Environ::pop(snakehead::str key,
             // L212: raise KeyError(key)
             SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(key)), 212);
         }
-        return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                                            *std::get_if<0>(&default_)};
+        return default_;
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snk_u_ZuZudelitem_Zu(key);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(214);
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                                        *std::get_if<0>(&value)};
+    return value;
 }
 
 // L217: def update(self, other: dict[str, str]) -> None:

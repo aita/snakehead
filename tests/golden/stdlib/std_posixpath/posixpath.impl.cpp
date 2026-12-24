@@ -110,21 +110,18 @@ std::pair<snakehead::str, snakehead::str> splitext(std::variant<::snk::snakehead
                                                    snakehead::str> p)
 {
     snakehead::str name = ::snk::snakehead_files::fspath(p);
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, name);
-    snakehead::Int start = name.rfind("/") + 1;
-    snakehead::shadow::root<1>(snk_roots_, start);
+    std::int64_t start = name.rfind("/").value() + 1;
     snakehead::Int dot = name.rfind(".");
-    snakehead::shadow::root<2>(snk_roots_, dot);
-    if (dot >= start) {
-        snakehead::Int i = start;
-        snakehead::shadow::root<3>(snk_roots_, i);
-        snakehead::shadow::root<1>(snk_roots_, start = snakehead::Int());
-        while (i < dot) {
+    snakehead::shadow::root<1>(snk_roots_, dot);
+    if (dot >= snakehead::small(start)) {
+        std::int64_t i = start;
+        while (snakehead::small(i) < dot) {
             if (name.code_at(i) != U'.') {
                 return {name.slice(0, dot), name.slice(dot, snakehead::len(name))};
             }
-            snakehead::shadow::root<3>(snk_roots_, i += 1);
+            i += 1;
         }
     }
     return {name, ""};
@@ -216,7 +213,6 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
             kept.append(part);
         } else if (snakehead::len(kept) != 0) {
             kept.pop();
-            SNK_CHECK(199);
         }
     }
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -233,11 +229,11 @@ namespace snk::posixpath {
 // How many parts two paths start with in common.
 snakehead::Int _common(snakehead::list<snakehead::str> a, snakehead::list<snakehead::str> b)
 {
-    snakehead::Int i = 0;
-    while (i < snakehead::len(a) && i < snakehead::len(b) && a[i] == b[i]) {
+    std::int64_t i = 0;
+    while (snakehead::small(i) < snakehead::len(a) && snakehead::small(i) < snakehead::len(b) && a.unchecked(i) == b.unchecked(i)) {
         i += 1;
     }
-    return i;
+    return snakehead::small(i);
 }
 
 }  // namespace snk::posixpath
@@ -278,7 +274,7 @@ snakehead::str commonpath(snakehead::Iterator<snakehead::str>* paths)
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    bool absolute = names[0].startswith("/");
+    bool absolute = names.unchecked(0).startswith("/");
     snakehead::str path;
     snakehead::shadow::root<5>(snk_roots_, path);
     for (snakehead::str path_item_1 : names) {
@@ -294,7 +290,7 @@ snakehead::str commonpath(snakehead::Iterator<snakehead::str>* paths)
     snakehead::list<snakehead::str> snk_h_comp_304_13;
     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_304_13);
     // L304: [c for c in names[0].split("/") if c and c != "."]
-    snakehead::list<snakehead::str> tmp_1 = names[0].split("/");
+    snakehead::list<snakehead::str> tmp_1 = names.unchecked(0).split("/");
     SNK_CHECK(304);
     for (snakehead::str snk_h_v_c_304_13 : tmp_1) {
         if (snakehead::len(snk_h_v_c_304_13) != 0 && snk_h_v_c_304_13 != ".") {
@@ -322,10 +318,9 @@ snakehead::str commonpath(snakehead::Iterator<snakehead::str>* paths)
                     snk_h_comp_306_42.append(snk_h_v_c_306_42);
                 }
             }
-            snakehead::Int _common_1 = ::snk::posixpath::_common(common, snk_h_comp_306_42);
+            snakehead::shadow::root<8>(snk_roots_,
+                                       common = common.slice(0, ::snk::posixpath::_common(common, snk_h_comp_306_42)));
             snakehead::shadow::unroot<11>(snk_roots_);
-            SNK_CHECK(306);
-            snakehead::shadow::root<8>(snk_roots_, common = common.slice(0, _common_1));
         }
     }
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -383,7 +378,7 @@ snakehead::str commonprefix(snakehead::Iterator<snakehead::str>* m)
             snakehead::shadow::root<8>(snk_roots_, snk_held_13);
             auto& [i, c] = snk_held_13;
             snk_h_count411_16 += 1;
-            if (i >= snakehead::len(s2) || c != s2[i]) {
+            if (i >= snakehead::len(s2) || c != s2.unchecked(i.value())) {
                 return s1.slice(0, i);
             }
         }

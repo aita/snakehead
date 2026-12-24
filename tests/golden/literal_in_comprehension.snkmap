@@ -15,19 +15,19 @@ f 24 41 14 reds
 214 26 by: dict[Literal["b", "c"], Literal["a", "b"]] = {c: c for _ in range(n)}
 263 27 by["c"] = "a"
 264 28 return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
-266 29 return c
-f 45 267 18 repeated
-270 32 def main() -> None:
-275 33 cs = [Color.RED, Color.BLUE, Color.RED]
-283 34 print(reds(cs))
-292 35 print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
-319 36 print([c for c in cs if c == Color.BLUE])
-333 37 only = {c for c in cs if c is Color.RED}
-347 38 print(len(only), Color.RED in only)
-351 39 print({c: c for c in cs if c is Color.BLUE})
-366 40 print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
-393 41 print(len(list(c for c in cs if c is Color.RED)))
-404 42 print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
-f 271 418 32 main
-421 45 main()
-f 422 429 1 <module>
+267 29 return c
+f 45 268 18 repeated
+271 32 def main() -> None:
+276 33 cs = [Color.RED, Color.BLUE, Color.RED]
+284 34 print(reds(cs))
+293 35 print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
+320 36 print([c for c in cs if c == Color.BLUE])
+334 37 only = {c for c in cs if c is Color.RED}
+348 38 print(len(only), Color.RED in only)
+352 39 print({c: c for c in cs if c is Color.BLUE})
+367 40 print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
+394 41 print(len(list(c for c in cs if c is Color.RED)))
+405 42 print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
+f 272 419 32 main
+422 45 main()
+f 423 430 1 <module>

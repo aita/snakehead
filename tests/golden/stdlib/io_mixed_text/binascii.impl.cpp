@@ -57,11 +57,11 @@ snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet)
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
-            table.set(alphabet[i_big_1], i_big_1);
+            table.set_unchecked(alphabet.unchecked(i_big_1.value()).value(), i_big_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            table.set(alphabet[i], snakehead::small(i));
+            table.set_unchecked(alphabet.unchecked(i).value(), snakehead::small(i));
         }
     }
     return table;
@@ -116,13 +116,13 @@ snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::replace(crc,
-                               snakehead::own::xor_<2>(::snk::binascii::CRC_[static_cast<std::int64_t>((crc.low_bits() ^ data[i_big_1].low_bits()) & 255ULL)], snakehead::rshift(crc, snakehead::Int(8))));
+                               snakehead::own::xor_<2>(::snk::binascii::CRC_[static_cast<std::int64_t>((crc.low_bits() ^ data.unchecked(i_big_1.value()).low_bits()) & 255ULL)], snakehead::rshift(crc, snakehead::Int(8))));
             snakehead::shadow::root<1>(snk_roots_, crc);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
             snakehead::replace(crc,
-                               snakehead::own::xor_<2>(::snk::binascii::CRC_[static_cast<std::int64_t>((crc.low_bits() ^ data[i].low_bits()) & 255ULL)], snakehead::rshift(crc, snakehead::Int(8))));
+                               snakehead::own::xor_<2>(::snk::binascii::CRC_[static_cast<std::int64_t>((crc.low_bits() ^ data.unchecked(i).low_bits()) & 255ULL)], snakehead::rshift(crc, snakehead::Int(8))));
             snakehead::shadow::root<1>(snk_roots_, crc);
         }
     }
@@ -132,15 +132,10 @@ snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
 // ../../stdlib/binascii.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);
     ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789abcdef">());
     ::snk::binascii::HEX_UPPER_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789ABCDEF">());
     ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">());
-    // L42: _BASE64_VALUES = _values(_BASE64)
-    snakehead::list<snakehead::Int> _values_1 = ::snk::binascii::_values(::snk::binascii::BASE64_);
-    SNK_CHECK(42);
-    ::snk::binascii::BASE64_VALUES_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(_values_1);
-    SNK_CHECK(42);
+    ::snk::binascii::BASE64_VALUES_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::binascii::_values(::snk::binascii::BASE64_));
     ::snk::binascii::CRC_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::binascii::_crc_table());
 }
 

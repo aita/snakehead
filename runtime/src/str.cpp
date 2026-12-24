@@ -24,6 +24,7 @@
 #include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
+#include "snakehead/re.hpp"
 #include "snakehead/core/message.hpp"
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/number.hpp"
@@ -1605,5 +1606,50 @@ bool parse_float(std::string_view text, double& out)
 }
 
 }  // namespace detail
+
+// The module re's places (snakehead/re.hpp): between a str's code points and its bytes.
+namespace re {
+
+std::int64_t offset_of_index(const str& s, std::int64_t index)
+{
+    const StrObject* o = s.object();
+    if (o == nullptr || o->length == static_cast<std::int64_t>(o->size))
+        return index;
+    if (index >= o->length)
+        return static_cast<std::int64_t>(o->size);
+    return static_cast<std::int64_t>(offset_of(s, index));
+}
+
+std::int64_t index_of_offset(const str& s, std::int64_t offset)
+{
+    StrObject* o = s.object();
+    if (o == nullptr || o->length == static_cast<std::int64_t>(o->size))
+        return offset;
+    std::int64_t low = 0;   // the largest k whose code point k * index_step is not past the offset
+    std::size_t from = 0;
+    if (o->indexed) {
+        for (std::int64_t high = o->length / index_step; low < high;) {
+            const std::int64_t k = low + (high - low + 1) / 2;
+            const std::size_t at = indexed_offset(o, k);
+            if (static_cast<std::int64_t>(at) <= offset) {
+                low = k;
+                from = at;
+            } else {
+                high = k - 1;
+            }
+        }
+    }
+    return low * index_step + code_points(s.view().substr(from, static_cast<std::size_t>(offset) - from));
+}
+
+str part_of(const str& s, std::int64_t a, std::int64_t b)
+{
+    const std::string_view t = s.view();
+    if (a == 0 && b == static_cast<std::int64_t>(t.size()))
+        return s;
+    return str(t.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)));
+}
+
+}  // namespace re
 
 }  // namespace snakehead

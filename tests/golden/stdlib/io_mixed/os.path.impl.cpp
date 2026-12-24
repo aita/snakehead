@@ -43,13 +43,11 @@ SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::sn
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (::snk::snakehead_osbase::on_windows) {
-        std::pair<snakehead::str, snakehead::str> split_1 = ::snk::ntpath::split(p);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = ::snk::ntpath::split(p));
+    } else {
+        std::pair<snakehead::str, snakehead::str> split_1 = ::snk::posixpath::split(p);
         SNK_CHECK(66);
         snakehead::shadow::root<1>(snk_roots_, value_1 = split_1);
-    } else {
-        std::pair<snakehead::str, snakehead::str> split_2 = ::snk::posixpath::split(p);
-        SNK_CHECK(66);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = split_2);
     }
     return value_1;
 }

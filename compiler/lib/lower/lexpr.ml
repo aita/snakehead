@@ -690,6 +690,7 @@ let any_form prefix (t : ty) =
   | TByteArray -> prefix ^ "_bytearray"
   | TList _ -> prefix ^ "_list"
   | TDict _ -> prefix ^ "_dict"
+  | TTupleOf _ -> prefix ^ "_tuple"
   | TClass _ ->
     let p = cty t in
     let is_pointer = String.ends_with ~suffix:"*" p in
@@ -709,6 +710,7 @@ let rec py_type_name (t : ty) =
   | TTuple _ | TTupleOf _ -> "tuple"
   | TFixed k -> if fixed_is_float k then "float" else "int"   (* what CPython holds *)
   | TLiteral (b, _) -> py_type_name b
+  | TMaybe t -> py_type_name (or_none t)
   | TFunc _ -> "function"
   | TClass c -> c.cname
   | TOptional t -> py_type_name t ^ " | NoneType"
@@ -1284,6 +1286,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Dot (c, "index"), []), C.Id (string_of_int k)), KNone)
   | Widen ({ ty = TLiteral _; _ } as x) -> lexpr_k fx sx x   (* a Literal is held as its type *)
+  | Widen x when (match (x.ty, e.ty) with TMaybe _, _ | _, TMaybe _ -> true | _ -> false) -> lexpr_k fx sx x   (* held alike *)
   | Widen ({ ty = TInt; e = Widen _; _ } as x) -> lexpr_k fx sx x   (* int(x) of an i32: read once *)
   | Widen x -> (
     let pre, c = lexpr fx sx x in
@@ -1678,6 +1681,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
         C.Call (C.Id ("static_cast<" ^ cty e.ty ^ ">"), [ c ])
       | _ -> c in
     let ca = as_pointer a ca and cb = as_pointer b cb in
+    (* a lambda or a def beside another, or None: each a function value (a C++ type of its own otherwise) *)
+    let as_fn (x : expr) c = match x.e, e.ty with
+      | (Closure _ | FuncRef _ | GenericRef _ | BoundMethod _), (TFunc _ | TOptional (TFunc _)) -> C.Call (C.Id (cty e.ty), [ c ])
+      | _ -> c in
+    let ca = as_fn a ca and cb = as_fn b cb in
     if pa = [] && pb = [] then (pc, C.Cond (cc, ca, cb), int_k e)
     else begin
       let t = fresh_temp fx "value" in
@@ -1904,8 +1912,10 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let ok = match use with
       | Attr a -> C.Call (C.Id "snakehead::not_none_attr_ok", [ c; C.Id (c_string a) ])
       | AttrStore a -> C.Call (C.Id "snakehead::not_none_store_ok", [ c; C.Id (c_string a) ])
-      | Passed -> C.Call (C.Id "snakehead::not_none_ok", [ c; field_where x; narrow_expected e.ty ]) in
-    (test pre ok, C.Call (C.Id "snakehead::not_none", [ c ]), KNone)
+      | Passed -> C.Call (C.Id "snakehead::not_none_ok", [ c; field_where x; narrow_expected e.ty ])
+      | KeyOf -> C.Call (C.Id "snakehead::not_none_key", [ c ])
+      | Raises text -> C.Call (C.Id "snakehead::not_none_or", [ c; C.Id (c_string text) ]) in
+    (test pre ok, C.Call (C.Id "snakehead::not_none", [ c ]), int_k e)
   | NarrowedAs (x, k, attr, use) ->
     let pre, c = operand x in
     let from = match x.ty with (TClass b | TOptional (TClass b)) when not (is_protocol b) -> desc_owner b | _ -> "snakehead::Object" in
@@ -1917,7 +1927,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
         let none_attr = match use with
           | Attr a -> [ C.Id (c_string a); C.Id "false" ]
           | AttrStore a -> [ C.Id (c_string a); C.Id "true" ]
-          | Passed -> [] in
+          | Passed | KeyOf | Raises _ -> [] in
         C.Call (C.Id ("snakehead::narrowed_ok" ^ targs), [ object_; field_where x ] @ none_attr)
       | Some a -> C.Call (C.Id ("snakehead::attr_ok" ^ targs), [ object_; C.Id (c_string a) ]) in
     (test pre ok, C.Call (C.Id ("snakehead::narrowed_cast" ^ targs), [ object_ ]), KNone)
@@ -2145,13 +2155,13 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       let nested = function
         | TUnion [ TVar v; TNone ] -> (
           match List.assoc_opt v binds with
-          | Some b when (match b with TUnion _ | TOptional _ -> true | b -> Semantic.Types.is_reference b) ->
+          | Some b when (match b with TUnion _ | TOptional _ -> true | b -> is_reference b) ->
             Some ("std::variant<" ^ cty b ^ ", std::monostate>")
           | _ -> None)
         | _ -> None in
       let cargs = if List.length f.fsig.params <> List.length cargs then cargs
         else List.map2 (fun (p : param) c ->
-            match nested p.pty with
+            match nested (base_ty p.pty) with
             | Some t -> C.Call (C.Id ("snakehead::nest_union<" ^ t ^ ">"), [ c ])
             | None -> c) f.fsig.params cargs in
       let call = C.Call (mark (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">")), cargs) in

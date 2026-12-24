@@ -115,6 +115,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   conditional expression does not join are rejected). `any()`,
   `all()`, `len()` and `sum()` of an empty literal without a type give CPython's answer
   (`False`, `True`, `0`, `0`).
+- **Refused in `x or y` and `x and y`** (`tests/cases/bool_values.py` has what is taken), each a compile-time error:
+  operands with no type in common (`n or s` of an int and a str, `n or b` of an int and a bool, lists of different
+  elements); a bool first and another type after it (`b or n`, `(n > 0) and s`); a first operand whose truth
+  is not supported (an object of a class without `__bool__` and `__len__`, an `Any`). Write the conditional
+  expression, or an `if`.
 - A comparison chain `a < b < c`: each operand evaluated once, a later one only if the
   comparisons before it hold. Where a later operand needs statements before it (a raising
   call, a comprehension) or a middle one is read twice and is not stable (`a < f() < g() < c`),
@@ -422,15 +427,17 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `UnicodeEncodeError(encoding, object, start, end, reason)` made by the script takes them from
   its five arguments; one made otherwise has none, and reading one raises TypeError
   (`tests/cases/unicode_error_attributes.py`). They are read, not assigned.
-- **Typing**: `bytes` and `bytearray` in annotations, lists, dict values and dict keys (bytes;
-  hashed and compared by content).
+- **Typing**: `bytes` and `bytearray` in annotations, lists, dict values, dict keys (bytes;
+  hashed and compared by content), unions (`str | bytes`, narrowed by `isinstance` and by
+  `case bytes():`) and as bounds and constraints of a type parameter (`def join[T: (str, bytes)]`):
+  `tests/cases/bytes_unions.py`.
 
 **Left out** (each an error that says so):
 - `memoryview` and the buffer protocol (a later step; snakehead.ffi's `from_buffer`
   lends a bytearray's bytes to C without a copy);
 - the other error handlers, codecs other than the three (above);
-- `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
-  `isinstance` of them, a job's argument (`submit()`: not sendable yet; a bytes constant may be
+- a union that holds a `bytes` as a dict key or a set element, a tuple key, `sorted`/`min`/`max` of
+  bytes values, a job's argument (`submit()`: not sendable yet; a bytes constant may be
   read by a job, as a str one);
 - `startswith`/`endswith` of a tuple, `hex(sep)`, `int(b)` of a bytes, `%` formatting of bytes,
   and the other methods (`rfind`, `rindex`, `partition`, `rsplit`, `splitlines`, `center`,

@@ -13,6 +13,16 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `float` and no `int` (`float | str`), a bool is a `TypeError`. An int there stays an int if the
   union has `int`, and is converted if it has only `float`.
 
+- None in a value of type `T | Any` (typeshed's type of `Match.group()`; docs/types.md, "T | Any")
+  is a TypeError where the value is passed to a parameter, returned or assigned as a `T`
+  (`expected str, got NoneType`), where CPython goes on and fails at the first operation that does
+  not take None, or never.
+
+- The module `re` gives CPython 3.14's results, but for these: there is no `FutureWarning` ("Possible nested set")
+  and no `DeprecationWarning` (`count` and `maxsplit` by position), as there is no `warnings` module; `\N{NAME}`
+  in a pattern is a `PatternError`; the text is a `str` or a `bytes`, a `bytearray` is a compile-time error; a `pos` or
+  `endpos` past 64 bits (`p.match(s, 10**30)`) counts as the text's end, where CPython raises OverflowError.
+
 - `(x << n) & m` with a constant mask `m` that is not negative gives 0 for a count so large that CPython
   cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
   (docs/design/integers.md section 9).

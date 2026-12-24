@@ -20,7 +20,7 @@ SNK_SMALL void A::init_(snakehead::Any x, snakehead::Any k)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_class_call_errors.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Any>(this, x);
 }
 

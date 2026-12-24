@@ -1,0 +1,8 @@
+kind: may raise TypeError, AttributeError, ValueError; may allocate: line 9 allocates a str
+matched: may raise TypeError, AttributeError; may allocate: line 27 allocates a str
+parts: may raise MemoryError, OverflowError; may allocate: line 37 allocates a list
+Box.__init__: noraise; noalloc
+Box.size: may raise TypeError, AttributeError; noalloc
+main: may raise TypeError, AttributeError, ValueError, MemoryError, OverflowError, IndexError, KeyError; may allocate: line 56 allocates a bytearray
+$init: may raise TypeError, AttributeError, ValueError, MemoryError, OverflowError, IndexError, KeyError; may allocate: line 76 calls main, which allocates a bytearray (line 56)
+$start: may raise TypeError, AttributeError, ValueError, MemoryError, OverflowError, IndexError, KeyError; may allocate: line 76 calls $init, which calls main, which allocates a bytearray (line 56)

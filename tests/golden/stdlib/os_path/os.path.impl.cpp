@@ -48,21 +48,11 @@ SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, sn
                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>> p)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    // L60: return ntpath.join(a, *p) if on_windows else posixpath.join(a, *p)
-    snakehead::str value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(p), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, p);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    if (::snk::snakehead_osbase::on_windows) {
-        snakehead::str join_1 = ::snk::ntpath::join(a, p);
-        SNK_CHECK(60);
-        snakehead::shadow::root<2>(snk_roots_, value_1 = join_1);
-    } else {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = ::snk::posixpath::join(a, p));
-    }
-    return value_1;
+    return ::snk::snakehead_osbase::on_windows ? ::snk::ntpath::join(a,
+                                                                     p) : ::snk::posixpath::join(a, p);
 }
 
 // L69: def splitext(p: StrPath) -> tuple[str, str]:
@@ -148,19 +138,15 @@ SNK_SMALL snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*
     if (::snk::snakehead_sys::_sys_platform == "win32") {
         // L131: return ntpath.realpath(filename, strict=strict if isinstance(strict, bool) else ntpath.ALLOW_MISSING)
         snakehead::str realpath_1 = ::snk::ntpath::realpath(filename,
-                                                            strict.index() == 1 ? std::variant<::snk::snakehead_osbase::AllowMissing*,
-                                                            bool>{std::in_place_index<1>, *std::get_if<1>(&strict)} : std::variant<::snk::snakehead_osbase::AllowMissing*,
+                                                            strict.index() == 1 ? strict : std::variant<::snk::snakehead_osbase::AllowMissing*,
                                                             bool>{std::in_place_index<0>, ::snk::snakehead_osbase::ALLOW_MISSING});
-        snakehead::shadow::root<1>(snk_roots_, strict);
         SNK_CHECK(131);
         return realpath_1;
     } else {
         // L133: return posixpath.realpath(filename, strict=strict if isinstance(strict, bool) else posixpath.ALLOW_MISSING)
         snakehead::str realpath_2 = ::snk::posixpath::realpath(filename,
-                                                               strict.index() == 1 ? std::variant<::snk::snakehead_osbase::AllowMissing*,
-                                                               bool>{std::in_place_index<1>, *std::get_if<1>(&strict)} : std::variant<::snk::snakehead_osbase::AllowMissing*,
+                                                               strict.index() == 1 ? strict : std::variant<::snk::snakehead_osbase::AllowMissing*,
                                                                bool>{std::in_place_index<0>, ::snk::snakehead_osbase::ALLOW_MISSING});
-        snakehead::shadow::root<1>(snk_roots_, strict);
         SNK_CHECK(133);
         return realpath_2;
     }

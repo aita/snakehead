@@ -56,7 +56,7 @@ struct JSONDecodeError : snakehead::ValueError {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L282: class JSONDecoder:
+// L284: class JSONDecoder:
 // Simple JSON <https://json.org> decoder
 //
 // Performs the following translations in decoding by default:
@@ -138,16 +138,16 @@ snakehead::Any py_scanstring(snakehead::Any s, snakehead::Any end,
 
 namespace snk::json::decoder {
 
-// L92: def JSONObject(decoder, s, end):
+// L94: def JSONObject(decoder, s, end):
 snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::Any end);
 
-// L172: def JSONArray(decoder, s, end):
+// L174: def JSONArray(decoder, s, end):
 snakehead::Any JSONArray(snakehead::Any decoder, snakehead::Any s, snakehead::Any end);
 
-// L212: def _number(s, idx):
+// L214: def _number(s, idx):
 snakehead::Any _number(snakehead::Any s, snakehead::Any idx);
 
-// L245: def _scan_once(decoder, string, idx):
+// L247: def _scan_once(decoder, string, idx):
 snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehead::Any idx);
 
 }  // namespace snk::json::decoder

@@ -40,7 +40,7 @@ _BinaryBase.read: may raise UnsupportedOperation; noalloc
 _BinaryBase.write: may raise UnsupportedOperation; noalloc
 _BinaryBase.readline: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError; may allocate: line 237 allocates a bytearray
 _BinaryBase.readlines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError; may allocate: line 256 allocates a list
-_BinaryBase.writelines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, KeyError, UnicodeEncodeError; may allocate: line 274 resumes a generator, which may do anything
+_BinaryBase.writelines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, KeyError; may allocate: line 274 resumes a generator, which may do anything
 _BinaryBase.__iter__: noraise; may allocate: line 277 creates a generator, which allocates its frame
 _BinaryBase.__next__: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, StopIteration; may allocate: line 286 calls _BinaryBase.readline, which allocates a bytearray (line 237)
 _BinaryBase._snk_then_close_first: noraise; may allocate: line 293 creates a generator, which allocates its frame
@@ -50,7 +50,7 @@ _BinaryBase._snk_then_close_read: may raise UnsupportedOperation, ValueError, Ex
 _BinaryBase._snk_then_close_readline: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException; may allocate: line 325 calls _BinaryBase.readline, which allocates a bytearray (line 237)
 _BinaryBase._snk_then_close_readlines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException; may allocate: line 331 calls _BinaryBase.readlines, which allocates a list (line 256)
 _BinaryBase._snk_then_close_write: may raise UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate: line 337 calls FileIO.write, which makes a cdata, which allocates (line 707)
-_BinaryBase._snk_then_close_writelines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, KeyError, UnicodeEncodeError; may allocate: line 343 calls _BinaryBase.writelines, which resumes a generator, which may do anything (line 274)
+_BinaryBase._snk_then_close_writelines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, KeyError; may allocate: line 343 calls _BinaryBase.writelines, which resumes a generator, which may do anything (line 274)
 _BinaryBase._snk_iterate: noraise; may allocate: line 285 creates a generator, which allocates its frame
 RawIOBase.readall: may raise UnsupportedOperation; noalloc
 BufferedIOBase.read1: may raise UnsupportedOperation; noalloc
@@ -167,7 +167,7 @@ BytesIO.seekable: may raise ValueError; noalloc
 BytesIO.getvalue: may raise ValueError; may allocate: line 1506 allocates a bytes
 BytesIO.read: may raise ValueError; may allocate: line 1516 makes an int that has no range (`self._pos` is a field of plain int), which may be a big int, which allocates
 BytesIO.read1: may raise ValueError; may allocate: line 1525 calls BytesIO.read, which makes an int that has no range (`self._pos` is a field of plain int), which may be a big int, which allocates (line 1516)
-BytesIO.readline: may raise ValueError; may allocate: line 1538 makes an int that has no range (`self._bytes.find(b"\n", self._pos)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+BytesIO.readline: may raise ValueError; may allocate: line 1542 makes an int that has no range (`self._pos` is a field of plain int), which may be a big int, which allocates
 BytesIO.write: may raise ValueError, MemoryError, OverflowError; may allocate: line 1558 makes an int that has no range (`self._pos` is a field of plain int), which may be a big int, which allocates
 BytesIO.seek: may raise ValueError; may allocate: line 1581 makes an int that has no range (`self._pos` is a field of plain int), which may be a big int, which allocates
 BytesIO.tell: may raise ValueError; noalloc
@@ -179,7 +179,7 @@ TextIOBase.read: may raise UnsupportedOperation; noalloc
 TextIOBase.write: may raise UnsupportedOperation; noalloc
 TextIOBase.readline: may raise UnsupportedOperation; noalloc
 TextIOBase.readlines: may raise ValueError, UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate: line 1671 allocates a list
-TextIOBase.writelines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, KeyError, UnicodeEncodeError; may allocate: line 1689 resumes a generator, which may do anything
+TextIOBase.writelines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, KeyError; may allocate: line 1689 resumes a generator, which may do anything
 TextIOBase.__iter__: noraise; may allocate: line 1692 creates a generator, which allocates its frame
 TextIOBase.__next__: may raise UnsupportedOperation, ValueError, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, StopIteration; may allocate: line 1701 calls TextIOWrapper.readline, which makes an int that has no range (`self._text.find("\n", self._at)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2062)
 TextIOBase._snk_then_close_first: noraise; may allocate: line 1708 creates a generator, which allocates its frame
@@ -189,10 +189,10 @@ TextIOBase._snk_then_close_read: may raise UnsupportedOperation, ValueError, Run
 TextIOBase._snk_then_close_readline: may raise UnsupportedOperation, ValueError, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, BaseException; may allocate: line 1740 calls TextIOWrapper.readline, which makes an int that has no range (`self._text.find("\n", self._at)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2062)
 TextIOBase._snk_then_close_readlines: may raise ValueError, UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, BaseException; may allocate: line 1746 calls TextIOBase.readlines, which allocates a list (line 1671)
 TextIOBase._snk_then_close_write: may raise UnsupportedOperation, ValueError, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate: line 1752 calls TextIOWrapper.write, which allocates a str (line 2153)
-TextIOBase._snk_then_close_writelines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, KeyError, UnicodeEncodeError; may allocate: line 1758 calls TextIOBase.writelines, which resumes a generator, which may do anything (line 1689)
+TextIOBase._snk_then_close_writelines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, KeyError; may allocate: line 1758 calls TextIOBase.writelines, which resumes a generator, which may do anything (line 1689)
 TextIOBase._snk_iterate: noraise; may allocate: line 1700 creates a generator, which allocates its frame
-_line_ends: noraise; may allocate: line 1776 makes an int that has no range (`seen` has no range), which may be a big int, which allocates
-_shown_line_ends: may raise TypeError, IndexError; may allocate: line 1783 allocates a list
+_line_ends: noraise; may allocate: line 1778 makes an int that has no range (`seen` has no range), which may be a big int, which allocates
+_shown_line_ends: may raise TypeError; may allocate: line 1783 allocates a list
 _check_newline: may raise ValueError; noalloc
 TextIOWrapper.__init__: may raise ValueError, UnicodeEncodeError, LookupError, Exception, UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 1840 calls _codec_kind, which allocates a str (line 1614)
 TextIOWrapper.__enter__: may raise ValueError; noalloc
@@ -200,7 +200,7 @@ TextIOWrapper.__repr__: noraise; may allocate: line 1870 calls FileIO.shown_name
 TextIOWrapper._own_repr: noraise; may allocate: line 1878 allocates a str
 TextIOWrapper.encoding: noraise; noalloc
 TextIOWrapper.errors: noraise; noalloc
-TextIOWrapper.newlines: may raise TypeError, IndexError; may allocate: line 1893 calls _shown_line_ends, which allocates a list (line 1783)
+TextIOWrapper.newlines: may raise TypeError; may allocate: line 1893 calls _shown_line_ends, which allocates a list (line 1783)
 TextIOWrapper.closed: noraise; noalloc
 TextIOWrapper.name: may raise TypeError, AttributeError; noalloc
 TextIOWrapper.reconfigure: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 1915 calls TextIOWrapper.flush, which calls BufferedFile.flush, which calls BufferedWriter._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 748)
@@ -216,7 +216,7 @@ TextIOWrapper._more: may raise UnsupportedOperation, ValueError, RuntimeError, Z
 TextIOWrapper._start_reading: may raise ValueError, UnsupportedOperation; noalloc
 TextIOWrapper.read: may raise ValueError, UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError; may allocate: line 2017 makes an int that has no range (`self._at` is a field of plain int), which may be a big int, which allocates
 TextIOWrapper._some: may raise UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError; may allocate: line 2031 allocates a str
-TextIOWrapper._line_end: noraise; may allocate: line 2051 makes an int that has no range (`self._text.find("\n", start)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+TextIOWrapper._line_end: noraise; noalloc
 TextIOWrapper.readline: may raise ValueError, UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate: line 2062 makes an int that has no range (`self._text.find("\n", self._at)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 TextIOWrapper._line: may raise UnsupportedOperation, ValueError, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate: line 2078 calls TextIOWrapper._more, which calls BufferedReader._piece, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 1033)
 TextIOWrapper.__iter__: noraise; may allocate: line 2110 creates a generator, which allocates its frame
@@ -235,7 +235,7 @@ StringIO.__enter__: may raise ValueError; noalloc
 StringIO._check_closed: may raise ValueError; noalloc
 StringIO._join: noraise; may allocate: line 2311 allocates a str
 StringIO.line_buffering: may raise ValueError; noalloc
-StringIO.newlines: may raise ValueError, TypeError, IndexError; may allocate: line 2322 calls _shown_line_ends, which allocates a list (line 1783)
+StringIO.newlines: may raise ValueError, TypeError; may allocate: line 2322 calls _shown_line_ends, which allocates a list (line 1783)
 StringIO.readable: may raise ValueError; noalloc
 StringIO.writable: may raise ValueError; noalloc
 StringIO.seekable: may raise ValueError; noalloc
@@ -243,7 +243,7 @@ StringIO.close: noraise; may allocate: line 2349 allocates a list
 StringIO.getvalue: may raise ValueError; may allocate: line 2354 calls StringIO._join, which allocates a str (line 2311)
 StringIO.read: may raise ValueError; may allocate: line 2359 calls StringIO._join, which allocates a str (line 2311)
 StringIO.readline: may raise ValueError; may allocate: line 2366 calls StringIO._join, which allocates a str (line 2311)
-StringIO.write: may raise ValueError, MemoryError, OverflowError; may allocate: line 2387 calls _line_ends, which makes an int that has no range (`seen` has no range), which may be a big int, which allocates (line 1776)
+StringIO.write: may raise ValueError, MemoryError, OverflowError; may allocate: line 2387 calls _line_ends, which makes an int that has no range (`seen` has no range), which may be a big int, which allocates (line 1778)
 StringIO.tell: may raise ValueError; noalloc
 StringIO.seek: may raise ValueError, OSError; noalloc
 StringIO.truncate: may raise ValueError; may allocate: line 2446 calls StringIO._join, which allocates a str (line 2311)
@@ -313,14 +313,14 @@ $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, 
 [../../stdlib/ntpath.py]
 normcase: noraise; may allocate: line 41 allocates a str
 isabs: noraise; may allocate: line 46 allocates a str
-join: may raise IndexError; may allocate: line 53 calls splitroot, which allocates a str (line 94)
+join: noraise; may allocate: line 53 calls splitroot, which allocates a str (line 94)
 splitroot: noraise; may allocate: line 94 allocates a str
-split: may raise IndexError; may allocate: line 124 calls splitroot, which allocates a str (line 94)
-basename: may raise IndexError; may allocate: line 152 calls split, which calls splitroot, which allocates a str (line 94)
-dirname: may raise IndexError; may allocate: line 157 calls split, which calls splitroot, which allocates a str (line 94)
-normpath: may raise ValueError, IndexError, KeyError; may allocate: line 291 allocates a str
-abspath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError; may allocate: line 313 calls isabs, which allocates a str (line 46)
-realpath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError; may allocate: line 321 calls abspath, which calls isabs, which allocates a str (line 46)
+split: noraise; may allocate: line 124 calls splitroot, which allocates a str (line 94)
+basename: noraise; may allocate: line 152 calls split, which calls splitroot, which allocates a str (line 94)
+dirname: noraise; may allocate: line 157 calls split, which calls splitroot, which allocates a str (line 94)
+normpath: may raise ValueError; may allocate: line 291 allocates a str
+abspath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 313 calls isabs, which allocates a str (line 46)
+realpath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate: line 321 calls abspath, which calls isabs, which allocates a str (line 46)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/posixpath.py]
 normcase: noraise; noalloc
@@ -339,19 +339,19 @@ samefile: may raise Exception, IndexError, RuntimeError, OverflowError, TypeErro
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/os/path.py]
 normcase: noraise; may allocate: line 47 calls normcase, which allocates a str (line 41)
-join: may raise IndexError; may allocate: line 60 calls join, which allocates a str (line 64)
-split: may raise IndexError, MemoryError, OverflowError; may allocate: line 66 calls split, which calls splitroot, which allocates a str (line 94)
-basename: may raise IndexError; may allocate: line 92 calls basename, which calls split, which calls splitroot, which allocates a str (line 94)
-dirname: may raise IndexError, MemoryError, OverflowError; may allocate: line 97 calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
-realpath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError; may allocate: line 131 calls realpath, which calls abspath, which calls isabs, which allocates a str (line 46)
+join: noraise; may allocate: line 60 calls join, which allocates a str (line 64)
+split: may raise MemoryError, OverflowError; may allocate: line 66 calls split, which calls splitroot, which allocates a str (line 94)
+basename: noraise; may allocate: line 92 calls basename, which calls split, which calls splitroot, which allocates a str (line 94)
+dirname: may raise MemoryError, OverflowError; may allocate: line 97 calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
+realpath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, KeyError; may allocate: line 131 calls realpath, which calls abspath, which calls isabs, which allocates a str (line 46)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 2 calls $init, which allocates a str (line 24)
 [../../stdlib/os/__init__.py]
 mkdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 94 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-makedirs: may raise IndexError, MemoryError, OverflowError, Exception, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 94)
+makedirs: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 94)
 rmdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 132 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 _entries: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate: line 161 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 listdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate: line 178 calls _entries, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-DirEntry.__init__: may raise IndexError; may allocate: line 186 allocates the tuple of *args
+DirEntry.__init__: noraise; may allocate: line 186 allocates the tuple of *args
 DirEntry.__repr__: noraise; may allocate: line 190 allocates a str
 DirEntry.__fspath__: noraise; noalloc
 DirEntry.is_dir: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 199 calls isdir, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
@@ -370,10 +370,10 @@ ScandirIterator.__exit__: noraise; may allocate: line 255 calls ScandirIterator.
 ScandirIterator._snk_iterate: noraise; may allocate: line 242 creates a generator, which allocates its frame
 scandir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate: line 268 calls _entries, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 _Place.__init__: noraise; noalloc
-walk: may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnsupportedOperation, OSError, ZeroDivisionError, BaseException; may allocate: line 280 is a generator, whose call allocates its frame
+walk: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, KeyError, UnsupportedOperation, OSError, ZeroDivisionError, BaseException; may allocate: line 280 is a generator, whose call allocates its frame
 unlink: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 372 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 rename: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 386 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-symlink: may raise IndexError, MemoryError, OverflowError, Exception, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate: line 441 calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
+symlink: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate: line 441 calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
 chmod: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 450 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 access: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate: line 457 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 utime: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 475 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
@@ -416,19 +416,19 @@ _rmdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexE
 _list: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate: line 300 calls listdir, which calls _entries, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 rmtree: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 314 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 move: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, UnicodeDecodeError, UnicodeEncodeError, OSError, Error, KeyError, UnsupportedOperation, ZeroDivisionError, BaseException, SameFileError, SpecialFileError, FileNotFoundError, IsADirectoryError; may allocate: line 381 calls isdir, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-_destinsrc: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError; may allocate: line 414 calls realpath, which calls realpath, which calls abspath, which calls isabs, which allocates a str (line 46)
+_destinsrc: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, KeyError; may allocate: line 414 calls realpath, which calls realpath, which calls abspath, which calls isabs, which allocates a str (line 46)
 usage.__init__: noraise; noalloc
 usage.__repr__: noraise; may allocate: line 432 allocates a str
 disk_usage: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 442 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 _size_of: noraise; may allocate: line 451 calls Environ.__getitem__, which calls Environ._key, which allocates a str (line 152)
 get_terminal_size: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 476 calls _size_of, which makes an int that has no range (`int(os.environ[name])` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 451)
 _access_check: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, UnicodeEncodeError; may allocate: line 500 calls exists, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-which: may raise IndexError, MemoryError, OverflowError, KeyError, ValueError, Exception, RuntimeError, TypeError, LookupError, UnicodeEncodeError; may allocate: line 516 calls split, which calls split, which calls splitroot, which allocates a str (line 94)
+which: may raise MemoryError, OverflowError, KeyError, ValueError, Exception, IndexError, RuntimeError, TypeError, LookupError, UnicodeEncodeError; may allocate: line 516 calls split, which calls split, which calls splitroot, which allocates a str (line 94)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 2 calls $init, which allocates a str (line 24)
 _ignore_patterns (line 193): may raise IndexError, KeyError, ValueError, UnsupportedOperation, Exception, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError; may allocate: line 194 allocates a set
 [std_shutil.py]
-write: may raise IndexError, MemoryError, OverflowError, Exception, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, OSError, UnsupportedOperation; may allocate: line 13 calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
-tree: may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnsupportedOperation, OSError, BaseException, ZeroDivisionError; may allocate: line 19 allocates a list
+write: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, OSError, UnsupportedOperation; may allocate: line 13 calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
+tree: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, KeyError, UnsupportedOperation, OSError, BaseException, ZeroDivisionError; may allocate: line 19 allocates a list
 attempt: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, KeyError, ZeroDivisionError, BaseException; may allocate: line 33 calls a function value, which may do anything
 copy_there: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, SameFileError, SpecialFileError, OSError, BaseException, UnsupportedOperation, FileNotFoundError, IsADirectoryError; may allocate: line 39 allocates a str
 failed: noraise; may allocate: line 44 allocates a str

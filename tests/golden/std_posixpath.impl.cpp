@@ -201,7 +201,7 @@ void snk_h_top()
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     snakehead::print(snakehead::exception_str(e));
                 }));
-            SNK_PASS
+            snakehead::onward_if_raised();
         }
     }
     // L23: print(repr(posixpath.commonprefix([])))

@@ -395,12 +395,7 @@ bool Globber_Zurecursive::snk_h_step(snakehead::str& out)
             //                  yield below
             //          if is_dir:
             //              stack.append(below)
-            tmp_2 = stack.pop();
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            _entries_1 = ::snk::snakehead_glob::_entries(tmp_2);
+            _entries_1 = ::snk::snakehead_glob::_entries(stack.pop());
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -434,12 +429,12 @@ bool Globber_Zurecursive::snk_h_step(snakehead::str& out)
                 //              yield below
                 or_2 = every;
                 if (!or_2) {
-                    tmp_3 = found.slice(start, snakehead::len(found)).split(self->sep);
+                    tmp_2 = found.slice(start, snakehead::len(found)).split(self->sep);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    match_from_2 = ::snk::snakehead_pattern::match_from(tmp_3, 0, segments, 0);
+                    match_from_2 = ::snk::snakehead_pattern::match_from(tmp_2, 0, segments, 0);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
@@ -537,13 +532,12 @@ void Globber_Zurecursive::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->segment_1);
     snakehead::trace(t, this->or_1);
     snakehead::trace(t, this->match_from_1);
-    snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->_entries_1);
     snakehead::trace(t, this->entry_seq_1);
     snakehead::trace(t, this->entry_it_1);
     snakehead::trace(t, this->is_dir_1);
     snakehead::trace(t, this->or_2);
-    snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->match_from_2);
     snakehead::trace(t, this->inner_1);
     snakehead::trace(t, this->inner_2);

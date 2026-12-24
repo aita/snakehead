@@ -889,9 +889,7 @@ template <class T> void deque<T>::rotate(snakehead::Int n)
     if (size <= 1) {
         return;
     }
-    snakehead::Int r_1{};
-    SNK_REQUIRE(snakehead::mod(n, size, r_1), 245);
-    n = r_1;
+    n = n % size;
     bool right = n <= snakehead::floordiv(size, snakehead::Int(2));
     if (!right) {
         n = size - n;
@@ -950,7 +948,7 @@ template <class T> void deque<T>::insert(snakehead::Int i, T x)
         snakehead::shadow::root<1>(snk_roots_, i = snakehead::small(size));
     }
     if (i <= snakehead::small(n)) {
-        snakehead::load(_left).insert(snakehead::small(n) - i, x);
+        snakehead::load(_left).insert(n - i.value(), x);
         snakehead::shadow::root<2>(snk_roots_, x);
     } else {
         snakehead::load(_right).insert(i - snakehead::small(n), x);

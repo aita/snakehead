@@ -40,21 +40,11 @@ SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, sn
                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>> p)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    // L60: return ntpath.join(a, *p) if on_windows else posixpath.join(a, *p)
-    snakehead::str value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(p), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, p);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    if (::snk::snakehead_osbase::on_windows) {
-        snakehead::str join_1 = ::snk::ntpath::join(a, p);
-        SNK_CHECK(60);
-        snakehead::shadow::root<2>(snk_roots_, value_1 = join_1);
-    } else {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = ::snk::posixpath::join(a, p));
-    }
-    return value_1;
+    return ::snk::snakehead_osbase::on_windows ? ::snk::ntpath::join(a,
+                                                                     p) : ::snk::posixpath::join(a, p);
 }
 
 // L77: def splitdrive(p: StrPath) -> tuple[str, str]:
@@ -84,20 +74,9 @@ SNK_SMALL std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(s
 // Returns the final component of a pathname
 snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    // L92: return ntpath.basename(p) if on_windows else posixpath.basename(p)
-    snakehead::str value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    if (::snk::snakehead_osbase::on_windows) {
-        snakehead::str basename_1 = ::snk::ntpath::basename(p);
-        SNK_CHECK(92);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = basename_1);
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = ::snk::posixpath::basename(p));
-    }
-    return value_1;
+    return ::snk::snakehead_osbase::on_windows ? ::snk::ntpath::basename(p) : ::snk::posixpath::basename(p);
 }
 
 // L95: def dirname(p: StrPath) -> str:
@@ -111,13 +90,11 @@ SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*,
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (::snk::snakehead_osbase::on_windows) {
-        snakehead::str dirname_1 = ::snk::ntpath::dirname(p);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = ::snk::ntpath::dirname(p));
+    } else {
+        snakehead::str dirname_1 = ::snk::posixpath::dirname(p);
         SNK_CHECK(97);
         snakehead::shadow::root<1>(snk_roots_, value_1 = dirname_1);
-    } else {
-        snakehead::str dirname_2 = ::snk::posixpath::dirname(p);
-        SNK_CHECK(97);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = dirname_2);
     }
     return value_1;
 }
@@ -149,20 +126,9 @@ bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> pat
 SNK_SMALL snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*,
                                     snakehead::str> path)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    // L108: return ntpath.expanduser(path) if on_windows else posixpath.expanduser(path)
-    snakehead::str value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(path));
     snakehead::shadow::root<0>(snk_roots_, path);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    if (::snk::snakehead_osbase::on_windows) {
-        snakehead::str expanduser_1 = ::snk::ntpath::expanduser(path);
-        SNK_CHECK(108);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = expanduser_1);
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = ::snk::posixpath::expanduser(path));
-    }
-    return value_1;
+    return ::snk::snakehead_osbase::on_windows ? ::snk::ntpath::expanduser(path) : ::snk::posixpath::expanduser(path);
 }
 
 // L122: def abspath(path: StrPath) -> str:
@@ -202,19 +168,15 @@ SNK_SMALL snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*
     if (::snk::snakehead_sys::_sys_platform == "win32") {
         // L131: return ntpath.realpath(filename, strict=strict if isinstance(strict, bool) else ntpath.ALLOW_MISSING)
         snakehead::str realpath_1 = ::snk::ntpath::realpath(filename,
-                                                            strict.index() == 1 ? std::variant<::snk::snakehead_osbase::AllowMissing*,
-                                                            bool>{std::in_place_index<1>, *std::get_if<1>(&strict)} : std::variant<::snk::snakehead_osbase::AllowMissing*,
+                                                            strict.index() == 1 ? strict : std::variant<::snk::snakehead_osbase::AllowMissing*,
                                                             bool>{std::in_place_index<0>, ::snk::snakehead_osbase::ALLOW_MISSING});
-        snakehead::shadow::root<1>(snk_roots_, strict);
         SNK_CHECK(131);
         return realpath_1;
     } else {
         // L133: return posixpath.realpath(filename, strict=strict if isinstance(strict, bool) else posixpath.ALLOW_MISSING)
         snakehead::str realpath_2 = ::snk::posixpath::realpath(filename,
-                                                               strict.index() == 1 ? std::variant<::snk::snakehead_osbase::AllowMissing*,
-                                                               bool>{std::in_place_index<1>, *std::get_if<1>(&strict)} : std::variant<::snk::snakehead_osbase::AllowMissing*,
+                                                               strict.index() == 1 ? strict : std::variant<::snk::snakehead_osbase::AllowMissing*,
                                                                bool>{std::in_place_index<0>, ::snk::snakehead_osbase::ALLOW_MISSING});
-        snakehead::shadow::root<1>(snk_roots_, strict);
         SNK_CHECK(133);
         return realpath_2;
     }

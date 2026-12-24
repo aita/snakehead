@@ -333,7 +333,6 @@ void directory()
                                              snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                              snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "x"}});
     snakehead::shadow::root<1>(snk_roots_, p);
-    SNK_CHECK(38);
     // L39: with open(p, "w") as f:
     //          f.write("x")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
@@ -931,7 +930,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::io::snk_h_init();
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::str);
+              snakehead::str);
     ::snk::os::snk_h_init();
     SNK_CHECK(5);
     snakehead::shadow::safe_point();
@@ -960,16 +959,8 @@ void snk_h_top()
             SNK_SAFEPOINT(135);
             ::snk::io_in_scope::snk_h_set_name = true;
             if (::snk::io_in_scope::name.endswith(".txt")) {
-                // L137: os.remove(os.path.join(ROOT, name))
-                snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
-                                                              snakehead::str>{std::in_place_index<1>, ::snk::io_in_scope::ROOT},
-                                                              snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                              snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, ::snk::io_in_scope::name}});
-                snakehead::shadow::root<3>(snk_roots_, join_1);
-                SNK_CHECK(137);
                 ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*,
-                                  snakehead::str>{std::in_place_index<1>, join_1});
-                snakehead::shadow::unroot<3>(snk_roots_);
+                                  snakehead::str>{std::in_place_index<1>, ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, ::snk::io_in_scope::ROOT}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, ::snk::io_in_scope::name}})});
                 SNK_CHECK(137);
             }
         }
