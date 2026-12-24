@@ -1,0 +1,4 @@
+; what the parts of the checker of bodies ask one another, for tests/checker_replay_test.py
+(executable
+ (name crossings)
+ (libraries syntax hir semantic hirjson tree_text))

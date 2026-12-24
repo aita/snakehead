@@ -151,7 +151,8 @@ VALUE_ERROR = frozenset(
         "snakehead::str_translate", "index", "py_index", "snakehead::py_index", "snakehead::py_remove", "split", "slice",
         "set_slice", "erase_slice", "append", "insert", "snakehead::list_min", "snakehead::list_max", "snakehead::list_min_by",
         "snakehead::list_max_by", "snakehead::min_by", "snakehead::max_by", "rsplit", "partition", "rpartition", "rindex",
-        "snakehead::sorted_by", "sort_by", "snakehead::frozenset_of", "snakehead::hash_float", "snakehead::hash_tuple",
+        "snakehead::sorted_by", "sort_by", "snakehead::sorted_less", "sort_less", "snakehead::list_min_less",
+        "snakehead::list_max_less", "snakehead::frozenset_of", "snakehead::hash_float", "snakehead::hash_tuple",
         "snakehead::hash_frozenset",
     ]
 )  # fmt: skip
@@ -549,7 +550,7 @@ class Effects:
         return self.library.get(module, False)
 
     def counts_func(self, f: Func) -> bool:
-        if f.host or (f.name.startswith("$") and f.index not in self.inits):
+        if f.host or (f.name.startswith("$") and not f.name.startswith("$ov") and f.index not in self.inits):
             return False
         return not self.is_library(f.module) or func_key(f) in self.recursive
 
@@ -772,11 +773,13 @@ class Effects:
         own = self.meth_raises(m)
         return union(own, self.dynamic_raises()) if isinstance(m.result, TAny) else own
 
+    def own_raises(self, m: Meth) -> list[Cls]:
+        """What m itself raises: a host's method what the host reports, unless its stub claims @noraise."""
+        return union(m.raises, self.host_raised()) if m.host and not m.noraise else m.raises
+
     def meth_raises(self, m: Meth) -> list[Cls]:
         """What a virtual call of m raises."""
-        own = m.raises
-        if m.host and not m.noraise:
-            own = union(own, self.host_raised())
+        own = self.own_raises(m)
         for o in m.overrides:
             own = union(own, self.meth_raises(o))
         for r in self.default_runs(m):
@@ -793,10 +796,10 @@ class Effects:
             case CMethod(m):
                 return self.meth_raises(m)
             case CGenericMethod(m) | CSuper(m):
-                return m.raises
+                return self.own_raises(m)
             case CCtor(k):
                 made = ctor_meth(k)
-                return [] if made is None else made.raises
+                return [] if made is None else self.own_raises(made)
             case CBuiltin(Builtin("generator_op", "send")):
                 return union(self.generator_raises, union(self.err("StopIteration", "TypeError"), self.resumption_errors()))
             case CBuiltin(Builtin("generator_op", "next" | "throw")):
@@ -898,7 +901,7 @@ class Effects:
                         return self.err("IndexError")
                     case _:
                         return self.err("IndexError", "KeyError")
-            case UnionCast(Expr(e=Call(CFunc(), _))):
+            case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return self.err("TypeError")
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return self.err("TypeError")
@@ -1055,7 +1058,7 @@ class Effects:
                 return len(self.runtime_calls_raise(x)) > 0 or self.any_fails(children(x))
             case Index() | CallValue() | NotNone() | NarrowedAs():
                 return True
-            case UnionCast(Expr(e=Call(CFunc(), _))):
+            case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return True
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return True

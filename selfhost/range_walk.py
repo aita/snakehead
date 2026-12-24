@@ -318,6 +318,11 @@ class Frame:
         self.vars = vars
 
 
+def holds_operand(name: str) -> bool:
+    """A temporary an assignment expression made: of an operand read before it, or of the value it binds (Names)."""
+    return name.startswith("$held") or name.startswith("$bound_value") or name.startswith("$walrus")
+
+
 class Value:
     """An expression's or a statement's."""
 
@@ -349,6 +354,7 @@ class Walk:
         # what the last walk records
         self.report = False
         self.exprs: dict[int, Value] = {}  # by id()
+        self.results: list[Expr] = []  # the reads made here, kept for their id()
         self.augs: dict[int, Value] = {}  # an augmented assignment's value, by the statement's id
         self.reads: list[Value] = []  # reads of a local that facts cut
         self.conversions: list[Value] = []  # 2.7's that may allocate
@@ -504,8 +510,13 @@ class Walk:
                 if is_int(x.ty):
                     return self.selected(a, ia, b, ib, self.ranges.hull(ia.range, ib.range))
                 return self.by_type(x)
-            case Comp(body, _):
+            case Comp(body, out):
                 self.block(facts, body)
+                if is_int(x.ty) and out.name.startswith("$") and not holds_operand(out.name):
+                    # what a comprehension's loops out; an assignment expression's is by its type
+                    result = Expr(Local(out), out.ty, x.line, x.col)
+                    self.results.append(result)
+                    return self.expr([], result)
                 return self.by_type(x)
             case Compare() | Chain() | BoolOp() | Not():
                 self.cond(facts, x)

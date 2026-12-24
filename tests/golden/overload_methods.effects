@@ -1,0 +1,16 @@
+Delta.__init__: noraise; noalloc
+Delta.__repr__: noraise; may allocate: line 14 allocates a str
+Delta.__truediv__: may raise OverflowError, ZeroDivisionError; may allocate: line 23 makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates
+Date.__init__: noraise; noalloc
+Date.__repr__: noraise; may allocate: line 31 allocates a str
+Date.__add__: noraise; may allocate: line 34 makes an int that has no range (`self.day` is a field of plain int), which may be a big int, which allocates
+Date.__sub__: noraise; may allocate: line 42 makes an int that has no range (`self.day` is a field of plain int), which may be a big int, which allocates
+Date.replace: noraise; may allocate: line 50 makes an int that has no range (`day` is an int out of a union), which may be a big int, which allocates
+Stamp.__init__: noraise; noalloc
+Stamp.back: may raise TypeError; may allocate: line 59 makes an int that has no range (`self.day` is a field of plain int), which may be a big int, which allocates
+Shelf.__init__: noraise; noalloc
+Shelf.__getitem__: may raise IndexError; noalloc
+Vec.__mul__: noraise; noalloc
+at: noraise; may allocate: line 94 allocates a Date object (it escapes: returned at line 94)
+$init: may raise TypeError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 97 allocates a Date object (it escapes: stored in a module variable at line 97)
+$start: may raise TypeError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 97 calls $init, which allocates a Date object (it escapes: stored in a module variable at line 97) (line 97)

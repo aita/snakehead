@@ -102,6 +102,8 @@ struct Speaks : snakehead::Object {
 
     // L92: def speak(self) -> str:
     virtual snakehead::str speak() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Speaks, stored as a Speaks (type erasure): its functions call the object's
@@ -114,6 +116,8 @@ struct Speaks_of final : Speaks {
     explicit Speaks_of(T obj);
 
     snakehead::str speak() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

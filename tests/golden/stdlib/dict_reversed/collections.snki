@@ -1,0 +1,26 @@
+snakehead-interface 1
+module collections (../../stdlib/collections.py)
+imports 
+class defaultdict: heap
+  field default_factory: Callable[[], V] | None
+  field _shown: str
+  field _in_repr: bool
+  field _d: dict[K, V]
+  def __init__(default_factory: Callable[[], V] | None, iterable: Iterator[tuple[K, V]] | None, _mapping: dict[K, V] | None, _shown: str) -> None: may raise ValueError; may allocate; escapes default_factory, _mapping, _shown
+  def _dict() -> dict[K, V]: noalloc
+  def _as_dict() -> dict[K, V]: noalloc
+  def __len__() -> int: noalloc
+  def __iter__() -> Iterator[K]: may allocate
+  def __reversed__() -> Iterator[K]: may allocate
+  def __contains__(key: K) -> bool: may raise ValueError; noalloc
+  def __getitem__(key: K) -> V: may raise ValueError, KeyError, RecursionError; may allocate; escapes key
+  def __setitem__(key: K, value: V) -> None: may raise ValueError; may allocate; escapes key, value
+  def __delitem__(key: K) -> None: may raise ValueError, IndexError, KeyError; noalloc; escapes key
+  def __repr__() -> str: may allocate
+  def popitem() -> tuple[K, V]: may raise KeyError; noalloc
+  def copy() -> defaultdict[K, V]: may raise ValueError; may allocate
+  def __copy__() -> defaultdict[K, V]: may raise ValueError; may allocate
+  def __eq__(other: defaultdict[K, V]) -> bool: noalloc
+  def __or__(value: dict[K, V]) -> defaultdict[K, V]: may raise ValueError; may allocate; escapes value
+  def __ior__(value: dict[K, V]) -> defaultdict[K, V]: may raise ValueError; may allocate; escapes self, value
+cpp-interface 8d13dd97fbf16dc750e3013d1caaefa6
