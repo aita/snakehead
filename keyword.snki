@@ -1,0 +1,7 @@
+snakehead-interface 1
+module keyword (../../stdlib/keyword.py)
+imports 
+def iskeyword(s: str) -> bool: noalloc
+def issoftkeyword(s: str) -> bool: noalloc
+def $init() -> None: may raise ValueError; may allocate
+cpp-interface 43425f1abb31292877d417b311fce419

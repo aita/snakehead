@@ -334,23 +334,19 @@ snakehead::Int deep(Node* n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, total);
     if (n != nullptr && n->next != nullptr) {
         // L65: total += n.next.v
         SNK_REQUIRE(snakehead::not_none_attr_ok(n->next, "v"), 65);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   total = snakehead::own::add<1>(total, snakehead::not_none(n->next)->v));
+        total = snakehead::own::add<1>(total, snakehead::not_none(n->next)->v);
         // L66: while (n := n.next) is not None:
         //          total += n.v
         while (true) {
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<0>(snk_roots_, n = n->next);
+            snakehead::shadow::safe_point_with(n, total);
+            n = n->next;
             if (!(n != nullptr))
                 break;
             SNK_SAFEPOINT(66);
-            snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, n->v));
+            total = snakehead::own::add<1>(total, n->v);
         }
     }
     return total;
@@ -404,25 +400,20 @@ snakehead::Int big(snakehead::Int n)
     snakehead::Int x = 1;
     // L83: while (x := x * 7) < 10**30:
     //          n -= 1
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, x);
     while (true) {
-        snakehead::shadow::root<1>(snk_roots_, x = x * 7);
-        snakehead::shadow::safe_point_big(x);
-        snakehead::shadow::root<1>(snk_roots_, x);
+        x = x * 7;
+        snakehead::shadow::safe_point_big_with(x, n, x);
         if (!(x < ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
                                                                                      4, 4,
                                                                                      {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }())))
             break;
         SNK_SAFEPOINT(83);
-        snakehead::shadow::root<0>(snk_roots_, n -= 1);
-        snakehead::shadow::safe_point_big(n);
-        snakehead::shadow::root<0>(snk_roots_, n);
+        n -= 1;
+        snakehead::shadow::safe_point_big_with(n, n, x);
     }
     snakehead::Int y = x;
     // L86: y += (x := y + 1)
-    snakehead::shadow::root<1>(snk_roots_, x = y + 1);
+    x = y + 1;
     y += x;
     return snakehead::own::add<1>(y - x, n);
 }

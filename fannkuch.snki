@@ -1,0 +1,6 @@
+snakehead-interface 1
+module fannkuch (fannkuch.py)
+imports time
+def fannkuch(n: int) -> tuple[int, int]: may raise KeyboardInterrupt, MemoryError, IndexError, RecursionError; may allocate; escapes n
+def main() -> None: may raise ValueError, KeyboardInterrupt, MemoryError, IndexError, RecursionError; may allocate
+cpp-interface 1d2ec51b89b7f0d37af43eed25372f1c

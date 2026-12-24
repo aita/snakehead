@@ -1,0 +1,21 @@
+snakehead-sourcemap 1
+file math.hpp ../../stdlib/math.py
+file math.cpp ../../stdlib/math.py
+39 474 def fma(x: float, y: float, z: float, /) -> float:
+55 552 def isnan(x: float, /) -> bool:
+61 46 inf: Final = float("inf")
+70 47 nan: Final = float("nan")
+77 46 inf: Final = float("inf")
+file std_math_fma.hpp std_math_fma.py
+0 15 main()
+file std_math_fma.cpp std_math_fma.py
+0 15 main()
+15 8 def main() -> None:
+21 9 print(math.fma(2.0, 3.0, 4.0), math.fma(0.1, 10.0, -1.0), math.fma(-0.0, 1.0, 0.0), math.fma(1.0, 1.0, -1.0))
+31 10 print(math.fma(1e308, 10.0, -math.inf), math.fma(math.inf, 2.0, 1.0), math.isnan(math.fma(math.nan, 0.0, 1.0)))
+39 11 print(math.fma(2, 3, 4), math.fma(1.0 + 2.0**-52, 1.0 - 2.0**-52, -1.0))
+f 16 48 8 main
+51 5 import math
+f 52 58 1 <module>
+75 8 def main() -> None:
+80 15 main()

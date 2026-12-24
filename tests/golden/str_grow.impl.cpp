@@ -51,8 +51,6 @@ snakehead::str fail(snakehead::str s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     ::snk::str_grow::kept.append(s);
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     if (snakehead::len(s) > 0) {
         // L24: raise ValueError("no")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no"))),

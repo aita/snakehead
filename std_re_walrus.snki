@@ -1,0 +1,10 @@
+snakehead-interface 1
+module std_re_walrus (std_re_walrus.py)
+imports re
+def key(line: str) -> str: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate; escapes line
+def words(s: str) -> list[str]: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate; escapes s
+def last(lines: list[str]) -> list[str]: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate
+def main() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
+cpp-interface 36dad3bacaf8ea2fc3c0599850b2b266

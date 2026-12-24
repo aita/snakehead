@@ -1,0 +1,17 @@
+snakehead-interface 1
+module os (../../stdlib/os/__init__.py)
+imports io os.path snakehead_files snakehead_osbase
+def mkdir(path: PathLike | str, mode: int) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
+def makedirs(name: PathLike | str, mode: int, exist_ok: bool) -> None: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt; may allocate; escapes name, mode
+def rmdir(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
+def _entries(p: str) -> tuple[str, list[str]]: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate; escapes p
+def listdir(path: PathLike | str | None) -> list[str]: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate; escapes path
+def unlink(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
+def chmod(path: PathLike | str, mode: int) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
+def open(path: PathLike | str, flags: int, mode: int) -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path, flags, mode
+def close(fd: int) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fd
+def write(fd: int, data: bytes) -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fd
+def getenv(key: str, default: str | None) -> str | None: may allocate; escapes key, default
+def urandom(size: int) -> bytes: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes size
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface c3a08d7d2b53301173bcd48d989d370c

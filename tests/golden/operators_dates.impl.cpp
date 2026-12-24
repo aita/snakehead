@@ -184,23 +184,17 @@ SNK_SMALL std::variant<double, timedelta*> timedelta::operator/(std::variant<dou
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     snakehead::Int us = snakehead::own::add<1>(days * 86400, seconds);
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, other);
-    snakehead::shadow::root<1>(snk_roots_, us);
     if (other.index() == 1) {
         // L56: return us / (other.days * 86400 + other.seconds)
         double truediv_1{};
         SNK_REQUIRE(snakehead::truediv(us, snakehead::own::add<1>((*std::get_if<1>(&other))->days * 86400, (*std::get_if<1>(&other))->seconds), truediv_1),
                     56);
-        snakehead::shadow::root<0>(snk_roots_, other);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(other, us);
         return std::variant<double, timedelta*>{std::in_place_index<0>, truediv_1};
     }
     // L57: return timedelta(0, int(us / other))
     double div_1{};
     SNK_REQUIRE(snakehead::div(snakehead::to_float(us), *std::get_if<0>(&other), div_1), 57);
-    snakehead::shadow::root<0>(snk_roots_, other);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::to_int(div_1);
     SNK_CHECK(57);
@@ -216,8 +210,6 @@ SNK_SMALL timedelta* timedelta::operator*(std::variant<double, snakehead::Int> o
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, other);
     if (other.index() == 1) {
         return snakehead::init(snakehead::make<timedelta>(), days * *std::get_if<1>(&other),
                                seconds * *std::get_if<1>(&other));
@@ -225,11 +217,8 @@ SNK_SMALL timedelta* timedelta::operator*(std::variant<double, snakehead::Int> o
     // L63: return timedelta(0, int((self.days * 86400 + self.seconds) * other))
     snakehead::Int tmp_1 = snakehead::to_int(snakehead::to_float(snakehead::own::add<1>(days * 86400,
                                                                                         seconds)) * *std::get_if<0>(&other));
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, other);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(63);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(tmp_1);
     return snakehead::init(snakehead::make<timedelta>(), 0, tmp_1);
 }
 
@@ -239,8 +228,6 @@ SNK_SMALL timedelta* timedelta::snk_u_ZuZurmul_Zu(std::variant<double, snakehead
     static constexpr snakehead::Function fn_{"__rmul__", "operators_dates.py", 66};
     SNK_FRAME(timedelta*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, other);
     if (other.index() == 1) {
         return snakehead::init(snakehead::make<timedelta>(), days * *std::get_if<1>(&other),
                                seconds * *std::get_if<1>(&other));
@@ -248,11 +235,8 @@ SNK_SMALL timedelta* timedelta::snk_u_ZuZurmul_Zu(std::variant<double, snakehead
     // L63: return timedelta(0, int((self.days * 86400 + self.seconds) * other))
     snakehead::Int tmp_1 = snakehead::to_int(snakehead::to_float(snakehead::own::add<1>(days * 86400,
                                                                                         seconds)) * *std::get_if<0>(&other));
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, other);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(63);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(tmp_1);
     return snakehead::init(snakehead::make<timedelta>(), 0, tmp_1);
 }
 

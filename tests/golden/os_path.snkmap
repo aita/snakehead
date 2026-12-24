@@ -1537,19 +1537,19 @@ l 5369 5372
 5570 1783 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
 5586 1784 if not found:
 5587 1785 return None
-5592 1786 if len(found) > 1:
-5594 1788 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5597 1789 return found[0]
-5601 1792 def _check_newline(newline: str | None) -> None:
-5604 1793 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5606 1794 raise ValueError(f"illegal newline value: {newline}")
-5613 2457 def _write_output(which: int, data: bytes, /) -> int:
-5619 2463 def _flush_output(which: int, /) -> int: ...
-5629 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5631 2500 _stdin: TextIOWrapper | None = None
-5632 2501 _stdout: TextIOWrapper | None = None
-5633 2502 _stderr: TextIOWrapper | None = None
-5637 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5589 1786 if len(found) > 1:
+5591 1788 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5594 1789 return found[0]
+5598 1792 def _check_newline(newline: str | None) -> None:
+5601 1793 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5603 1794 raise ValueError(f"illegal newline value: {newline}")
+5610 2457 def _write_output(which: int, data: bytes, /) -> int:
+5616 2463 def _flush_output(which: int, /) -> int: ...
+5626 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5628 2500 _stdin: TextIOWrapper | None = None
+5629 2501 _stdout: TextIOWrapper | None = None
+5630 2502 _stderr: TextIOWrapper | None = None
+5634 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 31 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py

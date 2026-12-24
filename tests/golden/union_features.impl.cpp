@@ -171,18 +171,11 @@ snakehead::Int total(snakehead::list<std::variant<snakehead::Int, snakehead::str
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int t = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, std::variant<snakehead::Int,
-              snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, t);
     for (std::variant<snakehead::Int, snakehead::str> x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
         SNK_SAFEPOINT(53);
         if (x.index() == 0) {
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_,
-                                       t = snakehead::own::add<1>(t, *std::get_if<0>(&x)));
-            snakehead::shadow::root<2>(snk_roots_, x);
+            snakehead::shadow::safe_point_with(xs, t, x);
+            t = snakehead::own::add<1>(t, *std::get_if<0>(&x));
         }
     }
     return t;

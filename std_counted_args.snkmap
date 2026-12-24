@@ -1,0 +1,123 @@
+snakehead-sourcemap 1
+file functools.hpp ../../stdlib/functools.py
+47 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+56 47 if len(args) > 1:
+58 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+61 49 it = iter(iterable)
+65 50 if len(args) == 1:
+66 51 value = args[0]
+68 53 first = _take(it)
+71 54 if len(first) == 0:
+73 55 raise TypeError("reduce() of empty iterable with no initial value")
+76 56 value = first[0]
+85 57 for element in it:
+90 58 value = function(value, element)
+95 57 for element in it:
+96 59 return value
+104 62 def _take[T](it: Iterable[T]) -> list[T]:
+110 63 for x in it:
+116 64 return [x]
+121 63 for x in it:
+122 65 return []
+file functools.cpp ../../stdlib/functools.py
+file itertools.hpp ../../stdlib/itertools.py
+60 48 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+89 335 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+146 337 taken = 0
+147 338 at = start
+148 339 while True:
+149 340 while taken < at:
+151 341 skipped = _advance(it)
+157 342 if not skipped:
+158 343 return
+161 344 taken += 1
+163 345 if stop != -1 and taken >= stop:
+164 346 return
+168 347 found = _take(it)
+174 348 if len(found) == 0:
+175 349 return
+178 350 taken += 1
+179 351 old = at
+180 352 at += step
+181 353 if at < old or (stop != -1 and at > stop):
+182 354 at = stop
+185 355 yield found[0]
+256 298 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+261 313 count = len(args)
+267 314 if count < 1:
+269 315 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+272 316 if count > 3:
+274 317 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+277 318 start: int | None = None if count == 1 else args[0]
+279 319 stop: int | None = args[0] if count == 1 else args[1]
+281 320 step: int | None = None if count < 3 else args[2]
+283 321 if stop is not None and stop < 0:
+285 323 if stop == -1:
+288 324 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+294 325 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+299 326 first = 0 if start is None else start
+302 327 by = 1 if step is None else step
+305 328 if first < 0:
+307 329 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+310 330 if by < 1:
+312 331 raise ValueError("Step for islice() must be a positive integer or None.")
+318 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+328 358 def _advance[T](it: Iterator[T]) -> bool:
+334 359 for _ in it:
+340 360 return True
+343 359 for _ in it:
+344 361 return False
+348 364 def _take[T](it: Iterator[T]) -> list[T]:
+354 365 for x in it:
+360 366 return [x]
+365 365 for x in it:
+366 367 return []
+file itertools.cpp ../../stdlib/itertools.py
+51 58 n = start
+52 59 while True:
+54 60 yield n
+62 61 n += step
+file std_counted_args.hpp std_counted_args.py
+0 42 main()
+file std_counted_args.cpp std_counted_args.py
+0 42 main()
+18 11 def add(a: int, b: int) -> int:
+20 12 return a + b
+24 15 def main() -> None:
+29 16 xs = [1, 2, 3]
+40 17 print(reduce(add, xs, initial=5))
+51 18 print(functools.reduce(add, xs, initial=7))
+61 19 empty: list[int] = []
+64 20 print(reduce(add, empty, initial=0))
+75 21 one: list[int] = [0]
+78 22 print(reduce(add, xs, *one))
+90 23 two: list[int] = [1, 2]
+92 24 try:
+96 25 print(reduce(add, xs, *two))
+l 93 107
+109 27 print("TypeError", e)
+l 108 111
+113 24 try:
+114 28 stop: list[int | None] = [2]
+121 29 for x in islice(xs, *stop):
+140 30 print(x)
+l 134 144
+l 145 149
+151 29 for x in islice(xs, *stop):
+152 31 four: list[int | None] = [1, 2, 3, 4]
+161 32 try:
+166 33 for x in islice(xs, *four):
+184 34 print(x)
+l 178 188
+l 189 193
+195 33 for x in islice(xs, *four):
+l 162 196
+198 36 print("TypeError", e)
+l 197 200
+202 32 try:
+205 37 for x in itertools.islice(xs, 1, None):
+223 38 print(x)
+l 217 227
+l 228 232
+233 37 for x in itertools.islice(xs, 1, None):
+f 25 234 15 main

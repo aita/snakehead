@@ -1,0 +1,9 @@
+snakehead-interface 1
+module std_itertools_inline (std_itertools_inline.py)
+imports itertools
+def add(a: int, b: int) -> int: may allocate
+def label(n: int, s: str) -> str: may raise MemoryError, OverflowError; may allocate
+def main() -> None: may raise TypeError, ValueError, IndexError, KeyboardInterrupt, MemoryError, OverflowError, StopIteration, RecursionError; may allocate
+def $init() -> None: may raise TypeError, ValueError, IndexError, KeyboardInterrupt, MemoryError, OverflowError, StopIteration, RecursionError; may allocate
+def $start() -> None: may raise TypeError, ValueError, IndexError, KeyboardInterrupt, MemoryError, OverflowError, StopIteration, RecursionError; may allocate
+cpp-interface 13a686fde5bfbf2647021b8e2fd289c3

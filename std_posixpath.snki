@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_posixpath (std_posixpath.py)
+imports posixpath
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface 67154a967aa7da9a9b3c5358af58d3fe

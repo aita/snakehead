@@ -1,0 +1,122 @@
+snakehead-sourcemap 1
+file colorsys.hpp ../../stdlib/colorsys.py
+file colorsys.cpp ../../stdlib/colorsys.py
+35 45 def rgb_to_yiq(r: float, g: float, b: float) -> tuple[float, float, float]:
+37 46 y = 0.30*r + 0.59*g + 0.11*b
+38 47 i = 0.74*(r-y) - 0.27*(b-y)
+39 48 q = 0.48*(r-y) + 0.41*(b-y)
+40 49 return (y, i, q)
+44 51 def yiq_to_rgb(y: float, i: float, q: float) -> tuple[float, float, float]:
+46 56 r = y + 0.9468822170900693*i + 0.6235565819861433*q
+47 57 g = y - 0.27478764629897834*i - 0.6356910791873801*q
+48 58 b = y - 1.1085450346420322*i + 1.7090069284064666*q
+49 60 if r < 0.0:
+50 61 r = 0.0
+52 62 if g < 0.0:
+53 63 g = 0.0
+55 64 if b < 0.0:
+56 65 b = 0.0
+58 66 if r > 1.0:
+59 67 r = 1.0
+61 68 if g > 1.0:
+62 69 g = 1.0
+64 70 if b > 1.0:
+65 71 b = 1.0
+67 72 return (r, g, b)
+71 80 def rgb_to_hls(r: float, g: float, b: float) -> tuple[float, float, float]:
+74 81 maxc = max(r, g, b)
+75 82 minc = min(r, g, b)
+76 83 sumc = (maxc+minc)
+77 84 rangec = (maxc-minc)
+78 85 l = sumc/2.0
+79 86 if minc == maxc:
+80 87 return 0.0, l, 0.0
+83 88 if l <= 0.5:
+85 89 s = rangec / sumc
+90 91 s = rangec / (2.0-maxc-minc)  # Not always 2.0-sumc: gh-106498.
+95 92 rc = (maxc-r) / rangec
+99 93 gc = (maxc-g) / rangec
+103 94 bc = (maxc-b) / rangec
+107 95 if r == maxc:
+108 96 h = bc-gc
+109 97 elif g == maxc:
+110 98 h = 2.0+rc-bc
+112 100 h = 4.0+gc-rc
+114 101 h = (h/6.0) % 1.0
+115 102 return h, l, s
+119 104 def hls_to_rgb(h: float, l: float, s: float) -> tuple[float, float, float]:
+121 105 if s == 0.0:
+122 106 return l, l, l
+125 107 if l <= 0.5:
+126 108 m2 = l * (1.0+s)
+128 110 m2 = l+s-(l*s)
+130 111 m1 = 2.0*l - m2
+131 112 return (_v(m1, m2, h+ONE_THIRD), _v(m1, m2, h), _v(m1, m2, h-ONE_THIRD))
+140 114 def _v(m1: float, m2: float, hue: float) -> float:
+142 115 hue = hue % 1.0
+143 116 if hue < ONE_SIXTH:
+144 117 return m1 + (m2-m1)*hue*6.0
+146 118 if hue < 0.5:
+147 119 return m2
+149 120 if hue < TWO_THIRD:
+150 121 return m1 + (m2-m1)*(TWO_THIRD-hue)*6.0
+152 122 return m1
+160 130 def rgb_to_hsv(r: float, g: float, b: float) -> tuple[float, float, float]:
+163 131 maxc = max(r, g, b)
+164 132 minc = min(r, g, b)
+165 133 rangec = (maxc-minc)
+166 134 v = maxc
+167 135 if minc == maxc:
+168 136 return 0.0, 0.0, v
+171 137 s = rangec / maxc
+175 138 rc = (maxc-r) / rangec
+179 139 gc = (maxc-g) / rangec
+183 140 bc = (maxc-b) / rangec
+187 141 if r == maxc:
+188 142 h = bc-gc
+189 143 elif g == maxc:
+190 144 h = 2.0+rc-bc
+192 146 h = 4.0+gc-rc
+194 147 h = (h/6.0) % 1.0
+195 148 return h, s, v
+199 150 def hsv_to_rgb(h: float, s: float, v: float) -> tuple[float, float, float]:
+202 151 if s == 0.0:
+203 152 return v, v, v
+205 153 i = int(h*6.0) # XXX assume int() truncates!
+207 154 f = (h*6.0) - i
+208 155 p = v*(1.0 - s)
+209 156 q = v*(1.0 - s*f)
+210 157 t = v*(1.0 - s*(1.0-f))
+211 158 i = i%6
+212 159 if i == 0:
+213 160 return v, t, p
+215 161 if i == 1:
+216 162 return q, v, p
+218 163 if i == 2:
+219 164 return p, v, t
+221 165 if i == 3:
+222 166 return p, q, v
+224 167 if i == 4:
+225 168 return t, p, v
+227 169 if i == 5:
+228 170 return v, p, q
+231 171 raise AssertionError  # (i % 6 is one of the above)
+file std_colorsys.hpp std_colorsys.py
+file std_colorsys.cpp std_colorsys.py
+12 2 import colorsys
+17 4 values = [0.0, 0.1, 0.25, 1 / 3, 0.5, 0.75, 0.9999, 1.0, 1.5, -0.25]
+29 5 for a in values:
+37 6 for b in values:
+45 7 for c in values:
+55 8 out = [colorsys.rgb_to_yiq(a, b, c), colorsys.yiq_to_rgb(a, b, c), colorsys.hls_to_rgb(a, b, c),
+64 9 colorsys.hsv_to_rgb(a, b, c)]
+68 8 out = [colorsys.rgb_to_yiq(a, b, c), colorsys.yiq_to_rgb(a, b, c), colorsys.hls_to_rgb(a, b, c),
+69 9 colorsys.hsv_to_rgb(a, b, c)]
+70 8 out = [colorsys.rgb_to_yiq(a, b, c), colorsys.yiq_to_rgb(a, b, c), colorsys.hls_to_rgb(a, b, c),
+71 10 if a >= 0 and b >= 0 and c >= 0 and max(a, b, c) <= 1.0:
+74 11 out.append(colorsys.rgb_to_hls(a, b, c))
+80 12 out.append(colorsys.rgb_to_hsv(a, b, c))
+86 13 print(out)
+94 14 print(colorsys.rgb_to_hsv(1.0, 0.0, 0.0), colorsys.hsv_to_rgb(2.0, 1.0, 1.0))
+f 13 100 1 <module>
+103 2 import colorsys

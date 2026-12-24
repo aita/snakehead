@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_keyword (std_keyword.py)
+imports keyword
+def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface 4b3f21300e089f5cfab8b45062c4692e

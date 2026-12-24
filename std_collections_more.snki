@@ -1,0 +1,23 @@
+snakehead-interface 1
+module std_collections_more (std_collections_more.py)
+imports collections
+class N: heap dataclass
+  field c: deque[N]
+  dataclass eq repr; init(c: deque[N])
+class M: heap
+  field q: deque[M]
+  field d: defaultdict[str, M]
+  field o: OrderedDict[str, M]
+  field which: int
+  def __init__() -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
+  def __repr__() -> str: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, KeyError; may allocate
+class Tree: heap
+  field v: T
+  field kids: list[Tree[T]]
+  def __init__(v: T, kids: list[Tree[T]]) -> None: noalloc; escapes v, kids
+  def __repr__() -> str: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, KeyError; may allocate
+def one() -> int: noalloc
+def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, IndexError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, IndexError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, IndexError; may allocate
+cpp-interface adbe04d3133ed1a4befd1831080e5606

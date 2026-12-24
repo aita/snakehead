@@ -1,0 +1,5 @@
+snakehead-interface 1
+module std_heapq_max (std_heapq_max.py)
+imports heapq
+def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface 27d49ba17d7830838e58af870a63c785

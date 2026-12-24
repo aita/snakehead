@@ -1,0 +1,10 @@
+snakehead-sourcemap 1
+file std_sys_maxsize.hpp std_sys_maxsize.py
+0 14 main()
+file std_sys_maxsize.cpp std_sys_maxsize.py
+0 14 main()
+14 7 def main() -> None:
+19 8 print(sys.maxsize)
+21 9 print(sys.maxsize == 2**63 - 1, sys.maxsize > 0, type(sys.maxsize).__name__)
+25 10 print(sys.maxsize // 2, sys.maxsize - 1, sys.maxsize % 10)
+f 15 28 7 main

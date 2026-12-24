@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_struct_array (std_struct_array.py)
+imports struct_
+def main() -> None: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, struct.error, Exception, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, IndexError, OverflowError, ValueError, MemoryError, Exception, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, IndexError, OverflowError, ValueError, MemoryError, Exception, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface 4348708594a4c502fb3586b5748120df

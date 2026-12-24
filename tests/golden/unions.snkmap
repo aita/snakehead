@@ -28,48 +28,48 @@ f 103 116 29 describe
 127 41 return float(s.x * s.y)
 f 120 129 37 size
 132 44 def parse(text: str) -> int | str:
-139 45 if text[0] >= "0" and text[0] <= "9":
-141 46 return int(text)
-148 47 return text
-f 133 149 44 parse
-152 50 def first_word(words: list[str]) -> str | None:
-154 51 if len(words) == 0:
-155 52 return None
-157 53 return words[0]
-161 64 def main() -> None:
-179 65 print(describe(None), describe(41), describe("hi"))
-198 66 print(size(Point(2, 3)), size(Circle(1.0)))
-208 67 for t in ["12", "abc", "7"]:
-215 68 p = parse(t)
-218 69 print(p, repr(p), str(p), f"<{p}>")
-222 70 if isinstance(p, int) and p > 10:
-224 71 print("big", p * 2)
-232 72 w = first_word(["one", "two"])
-235 73 if w is not None:
-236 74 print(len(w), w)
-241 75 print(first_word([]))
-243 76 s = Slot()
-245 77 print(s.held)
-247 78 s.put(3)
-249 79 print(s.held)
-251 80 s.put(2.5)
-253 81 print(s.held)
-256 82 items: list[int | str] = [1, "a", 2]
-263 83 total = 0
-265 84 for it in items:
-268 85 if isinstance(it, int):
-270 86 total += it
-274 88 print("skip", it)
-279 89 print(total)
-282 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
-285 91 for k in names:
-289 92 v = names[k]
-291 93 print(k, v)
-296 94 n: int | None = 3
-299 95 while n is not None:
-302 96 print("n", n)
-304 97 n = n - 1 if n > 0 else None
-311 98 q: list[int] | str = [1, 2]
-314 99 if isinstance(q, list):
-315 100 print(q[len(sys.argv) + 1])
-f 162 319 64 main
+137 45 if text[0] >= "0" and text[0] <= "9":
+139 46 return int(text)
+144 47 return text
+f 133 145 44 parse
+148 50 def first_word(words: list[str]) -> str | None:
+150 51 if len(words) == 0:
+151 52 return None
+153 53 return words[0]
+157 64 def main() -> None:
+175 65 print(describe(None), describe(41), describe("hi"))
+194 66 print(size(Point(2, 3)), size(Circle(1.0)))
+204 67 for t in ["12", "abc", "7"]:
+211 68 p = parse(t)
+214 69 print(p, repr(p), str(p), f"<{p}>")
+218 70 if isinstance(p, int) and p > 10:
+220 71 print("big", p * 2)
+228 72 w = first_word(["one", "two"])
+231 73 if w is not None:
+232 74 print(len(w), w)
+237 75 print(first_word([]))
+239 76 s = Slot()
+241 77 print(s.held)
+243 78 s.put(3)
+245 79 print(s.held)
+247 80 s.put(2.5)
+249 81 print(s.held)
+252 82 items: list[int | str] = [1, "a", 2]
+259 83 total = 0
+261 84 for it in items:
+264 85 if isinstance(it, int):
+266 86 total += it
+270 88 print("skip", it)
+275 89 print(total)
+278 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
+281 91 for k in names:
+285 92 v = names[k]
+287 93 print(k, v)
+292 94 n: int | None = 3
+295 95 while n is not None:
+298 96 print("n", n)
+300 97 n = n - 1 if n > 0 else None
+307 98 q: list[int] | str = [1, 2]
+310 99 if isinstance(q, list):
+311 100 print(q[len(sys.argv) + 1])
+f 158 315 64 main

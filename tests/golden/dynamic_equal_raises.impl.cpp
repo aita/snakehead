@@ -502,8 +502,6 @@ snakehead::Any lambda_closure_10::operator()(snakehead::Any x)
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_equal_raises.py", 59};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return snakehead::box(snakehead::list<snakehead::Any>{x});
 }
 
@@ -514,8 +512,6 @@ snakehead::Any lambda_closure_11::operator()(snakehead::Any x)
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_equal_raises.py", 59};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return snakehead::box(snakehead::list<snakehead::Any>{x});
 }
 

@@ -38,34 +38,34 @@ f 184 192 63 __init__
 f 212 239 26 names
 242 33 def what(p: Pair) -> str:
 249 35 case Pair(1, yy):
-265 36 return "one, y=" + yy
-266 37 case Pair(y=yy):
-271 38 return "y=" + yy
-273 40 return "none"
-f 243 275 33 what
-278 70 def pnames(p: Point) -> list[str]:
-283 71 out: list[str] = []
-289 72 for k, v in vars(p).items():
-302 73 out.append(k)
-305 74 return out
-f 279 306 70 pnames
-309 77 def main() -> None:
-329 78 c: Pair = Maybe(False)
-332 79 d: Pair = Maybe(False)
-337 80 print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
-356 81 c.x = 1
-357 82 d.x = 1
-359 83 print(repr(c), c == d, names(c), what(c))
-379 84 c.y += "e"
-385 85 print(c.y, names(c), what(c), c == d)
-406 86 print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
-433 87 a: Point = Some(True, 7)
-436 88 b: Point = Some(True, 3)
-439 89 e: Point = Some(False, 0)
-443 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
-475 91 b.w = 4
-476 92 setattr(e, ["w"][0], 1)
-482 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
-499 94 late: Point = Late()
-503 95 print(pnames(late), late.w)
-f 310 513 77 main
+261 36 return "one, y=" + yy
+262 37 case Pair(y=yy):
+266 38 return "y=" + yy
+268 40 return "none"
+f 243 270 33 what
+273 70 def pnames(p: Point) -> list[str]:
+278 71 out: list[str] = []
+284 72 for k, v in vars(p).items():
+297 73 out.append(k)
+300 74 return out
+f 274 301 70 pnames
+304 77 def main() -> None:
+324 78 c: Pair = Maybe(False)
+327 79 d: Pair = Maybe(False)
+332 80 print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
+351 81 c.x = 1
+352 82 d.x = 1
+354 83 print(repr(c), c == d, names(c), what(c))
+374 84 c.y += "e"
+380 85 print(c.y, names(c), what(c), c == d)
+401 86 print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
+428 87 a: Point = Some(True, 7)
+431 88 b: Point = Some(True, 3)
+434 89 e: Point = Some(False, 0)
+438 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
+470 91 b.w = 4
+471 92 setattr(e, ["w"][0], 1)
+477 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
+494 94 late: Point = Late()
+498 95 print(pnames(late), late.w)
+f 305 508 77 main

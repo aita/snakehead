@@ -100,6 +100,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
 - `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits, a `__str__` or
   `__repr__` that raises) prints nothing; CPython has written `a ` by then.
+- **At the very limit of the recursion a call of a function that calls nothing succeeds**, where CPython raises
+  `RecursionError`: such a function counts no depth, so the next call that counts raises (SPEC.md 4.3, 8.1 item 3).
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
   RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
   its stack does, several times deeper (`tests/cases/exception_text_deep.py`).

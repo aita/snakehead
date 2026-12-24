@@ -199,8 +199,6 @@ snakehead::list<snakehead::Int> fail_list(snakehead::Int n)
     static constexpr snakehead::Function fn_{"fail_list", "next_genexp_order.py", 34};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     if (n != 0) {
         // L36: raise StopIteration
         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 36);
@@ -227,17 +225,11 @@ snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int n, snakeh
     // L50: return next((x for x in xs if x > n), d)
     snakehead::Int snk_h_part_default_50_42 = d;
     snakehead::list<snakehead::Int> snk_h_comp_50_11;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(n), snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_default_50_42);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_50_11);
     for (snakehead::Int snk_h_v_x_50_11 : xs) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_50_11);
         SNK_SAFEPOINT(50);
         if (snk_h_v_x_50_11 > n) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(xs, n, snk_h_part_default_50_42, snk_h_comp_50_11,
+                                               snk_h_v_x_50_11);
             snk_h_comp_50_11.append(snk_h_v_x_50_11);
             break;
         }

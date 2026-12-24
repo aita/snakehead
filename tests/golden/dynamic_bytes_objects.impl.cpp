@@ -22,8 +22,6 @@ SNK_SMALL snakehead::Any R::snk_u_ZuZuradd_Zu(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__radd__", "dynamic_bytes_objects.py", 6};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{snakehead::box(snakehead::str("radd")), o});
 }
@@ -34,8 +32,6 @@ SNK_SMALL snakehead::Any R::snk_u_ZuZurmul_Zu(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__rmul__", "dynamic_bytes_objects.py", 9};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{snakehead::box(snakehead::str("rmul")), o});
 }
@@ -46,8 +42,6 @@ SNK_SMALL snakehead::Any R::snk_u_ZuZurmod_Zu(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__rmod__", "dynamic_bytes_objects.py", 12};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{snakehead::box(snakehead::str("rmod")), o});
 }

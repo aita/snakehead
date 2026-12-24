@@ -57,20 +57,12 @@ snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int t = 0;
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), decltype(c), snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<2>(snk_roots_, c);
-    snakehead::shadow::root<3>(snk_roots_, t);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{a, b, c};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
         for (snakehead::Int x : snk_held_1) {
-            snakehead::shadow::root<5>(snk_roots_, x);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(a, b, c, t, snk_held_1, x);
             SNK_SAFEPOINT(16);
-            snakehead::shadow::root<3>(snk_roots_, t = snakehead::own::add<1>(t, x));
+            t = snakehead::own::add<1>(t, x);
         }
     }
     return t;

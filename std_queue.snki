@@ -1,0 +1,11 @@
+snakehead-interface 1
+module std_queue (std_queue.py)
+imports threading queue
+def alone() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
+def orders() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
+def shut() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
+def worker() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.Empty, TypeError, KeyError, IndexError, queue.ShutDown, queue.Full, RecursionError; may allocate
+def threads() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
+def $init() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
+cpp-interface ab5bf921e85e58e10fc3aac90acb4051

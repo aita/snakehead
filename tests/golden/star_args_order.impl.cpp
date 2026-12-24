@@ -105,16 +105,12 @@ const snakehead::Descriptor Wide::descriptor{"Wide", &Row::descriptor, &Wide::gc
 SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x)
 {
     xs.append(x);
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return "g" + x;
 }
 
 // L12: def quiet(x: str) -> str:
 SNK_SMALL snakehead::str quiet(snakehead::str x)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return x + ".";
 }
 

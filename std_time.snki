@@ -1,0 +1,5 @@
+snakehead-interface 1
+module std_time (std_time.py)
+imports time
+def main() -> None: may raise ValueError, OverflowError, RecursionError; may allocate
+cpp-interface abed6b3d13a8d1c8a4a9e6426f031616

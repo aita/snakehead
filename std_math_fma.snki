@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_math_fma (std_math_fma.py)
+imports math
+def main() -> None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError; noalloc
+def $init() -> None: may raise ValueError, RecursionError; noalloc
+def $start() -> None: may raise ValueError, RecursionError, OverflowError, ZeroDivisionError; noalloc
+cpp-interface 3c1c1916568677a69a5bb5ae2377f1c0

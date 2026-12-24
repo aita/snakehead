@@ -215,8 +215,6 @@ SNK_SMALL std::variant<snakehead::list<snakehead::str>, std::monostate> words(sn
     static constexpr snakehead::Function fn_{"words", "maybe_none.py", 36};
     SNK_FRAME(std::variant<snakehead::list<snakehead::str>, std::monostate>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return x < 0 ? std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>} : std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
                                                                                                                                                                          snakehead::list<snakehead::str>{"a", "b"} * x};
 }

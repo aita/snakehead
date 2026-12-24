@@ -1,0 +1,27 @@
+snakehead-interface 1
+module std_copy (std_copy.py)
+imports copy
+enum Color(Enum): RED = 1, BLUE = 2
+class Node: heap
+  field name: str
+  field tags: list[str]
+  field next: Node | None
+  field color: Color
+  field at: tuple[int, float]
+  def __init__(name: str, tags: list[str]) -> None: noalloc; escapes name, tags
+class Leaf(Node): heap
+  field weight: float
+  def __init__(name: str) -> None: may raise RecursionError; may allocate; escapes name
+class Counted: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __copy__() -> Counted: may raise RecursionError; may allocate
+  def __deepcopy__(memo: Any) -> Counted: may raise RecursionError; may allocate
+class Frozen: heap dataclass frozen
+  field size: int
+  field names: list[str]
+  dataclass eq hash repr; init(size: int, names: list[str])
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError; noalloc
+def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+cpp-interface e5644a6bfdbb01976e6efb0dac43b4b9

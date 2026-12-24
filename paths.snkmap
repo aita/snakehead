@@ -1,0 +1,56 @@
+snakehead-sourcemap 1
+file paths.hpp paths.py
+0 62 main()
+27 14 def grid(w: int, h: int) -> Iterator[int]:
+59 24 def numbered(lines: list[str], last: int) -> Iterator[str]:
+file paths.cpp paths.py
+0 62 main()
+35 15 for y in range(h):
+46 16 yield -1
+55 17 for x in range(w):
+64 18 if (x + y) % 3 == 0:
+65 19 continue
+68 20 yield y * w + x
+81 21 yield -2
+c 24 94 14 grid
+153 27 for i in range(last):
+162 28 yield f"{i}: {lines[i]}"
+c 149 175 24 numbered
+181 30 print("close")
+c 179 182 24 numbered
+197 25 print("open")
+201 26 try:
+c 186 223 24 numbered
+281 33 def main() -> None:
+286 34 total = 0
+288 35 for v in grid(4, 3):
+299 36 if v == -1:
+300 37 print("row")
+301 38 elif v == -2:
+302 39 print("end")
+304 41 total += v
+305 42 print(" ", v)
+311 35 for v in grid(4, 3):
+313 43 print("total", total)
+316 45 lines = ["alpha", "beta", "gamma"]
+320 46 for line in numbered(lines, 3):
+329 47 print(line)
+l 323 334
+l 335 339
+341 46 for line in numbered(lines, 3):
+342 49 seen = 0
+344 50 for line in numbered(lines, 3):
+353 51 print(line)
+355 52 seen += 1
+357 53 if seen == 2:
+358 54 break
+l 347 363
+l 364 368
+370 50 for line in numbered(lines, 3):
+371 55 print("after break")
+373 57 for line in numbered(lines, 5):
+383 58 print(line)
+l 377 388
+l 389 393
+394 57 for line in numbered(lines, 5):
+f 282 395 33 main

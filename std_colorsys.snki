@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_colorsys (std_colorsys.py)
+imports colorsys
+def $init() -> None: may raise ValueError, OverflowError, AssertionError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, AssertionError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface b2a208169e49b57444add1cbf8a67883

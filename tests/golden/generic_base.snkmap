@@ -93,60 +93,60 @@ f 99 104 114 join
 126 120 self.w = w
 142 124 def weight(self) -> int:
 148 125 return self.item.w + sum([i.w for i in self.log])
-f 143 161 124 weight
-195 56 def double(self) -> int:
-200 57 self.item *= 2
-201 58 self.item += 1
-203 59 return self.item + self.get()
-f 196 211 56 double
-214 61 def put(self, item: int) -> None:
-221 62 super().put(item + 100)
-f 215 224 61 put
-227 65 def kind() -> str:
-229 66 return "int box"
-233 52 class IntBox(Box[int]):
-245 138 def total(boxes: list[Box[int]]) -> int:
-250 139 n = 0
-254 140 for b in boxes:
-259 141 n += b.get()
-263 142 return n
-f 246 264 138 total
-267 149 def main() -> None:
-305 150 b = IntBox(4)
-310 151 print(b.get(), b.item + 1, b.double(), b.size, b.show())
-328 152 b.put(5)
-331 153 print(b.log, b.with_item(6).double(), b.show())
-351 154 boxes: list[Box[int]] = [Box(1), b, Deep(7)]
-363 155 for x in boxes:
-367 156 x.put(10)
-370 157 print(x.show(), x.get(), isinstance(x, IntBox), type(x) is Deep)
-383 158 print(total(boxes), first(boxes[2]))
-391 159 boxes[0].swap(b)
-394 160 print(boxes[0].get(), b.get())
-402 161 n = Named("ab", 2)
-407 162 print(n.get(), n.item, n.n, n.show(), Named.kind(), IntBox.kind())
-433 163 s = Stack("a")
-438 164 print(s.push("b"), s.push("c"), s.push("d"), s.all(), s.limit, s.show())
-457 165 t: Stack[int] = Stack(1, limit=9)
-462 166 print(t.push(2), t.all(), sum(t.log))
-467 167 p = Pairs(("k", 2.5))
-474 168 print(p.key() + "!", p.value() * 2, p.show())
-484 169 w = Words(["x", "y"])
-489 170 w.push(["p", "q", "r"])
-493 171 print(w.first(), w.join(), w.all(), w.limit)
-507 172 print(ItemBox(Item(3)).weight())
-518 173 print(IntBox.info(), IntBox(1).info(), Box("a").info(), Deep(1).cap, Named("a", 1).tags)
-561 174 print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
-593 175 try:
-597 176 raise IntFault(41)
-l 594 602
-605 178 print(e, e.value + 1)
-l 603 615
-616 175 try:
-f 268 617 149 main
-620 8 tags = ["box"]
-626 54 tags = ["int", "box"]
-f 621 628 1 <module>
-631 8 tags = ["box"]
-650 149 def main() -> None:
-655 182 main()
+f 143 157 124 weight
+191 56 def double(self) -> int:
+196 57 self.item *= 2
+197 58 self.item += 1
+199 59 return self.item + self.get()
+f 192 207 56 double
+210 61 def put(self, item: int) -> None:
+217 62 super().put(item + 100)
+f 211 220 61 put
+223 65 def kind() -> str:
+225 66 return "int box"
+229 52 class IntBox(Box[int]):
+241 138 def total(boxes: list[Box[int]]) -> int:
+246 139 n = 0
+250 140 for b in boxes:
+255 141 n += b.get()
+259 142 return n
+f 242 260 138 total
+263 149 def main() -> None:
+301 150 b = IntBox(4)
+306 151 print(b.get(), b.item + 1, b.double(), b.size, b.show())
+324 152 b.put(5)
+327 153 print(b.log, b.with_item(6).double(), b.show())
+347 154 boxes: list[Box[int]] = [Box(1), b, Deep(7)]
+359 155 for x in boxes:
+363 156 x.put(10)
+366 157 print(x.show(), x.get(), isinstance(x, IntBox), type(x) is Deep)
+379 158 print(total(boxes), first(boxes[2]))
+387 159 boxes[0].swap(b)
+390 160 print(boxes[0].get(), b.get())
+398 161 n = Named("ab", 2)
+403 162 print(n.get(), n.item, n.n, n.show(), Named.kind(), IntBox.kind())
+429 163 s = Stack("a")
+434 164 print(s.push("b"), s.push("c"), s.push("d"), s.all(), s.limit, s.show())
+453 165 t: Stack[int] = Stack(1, limit=9)
+458 166 print(t.push(2), t.all(), sum(t.log))
+463 167 p = Pairs(("k", 2.5))
+470 168 print(p.key() + "!", p.value() * 2, p.show())
+480 169 w = Words(["x", "y"])
+485 170 w.push(["p", "q", "r"])
+489 171 print(w.first(), w.join(), w.all(), w.limit)
+503 172 print(ItemBox(Item(3)).weight())
+514 173 print(IntBox.info(), IntBox(1).info(), Box("a").info(), Deep(1).cap, Named("a", 1).tags)
+557 174 print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
+589 175 try:
+593 176 raise IntFault(41)
+l 590 598
+601 178 print(e, e.value + 1)
+l 599 611
+612 175 try:
+f 264 613 149 main
+616 8 tags = ["box"]
+622 54 tags = ["int", "box"]
+f 617 624 1 <module>
+627 8 tags = ["box"]
+646 149 def main() -> None:
+651 182 main()

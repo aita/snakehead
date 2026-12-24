@@ -347,10 +347,48 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 #endif
 }
 
+// The two in a function that has no frame, as no collection runs under it but at its own safe points
+// (compiler/lib/lower/shadow.ml, without_frame): `live` are the references it holds here and uses
+// later. Only a step puts them into a frame, so that the way past the test stores none.
+template <class F, std::size_t... I, class... Ts>
+SNAKEHEAD_INLINE void root_each(F& f, std::index_sequence<I...>, const Ts&... live) noexcept
+{
+    (root<I>(f, live), ...);
+}
+template <class... Ts>
+SNAKEHEAD_COLD void step_with(Ts... live)
+{
+    Roots<Ts...> roots(ctx());
+    const Unlink unlink{ctx(), roots.prev};
+    root_each(roots, std::index_sequence_for<Ts...>{}, live...);
+    step();
+}
+template <class... Ts>
+SNAKEHEAD_INLINE void safe_point_with(const Ts&... live)
+{
+#if defined(SNAKEHEAD_GC_STRESS)
+    step_with<Ts...>(live...);
+#else
+    if (snakehead::gc::step_wanted()) [[unlikely]]
+        step_with<Ts...>(live...);
+#endif
+}
+template <class... Ts>
+SNAKEHEAD_INLINE void safe_point_big_with([[maybe_unused]] const Int& made, const Ts&... live)
+{
+#if defined(SNAKEHEAD_GC_STRESS)
+    step_with<Ts...>(live...);
+#else
+    if (!made.is_small()) [[unlikely]]
+        safe_point_with(live...);
+#endif
+}
+
 // x += n (Sub: x -= n), then x compared with m, for a field counted down and tested at once (the compiler
 // joins `b.life -= 1` and the `if b.life <= 0` after it): as two statements the test asks again
 // whether the new value is a small one, which the C++ compiler cannot tell once the paths of the
-// update have met. n and m are small constants. Poll: with the safe point after a big result (above).
+// update have met. n and m are small constants. Poll: with the safe point after a big result (above), `live` its references where the function has no
+// frame.
 enum class Cmp : unsigned char { Lt, Le, Gt, Ge, Eq, Ne };
 template <Cmp C, class T, class U>
 SNAKEHEAD_INLINE bool holds(const T& a, const U& b)
@@ -368,16 +406,18 @@ SNAKEHEAD_INLINE bool holds(const T& a, const U& b)
     else
         return a != b;
 }
-template <bool Sub, Cmp C, bool Poll>
-SNAKEHEAD_COLD bool update_slow(Int& x, std::int64_t n, std::int64_t m)
+template <bool Sub, Cmp C, bool Poll, class... Ts>
+SNAKEHEAD_COLD bool update_slow(Int& x, std::int64_t n, std::int64_t m, Ts... live)
 {
     x = Sub ? x - Int(n) : x + Int(n);
-    if constexpr (Poll)
+    if constexpr (Poll && sizeof...(Ts) != 0)
+        safe_point_big_with(x, live...);
+    else if constexpr (Poll)
         safe_point_big(x);
     return holds<C>(x, m);
 }
-template <bool Sub, Cmp C, bool Poll>
-SNAKEHEAD_INLINE bool update_test(Int& x, std::int64_t n, std::int64_t m)
+template <bool Sub, Cmp C, bool Poll, class... Ts>
+SNAKEHEAD_INLINE bool update_test(Int& x, std::int64_t n, std::int64_t m, const Ts&... live)
 {
 #if SNAKEHEAD_BIGINT != 0 && !defined(SNAKEHEAD_GC_STRESS)
     std::int64_t r;
@@ -386,7 +426,7 @@ SNAKEHEAD_INLINE bool update_test(Int& x, std::int64_t n, std::int64_t m)
         return holds<C>(r, bigint::from_small(m));
     }
 #endif
-    return update_slow<Sub, C, Poll>(x, n, m);
+    return update_slow<Sub, C, Poll, Ts...>(x, n, m, live...);
 }
 
 }  // namespace snakehead::shadow

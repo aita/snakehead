@@ -624,6 +624,8 @@ let host_make (c : cls) name (cargs : C.expr list) =
 (* The first operand of an operator that may allocate any amount, marked so for the shadow stack's
    pass (Cpp.mark_bulk) *)
 let bulk_operand (c : C.expr) = if Shadow.enabled () then C.Lined (C.mark_bulk, c) else c
+(* The same of one that copies a sequence *)
+let copied_operand (c : C.expr) = if Shadow.enabled () then C.Lined (C.mark_bulk, C.Lined (C.mark_copies, c)) else c
 (* The same of an int operator, which may make a big int (Cpp.mark_int) *)
 let int_operand (c : C.expr) = if Shadow.enabled () && !Syntax.Int_mode.bigint then C.Lined (C.mark_int, c) else c
 
@@ -1430,17 +1432,17 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       (* "ab" * n: a literal as a snakehead::str (C++ has no `const char* * std::int64_t`, and a
          range counter is one) *)
       let side (x : expr) c = if x.ty = TStr then as_str_object x c else c in
-      (pre, C.Bin ("*", bulk_operand (side a ca), side b cb), KNone)
+      (pre, C.Bin ("*", copied_operand (side a ca), side b cb), KNone)
     end
     else if a.ty = TStr || b.ty = TStr then begin
       (* "a" + "b": at least one side a snakehead::str *)
       let both = (match (a.e, b.e) with (Str _ | Int _), (Str _ | Int _) -> true | _ -> false) in
-      (pre, C.Bin (binop_text op, bulk_operand (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
+      (pre, C.Bin (binop_text op, copied_operand (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
     end
     else if e.ty = TBool then
       (* bool & bool: C++ promotes to int, which would print as one *)
       (pre, C.Call (C.Id "bool", [ C.Bin (binop_text op, ca, cb) ]), KNone)
-    else (pre, C.Bin (binop_text op, (if holds_references e.ty then bulk_operand ca else ca), cb), KNone))
+    else (pre, C.Bin (binop_text op, (match e.ty with TList _ | TTupleOf _ | TBytes | TByteArray -> copied_operand ca | t when holds_references t -> bulk_operand ca | _ -> ca), cb), KNone))
   | Neg a when fixed_int_ty e.ty ->
     let pre, x = lexpr fx sx a in
     (pre, C.Call (C.Id ("snakehead::fixed_neg<" ^ cty e.ty ^ ">"), [ x ]), KNone)

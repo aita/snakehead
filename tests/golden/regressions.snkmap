@@ -102,82 +102,82 @@ f 476 486 75 aug_target_once
 489 80 def range_bounds() -> int:
 494 81 s = 0
 495 82 for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
-514 83 s += k
-518 84 return s
-f 490 519 80 range_bounds
-522 93 def shift(p: float, by: float) -> float:
-524 94 p = p + by   # assigning a parameter
-525 95 return p
-529 98 def literal_choice(flag: bool) -> str:
-535 100 word = "yes" if flag else "no"
-538 101 same = ("yes" if flag else "no") == "".join(["y", "es"])
-541 102 padded = (" on " if flag else " off ").strip() + "!"
-544 103 return f"{word} {same} {padded}"
-f 530 545 98 literal_choice
-548 119 def narrowed_branch(b: B | None) -> str:
-553 121 return b.name() if b is not None else "none"
-f 549 554 119 narrowed_branch
-557 130 def field_or_local(head: Link, fresh: bool) -> int:
-563 132 other = Link(9, None)
-564 133 pick = other if fresh else head.prev
-565 134 return pick.n if pick is not None else -1
-f 558 566 130 field_or_local
-569 137 def with_plain() -> int:
-577 138 p = Plain()
-582 139 with p:
-583 140 inside = p.depth
-l 582 584
-585 139 with p:
-587 141 return inside * 10 + p.depth
-f 570 588 137 with_plain
-590 165 relay = Relay(lambda x: x * 2, 4)
-598 144 def main() -> None:
-618 145 print(B().name(), uses_later())
-628 146 print(narrowed_branch(B()), narrowed_branch(None), with_plain())
-643 147 chain = Link(2, Link(1, None))
-648 148 print(field_or_local(chain, True), field_or_local(chain, False))
-655 149 try:
-658 150 comment_ends_in_backslash(1)
-l 656 660
-662 152 print("caught")
-l 661 664
-665 149 try:
-666 153 else_after_jumps()
-668 154 literal_ints(True)
-670 155 nested_same_counter()
-673 156 print(chain_order())
-677 157 aug_target_once([3, 9, 27])
-680 158 print(range_bounds())
-686 159 for g in generator_with_check(3):
-692 160 print("yield", g)
-697 159 for g in generator_with_check(3):
-698 161 print(shift(1.5, 2.0), "a\0b")
-702 162 print(literal_choice(True), literal_choice(False))
-711 163 checked_once()
-714 164 print(Grabber().grab(Runner()))
-721 165 relay = Relay(lambda x: x * 2, 4)
-725 166 print(relay.y, relay.z)
-f 599 728 144 main
-731 169 def apply_int(f: Callable[[int], int], x: int) -> int:
-739 170 return f(x)
-f 733 740 169 apply_int
-742 185 y = apply_int(lambda v: v + 1, 3) | 4
-749 186 xs = [apply_int(lambda v: v * 2, 5), 1]
-756 187 d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
-770 188 s = {apply_int(lambda v: v + 7, 0)}
-777 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
-784 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
-792 181 def checked_once() -> None:
-805 185 y = apply_int(lambda v: v + 1, 3) | 4
-812 186 xs = [apply_int(lambda v: v * 2, 5), 1]
-817 187 d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
-826 188 s = {apply_int(lambda v: v + 7, 0)}
-830 189 total = 0
-834 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
-847 191 total += k + v
-852 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
-863 193 total += n
-866 194 a = 1
-867 195 many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a
-868 196 print(y, xs, d, sorted(s), total, many)
-f 793 877 181 checked_once
+508 83 s += k
+512 84 return s
+f 490 513 80 range_bounds
+516 93 def shift(p: float, by: float) -> float:
+518 94 p = p + by   # assigning a parameter
+519 95 return p
+523 98 def literal_choice(flag: bool) -> str:
+529 100 word = "yes" if flag else "no"
+532 101 same = ("yes" if flag else "no") == "".join(["y", "es"])
+535 102 padded = (" on " if flag else " off ").strip() + "!"
+538 103 return f"{word} {same} {padded}"
+f 524 539 98 literal_choice
+542 119 def narrowed_branch(b: B | None) -> str:
+547 121 return b.name() if b is not None else "none"
+f 543 548 119 narrowed_branch
+551 130 def field_or_local(head: Link, fresh: bool) -> int:
+557 132 other = Link(9, None)
+558 133 pick = other if fresh else head.prev
+559 134 return pick.n if pick is not None else -1
+f 552 560 130 field_or_local
+563 137 def with_plain() -> int:
+571 138 p = Plain()
+576 139 with p:
+577 140 inside = p.depth
+l 576 578
+579 139 with p:
+581 141 return inside * 10 + p.depth
+f 564 582 137 with_plain
+584 165 relay = Relay(lambda x: x * 2, 4)
+592 144 def main() -> None:
+612 145 print(B().name(), uses_later())
+622 146 print(narrowed_branch(B()), narrowed_branch(None), with_plain())
+637 147 chain = Link(2, Link(1, None))
+642 148 print(field_or_local(chain, True), field_or_local(chain, False))
+649 149 try:
+652 150 comment_ends_in_backslash(1)
+l 650 654
+656 152 print("caught")
+l 655 658
+659 149 try:
+660 153 else_after_jumps()
+662 154 literal_ints(True)
+664 155 nested_same_counter()
+667 156 print(chain_order())
+671 157 aug_target_once([3, 9, 27])
+674 158 print(range_bounds())
+680 159 for g in generator_with_check(3):
+686 160 print("yield", g)
+691 159 for g in generator_with_check(3):
+692 161 print(shift(1.5, 2.0), "a\0b")
+696 162 print(literal_choice(True), literal_choice(False))
+705 163 checked_once()
+708 164 print(Grabber().grab(Runner()))
+715 165 relay = Relay(lambda x: x * 2, 4)
+719 166 print(relay.y, relay.z)
+f 593 722 144 main
+725 169 def apply_int(f: Callable[[int], int], x: int) -> int:
+733 170 return f(x)
+f 727 734 169 apply_int
+736 185 y = apply_int(lambda v: v + 1, 3) | 4
+743 186 xs = [apply_int(lambda v: v * 2, 5), 1]
+750 187 d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
+764 188 s = {apply_int(lambda v: v + 7, 0)}
+771 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
+778 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
+786 181 def checked_once() -> None:
+799 185 y = apply_int(lambda v: v + 1, 3) | 4
+806 186 xs = [apply_int(lambda v: v * 2, 5), 1]
+811 187 d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
+820 188 s = {apply_int(lambda v: v + 7, 0)}
+824 189 total = 0
+828 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
+841 191 total += k + v
+846 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
+857 193 total += n
+860 194 a = 1
+861 195 many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a
+862 196 print(y, xs, d, sorted(s), total, many)
+f 787 871 181 checked_once
