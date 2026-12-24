@@ -236,7 +236,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   These refuse programs that no difference would have shown in: the compiler does not know that nobody looks at `xs` again.
   Without an error: a change that typed code makes in a later call to a list it kept (`s = Stack(xs)`, then `s.push(1)`:
   `xs` does not have the 1), and one that it makes to a list a dynamic function returned, if that function's module holds
-  the list too.
+  the list too; and a change that dynamic code itself makes to typed code's new list (`s.items.append(1)`, or the list a
+  typed function gave back), which `xs` does not have either.
 - A dict that dynamic code made is a copy too where typed code reads it as a `dict[str, Any]`, a dict nested in
   one it was given among them (`s = make()["s"]`, then `isinstance(s, dict)`): each read of `s` makes one, so
   `s["n"] = 3` is lost, without an error. Change it in dynamic code, or build a `dict[str, Any]` of your own
