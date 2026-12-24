@@ -1564,6 +1564,7 @@ let var_decl (v : var) =
     match t with
     | TList _ | TDict _ | TSet _ | TByteArray -> Some (cty t ^ "::of_object(nullptr)")
     | TFrozenSet _ -> Some (cty t ^ "(nullptr)")
+    | TTupleOf t' -> Some (Printf.sprintf "%s(snakehead::list<%s>::of_object(nullptr))" (cty t) (cty t'))
     | TOptional t' -> unset t'
     | TTuple ts when List.exists (fun t -> unset t <> None) ts ->
       Some (cty t ^ "{" ^ String.concat ", " (List.map (fun t -> Option.value (unset t) ~default:(cty t ^ "{}")) ts) ^ "}")

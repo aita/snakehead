@@ -12019,6 +12019,9 @@ let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt lis
   (* a closure of the initialisation that shares one boxed it while the top was checked: a
      module variable needs no cell *)
   List.iter (fun (v : var) -> v.vglobal <- Some mod_name; v.boxed <- false; Hashtbl.replace menv.globals v.vname (GVar v)) vars;
+  (* (they are module variables only from here on: the top's loops, `with` and unpackings that bind them,
+     in a program with threads) *)
+  let body = if !Syntax.Threads.on then share_targets body else body in
   (* a lambda of the initialisation reads a module variable where it is, as functions do *)
   List.iter (fun (c : func) -> c.captures <- List.filter (fun (v : var) -> v.vglobal = None) c.captures) closures;
   if keep then begin

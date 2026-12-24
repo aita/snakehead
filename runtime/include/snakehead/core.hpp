@@ -969,9 +969,16 @@ SNAKEHEAD_INLINE T load(const T& f) noexcept
         return f;
     }
 }
+namespace detail {
+template <class T>
+inline constexpr bool is_member_ref = false;
+template <class T>
+inline constexpr bool is_member_ref<snakehead::gc::Ref<T>> = true;
+}  // namespace detail
 template <class T>
 SNAKEHEAD_INLINE void store(T& f, std::type_identity_t<T> v) noexcept
 {
+    static_assert(!detail::is_member_ref<T>, "a member<T> is given a T*, which it publishes: the store below");
     if constexpr (detail::one_word<T>) {
         detail::store_word(f, v);
     } else {
@@ -2152,7 +2159,10 @@ SNAKEHEAD_INLINE T& stamp_field(T& f, FieldOrder<N>& order, int i)
 template <class O, class C, class B, class T>
 void store_set_field(std::type_identity_t<T> v, O* o, T C::* m, B C::* bits, int bit)
 {
-    store(o->*m, std::move(v));
+    if constexpr (detail::is_member_ref<T>)
+        store(o->*m, v.get());
+    else
+        store(o->*m, std::move(v));
     const Locked hold(o);
     std::uint64_t& w = detail::set_word(o->*bits, bit);
     store(w, w | detail::set_mask(bit));

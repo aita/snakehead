@@ -779,22 +779,27 @@ struct ViewIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
-        if constexpr (atomic_operations) {   // (another thread may step it too: each a copy of its own)
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        {   // (another thread may step it too: each a copy of its own)
             typename View::iterator mine;
             {
                 const LockedRead hold(this);
                 mine = it;
             }
-            const bool more = mine != view.end();
+            const auto step = mine.step();
+            const bool more = step == View::iterator::Step::found;
             if (more) {
                 out = *mine;
                 ++mine;
             }
-            const Locked hold(this);
-            it = mine;
-            this->state = more ? 1 : -1;
-            return more;
+            {
+                const Locked hold(this);
+                it = mine;
+                this->state = more ? 1 : step == View::iterator::Step::ended ? -1 : this->state;
+            }
+            return View::iterator::told(step);
         }
+#else
         if (it != view.end()) {
             out = *it;
             ++it;
@@ -803,6 +808,7 @@ struct ViewIter final : Iterator<T> {
         }
         this->state = -1;
         return false;
+#endif
     }
     void trace_fields(Tracer& t) const
     {

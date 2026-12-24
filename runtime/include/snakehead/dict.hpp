@@ -1769,13 +1769,18 @@ public:
         // The test and the read are one operation (T7): what the test found is what *it gives.
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
-            switch (step()) {
-            case Step::found: return true;
-            case Step::ended: return false;
-            case Step::size_changed: fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
-            case Step::keys_changed: fault(FaultKind::RuntimeError, "dictionary keys changed during iteration");
-            }
-            return false;
+            return told(step());
+        }
+        // The same in two parts, for an iterator that keeps this one and puts it back between them: what
+        // the test finds, and the error it is told by.
+        enum class Step : std::uint8_t { found, ended, size_changed, keys_changed };
+        static bool told(Step s)
+        {
+            if (s == Step::size_changed) [[unlikely]]
+                fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
+            if (s == Step::keys_changed) [[unlikely]]
+                fault(FaultKind::RuntimeError, "dictionary keys changed during iteration");
+            return s == Step::found;
         }
         using value_type = std::decay_t<decltype(Project{}(std::declval<typename detail::DictTable<K, V>::Entry&>()))>;
         value_type operator*() const { return *std::launder(reinterpret_cast<const value_type*>(at_)); }
@@ -1794,8 +1799,6 @@ public:
             t.edge(o_);
         }
 
-    private:
-        enum class Step : std::uint8_t { found, ended, size_changed, keys_changed };
         Step step()
         {
             const LockedRead hold(o_);
@@ -1815,6 +1818,8 @@ public:
             filled_ = true;
             return Step::found;
         }
+
+    private:
         alignas(value_type) unsigned char at_[sizeof(value_type)] = {};
         bool filled_ = false;
 #else
