@@ -800,7 +800,7 @@ template <class... Ts>
 std::uint64_t hash_key(const std::tuple<Ts...>& t)
 {
     std::uint64_t h = 0;
-    std::apply([&](const auto&... xs) { ((h = hash_combine(h, hash_key(xs)), detail::hashes_on<std::decay_t<decltype(xs)>>()) && ...); }, t);
+    std::apply([&](const auto&... xs) { static_cast<void>(((h = hash_combine(h, hash_key(xs)), detail::hashes_on<std::decay_t<decltype(xs)>>()) && ...)); }, t);
     return h;
 }
 // tuple[T, ...]: as a fixed tuple of the same length
