@@ -1,24 +1,80 @@
-# Snakehead (experimental)
+# Snakehead
 
 **Python at native speed.**
 
-**Snakehead** (`snakehead` for short: the command, the directory, the C++ namespace and the
-packages) compiles a typed subset of Python to readable C++20, so that the same `.py` file runs
-under CPython and builds into a native or WebAssembly program. **Experimental:** no
-compatibility promise. The specification is `SPEC.md`; how the compiler implements it is `COMPILER.md`, an index of the files under `docs/`. Releases and
-their numbers: `docs/releases.md`.
+Snakehead compiles a typed subset of Python to C++20 and builds it into a native or WebAssembly
+program. The same `.py` file runs under CPython, with the same results.
 
-**What works today:**
+> **Experimental.** The language, the command line and the host API may change between releases.
 
-- The compiler (OCaml, `compiler/`; `COMPILER.md`): `snakehead check`, `cpp`, `build` and `run` turn a program
-  of one or several modules into a header and a source each (the default), or with `--modules`
-  into C++20 modules, and build it with clang++, MSVC, g++ (the header form) or Emscripten.
-- Type inference for code without hints, `snakehead annotate` to write the hints, and
-  `snakehead fmt`.
-- The runtime (`runtime/`) and its collector (`runtime/src/gc/`: non-moving, incremental), host functions
-  and classes declared in stubs (`snakehead stubgen`), and part of the standard library
-  (`stdlib/`, `COMPILER.md` "Standard modules").
-- Tests that compare every compiled program with CPython (`COMPILER.md` "Tests").
-- Benchmarks against hand-written C++ and CPython, one with the collector running
-  (`bench/`, `python bench/bench.py`). On three programs, on one Windows machine, the
-  compiled code ran within 0.99 to 1.27 times the hand-written C++'s time.
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Sieve:
+    limit: int
+
+    def primes(self) -> list[int]:
+        flags = [True] * (self.limit + 1)
+        found: list[int] = []
+        for n in range(2, self.limit + 1):
+            if flags[n]:
+                found.append(n)
+                for multiple in range(n * n, self.limit + 1, n):
+                    flags[multiple] = False
+        return found
+
+
+primes = Sieve(1_000_000).primes()
+print(f"{len(primes)} primes, the last is {primes[-1]}")
+```
+
+```
+$ python primes.py
+78498 primes, the last is 999983
+$ snakehead run primes.py --release
+78498 primes, the last is 999983
+```
+
+## What it does
+
+- **Ordinary Python.** Classes, dataclasses, generics, closures, generators, `async`, `match`, exceptions
+  with CPython's tracebacks, integers of any size, and part of the standard library.
+- **Hints where you want them.** Types are inferred for code without hints, and
+  `snakehead annotate` writes them into the source.
+- **No silent differences.** What Snakehead does not support is an error that says so when the
+  program is compiled. The few places where results differ from CPython's are
+  [listed](docs/differences.md).
+- **C and C++.** Call C libraries from Python, or embed compiled Python in a C++ program
+  ([hosts](docs/hosts.md)).
+- **Readable output.** `snakehead cpp` writes the C++, made to be read and debugged.
+
+## Getting started
+
+Snakehead is built from source. It needs OCaml 5.1 or later with [opam](https://opam.ocaml.org/), and a C++20
+compiler: clang, MSVC, GCC 13 or later (Linux), or Emscripten for WebAssembly.
+
+```
+git clone https://github.com/aita/snakehead
+cd snakehead
+opam install . --deps-only
+dune build
+dune exec snakehead -- run path/to/program.py
+```
+
+`snakehead check` reports what a program would need changed, without building it.
+
+## Documentation
+
+- [Getting started](docs/getting-started.md)
+- [Commands and options](docs/usage.md)
+- [Differences from CPython](docs/differences.md)
+- [Standard library](docs/stdlib.md)
+- [C libraries and C++ hosts](docs/hosts.md)
+- [All pages](docs/index.md), and the [specification](SPEC.md)
+
+## License
+
+[MIT](LICENSE). The runtime and the standard library contain parts of other projects:
+[notices](runtime/THIRD-PARTY-NOTICES.txt).

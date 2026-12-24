@@ -1,0 +1,64 @@
+# Snakehead
+
+Snakehead compiles a typed subset of Python to C++20 and builds it into a native or WebAssembly
+program. It is experimental: the language, the command line and the host API may change between
+releases.
+
+New here? Start with [Getting started](getting-started.md).
+
+```{toctree}
+:caption: Using Snakehead
+:maxdepth: 1
+
+getting-started
+usage
+build
+modules
+differences
+```
+
+```{toctree}
+:caption: The language
+:maxdepth: 1
+
+types
+builtins
+classes
+concurrency
+memory
+```
+
+```{toctree}
+:caption: Libraries
+:maxdepth: 1
+
+stdlib
+stdlib-port
+```
+
+```{toctree}
+:caption: Hosts and C
+:maxdepth: 1
+
+hosts
+```
+
+```{toctree}
+:caption: Developing Snakehead
+:maxdepth: 1
+
+internals
+releases
+release-notes
+cpython-survey
+spec-history
+Specification <https://github.com/aita/snakehead/blob/main/SPEC.md>
+The compiler's index <https://github.com/aita/snakehead/blob/main/COMPILER.md>
+```
+
+```{toctree}
+:caption: Design notes
+:maxdepth: 1
+
+design/index
+```

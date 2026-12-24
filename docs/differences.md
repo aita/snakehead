@@ -30,9 +30,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   its end's close limit: SPEC.md 8.1 item 1). A `for` loop
   whose only iterator is the generated object (`for x in gen()`) still calls `close()` at once,
   as CPython does (5.2 A8; `tests/cases/generator_scope_exit.py` pins both sides).
-- A conversion to int past 64 bits (`int(1e300)`, until C9), which stays a fault no except clause
-  catches, runs a generator's `finally` to its end without suspending at a `yield` in it; every exception,
-  an operation's error included, suspends there as in CPython (C3).
 - The report of an exception ignored while a loop closes a generator (CPython's
   "Exception ignored while closing generator") gives no address, and for a generator that
   ignored GeneratorExit no line (`tests/expect/generators/ignored_generator_exit.py`).
@@ -328,8 +325,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   variable), and `min`/`max` of a generator expression with `key=`: these are nested generators
   (with "generators nested in functions" under Generators).
 - Modules beyond the supported part:
-  - Waiting on later steps:
-    - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time (PR 4c), cycles compile as one C++ unit (4b), and `snakehead check` accepts them (4a);
+  - Not supported yet:
+    - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time, cycles compile as one C++ unit, and `snakehead check` accepts them;
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
     - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then); a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
