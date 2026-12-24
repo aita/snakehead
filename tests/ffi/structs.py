@@ -254,7 +254,9 @@ def first_of_new() -> int:
     o = ffi.new("tiny_point[]", [{"x": 8}, {"x": 9}])[1]
     keep = [ffi.new("tiny_point[]", 50) for _ in range(20)]
     o.y = len(keep)
-    return o.x * 100 + o.y
+    x: int = o.x
+    y: int = o.y
+    return x * 100 + y
 
 
 def bound() -> None:
