@@ -114,6 +114,7 @@ JOBS = [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
+        py("tests/escape_forms_test.py", "--programs"),
     ]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
@@ -169,6 +170,7 @@ JOBS = [
         py("tests/model_test.py", "--seed", "1", "--count", "3", "--steps", "150", "--sanitize", "--stress"),
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
+        py("tests/escape_forms_test.py", "--build"),
     ]),
     Job("random-gcc", FULL, GCC, [
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--cc", "gcc", "--release"),
