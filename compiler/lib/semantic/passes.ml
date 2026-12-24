@@ -397,7 +397,11 @@ let cpython_diffs (p : program) =
       List.iter (fun ((fn : func), _) -> f fn) m.closures;
       List.iter (fun ((fn : func), _) -> f fn) m.method_closures) (List.filter (fun (m : module_) -> not (Stdmods.is_std_module m.mod_name)) p.modules)
 
+(* The program the analyses began on last: of one they reject, all a test has of it. *)
+let given : program option ref = ref None
+
 let analyse (p : program) =
+  given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   hashed_type_args p;
   check_hashed p;

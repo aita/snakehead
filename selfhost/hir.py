@@ -221,6 +221,7 @@ class FieldRec:
     in_hash: bool | None = None  # None: as in_compare
     tags: list["Tag"] = field(default_factory=list)  # Annotated's extras
     metadata: list["Entry"] = field(default_factory=list)
+    loc: tuple[int, int] = (0, 0)
 
 
 @dataclass(eq=False)
@@ -324,6 +325,8 @@ class Cls:
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)  # which of them have constraints, (int, str)
     skips_base_init: bool = False  # its __init__ may not call a base's that has fields
+    printed: bool = False  # printed or formatted somewhere
+    two_phase: bool = False  # made by a constructor and its __init__
     init_skipped: bool = False  # a subclass's __init__ may not call its own
     subclasses: list["Cls"] = field(default_factory=list)
     origin: "Cls | None" = None
@@ -365,7 +368,8 @@ class Func:
     tparams: list[str]
     generator: bool = False
     host: bool = False
-    reenters: bool = False
+    reenters: bool = False  # what it runs may call the program
+    must_be_statement: bool = False  # the stub says it reenters: a call of it is a statement of its own
     body: list["Stmt"] = field(default_factory=list)
     raises: list[Cls] = field(default_factory=list)
     fails: bool = False
@@ -436,6 +440,8 @@ class Module:
     closures: list[Func]
     closure_outers: list[Func]  # the function each is in
     method_closures: list[Func]
+    method_closure_classes: list[Cls]  # the class whose method each is in
+    items: list["Func | Cls | Const"]  # the module's definitions in their order, without its Enums
 
 
 @dataclass(eq=False)

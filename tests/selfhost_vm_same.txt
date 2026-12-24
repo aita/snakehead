@@ -29,6 +29,7 @@ big_int_owners
 bigint_exception_args
 bigint_ranges_of_values
 bool_arithmetic
+bound_method_of_field
 builtins_more
 bytearray_alias_grow
 bytearray_loop_changes
@@ -307,6 +308,7 @@ frame_reuse_shapes
 frames
 from_iterables
 frozenset_keys
+function_values_in_comprehension
 functools_cache
 functools_cache_calls
 functools_cache_depth
