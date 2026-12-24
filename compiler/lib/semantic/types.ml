@@ -1240,6 +1240,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
        of a Literal type of some of them (read where a test narrowed it) *)
     match e.e with
     | Widen x when assignable ~target x.ty -> x
+    | _ when assignable ~target e.ty -> { e with ty = target }
     | IfExp (c, a, b') -> mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b')) target e.loc
     | _ -> (
       match lit_of_expr e with

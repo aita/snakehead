@@ -8567,11 +8567,15 @@ and comp_append fs (cs : comp_state) loc =
     (* dynamic code's list holds Anys, a tuple among them, so that anything may be put in it later *)
     let x = if dynamic_now () && expected = Some TAny && x.ty <> TAny && dyn_boxable [ x ] then to_any e.loc x else x in
     (pre, x) in
+  (* (a name a test narrowed to some of the Literal's values is held as the Literal expected) *)
+  let held (x : expr) expected = match (expected, x.ty) with
+    | Some (TLiteral _ as t), TLiteral _ when assignable ~target:t x.ty -> t
+    | _ -> x.ty in
   let res_ty_of xs = match (cs.cs_kind, xs) with
     | (`List | `First), [ (x : expr) ] ->
-      TList (match (cs.cs_elt, x.ty) with Some (TClass a as t), TClass b when subclass b a -> t | _ -> x.ty)
-    | `Set, [ x ] -> require_hashable `Elt x.loc x.ty; TSet x.ty
-    | `Dict, [ k; v ] -> require_hashable `Key k.loc k.ty; TDict (k.ty, v.ty)
+      TList (match (cs.cs_elt, x.ty) with Some (TClass a as t), TClass b when subclass b a -> t | _ -> held x cs.cs_elt)
+    | `Set, [ x ] -> require_hashable `Elt x.loc x.ty; TSet (held x cs.cs_elt)
+    | `Dict, [ k; v ] -> require_hashable `Key k.loc k.ty; TDict (held k cs.cs_elt, held v cs.cs_val)
     | _ -> assert false in
   let pre_and_xs = match (cs.cs_kind, elts) with
     | `Dict, [ k; v ] ->

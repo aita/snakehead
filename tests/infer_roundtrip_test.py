@@ -57,6 +57,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # why inference cannot recover a hint yet ("by design": what inference writes on purpose)
 BY_DESIGN_ANY = "by design: Any is never inferred, only written (SPEC.md 3.1)"
+BY_DESIGN_NARROWED = "by design: what a comprehension keeps by `is Color.RED` is a list of that Literal, narrower than the hint (as mypy has it)"
 BY_DESIGN_LITERAL = "by design: a Literal hint is narrower than the type inference gives the values passed"
 BY_DESIGN_ENUM = "by design: an enum member passed where int/str is written (IntEnum/StrEnum): inference writes the enum"
 BY_DESIGN_PROTOCOL = "by design: a Protocol parameter or result; inference writes the class the calls pass"
@@ -535,6 +536,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/jump_cancelled.py::Swallow.__exit__": WITH_UNHINTED,
     "tests/cases/list_starred.py::chain": PARTIAL_TYPES,
     "tests/cases/lists.py::main:zs": PARTIAL_TYPES,
+    "tests/cases/literal_in_comprehension.py::reds": BY_DESIGN_NARROWED,
+    "tests/cases/literal_in_comprehension.py::repeated": BY_DESIGN_LITERAL,
     "tests/cases/literals.py::speed": NARROWED_UNIONS,
     "tests/cases/literals.py::pick": PLACEHOLDER_USE,
     "tests/cases/literals.py::dice": BY_DESIGN_LITERAL,

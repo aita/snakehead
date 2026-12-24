@@ -223,7 +223,11 @@ dynexit
 dyntyped
 dyntyped_refusals
 entry
+enum_crossing
+enum_dynamic
 enum_features
+enum_imports
+enum_kinds
 enumerate_big_start
 enumerate_zip
 enums
@@ -480,6 +484,7 @@ list_of_generator_method
 list_order
 list_starred
 lists
+literal_in_comprehension
 literals
 locals
 long_chain
@@ -794,6 +799,7 @@ vm_dynamic_assignment_expr
 vm_dynamic_augmented
 vm_dynamic_basics
 vm_dynamic_bigint
+vm_dynamic_builtin_default
 vm_dynamic_builtins
 vm_dynamic_cache_keys
 vm_dynamic_calls
@@ -836,6 +842,7 @@ vm_dynamic_hash_first
 vm_dynamic_huge_ints
 vm_dynamic_index_loops
 vm_dynamic_inplace
+vm_dynamic_int_enum
 vm_dynamic_iter_changed
 vm_dynamic_kept_objects
 vm_dynamic_keyerror
@@ -852,6 +859,7 @@ vm_dynamic_objects
 vm_dynamic_order
 vm_dynamic_oserror
 vm_dynamic_range_ends
+vm_dynamic_reflected_concat
 vm_dynamic_same_list
 vm_dynamic_sequences
 vm_dynamic_set_constants
@@ -861,6 +869,7 @@ vm_dynamic_spread_order
 vm_dynamic_star_objects
 vm_dynamic_star_targets
 vm_dynamic_std_iterables
+vm_dynamic_str_enum
 vm_dynamic_top_functions
 vm_dynamic_type_is
 vm_dynamic_typed_reads
