@@ -192,6 +192,23 @@ main()
 '''
 CAUGHT_WANT = ["past"] * 4 + ["-2147483648"] * 4 + ["True"] + [f"getrandbits({k}): an int holds 31 random bits" for k in (32, 33)]
 
+# with 64 bits: a timedelta past 2**63 microseconds, which CPython holds, is an error and not what wraps
+LIMITS = '''from datetime import timedelta
+
+
+def main() -> None:
+    for k in range(5):
+        try:
+            print(timedelta(days=999999999) if k == 0 else timedelta(days=100000000) * 2 if k == 1 else timedelta(days=100000000) * 1.5 if k == 2
+                  else timedelta(days=100000000) + timedelta(days=100000000) if k == 3 else -timedelta.max)
+        except OverflowError:
+            print("past")
+
+
+main()
+'''
+LIMITS_WANT = ["past"] * 4 + ["-106481481 days, 0:00:00.000001"]
+
 # a host's std::optional<std::int64_t> that an int of 32 bits does not hold: an error, not its low bits
 HOST = {
     "wide.hpp": """#pragma once
@@ -288,6 +305,8 @@ def main() -> int:
                     oracle = subprocess.run([sys.executable, str(f)], capture_output=True, text=True, check=True, encoding="utf-8",
                                             env={**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONIOENCODING": "utf-8"})
                     check(f"{f.stem}_{bits}", text, oracle.stdout.splitlines(), "--int", str(bits))
+        if 64 in (a.size or [64]):
+            check("limits", LIMITS, LIMITS_WANT, "--int", "64")
         if 32 in (a.size or [32]):
             check("narrow", NARROW, narrow_wants(), "--int", "32")
             check("caught", CAUGHT, CAUGHT_WANT, "--int", "32")

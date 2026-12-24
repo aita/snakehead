@@ -529,12 +529,12 @@ void deltas()
     snakehead::shadow::root<26>(snk_roots_, timedelta_14);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
-    auto snk_held_28 = std::pair<::snk::datetime::timedelta*, ::snk::datetime::timedelta*>{timedelta_13,
+    auto snk_held_36 = std::pair<::snk::datetime::timedelta*, ::snk::datetime::timedelta*>{timedelta_13,
                                                                                            timedelta_14};
-    snakehead::shadow::root<27>(snk_roots_, snk_held_28);
+    snakehead::shadow::root<27>(snk_roots_, snk_held_36);
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
-    auto& [a, b] = snk_held_28;
+    auto& [a, b] = snk_held_36;
     // L39: print(a + b, a - b, a * 3, a * -2, a * 0.5, b * 1.25, a // 7, b // -3, a / b, a % b)
     ::snk::datetime::timedelta* snk_h_print_arg0_39_4 = a->operator+(b);
     snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg0_39_4);
@@ -909,11 +909,11 @@ void dates()
     snakehead::shadow::root<14>(snk_roots_, date_4);
     SNK_CHECK(59);
     {
-        auto&& snk_held_29 = snakehead::list<::snk::datetime::snk_h_type_date*>{date_1, date_2,
+        auto&& snk_held_37 = snakehead::list<::snk::datetime::snk_h_type_date*>{date_1, date_2,
                                                                                 date_3, date_4,
                                                                                 ::snk::datetime::snk_h_class_date_max};
-        snakehead::shadow::root<15>(snk_roots_, snk_held_29);
-        for (::snk::datetime::snk_h_type_date* d_item_1 : snk_held_29) {
+        snakehead::shadow::root<15>(snk_roots_, snk_held_37);
+        for (::snk::datetime::snk_h_type_date* d_item_1 : snk_held_37) {
             snakehead::shadow::root<16>(snk_roots_, d_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<10>(snk_roots_, d = d_item_1);
@@ -1207,7 +1207,7 @@ void dates()
     snakehead::shadow::unroot<57>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_31 = snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>{std::tuple<snakehead::Int,
+        auto&& snk_held_39 = snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>{std::tuple<snakehead::Int,
                                                                                                          snakehead::Int,
                                                                                                          snakehead::Int>{0, 1, 1},
                                                                                                          std::tuple<snakehead::Int,
@@ -1222,11 +1222,11 @@ void dates()
                                                                                                          std::tuple<snakehead::Int,
                                                                                                          snakehead::Int,
                                                                                                          snakehead::Int>{2023, 4, 0}};
-        snakehead::shadow::root<58>(snk_roots_, snk_held_31);
-        for (auto snk_held_30 : snk_held_31) {
-            snakehead::shadow::root<59>(snk_roots_, snk_held_30);
+        snakehead::shadow::root<58>(snk_roots_, snk_held_39);
+        for (auto snk_held_38 : snk_held_39) {
+            snakehead::shadow::root<59>(snk_roots_, snk_held_38);
             snakehead::shadow::safe_point();
-            auto& [y, m, day] = snk_held_30;
+            auto& [y, m, day] = snk_held_38;
             SNK_SAFEPOINT(69);
             snakehead::try_(
                 [&] {
@@ -1246,7 +1246,7 @@ void dates()
         }
     }
     {
-        auto&& snk_held_32 = [] {
+        auto&& snk_held_40 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
                 "2024-03-05",
                 "20240305",
@@ -1263,8 +1263,8 @@ void dates()
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
         }();
-        snakehead::shadow::root<61>(snk_roots_, snk_held_32);
-        for (snakehead::str text : snk_held_32) {
+        snakehead::shadow::root<61>(snk_roots_, snk_held_40);
+        for (snakehead::str text : snk_held_40) {
             snakehead::shadow::root<62>(snk_roots_, text);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(74);
@@ -1439,10 +1439,10 @@ void times()
     SNK_CHECK(88);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_33 = snakehead::list<snakehead::str>{"auto", "hours", "minutes", "seconds",
+        auto&& snk_held_41 = snakehead::list<snakehead::str>{"auto", "hours", "minutes", "seconds",
                                                              "milliseconds", "microseconds"};
-        snakehead::shadow::root<28>(snk_roots_, snk_held_33);
-        for (snakehead::str spec : snk_held_33) {
+        snakehead::shadow::root<28>(snk_roots_, snk_held_41);
+        for (snakehead::str spec : snk_held_41) {
             snakehead::shadow::root<29>(snk_roots_, spec);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(89);
@@ -1602,7 +1602,7 @@ void times()
     snakehead::print(eq_3);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_34 = [] {
+        auto&& snk_held_42 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
                 "04:05",
                 "04:05:06.5",
@@ -1622,8 +1622,8 @@ void times()
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
         }();
-        snakehead::shadow::root<44>(snk_roots_, snk_held_34);
-        for (snakehead::str text : snk_held_34) {
+        snakehead::shadow::root<44>(snk_roots_, snk_held_42);
+        for (snakehead::str text : snk_held_42) {
             snakehead::shadow::root<45>(snk_roots_, text);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(98);
@@ -2760,7 +2760,7 @@ void parse_datetimes()
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str,
               ::snk::datetime::datetime*);
     {
-        auto&& snk_held_35 = [] {
+        auto&& snk_held_43 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
                 "2024-03-05",
                 "2024-03-05T13",
@@ -2787,8 +2787,8 @@ void parse_datetimes()
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
         }();
-        snakehead::shadow::root<0>(snk_roots_, snk_held_35);
-        for (snakehead::str text : snk_held_35) {
+        snakehead::shadow::root<0>(snk_roots_, snk_held_43);
+        for (snakehead::str text : snk_held_43) {
             snakehead::shadow::root<1>(snk_roots_, text);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(161);
