@@ -914,6 +914,107 @@ def member_kind(g: Gen, named: Ty, line: int) -> int:
             return type_index(g, m, line)
 
 
+def protocol_of(g: Gen, t: Ty) -> Cls | None:
+    match base_ty(t):
+        case TClass(i):
+            c = g.program.classes[i]
+            return c if generic_of(c).kind == "protocol" else None
+        case _:
+            return None
+
+
+def param_flat(g: Gen, t: Ty, out: list[Ty]) -> None:
+    """A union's members, with the None of its Optional ones."""
+    match t:
+        case TUnion(ts):
+            for u in ts:
+                param_flat(g, u, out)
+        case TOptional(u):
+            param_flat(g, u, out)
+            out.append(TNone())
+        case TVar(name) if name in BOUND and resolve(g, t) != t:
+            param_flat(g, resolve(g, t), out)
+        case _:
+            out.append(t)
+
+
+def is_opaque(g: Gen, t: Ty) -> bool:
+    """A host's object, or any value: nothing to check."""
+    match base_ty(t):
+        case TAny() | TJob() | TArray() | TPlain("executor" | "traceback"):
+            return True
+        case TClass(i):
+            c = g.program.classes[i]
+            return c.host and not c.builtin
+        case _:
+            return False
+
+
+def special_param(g: Gen, t: Ty) -> bool:
+    match base_ty(t):
+        case TUnion():
+            return True
+        case _:
+            return protocol_of(g, t) is not None
+
+
+def param_word(g: Gen, t: Ty, line: int) -> int:
+    """1 + a parameter's type's index; 0: one dynamic code cannot pass."""
+    try:
+        return 1 + param_type(g, t, line)
+    except Unsupported:
+        return 0
+
+
+def param_type(g: Gen, t: Ty, line: int) -> int:
+    """The type of a function's parameter, which a call from dynamic code checks its argument against:
+    of a union every member, and of a Protocol its members."""
+    im = g.image
+    p = protocol_of(g, t)
+    if p is not None:
+        return protocol_type(g, inst(g, p), line)
+    match base_ty(t):
+        case TUnion() if union_ok(g, t):
+            ts: list[Ty] = []
+            param_flat(g, base_ty(t), ts)
+            if any(is_opaque(g, u) for u in ts):
+                return type_index(g, t, line)
+            ms = [param_type(g, u, line) if protocol_of(g, u) is not None else member_kind(g, u, line) for u in ts]
+            return im.add_type("U" + commas(ms), [21, len(ms)] + ms)
+        case TOptional(e) if special_param(g, e):
+            i = param_type(g, e, line)
+            return im.add_type(f"o{i}", [8, i])
+        case TTupleOf(e) if special_param(g, e):
+            i = param_type(g, e, line)
+            return im.add_type(f"T{i}", [14, i])
+        case _:
+            return type_index(g, t, line)
+
+
+def protocol_type(g: Gen, c: Cls, line: int) -> int:
+    """A Protocol: its name, then a field's name, 0 and its type, a method's name, how many parameters
+    and 1, its result's type and theirs."""
+    im = g.image
+    n = im.str_const(c.name.encode("utf-8"))
+    ms: list[int] = []
+    for f in c.fields:
+        ms += [im.str_const(f.name.encode("utf-8")), 0]
+        ms.append(result_word(g, f.ty, line))
+    for m in c.methods:
+        ms += [im.str_const(m.name.encode("utf-8")), len(m.params) + 1]
+        ms.append(result_word(g, m.result, line))
+        for q in m.params:
+            ms.append(param_word(g, q.var.ty, line))
+    return im.add_type(f"P{n}:{commas(ms)}", [22, n, len(ms)] + ms)
+
+
+def result_word(g: Gen, t: Ty, line: int) -> int:
+    try:
+        return 1 + type_index(g, t, line)
+    except Unsupported:
+        return 0
+
+
 def tuple_type(g: Gen, t: Ty, line: int) -> int:
     """A tuple's type, for the collector (NEWTUP, DITEMS): all ones for one the table cannot hold."""
     try:
