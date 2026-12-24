@@ -337,6 +337,20 @@ SUITES: dict[str, Suite] = {
     }),
     "html": Suite(["test_html.py"]),
     "colorsys": Suite(["test_colorsys.py"]),
+    # a dynamic class that overrides a typed class's method takes its signature
+    "htmlparser": Suite(["test_htmlparser.py"], not_run={
+        **{f"HTMLParserTestCase.test_{t}": "a test decorator of CPython's test support" for t in (
+            "script_content style_content rcdata_content rawtext_content script_closing_tag closing_tag invalid_closing_tag "
+            "invalid_nonascii_closing_tag eof_in_script eof_in_title eof_in_cdata cdata_section_content").split()},
+        "HTMLParserTestCase.test_convert_charrefs": "str.join of a list of Any in dynamic code",
+        "TestInheritance.test_base_class_methods_called": "unittest.mock",
+    }, changes=[
+        (r"html\.parser\.HTMLParser\.__init__\(self, ", "super().__init__("),
+        (r"self\.fail\('This should never be called with convert_charrefs=True'\)", "raise AssertionError()"),
+        (r"def (handle_starttag|handle_startendtag)\(self, tag, attrs\):",
+         r"def \1(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:"),
+        (r"def (handle_endtag|handle_comment|handle_charref|handle_data|handle_decl|handle_entityref|handle_pi|unknown_decl)"
+         r"\(self, (\w+)\):", r"def \1(self, \2: str) -> None:")]),
     "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
         "ExplicitConstructionTest.test_explicit_from_tuples": "dynamic code's tuple is not taken for a union of tuple types",
         "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",
