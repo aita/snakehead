@@ -102,7 +102,6 @@ from hir import (
     children,
     ctor_meth,
     exists_expr,
-    field_may_be_unset,
     find_method,
     generic_of,
     is_default_text,
@@ -113,6 +112,7 @@ from hir import (
     subclass,
 )
 from texts import Texts
+from unset import ProtocolReads
 
 # the built-in exceptions the pass names, each after its base
 BUILTIN_BASES = [
@@ -411,7 +411,7 @@ class Effects:
         self.generated_of: list[tuple[Cls, str]] = []
         self.recursive: dict[str, bool] = {}
         self.polling: dict[int, bool] = {}
-        self.unset_attributes: dict[tuple[str, str, str], bool] = {}
+        self.protocols = ProtocolReads(p)  # (Unset, a pass before this one)
         self.generator_raises: list[Cls] = []
         self.job_raises: list[Cls] = []
         self.fn_raises: list[tuple[Ty, list[Cls]]] = []
@@ -782,85 +782,18 @@ class Effects:
                 made = ctor_meth(k)
                 return made is not None and made.fails
 
-    # -- fields that may not be set --
-
-    def protocol_of(self, t: Ty) -> Cls | None:
-        """The Protocol a value of type t is read through."""
-        match t:
-            case TClass():
-                c = self.cls(t)
-                return c if c.kind == "protocol" else None
-            case TVar(n):
-                return self.program.protocols.get(n)
-            case _:
-                return None
-
-    def reads_unset(self, t: Ty, name: str) -> bool:
-        """Whether a read of the field of a value of type t is checked."""
-        p = self.protocol_of(t)
-        if p is not None:
-            return (p.module, p.name, name) in self.unset_attributes
-        match t:
-            case TClass():
-                c = self.cls(t)
-                return not c.value and field_may_be_unset(c, name)
-            case _:
-                return False
-
-    def bind(self, x: Expr, out: list[tuple[Cls, Ty]]) -> None:
-        """The Protocols a value is bound to in an expression, each with the value's type."""
-        match x.e:
-            case Call(CCtor(c), _):
-                proto = generic_of(c).erased
-                if proto is not None and len(c.targs) == 1:
-                    out.append((generic_of(proto), c.targs[0]))
-            case Call(CGeneric(f, ts), _):
-                for name, t in zip(f.tparams, ts):
-                    param = self.program.protocols.get(name)
-                    if param is not None:
-                        out.append((generic_of(param), t))
-            case _:
-                pass
-        for y in children(x):
-            self.bind(y, out)
-
-    def bind_block(self, body: list[Stmt], out: list[tuple[Cls, Ty]]) -> None:
-        for s in body:
-            for x in stmt_exprs(s):
-                self.bind(x, out)
-            for b in sub_blocks(s):
-                self.bind_block(b, out)
-
-    def protocol_bindings(self) -> None:
-        """The attributes of Protocols that a class bound to one may leave unset (Unset, a pass before
-        this one whose result the document does not have)."""
-        bindings: list[tuple[Cls, Ty]] = []
-        for f in self.funcs:
-            self.bind_block(f.body, bindings)
-        for m in self.meths:
-            self.bind_block(m.body, bindings)
-        changed = True
-        while changed:
-            changed = False
-            for proto, t in bindings:
-                for a in proto.fields:
-                    key = (proto.module, proto.name, a.name)
-                    if key not in self.unset_attributes and self.reads_unset(t, a.name):
-                        self.unset_attributes[key] = True
-                        changed = True
-
     # -- expressions --
 
     def checked(self, x: Expr) -> str:
         """The name of the field x reads through a check (it may not be set yet), or ""."""
         match x.e:
             case Field(o, f):
-                return f.name if self.reads_unset(o.ty, f.name) else ""
+                return f.name if self.protocols.reads_unset(o.ty, f.name) else ""
             case _:
                 return ""
 
     def checked_field(self, o: Expr, f: FieldRec) -> bool:
-        return self.reads_unset(o.ty, f.name)
+        return self.protocols.reads_unset(o.ty, f.name)
 
     def arith_raises(self, op: str, t: Ty, b: Expr | None, overflows: bool = True) -> list[Cls]:
         """What the arithmetic op on operands of type t raises of itself; b: the right operand;
@@ -1497,7 +1430,6 @@ class Effects:
         for b in bodies:
             self.collect(b)
         self.texts.note_held()
-        self.protocol_bindings()
         self.find_recursive(roots)
         counted = [self.counts_func(f) for f in self.funcs] + [self.counts_meth(m) for m in self.meths]
         reads: list[list[Node]] = []

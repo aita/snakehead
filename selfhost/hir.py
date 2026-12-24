@@ -324,6 +324,7 @@ class Cls:
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)  # which of them have constraints, (int, str)
     skips_base_init: bool = False  # its __init__ may not call a base's that has fields
+    init_skipped: bool = False  # a subclass's __init__ may not call its own
     subclasses: list["Cls"] = field(default_factory=list)
     origin: "Cls | None" = None
     targs: list[Ty] = field(default_factory=list)
@@ -400,6 +401,7 @@ class Meth:
     cpp: str = ""  # a host method's C++ name
     is_property: bool = False  # a host's, read as an attribute
     user_property: bool = False  # the program's: decorated @property
+    class_level: bool = False  # the program's: decorated @staticmethod or @classmethod
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)
     setter: "Meth | None" = None
@@ -467,6 +469,9 @@ class Builtin:
     flag: bool = False  # print to stderr; a negated contains
     sep_end: bool = False  # print's sep= and end= come first
     ref: int = -1  # the enum or the class an operation is of
+    level: int = 0  # its side effects: levels.PURE, ORDERED or HEAP
+    args: str = "read"  # what it does with its arguments: "read", "stored" (in the first) or "passed" to code unknown
+    stored: str = ""  # "stored in a list"
 
 
 @dataclass(eq=False)
@@ -500,6 +505,7 @@ class CSuper:
 class CCtor:
     cls: Cls
     leading: int  # of a program's exception class: how many arguments are its args too (0: none)
+    site: int = -1  # the allocation, numbered in the program
 
 
 @dataclass(eq=False)

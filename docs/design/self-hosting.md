@@ -254,6 +254,25 @@ The questions found faults of the OCaml: `1 << 4611686018427387903` stopped the 
 `3 ** 4611686018427387903` never ended, as the test of the result's length overflowed; `"{99999999999999999999}".format(1)` and
 `"%*.99999999999999999999f" % (3, 1.0)` stopped it too; and a message about a conversion character of several bytes held the first alone.
 
+## The analyses over the HIR
+
+The passes over the whole program after the checker, beside the effects pass above. They read the HIR document and find again what
+the compiler found.
+
+| Piece | What |
+|---|---|
+| `selfhost/instances.py` | generic functions whose instances have no end (`instances.ml`) |
+| `selfhost/unset.py` | the fields that may be read before they are set, the order `vars()` lists fields in, which reads through a Protocol are checked (`unset.ml`) |
+| `selfhost/escape.py` | which objects live in the frame of the function that makes them, and which parameters escape (`escape.ml`) |
+| `selfhost/levels.py` | the side-effect levels the order of evaluation is written by (`levels.ml`) |
+| `selfhost/small.py` | the functions the C++ compiler is told to inline (`small.ml`) |
+| not yet | the claims of `effects.ml` (`@noalloc`, `@noraise`), `cpp_shape.ml`, `restrictions.ml`, `passes.ml`; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
+
+**The same result.** `tests/analyses_test.py`: 58,574 facts of 800 programs, under CPython and compiled: each class's fields, each
+function's level, size and escaping parameters, and where each of 6,091 objects lives and why. No program that compiles has instances without an end, so
+`instances.py` is also asked about 3,835 documents whose generic calls are changed at random; 113 have none, and the error and its
+place are the same.
+
 ## The gaps
 
 Found in the port ("met") or by small programs run for this note ("probed"). The counts are of the
