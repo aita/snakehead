@@ -267,7 +267,7 @@ SNK_SMALL snakehead::str Money::repr_()
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    return "Money(" + tmp_1 + ", " + tmp_2 + ")";
+    return snakehead::format("Money(", tmp_1, ", ", tmp_2, ")");
 }
 
 // L41: def __str__(self):
@@ -302,8 +302,9 @@ snakehead::str Money::str_()
     snakehead::shadow::root<4>(snk_roots_, tmp_4);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
-    snakehead::Any snk_u = snakehead::box(tmp_2 + "." + tmp_4.zfill(2) + " ");
+    snakehead::Any snk_u = snakehead::box(snakehead::format(tmp_2, ".", tmp_4.zfill(2), " "));
     snakehead::shadow::root<5>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {snk_u, cur});
     snakehead::shadow::root<6>(snk_roots_, tmp_5);
@@ -683,7 +684,7 @@ SNK_SMALL snakehead::str Shape::repr_()
     // L97: return type(self).__name__ + "(" + str(self.size) + ")"
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this)) + "(";
+    snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
@@ -691,7 +692,7 @@ SNK_SMALL snakehead::str Shape::repr_()
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2 + ")";
+    return snakehead::format(tmp_1, "(", tmp_2, ")");
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const

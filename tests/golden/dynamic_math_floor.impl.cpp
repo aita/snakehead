@@ -292,11 +292,10 @@ void main()
     snakehead::Any tmp_13 = snakehead::box(snakehead::str("x"));
     snakehead::shadow::root<15>(snk_roots_, tmp_13);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_14 = snakehead::box(snakehead::bytes(std::string_view("3", 1)));
+    snakehead::Any tmp_14 = snakehead::box(snakehead::bytes_literal<"3">());
     snakehead::shadow::root<16>(snk_roots_, tmp_14);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_15 = snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("3",
-                                                                                                           1))));
+    snakehead::Any tmp_15 = snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"3">()));
     snakehead::shadow::root<17>(snk_roots_, tmp_15);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_16 = snakehead::Any();

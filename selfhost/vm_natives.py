@@ -109,7 +109,6 @@ NATIVES_KNOWN = {
     "bytearray.of_ints": True,
     "bytearray.of_view": True,
     "bytes.fromhex": True,
-    "bytes.lit": True,
     "bytes.new": True,
     "bytes.of_count": True,
     "bytes.of_ints": True,

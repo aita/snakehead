@@ -237,7 +237,7 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_faults::LIST,
                             snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1, 2, 3}));
     snakehead::store_global(::snk::threads_faults::BYTES,
-                            snakehead::stored_global<snakehead::bytearray>(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc", 3)))));
+                            snakehead::stored_global<snakehead::bytearray>(snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">())));
     snakehead::shadow::safe_point();
 }
 

@@ -168,7 +168,7 @@ snakehead::str NamedTupleBase::repr_()
               snakehead::Iterator<snakehead::Any>*, snakehead::str, snakehead::Any, snakehead::str,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this)) + "(";
+    snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::list<snakehead::str> snk_h_comp_617_53;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_617_53);
@@ -210,16 +210,11 @@ snakehead::str NamedTupleBase::repr_()
         snakehead::shadow::unroot<9>(snk_roots_);
     }
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_name_617_53);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(617);
     snakehead::str tmp_7 = snakehead::str(", ").join(snk_h_comp_617_53);
     snakehead::shadow::root<10>(snk_roots_, tmp_7);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_617_53);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    return tmp_1 + tmp_7 + ")";
+    return snakehead::format(tmp_1, "(", tmp_7, ")");
 }
 
 // L619: def __hash__(self):

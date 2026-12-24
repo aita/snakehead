@@ -197,8 +197,7 @@ void snk_h_top()
                                                                                                                                2));
     ::snk::class_constants_values::snk_h_class_ValuesZd_double = ::snk::class_constants_values::snk_h_class_ValuesZd_RATIO * 2.0;
     ::snk::class_constants_values::snk_h_class_ValuesZd_legs = snakehead::stored_global<snakehead::Int>(Dog::legs);
-    ::snk::class_constants_values::snk_h_class_ValuesZd_data = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("x",
-                                                                                                                                            1)));
+    ::snk::class_constants_values::snk_h_class_ValuesZd_data = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"x">());
     snakehead::shadow::safe_point();
     ::snk::class_constants_values::snk_h_class_ValuesZd_a = snakehead::truediv(1, 4);
     ::snk::class_constants_values::snk_h_class_ValuesZd_b = snakehead::floordiv(SCALE, 2.0);

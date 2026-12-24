@@ -291,17 +291,17 @@ file std_struct_bytes_format.impl.cpp std_struct_bytes_format.py
 56 11 a, b = H.unpack(data)
 82 12 print(a, b + 1, H, repr(H), H.format, struct.calcsize(b"<iq"), struct.calcsize("<h"))
 111 13 print(struct.unpack(F, b"\x01\x02")[0] + 1, struct.pack(b"<h", 3), [struct.Struct("=i2H")])
-161 14 f = "<i" + "\0"
-164 15 try:
-168 16 print(struct.calcsize(f))
-l 165 173
-175 18 print(e)
-l 174 177
-178 15 try:
-f 23 179 9 main
-182 3 import struct
-189 5 H = struct.Struct(b"<4sI")
-198 6 F = b">h"
-201 21 main()
-f 183 203 1 <module>
-206 3 import struct
+160 14 f = "<i" + "\0"
+163 15 try:
+167 16 print(struct.calcsize(f))
+l 164 172
+174 18 print(e)
+l 173 176
+177 15 try:
+f 23 178 9 main
+181 3 import struct
+188 5 H = struct.Struct(b"<4sI")
+197 6 F = b">h"
+199 21 main()
+f 182 201 1 <module>
+204 3 import struct

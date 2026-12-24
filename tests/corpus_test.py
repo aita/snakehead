@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]] [--shard K/N]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--no-opt] [--release [--require-lld]] [--shard K/N]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -62,7 +62,8 @@ with the mini collector or on WebAssembly, which have no threads.
 
 With --all-threads every program is built as one that imports threading (`snakehead build --threads=always`),
 so its module variables' objects are shared, and a store into one that does not publish what it stores is a
-fatal error in the next shared cycle: with --stress, at the next safe point.
+fatal error in the next shared cycle: with --stress, at the next safe point. Its operations take their locks as after
+a first start(); with --one-thread as well they take none, as before it.
 
 With --store-entry (clang or GCC) the runtime and the programs are built with SNAKEHEAD_GC_STORE_ENTRY
 (SPEC.md 5.3 T7's store entry): every store into a shared holder publishes its value, and each
@@ -686,6 +687,7 @@ ALL_THREADS_NOT_RUN = {
 # Under --no-bigint: the programs with threads that use ints past 64 bits
 NO_BIGINT_NOT_RUN = {
     "threads_faults": "its errors are those of an index past 64 bits",
+    "threads_first_start": "one of its module variables is an int past 64 bits",
     "threads_top_targets": "one of its module variables is an int past 64 bits",
 }
 # The programs whose output is that of the runtime's debug checks: a release build of them is asked to
@@ -752,6 +754,11 @@ def main() -> int:
     ap.add_argument("--all-threads", action="store_true",
                     help="build every program as one that imports threading (--threads=always): its module variables' objects are shared, "
                          "so each store into one that does not publish what it stores is found (with --stress at once, in a cycle of the shared heap)")
+    ap.add_argument("--one-thread", action="store_true",
+                    help="with --all-threads: as such a program runs before its first start(), when no operation takes a lock (otherwise as after it)")
+    ap.add_argument("--share-at-call", action="store_true",
+                    help="with --all-threads: the data is shared in the middle, at a construction or a call of a function value that differs "
+                         "from program to program (SNAKEHEAD_SHARE_AT sets which), as a first start() there does")
     ap.add_argument("--racy", action="store_true",
                     help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
@@ -765,6 +772,8 @@ def main() -> int:
                     help="build with int as 64 bits that wrap (snakehead build --no-bigint): for programs whose ints stay small, as with --threads")
     ap.add_argument("--assert-ranges", action="store_true",
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
+    ap.add_argument("--no-opt", action="store_true",
+                    help="build the programs as written, without the rewrites of the HIR (SNAKEHEAD_NO_OPT=1)")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     shard.add_option(ap)
@@ -777,11 +786,14 @@ def main() -> int:
         programs = [p for p in programs if uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8")]
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
+    if args.no_opt:
+        os.environ["SNAKEHEAD_NO_OPT"] = "1"
     form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["--assert-ranges"] if args.assert_ranges else [])
             + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
+               + (["-DSNAKEHEAD_SHARE_AT_CALL"] if args.share_at_call else ["-DSNAKEHEAD_THREADS_MET"] if args.all_threads and not args.one_thread else [])
                + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed or args.stress else [])
                + ([f"-fsanitize={args.sanitize}"] if args.sanitize else []))
     if args.stress:
@@ -840,6 +852,8 @@ def main() -> int:
         py_env = {**PY_ENV, "PYTHONPATH": os.pathsep.join([PY_ENV["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(program, []))])}
         extra_env = program_env(py_file)
         py_env.update(extra_env)
+        if args.share_at_call and "SNAKEHEAD_SHARE_AT" not in os.environ:
+            extra_env = {**extra_env, "SNAKEHEAD_SHARE_AT": str(sum(program.encode()) % 40 + 1)}
         run_env = {**os.environ, **extra_env} if extra_env else None
         py = run([*py_cmd, *pargs], env=py_env, cwd=py_cwd)
         # the report programs (tests/reports) also in the release profile: an optimiser inlines
@@ -858,7 +872,7 @@ def main() -> int:
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
                          + ("-checks" if checks or args.debug_checks else "")
-                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + args.shard.suffix)
+                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
             cc_env = reserved_env(cc, build_env)
@@ -969,6 +983,8 @@ def main() -> int:
         rows.insert(0, f"Built with -fsanitize={args.sanitize} (--sanitize).\n")
     if args.poison_freed:
         rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
+    if args.no_opt:
+        rows.insert(0, "Built without the rewrites of the HIR (--no-opt).\n")
     if args.assert_ranges:
         rows.insert(0, "Every proven range checked where it runs (--assert-ranges).\n")
     if args.shard.n > 1:

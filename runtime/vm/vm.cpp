@@ -51,6 +51,7 @@
 // runtime as the module snakehead (the collector's headers stay plain, as in its global module fragment)
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
+#include "snakehead/core/hash.hpp"
 import snakehead;
 // (the runtime's macros this file reads, which a module does not carry: core.hpp's and int.hpp's)
 #ifndef SNAKEHEAD_BIGINT
@@ -753,7 +754,7 @@ struct QSlot {
 };
 
 struct Image {
-    std::vector<Word> consts;            // ints and floats as they are; strs made at load
+    std::vector<Word> consts;            // ints and floats as they are; strs and bytes made at load
     std::vector<TypeDesc> types;
     std::vector<Func*> funcrefs;
     std::vector<ClassRef> classrefs;
@@ -1661,7 +1662,6 @@ const NativeEntry native_table[] = {
     // bytes and bytearray (snakehead/bytes.hpp): a register holds the object (an empty bytes an
     // object too, not the C++ value's null); the last argument of each "b." native flags its
     // omitted (None) arguments, bit i for argument i
-    {"bytes.lit", NV(x) *r = wbytes(bytes::fromhex(as_str(a[0]))); NE},
     {"bytes.new", NV(x) *r = wbytes(bytes()); NE},
     {"bytearray.new", NV(x) *r = wbytes(bytearray()); NE},
     {"bytes.of_count", NV(x) *r = wbytes(bytes::of_count(iv(a[0]))); NE},
@@ -4780,9 +4780,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         else if (tag == 1) {
             const std::uint64_t b = r.u64();
             std::memcpy(&w.f, &b, 8);
-        } else {
+        } else if (tag == 2) {
             const std::string s = r.text();
             w = of_str(str(std::string_view(s)));
+        } else {
+            const std::string s = r.text();   // (a bytes literal)
+            w = wbytes(snakehead::bytes(std::string_view(s)));
         }
         im->consts.push_back(w);
     }

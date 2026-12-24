@@ -110,7 +110,7 @@ snakehead::str Base::texts(snakehead::str extra)
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    return result_1 + result_2 + result_3;
+    return snakehead::format(result_1, result_2, result_3);
 }
 
 // L22: def made(self) -> int:

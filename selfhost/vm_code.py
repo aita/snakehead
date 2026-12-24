@@ -26,7 +26,6 @@ from hir import (
     IntLit,
     Leaf,
     Local,
-    Local,
     Meth,
     Neg,
     Param,

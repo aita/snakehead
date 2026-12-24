@@ -172,7 +172,7 @@ void main()
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_,
-                               seqs = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(1))}), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))}), snakehead::box(snakehead::str("ab")), snakehead::box(snakehead::bytes(std::string_view("cd", 2))), snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ef", 2))))}));
+                               seqs = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(1))}), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))}), snakehead::box(snakehead::str("ab")), snakehead::box(snakehead::bytes_literal<"cd">()), snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"ef">()))}));
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::make<R>()),
@@ -185,7 +185,7 @@ void main()
                                                             snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(3))}),
                                                             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(4))}),
                                                             snakehead::box(snakehead::str("x")),
-                                                            snakehead::box(snakehead::bytes(std::string_view("y", 1)))};
+                                                            snakehead::box(snakehead::bytes_literal<"y">())};
         snakehead::shadow::root<6>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::Any _dyn_x_27_4 : snk_held_1) {

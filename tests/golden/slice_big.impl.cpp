@@ -38,7 +38,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::shadow::root<2>(snk_roots_, s);
     snakehead::shadow::root<3>(snk_roots_, a);
-    snakehead::bytes b = snakehead::bytes(std::string_view("hello", 5));
+    snakehead::bytes b = snakehead::bytes_literal<"hello">();
     snakehead::shadow::root<4>(snk_roots_, b);
     snakehead::shadow::safe_point();
     snakehead::print(xs.slice(big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
@@ -147,8 +147,7 @@ void more()
               snakehead::bytearray);
     snakehead::shadow::root<0>(snk_roots_, big);
     snakehead::shadow::root<1>(snk_roots_, xs);
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
-                                                                                              3)));
+    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<2>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     std::int64_t top = std::int64_t{9223372036854775807};
@@ -187,7 +186,7 @@ void more()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
-    ba.set_slice(1, nullptr, big, snakehead::bytes(std::string_view("z", 1)));
+    ba.set_slice(1, nullptr, big, snakehead::bytes_literal<"z">());
     snakehead::shadow::root<0>(snk_roots_, big);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
@@ -284,11 +283,10 @@ void index(snakehead::Int k)
     snakehead::shadow::root<2>(snk_roots_, xs);
     snakehead::shadow::root<3>(snk_roots_, s);
     snakehead::shadow::root<4>(snk_roots_, u);
-    snakehead::bytes b = snakehead::bytes(std::string_view("abc", 3));
+    snakehead::bytes b = snakehead::bytes_literal<"abc">();
     snakehead::shadow::root<5>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
-                                                                                              3)));
+    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<6>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> t = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1,

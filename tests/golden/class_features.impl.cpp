@@ -124,9 +124,6 @@ SNK_SMALL bool Key::eq_(Key* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     return a == other->a && b == other->b;
 }
 
@@ -167,9 +164,6 @@ SNK_SMALL bool Point::eq_(Point* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     return x + y == other->x + other->y;
 }
 
@@ -204,8 +198,8 @@ SNK_SMALL snakehead::str Money::str_() const
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return "$" + snakehead::to_str(snakehead::floordiv(cents,
-                                                       snakehead::Int(100))) + "." + snakehead::to_str(cents % 100).zfill(2);
+    return snakehead::format("$", snakehead::floordiv(cents, snakehead::Int(100)), ".",
+                             snakehead::to_str(cents % 100).zfill(2));
 }
 
 // L62: def __repr__(self) -> str:
@@ -216,7 +210,7 @@ SNK_SMALL snakehead::str Money::repr_() const
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return "Money(" + snakehead::to_str(cents) + ")";
+    return snakehead::format("Money(", cents, ")");
 }
 
 void Money::trace_fields(snakehead::Tracer& t) const

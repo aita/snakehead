@@ -88,7 +88,7 @@ snakehead::Any lambda_closure_0::operator()(snakehead::Any f)
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(tmp_2,
                                                                           std::variant<snakehead::bytearray,
-                                                                          snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("1234", 4))});
+                                                                          snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"1234">()});
     snakehead::shadow::root<3>(snk_roots_, unpack_1);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(15);
@@ -153,7 +153,7 @@ snakehead::Any lambda_closure_2::operator()(snakehead::Any f)
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(tmp_2,
                                                                                     std::variant<snakehead::bytearray,
-                                                                                    snakehead::bytes>{std::in_place_index<0>, snakehead::bytearray::of_view(snakehead::bytes(std::string_view("12345678", 8)))},
+                                                                                    snakehead::bytes>{std::in_place_index<0>, snakehead::bytearray::of_view(snakehead::bytes_literal<"12345678">())},
                                                                                     1);
     snakehead::shadow::root<3>(snk_roots_, unpack_from_1);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -186,7 +186,7 @@ snakehead::Any lambda_closure_3::operator()(snakehead::Any f)
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(tmp_2,
                                                                                                           std::variant<snakehead::bytearray,
-                                                                                                          snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("12345678", 8))});
+                                                                                                          snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"12345678">()});
     snakehead::shadow::root<3>(snk_roots_, iter_unpack_1);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
@@ -235,7 +235,7 @@ snakehead::Any lambda_closure_4::operator()(snakehead::Any f)
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::Any> unpack_1 = struct_1->unpack(std::variant<snakehead::bytearray,
-                                                                    snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("abcd", 4))});
+                                                                    snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"abcd">()});
     snakehead::shadow::root<5>(snk_roots_, unpack_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(16);
@@ -265,15 +265,15 @@ void main()
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("<i", 2))),
+        auto&& snk_held_7 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"<i">()),
                                                             snakehead::box(snakehead::str(std::string_view("<i\000", 3))),
                                                             snakehead::box(snakehead::str(std::string_view("\000", 1))),
                                                             snakehead::box(snakehead::str("é")),
-                                                            snakehead::box(snakehead::bytes(std::string_view("\377", 1))),
-                                                            snakehead::box(snakehead::bytes(std::string_view("i\000", 2))),
+                                                            snakehead::box(snakehead::bytes_literal<"\377">()),
+                                                            snakehead::box(snakehead::bytes_literal<"i\000">()),
                                                             snakehead::box(snakehead::str("=i2H")),
                                                             snakehead::box(snakehead::str(std::string_view("y\000", 2))),
-                                                            snakehead::box(snakehead::bytes(std::string_view("", 0))),
+                                                            snakehead::box(snakehead::bytes_literal<"">()),
                                                             snakehead::box(snakehead::Int(3))};
         snakehead::shadow::root<2>(snk_roots_, snk_held_7);
         snakehead::shadow::safe_point();

@@ -442,12 +442,11 @@ void main()
         }));
     snakehead::shadow::unroot<28>(snk_roots_);
     SNK_CHECK(28);
-    snakehead::list<snakehead::Int> snk_h_print_arg3_28_4 = snakehead::sorted(snk_h_comp_28_32,
-                                                                              false);
-    snakehead::shadow::root<29>(snk_roots_, snk_h_print_arg3_28_4);
-    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_28_32);
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snk_h_comp_28_32.sort(false);
     snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> snk_h_print_arg3_28_4 = snk_h_comp_28_32;
+    snakehead::shadow::root<29>(snk_roots_, snk_h_print_arg3_28_4);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::dict<snakehead::Int, snakehead::list<snakehead::str>> snk_h_print_arg4_28_4 = g->_as_dict().copy();
     snakehead::shadow::root<30>(snk_roots_, snk_h_print_arg4_28_4);
     snakehead::shadow::safe_point();

@@ -1395,7 +1395,7 @@ void pack_into(std::variant<snakehead::bytes, snakehead::str> format, snakehead:
     snakehead::shadow::root<5>(snk_roots_, at);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(419);
-    snakehead::structs::write_bytes(buffer, at, size, snakehead::bytes(std::string_view("", 0)));
+    snakehead::structs::write_bytes(buffer, at, size, snakehead::bytes_literal<"">());
     snakehead::shadow::root<5>(snk_roots_, at);
     snakehead::shadow::root<0>(snk_roots_, buffer);
     snakehead::shadow::root<4>(snk_roots_, size);

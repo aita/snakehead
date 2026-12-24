@@ -14,65 +14,65 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 138 614 return value in self._values()
 148 616 def __repr__(self):
 159 617 return type(self).__name__ + "(" + ", ".join([f"{name}={getattr(self, name)!r}" for name in self._fields]) + ")"
-214 619 def __hash__(self):
-223 620 return hash(self._values())
-242 622 def __eq__(self, other):
-253 623 if not isinstance(other, tuple):
-260 624 return NotImplemented
-267 625 return self._values() == tuple(other)
-285 627 def __lt__(self, other):
-295 628 if not isinstance(other, tuple):
-301 629 return NotImplemented
-307 630 return self._values() < tuple(other)
-320 632 def __le__(self, other):
-328 633 if not isinstance(other, tuple):
-334 634 return NotImplemented
-340 635 return self._values() <= tuple(other)
-353 637 def __gt__(self, other):
-361 638 if not isinstance(other, tuple):
-367 639 return NotImplemented
-373 640 return self._values() > tuple(other)
-386 642 def __ge__(self, other):
-394 643 if not isinstance(other, tuple):
-400 644 return NotImplemented
-406 645 return self._values() >= tuple(other)
-419 647 def __add__(self, other):
-429 648 if not isinstance(other, tuple):
-435 649 return NotImplemented
-440 650 return self._values() + tuple(other)
-452 652 def __radd__(self, other):
-460 653 if not isinstance(other, tuple):
-466 654 return NotImplemented
-471 655 return tuple(other) + self._values()
-483 657 def __mul__(self, n):
-492 658 return self._values() * n
-501 660 def __rmul__(self, n):
-508 661 return self._values() * n
-517 663 def index(self, value, *where):
-530 664 return self._values().index(value, *where)
-546 666 def count(self, value):
-553 667 return self._values().count(value)
-563 670 def _make(cls, iterable):
-570 671 "Make a new object from a sequence or iterable"
-573 672 made = cls
-575 673 return made(*iterable)
-588 675 def _asdict(self):
-592 677 return {name: getattr(self, name) for name in self._fields}
-633 679 def _replace(self, /, **kwds):
-646 680 "Return a new object replacing specified fields with new values"
-655 681 values = self._asdict()
-663 682 for name in kwds:
-675 683 if name not in values:
-680 684 raise TypeError(f"Got unexpected field names: {[k for k in kwds if k not in values]!r}")
-719 685 values[name] = kwds[name]
-727 682 for name in kwds:
-728 686 cls = type(self)
-730 687 return cls(**values)
-742 689 def __copy__(self):
-744 690 return self
-764 0 
-767 599 _fields = ()
-771 0 
+209 619 def __hash__(self):
+218 620 return hash(self._values())
+237 622 def __eq__(self, other):
+248 623 if not isinstance(other, tuple):
+255 624 return NotImplemented
+262 625 return self._values() == tuple(other)
+280 627 def __lt__(self, other):
+290 628 if not isinstance(other, tuple):
+296 629 return NotImplemented
+302 630 return self._values() < tuple(other)
+315 632 def __le__(self, other):
+323 633 if not isinstance(other, tuple):
+329 634 return NotImplemented
+335 635 return self._values() <= tuple(other)
+348 637 def __gt__(self, other):
+356 638 if not isinstance(other, tuple):
+362 639 return NotImplemented
+368 640 return self._values() > tuple(other)
+381 642 def __ge__(self, other):
+389 643 if not isinstance(other, tuple):
+395 644 return NotImplemented
+401 645 return self._values() >= tuple(other)
+414 647 def __add__(self, other):
+424 648 if not isinstance(other, tuple):
+430 649 return NotImplemented
+435 650 return self._values() + tuple(other)
+447 652 def __radd__(self, other):
+455 653 if not isinstance(other, tuple):
+461 654 return NotImplemented
+466 655 return tuple(other) + self._values()
+478 657 def __mul__(self, n):
+487 658 return self._values() * n
+496 660 def __rmul__(self, n):
+503 661 return self._values() * n
+512 663 def index(self, value, *where):
+525 664 return self._values().index(value, *where)
+541 666 def count(self, value):
+548 667 return self._values().count(value)
+558 670 def _make(cls, iterable):
+565 671 "Make a new object from a sequence or iterable"
+568 672 made = cls
+570 673 return made(*iterable)
+583 675 def _asdict(self):
+587 677 return {name: getattr(self, name) for name in self._fields}
+628 679 def _replace(self, /, **kwds):
+641 680 "Return a new object replacing specified fields with new values"
+650 681 values = self._asdict()
+658 682 for name in kwds:
+670 683 if name not in values:
+675 684 raise TypeError(f"Got unexpected field names: {[k for k in kwds if k not in values]!r}")
+714 685 values[name] = kwds[name]
+722 682 for name in kwds:
+723 686 cls = type(self)
+725 687 return cls(**values)
+737 689 def __copy__(self):
+739 690 return self
+759 0 
+762 599 _fields = ()
+766 0 
 file dynamic_class_call_errors.cppm dynamic_class_call_errors.py
 20 9 class A:
 33 14 class B(A):

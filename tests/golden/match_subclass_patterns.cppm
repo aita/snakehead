@@ -85,7 +85,7 @@ struct K : snakehead::Object {
 };
 
 // L30: def n(v: A | int) -> str:
-snakehead::str n(std::variant<A*, snakehead::Int> v);
+SNK_SMALL snakehead::str n(std::variant<A*, snakehead::Int> v);
 
 // L38: def m(v: A | int) -> str:
 SNK_SMALL snakehead::str m(std::variant<A*, snakehead::Int> v);

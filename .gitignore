@@ -6,3 +6,4 @@ __pycache__/
 .nia.cache
 # an image snakehead vm writes beside its program
 tests/**/*.shbc
+.mypy_cache/

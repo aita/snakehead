@@ -1635,6 +1635,9 @@ member read out of the union checks the dict's storage (its keys strs, or ints),
 of a member held as an Any whatever its type (a set, a frozenset, a dict of objects) tests its kind
 (type tag 19).
 
+A bytes literal is a constant of the image (constant tag 3, image version 26): its object is made
+when the image is loaded, as a str's.
+
 A traceback is a value: `e.__traceback__`, `with_traceback()`, the `tb_*` attributes and the
 traceback module read the shared runtime's entries of the exception (natives over
 exception_traceback_read and the `tb.*` accessors), and an `__exit__` gets the exception's

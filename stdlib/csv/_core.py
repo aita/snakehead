@@ -9,7 +9,7 @@ Changes: written in the Snakehead subset.
 from typing import Final
 
 __all__ = ["Error", "QUOTE_ALL", "QUOTE_MINIMAL", "QUOTE_NONE", "QUOTE_NONNUMERIC", "QUOTE_NOTNULL",
-           "QUOTE_STRINGS", "Dialect", "field_size_limit", "get_dialect", "join_row", "list_dialects",
+           "QUOTE_STRINGS", "Dialect", "field_size_limit", "get_dialect", "join_row", "join_strs", "list_dialects",
            "make_dialect", "register_dialect", "unregister_dialect"]
 
 QUOTE_MINIMAL: Final = 0
@@ -138,6 +138,14 @@ def field_size_limit(new_limit: int | None = None) -> int:
     return old
 
 
+def join_strs(row: list[str], d: Dialect) -> str:
+    """the line of a row of strs"""
+    how = d.quoting
+    wrap = how == QUOTE_ALL or how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL
+    n = len(row)
+    return join_row(row, [wrap] * n, [False] * n, d)
+
+
 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
     """the line of a row: each field's text, whether the quoting asks for quotes around it, and
     whether it was None"""
@@ -153,34 +161,43 @@ def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialec
             if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
                 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
             wrap = True
-        special = False
-        for c in field:
-            if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
-                special = True
-                break
+        special = (delimiter in field or "\n" in field or "\r" in field
+                   or (quote is not None and quote in field) or (escape is not None and escape in field))
+        if not special and terminator != "\r\n" and terminator != "\n":
+            for c in terminator:
+                if c in field:
+                    special = True
         if special:
-            chars: list[str] = []
-            for c in field:
-                if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
-                    want_escape = False
-                    if d.quoting == QUOTE_NONE:
-                        want_escape = True
-                    else:
-                        if c == quote:
-                            if d.doublequote:
-                                chars.append(c)
-                            else:
-                                want_escape = True
-                        elif c == escape:
+            # quotes alone to double, or nothing to escape: no walk through the field
+            simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
+                      and (quote is None or d.doublequote or quote not in field))
+            if simple:
+                if quote is not None and quote in field:
+                    field = field.replace(quote, quote + quote)
+                wrap = True
+            else:
+                chars: list[str] = []
+                for c in field:
+                    if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+                        want_escape = False
+                        if d.quoting == QUOTE_NONE:
                             want_escape = True
-                        if not want_escape:
-                            wrap = True
-                    if want_escape:
-                        if escape is None:
-                            raise Error("need to escape, but no escapechar set")
-                        chars.append(escape)
-                chars.append(c)
-            field = "".join(chars)
+                        else:
+                            if c == quote:
+                                if d.doublequote:
+                                    chars.append(c)
+                                else:
+                                    want_escape = True
+                            elif c == escape:
+                                want_escape = True
+                            if not want_escape:
+                                wrap = True
+                        if want_escape:
+                            if escape is None:
+                                raise Error("need to escape, but no escapechar set")
+                            chars.append(escape)
+                    chars.append(c)
+                field = "".join(chars)
         if wrap and quote is not None:
             field = quote + field + quote
         out.append(field)

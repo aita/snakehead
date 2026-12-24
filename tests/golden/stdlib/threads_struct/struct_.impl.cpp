@@ -73,12 +73,12 @@ SNK_SMALL void Struct::init_(std::variant<snakehead::bytes, snakehead::str> form
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str _text_1 = ::snk::struct_::_text(format);
     SNK_CHECK(428);
-    snakehead::store(this->format, snakehead::stored<snakehead::str>(this, _text_1));
+    snakehead::store(this, this->format, snakehead::stored<snakehead::str>(this, _text_1));
     // L429: self.size = _groups(self.format)[1]
     std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(snakehead::load(this->format));
     snakehead::shadow::root<1>(snk_roots_, _groups_1);
     SNK_CHECK(429);
-    snakehead::store(size, snakehead::stored<snakehead::Int>(this, std::get<1>(_groups_1)));
+    snakehead::store(this, size, snakehead::stored<snakehead::Int>(this, std::get<1>(_groups_1)));
     snakehead::shadow::root<1>(snk_roots_, _groups_1);
 }
 
@@ -1377,7 +1377,7 @@ void pack_into(std::variant<snakehead::bytes, snakehead::str> format, snakehead:
     snakehead::shadow::root<5>(snk_roots_, at);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(419);
-    snakehead::structs::write_bytes(buffer, at, size, snakehead::bytes(std::string_view("", 0)));
+    snakehead::structs::write_bytes(buffer, at, size, snakehead::bytes_literal<"">());
     snakehead::shadow::root<5>(snk_roots_, at);
     snakehead::shadow::root<0>(snk_roots_, buffer);
     snakehead::shadow::root<4>(snk_roots_, size);

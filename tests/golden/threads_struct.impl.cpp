@@ -258,7 +258,7 @@ void resizer(snakehead::bytearray buf)
             SNK_SAFEPOINT(23);
             buf.erase_slice(8, nullptr);
             SNK_CHECK(24);
-            buf.extend(snakehead::bytes(std::string_view("\007", 1)) * 56);
+            buf.extend(snakehead::bytes_literal<"\007">() * 56);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -270,7 +270,7 @@ void resizer(snakehead::bytearray buf)
                 snakehead::shadow::safe_point();
                 buf.erase_slice(8, nullptr);
                 SNK_CHECK(24);
-                buf.extend(snakehead::bytes(std::string_view("\007", 1)) * 56);
+                buf.extend(snakehead::bytes_literal<"\007">() * 56);
             }
         }
     }
@@ -288,8 +288,7 @@ void main()
               ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*,
               snakehead::Int, snakehead::bytearray, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int);
-    snakehead::bytearray buf = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("\007",
-                                                                                               1)) * 64);
+    snakehead::bytearray buf = snakehead::bytearray::of_view(snakehead::bytes_literal<"\007">() * 64);
     snakehead::shadow::root<0>(snk_roots_, buf);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> bad;

@@ -292,17 +292,17 @@ file std_struct.impl.cpp std_struct.py
 42 7 codes += "nNP"
 46 8 print(repr(prefix), [struct.calcsize(prefix + c) for c in codes])
 70 9 print([struct.calcsize(prefix + "c" + c) for c in codes])
-90 10 print([struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
-111 12 for f in ["", "<", "3h2x5s", "!hxx 3s", "c0i", "ic", "@ci", "<0s", "12p", " h", "h ", "<10000000d"]:
-137 13 print(repr(f), struct.calcsize(f))
-147 15 for f in ["z", "3", "<n", "2 h", "<<h", "z<", "99999999999999999999B", "9223372036854775807i", "h<"]:
-169 16 try:
-173 17 print(struct.calcsize(f))
-l 170 177
-179 19 print(e)
-l 178 180
-181 16 try:
-185 21 s = struct.Struct("<IHH")
-194 22 print(s.size, s.format)
-f 20 196 1 <module>
-199 2 import struct
+91 10 print([struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
+113 12 for f in ["", "<", "3h2x5s", "!hxx 3s", "c0i", "ic", "@ci", "<0s", "12p", " h", "h ", "<10000000d"]:
+139 13 print(repr(f), struct.calcsize(f))
+149 15 for f in ["z", "3", "<n", "2 h", "<<h", "z<", "99999999999999999999B", "9223372036854775807i", "h<"]:
+171 16 try:
+175 17 print(struct.calcsize(f))
+l 172 179
+181 19 print(e)
+l 180 182
+183 16 try:
+187 21 s = struct.Struct("<IHH")
+196 22 print(s.size, s.format)
+f 20 198 1 <module>
+201 2 import struct

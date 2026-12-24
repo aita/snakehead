@@ -174,7 +174,7 @@ SNK_SMALL bool Node::eq_(Node* o)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && o->k == k;
+    return o->k == k;
 }
 
 // L42: @cache def total(self, n: int) -> int:

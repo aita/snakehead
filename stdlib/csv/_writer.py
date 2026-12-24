@@ -9,7 +9,7 @@ Changes: written in the Snakehead subset.
 
 from typing import Any
 
-from ._core import Dialect, Error, join_row, make_dialect
+from ._core import Dialect, Error, join_row, join_strs, make_dialect
 
 __all__ = ["Writer", "writer"]
 
@@ -25,14 +25,17 @@ class Writer:
         """Construct and write a CSV record from an iterable of fields."""
         how = self._dialect.quoting
         fields: list[str] = []
+        if how == 0 or how == 1 or how == 3:
+            # (these quotings ask nothing of a value's type)
+            for value in row:
+                fields.append(value if isinstance(value, str) else "" if value is None else str(value))
+            return self._file.write(join_strs(fields, self._dialect))
         quoted: list[bool] = []
         nulls: list[bool] = []
         for value in row:
             null = value is None
             text = "" if null else str(value)
-            if how == 1:
-                wrap = True
-            elif how == 2:
+            if how == 2:
                 wrap = not isinstance(value, (int, float))
             elif how == 4:
                 wrap = isinstance(value, str)
@@ -47,8 +50,10 @@ class Writer:
 
     def writerows(self, rows: list[list[str]]) -> None:
         """Write a list of rows of strs (a row of other values: writerow())."""
+        write = self._file.write
+        dialect = self._dialect
         for row in rows:
-            self.writerow(row)
+            write(join_strs(row, dialect))
 
 
 def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "",

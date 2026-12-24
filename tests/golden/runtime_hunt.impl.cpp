@@ -409,19 +409,17 @@ void bytearray_slices()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::bytearray, snakehead::bytearray, snakehead::bytearray,
               snakehead::bytearray);
-    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcdef",
-                                                                                             6)));
+    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"abcdef">());
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    b.set_slice(nullptr, nullptr, 2, snakehead::bytes(std::string_view("", 0)));
+    b.set_slice(nullptr, nullptr, 2, snakehead::bytes_literal<"">());
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
     snakehead::print(b);
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytearray c = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcdefgh",
-                                                                                             8)));
+    snakehead::bytearray c = snakehead::bytearray::of_view(snakehead::bytes_literal<"abcdefgh">());
     snakehead::shadow::root<1>(snk_roots_, c);
     snakehead::shadow::safe_point();
     c.set_slice(1, 7, 3, snakehead::bytearray());
@@ -431,25 +429,23 @@ void bytearray_slices()
     snakehead::shadow::root<1>(snk_roots_, c);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytearray d = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
-                                                                                             3)));
+    snakehead::bytearray d = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<2>(snk_roots_, d);
     snakehead::shadow::safe_point();
-    d.set_slice(nullptr, nullptr, -1, snakehead::bytes(std::string_view("", 0)));
+    d.set_slice(nullptr, nullptr, -1, snakehead::bytes_literal<"">());
     SNK_CHECK(93);
     snakehead::shadow::safe_point();
     snakehead::print(d);
     snakehead::shadow::root<2>(snk_roots_, d);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytearray e = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
-                                                                                             3)));
+    snakehead::bytearray e = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<3>(snk_roots_, e);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            e.set_slice(nullptr, nullptr, 2, snakehead::bytes(std::string_view("x", 1)));
+            e.set_slice(nullptr, nullptr, 2, snakehead::bytes_literal<"x">());
             SNK_CHECK(97);
             snakehead::shadow::safe_point();
         },

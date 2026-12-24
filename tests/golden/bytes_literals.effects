@@ -1,0 +1,6 @@
+pick: noraise; noalloc
+joined: noraise; may allocate: line 25 allocates a bytes
+in_a_job: noraise; may allocate: line 34 calls joined, which allocates a bytes (line 25)
+main: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 38 allocates a bytes
+$init: noraise; may allocate: line 7 allocates a dict
+$start: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 37 calls $init, which allocates a dict (line 7)

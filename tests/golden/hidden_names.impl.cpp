@@ -417,7 +417,7 @@ void formatted()
     snakehead::shadow::root<2>(snk_roots_, _formatted);
     snakehead::shadow::root<3>(snk_roots_, _arg0_52_8);
     snakehead::shadow::root<4>(snk_roots_, _formatted_52_8);
-    snakehead::str snk_h_arg1_52_8 = snakehead::to_str(snakehead::Int(3)) + "x";
+    snakehead::str snk_h_arg1_52_8 = snakehead::format(3, "x");
     snakehead::shadow::root<5>(snk_roots_, snk_h_arg1_52_8);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_formatted_52_8 = snakehead::format(snk_h_arg0_52_8, " ", snk_h_arg1_52_8);
@@ -697,11 +697,7 @@ SNK_SMALL snakehead::str _key_value()
     snakehead::str _key = "k";
     snakehead::str _value = "v";
     snakehead::str _subject0_0_0 = "s0";
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, _key);
-    snakehead::shadow::root<1>(snk_roots_, _value);
-    snakehead::shadow::root<2>(snk_roots_, _subject0_0_0);
-    return _key + _value + _subject0_0_0;
+    return snakehead::format(_key, _value, _subject0_0_0);
 }
 
 }  // namespace snk::hidden_names

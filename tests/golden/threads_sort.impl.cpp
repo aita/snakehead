@@ -24,11 +24,12 @@ SNK_SMALL void Item::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "threads_sort.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::store(word, snakehead::stored<snakehead::str>(this, snakehead::format("w", n)));
+    snakehead::store(this, word,
+                     snakehead::stored<snakehead::str>(this, snakehead::format("w", n)));
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -55,10 +56,10 @@ SNK_SMALL void Shelf::init_()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(items,
+    snakehead::store(this, items,
                      snakehead::stored<snakehead::list<Item*>>(this, snakehead::list<Item*>()));
     snakehead::shadow::safe_point();
-    snakehead::store(lists,
+    snakehead::store(this, lists,
                      snakehead::stored<snakehead::list<snakehead::list<Item*>>>(this, snakehead::list<snakehead::list<Item*>>()));
     snakehead::shadow::safe_point();
 }
@@ -172,6 +173,7 @@ void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::L
     SNK_ENTER();
     snakehead::Int wrong = 0;
     snakehead::list<snakehead::str> made;
+    const bool made_own_1 = made.unshared();
     // L28: for i in range(rounds):
     //          for x in xs.copy():
     //              if x.word != f"w{x.n}":
@@ -219,7 +221,7 @@ void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::L
                     }
                 }
             }
-            made.append(snakehead::str("m") * (i_big_1 % 50));
+            made.append(snakehead::str("m") * (i_big_1 % 50), snakehead::Asked{made_own_1});
         }
         snakehead::shadow::safe_point();
     } else {
@@ -242,7 +244,8 @@ void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::L
                         }
                     }
                 }
-                made.append(snakehead::str("m") * (snakehead::Int(i) % 50));
+                made.append(snakehead::str("m") * (snakehead::Int(i) % 50),
+                            snakehead::Asked{made_own_1});
             }
         }
     }
@@ -275,6 +278,7 @@ snakehead::Int churn(snakehead::Int rounds)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<snakehead::list<snakehead::Int>> kept;
+    const bool kept_own_1 = kept.unshared();
     // L45: for i in range(rounds):
     //          kept.append([i, i + 1])
     //          if len(kept) > 50:
@@ -303,8 +307,9 @@ snakehead::Int churn(snakehead::Int rounds)
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(45);
-            kept.append(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1});
-            if (snakehead::len(kept) > 50) {
+            kept.append(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1},
+                        snakehead::Asked{kept_own_1});
+            if (kept.size_asked(kept_own_1) > 50) {
                 kept.clear();
             }
         }
@@ -316,8 +321,9 @@ snakehead::Int churn(snakehead::Int rounds)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                kept.append(snakehead::list<snakehead::Int>{i, snakehead::Int(i) + 1});
-                if (snakehead::len(kept) > 50) {
+                kept.append(snakehead::list<snakehead::Int>{i, snakehead::Int(i) + 1},
+                            snakehead::Asked{kept_own_1});
+                if (kept.size_asked(kept_own_1) > 50) {
                     kept.clear();
                 }
             }
@@ -493,7 +499,7 @@ void main()
             snk_h_comp_62_18.append(item_1);
         }
     }
-    snakehead::store(shelf->items,
+    snakehead::store(shelf, shelf->items,
                      snakehead::stored<snakehead::list<Item*>>(shelf, snk_h_comp_62_18));
     snakehead::shadow::unroot<2>(snk_roots_);
     ::snk::threading::Lock* lock = snakehead::init(snakehead::make<::snk::threading::Lock>());

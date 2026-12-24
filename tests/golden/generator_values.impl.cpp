@@ -1565,7 +1565,7 @@ bool Tree_lines::snk_h_step(snakehead::str& out)
     case 0:
         // L113: yield "  " * depth + str(self.value)
         snakehead::shadow::root<1>(snk_roots_,
-                                   out = snakehead::str("  ") * depth + snakehead::to_str(self->value));
+                                   out = snakehead::format(snakehead::str("  ") * depth, self->value));
         snakehead::shadow::safe_point();
         state = 1;
         return true;
