@@ -41,60 +41,6 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Node>};
 
-// L34: def __init__(self, root_value: int) -> None:
-SNK_SMALL void Tree::init_(snakehead::Int root_value)
-{
-    static constexpr snakehead::Function fn_{"__init__", "future_annotations.py", 34};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    count = 1;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(root_value));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, root_value);
-    root = snakehead::init_rooted(snakehead::make<Node>(), root_value, nullptr,
-                                  snakehead::list<Node*>());
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    root->tree = this;
-}
-
-// L39: def grew(self) -> None:
-SNK_SMALL void Tree::grew()
-{
-    static constexpr snakehead::Function fn_{"grew", "future_annotations.py", 39};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    count += 1;
-}
-
-// L42: def deepest(self) -> Node:
-Node* Tree::deepest()
-{
-    static constexpr snakehead::Function fn_{"deepest", "future_annotations.py", 42};
-    SNK_FRAME(Node*);
-    SNK_ENTER();
-    Node* best = root;
-    SNK_ROOTS(depth_.context(), Node*, Node*, ::snk::future_annotations::Node_walk*);
-    snakehead::shadow::root<0>(snk_roots_, best);
-    Node* n = nullptr;
-    ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(root);
-    snakehead::shadow::root<2>(snk_roots_, Node_walk_1);
-    while (Node_walk_1->snk_h_next(n)) {
-        snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(44);
-        if (n->value > best->value) {
-            snakehead::shadow::root<0>(snk_roots_, best = n);
-        }
-    }
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    return best;
-}
-
 void Tree::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->count);
@@ -225,6 +171,60 @@ snakehead::Iterator<Node*>* Node::walk()
     SNK_FRAME(snakehead::Iterator<Node*>*);
     SNK_ENTER();
     return snakehead::make<::snk::future_annotations::Node_walk>(this);
+}
+
+// L34: def __init__(self, root_value: int) -> None:
+void Tree::init_(snakehead::Int root_value)
+{
+    static constexpr snakehead::Function fn_{"__init__", "future_annotations.py", 34};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    count = 1;
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(root_value));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, root_value);
+    root = snakehead::init_rooted(snakehead::make<Node>(), root_value, nullptr,
+                                  snakehead::list<Node*>());
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    root->tree = this;
+}
+
+// L39: def grew(self) -> None:
+void Tree::grew()
+{
+    static constexpr snakehead::Function fn_{"grew", "future_annotations.py", 39};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    count += 1;
+}
+
+// L42: def deepest(self) -> Node:
+Node* Tree::deepest()
+{
+    static constexpr snakehead::Function fn_{"deepest", "future_annotations.py", 42};
+    SNK_FRAME(Node*);
+    SNK_ENTER();
+    Node* best = root;
+    SNK_ROOTS(depth_.context(), Node*, Node*, ::snk::future_annotations::Node_walk*);
+    snakehead::shadow::root<0>(snk_roots_, best);
+    Node* n = nullptr;
+    ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(root);
+    snakehead::shadow::root<2>(snk_roots_, Node_walk_1);
+    while (Node_walk_1->snk_h_next(n)) {
+        snakehead::shadow::root<1>(snk_roots_, n);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(44);
+        if (n->value > best->value) {
+            snakehead::shadow::root<0>(snk_roots_, best = n);
+        }
+    }
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
+    return best;
 }
 
 // L50: def build(values: list[int]) -> Tree:
