@@ -184,6 +184,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "std_struct_bytes_format.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::struct_::snk_h_init();
     // L5: H = struct.Struct(b"<4sI")
     SNK_ROOTS(depth_.context(), ::snk::struct_::Struct*);
     ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),

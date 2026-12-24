@@ -460,4 +460,15 @@ void init_argv(int argc, char** argv)
 }
 
 
+namespace structs {
+Any (*number_of_object)(const Any& value, std::int64_t kind) = nullptr;
+Any number(const Any& value, Int kind)
+{
+    const std::int64_t k = kind.value();
+    if (number_of_object != nullptr)
+        return number_of_object(value, k);
+    return k == 3 ? box(str(value.is_none() ? "NoneType" : type_short_name(value.type()))) : value;
+}
+}  // namespace structs
+
 }  // namespace snakehead

@@ -406,6 +406,7 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), ::snk::struct_::Struct*);
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
+    ::snk::struct_::snk_h_init();
     // L7: REC = struct.Struct("<4H")
     ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
                                                               std::variant<snakehead::bytes,

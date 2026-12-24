@@ -517,6 +517,12 @@ SNAKEHEAD_INLINE void write_pascal(const bytearray& out, Int at, Int n, ByteView
 SNAKEHEAD_INLINE Int native_long() { return Int(static_cast<std::int64_t>(sizeof(long))); }
 SNAKEHEAD_INLINE Int native_pointer() { return Int(static_cast<std::int64_t>(sizeof(void*))); }
 
+// A value of dynamic code as pack() takes it: an object of a program's class as what its __index__() (kind 0),
+// its __float__() or __index__() (1) or bool() of it (2) gives; other values as they are, but for bool(), which
+// is of any; the name of its type (3). In a program without dynamic code no object comes here.
+SNAKEHEAD_RAISES Any number(const Any& value, Int kind);
+extern Any (*number_of_object)(const Any& value, std::int64_t kind);   // (dynamic.cpp's, where the program has dynamic code)
+
 }  // namespace snakehead::structs
 
 // time (snakehead/stdlib/time.py declares these with @cpp): the monotonic clock (perf_counter and

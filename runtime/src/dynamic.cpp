@@ -5397,6 +5397,27 @@ FuncObj* keep_function(FuncSlot& slot, FuncObj* made)
     return made;
 }
 
+// snakehead::structs::number of an object; what its method raises is left pending, as typed code tests it
+Any struct_number(const Any& x, std::int64_t kind)
+{
+    Any out = x;
+    auto run = [&] {
+        if (kind == 3)
+            out = of_str(str(type_name(x)));
+        else if (kind == 2)
+            out = Any::of_bool(truth(x));
+        else if (Any r; kind == 1 && dunder(x, "__float__", nullptr, 0, r)) {
+            if (!raised() && r.kind() != Kind::Float)
+                type_error(std::string(type_name(x)) + ".__float__ returned non-float (type " + type_name(r) + ")");
+            out = r;
+        } else
+            out = indexed(x);
+    };
+    snakehead::detail::catching_faults(run, nullptr);
+    return raised() ? Any() : out;
+}
+[[maybe_unused]] const bool struct_numbers = (snakehead::structs::number_of_object = &struct_number) != nullptr;
+
 bool register_class(const ClassTable* t)
 {
     if ((nclass_tables + 1) * 2 > class_table_slots) {

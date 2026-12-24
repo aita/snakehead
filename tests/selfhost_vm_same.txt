@@ -719,6 +719,7 @@ std_struct_dynamic
 std_struct_dynamic_formats
 std_struct_formats
 std_struct_layouts
+std_struct_objects
 std_sys_maxsize
 std_textwrap
 std_textwrap_wrap

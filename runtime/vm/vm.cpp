@@ -1561,6 +1561,7 @@ struct NativeEntry {
     Native fn;
 };
 
+Word struct_number(Word x, std::int64_t kind);   // dynamic.inc
 #define NV(name) [](Word* a, std::uint32_t n, Word* r) { (void)a; (void)n; (void)r;
 #define NE }
 
@@ -1926,6 +1927,7 @@ const NativeEntry native_table[] = {
     {"struct.write_float", NV(x) snakehead::structs::write_float(ba(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0, a[4].f); *r = wp(nullptr); NE},
     {"struct.write_bytes", NV(x) snakehead::structs::write_bytes(ba(a[0]), iv(a[1]), iv(a[2]), bview(a[3])); *r = wp(nullptr); NE},
     {"struct.write_pascal", NV(x) snakehead::structs::write_pascal(ba(a[0]), iv(a[1]), iv(a[2]), bview(a[3])); *r = wp(nullptr); NE},
+    {"struct.number", NV(x) *r = struct_number(a[0], iv(a[1]).value()); NE},
     {"struct.native_long", NV(x) *r = wI(snakehead::structs::native_long()); NE},
     {"struct.native_pointer", NV(x) *r = wI(snakehead::structs::native_pointer()); NE},
     {"random.seed", NV(x) snakehead::random::seed(iv(a[0])); *r = wp(nullptr); NE},

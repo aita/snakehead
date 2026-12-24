@@ -1666,6 +1666,22 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
     return !snakehead::dyn::said_no(is_typebox(*out) ? to_any(*out) : snakehead::Any());
 }
 
+Word indexed(Word x);
+// snakehead::structs::number: what pack() takes an object of the program as
+Word struct_number(Word x, std::int64_t kind)
+{
+    if (kind == 3)
+        return of_str(str(any_type_name(x)));
+    if (kind == 2)
+        return box_bool(any_truth(x));
+    if (Word r; kind == 1 && dunder(x, "__float__", nullptr, 0, &r)) {
+        if (any_kind(r) != A_FLOAT)
+            throw_text<TypeError>(std::string(any_type_name(x)) + ".__float__ returned non-float (type " + any_type_name(r) + ")");
+        return r;
+    }
+    return indexed(x);
+}
+
 // whether w is an object whose class has an __eq__ of an Any
 bool takes_any_eq(Word w)
 {

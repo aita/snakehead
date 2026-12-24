@@ -395,6 +395,7 @@ NATIVES_KNOWN = {
     "str.zfill": True,
     "struct.native_long": True,
     "struct.native_pointer": True,
+    "struct.number": True,
     "struct.read_bool": True,
     "struct.read_bytes": True,
     "struct.read_float": True,

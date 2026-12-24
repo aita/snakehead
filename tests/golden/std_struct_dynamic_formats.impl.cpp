@@ -56,7 +56,7 @@ snakehead::Any into(snakehead::Any f)
     snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
-    ::snk::struct_::pack_into(tmp_3, tmp_4, 1,
+    ::snk::struct_::pack_into(tmp_3, tmp_4, snakehead::box(snakehead::Int(1)),
                               snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(7))});
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -154,7 +154,7 @@ snakehead::Any lambda_closure_2::operator()(snakehead::Any f)
     snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(tmp_2,
                                                                                     std::variant<snakehead::bytearray,
                                                                                     snakehead::bytes>{std::in_place_index<0>, snakehead::bytearray::of_view(snakehead::bytes(std::string_view("12345678", 8)))},
-                                                                                    1);
+                                                                                    snakehead::box(snakehead::Int(1)));
     snakehead::shadow::root<3>(snk_roots_, unpack_from_1);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(15);
@@ -386,6 +386,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "std_struct_dynamic_formats.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::struct_::snk_h_init();
     ::snk::std_struct_dynamic_formats::main();
     SNK_CHECK(25);
     snakehead::shadow::safe_point();

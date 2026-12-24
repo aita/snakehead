@@ -10214,6 +10214,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "std_struct_layouts.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::struct_::snk_h_init();
     // L6: S0 = struct.Struct('@ b2sH2Q0x')
     SNK_ROOTS(depth_.context(), ::snk::struct_::Struct*, ::snk::struct_::Struct*,
               ::snk::struct_::Struct*, ::snk::struct_::Struct*, ::snk::struct_::Struct*,

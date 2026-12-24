@@ -106,6 +106,17 @@ def _native_long() -> int: ...
 def _native_pointer() -> int: ...
 
 
+@cpp("snakehead::structs::number", allocates="runs an object's __index__, __float__ or __bool__")
+def _number(value: Any, kind: int, /) -> Any: ...
+
+
+# what _number() makes of an object of dynamic code
+_AS_INT = 0  # its __index__()
+_AS_FLOAT = 1  # its __float__(), or its __index__()
+_AS_BOOL = 2  # bool() of it, and of any value
+_TYPE_NAME = 3  # the name of any value's type
+
+
 # -- the checks ------------------------------------------------------------------------------
 
 def _int(value: int, code: str, size: int, signed: bool) -> int:
@@ -139,6 +150,20 @@ def _exact(length: int, size: int) -> int:
     if length != size:
         raise error(f"unpack requires a buffer of {size} bytes")
     return 0
+
+
+def _name(value: Any) -> str:
+    name = _number(value, _TYPE_NAME)
+    return name if isinstance(name, str) else "object"
+
+
+def _index(offset: Any) -> int:
+    value = _number(offset, _AS_INT)
+    if isinstance(value, bool):
+        return 1 if value else 0
+    if isinstance(value, int):
+        return value
+    raise TypeError(f"'{_name(offset)}' object cannot be interpreted as an integer")
 
 
 def _start(length: int, offset: int, size: int) -> int:
@@ -288,6 +313,9 @@ def _as_int(value: Any) -> int:
         return 1 if value else 0
     if isinstance(value, int):
         return value
+    made = _number(value, _AS_INT)
+    if isinstance(made, int):
+        return made
     raise error("required argument is not an integer")
 
 
@@ -296,8 +324,15 @@ def _as_float(value: Any) -> float:
         return value
     if isinstance(value, bool):
         return 1.0 if value else 0.0
-    if isinstance(value, int):
-        return float(value)
+    # (whatever the conversion raises is this error, as in CPython)
+    try:
+        made = _number(value, _AS_FLOAT)
+        if isinstance(made, float):
+            return made
+        if isinstance(made, int):
+            return float(made)
+    except Exception:
+        pass
     raise error("required argument is not a float")
 
 
@@ -330,11 +365,21 @@ def _truth(value: Any) -> bool:
         return len(value) > 0
     if value is None:
         return False
+    made = _number(value, _AS_BOOL)
+    if isinstance(made, bool):
+        return made
     raise error("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here")
+
+
+def _unchanged(out: bytearray, length: int) -> None:
+    """The program's __index__ may have resized the buffer whose offsets were checked"""
+    if len(out) != length:
+        raise BufferError("Existing exports of data: object cannot be re-sized")
 
 
 def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
     little = not format.startswith((">", "!"))
+    length = len(out)
     i = 0
     for code, count, offset, size in _groups(format)[0]:
         at = start + offset
@@ -351,11 +396,17 @@ def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> N
                 if code == "c":
                     _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
                 elif code == "?":
-                    _write_int(out, at + k, 1, little, 1 if _truth(value) else 0)
+                    bit = 1 if _truth(value) else 0
+                    _unchanged(out, length)
+                    _write_int(out, at + k, 1, little, bit)
                 elif code in "efd":
-                    _write_float(out, at + k * size, size, little, _as_float(value))
+                    real = _as_float(value)
+                    _unchanged(out, length)
+                    _write_float(out, at + k * size, size, little, real)
                 else:
-                    _write_int(out, at + k * size, size, little, _int(_as_int(value), code, size, code in "bhilqn"))
+                    whole = _int(_as_int(value), code, size, code in "bhilqn")
+                    _unchanged(out, length)
+                    _write_int(out, at + k * size, size, little, whole)
 
 
 def _expected(format: str) -> int:
@@ -381,12 +432,15 @@ def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]
     return tuple(_items(text, b, _exact(len(b), size)))
 
 
-def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: int = 0) -> tuple[Any, ...]:
+def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
     """Return a tuple containing values unpacked according to the format string."""
     text = _text(format)
     size = _groups(text)[1]
+    at = _index(offset)
+    if not -(1 << 63) <= at < 1 << 63:
+        raise OverflowError("Python int too large to convert to C ssize_t")
     b = _held(buffer)
-    return tuple(_items(text, b, _start(len(b), offset, size)))
+    return tuple(_items(text, b, _start(len(b), at, size)))
 
 
 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
@@ -411,12 +465,15 @@ def pack(format: str | bytes, /, *values: Any) -> bytes:
     return bytes(out)
 
 
-def pack_into(format: str | bytes, buffer: bytearray, offset: int, /, *values: Any) -> None:
+def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
     """Pack the values and write the packed bytes into the buffer starting at offset."""
     text = _text(format)
     size = _groups(text)[1]
     _count("pack_into", _expected(text), len(values))
-    at = _into_start(len(buffer), offset, size)
+    index = _index(offset)
+    if not -(1 << 63) <= index < 1 << 63:
+        raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+    at = _into_start(len(buffer), index, size)
     _write_bytes(buffer, at, size, b"")
     _fill(text, buffer, at, values)
 
@@ -435,7 +492,7 @@ class Struct:
         """Return a tuple containing unpacked values."""
         return unpack(self.format, buffer)
 
-    def unpack_from(self, buffer: bytes | bytearray, offset: int = 0) -> tuple[Any, ...]:
+    def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
         """Return a tuple containing unpacked values."""
         return unpack_from(self.format, buffer, offset)
 
@@ -447,6 +504,6 @@ class Struct:
         """Return a bytes object containing values packed according to the format string."""
         return pack(self.format, *values)
 
-    def pack_into(self, buffer: bytearray, offset: int, /, *values: Any) -> None:
+    def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
         """Pack the values and write the packed bytes into the buffer starting at offset."""
         pack_into(self.format, buffer, offset, *values)
