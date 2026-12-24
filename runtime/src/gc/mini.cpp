@@ -607,7 +607,8 @@ void *host_more(std::size_t at_least, bool, std::size_t *got) noexcept
 
 /* Another arena for a block of n granules, from the port's `more`: false when it gives none.
    As large as the arenas of its kind so far (so that their room doubles, and 16 arenas go far;
-   a first large one, a quarter of the first arena), or as the block needs. */
+   a first large one, a quarter of the first arena), or as the block needs; half of that, and half
+   again, where the port has no more so much. */
 bool grow(std::uint32_t n, bool large) noexcept
 {
     auto more = port.more;
@@ -627,6 +628,12 @@ bool grow(std::uint32_t n, bool large) noexcept
         want = region_for(n);
     std::size_t got = 0;
     void *m = more(want, large, &got);
+    while (m == nullptr && want > region_for(n)) {
+        want /= 2;
+        if (want < region_for(n))
+            want = region_for(n);
+        m = more(want, large, &got);
+    }
     if (m == nullptr)
         return false;
     if (got < region_for(n) || !add_arena(m, got, large))

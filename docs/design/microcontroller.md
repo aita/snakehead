@@ -61,7 +61,8 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
   large object space) do the same, by size; MicroPython has one heap and no such space.
 - **More arenas when full** (optional). When an allocation finds no block even after a
   collection that compacts, the port's `more` hook may give another arena: as large as the
-  arenas of its kind so far, so that the room doubles, up to 16 arenas. On a Linux host it is
+  arenas of its kind so far, so that the room doubles, up to 16 arenas (where it has no more so
+  much, it is asked for half, and half again, down to what the allocation needs). On a Linux host it is
   `malloc` unless `SNAKEHEAD_GC_MINI_NO_GROW`; a board has none unless its port sets it (on
   FreeRTOS, the heap's `pvPortMalloc` with the malloc-failed hook in mind). MicroPython's ESP32
   port grows its heap from the system's in the same way (a split heap).
