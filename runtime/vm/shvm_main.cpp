@@ -72,6 +72,7 @@ int main(int argc, char** argv)
         const int r = snakehead_vm_runner(body, argc, argv);
         return status != 0 ? status : r;
     }
+    snakehead::detail::stand_alone = true;
     snakehead::run_host(body, argc, argv);
     return status;
 }

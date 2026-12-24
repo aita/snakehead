@@ -160,6 +160,8 @@ PROGRAMS = [
     ("cells", "tests/hosts/vectors/cells.py", "tests/hosts/vectors/cells.py", []),
     # host functions with *args, keyword-only and `T | list[T]` parameters (tests/hosts/controls)
     ("presses", "tests/hosts/controls/presses.py", "tests/hosts/controls/presses.py", []),
+    # a host that takes the program's log, and writes to it (tests/hosts/log)
+    ("journal", "tests/hosts/log/run.py", "tests/hosts/log/journal.py", []),
     # the worked example of docs/hosts.md, whose host has main() (tests/hosts/arena)
     ("bounce", "tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py", []),
     # the same with lists that other threads change meanwhile
@@ -234,6 +236,7 @@ PROGRAMS += [
     ("shadow_math", "tests/modules/shadow_math/main.py", "tests/modules/shadow_math/main.py", []),
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
     # python -m launch: the package's __init__.py runs before __main__.py, which imports nothing of it
+    ("log_names", "tests/modules/log_names/shop", "tests/modules/log_names/shop", []),
     ("launch", "tests/modules/mainpkg/launch", "tests/modules/mainpkg/launch", []),
     ("report", "tests/hosts/counter/report.py", "tests/hosts/counter/report.py", []),
     # another module's methods in a loop (the release check of COMPILER.md "Build speed", B4b)

@@ -38,6 +38,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/class_consts.ml` | the constants of class bodies, rewritten as a module is loaded: a number stays in the class, another value, or one the program assigns, becomes a hidden variable of the module |
 | `compiler/lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
 | `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
+| `compiler/lib/semantic/log_calls.ml` | snakehead.log's calls with `**values`: which they are, the keys and values they refuse, a call's place (its logger's name, file, line and function); `Check.log_call` writes them out (stdlib.md, "The log library") |
 | `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
 | `compiler/lib/hirjson/` | the checked program as JSON and back (`snakehead hir`, `--from-hir`): `write.ml`, `read.ml` (strict; it restores the checker's tables the analyses and the lowering read), `format.ml` (the version). [design/hir-json.md](design/hir-json.md) specifies the format; a constructor or a field added to `Hir` fails the build of `write.ml` until the format has it |
@@ -140,6 +141,7 @@ compiles one program, or `snakehead build` one program per run):
 | `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
 | `Ffi.defined` | the program's functions under `@ffi.def_extern()`, which C calls | one program: `Ffi.reset`; `Cdata_check.callbacks` fills it as each module is loaded |
 | `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type | one program: `Ffi.reset` |
+| `Log_calls.places`, `scopes` | each module's Python name and file, and the functions of a file by their source ranges, for the place of a log call | one program: `Front.load_program_once` resets both |
 | `Opt.off` | the rewrites of the HIR left out (`--no-opt`) | the process: the command sets it |
 | `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_faults` |
@@ -216,6 +218,7 @@ python tests/int_fuzz_test.py [--release] [--count N] [--seed S]  # int arithmet
 python tests/int_word_fuzz_test.py [--int big|64|32] [--count N] [--seed S]  # the same at the edges of a machine integer, with conversions (docs/design/int-size.md)
 python tests/memory_test.py                         # the peak memory of loops that make and drop 1 MB a step, each way a value is made
 python tests/memory_rounds_test.py                  # the peak memory of programs that make one large object after another
+python bench/log/cost.py [--update]                 # instructions of a log call of each kind, against stored figures; the CI's job "speed" too
 python bench/host_frames/speed.py [--update]        # instructions a frame of loads a host drives, against stored figures and the
                                                     # release's (bench/README.md); the CI's job "speed"
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
@@ -251,6 +254,7 @@ python tests/reuse_test.py                          # inference reusing instance
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found; the shapes of operators and spans
 python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
+python tests/log_env_test.py [--cc gcc] [--no-vm]    # snakehead.log under SNAKEHEAD_LOG, NO_COLOR and a terminal: a built program and the VM against CPython
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/lexer_test.py [--compiled] [--stdlib]  # selfhost/lexer.py: its tokens and errors against lexer.ml's

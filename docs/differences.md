@@ -27,6 +27,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
   (docs/design/integers.md section 9).
 
+- `snakehead.log` under CPython is its twin, which writes the same lines but for times, thread numbers and, in an exception's
+  `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
+  TypeError at the call (stdlib.md, "The log library").
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython

@@ -660,6 +660,7 @@ std::string any_repr_alone(const Any& a)
     return text;
 }
 std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook{nullptr};
+std::atomic<char (*)(const Any& a, DynPair pair, void* data)> dyn_pairs_hook{nullptr};
 
 // The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
 // of the program registers one): false where it has none
@@ -1758,7 +1759,7 @@ void fault_stage(const char* text, std::size_t size)
     staged_text.assign(text, size);
 }
 
-void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out)
+void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out, BaseException** left)
 {
 #if defined(__EMSCRIPTEN__)
     HolderFrame snk_holder_frame_;   // (the macro's: as a module, the runtime's sources have none)
@@ -1771,6 +1772,13 @@ void report_text(void (*make)(const void* from, std::string& out), const void* f
         pop_recovery(&r);
     } else if (!detail::fault_to_pending()) {
         refault();
+    }
+    if (left != nullptr) {
+        *left = ctx().raised;
+        if (*left != nullptr && !is_instance(*left, &Exception::descriptor))
+            onward_if_raised();
+        ctx().raised = nullptr;
+        return;
     }
     if (raised()) {
         ctx().raised = nullptr;
@@ -2368,6 +2376,14 @@ std::string any_repr_text(const Any& a)
 {
     std::string out;
     any_repr_into(out, a);
+    return out;
+}
+
+std::string any_object_str(const Any& a)
+{
+    std::string out;
+    if (object_text_into(out, a, true) == 0)
+        any_repr_into(out, a);
     return out;
 }
 

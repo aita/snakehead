@@ -146,6 +146,7 @@ JOBS = [
         py("tests/stubgen_test.py"),
         py("tests/argv_test.py"),
         py("tests/output_test.py"),
+        py("tests/log_env_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
         py("tests/vm_test.py"),
         py("tests/io_test.py"),
@@ -165,7 +166,7 @@ JOBS = [
         py("tests/expect_test.py", "--modules", sharded=True),
     ]),
     # instructions a frame of the loads a host drives, against bench/host_frames/figures.json
-    Job("speed", FULL, SPEED, [py("bench/host_frames/speed.py")]),
+    Job("speed", FULL, SPEED, [py("bench/host_frames/speed.py"), py("bench/log/cost.py")]),
     Job("memory", FULL, LLVM, [py("tests/memory_test.py"), py("tests/memory_rounds_test.py")]),
     Job("int-fuzz", FULL, LLVM, [
         py("tests/int_fuzz_test.py", "--count", "6", "-j", "2"),

@@ -2594,6 +2594,22 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         | CFunc "snakehead::list_min_less" -> "min_less"
         | CFunc "snakehead::list_max_less" -> "max_less"
         | _ -> "list.sort_less")
+  | Runtime when (match b.info.bcall with CFunc ("snakehead::log::emit" | "snakehead::log::emit_bound" | "snakehead::log::converted") -> true | _ -> false) ->
+    (* a record's values, each followed by its type's index *)
+    let what = match b.info.bcall with CFunc n -> String.sub n 16 (String.length n - 16) | _ -> "" in
+    let fixed = match what with "emit" -> 7 | "emit_bound" -> 8 | _ -> 1 in
+    let n = 2 * List.length args - fixed in
+    let base = temps loc fc n in
+    let next = ref base in
+    let put x = into fc x !next; incr next in
+    List.iteri (fun i (a : expr) ->
+        put a;
+        if i >= fixed then put { a with e = Int (Int64.of_int (type_index a.loc a.ty)); ty = TInt }) args;
+    abx fc "CALLN" base n;
+    word fc (native ("log." ^ what));
+    if base <> d then abc fc "MOV" d base 0
+  | Runtime when (match b.info.bcall with CFunc ("snakehead::log::same_function" | "snakehead::log::set_deliver") -> true | _ -> false) ->
+    native_call (match b.info.bcall with CFunc n -> "log." ^ String.sub n 16 (String.length n - 16) | _ -> "")
   | Runtime when b.info.bcall <> CFunc "snakehead::free_var" && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (
@@ -4632,7 +4648,12 @@ let compile (p : program) : string =
   Queue.clear pending_instances;
   Hashtbl.reset requested_instances;
   register_closures p;
-  let file_of (m : module_) = if m == p.root then Filename.basename m.file else m.file in
+  (* the first module by its name alone; a package's __main__.py with the package's, as its other modules *)
+  let file_of (m : module_) =
+    let last = Filename.basename m.file in
+    if m != p.root then m.file
+    else if last = "__main__.py" && String.contains m.file '/' then Filename.basename (Filename.dirname m.file) ^ "/" ^ last
+    else last in
   Hashtbl.reset file_paths;
   Hashtbl.reset file_lines;
   Hashtbl.reset src_lines;

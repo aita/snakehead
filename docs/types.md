@@ -213,7 +213,10 @@ order, with the order Python evaluates them in.
   value yet (a `Callable[[...], R]` takes every parameter by position): call it, or wrap it in
   a lambda. A lambda takes plain parameters only. A host function's `*args` is a `std::span<const T>` in
   its C++ (hosts.md); one with `/` or `**kwargs` is left out with why.
-- `**kwargs` and `f(**d)` are out (SPEC.md 3.4).
+- `**kwargs` and `f(**d)` are out (SPEC.md 3.4); the calls of `snakehead.log` that take `**values` are the compiler's own (stdlib.md, "The
+  log library").
+- `xs.append` of a list is a function value (`Callable[[T], None]`), as a bound method of a class of the program is: the list is read
+  where it is written. A list's other methods are not yet: write a lambda.
 - An override's defaults: a call that leaves an argument out takes the
   default of the receiver's class. Where the methods of an override family (the top method and
   every override below it, in one module) disagree on a default, another value or none, each

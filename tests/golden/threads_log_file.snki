@@ -1,0 +1,8 @@
+snakehead-interface 1
+module threads_log_file (threads_log_file.py)
+imports threading io os tempfile _snakehead_log os.path
+def work(k: int) -> None: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, RecursionError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, RecursionError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, io.UnsupportedOperation, ZeroDivisionError; may allocate
+cpp-interface 4f030369182cd49d4f9297ac27f162fa

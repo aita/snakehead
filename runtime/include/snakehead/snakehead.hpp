@@ -14,6 +14,7 @@
 #include "host_args.hpp"
 #include "jobs.hpp"
 #include "list.hpp"
+#include "log.hpp"
 #include "modules.hpp"
 #include "re.hpp"
 #include "reflect.hpp"

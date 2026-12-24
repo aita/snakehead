@@ -823,6 +823,16 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
             native_call(g, code, line, "list.sort_less", args, order, d)
         case "snakehead::free_var":
             return False
+        case "snakehead::log::emit":
+            log_values(g, code, line, "log.emit", 7, args, d)
+        case "snakehead::log::emit_bound":
+            log_values(g, code, line, "log.emit_bound", 8, args, d)
+        case "snakehead::log::converted":
+            log_values(g, code, line, "log.converted", 1, args, d)
+        case "snakehead::log::same_function":
+            native_call(g, code, line, "log.same_function", args, order, d)
+        case "snakehead::log::set_deliver":
+            native_call(g, code, line, "log.set_deliver", args, order, d)
         case _:
             for a in args:
                 match base_ty(a.ty):
@@ -832,6 +842,20 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
                         pass
             return False
     return True
+
+
+def log_values(g: Gen, code: Code, line: int, name: str, fixed: int, args: list[Expr], d: int) -> None:
+    """A record's values, those after the `fixed` first, each followed by its type's index."""
+    base = code.temps(2 * len(args) - fixed, line)
+    r = base
+    for i, a in enumerate(args):
+        into(g, code, a, r)
+        r += 1
+        if i >= fixed:
+            into(g, code, int_expr(type_index(g, a.ty, a.line), a.line), r)
+            r += 1
+    native(g, code, base, r - base, name)
+    code.move(d, base)
 
 
 def keyed(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:

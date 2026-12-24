@@ -137,6 +137,41 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     the rest.
   - Under CPython the byte figures and the shared ones are 0 (it does not say them), the others are its `gc` module's, and
     `collect_for` returns True.
+- **The log library** (`from snakehead import log`, or names of it `from snakehead.log import Record`; `stdlib/_snakehead_log.py`, which
+  that import is read as; the runtime's part `runtime/include/snakehead/log.hpp`; under CPython `cpython-compat/snakehead/log.py`, which
+  writes the same bytes). Its design, with why each thing is as it is: [design/log.md](design/log.md).
+
+  ```python
+  log.info("loaded", path=path, items=n)          # also debug, warning, error; log.log(level, ...)
+  net = log.bind(peer=addr)                       # a Logger with values of its own; log.logger("app.db") under another name
+  log.configure(level=log.DEBUG, levels={"app.db": log.WARNING}, sink=log.Json(sys.stdout), redact=[...], values={"service": "shop"})
+  with log.capture() as cap:                      # this thread's records in cap.records; log.to(sink): to another sink
+  ```
+
+  - **Without any setup** records from INFO up go to stderr: text for a person where it is a terminal, JSON lines elsewhere. A logger is
+    named after its module (the main module after its file, a package's `__main__` after the package). `SNAKEHEAD_LOG=debug`,
+    `SNAKEHEAD_LOG=info,app.db=debug,json`: what the variable says of a name holds for every name under it, over any `configure()`; a level
+    alone holds for all. A stand-alone program reads it; under a host the host decides (hosts.md, "A host's log").
+  - **A sink** is any function of a `log.Record`: `records.append`, a lambda, a bound method, a def, or one that `stderr()`, `Text(stream)`,
+    `Json(stream)`, `tee((level, sink), ...)` or `pipe(sink, f, ...)` makes. A stream is `sys.stdout`, `sys.stderr` or an object with
+    `write(self, s: str, /) -> int`. A function of a `pipe` gives the record, another one, or None, which drops it; where one raises, the
+    record is not written.
+  - **Values** are converted at the call, only where the record is wanted: None, bools, ints, floats, strs, lists, tuples and dicts of str
+    keys as data; an exception as its type, message and frames; an Enum's member by its name; `datetime`'s classes as ISO 8601 (a
+    `timedelta` as seconds); anything else by its `repr()`. A value under a key of the redact list (`password`, `secret`, `authorization`,
+    ...) is `"***"`, at any depth.
+  - **What the compiler does** (`Log_calls`, `Check.log_call`): the arguments are evaluated as Python does, then
+    `if (snakehead::log::on<"app", 20>())` tests one byte, and the values are converted and written inside. So `log.info` is no function
+    value (write a lambda). A call allocates and may run a sink: it is not accepted under `@noalloc`; it raises nothing, and is under
+    `@noraise`.
+  - **Compile-time errors**, where CPython's side raises: a key of a record's own (`level=`, `msg=`, `time=`, ...), a set, a dict whose keys
+    are no strs. And, where CPython's side takes them: `**d`, a TypedDict, an object known only by a Protocol, one without a `__repr__` that
+    can be compiled, an Enum with a `__repr__` of its own.
+  - **`log.File(path, text=False, max_bytes=0, keep=3)`** is a sink that adds lines to the end of a file, JSON or text, each one write.
+    With `max_bytes` a line that would make it larger starts it anew: what it held is in `path.1` then, up to `path.keep`. The call raises
+    `open()`'s `OSError`; a write that fails later is one line on stderr, and the program goes on. The file stays open: for `logrotate`,
+    `copytruncate`.
+  - **Not yet**: spans, `traced`, `on_error`, `adopt_logging` (0.4; [design/log.md](design/log.md), section 15).
 - **THIRD-PARTY-NOTICES.txt**. A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the

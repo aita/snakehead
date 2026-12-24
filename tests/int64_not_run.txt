@@ -40,6 +40,8 @@ int_to_bytes: ints past 64 bits
 intword: indexes past 64 bits
 key_collects: ints past 64 bits
 lines_of_operations: an int of 5,000 digits
+log_limits: ints past 64 bits
+log_values: ints past 64 bits
 long_chain: ints past 64 bits
 math_log_bigint: ints past 64 bits
 neg_of_big_part: ints past 64 bits

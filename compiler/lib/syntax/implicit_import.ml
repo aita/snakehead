@@ -122,6 +122,18 @@ let files ~allowed (m : A.module_) : A.module_ =
   if allowed && not (binds "open" m.body) then find_unclosed m;
   let sys_files = if allowed then sys_files else [] and typing_files = if allowed then typing_files else [] in
   let use n = if not (List.mem n !used) then used := !used @ [ n ] in
+  (* snakehead.log's names here, and those of its Text and Json *)
+  let imported from names =
+    let found = ref [] in
+    let rec walk (s : A.stmt) =
+      (match s.s with
+       | A.ImportFrom (Some f, als, 0) when f = from ->
+         List.iter (fun (a : A.alias) -> if List.mem a.aname names then found := Option.value a.asname ~default:a.aname :: !found) als
+       | _ -> ());
+      match s.s with A.FunctionDef f -> List.iter walk f.body | A.ClassDef c -> List.iter walk c.cbody | _ -> List.iter (List.iter walk) (W.blocks s) in
+    List.iter walk m.body;
+    !found in
+  let logs = imported "snakehead" [ "log" ] and log_names = imported "snakehead.log" [ "Text"; "Json" ] in
   let sys = module_names "sys" m.body and typing = module_names "typing" m.body in
   (* `from sys import stdin`: the names, whose reads are the calls *)
   let from_sys = Hashtbl.create 4 in
@@ -169,6 +181,13 @@ let files ~allowed (m : A.module_) : A.module_ =
     | A.Name n when Hashtbl.mem from_sys n -> { e with desc = file (Hashtbl.find from_sys n) e.loc }
     | A.Attribute ({ desc = A.Name t; _ }, f) when List.mem t typing && List.mem_assoc f typing_files ->
       let c = List.assoc f typing_files in use c; { e with desc = A.Name c }
+    (* log.Text(sys.stderr): the runtime's own stream, as print's (Check.log_std) *)
+    | A.Call (f, { desc = A.Call ({ desc = A.Name ("_sys_stdout" | "_sys_stderr" as std); loc }, [], []); _ } :: args, kws)
+      when sys <> [] && (match f.desc with
+          | A.Attribute ({ desc = A.Name l; _ }, ("Text" | "Json")) -> List.mem l logs
+          | A.Name n -> List.mem n log_names
+          | _ -> false) ->
+      { e with desc = A.Call (f, A.mk (A.Attribute (A.mk (A.Name (List.hd sys)) loc, if std = "_sys_stdout" then "stdout" else "stderr")) loc :: args, kws) }
     | A.Call (({ desc = A.Name "input"; _ } as p), [ x ], []) when (match x.desc with A.Constant (A.Str _) | A.Starred _ -> false | _ -> true) ->
       { e with desc = A.Call (p, [ A.mk (A.JoinedStr [ A.mk (A.FormattedValue (x, 115, None)) x.loc ]) x.loc ], []) }
     | A.Call (({ desc = A.Name "print"; _ } as p), args, kws) ->

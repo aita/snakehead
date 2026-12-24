@@ -307,6 +307,42 @@ one that is a library links it with `libraries=` (below).
 `from arena import Vec` finds it, so a script can be run and debugged without the C++, and the two outputs
 compared: `tests/hosts/arena/run.py` does that for this example. The twin must raise and round as the C++ does.
 
+### A host's log
+
+A program writes its records with `snakehead.log` (stdlib.md), to stderr where it names no sink. A host takes them into its own log:
+
+```cpp
+void to_log(const snakehead::log::HostRecord& r, void* data)
+{
+    char line[1024];
+    const std::size_t n = snakehead::log::to_json(r, line, sizeof line);   // or to_text(), or r's own fields
+    static_cast<Log*>(data)->append(r.level, std::string_view(line, std::min(n, sizeof line)));
+}
+
+snakehead::log::set_host_sink(&to_log, &host_log);
+snakehead::log::apply(settings.log);                     // "info,app.db=debug": over what the program configures
+snakehead::log::emit(snakehead::log::level_warning, "engine", "slow frame", keys, values);   // the host's own
+```
+
+- **The sink takes the place of `stderr()`**, for every thread and job. A program that names a sink of its own with `configure(sink=)`
+  means it: its records go there.
+- **It runs inside the script's call**, on the thread that logs, with no lock held. It must not run script code, enter the runtime or
+  collect; the record's views are valid during the call only. While it waits (a socket, a full pipe) the other threads' collections wait too,
+  so copy the record to a queue and return.
+- **`SNAKEHEAD_LOG` is not read under a host** (one that has used any of these functions before the first record, or that has no `run_main`). A host
+  that wants it calls `apply(std::getenv("SNAKEHEAD_LOG"))`. `set_level("app.db", 10)` is one entry of `configure(levels=)`, which the
+  program may change.
+- **`emit()`** writes a record of the host's through the program's levels and sinks, so that one file holds both. It may reach a function of
+  the program's, so it is called as script code is: inside a host entry, on the thread that runs script code, and never from a finalizer, a
+  root tracer, the interrupt poll or a signal handler. In the VM such records reach the built-in sinks alone. Its record has no file, line
+  or function.
+- **Run the program's top level first** (`snk::app::snk_h_start()`, inside a host entry), as for any program with module variables: a script's
+  `configure()` and the way to a sink of the program's need it. The levels, the built-in sinks and the host's sink do not.
+- `snakehead/host.h` has the same in C: `snakehead_log_set_sink`, `snakehead_log_set_level`, `snakehead_log_apply`, and
+  `snakehead_log_json` and `snakehead_log_line`, which write a record's line. `tests/hosts/log` uses all of it.
+
+Under CPython the host's twin gives `log.configure(sink=...)` a function of a record.
+
 ## The host API and the project file
 
 Script code meets the host (an application's C++, or a mock of it) only through the host's API. The rules

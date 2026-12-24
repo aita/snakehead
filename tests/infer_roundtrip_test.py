@@ -80,6 +80,7 @@ MODULE_SPELLING = "a class imported both by name and through its module: inferen
 NONE_CONDITION = "a T | None parameter tested by its truth: an instance the function is called with None for has a None as the condition"
 THREAD_TARGETS = "a function only given to a Thread as its target, or what only it calls or fills: it is not inferred"
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
+LOG_SINK = "a function, a list's append or a class given to snakehead.log as a sink, a step of pipe() or a stream, and never called: its types are asked for before it is inferred"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
 CALLED_BY_SORT = "a __lt__ only the runtime calls (sort, min), never the program: it is not inferred"
 NEVER_CALLED = "a function the program never calls (its parameters name classes only imported for type checking, which it cannot make, or it is a template left uninstantiated): it is not inferred (D7)"
@@ -138,6 +139,35 @@ READ_ONLY_PARAMETER = "a parameter hinted Iterable, Sequence or Mapping: inferen
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/log_dynamic.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_dynamic.py::keep": LOG_SINK,
+    "tests/cases/log_limits.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_limits.py::deep:d": PARTIAL_TYPES,
+    "tests/cases/log_limits.py::deep:seen": LOG_SINK,
+    "tests/cases/log_limits.py::levels:kept": LOG_SINK,
+    "tests/cases/log_limits.py::nested": BY_DESIGN_ANY,
+    "tests/cases/log_limits.py::nested:x": BY_DESIGN_ANY,
+    "tests/cases/log_limits.py::own": LOG_SINK,
+    "tests/cases/log_bind.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_colors.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_inject.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_levels.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_pipe.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_pipe.py::adds": LOG_SINK,
+    "tests/cases/log_pipe.py::breaks": LOG_SINK,
+    "tests/cases/log_pipe.py::no_peer": LOG_SINK,
+    "tests/cases/log_pipe.py::unchanged": LOG_SINK,
+    "tests/cases/log_sinks.py::Counter.count": LOG_SINK,
+    "tests/cases/log_sinks.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_sinks.py::kinds:kept": LOG_SINK,
+    "tests/cases/log_sinks.py::raising.bad": LOG_SINK,
+    "tests/cases/log_sinks.py::raising.logs": LOG_SINK,
+    "tests/cases/log_sinks.py::standard:kept": LOG_SINK,
+    "tests/cases/log_sinks.py::tees:kept": LOG_SINK,
+    "tests/cases/log_values.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_values.py::either": UNION_RESULTS,
+    "tests/cases/log_values.py::fail": RECURSION,
+    "tests/cases/log_values.py::held": BY_DESIGN_ANY,
     "tests/cases/io_binary.py::total": BY_DESIGN_BASE,
     "tests/cases/io_in_scope.py::Job.path": PROTOCOL_CONFORMANCE,
     "tests/cases/io_in_scope.py::new_dir": MODULE_SPELLING,

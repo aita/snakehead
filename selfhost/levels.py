@@ -67,6 +67,7 @@ from hir import (
     str_method,
     sub_blocks,
 )
+from texts import is_log_call
 from unset import is_self
 
 PURE = 0
@@ -129,6 +130,8 @@ class Levels:
                 return self.methods_of(KEY_DUNDERS, self.effects.hashed_in(a.ty))
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 return [m for y in xs for m in self.of_value(TEXT_DUNDERS, y)]
+            case Call(CBuiltin(b), xs) if is_log_call(b):
+                return [m for y in xs for m in self.of_value(TEXT_DUNDERS, y)] + self.effects.texts.logged(x)
             case Call(CBuiltin(), xs):  # (its result too: a set it makes)
                 return [m for y in [x] + xs for m in self.of_value(KEY_DUNDERS, y)]
             case _:

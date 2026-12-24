@@ -363,6 +363,40 @@ void write_text(std::FILE* stream, const std::string& text)
     to_sink(sink, data, stream, lines);
 }
 
+bool detail::stand_alone = false;
+
+int detail::write_whole(bool err, std::string_view text)
+{
+    std::lock_guard<snakehead::os::mutex> hold(output_lock);
+#if defined(__EMSCRIPTEN__)
+    snakehead_write_bytes(err ? 2 : 1, text.data(), static_cast<int>(text.size()));
+    return 0;
+#else
+    // (a signal's handler may interrupt the write after some of it or none: the rest is written then, as CPython does)
+    std::FILE* stream = err ? stderr : stdout;
+    while (!text.empty()) {
+        errno = 0;
+        text.remove_prefix(std::fwrite(text.data(), 1, text.size(), stream));
+        if (!text.empty()) {
+            if (errno != EINTR)
+                break;
+            std::clearerr(stream);
+        }
+    }
+    if (text.empty()) [[likely]]
+        return 0;
+    const int code = errno != 0 ? errno : EIO;
+    std::clearerr(stream);
+#if defined(_WIN32)
+    if (_fileno(stream) < 0)
+        return 0;
+#endif
+    if (!err)
+        output_lost.store(code, std::memory_order_relaxed);   // (the program's end says it, as CPython's)
+    return code;
+#endif
+}
+
 void write_raw(std::FILE* stream, std::string_view data)
 {
     {

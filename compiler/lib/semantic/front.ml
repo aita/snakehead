@@ -146,19 +146,26 @@ let candidates st pyname = candidates_in (search_path st) pyname
    whether the program or a standard module imports it; it is ignored, as CPython ignores it.
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
-let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap"; "_snakehead_protocols" ]
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap"; "_snakehead_protocols"; "_snakehead_log" ]
 
 (* The names of snakehead.runtime (and of snakehead, where 0.2 had them) that are a standard module's, written in Python: importing them imports
    that module (rewritten where imports are read). *)
 let heap_names = [ "HeapInfo"; "heap_info"; "collect_for" ]
 let type_protocols = [ "Closable"; "Seekable" ]
+
+(* `from snakehead import log` is an import of this module under that name, `from snakehead.log import x` one from it. *)
+let log_module = Log_calls.log_module
 let rec heap_imports (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.ImportFrom (Some (("snakehead" | "snakehead.runtime") as from), names, 0) ->
         let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname heap_names) names in
-        (if rest <> [] || ours = [] then [ { s with s = A.ImportFrom (Some from, rest, 0) } ] else [])
+        let logs, rest = List.partition (fun (a : A.alias) -> from = "snakehead" && a.aname = "log") rest in
+        List.map (fun (a : A.alias) ->
+            { s with s = A.Import [ { a with aname = log_module; asname = Some (Option.value a.asname ~default:"log") } ] }) logs
+        @ (if rest <> [] || (ours = [] && logs = []) then [ { s with s = A.ImportFrom (Some from, rest, 0) } ] else [])
         @ (if ours = [] then [] else [ { s with s = A.ImportFrom (Some "_snakehead_heap", ours, 0) } ])
+      | A.ImportFrom (Some "snakehead.log", names, 0) -> [ { s with s = A.ImportFrom (Some log_module, names, 0) } ]
       (* (and snakehead.types' Protocols as stdlib's _snakehead_protocols) *)
       | A.ImportFrom (Some "snakehead.types", names, 0) when List.exists (fun (a : A.alias) -> List.mem a.aname type_protocols) names ->
         let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname type_protocols) names in
@@ -404,6 +411,14 @@ let no_name loc m x =
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
   | _ when Hashtbl.mem Syntax.Decorate.left_out x ->
     error loc "%s of module %s takes a ParamSpec's Callable: it is supported only as a decorator of its own module's functions (docs/design/decorators.md)" x m
+  | _ when m = Log_calls.log_module ->
+    error loc "snakehead.log has no %s%s" x
+      (match x with
+       | "critical" | "fatal" -> ": write log.log(log.CRITICAL, ...), or log.error(...)"
+       | "exception" -> ": write log.error(..., error=e)"
+       | "getLogger" -> ": a call logs under its module's name; log.logger(name) is for another"
+       | "File" | "on_error" | "span" | "traced" | "current_span" | "adopt_logging" -> " yet"
+       | _ -> "")
   | _ -> error loc "module %s has no name %s" m x
 
 (* Where a module imports one of the program's modules, a marker of it in its place: the
@@ -2547,6 +2562,7 @@ let rec load_program ?(again = false) ?(project : Project.t = Project.empty) sou
 
 and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
+  Log_calls.reset ();
   Class_consts.reset ~again;
   Def_defaults.reset ~again;
   closing := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []; not_there := [];
@@ -2630,6 +2646,7 @@ and load_program_once ~again ~project source : program =
   let reached = reach st root in
   List.iter (fun (u : unit_) ->
       Hashtbl.replace mod_files u.cname u.display;
+      Hashtbl.replace Log_calls.places u.cname (u.pyname, u.rel, u.path);
       if u != root && u.pyname <> !main_module then Hashtbl.replace mod_pynames u.cname (Enum_twins.python_name (Syntax.Twins.python_name u.pyname))) st.order;
   let cname_of py = (Hashtbl.find st.units py).cname in
   (* type inference fills the hints the program leaves out (Infer); the checker then checks the
