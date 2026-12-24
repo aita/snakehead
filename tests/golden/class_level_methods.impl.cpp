@@ -543,7 +543,7 @@ void Point::init_(snakehead::Int x, snakehead::Int y, snakehead::list<snakehead:
 // (the __repr__ @dataclass generates)
 snakehead::str Point::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", y, ", tags=", tags,
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", y, ", tags=", tags,
                              ")");
 }
 

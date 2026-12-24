@@ -2477,7 +2477,7 @@ std::string_view const_name(const Image* im, std::uint32_t name)
 Word* class_attr(const VClass* c, std::string_view name)
 {
     while (c != nullptr) {
-        const std::size_t dot = c->link.rfind('.');
+        const std::size_t dot = module_end(c);
         if (dot != std::string::npos) {
             const std::string g = c->link.substr(0, dot) + "._dyncls_" + c->link.substr(dot + 1) + "$_" + std::string(name);
             if (Word* slot = find_named(linker.globals, g))
@@ -2549,7 +2549,7 @@ bool type_getattr(Word v, std::string_view name, Word* out)
 {
     const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
     if (name == "__name__" || name == "__qualname__") {
-        *out = of_str(snakehead::type_attr_name(d));
+        *out = of_str(name == "__name__" ? snakehead::type_attr_name(d) : snakehead::type_attr_qualname(d));
         return true;
     }
     if (name == "__module__") {
@@ -2721,7 +2721,7 @@ std::vector<std::string> attribute_names(Word v, bool methods)
             for (const auto& [name, kind] : c->members)
                 if (!name.empty() && name[0] != '$')
                     add(name, kind == 1);
-            const std::size_t dot = c->link.rfind('.');
+            const std::size_t dot = module_end(c);
             const std::string prefix = c->link.substr(0, dot + 1) + "_dyncls_" + c->link.substr(dot + 1) + "$_";
             for (const auto& [name, slot] : linker.globals)
                 if (name.starts_with(prefix))
@@ -2833,12 +2833,12 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
 {
     if (const VClass* c = script_class(v)) {
         if (!put && c->namedtuple)
-            snakehead::dyn::namedtuple_set_error(c->name, name, field_of(c, name) >= 0, has_method(v, name));
+            snakehead::dyn::namedtuple_set_error(short_name(c), name, field_of(c, name) >= 0, has_method(v, name));
         if (c->frozen && !put)
             throw_text<FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
         const int i = field_of(c, name);
         if (i >= 0) {
-            const std::string where = "field '" + std::string(name) + "' of '" + c->name + "'";
+            const std::string where = "field '" + std::string(name) + "' of '" + short_name(c) + "'";
             fields_of(v.p)[i] = dyn_convert(x, c->image, c->field_types[static_cast<std::size_t>(i)], where.c_str());
             record_set(v.p, static_cast<std::uint32_t>(i));
             return;
@@ -2864,7 +2864,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     }
     if (const VClass* c = script_class(v); c != nullptr && !put) {
         if (c->namedtuple)
-            throw_text<AttributeError>("'" + std::string(c->name) + "' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes");
+            throw_text<AttributeError>("'" + short_name(c) + "' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes");
         if (c->frozen)
             throw_text<snakehead::FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
     }
@@ -3527,7 +3527,7 @@ bool namedtuple_method(const VClass* c, Word* args, std::uint32_t n, std::string
         std::copy_n(fields_of(v.p), c->fields.size(), fields_of(o));
         for (std::size_t k = 0; k < kws.size(); k++) {
             const auto i = static_cast<std::uint32_t>(field_of(c, kws[k]));
-            const std::string where = "field '" + std::string(kws[k]) + "' of '" + c->name + "'";
+            const std::string where = "field '" + std::string(kws[k]) + "' of '" + short_name(c) + "'";
             fields_of(o)[i] = dyn_convert(args[1 + k], c->image, c->field_types[i], where.c_str());
         }
         *out = wp(o);
@@ -5304,7 +5304,7 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                 dyn_call(init, x, n, 1, kws);
                 obj = x[0];
             } else if (n > 1)
-                throw_text<TypeError>(std::string(vc->name) + "() takes no arguments");
+                throw_text<TypeError>(short_name(vc) + "() takes no arguments");
             return obj;
         }
         // an object of a class with __call__: that method, the object as self

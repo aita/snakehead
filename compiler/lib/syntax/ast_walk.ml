@@ -170,6 +170,13 @@ let rec dotted_parts (e : A.expr) =
 (* a.b.c as "a.b.c" *)
 let dotted_name (e : A.expr) = Option.map (String.concat ".") (dotted_parts e)
 
+(* Whether [text] has the name [n] as a word *)
+let mentions_word n text =
+  let ident c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' || Char.code c >= 128 in
+  let k = String.length n and len = String.length text in
+  let rec at i = i + k <= len && ((String.sub text i k = n && (i = 0 || not (ident text.[i - 1])) && (i + k = len || not (ident text.[i + k]))) || at (i + 1)) in
+  at 0
+
 (* The names an assignment target binds. *)
 let rec target_names (e : A.expr) =
   match e.desc with

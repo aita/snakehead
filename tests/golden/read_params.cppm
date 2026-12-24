@@ -229,7 +229,7 @@ template <class T> T snk_h_ov2_first(snakehead::Iterator<T>* xs, T default_)
     static constexpr snakehead::Function fn_{"first", "read_params.py", 26};
     SNK_FRAME(T);
     SNK_ENTER();
-    T x{};
+    T x = snakehead::unset<T>();
     // L27: for x in xs:
     //          return x
     snakehead::Iterator<T>* generator_1 = xs;

@@ -226,7 +226,7 @@ let reach_of (g : C.expr) =
   | C.Lined (k, _) when k = C.mark_enter -> Steps
   | C.Lined (k, _) when k = C.mark_steps -> Steps
   | C.Id f when Hashtbl.mem quiet_calls f || Hashtbl.mem quiet_calls (bare f) || starts "static_cast<" f || starts "snakehead::make<" f
-                || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Quiet
+                || starts "snakehead::unset<" f || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Quiet
   | C.Id f when is_access f -> Quiet
   | C.Id f when starts "::snk::" f -> Steps
   | C.Dot (_, m) when List.mem m quiet_methods -> Quiet
@@ -237,7 +237,7 @@ let reach_of (g : C.expr) =
 let roomless (g : C.expr) =
   match g with
   | C.Lined (k, _) -> k = C.mark_pure
-  | C.Id f -> Hashtbl.mem no_room f || Hashtbl.mem no_room (bare f) || starts "static_cast<" f || is_access f
+  | C.Id f -> Hashtbl.mem no_room f || Hashtbl.mem no_room (bare f) || starts "static_cast<" f || starts "snakehead::unset<" f || is_access f
   | C.Dot (_, m) -> List.mem m no_room_methods
   | _ -> false
 
@@ -872,7 +872,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
          which its declaration would leave unset (what the stack held), and its slot takes the
          local's value at the declaration *)
       let valued (x : C.stmt) = match x.st with
-        | C.Decl (t, name, C.NoInit) when slotted name && bare_name t -> { x with st = C.Decl (t, name, C.Brace []) }
+        | C.Decl (t, name, C.NoInit) when slotted name && bare_name t -> { x with st = C.Decl (t, name, Cnames.unset_value t) }
         | _ -> x in
       (* A slot whose local is not used again holds an object the program no longer reaches (a
          large structure, for as long as the function runs: a tree that main() built, walked and

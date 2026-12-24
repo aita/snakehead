@@ -116,8 +116,15 @@ def ty_name(p: Program, t: Ty) -> str:
             return f"type[{ty_name(p, e)}]"
         case TLiteral(_, ()):
             return "Never"
+        case TLiteral(_, values) if any(is_new_type(v) for v in values):
+            return " | ".join([v[v.rindex(".") + 1 :] if is_new_type(v) else literal_name(p, TNone(), v) for v in values])
         case TLiteral(b, values):
             return f"Literal[{', '.join([literal_name(p, b, v) for v in values])}]"
+
+
+def is_new_type(value: str) -> bool:
+    """Whether a Literal type's value stands for the name of a typing.NewType (Hir.is_new_type)."""
+    return "$new:" in value
 
 
 def ty_names(p: Program, ts: tuple[Ty, ...]) -> str:

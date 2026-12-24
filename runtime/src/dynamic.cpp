@@ -1986,7 +1986,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
     if (v.kind() == Kind::Type) {   // a type object: its name, its module, a class attribute
         const Descriptor* d = v.type_value();
         if (name == "__name__" || name == "__qualname__") {
-            out = of_str(type_attr_name(d));
+            out = of_str(name == "__name__" ? type_attr_name(d) : type_attr_qualname(d));
             return true;
         }
         if (name == "__module__") {
