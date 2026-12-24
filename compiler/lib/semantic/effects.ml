@@ -1214,6 +1214,12 @@ let rec printed_plainly (t : ty) =
   | TLiteral (t, _) -> printed_plainly t
   | _ -> false
 
+let rec boxed_anew (t : ty) =
+  match t with
+  | TTuple _ | TList (TTuple _) | TFunc _ | TGen _ | TIter _ -> true
+  | TUnion ts -> List.exists boxed_anew ts
+  | _ -> false
+
 let rec expr_unsafe (e : expr) : unsafe option =
   first (expr_unsafe_ e) (lazy (first (runtime_calls_unsafe e) (lazy (match e.e with
       | Arith _ | Neg _ -> first (big_int_site e) (lazy (constrained_site e.loc e.ty))
@@ -1231,6 +1237,9 @@ and expr_unsafe_ (e : expr) : unsafe option =
       match c with
       (* numbers, strs and Enum members are written as they are; the text of anything else may be made first *)
       | Builtin { bk = Print _; _ } when List.exists (fun (x : expr) -> not (printed_plainly x.ty)) xs -> here (Some "makes the text it prints, which allocates")
+      (* (what dynamic code makes an object of, to store as Any: Lexpr.box_value) *)
+      | Builtin { bk = AnyBox; _ } when List.exists (fun (x : expr) -> boxed_anew x.ty) xs ->
+        here (Some "makes an object of what it stores as Any, which allocates")
       | Builtin b -> here b.info.balloc
       | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> here (Some "creates a generator, which allocates its frame")
       | Func { extern = Some { reenters = true; _ }; name; _ } ->
