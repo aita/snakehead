@@ -238,12 +238,14 @@ Definition holds (n : list fact) (f : fact) : bool :=
 Definition implied (n : list fact) (f : fact) : bool := holds n f || dead n.
 Definition entails (n n' : list fact) : Prop := Forall (fun f => implied n f = true) n'.
 
-(** What a value of type [t] in [x] shows of [x]: not None for an object, its kind for a plain value. *)
+(** What a value of type [t] in [x] shows of [x]: not None for an object, its kind for a plain value, a
+    list, a dict or a tuple. *)
 Definition shown (x : nat) (t : ty) : list fact :=
   match t with
   | TClass _ => [FIsNot x VKNone]
   | TInt => [FIs x VKInt] | TBool => [FIs x VKBool] | TNone => [FIs x VKNone]
   | TStr => [FIs x VKStr] | TFloat => [FIs x VKFloat]
+  | TList _ | TDict _ _ => [FIs x VKRef] | TTuple _ => [FIs x VKTuple]
   | _ => []
   end.
 

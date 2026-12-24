@@ -37987,6 +37987,9 @@ let shown x = function
 | TStr -> (FIs (x, VKStr)) :: []
 | TFloat -> (FIs (x, VKFloat)) :: []
 | TClass _ -> (FIsNot (x, VKNone)) :: []
+| TList _ -> (FIs (x, VKRef)) :: []
+| TTuple _ -> (FIs (x, VKTuple)) :: []
+| TDict (_, _) -> (FIs (x, VKRef)) :: []
 | _ -> []
 
 (** val told : int -> ty -> ty -> fact list **)
@@ -41056,6 +41059,9 @@ let passign_narrow g x t0 n0 =
            | PStr -> (FIs (x, VKStr)) :: []
            | PFloat -> (FIs (x, VKFloat)) :: []
            | PClass _ -> (FIsNot (x, VKNone)) :: []
+           | PList0 _ -> (FIs (x, VKRef)) :: []
+           | PTuple0 _ -> (FIs (x, VKTuple)) :: []
+           | PDict0 (_, _) -> (FIs (x, VKRef)) :: []
            | _ -> [])
         | POpt _ ->
           (match t0 with
@@ -41065,6 +41071,9 @@ let passign_narrow g x t0 n0 =
            | PStr -> (FIs (x, VKStr)) :: []
            | PFloat -> (FIs (x, VKFloat)) :: []
            | PClass _ -> (FIsNot (x, VKNone)) :: []
+           | PList0 _ -> (FIs (x, VKRef)) :: []
+           | PTuple0 _ -> (FIs (x, VKTuple)) :: []
+           | PDict0 (_, _) -> (FIs (x, VKRef)) :: []
            | _ -> [])
         | PFixed _ ->
           (match t0 with
@@ -41074,6 +41083,9 @@ let passign_narrow g x t0 n0 =
            | PStr -> (FIs (x, VKStr)) :: []
            | PFloat -> (FIs (x, VKFloat)) :: []
            | PClass _ -> (FIsNot (x, VKNone)) :: []
+           | PList0 _ -> (FIs (x, VKRef)) :: []
+           | PTuple0 _ -> (FIs (x, VKTuple)) :: []
+           | PDict0 (_, _) -> (FIs (x, VKRef)) :: []
            | _ -> [])
         | _ -> [])
      | None ->
@@ -41084,6 +41096,9 @@ let passign_narrow g x t0 n0 =
         | PStr -> (FIs (x, VKStr)) :: []
         | PFloat -> (FIs (x, VKFloat)) :: []
         | PClass _ -> (FIsNot (x, VKNone)) :: []
+        | PList0 _ -> (FIs (x, VKRef)) :: []
+        | PTuple0 _ -> (FIs (x, VKTuple)) :: []
+        | PDict0 (_, _) -> (FIs (x, VKRef)) :: []
         | _ -> []))
     (forget x n0)
 
