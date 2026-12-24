@@ -62,6 +62,7 @@ type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict o
            | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
            | DKind of int   (* isinstance's: any dict (0), set (1) or frozenset (2) *)
            | DType   (* a type object: its descriptor's address *)
+           | DBytes of int   (* an Any word that holds a bytes (1) or a bytearray (2) *)
            | DEnum of int * int * (int * int) list * int * int
                (* its name, kind, members' (name, value) consts, its own __str__'s and __repr__'s funcrefs + 1 (0 none) *)
 
@@ -466,7 +467,7 @@ let rec union_member_ok (t : ty) =
     union_member_ok (List.assoc n !tsubst)   (* a generic instance's type argument *)
   | TUnion ts -> List.for_all union_member_ok ts   (* (a type argument that is a union: one flat Any) *)
   | TOptional e -> kind_of e = KR && union_member_ok e   (* (a reference or None: an Any as it is) *)
-  | TInt | TFloat | TBool | TNone | TStr | TList _ | TDict _ | TAny -> true
+  | TInt | TFloat | TBool | TNone | TStr | TBytes | TByteArray | TList _ | TDict _ | TAny -> true
   | TSet _ | TFrozenSet _ -> true   (* (a set of Anys, an Any as it is) *)
   | TClass c -> c.chost = None
   | TEnum e -> (match e.ekind with EPlain | EIntEnum | EStrEnum -> true | EFlag | EIntFlag -> false)   (* (its member boxed) *)
@@ -567,12 +568,13 @@ let rec type_index loc (t : ty) : int =
     | TAny -> DAny
     | TJob _ | TExecutor -> DAny
     | TTraceback -> DAny   (* (the shared runtime's entry, an object an Any word holds as it is) *)
-    | TBytes | TByteArray -> DAny   (* (its object, which an Any word holds as it is: vm.cpp's any_text...) *)   (* (an object of dynamic.inc's: a Future, an executor) *)
+    | TBytes -> DBytes 1 | TByteArray -> DBytes 2   (* (its object, which an Any word holds as it is: vm.cpp's any_text...) *)
     | TUnion ts when union_ok t -> any_of loc ts
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
     | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
     | DKind k -> Printf.sprintf "k%d" k
+    | DBytes k -> Printf.sprintf "B%d" k
     | DAnyOf ts -> "A" ^ String.concat "," (List.map string_of_int ts)
     | DList (e, 0) -> Printf.sprintf "l%d" e
     | DList (e, k) -> Printf.sprintf "l%d/%d" e k
@@ -2090,6 +2092,8 @@ and type_ref fc loc (t : ty) d =
   | TDict _ -> builtin 7; call "type.ref" 1
   | TSet _ | TFrozenSet _ -> builtin 8; call "type.ref" 1
   | TTuple _ -> builtin 9; call "type.ref" 1
+  | TBytes -> builtin 10; call "type.ref" 1
+  | TByteArray -> builtin 11; call "type.ref" 1
   | TClass c when not (is_generic_cls c) -> abx fc "LOADI" d (classref c + 32768); call "type.ref" 1
   | TEnum en ->
     let base = temps loc fc 2 in
@@ -2173,7 +2177,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   (* an Any's test or read: a type of the table (C = 0) or a classref (C = 1) *)
   let any_what t = match base_ty t with
     | TClass c -> (1, classref c)
-    | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TNone -> (0, type_index loc t)
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TNone -> (0, type_index loc t)
     | t -> unsupported loc "an Any narrowed to a %s in the VM" (ty_name t) in
   let dyn name rt xs = into fc (Semantic.Builtin_facts.call (Dyn name) rt loc xs) d in
   match b.bk with
@@ -4395,7 +4399,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 23;
+  u16 b 24;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -4422,6 +4426,7 @@ let write_image ~entry =
       | DView (t, m) -> Buffer.add_uint8 b 16; u32 b t; u32 b m
       | DType -> Buffer.add_uint8 b 17
       | DKind k -> Buffer.add_uint8 b 19; Buffer.add_uint8 b k
+      | DBytes k -> Buffer.add_uint8 b 20; Buffer.add_uint8 b k
       | DEnum (n, k, ms, sf, rf) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf) types;
   u32 b im.nfuncs;

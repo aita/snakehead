@@ -889,7 +889,7 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     (match cargs with [ c ] -> C.Id (Option.get (Dyn_conv.to_text t (Cppgen.Emit.expr c))) | _ -> assert false)
   | CForm, DynTo t ->
     let f = match t with
-      | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str"
+      | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str" | TBytes -> "to_bytes" | TByteArray -> "to_bytearray"
       | TList TAny -> "to_list"
       | TTupleOf TAny -> "to_tuple"
       | TList TInt -> "to_list_int" | TList TFloat -> "to_list_float" | TList TBool -> "to_list_bool" | TList TStr -> "to_list_str"

@@ -3,6 +3,7 @@
 // object, then jumps), the returning raises, the recovery jump, fatal errors, and what the collector
 // reports as a status. (The report of a fault is report.cpp's.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/bytes.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/bigint.hpp"
 #include "snakehead/any.hpp"
@@ -711,6 +712,10 @@ bool any_repr_into(std::string& out, const Any& a)
         out += to_text(unbox_float(a));
     } else if (any_is_str(a)) {
         out += repr(unbox_str(a)).view();
+    } else if (a.type() == &BytesObject::descriptor) {
+        out += to_text(bytes::of_object(static_cast<BytesObject*>(a.object())));
+    } else if (a.type() == &ByteArrayObject::descriptor) {
+        out += to_text(bytearray::of_object(static_cast<ByteArrayObject*>(a.object())));
     } else if (a.type() == &ListObject<Any>::descriptor || a.type() == &FieldList::descriptor) {   // (the VM's own: the hook's)
         repr_guard guard(list_identity(a));
         if (guard.running()) {

@@ -134,6 +134,7 @@ dataclass_repr_inherited
 dataclass_repr_own_str
 dataclass_written_repr
 decided
+declared_types_kept
 decorated
 decorated_main
 decorators_classes
@@ -172,6 +173,9 @@ dict_union_other_keys
 dict_unpack
 dict_views
 driven
+dynamic_bytes
+dynamic_bytes_basics
+dynamic_bytes_errors
 dynamic_cpp
 dynamic_cpp_classes
 dynamic_cpp_containers
@@ -537,6 +541,7 @@ operators_reflected
 optional_equals_none
 optional_scalar_repr
 optional_subclass
+or_and_values
 order
 overload_methods
 overloads
@@ -742,6 +747,7 @@ uncaught
 uncaught_nul
 unicode
 unicode_error_attributes
+union_bytes
 union_classes
 union_containers_equal
 union_containers_narrowed
