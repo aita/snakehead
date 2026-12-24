@@ -340,7 +340,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `pairwise`, `batched`, `takewhile`, `dropwhile`, `filterfalse`, `compress`, `tee`,
     `product`, `permutations`, `combinations`, `combinations_with_replacement`, with CPython's
     argument checks when the function is called. The combinatoric ones give `tuple[T, ...]`.
-    `groupby` (of `snakehead.Ordered` elements, a key giving their type; a group ends when
+    `groupby` (of `snakehead.types.Ordered` elements, a key giving their type; a group ends when
     groupby advances, CPython's id check), `zip_longest` (two iterables of one type) and
     `starmap` (a function of two arguments, over pairs): narrower than CPython's, which
     `### What names, and where it stands` lists. A call of one written where all its elements
@@ -424,7 +424,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
 
 What the modules needed of the language, generally available now:
 
-- `snakehead.Ordered`, a type parameter bound (`def smallest[T: Ordered](xs: list[T]) -> T`): the
+- `snakehead.types.Ordered`, a type parameter bound (`def smallest[T: Ordered](xs: list[T]) -> T`): the
   types `sorted()` orders (int, float, str, bool, fixed-width numbers, tuples of int, float,
   str and bool), compared with `< <= > >= == !=` (C++'s operators, which order them as CPython
   does); `sorted()`, `sort()`, `min()`, `max()` and sort keys take such a parameter. Under
@@ -500,7 +500,7 @@ module was the root.
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
-| `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |
+| `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.types.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |
 | `itertools` | `count`, `cycle`, `repeat`, `chain`, `islice`, `accumulate`, `pairwise`, `batched`, `takewhile`, `dropwhile`, `filterfalse`, `compress`, `tee` (indexed: unpacking `tuple[Iterator[T], ...]` waits on the compiler), `permutations`, `combinations`, `combinations_with_replacement`, `product` (one element type) | `groupby` (key of the elements' type), `zip_longest` (two iterables of one type), `starmap` (a function of two arguments) | `chain.from_iterable` (an attribute of a function), `starmap` and `zip_longest` of other arities (variadic types), `product` of several element types, `groupby` with a key of another type (generic overloads), `filterfalse(None, ...)` (truth of a type parameter), `count` of floats | |
 | `functools` | `reduce`, `cache` and `lru_cache` (types.md, "Decorators") | | `reduce` with an initial value of another type (generic overloads), `partial` (ParamSpec), `wraps` but as `@wraps(f)` on a nested function (types.md, "Decorators"), `total_ordering` (class decorators), `cmp_to_key` (a sort key that is an object with `__lt__`) | |
 | `abc` | `ABC`, `abstractmethod` | | abstract properties (method decorators), `ABCMeta`, `register()` | |

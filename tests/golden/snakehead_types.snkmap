@@ -1,0 +1,77 @@
+snakehead-sourcemap 1
+file heapq.cppm ../../stdlib/heapq.py
+44 38 def heappop[T: Ordered](heap: list[T], /) -> T:
+49 40 if len(heap) == 0:
+51 41 raise IndexError("index out of range")  # CPython's _heapq message
+54 42 lastelt = heap.pop()
+57 43 if heap:
+58 44 returnitem = heap[0]
+60 45 heap[0] = lastelt
+61 46 _siftup(heap, 0)
+63 47 return returnitem
+65 48 return lastelt
+70 84 def heapify[T: Ordered](heap: list[T], /) -> None:
+73 86 n = len(heap)
+76 87 for i in reversed(range(n // 2)):
+90 88 _siftup(heap, i)
+100 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+103 290 newitem = heap[pos]
+104 291 while pos > startpos:
+105 292 parentpos = (pos - 1) >> 1
+106 293 parent = heap[parentpos]
+107 294 if newitem < parent:
+108 295 heap[pos] = parent
+109 296 pos = parentpos
+110 297 continue
+112 298 break
+114 299 heap[pos] = newitem
+118 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+121 303 endpos = len(heap)
+122 304 startpos = pos
+123 305 newitem = heap[pos]
+124 306 childpos = 2 * pos + 1
+125 307 while childpos < endpos:
+126 308 rightpos = childpos + 1
+127 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+128 310 childpos = rightpos
+130 311 heap[pos] = heap[childpos]
+131 312 pos = childpos
+132 313 childpos = 2 * pos + 1
+134 314 heap[pos] = newitem
+138 315 _siftdown(heap, startpos, pos)
+file heapq.impl.cpp ../../stdlib/heapq.py
+file snakehead_types.cppm snakehead_types.py
+18 11 class Quiet:
+33 19 def largest[T: Ordered](xs: list[T]) -> T:
+38 20 best = xs[0]
+39 21 for x in xs:
+41 22 if best < x:
+42 23 best = x
+45 24 return best
+f 34 46 19 largest
+file snakehead_types.impl.cpp snakehead_types.py
+19 12 def __enter__(self) -> i32:
+24 13 return i32(7)
+f 20 25 12 __enter__
+28 15 def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
+34 16 return value is not None and tb is not None
+f 30 35 15 __exit__
+47 27 def same(x: i32) -> i32:
+52 28 return x
+f 48 53 27 same
+56 31 def main() -> None:
+66 32 print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
+81 33 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
+87 34 with Quiet() as n:
+93 35 print(n)
+96 36 raise ValueError("kept")
+l 91 98
+100 34 with Quiet() as n:
+101 37 heap = [i32(3), i32(1)]
+103 38 heapq.heapify(heap)
+106 39 print(heapq.heappop(heap))
+f 57 111 31 main
+114 4 import heapq
+119 42 main()
+f 115 122 1 <module>
+125 4 import heapq

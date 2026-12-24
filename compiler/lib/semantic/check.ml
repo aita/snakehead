@@ -12536,6 +12536,8 @@ let import_names menv modname (names : A.alias list) =
         | _, "Ordered" when lang -> true
         | ("collections.abc" | "typing"), "Iterable" when Stdmods.in_std_module () -> true
         | "_collections_abc", ("dict_keys" | "dict_values" | "dict_items") when Stdmods.in_std_module () -> true
+        (* (what stands in annotations; `from snakehead import` gives the same) *)
+        | "snakehead.types", n -> n = "Ordered" || fixed_of_name n <> None
         | _, n when lang -> fixed_of_name n <> None || wrap_of_name n <> None
         | _ -> false in
       if modname = "enum" && not ok then
@@ -12550,6 +12552,8 @@ let import_names menv modname (names : A.alias list) =
           if a.aname = "cpp" then
             error a.alias_loc "from snakehead import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)"
           else error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
+        else if modname = "snakehead.types" && not ok then
+          error a.alias_loc "from snakehead.types import %s: the module has no %s (it has Ordered and the fixed-width types i8 ... u64, f32, f64)" a.aname a.aname
         else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
         else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
       end;

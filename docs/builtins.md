@@ -734,7 +734,8 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
 
 ## Fixed-width types
 
-`from snakehead import i8, i16, i32, i64, u8, u16, u32, u64, f32, f64` (SPEC.md 3.3). In CPython
+`from snakehead.types import i8, i16, i32, i64, u8, u16, u32, u64, f32, f64` (SPEC.md 3.3; `from snakehead
+import` gives the same). In CPython
 they derive from `int` and `float` (`cpython-compat/snakehead`), so the program runs unchanged and mypy
 checks it. A value of one is stored in its width:
 

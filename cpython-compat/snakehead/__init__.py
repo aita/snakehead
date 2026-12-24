@@ -9,19 +9,10 @@ Under CPython these are ordinary Python; Snakehead gives them their compiled mea
   every path that does not raise, the function allocates nothing on the script heap (and
   calls no host function that can re-enter script code). `@noraise`: no exception leaves
   the function (`RecursionError` aside). No-ops here.
-- Fixed-width types (specification 3.3): `i8` ... `u64`, `f32`, `f64`.
-  The integer types wrap modulo their width, as C's unsigned arithmetic does, and never
-  raise OverflowError: `u64(-1)` is 2**64 - 1, and `+ - * // % & | ^`,
-  unary `- + ~` and `<< >>` of one keep its type (`bb << 8` of a u64 is a u64). The other
-  operand is the same type or an int, on either side; a shift's count is an int, and
-  `int << u8` is an int. `/` and `**` give what the int gives, a float operand a float.
-  Compiled code does the same in machine integers. `f32` rounds to the nearest float32;
-  arithmetic on it gives a plain `float`, so storing one is explicit, `f32(a + b)`.
+- `snakehead.types`: the fixed-width types `i8` ... `u64`, `f32`, `f64` and `Ordered`, the bound of a type
+  parameter whose values are compared. This package gives the same names too.
 - `wrap_i32(x)`, `wrap_u8(x)` ...: the same as `i32(x)`, `u8(x)` (kept from before the
   integer types wrapped).
-- `Ordered`: the bound of a type parameter whose values are compared (`def f[T: Ordered]`),
-  as the standard modules heapq and bisect take them. Snakehead admits the types `sorted()` orders:
-  int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool.
 - `third_party_notices()`: the third-party notices a program carries, for a credits screen.
   Compiled, the text of the THIRD-PARTY-NOTICES.txt that snakehead build writes beside the
   program (the runtime's and the standard modules' notices, then what the program's hosts
@@ -40,10 +31,10 @@ import Name`), not from this package.
 """
 from __future__ import annotations
 
-import os
-import struct
 from pathlib import Path
-from typing import Callable, Protocol, Self, SupportsFloat, SupportsIndex, TypeVar
+from typing import Callable, TypeVar
+
+from snakehead.types import Ordered, _wrap, f32, f64, i8, i16, i32, i64, u8, u16, u32, u64
 
 __all__ = [
     "allocates", "cpp", "not_overridable", "reenters", "virtual", "noalloc", "noraise",
@@ -122,212 +113,6 @@ def narrow(cls: type[T], value: object) -> T:
     if isinstance(value, cls):
         return value
     raise TypeError(f"expected {cls.__name__}, got {type(value).__name__}")
-
-
-# -- type parameters ----------------------------------------------------------------------
-
-class Ordered(Protocol):
-    """A type whose values compare with < <= > >= (`def smallest[T: Ordered](xs: list[T]) -> T`)."""
-
-    def __lt__(self, other: Self, /) -> bool: ...
-    def __le__(self, other: Self, /) -> bool: ...
-    def __gt__(self, other: Self, /) -> bool: ...
-    def __ge__(self, other: Self, /) -> bool: ...
-
-
-# -- fixed-width types ------------------------------------------------------------------
-
-# Whether compiled code's int is Python's of any size (the default) or 64 bits that wrap
-# (snakehead build --no-bigint): SNAKEHEAD_BIGINT=0 in the environment says the latter.
-_BIGINT = os.environ.get("SNAKEHEAD_BIGINT", "1") != "0"
-
-
-def _wrap(x: int, bits: int, signed: bool) -> int:
-    v = x & ((1 << bits) - 1)
-    if signed and v >= 1 << (bits - 1):
-        v -= 1 << bits
-    return v
-
-
-class _FixedInt(int):
-    """An integer of a fixed width: made from any int modulo the width, and kept so by its
-    operators (the other operand an int; a float one leaves it to float's)."""
-
-    bits = 64
-    signed = True
-
-    def __new__(cls, value: SupportsIndex = 0) -> Self:
-        return super().__new__(cls, _wrap(int(value.__index__()), cls.bits, cls.signed))
-
-    def __add__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(int.__index__(self) + other)
-
-    def __radd__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(other + int.__index__(self))
-
-    def __sub__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(int.__index__(self) - other)
-
-    def __rsub__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(other - int.__index__(self))
-
-    def __mul__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(int.__index__(self) * other)
-
-    def __rmul__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(other * int.__index__(self))
-
-    def __floordiv__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(int.__index__(self) // int.__index__(type(self)(other)))
-
-    def __rfloordiv__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(int.__index__(type(self)(other)) // int.__index__(self))
-
-    def __mod__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(int.__index__(self) % int.__index__(type(self)(other)))
-
-    def __rmod__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(int.__index__(type(self)(other)) % int.__index__(self))
-
-    def __and__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(int.__index__(self) & other)
-
-    def __rand__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(other & int.__index__(self))
-
-    def __or__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(int.__index__(self) | other)
-
-    def __ror__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(other | int.__index__(self))
-
-    def __xor__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(int.__index__(self) ^ other)
-
-    def __rxor__(self, other: int, /) -> Self:
-        if not isinstance(other, int):
-            return NotImplemented
-        return type(self)(other ^ int.__index__(self))
-
-    # a << n and a >> n: the type of a (int << u8 is int's, so there is no __rlshift__)
-    def __lshift__(self, other: int, /) -> Self:
-        if other < 0:
-            raise ValueError("negative shift count")
-        return type(self)(0 if other >= self.bits else int.__index__(self) << other)
-
-    def __rshift__(self, other: int, /) -> Self:
-        if other < 0:
-            raise ValueError("negative shift count")
-        return type(self)(int.__index__(self) >> other)
-
-    def __neg__(self) -> Self:
-        return type(self)(-int.__index__(self))
-
-    def __pos__(self) -> Self:
-        return self
-
-    def __invert__(self) -> Self:
-        return type(self)(~int.__index__(self))
-
-    def __int__(self) -> int:
-        """int(x) as compiled code gives it: the value; with big integers off (--no-bigint,
-        SNAKEHEAD_BIGINT=0 here), a u64 above 2**63 - 1 does not fit an int (3.3)."""
-        v = int.__index__(self)
-        if not _BIGINT and not self.signed and v >= 1 << 63:
-            raise OverflowError("a u64 value above 2**63 - 1 does not fit in an int")
-        return v
-
-    def __abs__(self) -> int:
-        """abs(x) as a plain int, as compiled code gives it (with big integers off, int's
-        arithmetic wraps)."""
-        v = int.__index__(self)
-        if _BIGINT:
-            return abs(v)
-        if not self.signed and v >= 1 << 63:
-            raise OverflowError("a u64 value above 2**63 - 1 does not fit in an int")
-        return _wrap(abs(v), 64, True)
-
-
-class i8(_FixedInt):
-    bits = 8
-
-
-class i16(_FixedInt):
-    bits = 16
-
-
-class i32(_FixedInt):
-    bits = 32
-
-
-class i64(_FixedInt):
-    bits = 64
-
-
-class u8(_FixedInt):
-    bits = 8
-    signed = False
-
-
-class u16(_FixedInt):
-    bits = 16
-    signed = False
-
-
-class u32(_FixedInt):
-    bits = 32
-    signed = False
-
-
-class u64(_FixedInt):
-    bits = 64
-    signed = False
-
-
-class f32(float):
-    """A float stored in 32 bits: the value rounds to the nearest float32."""
-
-    def __new__(cls, value: SupportsFloat = 0.0) -> f32:
-        v = float(value)
-        try:
-            rounded = struct.unpack("<f", struct.pack("<f", v))[0]
-        except OverflowError:
-            raise OverflowError(f"{v} does not fit in f32") from None
-        return super().__new__(cls, rounded)
-
-
-class f64(float):
-    """A float stored in 64 bits: Python's float."""
 
 
 # -- wrap-around ----------------------------------------------------------------------------

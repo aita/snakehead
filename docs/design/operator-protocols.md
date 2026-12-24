@@ -28,7 +28,7 @@ largest([1, 3]), largest(["a", "b"]), largest([Version(1), Version(3)])
 | `a + b` of two `T`, `T: Ordered` or without a bound | `operators on a value of a type parameter are not supported (give it a bound: def f[T: int])` |
 | `a == b` of two `T` without a bound | `comparing values of the type parameter T is not supported (give it constraints: def f[T: (int, str)])` |
 
-What works: `snakehead.Ordered` for the built-in types; constraints (`T: (int, str)`), whose list is closed; a base class
+What works: `snakehead.types.Ordered` for the built-in types; constraints (`T: (int, str)`), whose list is closed; a base class
 as the bound (`T: Base`, its operators included), which leaves out `int` and `str`; `dict[T, int]` of a `T` without a bound,
 checked where the function is called. `heapq` and `bisect` take objects by a second function each (`_heappush_objects`: 11
 functions with a `less` parameter), which the checker picks: a program cannot do that for its own functions.

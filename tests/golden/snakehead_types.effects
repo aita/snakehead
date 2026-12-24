@@ -1,0 +1,13 @@
+[../../stdlib/heapq.py]
+heappop: may raise IndexError, KeyError, ValueError; may allocate: line 46 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 306)
+heapify: may raise IndexError; may allocate: line 88 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 306)
+_siftdown: may raise IndexError; may allocate: line 292 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_siftup: may raise IndexError; may allocate: line 306 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+[snakehead_types.py]
+Quiet.__enter__: noraise; noalloc
+Quiet.__exit__: noraise; noalloc
+largest: may raise IndexError; noalloc
+same: noraise; noalloc
+main: may raise IndexError, OverflowError, ValueError, KeyError; may allocate: line 32 allocates a list
+$init: may raise IndexError, OverflowError, ValueError, KeyError; may allocate: line 42 calls main, which allocates a list (line 32)
+$start: may raise IndexError, OverflowError, ValueError, KeyError; may allocate: line 4 calls $init, which calls main, which allocates a list (line 32)

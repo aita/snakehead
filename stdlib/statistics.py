@@ -20,7 +20,7 @@ import math
 from collections.abc import Iterable
 from typing import NamedTuple
 
-from snakehead import Ordered
+from snakehead.types import Ordered
 
 __all__ = ["LinearRegression", "StatisticsError", "correlation", "covariance", "fmean", "geometric_mean",
            "harmonic_mean", "linear_regression", "mean", "median", "median_high", "median_low", "mode",
