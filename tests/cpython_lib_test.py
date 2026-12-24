@@ -52,7 +52,8 @@ class Suite:
 
 
 # reasons several tests share
-BYTES = "a bytes cannot be an Any yet"
+SLOW = "too slow on the VM"
+BYTES = "needs more of bytes than the module, or dynamic code, takes yet"
 COLLECTIONS = "gives dynamic code an object of collections' generic classes, or a namedtuple (no Any holds one yet)"
 RE = "needs re"
 PICKLE = "uses the pickle protocol"
@@ -591,8 +592,8 @@ SUITES: dict[str, Suite] = {
         "TestMain.*": "needs os and the command line",
         **dict.fromkeys(["LegacyBase64TestCase.test_encode", "LegacyBase64TestCase.test_decode"], "needs io (files)"),
         **{f"BaseXYTestCase.test_{name}": BYTES for name in (
-            "b64decode_altchars", "b64decode_invalid_chars", "b32decode_casefold",
-            "b32decode_map01", "b32decode_error", "b32hexdecode_error")},
+            "b64decode_altchars", "b64decode_invalid_chars", "b32decode_casefold", "b32decode_map01", "b32decode_error",
+            "b32hexdecode_error")},
         **{f"BaseXYTestCase.test_{name}": "passes a str where the module takes bytes only" for name in (
             "b64decode_padding_error", "b16decode")},
         **{f"BaseXYTestCase.test_{name}": "a85 and z85 are not in the module" for name in (
@@ -640,7 +641,7 @@ SUITES: dict[str, Suite] = {
         ), "a form of the test's own code Snakehead does not take"),
         **dict.fromkeys((
             "MersenneTwister_TestBasicOps.test_getrandbits_2G_bits",
-        ), 'too slow on the VM'),
+        ), SLOW),
         **dict.fromkeys((
             "MersenneTwister_TestBasicOps.test_randbelow_without_getrandbits", "TestDistributions.test_von_mises_range",
             "TestDistributions.test_gammavariate_alpha_between_zero_and_one", "TestModule.testMagicConstants",
@@ -819,13 +820,11 @@ SUITES: dict[str, Suite] = {
             "TestDecode.test_invalid_input_type": "loads() takes a str: the TypeError is Snakehead's (expected str, got int)",
             "TestDecode.test_limit_int": "sets sys.set_int_max_str_digits()",
             "TestDefault.test_bad_default": COLLECTIONS, "TestDefault.test_ordereddict": COLLECTIONS,
-            
             "TestDump.test_encode_evil_dict": "derives a class from dict",
             "TestEncodeBasestringAscii.test_ordered_dict": COLLECTIONS,
             "TestEnum.*": "Enums of floats, and members whose values are computed",
             "TestFail.test_not_serializable": "takes a module as a value",
             "TestRecursion.test_endless_recursion": "encodes a complex",
-            
             "TestUnicode.test_bytes_decode": BYTES,
             "TestUnicode.test_object_pairs_hook_with_unicode": COLLECTIONS,
         }),
@@ -1063,7 +1062,8 @@ def main() -> int:
             path = lib_file(args.lib, name)
             source = test_source(args.lib, suite, name)
             tree = ast.parse(source)
-            cases = [c for c in cases_of(tree) if args.k in c.name]
+            # (what is too slow is not tried either: the others not run are, as one that passes now is told)
+            cases = [c for c in cases_of(tree) if args.k in c.name and suite.not_run.get(c.name) != SLOW]
             for c in cases:
                 d = WORK / module / path.stem / c.name
                 d.mkdir(parents=True, exist_ok=True)

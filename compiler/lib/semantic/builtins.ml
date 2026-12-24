@@ -42,7 +42,7 @@ and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
   (* the first field of a dataclass on the way that has no text, for the message *)
   let blamed = ref None in
   let rec ok = function
-    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ -> true
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TEnum _ -> true
     | TLiteral (b, _) -> ok b
     | TFixed _ -> true
     | TClass c when find_method c "__repr__" <> None ->   (* its own __repr__ is its repr_ *)
@@ -164,7 +164,7 @@ let sortable = function TFixed _ -> true | t -> key_comparable t
    < is that of addresses). *)
 let rec set_sortable = function
   | TClass c -> c.value && c.ordered
-  | TOptional _ | TUnion _ | TFunc _ | TNone | TAny | TBytes | TByteArray -> false
+  | TOptional _ | TUnion _ | TFunc _ | TNone | TAny | TBytes | TByteArray | TArray _ -> false
   | TTuple ts -> List.for_all set_sortable ts
   | TList t | TTupleOf t | TFrozenSet t -> set_sortable t
   | _ -> true
@@ -307,7 +307,7 @@ let str_of loc (x : expr) =
     (* None, or the __str__ of the one it is *)
     printable_check loc x.ty; runtime_text loc ~formatted:false x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
-  | TBytes | TByteArray -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]   (* str() of bytes is its repr *)
+  | TBytes | TByteArray | TArray _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]   (* str() of bytes is its repr *)
   | TNone -> none_text loc x
   | t -> error loc "str() of a %s is not supported yet" (ty_name t)
 
@@ -315,7 +315,7 @@ let repr_of loc (x : expr) =
   match x.ty with
   | TExcType -> type_repr x.loc x   (* __exit__'s exc_type, not None: a class *)
   | t when exc_class t <> None -> exc_text ~repr:true loc x
-  | TStr | TBytes | TByteArray | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TStr | TBytes | TByteArray | TArray _ | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ | TVar _ -> printable_check ~as_repr:true loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
@@ -336,7 +336,7 @@ let eq_comparable t =
   let seen = ref [] in
   let once c fields_ok = List.memq c !seen || (seen := c :: !seen; fields_ok ()) in
   let rec ok = function
-    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ | TFixed _ -> true
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TEnum _ | TFixed _ -> true
     | TLiteral (b, _) -> ok b
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
     | TClass c when c.dataclass && c.deq && is_instance_cls c ->
@@ -628,7 +628,7 @@ let bool_of loc (x : expr) =
   | TInt when (match x.e with Widen { ty = TFixed k; _ } -> not (fixed_is_float k) | _ -> false) ->
     (* bool(u64(...)): x != 0, which compares a u64 over its whole range, as a condition does *)
     mk (Compare (A.NotEq, x, mk (Int 0L) TInt loc)) TBool loc
-  | TInt | TFloat | TStr | TBytes | TByteArray | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ -> mk (Truth x) TBool loc
+  | TInt | TFloat | TStr | TBytes | TByteArray | TArray _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ -> mk (Truth x) TBool loc
   | _ -> error loc "bool() of a %s is not supported yet" (ty_name x.ty)
 
 let ord_of loc (x : expr) =
