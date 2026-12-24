@@ -174,6 +174,7 @@ type r = {
   variables : var table;
   constants : const table;
   places : (int, loc) Hashtbl.t;  (** the statements' places by id (Hir.module_.stmt_locs), one for the program *)
+  stmts : (int, (json * stmt) list) Hashtbl.t;  (** the statements read, by id: see [stmt] *)
   mutable shown : ((unit -> string) * string * int * string) list;
       (** the functions and methods a traceback names otherwise: module (once the classes are
           read), name, line, that name *)
@@ -536,7 +537,19 @@ and bkind r j =
 
 and block r j = list (stmt r) j
 
+(* (a function checked once per combination of its constrained types shares its statements with its
+   instances: what an analysis finds of one of them, it finds of both, as in the program written) *)
 and stmt r j : stmt =
+  let id = match j with `Assoc l -> (match List.assoc_opt "id" l with Some (`Int id) -> Some id | _ -> None) | _ -> None in
+  let made = match id with Some id -> Option.value (Hashtbl.find_opt r.stmts id) ~default:[] | None -> [] in
+  match List.find_opt (fun (j', _) -> j' = j) made with
+  | Some (_, s) -> s
+  | None ->
+    let s = read_stmt r j in
+    Option.iter (fun id -> Hashtbl.replace r.stmts id ((j, s) :: made)) id;
+    s
+
+and read_stmt r j : stmt =
   node j (fun k o ->
       let id = get o "id" int and sloc = get o "loc" loc in
       Hashtbl.replace r.places id sloc;
@@ -748,7 +761,7 @@ let of_string s : string * program =
         { tname; rows; made = Array.make (Array.length rows) None; busy = Array.make (Array.length rows) false } in
       let r = { types = table "types"; builtins = table "builtins"; classes = table "classes"; enums = table "enums";
                 fields = table "fields"; functions = table "functions"; methods = table "methods"; variables = table "variables";
-                constants = table "constants"; places = Hashtbl.create 256; shown = []; passing = [] } in
+                constants = table "constants"; places = Hashtbl.create 256; stmts = Hashtbl.create 256; shown = []; passing = [] } in
       let fill t get_ f = Array.iteri (fun i row ->
           let x = get_ r (`Int i) in
           within (Printf.sprintf "%s[%d]" t.tname i) (fun () -> obj row (f r x))) t.rows in
