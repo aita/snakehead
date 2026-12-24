@@ -61,7 +61,8 @@ with log.to(sink):                with log.capture() as cap:
 
 # a sink is any function of a record; these make one
 log.stderr()  log.Text(stream)  log.Json(stream)  log.tee((level, sink), ...)  log.pipe(sink, f, ...)
-log.File(path)  log.on_error(sink)                # step 2
+log.File(path)                                    # step 1
+log.on_error(sink)                                # step 2
 ```
 
 ### 2.1 Signatures
@@ -473,7 +474,7 @@ whole by `configure`.
   kept, in order. An uncaught exception and a fatal error write it too, before the report. The
   configured level must let the low records through (`configure(level=log.DEBUG,
   sink=log.on_error(log.stderr()))`): they are then paid for, which is the price of having them.
-- **`File(path)`** (step 2, on the files of 0.3) appends JSON lines (`text=True`: text). `max_bytes` above 0 renames
+- **`File(path)`** (on the files of 0.3) appends JSON lines (`text=True`: text). `max_bytes` above 0 renames
   `path` to `path.1` (up to `keep`) before the write that would pass it. Not safe for two
   processes on one path, by size only, no compression: `logrotate` does the rest.
 - **The uncaught exception's report stays CPython's traceback** on stderr (SPEC.md 4.8), also
@@ -741,7 +742,7 @@ The mapping, and where it stops:
 |---|---|
 | `getLogger`, the tree, `propagate`, `setLevel`, `disable`, `addLevelName` | as CPython's, in the wrapper |
 | `%` formats, `Formatter`, `Filter`, `LoggerAdapter`, `extra=`, `basicConfig(stream=, format=, datefmt=, level=, handlers=, force=)` | as CPython's |
-| `StreamHandler`, `NullHandler`; `FileHandler` once `File` is (step 2) | as CPython's |
+| `StreamHandler`, `NullHandler`; `FileHandler` once `File` is | as CPython's |
 | `exc_info=`, `logging.exception` | as CPython's, with the traceback text of SPEC.md 8.1 item 4 |
 | `%(lineno)d`, `%(funcName)s`, `%(pathname)s`, `%(filename)s`, `%(module)s`, `%(thread)d`, `%(threadName)s`, `%(process)d`, `%(created)f`, `%(relativeCreated)d` | supported through C1 |
 | `stacklevel=` above 1, `stack_info=True` | `NotImplementedError`: a site is the call's own, and nothing walks the stack |
@@ -806,7 +807,7 @@ The mapping, and where it stops:
 
 Each is useful alone and is tested against CPython on the same source.
 
-**Step 1 (0.3).** Values, `bind`, sinks, the environment, `capture`, `logging`.
+**Step 1 (0.3).** Values, `bind`, sinks, `File`, the environment, `capture`, `logging`.
 
 - The compiler: C1, C2, C3; the reserved and repeated keys; the set and dict-key errors.
   `tests/rejects/log_*.py` for each compile error, `tests/golden` for a call's C++.
@@ -829,19 +830,20 @@ Each is useful alone and is tested against CPython on the same source.
 - `logging` on the site, once its first port is in 0.3: `logging_lineno.py` becomes a case that prints the line, and
   `std_logging.py` grows the fields of section 12; `log_adopt.py` uses both libraries and
   compares one JSON output.
+- `File` with rotation, and `logging.FileHandler` on it (waits on the files of 0.3); `tests/io_test.py` (rotation, a
+  full disk: the sink's error line, the program goes on).
 - `bench/log/`: section 9's figures, stored.
 
-**Step 2 (later in 0.3).** Spans, `traced`, `on_error`, files.
+**Step 2 (0.4).** Spans, `traced`, `on_error`: the largest piece left, which nothing else of 0.3 needs. A `Record` has
+the fields of a span already, empty, so no line changes its form.
 
 - `span`, `Span.set`, `current_span`, `parent=`, ids; `@log.traced` (waits on decorators of another
-  module); `on_error` with the uncaught exception's and the fatal error's flush; `File` with
-  rotation, and `logging.FileHandler` on it (waits on the files of 0.3).
+  module); `on_error` with the uncaught exception's and the fatal error's flush.
 - `tests/cases/log_span.py` (nesting, precedence, an exception leaving, a span that is off),
   `threads_log_span.py` (the explicit parent), `log_on_error.py`, `tests/expect/log_on_error.py`
-  (what is kept comes before the traceback), `tests/io_test.py` for `File` (rotation, a full
-  disk: the sink's error line, the program goes on).
+  (what is kept comes before the traceback).
 
-**Step 3 (0.4 and after), with the I/O runtime.**
+**Step 3 (after it), with the I/O runtime.**
 
 - Spans per task: the span stack moves with the task, and the twin changes to `contextvars`
   with a context a new thread does not inherit; `@log.traced` on `async def`.
