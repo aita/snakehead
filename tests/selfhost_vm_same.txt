@@ -229,6 +229,7 @@ dynsigs
 dyntuple
 dyntyped
 dyntyped_refusals
+dynvalues
 entry
 enum_features
 enumerate_big_start

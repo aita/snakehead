@@ -1944,6 +1944,10 @@ let add_makers menv classes =
                   (Option.value (Hashtbl.find_opt class_method_calls (meth_key m)) ~default:[])) cls.methods
       end) classes
 
+(* A frozen dataclass whose objects may be held by value. Not a NamedTuple of a program with dynamic
+   code, of any module: dynamic code takes it as a tuple, through its class's table (Dyn_tables.reached) *)
+let may_be_value (c : cls) = c.frozen && c.base = None && not (is_namedtuple c && Hashtbl.length dynamic_mods > 0)
+
 (* Value structs, decided first from the field annotations alone, before class_members types
    the fields and methods: `T | None` of a value struct is a union (std::variant), of a heap
    class an optional pointer (Types.union_ty), so the classes' annotations need to know which
@@ -1964,7 +1968,7 @@ let early_value_structs menv classes =
                Some (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny)   (* class_members reports it *)
              | _ -> None) c.cbody)
       end) classes in
-  List.iter (fun (cls, _) -> cls.value <- cls.frozen && cls.base = None) fields;
+  List.iter (fun (cls, _) -> cls.value <- may_be_value cls) fields;
   let changed = ref true in
   while !changed do
     changed := false;
@@ -1976,7 +1980,7 @@ let early_value_structs menv classes =
    class is a value only while that class stays one). *)
 let value_structs classes =
   let changed = ref true in
-  List.iter (fun (cls, _, _) -> cls.value <- cls.frozen && cls.base = None) classes;
+  List.iter (fun (cls, _, _) -> cls.value <- may_be_value cls) classes;
   while !changed do
     changed := false;
     List.iter (fun (cls, _, _) ->
