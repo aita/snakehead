@@ -17,6 +17,7 @@ stubgen(
         "shapes::Point::title": function(property=True, setter="set_title"),
         "shapes::Point::sets": function(property=True),
         "shapes::Labeled::label": function(property=True, optional=True),
+        "shapes::Counter::plus": function(noraise=True),
         "shapes::Point::norm2": function(no_override="the host computes it its own way"),
     },
 )

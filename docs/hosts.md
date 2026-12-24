@@ -198,7 +198,9 @@ implemented and tested.
   `[[clang::annotate("snakehead::noraise")]]`, and carried to a C++ override in a derived host
   class): then the host's implementation raises nothing, a call of it needs no test for the
   host's own exception (it goes through `snakehead::host_noraise`, which makes one the fatal error
-  "a host broke its contract", `tests/expect/noraise_host`), and every script override, through
+  "a host broke its contract", `tests/expect/noraise_host`) but for an int argument past 64 bits, which is
+  the call's `OverflowError` (`Effects.converted`; a `@noraise` function that lets it out gets the warning
+  `noraise-claim`; `tests/hosts/attrs/claimed_ints.py`), and every script override, through
   any script or host classes between, is checked as an override of a claimed script method is
   (`Effects.claims_and_rules`; `tests/rejects/host/override_host_raises.py`,
   `override_host_noraise_call.py`; a host function claimed `@noraise` in a stub is rejected,

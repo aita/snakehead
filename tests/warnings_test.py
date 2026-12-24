@@ -51,7 +51,10 @@ def main() -> int:
     diff = "tests/warnings/int_float.py"
     may = "tests/warnings/may_diff.py"
     raises = "tests/warnings/init_import/init_import.py"
+    claim = "tests/warnings/noraise_int/noraise_int.py"
     options = [
+        (claim, ["--no-noraise-claim-warnings"], 0, lambda err: ": warning:" not in err),
+        (claim, ["--noraise-claim-warnings=error"], 1, lambda err: "error: a claim may not hold: passed_on" in err),
         (diff, ["--no-cpython-diff-warnings"], 0, lambda err: ": warning:" not in err),
         (diff, ["--cpython-diff-warnings=off"], 0, lambda err: ": warning:" not in err),
         (diff, ["--no-cpython-may-diff-warnings"], 0, lambda err: "[cpython-diff]" in err),

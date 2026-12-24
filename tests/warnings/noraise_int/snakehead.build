@@ -1,0 +1,2 @@
+"""noraise_int.py against the attrs test's host API (tests/hosts/attrs)."""
+stubgen_files("../../hosts/attrs/shapes.snkstub")
