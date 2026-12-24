@@ -373,6 +373,18 @@ struct unbuilt {
 template <class... Ts>
 struct type_args {};
 
+#if defined(SNAKEHEAD_MCU)
+namespace detail {
+// An exception class with no field of its own differs from BaseException by its type alone: all of
+// them are made by one function (errors.cpp), where a make<T>() of each is 150 bytes of code. (The
+// conditional makes BaseException, which is not complete here, wait for T.)
+template <class T>
+concept plain_exception = std::is_base_of_v<BaseException, T> && !has_init<T>
+                          && sizeof(T) == sizeof(std::conditional_t<(sizeof(T) > 0), BaseException, T>);
+SNAKEHEAD_COLD BaseException* make_plain_exception(const GcType* type);
+}  // namespace detail
+#endif
+
 // `T(args...)` on the script heap; for a class with an __init__ (detail::has_init), the object
 // before it runs, which snakehead::init(snakehead::make<T>(), args...) then initialises.
 //
@@ -391,6 +403,10 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 {
     static_assert(!detail::has_init<T> || sizeof...(Args) == 0,
                   "a class with an __init__ is made in two phases: snakehead::init(snakehead::make<T>(), args...)");
+#if defined(SNAKEHEAD_MCU)
+    if constexpr (sizeof...(Args) == 0 && !std::is_same_v<T, BaseException> && detail::plain_exception<T>)
+        return static_cast<T*>(detail::make_plain_exception(&T::gc_type));
+#endif
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
     void* p = allocate(heap, sizeof(T));
     Object* base = detail::typed_cell<T>(p);
