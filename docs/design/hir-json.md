@@ -63,6 +63,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Versions 9 and 10 were never written: their numbers were taken on branches that joined as version 11.
 - Version 11: `unchecked` of a host container's `__getitem__`.
 - Version 12: `ffi`; the type `array`.
+- Version 13: `int` may be `"wrap32"`.
 - Version 15: the document has `host_threads`.
 
 A number is taken when a change is made, on its branch, so one may be missing here.
@@ -78,7 +79,7 @@ line; that layout is no part of the format.
 | `version` | `15` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
-| `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
+| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
 | `host_threads` | whether threads of the host's run the program's code (`build(host_threads=True)`; relations.md, section 3). |
 | `root` | the index in `modules` of the first module, which runs as `__main__` |
 | `modules` | the modules, each after the ones it imports (but in an import cycle), the first module last |
@@ -328,7 +329,7 @@ place needs.
 
 | Node | Keys | |
 |---|---|---|
-| `int` | `value`: int64 | |
+| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
 | `big_int` | `value`: decimal str | an int beyond 64 bits |
 | `float` | `bits`, `text` | |
 | `bool`, `str` | `value` | |

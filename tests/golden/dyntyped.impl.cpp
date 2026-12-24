@@ -24,7 +24,7 @@ SNK_SMALL void Guard::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dyntyped.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -33,7 +33,7 @@ SNK_SMALL Guard* Guard::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dyntyped.py", 17};
     SNK_FRAME(Guard*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -184,7 +184,7 @@ SNK_SMALL void Square::init_(double s)
 {
     static constexpr snakehead::Function fn_{"__init__", "dyntyped.py", 62};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->s = s;
 }
 
@@ -193,7 +193,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "dyntyped.py", 65};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return s * s;
 }
 
@@ -214,7 +214,7 @@ SNK_SMALL void Holder::init_(Shape* shape)
 {
     static constexpr snakehead::Function fn_{"__init__", "dyntyped.py", 70};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->shape = shape;
 }
 
@@ -223,7 +223,7 @@ SNK_SMALL void Holder::swap(Shape* shape)
 {
     static constexpr snakehead::Function fn_{"swap", "dyntyped.py", 73};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->shape = shape;
 }
 

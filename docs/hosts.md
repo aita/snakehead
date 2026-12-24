@@ -78,7 +78,8 @@ struct Vec : snakehead::Object {
 - The constructor is the script's `Vec(1.0, 2.0)`, and `init`, with the same parameters, is what a script subclass's
   `super().__init__(...)` calls. Give the constructor's parameters defaults: a script class with an `__init__` of its own
   is made with none, then initialised. An `init` that makes script objects
-  needs `allocates=True` in the `.snkstub` ("The stub" below), under the name `ns::Class::init`.
+  needs `allocates=True` in the `.snkstub` ("The stub" below), under the name `ns::Class::init`. One that never reports an
+  error may be claimed `noraise=True`, which makes `Vec(x, y)` cheaper in a hot loop.
 - **`snakehead_operators = true` makes methods with these names operators**, and only that: a script writes
   `a + b`, and `a.add(b)` does not exist.
 
@@ -318,6 +319,9 @@ implemented and tested.
   says where the C++ comes from with `__cpp_header__` or `__cpp_module__`. Plain values are
   Python's `int`, `float`, `bool`, `str`; values whose width the C++ fixes are `snakehead.i32`,
   `snakehead.u8`, `snakehead.f32`... (SPEC.md 3.3).
+- **The size of `int`.** A file that includes the runtime's C++ headers and is compiled apart from the program
+  takes the program's `SNAKEHEAD_INT_BITS` (0 for an int of any size, 64 or 32) and
+  `SNAKEHEAD_NO_MODULES`: with both, one of another size does not link; without the second, nothing notices.
 - **Which build form a host allows.** A `__cpp_module__` host needs the module form
   (`--modules`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
   forms; one that includes the runtime's C++ headers (`snakehead/snakehead.hpp`, for classes
@@ -465,7 +469,10 @@ implemented and tested.
   - An operator is a call of the method (`host_call`), so it costs, raises and is rooted as one. What gives an object
     is written `@allocates` without being asked.
   - `a + b` is the left operand's method where it takes b's type, otherwise the right one's reflected method with a
-    still evaluated first, otherwise an error: as mypy chooses.
+    still evaluated first, otherwise an error that says what each takes: the rule of the program's own classes
+    (`Check.reflected_binop`), and as mypy chooses. So a class of the script's with an `__rmul__(self, v: Vec)` is
+    `v * m` for a host's `Vec` that knows nothing of it. A host's operator is taken to answer `NotImplemented` for a type
+    its C++ does not take, and its CPython twin must: `return Vec(...) if isinstance(other, Vec) else NotImplemented`.
   - `a += b` is `a = a + b`, on a name, a field, an item and a property with a setter (the getter, then b, then the
     setter, whose C++ field has the write barrier). An `iadd` in the class stops stubgen: `a += b` does not change
     an object other names hold.
@@ -572,7 +579,11 @@ implemented and tested.
   on a name, on `self`, through a field and through a call's result, with the order printed),
   `tests/rejects/host/host_setter_*.py`, and in whole games by
   tests/test_hooks_props.py. `function(optional=True)` writes the
-  result, a pointer to a class of the API, as `T | None`: the host returns null for None. A
+  result, a pointer to a class of the API, as `T | None`: the host returns null for None. A property that may be
+  None may have a setter too, which takes None: with `optional=True` and `setter=` the setter gets a null pointer
+  for it, and `std::optional<X> x()` with `set_x(std::optional<X>)` is `X | None` both ways without `optional=`
+  (`tests/hosts/attrs/nullable.py`). So a setter of an `optional=True` property must take a null pointer. `obj.x op= v`
+  of such a property is an error: read it into a local and test it. A
   property read is not narrowed (each read calls the method again, so `if n.parent is not None:
   n.parent.x` is rejected): read it into a local first. A script subclass's field may not hide
   a host property or method (`self.parent = ...` in `__init__`; CPython would set the host's
@@ -610,7 +621,12 @@ implemented and tested.
   as `Exception` and the host's own classes under `BaseException` (its stubs'). A host class's
   constructor and its `init()` are such methods too: what they report is raised where the object is
   made (`Lexpr.host_make`; `Tag` in tests/hosts/attrs), unless the stub claims `@noraise` on
-  `__init__`. A class whose stub has no `__init__` is made with its default constructor, which must
+  `__init__`: `functions={"ns::Vec::Vec": function(noraise=True)}` (or of `ns::Vec::init`), or
+  `[[clang::annotate("snakehead::noraise")]]` before either. The claim is of both, and saves a test and a root where
+  an object is made; a claimed one that reports an error is the fatal error (`tests/expect/noraise_init`). What else the
+  `.snkstub` says of a constructor is said of `ns::Vec::init`. An `int` argument past 64 bits is an `OverflowError` of the
+  call, claimed or not (`Effects.claimed_raises_overflow`): a `@noraise` function of the script's that passes one the
+  compiler cannot see to fit is an error. A class whose stub has no `__init__` is made with its default constructor, which must
   report nothing.
 - **Host code never faults by `longjmp`** (SPEC.md 5.2 B4, B6, B7). **A host function raises any
   exception class** through the C API in `snakehead/host.h` (which needs no module import):
@@ -979,7 +995,7 @@ print(lib.tiny_add(1, 2))
 - **Other differences from CPython**: an int argument's OverflowError is a fault, which
   compiled code cannot catch (CPython can). An unsigned 64-bit result above 2**63 - 1 is that
   int, made after the call (`snakehead::ffi::int_result`), as CPython gives it; with
-  `--no-bigint` it is an OverflowError at the call.
+  an int of a fixed size (`--int`) one that does not fit is an OverflowError at the call.
 - **cdata** (`compiler/lib/semantic/cdata_check.ml`, `runtime/include/snakehead/ffi.hpp`): a
   pointer or an array of C's, or a number `ffi.cast` made.
   - *What a program writes*, with cffi's meaning, messages and `repr()`: `ffi.new("T *", init)`,

@@ -129,7 +129,7 @@ SNK_SMALL void Point::post_init_()
     static constexpr snakehead::Function fn_{"__post_init__", "super_init_skipped_class_default.py",
                                              50};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L51: if self.x > 5:
     //          self.w = 9
     SNK_REQUIRE(snakehead::field_set_ok(this, &Point::fields_set_, 0, "x"), 51);

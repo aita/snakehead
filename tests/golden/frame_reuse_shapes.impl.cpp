@@ -22,7 +22,7 @@ SNK_SMALL void Acc::init_(snakehead::Int n, snakehead::list<snakehead::Int> big)
 {
     static constexpr snakehead::Function fn_{"__init__", "frame_reuse_shapes.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->big = snakehead::stored<snakehead::list<snakehead::Int>>(this, big);
 }
@@ -106,7 +106,7 @@ SNK_SMALL Guard* Guard::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "frame_reuse_shapes.py", 66};
     SNK_FRAME(Guard*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -115,7 +115,7 @@ SNK_SMALL bool Guard::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "frame_reuse_shapes.py", 69};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -246,7 +246,7 @@ SNK_SMALL snakehead::Int peek(Acc* a)
 {
     static constexpr snakehead::Function fn_{"peek", "frame_reuse_shapes.py", 31};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(a->n * 2, snakehead::len(a->big));
 }
 
@@ -745,7 +745,7 @@ snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "frame_reuse_shapes.py", 174};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a->value->n;
 }
 

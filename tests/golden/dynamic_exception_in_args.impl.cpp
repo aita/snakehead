@@ -20,7 +20,7 @@ SNK_SMALL snakehead::str L::str_()
     static constexpr snakehead::Function fn_{"__str__", "dynamic_exception_in_args.py", 3};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "loud";
 }
 
@@ -30,7 +30,7 @@ SNK_SMALL snakehead::str L::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_exception_in_args.py", 6};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "L!";
 }
 

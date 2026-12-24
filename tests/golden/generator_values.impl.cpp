@@ -1800,7 +1800,7 @@ void Tree::init_(snakehead::Int value, snakehead::list<Tree*> kids)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_values.py", 103};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Int>(this, value);
     this->kids = snakehead::stored<snakehead::list<Tree*>>(this, kids);
 }

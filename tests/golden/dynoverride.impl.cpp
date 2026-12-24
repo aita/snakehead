@@ -438,7 +438,7 @@ SNK_SMALL void V::init_(snakehead::Any n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynoverride.py", 71};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Any>(this, n);
 }
 
@@ -461,7 +461,7 @@ SNK_SMALL snakehead::Any V::snk_h_own_3_off_V(snakehead::Any k, snakehead::Any e
 {
     static constexpr snakehead::Function fn_{"off", "dynoverride.py", 74};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 

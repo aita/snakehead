@@ -40,7 +40,7 @@ SNK_SMALL void Ring::push(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"push", "relations_claims.py", 81};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L82: if 0 <= self.at < len(self.items):
     //          self.items[self.at] = x
     //          self.at = (self.at + 1) % len(self.items)
@@ -93,7 +93,7 @@ SNK_SMALL snakehead::Int between(snakehead::list<snakehead::Int> xs, snakehead::
 {
     static constexpr snakehead::Function fn_{"between", "relations_claims.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (0 <= lo && lo < hi && hi <= snakehead::len(xs)) {
         return xs.unchecked(lo.value());
     }
@@ -264,7 +264,7 @@ SNK_SMALL snakehead::Int spread(snakehead::Int total, snakehead::Int parts)
 {
     static constexpr snakehead::Function fn_{"spread", "relations_claims.py", 69};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (parts <= 0) {
         return 0;
     }

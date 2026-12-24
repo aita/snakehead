@@ -29,7 +29,7 @@ SNK_SMALL void Node::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "union_features.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     next = nullptr;
     value = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
@@ -80,7 +80,7 @@ SNK_SMALL void Node::unlink()
 {
     static constexpr snakehead::Function fn_{"unlink", "union_features.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     next = nullptr;
 }
 
@@ -117,7 +117,7 @@ SNK_SMALL void Holder::init_(std::variant<Spot, snakehead::Int> p)
 {
     static constexpr snakehead::Function fn_{"__init__", "union_features.py", 99};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->p = snakehead::stored<std::variant<Spot, snakehead::Int>>(this, p);
 }
 

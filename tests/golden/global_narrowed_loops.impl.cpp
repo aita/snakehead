@@ -22,7 +22,7 @@ SNK_SMALL void N::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "global_narrowed_loops.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -105,7 +105,7 @@ SNK_SMALL void clear()
 {
     static constexpr snakehead::Function fn_{"clear", "global_narrowed_loops.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_narrowed_loops::cur = snakehead::stored_global<N*>(nullptr);
 }
 

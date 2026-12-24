@@ -250,6 +250,7 @@ let type_bounds (t : ty) : int option * int option =
     | U8 -> (Some 0, Some (p 8 - 1)) | U16 -> (Some 0, Some (p 16 - 1)) | U32 -> (Some 0, Some (p 32 - 1))
     | U64 -> (Some 0, None)
     | I64 | F32 | F64 -> (None, None))
+  | TInt when Syntax.Int_mode.narrow () -> (Some (-p 31), Some (p 31 - 1))
   | _ -> (None, None)
 
 (* The bounds inside which an operation of this type gives its mathematical value: none for an
@@ -260,6 +261,7 @@ let exact_bounds (t : ty) : (int * int) option =
   | TFixed I64 -> Some (-far, far)
   | TFixed U64 -> Some (0, far)
   | TFixed _ -> (match type_bounds t with Some a, Some b -> Some (a, b) | _ -> None)
+  | TInt when Syntax.Int_mode.narrow () -> (match type_bounds t with Some a, Some b -> Some (a, b) | _ -> None)
   | TInt when not !Syntax.Int_mode.bigint -> Some (-far, far)
   | _ -> None
 
@@ -1259,8 +1261,11 @@ and call fn (x : expr) c (xs : expr list) order any : value =
   | Builtin { bk = Len; _ } when Array.length arr = 1 && (has_len arr.(0).ty || match arr.(0).ty with TTuple _ -> true | _ -> false) -> (
     match (arr.(0).ty, obj_at 0) with
     | TTuple ts, _ -> Num (const (List.length ts))
-    | _, Some o -> Num (len_of fn o)
-    | _ -> Num (len_atom fn text))
+    | _, o ->
+      let n = match o with Some o -> len_of fn o | None -> len_atom fn text in
+      (* one that an int of 32 bits does not hold is an OverflowError, and nothing runs after it *)
+      if Syntax.Int_mode.narrow () then know fn (fun () -> L.sub (L.const (Int64.to_int (Syntax.Int_mode.max_value ()))) n);
+      Num n)
   | Builtin b -> (
     let name = match b.info.bcall with CFunc n | CMethod n -> n | CForm -> "" in
     let eff = Touches.builtin b xs in

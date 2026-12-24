@@ -108,7 +108,7 @@ SNK_SMALL snakehead::Int Plain::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "union_fields.py", 39};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return line * 2;
 }
 
@@ -130,7 +130,7 @@ SNK_SMALL snakehead::Int f(std::variant<A*, B*, C> r)
 {
     static constexpr snakehead::Function fn_{"f", "union_fields.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return (r.index() == 0 ? (*std::get_if<0>(&r))->line : r.index() == 1 ? (*std::get_if<1>(&r))->line : (*std::get_if<2>(&r)).line) + 1;
 }
 

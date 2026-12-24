@@ -22,7 +22,7 @@ SNK_SMALL snakehead::Int big(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"big", "fixed_of_big.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                               3, 3,
                                                                               {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) + n;
@@ -33,7 +33,7 @@ SNK_SMALL snakehead::Int low(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"low", "fixed_of_big.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                               3, -3,
                                                                               {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) - n;

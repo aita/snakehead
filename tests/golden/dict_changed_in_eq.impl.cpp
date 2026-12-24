@@ -35,7 +35,7 @@ void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_changed_in_eq.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -76,7 +76,7 @@ snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dict_changed_in_eq.py", 21};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 

@@ -3,7 +3,7 @@ get_ident: noraise; may allocate: line 34 makes an int that has no range (`def g
 _lock_acquire: noraise; noalloc
 _lock_release: may raise RuntimeError; noalloc
 _lock_locked: noraise; noalloc
-_thread_start: may raise IndexError, OverflowError, ValueError, RuntimeError; may allocate: line 62 allocates a thread
+_thread_start: may raise IndexError, ValueError, OverflowError, RuntimeError; may allocate: line 62 allocates a thread
 _thread_join: noraise; noalloc
 _thread_done: noraise; noalloc
 _isnan: noraise; noalloc
@@ -17,14 +17,14 @@ Lock.__enter__: noraise; noalloc
 Lock.__exit__: may raise RuntimeError; noalloc
 _newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
 Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
-Thread.start: may raise IndexError, OverflowError, ValueError, RuntimeError; may allocate: line 443 makes a function value, which allocates
-Thread.run: may raise IndexError, OverflowError, ValueError; may allocate: line 454 calls a function value, which may do anything
+Thread.start: may raise IndexError, ValueError, OverflowError, RuntimeError; may allocate: line 443 makes a function value, which allocates
+Thread.run: may raise IndexError, ValueError, OverflowError; may allocate: line 454 calls a function value, which may do anything
 Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Thread.ident: noraise; noalloc
 Thread.is_alive: noraise; noalloc
 _call2: noraise; may allocate: line 501 makes a function value, which allocates
 $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
-run (line 501): may raise IndexError, OverflowError, ValueError; may allocate: line 502 calls a function value, which may do anything
+run (line 501): may raise IndexError, ValueError, OverflowError; may allocate: line 502 calls a function value, which may do anything
 [../../stdlib/math.py]
 sqrt: may raise ValueError, OverflowError; noalloc
 exp: may raise ValueError, OverflowError; noalloc
@@ -49,47 +49,49 @@ isfinite: noraise; noalloc
 _bit_length: noraise; noalloc
 $init: may raise ValueError; noalloc
 [../../stdlib/random.py]
-_seed: noraise; may allocate: line 72 makes big ints of a seed past the small ints
+_seed: noraise; may allocate: line 76 makes big ints of a seed past the small ints
 random: noraise; noalloc
-_word: noraise; may allocate: line 82 makes an int that has no range (`def _word() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_entropy: noraise; may allocate: line 86 makes an int that has no range (`def _entropy() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-Random.__init__: may raise IndexError; may allocate: line 95 allocates a list
-Random._start: may raise IndexError; may allocate: line 101 calls Random.seed, which makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 105)
-Random.seed: may raise IndexError; may allocate: line 105 makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-Random._init_by_array: may raise IndexError; may allocate: line 116 allocates a list
-Random._next: may raise IndexError; may allocate: line 149 makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates
-Random.random: may raise IndexError, OverflowError; may allocate: line 161 calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.getrandbits: may raise ValueError, IndexError; may allocate: line 172 calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.randbytes: may raise ValueError, IndexError; may allocate: line 188 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-Random._randbelow: may raise ValueError, IndexError; may allocate: line 198 calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.randrange: may raise TypeError, ValueError, IndexError; may allocate: line 211 calls Random._randbelow, which calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.randint: may raise ValueError, IndexError; may allocate: line 232 makes an int that has no range (`b` is a parameter of plain int), which may be a big int, which allocates
-Random._index_below: may raise IndexError, ValueError; may allocate: line 239 calls Random._randbelow, which calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random._sample_indices: may raise ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate: line 244 allocates a list
-Random._weighted: may raise OverflowError, IndexError, ValueError, TypeError; may allocate: line 269 allocates a list
-Random.choice: may raise IndexError, ValueError; may allocate: line 303 calls Random._index_below, which calls Random._randbelow, which calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.shuffle: may raise ValueError, IndexError; may allocate: line 309 calls Random._randbelow, which calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.sample: may raise ValueError, RuntimeError, ZeroDivisionError, OverflowError, IndexError; may allocate: line 314 allocates a list
-Random.choices: may raise ValueError, RuntimeError, OverflowError, IndexError, TypeError; may allocate: line 320 allocates a list
-Random.uniform: may raise IndexError, OverflowError; may allocate: line 328 calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.triangular: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate: line 332 calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.normalvariate: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate: line 349 calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.gauss: may raise IndexError, OverflowError, ValueError, ZeroDivisionError; may allocate: line 362 calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.lognormvariate: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate: line 370 calls Random.normalvariate, which calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.expovariate: may raise ZeroDivisionError, IndexError, OverflowError, ValueError; may allocate: line 374 calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.vonmisesvariate: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate: line 380 calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.gammavariate: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 405 calls log, which calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
-Random.betavariate: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 439 calls Random.gammavariate, which calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.paretovariate: may raise IndexError, OverflowError, ZeroDivisionError; may allocate: line 446 calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.weibullvariate: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate: line 451 calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
-Random.binomialvariate: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 474 calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
+_word: noraise; may allocate: line 86 makes an int that has no range (`def _word() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_entropy: noraise; may allocate: line 90 makes an int that has no range (`def _entropy() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Random.__init__: may raise IndexError; may allocate: line 99 allocates a list
+Random._start: may raise IndexError; may allocate: line 105 calls Random.seed, which makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 109)
+Random.seed: may raise IndexError; may allocate: line 109 makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Random._init_by_array: may raise IndexError; may allocate: line 120 allocates a list
+Random._next: may raise IndexError; noalloc
+Random.random: may raise IndexError; may allocate: line 165 calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.getrandbits: may raise OverflowError, ValueError, IndexError; may allocate: line 179 calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.randbytes: may raise ValueError, OverflowError, IndexError; may allocate: line 196 calls Random._bytes_of_words, which allocates a list (line 206)
+Random._bytes_of_words: may raise IndexError, ValueError; may allocate: line 206 allocates a list
+Random._step_below: may raise IndexError; may allocate: line 222 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
+Random._randbelow: may raise OverflowError, ValueError, IndexError; may allocate: line 244 calls Random.getrandbits, which makes an int that has no range (`shift` has no range), which may be a big int, which allocates (line 186)
+Random.randrange: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate: line 257 calls Random._randbelow, which calls Random.getrandbits, which makes an int that has no range (`shift` has no range), which may be a big int, which allocates (line 186)
+Random.randint: may raise ValueError, IndexError, OverflowError; may allocate: line 284 makes an int that has no range (`b` is a parameter of plain int), which may be a big int, which allocates
+Random._index_below: may raise IndexError, OverflowError, ValueError; may allocate: line 294 calls Random._randbelow, which calls Random.getrandbits, which makes an int that has no range (`shift` has no range), which may be a big int, which allocates (line 186)
+Random._sample_indices: may raise ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate: line 299 allocates a list
+Random._weighted: may raise OverflowError, IndexError, ValueError, TypeError; may allocate: line 324 allocates a list
+Random.choice: may raise IndexError, OverflowError, ValueError; may allocate: line 358 calls Random._index_below, which calls Random._randbelow, which calls Random.getrandbits, which makes an int that has no range (`shift` has no range), which may be a big int, which allocates (line 186)
+Random.shuffle: may raise OverflowError, ValueError, IndexError; may allocate: line 364 calls Random._randbelow, which calls Random.getrandbits, which makes an int that has no range (`shift` has no range), which may be a big int, which allocates (line 186)
+Random.sample: may raise ValueError, RuntimeError, ZeroDivisionError, OverflowError, IndexError; may allocate: line 369 allocates a list
+Random.choices: may raise ValueError, RuntimeError, OverflowError, IndexError, TypeError; may allocate: line 375 allocates a list
+Random.uniform: may raise IndexError; may allocate: line 383 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.triangular: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate: line 387 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.normalvariate: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate: line 404 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.gauss: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 417 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.lognormvariate: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate: line 425 calls Random.normalvariate, which calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.expovariate: may raise ZeroDivisionError, IndexError, ValueError, OverflowError; may allocate: line 429 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.vonmisesvariate: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate: line 435 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.gammavariate: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 460 calls log, which calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+Random.betavariate: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 494 calls Random.gammavariate, which calls log, which calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+Random.paretovariate: may raise IndexError, OverflowError, ZeroDivisionError; may allocate: line 501 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.weibullvariate: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate: line 506 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
+Random.binomialvariate: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 529 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
 _Shared._start: noraise; noalloc
-_Shared.seed: noraise; may allocate: line 542 makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_Shared._next: noraise; may allocate: line 546 makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Shared.seed: noraise; may allocate: line 597 makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Shared._next: noraise; may allocate: line 601 makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _Shared.random: noraise; noalloc
-$init: may raise ValueError, IndexError; may allocate: line 551 allocates a _Shared object (its field _gauss_next is a float | None)
+$init: may raise ValueError, IndexError; may allocate: line 606 allocates a _Shared object (its field _gauss_next is a float | None)
 [threads_random.py]
-draw: may raise IndexError, OverflowError, ValueError; may allocate: line 11 calls Random.random, which calls Random._next, which makes an int that has no range (`mt[(k + 397) % 624]` is an element of plain int), which may be a big int, which allocates (line 149)
+draw: may raise IndexError, ValueError, OverflowError; may allocate: line 11 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 601)
 main: may raise RuntimeError, ValueError, OverflowError, IndexError; may allocate: line 17 allocates a Random object (its field _gauss_next is a float | None)
 $init: may raise ValueError, RuntimeError, OverflowError, IndexError; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 $start: may raise ValueError, RuntimeError, OverflowError, IndexError; may allocate: line 1 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

@@ -82,7 +82,7 @@ template <class T> T ident(T x)
 {
     static constexpr snakehead::Function fn_{"ident", "callable_module_function.py", 15};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

@@ -53,7 +53,7 @@ SNK_SMALL void Box::init_(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"__init__", "comprehensions.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
 }
 

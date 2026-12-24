@@ -72,7 +72,7 @@ SNK_SMALL snakehead::Int Gate::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "threads_loops.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, inside,
                      snakehead::stored<snakehead::Int>(this, snakehead::load(inside) + 1));
     return snakehead::load(n);

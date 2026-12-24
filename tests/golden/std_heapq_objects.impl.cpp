@@ -31,7 +31,7 @@ SNK_SMALL void Job::init_(snakehead::Int at, snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_heapq_objects.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->at = snakehead::stored<snakehead::Int>(this, at);
     this->name = snakehead::stored<snakehead::str>(this, name);
 }

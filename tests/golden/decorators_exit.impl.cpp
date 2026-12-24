@@ -31,7 +31,7 @@ SNK_SMALL One* One::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "decorators_exit.py", 39};
     SNK_FRAME(One*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -59,7 +59,7 @@ SNK_SMALL snakehead::Int Logged::snk_u_Zudecorated_decorators_exit_6_Logged_ZuZu
 {
     static constexpr snakehead::Function fn_{"__enter__", "decorators_exit.py", 47};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 5;
 }
 
@@ -124,7 +124,7 @@ SNK_SMALL snakehead::Int Typed::snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuen
 {
     static constexpr snakehead::Function fn_{"__enter__", "decorators_exit.py", 57};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 6;
 }
 
@@ -196,7 +196,7 @@ snakehead::Int Plain::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "decorators_exit.py", 26};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 5;
 }
 
@@ -265,7 +265,7 @@ SNK_SMALL bool none(snakehead::Any a)
 {
     static constexpr snakehead::Function fn_{"none", "decorators_exit.py", 18};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a.is_none();
 }
 

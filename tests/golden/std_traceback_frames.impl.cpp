@@ -25,7 +25,7 @@ SNK_SMALL void Box::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_traceback_frames.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -178,7 +178,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_traceback_frames.py", 85};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L85: 10 // x
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), x, floordiv_1), 85);

@@ -23,7 +23,7 @@ SNK_SMALL void Item::init_(snakehead::str name, snakehead::Int rank)
 {
     static constexpr snakehead::Function fn_{"__init__", "key_collects.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->rank = snakehead::stored<snakehead::Int>(this, rank);
 }

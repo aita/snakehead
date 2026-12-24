@@ -182,7 +182,7 @@ SNK_SMALL void Shape::init_(snakehead::str tag, std::pair<snakehead::Int, snakeh
 {
     static constexpr snakehead::Function fn_{"__init__", "match_or_nested.py", 97};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->tag = snakehead::stored<snakehead::str>(this, tag);
     this->at = snakehead::stored<std::pair<snakehead::Int, snakehead::Int>>(this, at);
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
@@ -667,7 +667,7 @@ snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 {
     static constexpr snakehead::Function fn_{"captured_last", "match_or_nested.py", 84};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int n = 100;
     bool snk_h_matched_86_4 = false;
     bool snk_h_matched_alt_87_13 = false;

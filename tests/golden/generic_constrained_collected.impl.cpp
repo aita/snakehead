@@ -23,7 +23,7 @@ SNK_SMALL void Node::init_(snakehead::str text, Node* next)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_collected.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->text = snakehead::stored<snakehead::str>(this, text);
     this->next = next;
 }

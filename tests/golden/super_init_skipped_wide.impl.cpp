@@ -34,7 +34,7 @@ void Wide::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_wide.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Wide::f000, &Wide::fields_set_, 0, &Wide::fields_order_,
                          0) = snakehead::stored<snakehead::Int>(this, k + 0);
     snakehead::set_field(this, &Wide::f001, &Wide::fields_set_, 1, &Wide::fields_order_,
@@ -483,7 +483,7 @@ void Base::hook()
 {
     static constexpr snakehead::Function fn_{"hook", "super_init_skipped_wide.py", 162};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const

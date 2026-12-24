@@ -1828,6 +1828,8 @@ and call fc loc ty callee args order d =
   let args = Semantic.Host_spans.as_lists callee args in
   match callee with
   | Func ({ extern = Some x; _ } as f) ->
+    (* (a C function of snakehead.ffi: its wrapper is not in the glue; docs/design/ffi.md) *)
+    if Semantic.Ffi.is_wrapper_cpp x.cpp then unsupported loc "the C function %s of snakehead.ffi in the VM" f.name;
     (* a host function: the glue's native (Host_glue), its arguments' words in a window *)
     host_check loc f;
     if List.length args <> List.length f.fsig.params then unsupported loc "this call of a host function in the VM";

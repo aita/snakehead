@@ -164,7 +164,7 @@ let static_true (x : expr) = match x.e with HasField (y, f, false) -> has_field_
    temporary that holds it. Each lowering returns the kind of what it emitted. *)
 type ik =
   | KLit  (** a literal of C++ int (or literal arithmetic that fits it) *)
-  | KRaw  (** std::int64_t: a range() counter, a constant, a host function's result *)
+  | KRaw  (** a machine integer (Cnames.raw_int: std::int64_t, or std::int32_t for an int of 32 bits): a range() counter, a constant, a host function's result *)
   | KInt  (** snakehead::Int *)
   | KLow  (** std::uint64_t: the low 64 bits of an int, which wrapping arithmetic keeps (llow); only an
               operand of such arithmetic, never a value lexpr_k gives *)
@@ -306,13 +306,13 @@ let fixed_arith k (op : Syntax.Ast.binop) a b =
     | _ -> internal "a %s operator on a fixed-width integer (Check.fixed_binop gives none)" (binop_text op) in
   C.Call (C.Id (Printf.sprintf "snakehead::fixed_%s<%s>" f (fixed_cty k)), [ a; b ])
 
-(* A u64 read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself:
+(* A u64 (or another of Hir.past_int) read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself:
    above 2**63 - 1 it does not fit an int. *)
-let is_u64_read (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> true | _ -> false
-let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed U64; _ } as y) -> y | _ -> x
+let is_u64_read = Semantic.Cpp_shape.u64_read
+let u64_unread = Semantic.Cpp_shape.u64_unread
 
 (* The C++ type of a temporary holding an expression of this kind. *)
-let temp_ty (e : expr) k = match k with KLow -> need "cstdint"; "std::uint64_t" | KRaw | KLit when e.ty = TInt -> need "cstdint"; "std::int64_t" | _ -> cty e.ty
+let temp_ty (e : expr) k = match k with KLow -> need "cstdint"; "std::uint64_t" | KRaw | KLit when e.ty = TInt -> raw_int () | _ -> cty e.ty
 
 (* A str literal where a C++ string literal would mean something else: as the
    object of a method or an index, or with another literal across an operator. *)
@@ -356,7 +356,7 @@ let rec residual_done fx (c : C.expr) =
 (* d[m] of a dict with a u64 read as an int (Check.u64_as_int): the u64, which
    snakehead::getitem_u64 looks up by its value (a KeyError above 2**63 - 1, as CPython) *)
 let u64_key (l : expr) (i : expr) =
-  match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed U64; _ } as m) when i.ty = TInt -> Some m | _ -> None
+  match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed k; _ } as m) when i.ty = TInt && past_int k -> Some m | _ -> None
 
 (* xs[i] proven in range (Semantic.Relations) *)
 let unchecked_index (l : expr) (_ : expr) = An.unchecked l
@@ -543,6 +543,8 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
   let call = if !Lctx.host_trace then C.Call (C.Id (traced_via via), C.Id (c_string x.cpp) :: C.Id x.cpp :: cargs)
     else C.Call (C.Id via, C.Id x.cpp :: cargs) in
   if ffi_int_result f x then C.Call (C.Id "snakehead::ffi::int_result", [ call ])
+  (* 64 bits into an int of 32: OverflowError where it does not hold the value *)
+  else if f.fsig.ret = TInt && Syntax.Int_mode.narrow () then C.Call (C.Id "snakehead::Int::fit", [ call ])
   else if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
   else if host_optional_value f.fsig.ret && not x.reenters then
     C.Call (C.Id ("snakehead::host_unoptional<" ^ cty f.fsig.ret ^ ">"), [ call ])
@@ -557,6 +559,10 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
    the host reported. (Not a pointer to the member: clang 18 crashes on one of a class of
    another module.) A method the stub claims @noraise (B5) is wrapped in snakehead::host_noraise:
    the caller does not test for the host's own exception, so one is the fatal error. *)
+(* a host method's int, 64 bits, into an int of 32: OverflowError where it does not hold the value *)
+let fit_result (m : meth) call =
+  if m.msig.ret = TInt && Syntax.Int_mode.narrow () then C.Call (C.Id "snakehead::Int::fit", [ call ]) else call
+
 let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   (* super().m(...) of a host method: the host's own, named with its class (no override takes
      it), a host call as a non-virtual method's is *)
@@ -588,8 +594,8 @@ let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr 
       let name = match (super, m.mcls.chost) with true, Some q -> q ^ "::" ^ m.mname | _ -> m.mname in
       claimed m (C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name)) in
   if m.mvirtual && not super then
-    if !Lctx.host_trace then C.Call (C.Id "snakehead::host_trace::host_method_virtual", C.Id (c_string x.cpp) :: target :: recv :: List.map fst kargs)
-    else C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
+    if !Lctx.host_trace then fit_result m (C.Call (C.Id "snakehead::host_trace::host_method_virtual", C.Id (c_string x.cpp) :: target :: recv :: List.map fst kargs))
+    else fit_result m (C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs))
   else begin
     let cargs = match kargs with
       | [ (i, KInt) ] when is_item -> [ C.Call (C.Id "snakehead::host_index", [ i ]) ]
@@ -600,7 +606,7 @@ let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr 
     if m.msig.ret = TStr then C.Call (C.Id "snakehead::str", [ call ])
     else if host_optional_value m.msig.ret then
       C.Call (C.Id ("snakehead::host_unoptional<" ^ cty m.msig.ret ^ ">"), [ call ])
-    else call
+    else fit_result m call
   end
 
 (* An object of the C++ class [name] made with a host class's constructor ([c]: the host class or a
@@ -972,8 +978,8 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
    | _ -> ());
   (* a host function returns a plain std::int64_t; the compiled ones a snakehead::Int *)
   let k = match callee with
-    | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x then KInt else KRaw
-    | Method m when is_host_special m && m.mname = "__len__" -> KRaw   (* a std::int64_t len() *)
+    | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x || Syntax.Int_mode.narrow () then KInt else KRaw
+    | Method m when is_host_special m && m.mname = "__len__" && not (Syntax.Int_mode.narrow ()) -> KRaw   (* a std::int64_t len() *)
     | _ -> int_k e in
   let raises = An.callee_raises callee <> [] && (match e.e with Call (_, xs, _) -> not (Semantic.Effects.call_cannot_raise callee xs) | _ -> true) in
   if (not top) && raises && e.ty <> TNone then begin
@@ -1049,7 +1055,7 @@ and lexpr_checked fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
 
 and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * C.expr * ik =
   match e.e with
-  | Widen ({ ty = TFixed U64; _ } as x) when text ->
+  | Widen ({ ty = TFixed k; _ } as x) when text && past_int k ->
     (* printed: to_text(std::uint64_t), the whole range; its own statement, as a u64 read as an
        int has (Cpp_shape.needs_pre) *)
     let pre, c = lexpr fx sx x in
@@ -1057,7 +1063,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     if !Syntax.Int_mode.bigint then (pre, c, KNone)   (* not tested: the u64 itself *)
     else
     let t = fresh_temp fx "value" in
-    (pre @ [ C.s (C.Decl ("std::uint64_t", t, C.Eq c)) ], C.Id t, KNone)
+    (pre @ [ C.s (C.Decl (cty x.ty, t, C.Eq c)) ], C.Id t, KNone)
   | Arith _ when (not raw) && Semantic.Effects.arith_tested e -> tested_arith fx sx e (lexpr_shape fx sx ~text ~raw:true e)
   | _ when (not raw) && Semantic.Effects.op_tested e -> tested_read fx sx e
   | Arith _ when (not raw) && Semantic.Cpp_shape.chain_cut e && not (Semantic.Types.int_folded e) ->
@@ -1084,7 +1090,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Int n when e.ty = TFixed U64 ->
     (* u64(0xFFFF_FFFF_FFFF_FFFF): a literal above 2**63 - 1, held in its bits *)
     need "cstdint"; ([], C.Id (Printf.sprintf "std::uint64_t{%LuULL}" n), KNone)
-  | Int n -> ([], C.Id (int_literal n), if small_int n then KLit else KRaw)
+  | Int n when fixed_int_ty e.ty -> ([], C.Call (C.Id ("static_cast<" ^ cty e.ty ^ ">"), [ C.Id (int_literal n) ]), KNone)
+  | Int n -> ([], C.Id (int_literal n), if small_int n || Syntax.Int_mode.narrow () then KLit else KRaw)
   | EnumMember (en, i) ->
     ([], C.Id (enum_cpp en ^ "::" ^ Semantic.Names.cpp (fst (List.nth en.members i))), KNone)
   | Float (f, t) -> ([], C.Id (float_literal f t), KNone)
@@ -1261,12 +1268,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Widen x -> (
     let pre, c = lexpr fx sx x in
     match x.ty with
+    | TFixed k when past_int k && not !Syntax.Int_mode.bigint -> internal "line %d: a value an int may not hold is tested (tested_read)" e.loc.line
     | TFixed (I64) -> (pre, c, KRaw)
     | TFixed F64 -> (pre, c, KNone)
     | TFixed F32 -> (pre, C.Call (C.Id "static_cast<double>", [ c ]), KNone)
     | TFixed U64 when !Syntax.Int_mode.bigint -> (pre, C.Call (C.Id "snakehead::Int::from_u64", [ c ]), KInt)   (* above 2**63 - 1 too *)
-    | TFixed U64 -> internal "line %d: a u64 read as an int is tested (tested_read)" e.loc.line
-    | _ -> need "cstdint"; (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw))
+    | _ -> (pre, C.Call (C.Id ("static_cast<" ^ raw_int () ^ ">"), [ c ]), KRaw))
   | Call (Builtin { bk = Len; _ }, [ l ], _) when asked fx l <> None ->
     let pre, c = lexpr fx sx l in
     (pre, C.Call (C.Dot (c, "size_asked"), [ C.Id (Option.get (asked fx l)) ]), KInt)
@@ -1310,8 +1317,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       match Semantic.Check.const_value e with
       | Some v when ((not (mentions_const e)) && not (fits_int e)) || op = FloorDiv || op = Mod || op = LShift || op = RShift || op = Pow
                     || not (Semantic.Types.const_exact e) ->
-        (* folded at compile time: the value itself (wrapped where it passes 64 bits, which
-           C++'s std::int64_t arithmetic must not compute) *)
+        (* folded at compile time: the value itself (wrapped where it passes the int's bits, which
+           C++'s machine arithmetic must not compute) *)
         ([], C.Id (int_literal v), if small_int v then KLit else KRaw)
       | Some _ when not (mentions_const e) -> (pre, C.Bin (binop_text op, to64 ca ka, to64 cb kb), KLit)   (* 3 * 4: fits C++'s int *)
       | Some _ -> (pre, C.Bin (binop_text op, to64 ca ka, to64 cb kb), KRaw)   (* on constants: std::int64_t, proven *)
@@ -1704,7 +1711,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | ToFloat x -> (
     match x.e with
     | Int n -> ([], C.Id (Int64.to_string n ^ ".0"), KNone)
-    | Widen ({ ty = TFixed U64; _ } as y) ->
+    | Widen ({ ty = TFixed k; _ } as y) when past_int k ->
       (* the u64 itself, rounded once: above 2**63 - 1 too *)
       let pre, c = lexpr fx sx y in
       (pre, C.Call (C.Id "static_cast<double>", [ c ]), KNone)
@@ -1849,11 +1856,11 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
       (pre @ [ C.s (C.Decl (temp_ty x k, t, C.Eq c)) ], C.Id t) in
   let test pre ok = pre @ [ require_stmt fx sx ok ] in
   match e.e with
-  | Widen ({ ty = TFixed U64; _ } as x) ->
-    (* above 2**63 - 1: OverflowError *)
+  | Widen ({ ty = TFixed k; _ } as x) when past_int k ->
+    (* past the int's bits: OverflowError *)
     let pre, c = operand x in
-    need "cstdint";
-    (test pre (C.Call (C.Id "snakehead::fits_int", [ c ])), C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
+    let whole = if k = U32 then C.Call (C.Id "static_cast<std::uint64_t>", [ c ]) else c in
+    (test pre (C.Call (C.Id "snakehead::fits_int", [ whole ])), C.Call (C.Id ("static_cast<" ^ raw_int () ^ ">"), [ c ]), KRaw)
   | UnionGet (x, k) when may_change x ->
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
     let pre, c = operand x in

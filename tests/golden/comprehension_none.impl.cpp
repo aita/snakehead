@@ -45,7 +45,7 @@ SNK_SMALL snakehead::Int Box::size()
 {
     static constexpr snakehead::Function fn_{"size", "comprehension_none.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -135,7 +135,7 @@ SNK_SMALL snakehead::Int twice(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"twice", "comprehension_none.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 2 * x;
 }
 

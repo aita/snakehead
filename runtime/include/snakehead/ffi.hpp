@@ -161,7 +161,7 @@ using result_t = decltype(result(std::declval<T>()));
 #if SNAKEHEAD_BIGINT
 // A wrapper's int result as an int, after the host call (which may not allocate): an unsigned
 // 64-bit one above 2**63 - 1 is that integer (docs/design/integers.md section 6).
-SNAKEHEAD_INLINE Int int_result(std::int64_t r) { return Int(r); }
+SNAKEHEAD_INLINE Int int_result(std::int64_t r) { return Int::fit(r); }
 SNAKEHEAD_INLINE Int int_result(std::uint64_t r) { return Int::from_u64(r); }
 #endif
 
@@ -279,7 +279,7 @@ struct CData : Object {
     inline Int hash_() const
     {
         const auto a = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(data));
-        return Int(static_cast<std::int64_t>((a >> 4) | (a << 60)));
+        return detail::hash_seen(static_cast<std::int64_t>((a >> 4) | (a << 60)));
     }
     // the bytes of the memory it is (an array's, a struct's) or points to
     inline std::size_t size() const { return type->kind == CKind::array ? static_cast<std::size_t>(length) * type->item->size() : type->size(); }
@@ -336,13 +336,17 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto to_python(T v)
 #if SNAKEHEAD_BIGINT
         return Int::from_u64(v);
 #else
-        if (v > static_cast<T>(INT64_MAX)) [[unlikely]]
+        if (v > static_cast<T>(snakehead::detail::word_max)) [[unlikely]]
             return detail::raise_result_overflow(), Int{};
         return Int(static_cast<std::int64_t>(v));
 #endif
     }
-    else
+    else {
+        if constexpr (snakehead::detail::word_bits == 32 && sizeof(T) >= 4)
+            if (!snakehead::detail::word_holds(static_cast<std::int64_t>(v))) [[unlikely]]
+                return detail::raise_result_overflow(), Int{};
         return Int(static_cast<std::int64_t>(v));
+    }
 }
 template <class T>
 using python_t = decltype(to_python(std::declval<T>()));
@@ -369,7 +373,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int constant()
 {
     int negative = 0;
     const unsigned long long v = F(&negative);
-    return negative != 0 ? Int(static_cast<std::int64_t>(v)) : to_python(static_cast<std::uint64_t>(v));
+    return negative != 0 ? to_python(static_cast<std::int64_t>(v)) : to_python(static_cast<std::uint64_t>(v));
 }
 
 // of a constant that is no integer: F writes its value
@@ -771,8 +775,18 @@ SNAKEHEAD_RAISES CData* set_fixed(CData* c, const list<F>& given)
                     return c;
             }
 #endif
-            else if (!store<T>(p, Int(static_cast<std::int64_t>(x)), c->type->item)) [[unlikely]]
-                return c;
+            else {
+                if constexpr (snakehead::detail::word_bits == 32 && std::is_integral_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, char>) {
+                    // (one the C type holds may be past an int of 32 bits)
+                    const T y = static_cast<T>(x);
+                    if (static_cast<F>(y) == x && (y < T{0}) == (x < F{0})) [[likely]] {
+                        std::memcpy(p, &y, sizeof(T));
+                        continue;
+                    }
+                }
+                if (!store<T>(p, Int::fit(static_cast<std::int64_t>(x)), c->type->item)) [[unlikely]]
+                    return c;
+            }
         }
     }
     return c;
@@ -1058,7 +1072,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int number_int(const CData* c)
     if constexpr (std::is_unsigned_v<N> && sizeof(N) == 8)
         return to_python(c->number);
     else
-        return Int(static_cast<std::int64_t>(c->number));
+        return Int::fit(static_cast<std::int64_t>(c->number));
 }
 SNAKEHEAD_INLINE double number_float(const CData* c)
 {

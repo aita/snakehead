@@ -386,6 +386,7 @@ class Reader:
         e.properties = [as_text(x) for x in o.items("properties")]
         e.own_str = self.optional_func(o, "str")
         e.own_repr = self.optional_func(o, "repr")
+        e.loc = place(o)
         return e
 
     # -- records --
@@ -509,6 +510,7 @@ class Reader:
         f.is_async = o.flag("async")
         f.exceptions_pass = o.flag("exceptions_pass")
         f.traceback_name = optional_text(o, "traceback_name")
+        f.cpp_name = optional_text(o, "cpp_name")
         f.captures = [self.variables[i] for i in ints(o, "captures")]
         f.captures_self = self.cls(o, "captures_self")
         f.instances = [(self.tys(as_obj(x), "type_args"), self.func(as_obj(x), "function")) for x in o.items("instances")]
@@ -784,6 +786,7 @@ class Reader:
         funcs: list[Func] = []
         classes: list[Cls] = []
         items: list[Func | Cls | Const] = []
+        enums: list[Enum] = []
         for item in o.items("items"):
             x = as_obj(item)
             match x.text("k"):
@@ -795,6 +798,8 @@ class Reader:
                     items.append(classes[-1])
                 case "const":
                     items.append(self.constants[x.integer("const")])
+                case "enum":
+                    enums.append(self.enums[x.integer("enum")])
                 case _:
                     pass
         path = o.at("path")
@@ -815,6 +820,8 @@ class Reader:
             [self.func(as_obj(x), "function") for x in o.items("method_closures")],
             [self.classes[as_obj(x).integer("class")] for x in o.items("method_closures")],
             items,
+            enums,
+            [as_text(x) for x in o.items("private_names")],
         )
 
     def c_calls(self) -> bool:
@@ -826,7 +833,7 @@ class Reader:
         if doc.text("format") != "snakehead-hir" or doc.integer("version") != 15:
             raise ValueError("not a version 15 snakehead-hir document")
         if doc.text("int") != "big":
-            raise ValueError("a program built with --no-bigint: this port folds ints of any size only")
+            raise ValueError("a program whose int has a fixed size: this port folds ints of any size only")
         for c, o in zip(self.classes, doc.items("classes")):
             self.fill_class(c, as_obj(o))
         for v, o in zip(self.variables, doc.items("variables")):

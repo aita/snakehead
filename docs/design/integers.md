@@ -1523,6 +1523,8 @@ for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only
 
 ## Turning big integers off
 
+(Now one choice of `--int`, which also has 32 bits: [int-size.md](int-size.md).)
+
 Decided after this note (SPEC.md 3.3): a build option keeps Snakehead 0.1's `int`, 64 bits that
 wrap, for a program that wants no tag test and no allocation in its integer arithmetic. Its
 name is `--no-bigint`, and `build(bigint=False)` in the project file. What it means for the

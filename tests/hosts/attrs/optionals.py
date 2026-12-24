@@ -11,6 +11,10 @@ def main() -> None:
         print(s + 1)
     big: int | None = 2**50
     print(scaled(big), scaled(-3))
+    try:
+        print(scaled(2**70))
+    except OverflowError as e:
+        print("OverflowError:", e)
     print(half(None), half(3.0))
     h = half(-0.5)
     if h is not None:

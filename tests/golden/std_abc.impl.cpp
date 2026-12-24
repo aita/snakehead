@@ -75,7 +75,7 @@ SNK_SMALL void Square::init_(double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_abc.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->side = side;
 }
 
@@ -84,7 +84,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "std_abc.py", 25};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -93,7 +93,7 @@ SNK_SMALL snakehead::str Square::name()
 {
     static constexpr snakehead::Function fn_{"name", "std_abc.py", 28};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "square";
 }
 
@@ -122,7 +122,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "std_abc.py", 36};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.14159 * r * r;
 }
 
@@ -131,7 +131,7 @@ SNK_SMALL snakehead::str Circle::name()
 {
     static constexpr snakehead::Function fn_{"name", "std_abc.py", 39};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "circle";
 }
 
@@ -179,7 +179,7 @@ SNK_SMALL snakehead::str Tag::label()
 {
     static constexpr snakehead::Function fn_{"label", "std_abc.py", 49};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "tag";
 }
 

@@ -40,7 +40,7 @@ SNK_SMALL void K::init_(snakehead::Int n, bool bad)
 {
     static constexpr snakehead::Function fn_{"__init__", "runtime_called_raises.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->bad = bad;
 }

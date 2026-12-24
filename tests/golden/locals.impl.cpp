@@ -28,7 +28,7 @@ SNK_SMALL void Node::init_(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"__init__", "locals.py", 12};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Int>(this, value);
     next = nullptr;
 }
@@ -51,7 +51,7 @@ SNK_SMALL snakehead::str sign(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"sign", "locals.py", 17};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::str word;
     if (x < 0) {
         word = "negative";
@@ -185,7 +185,7 @@ SNK_SMALL snakehead::Int first_value(Node* node)
 {
     static constexpr snakehead::Function fn_{"first_value", "locals.py", 64};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (node != nullptr) {
         return node->value;
     }

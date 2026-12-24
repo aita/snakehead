@@ -5,10 +5,10 @@ class Card: heap
   field n: int
   def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
 def floats(xs: list[float]) -> str: may raise KeyboardInterrupt, RecursionError; may allocate
-def shared(seed: int) -> None: may raise KeyboardInterrupt, RecursionError, ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError; may allocate
+def shared(seed: int) -> None: may raise KeyboardInterrupt, RecursionError, OverflowError, ValueError, IndexError, TypeError, ZeroDivisionError; may allocate
 def binomial(seed: int) -> None: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate; escapes seed
-def own(seed: int) -> None: may raise IndexError, OverflowError, KeyboardInterrupt, RecursionError, ValueError, TypeError, ZeroDivisionError; may allocate; escapes seed
-def errors() -> None: may raise TypeError, IndexError, ZeroDivisionError, OverflowError, KeyboardInterrupt, ValueError, RecursionError; may allocate
-def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, TypeError, ZeroDivisionError, OverflowError; may allocate
-def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, TypeError, ZeroDivisionError, OverflowError; may allocate
+def own(seed: int) -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError, ZeroDivisionError; may allocate; escapes seed
+def errors() -> None: may raise TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, ValueError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError, IndexError, TypeError, ZeroDivisionError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError, IndexError, TypeError, ZeroDivisionError; may allocate
 cpp-interface 14a387eef26bb3fea20f63e30f35099d

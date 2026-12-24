@@ -1,9 +1,9 @@
 [../../stdlib/struct.py]
-_native_long: noraise; may allocate: line 94 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_native_pointer: noraise; may allocate: line 98 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_item_size: noraise; may allocate: line 189 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-calcsize: may raise TypeError, error; may allocate: line 200 allocates a str
-Struct.__init__: may raise TypeError, error; may allocate: line 237 calls calcsize, which allocates a str (line 200)
+_native_long: noraise; may allocate: line 95 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_native_pointer: noraise; may allocate: line 99 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_item_size: noraise; may allocate: line 190 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+calcsize: may raise TypeError, error, ZeroDivisionError; may allocate: line 201 allocates a str
+Struct.__init__: may raise TypeError, error, ZeroDivisionError; may allocate: line 239 calls calcsize, which allocates a str (line 201)
 [std_struct.py]
-$init: may raise TypeError, error; may allocate: line 4 allocates a list
-$start: may raise TypeError, error; may allocate: line 2 calls $init, which allocates a list (line 4)
+$init: may raise TypeError, error, ZeroDivisionError; may allocate: line 4 allocates a list
+$start: may raise TypeError, error, ZeroDivisionError; may allocate: line 2 calls $init, which allocates a list (line 4)

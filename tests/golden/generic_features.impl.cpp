@@ -25,7 +25,7 @@ SNK_SMALL void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_features.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -34,7 +34,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "generic_features.py", 12};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -66,7 +66,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "generic_features.py", 21};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -100,7 +100,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "generic_features.py", 30};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.0 * r * r;
 }
 
@@ -123,7 +123,7 @@ SNK_SMALL void Labeler::init_(snakehead::str prefix)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_features.py", 96};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->prefix = snakehead::stored<snakehead::str>(this, prefix);
     count = 0;
 }
@@ -145,7 +145,7 @@ snakehead::Int lambda_closure_2::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 125};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 3;
 }
 
@@ -155,7 +155,7 @@ snakehead::str lambda_closure_3::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 125};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     return s + "!";

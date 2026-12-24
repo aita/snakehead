@@ -668,7 +668,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "assignment_expr_order.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::assignment_expr_order::gx = 1;
 }
 

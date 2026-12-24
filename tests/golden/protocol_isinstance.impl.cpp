@@ -39,7 +39,7 @@ snakehead::Int Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_isinstance.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -61,7 +61,7 @@ SNK_SMALL snakehead::Int Tile::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_isinstance.py", 27};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -83,7 +83,7 @@ SNK_SMALL void Dot::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_isinstance.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     name = snakehead::stored<snakehead::str>(this, "dot");
 }
 
@@ -92,7 +92,7 @@ SNK_SMALL snakehead::Int Dot::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_isinstance.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -113,7 +113,7 @@ SNK_SMALL void Box::init_(HasArea* item, HasArea* spare)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_isinstance.py", 40};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->item = item;
     this->spare = spare;
 }

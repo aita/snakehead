@@ -14,9 +14,14 @@ this repository). Changes: a class over bytes instead of closures over regular e
 error is a ScanError, which json.decoder raises as a JSONDecodeError.
 """
 
-from typing import Any
+from typing import Any, Final
+
+import sys
 
 __all__ = ["ScanError", "Scanner"]
+
+# The characters of a number that every int holds: digits, or a sign and digits
+_DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 
 
 class ScanError(Exception):
@@ -149,7 +154,7 @@ class Scanner:
                 real = True
                 pos = self.digits(at)
         self.end = pos
-        if not real and pos - start <= 18:
+        if not real and pos - start <= _DIGITS:
             n = 0
             for i in range(start, pos):
                 if data[i] != 45:

@@ -21,7 +21,7 @@ SNK_SMALL void T::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_optional.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -66,7 +66,7 @@ SNK_SMALL bool V::eq_(const V& other) const
     static constexpr snakehead::Function fn_{"__eq__", "eq_optional.py", 26};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x % 10 == other.x % 10;
 }
 
@@ -83,7 +83,7 @@ SNK_SMALL void Holder::init_(T* t)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_optional.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->t = t;
 }
 

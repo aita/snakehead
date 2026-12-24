@@ -81,7 +81,7 @@ snakehead::Int lambda_closure_0::operator()(Item* x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "threads_sort.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::mod<1>(snakehead::own::mul<2>(snakehead::load(x->n), snakehead::load(i->value) + 1),
                                   snakehead::Int(53));
 }
@@ -264,7 +264,7 @@ SNK_SMALL snakehead::Int publishes(Shelf* shelf, snakehead::list<Item*> xs, Item
 {
     static constexpr snakehead::Function fn_{"publishes", "threads_sort.py", 37};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (snakehead::len(snakehead::load(shelf->lists)) == 0) {
         snakehead::load(shelf->lists).append(xs);
     }

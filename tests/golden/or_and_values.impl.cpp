@@ -49,7 +49,7 @@ SNK_SMALL void Sized::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "or_and_values.py", 12};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -58,7 +58,7 @@ SNK_SMALL snakehead::Int Sized::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "or_and_values.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -79,7 +79,7 @@ SNK_SMALL snakehead::list<snakehead::Int> get(snakehead::list<snakehead::Int> xs
 {
     static constexpr snakehead::Function fn_{"get", "or_and_values.py", 22};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::or_and_values::calls.append("get");
     return xs;
 }
@@ -89,7 +89,7 @@ SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s, sn
 {
     static constexpr snakehead::Function fn_{"text", "or_and_values.py", 27};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return s.index() != 1 && snakehead::len(*std::get_if<0>(&s)) != 0 ? *std::get_if<0>(&s) : d;
 }
 
@@ -98,7 +98,7 @@ SNK_SMALL snakehead::Int num(std::variant<snakehead::Int, std::monostate> n)
 {
     static constexpr snakehead::Function fn_{"num", "or_and_values.py", 31};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n.index() != 1 && *std::get_if<0>(&n) != 0 ? *std::get_if<0>(&n) : snakehead::Int(7);
 }
 
@@ -129,7 +129,7 @@ SNK_SMALL snakehead::str first(snakehead::str a, snakehead::str b, snakehead::st
 {
     static constexpr snakehead::Function fn_{"first", "or_and_values.py", 39};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(a) != 0 ? a : snakehead::len(b) != 0 ? b : c;
 }
 
@@ -138,7 +138,7 @@ SNK_SMALL snakehead::str last(snakehead::str a, snakehead::str b, snakehead::str
 {
     static constexpr snakehead::Function fn_{"last", "or_and_values.py", 43};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(a) != 0 ? (snakehead::len(b) != 0 ? c : b) : a;
 }
 
@@ -148,7 +148,7 @@ SNK_SMALL snakehead::list<snakehead::Int> both(snakehead::list<snakehead::Int> x
 {
     static constexpr snakehead::Function fn_{"both", "or_and_values.py", 47};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs) != 0 ? ys : xs;
 }
 
@@ -157,7 +157,7 @@ SNK_SMALL bool boolean(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"boolean", "or_and_values.py", 51};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a > 1 || b > 1;
 }
 

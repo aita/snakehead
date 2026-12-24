@@ -43,7 +43,8 @@ operands and nothing between that could change them give the same atom.
 Arithmetic is the mathematical one, since a Python `int` does not overflow. A fixed-width type's
 result is its mathematical value only where that value is proven to be inside the type; else it is
 a new atom inside the type's bounds, one for each value and type: two `i + 1` of the same `i` are the
-same value, wrapped or not. With `--no-bigint` an `int` follows the same rule as an `i64`, and so does
+same value, wrapped or not. With `--int 64` an `int` follows the same rule as an `i64`, with `--int 32` as an `i32` (and a
+`len()` that gave a value is below `2**31`), and so does
 `abs()`, whose result for `-2**63` is `-2**63`.
 
 ## 2. Where facts come from
@@ -502,7 +503,7 @@ limits of section 5 bound.
 3.2 million answers tested as they ran): no wrong answer. On the way it found two, both of a loop's
 variable after its loop. Reviews found four more, which its programs could not show then: a factor times a
 constant near `2**60` that wrapped in the compiler's own ints, a module variable rebound as the target of a
-`for` over an iterator, a `with` or a `yield`, and `abs()` with `--no-bigint` twice
+`for` over an iterator, a `with` or a `yield`, and `abs()` with `--int 64` twice
 (for `-2**63`, and taken for the same value as `-a`); each has its test now
 (`tests/relations/wraps.py`, `rebound.py`), and the random programs have such
 constants, and a run of their own with ints of 64 bits that wrap. Of 23 faults put into the analysis on purpose (an alias forgotten, a

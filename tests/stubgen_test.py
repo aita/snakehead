@@ -150,6 +150,27 @@ PARAMETERS = [
 ]
 
 
+# a class's constructor and init(), what the .snkstub says of api::Vec, and the decorators of its __init__ in
+# the stub, or stubgen's words
+CONSTRUCTOR_HEADER = """
+#pragma once
+namespace api {
+struct Vec { %s };
+}
+"""
+BOTH = "Vec(double x = 0.0) noexcept; void init(double x) noexcept;"
+CLAIM = '[[clang::annotate("snakehead::noraise")]] '
+CONSTRUCTORS: list[tuple[str, str, set[str] | str]] = [
+    (BOTH, '"api::Vec::init": function()', set()),
+    (BOTH, '"api::Vec::Vec": function(noraise=True)', {"noraise"}),
+    (BOTH, '"api::Vec::init": function(noraise=True, allocates=True)', {"allocates", "noraise"}),
+    (CLAIM + BOTH, '"api::Vec::init": function()', {"noraise"}),
+    (BOTH.replace("void", CLAIM + "void"), '"api::Vec::init": function()', {"noraise"}),
+    (BOTH, '"api::Vec::Vec": function(allocates=True)', "say the rest of api::Vec::init"),
+    ("Vec() noexcept; double x() noexcept;", '"api::Vec::Vec": function(noraise=True)', "the stub has no __init__ to say this of"),
+]
+
+
 def stub(snakehead: Path, clang: str, tmp: Path, header: str = HEADER, functions: str = "") -> tuple[int, str, str]:
     (tmp / "api.hpp").write_text(header)
     (tmp / "api.snkstub").write_text(SNKSTUB.replace(')\n', f", attributes=True, functions={{{functions}}})\n") if functions else SNKSTUB)
@@ -207,6 +228,10 @@ def main() -> None:
         for declared, says, expected in PARAMETERS:
             code, log, text = stub(args.snakehead, clangs[0], tmp, PARAMETER_HEADER % declared, f'"api::f": function({says})')
             report(f"parameters: {declared} {says}", "" if expected in log + text else f"exit {code}, {log!r}, {text!r}, expected {expected!r}")
+        for declared, says, expected in CONSTRUCTORS:
+            code, log, text = stub(args.snakehead, clangs[0], tmp, CONSTRUCTOR_HEADER % declared, says)
+            good = code != 0 and expected in log if isinstance(expected, str) else said(text).get("__init__") == expected
+            report(f"constructors: {declared} {says}", "" if good else f"exit {code}, {log!r}, {text!r}, expected {expected!r}")
         if os.name == "posix":
             for mode in ("json", "mute"):
                 fake = tmp / f"clang-{mode}"

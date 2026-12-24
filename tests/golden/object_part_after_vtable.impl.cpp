@@ -146,7 +146,7 @@ SNK_SMALL void Skipping::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "object_part_after_vtable.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(extra, this->fields_order_, 3) = 3;
 }
 
@@ -173,7 +173,7 @@ SNK_SMALL void Shape::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "object_part_after_vtable.py", 38};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     w = 1.25;
 }
@@ -183,7 +183,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "object_part_after_vtable.py", 42};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::to_float(n) * w;
 }
 
@@ -207,7 +207,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "object_part_after_vtable.py", 47};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::to_float(n * n) * w;
 }
 

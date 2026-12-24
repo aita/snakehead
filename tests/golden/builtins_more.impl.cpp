@@ -53,7 +53,7 @@ SNK_SMALL void Feed::init_(snakehead::Iterator<snakehead::Int>* items)
 {
     static constexpr snakehead::Function fn_{"__init__", "builtins_more.py", 52};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this, items);
 }
 
@@ -247,7 +247,7 @@ SNK_SMALL snakehead::Int double_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"double", "builtins_more.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 2 * x;
 }
 
@@ -256,7 +256,7 @@ SNK_SMALL bool is_even(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"is_even", "builtins_more.py", 39};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return static_cast<std::int64_t>(x.low_bits() & 1ULL) == 0;
 }
 
@@ -1084,7 +1084,7 @@ snakehead::Int lambda_closure_2::operator()(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 132};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a * b;
 }
 
@@ -1094,7 +1094,7 @@ snakehead::str lambda_closure_3::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 133};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return s;
 }
 
@@ -1136,7 +1136,7 @@ snakehead::Int lambda_closure_7::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 136};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 

@@ -6,9 +6,9 @@ def _native_long() -> int: may allocate
 def _native_pointer() -> int: may allocate
 const _MAX: int = 9223372036854775807
 def _item_size(code: str, native: bool) -> int: may allocate
-def calcsize(format: str) -> int: may raise TypeError, struct.error; may allocate
+def calcsize(format: str) -> int: may raise TypeError, struct.error, ZeroDivisionError; may allocate
 class Struct: heap
   field format: str
   field size: int
-  def __init__(format: str) -> None: may raise TypeError, struct.error; may allocate; escapes format
+  def __init__(format: str) -> None: may raise TypeError, struct.error, ZeroDivisionError; may allocate; escapes format
 cpp-interface a4e433e0aba8ae9a311504516c7da21f

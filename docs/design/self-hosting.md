@@ -267,17 +267,22 @@ the compiler found.
 | `selfhost/levels.py` | the side-effect levels the order of evaluation is written by (`levels.ml`) |
 | `selfhost/small.py` | the functions the C++ compiler is told to inline (`small.ml`) |
 | `selfhost/cpp_shape.py` | how an expression's C++ is written: tables of literals, what is stable, whether statements come before it (`cpp_shape.ml`) |
-| `selfhost/cpp_place.py` | where each local is declared, the locals that are machine integers, what a generator closes, the order of generators and classes (`cpp_shape.ml`) |
+| `selfhost/cpp_place.py` | where each local is declared, the locals that are machine integers, what a generator closes, the order of generators and classes, which C++ names meet (`cpp_shape.ml`) |
+| `selfhost/names.py`, `c_macros.py`, `hidden.py` | the C++ name of a Python name (`names.ml`); the 22,490 macros it escapes, written by `tools/gen_c_macros.sh` with the compiler's; the compiler's own names |
 | `selfhost/restrictions.py` | what the lowering cannot write (`restrictions.ml`), and a call of None used as a value (`passes.ml`) |
-| not yet | the claims of `effects.ml` (`@noalloc`, `@noraise`); what `cpp_shape.ml` and `restrictions.ml` compare C++ names for, with `names.ml` and its table of C's macros; the rest of `passes.ml`; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
+| not yet | the claims of `effects.ml` (`@noalloc`, `@noraise`); the rest of `passes.ml`; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
 
-**The same result.** `tests/analyses_test.py` compares 247,535 lines of 802 programs, under CPython and compiled: each class's fields; each
-function's level, size, escaping parameters and locals; where each of 6,200 objects lives and why; and eight answers about every expression. No program that compiles
-has instances without an end, so `instances.py` is also asked about 3,835 documents whose generic calls are changed at random; 113 have none, and the
+**The same result.** `tests/analyses_test.py` compares 284,406 lines of 865 programs, under CPython and compiled: each class's fields; each
+function's level, size, escaping parameters and locals; where each of 7,000 objects lives and why; and eight answers about every expression. No program that compiles
+has instances without an end, so `instances.py` is also asked about 4,655 documents whose generic calls are changed at random; 124 have none, and the
 error and its place are the same.
 
-What the lowering cannot write is asked of each definition: of those programs, of the 126 of `tests/rejects` that the analyses reject (as
-they were then), and of 1,742 documents with statements and expressions moved: 35,783 answers, 68 of them errors, the same.
+What the lowering cannot write is asked of each definition: of those programs, of the 127 of `tests/rejects` that the analyses reject (as
+they were then), and of 1,860 documents with statements and expressions moved. Another document of each
+program but the largest has some definitions made private or given the C++ name of another, and each generator's locals get their C++ names again.
+
+`names.py` is asked about 95,000 names: every macro and keyword with underscores around it, and names made at random of what the rules look
+at. No two of them have one C++ name.
 
 The port found a fault of the compiler: a method of an object in a field as a value (`ask = self.inner.ask`) gave C++ that does not
 compile (`tests/cases/bound_method_of_field.py`).

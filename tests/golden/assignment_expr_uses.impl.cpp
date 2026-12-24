@@ -42,7 +42,7 @@ snakehead::str Base::name()
 {
     static constexpr snakehead::Function fn_{"name", "assignment_expr_uses.py", 24};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -60,7 +60,7 @@ SNK_SMALL snakehead::str Sub::name()
 {
     static constexpr snakehead::Function fn_{"name", "assignment_expr_uses.py", 29};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "sub";
 }
 
@@ -69,7 +69,7 @@ SNK_SMALL snakehead::Int Sub::only()
 {
     static constexpr snakehead::Function fn_{"only", "assignment_expr_uses.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -175,7 +175,7 @@ SNK_SMALL Base* make(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"make", "assignment_expr_uses.py", 56};
     SNK_FRAME(Base*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k == 0 ? nullptr : k == 1 ? static_cast<Base*>(snakehead::make<Sub>()) : snakehead::make<Base>();
 }
 
@@ -184,7 +184,7 @@ SNK_SMALL snakehead::str lit(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"lit", "assignment_expr_uses.py", 60};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k != 0 ? "a" : "b";
 }
 

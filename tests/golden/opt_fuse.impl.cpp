@@ -314,7 +314,7 @@ std::pair<snakehead::Int, snakehead::Int> lambda_closure_0::operator()(snakehead
 {
     static constexpr snakehead::Function fn_{"<lambda>", "opt_fuse.py", 27};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x % 3, -x};
 }
 
@@ -1381,7 +1381,7 @@ SNK_SMALL snakehead::Int later()
 {
     static constexpr snakehead::Function fn_{"later", "opt_fuse.py", 64};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::opt_fuse::LOG.append("later");
     return 5;
 }
@@ -2040,7 +2040,7 @@ snakehead::Int add_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"add", "opt_fuse.py", 134};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     total->value += x;
     return total->value;
 }

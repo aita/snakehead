@@ -86,7 +86,7 @@ SNK_SMALL snakehead::Int Deep::get()
 {
     static constexpr snakehead::Function fn_{"get", "generic_base.py", 79};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -item;
 }
 
@@ -134,7 +134,7 @@ SNK_SMALL void Item::init_(snakehead::Int w)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_base.py", 119};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->w = snakehead::stored<snakehead::Int>(this, w);
 }
 
@@ -241,7 +241,7 @@ snakehead::str IntBox::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "generic_base.py", 65};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "int box";
 }
 
@@ -250,7 +250,7 @@ snakehead::Int IntBox::snk_h_get0_cap()
 {
     static constexpr snakehead::Function fn_{"$get0_cap", "generic_base.py", 52};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return IntBox::cap;
 }
 
@@ -259,7 +259,7 @@ snakehead::list<snakehead::str> IntBox::snk_h_get0_tags()
 {
     static constexpr snakehead::Function fn_{"$get0_tags", "generic_base.py", 52};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::generic_base::snk_h_class_IntBox_tags;
 }
 

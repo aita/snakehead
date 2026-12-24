@@ -159,8 +159,10 @@ let operand_test (m : meth) other =
 
 (* Whether [m] may return NotImplemented for an operand of type [given], or of its parameter's: a `return
    NotImplemented` that isinstance() tests of the parameter do not show to be out of reach
-   (`if isinstance(other, T): return ...` of an `other: T`, then it) *)
+   (`if isinstance(other, T): return ...` of an `other: T`, then it). A host's operator answers for
+   all its parameter takes. *)
 let declines ?given (m : meth) =
+  m.mhost = None &&
   let test = operand_test m (match m.msig.params with [ p ] -> p.pname | _ -> "") in
   let leaves (b : A.stmt list) = match List.rev b with { A.s = A.Return _ | A.Raise _; _ } :: _ -> true | _ -> false in
   let rec block left (b : A.stmt list) =
@@ -180,8 +182,10 @@ let declines ?given (m : meth) =
   block (match (given, m.msig.params) with Some t, _ -> members t | None, [ p ] -> members p.pty | _ -> [ TNone ]) m.mast.body
 
 (* Whether [m] returns NotImplemented for every operand of type [t], one its parameter does not take;
-   [or_false]: or False *)
+   [or_false]: or False. A host's operator does: its C++ is not there for another type, and its CPython
+   twin says so (docs/hosts.md) *)
 let declines_type ?(or_false = false) (t : ty) (m : meth) =
+  is_host_special m ||
   let test = operand_test m (match m.msig.params with [ p ] -> p.pname | _ -> "") in
   (* `No: another answer on some path; `On: it runs on past its end for some *)
   let rec block left (b : A.stmt list) =

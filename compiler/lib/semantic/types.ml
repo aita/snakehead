@@ -609,9 +609,14 @@ let rec ann_ty menv (e : A.expr) : ty =
 and literal_ann menv loc (args : A.expr list) =
   let one (a : A.expr) =
     match a.desc with
-    | A.Constant (A.Int s) -> (match Int64.of_string_opt s with Some n -> (TInt, LInt n) | None -> error a.loc "integer literal beyond 64 bits")
+    | A.Constant (A.Int s) -> (
+      match Int64.of_string_opt s with
+      | Some n when Syntax.Int_mode.fits n -> (TInt, LInt n)
+      | _ -> error a.loc "integer literal beyond %d bits" (Syntax.Int_mode.word_bits ()))
     | A.UnaryOp (A.USub, { desc = A.Constant (A.Int s); _ }) -> (
-      match Int64.of_string_opt ("-" ^ s) with Some n -> (TInt, LInt n) | None -> error a.loc "integer literal beyond 64 bits")
+      match Int64.of_string_opt ("-" ^ s) with
+      | Some n when Syntax.Int_mode.fits n -> (TInt, LInt n)
+      | _ -> error a.loc "integer literal beyond %d bits" (Syntax.Int_mode.word_bits ()))
     | A.Constant (A.Str s) -> (TStr, LStr s)
     | A.Constant (A.Bool v) -> (TBool, LBool v)
     | A.Attribute ({ desc = A.Name n; _ }, m) -> (
@@ -1309,14 +1314,18 @@ let rec const_int (e : expr) =
   match e.e with
   | Int n -> Some n
   | Const { kint = Some n; _ } -> Some n
-  | Neg x -> Option.map Int64.neg (const_int x)
+  | Neg x -> Option.map (fun n -> Syntax.Int_mode.wrap (Int64.neg n)) (const_int x)
   | _ -> None
 
-(* a op b of constants, as compiled code computes it: wrapped modulo 2**64, as int arithmetic
-   is (SPEC.md 3.3, 8.1 item 20), with whether CPython's value differs (it does not fit in 64
-   bits: CPython's int is unbounded). A zero divisor is an error; a negative shift count or
+(* a op b of constants, as compiled code computes it: wrapped modulo 2**N, as int arithmetic of N
+   bits is (SPEC.md 3.3, 8.1 item 20; 64 with an int of any size, whose caller drops a wrapped one),
+   with whether CPython's value differs (it does not fit in N bits: CPython's int is unbounded). A zero divisor is an error; a negative shift count or
    exponent is left to the run (ValueError; a float for a negative constant exponent). *)
-let fold_int_wrapped loc op a b : (int64 * bool) option =
+let rec fold_int_wrapped loc op a b : (int64 * bool) option =
+  if Syntax.Int_mode.narrow () then fold_int_narrow loc op a b else fold_int_64 op a b
+
+(* ... on 64 bits *)
+and fold_int_64 op a b : (int64 * bool) option =
   let open Int64 in
   match op with
   | A.Add -> let r = add a b in Some (r, logand (logxor a r) (logxor b r) < 0L)
@@ -1356,16 +1365,21 @@ let fold_int_wrapped loc op a b : (int64 * bool) option =
     Some (v, not exact)
   | _ -> None
 
+(* ... on 32 bits, from the 64-bit result, whose low bits are the narrow one's *)
+and fold_int_narrow _loc op a b =
+  let narrowed (v, wrapped) = let w = Syntax.Int_mode.wrap v in (w, wrapped || not (Int64.equal w v)) in
+  Option.map narrowed (fold_int_64 op a b)
+
 let fold_int loc op a b = Option.map fst (fold_int_wrapped loc op a b)
 
-(* The value of a constant int expression, folded (wrapped modulo 2**64). *)
+(* The value of a constant int expression, folded (wrapped modulo 2**N). *)
 let rec const_value (e : expr) : int64 option =
   match e.e with
   | _ when (match e.ty with TFixed _ -> true | _ -> false) -> None   (* wraps: not an int's value *)
   | Int n -> Some n
   | Const k -> k.kint
   | Neg x when !Syntax.Int_mode.bigint -> (match const_value x with Some v when v <> Int64.min_int -> Some (Int64.neg v) | _ -> None)
-  | Neg x -> Option.map Int64.neg (const_value x)   (* -(min_int) wraps to itself *)
+  | Neg x -> Option.map (fun v -> Syntax.Int_mode.wrap (Int64.neg v)) (const_value x)   (* -(min_int) wraps to itself *)
   | Arith (op, a, b) -> (
     (* (the right operand first: in a chain, n + m + ..., it is the short one, and one that is no
        constant ends the walk) *)
@@ -1445,7 +1459,7 @@ let int_folded (e : expr) =
    C++ can compute it as written (std::int64_t arithmetic, whose overflow is undefined). *)
 let rec const_exact (e : expr) =
   match e.e with
-  | Neg x -> const_exact x && const_value x <> Some Int64.min_int
+  | Neg x -> const_exact x && const_value x <> Some (Syntax.Int_mode.min_value ())
   | Arith (op, a, b) -> (
     const_exact a && const_exact b
     && match (const_value a, const_value b) with
@@ -1455,13 +1469,13 @@ let rec const_exact (e : expr) =
 
 (* What the checker knows of a constant int expression against CPython's value of it: its
    wrapped value [w], [f] a float near CPython's value, and whether [w] is CPython's value modulo
-   2**64 ([consistent]: + - * << ** & | ^ and unary minus keep that; // % >> of a value past 64
+   2**N ([consistent]: + - * << ** & | ^ and unary minus keep that; // % >> of a value past N
    bits lose it). Where it is consistent and [f] is nearer [w] than any other value congruent to
    it, [w] is CPython's value itself: `2**63 - 1` wraps on the way and is exact at the end. *)
 type folded = { w : int64; f : float; consistent : bool }
 
 let exact_fold (k : folded) =
-  k.consistent && Float.abs k.f < 0x1p100 && Float.abs (k.f -. Int64.to_float k.w) < 0x1p62
+  k.consistent && Float.abs k.f < 0x1p100 && Float.abs (k.f -. Int64.to_float k.w) < (if Syntax.Int_mode.narrow () then 0x1p30 else 0x1p62)
 
 let rec folded (e : expr) : folded option =
   let known w = Some { w; f = Int64.to_float w; consistent = true } in
@@ -1469,7 +1483,7 @@ let rec folded (e : expr) : folded option =
   | _ when (match e.ty with TFixed _ -> true | _ -> false) -> None
   | Int n -> known n
   | Const { kint = Some n; _ } -> known n   (* a constant's own declaration was warned about *)
-  | Neg x -> Option.map (fun k -> { w = Int64.neg k.w; f = -.k.f; consistent = k.consistent }) (folded x)
+  | Neg x -> Option.map (fun k -> { w = Syntax.Int_mode.wrap (Int64.neg k.w); f = -.k.f; consistent = k.consistent }) (folded x)
   | Arith (op, a, b) -> (
     match (folded a, folded b, const_value e) with
     | Some x, Some y, Some w ->
@@ -1486,19 +1500,21 @@ let rec folded (e : expr) : folded option =
          known w   (* a mask that is not negative bounds it *)
        | (A.BitAnd | A.BitOr | A.BitXor) when both -> known w
        | (A.BitAnd | A.BitOr | A.BitXor) -> Some { w; f = Float.nan; consistent = x.consistent && y.consistent }
-       | _ when both -> known w   (* % and >> of 64-bit values *)
+       | _ when both -> known w   (* % and >> of values that fit *)
        | _ -> Some { w; f = Float.nan; consistent = false })
     | _ -> None)
   | _ -> None
 
-let wrapped_what = "this constant does not fit in 64 bits"
+let wrapped_what () = Printf.sprintf "this constant does not fit in %d bits" (Syntax.Int_mode.word_bits ())
 
 (* Where the checker makes a constant int operation [e] (of operands [xs]): a cpython-diff
    warning if its wrapped value is not CPython's, and none left at its operands, whose own
    warnings this one replaces (`2**63 - 1` is exact, though 2**63 wraps): only the outermost
    operation of a constant expression keeps one. *)
 let warn_wrapped (e : expr) (xs : expr list) =
-  if not !Syntax.Int_mode.bigint then begin
+  (* (a standard module knows the int's size: sys.maxsize + 1 < 0 asks it) *)
+  if not !Syntax.Int_mode.bigint && not (Stdmods.in_std_module ()) then begin
+  let wrapped_what = wrapped_what () in
   let prefix = String.length wrapped_what in
   let mine (w : Syntax.Diag.warning) =
     w.wtag = Syntax.Diag.Diff && String.length w.what >= prefix && String.sub w.what 0 prefix = wrapped_what
@@ -1508,7 +1524,7 @@ let warn_wrapped (e : expr) (xs : expr list) =
     Syntax.Diag.warnings := List.filter (fun w -> not (mine w)) !Syntax.Diag.warnings;
   match folded e with
   | Some k when not (exact_fold k) ->
-    Syntax.Diag.warn Syntax.Diag.Diff e.loc ~hint:"keep the value within 64 bits, or write the wrapped value itself"
+    Syntax.Diag.warn Syntax.Diag.Diff e.loc ~hint:(Printf.sprintf "keep the value within %d bits, or write the wrapped value itself" (Syntax.Int_mode.word_bits ()))
       "%s: int arithmetic wraps it to %Ld, where CPython gives another int" wrapped_what k.w
   | _ -> ()
   end

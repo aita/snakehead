@@ -196,7 +196,7 @@ snakehead::Int inner_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"inner", "star_targets_module.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n + snakehead::len(more);
 }
 
@@ -311,7 +311,7 @@ snakehead::list<snakehead::Int> read_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"read", "star_targets_module.py", 64};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return rest->value;
 }
 

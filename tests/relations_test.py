@@ -116,9 +116,9 @@ class Answers:
 class Test(ast.NodeTransformer):
     """Each operation replaced by a call that tests the answer about it, then does it."""
 
-    def __init__(self, source: str, answers: Answers, wraps: bool = False) -> None:
+    def __init__(self, source: str, answers: Answers, wraps: int = 0) -> None:
         self.source, self.answers = source, answers
-        self.wraps = wraps      # an int is 64 bits: what an operation gives is wrapped, as --no-bigint does
+        self.wraps = wraps      # an int is of so many bits: what an operation gives is wrapped, as --int does (0: of any size)
         self.func = [""]
 
     def text(self, e: ast.AST) -> str:
@@ -263,7 +263,7 @@ class Run:
         self.steps = 0
         self.made = 0
 
-    def names(self) -> dict[str, object]:
+    def names(self, bits: int = 64) -> dict[str, object]:
         def index(i: int, xs: list[int], lo: int, hi: int, what: str) -> int:
             self.made += 1
             if lo == 1 and i < 0 or lo == 2 and i < -len(xs) or hi and i >= len(xs):
@@ -300,7 +300,7 @@ class Run:
                 raise Stop
 
         def wrap(v: object) -> object:
-            return (v + 2**63) % 2**64 - 2**63 if type(v) is int else v
+            return (v + 2**(bits - 1)) % 2**bits - 2**(bits - 1) if type(v) is int else v
 
         def few(xs: Iterable[object]) -> Iterator[object]:
             for i, x in enumerate(xs):
@@ -311,7 +311,7 @@ class Run:
         return {"_wrap": wrap, "_few": few, "_index": index, "_range": range_, "_nonzero": nonzero, "_count": count, "_filled": filled, "_tick": tick}
 
 
-def tested(source: str, answers: Answers, name: str, wraps: bool = False) -> dict[str, object]:
+def tested(source: str, answers: Answers, name: str, wraps: int = 0) -> dict[str, object]:
     tree = Test(source, answers, wraps).visit(ast.parse(source))
     env: dict[str, object] = {"__name__": name}
     exec(compile(ast.fix_missing_locations(tree), "<program>", "exec"), env)
@@ -367,9 +367,9 @@ class Maker:
     INTS = ["i", "j", "k", "a", "b", "c"]
     LISTS = ["xs", "ys", "zs", "ws", "box.xs"]
 
-    def __init__(self, rng: random.Random, built: bool = False, wraps: bool = False) -> None:
+    def __init__(self, rng: random.Random, built: bool = False, wraps: int = 0) -> None:
         self.r = rng
-        self.wraps = wraps      # ints of 64 bits: more negations, abs() and numbers beside the ends
+        self.wraps = wraps      # ints of so many bits: more negations, abs() and numbers beside the ends
         self.built = built      # for a program run as it is: its loops end, its values stay small
         self.out: list[str] = []
         self.budget = rng.randint(8, 26)
@@ -398,7 +398,7 @@ class Maker:
         if self.wraps and self.r.random() < 0.25:
             v, w = self.var(), self.var()
             return self.r.choice([f"-{v}", f"-{v} + {n}", f"abs({v})", f"abs({v}) + {n}", f"abs({v}) - {w}", f"{v} + {w}", f"{v} - {w}", f"{v} * 2", f"{v} // -1", f"{v} * -1",
-                                  f"{v} + {2**63 - 1 - n}", f"{v} - {2**62}", f"abs(-{v} + {n})", f"-abs({v})", f"-(-{v})"])
+                                  f"{v} + {2**(self.wraps - 1) - 1 - n}", f"{v} - {2**(self.wraps - 2)}", f"abs(-{v} + {n})", f"-abs({v})", f"-(-{v})"])
         if self.r.random() < 0.05:
             return self.pick("int(w)", "int(s)", "int(w) + 1")
         if self.r.random() < 0.06:
@@ -749,13 +749,14 @@ def built(exe: Path, out: Path, seed: int, count: int) -> int:
 sys.path.insert(0, str(ROOT / "cpython-compat"))      # the support package the programs import
 
 
-def edge(rng: random.Random) -> int:
-    """A number beside the ends of 64 bits, or beside a half or an eighth of them."""
-    low, high = rng.choice([(-(2**63), 2**63 - 1), (-(2**63), 2**63 - 1), (-(2**62), 2**62), (-(2**60), 2**60)])
+def edge(rng: random.Random, bits: int) -> int:
+    """A number beside the ends of an int of [bits] bits, or beside a half or an eighth of them."""
+    e = bits - 1
+    low, high = rng.choice([(-(2**e), 2**e - 1), (-(2**e), 2**e - 1), (-(2**(e - 1)), 2**(e - 1)), (-(2**(e - 3)), 2**(e - 3))])
     return low + rng.randint(0, 5) if rng.random() < 0.5 else high - rng.randint(0, 5)
 
 
-def one(job: tuple[int, str, str, bool, bool]) -> tuple[int, str, int, int, int]:
+def one(job: tuple[int, str, str, bool, int]) -> tuple[int, str, int, int, int]:
     """One random program: (its seed, what is wrong with it or "", tests made, operations proven, functions
     whose certificates are not all there)."""
     seed, exe, out, keep, wraps = job
@@ -763,7 +764,7 @@ def one(job: tuple[int, str, str, bool, bool]) -> tuple[int, str, int, int, int]
     source = Maker(rng, wraps=wraps).program() + "\n\nif __name__ == \"__main__\":\n    print(f([1], [2], 1, 2, 3, Box([1], 1), Box([2], 2)))\n"
     file = Path(out) / f"{'w' if wraps else 'p'}{seed}.py"
     file.write_text(source, encoding="utf-8", newline="\n")
-    answers = Answers(Path(exe), file, *(["--no-bigint"] if wraps else []))
+    answers = Answers(Path(exe), file, *(["--int", str(wraps)] if wraps else []))
     if answers.error:
         if not keep:
             file.unlink()
@@ -776,10 +777,10 @@ def one(job: tuple[int, str, str, bool, bool]) -> tuple[int, str, int, int, int]
         return seed, "a certificate refused: " + answers.refused[0], 0, 0, 0
 
     def number(lo: int, hi: int) -> int:
-        """An argument: small, or where ints wrap often one beside the ends of 64 bits."""
+        """An argument: small, or where ints wrap often one beside the ends of an int."""
         if not wraps or rng.random() < 0.6:
             return rng.randint(lo, hi)
-        return edge(rng)
+        return edge(rng, wraps)
 
     def late(*_: object) -> None:
         raise Stop
@@ -791,7 +792,7 @@ def one(job: tuple[int, str, str, bool, bool]) -> tuple[int, str, int, int, int]
         signal.setitimer(signal.ITIMER_REAL, 2)
     try:
         env = tested(source, answers, "program", wraps)
-        env.update(run.names())
+        env.update(run.names(wraps))
         for _ in range(24):
             run.steps = 0
             lists = [[number(-1, 5) if wraps else rng.randint(-1, 5) for _ in range(rng.choice([0, 1, 2, 3, 5, 8]))] for _ in range(4)]
@@ -1094,7 +1095,8 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--fuzz", type=int, default=400)
-    ap.add_argument("--wraps", type=int, help="random programs with ints of 64 bits that wrap (--no-bigint); half of --fuzz without it")
+    ap.add_argument("--wraps", type=int, help="random programs with ints of --bits bits that wrap; half of --fuzz without it")
+    ap.add_argument("--bits", type=int, choices=[64, 32], default=64)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("-j", "--jobs", type=int, default=4)
     ap.add_argument("--keep", action="store_true")
@@ -1103,7 +1105,7 @@ def main() -> int:
     failed = 0
     files = sorted((ROOT / "tests" / "relations").glob("*.py"))
     reports: list[tuple[Path, Path, list[str]]] = [(f, f.with_suffix(".txt"), []) for f in files] + [(f, f.with_suffix(".threads.txt"), ["--host-threads"]) for f in files if f.stem == "threads"]
-    reports += [(f, f.with_suffix(".wrap64.txt"), ["--no-bigint"]) for f in files if f.stem == "wraps"]
+    reports += [(f, f.with_suffix(f".wrap{n}.txt"), ["--int", n]) for f in files for n in {"wraps": ("64",), "wraps_narrow": ("64", "32")}.get(f.stem, ())]
     for f, expected, options in reports:
         r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--checks", "--relations", *options, str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))
@@ -1141,7 +1143,7 @@ def main() -> int:
 
     out = ROOT / "build" / "relations"
     out.mkdir(parents=True, exist_ok=True)
-    for count, wraps in ((args.fuzz, False), (args.fuzz // 2 if args.wraps is None else args.wraps, True)):
+    for count, wraps in ((args.fuzz, 0), (args.fuzz // 2 if args.wraps is None else args.wraps, args.bits)):
         if count == 0:
             continue
         jobs = [(args.seed * 1_000_000 + i, str(args.snakehead), str(out), args.keep, wraps) for i in range(count)]
@@ -1156,7 +1158,7 @@ def main() -> int:
                     wrong += 1
                     if wrong <= 10:
                         print(f"WRONG build/relations/{'w' if wraps else 'p'}{seed}.py: {what}")
-        print(f"random programs{', ints that wrap' if wraps else ''}: {count - refused} run ({refused} refused), {goals} goals proven, {made} answers tested, "
+        print(f"random programs{f', ints of {wraps} bits that wrap' if wraps else ''}: {count - refused} run ({refused} refused), {goals} goals proven, {made} answers tested, "
               f"{wrong} programs wrong, {partial} without all their certificates")
         if partial > 1 + count // 500:   # (one past the limits of the analysis, now and then)
             print("FAIL too many programs without all their certificates")

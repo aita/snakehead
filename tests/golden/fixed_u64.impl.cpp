@@ -55,7 +55,7 @@ SNK_SMALL snakehead::Int total(Counter* c)
 {
     static constexpr snakehead::Function fn_{"total", "fixed_u64.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::Int::from_u64(c->hits) + snakehead::Int::from_u64(c->misses);
 }
 

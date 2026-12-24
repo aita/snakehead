@@ -19,7 +19,7 @@ SNK_SMALL void Tag::init_(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_declined_finally.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->s = snakehead::stored<snakehead::str>(this, s);
 }
 

@@ -40,7 +40,7 @@ SNK_SMALL snakehead::Int Low::snk_h_get0_count()
 {
     static constexpr snakehead::Function fn_{"$get0_count", "class_attribute_defaults.py", 26};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return Low::snk_h_value_count;
 }
 
@@ -49,7 +49,7 @@ SNK_SMALL snakehead::str Low::snk_h_get0_label()
 {
     static constexpr snakehead::Function fn_{"$get0_label", "class_attribute_defaults.py", 26};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "low";
 }
 
@@ -58,7 +58,7 @@ SNK_SMALL snakehead::Int Low::snk_h_get0_sides()
 {
     static constexpr snakehead::Function fn_{"$get0_sides", "class_attribute_defaults.py", 26};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return Low::snk_h_value_sides;
 }
 
@@ -139,7 +139,7 @@ void Base::rename(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"rename", "class_attribute_defaults.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Base::label, &Base::fields_set_,
                          1) = snakehead::stored<snakehead::str>(this, s);
 }
@@ -249,7 +249,7 @@ snakehead::Int Base::snk_h_get0_count()
 {
     static constexpr snakehead::Function fn_{"$get0_count", "class_attribute_defaults.py", 5};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_h_class_Base_count;
 }
 
@@ -258,7 +258,7 @@ snakehead::str Base::snk_h_get0_label()
 {
     static constexpr snakehead::Function fn_{"$get0_label", "class_attribute_defaults.py", 5};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -267,7 +267,7 @@ snakehead::Int Base::snk_h_get0_sides()
 {
     static constexpr snakehead::Function fn_{"$get0_sides", "class_attribute_defaults.py", 5};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_h_class_Base_sides;
 }
 
