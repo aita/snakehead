@@ -139,6 +139,10 @@ READ_ONLY_PARAMETER = "a parameter hinted Iterable, Sequence or Mapping: inferen
 SLICE_HINT = "the hint is what names slice in the module: without it no slice object is made for o[a:b]"
 BY_DESIGN_CALLABLE = "by design: a Callable parameter that the calls pass an object with a __call__ for: inference writes the object's class"
 
+NEW_TYPE = "by design: a NewType's value read back: inference writes its base"
+NEVER_RETURNS = "a function that only raises, whose result is Never: inference gives None, and what calls it needs the hint to know that it ends there"
+OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], LiteralString, Generator[int]): inference writes the type's own"
+
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/exception_args_kinds.py::fail:d": PARTIAL_TYPES,
@@ -1883,6 +1887,48 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/protocol_defaults.py::A.named": PROTOCOL_CONFORMANCE,
     "tests/cases/protocol_defaults.py::run": BY_DESIGN_PROTOCOL,
     "tests/cases/protocol_defaults.py::bound": BY_DESIGN_PROTOCOL,
+    "tests/cases/exhausted_cases.py::area": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::keywords": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::values": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::tests": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::either": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::optional": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::colors": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::containers": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::object_first": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::object_tested": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::number_tested": NARROWED_UNIONS,
+    "tests/cases/exhausted_cases.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/exhausted_cases.py::Holder.__init__": NARROWED_UNIONS,
+    "tests/cases/type_statement.py::area": NARROWED_UNIONS,
+    "tests/cases/type_statement.py::total": NARROWED_UNIONS,
+    "tests/cases/type_statement.py::speed": BY_DESIGN_LITERAL,
+    "tests/cases/type_statement.py::first": NARROWED_UNIONS,
+    "tests/cases/type_statement.py::size": NARROWED_UNIONS,
+    "tests/cases/type_statement.py::Held.__init__:self.last": PARTIAL_TYPES,
+    "tests/cases/type_statement.py::Held.put:out": PARTIAL_TYPES,
+    "tests/cases/type_statement_dynamic.py::f": DYNAMIC_MODULE,
+    "tests/cases/new_types.py::first": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/new_types.py::find": NEW_TYPE,
+    "tests/cases/new_types_dynamic.py::g": DYNAMIC_MODULE,
+    "tests/cases/typing_names.py::stop": NEVER_RETURNS,
+    "tests/cases/typing_names.py::again": NEVER_RETURNS,
+    "tests/cases/typing_names.py::Parser.fail": NEVER_RETURNS,
+    "tests/cases/typing_names.py::old": OLD_NAMES,
+    "tests/cases/typing_names.py::literal": OLD_NAMES,
+    "tests/cases/typing_names.py::kind": NARROWED_UNIONS,
+    "tests/cases/typing_names.py::some": NARROWED_UNIONS,
+    "tests/cases/typing_names.py::numbers": OLD_NAMES,
+    "tests/cases/typevar_generics.py::Animal.__init__": INIT_CALLED_LATER,
+    "tests/cases/typevar_generics.py::swap": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/typevar_generics.py::named": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/typevar_generics.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/typevar_generics.py::Box.get": GENERIC_CLASSES,
+    "tests/cases/typevar_generics.py::Box.both": GENERIC_CLASSES,
+    "tests/cases/typevar_generics.py::Pair.__init__": GENERIC_CLASSES,
+    "tests/cases/typevar_generics.py::twice": DECORATORS,
+    "tests/cases/typevar_generics.py::twice.inner": DECORATORS,
+    "tests/cases/typevar_generics.py::show": DECORATORS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

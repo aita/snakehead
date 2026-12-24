@@ -652,7 +652,7 @@ def union_member_ok(g: Gen, t: Ty) -> bool:
             return not g.program.classes[c].host
         case TEnum(i):
             return not is_flag(g.program.enums[i])
-        case TTupleOf(e):
+        case TTupleOf(e) | TLiteral(e, _):
             return union_member_ok(g, e)
         case TVar(name):
             u = bound_type(name)

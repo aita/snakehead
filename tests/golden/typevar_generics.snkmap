@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file typevar_generics.cppm typevar_generics.py
+52 11 class Animal:
+64 16 class Dog(Animal):
+72 44 class Box(Generic[T]):
+85 51 def both(self, other: K) -> tuple[T, K]:
+90 52 return self.x, other
+f 86 91 51 both
+97 45 def __init__(self, x: T) -> None:
+102 46 self.x = x
+f 98 103 45 __init__
+106 48 def get(self) -> T:
+111 49 return self.x
+f 107 112 48 get
+129 55 class Pair(Generic[K, T]):
+144 56 def __init__(self, k: K, v: Optional[T] = None) -> None:
+149 57 self.k = k
+150 58 self.v = v
+f 145 151 56 __init__
+173 61 class Named(Box[T]):
+185 62 def label(self) -> str:
+190 63 return "named"
+f 186 191 62 label
+211 23 def first(xs: list[T]) -> T:
+216 24 return xs[0]
+f 212 217 23 first
+220 27 def swap(p: tuple[T, K]) -> "tuple[K, T]":
+225 28 return p[1], p[0]
+f 221 226 27 swap
+229 31 def double(x: N) -> N:
+234 32 return x + x
+f 230 235 31 double
+238 35 def named(a: A) -> A:
+243 36 print(a.name)
+244 37 return a
+f 239 245 35 named
+248 40 def joined(a: AnyStr, b: AnyStr) -> AnyStr:
+256 41 return a + b
+f 249 257 40 joined
+file typevar_generics.impl.cpp typevar_generics.py
+24 12 def __init__(self, name: str) -> None:
+29 13 self.name = name
+f 25 30 12 __init__
+62 74 @twice
+67 76 print(a, b)
+68 77 return b
+f 63 69 74 show
+76 74 @twice
+81 68 f(*args, **kwargs)
+84 69 return f(*args, **kwargs)
+f 77 87 74 inner
+90 82 def main() -> None:
+109 83 print(first([1, 2]), first(["a"]), swap((1, "b")), double(2), double(1.5))
+124 84 print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
+146 85 b = Box(3)
+151 86 print(b.get(), b.both("k"), Pair("k", 2).v, Pair[int, str](1).v, Named("n").get(), Named(1).label())
+201 87 print(show(1, "z"))
+f 91 205 82 main
+208 90 main()
+f 209 216 1 <module>

@@ -1,0 +1,9 @@
+next_id: noraise; may allocate: line 20 makes an int that has no range (`u` is a parameter of plain int), which may be a big int, which allocates
+label: noraise; may allocate: line 24 allocates a str
+first: may raise IndexError; noalloc
+far: noraise; noalloc
+find: may raise KeyError; noalloc
+apply: noraise; may allocate: line 40 calls a function value, which may do anything
+main: may raise KeyError, IndexError, ValueError; may allocate: line 45 calls next_id, which makes an int that has no range (`u` is a parameter of plain int), which may be a big int, which allocates (line 20)
+$init: may raise KeyError, IndexError, ValueError; may allocate: line 62 calls main, which calls next_id, which makes an int that has no range (`u` is a parameter of plain int), which may be a big int, which allocates (line 20)
+$start: may raise KeyError, IndexError, ValueError; may allocate: line 62 calls $init, which calls main, which calls next_id, which makes an int that has no range (`u` is a parameter of plain int), which may be a big int, which allocates (line 20)

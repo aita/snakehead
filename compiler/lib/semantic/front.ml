@@ -567,6 +567,16 @@ let enum_twin st m =
         end
       | _ -> None
 
+(* `type Name = T` stands at the top of a module, as every alias does *)
+let rec type_statements ~top (body : A.stmt list) =
+  List.iter (fun (s : A.stmt) ->
+      match s.s with
+      | A.AnnAssign (_, ann, _, _) when ann.loc = A.type_statement && not top ->
+        error s.sloc "a type statement is supported only at the top of a module yet, outside functions, classes and blocks"
+      | A.FunctionDef f -> type_statements ~top:false f.body
+      | A.ClassDef c -> type_statements ~top:false c.cbody
+      | _ -> List.iter (type_statements ~top:false) (W.blocks s)) body
+
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
   if not (List.mem n u.deps) && not package_self then u.deps <- u.deps @ [ n ];
@@ -736,6 +746,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
       Syntax.Walrus.check parsed;
+      type_statements ~top:true parsed.body;
       if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
       let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
       (* open(), input() and sys.stdin, which every module sees, are io's *)
@@ -749,6 +760,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = { A.body = heap_imports ast.body } in
       if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then Pools.check ~dynamic ast.body;
       let ast = if Stdmods.in_dir u.path then ast else Pools.module_ ast in
+      let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
@@ -2740,7 +2752,7 @@ and load_program_once ~again ~project source : program =
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
-      Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
+      Context.match_narrowing := []; Narrow.always_so := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
