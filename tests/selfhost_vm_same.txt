@@ -659,9 +659,14 @@ std_math
 std_math_fma
 std_ordered_dict
 std_pprint
+std_random
 std_shlex
 std_statistics
 std_string
+std_struct
+std_struct_dynamic
+std_struct_formats
+std_struct_layouts
 std_sys_maxsize
 std_textwrap
 std_time
