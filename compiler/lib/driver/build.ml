@@ -660,6 +660,23 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
    Returns it (when one is used), and the job that compiles it into the build directory. *)
 let pch_name = "pch (runtime) snakehead"
 
+(* What clang keeps of each header in a precompiled one, and refuses the whole for when it is no longer
+   so (a system update that writes <stdint.h> again): its size and its time. One line for each header
+   that was read, beside the precompiled one in PCH.read. *)
+let headers_line f =
+  match Unix.stat f with
+  | st -> Printf.sprintf "%d %.6f %s" st.st_size st.st_mtime f
+  | exception Unix.Unix_error _ -> "- " ^ f
+
+let headers_current pch =
+  let file = pch ^ ".read" in
+  Sys.file_exists file
+  && List.for_all (fun l ->
+      l = ""
+      || (match String.split_on_char ' ' l with
+          | _ :: _ :: rest -> headers_line (String.concat " " rest) = l
+          | _ -> false)) (String.split_on_char '\n' (Syntax.Parse.read_file file))
+
 let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
   match t.kind with
   | Toolchain.Clang _ ->
@@ -690,17 +707,22 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
     Option.iter mark_used cache;
     let made = Option.value (mtime src) ~default:0.0 in
     let stamp = Printf.sprintf "%s\nheader %.6f" key made in
-    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp in
+    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp && headers_current pch in
     let publish () =
       match cache with
-      | Some c -> copy_file_atomic pch (Filename.concat c "snakehead-pch.pch"); prune_cache (Filename.dirname c)
+      | Some c ->
+        let cf = Filename.concat c "snakehead-pch.pch" in
+        copy_file_atomic pch cf;
+        copy_file_atomic (pch ^ ".read") (cf ^ ".read");
+        prune_cache (Filename.dirname c)
       | None -> () in
     if not (usable ()) then begin
       (match cache with
        | Some c ->
          let cf = Filename.concat c "snakehead-pch.pch" in
-         if (match mtime cf with Some t -> t >= made | None -> false) then begin
+         if (match mtime cf with Some t -> t >= made | None -> false) && headers_current cf then begin
            copy_file_atomic cf pch;
+           copy_file_atomic (cf ^ ".read") (pch ^ ".read");
            if Sys.file_exists pch then Toolchain.write_file_atomic kf stamp
          end
        | None -> ());
@@ -714,7 +736,10 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
       (match steps with
        | step :: _ ->
          (Some pch, [ Jobs.job ~label:"compile (runtime) snakehead-pch.hpp" ~provides:[ pch_name ]
-                        ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp; publish ()) step ])
+                        ~on_success:(fun () ->
+                            Toolchain.write_file_atomic (pch ^ ".read") (String.concat "\n" (List.map headers_line (Toolchain.read_deps t (pch ^ ".d"))));
+                            Toolchain.write_file_atomic kf stamp;
+                            publish ()) step ])
        | [] -> (None, []))
   | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> (None, [])
 

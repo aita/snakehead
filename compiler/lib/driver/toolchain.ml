@@ -449,7 +449,8 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
 
 (* Compile the runtime's headers [src] into the precompiled header [pch] (clang's -include-pch;
    the header form's default): the same flags, include directories and defines as a unit of the
-   program's, so that the state precompiled is the one the units read. *)
+   program's, so that the state precompiled is the one the units read. PCH.d lists every header it
+   read, the system's too. *)
 let pch_steps t ~include_dir ~extra_includes ~defines src pch =
   let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
   match t.kind with
@@ -458,7 +459,7 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
     (* no -flto=thin: a precompiled header is no object to link, and clang 23 refuses it *)
     let opt = List.filter (fun f -> f <> "-flto=thin") (opt_flags t) in
     [ { prog = exe; args = clang_flags @ opt @ extra_clang_flags () @ debug @ includes
-                   @ [ "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
+                   @ [ "-MD"; "-MF"; pch ^ ".d"; "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
   | Gcc _ | Msvc _ | Emscripten _ -> []
 
 (* (stdlib/snakehead_system_build.py locks a file's buffer in a program with threads) *)
