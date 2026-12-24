@@ -38,7 +38,8 @@ compiles, has nothing of it; a header of the runtime's has the declarations, and
 
 **Finding** is a test: the table's program is compiled and linked by this build's toolchain, with
 pkg-config's flags, then the plain ones. A header without its library is "not found". It takes 0.1 s and is
-done at each build that is not up to date; the flags and the version found are in the keys of the binding and the link.
+done at each build that is not up to date; the flags and the version found are in the keys of the binding and the link,
+and so is the text of each archive the test's link took (the linker's trace names them), which is an input of the build too.
 
 **The sources** are fetched with `curl` and unpacked with `tar` (Windows 10 has both), not kept in the
 repository (SQLite is 9 MB). The driver checks the archive's SHA-256 before it unpacks it; another archive is an
@@ -53,7 +54,8 @@ cache beside the runtime's, compiled with `-O2` in a dev build too.
 | MSVC, clang on Windows | what `INCLUDE` and `LIB` lead to (vcpkg), the sources |
 | Emscripten | its ports of zlib and bzip2, which it fetches itself; the sources for SQLite (its port is 3.39, of 2022) and liblzma |
 
-**Licences.** Where the library's code is in the program (sources, a port, a static library), its licence is
+**Licences.** Where the library's code is in the program (sources, a port, a static library, whether asked for or
+named by a `zlib.pc`: the trace says which; where there is none, with MSVC, it is taken to be in), its licence is
 added to `THIRD-PARTY-NOTICES.txt` beside it and to `third_party_notices()`: zlib's own, a BSD one for bzip2, 0BSD for liblzma;
 SQLite is in the public domain.
 
@@ -80,7 +82,8 @@ and the VM does not run it. C++ calls the library and gives back bytes, ints and
 checks and exceptions are Python in `stdlib/zlib.py`.
 
 - **C's memory** (a `z_stream`, a `sqlite3 *`) belongs to a heap object, `native::Resource`, whose
-  finalizer frees it. The Python object holds it in a private field of type `Any`; no `__del__` is needed.
+  finalizer frees it. The Python object holds it in a private field of type `Any`; no `__del__` is needed. Any code
+  can store into that field, so a binding checks what it gets back: another object is a `TypeError`.
 - **An answer is one object**, `native::Reply`: what went wrong and its text, the bytes made, how much of the input is left.
   So two threads with one stream each have their own answer.
 - **Long calls** (`deflate`, `inflate`, `sqlite3_step`, a commit) run under `threading::Blocked`, so other
