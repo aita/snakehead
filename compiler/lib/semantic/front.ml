@@ -238,8 +238,13 @@ let is_namespace st pyname =
    modules only when no module of the program's own has that name: a random.py beside the program
    shadows the standard random, as CPython's sys.path[0] does; never for an import made by
    a standard module (std_importer). *)
-let is_builtin st n =
+let rec is_builtin st n =
   let first = List.hd (String.split_on_char '.' n) in
+  (* concurrent.futures: stdlib/'s package in a program with thread pools, else the checker's (Pools); the program's own
+     package of that name before both *)
+  if first = "concurrent" && not (Pools.own_package (fun m -> find_file st m)) then not !Pools.on else is_builtin_ st n first
+
+and is_builtin_ st n first =
   let reserved = first = "sys" || first = "snakehead" in
   (List.mem first builtin_modules && (reserved || (find_file st n = None && not (is_namespace st n))))
   || List.exists (fun (sp : Project.stubspec) -> sp.module_name = n) st.stubs
@@ -414,6 +419,7 @@ let no_name loc m x =
       ("get_threshold", "there are no generations, and the collector paces itself");
       ("set_threshold", "there are no generations, and the collector paces itself; disable() and enable() hold it off for a while") ] in
   match List.assoc_opt m not_yet with
+  | _ when m = "concurrent.futures" -> Pools.no_name loc x
   | _ when m = "gc" && List.mem_assoc x gc -> error loc "gc.%s is not supported: %s" x (List.assoc x gc)
   | _ when m = "gc" && List.mem x [ "callbacks"; "garbage"; "get_debug"; "set_debug"; "get_objects"; "get_referents"; "get_referrers"; "is_finalized"; "is_tracked"; "DEBUG_COLLECTABLE"; "DEBUG_LEAK"; "DEBUG_SAVEALL"; "DEBUG_STATS"; "DEBUG_UNCOLLECTABLE" ] ->
     error loc "gc.%s is not supported: Snakehead's gc has collect, enable, disable and isenabled" x
@@ -740,6 +746,8 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Suspend.module_ parsed in
       let ast = { A.body = strip_future ast.body } in
       let ast = { A.body = heap_imports ast.body } in
+      if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then Pools.check ~dynamic ast.body;
+      let ast = if Stdmods.in_dir u.path then ast else Pools.module_ ast in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
@@ -1658,6 +1666,20 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
     List.iter (fun (u : unit_) ->
         if List.mem u.pyname [ "bisect"; "heapq" ] then
           List.iter (fun n -> if Hashtbl.mem seen (u.pyname, n) then visit u (objects_variant n)) (List.of_seq (Hashtbl.to_seq_keys u.defs))) st.order;
+  (* the functions that a thread pool's submit(f, a) and map(f, xs) are calls of (Check.pool_call) *)
+  (match Hashtbl.find_opt st.units "concurrent.futures.thread" with
+   | None -> ()
+   | Some pool ->
+     let asks (e : A.expr) = match e.desc with
+       | A.Call ({ desc = A.Attribute (_, (("submit" | "map") as m)); _ }, args, _) -> let n = List.length args - 1 in
+         visit pool (Printf.sprintf "_%s%d" m n); visit pool (Printf.sprintf "_none%d" n); false
+       | A.Call ({ desc = A.Attribute (_, "add_done_callback"); _ }, _, _) -> visit pool "_done1"; visit pool "_none1"; false
+       | _ -> false in
+     let rec look (s : A.stmt) =
+       List.iter (fun e -> ignore (W.exists_expr asks e)) (W.stmt_exprs s);
+       List.iter (List.iter look) (W.blocks s);
+       match s.s with A.FunctionDef f -> List.iter look f.body | A.ClassDef c -> List.iter look c.cbody | _ -> () in
+     List.iter (fun (u : unit_) -> if not (Stdmods.in_dir u.path) then List.iter look u.ast.body) st.order);
   fun (u : unit_) -> List.sort compare (Hashtbl.fold (fun (m, n) () acc -> if m = u.pyname then n :: acc else acc) seen [])
 
 (* -- reads of a module still initialising (PR 4b, 4c) ------------------------- *)
@@ -2601,7 +2623,12 @@ let search_dirs ~(project : Project.t) source =
   (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
 
 let rec load_program ?(again = false) ?(project : Project.t = Project.empty) source : program =
-  try load_program_once ~again ~project source with Class_consts.Load_again -> load_program ~again:true ~project source
+  if not again then Pools.on := false;
+  let rec from again =
+    try load_program_once ~again ~project source with
+    | Class_consts.Load_again -> load_program ~again:true ~project source
+    | Pools.Load_again -> from again in
+  from again
 
 and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;

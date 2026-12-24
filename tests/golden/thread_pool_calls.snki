@@ -1,0 +1,18 @@
+snakehead-interface 1
+module thread_pool_calls (thread_pool_calls.py)
+imports concurrent concurrent.futures time
+def note(s: str, k: int) -> None: may raise RecursionError; may allocate; escapes s, k
+def six(a: int, b: str, c: float, d: bool, e: tuple[int, int], f: int | None) -> str: may raise RecursionError; may allocate
+def nap(n: int) -> int: may raise OverflowError, ValueError, RecursionError; noalloc; escapes n
+def item(n: int) -> int: may raise IndexError, RecursionError; may allocate
+def deep(ex: ThreadPoolExecutor, n: int) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, Exception, RecursionError, TypeError, NotImplementedError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, concurrent.futures._base.CancelledError, TimeoutError, BaseException; may allocate; escapes ex
+class Pooled: heap
+  field k: int
+  field pool: ThreadPoolExecutor
+  def __init__(k: int) -> None: may raise ValueError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes k
+  def times(s: str) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate
+  def run() -> list[str]: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, Exception, RecursionError, TypeError, NotImplementedError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, concurrent.futures._base.CancelledError, TimeoutError, BaseException; may allocate; escapes self
+def main() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, OverflowError, AssertionError, TimeoutError, KeyError, IndexError, NotImplementedError, RecursionError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, TypeError, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, concurrent.futures._base.CancelledError, BaseException, StopIteration; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, RuntimeError, KeyboardInterrupt, OverflowError, AssertionError, TimeoutError, KeyError, IndexError, NotImplementedError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, TypeError, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, concurrent.futures._base.CancelledError, BaseException, StopIteration; may allocate
+cpp-interface 083b3f4a65dad18bf2ca17506065511c
