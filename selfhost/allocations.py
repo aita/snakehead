@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from callgraph import NFunc, NMeth, Node, Readers, Worklist, dispatch, func_id, func_key, meth_id, meth_key, nothing
-from effects import FOLDING, KEY_DUNDERS, Effects, chain_dunders, cmp_dunders
+from effects import FOLDING, KEY_DUNDERS, Effects, chain_dunders, compare_dunders
 from escape import Escape
 from hir import (
     Arith,
@@ -297,6 +297,9 @@ def big_why(r: Range) -> str:
     return f"makes an int that has no range ({why}), which may be a big int, which allocates"
 
 
+# The constraints that are numbers; the last is of what may be an int or a float (Read_params.numeric_mark)
+NUMBERS = ["int", "float", "bool", "$numeric"]
+
 # The functions of the system that may wait, for a pipe's other end, a terminal, a disk or another thread (Ffi.waiting)
 SYSTEM_WAITS = [
     f"ffi_fn_snakehead_system_{n}_"
@@ -524,7 +527,7 @@ class Allocations:
         match t:
             case TVar(n):
                 names = self.constraints.get(n, [])
-                if any(c not in ("int", "float", "bool") for c in names):
+                if any(c not in NUMBERS for c in names):
                     return site(at, f"allocates a str where {n} is str")
                 if "int" in names and not self.for_steps:
                     why = f"makes an int that has no range where {n} is int"
@@ -633,7 +636,8 @@ class Allocations:
         at = place(x)
         match x.e:
             case Compare(op, a, _):
-                u = self.dunders(at, cmp_dunders(op), self.effects.classes_in(a.ty))
+                names = compare_dunders(op, a)
+                u = self.dunders(at, names, self.effects.classes_for(names, a.ty))
                 return self.dunders(at, ["__hash__"], self.effects.hashed_in(a.ty)) if u is None else u
             case Chain(xs, ops):
                 for y in xs:
