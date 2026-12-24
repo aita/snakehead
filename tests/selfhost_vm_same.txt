@@ -169,6 +169,7 @@ decorators_traceback
 decorators_values
 decorators_wrappers
 decorplaces
+deep
 default_values_computed
 defaults
 del_module_top
