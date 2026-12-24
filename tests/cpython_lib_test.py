@@ -213,6 +213,13 @@ SUITES: dict[str, Suite] = {
     }),
     "html": Suite(["test_html.py"]),
     "colorsys": Suite(["test_colorsys.py"]),
+    "keyword": Suite(["test_keyword.py"], {
+        "Test_iskeyword.test_none_value_is_not_a_keyword": "a call that is an error when compiling (a str is taken)",
+        **dict.fromkeys(("Test_iskeyword.test_changing_the_kwlist_does_not_affect_iskeyword",
+                         "Test_iskeyword.test_changing_the_softkwlist_does_not_affect_issoftkeyword"), "a module as a value"),
+        **dict.fromkeys(("Test_iskeyword.test_all_keywords_fail_to_be_used_as_names",
+                         "Test_iskeyword.test_all_soft_keywords_can_be_used_as_names"), "exec()"),
+    }),
     "random": Suite(["test_random.py"], changes=[
         (r"(?m)^(import (unittest\.mock|os|time|pickle|shlex|warnings|test\.support)|from functools import partial|from fractions.*|from collections import .*|from test import support)$", ""),
         (r"(?ms)^try:\n    random\.SystemRandom\(\).*?(?=^class TestRawMersenneTwister)", ""),
