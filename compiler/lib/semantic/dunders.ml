@@ -316,9 +316,13 @@ let may_decline_eq (m : meth) =
   (m.mname = "__eq__" || m.mname = "__ne__") && m.mcls.chost = None && not m.mcls.value && declines m
 
 (* Whether == or != of two objects of class [c] may meet a method that declines: the comparison then reads
-   that mark (snakehead::asked) *)
+   that mark (snakehead::asked). Read from the checked bodies, which a program read back from JSON
+   has too (it has no syntax tree). *)
 let eq_may_decline (c : cls) =
-  c.chost = None && (not c.value) && List.exists (fun (_, m) -> may_decline_eq m) (rop_methods c "__eq__" @ rop_methods c "__ne__")
+  let calls (x : expr) = match x.e with Call (Builtin { info = { bcall = CFunc f; _ }; _ }, _, _) -> f = decline | _ -> false in
+  let body (m : meth) = (match plain_method (generic_of m.mcls) m.mname with Some g -> g | None -> m).mbody in
+  c.chost = None && (not c.value)
+  && List.exists (fun (_, m) -> List.exists (exists_expr calls) (block_exprs (body m))) (rop_methods c "__eq__" @ rop_methods c "__ne__")
 
 (* Whether `a == b` of an [a] and a [b], of types no object has both of, is False as CPython finds it:
    each class's __eq__, its own, inherited or below, answers NotImplemented or False for the other

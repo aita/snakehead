@@ -47,7 +47,7 @@ snakehead::str N::str_()
 bool N::eq_(const N* snk_h_other) const
 {
     snakehead::recursion_guard recursion_depth_;
-    return this == snk_h_other || c->eq_(snk_h_other->c);
+    return this == snk_h_other || snakehead::py_eq(c, snk_h_other->c);
 }
 
 void N::trace_fields(snakehead::Tracer& t) const
