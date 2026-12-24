@@ -883,8 +883,14 @@ def main() -> int:
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     shard.add_option(ap)
     ap.add_argument("--only", metavar="TEXT", help="only the programs whose name holds TEXT")
+    ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names, one a line (tests/affected.py)")
     args = ap.parse_args()
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
+    if args.programs:
+        names = set(shard.named(args.programs))
+        if unknown := names - {p[0] for p in PROGRAMS}:
+            ap.error(f"--programs: no program is named {', '.join(sorted(unknown))}")
+        programs = [p for p in programs if p[0] in names]
     if args.threads:
         programs = [p for p in programs if uses_threads(p[1])]
     if args.racy:
@@ -926,6 +932,8 @@ def main() -> int:
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
     clang_tested = any(cc == "clang" or cc.startswith("clang=") for cc in toolchains)
     for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")) if clang_tested and args.shard.k == 1 else []:
+        if args.programs and not any((ROOT / p[2]).is_relative_to(project.parent) for p in programs):
+            continue   # (--programs: the projects of the programs it names)
         r = run([str(args.snakehead), "stubgen", "--check", "--project", str(project)])
         if r.returncode != 0:
             ok = False

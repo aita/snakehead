@@ -2,7 +2,7 @@
 """A checker of the proofs `snakehead check --certificates FILE` writes (docs/design/relations.md, section 8).
 
     python tests/certificates.py FILE
-    python tests/certificates.py --programs [--snakehead PATH] [--shard K/N] [-j N]
+    python tests/certificates.py --programs [FILE ...] [--snakehead PATH] [--shard K/N] [-j N]
 
 It shares nothing with the compiler: it computes each certificate again over Python's integers and looks at
 what the certificate starts from, which is a fact of the function, an atom's bound or definition, or the
@@ -340,6 +340,7 @@ def programs(argv: list[str]) -> int:
     ap.add_argument("--programs", action="store_true")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("-j", type=int, default=os.cpu_count() or 1)
+    ap.add_argument("files", nargs="*", help="only these programs, by their paths from the repository's root")
     shard.add_option(ap)
     args = ap.parse_args(argv)
 
@@ -354,7 +355,7 @@ def programs(argv: list[str]) -> int:
             held, refused, partial = check(path, count)
             return held, refused + ["NOT COMPLETE " + p for p in partial], count
 
-    sources = args.shard.of(sorted({source for _, _, source, _ in corpus_test.PROGRAMS}))
+    sources = args.shard.of(sorted({source for _, _, source, _ in corpus_test.PROGRAMS if not args.files or source in args.files}))
     total, held, failed = Counter[str](), 0, 0
     with concurrent.futures.ThreadPoolExecutor(args.j) as pool:
         for source, (n, wrong, count) in zip(sources, pool.map(one, sources)):
