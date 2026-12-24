@@ -313,7 +313,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "threads_key_errors.py", 90};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L91: D[Key(0)] = 0  # (the one key that the bad ones are compared with: it is never removed)
+    // L91: D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
     Key* key_1 = snakehead::init(snakehead::make<Key>(), 0, "");
     SNK_CHECK(91);
     snakehead::load_global(::snk::threads_key_errors::D).set(key_1, 0);

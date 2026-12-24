@@ -327,7 +327,7 @@ f 179 237 63 fail
 305 87 out.append(str(wrong))
 f 242 308 74 work
 311 90 def main() -> None:
-317 91 D[Key(0)] = 0  # (the one key that the bad ones are compared with: it is never removed)
+317 91 D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
 320 92 T[0] = "zero"
 331 93 start = Event()
 334 94 outs: list[list[str]] = [[] for _ in range(4)]

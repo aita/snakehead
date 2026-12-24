@@ -88,7 +88,7 @@ def work(start: Event, first: int, out: list[str]) -> None:
 
 
 def main() -> None:
-    D[Key(0)] = 0  # (the one key that the bad ones are compared with: it is never removed)
+    D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
     T[0] = "zero"
     start = Event()
     outs: list[list[str]] = [[] for _ in range(4)]
