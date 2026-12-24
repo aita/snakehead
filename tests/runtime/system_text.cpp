@@ -3,11 +3,13 @@
 // at their edges, the UTF-8 scan, and the statuses with what is written beside them. str's and
 // bytes' methods against CPython are the corpus's. Built and run by tests/runtime_test.py; exits 0
 // when every check holds.
+#include "snakehead/core/message.hpp"
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/text.hpp"
 #include "snakehead/core/unicode.hpp"
 #include "snakehead/low.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <functional>
@@ -213,6 +215,40 @@ void scans()
     expect(snk_unicode_flags(0xFFFFFFFFu) == 0 && (snk_unicode_flags('A') & SNK_UNICODE_UPPER) != 0, "records of any value");
 }
 
+void messages()
+{
+    char ours[64], theirs[64];
+    for (const std::int64_t v : {std::int64_t{0}, std::int64_t{-1}, std::int64_t{42}, INT64_MIN, INT64_MAX, std::int64_t{0xD800}}) {
+        for (const int digits : {1, 2, 4, 8, 16}) {
+            snk_message m = snk_message_on(ours, sizeof ours);
+            snk_message_text(&m, "v ", 2);
+            snk_message_signed(&m, v);
+            snk_message_text(&m, "/", 1);
+            snk_message_unsigned(&m, static_cast<std::uint64_t>(v));
+            snk_message_text(&m, "/", 1);
+            snk_message_hex(&m, static_cast<std::uint64_t>(v) & 0xFFFF, digits);
+            const int n = std::snprintf(theirs, sizeof theirs, "v %lld/%llu/%0*llx", static_cast<long long>(v), static_cast<unsigned long long>(v), digits,
+                                        static_cast<unsigned long long>(v) & 0xFFFF);
+            expect(m.size == static_cast<std::size_t>(n) && std::string_view(ours) == theirs, "a message is snprintf's");
+        }
+    }
+    // every size of the array: whole characters, a NUL, and nothing after what did not fit
+    const std::string_view text = "a\u00e9\u6f22\U0001f600z";
+    for (std::size_t room = 0; room < 20; ++room) {
+        std::string there(24, '#');
+        snk_message m = snk_message_on(there.data(), room);
+        snk_message_text(&m, text.data(), text.size());
+        snk_message_text(&m, "!", 1);
+        const std::string whole = std::string(text) + "!";
+        std::size_t n = room == 0 ? 0 : (std::min)(whole.size(), room - 1);
+        while (n > 0 && n < whole.size() && snk_utf8_is_continuation(whole[n]))
+            --n;
+        const bool ended = room == 0 || there[n] == '\0';
+        expect(m.size == n && there.compare(0, n, whole, 0, n) == 0 && ended && there.find_first_not_of('#', room) == std::string::npos,
+               "a message is cut between characters, inside its array");
+    }
+}
+
 void statuses()
 {
     const auto parse = [](std::string_view t, int base, std::int64_t& v) {
@@ -312,6 +348,7 @@ int main()
     in_pieces();
     searches();
     long_searches();
+    messages();
     scans();
     statuses();
     places();

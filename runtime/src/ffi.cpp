@@ -24,6 +24,7 @@
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/core/message.hpp"
 #include "snakehead/ffi.hpp"
 #include "snakehead/os.hpp"
 #endif
@@ -34,6 +35,8 @@ extern "C" void snakehead_host_fault(const char* kind, const char* text, std::si
 namespace snakehead {
 std::string any_repr_text(const Any& a);   // errors.cpp
 }
+
+#include "message.hpp"
 
 namespace snakehead::ffi {
 
@@ -46,7 +49,7 @@ namespace {
 [[noreturn]] void cannot_load(const char* path, const char* key, const char* why)
 {
     char text[4096 + 512];
-    std::snprintf(text, sizeof text, "snakehead.ffi: the library '%s' (%s) could not be loaded: %s", key, path, why);
+    snakehead::detail::message(text, "snakehead.ffi: the library '", key, "' (", path, ") could not be loaded: ", why);
     fatal(Fatal::host_contract, text);
 }
 
@@ -57,8 +60,8 @@ struct LoadError {
 };
 void keep_error(LoadError& e, const std::string& path, const char* why)
 {
-    std::snprintf(e.path, sizeof e.path, "%s", path.c_str());
-    std::snprintf(e.why, sizeof e.why, "%s", why);
+    snakehead::detail::message(e.path, path);
+    snakehead::detail::message(e.why, why);
 }
 
 // The directory of the executable, with a separator at its end ("" when it is not known).
@@ -638,13 +641,13 @@ str CData::repr_() const
         }
     }
     else if (owns) {
-        std::snprintf(text, sizeof text, "owning %zu bytes", target_size());
+        snakehead::detail::message(text, "owning ", target_size(), " bytes");
         out += text;
     }
     else if (data == nullptr)
         out += "NULL";
     else {
-        std::snprintf(text, sizeof text, "0x%llx", static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(data)));
+        snakehead::detail::message(text, "0x", snakehead::detail::Hex{reinterpret_cast<std::uintptr_t>(data)});
         out += text;
     }
     return str(out + ">");
@@ -653,7 +656,7 @@ str CData::repr_() const
 str Buffer::repr_() const
 {
     char text[80];
-    std::snprintf(text, sizeof text, "<_cffi_backend.buffer object at 0x%llx>", static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(this)));
+    snakehead::detail::message(text, "<_cffi_backend.buffer object at 0x", snakehead::detail::Hex{reinterpret_cast<std::uintptr_t>(this)}, ">");
     return str(std::string_view(text));
 }
 

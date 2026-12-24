@@ -17,10 +17,12 @@
 #include "snakehead/builtins.hpp"
 #include "snakehead/bytes.hpp"
 #include "snakehead/os.hpp"
+#include "snakehead/core/message.hpp"
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/text.hpp"
 #endif
 #include "bounds.hpp"
+#include "message.hpp"
 
 namespace snakehead {
 
@@ -102,11 +104,9 @@ std::string decode_error(const char* codec, std::string_view s, std::size_t star
 {
     char text[200];
     if (end - start == 1)
-        std::snprintf(text, sizeof text, "'%s' codec can't decode byte 0x%02x in position %lu: %s", codec,
-                      static_cast<unsigned>(static_cast<unsigned char>(s[start])), static_cast<unsigned long>(start), why);
+        detail::message(text, "'", codec, "' codec can't decode byte 0x", detail::Hex{static_cast<unsigned char>(s[start]), 2}, " in position ", start, ": ", why);
     else
-        std::snprintf(text, sizeof text, "'%s' codec can't decode bytes in position %lu-%lu: %s", codec, static_cast<unsigned long>(start),
-                      static_cast<unsigned long>(end - 1), why);
+        detail::message(text, "'", codec, "' codec can't decode bytes in position ", start, "-", end - 1, ": ", why);
     return text;
 }
 
@@ -149,18 +149,11 @@ void fault_encode(const char* codec, std::string_view text, const std::vector<ch
         char text[200];
         if (end - start == 1) {
             const char32_t c = points[start];
-            char shown[16];
-            if (c < 0x100)
-                std::snprintf(shown, sizeof shown, "\\x%02x", static_cast<unsigned>(c));
-            else if (c < 0x10000)
-                std::snprintf(shown, sizeof shown, "\\u%04x", static_cast<unsigned>(c));
-            else
-                std::snprintf(shown, sizeof shown, "\\U%08x", static_cast<unsigned>(c));
-            std::snprintf(text, sizeof text, "'%s' codec can't encode character '%s' in position %lu: %s", codec, shown,
-                          static_cast<unsigned long>(start), why);
+            char shown[snk_escape_max];
+            const std::string_view escape(shown, snk_escape_hex(shown, c));
+            detail::message(text, "'", codec, "' codec can't encode character '", escape, "' in position ", start, ": ", why);
         } else
-            std::snprintf(text, sizeof text, "'%s' codec can't encode characters in position %lu-%lu: %s", codec,
-                          static_cast<unsigned long>(start), static_cast<unsigned long>(end - 1), why);
+            detail::message(text, "'", codec, "' codec can't encode characters in position ", start, "-", end - 1, ": ", why);
         return std::string(text);
     });
 }
