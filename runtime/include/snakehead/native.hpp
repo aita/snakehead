@@ -177,6 +177,24 @@ Int this_thread();
 
 }  // namespace snakehead::sqlite3
 
+// bz2 (runtime/native/bz2.cpp)
+SNAKEHEAD_EXPORT namespace snakehead::bz2 {
+
+using native::data;
+using native::ended;
+using native::failure;
+using native::left;
+using native::made;
+using native::message;
+
+Any open_compress(Int level);
+Any open_decompress();
+Any compress(const Any& stream, const bytes& data, bool finish);
+// max_length: negative for no limit, never 0
+Any decompress(const Any& stream, const bytes& data, Int max_length);
+
+}  // namespace snakehead::bz2
+
 // hashlib (runtime/native/hashlib.cpp): a hash is a Resource; an algorithm a number, hashlib.py's.
 SNAKEHEAD_EXPORT namespace snakehead::hashlib {
 

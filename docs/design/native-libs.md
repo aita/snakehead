@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Decided**, and built for `zlib`, `sqlite3` and `hashlib`. Modules that CPython writes over a C library
+A design note for Snakehead 0.3. **Decided**, and built for `zlib`, `sqlite3`, `hashlib` and `bz2`. Modules that CPython writes over a C library
 (`zlib`, `sqlite3`, ...) use that library here too, and are not ported to Python. A program that imports none
 of them pays nothing: no code, no link flag, nothing to install.
 

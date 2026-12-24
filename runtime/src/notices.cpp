@@ -63,6 +63,7 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/ipaddress.py: Lib/ipaddress.py (Copyright 2007 Google Inc.; the addresses). Changes: type annotations; the constant networks written as numbers; no networks or interfaces.
 - snakehead/stdlib/difflib.py: Lib/difflib.py. Changes: dynamic code with typeshed's types on the public signatures; Match as a class; no regular expressions; _mdiff's inner functions at the module's top; no color and no diff_bytes().
 - snakehead/stdlib/fractions.py: Lib/fractions.py. Changes: dynamic code with typeshed's types on the public signatures; strings and format specifications read by hand, with no regular expressions; the operators written out; no complex numbers and no pickling.
+- snakehead/stdlib/bz2.py: Lib/bz2.py (compress() and decompress()) and Modules/_bz2module.c (the classes, their messages and docstrings). Changes: type annotations; the functions of files left out; the classes in Python, over functions of the runtime's.
 - snakehead/stdlib/calendar.py: Lib/calendar.py. Changes: dynamic code with typeshed's types on the public signatures; weekdays computed without datetime; no locales and no command line.
 - snakehead/stdlib/pprint.py: Lib/pprint.py. Changes: dynamic code with typeshed's types on the public signatures; what is laid out told by the type; dataclasses and the types of collections not laid out; no regular expressions.
 - snakehead/stdlib/heapq.py: Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters and Raymond Hettinger) and Modules/_heapqmodule.c (the docstrings of the functions CPython writes in C). Changes: type annotations; merge() adapted, its heap entries indices into three lists; nsmallest() and nlargest(): min() or max() for n == 1, sorted() for n at least the length, else the heap of (element, order) entries as indices on merge()'s sifts, sorted at the end through float ranks (a nan keyed by a nan); no key=.
@@ -80,11 +81,11 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
 - snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; a Snakehead note where the module is narrower.
 - snakehead/stdlib/time.py: Modules/timemodule.c (the functions' docstrings). Changes: none.
-- snakehead/stdlib/sqlite3.py: the logic, messages and docstrings of Modules/_sqlite (module.c, connection.c, cursor.c, statement.c, util.c). Changes: in Python, over functions of the runtime's that make one SQLite call each; the statement cache a dict.
+)notice",
+R"notice(- snakehead/stdlib/sqlite3.py: the logic, messages and docstrings of Modules/_sqlite (module.c, connection.c, cursor.c, statement.c, util.c). Changes: in Python, over functions of the runtime's that make one SQLite call each; the statement cache a dict.
 - snakehead/stdlib/zlib.py: the behaviour, messages and docstrings of Modules/zlibmodule.c. Changes: the classes and the checks of arguments in Python, over functions of the runtime's.
 - snakehead/runtime/src/math.cpp: Modules/mathmodule.c (vector_norm with DoubleLength, dl_mul and dl_fast_sum; math_nextafter_impl's steps; math_ulp). Changes: C++ over a std::vector<double>; the steps a uint64_t already checked; std::fma and std::nextafter.
-)notice",
-R"notice(- snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; libm's results (std::tgamma, std::lgamma), not CPython's m_tgamma and m_lgamma; frexp and modf as two functions each.
+- snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; libm's results (std::tgamma, std::lgamma), not CPython's m_tgamma and m_lgamma; frexp and modf as two functions each.
 - snakehead/runtime/src/core_hash.cpp: Python/pyhash.c (_Py_HashDouble, siphash13). Changes: a float by its bits, without a loop; words read whole; a key of zeros.
 - snakehead/runtime/include/snakehead/core/hash.hpp: Python/pyhash.c, Objects/tupleobject.c (tuple_hash), Include/internal/pycore_tuple.h, Objects/setobject.c (frozenset_hash). Changes: functions of one element's hash; 64-bit constants only; live entries alone.
 - snakehead/runtime/include/snakehead/listsort.hpp: Objects/listobject.c of CPython 3.14.0 (binarysort, count_run, gallop_left, gallop_right, merge_lo, merge_hi, merge_at, powerloop, found_new_run, merge_force_collapse, merge_compute_minrun, the run loop of list_sort_impl). Changes: C++ templates over the key type, an optional value type and a less-than callable; elements moved; the merge area a std::vector; no error paths; the emptied list, the keys and the reversals for reverse=True in list.hpp.
@@ -99,8 +100,10 @@ R"notice(- snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c
 - snakehead/runtime/include/snakehead/array.hpp: Modules/arraymodule.c (the typecodes' widths and the messages). Changes: C++ over a byte vector; no 'u' and 'w'.
 - snakehead/runtime/src/array.cpp: Modules/arraymodule.c (the typecodes' ranges and the messages). Changes: the checks as one function.
 - snakehead/runtime/src/modules.cpp: Modules/_randommodule.c (random_seed). Changes: seed() of a 64-bit int only.
+- snakehead/runtime/native/bz2.cpp: Modules/_bz2module.c (the loops over BZ2_bzCompress() and BZ2_bzDecompress(), the messages). Changes: C++; an error is a reply that the Python module raises.
+- snakehead/runtime/native/output.hpp: Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; one block of C's heap that grows.
 - snakehead/runtime/native/sqlite3.cpp: Modules/_sqlite (which SQLite call each step makes, the test for a second statement, the types a parameter may have, the messages). Changes: C++; one SQLite call a function, with errors as replies that the Python module raises.
-- snakehead/runtime/native/zlib.cpp: Modules/zlibmodule.c (the loops over deflate() and inflate(), the errors and their messages) and Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; the output in one block of C's heap that grows; an error is a reply that the Python module raises.
+- snakehead/runtime/native/zlib.cpp: Modules/zlibmodule.c (the loops over deflate() and inflate(), the errors and their messages). Changes: C++; an error is a reply that the Python module raises.
 
 A. HISTORY OF THE SOFTWARE
 ==========================
@@ -236,7 +239,8 @@ documentation ("the Software").
 2. Subject to the terms and conditions of this BeOpen Python License
 Agreement, BeOpen hereby grants Licensee a non-exclusive,
 royalty-free, world-wide license to reproduce, analyze, test, perform
-and/or display publicly, prepare derivative works, distribute, and
+)notice",
+R"notice(and/or display publicly, prepare derivative works, distribute, and
 otherwise use the Software alone or in any derivative version,
 provided, however, that the BeOpen Python License is retained in the
 Software, alone or in any derivative version prepared by Licensee.
@@ -253,8 +257,7 @@ SOFTWARE FOR ANY INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES OR LOSS
 AS A RESULT OF USING, MODIFYING OR DISTRIBUTING THE SOFTWARE, OR ANY
 DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
 
-)notice",
-R"notice(5. This License Agreement will automatically terminate upon a material
+5. This License Agreement will automatically terminate upon a material
 breach of its terms and conditions.
 
 6. This License Agreement shall be governed by and interpreted in all
@@ -475,7 +478,8 @@ Solution inspired by code from:
 
 ==============================================================================
 Drachennest (Alexander Bolz)
-https://github.com/abolz/Drachennest
+)notice",
+R"notice(https://github.com/abolz/Drachennest
 ==============================================================================
 
 repr() of a float finds the shortest digits as Drachennest's src/schubfach_64.cc does, after
@@ -492,8 +496,7 @@ Permission is hereby granted, free of charge, to any person or organization
 obtaining a copy of the software and accompanying documentation covered by
 this license (the "Software") to use, reproduce, display, distribute,
 execute, and transmit the Software, and to prepare derivative works of the
-)notice",
-R"notice(Software, and to permit third-parties to whom the Software is furnished to
+Software, and to permit third-parties to whom the Software is furnished to
 do so, all subject to the following:
 
 The copyright notices in the Software and this entire statement, including

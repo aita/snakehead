@@ -28,6 +28,8 @@ namespace snakehead::zlib {
 
 namespace {
 
+#include "output.hpp"
+
 using native::Failure;
 using native::Reply;
 using native::Resource;
@@ -83,52 +85,6 @@ struct Outcome {
     }
 };
 
-// The output: a block of C's heap that grows by CPython's steps, as what deflate writes at level 0
-// depends on the room it is given.
-class Output {
-public:
-    Output() = default;
-    Output(const Output&) = delete;
-    Output& operator=(const Output&) = delete;
-    ~Output() { std::free(data_); }
-
-    // Room for `first` bytes, or for a step of at most `limit` bytes in all (0: no limit).
-    bool start(z_stream& z, std::size_t limit, std::size_t first = 0)
-    {
-        limit_ = limit;
-        z.avail_out = 0;
-        return grow(z, first != 0 ? first : step());
-    }
-    bool more(z_stream& z) { return grow(z, step()); }
-    std::size_t size(const z_stream& z) const { return room_ - z.avail_out; }
-    std::string_view first(std::size_t n) const { return {reinterpret_cast<const char*>(data_), n}; }
-    std::string_view view(const z_stream& z) const { return first(size(z)); }
-
-private:
-    std::size_t step()
-    {
-        static constexpr unsigned kib[] = {32,    64,    256,   1024,  4096,  8192,   16384,  16384, 32768,
-                                           32768, 32768, 32768, 65536, 65536, 131072, 131072, 262144};
-        const std::size_t n = std::size_t{kib[std::min(steps_, std::size(kib) - 1)]} * 1024;
-        ++steps_;
-        return limit_ != 0 ? std::min(n, limit_ - room_) : n;
-    }
-    bool grow(z_stream& z, std::size_t by)
-    {
-        auto* const p = static_cast<Bytef*>(std::realloc(data_, room_ + by));
-        if (p == nullptr)
-            return false;
-        data_ = p;
-        z.next_out = p + room_;
-        z.avail_out = static_cast<uInt>(by);
-        room_ += by;
-        return true;
-    }
-
-    Bytef* data_ = nullptr;
-    std::size_t room_ = 0, limit_ = 0, steps_ = 0;
-};
-
 // The input, given to zlib in pieces that a uInt counts.
 class Input {
 public:
@@ -150,6 +106,17 @@ private:
     std::size_t rest_;
 };
 
+// Another block of the output for zlib to write to.
+bool more(Output& out, z_stream& z, std::size_t first = 0)
+{
+    z.avail_out = 0;
+    if (!out.grow(first))
+        return false;
+    z.next_out = reinterpret_cast<Bytef*>(out.block());
+    z.avail_out = static_cast<uInt>(out.room());
+    return true;
+}
+
 constexpr const char* no_memory_compressing = "Out of memory while compressing data";
 constexpr const char* no_memory_decompressing = "Out of memory while decompressing data";
 
@@ -158,7 +125,7 @@ int run_deflate(z_stream& z, std::string_view data, int flush, Output& out, Outc
 {
     Input in(z, data);
     int err = Z_OK;
-    if (!out.start(z, 0)) {
+    if (!more(out, z)) {
         o.fail(Failure::memory_error, no_memory_compressing);
         return Z_MEM_ERROR;
     }
@@ -166,7 +133,7 @@ int run_deflate(z_stream& z, std::string_view data, int flush, Output& out, Outc
         in.next();
         const int mode = in.last() ? flush : Z_NO_FLUSH;
         do {
-            if (z.avail_out == 0 && !out.more(z)) {
+            if (z.avail_out == 0 && !more(out, z)) {
                 o.fail(Failure::memory_error, no_memory_compressing);
                 return Z_MEM_ERROR;
             }
@@ -254,7 +221,7 @@ Any compress(const bytes& data, Int level, Int wbits)
                 o.zlib_error(z, err, "while finishing compression");
         }
     }
-    return reply(std::move(o), out.view(z));
+    return reply(std::move(o), out.view(z.avail_out));
 }
 
 Any decompress(const bytes& data, Int wbits, Int bufsize)
@@ -274,12 +241,12 @@ Any decompress(const bytes& data, Int wbits, Int bufsize)
         else if (err != Z_OK)
             o.zlib_error(z, err, "while preparing to decompress data");
         else {
-            bool memory = out.start(z, 0, first);
+            bool memory = more(out, z, first);
             while (memory) {
                 in.next();
                 const int mode = in.last() ? Z_FINISH : Z_NO_FLUSH;
                 do {
-                    if (z.avail_out == 0 && !(memory = out.more(z)))
+                    if (z.avail_out == 0 && !(memory = more(out, z)))
                         break;
                     err = ::inflate(&z, mode);
                 } while (z.avail_out == 0 && (err == Z_OK || err == Z_BUF_ERROR));
@@ -297,7 +264,7 @@ Any decompress(const bytes& data, Int wbits, Int bufsize)
                 o.zlib_error(z, err, "while finishing decompression");
         }
     }
-    return reply(std::move(o), out.view(z));
+    return reply(std::move(o), out.view(z.avail_out));
 }
 
 Any open_deflate(Int level, Int method, Int wbits, Int mem_level, Int strategy, const bytes& zdict)
@@ -373,7 +340,7 @@ Any deflate(const Any& stream, const bytes& data, Int flush)
         const threading::Blocked waiting;
         const std::lock_guard<os::mutex> hold(s.lock);
         int err = run_deflate(s.z, data.view(), mode, out, o, doing);
-        size = out.size(s.z);
+        size = out.size(s.z.avail_out);
         if (o.failure == Failure::none && mode != Z_NO_FLUSH) {
             if (err == Z_STREAM_END && mode == Z_FINISH) {
                 err = end(s);
@@ -396,7 +363,7 @@ Any inflate(const Any& stream, const bytes& data, const bytes& zdict, Int max_le
     auto& s = *static_cast<Stream*>(resource->p);
     const auto limit = static_cast<std::size_t>(std::min<std::uint64_t>(static_cast<std::uint64_t>(max_length.value()), SIZE_MAX));
     Outcome o;
-    Output out;
+    Output out(limit);
     std::size_t size = 0;
     {
         const shadow::Kept<bytes> kept(data);
@@ -406,18 +373,18 @@ Any inflate(const Any& stream, const bytes& data, const bytes& zdict, Int max_le
         z_stream& z = s.z;
         Input in(z, data.view());
         int err = Z_OK;
-        bool memory = out.start(z, limit), full = false, dictionary = true;
+        bool memory = more(out, z), full = false, dictionary = true;
         while (memory) {
             in.next();
             const int mode = !finish ? Z_SYNC_FLUSH : in.last() ? Z_FINISH : Z_NO_FLUSH;
             bool again = false;
             do {
                 if (z.avail_out == 0) {
-                    if (limit != 0 && out.size(z) == limit) {
+                    if (limit != 0 && out.size(z.avail_out) == limit) {
                         full = true;
                         break;
                     }
-                    if (!(memory = out.more(z)))
+                    if (!(memory = more(out, z)))
                         break;
                 }
                 err = ::inflate(&z, mode);
@@ -433,7 +400,7 @@ Any inflate(const Any& stream, const bytes& data, const bytes& zdict, Int max_le
             if (full || !memory || !dictionary || (err != Z_OK && err != Z_BUF_ERROR) || in.last())
                 break;
         }
-        size = out.size(z);
+        size = out.size(z.avail_out);
         o.left = memory && dictionary ? static_cast<std::int64_t>(in.left()) : -1;   // (CPython keeps nothing of the input then)
         z.avail_in = 0;
         if (!memory)

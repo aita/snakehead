@@ -56,6 +56,13 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 '''
+BZIP2 = '''import bz2
+
+from snakehead import third_party_notices
+
+print(bz2.decompress(bz2.compress(b"text " * 50)) == b"text " * 50)
+print("Julian R Seward" in third_party_notices())
+'''
 BOTH = '''import sqlite3
 import zlib
 
@@ -119,6 +126,7 @@ class Checks:
         self.program.write_text(PROGRAM)
         (tmp / "db.py").write_text(DATABASE)
         (tmp / "both.py").write_text(BOTH)
+        (tmp / "bzip2.py").write_text(BZIP2)
         (tmp / "handles.py").write_text(HANDLES)
         (tmp / "hash.py").write_text('import hashlib\n\nfrom snakehead import third_party_notices\n\n'
                                      'print(hashlib.sha256(b"abc").hexdigest())\nprint("INRIA, CMU and Microsoft" in third_party_notices())\n')
@@ -139,6 +147,7 @@ class Checks:
 
     def mode(self, mode: str, shared: bool, inside: bool) -> None:
         self.built("app.py", mode, "libz.so", "Jean-loup Gailly", ["True", str(zlib_crc()), str(inside)], shared, inside)
+        self.built("bzip2.py", mode, "libbz2.so", "Julian R Seward", ["True", str(inside)], shared, inside)
         self.built("db.py", mode, "libsqlite3.so", "May you find forgiveness", ["True", str(inside)], shared, inside)
 
     def built(self, program: str, mode: str, library: str, licence: str, output: list[str], shared: bool, inside: bool) -> None:

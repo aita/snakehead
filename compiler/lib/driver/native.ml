@@ -52,6 +52,15 @@ let libraries = [
                 defines = [ "SQLITE_ENABLE_MATH_FUNCTIONS"; "SQLITE_ENABLE_FTS4"; "SQLITE_ENABLE_FTS5"; "SQLITE_ENABLE_RTREE";
                             "SQLITE_THREADSAFE=1"; "SQLITE_OMIT_LOAD_EXTENSION" ] };
     install = "Debian, Ubuntu: apt install libsqlite3-dev; Fedora: dnf install sqlite-devel" };
+  { name = "bz2"; modules = [ "bz2" ]; header = "bzlib.h";
+    test = "#include <bzlib.h>\nint main(void) { return BZ2_bzlibVersion()[0] == 0; }\n";
+    pkg = "bzip2"; link = "bz2"; windows = "bz2"; port = [ "-sUSE_BZIP2=1" ];
+    sources = { version = "1.0.8"; archive = "bzip2-1.0.8.tar.gz";
+                urls = [ "https://github.com/python/cpython-source-deps/archive/refs/tags/bzip2-1.0.8.tar.gz" ];
+                sha256 = "ab8d1b0cc087c20d4c32c0e4fcf7d0c733a95da12cedc6d63b3f0a9af07427e2"; top = "cpython-source-deps-bzip2-1.0.8";
+                files = [ "blocksort.c"; "bzlib.c"; "compress.c"; "crctable.c"; "decompress.c"; "huffman.c"; "randtable.c" ];
+                defines = [ "_POSIX_C_SOURCE=200809L" ] };
+    install = "Debian, Ubuntu: apt install libbz2-dev; Fedora: dnf install bzip2-devel" };
   (* (HACL*, as CPython carries it: no system has it, and it has no archive of its own) *)
   { name = "hashlib"; modules = [ "hashlib" ]; header = ""; test = ""; pkg = ""; link = ""; windows = ""; port = [];
     sources = { version = "8ba599b2f6c9"; archive = ""; urls = []; sha256 = ""; top = "hacl";

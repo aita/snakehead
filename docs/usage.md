@@ -150,8 +150,8 @@ the optimised build, the one to ship and to time:
   precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md).
 - `--libs=auto|system|static|source` (or `build(libs="source")` in snakehead.build) says where the C
-  library of a standard module comes from, in a program that imports one (`zlib`, `sqlite3`): `auto`, the
-  default, takes the system's (Debian and Ubuntu: `zlib1g-dev`, `libsqlite3-dev`) where a small test program links with it, else
+  library of a standard module comes from, in a program that imports one (`zlib`, `sqlite3`, `bz2`): `auto`, the
+  default, takes the system's (Debian and Ubuntu: `zlib1g-dev`, `libsqlite3-dev`, `libbz2-dev`) where a small test program links with it, else
   sources of a pinned version, which it fetches (with one line that says so), checks by their SHA-256,
   compiles and keeps in the cache; `system` takes only the system's; `static` the system's static one,
   else the sources; `source` always the sources. `SNAKEHEAD_NATIVE_SOURCES=DIR` names a directory that

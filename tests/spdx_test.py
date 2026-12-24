@@ -51,6 +51,7 @@ OTHER = {
     "bench/bintrees_gc/bintrees.py": "MIT AND BSD-3-Clause",
     "runtime/native/zlib_notice.inc": "Zlib",
     "runtime/native/sqlite3_notice.inc": "blessing",
+    "runtime/native/bz2_notice.inc": "bzip2-1.0.6",
 }
 
 LINE = re.compile(r"SPDX-License-Identifier: (.+?)(?: \*\))?$")

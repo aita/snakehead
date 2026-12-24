@@ -480,6 +480,17 @@ SUITES: dict[str, Suite] = {
             "decompress", "read_truncated", "read_with_extra", "prepend_error", "issue44439", "flush_flushes_compressor", "flush_modes",
             "write_seek_write", "refloop_unraisable")},
     }),
+    "bz2": Suite(["test_bz2.py"], changes=[
+        (r"(?m)^bz2 = import_helper\..*$", "import bz2"), (r"(?m)^from bz2 import .*$", "from bz2 import BZ2Compressor, BZ2Decompressor"),
+        (r"(?m)^(from test|import glob|import shutil|from compression).*$", ""),
+        (r"(?ms)^has_cmdline_bunzip2 = .*?(?=^class )", "def ext_decompress(data):\n    return bz2.decompress(data)\n\n\n", 1), (r"(?m)^    @(bigmemtest|support)\b.*\n", ""),
+        # (more than two blocks of text, which the file gathers from the tests' own files)
+        (r"(?ms)^    test_size = .*?(?=^class )", '    BIG_TEXT = "".join([f"line {i * i} of the text|" for i in range(20000)]).encode()\n    BIG_DATA = bz2.compress(BIG_TEXT, 1)\n\n\n', 1)], not_run={
+        "BZ2FileTest.*": "BZ2File (there are no files)", "OpenTest.*": "bz2.open() (there are no files)",
+        "BZ2CompressorTest.testPickle": PICKLE, "BZ2DecompressorTest.testPickle": PICKLE,
+        "BZ2CompressorTest.testCompress4G": "makes a bytes of 4 GiB", "BZ2DecompressorTest.testDecompress4G": "makes a bytes of 4 GiB",
+        "BZ2DecompressorTest.test_refleaks_in___init__": "counts references",
+        "BZ2DecompressorTest.test_uninitialized_BZ2Decompressor_crash": "a class made without its __init__()"}),
     "colorsys": Suite(["test_colorsys.py"]),
     "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
         **{name: "dynamic code cannot pass a list to a typed Iterable[float] parameter" for name in (
@@ -989,7 +1000,7 @@ DROPPED = {"os", "io", "test", "pickle", "doctest", "copyreg", "locale", "weakre
 
 
 # the modules over a C library, and the one a shvm of their own has (runtime/vm/build.py --native)
-NATIVE = {"gzip": "zlib", "sqlite3": "sqlite3", "zlib": "zlib"}
+NATIVE = {"bz2": "bz2", "gzip": "zlib", "sqlite3": "sqlite3", "zlib": "zlib"}
 
 
 def lib_file(lib: Path | None, name: str) -> Path:
