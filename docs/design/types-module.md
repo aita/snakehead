@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 Which types belong in `snakehead.types` so that a program need not write them, which of CPython's own should work first, and which
-parts of a trait system earn a place. A proposal: of what follows only `Ordered` and the module itself are built. The operators
+parts of a trait system earn a place. Decided; of what follows only `Ordered` and the module itself are built. The operators
 under a bound are [operator-protocols.md](operator-protocols.md).
 
 The rules for every name here: the program runs under CPython 3.14 with the support package and passes `mypy --strict` and
@@ -145,10 +145,10 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 
 Each line of 0.3 is a step of its own. `Sequence` is the largest: the instances for a list and for a tuple meet everywhere an index is read.
 
-To decide:
+Decided:
 
-1. **`Numeric` closed**, as proposed, or open to a program's classes: open needs the operators of [operator-protocols.md](operator-protocols.md) first, and a class that
-   means to be a number must then take an `int` beside its own type.
-2. **`Closable`, `LineReader`, `ReadSeeker`** as names: CPython has none for them. The alternative is to leave them to the program, one Protocol of
-   two lines each.
-3. **The order of 0.3**: which of its steps must not wait for the next release.
+1. **`Numeric` is closed in 0.3**: the numbers of section 2, no class of a program. It may open with the operators on an open T of 0.4
+   ([operator-protocols.md](operator-protocols.md)).
+2. **`Seekable`, `Closable`, `LineReader` and `ReadSeeker` are the names**, and come with files; `Additive` comes in 0.4. `Ordered` keeps its name.
+3. **The order of 0.3**: `total_ordering`; `int` and `float` as `Callable[[str], T]`; Protocols with several bases; `Hashable`, `Iterable`, `Mapping`,
+   `Sequence`; `Numeric`.
