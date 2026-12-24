@@ -359,7 +359,8 @@ str interleaved(const str& s, std::string_view r, std::int64_t count)
 {
     const std::string_view t = s.view();
     const std::int64_t length = s.size().value(), times = (std::min)(count, length + 1);
-    return written(size_with(t.size(), static_cast<std::uint64_t>(times), r.size()), length + times * code_points(r),
+    const std::size_t size = size_with(t.size(), static_cast<std::uint64_t>(times), r.size());
+    return written(size, length + times * code_points(r),
                    [&](char* out) { snk_text_interleave(out, t.data(), t.size(), r.data(), r.size(), times); });
 }
 
@@ -509,6 +510,7 @@ str::str(std::string text) : o_(new_str(text)) {}
 str::str(Joined, const str& a, const str& b) : o_(joined(a, b)) {}
 
 str::str(std::string_view text) : o_(new_str(text)) {}
+str str::of_counted(std::string_view text, std::int64_t length) { return of_object(new_str(text, length)); }
 
 bool text_has_code(std::string_view text, char32_t c)
 {
@@ -571,8 +573,8 @@ str str::slice_stepped(Bound start, Bound stop, Int step) const
     }
     if (all_ascii())
         return written(static_cast<std::size_t>(r.count), r.count, [&](char* out) {
-            for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
-                out[k] = t[static_cast<std::size_t>(i)];
+            for (std::int64_t k = 0; k < r.count; ++k)   // (no place past the last: it may not fit)
+                out[k] = t[static_cast<std::size_t>(r.start + k * r.step)];
         });
     const std::size_t from = offset_of(*this, r.start);
     return written(snk_text_step(nullptr, t.data(), t.size(), from, r.step, r.count), r.count,
@@ -702,7 +704,8 @@ str repeat(const str& s, std::int64_t times)
     if (times <= 0 || t.empty())
         return str(std::string_view());
     const auto count = static_cast<std::uint64_t>(times);
-    return written(size_with(0, count, t.size()), s.size().value() * times,
+    const std::size_t size = size_with(0, count, t.size());   // (first: it refuses what the length cannot hold)
+    return written(size, s.size().value() * times,
                    [&](char* out) { snk_bytes_repeat(out, t.data(), t.size(), static_cast<std::size_t>(count)); });
 }
 
@@ -1402,7 +1405,6 @@ std::string spec_problem(char kind, std::string_view s)
     if (!separator(group))
         return both;
     bool precision = false;
-    char fraction = 0;
     if (take([](char c) { return c == '.'; })) {
         const std::int64_t digits = number();
         if (digits < 0)

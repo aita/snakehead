@@ -238,45 +238,136 @@ size_t snk_utf8_backward(const char* t, size_t n, int64_t count)
     return at;
 }
 
+// Whether three bytes that follow the pattern 1110xxxx 10xxxxxx 10xxxxxx, the low ones of w, are a longer form than
+// needed (E0, then 80 to 9F) or a surrogate (ED, then A0 to BF)
+SNK_FORCE_INLINE bool refused_three(uint64_t w)
+{
+    const uint64_t key = w & 0x200F;
+    return key == 0 || key == 0x200D;
+}
+// The same of 11110xxx and three more: F0, then 80 to 8F; F4, then 90 and up; F5 to F7
+SNK_FORCE_INLINE bool refused_four(uint64_t w)
+{
+    const uint64_t lead = w & 0x07;
+    return (w & 0x3007) == 0 || lead > 4 || (lead == 4 && (w & 0x3000) != 0);
+}
+
+// The 8 bytes at i, with zeros after the text's end: the text has 8 bytes or more
+SNK_FORCE_INLINE uint64_t word_at(const char* s, size_t n, size_t i)
+{
+    return n - i >= 8 ? low::load_little(s, i) : low::load_little(s, n - 8) >> (8 * (8 - (n - i)));
+}
+
+// Goes on over valid sequences from byte r.start, where one starts, and counts them: a word at a time, by the patterns of
+// their bits. It stops at n or before a fault. (A sequence that the end cuts short meets the zeros, and is a fault.)
+static snk_utf8_check scan_words(const char* s, size_t n, snk_utf8_check from)
+{
+    size_t i = from.start;
+    int64_t count = 0;
+    while (i < n) {
+        uint64_t w = word_at(s, n, i);
+        const uint64_t high = w & 0x8080808080808080u;
+        if (high == 0) {
+            const size_t more = n - i < 8 ? n - i : 8;
+            i += more;
+            count += static_cast<int64_t>(more);
+            while (n - i >= 16 && ((low::load_little(s, i) | low::load_little(s, i + 8)) & 0x8080808080808080u) == 0) {
+                i += 16;
+                count += 16;
+            }
+            continue;
+        }
+        if ((w & 0x80) == 0) {   // the ASCII before the first other byte: the bytes below the lowest high bit
+            const uint64_t lowest = high >> 7;
+            const uint64_t bytes = ((lowest - 1) & ~lowest & 0x0101010101010101u) * 0x0101010101010101u >> 56;
+            i += static_cast<size_t>(bytes);
+            count += static_cast<int64_t>(bytes);
+            w = word_at(s, n, i);
+        }
+        if ((w & 0xC0E0) == 0x80C0) {   // of two bytes, or four of them; C0 and C1 are longer forms than needed
+            if ((w & 0x1E) == 0)
+                break;
+            if ((w & 0xC0E0C0E0C0E0C0E0u) == 0x80C080C080C080C0u) {   // (a branch: the next place must not wait for the test)
+                if ((w & 0x1E0000) == 0 || (w & 0x1E00000000u) == 0 || (w & 0x1E000000000000u) == 0)
+                    break;
+                i += 8;
+                count += 4;
+                continue;
+            }
+            i += 2;
+            count += 1;
+            continue;
+        }
+        if ((w & 0xC0C0F0) == 0x8080E0) {   // of three, or two of them
+            if (refused_three(w))
+                break;
+            if ((w & 0xC0C0F0000000u) == 0x8080E0000000u) {
+                if (refused_three(w >> 24))
+                    break;
+                i += 6;
+                count += 2;
+                while (n - i >= 8) {   // and more of them
+                    w = low::load_little(s, i);
+                    if ((w & 0xC0C0F0C0C0F0u) != 0x8080E08080E0u || refused_three(w) || refused_three(w >> 24))
+                        break;
+                    i += 6;
+                    count += 2;
+                }
+                continue;
+            }
+            i += 3;
+            count += 1;
+            continue;
+        }
+        if ((w & 0xC0C0C0F8u) != 0x808080F0u || refused_four(w))
+            break;
+        i += 4;
+        count += 1;
+    }
+    snk_utf8_check r = from;
+    r.start = i;
+    r.count = count;
+    return r;
+}
+
 snk_utf8_check snk_utf8_scan(const char* s, size_t n, size_t from)
 {
     snk_utf8_check r;
-    r.start = n;
+    r.start = from;
     r.end = n;
+    r.count = 0;
     r.fault = SNK_UTF8_OK;
-    size_t i = from;
-    while (i < n) {
+#if !defined(SNAKEHEAD_MCU)   // (a microcontroller has no words of 8 bytes to gain by, and little room)
+    if (n >= 8 && from < n)
+        r = scan_words(s, n, r);
+#endif
+    while (r.start < n) {
+        const size_t i = r.start;
         const uint8_t c = byte_at(s, i);
-        if (c < 0x80) {
-            ++i;
-            continue;
-        }
-        if (c < 0xC2 || c > 0xF4) {
-            r.start = i;
+        if (c >= 0x80 && (c < 0xC2 || c > 0xF4)) {
             r.end = i + 1;
             r.fault = SNK_UTF8_INVALID_START;
             return r;
         }
-        const size_t need = c < 0xE0 ? 1 : c < 0xF0 ? 2 : 3;
+        const size_t need = c < 0x80 ? 0 : c < 0xE0 ? 1 : c < 0xF0 ? 2 : 3;
         // the second byte's range (E0, F0: no longer form than needed; ED: no surrogates; F4: no
         // code point past the last)
         const uint8_t least = c == 0xE0 ? 0xA0 : c == 0xF0 ? 0x90 : 0x80;
         const uint8_t most = c == 0xED ? 0x9F : c == 0xF4 ? 0x8F : 0xBF;
         for (size_t k = 1; k <= need; ++k) {
             if (n - i <= k) {
-                r.start = i;
                 r.fault = SNK_UTF8_UNEXPECTED_END;
                 return r;
             }
             const uint8_t b = byte_at(s, i + k);
             if (b < (k == 1 ? least : 0x80) || b > (k == 1 ? most : 0xBF)) {
-                r.start = i;
                 r.end = i + k;
                 r.fault = SNK_UTF8_INVALID_CONTINUATION;
                 return r;
             }
         }
-        i += need + 1;
+        r.start += need + 1;
+        r.count += 1;
     }
     return r;
 }
