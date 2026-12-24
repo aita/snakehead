@@ -31,7 +31,7 @@ A unit of the core (`core_output.cpp`, mini-C++, `snakehead/core/output.hpp`): t
 | A text larger than the buffer | what is there first, then the text itself | CPython (`_bufferedwriter_write` writes full blocks from the caller's memory) |
 | `EINTR` | tried again; a signal's handler runs at the next safe point | CPython (PEP 475) |
 | A short write | the rest is tried again | CPython (`_bufferedwriter_flush_unlocked`) |
-| `EAGAIN` (a descriptor that does not block) | what is left stays in the buffer; a text that does not fit is lost; the error is kept, as any other | CPython (`BlockingIOError`) |
+| `EAGAIN` (a descriptor that does not block) | what is left stays in the buffer, then as much of the text as fits; the rest is lost, and the error is kept, as any other | CPython (`BlockingIOError`) |
 | Any other error | what is kept is lost with it | ours, as before: CPython keeps it and fails again at the end, which status 120 says here too |
 | Ctrl+C in a write that waits | what waits is given up, and what is printed before the safe point that raises `KeyboardInterrupt` | CPython raises inside `print()`; if the rest were kept, the program's end would wait for the reader again |
 | `reconfigure(line_buffering=...)` | for `print()` too; standard error goes out at once in any case | CPython |
@@ -40,8 +40,10 @@ A unit of the core (`core_output.cpp`, mini-C++, `snakehead/core/output.hpp`): t
 | Two threads, one to each stream | each stream has its lock, so one that waits for standard output's reader holds up none that writes to standard error | CPython (each buffer has its lock) |
 | The lock taken twice by one thread (a signal's handler that prints) | cannot happen: no code of the program runs under the lock | PyPy's and CPython's buffers must test for it |
 
-CPython's column was read in `Lib/_pyio.py` of 3.14, which says what its C code does, and tried with the interpreter. Its C sources and PyPy's (`pypy/module/_io`, `rpython/rlib/streamio.py`) have not been read: nothing here comes from them, and their lock and flush rules
-are still to be compared.
+The last column was read in the C sources of CPython 3.14.0 (`Modules/_io/bufferedio.c`, `textio.c`, `create_stdio` and `flush_std_files` in `Python/pylifecycle.c`) and in PyPy 7.3.20's `pypy/module/_io/interp_bufferedio.py`, and tried with CPython. No code comes from either.
+PyPy's buffer follows CPython's rule for rule: the lock, a short write, a signal, `EAGAIN`. What it does otherwise is no model here: at the end it flushes every open file and drops their errors, and a text as large as the buffer is copied, where CPython writes it directly.
+CPython's own buffer is as large as the one chosen below, 128 KB since 3.14. Before it, its text layer collects 8 KB; there is no such layer here. At the end CPython waits one second for a buffer's lock and
+then aborts, for a daemon thread that has it; there are no daemon threads here.
 
 **The buffer's size**, a release build by clang 18 on Linux, the least time in ms (lines: 1,000,000 of `print("line", i)`, 25 runs; text: 600 MB in lines of 200 characters, 8 runs). The times of one row vary by a fifth, those of the pipe more:
 

@@ -146,14 +146,21 @@ static int outputs(void)
     CHECK(snk_output_line(1, big, 200000) == 0 && snk_output_flush(1) == 0 && out_size == 200001 && out[200000] == '\n' && out_calls == 2);
     out_size = 0;
     out_calls = 0;
-    // ... with an error: the end of it that fits is kept, more is lost and the error says so
+    // ... with an error: as much of the rest is kept as fits, more is lost and the error says so
     answers(199990, 11, true);
     CHECK(text(1, big) == 11 && (out_size = 0, out_calls = 0, snk_output_flush(1) == 0) && wrote("zzzzzzzzzz", 1));
     answers(10, 11, true);
-    CHECK(text(1, big) == 11 && wrote("zzzzzzzzzz", 1) && snk_output_flush(1) == 0 && wrote("", 0));
+    CHECK(text(1, big) == 11 && wrote("zzzzzzzzzz", 1) && snk_output_flush(1) == 0);
+    const size_t room = out_size;   // (the whole buffer)
+    CHECK(out_calls == 1 && room > 100 && room < 199990 && memcmp(out, big, room) == 0);
+    out_size = 0;
+    out_calls = 0;
     text(1, "one");
     answers(1, 11, true);
-    CHECK(text(1, big) == 11 && wrote("o", 1) && snk_output_flush(1) == 0 && wrote("ne", 1));
+    CHECK(text(1, big) == 11 && wrote("o", 1) && snk_output_flush(1) == 0 && out_calls == 1 && out_size == room
+          && memcmp(out, "nezzz", 5) == 0);
+    out_size = 0;
+    out_calls = 0;
     // ... and when a Ctrl+C gave it up: none of either
     text(1, "one");
     answers(1, -1, false);

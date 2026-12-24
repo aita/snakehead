@@ -95,8 +95,10 @@ int32_t snk_output_put(int32_t which, const char* t, size_t n)
             return 0;
     }
     // (what does not fit after an error is lost, and the error says so)
-    if (kept && n - written <= o->room - o->ready)
-        keep(o, low::at(t, written), n - written);
+    if (kept) {
+        const size_t left = n - written, fits = o->room - o->ready;
+        keep(o, low::at(t, written), left < fits ? left : fits);
+    }
     return error;
 }
 
