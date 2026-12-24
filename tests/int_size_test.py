@@ -334,6 +334,12 @@ def main() -> int:
             if r.returncode != 1 or r.stdout != "10 None\n" or "OverflowError" not in r.stderr:
                 failed += 1
                 print(f"FAIL a host's optional: status {r.returncode}\n{r.stdout}{r.stderr[-1500:]}")
+            # C calls the program with an unsigned long long of 2**63: reported as cffi reports a callback's error
+            r = subprocess.run([a.snakehead, "run", "callbacks.py", "--cc", a.cc, "-o", str(Path(tmp) / "build"), "--int", "32"],
+                               capture_output=True, text=True, encoding="utf-8", cwd=ROOT / "tests" / "ffi")
+            if r.returncode != 0 or "cffi callback <function on_mix>" not in r.stderr or "OverflowError: a C value past 32 bits" not in r.stderr:
+                failed += 1
+                print(f"FAIL a callback's argument: status {r.returncode}\n{r.stderr[-1500:]}")
             for i, (text, why) in enumerate(REFUSED):
                 src = Path(tmp) / f"refused_{i}.py"
                 src.write_text(text, encoding="utf-8")
