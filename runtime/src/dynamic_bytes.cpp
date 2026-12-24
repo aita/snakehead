@@ -67,7 +67,7 @@ Int need_whole(const Any& given, const BytesHost& host)
 Int need_size(const Any& given, const BytesHost& host)
 {
     const Int v = need_whole(given, host);
-    if (v > Int(INT64_MAX) || v < Int(INT64_MIN)) {
+    if (v > INT64_MAX || v < INT64_MIN) {
         raise_text<OverflowError>("Python int too large to convert to C ssize_t", 44);
         raise_onward();
     }
@@ -364,12 +364,23 @@ std::string_view byte_view(const Any& a)
     return is_bytearray(a) ? array_of(a).view() : bytes::of_object(static_cast<BytesObject*>(a.object())).view();
 }
 
+void concat_error(const Any& a, const Any& b)
+{
+    using namespace byte_ops;
+    if (is_bytes_like(a))
+        bad_type(std::string("can't concat ") + type_name(b) + " to " + type_name(a));
+    bad_type(std::string("can only concatenate str (not \"") + type_name(b) + "\") to str");
+}
+
 bool bytes_binary(Op op, const Any& a, const Any& b, Any& out)
 {
     using namespace byte_ops;
     if (op == Op::Add && is_bytes_like(a)) {
-        if (!is_bytes_like(b))
-            bad_type(std::string("can't concat ") + type_name(b) + " to " + type_name(a));
+        if (!is_bytes_like(b)) {
+            if (!known(b))
+                return false;   // (its __radd__ first, then concat_error)
+            concat_error(a, b);
+        }
         std::string raw(byte_view(a));
         raw += byte_view(b);
         out = like(a, raw);
@@ -392,8 +403,11 @@ bool bytes_inplace(Op op, const Any& a, const Any& b)
     if (!is_bytearray(a))
         return false;
     if (op == Op::Add) {
-        if (!is_bytes_like(b))
-            bad_type(std::string("can't concat ") + type_name(b) + " to bytearray");
+        if (!is_bytes_like(b)) {
+            if (!known(b))
+                return false;
+            concat_error(a, b);
+        }
         array_of(a).extend(ByteView(bytes(byte_view(b))));
         return true;
     }
@@ -504,10 +518,23 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
     const Args a{name, args, npos, kw, nkw};
     if (is_bytearray(self) && array_call(self, name, args, npos, host, r))
         return true;
-    // (a copy: what the arguments run may change a bytearray)
-    const bytes held = is_bytearray(self) ? bytes(byte_view(self)) : bytes::of_object(static_cast<BytesObject*>(self.object()));
-    const std::string_view s = held.view();
-    auto bound = [&](std::size_t i) { return i < npos ? bound_of(host.index(args[i])) : Bound(nullptr); };
+    if (name == "fromhex")
+        return type_method(type_name(self), name, args, npos, kw, nkw, host, r.value);
+    // a bytearray as it is once its arguments are read: a copy, made again after each __index__ of the program's
+    bytes held;
+    std::string_view s;
+    auto take = [&] {
+        held = is_bytearray(self) ? bytes(byte_view(self)) : bytes::of_object(static_cast<BytesObject*>(self.object()));
+        s = held.view();
+    };
+    take();
+    auto taken = [&](const Any& given, auto value) {
+        if (is_bytearray(self) && !known(given))
+            take();
+        return value;
+    };
+    auto bound = [&](std::size_t i) { return i < npos ? taken(args[i], bound_of(host.index(args[i]))) : Bound(nullptr); };
+    auto sized = [&](const Any& given) { return taken(given, need_size(given, host).value()); };
     auto parts = [&](const std::vector<std::string_view>& pieces, BytesResult::Shape shape) {
         r.shape = shape;
         for (const std::string_view p : pieces)
@@ -519,18 +546,18 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         return true;
     };
     if (name == "find" || name == "rfind" || name == "index" || name == "rindex") {
-        const bytes held_part = sought(args[0], host);
-        const std::string_view part = held_part.view();
         const Bound lo = bound(1), hi = bound(2);
+        const bytes held_part = taken(args[0], sought(args[0], host));
+        const std::string_view part = held_part.view();
         const std::int64_t at = name[0] == 'r' ? find_last(s, part, lo, hi) : detail::bytes_find(s, part, lo, hi);
         if (at < 0 && name.ends_with("index"))
             bad_value("subsection not found");
         return give(Any::of_int(at));
     }
     if (name == "count") {
-        const bytes held_part = sought(args[0], host);
-        const std::string_view part = held_part.view();
-        return give(Any::of_int(detail::bytes_count(s, part, bound(1), bound(2))));
+        const Bound lo = bound(1), hi = bound(2);
+        const bytes held_part = taken(args[0], sought(args[0], host));
+        return give(Any::of_int(detail::bytes_count(s, held_part.view(), lo, hi)));
     }
     if (name == "startswith" || name == "endswith") {
         const Bound lo = bound(1), hi = bound(2);
@@ -555,7 +582,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
     if (name == "split" || name == "rsplit") {
         a.keywords({"sep", "maxsplit"});
         const Any *sep = a.get(0, "sep"), *most = a.get(1, "maxsplit");
-        const std::int64_t n = most == nullptr ? -1 : need_size(*most, host).value();
+        const std::int64_t n = most == nullptr ? -1 : sized(*most);
         if (sep == nullptr || sep->is_none())
             return parts(name == "split" ? detail::bytes_split_whitespace(s, n) : split_right(s, nullptr, n), BytesResult::List);
         const std::string_view by = need_bytes(*sep);
@@ -597,8 +624,9 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         return give(like(self, out));
     }
     if (name == "replace") {
-        const std::string_view old = need_bytes(args[0]), to = need_bytes(args[1]);
-        return give(like(self, detail::bytes_replace(s, old, to, npos > 2 ? need_size(args[2], host).value() : -1)));
+        (void)need_bytes(args[0]), (void)need_bytes(args[1]);
+        const std::int64_t most = npos > 2 ? sized(args[2]) : -1;
+        return give(like(self, detail::bytes_replace(s, byte_view(args[0]), byte_view(args[1]), most)));
     }
     if (name == "removeprefix" || name == "removesuffix") {
         const std::string_view part = need_bytes(args[0]);
@@ -612,7 +640,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
     if (name == "hex") {
         a.keywords({"sep", "bytes_per_sep"});
         const Any *sep = a.get(0, "sep"), *group = a.get(1, "bytes_per_sep");
-        const std::int64_t n = group == nullptr ? 1 : need_size(*group, host).value();
+        const std::int64_t n = group == nullptr ? 1 : sized(*group);
         if (sep == nullptr)
             return give(box(str(detail::bytes_hex(s))));
         if (sep->kind() != Kind::Str && !is_bytes_like(*sep))
@@ -627,7 +655,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         return give(box(str(hex_grouped(s, by[0], n))));
     }
     if (name == "center" || name == "ljust" || name == "rjust") {
-        const std::int64_t width = need_size(args[0], host).value();
+        const std::int64_t width = sized(args[0]);
         char fill = ' ';
         if (npos > 1) {
             if (!is_bytes_like(args[1]))
@@ -646,7 +674,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         return give(like(self, std::string(static_cast<std::size_t>(left), fill) + std::string(s) + std::string(static_cast<std::size_t>(gap - left), fill)));
     }
     if (name == "zfill") {
-        const std::int64_t width = need_size(args[0], host).value(), gap = width - static_cast<std::int64_t>(s.size());
+        const std::int64_t width = sized(args[0]), gap = width - static_cast<std::int64_t>(s.size());
         if (gap <= 0)
             return give(like(self, s));
         check_request(static_cast<std::uint64_t>(width), static_cast<std::uint64_t>(width));
@@ -656,7 +684,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
     if (name == "expandtabs") {
         a.keywords({"tabsize"});
         const Any* tab = a.get(0, "tabsize");
-        const std::int64_t size = tab == nullptr ? 8 : need_size(*tab, host).value();
+        const std::int64_t size = tab == nullptr ? 8 : sized(*tab);
         if (size > INT32_MAX || size < INT32_MIN)
             fault(FaultKind::OverflowError, "Python int too large to convert to C int");
         return give(like(self, expanded(s, size)));
@@ -830,23 +858,7 @@ bool type_method(std::string_view type, std::string_view name, const Any* args, 
             bad_type("cannot convert " + quote(*source) + " object to bytes");
         raw = ints_of(items, host, "bytes").view();
     }
-    if (order.byteorder == "little")
-        std::reverse(raw.begin(), raw.end());
-    Int v = 0;
-    for (std::size_t i = 0; i < raw.size();) {   // (six bytes at a time)
-        std::int64_t part = 0, unit = 1;
-        for (int k = 0; k < 6 && i < raw.size(); k++, i++) {
-            part = part * 256 + static_cast<unsigned char>(raw[i]);
-            unit *= 256;
-        }
-        v = v * Int(unit) + Int(part);
-    }
-    if (order.is_signed && !raw.empty() && static_cast<unsigned char>(raw[0]) >= 128) {
-        Int whole_range = 1;
-        for (std::size_t i = 0; i < raw.size(); i++)
-            whole_range = whole_range * Int(256);
-        v = v - whole_range;
-    }
+    const Int v = snakehead::int_from_bytes(bytes(std::string_view(raw)), order.byteorder, order.is_signed);
     out = Any::of_int(v);
     return true;
 }

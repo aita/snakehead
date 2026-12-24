@@ -1,0 +1,14 @@
+f0: noraise; noalloc
+f1: noraise; noalloc
+f2: noraise; noalloc
+f3: noraise; noalloc
+f4: noraise; noalloc
+f5: noraise; noalloc
+A.m: noraise; noalloc
+A.n: noraise; noalloc
+A.c: noraise; noalloc
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 42 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 calls main, which runs a dynamic operation, which may do anything (line 42)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 calls $init, which calls main, which runs a dynamic operation, which may do anything (line 42)
+inner (line 42): noraise; noalloc
+lambda (line 46): noraise; noalloc

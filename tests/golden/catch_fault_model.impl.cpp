@@ -37,7 +37,7 @@ SNK_SMALL void A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "catch_fault_model.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 1;
 }
 
@@ -46,7 +46,7 @@ snakehead::Int A::val()
 {
     static constexpr snakehead::Function fn_{"val", "catch_fault_model.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 

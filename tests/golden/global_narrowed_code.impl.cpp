@@ -40,7 +40,7 @@ void N::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "global_narrowed_code.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -50,7 +50,7 @@ snakehead::str N::str_()
     static constexpr snakehead::Function fn_{"__str__", "global_narrowed_code.py", 13};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(nullptr);
     return "N";
 }
@@ -60,7 +60,7 @@ snakehead::Int N::p()
 {
     static constexpr snakehead::Function fn_{"p", "global_narrowed_code.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(nullptr);
     return 1;
 }

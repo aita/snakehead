@@ -20,7 +20,7 @@ SNK_SMALL void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "items_contains.py", 3};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -43,7 +43,7 @@ SNK_SMALL bool K::eq_(K* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::print_with(" ", "; ", "eq", x);
-    return true && x == other->x;
+    return x == other->x;
 }
 
 void K::trace_fields(snakehead::Tracer& t) const

@@ -20,20 +20,17 @@ let device_module md = if Hashtbl.length device_modules = 0 then md else Option.
 
 let device_name md n =
   if md <> !chunk_mod || Hashtbl.length device_names = 0 then n
-  else match Hashtbl.find_opt device_names n with
-    | Some d -> d
-    | None ->
-      (* (a class attribute's variable has its class's name in it, by which the VM finds it) *)
-      let prefix = "_dyncls_" in
-      if not (String.starts_with ~prefix n) then n
-      else
-        let of_class = Hashtbl.fold (fun c d acc ->
-            let p = prefix ^ c ^ "__" in
-            if String.starts_with ~prefix:p n && (match acc with Some (q, _) -> String.length q < String.length p | None -> true)
-            then Some (p, d) else acc) device_names None in
-        match of_class with
-        | Some (p, d) -> prefix ^ d ^ "__" ^ String.sub n (String.length p) (String.length n - String.length p)
-        | None -> n
+  else
+    let rec go n = match Hashtbl.find_opt device_names n with
+      | Some d -> d
+      | None ->
+        (* (what the compiler made of a definition has its number: what `def f(x=[])` keeps for x) *)
+        match Syntax.Made.parts n with
+        | Some (kind, owner :: rest) ->
+          let d = go owner in
+          if d = owner then n else Syntax.Made.name kind (d :: rest)
+        | _ -> n in
+    go n
 
 (* A type's name as part of a link (Box[P]): the classes in it by their device's names *)
 let link_ty t =

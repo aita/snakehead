@@ -57,7 +57,8 @@ every heap class
   identity costs 24 to 48 bytes there (`id()` of a few objects, no index).
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
   count them, and a fault's unwind puts the count back.
-- The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`.
+- The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
+  (the dev profile, and `--release --debug-checks`).
 
 - A mark starts once as much was allocated as is live (at least 1 MiB) and advances a part
   per step, paced by what was allocated since the last one. Meanwhile the script runs between
@@ -151,7 +152,7 @@ every heap class
   finalized once and dropped from the record, so the sweep never visits a dead object's type.
   A script class deriving from a host class inherits its finalizer. A
   finalizer may only free what its object owns outside the heap: in debug builds
-  (`SNAKEHEAD_DEBUG`, defined with debug information) allocating, faulting, making a Handle or
+  (`SNAKEHEAD_DEBUG`: the dev profile, and `--debug-checks`) allocating, faulting, making a Handle or
   running script code there stops the program (`tests/expect/finalizer`). `tests/hosts/churn`
   counts the releases of its host's `pool::Resource` and of a script subclass.
 
@@ -176,7 +177,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
   assume a race-free program, so between two synchronisation points no other thread changes an
   object this thread uses. A call that may synchronise (a `threading` primitive, a host call not
   known to do none, and under CPython every call into Python) is treated as a call that may
-  re-enter script code is today: `body_keeps_lengths` (Lists, builtins.md) already refuses any call
+  re-enter script code is today: `Semantic.Relations` (Lists, builtins.md) already ends what is known of a length at any call
   but pure builtins in a loop's body, so the counter bounds it proves need nothing new. Any other
   fact kept across a call (a length alias, a narrowing) is kept no further than a
   synchronisation point, for objects other threads may reach.
@@ -245,7 +246,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
 nodes (48 bytes each, in 64 lists) and keep 2000 each to themselves. `large.py` is one list and one
 dict of `LIVE` entries that every thread changes, `region.py LIVE ROUNDS` one thread with all of it its
 own. Built with `SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_PAUSE_REPORT` (add `-DSNAKEHEAD_GC_FULL_STOP` for the
-full stop), `--release --no-debug` (with debug information freed memory is filled, which is a pause
+full stop), `--release` (with the debug checks freed memory is filled, which is a pause
 of its own), clang 18, a Linux virtual machine with 4 cores. The program then prints, by cause, how
 long the collector held a thread up: the median, the 99th and 99.9th percentiles and the longest, of
 the clock and of the thread's own CPU time (`runtime/src/pauses.hpp`).
@@ -520,6 +521,9 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   (`allocates=`), and an int it gives may be a big one unless `Effects.int_held_or_small` lists it.
   Two ints are made where there is no operator: one past 2**62 of a machine integer, where a store or a call takes it
   (`Effects.boxed_local`), and those of a loop over a range past 2**62 (`Effects.range_makes`).
+  A runtime function that may wait while other threads run says so too (`waits=True` of `@cpp`, `~waits` of `Builtin_facts.fact`),
+  as another thread may then collect what the caller holds; one that waits without having said so ends the program in the
+  stress mode (`shadow::NoStep::none_here`, asked wherever a thread blocks).
   The claim is tested: in the code `SNAKEHEAD_SHADOW_STACK=check` makes, each statement said to allocate nothing is put
   between two readings of the count of allocations (`Shadow.quiet_checks`, `shadow::said_quiet`), and the stress mode
   ends the program where it moved with no exception pending. It covers what the corpus runs: not a generator's body, nor what

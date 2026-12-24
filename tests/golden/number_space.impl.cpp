@@ -127,13 +127,17 @@ void show(snakehead::str c)
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, c);
-    snakehead::print(snakehead::repr(c), c.isspace_(), snakehead::len((c + "5" + c).strip()));
+    snakehead::print(snakehead::repr(c), c.isspace_(),
+                     snakehead::len(snakehead::format(c, "5", c).strip()));
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{c + "5", "5" + c, " " + c + "5 ",
-                                                            c + "٥", "5" + c + "5"};
+        auto&& snk_held_1 = snakehead::list<snakehead::str>{c + "5", "5" + c,
+                                                            snakehead::format(" ", c, "5 "),
+                                                            c + "٥",
+                                                            snakehead::format("5", c, "5")};
         snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<0>(snk_roots_, c);
         snakehead::shadow::safe_point();
         for (snakehead::str s : snk_held_1) {
             snakehead::shadow::root<2>(snk_roots_, s);

@@ -407,7 +407,7 @@ SNK_SMALL snakehead::Int Color_count()
 {
     static constexpr snakehead::Function fn_{"Color_count", "enum_features.py", 39};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3;
 }
 
@@ -416,7 +416,7 @@ SNK_SMALL bool Color_warm(Color self)
 {
     static constexpr snakehead::Function fn_{"Color_warm", "enum_features.py", 43};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return self == Color::RED;
 }
 
@@ -426,7 +426,8 @@ SNK_SMALL snakehead::str Color_mix(Color self, Color other)
     static constexpr snakehead::Function fn_{"Color_mix", "enum_features.py", 46};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::str(enum_name_(self)) + "+" + snakehead::str(enum_name_(other));
+    return snakehead::format(snakehead::str(enum_name_(self)), "+",
+                             snakehead::str(enum_name_(other)));
 }
 
 // L54: def __str__(self) -> str:
@@ -444,7 +445,7 @@ SNK_SMALL snakehead::str Suit_repr_(Suit self)
     static constexpr snakehead::Function fn_{"Suit_repr_", "enum_features.py", 57};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "Suit(" + enum_value_(self) + ")";
+    return snakehead::format("Suit(", enum_value_(self), ")");
 }
 
 }  // namespace snk::enum_features

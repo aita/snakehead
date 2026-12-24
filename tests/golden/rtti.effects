@@ -12,4 +12,4 @@ exact: noraise; may allocate: line 99 allocates a str
 either: noraise; may allocate: line 110 allocates a str
 held: may raise TypeError, AttributeError; noalloc
 attributes: may raise TypeError, AttributeError; may allocate: line 129 makes a function value, which allocates
-main: may raise TypeError, AttributeError, IndexError; may allocate: line 136 allocates a Circle object (it escapes: stored in a literal at line 136)
+main: may raise TypeError, AttributeError; may allocate: line 136 allocates a Circle object (it escapes: stored in a literal at line 136)

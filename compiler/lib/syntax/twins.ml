@@ -33,23 +33,42 @@ let python_name m =
   let n = String.length prefix in
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
 
-let has m n = match List.assoc_opt m names with Some ns -> List.mem n ns | None -> false
+(* The other form of module [m] and the names that one has *)
+let of_std m = Option.map (fun ns -> (prefix ^ m, ns)) (List.assoc_opt m names)
 
-let module_ (m : A.module_) : A.module_ =
-  (* the names the modules are bound to, by `import m [as x]` in any block; not those the program binds
-     again itself *)
+let rec dotted (e : A.expr) = match e.desc with
+  | A.Name n -> Some n
+  | A.Attribute (b, n) -> Option.map (fun b -> b ^ "." ^ n) (dotted b)
+  | _ -> None
+
+(* [twin]: [of_std], and of the program's modules those of which the loader makes another form
+   (Semantic.Enum_twins); [absolute]: the module `from ... import` names, a relative one's in full *)
+let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m else None) (m : A.module_) : A.module_ =
+  (* the modules, by what the program's names for them are: `import m [as x]` and `from p import m`, in
+     any block; not those the program binds again itself *)
   let bound = Hashtbl.create 4 in
+  (* the names of collections' classes, which take no type arguments here: in `c: Counter[str]` they say nothing *)
+  let classes = Hashtbl.create 4 in
   let rec stmt (s : A.stmt) : A.stmt list =
     match s.s with
-    | A.ImportFrom (Some src, aliases, 0) when List.mem_assoc src names ->
-      let ours, rest = List.partition (fun (a : A.alias) -> has src a.aname) aliases in
-      let from src als = if als = [] then [] else [ { s with s = A.ImportFrom (Some src, als, 0) } ] in
-      from src rest @ from (prefix ^ src) ours
+    | A.ImportFrom (src, aliases, level) when absolute ~level src <> None ->
+      let from = Option.get (absolute ~level src) in
+      let to_, ns = Option.value (twin from) ~default:("", []) in
+      let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname ns) aliases in
+      if from = "collections" then List.iter (fun (a : A.alias) -> Hashtbl.replace classes (Option.value a.asname ~default:a.aname) ()) ours;
+      let modules = List.filter_map (fun (a : A.alias) ->
+          let sub = from ^ "." ^ a.aname in
+          Option.map (fun (t, _) ->
+              Hashtbl.replace bound (Option.value a.asname ~default:a.aname) sub;
+              { a with aname = t; asname = None }) (twin sub)) rest in
+      let import desc = function [] -> [] | als -> [ { s with s = desc als } ] in
+      import (fun als -> A.ImportFrom (src, als, level)) rest @ import (fun als -> A.ImportFrom (Some to_, als, 0)) ours
+      @ import (fun als -> A.Import als) modules
     | A.Import aliases ->
-      let ours = List.filter (fun (a : A.alias) -> List.mem_assoc a.aname names) aliases in
-      List.iter (fun (a : A.alias) -> Hashtbl.replace bound (Option.value a.asname ~default:a.aname) a.aname) ours;
+      let ours = List.filter_map (fun (a : A.alias) -> Option.map (fun (t, _) -> (a, t)) (twin a.aname)) aliases in
+      List.iter (fun ((a : A.alias), _) -> Hashtbl.replace bound (Option.value a.asname ~default:a.aname) a.aname) ours;
       if ours = [] then [ s ]
-      else [ { s with s = A.Import (aliases @ List.map (fun (a : A.alias) -> { a with aname = prefix ^ a.aname; asname = None }) ours) } ]
+      else [ { s with s = A.Import (aliases @ List.map (fun ((a : A.alias), t) -> { a with aname = t; asname = None }) ours) } ]
     | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = block f.body } } ]
     | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = block c.cbody } } ]
     | A.If (c, a, b) -> [ { s with s = A.If (c, block a, block b) } ]
@@ -61,10 +80,30 @@ let module_ (m : A.module_) : A.module_ =
     | _ -> [ s ]
   and block b = List.concat_map stmt b in
   let body = block m.body in
-  if Hashtbl.length bound = 0 then { A.body }
+  if Hashtbl.length bound = 0 && Hashtbl.length classes = 0 then { A.body }
   else
     let expr (e : A.expr) = match e.desc with
-      | A.Attribute (({ desc = A.Name x; _ } as b), n) when (match Hashtbl.find_opt bound x with Some src -> has src n | None -> false) ->
-        { e with desc = A.Attribute ({ b with desc = A.Name (prefix ^ Hashtbl.find bound x) }, n) }
+      | A.Attribute (b, n) -> (
+        match Option.bind (Option.bind (dotted b) (Hashtbl.find_opt bound)) twin with
+        | Some (to_, ns) when List.mem n ns ->
+          let chain = match String.split_on_char '.' to_ with
+            | first :: rest -> List.fold_left (fun e x -> A.mk (A.Attribute (e, x)) b.loc) (A.mk (A.Name first) b.loc) rest
+            | [] -> b in
+          { e with desc = A.Attribute (chain, n) }
+        | _ -> e)
+      | A.Subscript ({ desc = A.Name n; _ } as b, _) when Hashtbl.mem classes n -> b
+      | A.Subscript ({ desc = A.Attribute ({ desc = A.Name m; _ }, n); _ } as b, _) when m = prefix ^ "collections" && List.mem n (List.assoc "collections" names) -> b
       | _ -> e in
-    { A.body = List.map (Ctxmgr.map_stmt expr) body }
+    (* (map_stmt leaves the hints) *)
+    let hint = Option.map (Ctxmgr.map_expr expr) in
+    let arg (a : A.arg) = { a with annotation = hint a.annotation } in
+    let rec hints (s : A.stmt) = match s.s with
+      | A.FunctionDef f ->
+        let a = f.fargs in
+        let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+                             kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
+        { s with s = A.FunctionDef { f with fargs; returns = hint f.returns; body = List.map hints f.body } }
+      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map hints c.cbody } }
+      | A.AnnAssign (t, h, v, simple) -> { s with s = A.AnnAssign (t, Ctxmgr.map_expr expr h, v, simple) }
+      | _ -> Ast_walk.map_blocks (List.map hints) s in
+    { A.body = List.map (fun s -> hints (Ctxmgr.map_stmt expr s)) body }

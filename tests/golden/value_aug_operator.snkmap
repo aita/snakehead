@@ -36,6 +36,6 @@ f 77 87 28 step
 139 43 print(b.pos, b.vel)
 142 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
 144 45 vs[1] += vs[0]
-150 46 print(vs)
-154 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
-f 104 159 33 main
+151 46 print(vs)
+155 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
+f 104 160 33 main

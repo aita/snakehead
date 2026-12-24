@@ -100,7 +100,7 @@ let refuse ~file ~kind name why =
    writes anything) *)
 let image ~kind ~(project : Semantic.Project.t) file =
   if not !Syntax.Int_mode.bigint then
-    failwith (Printf.sprintf "%s runs on the register VM, which has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++" (noun kind));
+    failwith (Printf.sprintf "%s runs on the register VM, which has Python's int only: --int 64, 32 or native (--no-bigint; build(int=...) in the project file) is of programs compiled to C++" (noun kind));
   let p = Semantic.Front.load_program ~project file in
   if !Syntax.Threads.on then
     refuse ~file ~kind "threading" (Printf.sprintf "%s runs on the register VM, which has one thread");

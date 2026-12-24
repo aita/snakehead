@@ -9,7 +9,8 @@
    What the translation takes as given: an expression no rule looks into (a call, a field, an
    element) has a value of its type's range, or any; what the program does to an int local is one of its
    definitions here. A comprehension's loops stand before the statement that has it, and at both ends of
-   a while's condition: they define their own locals alone. An assignment expression (`x := e`) defines
+   a while's condition: they define their own locals alone. Those in a part that runs only after a test (the
+   rest of an `and` or an `or`, a side of a conditional expression) stand under that test. An assignment expression (`x := e`) defines
    one of the function's in the middle of an expression, which no term here says: a function with one is
    not checked, and counted. *)
 
@@ -32,9 +33,13 @@ type st = {
   ids : (int, int) Hashtbl.t;  (** the followed locals' numbers, by vid *)
   mutable ranges : F.range list;  (** theirs, last first *)
   mutable marked : int;
+  mutable temps : int list;  (** the numbers that are no local of the program's (Unpack) *)
   mutable said : F.range list;  (** the marked expressions' ranges, last first *)
-  says : bool;  (** mark the expressions *)
+  mutable says : bool;  (** mark the expressions *)
 }
+
+(* the program's own locals' ranges, by number; a temporary's as if it had none *)
+let locals st = List.mapi (fun i r -> if List.mem i st.temps then none else r) (List.rev st.ranges)
 
 (* For the check's own control: one of the compiler's ranges, a local's or a marked expression's, by
    its number, taken narrower by one at one end. The check must then refuse the function where the
@@ -55,6 +60,9 @@ let say st r =
   st.marked <- st.marked + 1;
   st.said <- range r :: st.said;
   taken (Marked_at (st.marked - 1)) (range r)
+
+(* the size of an int (--int) *)
+let size () = if !Syntax.Int_mode.bigint then F.AnySize else F.Bits (Z.of_int (Syntax.Int_mode.word_bits ()))
 
 (* a local the rules follow (Ranges.factable); any other is read as its type says *)
 let followed (v : var) = Ranges.factable v && Ranges.type_range v.vty = None
@@ -100,7 +108,7 @@ and exp_ st (x : expr) : F.exp =
   let within r = F.EFrom (parts st (children x), r) in
   match x.e with
   | (Arith _ | Neg _) when is_int x && (not !Syntax.Int_mode.bigint) && Types.const_value x <> None ->
-    (* folded as an int of 64 bits wraps: `2**63 - 1` *)
+    (* folded as an int of a fixed size wraps: `2**63 - 1` *)
     F.EVal (point (Z.of_int64 (Option.get (Types.const_value x))))
   | Int n -> F.EVal (point (Z.of_int64 n))
   | BigInt n -> F.EVal (point (z n))
@@ -113,6 +121,8 @@ and exp_ st (x : expr) : F.exp =
     | None, None -> F.EVal none)
   | Local v when followed v -> F.EVar (id st v)
   | Local v -> F.EVal (of_type v.vty)
+  (* a comprehension's value is its hidden local, which its loop, before the statement, set *)
+  | Comp (_, v) when followed v && is_int x -> F.EVar (id st v)
   | Arith (A.Pow, a, b) when is_int x -> (
     match Ranges.const_exponent b with
     | Some n when Int64.compare n 0L >= 0 -> F.EUn (F.UPow (Z.of_int64 n), exp st a)
@@ -198,7 +208,7 @@ let element = function
 [@@warning "-4"]   (* any other type: nothing is known of what it gives *)
 
 let sized = function
-  | TList _ | TSet _ | TFrozenSet _ | TTupleOf _ | TTuple _ | TDict _ | TDictView _ | TStr | TBytes | TByteArray -> true
+  | TList _ | TSet _ | TFrozenSet _ | TTupleOf _ | TTuple _ | TDict _ | TDictView _ | TStr | TBytes | TByteArray | TArray _ -> true
   | _ -> false
 [@@warning "-4"]
 
@@ -206,8 +216,29 @@ let seq (xs : F.stm list) = match List.rev xs with [] -> F.SSkip | last :: befor
 
 let given st (v : var) r = if followed v then F.SAny (id st v, r) else F.SSkip
 
+(* a test said of once more, for what runs after it: what is in it is marked where it stands itself *)
+let again st (c : expr) =
+  let says = st.says in
+  st.says <- false;
+  Fun.protect ~finally:(fun () -> st.says <- says) (fun () -> cond st c)
+
+(* the comprehensions' blocks in [x] (Hir.comp_blocks), each with the tests it runs after, the last
+   first, and what each of them gave *)
+let rec comps_after tests (x : expr) =
+  let one_by_one holds xs =
+    snd (List.fold_left (fun (tests, found) y -> ((y, holds) :: tests, found @ comps_after tests y)) (tests, []) xs) in
+  match x.e with
+  | Comp (b, _) -> [ (tests, b) ]
+  | And xs -> one_by_one true xs
+  | Or xs -> one_by_one false xs
+  | IfExp (c, a, b) -> comps_after tests c @ comps_after ((c, true) :: tests) a @ comps_after ((c, false) :: tests) b
+  | _ -> List.concat_map (comps_after tests) (children x)
+[@@warning "-4"]   (* any other: its parts, all of which run *)
+
 let rec stmt st (s : stmt) : F.stm =
-  let comps xs = List.concat_map (fun x -> List.map (fun b -> F.SIf (F.CAny, block st b, F.SSkip)) (comp_blocks x)) xs in
+  let comps xs = List.concat_map (fun x -> List.map (fun (tests, b) ->
+      List.fold_left (fun body (c, holds) -> let c = again st c in if holds then F.SIf (c, body, F.SSkip) else F.SIf (c, F.SSkip, body))
+        (F.SIf (F.CAny, block st b, F.SSkip)) tests) (comps_after [] x)) xs in
   let used x = F.SUse (use st x) in
   (* the value an augmented assignment to anything but a followed local makes *)
   let aug op (e : expr) =
@@ -233,6 +264,19 @@ let rec stmt st (s : stmt) : F.stm =
   | AugLocal (_, op, e) -> seq (comps [ e ] @ [ aug op e ])
   | AugField (o, _, _, op, e) -> seq (comps [ o; e ] @ [ used o; aug op e ])
   | AugIndex (l, i, op, e) -> seq (comps [ l; i; e ] @ [ used l; used i; aug op e ])
+  | Unpack (vs, { e = TupleLit xs; _ }) when List.length vs = List.length xs ->
+    (* `a, b = x, y`: every item has its value before a target is stored, so an int one goes to its target
+       by a local of its own, whose range is the compiler's of the item *)
+    let items = List.map2 (fun v x ->
+        if followed v && is_int x then begin
+          let t = Hashtbl.length st.ids and r = range (Ranges.of_expr st.found x) in
+          Hashtbl.replace st.ids (-1 - t) t;   (* (no variable's number) *)
+          st.ranges <- r :: st.ranges;
+          st.temps <- t :: st.temps;
+          (F.SAssign (t, exp st x), F.SAssign (id st v, F.EVar t))
+        end
+        else (used x, given st v none)) vs xs in
+    seq (comps xs @ List.map fst items @ List.map snd items)
   | Unpack (vs, e) -> seq (comps [ e ] @ (used e :: anys vs))
   | ExprStmt ({ e = Call (Builtin { bk = AssertFail; _ }, _, _); _ } as e) -> seq (comps [ e ] @ [ used e; F.SExit F.XRaise0 ])
   | ExprStmt e -> seq (comps [ e ] @ [ used e ])
@@ -287,9 +331,9 @@ type verdict =
   | Assigns_inside  (** not checked: it has a `:=` *)
 
 let run found body says =
-  let st = { found; ids = Hashtbl.create 16; ranges = []; marked = 0; said = []; says } in
+  let st = { found; ids = Hashtbl.create 16; ranges = []; temps = []; marked = 0; said = []; says } in
   let s = block st body in
-  (st, F.ranges_ok !Syntax.Int_mode.bigint (List.rev st.ranges) s)
+  (st, F.ranges_ok (size ()) (List.rev st.ranges) s)
 
 let analysed ~(params : param list) body = Ranges.analyse ~params:(List.map (fun (p : param) -> p.pvar) params) body
 
@@ -297,7 +341,7 @@ let func ~(params : param list) (body : stmt list) =
   if assigns_inside body then Some Assigns_inside else
   let go = run (analysed ~params body) body in
   match go true with
-  | st, true -> if st.marked = 0 then None else Some (Verified (List.length (List.filter (fun (r : F.range) -> r <> none) st.ranges), st.marked))
+  | st, true -> if st.marked = 0 then None else Some (Verified (List.length (List.filter (fun (r : F.range) -> r <> none) (locals st)), st.marked))
   | _ -> Some (if snd (go false) then Narrower else Not_verified)
 
 (* Every function and method of the program with an int in it *)
@@ -344,7 +388,7 @@ let control p : string list =
         fst (List.fold_left (fun (acc, k) (r : F.range) ->
             (List.fold_left (fun (c, m) fin ->
                  if narrower r fin = r then (c, m) else ((if tried (at k) fin then c + 1 else c), m + 1)) acc [ `Lo; `Hi ], k + 1)) ((0, 0), 0) ranges) in
-      Some (count (fun k -> Local_at k) (List.rev st.ranges), count (fun k -> Marked_at k) (List.rev st.said))
+      Some (count (fun k -> Local_at k) (locals st), count (fun k -> Marked_at k) (List.rev st.said))
     end in
   let l = each func p in
   let sum f = List.fold_left (fun (a, b) (_, v) -> let c, d = f v in (a + c, b + d)) (0, 0) l in

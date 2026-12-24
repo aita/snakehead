@@ -240,6 +240,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::calendar::snk_h_init();
+    SNK_CHECK(4);
     snakehead::shadow::safe_point();
 }
 

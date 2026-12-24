@@ -49,7 +49,7 @@ SNK_SMALL void Holder::init_(Timer* t)
 {
     static constexpr snakehead::Function fn_{"__init__", "field_count_test.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->t = t;
 }
 
@@ -70,7 +70,7 @@ SNK_SMALL void Clock::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "field_count_test.py", 84};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ticks = 3;
     rung = 0;
 }
@@ -80,7 +80,7 @@ SNK_SMALL bool Clock::tick()
 {
     static constexpr snakehead::Function fn_{"tick", "field_count_test.py", 88};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ticks -= 1;
     if (ticks == 0) {
         ticks = 3;
@@ -186,7 +186,7 @@ snakehead::str tests(Timer* t)
 {
     static constexpr snakehead::Function fn_{"tests", "field_count_test.py", 23};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
@@ -685,7 +685,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "field_count_test.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::field_count_test::EDGE = snakehead::stored_global<snakehead::Int>(snakehead::int_constant<std::int64_t{4611686018427387904}>());
 }
 

@@ -59,7 +59,7 @@ void K::init_(snakehead::Int x, snakehead::Int h)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_display_probes.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
     this->h = snakehead::stored<snakehead::Int>(this, h);
 }
@@ -70,7 +70,7 @@ snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dict_display_probes.py", 11};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return h;
 }
 
@@ -80,13 +80,10 @@ bool K::eq_(K* o)
     static constexpr snakehead::Function fn_{"__eq__", "dict_display_probes.py", 14};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
-    if (true) {
-        ::snk::dict_display_probes::LOG.append(snakehead::own::add<1>(x * 100, o->x));
-        return x == o->x;
-    }
-    return false;
+    ::snk::dict_display_probes::LOG.append(snakehead::own::add<1>(x * 100, o->x));
+    return x == o->x;
 }
 
 // L30: def main() -> None:

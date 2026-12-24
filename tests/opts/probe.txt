@@ -1,0 +1,7 @@
+12: probe: a value got, added to and stored
+13: probe: a value got, added to and stored
+14: probe: a key tested, then its value added to
+18: probe: a key tested, then its value added to
+22: probe: a value got, added to and stored
+23: probe: a value got, added to and stored: not rewritten: its operand does more than give its value
+26: probe: a value got, added to and stored: not rewritten: looking up a Point may run code

@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file protocol_name_field.cppm protocol_name_field.py
-105 12 class Sq:
-121 21 class Holder:
-140 31 def one[T: Shape](Shape: T, Size: int) -> int:
-146 32 return Shape.area() + Size
-f 141 149 31 one
+113 12 class Sq:
+129 21 class Holder:
+148 31 def one[T: Shape](Shape: T, Size: int) -> int:
+154 32 return Shape.area() + Size
+f 149 157 31 one
 file protocol_name_field.impl.cpp protocol_name_field.py
 20 13 def __init__(self, n: int) -> None:
 25 14 self.n = n
@@ -23,8 +23,8 @@ f 53 60 22 __init__
 f 64 72 27 Shape_protocol
 89 35 def big(xs: list[Size]) -> int:
 95 36 return max(x.size for x in xs)
-f 90 114 35 big
-117 39 h = Holder(Sq(3))
-135 40 print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
-f 118 166 1 <module>
-169 39 h = Holder(Sq(3))
+f 90 116 35 big
+119 39 h = Holder(Sq(3))
+137 40 print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
+f 120 168 1 <module>
+171 39 h = Holder(Sq(3))

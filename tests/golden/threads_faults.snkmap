@@ -56,7 +56,7 @@ file threading.impl.cpp ../../stdlib/threading.py
 297 70 def _thread_done(thread: Thread) -> bool: ...
 303 74 def _isnan(x: float) -> bool: ...
 309 77 def _check_range(timeout: float) -> None:
-312 78 if _isnan(timeout):  # (not timeout != timeout, which MSVC was seen to take for false)
+312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
 314 79 raise ValueError("Invalid value NaN (not a number)")
 317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
 319 81 raise OverflowError("timestamp out of range for platform time_t")
@@ -84,68 +84,68 @@ file threads_faults.cppm threads_faults.py
 file threads_faults.impl.cpp threads_faults.py
 0 73 main()
 23 9 def refuse(k: int) -> None:
-29 10 big = 1 << (70 + k % 2)
-36 11 if k == 0:
-37 12 LIST.insert(big, 1)
-40 13 elif k == 1:
-41 14 LIST.pop(big)
-45 15 elif k == 2:
-46 16 LIST[big] = 1
-47 17 elif k == 3:
-48 18 print(LIST[-big])
-50 19 elif k == 4:
-51 20 del LIST[big]
-55 21 elif k == 5:
-57 22 print(LIST[:: big - big])
-67 23 elif k == 6:
-68 24 BYTES.insert(big, 1)
-72 25 elif k == 7:
-73 26 BYTES.pop(-big)
-76 27 elif k == 8:
-77 28 BYTES[big] = 1
-78 29 elif k == 9:
-79 30 print(BYTES[big])
-81 31 elif k == 10:
-82 32 del BYTES[big]
-86 33 elif k == 11:
-87 34 LIST.pop(100)
-90 35 elif k == 12:
-91 36 BYTES[0] = 300
-92 37 elif k == 13:
-93 38 LIST[::2] = [1]
-98 40 LIST.remove(1000)
-f 24 102 9 refuse
-105 43 def work(out: list[str]) -> None:
-110 44 big = 1 << 80
-116 45 for k in range(15):
-122 46 try:
-125 47 refuse(k)
-127 48 out.append(f"{k} went on")
-l 123 128
-130 50 out.append(f"{k} refused")
-l 129 131
-132 46 try:
-133 51 LIST.append(k)
-134 52 BYTES.append(k)
-136 53 if len(LIST[big:]) != 0 or len(BYTES[-big:]) == 0:
-139 54 out.append("a slice")
-f 106 145 43 work
-148 57 def main() -> None:
-153 58 outs: list[list[str]] = [[] for _ in range(3)]
-169 59 ts = [Thread(target=work, args=(out,)) for out in outs]
-188 60 for t in ts:
-193 61 t.start()
-196 62 for t in ts:
-201 63 t.join()
-206 64 print(outs[0])
-213 65 print(
-214 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
-217 65 print(
-f 149 227 57 main
-230 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-237 5 LIST: list[int] = [1, 2, 3]
-239 6 BYTES = bytearray(b"abc")
-f 231 242 1 <module>
-245 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-261 57 def main() -> None:
-266 73 main()
+28 10 big = 1 << (70 + k % 2)
+33 11 if k == 0:
+34 12 LIST.insert(big, 1)
+37 13 elif k == 1:
+38 14 LIST.pop(big)
+42 15 elif k == 2:
+43 16 LIST[big] = 1
+44 17 elif k == 3:
+45 18 print(LIST[-big])
+47 19 elif k == 4:
+48 20 del LIST[big]
+52 21 elif k == 5:
+54 22 print(LIST[:: big - big])
+64 23 elif k == 6:
+65 24 BYTES.insert(big, 1)
+69 25 elif k == 7:
+70 26 BYTES.pop(-big)
+73 27 elif k == 8:
+74 28 BYTES[big] = 1
+75 29 elif k == 9:
+76 30 print(BYTES[big])
+78 31 elif k == 10:
+79 32 del BYTES[big]
+83 33 elif k == 11:
+84 34 LIST.pop(100)
+87 35 elif k == 12:
+88 36 BYTES[0] = 300
+89 37 elif k == 13:
+90 38 LIST[::2] = [1]
+95 40 LIST.remove(1000)
+f 24 99 9 refuse
+102 43 def work(out: list[str]) -> None:
+107 44 big = 1 << 80
+113 45 for k in range(15):
+119 46 try:
+122 47 refuse(k)
+124 48 out.append(f"{k} went on")
+l 120 125
+127 50 out.append(f"{k} refused")
+l 126 128
+129 46 try:
+130 51 LIST.append(k)
+131 52 BYTES.append(k)
+133 53 if len(LIST[big:]) != 0 or len(BYTES[-big:]) == 0:
+136 54 out.append("a slice")
+f 103 142 43 work
+145 57 def main() -> None:
+150 58 outs: list[list[str]] = [[] for _ in range(3)]
+166 59 ts = [Thread(target=work, args=(out,)) for out in outs]
+185 60 for t in ts:
+190 61 t.start()
+193 62 for t in ts:
+198 63 t.join()
+203 64 print(outs[0])
+210 65 print(
+211 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+214 65 print(
+f 146 224 57 main
+227 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+234 5 LIST: list[int] = [1, 2, 3]
+236 6 BYTES = bytearray(b"abc")
+f 228 239 1 <module>
+242 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+258 57 def main() -> None:
+263 73 main()

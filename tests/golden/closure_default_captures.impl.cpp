@@ -48,7 +48,7 @@ SNK_SMALL void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "closure_default_captures.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     k = 1;
     name = snakehead::stored<snakehead::str>(this, "b");
 }
@@ -110,7 +110,7 @@ snakehead::str Base::texts(snakehead::str extra)
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    return result_1 + result_2 + result_3;
+    return snakehead::format(result_1, result_2, result_3);
 }
 
 // L22: def made(self) -> int:
@@ -177,7 +177,7 @@ snakehead::Int num_closure_0::operator()(snakehead::Int n, snakehead::Int yellow
 {
     static constexpr snakehead::Function fn_{"num", "closure_default_captures.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(n + yellow, self_->k);
 }
 
@@ -203,7 +203,7 @@ snakehead::Int inner_closure_2::operator()(snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"inner", "closure_default_captures.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(a * b, self_->k);
 }
 
@@ -235,7 +235,7 @@ snakehead::Int h_closure_4::operator()(snakehead::Int z)
 {
     static constexpr snakehead::Function fn_{"h", "closure_default_captures.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return z + q;
 }
 

@@ -1,7 +1,7 @@
-a raise left out: 102 refused, 0 silent, 9 of no effect
-another return type: 363 refused, 0 silent, 0 of no effect
-another parameter type: 375 refused, 0 silent, 3 of no effect
-a parameter lent: 174 refused, 3 silent, 58 of no effect
+a raise left out: 110 refused, 0 silent, 9 of no effect
+another return type: 365 refused, 0 silent, 0 of no effect
+another parameter type: 379 refused, 0 silent, 3 of no effect
+a parameter lent: 174 refused, 3 silent, 67 of no effect
 generic_unions.py: a parameter lent of same[int | str]: same[int | str]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
 own_claims.py: a parameter lent of resized: resized: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts
 own_claims.py: a parameter lent of resized_items: resized_items: accepted with 3 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts

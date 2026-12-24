@@ -37,6 +37,8 @@
 #endif
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
+#include "snakehead/core/bigint.hpp"   // the core's (int.hpp)
+#include "snakehead/core/hash.hpp"   // (builtins.hpp)
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
 #include "snakehead/gc/shared.hpp"
 #endif
@@ -516,6 +518,8 @@ inline void trace(Tracer&, const std::monostate&) {}
 
 // None where C++ needs a type: a generator's send or return type when it is None.
 struct NoneType {
+    constexpr NoneType() = default;
+    SNAKEHEAD_INLINE constexpr NoneType(std::nullptr_t) {}   // (None given to a parameter that takes nothing else)
     friend constexpr bool operator==(NoneType, NoneType) { return true; }
 };
 inline void trace(Tracer&, const NoneType&) {}
@@ -620,7 +624,7 @@ namespace detail {
 // itself (threads.cpp).
 bool on_own_heap() noexcept;
 template <class T>
-SNAKEHEAD_NOINLINE void publish(const T& v);
+SNAKEHEAD_INLINE void publish(const T& v);
 template <class T>
 SNAKEHEAD_INLINE void dropping(const T& v) noexcept;
 [[noreturn]] SNAKEHEAD_COLD void handle_elsewhere();   // threads.cpp
@@ -680,6 +684,7 @@ public:
     {
         check();
         if (!anyones()) {
+            detail::begin_sharing();
             detail::publish(c_->value);
             c_->shared.store(true, std::memory_order_release);
         }
@@ -736,10 +741,13 @@ private:
 using RootTracerFn = snakehead::gc::RootTracerFn;
 void add_root_tracer(RootTracerFn fn, void* data);
 #if defined(SNAKEHEAD_THREADS)
-// The module variables of a program with threads: roots of the shared heap, as every thread may
-// store into them, and not of the main thread's region (what stored_global() stores is shared, or
-// in its region's inbound set).
+// The module variables of a program with threads: until the first is started roots of the main thread's
+// region; from then on (begin_sharing) of the shared heap, as every thread may store into them, and no longer
+// of the region (what stored_global() stores is shared, or in its region's inbound set).
 void add_module_roots(RootTracerFn fn, void* data);
+// For a host, before a thread of its own first runs script code: on the thread that ran it until then, all
+// that the program's module variables reach becomes any thread's (threading's first start() does the same).
+inline void begin_sharing() { detail::begin_sharing(); }
 #endif
 
 // The write barrier (Dijkstra's insertion barrier): a reference stored into the heap while a
@@ -790,15 +798,60 @@ namespace detail {
 // object that refers to an unshared one (snakehead::gc::SharedStats::violations).
 void check_store_entry();
 template <class T>
-SNAKEHEAD_NOINLINE void publish(const T& v)
+SNAKEHEAD_NOINLINE void publish_all_of(const T& v)
 {
     Tracer t(&snakehead::gc::detail::publish_visit, nullptr);
     trace(t, v);
 }
-}  // namespace detail
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+SNAKEHEAD_COLD void not_shared_after_all();   // (core.cpp; the fatal error)
+#endif
+// Whether v is one reference, null or to an object that was published before. The header's bit is enough for a
+// reference the program holds: an object that a shared cycle gives back to its region is one that no
+// region and no shared object reached, so nothing refers to it any more. (Not while a cycle marks:
+// what is stored then is shaded, which promote_graph does.)
 template <class T>
-SNAKEHEAD_INLINE const T& stored(const void* holder, const T& v)
+SNAKEHEAD_INLINE bool published_before(const T& v)
 {
+    const auto one = [](const auto* o) {
+        if (o == nullptr)
+            return true;
+        if (!snakehead::gc::shared_at(o) || snakehead::gc::shared_mark_under_way())
+            return false;
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+        if (!snakehead::gc::is_shared(o)) [[unlikely]]
+            not_shared_after_all();
+#endif
+        return true;
+    };
+    if constexpr (std::is_pointer_v<T>) {
+        if constexpr (std::is_base_of_v<snakehead::gc::Object, std::remove_pointer_t<T>>)
+            return one(v);
+        else
+            return false;
+    } else if constexpr (sizeof(T) == sizeof(void*) && requires { static_cast<const snakehead::gc::Object*>(v.object()); }) {
+        // (a handle, which is the reference and no more: an Any may hold an int its object() does not name)
+        return one(static_cast<const snakehead::gc::Object*>(v.object()));
+    } else {
+        return false;
+    }
+}
+template <class T>
+SNAKEHEAD_INLINE void publish(const T& v)
+{
+    if (!published_before(v))
+        publish_all_of(v);
+}
+}  // namespace detail
+template <class T, class H>
+SNAKEHEAD_INLINE const T& stored(const H* holder, const T& v)
+{
+#if SNAKEHEAD_BIGINT
+    // (a small int refers to nothing: the holder is not asked about)
+    if constexpr (std::is_same_v<T, Int>)
+        if (v.is_small()) [[likely]]
+            return v;
+#endif
     if (snakehead::gc::shared_at(holder)) [[unlikely]]
         detail::publish(v);
     return detail::only_shaded(v);
@@ -806,12 +859,15 @@ SNAKEHEAD_INLINE const T& stored(const void* holder, const T& v)
 template <class T>
 SNAKEHEAD_INLINE const T& stored_global(const T& v)
 {
-    detail::publish(v);
+#if defined(SNAKEHEAD_THREADS)
+    if (!detail::one_thread_yet())   // (until then no other thread is there to read it: begin_sharing)
+#endif
+        detail::publish(v);
     return detail::only_shaded(v);
 }
 #else
-template <class T>
-SNAKEHEAD_INLINE const T& stored(const void*, const T& v)
+template <class T, class H>
+SNAKEHEAD_INLINE const T& stored(const H*, const T& v)
 {
     return detail::only_shaded(v);
 }
@@ -822,12 +878,20 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
 }
 #endif
 
+// (the holder read from a field that is a member<H>, which converts to the pointer: match self.x.e, a case of
+// which stores into the field)
+template <class T, class H>
+SNAKEHEAD_INLINE const T& stored(const snakehead::gc::Ref<H>& holder, const T& v)
+{
+    return stored<T>(static_cast<const H*>(static_cast<H*>(holder)), v);
+}
+
 // A store into an object that was just made, which no other thread reaches yet.
 namespace detail {
 SNAKEHEAD_COLD void new_holder_shared();   // (core.cpp; the fatal error)
 }
-template <class T>
-SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const void* holder, const T& v)
+template <class T, class H>
+SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const H* holder, const T& v)
 {
 #if defined(SNAKEHEAD_GC_STORE_ENTRY) && (defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS))
     if (snakehead::gc::shared_at(holder)) [[unlikely]]
@@ -945,12 +1009,15 @@ SNAKEHEAD_INLINE void dropping([[maybe_unused]] const T& v) noexcept
             shade_dropped(v);
 #endif
 }
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+void timed_shift(const void* p) noexcept;   // (threads.cpp: gc::before_shift, a pause where it is long)
+#endif
 // The elements of the array p points into are about to move (its lock held, if it is shared).
 SNAKEHEAD_INLINE void shifting([[maybe_unused]] const void* p) noexcept
 {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
-        snakehead::gc::before_shift(p);
+        timed_shift(p);
 #endif
 #if defined(SNAKEHEAD_THREADS)
     // (the region's own mark may be partway through it as well)
@@ -999,11 +1066,52 @@ SNAKEHEAD_INLINE void store(snakehead::gc::Ref<T>& f, std::type_identity_t<T>* v
     (void)stored(&f, v);
     detail::store_word(reinterpret_cast<T*&>(f), v);
 }
+// The same of a field of the object `holder`, whose header says whether another thread reaches it: when none
+// does, the store is a plain one, after the barrier of the region's own mark.
+#if defined(SNAKEHEAD_THREADS)
+namespace detail {
+template <class T>
+SNAKEHEAD_NOINLINE void store_shared_member(snakehead::gc::Ref<T>& f, T* v) noexcept
+{
+    publish(v);
+    store_word(reinterpret_cast<T*&>(f), v);
+}
+}  // namespace detail
+template <class H, class T>
+SNAKEHEAD_INLINE void store(const H* holder, T& f, std::type_identity_t<T> v) noexcept
+{
+    if constexpr (detail::one_word<T>) {
+        if (!snakehead::gc::shared_at(holder)) [[likely]] {
+            f = v;
+            return;
+        }
+    }
+    store(f, std::move(v));
+}
+template <class H, class T>
+SNAKEHEAD_INLINE void store(const H* holder, snakehead::gc::Ref<T>& f, std::type_identity_t<T>* v) noexcept
+{
+    (void)detail::only_shaded(v);
+    if (!snakehead::gc::shared_at(holder)) [[likely]]
+        reinterpret_cast<T*&>(f) = v;
+    else if (detail::published_before(v))   // (and no mark is under way, which would have to see what is overwritten)
+        detail::word_ref(reinterpret_cast<std::uintptr_t&>(f)).store(reinterpret_cast<std::uintptr_t>(v), std::memory_order_release);
+    else
+        detail::store_shared_member(f, v);
+}
+template <class H, class F, class V>
+SNAKEHEAD_INLINE void store(const snakehead::gc::Ref<H>& holder, F& f, V&& v) noexcept
+{
+    store(static_cast<const H*>(static_cast<H*>(holder)), f, std::forward<V>(v));
+}
+#endif
 template <class T>
 SNAKEHEAD_INLINE T load_global(const T& f) noexcept
 {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     if constexpr (!detail::one_word<T>) {
+        if (detail::one_thread_yet())
+            return f;
         std::atomic<detail::LockWord>& b = detail::global_lock(&f);
         detail::lock_acquire(b);   // (a copy: nothing in it can fault)
         const T v = f;
@@ -1069,10 +1177,38 @@ bool collect_step();
 // is live or was allocated (snakehead::gc::collect_within(): a host that gives too little sees the heap
 // grow); then the closes of the generators it found dropped.
 bool collect_within(std::int64_t ns);
+// The same from the program itself (snakehead.collect_for(us)): true where nothing is left to do.
+// Where a reference may be in no root (under a host's entry, in a method the runtime calls) it does
+// nothing: false.
+SNAKEHEAD_RAISES bool collect_for(Int us);
+namespace detail {
+// Times what the collector does until it ends; one inside another is a part of it. A piece that turns out to
+// have done nothing is dropped.
+class PauseTimer {
+public:
+    PauseTimer() noexcept;
+    SNAKEHEAD_INLINE ~PauseTimer() { end(); }
+    PauseTimer(const PauseTimer&) = delete;
+    PauseTimer& operator=(const PauseTimer&) = delete;
+    void end() noexcept;
+    void drop() noexcept;
+    // The end, dropped where it took less than `least` nanoseconds.
+    void end_of(std::int64_t least) noexcept;
+
+private:
+    std::int64_t began_ = -1;   // -1: not timed
+};
+// Whether a mark or a sweep of this thread's heap, or of the shared one, is under way.
+bool collecting() noexcept;
+}  // namespace detail
 
 // A whole collection at once (a mark under way is finished first); false when script code runs.
 // Both close the generators the collector handed over afterwards (close_dropped_generators).
 bool collect();
+// Asks for a whole collection at compiled code's next safe point (a job's or a stand-alone program's:
+// under a host, as with any step there, nothing is done before the host collects): for a program out
+// of something that finalizers give back, as io's open() is of descriptors.
+void request_collection() noexcept;
 
 // The generators a collection found dropped while suspended where a cleanup waits (a try with a
 // finally, a with, ...), which the collector keeps and hands over instead of freeing: each one
@@ -1131,6 +1267,8 @@ inline constexpr std::uint64_t own_bytes_limit(std::uint64_t space, std::uint64_
     return space < size_max / 2 ? space : size_max / 2;
 }
 inline constexpr std::uint64_t max_own_bytes = own_bytes_limit(snakehead::gc::space_bytes, SIZE_MAX);
+// (the compiler takes a container's length to be at most this: Ranges.len_bound)
+static_assert(snakehead::gc::space_bytes <= std::uint64_t{1} << 48, "a length fits the compiler's bound of len()");
 static_assert(max_own_bytes <= SIZE_MAX / 2, "a request and its header fit in size_t");
 // A container's new capacity in elements of `elem` bytes: doubling, at least `need` and 4, at most
 // max bytes (own_bytes_limit); 0 when `need` itself is past it.
@@ -1520,11 +1658,33 @@ struct MemoryFigures {
     std::uint64_t live_bytes = 0;   // live after the last finished mark
     std::uint64_t in_use = 0;       // live, plus allocated since that mark, plus the spares held
     std::uint64_t limit = 0;        // the host's limit (0: none set)
+    std::uint64_t collections = 0;  // marks finished
+    // Several threads: what their shared heap held after its last cycle and what came to it since, and its cycles.
+    // What a thread shared of its own objects is in both live_bytes and shared_bytes: do not add them.
+    std::uint64_t shared_bytes = 0;
+    std::uint64_t shared_collections = 0;
+    // One uninterrupted piece of the collector's work on this thread: a step, whoever asked for it (a safe
+    // point of the program, the host), a whole collection where one was asked for, a stop of all the
+    // threads this one stood in (also one it met at the end of a wait), or 10 microseconds or more of tracing a
+    // shared container it changed while a cycle marked. Not the wait for a lock, which is mostly for other
+    // threads' operations, nor the sharing of a large structure, which is no collection. 0 while there was none.
+    std::int64_t last_pause_ns = 0;
+    std::int64_t longest_pause_ns = 0;   // since the thread began
 };
 using LowMemoryFn = void (*)(const MemoryFigures& figures, void* data);
 
 // The current thread's heap's figures.
 MemoryFigures memory_figures();
+// The same, one by one, as snakehead.heap_info() reads them (stdlib/_snakehead_heap.py); times in microseconds.
+namespace heap {
+Int live_bytes();
+Int used_bytes();
+Int collections();
+Int shared_bytes();
+Int shared_collections();
+double last_pause();
+double longest_pause();
+}  // namespace heap
 // limit 0 or fn null: no warning. fraction is kept in (0, 1]. Set it before script code or jobs
 // run (one setting for the process, not synchronised). The callback runs on the thread that
 // called collect_step(), collect() or check_low_memory(), for that thread's heap; a collection it
@@ -1600,14 +1760,22 @@ private:
 };
 
 // A u64 read as an int, where an int is needed (u64 arithmetic, comparisons and printing keep
-// the u64): one above 2**63 - 1 does not fit in today's 64-bit int, an OverflowError fault
-// where it is read, until int has arbitrary precision (specification 3.3).
+// the u64): one above the largest int of a fixed size is an OverflowError where it is read
+// (specification 3.3).
 // fits_int is the test the generated code makes before the cast (SNK_REQUIRE): false with the
 // OverflowError pending; widen_u64 the same as one call (0 with it pending).
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fits_int(std::uint64_t v)
 {
-    if (v > 0x7fffffffffffffffULL) [[unlikely]]
-        return raise_kind(FaultKind::OverflowError, "a u64 value above 2**63 - 1 does not fit in an int"), false;
+    if (v > static_cast<std::uint64_t>(detail::word_max)) [[unlikely]]
+        return raise_kind(FaultKind::OverflowError, detail::word_bits == 32 ? "a value above 2**31 - 1 does not fit in an int"
+                                                                            : "a u64 value above 2**63 - 1 does not fit in an int"), false;
+    return true;
+}
+// (an i64, with an int of 32 bits)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fits_int(std::int64_t v)
+{
+    if (!detail::word_holds(v)) [[unlikely]]
+        return raise_kind(FaultKind::OverflowError, "a value past 32 bits does not fit in an int"), false;
     return true;
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t widen_u64(std::uint64_t v)
@@ -1621,6 +1789,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t widen_u64(std::uint64_t v)
 template <class T, class... A>
 SNAKEHEAD_INLINE T* init(unbuilt<T> u, A&&... args)
 {
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+    detail::share_sometimes();
+#endif
     u.object->init_(std::forward<A>(args)...);
     return u.object;
 }
@@ -1697,6 +1868,13 @@ template <class O, class T, class R, class... A>
 BoundMethod<T, R, A...> bind_method(O* self, R (T::*method)(A...))
 {
     return {self, method};
+}
+
+// (a field's object, `self.inner.ask`)
+template <class O, class T, class R, class... A>
+BoundMethod<T, R, A...> bind_method(const gc::Ref<O>& self, R (T::*method)(A...))
+{
+    return {static_cast<O*>(self), method};
 }
 
 template <class T, class R, class... A>
@@ -1883,7 +2061,13 @@ public:
     fn(F f) : o_(make<FnImpl<std::decay_t<F>, R, A...>>(f))
     {
     }
-    R operator()(A... a) const { return o_->call(a...); }
+    R operator()(A... a) const
+    {
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+        detail::share_sometimes();
+#endif
+        return o_->call(a...);
+    }
     void trace_fields(Tracer& t) const { t.edge(o_); }
     const Object* object() const { return o_; }   // the closure it refers to
 
@@ -1925,6 +2109,24 @@ SNAKEHEAD_INLINE bool reflected(const A& a, const B& b, F op)
     return reflected_first(x, y) ? op(y, x) : op(x, y);
 }
 
+// The same where a method may return NotImplemented (decline): the other operand's is asked then,
+// and where both decline the objects are compared by identity. Ne: op answers a != b.
+template <bool Ne, class A, class B, class F>
+bool asked(const A& a, const B& b, F op)
+{
+    auto* x = detail::raw_object(a);
+    auto* y = detail::raw_object(b);
+    const bool swap = reflected_first(x, y);
+    Asking asking;
+    const bool first = swap ? op(y, x) : op(x, y);
+    if (!asking.no()) [[likely]]
+        return first;
+    const bool second = swap ? op(x, y) : op(y, x);
+    if (!asking.no())
+        return second;
+    return (static_cast<const Object*>(x) == static_cast<const Object*>(y)) != Ne;
+}
+
 // -- runtime type information for host code (COMPILER.md, "Runtime type information") ---
 //
 // For a pointer to any heap object (a host class's, a generated class's, an exception):
@@ -1939,6 +2141,20 @@ SNAKEHEAD_INLINE bool is(const Object* o)
 {
     return o != nullptr && is_subtype(descriptor_of(o), &T::descriptor);
 }
+
+// The object a Protocol's value was made from (its wrapper's, which may hold another's wrapper);
+// an object of a class, itself. Null for null.
+template <class T>
+SNAKEHEAD_INLINE Object* proto_object(T* p)
+{
+    if constexpr (requires { p->snk_object_(); })
+        return p != nullptr ? p->snk_object_() : nullptr;
+    else
+        return p;
+}
+template <class R>   // (a field's reference)
+    requires(!std::is_pointer_v<R>)
+SNAKEHEAD_INLINE Object* proto_object(const R& r) { return proto_object(r.get()); }
 
 // isinstance(o, C) of a generic class C, whose instances (C[int], C[str]) are types of their own
 // with C's id: o's type or one of its ancestors has it. False for null.
@@ -1974,6 +2190,7 @@ namespace detail {
 [[noreturn]] SNAKEHEAD_COLD void unset_fault_in_caller(const Object* o, const char* attr);
 // 'C' object has no attribute 'attr' (o null: NoneType), and a store's text for None, raised
 // (pending; errors.cpp)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_none_used(const char* text);   // TypeError: text (nullptr: KeyError: None)
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_no_attribute(const Object* o, const char* attr);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_none_store(const char* attr);
 }  // namespace detail
@@ -2382,6 +2599,47 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_store_ok(const mem
 {
     return not_none_store_ok(static_cast<const T*>(static_cast<T*>(p)), attr);
 }
+// A `T | Any` where a T is needed, None: a TypeError with this text (CPython's for the use), or
+// CPython's AttributeError where its attribute is read
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const T* p, const char* text)
+{
+    if (p == nullptr) [[unlikely]]
+        return detail::raise_none_used(text), false;
+    return true;
+}
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const member<T>& p, const char* text)
+{
+    return not_none_or(static_cast<const T*>(static_cast<T*>(p)), text);
+}
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const std::variant<T, std::monostate>& v, const char* text)
+{
+    if (v.index() != 0) [[unlikely]]
+        return detail::raise_none_used(text), false;
+    return true;
+}
+template <class F>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const fn<F>& f, const char* text)
+{
+    if (f == nullptr) [[unlikely]]
+        return detail::raise_none_used(text), false;
+    return true;
+}
+template <class P>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_key(const P& p) { return not_none_or(p, nullptr); }
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_attr_ok(const std::variant<T, std::monostate>& v, const char* attr)
+{
+    if (v.index() != 0) [[unlikely]]
+        return detail::raise_no_attribute(nullptr, attr), false;
+    return true;
+}
+template <class T>
+SNAKEHEAD_INLINE const T& not_none(const std::variant<T, std::monostate>& v) { return *std::get_if<0>(&v); }
+template <class F>
+SNAKEHEAD_INLINE const fn<F>& not_none(const fn<F>& f) { return f; }
 // (a function value, whose call of None is the TypeError)
 template <class F>
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_ok(const fn<F>& f, const char* where, const char* expected)
@@ -2390,8 +2648,6 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_ok(const fn<F>& f,
         return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, nullptr, 0, "NoneType"), false;
     return true;
 }
-template <class F>
-SNAKEHEAD_INLINE const fn<F>& not_none(const fn<F>& f) { return f; }
 template <class T>
 SNAKEHEAD_INLINE T* not_none(T* p) { return p; }
 template <class T>

@@ -18,7 +18,7 @@ SNK_SMALL void f()
 {
     static constexpr snakehead::Function fn_{"f", "module_var_augmented_unassigned.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L11: s += "b"
     static_cast<void>(snakehead::module_var(::snk::module_var_augmented_unassigned::s,
                                             ::snk::module_var_augmented_unassigned::snk_h_set_s,
@@ -34,7 +34,7 @@ SNK_SMALL void g()
 {
     static constexpr snakehead::Function fn_{"g", "module_var_augmented_unassigned.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L16: n += 1
     static_cast<void>(snakehead::module_var(::snk::module_var_augmented_unassigned::n,
                                             ::snk::module_var_augmented_unassigned::snk_h_set_n,

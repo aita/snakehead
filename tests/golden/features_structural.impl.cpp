@@ -31,7 +31,7 @@ SNK_SMALL void Square::init_(double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_structural.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     name = snakehead::stored<snakehead::str>(this, "square");
     this->side = side;
 }
@@ -41,7 +41,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "features_structural.py", 19};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -63,7 +63,7 @@ SNK_SMALL void Circle::init_(double r)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_structural.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     name = snakehead::stored<snakehead::str>(this, "circle");
     this->r = r;
 }
@@ -73,7 +73,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "features_structural.py", 28};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.0 * r * r;
 }
 
@@ -243,7 +243,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(std::variant<snak
 {
     static constexpr snakehead::Function fn_{"double", "features_structural.py", 70};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 0) {
@@ -264,7 +264,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> find(snakehead::Int k, bo
     snakehead::shadow::root<0>(snk_roots_, k);
     if (k > 0) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                                            "v" + snakehead::to_str(k)};
+                                                            snakehead::format("v", k)};
     }
     if (missing_ok) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};

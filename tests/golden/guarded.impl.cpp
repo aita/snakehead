@@ -43,7 +43,7 @@ SNK_SMALL void Box::init_(snakehead::str tag)
 {
     static constexpr snakehead::Function fn_{"__init__", "guarded.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->tag = snakehead::stored<snakehead::str>(this, tag);
 }
 

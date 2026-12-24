@@ -101,7 +101,8 @@ under its frame, before `SNK_ENTER()`, whose destructor sends an exception pendi
 return on as a fault (`onward_if_raised`): the exception then reaches the innermost guard as an
 error of a runtime operation does, instead of the runtime going on with it pending (and calling
 the program's code again, whose `enter()` would find it pending: a fatal error in a debug
-build). Transitional, until Q1: that jump skips the destructors of the runtime frames it passes
+build). The exception may be of the program's own classes too
+(`tests/cases/runtime_called_raises.py`). Transitional, until Q1: that jump skips the destructors of the runtime frames it passes
 (the `std::string` a container's repr builds in `str.hpp`, a dict probe's state), against 5.2
 I1, as the runtime's own faults there already do; Q1 makes those loops test and return. A key
 function given to `list.sort`, `sorted`, `min` or `max` needs no such form: those test after
@@ -112,7 +113,7 @@ run on its way out (a raise or a fault in a finally or `__exit__` there replaces
 would, with it as the `__context__`), a job's keeps it for `result()`, and it is not in the raise
 sets; a generator's region drops a raise in its cleanup on such a fault's way out; `raise
 KeyboardInterrupt` (or a subclass) was rejected at compile time until 4.6 was built (C8), as
-`raise SystemExit` was until C6; the operator, `__str__` and host-virtual rules check
+`raise SystemExit` was until C6; the `__str__` and host-virtual rules check
 user classes only (a built-in raise inside those methods is not rejected until Q1 and H1); a
 `MemoryError` fault has no object and goes on
 outward everywhere; the uncaught report gives `Type: arg` for one

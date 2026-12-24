@@ -61,7 +61,7 @@ SNK_SMALL void Gate::init_(snakehead::Int limit)
 {
     static constexpr snakehead::Function fn_{"__init__", "raising_values.py", 55};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->limit = snakehead::stored<snakehead::Int>(this, limit);
 }
 
@@ -101,7 +101,7 @@ snakehead::Int check_positive(snakehead::Int x)
     if (x <= 0) {
         // L20: raise Stop("not positive: " + str(x))
         Stop* stop_1 = snakehead::init(snakehead::make<Stop>(),
-                                       "not positive: " + snakehead::to_str(x));
+                                       snakehead::format("not positive: ", x));
         SNK_CHECK(20);
         SNK_RAISE(stop_1, 20);
     }
@@ -208,7 +208,7 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "raising_values.py", 76};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x - 1;
 }
 
@@ -237,7 +237,7 @@ bool lambda_closure_3::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "raising_values.py", 93};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x > 4;
 }
 
@@ -247,7 +247,7 @@ bool lambda_closure_4::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "raising_values.py", 94};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return s == "z";
 }
 

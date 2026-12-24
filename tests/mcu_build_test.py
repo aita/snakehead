@@ -3,9 +3,9 @@
 
     python tests/mcu_build_test.py [--snakehead EXE] [--board BOARD]...
 
-- gba, compiled and on the VM, and compiled with --no-bigint: needs arm-none-eabi-g++ with newlib
+- gba, compiled and on the VM, and compiled with an int of 64 and of 32 bits: needs arm-none-eabi-g++ with newlib
   and libstdc++ (Ubuntu: gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib).
-- ps1: needs mipsel-none-elf-g++ (runtime/mcu/boards/ps1/toolchain.sh).
+- ps1, with an int of any size and of 32 bits: needs mipsel-none-elf-g++ (runtime/mcu/boards/ps1/toolchain.sh).
 - qemu-mps2, the VM, for the Cortex-M3 and for ARMv6-M: also needs FreeRTOS's kernel
   (FREERTOS_KERNEL_PATH).
 
@@ -55,9 +55,11 @@ if __name__ == "__main__":
 '''
 BUILDS: list[tuple[str, str, list[str]]] = [
     ("gba", "arm-none-eabi-g++", []),
-    ("gba", "arm-none-eabi-g++", ["--no-bigint"]),
+    ("gba", "arm-none-eabi-g++", ["--int", "64"]),
+    ("gba", "arm-none-eabi-g++", ["--int", "native"]),
     ("gba", "arm-none-eabi-g++", ["--vm"]),
     ("ps1", "mipsel-none-elf-g++", []),
+    ("ps1", "mipsel-none-elf-g++", ["--int", "native"]),
     ("qemu-mps2", "arm-none-eabi-g++", ["--vm"]),
     ("qemu-mps2", "arm-none-eabi-g++", ["--cpu", "cortex-m0plus"]),
 ]

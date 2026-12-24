@@ -19,7 +19,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dict_views.py", 36};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -29,7 +29,7 @@ bool lambda_closure_1::operator()(snakehead::str k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dict_views.py", 40};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k > "b";
 }
 

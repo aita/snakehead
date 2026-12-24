@@ -1,0 +1,15 @@
+[../../stdlib/http/__init__.py]
+HTTPStatus_phrase: may raise KeyError; noalloc
+HTTPStatus_description: may raise KeyError; noalloc
+HTTPStatus_is_informational: noraise; noalloc
+HTTPStatus_is_success: noraise; noalloc
+HTTPStatus_is_redirection: noraise; noalloc
+HTTPStatus_is_client_error: noraise; noalloc
+HTTPStatus_is_server_error: noraise; noalloc
+HTTPMethod_description: may raise KeyError; may allocate: line 280 allocates a str
+HTTPMethod_repr_: noraise; may allocate: line 276 allocates a str
+$init: noraise; may allocate: line 20 allocates a dict
+[std_http.py]
+show: may raise ValueError, KeyError; may allocate: line 8 allocates a list
+$init: may raise ValueError, KeyError; may allocate: line 2 calls $init, which allocates a dict (line 20)
+$start: may raise ValueError, KeyError; may allocate: line 2 calls $init, which calls $init, which allocates a dict (line 20)

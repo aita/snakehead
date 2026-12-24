@@ -27,6 +27,9 @@ def reduce(function, iterable, initial=_missing, /):
     return value
 
 
+_kwd_mark = (object(),)
+
+
 class CacheInfo:
     def __init__(self, hits, misses, maxsize, currsize):
         self.hits = hits
@@ -49,11 +52,18 @@ class _lru_cache_wrapper:
         self._misses = 0
 
     def __call__(self, *args, **kwds):
+        # (_make_key: a call's arguments one after the other, a mark before those by keyword)
         key = args
         if kwds:
-            key = (args, tuple(kwds.items()))
+            key = key + _kwd_mark
+            for item in kwds.items():
+                key = key + item
         if self._typed:
-            key = (key, tuple([type(a) for a in args]), tuple([type(v) for v in kwds.values()]))
+            key = key + tuple([type(a) for a in args])
+            if kwds:
+                key = key + tuple([type(v) for v in kwds.values()])
+        elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
+            key = key[0]
         results = self._results
         result = results.get(key, _missing)
         if result is not _missing:

@@ -21,7 +21,7 @@ file threading.impl.cpp ../../stdlib/threading.py
 136 53 def _lock_locked(lock: Lock) -> bool: ...
 142 74 def _isnan(x: float) -> bool: ...
 148 77 def _check_range(timeout: float) -> None:
-151 78 if _isnan(timeout):  # (not timeout != timeout, which MSVC was seen to take for false)
+151 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
 153 79 raise ValueError("Invalid value NaN (not a number)")
 156 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
 158 81 raise OverflowError("timestamp out of range for platform time_t")
@@ -40,53 +40,53 @@ file threads_top_targets.cppm threads_top_targets.py
 file threads_top_targets.impl.cpp threads_top_targets.py
 23 12 def __init__(self, n: int) -> None:
 31 13 self.text = "node " + str(n)
-f 24 35 12 __init__
-38 15 def __enter__(self) -> "Node":
-45 16 return Node(100)
-f 39 50 15 __enter__
-53 18 def __exit__(self, a: object, b: object, c: object) -> None:
-f 54 59 18 __exit__
-75 22 def churn(n: int) -> int:
-80 23 total = 0
-84 24 for i in range(n):
-108 25 xs = [str(i), str(i + 1), str(i + 2)]
-112 26 total += len(xs[1])
-119 24 for i in range(n):
-123 25 xs = [str(i), str(i + 1), str(i + 2)]
-126 26 total += len(xs[1])
-131 27 return total
-f 76 132 22 churn
-135 30 def seen() -> str:
-140 31 return node.text + " " + str(number) + " " + word
-f 136 143 30 seen
-146 4 import threading
-160 6 KINDS: tuple[str, ...] = ("a", "b" * 3)
-163 10 next: "Node | None" = None
-165 34 number = 0
-166 35 word = ""
-169 36 node = Node(0)
-181 37 for node in [Node(1), Node(2), Node(3)]:
-203 38 churn(400)
-205 39 print(node.text)
-213 40 for number in range(1 << 70, (1 << 70) + 2):
-233 41 churn(400)
-235 42 print(number)
-238 43 for number, node in enumerate([Node(4), Node(5)]):
-267 44 churn(400)
-270 45 print(seen())
-278 46 node, word = Node(6), "w" + str(number)
-295 47 churn(400)
-298 48 print(seen())
-305 49 with Node(7) as node:
-315 50 churn(400)
-317 51 print(node.text)
-l 309 319
-321 49 with Node(7) as node:
-323 52 node.next = Node(8)
-330 53 churn(400)
-333 54 print(node.next.text, KINDS, threading.get_ident() > 0)
-358 55 for word in ["x" + str(k) for k in range(3)]:
-371 56 churn(400)
-374 57 print(seen())
-f 147 378 1 <module>
-381 4 import threading
+f 24 36 12 __init__
+39 15 def __enter__(self) -> "Node":
+46 16 return Node(100)
+f 40 51 15 __enter__
+54 18 def __exit__(self, a: object, b: object, c: object) -> None:
+f 55 60 18 __exit__
+76 22 def churn(n: int) -> int:
+81 23 total = 0
+85 24 for i in range(n):
+109 25 xs = [str(i), str(i + 1), str(i + 2)]
+113 26 total += len(xs[1])
+120 24 for i in range(n):
+124 25 xs = [str(i), str(i + 1), str(i + 2)]
+127 26 total += len(xs[1])
+132 27 return total
+f 77 133 22 churn
+136 30 def seen() -> str:
+141 31 return node.text + " " + str(number) + " " + word
+f 137 144 30 seen
+147 4 import threading
+161 6 KINDS: tuple[str, ...] = ("a", "b" * 3)
+164 10 next: "Node | None" = None
+166 34 number = 0
+167 35 word = ""
+170 36 node = Node(0)
+182 37 for node in [Node(1), Node(2), Node(3)]:
+204 38 churn(400)
+206 39 print(node.text)
+214 40 for number in range(1 << 70, (1 << 70) + 2):
+234 41 churn(400)
+236 42 print(number)
+239 43 for number, node in enumerate([Node(4), Node(5)]):
+268 44 churn(400)
+271 45 print(seen())
+279 46 node, word = Node(6), "w" + str(number)
+296 47 churn(400)
+299 48 print(seen())
+306 49 with Node(7) as node:
+316 50 churn(400)
+318 51 print(node.text)
+l 310 320
+322 49 with Node(7) as node:
+324 52 node.next = Node(8)
+331 53 churn(400)
+334 54 print(node.next.text, KINDS, threading.get_ident() > 0)
+359 55 for word in ["x" + str(k) for k in range(3)]:
+374 56 churn(400)
+377 57 print(seen())
+f 148 381 1 <module>
+384 4 import threading

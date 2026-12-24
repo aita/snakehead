@@ -4,6 +4,7 @@
 // Windows' object files have in another form, if at all.)
 //
 //   SNAKEHEAD_VM_LINKED_HOST        a program's host glue (`snakehead vm` writes it): its natives and classes
+//   SNAKEHEAD_VM_LINKED_SYSTEM      the system's functions that stdlib/ calls (system.py writes them)
 //   SNAKEHEAD_VM_LINKED_PROGRAM     the glue has the program's image (build(main=...))
 //   SNAKEHEAD_VM_LINKED_RUNNER      the glue has the host's function that runs the body (build(runner=...))
 //   SNAKEHEAD_VM_LINKED_STACK_LEFT  the platform says how much of the C stack is left (runtime/mcu)
@@ -23,6 +24,9 @@ import snakehead;
 extern const snakehead::vm::host::Entry snakehead_vm_host_natives[];
 extern const snakehead::vm::host::Class snakehead_vm_host_classes[];
 #endif
+#if defined(SNAKEHEAD_VM_LINKED_SYSTEM)
+extern const snakehead::vm::host::Entry snakehead_vm_system_natives[];
+#endif
 #if defined(SNAKEHEAD_VM_LINKED_PROGRAM)
 const std::uint8_t* snakehead_vm_program(std::size_t* size);
 #endif
@@ -38,6 +42,11 @@ namespace snakehead::vm {
 extern constinit const host::Linked linked{
 #if defined(SNAKEHEAD_VM_LINKED_HOST)
     .natives = snakehead_vm_host_natives,
+#endif
+#if defined(SNAKEHEAD_VM_LINKED_SYSTEM)
+    .system = snakehead_vm_system_natives,
+#endif
+#if defined(SNAKEHEAD_VM_LINKED_HOST)
     .classes = snakehead_vm_host_classes,
 #endif
 #if defined(SNAKEHEAD_VM_LINKED_PROGRAM)

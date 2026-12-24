@@ -57,39 +57,43 @@ f 300 327 58 olist
 355 67 elif isinstance(x, dict):
 357 68 more: dict[str, Any] = {"n": 2}
 361 69 x |= more
-f 331 381 64 anys
-384 72 def rebound(y: bytearray | None) -> bytearray | None:
-392 73 if y is not None:
-393 74 y += b"1"
-403 75 y = y + b"2"
-407 76 y += b"3"
-417 77 return y
-f 386 418 72 rebound
-421 80 def main() -> None:
-430 81 x = bytearray(b"m")
-434 82 opt(x)
-437 83 print(x)
-440 84 uni(x)
-443 85 uni(3)
-446 86 print(x)
-449 87 s = {1, 2}
-451 88 oset(s)
-454 89 print(sorted(s))
-456 90 d = {"a": 1}
-459 91 odict(d)
-463 92 print(d)
-466 93 h = H(x, s, d, x)
-475 94 field(h)
-477 95 xs = [1]
-479 96 olist(xs)
-482 97 ys: list[Any] = [xs[0]]
-485 98 anys(ys)
-489 99 ds: dict[str, Any] = {}
-491 100 anys(ds)
-495 101 print(xs, len(ys), len(ds))
-501 102 b = bytearray(b"0")
-506 103 print(rebound(b), b)
-515 104 print(x, sorted(s), d)
-f 422 522 80 main
-525 107 main()
-f 526 533 1 <module>
+376 70 elif isinstance(x, bytearray):
+378 71 x += b"n"
+f 331 399 64 anys
+402 74 def rebound(y: bytearray | None) -> bytearray | None:
+410 75 if y is not None:
+411 76 y += b"1"
+421 77 y = y + b"2"
+425 78 y += b"3"
+435 79 return y
+f 404 436 74 rebound
+439 82 def main() -> None:
+449 83 x = bytearray(b"m")
+452 84 opt(x)
+455 85 print(x)
+458 86 uni(x)
+461 87 uni(3)
+464 88 print(x)
+467 89 s = {1, 2}
+469 90 oset(s)
+472 91 print(sorted(s))
+474 92 d = {"a": 1}
+477 93 odict(d)
+481 94 print(d)
+484 95 h = H(x, s, d, x)
+493 96 field(h)
+495 97 xs = [1]
+497 98 olist(xs)
+500 99 ys: list[Any] = [xs[0]]
+503 100 anys(ys)
+507 101 ds: dict[str, Any] = {}
+509 102 anys(ds)
+513 103 bs = bytearray(b"m")
+516 104 anys(bs)
+520 105 print(xs, len(ys), len(ds), bs)
+528 106 b = bytearray(b"0")
+532 107 print(rebound(b), b)
+541 108 print(x, sorted(s), d)
+f 440 548 82 main
+551 111 main()
+f 552 559 1 <module>

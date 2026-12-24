@@ -113,6 +113,10 @@ SNK_SMALL bool isnan(double x);
 // Return True if x is a positive or negative infinity, and False otherwise.
 SNK_SMALL bool isinf(double x);
 
+// L564: def isfinite(x: float, /) -> bool:
+// Return True if x is neither an infinity nor a NaN, and False otherwise.
+SNK_SMALL bool isfinite(double x);
+
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();
 

@@ -428,15 +428,21 @@ let has_genexp (m : A.module_) =
   List.exists s m.body
 
 (* The class attributes of a module's classes (class C: x = 1): module variables
-   _dyncls_C__x, assigned after the class, which the VM finds by the object's class and its bases
+   _dyncls_C$_x, assigned after the class, which the VM finds by the object's class and its bases
    (dynamic.inc, class_attr), so that a subclass's own value is read. *)
-let class_attr_global cls n = Printf.sprintf "_dyncls_%s__%s" cls n
+let class_attr_global cls n = Syntax.Made.name Syntax.Made.class_attr [ cls; n ]
+
+(* The kinds stdlib/_enum.py has *)
+let enum_kinds = [ "Enum"; "IntEnum"; "StrEnum" ]
+(* Those that are of dynamic code in the module being read: a standard module's IntEnum (calendar.Day) is
+   an int to typed code, which imports it more often *)
+let own_kinds = ref enum_kinds
 
 (* An Enum class whose members are values of the compiler's own (Hir.TEnum), which an Any does not
-   hold: the kinds that are also ints or strs, or whose values combine *)
+   hold: those whose values combine, and a standard module's IntEnums *)
 let is_enum (c : A.classdef) =
   List.exists (fun (b : A.expr) -> match b.desc with
-      | A.Name n | A.Attribute (_, n) -> List.mem n [ "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ]
+      | A.Name n | A.Attribute (_, n) -> List.mem n [ "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ] && not (List.mem n !own_kinds)
       | _ -> false) c.bases
 
 (* An Enum of dynamic code is a class like any other, derived from stdlib/_enum.py's Enum, and its
@@ -462,6 +468,12 @@ let rec is_enum_class (c : Hir.cls) =
   match c.base with Some b -> is_enum_base b | None -> false
 and is_enum_base (b : Hir.cls) = (b.cname = "Enum" && b.cmod = enum_module) || is_enum_class b
 
+(* Whether [c] is one whose members are ints or strs too *)
+let rec is_value_enum (c : Hir.cls) =
+  match c.base with
+  | Some b -> (b.cmod = enum_module && (b.cname = "IntEnum" || b.cname = "StrEnum")) || is_value_enum b
+  | None -> false
+
 (* The names Enum has in a module, and the module with its imports of Enum made stdlib/_enum.py's;
    `import enum` and enum.Enum as well *)
 let enum_imports (body : A.stmt list) =
@@ -469,7 +481,7 @@ let enum_imports (body : A.stmt list) =
   let body = List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.ImportFrom (Some "enum", aliases, 0) ->
-        let ours, rest = List.partition (fun (a : A.alias) -> a.aname = "Enum") aliases in
+        let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname !own_kinds) aliases in
         List.iter (fun (a : A.alias) -> names := Option.value a.asname ~default:a.aname :: !names) ours;
         (if rest = [] then [] else [ { s with s = A.ImportFrom (Some "enum", rest, 0) } ]) @ (if ours = [] then [] else [ { s with s = A.ImportFrom (Some enum_module, ours, 0) } ])
       | A.Import aliases when List.exists (fun (a : A.alias) -> a.aname = "enum") aliases ->
@@ -480,20 +492,23 @@ let enum_imports (body : A.stmt list) =
       | _ -> [ s ]) body in
   (!names, !modules, body)
 
-(* A NamedTuple of dynamic code is a class derived from stdlib/_dyn_collections.py's NamedTupleBase, an object
-   that behaves as the tuple of its fields:
+(* A NamedTuple of dynamic code is an object as any of its classes', which the runtimes know for a tuple. What
+   its class has beside them in CPython is written into it here:
 
-       class P(NamedTuple):             class P(NamedTupleBase):
-           x: int                 -->       _fields = ("x", "y")
-           y: int = 0                       def __init__(self, x: int, y: int = 0): self.x = x; self.y = y
+       class P(NamedTuple):             class P(NamedTuple):
+           x: int                 -->       x: int
+           y: list = []                     y: list = []
+                                            _fields = ("x", "y")
+                                            @classmethod
+                                            def _make(cls, iterable): ...    # cls( *iterable )
+                                            def __repr__(self): return type(self).__name__ + f"(x={self.x!r}, y={self.y!r})"
 
-   and so is what `P = namedtuple("P", "x y")` binds, a class statement ([made_tuple]) in its place. *)
-let tuple_base = "_dynNamedTupleBase"
-let made_base = "<namedtuple>"   (* the base of one that a namedtuple() call makes, until [named_tuples] *)
+   (the __repr__ where a field may be anything, whose text the generated one has not), and what
+   `P = namedtuple("P", "x y")` binds is such a class statement ([made_tuple]) in its place. *)
+let made_base = "<namedtuple>"   (* its base, until [named_tuples] *)
 
-(* Whether [c] derives from one *)
-let rec is_tuple_class (c : Hir.cls) =
-  match c.base with Some b -> (b.cname = "NamedTupleBase" && b.cmod = "_dyn_collections") || is_tuple_class b | None -> false
+let keywords = String.split_on_char ' '
+    "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield"
 
 (* The class statement for P = namedtuple("P", fields), where [callee] is that function *)
 let made_tuple callee (s : A.stmt) : A.stmt option =
@@ -513,6 +528,10 @@ let made_tuple callee (s : A.stmt) : A.stmt option =
         | [ { arg = Some "defaults"; value = { desc = A.List xs | A.Tuple xs; _ }; _ } ] -> xs
         | k :: _ -> bad k.kloc in
       let skip = List.length names - List.length defaults in
+      List.iteri (fun i n ->
+          if List.exists (( = ) n) (List.filteri (fun j _ -> j < i) names) then
+            Syntax.Diag.error fields.loc "Encountered duplicate field name: '%s' (CPython raises ValueError)" n;
+          if List.mem n keywords then Syntax.Diag.error fields.loc "Type names and field names cannot be a keyword: '%s' (CPython raises ValueError)" n) names;
       if skip < 0 then Syntax.Diag.error loc "Got more default values than field names (CPython raises TypeError)";
       let body = List.mapi (fun i n ->
           { s with A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, (if i >= skip then Some (List.nth defaults (i - skip)) else None), true) }) names in
@@ -526,48 +545,52 @@ let is_namedtuple_call ?(names = [ "namedtuple" ]) (f : A.expr) = match f.desc w
   | A.Attribute ({ desc = A.Name ("collections" | "_dyn_collections"); _ }, "namedtuple") -> true
   | _ -> false
 
-(* The module with its NamedTuples so, and whether it has any *)
+(* What [named_tuples] adds to the class [c] of these fields, each with its hint *)
+let tuple_members (c : A.classdef) (fields : (string * A.expr) list) loc : A.stmt list =
+  let mk d = A.mk d loc and st d = { A.s = d; sloc = loc } in
+  let name n = mk (A.Name n) and str s = mk (A.Constant (A.Str s)) in
+  let arg n = { A.name = n; annotation = None; aloc = loc } in
+  let def fname args body decorators =
+    st (A.FunctionDef { A.fname; decorators; returns = None; type_params = []; is_async = false; body;
+                        fargs = { A.posonlyargs = []; args = List.map arg args; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } }) in
+  let plain (a : A.expr) = match a.desc with A.Name ("int" | "float" | "str" | "bool" | "bytes") -> true | _ -> false in
+  let written = List.exists (fun (b : A.stmt) -> match b.s with A.FunctionDef { fname = "__repr__"; _ } -> true | _ -> false) c.cbody in
+  let repr () =
+    let field i (n, _) =
+      let text = str ((if i = 0 then "(" else ", ") ^ n ^ "=") in
+      [ text; mk (A.Call (name "repr", [ mk (A.Attribute (name "self", n)) ], [])) ] in
+    let parts = List.concat (List.mapi field fields) @ [ str (if fields = [] then "()" else ")") ] in
+    let cls = mk (A.Attribute (mk (A.Call (name "type", [ name "self" ], [])), "__name__")) in
+    def "__repr__" [ "self" ] [ st (A.Return (Some (List.fold_left (fun a b -> mk (A.BinOp (a, A.Add, b))) cls parts))) ] [] in
+  st (A.Assign ([ name "_fields" ], mk (A.Tuple (List.map (fun (n, _) -> str n) fields))))
+  :: def "_make" [ "cls"; "iterable" ]
+       [ st (A.Assign ([ name "made" ], name "cls")); st (A.Return (Some (mk (A.Call (name "made", [ mk (A.Starred (name "iterable")) ], []))))) ] [ name "classmethod" ]
+  :: (if written || List.for_all (fun (_, a) -> plain a) fields then [] else [ repr () ])
+
+(* The module with its NamedTuples so, and whether a namedtuple() call is among them *)
 let named_tuples (body : A.stmt list) =
-  let bases = ref [ made_base ] and makers = ref [] and any = ref false in
-  let body = List.concat_map (fun (s : A.stmt) ->
+  let makers = ref [] and any = ref false and bases = ref [] in
+  let body = List.map (fun (s : A.stmt) ->
       match s.s with
       | A.ImportFrom (Some "typing", aliases, 0) ->
-        List.iter (fun (a : A.alias) -> if a.aname = "NamedTuple" then bases := Option.value a.asname ~default:a.aname :: !bases) aliases; [ s ]
+        if List.exists (fun (a : A.alias) -> a.aname = "NamedTuple") aliases then bases := [ "NamedTuple" ];
+        s
       | A.ImportFrom (Some "collections", aliases, 0) when List.exists (fun (a : A.alias) -> a.aname = "namedtuple") aliases ->
         let ours, rest = List.partition (fun (a : A.alias) -> a.aname = "namedtuple") aliases in
         List.iter (fun (a : A.alias) -> makers := Option.value a.asname ~default:a.aname :: !makers) ours;
-        if rest = [] then [ { s with s = A.Pass } ] else [ { s with s = A.ImportFrom (Some "collections", rest, 0) } ]
-      | _ -> [ s ]) body in
-  let is_base (b : A.expr) = match b.desc with
-    | A.Name n -> List.mem n !bases
-    | A.Attribute ({ desc = A.Name "typing"; _ }, "NamedTuple") -> true
-    | _ -> false in
+        { s with s = (if rest = [] then A.Pass else A.ImportFrom (Some "collections", rest, 0)) }
+      | _ -> s) body in
   let body = List.map (fun s ->
       let s = Option.value (made_tuple (is_namedtuple_call ~names:!makers) s) ~default:s in
       match s.A.s with
-      | A.ClassDef ({ bases = [ b ]; _ } as c) when is_base b ->
-        any := true;
-        let l = s.sloc in
-        let mk d = A.mk d l in
+      | A.ClassDef ({ bases = [ ({ desc = A.Name n; loc } as b) ]; _ } as c) when n = made_base || List.mem n !bases ->
+        if n = made_base then any := true;
         let fields = List.filter_map (fun (b : A.stmt) -> match b.s with
-            | A.AnnAssign ({ desc = A.Name n; loc }, a, d, _) ->
+            | A.AnnAssign ({ desc = A.Name n; loc }, a, _, _) ->
               if n.[0] = '_' then Syntax.Diag.error loc "Field names cannot start with an underscore: '%s' (CPython raises ValueError)" n;
-              Some (n, a, d)
+              Some (n, a)
             | _ -> None) c.cbody in
-        let rest = List.filter (fun (b : A.stmt) -> match b.s with A.AnnAssign _ | A.Pass -> false | _ -> true) c.cbody in
-        let doc, rest = match rest with ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: r -> ([ d ], r) | r -> ([], r) in
-        let str n = mk (A.Constant (A.Str n)) in
-        let arg n a = { A.name = n; annotation = a; aloc = l } in
-        let init =
-          { A.fname = "__init__"; decorators = []; returns = None; type_params = []; is_async = false;
-            fargs = { A.posonlyargs = []; args = arg "self" None :: List.map (fun (n, a, _) -> arg n (match a.A.desc with A.Name "Any" -> None | _ -> Some a)) fields; vararg = None; kwonlyargs = [];
-                      kw_defaults = []; kwarg = None; defaults = List.filter_map (fun (_, _, d) -> d) fields };
-            body = (match List.map (fun (n, _, _) -> { A.s = A.Assign ([ mk (A.Attribute (mk (A.Name "self"), n)) ], mk (A.Name n)); sloc = l }) fields with
-                | [] -> [ { A.s = A.Pass; sloc = l } ] | b -> b) } in
-        let st d = { A.s = d; sloc = l } in
-        { s with s = A.ClassDef { c with bases = [ mk (A.Name tuple_base) ];
-                                         cbody = doc @ st (A.Assign ([ mk (A.Name "_fields") ], mk (A.Tuple (List.map (fun (n, _, _) -> str n) fields))))
-                                                 :: st (A.FunctionDef init) :: rest } }
+        { s with s = A.ClassDef { c with bases = [ { b with desc = A.Name "NamedTuple" } ]; cbody = c.cbody @ tuple_members c fields loc } }
       | _ -> s) body in
   (body, !any)
 
@@ -576,7 +599,31 @@ let enum_hooks = [ "__new__"; "_missing_"; "_generate_next_value_"; "__init_subc
 
 (* the classes [enums] has rewritten, by their file: another whose base is an Enum has it from
    another module, where [enums] does not see what it is *)
-let own_enums : (string * string, unit) Hashtbl.t = Hashtbl.create 8
+let own_enums : (string * string, (string * string) list) Hashtbl.t = Hashtbl.create 8   (* with their members' names, each with the one it is an alias of (or its own) *)
+
+(* The members' names of [c], an Enum of dynamic code *)
+let enum_members (c : Hir.cls) =
+  if not (is_enum_class c) then None
+  else Option.bind (Hashtbl.find_opt Hir.mod_files c.cmod) (fun file -> Hashtbl.find_opt own_enums (file, c.cname))
+
+(* Each member with the first of the same value, which it is another name of; a value that is no
+   constant is taken for one of its own *)
+let canonical (members : (string * A.expr) list) =
+  let seen = ref [] in
+  let rec value (v : A.expr) = match v.desc with
+    | A.Name n -> List.assoc_opt n !seen
+    | A.Constant (A.Bool b) -> Some (if b then "1" else "0")
+    | A.Constant (A.Int s) -> Some s
+    | A.Constant (A.Str s) -> Some ("s" ^ s)
+    | A.Tuple xs ->
+      let vs = List.map value xs in
+      if List.mem None vs then None else Some (Printf.sprintf "(%s)" (String.concat "," (List.map (fun v -> String.escaped (Printf.sprintf "%S" (Option.get v))) vs)))
+    | _ -> None in
+  List.fold_left (fun acc (n, v) ->
+      let v = Option.value (value v) ~default:("own " ^ n) in
+      let first = Option.value (List.find_map (fun (m, w) -> if w = v then Some m else None) (List.rev !seen)) ~default:n in
+      seen := (n, v) :: !seen;
+      (n, first) :: acc) [] members |> List.rev
 
 let enums (body : A.stmt list) =
   let names, modules, body = enum_imports body in
@@ -587,8 +634,8 @@ let enums (body : A.stmt list) =
     let base (b : A.expr) = match b.desc with
       | A.Name n when Hashtbl.mem known n -> Some (Hashtbl.find known n)
       | A.Name n when List.mem n names -> Some false
-      | A.Attribute ({ desc = A.Name m; _ }, "Enum") when List.mem m modules -> Some false
-      | A.Attribute ({ desc = A.Name m; _ }, ("IntEnum" | "StrEnum" | "Flag" | "IntFlag" as k)) when List.mem m modules ->
+      | A.Attribute ({ desc = A.Name m; _ }, k) when List.mem m modules && List.mem k !own_kinds -> Some false
+      | A.Attribute ({ desc = A.Name m; _ }, ("Flag" | "IntFlag" as k)) when List.mem m modules ->
         Syntax.Diag.error b.loc "%s.%s: write `from enum import %s`" m k k
       | _ -> None in
     List.concat_map (fun (s : A.stmt) ->
@@ -602,7 +649,10 @@ let enums (body : A.stmt list) =
           if List.length c.bases > 1 then Syntax.Diag.error s.sloc "an Enum with another base class is not supported yet";
           let mk d l = A.mk d l in
           let init = ref inherited in
-          let is_member n = n.[0] <> '_' in
+          (* (not _sunder_, __dunder__ and what the class makes private: `__x`) *)
+          let is_member n =
+            let l = String.length n in
+            not ((l > 2 && n.[0] = '_' && n.[l - 1] = '_') || String.starts_with ~prefix:"__" n || String.starts_with ~prefix:("_" ^ c.cname ^ "__") n) in
           let made = ref [] in
           let rest = List.filter_map (fun (b : A.stmt) ->
               match b.s with
@@ -630,7 +680,7 @@ let enums (body : A.stmt list) =
                 Some { b with s = A.FunctionDef { f with fargs; body = base :: f.body } }
               | _ -> Some b) c.cbody in
           Hashtbl.replace known c.cname !init;
-          Hashtbl.replace own_enums (!Syntax.Diag.file, c.cname) ();
+          Hashtbl.replace own_enums (!Syntax.Diag.file, c.cname) (canonical (List.rev_map (fun (n, v, _) -> (n, v)) !made));
           begin
             if !made <> [] then Hashtbl.replace has_members c.cname ();
             let var n l = mk (A.Name (class_attr_global c.cname n)) l in
@@ -663,6 +713,16 @@ let enums (body : A.stmt list) =
   end
 
 let class_attrs (body : A.stmt list) =
+  let bound_before n (s : A.stmt) =
+    let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
+    let rec binds (x : A.stmt) =
+      Ast_walk.def_name x = Some n
+      || (match x.s with
+          | A.FunctionDef _ | A.ClassDef _ -> false
+          | A.Import names | A.ImportFrom (_, names, _) ->
+            List.exists (fun (a : A.alias) -> a.aname = "*" || Option.value a.asname ~default:a.aname = n) names
+          | _ -> List.exists (List.exists binds) (Ast_walk.blocks x)) in
+    List.exists binds (to_s body) in
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.ClassDef c when not (is_enum c) ->
@@ -679,7 +739,14 @@ let class_attrs (body : A.stmt list) =
           let cbody = if rest = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else rest in
           (* a value may read the attributes before it (b = a) *)
           let seen = ref [] in
+          (* the class's own name in a value (outside a function in it, which runs later) *)
+          let rec own (e : A.expr) = match e.desc with
+            | A.Lambda _ | A.GeneratorExp _ -> false
+            | A.Name x -> x = c.cname && not (List.mem x !seen)
+            | _ -> List.exists own (Ast_walk.children e) in
           let attrs = List.map (fun (n, v, sloc) ->
+              if own v && not (bound_before c.cname s) then
+                Syntax.Diag.error sloc "%s is bound only when its class statement ends: CPython raises NameError here (set %s.%s after the class)" c.cname c.cname n;
               let v = Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with
                   | A.Name x when List.mem x !seen -> { e with desc = A.Name (class_attr_global c.cname x) }
                   | _ -> e) v in
@@ -692,22 +759,19 @@ let class_attrs (body : A.stmt list) =
 (* A parameter's default that is no constant (def f(x=[]), def f(x=n * 2)) is one value, made when the
    def runs, which every call without that argument gets:
 
-       def f(x=n * 2): ...    -->    _dyndef_f__x = n * 2
-                                     def f(x=NotImplemented):
-                                         if x is NotImplemented: x = _dyndef_f__x
+       def f(x=n * 2): ...    -->    _dyndef_f$_x = n * 2
+                                     def f(x=$omitted):
+                                         if x is $omitted: x = _dyndef_f$_x
 
-   the variable beside the function, a method's beside its class. Not in a loop, where each function
+   the variable beside the function, a method's (_dyndef_C$_m$_x) beside its class. Not in a loop, where each function
    made has a value of its own, nor where the parameter has a hint: those stay errors. *)
-let default_var owner f x = Printf.sprintf "_dyndef_%s%s__%s" (match owner with Some c -> c ^ "_" | None -> "") f x
+let default_var path f x = Syntax.Made.name Syntax.Made.dyn_default (List.rev_append path [ f; x ])
 
-let rec constant_default (e : A.expr) = match e.desc with
-  | A.Constant A.Ellipsis -> false
-  | A.Constant _ -> true
-  | A.Name n -> n = "NotImplemented"
-  | A.UnaryOp (_, a) -> constant_default a
-  | A.BinOp (a, _, b) -> constant_default a && constant_default b
-  | A.Tuple xs -> List.for_all constant_default xs
-  | _ -> false
+(* What stands for such a default in the def: an object no program can name, so that a NotImplemented given
+   is the argument *)
+let omitted = Names.hidden "omitted"
+
+let constant_default = Def_defaults.literal
 
 (* Whether [defaults] has written a dataclasses.field(), which the module may not import *)
 let needs_field = ref false
@@ -717,19 +781,19 @@ let is_dataclass (c : A.classdef) =
       | A.Name "dataclass" | A.Attribute (_, "dataclass") | A.Call ({ desc = A.Name "dataclass" | A.Attribute (_, "dataclass"); _ }, _, _) -> true
       | _ -> false) c.cdecorators
 
-let rec defaults ~loop (body : A.stmt list) : A.stmt list =
-  let block ?(loop = loop) b = defaults ~loop b in
+(* [path]: the functions and the class around, the innermost first, whose names the variables' have *)
+let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
+  let block ?(loop = loop) b = defaults ~path ~loop b in
   (* f with the variables its defaults are held in, [class_names]: those a method's class body binds,
      which a default would read there *)
-  let func ?owner ?(class_names = []) (f : A.funcdef) =
+  let func ?(path = path) ?(class_names = []) (f : A.funcdef) =
     let made = ref [] in
     let one (x : A.arg) (d : A.expr) =
-      let reads = Hashtbl.create 4 in
-      Ast_walk.names_in_expr reads d;
-      if x.annotation <> None || constant_default d || loop || List.exists (Hashtbl.mem reads) class_names then d
+      let reads (e : A.expr) = match e.desc with A.Name n -> List.mem n class_names | _ -> false in
+      if x.annotation <> None || constant_default d || loop || Ast_walk.exists_expr reads d then d
       else begin
-        made := (x, default_var owner f.fname x.name, d) :: !made;
-        A.mk (A.Name "NotImplemented") d.loc
+        made := (x, default_var path f.fname x.name, d) :: !made;
+        A.mk (A.Name omitted) d.loc
       end in
     let a = f.fargs in
     let positional = a.posonlyargs @ a.args in
@@ -740,13 +804,13 @@ let rec defaults ~loop (body : A.stmt list) : A.stmt list =
     let assign n v (l : A.loc) = { A.s = A.Assign ([ A.mk (A.Name n) l ], v); sloc = l } in
     let fill ((x : A.arg), n, (d : A.expr)) =
       let name n = A.mk (A.Name n) d.loc in
-      { A.s = A.If (A.mk (A.Compare (name x.name, [ A.Is ], [ name "NotImplemented" ])) d.loc, [ assign x.name (name n) d.loc ], []); sloc = d.loc } in
+      { A.s = A.If (A.mk (A.Compare (name x.name, [ A.Is ], [ name omitted ])) d.loc, [ assign x.name (name n) d.loc ], []); sloc = d.loc } in
     (* (the docstring stays first) *)
     let doc, rest = match f.body with
       | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: rest -> ([ d ], rest)
       | b -> ([], b) in
     (List.map (fun (_, n, (d : A.expr)) -> assign n d d.loc) made,
-     { f with fargs = { a with defaults = ds; kw_defaults = kds }; body = doc @ List.map fill made @ defaults ~loop:false rest }) in
+     { f with fargs = { a with defaults = ds; kw_defaults = kds }; body = doc @ List.map fill made @ defaults ~path:(f.fname :: path) ~loop:false rest }) in
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f -> let before, f = func f in before @ [ { s with s = A.FunctionDef f } ]
@@ -759,7 +823,7 @@ let rec defaults ~loop (body : A.stmt list) : A.stmt list =
         let before = ref [] in
         let cbody = List.map (fun (b : A.stmt) -> match b.s with
             | A.FunctionDef f ->
-              let made, f = func ~owner:c.cname ~class_names f in
+              let made, f = func ~path:(c.cname :: path) ~class_names f in
               before := !before @ made;
               { b with s = A.FunctionDef f }
             (* a dataclass's field with such a default, one value for every object: a factory gives it
@@ -769,7 +833,7 @@ let rec defaults ~loop (body : A.stmt list) : A.stmt list =
                    && (match d.desc with A.List _ | A.Dict _ | A.Set _ | A.Call ({ desc = A.Name "field" | A.Attribute (_, "field"); _ }, _, _) -> false | _ -> true)
                    && (match ann.desc with A.Subscript ({ desc = A.Name "ClassVar"; _ }, _) -> false | _ -> true) ->
               needs_field := true;
-              let var = default_var None c.cname x in
+              let var = default_var path c.cname x in
               let name n = A.mk (A.Name n) d.loc in
               before := !before @ [ { A.s = A.Assign ([ name var ], d); sloc = d.loc } ];
               let factory = A.mk (A.Lambda ({ A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, name var)) d.loc in
@@ -964,7 +1028,7 @@ let module_ ?(known = []) (m : A.module_) : A.module_ =
                @ (if has_genexp m then import "collections.abc" "Callable" else [])
                @ (if !needs_field then import "dataclasses" "field" else [])
                @ built_in
-               @ (if tuples then [ { A.s = A.ImportFrom (Some "_dyn_collections", [ { A.aname = "NamedTupleBase"; asname = Some tuple_base; alias_loc = loc } ], 0); sloc = loc } ] else []) in
+               @ (if tuples then import "typing" "NamedTuple" else []) in
   { A.body = head @ import @ List.map (declaration loc) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op
@@ -982,6 +1046,8 @@ let ops =
 (* an Any where an int or a float is expected (Check.overload_by_kind) *)
 let to_int_name = "<int>"
 let to_float_name = "<float>"
+(* an Any's items, as a list of Anys, of floats, ... (Decl.dynamic_instances) *)
+let items_names = [ (Hir.TAny, "<items>"); (TFloat, "<items float>"); (TInt, "<items int>"); (TStr, "<items str>") ]
 
 let inplace_name op = "<i" ^ op ^ ">"
 let inplace_op n =

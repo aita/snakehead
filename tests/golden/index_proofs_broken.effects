@@ -1,16 +1,16 @@
 Popper.__init__: noraise; noalloc
-Popper.cut: may raise IndexError, KeyError, ValueError; noalloc
-Popper.__eq__: may raise IndexError, KeyError, ValueError; noalloc
-Popper.__hash__: may raise IndexError, KeyError, ValueError; noalloc
-Popper.__str__: may raise IndexError, KeyError, ValueError; noalloc
-Popper.__enter__: may raise IndexError, KeyError, ValueError; noalloc
-Popper.__exit__: may raise IndexError, KeyError, ValueError; noalloc
-Popper.prop: may raise IndexError, KeyError, ValueError; noalloc
-Popper.__lt__: may raise IndexError, KeyError, ValueError; noalloc
-popping: may raise IndexError, KeyError, ValueError; may allocate: line 47 is a generator, whose call allocates its frame
-by: may raise IndexError, KeyError, ValueError, MemoryError, Exception, AssertionError; may allocate: line 56 allocates a list
+Popper.cut: noraise; noalloc
+Popper.__eq__: noraise; noalloc
+Popper.__hash__: noraise; noalloc
+Popper.__str__: noraise; noalloc
+Popper.__enter__: noraise; noalloc
+Popper.__exit__: noraise; noalloc
+Popper.prop: noraise; noalloc
+Popper.__lt__: noraise; noalloc
+popping: noraise; may allocate: line 47 is a generator, whose call allocates its frame
+by: may raise IndexError, ValueError, KeyError, MemoryError, Exception, AssertionError; may allocate: line 56 allocates a list
 strs: may raise IndexError; may allocate: line 200 allocates a str
-main: may raise KeyError, ValueError, MemoryError, Exception, AssertionError; may allocate: line 214 allocates a list
-$init: may raise KeyError, ValueError, MemoryError, Exception, AssertionError; may allocate: line 234 calls main, which allocates a list (line 214)
-$start: may raise KeyError, ValueError, MemoryError, Exception, AssertionError; may allocate: line 234 calls $init, which calls main, which allocates a list (line 214)
+main: may raise ValueError, KeyError, MemoryError, Exception, AssertionError; may allocate: line 214 allocates a list
+$init: may raise ValueError, KeyError, MemoryError, Exception, AssertionError; may allocate: line 234 calls main, which allocates a list (line 214)
+$start: may raise ValueError, KeyError, MemoryError, Exception, AssertionError; may allocate: line 234 calls $init, which calls main, which allocates a list (line 214)
 cut (line 217): may raise IndexError, KeyError, ValueError; noalloc

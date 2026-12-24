@@ -1,8 +1,8 @@
 K.__init__: noraise; noalloc
 K.__hash__: noraise; noalloc
-K.__eq__: may raise IndexError, KeyError, ValueError; may allocate: line 18 calls a function value, which may do anything
-main: may raise IndexError, KeyError, ValueError; may allocate: line 26 allocates a dict
-$init: may raise IndexError, KeyError, ValueError; may allocate: line 22 allocates a list
-$start: may raise IndexError, KeyError, ValueError; may allocate: line 22 calls $init, which allocates a list (line 22)
-grow (line 31): may raise IndexError, KeyError, ValueError; may allocate: line 33 allocates a K object (it escapes: passed to a built-in at line 33)
-empty (line 38): may raise IndexError, KeyError, ValueError; noalloc
+K.__eq__: noraise; may allocate: line 18 calls a function value, which may do anything
+main: noraise; may allocate: line 26 allocates a dict
+$init: noraise; may allocate: line 22 allocates a list
+$start: noraise; may allocate: line 22 calls $init, which allocates a list (line 22)
+grow (line 31): noraise; may allocate: line 33 allocates a K object (it escapes: passed to a built-in at line 33)
+empty (line 38): noraise; noalloc

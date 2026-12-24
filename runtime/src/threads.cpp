@@ -81,12 +81,12 @@ std::uint64_t ns_between(Clock::time_point a, Clock::time_point b)
 enum class State : std::uint8_t { running, blocked, stopped };
 
 // A small int as a field of the program's holds it (a Lock's _state, a Thread's _done).
-constexpr std::int64_t int_word(std::int64_t n)
+constexpr Word::value_type int_word(std::int64_t n)
 {
 #if SNAKEHEAD_BIGINT
     return Int(n).word();
 #else
-    return n;
+    return static_cast<Word::value_type>(n);
 #endif
 }
 
@@ -96,6 +96,7 @@ struct Record {
     snakehead::gc::Heap own;                    // its region, but the main thread's
     snakehead::gc::Heap* heap = &own;
     Context* context = nullptr;                 // its thread's, once it runs
+    std::atomic<bool>* due = nullptr;           // and what its safe points test (snakehead::gc::ask_to_stop)
     std::int64_t ident = 0;
     // what it runs, and the Thread object with the word its end sets: roots of its heap
     fn<void()> run;
@@ -197,8 +198,12 @@ void leave_blocked(Record& r) noexcept
 {
     World& w = world();
     std::unique_lock<std::mutex> hold(w.lock);
-    while (w.stopping || r.claimed)
-        w.resumed.wait(hold);
+    if (w.stopping || r.claimed) {
+        // (its own wait is over: from here on it stands still for the collector)
+        const snakehead::detail::PauseTimer pause;
+        while (w.stopping || r.claimed)
+            w.resumed.wait(hold);
+    }
     r.state = State::running;
 }
 
@@ -241,6 +246,9 @@ bool stop_world(Record& me)
     w.withdrawn = false;
     snakehead::gc::cut_steps(true);
     snakehead::detail::interrupt_state.fetch_or(snakehead::detail::interrupt_stop, std::memory_order_seq_cst);
+    for (Record* r = w.first; r != nullptr; r = r->next)
+        if (r != &me && r->due != nullptr)
+            snakehead::gc::ask_to_stop(*r->due);
     const Clock::time_point until = Clock::now() + std::chrono::nanoseconds(look_ns);
     for (;;) {
         bool all = true;
@@ -405,6 +413,11 @@ void thread_main(Record* r)
     // (written once it runs: until then a stopped world's collector may be reading the record)
     r->context = &ctx();
     {
+        // (raised as every thread's is at first: a stop asked for before this is found all the same)
+        std::lock_guard<std::mutex> hold(world().lock);
+        r->due = &snakehead::gc::detail::step_due;
+    }
+    {
         snakehead::gc::Heap::Scope in(r->own);
         const bool failed = guarded_call([r] {
             // its frames are all compiled code's (Context::rooted_depth, put back by the entry)
@@ -504,6 +517,10 @@ Aside::~Aside() { held_below = was_; }
 
 Blocked::Blocked() noexcept : r_(self)
 {
+#if defined(SNAKEHEAD_GC_STRESS)
+    if (r_ != nullptr && rooted_here())
+        shadow::NoStep::none_here();
+#endif
     if (r_ != nullptr)
         enter_blocked(*r_);
 }
@@ -521,6 +538,7 @@ void open_main()
     auto* r = new Record;
     r->heap = &snakehead::gc::current_heap();
     r->context = &ctx();
+    r->due = &snakehead::gc::detail::step_due;
     r->ident = next_ident.fetch_add(1, std::memory_order_relaxed);
     r->name = "MainThread";
 #if !defined(SNAKEHEAD_THREADS_RACY)
@@ -531,6 +549,16 @@ void open_main()
     World& w = world();
     std::lock_guard<std::mutex> hold(w.lock);
     link(w, r);
+}
+
+namespace {
+std::atomic<void (*)()> when_cut_short{nullptr};
+}
+extern "C" void snakehead_when_cut_short(void (*run)()) { when_cut_short.store(run); }
+void cut_short() noexcept
+{
+    if (void (*const run)() = when_cut_short.load())
+        run();
 }
 
 bool wait_all()
@@ -562,6 +590,7 @@ void stopping_point(bool rooted) noexcept
         return;
     }
     SNK_TIMED(timed, stopped);
+    const snakehead::detail::PauseTimer pause;
     me->state = State::stopped;
     w.changed.notify_all();
     wait_out(w, hold);
@@ -903,12 +932,13 @@ Int get_ident() { return self != nullptr ? self->ident : 0; }
 
 void detail::start(Object* thread, Word& started, Word& ident, Word& done, const str& name, fn<void()> run)
 {
-    std::int64_t was = int_word(0);
+    Word::value_type was = int_word(0);
     if (!started.compare_exchange_strong(was, int_word(1), std::memory_order_acq_rel)) {
         raise_kind(FaultKind::RuntimeError, "threads can only be started once");
         return;
     }
     open_main();
+    snakehead::detail::begin_sharing();   // (the first start())
     // a Thread's arguments are a shared holder (T7): what the thread is given is promoted whole
     snakehead::detail::publish(run);
     snakehead::detail::publish(thread);
@@ -953,8 +983,8 @@ void detail::start(Object* thread, Word& started, Word& ident, Word& done, const
 
 bool detail::acquire(Word& w, bool blocking, double timeout, bool interruptible)
 {
-    const std::int64_t held = int_word(1), waited = int_word(2);
-    std::int64_t was = int_word(0);
+    const Word::value_type held = int_word(1), waited = int_word(2);
+    Word::value_type was = int_word(0);
     if (w.compare_exchange_strong(was, held, std::memory_order_acquire, std::memory_order_relaxed))
         return true;
     if (!blocking)
@@ -994,7 +1024,7 @@ void detail::release(Word& w)
 
 bool detail::wait_done(Word& done, double timeout)
 {
-    const std::int64_t not_yet = int_word(0);
+    const Word::value_type not_yet = int_word(0);
     if (done.load(std::memory_order_acquire) != not_yet)
         return true;
     Clock::time_point deadline;
@@ -1043,13 +1073,23 @@ void loop_stop()
 
 #if !defined(SNAKEHEAD_THREADS_RACY)
 static_assert(lock_free == snakehead::gc::lock_free && lock_held == snakehead::gc::lock_held && lock_waited == snakehead::gc::lock_waited);
-#if defined(SNAKEHEAD_PAUSE_REPORT)
+// (each traces the whole container p points into, where the mark has not: a long one is a pause)
+constexpr std::int64_t least_pause_ns = 10'000;
 void timed_change(const void* p) noexcept
 {
+#if defined(SNAKEHEAD_PAUSE_REPORT)
     const Timed timed(Pause::change);
-    snakehead::gc::before_change(p);
-}
 #endif
+    PauseTimer pause;
+    snakehead::gc::before_change(p);
+    pause.end_of(least_pause_ns);
+}
+void timed_shift(const void* p) noexcept
+{
+    PauseTimer pause;
+    snakehead::gc::before_shift(p);
+    pause.end_of(least_pause_ns);
+}
 // An operation's lock that another thread holds: its operation is short (no user code, no wait, no
 // stopping point under it), so a few tries first, each after twice the wait of the one before (a lock
 // asked for all the time goes from core to core at every operation, and each trip costs more than

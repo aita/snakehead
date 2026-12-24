@@ -18,7 +18,10 @@
 // CPython keeps them, and immortal nowhere (every one is the collector's; eager freeing waits for
 // its own design, section 7, so there is no `own` argument).
 //
-// The algorithms are adapted from CPython 3.14's Objects/longobject.c (bigint.cpp says which):
+// The operations are the core's (snakehead/core/bigint.hpp, runtime/src/core_bigint.cpp): int.hpp
+// calls it where nothing can raise, bigint.cpp where a status becomes an exception.
+//
+// The algorithms are adapted from CPython 3.14's Objects/longobject.c (core_bigint.cpp says which):
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON).
 //
@@ -84,7 +87,7 @@ inline snakehead::Int constant_int(const Constant<N>& k)
 }
 }  // namespace snakehead::bigint
 
-namespace snakehead {
+SNAKEHEAD_EXPORT namespace snakehead {
 // The std::int64_t constant V, past the small ints, where an int of any size goes: its Big, one in the program, which
 // reading it does not make
 template <std::int64_t V>
@@ -101,7 +104,7 @@ inline Int int_constant() noexcept
 }
 }  // namespace snakehead
 
-namespace snakehead::bigint {
+SNAKEHEAD_EXPORT namespace snakehead::bigint {
 #endif
 
 // -- making words -------------------------------------------------------------------------

@@ -37,6 +37,8 @@ from hir import (
     Yield,
     YieldFrom,
     generic_of,
+    is_bridge,
+    shown_own,
     stmt_blocks,
 )
 from hir_json import read_document
@@ -283,10 +285,10 @@ def meth_body(g: Gen, file: str, link: str, m: Meth, of: Meth, owner: Cls) -> No
     g.cur_self = owner
     code = compile_body(g, of.params, of.result, block_yields(of.body), of.body, TClass(owner.index), [], False)
     g.cur_self = None
-    shown = m.name.removeprefix("$set_") if m.traceback_name is None else m.traceback_name
+    shown = shown_own(m.name.removeprefix("$set_")) if m.traceback_name is None else m.traceback_name
     name = f"{generic_of(m.cls).name}.{shown}"
     # (no file for a method the compiler made, whose frame no traceback shows)
-    where = "" if m.name.startswith("$dflt_") or m.name.startswith("$new_") else file
+    where = "" if m.name.startswith("$dflt_") or m.name.startswith("$new_") or is_bridge(m) else file
     emit_func(g, Frame(link, shown, name, where, m.loc[0], 1 + len(of.params), of.params, of.result), code)
 
 

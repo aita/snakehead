@@ -56,7 +56,7 @@ template <class T> void Node<T>::init_(T x, Node<T>* next)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_recursion.py", 59};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
     this->next = next;
 }

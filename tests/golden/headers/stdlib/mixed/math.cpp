@@ -156,15 +156,8 @@ double _log_int(snakehead::Int x, snakehead::Int which)
         SNK_CHECK(118);
         return _log_by_1;
     }
-    // L119: m = x >> (e - 64)
-    snakehead::Int rshift_1{};
-    SNK_REQUIRE(snakehead::rshift(x, e - 64, rshift_1), 119);
-    snakehead::Int m = rshift_1;
-    // L120: if m << (e - 64) != x:
-    //           m |= 1   # (what is cut off, for the rounding of float(m))
-    snakehead::Int lshift_1{};
-    SNK_REQUIRE(snakehead::lshift(m, e - 64, lshift_1), 120);
-    if (lshift_1 != x) {
+    snakehead::Int m = snakehead::rshift(x, e - 64);
+    if (snakehead::lshift(m, e - 64) != x) {
         m = m | snakehead::Int(1);
     }
     // L122: return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)

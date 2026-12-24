@@ -2,4 +2,17 @@
  (name main)
  (public_name snakehead)
  (package snakehead)
- (libraries syntax term formatter semantic cppgen lowering driver vmgen repl_chunk hir hirjson unix))
+ (libraries
+  syntax
+  term
+  formatter
+  semantic
+  opt
+  cppgen
+  lowering
+  driver
+  vmgen
+  repl_chunk
+  hir
+  hirjson
+  unix))

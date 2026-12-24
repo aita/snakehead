@@ -83,7 +83,7 @@ enum class FaultKind : std::uint8_t {
     UnicodeDecodeError,  // bytes.decode() of bytes the codec rejects
     UnicodeEncodeError,  // str.encode() of a character the codec cannot take
     LookupError,    // a codec named when the program runs that is unknown, or an unknown error handler
-    BufferError,    // the length of an array or a bytearray whose buffer is lent
+    BufferError,    // the length of a bytearray or an array changed while its buffer is lent
     Uncaught,       // a user exception that reached a host entry (fault_name: its type)
 };
 
@@ -371,6 +371,29 @@ inline constinit thread_local Context context = {
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
+// `return NotImplemented` of a method whose result is a bool (__eq__, __lt__): false, and this mark, which
+// the comparison clears before it calls the method and reads after it (Asking).
+inline constinit thread_local bool declined = false;
+SNAKEHEAD_INLINE bool decline()
+{
+    declined = true;
+    return false;
+}
+// The answer of such a method where it is not the caller's own: its mark is no longer of use.
+SNAKEHEAD_INLINE bool undeclined(bool answer)
+{
+    declined = false;
+    return answer;
+}
+// Around a finally clause that runs after a method declined (Hold.declining): the mark put aside, then back.
+SNAKEHEAD_INLINE bool put_aside()
+{
+    const bool kept = declined;
+    declined = false;
+    return kept;
+}
+SNAKEHEAD_INLINE bool put_back(bool kept) { return declined = kept; }
+
 #if defined(SNAKEHEAD_THREADS)
 namespace detail {
 // The Context whose references the root tracers of the main thread's heap trace, while another
@@ -434,6 +457,26 @@ slow:
 #endif
 }
 SNAKEHEAD_INLINE void count_out(Context& c) { ++c.depth_left; }
+// The limit's test for an activation that begins no other (enter_leaf()): nothing reads the depth
+// before its end, so it writes no count. Two functions of a program that call each other in a
+// loop's body otherwise add to one word again and again, each waiting for the last. The stack is
+// its caller's to test, which leaves far more room than such a function takes. In a program with
+// threads, the mark that another one's sys.setrecursionlimit leaves in stack_low is looked for:
+// what that thread tells this one next must find the new limit here.
+[[nodiscard]] SNAKEHEAD_INLINE bool may_count_in(Context& c)
+{
+#if defined(SNAKEHEAD_THREADS)
+    const bool changed = c.stack_low.load(std::memory_order_relaxed) == UINTPTR_MAX;
+#else
+    constexpr bool changed = false;
+#endif
+    if (c.depth_left > 0 && !changed) [[likely]]
+        return true;
+    if (!count_in(c))   // (the limit may have been changed since the thread last looked)
+        return false;
+    count_out(c);
+    return true;
+}
 
 namespace detail {
 // At a host entry: stack_low from the bounds of the stack the thread runs on, found once for
@@ -736,6 +779,30 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();   // (exceptions.hpp)
     return true;
 }
 
+// The same for a function that begins no other activation: the test alone.
+[[nodiscard]] SNAKEHEAD_INLINE bool enter_leaf()
+{
+    Context& c = ctx();
+    expect_clear("at a function's entry");
+    if (!may_count_in(c)) [[unlikely]] {
+        raise_recursion();
+        return false;
+    }
+    return true;
+}
+
+// What `depth_` is in such a function: nothing to count out.
+class leaf_activation {
+public:
+    SNAKEHEAD_INLINE leaf_activation() : c_(ctx()) {}
+    SNAKEHEAD_INLINE Context& context() const { return c_; }
+    leaf_activation(const leaf_activation&) = delete;
+    leaf_activation& operator=(const leaf_activation&) = delete;
+
+private:
+    Context& c_;
+};
+
 class activation {
 public:
     // the context kept, as recursion_guard keeps it: the destructor looks up no thread-local
@@ -771,6 +838,25 @@ void fault_report(char* out, std::size_t size);
 // see it: a fatal error (COMPILER.md "Exceptions", question 5, "a raise where nothing can test").
 SNAKEHEAD_NOINLINE void raise(BaseException* e);
 inline bool raised() { return ctx().raised != nullptr; }
+
+// One comparison's calls of methods that may decline: no() after each says whether it did (not where it
+// raised). The mark is then as it was.
+class Asking {
+public:
+    SNAKEHEAD_INLINE Asking() : outer_(declined) { declined = false; }
+    SNAKEHEAD_INLINE ~Asking() { declined = outer_; }
+    Asking(const Asking&) = delete;
+    Asking& operator=(const Asking&) = delete;
+    SNAKEHEAD_INLINE bool no()
+    {
+        const bool said = declined;
+        declined = false;
+        return said && !raised();
+    }
+
+private:
+    const bool outer_;
+};
 // The safety net after a try, with or generator loop that the compiler found lets no exception
 // out (Effects): a fault that the statement turned into the pending exception and that no clause
 // caught, which happens only when Effects' tables miss a class a runtime function faults with, goes
@@ -863,7 +949,7 @@ private:
 // Until Q1 the runtime calls some of the program's methods without a test after them:
 // a class's __eq__, __hash__, __repr__, __str__, __format__, __lt__ and arithmetic operators (dict
 // keys, printing, comparing containers). An exception pending where such a method returns (a
-// RecursionError from SNK_ENTER, or a raise of a built-in class) goes on as the fault it would
+// RecursionError from SNK_ENTER, or a raise) goes on as the fault it would
 // be, past the runtime's frames to the innermost guard, as an error of a runtime operation does
 // (transitional: the jump skips the destructors of those frames' locals, a std::string of a
 // container's repr, until Q1 makes those loops test). Such a method declares
@@ -1474,6 +1560,41 @@ BaseException* take_host_exception();
 SNAKEHEAD_COLD bool host_left_();
 SNAKEHEAD_INLINE bool host_left() { return ctx().host_fault ? host_left_() : false; }
 
+#if defined(SNAKEHEAD_THREADS)
+// Whether the program's data is shared yet (SPEC.md 5.3 T7). Until a second thread is there nothing is: a module
+// variable's objects are its one thread's own, as in a program without threads, and no store publishes any. The
+// first start() publishes all that the module variables reach (begin_sharing), before the thread runs. For the
+// thread that is there already it changes in a call it makes, between two operations and never in one.
+// Never cleared.
+#if defined(SNAKEHEAD_THREADS_MET)   // (a test's: shared from the beginning)
+inline std::atomic<bool> threads_met{true};
+#else
+inline std::atomic<bool> threads_met{false};
+#endif
+SNAKEHEAD_INLINE bool one_thread_yet() noexcept { return !threads_met.load(std::memory_order_relaxed); }
+// On the thread that is there: every module variable's objects published. Called by the first start(), by
+// Handle::share(), and by a host before a thread of its own enters script code (snakehead::begin_sharing).
+// A fatal error from another thread, in a job, and in an interrupt poll's callback, which runs inside a loop that
+// may have asked already.
+void begin_sharing();
+inline constinit thread_local bool in_poll = false;   // (interrupt.cpp)
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+// A test's: the data is shared at the SNAKEHEAD_SHARE_AT'th (an environment variable) construction of an object of the
+// program's or call of a function value: places where a start() may be, as no loop that asked once has one.
+void share_sometimes();
+#else
+SNAKEHEAD_INLINE void share_sometimes() noexcept {}
+#endif
+// (another thread's entry before that: the fatal error. core.cpp)
+SNAKEHEAD_COLD void other_thread_entered(const Context* c);
+inline std::atomic<const Context*> first_entered{nullptr};
+SNAKEHEAD_INLINE void note_entry(const Context* c)
+{
+    if (first_entered.load(std::memory_order_relaxed) != c) [[unlikely]]
+        other_thread_entered(c);
+}
+#endif
+
 // A host entry's record (role entry, or main for run_main's): f() under it, at one more script
 // depth. A fault in f lands here and its object is the outcome; a fatal error lands here too
 // (setjmp gives 2) unless the record is run_main's. Entered while a fault is unwinding (from a
@@ -1491,6 +1612,9 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
 #endif
     if (ctx().stopped != Fatal::none) [[unlikely]]
         return Outcome{nullptr, ctx().stopped, true};
+#if defined(SNAKEHEAD_THREADS)
+    note_entry(&ctx());
+#endif
     // (set before setjmp and not changed after: read after a longjmp)
     const std::uint32_t outer = ctx().fault.pending ? save_outer(false) : 0;
     const std::uint32_t host = save_host();

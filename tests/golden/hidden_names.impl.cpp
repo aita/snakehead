@@ -417,7 +417,7 @@ void formatted()
     snakehead::shadow::root<2>(snk_roots_, _formatted);
     snakehead::shadow::root<3>(snk_roots_, _arg0_52_8);
     snakehead::shadow::root<4>(snk_roots_, _formatted_52_8);
-    snakehead::str snk_h_arg1_52_8 = snakehead::to_str(snakehead::Int(3)) + "x";
+    snakehead::str snk_h_arg1_52_8 = snakehead::format(3, "x");
     snakehead::shadow::root<5>(snk_roots_, snk_h_arg1_52_8);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_formatted_52_8 = snakehead::format(snk_h_arg0_52_8, " ", snk_h_arg1_52_8);
@@ -541,7 +541,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "hidden_names.py", 74};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -697,11 +697,7 @@ SNK_SMALL snakehead::str _key_value()
     snakehead::str _key = "k";
     snakehead::str _value = "v";
     snakehead::str _subject0_0_0 = "s0";
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, _key);
-    snakehead::shadow::root<1>(snk_roots_, _value);
-    snakehead::shadow::root<2>(snk_roots_, _subject0_0_0);
-    return _key + _value + _subject0_0_0;
+    return snakehead::format(_key, _value, _subject0_0_0);
 }
 
 }  // namespace snk::hidden_names
@@ -819,13 +815,13 @@ void nested_parts(snakehead::list<snakehead::list<snakehead::Int>> xs)
     auto [_item_156_14, _matched_155_4] = std::pair<snakehead::str, snakehead::str>{"o", "m"};
     bool snk_h_matched_155_4 = false;
     if (snakehead::len(xs) == 2) {
-        snakehead::list<snakehead::Int> snk_h_part_item_156_14 = xs[0];
+        snakehead::list<snakehead::Int> snk_h_part_item_156_14 = xs.unchecked(0);
         if (snakehead::len(snk_h_part_item_156_14) == 2) {
-            snakehead::list<snakehead::Int> snk_h_part_item_156_22 = xs[1];
+            snakehead::list<snakehead::Int> snk_h_part_item_156_22 = xs.unchecked(1);
             if (snakehead::len(snk_h_part_item_156_22) == 1) {
-                snakehead::Int a = snk_h_part_item_156_14[0];
-                snakehead::Int b = snk_h_part_item_156_14[1];
-                snakehead::Int c = snk_h_part_item_156_22[0];
+                snakehead::Int a = snk_h_part_item_156_14.unchecked(0);
+                snakehead::Int b = snk_h_part_item_156_14.unchecked(1);
+                snakehead::Int c = snk_h_part_item_156_22.unchecked(0);
                 snk_h_matched_155_4 = true;
                 snakehead::print("nested", a, b, c);
             }

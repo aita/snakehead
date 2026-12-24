@@ -173,7 +173,7 @@ let check_hashed (p : program) =
       if cls.tparams <> [] then Syntax.Diag.error cls.cloc "a generic dataclass as a dict key or set element (hashed by its fields) is not supported yet";
       cls.hashed <- true;
       List.iter (fun (f : field) ->
-          let ok = match f.fty with
+          let ok = match (match f.fty with TMaybe t -> or_none t | t -> t) with
             | TInt | TStr | TBool | TEnum _ -> true
             | TClass k when find_method k "__hash__" <> None -> true
             | TClass k when is_namedtuple k -> Types.hashable f.fty   (* as its tuple (Structural.nt_decls) *)
@@ -191,7 +191,7 @@ let check_hashed (p : program) =
   and parts = function
     | TClass k when Types.hashed_by_fields k -> hashed (generic_of k)
     | TTuple ts | TUnion ts -> List.iter parts ts
-    | TTupleOf t | TOptional t -> parts t
+    | TTupleOf t | TOptional t | TMaybe t -> parts t
     | _ -> () in
   List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
 
@@ -236,7 +236,7 @@ let cpython_diffs (p : program) =
   let rec holds_float = function
     | TFloat -> true
     | TTuple ts -> List.exists holds_float ts
-    | TTupleOf t | TList t | TOptional t | TDict (_, t) -> holds_float t
+    | TTupleOf t | TList t | TOptional t | TMaybe t | TDict (_, t) -> holds_float t
     | TUnion ts -> List.exists holds_float ts
     | _ -> false in
   (* a container of floats, itself or a union's member (a float alone compares by value in CPython
@@ -265,7 +265,7 @@ let cpython_diffs (p : program) =
     b.ty = TFloat
     && (match (b.e, Builtins.const_float b) with
         | ToFloat _, _ -> false
-        | _, Some f -> Float.of_int (truncate f) <> f
+        | _, Some f -> not (Float.is_integer f)
         | _, None -> true)
     && (match base with Some f -> f < 0.0 | None -> true) in
   let row5 loc =
@@ -276,21 +276,10 @@ let cpython_diffs (p : program) =
     | TTuple ts -> List.exists has_str ts
     | TTupleOf t | TFrozenSet t -> has_str t
     | _ -> false in
-  (* a yield inside a try with a finally block, or inside a with *)
-  let rec yield_in_cleanup (body : Syntax.Ast.stmt list) =
-    List.exists (fun (s : Syntax.Ast.stmt) ->
-        match s.s with
-        | Syntax.Ast.Try (b, hs, o, fin) ->
-          (fin <> [] && (W.contains_yield b || W.contains_yield o || List.exists (fun (h : Syntax.Ast.handler) -> W.contains_yield h.hbody) hs))
-          || yield_in_cleanup b || yield_in_cleanup o || yield_in_cleanup fin
-          || List.exists (fun (h : Syntax.Ast.handler) -> yield_in_cleanup h.hbody) hs
-        | Syntax.Ast.With (_, b) -> W.contains_yield b || yield_in_cleanup b
-        | Syntax.Ast.If (_, a, b) | Syntax.Ast.For (_, _, a, b) | Syntax.Ast.While (_, a, b) -> yield_in_cleanup a || yield_in_cleanup b
-        | _ -> false) body in
   (* a set of strs printed (alone or in a container): 8.1 item 11, as hash() of a str *)
   let rec str_set = function
     | TSet t | TFrozenSet t -> has_str t || str_set t
-    | TList t | TTupleOf t | TOptional t | TDictView (_, _, t) -> str_set t
+    | TList t | TTupleOf t | TOptional t | TMaybe t | TDictView (_, _, t) -> str_set t
     | TDict (k, v) -> str_set k || str_set v
     | TTuple ts | TUnion ts -> List.exists str_set ts
     | _ -> false in
@@ -360,15 +349,15 @@ let cpython_diffs (p : program) =
      function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
   let recursion_warned = Hashtbl.create 16 in
   let func ~recursive ~loc ~name (fast : Syntax.Ast.funcdef) ~generator b =
-    if recursive && not (Names.is_hidden name) && not (Hashtbl.mem recursion_warned loc) then begin
-      Hashtbl.replace recursion_warned loc ();
+    if recursive && not (Names.is_made name) && not (Hashtbl.mem recursion_warned (!cur_mod, loc)) then begin
+      Hashtbl.replace recursion_warned (!cur_mod, loc) ();
       (* 8.1 item 3 *)
       may loc ~hint:"keep the depth well below CPython's limit (1000), or make it a loop"
         "%s is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's"
         (if name = "lambda" then "this lambda" else Option.value (Syntax.Ctxmgr.source_name name loc.line) ~default:name)
     end;
     (* a @contextmanager function's generator: its __exit__ finishes or closes it (Syntax.Ctxmgr) *)
-    if generator && yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
+    if generator && W.yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
       (* 8.1 item 1 *)
       may loc ~hint:"close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it"
         "generator %s yields inside try/finally or with: dropped unfinished, it is closed later than CPython closes it (when the collector reclaims it, or at the program's end)" name;
@@ -397,7 +386,11 @@ let cpython_diffs (p : program) =
       List.iter (fun ((fn : func), _) -> f fn) m.closures;
       List.iter (fun ((fn : func), _) -> f fn) m.method_closures) (List.filter (fun (m : module_) -> not (Stdmods.is_std_module m.mod_name)) p.modules)
 
+(* The program the analyses began on last: of one they reject, all a test has of it. *)
+let given : program option ref = ref None
+
 let analyse (p : program) =
+  given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   hashed_type_args p;
   check_hashed p;
@@ -405,6 +398,8 @@ let analyse (p : program) =
   definite_assignment p;
   Jobs_check.program p;
   Unset.classes p;
+  Cdata_views.program p;
+  Relations.program p ~text:Ranges.source_text;
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
@@ -417,3 +412,15 @@ let analyse (p : program) =
   Restrictions.program p;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p
+
+(* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
+   back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may
+   allocate...), and the tables the lowering reads. Effects computes both from what a function
+   had, which is nothing after the checker: what it has is forgotten first, or a function that
+   changed would keep facts of its old body. No warnings: they were given when the program was
+   checked. *)
+let analyse_again (p : program) =
+  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p);
+  analyse p;
+  Syntax.Diag.reset_warnings ()

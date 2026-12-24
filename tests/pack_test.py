@@ -132,6 +132,7 @@ class Test:
             icons = [root / "org.example.starchart.png", root / ".DirIcon", root / "usr/share/icons/hicolor/512x512/apps/org.example.starchart.png"]
             self.check(f"{kind}: the icons", [i.read_bytes() == png(512) for i in icons], [True] * 3)
             self.check(f"{kind}: AppRun", os.readlink(root / "AppRun"), "usr/bin/app")
+            self.check(f"{kind}: the C++ library is linked in", b"libstdc++.so" in (root / "usr/bin/app").read_bytes(), False)
             notices = (root / "usr/share/doc/app/THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
             want = "\n".join((ROOT / "runtime" / f).read_text(encoding="utf-8") for f in ("THIRD-PARTY-NOTICES.txt", "pack/APPIMAGE-NOTICES.txt"))
             self.check(f"{kind}: the notices", (notices == want, (there / path).with_name("THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8") == want), (True, True))

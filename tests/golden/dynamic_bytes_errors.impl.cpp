@@ -20,7 +20,7 @@ SNK_SMALL snakehead::Any v(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"v", "dynamic_bytes_errors.py", 9};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -72,8 +72,7 @@ snakehead::Any lambda_closure_0::operator()()
     SNK_ENTER();
     // L20: v(b"a")+v(("s")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
@@ -99,8 +98,7 @@ snakehead::Any lambda_closure_1::operator()()
     SNK_ENTER();
     // L21: v(b"a")+1)
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
@@ -122,8 +120,7 @@ snakehead::Any lambda_closure_2::operator()()
     SNK_ENTER();
     // L22: bytearray(v(b"a"))+v(("s")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
@@ -154,8 +151,7 @@ snakehead::Any lambda_closure_3::operator()()
     SNK_ENTER();
     // L23: bytearray(v(b"a"))+1)
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
@@ -185,8 +181,7 @@ snakehead::Any lambda_closure_4::operator()()
     snakehead::Any snk_u = snakehead::box(snakehead::Int(1));
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<1>(snk_roots_, v_1);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
@@ -212,8 +207,7 @@ snakehead::Any lambda_closure_5::operator()()
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
@@ -235,13 +229,11 @@ snakehead::Any lambda_closure_6::operator()()
     SNK_ENTER();
     // L26: v(b"a")+bytearray(v(b"b")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
@@ -268,8 +260,7 @@ snakehead::Any lambda_closure_7::operator()()
     SNK_ENTER();
     // L27: bytearray(v(b"b"))+v(b"a"))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
@@ -277,8 +268,7 @@ snakehead::Any lambda_closure_7::operator()()
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<2>(snk_roots_, v_2);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
@@ -301,8 +291,7 @@ snakehead::Any lambda_closure_8::operator()()
     SNK_ENTER();
     // L28: v(b"a")*v(("x")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
@@ -328,8 +317,7 @@ snakehead::Any lambda_closure_9::operator()()
     SNK_ENTER();
     // L29: v(b"a")*1.5)
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
@@ -351,8 +339,7 @@ snakehead::Any lambda_closure_10::operator()()
     SNK_ENTER();
     // L30: v(b"a")*-1)
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
@@ -374,13 +361,11 @@ snakehead::Any lambda_closure_11::operator()()
     SNK_ENTER();
     // L31: v(b"a")-v(b"b"))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
@@ -589,8 +574,7 @@ snakehead::Any lambda_closure_22::operator()()
     SNK_ENTER();
     // L42: v(b"a")<v(("s")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
@@ -616,13 +600,11 @@ snakehead::Any lambda_closure_23::operator()()
     SNK_ENTER();
     // L43: v(b"a")<bytearray(v(b"b")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
@@ -649,8 +631,7 @@ snakehead::Any lambda_closure_24::operator()()
     SNK_ENTER();
     // L44: v(b"a")==v(("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
@@ -676,8 +657,7 @@ snakehead::Any lambda_closure_25::operator()()
     SNK_ENTER();
     // L45: int(v(b"12")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Int);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("12",
-                                                                                                         2))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"12">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
@@ -699,8 +679,7 @@ snakehead::Any lambda_closure_26::operator()()
     SNK_ENTER();
     // L46: int(v(b"x")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Int);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("x",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
@@ -722,8 +701,7 @@ snakehead::Any lambda_closure_27::operator()()
     SNK_ENTER();
     // L47: int(bytearray(v(b"x"))))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Int);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("x",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
@@ -750,8 +728,7 @@ snakehead::Any lambda_closure_28::operator()()
     SNK_ENTER();
     // L48: float(v(b"1.5")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("1.5",
-                                                                                                         3))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"1.5">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
@@ -772,8 +749,7 @@ snakehead::Any lambda_closure_29::operator()()
     SNK_ENTER();
     // L49: float(v(b"x")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("x",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
@@ -794,8 +770,7 @@ snakehead::Any lambda_closure_30::operator()()
     SNK_ENTER();
     // L50: float(bytearray(v(b"x"))))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("x",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
@@ -877,8 +852,7 @@ snakehead::Any lambda_closure_34::operator()()
     SNK_ENTER();
     // L54: A.index(v(b"z")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("z",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"z">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
@@ -900,8 +874,7 @@ snakehead::Any lambda_closure_35::operator()()
     SNK_ENTER();
     // L55: A.rindex(v(b"z")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("z",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"z">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
@@ -962,13 +935,11 @@ snakehead::Any lambda_closure_38::operator()()
     SNK_ENTER();
     // L58: A.startswith((v(b"x"),v(b"a"))))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("x",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
@@ -991,8 +962,7 @@ snakehead::Any lambda_closure_39::operator()()
     SNK_ENTER();
     // L59: A.startswith((v(b"x"),v(("a")))))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("x",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
@@ -1097,8 +1067,7 @@ snakehead::Any lambda_closure_44::operator()()
     SNK_ENTER();
     // L64: A.split(v(b"")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("",
-                                                                                                         0))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
@@ -1137,8 +1106,7 @@ snakehead::Any lambda_closure_46::operator()()
     SNK_ENTER();
     // L66: A.split(sep=v(b"b"),maxsplit=0))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
@@ -1177,8 +1145,7 @@ snakehead::Any lambda_closure_48::operator()()
     SNK_ENTER();
     // L68: A.rsplit(v(b"b")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
@@ -1204,8 +1171,7 @@ snakehead::Any lambda_closure_49::operator()()
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
@@ -1228,8 +1194,7 @@ snakehead::Any lambda_closure_50::operator()()
     SNK_ENTER();
     // L70: A.replace(v(b"a"),1))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(70);
     snakehead::shadow::safe_point();
@@ -1251,8 +1216,7 @@ snakehead::Any lambda_closure_51::operator()()
     SNK_ENTER();
     // L71: A.replace(v(b"a")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
@@ -1274,13 +1238,11 @@ snakehead::Any lambda_closure_52::operator()()
     SNK_ENTER();
     // L72: A.replace(v(b"a"),v(b"b"),count=1))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
@@ -1303,13 +1265,11 @@ snakehead::Any lambda_closure_53::operator()()
     SNK_ENTER();
     // L73: v(b",v((").join([v(b"))a"),v(("b"))]))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view(",v((",
-                                                                                                         4))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",v((">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("))a",
-                                                                                                         3))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"))a">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
@@ -1337,8 +1297,7 @@ snakehead::Any lambda_closure_54::operator()()
     SNK_ENTER();
     // L74: v(b",").join(5))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view(",",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
@@ -1360,8 +1319,7 @@ snakehead::Any lambda_closure_55::operator()()
     SNK_ENTER();
     // L75: v(b",").join([1]))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view(",",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
@@ -1383,8 +1341,7 @@ snakehead::Any lambda_closure_56::operator()()
     SNK_ENTER();
     // L76: v(b",v((").join("))ab"))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view(",v((",
-                                                                                                         4))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",v((">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(76);
     snakehead::shadow::safe_point();
@@ -1428,8 +1385,7 @@ snakehead::Any lambda_closure_58::operator()()
     SNK_ENTER();
     // L78: A.partition(v(b"")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("",
-                                                                                                         0))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
@@ -1451,8 +1407,7 @@ snakehead::Any lambda_closure_59::operator()()
     SNK_ENTER();
     // L79: A.partition(v(b"b")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
@@ -1547,8 +1502,7 @@ snakehead::Any lambda_closure_63::operator()()
     snakehead::Any snk_u = snakehead::box(snakehead::Int(6));
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("xy",
-                                                                                                         2))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"xy">()));
     snakehead::shadow::root<1>(snk_roots_, v_1);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
@@ -1574,8 +1528,7 @@ snakehead::Any lambda_closure_64::operator()()
     snakehead::Any snk_u = snakehead::box(snakehead::Int(7));
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("x",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()));
     snakehead::shadow::root<1>(snk_roots_, v_1);
     SNK_CHECK(84);
     snakehead::shadow::safe_point();
@@ -1615,16 +1568,14 @@ snakehead::Any lambda_closure_66::operator()()
     SNK_ENTER();
     // L86: v(b"ab").center(5,v(b".")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("ab",
-                                                                                                         2))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"ab">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u = snakehead::box(snakehead::Int(5));
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view(".",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<".">()));
     snakehead::shadow::root<2>(snk_roots_, v_2);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
@@ -1670,8 +1621,7 @@ snakehead::Any lambda_closure_68::operator()()
     SNK_ENTER();
     // L88: v(b"-5").zfill(5))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("-5",
-                                                                                                         2))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"-5">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(88);
     snakehead::shadow::safe_point();
@@ -1715,8 +1665,7 @@ snakehead::Any lambda_closure_70::operator()()
     SNK_ENTER();
     // L90: v(b"abcde").hex(v(":"),2))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("abcde",
-                                                                                                         5))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"abcde">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(90);
     snakehead::shadow::safe_point();
@@ -1743,13 +1692,11 @@ snakehead::Any lambda_closure_71::operator()()
     SNK_ENTER();
     // L91: v(b"abcde").hex(v(b":"),-2))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("abcde",
-                                                                                                         5))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"abcde">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(91);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view(":",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<":">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(91);
     snakehead::shadow::safe_point();
@@ -2346,8 +2293,7 @@ snakehead::Any lambda_closure_98::operator()()
     SNK_ENTER();
     // L118: bytes(v(b"a"),v(("utf-8"))))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(118);
     snakehead::shadow::safe_point();
@@ -2395,8 +2341,7 @@ snakehead::Any lambda_closure_100::operator()()
     SNK_ENTER();
     // L120: bytes(source=v(b"a")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(120);
     snakehead::shadow::safe_point();
@@ -2540,8 +2485,7 @@ snakehead::Any lambda_closure_106::operator()()
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(126);
     snakehead::shadow::safe_point();
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<1>(snk_roots_, v_1);
     SNK_CHECK(126);
     snakehead::shadow::safe_point();
@@ -2879,8 +2823,7 @@ snakehead::Any lambda_closure_120::operator()()
     SNK_ENTER();
     // L140: hash(bytearray(v(b"a"))))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(140);
     snakehead::shadow::safe_point();
@@ -2906,8 +2849,7 @@ snakehead::Any lambda_closure_121::operator()()
     SNK_ENTER();
     // L141: {bytearray(v(b"a")):1})
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(141);
     snakehead::shadow::safe_point();
@@ -2934,8 +2876,7 @@ snakehead::Any lambda_closure_122::operator()()
     SNK_ENTER();
     // L142: {bytearray(v(b"a"))})
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(142);
     snakehead::shadow::safe_point();
@@ -2961,8 +2902,7 @@ snakehead::Any lambda_closure_123::operator()()
     SNK_ENTER();
     // L143: format(v(b"a"),v(("5"))))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(143);
     snakehead::shadow::safe_point();
@@ -2994,8 +2934,7 @@ snakehead::Any lambda_closure_124::operator()()
     SNK_ENTER();
     // L144: format(v(b"a"),v((""))))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(144);
     snakehead::shadow::safe_point();
@@ -3031,13 +2970,11 @@ snakehead::Any lambda_closure_125::operator()()
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(145);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(145);
     snakehead::shadow::safe_point();
-    snakehead::Any v_3 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_3 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<2>(snk_roots_, v_3);
     SNK_CHECK(145);
     snakehead::shadow::safe_point();
@@ -3065,8 +3002,7 @@ snakehead::Any lambda_closure_126::operator()()
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(146);
     snakehead::shadow::safe_point();
-    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_2 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<1>(snk_roots_, v_2);
     SNK_CHECK(146);
     snakehead::shadow::safe_point();
@@ -3088,8 +3024,7 @@ snakehead::Any lambda_closure_127::operator()()
     SNK_ENTER();
     // L147: -v(b"a"))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(147);
     snakehead::shadow::safe_point();
@@ -3127,8 +3062,7 @@ snakehead::Any lambda_closure_129::operator()()
     SNK_ENTER();
     // L149: v(b"aBc").title())
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("aBc",
-                                                                                                         3))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"aBc">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(149);
     snakehead::shadow::safe_point();
@@ -3149,8 +3083,7 @@ snakehead::Any lambda_closure_130::operator()()
     SNK_ENTER();
     // L150: v(b"aBc").swapcase())
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("aBc",
-                                                                                                         3))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"aBc">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(150);
     snakehead::shadow::safe_point();
@@ -3171,8 +3104,7 @@ snakehead::Any lambda_closure_131::operator()()
     SNK_ENTER();
     // L151: v(b"aBc").capitalize())
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("aBc",
-                                                                                                         3))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"aBc">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(151);
     snakehead::shadow::safe_point();
@@ -3193,8 +3125,7 @@ snakehead::Any lambda_closure_132::operator()()
     SNK_ENTER();
     // L152: v(b"a\tb").expandtabs())
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a\011b",
-                                                                                                         3))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a\011b">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(152);
     snakehead::shadow::safe_point();
@@ -3215,8 +3146,7 @@ snakehead::Any lambda_closure_133::operator()()
     SNK_ENTER();
     // L153: v(b"a\nb\r\nc").splitlines())
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a\012b\015\012c",
-                                                                                                         6))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a\012b\015\012c">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(153);
     snakehead::shadow::safe_point();
@@ -3237,8 +3167,7 @@ snakehead::Any lambda_closure_134::operator()()
     SNK_ENTER();
     // L154: v(b"a\nb\r\nc").splitlines(True))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a\012b\015\012c",
-                                                                                                         6))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a\012b\015\012c">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(154);
     snakehead::shadow::safe_point();
@@ -3263,8 +3192,7 @@ snakehead::Any lambda_closure_135::operator()()
     snakehead::Any snk_u = snakehead::Any();
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<1>(snk_roots_, v_1);
     SNK_CHECK(155);
     snakehead::shadow::safe_point();
@@ -3304,8 +3232,7 @@ snakehead::Any lambda_closure_137::operator()()
     SNK_ENTER();
     // L157: ord(v(b"a")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(157);
     snakehead::shadow::safe_point();
@@ -3326,8 +3253,7 @@ snakehead::Any lambda_closure_138::operator()()
     SNK_ENTER();
     // L158: ord(v(b"ab")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("ab",
-                                                                                                         2))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"ab">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(158);
     snakehead::shadow::safe_point();
@@ -3382,8 +3308,7 @@ snakehead::Any lambda_closure_141::operator()()
     SNK_ENTER();
     // L161: sorted(v(b"cab")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("cab",
-                                                                                                         3))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"cab">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(161);
     snakehead::shadow::safe_point();
@@ -3426,8 +3351,7 @@ snakehead::Any lambda_closure_143::operator()()
     SNK_ENTER();
     // L163: A.find(v(b"b"),None,1.5))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("b",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(163);
     snakehead::shadow::safe_point();
@@ -3449,8 +3373,7 @@ snakehead::Any lambda_closure_144::operator()()
     SNK_ENTER();
     // L164: v(b"a").isalnum())
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(164);
     snakehead::shadow::safe_point();
@@ -3610,8 +3533,7 @@ snakehead::Any lambda_closure_151::operator()()
     SNK_ENTER();
     // L171: [*v(b"ab")])
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("ab",
-                                                                                                         2))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"ab">()));
     snakehead::shadow::root<0>(snk_roots_, v_1);
     SNK_CHECK(171);
     snakehead::shadow::safe_point();
@@ -3907,7 +3829,7 @@ snakehead::Any lambda_closure_166::operator()()
     // L189: I.from_bytes(b""))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, snakehead::box(snakehead::bytes(std::string_view("", 0)))});
+                                                {::snk::dynamic_bytes_errors::I, snakehead::box(snakehead::bytes_literal<"">())});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(189);
     snakehead::shadow::safe_point();
@@ -3928,8 +3850,7 @@ snakehead::Any lambda_closure_167::operator()()
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(190);
     snakehead::shadow::safe_point();
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("\377\000",
-                                                                                                         2))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"\377\000">()));
     snakehead::shadow::root<1>(snk_roots_, v_1);
     SNK_CHECK(190);
     snakehead::shadow::safe_point();
@@ -3958,7 +3879,7 @@ snakehead::Any lambda_closure_168::operator()()
     SNK_CHECK(191);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes/signed",
-                                                {tmp_1, snakehead::box(snakehead::bytes(std::string_view("\377\000", 2))), snakehead::box(true)});
+                                                {tmp_1, snakehead::box(snakehead::bytes_literal<"\377\000">()), snakehead::box(true)});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(191);
@@ -4542,11 +4463,9 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_errors::I = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::A = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytes(std::string_view("abc",
-                                                                                                                               3))));
+    ::snk::dynamic_bytes_errors::A = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytes_literal<"abc">()));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::B = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
-                                                                                                                                                             3)))));
+    ::snk::dynamic_bytes_errors::B = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">())));
     snakehead::shadow::safe_point();
     // L20: show(1, lambda: v(b"a")+v(("s")))
     snakehead::Any what = snakehead::box(snakehead::Int(1));
@@ -6232,8 +6151,7 @@ void snk_h_top()
     ::snk::dynamic_bytes_errors::show(what_152, f_152);
     SNK_CHECK(172);
     // L173: AA = v(b"a")
-    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes(std::string_view("a",
-                                                                                                         1))));
+    snakehead::Any v_1 = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<306>(snk_roots_, v_1);
     SNK_CHECK(173);
     snakehead::shadow::safe_point();

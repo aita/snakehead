@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The register VM (runtime/vm, compiler/lib/vm; docs/design/microcontroller.md) against CPython.
 
-    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl]
+    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl] [--sanitize address]
 
 Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
 shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
@@ -13,7 +13,8 @@ runtime/vm/opcodes.def's, in its order, and that its list of natives is runtime/
 --corpus also runs corpus_test's programs (not its host programs, which have their own list)
 on the VM, each against CPython.
 
-shvm is built first (runtime/vm/build.py) unless --shvm names one.
+shvm is built first (runtime/vm/build.py) unless --shvm names one; with --sanitize address under
+AddressSanitizer, whose report fails a case as any other text of stderr or exit status does.
 """
 from __future__ import annotations
 
@@ -63,6 +64,7 @@ def last_line(text: str) -> str:
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
     "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
+    "dynlists_tuples",        # a list that a tuple holds is a copy to dynamic code, whose changes are lost
 }
 
 
@@ -77,7 +79,8 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/pads/players.py",) * 2, ("tests/hosts/vectors/motion.py",) * 2,
                  ("tests/hosts/controls/presses.py",) * 2,
                  ("tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py"),
-                 ("tests/hosts/attrs/points.py",) * 2, ("tests/hosts/attrs/optionals.py",) * 2,
+                 ("tests/hosts/attrs/points.py",) * 2, ("tests/hosts/attrs/optionals.py",) * 2, ("tests/hosts/attrs/nullable.py",) * 2,
+                 ("tests/hosts/attrs/claimed_ints.py",) * 2,
                  ("tests/hosts/attrs/attrs.py",) * 2,
                  ("tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py"),
                  ("tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py"),
@@ -91,7 +94,8 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tree/run.py", "tests/hosts/tree/forest.py"),
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
-HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares")]
+HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
+                ("tests/ffi/tiny.py", "not supported by the VM yet: the C function tiny_add_i8 of snakehead.ffi in the VM")]
 
 
 # Programs whose uncaught exception's traceback is compared too: a decorated function's frames, and
@@ -155,6 +159,53 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     print(f"corpus: {compiled} of {total} programs compiled, {same} the same as CPython, "
           f"{len(CORPUS_KNOWN)} known to differ")
     return failures
+
+
+# Calls that raise, each with keyword arguments: what the VM holds of one when it leaves by a jump
+RAISING_PROGRAM = """# snakehead: dynamic
+class A:
+    def method_of_a_long_name(self, a, b, *, c=1):
+        return a
+
+
+def main(n):
+    o = [A()][0]
+    met = 0
+    for i in range(n):
+        for call in (lambda: o.method_of_a_long_name(1, zz=2), lambda: o.method_of_a_long_name(b=1), lambda: o.method_of_a_long_name(1, 2, 3, c=4)):
+            try:
+                call()
+            except TypeError:
+                met += 1
+    print(met)
+
+
+main(COUNT)
+"""
+
+
+def raising_check(snakehead: Path, shvm: Path, out: Path) -> int:
+    """The memory of a program that catches many errors of calls does not grow with their number."""
+    if not hasattr(os, "wait4"):
+        return 0
+    peak = []
+    for count in (60000, 180000):   # (the first enough for the collected heap to be of its size)
+        src = out / f"raising_{count}.py"
+        src.write_text(RAISING_PROGRAM.replace("COUNT", str(count)), encoding="utf-8")
+        image = src.with_suffix(".shbc")
+        subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], check=True, capture_output=True)
+        with subprocess.Popen([str(shvm), str(image)], stdout=subprocess.DEVNULL) as run:
+            _, status, usage = os.wait4(run.pid, 0)
+            run.returncode = os.waitstatus_to_exitcode(status)
+        if run.returncode != 0:
+            print(f"FAIL raising calls: exit status {run.returncode}")
+            return 1
+        peak.append(usage.ru_maxrss >> (20 if sys.platform == "darwin" else 10))
+    if peak[1] > peak[0] + 16:
+        print(f"FAIL raising calls: {peak[0]} MiB for 180000 of them, {peak[1]} MiB for 540000")
+        return 1
+    print("ok   raising calls (their memory is given back)")
+    return 0
 
 
 VERIFY_PROGRAM = """def mix(a: float, b: float) -> float:
@@ -280,6 +331,10 @@ AFTER_FILES = {
     "typed.py": "add(P(1), P(5))\nitems\nLIMIT\nitems.append(P(9))\nitems\nP(3) == P(3)\nnorm((3.0, 4.0))\nmath.floor(2.5)\n"
                 "def twice(p): return add(p, p)\n\ntwice(items[0])\n",
     "raises.py": "x\nf(1)\n",
+    "enums.py": "c, c is Color.RED, seen[Color.RED]\nd = darker(c)\nd, d is Color.BLUE, d.other() is c\nlv = Level.HIGH\nlv + 1, lv == 5\n"
+                "import shades\nshades.Color.RED is c, isinstance(d, shades.Color), [x.name for x in Color]\n"
+                "def f(v):\n    match v:\n        case Color.RED: return 'r'\n        case Level.HIGH: return 'h'\n        case _: return '?'\n\n"
+                "f(c), f(lv), f(5), f(d), f(darker(d).other())\ndef g(v: Color): return v.other()\n\ng(c) is d\n",
     "exits.py": "x\n",
 }
 
@@ -323,6 +378,8 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
         {"m1.py": "k = 7\ndef f(n): return k\n"},
         ("import importlib\nimportlib.reload(m1)\nh(1), m1.k, m2.g(0)\n", ["(14, 7, 70)"]),
         ("%reload json\n", ["%reload: json is a standard module"]),
+        {"m3.py": "from enum import Enum\nclass E(Enum):\n    A = 1\ndef same(e: E) -> bool: return e == E.A\n"},
+        ("import m3\ne = m3.E.A\nm3.same(e), m3.E.A is e\n%reload m3\nm3.same(m3.E.A), m3.E.A is e, m3.E(1) is m3.E.A\n", ["(True, True)", "(True, False, True)"]),
     ]
     with tempfile.TemporaryDirectory() as d:
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=d, env=env)
@@ -360,7 +417,7 @@ def twins() -> int:
     for name, names in listed.items():
         tree = ast.parse((ROOT / "stdlib" / f"_dyn_{name}.py").read_text(encoding="utf-8"))
         defined = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.name.startswith("_")}
-        defined -= {"CacheInfo", "NamedTupleBase"}   # (functools._CacheInfo; the base Dynamic.named_tuples names)
+        defined -= {"CacheInfo", "DictBase"}   # (functools._CacheInfo; the base the runtime knows)
         if defined != names:
             print(f"FAIL twins: {name}: {sorted(defined ^ names)}")
             bad += 1
@@ -415,6 +472,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--shvm", type=Path)
+    ap.add_argument("--sanitize", choices=["address"], help="build shvm under this sanitizer")
     ap.add_argument("--device", help="the REPL's device command (default: shvm --repl)")
     ap.add_argument("--corpus", action="store_true",
                     help="also run every program of corpus_test the VM compiles, against CPython")
@@ -435,7 +493,8 @@ def main() -> int:
 
     shvm = args.shvm.resolve() if args.shvm else None
     if shvm is None:
-        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"),
+                            *(["-o", str(ROOT / "build" / f"vm-{args.sanitize}"), "--sanitize", args.sanitize] if args.sanitize else [])], capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stdout + r.stderr)
             print("FAIL: shvm does not build")
@@ -502,6 +561,7 @@ def main() -> int:
 
     if not args.repl:
         failures += verify_check(args.snakehead, shvm, out, defs)
+        failures += raising_check(args.snakehead.resolve(), shvm, out)
         failures += twins()
         failures += typed_dict_check(args.snakehead.resolve(), env, out)
 

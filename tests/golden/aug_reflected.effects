@@ -1,0 +1,16 @@
+More.__init__: noraise; noalloc
+More.__radd__: noraise; may allocate: line 12 makes an int that has no range (`o` is a parameter of plain int), which may be a big int, which allocates
+More.__rmul__: may raise MemoryError, OverflowError; may allocate: line 15 allocates a str
+Tail.__init__: noraise; noalloc
+Tail.__radd__: noraise; may allocate: line 24 allocates a list
+Tail.__iter__: noraise; may allocate: line 26 creates a generator, which allocates its frame
+Many.__iter__: noraise; may allocate: line 31 creates a generator, which allocates its frame
+Plain.__init__: noraise; noalloc
+Adds.__radd__: noraise; may allocate: line 42 makes an int that has no range (`o.n` is a field of plain int), which may be a big int, which allocates
+Holder.__init__: noraise; may allocate: line 48 allocates a list
+noisy: noraise; noalloc
+main: may raise MemoryError, OverflowError, IndexError, KeyError, ValueError; may allocate: line 64 calls More.__rmul__, which allocates a str (line 15)
+Tail___iter__: noraise; may allocate: line 26 is a generator, whose call allocates its frame
+Many___iter__: noraise; may allocate: line 31 is a generator, whose call allocates its frame
+$init: may raise MemoryError, OverflowError, IndexError, KeyError, ValueError; may allocate: line 58 calls More.__radd__, which makes an int that has no range (`o` is a parameter of plain int), which may be a big int, which allocates (line 12)
+$start: may raise MemoryError, OverflowError, IndexError, KeyError, ValueError; may allocate: line 57 calls $init, which calls main, which allocates a Holder object (it escapes: passed to noisy, which keeps it at line 67) (line 66)

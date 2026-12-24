@@ -156,8 +156,8 @@ class Test:
         self.refused("--release of bytecode", plain, ["--release", "--kind=bytecode"],
                      "snakehead: error: --release is of a program compiled to C++: --kind=bytecode compiles none")
         self.refused("--no-bigint of bytecode", plain, ["--no-bigint", "--kind=bytecode"],
-                     "snakehead: error: bytecode runs on the register VM, which has Python's int only: --no-bigint "
-                     "(build(bigint=False) in the project file) is of programs compiled to C++")
+                     "snakehead: error: bytecode runs on the register VM, which has Python's int only: --int 64, 32 or native "
+                     "(--no-bigint; build(int=...) in the project file) is of programs compiled to C++")
 
     def wasm(self, tmp: Path) -> None:
         """--kind=wasm: what it refuses, `run`, and build(kind="wasm")"""

@@ -116,7 +116,7 @@ void snk_h_top()
             double tmp_3 = snakehead::round_float_digits(::snk::nan_sign_formats::x, 2);
             SNK_CHECK(17);
             snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_3,
-                             snakehead::to_str(::snk::nan_sign_formats::x) + "!");
+                             snakehead::format(::snk::nan_sign_formats::x, "!"));
             snakehead::shadow::root<1>(snk_roots_, snk_u);
             snakehead::shadow::root<2>(snk_roots_, snk_u_1);
             snakehead::shadow::root<3>(snk_roots_, snk_u_2);

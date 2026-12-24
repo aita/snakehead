@@ -26,7 +26,7 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_union_none_param.py", 51};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -47,7 +47,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> maybe(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"maybe", "generic_union_none_param.py", 20};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (n > 2) {
         return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n * 10};
     }
@@ -59,7 +59,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> is_or_s(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"is_or_s", "generic_union_none_param.py", 36};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (n > 1) {
         return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, n};
     }
@@ -71,7 +71,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_n
 {
     static constexpr snakehead::Function fn_{"is_s_or_none", "generic_union_none_param.py", 42};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (n > 2) {
         return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                             n};
@@ -109,7 +109,7 @@ SNK_SMALL snakehead::str node_text(Node* n)
     }
     SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
-    return "node " + snakehead::to_str(n->v);
+    return snakehead::format("node ", n->v);
 }
 
 // L67: def main() -> None:

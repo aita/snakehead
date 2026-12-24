@@ -17,7 +17,8 @@ let show_names msg =
         if msg.[i] <> '$' then (Buffer.add_char b msg.[i]; go (i + 1))
         else begin
           let j = ref (i + 1) in
-          while !j < n && ident msg.[!j] do incr j done;
+          (* (a "$" within: Made) *)
+          while !j < n && (ident msg.[!j] || (msg.[!j] = '$' && !j + 1 < n && ident msg.[!j + 1])) do incr j done;
           let name = String.sub msg i (!j - i) in
           Buffer.add_string b (Option.value (Hashtbl.find_opt shown_names name) ~default:name);
           go !j
@@ -135,6 +136,10 @@ let format_warning ~severity (w : warning) =
    its own lines. *)
 let warning_view : (warning -> warning option) ref = ref (fun w -> Some w)
 
+(* Whether the last flush had a warning to show: such a build is not left out as unchanged (Driver.Build),
+   so that its warnings are printed again. *)
+let warned = ref false
+
 let flush_warnings ~default =
   let ws = List.map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings in
   (* a copy's (Ast.copied) once, at the place in the file *)
@@ -155,6 +160,7 @@ let flush_warnings ~default =
           if rest = [] then Some w
           else Some { w with what = Printf.sprintf "%s (and %d more site%s)" w.what (List.length rest) (if List.length rest = 1 then "" else "s") }
         | _ -> None) ws in
+  warned := ws <> [];
   let errors = List.filter (fun w -> mode_of w.wtag = As_error) ws in
   List.iter (fun w -> if mode_of w.wtag = Warn then prerr_endline (format_warning ~severity:"warning" w)) ws;
   match List.rev errors with

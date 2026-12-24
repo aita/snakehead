@@ -1,0 +1,38 @@
+line 18, in scaled: xs[k]: `k >= 0` is not proven
+line 30, in both: xs[i]: `i < len(xs)` is not proven
+line 30, in both: xs[i + 1]: `i + 1 < len(xs)` is not proven: it may be len(xs)
+3 of 7 list indexes keep their bounds check
+line 10, in middle: 0 <= mid
+    h1: len(xs) <= 2*(len(xs) // 2) + 1
+    h2: 1 <= len(xs)
+    h3: len(xs) // 2 + 1 <= 0
+    s1 = h1 + 2*h3; s2 = h2 + s1
+line 10, in middle: mid < len(xs)
+    h1: 1 <= len(xs)
+    h2: 2*(len(xs) // 2) <= len(xs)
+    h3: len(xs) <= len(xs) // 2
+    s1 = 2*h3 + h2; s2 = h1 + s1
+line 24, in negated: 0 <= -i
+    h1: i <= 0
+    h2: 1 <= i
+    s1 = h2 + h1
+line 24, in negated: -i < len(xs)
+    h1: 1 <= len(xs) + i
+    h2: len(xs) + i <= 0
+    s1 = h1 + h2
+line 38, in next_: 0 <= i + 1
+    h1: 0 <= the pass of line 36
+    h2: the pass of line 36 + 2 <= 0
+    s1 = h1 + h2
+line 38, in next_: i + 1 < len(xs)
+    h1: the pass of line 36 + 2 <= len(xs)
+    h2: len(xs) <= the pass of line 36 + 1
+    s1 = h1 + h2
+line 38, in next_: 0 <= i
+    h1: 0 <= the pass of line 36
+    h2: the pass of line 36 + 1 <= 0
+    s1 = h1 + h2
+line 38, in next_: i < len(xs)
+    h1: the pass of line 36 + 2 <= len(xs)
+    h2: len(xs) <= the pass of line 36
+    s1 = h1 + h2

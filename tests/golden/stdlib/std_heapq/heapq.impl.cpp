@@ -7,7 +7,9 @@
 // heapq: heap queue functions on lists, CPython 3.14's algorithm.
 //
 // The values are compared with < only, as CPython's heapq compares them: the types snakehead.Ordered
-// admits (those sorted() orders). Not yet (COMPILER.md, Not yet): key= of merge(), nsmallest()
+// admits (those sorted() orders), and, in the five functions of a min-heap, objects whose class defines
+// __lt__, for which the compiler calls the functions at the end, `less` being `lambda a, b: a < b`
+// (Check.objects_function). Not yet (COMPILER.md, Not yet): key= of merge(), nsmallest()
 // and nlargest() (a key of another type than the elements needs generic overloads).
 //
 // Adapted from CPython 3.14's Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim

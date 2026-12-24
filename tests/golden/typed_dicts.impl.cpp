@@ -168,15 +168,14 @@ SNK_SMALL snakehead::str describe(Movie* m)
     if (snakehead::has_key(m, 1)) {
         snakehead::shadow::root<0>(snk_roots_, m);
         // L27: return m["title"] + " (" + str(m["year"]) + ")"
-        snakehead::str tmp_1 = m->title + " (";
+        snakehead::str tmp_1 = m->title;
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        snakehead::shadow::safe_point();
         Movie* tmp_2 = snakehead::key_check(m, 1, "year");
         snakehead::shadow::root<2>(snk_roots_, tmp_2);
         snakehead::shadow::root<0>(snk_roots_, m);
         SNK_CHECK(27);
         snakehead::shadow::safe_point();
-        return tmp_1 + snakehead::to_str(tmp_2->year) + ")";
+        return snakehead::format(tmp_1, " (", tmp_2->year, ")");
     } else {
         snakehead::shadow::root<0>(snk_roots_, m);
     }

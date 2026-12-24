@@ -37,14 +37,8 @@ void main()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n * 3, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            // L9: a, b = sets[i % n], sets[(i + 1) % n]
-            std::int64_t mod64_1{};
-            SNK_REQUIRE(snakehead::mod64(i, n, mod64_1), 9);
-            snakehead::set<snakehead::Int> tmp_1 = sets[mod64_1];
-            std::int64_t mod64_2{};
-            SNK_REQUIRE(snakehead::mod64(i + 1, n, mod64_2), 9);
-            auto snk_held_1 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{tmp_1,
-                                                                                                        sets[mod64_2]};
+            auto snk_held_1 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets.unchecked(snakehead::mod64(i, n)),
+                                                                                                        sets.unchecked(snakehead::mod64(i + 1, n))};
             snakehead::shadow::root<1>(snk_roots_, snk_held_1);
             auto& [a, b] = snk_held_1;
             a |= b;

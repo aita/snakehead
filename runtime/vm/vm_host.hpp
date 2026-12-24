@@ -51,6 +51,9 @@ struct Entry {
 // what it has not is null.
 struct Linked {
     const Entry* natives = nullptr;   // the host glue's, up to one with no name
+    // the standard library's functions of the system ("sys:" and the name; runtime/vm/system.py): not
+    // on a microcontroller
+    const Entry* system = nullptr;
     const Class* classes = nullptr;   // the host classes the program uses, so too
     // the program's image, where a host drives the executable (build(main=...))
     const std::uint8_t* (*program)(std::size_t* size) = nullptr;

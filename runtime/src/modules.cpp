@@ -7,8 +7,8 @@
 // notice below. seed() follows that file's random_seed (the absolute value as 32-bit words for
 // init_by_array): Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under
 // the PSF License Agreement, with the rest of CPython's LICENSE (snakehead/runtime/
-// LICENSE-CPYTHON). Changes: the state and functions as a C++ struct, and an unseeded generator
-// seeded from the clocks (CPython asks the OS). The original MT19937 notice, as CPython keeps it:
+// LICENSE-CPYTHON). Changes: the state and functions as a C++ struct, the generator step without its
+// table and counting down, and an unseeded generator seeded from the clocks (CPython asks the OS). The original MT19937 notice, as CPython keeps it:
 /*
    A C-program for MT19937, with initialization improved 2002/1/26.
    Coded by Takuji Nishimura and Makoto Matsumoto.
@@ -52,6 +52,7 @@
    email: m-mat @ math.sci.hiroshima-u.ac.jp (remove space)
 */
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -71,6 +72,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/modules.hpp"
+#include "snakehead/any.hpp"
 #include "snakehead/threads.hpp"
 #include "snakehead/os.hpp"
 #endif
@@ -83,15 +85,15 @@ namespace {
 struct MT {
     static constexpr int N = 624;
     static constexpr int M = 397;
-    std::uint32_t state[N];
-    int index = N + 1;
+    std::uint32_t state[N] = {};
+    int left = 0;   // the numbers of `state` not given yet
+    bool seeded = false;
 
     void init_genrand(std::uint32_t s)
     {
         state[0] = s;
         for (int i = 1; i < N; i++)
             state[i] = 1812433253U * (state[i - 1] ^ (state[i - 1] >> 30)) + static_cast<std::uint32_t>(i);
-        index = N;
     }
 
     void init_by_array(const std::uint32_t* key, std::size_t length)
@@ -120,27 +122,46 @@ struct MT {
             }
         }
         state[0] = 0x80000000U;
-        index = N;
+        left = 0;
+        seeded = true;
+    }
+
+    // Unseeded: seeded from the clocks and where the program was loaded, so that a run differs from
+    // the last, as CPython's (which asks the OS) does.
+    void seed_from_clocks()
+    {
+        const auto wall = static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
+        const auto tick = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count());
+        const auto here = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&wall));
+        const std::uint32_t key[4] = {static_cast<std::uint32_t>(wall), static_cast<std::uint32_t>(wall >> 32),
+                                      static_cast<std::uint32_t>(tick), static_cast<std::uint32_t>(here >> 4)};
+        init_by_array(key, 4);
+    }
+
+    // The next N numbers' state, seeded first where nothing has: apart from next(), which is then
+    // short enough to be inlined, and without a table, so that it is compiled to vectors.
+    void refill()
+    {
+        if (!seeded)
+            seed_from_clocks();
+        const auto step = [](std::uint32_t high, std::uint32_t low, std::uint32_t ahead) {
+            const std::uint32_t y = (high & 0x80000000U) | (low & 0x7fffffffU);
+            return ahead ^ (y >> 1) ^ ((0U - (y & 1U)) & 0x9908b0dfU);
+        };
+        int kk = 0;
+        for (; kk < N - M; kk++)
+            state[kk] = step(state[kk], state[kk + 1], state[kk + M]);
+        for (; kk < N - 1; kk++)
+            state[kk] = step(state[kk], state[kk + 1], state[kk + (M - N)]);
+        state[N - 1] = step(state[N - 1], state[0], state[M - 1]);
+        left = N;
     }
 
     std::uint32_t next()
     {
-        static constexpr std::uint32_t mag01[2] = {0x0U, 0x9908b0dfU};
-        if (index >= N) {
-            int kk = 0;
-            for (; kk < N - M; kk++) {
-                std::uint32_t y = (state[kk] & 0x80000000U) | (state[kk + 1] & 0x7fffffffU);
-                state[kk] = state[kk + M] ^ (y >> 1) ^ mag01[y & 0x1U];
-            }
-            for (; kk < N - 1; kk++) {
-                std::uint32_t y = (state[kk] & 0x80000000U) | (state[kk + 1] & 0x7fffffffU);
-                state[kk] = state[kk + (M - N)] ^ (y >> 1) ^ mag01[y & 0x1U];
-            }
-            std::uint32_t y = (state[N - 1] & 0x80000000U) | (state[0] & 0x7fffffffU);
-            state[N - 1] = state[M - 1] ^ (y >> 1) ^ mag01[y & 0x1U];
-            index = 0;
-        }
-        std::uint32_t y = state[index++];
+        if (left == 0) [[unlikely]]
+            refill();
+        std::uint32_t y = state[N - left--];
         y ^= (y >> 11);
         y ^= (y << 7) & 0x9d2c5680U;
         y ^= (y << 15) & 0xefc60000U;
@@ -149,22 +170,7 @@ struct MT {
     }
 };
 
-MT& generator()
-{
-    static MT mt = [] {
-        MT m;
-        // unseeded: seeded from the clocks and where the program was loaded, so that a run differs
-        // from the last, as CPython's (which asks the OS) does
-        const auto wall = static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
-        const auto tick = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count());
-        const auto here = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&m));
-        const std::uint32_t key[4] = {static_cast<std::uint32_t>(wall), static_cast<std::uint32_t>(wall >> 32),
-                                      static_cast<std::uint32_t>(tick), static_cast<std::uint32_t>(here >> 4)};
-        m.init_by_array(key, 4);
-        return m;
-    }();
-    return mt;
-}
+constinit MT generator;
 
 }  // namespace
 
@@ -177,14 +183,18 @@ void seed(Int seed_value)
     // CPython: the absolute value, of any size, split into 32-bit words, least significant first.
     Int a = seed_value < Int(0) ? -seed_value : seed_value;
     std::vector<std::uint32_t> key;
+#if SNAKEHEAD_INT_BITS == 32
+    key.push_back(static_cast<std::uint32_t>(a.value()));
+#else
     do {
         key.push_back(static_cast<std::uint32_t>((a & Int(0xffffffffLL)).value()));
         a = rshift(a, Int(32));
     } while (a != Int(0));
+#endif
 #if defined(SNAKEHEAD_THREADS)
     std::lock_guard<snakehead::os::mutex> hold(generator_lock);
 #endif
-    generator().init_by_array(key.data(), key.size());
+    generator.init_by_array(key.data(), key.size());
 }
 
 Int word()
@@ -192,7 +202,7 @@ Int word()
 #if defined(SNAKEHEAD_THREADS)
     std::lock_guard<snakehead::os::mutex> hold(generator_lock);
 #endif
-    return Int(static_cast<std::int64_t>(generator().next()));
+    return Int::wrapped(static_cast<std::int64_t>(generator.next()));
 }
 
 Int entropy()
@@ -213,7 +223,7 @@ Int entropy()
     std::uint64_t x = wall + (tick << 32) + n * 0x9e3779b97f4a7c15ULL;
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
     x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
-    return Int(static_cast<std::int64_t>((x ^ (x >> 31)) >> 1));
+    return Int::wrapped(static_cast<std::int64_t>((x ^ (x >> 31)) >> 1));
 }
 
 double random()
@@ -222,13 +232,27 @@ double random()
     // (one generator for the program: a number is one operation, as CPython's)
     std::lock_guard<snakehead::os::mutex> hold(generator_lock);
 #endif
-    MT& mt = generator();
-    const std::uint32_t a = mt.next() >> 5;
-    const std::uint32_t b = mt.next() >> 6;
+    const std::uint32_t a = generator.next() >> 5;
+    const std::uint32_t b = generator.next() >> 6;
     return (a * 67108864.0 + b) * (1.0 / 9007199254740992.0);
 }
 
 }  // namespace snakehead::random
+
+namespace snakehead::decimal {
+
+Int thread_number()
+{
+#if defined(SNAKEHEAD_THREADS)
+    static std::atomic<std::int64_t> given{0};
+    thread_local const std::int64_t mine = ++given;
+    return Int(mine);
+#else
+    return Int(std::int64_t{1});
+#endif
+}
+
+}  // namespace snakehead::decimal
 
 namespace snakehead::time {
 
@@ -241,7 +265,7 @@ double perf_counter()
 Int perf_counter_ns()
 {
     using clock = std::chrono::steady_clock;
-    return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count());
+    return Int::fit(static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count()));
 }
 
 double time()
@@ -253,7 +277,7 @@ double time()
 Int time_ns()
 {
     using clock = std::chrono::system_clock;
-    return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count());
+    return Int::fit(static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count()));
 }
 
 #if !defined(SNAKEHEAD_MCU)
@@ -476,5 +500,16 @@ void init_argv(int argc, char** argv)
 #endif
 }
 
+
+namespace structs {
+Any (*number_of_object)(const Any& value, std::int64_t kind) = nullptr;
+Any number(const Any& value, Int kind)
+{
+    const std::int64_t k = kind.value();
+    if (number_of_object != nullptr)
+        return number_of_object(value, k);
+    return k == 3 ? box(str(value.is_none() ? "NoneType" : type_short_name(value.type()))) : value;
+}
+}  // namespace structs
 
 }  // namespace snakehead

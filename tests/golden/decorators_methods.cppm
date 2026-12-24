@@ -37,7 +37,7 @@ struct C : snakehead::Object {
 
     SNK_SMALL snakehead::Int _decorated_decorators_methods_1_C_both(snakehead::Int x);
 
-    snakehead::Int _decorated_decorators_methods_1_C_both_2(snakehead::Int x);
+    snakehead::Int snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(snakehead::Int x);
 
     SNK_SMALL snakehead::Int both(snakehead::Int x);
 
@@ -118,11 +118,11 @@ struct B : A {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::Int _decorated_C_m_n{};
-inline snakehead::Int _decorated_C_both_n{};
-inline std::variant<snakehead::str, std::monostate> _decorated_C_name_n = std::variant<snakehead::str, std::monostate>{std::monostate{}};
-inline snakehead::Int _decorated_C_more_n{};
-inline std::variant<snakehead::str, std::monostate> _decorated_C_plain_n = std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Int snk_u_Zudecorated_CZd_mZd_n{};
+inline snakehead::Int snk_u_Zudecorated_CZd_bothZd_n{};
+inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_CZd_nameZd_n = std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Int snk_u_Zudecorated_CZd_moreZd_n{};
+inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_CZd_plainZd_n = std::variant<snakehead::str, std::monostate>{std::monostate{}};
 
 // L21: def inner(c: "C", x: int) -> int:
 struct inner_closure_5 {
@@ -208,11 +208,11 @@ struct lambda_closure_4 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _decorated_C_m_n);
-    snakehead::trace(snk_h_tracer, _decorated_C_both_n);
-    snakehead::trace(snk_h_tracer, _decorated_C_name_n);
-    snakehead::trace(snk_h_tracer, _decorated_C_more_n);
-    snakehead::trace(snk_h_tracer, _decorated_C_plain_n);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_CZd_mZd_n);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_CZd_bothZd_n);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_CZd_nameZd_n);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_CZd_moreZd_n);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_CZd_plainZd_n);
 }
 
 // decorators_methods.py's top, which the initialisation runs.

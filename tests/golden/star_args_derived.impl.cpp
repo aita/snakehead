@@ -22,7 +22,7 @@ SNK_SMALL void Animal::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "star_args_derived.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -31,7 +31,7 @@ snakehead::str Animal::says()
 {
     static constexpr snakehead::Function fn_{"says", "star_args_derived.py", 9};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return name + " says nothing";
 }
 
@@ -153,7 +153,7 @@ SNK_SMALL snakehead::tuple_of<Animal*> kept(snakehead::tuple_of<Animal*> animals
 {
     static constexpr snakehead::Function fn_{"kept", "star_args_derived.py", 30};
     SNK_FRAME(snakehead::tuple_of<Animal*>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return animals;
 }
 
@@ -250,7 +250,7 @@ void main()
     SNK_CHECK(53);
     cats.append(cat_2);
     snakehead::print(snakehead::len(held), snakehead::len(cats),
-                     snakehead::same_object(held[0], cats[0]));
+                     snakehead::same_object(held[0], cats.unchecked(0)));
     snakehead::shadow::safe_point();
     // L55: print(chorus(*cats, another(cats, "Pip")))   # Pip once: the list was read before
     snakehead::tuple_of<Animal*> snk_h_held55_18_1 = snakehead::tuple_of<Animal*>::of(snakehead::spread(cats));

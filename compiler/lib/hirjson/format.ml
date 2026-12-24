@@ -7,7 +7,7 @@
    docs/design/hir-json.md, which specifies the format and changes with it. *)
 
 let name = "snakehead-hir"
-let version = 11
+let version = 15
 
 (* The names of the constant constructors, each type's in one list the reader searches; the
    writer's functions below match every constructor, and compiler/tests/hirjson reads each back. *)

@@ -6,8 +6,8 @@
 //
 // The fields that would need types defined after core.hpp (a tuple of Any, a list of str) are
 // kept as their heap objects: `args_` is a ListObject<Any> (the tuple; null for ()), `notes_` a
-// ListObject<str> (null until add_note()). A class's own attributes (StopIteration.value,
-// SystemExit.code, OSError's) are left for the task that gives scripts the objects (C2).
+// ListObject<str> (null until add_note()). StopIteration.value and SystemExit.code are read from
+// args; an OSError's own attributes are `os_error_`, since its file names are not in its args.
 #pragma once
 
 SNAKEHEAD_EXPORT namespace snakehead {
@@ -74,6 +74,10 @@ struct BaseException : Object {
     // uncaught or is the context of a later fault (step 2; E3 reports from the object).
     // fault_text_ is null for an exception that was not a fault.
     Object* fault_text_ = nullptr;
+    // An OSError's errno, strerror, filename, filename2 and winerror, in this order: a
+    // ListObject<Any>, null for one not made from an errno and a text (os_error_of_args). It is
+    // here, not in OSError, so that a script's class (the VM's have one layout) holds it too.
+    Object* os_error_ = nullptr;
     FaultKind fault_kind_ = FaultKind::Uncaught;
 
     // the fields above, for trace_object (each subclass's trace_fields traces its own)
@@ -85,6 +89,7 @@ struct BaseException : Object {
         t.edge(context);
         t.edge(traceback);
         t.edge(notes_);
+        t.edge(os_error_);
     }
     inline void trace_fields(Tracer&) const {}
 };

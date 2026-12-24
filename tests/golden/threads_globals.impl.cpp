@@ -26,8 +26,8 @@ SNK_SMALL void Box::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "threads_globals.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
-    snakehead::store(twice,
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, twice,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{n, n}));
 }
 
@@ -209,9 +209,9 @@ void loops()
             snakehead::list<std::pair<Box*, snakehead::str>> items = snk_h_comp_34_16;
             snakehead::shadow::root<2>(snk_roots_, items);
             snakehead::shadow::unroot<0>(snk_roots_);
-            for (std::pair<Box*, snakehead::str> pair_value : items) {
+            const bool items_own_1 = items.unshared();
+            for (std::pair<Box*, snakehead::str> pair_value : items.each_asked(items_own_1)) {
                 snakehead::shadow::root<3>(snk_roots_, pair_value);
-                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(35);
                 snakehead::store_global(::snk::threads_globals::pair,
                                         snakehead::stored_global<std::pair<Box*,
@@ -237,16 +237,15 @@ void loops()
             snakehead::list<Box*> mine = snk_h_comp_37_15;
             snakehead::shadow::root<5>(snk_roots_, mine);
             snakehead::shadow::unroot<4>(snk_roots_);
-            for (Box* cur_value : mine) {
+            const bool mine_own_1 = mine.unshared();
+            for (Box* cur_value : mine.each_asked(mine_own_1)) {
                 snakehead::shadow::root<6>(snk_roots_, cur_value);
-                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(38);
                 snakehead::store_global(::snk::threads_globals::cur,
                                         snakehead::stored_global<Box*>(cur_value));
             }
             snakehead::shadow::unroot<5>(snk_roots_);
             for (std::int64_t count_value = 0; count_value < 300; count_value++) {
-                snakehead::shadow::safe_point();
                 snakehead::store_global(::snk::threads_globals::count,
                                         snakehead::stored_global<snakehead::Int>(count_value));
             }
