@@ -1,9 +1,9 @@
 K.__init__: noraise; noalloc
 K.__hash__: noraise; noalloc
-K.__eq__: may raise IndexError, KeyError, ValueError; may allocate: line 14 calls a function value, which may do anything
-H.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 20 allocates a K object (it escapes: passed to a built-in at line 20)
-swap: may raise IndexError, KeyError, ValueError; may allocate: line 30 allocates a K object (it escapes: passed to a built-in at line 30)
-main: may raise IndexError, KeyError, ValueError; may allocate: line 35 allocates a H object (it escapes: captured by a closure at line 37)
-$init: may raise IndexError, KeyError, ValueError; may allocate: line 24 allocates a list
-$start: may raise IndexError, KeyError, ValueError; may allocate: line 24 calls $init, which allocates a list (line 24)
-field (line 37): may raise IndexError, KeyError, ValueError; may allocate: line 38 allocates a K object (it escapes: passed to a built-in at line 38)
+K.__eq__: noraise; may allocate: line 14 calls a function value, which may do anything
+H.__init__: noraise; may allocate: line 20 allocates a K object (it escapes: passed to a built-in at line 20)
+swap: noraise; may allocate: line 30 allocates a K object (it escapes: passed to a built-in at line 30)
+main: noraise; may allocate: line 35 allocates a H object (it escapes: captured by a closure at line 37)
+$init: noraise; may allocate: line 24 allocates a list
+$start: noraise; may allocate: line 24 calls $init, which allocates a list (line 24)
+field (line 37): noraise; may allocate: line 38 allocates a K object (it escapes: passed to a built-in at line 38)

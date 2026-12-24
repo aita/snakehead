@@ -209,15 +209,8 @@ double _log_int(snakehead::Int x, snakehead::Int which)
         SNK_CHECK(118);
         return _log_by_1;
     }
-    // L119: m = x >> (e - 64)
-    snakehead::Int rshift_1{};
-    SNK_REQUIRE(snakehead::rshift(x, e - 64, rshift_1), 119);
-    snakehead::Int m = rshift_1;
-    // L120: if m << (e - 64) != x:
-    //           m |= 1   # (what is cut off, for the rounding of float(m))
-    snakehead::Int lshift_1{};
-    SNK_REQUIRE(snakehead::lshift(m, e - 64, lshift_1), 120);
-    if (lshift_1 != x) {
+    snakehead::Int m = snakehead::rshift(x, e - 64);
+    if (snakehead::lshift(m, e - 64) != x) {
         m = m | snakehead::Int(1);
     }
     // L122: return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
@@ -632,7 +625,7 @@ double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q)
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<11>(snk_roots_, i_big_1);
             snakehead::shadow::root_moved<10>(snk_roots_, i_range_1);
-            double x = snakehead::math::fabs(ps[i_big_1] - qs[i_big_1]);
+            double x = snakehead::math::fabs(ps.unchecked(i_big_1.value()) - qs.unchecked(i_big_1.value()));
             vec.append(x);
             found_nan = found_nan || snakehead::math::isnan(x);
             if (x > biggest) {
@@ -641,7 +634,7 @@ double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q)
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            double x = snakehead::math::fabs(ps[i] - qs[i]);
+            double x = snakehead::math::fabs(ps.unchecked(i) - qs.unchecked(i));
             vec.append(x);
             found_nan = found_nan || snakehead::math::isnan(x);
             if (x > biggest) {
@@ -1053,7 +1046,7 @@ double fsum(snakehead::Iterator<double>* seq)
     double hi;
     double yr;
     double lo;
-    snakehead::Int n;
+    std::int64_t n;
     // L606: for item in seq:
     //           x = item
     //           xsave = x
@@ -1087,12 +1080,10 @@ double fsum(snakehead::Iterator<double>* seq)
     //                   n += 1
     //           del partials[n:]
     snakehead::Iterator<double>* generator_1 = seq;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<double>, snakehead::Int,
-              snakehead::Iterator<double>*, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<double>, snakehead::Iterator<double>*,
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, partials);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, generator_1);
+    snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(item)) {
         x = item;
         double xsave = x;
@@ -1109,25 +1100,25 @@ double fsum(snakehead::Iterator<double>* seq)
         //               i += 1
         //           x = hi
         snakehead::Int j_from_1 = snakehead::Int(0);
-        snakehead::shadow::root<3>(snk_roots_, j_from_1);
+        snakehead::shadow::root<2>(snk_roots_, j_from_1);
         snakehead::Int j_to_1 = snakehead::len(partials);
-        snakehead::shadow::root<4>(snk_roots_, j_to_1);
+        snakehead::shadow::root<3>(snk_roots_, j_to_1);
         std::int64_t j_a_1 = 0;
         std::int64_t j_b_1 = 0;
         bool j_cut_1 = false;
         snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-        snakehead::shadow::root<3>(snk_roots_, j_from_1);
-        snakehead::shadow::root<4>(snk_roots_, j_to_1);
+        snakehead::shadow::root<2>(snk_roots_, j_from_1);
+        snakehead::shadow::root<3>(snk_roots_, j_to_1);
         if (j_cut_1) {
             snakehead::RangeLoop<true> j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
-            snakehead::shadow::root<5>(snk_roots_, j_range_1);
-            snakehead::shadow::root<3>(snk_roots_, j_from_1);
-            snakehead::shadow::root<4>(snk_roots_, j_to_1);
+            snakehead::shadow::root<4>(snk_roots_, j_range_1);
+            snakehead::shadow::root<2>(snk_roots_, j_from_1);
+            snakehead::shadow::root<3>(snk_roots_, j_to_1);
             snakehead::Int j_big_1;
-            snakehead::shadow::root<6>(snk_roots_, j_big_1);
+            snakehead::shadow::root<5>(snk_roots_, j_big_1);
             for (; j_range_1.next(j_big_1); ) {
-                snakehead::shadow::root<6>(snk_roots_, j_big_1);
-                snakehead::shadow::root_moved<5>(snk_roots_, j_range_1);
+                snakehead::shadow::root<5>(snk_roots_, j_big_1);
+                snakehead::shadow::root_moved<4>(snk_roots_, j_range_1);
                 y = partials.unchecked(j_big_1.value());
                 if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
                     // L613: x, y = y, x
@@ -1139,7 +1130,7 @@ double fsum(snakehead::Iterator<double>* seq)
                 yr = hi - x;
                 lo = y - yr;
                 if (lo != 0.0) {
-                    partials.set(i, lo);
+                    partials.set_unchecked(i, lo);
                     i += 1;
                 }
                 x = hi;
@@ -1157,13 +1148,13 @@ double fsum(snakehead::Iterator<double>* seq)
                 yr = hi - x;
                 lo = y - yr;
                 if (lo != 0.0) {
-                    partials.set(i, lo);
+                    partials.set_unchecked(i, lo);
                     i += 1;
                 }
                 x = hi;
             }
         }
-        snakehead::shadow::root<1>(snk_roots_, n = snakehead::small(i));
+        n = i;
         if (x != 0.0) {
             if (!snakehead::math::isfinite(x)) {
                 if (snakehead::math::isfinite(xsave)) {
@@ -1175,21 +1166,20 @@ double fsum(snakehead::Iterator<double>* seq)
                     inf_sum += xsave;
                 }
                 special_sum += xsave;
-                snakehead::shadow::root<1>(snk_roots_, n = 0);
+                n = 0;
             } else {
-                if (n < snakehead::len(partials)) {
-                    partials.set(n, x);
+                if (snakehead::small(n) < snakehead::len(partials)) {
+                    partials.set_unchecked(n, x);
                 } else {
                     partials.append(x);
                 }
-                snakehead::shadow::root<1>(snk_roots_, n += 1);
+                n += 1;
             }
         }
         partials.erase_slice(n, nullptr);
-        snakehead::shadow::root<1>(snk_roots_, n);
         SNK_CHECK(637);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(606);
     if (special_sum != 0.0) {
         if (snakehead::math::isnan(inf_sum)) {
@@ -1199,16 +1189,16 @@ double fsum(snakehead::Iterator<double>* seq)
         }
         return special_sum;
     }
-    snakehead::shadow::root<1>(snk_roots_, n = snakehead::len(partials));
+    n = snakehead::len(partials).value();
     hi = 0.0;
     if (n > 0) {
-        snakehead::shadow::root<1>(snk_roots_, n -= 1);
-        hi = partials[n];
+        n -= 1;
+        hi = partials.unchecked(n);
         lo = 0.0;
         while (n > 0) {
             x = hi;
-            snakehead::shadow::root<1>(snk_roots_, n -= 1);
-            y = partials[n];
+            n -= 1;
+            y = partials.unchecked(n);
             hi = x + y;
             yr = hi - x;
             lo = y - yr;
@@ -1216,7 +1206,7 @@ double fsum(snakehead::Iterator<double>* seq)
                 break;
             }
         }
-        if (n > 0 && (lo < 0.0 && partials[n - 1] < 0.0 || lo > 0.0 && partials[n - 1] > 0.0)) {
+        if (n > 0 && (lo < 0.0 && partials.unchecked(n - 1) < 0.0 || lo > 0.0 && partials.unchecked(n - 1) > 0.0)) {
             y = lo * 2.0;
             x = hi + y;
             yr = x - hi;
@@ -1412,20 +1402,18 @@ snakehead::Int isqrt(snakehead::Int n)
             snakehead::shadow::root<3>(snk_roots_, d);
             snakehead::shadow::root<4>(snk_roots_, prev);
             snakehead::shadow::root<3>(snk_roots_, d = snakehead::Int());
-            // L726: d = c >> s
-            snakehead::Int rshift_1{};
-            SNK_REQUIRE(snakehead::rshift(c, s_big_1, rshift_1), 726);
-            snakehead::replace(d, rshift_1);
+            snakehead::replace(d, snakehead::rshift(c, s_big_1));
             snakehead::shadow::root<3>(snk_roots_, d);
+            snakehead::shadow::root<9>(snk_roots_, s_big_1);
             // L727: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             snakehead::Int lshift_1{};
             SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_1),
                         727);
-            snakehead::Int rshift_2{};
-            SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_2),
+            snakehead::Int rshift_1{};
+            SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_1),
                         727);
             snakehead::Int floordiv_1{};
-            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_2, a, floordiv_1), 727);
+            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_1, a, floordiv_1), 727);
             snakehead::shadow::root<2>(snk_roots_,
                                        a = snakehead::own::add<3>(lshift_1, floordiv_1));
         }
@@ -1440,20 +1428,17 @@ snakehead::Int isqrt(snakehead::Int n)
             snakehead::shadow::root<3>(snk_roots_, d);
             snakehead::shadow::root<4>(snk_roots_, prev);
             snakehead::shadow::root<3>(snk_roots_, d = snakehead::Int());
-            // L726: d = c >> s
-            snakehead::Int rshift_3{};
-            SNK_REQUIRE(snakehead::rshift(c, snakehead::Int(s), rshift_3), 726);
-            snakehead::replace(d, rshift_3);
+            snakehead::replace(d, snakehead::rshift(c, snakehead::Int(s)));
             snakehead::shadow::root<3>(snk_roots_, d);
             // L727: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             snakehead::Int lshift_2{};
             SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_2),
                         727);
-            snakehead::Int rshift_4{};
-            SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_4),
+            snakehead::Int rshift_2{};
+            SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_2),
                         727);
             snakehead::Int floordiv_2{};
-            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_4, a, floordiv_2), 727);
+            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_2, a, floordiv_2), 727);
             snakehead::shadow::root<2>(snk_roots_,
                                        a = snakehead::own::add<3>(lshift_2, floordiv_2));
         }
@@ -1531,7 +1516,7 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     } else {
         for (std::int64_t snk_h_v_j_756_14 = snk_h_v_j_756_14_a_1; snk_h_v_j_756_14 < snk_h_v_j_756_14_b_1; snk_h_v_j_756_14++) {
             snk_h_comp_756_14.append(snakehead::own::add<1>(n - k,
-                                                            snakehead::Int(snk_h_v_j_756_14)));
+                                                            snakehead::small(snk_h_v_j_756_14)));
         }
     }
     snakehead::list<snakehead::Int> factors = snk_h_comp_756_14;
@@ -1582,46 +1567,27 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
         for (; p_range_1.next(p_big_1); ) {
             snakehead::shadow::root<14>(snk_roots_, p_big_1);
             snakehead::shadow::root_moved<13>(snk_roots_, p_range_1);
-            if (composite[p_big_1]) {
+            if (composite.unchecked(p_big_1.value())) {
                 continue;
             }
-            snakehead::Int m = 2 * p_big_1;
-            while (m <= k) {
-                composite.set(m, true);
-                m += p_big_1;
+            std::int64_t m = 2 * p_big_1.value();
+            while (snakehead::small(m) <= k) {
+                composite.set_unchecked(m, true);
+                m += p_big_1.value();
             }
             snakehead::replace(e, snakehead::Int(0));
             snakehead::shadow::root<10>(snk_roots_, e);
             snakehead::Int q = k;
             while (q > 0) {
-                snakehead::Int r_1{};
-                SNK_REQUIRE(snakehead::floordiv(q, snakehead::Int(p_big_1), r_1), 769);
-                q = r_1;
+                q = snakehead::floordiv(q, snakehead::Int(p_big_1));
                 snakehead::shadow::root<10>(snk_roots_, e = snakehead::own::add<1>(e, q));
             }
-            // L771: j = (p - first % p) % p   # the first factor p divides; then every p-th
-            snakehead::Int mod_1{};
-            SNK_REQUIRE(snakehead::mod(first, p_big_1, mod_1), 771);
-            snakehead::Int mod_2{};
-            SNK_REQUIRE(snakehead::own::mod<1>(snakehead::own::sub<2>(p_big_1, mod_1), p_big_1, mod_2),
-                        771);
-            snakehead::Int j = mod_2;
+            snakehead::Int j = snakehead::small(snakehead::mod64(p_big_1.value() - (first % p_big_1).value(),
+                                                                 p_big_1.value()));
             while (e > 0) {
-                // L773: while e > 0 and factors[j] % p == 0:
-                //           factors[j] //= p
-                //           e -= 1
-                while (true) {
-                    bool and_1 = e > 0;
-                    if (and_1) {
-                        snakehead::Int mod_3{};
-                        SNK_REQUIRE(snakehead::mod(factors[j], p_big_1, mod_3), 773);
-                        and_1 = mod_3 == 0;
-                    }
-                    if (!and_1)
-                        break;
-                    snakehead::Int r_2{};
-                    SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p_big_1), r_2), 774);
-                    factors.set(j, r_2);
+                while (e > 0 && factors[j] % p_big_1 == 0) {
+                    factors.set_unchecked(j.value(),
+                                          snakehead::floordiv(factors.unchecked(j.value()), snakehead::Int(p_big_1)));
                     snakehead::shadow::root<10>(snk_roots_,
                                                 e = snakehead::own::sub<1>(e, snakehead::Int(1)));
                 }
@@ -1630,46 +1596,27 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
         }
     } else {
         for (std::int64_t p = p_a_1; p < p_b_1; p++) {
-            if (composite[p]) {
+            if (composite.unchecked(p)) {
                 continue;
             }
-            snakehead::Int m = snakehead::Int(2) * snakehead::Int(p);
-            while (m <= k) {
-                composite.set(m, true);
+            std::int64_t m = 2 * p;
+            while (snakehead::small(m) <= k) {
+                composite.set_unchecked(m, true);
                 m += p;
             }
             snakehead::replace(e, snakehead::Int(0));
             snakehead::shadow::root<10>(snk_roots_, e);
             snakehead::Int q = k;
             while (q > 0) {
-                snakehead::Int r_3{};
-                SNK_REQUIRE(snakehead::floordiv(q, snakehead::Int(p), r_3), 769);
-                q = r_3;
+                q = snakehead::floordiv(q, snakehead::Int(p));
                 snakehead::shadow::root<10>(snk_roots_, e = snakehead::own::add<1>(e, q));
             }
-            // L771: j = (p - first % p) % p   # the first factor p divides; then every p-th
-            snakehead::Int mod_4{};
-            SNK_REQUIRE(snakehead::mod(first, p, mod_4), 771);
-            snakehead::Int mod_5{};
-            SNK_REQUIRE(snakehead::own::mod<1>(snakehead::own::sub<2>(snakehead::Int(p), mod_4), snakehead::Int(p), mod_5),
-                        771);
-            snakehead::Int j = mod_5;
+            snakehead::Int j = snakehead::small(snakehead::mod64(p - (first % snakehead::small(p)).value(),
+                                                                 p));
             while (e > 0) {
-                // L773: while e > 0 and factors[j] % p == 0:
-                //           factors[j] //= p
-                //           e -= 1
-                while (true) {
-                    bool and_2 = e > 0;
-                    if (and_2) {
-                        snakehead::Int mod_6{};
-                        SNK_REQUIRE(snakehead::mod(factors[j], p, mod_6), 773);
-                        and_2 = mod_6 == 0;
-                    }
-                    if (!and_2)
-                        break;
-                    snakehead::Int r_4{};
-                    SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_4), 774);
-                    factors.set(j, r_4);
+                while (e > 0 && factors[j] % snakehead::small(p) == 0) {
+                    factors.set_unchecked(j.value(),
+                                          snakehead::floordiv(factors.unchecked(j.value()), snakehead::Int(p)));
                     snakehead::shadow::root<10>(snk_roots_,
                                                 e = snakehead::own::sub<1>(e, snakehead::Int(1)));
                 }

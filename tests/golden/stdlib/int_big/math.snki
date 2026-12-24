@@ -8,6 +8,6 @@ def gcd(integers: tuple[int, ...]) -> int: may allocate
 def lcm(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; may allocate
 def _bit_length(n: int) -> int: noalloc; escapes n
 def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes n
-def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate; escapes k
+def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError; may allocate; escapes k
 def $init() -> None: may raise ValueError; noalloc
 cpp-interface c33f913808bbccabd839ea159c55d270

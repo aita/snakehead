@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file super_init_skipped_wide.cppm super_init_skipped_wide.py
 0 283 main()
-94 16 class Wide:
-551 150 class Lazy(Wide):
-609 157 class Base:
-640 166 class Late(Base):
-899 244 def f100_of(x: HasF100) -> int:
-905 245 return x.f100
-f 900 907 244 f100_of
+98 16 class Wide:
+555 150 class Lazy(Wide):
+613 157 class Base:
+644 166 class Late(Base):
+903 244 def f100_of(x: HasF100) -> int:
+909 245 return x.f100
+f 904 911 244 f100_of
 file super_init_skipped_wide.impl.cpp super_init_skipped_wide.py
 0 283 main()
 33 17 def __init__(self, k: int) -> None:
@@ -245,18 +245,18 @@ f 679 701 248 describe
 761 264 setattr(b, ["f128"][0], 8)
 774 265 print(
 777 269 hasattr(b, ["f128"][0]),
-780 270 b.f064,
-782 265 print(
-783 270 b.f064,
-785 271 b.f128,
-786 265 print(
-787 269 hasattr(b, ["f128"][0]),
-788 271 b.f128,
-793 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
-814 274 b.f129 = 0
-816 275 print(describe(b))
-820 276 c = Late()
-823 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-845 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-862 279 print(f100_of(b))
-f 705 867 258 main
+781 270 b.f064,
+783 265 print(
+784 270 b.f064,
+786 271 b.f128,
+787 265 print(
+788 269 hasattr(b, ["f128"][0]),
+789 271 b.f128,
+794 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
+815 274 b.f129 = 0
+817 275 print(describe(b))
+821 276 c = Late()
+825 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
+850 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
+868 279 print(f100_of(b))
+f 705 873 258 main

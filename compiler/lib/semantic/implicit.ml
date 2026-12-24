@@ -309,7 +309,7 @@ let is_placeholder = function TVar n -> String.length n > 0 && n.[0] = '?' | _ -
 let rec mentions_placeholder (t : ty) =
   match t with
   | TVar n -> String.length n > 0 && n.[0] = '?'
-  | TList t | TSet t | TFrozenSet t | TOptional t | TIter t | TTupleOf t | TCoro t | TJob t | TType t -> mentions_placeholder t
+  | TList t | TSet t | TFrozenSet t | TOptional t | TIter t | TTupleOf t | TCoro t | TJob t | TType t | TMaybe t -> mentions_placeholder t
   | TDict (a, b) | TDictView (_, a, b) -> mentions_placeholder a || mentions_placeholder b
   | TTuple ts | TUnion ts -> List.exists mentions_placeholder ts
   | TFunc (ps, r) -> List.exists mentions_placeholder (r :: ps)

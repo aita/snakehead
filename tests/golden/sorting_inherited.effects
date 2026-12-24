@@ -1,0 +1,12 @@
+Base.__init__: noraise; noalloc
+Base.__lt__: noraise; noalloc
+B.__init__: noraise; noalloc
+main: may raise ValueError; may allocate: line 22 allocates a A object (it escapes: stored in a literal at line 22)
+$init: may raise ValueError; may allocate: line 31 calls main, which allocates a A object (it escapes: stored in a literal at line 22) (line 22)
+$start: may raise ValueError; may allocate: line 31 calls $init, which calls main, which allocates a A object (it escapes: stored in a literal at line 22) (line 22)
+lambda (line 23): noraise; noalloc
+lambda (line 23): noraise; noalloc
+lambda (line 23): noraise; noalloc
+lambda (line 24): noraise; noalloc
+lambda (line 26): noraise; noalloc
+lambda (line 28): noraise; noalloc

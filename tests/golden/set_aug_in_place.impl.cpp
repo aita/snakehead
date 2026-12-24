@@ -251,11 +251,11 @@ void snk_h_top()
     ::snk::set_aug_in_place::ls = snakehead::stored_global<snakehead::list<snakehead::set<snakehead::Int>>>(snakehead::list<snakehead::set<snakehead::Int>>{snakehead::set<snakehead::Int>{1},
                                                                                                                                                             snakehead::set<snakehead::Int>{2}});
     // L39: ls[0] |= {7}
-    snakehead::set<snakehead::Int> old_1 = ::snk::set_aug_in_place::ls[0];
+    snakehead::set<snakehead::Int> old_1 = ::snk::set_aug_in_place::ls.unchecked(0);
     snakehead::shadow::root<1>(snk_roots_, old_1);
     snakehead::shadow::root<1>(snk_roots_, old_1 |= snakehead::set<snakehead::Int>{7});
     snakehead::shadow::safe_point();
-    ::snk::set_aug_in_place::ls.set(0, old_1);
+    ::snk::set_aug_in_place::ls.set_unchecked(0, old_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(::snk::set_aug_in_place::ls[0].sorted());
     snakehead::shadow::safe_point();
@@ -415,13 +415,13 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::set_aug_in_place::rows = snakehead::stored_global<snakehead::list<snakehead::list<snakehead::Int>>>(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
                                                                                                                                                                 snakehead::list<snakehead::Int>{2}});
-    ::snk::set_aug_in_place::row0 = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::set_aug_in_place::rows[0]);
+    ::snk::set_aug_in_place::row0 = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::set_aug_in_place::rows.unchecked(0));
     // L139: rows[0] += [9]
-    snakehead::list<snakehead::Int> old_6 = ::snk::set_aug_in_place::rows[0];
+    snakehead::list<snakehead::Int> old_6 = ::snk::set_aug_in_place::rows.unchecked(0);
     snakehead::shadow::root<15>(snk_roots_, old_6);
     snakehead::shadow::root<15>(snk_roots_, old_6 += snakehead::list<snakehead::Int>{9});
     snakehead::shadow::safe_point();
-    ::snk::set_aug_in_place::rows.set(0, old_6);
+    ::snk::set_aug_in_place::rows.set_unchecked(0, old_6);
     snakehead::shadow::unroot<15>(snk_roots_);
     // L140: rows[1] *= 2
     snakehead::list<snakehead::Int> old_7 = ::snk::set_aug_in_place::rows[1];

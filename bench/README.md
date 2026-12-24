@@ -37,6 +37,9 @@ release build), and CPython 3.13 or later. Builds go to `build/bench/`.
   tree. Under Snakehead 0.1 a stand-alone program never collected, and the plain row was
   allocation only.
 
+`bench/re/` (`python bench/re/compare.py`) times the module `re` on common patterns against
+CPython's.
+
 `bench/host_frames/` is the speed check: loads a C++ host drives frame by frame, as an engine does (`lcg`:
 draws of a generator as list indexes; `entities`: objects with int and float fields that pick, chase and strike;
 `tiles`: a tile map in lists; `churn`: objects made and dropped; `pool`: objects used again through a free list), a step of

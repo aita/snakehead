@@ -28,7 +28,8 @@ SNK_SMALL void Node::init_(snakehead::Int n)
     SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::store(text, snakehead::stored<snakehead::str>(this, "node " + snakehead::to_str(n)));
+    snakehead::store(this, text,
+                     snakehead::stored<snakehead::str>(this, snakehead::format("node ", n)));
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -54,7 +55,7 @@ SNK_SMALL bool Node::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "threads_top_targets.py", 18};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -110,7 +111,7 @@ snakehead::Int churn(snakehead::Int n)
                                                snakehead::to_str(i_big_1 + 2)};
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
             snakehead::shadow::root<0>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, snakehead::len(xs[1])));
+                                       total = snakehead::own::add<1>(total, snakehead::len(xs.unchecked(1))));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -124,7 +125,7 @@ snakehead::Int churn(snakehead::Int n)
                                                    snakehead::to_str(snakehead::Int(i) + 1),
                                                    snakehead::to_str(snakehead::Int(i) + 2)};
                 snakehead::shadow::root<0>(snk_roots_,
-                                           total = snakehead::own::add<1>(total, snakehead::len(xs[1])));
+                                           total = snakehead::own::add<1>(total, snakehead::len(xs.unchecked(1))));
             }
         }
     }
@@ -137,9 +138,9 @@ SNK_SMALL snakehead::str seen()
     static constexpr snakehead::Function fn_{"seen", "threads_top_targets.py", 30};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::load(snakehead::load_global(::snk::threads_top_targets::node)->text) + " " +
-           snakehead::to_str(snakehead::load_global(::snk::threads_top_targets::number)) + " " +
-    snakehead::load_global(::snk::threads_top_targets::word);
+    return snakehead::format(snakehead::load(snakehead::load_global(::snk::threads_top_targets::node)->text),
+                             " ", snakehead::load_global(::snk::threads_top_targets::number), " ",
+                             snakehead::load_global(::snk::threads_top_targets::word));
 }
 
 // threads_top_targets.py's top, which the initialisation runs.
@@ -160,7 +161,7 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_top_targets::KINDS,
                             snakehead::stored_global<snakehead::tuple_of<snakehead::str>>(snakehead::tuple_of<snakehead::str>{"a", snakehead::str("b") * 3}));
     snakehead::shadow::safe_point();
-    snakehead::store_global(::snk::threads_top_targets::snk_h_class_Node_next,
+    snakehead::store_global(::snk::threads_top_targets::snk_h_class_NodeZd_next,
                             snakehead::stored_global<Node*>(nullptr));
     snakehead::store_global(::snk::threads_top_targets::number, 0);
     snakehead::store_global(::snk::threads_top_targets::word,
@@ -280,7 +281,7 @@ void snk_h_top()
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
     std::pair<Node*, snakehead::str> values_2 = std::pair<Node*, snakehead::str>{node_7,
-                                                                                 "w" + snakehead::to_str(snakehead::load_global(::snk::threads_top_targets::number))};
+                                                                                 snakehead::format("w", snakehead::load_global(::snk::threads_top_targets::number))};
     snakehead::shadow::root<15>(snk_roots_, values_2);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -340,7 +341,7 @@ void snk_h_top()
                                     snk_h_attribute_value_7 = snakehead::load(snakehead::get_field(value_1, &Node::next, &Node::fields_set_, 0, "next")));
     } else {
         snakehead::shadow::root<20>(snk_roots_,
-                                    snk_h_attribute_value_7 = snakehead::load_global(::snk::threads_top_targets::snk_h_class_Node_next));
+                                    snk_h_attribute_value_7 = snakehead::load_global(::snk::threads_top_targets::snk_h_class_NodeZd_next));
     }
     SNK_REQUIRE(snakehead::not_none_attr_ok(snk_h_attribute_value_7, "text"), 54);
     snakehead::str snk_u = snakehead::load(snakehead::not_none(snk_h_attribute_value_7)->text);
@@ -357,9 +358,11 @@ void snk_h_top()
     //          print(seen())
     snakehead::list<snakehead::str> snk_h_comp_55_12;
     snakehead::shadow::root<22>(snk_roots_, snk_h_comp_55_12);
+    const bool snk_h_comp_55_12_own_1 = snk_h_comp_55_12.unshared();
     for (std::int64_t snk_h_v_k_55_12 = 0; snk_h_v_k_55_12 < 3; snk_h_v_k_55_12++) {
         snakehead::shadow::safe_point();
-        snk_h_comp_55_12.append("x" + snakehead::to_str(snakehead::Int(snk_h_v_k_55_12)));
+        snk_h_comp_55_12.append(snakehead::format("x", snk_h_v_k_55_12),
+                                snakehead::Asked{snk_h_comp_55_12_own_1});
     }
     for (snakehead::str word_value_item_1 : snk_h_comp_55_12) {
         snakehead::shadow::root<23>(snk_roots_, word_value_item_1);

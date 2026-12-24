@@ -210,20 +210,96 @@ makes the trees, which a small text format hands over (`ast_text.py`).
 
 | Piece | What |
 |---|---|
-| `selfhost/pyast.py`, `ast_walk.py` | the tree's types (`ast.ml`), and the walkers the passes use |
+| `selfhost/pyast.py`, `ast_walk.py`, `ast_names.py` | the tree's types (`ast.ml`), the walkers the passes use, and which names a body binds |
 | `selfhost/cpython_warnings.py`, `walrus.py` | what CPython warns of and Snakehead rejects; where `:=` may stand |
 | `selfhost/suspend.py` | a `yield` or `await` inside a larger expression into statements |
 | `selfhost/mangle.py` | private names |
 | `selfhost/ctxmgr.py`, `threads.py`, `ast_map.py` | `@contextmanager` and `nullcontext()`; `Thread(target=..., args=...)`; the map over a tree both use |
-| not yet | `Decorate` with `Memo`, `Dynamic.module_` |
+| `selfhost/decorate.py`, `wrappers.py`, `memo.py` | decorators written in the program: applied, or their wrapper written out; `functools.cache` and `lru_cache` |
+| `selfhost/dynamic.py` | a module of dynamic code: what it leaves unannotated declared as `Any` (`semantic/dynamic.ml`) |
+| `selfhost/dynamic_classes.py` | what comes before that: named tuples, Enums, built-in functions as values, defaults held in variables |
+| `selfhost/made.py` | the names of what is put beside a definition (`syntax/made.ml`) |
 
 **The same result.** `tests/syntax_passes_test.py` compares the tree after each pass, every place included, or the error and its
-place: 12,403 programs with `--stdlib --damaged 20000`, 918 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
-suspension into 38 statements, since few programs have one.
+place: 13,247 programs with `--stdlib --damaged 20000`, 1,299 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
+suspension into 38 statements, since few programs have one, and go through what makes a decorator one that only wraps, or not (`tests/decorator_cases.py`),
+and what the rewrite of dynamic code looks at (`tests/dynamic_cases.py`). That rewrite is run on every program, as if it said it is dynamic code.
+
+**Speed**, all the passes over those programs: 1.6 s in OCaml, 3.0 s compiled (release), 17 s under CPython.
 
 One thing waits for the parser: `Suspend` makes names a function does not use, and a string that is an annotation uses names. The OCaml parses each string; the port
 takes the names among its tokens, so a string that is no expression can cost a temporary its number. And `Ctxmgr` says "not ported" where
 a `@contextmanager` function's annotation is a string.
+
+## The checker's leaves
+
+The parts of the checker that depend on nothing else of it, before the checker itself.
+
+| Piece | What |
+|---|---|
+| `selfhost/folding.py` | constant int expressions (`types.ml`, "constants"), which the effects pass uses too |
+| `selfhost/ranges.py`, `range_walk.py` | `ranges.ml`: the bounds and operations (sections 2.1, 2.3 and 2.7 of [integers.md](integers.md)); the facts, the walk over a function and the ranges of its locals (2.2, 2.4 to 2.6) |
+| `selfhost/format_parse.py` | the languages of `str.format`, `%` and format specs (`format_parse.ml`); the OCaml calls back for each piece it meets, the port is a generator of them |
+| `selfhost/jobs_check.py` | what a job may reach (`jobs_check.ml`) |
+| `selfhost/type_names.py` | a type as a message writes it (`Hir.ty_name`), from the VM generator |
+| `selfhost/type_ops.py` | operations on types (`types.ml`): instances of generic classes, unions, comparing and hashing, what fits where, Protocols, what an Any holds, matching to infer. What the OCaml reads from the checker's state (the bounds in scope, the class being read) is given |
+| not yet | `type_args.ml` is tables the checker fills as it runs, and the rest of `types.ml` reads annotations or makes expressions: they come with it |
+
+The size of the program's int, and whether it grows, is a value both are given (`folding.Ints`), not a constant.
+
+**The same result.** `tests/checker_parts_test.py` asks both sides 222,000 questions (every operation on the edges of a word and
+of the 128 tracked bits, format strings, and random ones of each), what the constant expressions of 860 programs fold to, what keeps
+each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs, with ints of any size, of 64 bits
+and of 32: 1,066,089 lines, 1,065,186 and 983,316, the same.
+
+The questions found faults of the OCaml: `1 << 4611686018427387903` stopped the compiler with an exception and
+`3 ** 4611686018427387903` never ended, as the test of the result's length overflowed; `"{99999999999999999999}".format(1)` and
+`"%*.99999999999999999999f" % (3, 1.0)` stopped it too; and a message about a conversion character of several bytes held the first alone.
+
+## The analyses over the HIR
+
+The passes over the whole program after the checker, beside the effects pass above. They read the HIR document and find again what
+the compiler found.
+
+| Piece | What |
+|---|---|
+| `selfhost/instances.py` | generic functions whose instances have no end (`instances.ml`) |
+| `selfhost/unset.py` | the fields that may be read before they are set, the order `vars()` lists fields in, which reads through a Protocol are checked (`unset.ml`) |
+| `selfhost/escape.py` | which objects live in the frame of the function that makes them, and which parameters escape (`escape.ml`) |
+| `selfhost/levels.py` | the side-effect levels the order of evaluation is written by (`levels.ml`) |
+| `selfhost/small.py` | the functions the C++ compiler is told to inline (`small.ml`) |
+| `selfhost/cpp_shape.py` | how an expression's C++ is written: tables of literals, what is stable, whether statements come before it (`cpp_shape.ml`) |
+| `selfhost/cpp_place.py` | where each local is declared, the locals that are machine integers, what a generator closes, the order of generators and classes, which C++ names meet (`cpp_shape.ml`) |
+| `selfhost/names.py`, `c_macros.py`, `hidden.py` | the C++ name of a Python name (`names.ml`); the 22,490 macros it escapes, written by `tools/gen_c_macros.sh` with the compiler's; the compiler's own names |
+| `selfhost/restrictions.py` | what the lowering cannot write (`restrictions.ml`), and a call of None used as a value (`passes.ml`) |
+| `selfhost/hashed_keys.py` | what generic code is given for a type parameter it hashes, and the dataclasses hashed by their fields (`passes.ml`) |
+| `selfhost/allocations.py` | what allocates, where a collection may run and where a thread may stop (`effects.ml`) |
+| `selfhost/claims.py` | the claims `@noalloc` and `@noraise`, with the calls that lead to what breaks one, and what a generator or an override of a host's method may raise (`effects.ml`) |
+| `selfhost/may_differ.py` | the warnings of code that may differ from CPython (`passes.ml`) |
+| not yet | of `effects.ml`, the rule on objects whose text the runtime makes for a union, which reads what the checker noted, the report of `--effects`, and what the lowering alone asks; `cdata_views.ml`; of `passes.ml`, what generic code does with the classes it is given (`check_type_args`), which reads what the checker noted, and the order of the passes; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
+
+**The same result.** `tests/analyses_test.py` compares 294,228 lines of 887 programs, under CPython and compiled: each class's fields; each
+function's level, size, escaping parameters and locals; where each of 7,100 objects lives and why; and eight answers about every expression. No program that compiles
+has instances without an end, so `instances.py` is also asked about 4,735 documents whose generic calls are changed at random; 124 have none, and the
+error and its place are the same. The same documents give generic code other types as keys, 166 of them some that cannot be one.
+
+What the lowering cannot write is asked of each definition: of those programs, of the 128 of `tests/rejects` that the analyses reject (as
+they were then), and of 1,896 documents with statements and expressions moved. Another document of each
+program but the largest has some definitions made private or given the C++ name of another, and each generator's locals get their C++ names again.
+
+`names.py` is asked about 95,000 names: every macro and keyword with underscores around it, and names made at random of what the rules look
+at. No two of them have one C++ name.
+
+Each function (at most about 60 functions and 60 methods of a program) is claimed `@noalloc` and `@noraise` in turn: 77,400
+answers, 38,400 of them errors with the calls that lead to what breaks the claim, the same.
+
+Every warning of a difference from CPython is the same, and what hashing each dataclass by its fields marks or rejects. One warning reads
+the syntax tree, which the HIR does not have: a generator that yields where dropping it leaves something to run. `may_differ.py` is given those
+generators, and `tests/syntax_passes_test.py` compares which they are (`ast_walk.py`).
+
+The port found a fault of the compiler: a method of an object in a field as a value (`ask = self.inner.ask`) gave C++ that does not
+compile (`tests/cases/bound_method_of_field.py`). And three of its warnings (`tests/warnings/same_place`): a recursive function at the place
+of another module's had none; a constant power beyond an int counted as one with a fraction; a yield inside a match statement was not seen.
 
 ## The gaps
 

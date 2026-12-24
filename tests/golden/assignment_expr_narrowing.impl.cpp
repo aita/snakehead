@@ -24,7 +24,7 @@ SNK_SMALL void Node::init_(snakehead::Int v, Node* nxt)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_narrowing.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
     next = nxt;
 }
@@ -47,7 +47,7 @@ SNK_SMALL void Bag::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_narrowing.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -126,7 +126,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> val(snake
 {
     static constexpr snakehead::Function fn_{"val", "assignment_expr_narrowing.py", 32};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     return k == 0 ? std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>} : k > 0 ? std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,

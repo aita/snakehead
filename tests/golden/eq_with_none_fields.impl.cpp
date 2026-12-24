@@ -84,7 +84,7 @@ SNK_SMALL std::variant<V, std::monostate> getv(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"getv", "eq_with_none_fields.py", 21};
     SNK_FRAME(std::variant<V, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k != 0 ? std::variant<V, std::monostate>{std::in_place_index<0>,
                                                     V{1}} : std::variant<V, std::monostate>{std::in_place_index<1>};
 }
@@ -94,7 +94,7 @@ SNK_SMALL E* gete(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"gete", "eq_with_none_fields.py", 25};
     SNK_FRAME(E*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     return k != 0 ? snakehead::init_rooted(snakehead::make<E>(), 1, std::variant<V,

@@ -56,7 +56,7 @@ file threading.impl.cpp ../../stdlib/threading.py
 297 70 def _thread_done(thread: Thread) -> bool: ...
 303 74 def _isnan(x: float) -> bool: ...
 309 77 def _check_range(timeout: float) -> None:
-312 78 if _isnan(timeout):  # (not timeout != timeout, which MSVC was seen to take for false)
+312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
 314 79 raise ValueError("Invalid value NaN (not a number)")
 317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
 319 81 raise OverflowError("timestamp out of range for platform time_t")
@@ -84,50 +84,50 @@ file threads_setattr_names.cppm threads_setattr_names.py
 file threads_setattr_names.impl.cpp threads_setattr_names.py
 22 9 def __init__(self):
 27 10 self.a = 0
-28 11 self.b = "s"
-f 23 30 9 __init__
-47 14 def write(c, names, values, n):
-52 15 for i in range(n):
-102 16 setattr(c, names[i % len(names)], values[i % len(values)])
-133 15 for i in range(n):
-141 16 setattr(c, names[i % len(names)], values[i % len(values)])
-f 48 170 14 write
-173 19 def read(c, names, n, out):
-179 20 seen = 0
-205 21 for i in range(n):
-241 22 v = getattr(c, names[i % len(names)])
-256 23 if isinstance(v, list):
-259 24 seen += len(v)
-269 25 elif isinstance(v, str):
-272 26 seen += len(v)
-294 27 out.append(seen >= 0)
-f 174 302 19 read
-305 30 def main():
-312 31 c = Cell()
-341 32 names = ["".join(["", "a"]), "".join(["", "b"])]
-344 33 out = []
-353 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
-363 34 ts = [
-364 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
-367 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
-377 34 ts = [
-378 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
-381 37 Thread(target=read, args=(c, names, 20000, out)),
-391 34 ts = [
-392 37 Thread(target=read, args=(c, names, 20000, out)),
-395 38 Thread(target=read, args=(c, names, 20000, out)),
-405 34 ts = [
-406 38 Thread(target=read, args=(c, names, 20000, out)),
-409 34 ts = [
-416 40 for t in ts:
-429 41 t.start()
-433 40 for t in ts:
-438 42 for t in ts:
-467 43 t.join()
-474 42 for t in ts:
-475 44 print(out)
-f 306 479 30 main
-482 3 """Fields of an object set and read by names computed when they run, from several threads."""
-489 47 main()
-f 483 491 1 <module>
-494 3 """Fields of an object set and read by names computed when they run, from several threads."""
+29 11 self.b = "s"
+f 23 31 9 __init__
+48 14 def write(c, names, values, n):
+53 15 for i in range(n):
+103 16 setattr(c, names[i % len(names)], values[i % len(values)])
+134 15 for i in range(n):
+142 16 setattr(c, names[i % len(names)], values[i % len(values)])
+f 49 171 14 write
+174 19 def read(c, names, n, out):
+180 20 seen = 0
+206 21 for i in range(n):
+242 22 v = getattr(c, names[i % len(names)])
+257 23 if isinstance(v, list):
+260 24 seen += len(v)
+270 25 elif isinstance(v, str):
+273 26 seen += len(v)
+295 27 out.append(seen >= 0)
+f 175 303 19 read
+306 30 def main():
+313 31 c = Cell()
+342 32 names = ["".join(["", "a"]), "".join(["", "b"])]
+345 33 out = []
+354 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
+364 34 ts = [
+365 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
+368 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
+378 34 ts = [
+379 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
+382 37 Thread(target=read, args=(c, names, 20000, out)),
+392 34 ts = [
+393 37 Thread(target=read, args=(c, names, 20000, out)),
+396 38 Thread(target=read, args=(c, names, 20000, out)),
+406 34 ts = [
+407 38 Thread(target=read, args=(c, names, 20000, out)),
+410 34 ts = [
+417 40 for t in ts:
+430 41 t.start()
+434 40 for t in ts:
+439 42 for t in ts:
+468 43 t.join()
+475 42 for t in ts:
+476 44 print(out)
+f 307 480 30 main
+483 3 """Fields of an object set and read by names computed when they run, from several threads."""
+490 47 main()
+f 484 492 1 <module>
+495 3 """Fields of an object set and read by names computed when they run, from several threads."""

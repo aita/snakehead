@@ -22,7 +22,7 @@ SNK_SMALL void C::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "global_narrowed_again.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -43,7 +43,7 @@ SNK_SMALL snakehead::Int D::low()
 {
     static constexpr snakehead::Function fn_{"low", "global_narrowed_again.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -n;
 }
 
@@ -64,7 +64,7 @@ SNK_SMALL void clear()
 {
     static constexpr snakehead::Function fn_{"clear", "global_narrowed_again.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(nullptr);
     ::snk::global_narrowed_again::U = snakehead::stored_global<std::variant<snakehead::Int, snakehead::str, std::monostate>>(std::variant<snakehead::Int,
                                                                                                                              snakehead::str,
@@ -172,7 +172,7 @@ SNK_SMALL void other()
 {
     static constexpr snakehead::Function fn_{"other", "global_narrowed_again.py", 68};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_narrowed_again::V = snakehead::stored_global<std::variant<snakehead::Int, snakehead::str>>(std::variant<snakehead::Int,
                                                                                                              snakehead::str>{std::in_place_index<1>, "s"});
 }

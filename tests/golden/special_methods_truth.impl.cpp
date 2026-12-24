@@ -24,7 +24,7 @@ SNK_SMALL void A::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "special_methods_truth.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -33,7 +33,7 @@ snakehead::Int A::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "special_methods_truth.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -54,7 +54,7 @@ SNK_SMALL snakehead::Int B::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "special_methods_truth.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * 2;
 }
 
@@ -121,7 +121,7 @@ snakehead::Int lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "special_methods_truth.py", 49};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -131,7 +131,7 @@ double lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "special_methods_truth.py", 53};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -216,7 +216,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     // L37: print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
-    A* loud_1 = ::snk::special_methods_truth::loud(xs[0]);
+    A* loud_1 = ::snk::special_methods_truth::loud(xs.unchecked(0));
     SNK_CHECK(37);
     snakehead::Int _len_2 = loud_1->snk_u_ZuZulen_Zu();
     SNK_CHECK(37);
@@ -226,7 +226,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u = tmp_2 != 0 ? snakehead::Int(1) : snakehead::Int(2);
     snakehead::shadow::root<12>(snk_roots_, snk_u);
-    A* loud_2 = ::snk::special_methods_truth::loud(xs[2]);
+    A* loud_2 = ::snk::special_methods_truth::loud(xs.unchecked(2));
     SNK_CHECK(37);
     snakehead::Int _len_3 = loud_2->snk_u_ZuZulen_Zu();
     SNK_CHECK(37);
@@ -237,7 +237,7 @@ void main()
     snakehead::print(snk_u, tmp_3 != 0);
     snakehead::shadow::root<12>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    A* x = xs[0];
+    A* x = xs.unchecked(0);
     snakehead::shadow::root<14>(snk_roots_, x);
     snakehead::shadow::unroot<6>(snk_roots_);
     // L39: if x and len(x) > 0:

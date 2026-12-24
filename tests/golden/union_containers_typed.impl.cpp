@@ -422,7 +422,7 @@ void snk_h_top()
     SNK_CHECK(86);
     if (::snk::union_containers_typed::bb.index() != 1) {
         snakehead::print((*std::get_if<0>(&::snk::union_containers_typed::bb))[0],
-                         (*std::get_if<0>(&::snk::union_containers_typed::bb))[0] == E::B);
+                         (*std::get_if<0>(&::snk::union_containers_typed::bb)).unchecked(0) == E::B);
         snakehead::shadow::safe_point();
     }
 }

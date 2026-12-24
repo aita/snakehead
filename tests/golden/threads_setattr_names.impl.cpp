@@ -24,8 +24,9 @@ SNK_SMALL void Cell::init_()
     static constexpr snakehead::Function fn_{"__init__", "threads_setattr_names.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(a, snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::Int(0))));
-    snakehead::store(b,
+    snakehead::store(this, a,
+                     snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::Int(0))));
+    snakehead::store(this, b,
                      snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str("s"))));
 }
 

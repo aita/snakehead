@@ -106,20 +106,18 @@ snakehead::Int isqrt(snakehead::Int n)
             snakehead::shadow::root<3>(snk_roots_, d);
             snakehead::shadow::root<4>(snk_roots_, prev);
             snakehead::shadow::root<3>(snk_roots_, d = snakehead::Int());
-            // L726: d = c >> s
-            snakehead::Int rshift_1{};
-            SNK_REQUIRE(snakehead::rshift(c, s_big_1, rshift_1), 726);
-            snakehead::replace(d, rshift_1);
+            snakehead::replace(d, snakehead::rshift(c, s_big_1));
             snakehead::shadow::root<3>(snk_roots_, d);
+            snakehead::shadow::root<9>(snk_roots_, s_big_1);
             // L727: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             snakehead::Int lshift_1{};
             SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_1),
                         727);
-            snakehead::Int rshift_2{};
-            SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_2),
+            snakehead::Int rshift_1{};
+            SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_1),
                         727);
             snakehead::Int floordiv_1{};
-            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_2, a, floordiv_1), 727);
+            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_1, a, floordiv_1), 727);
             snakehead::shadow::root<2>(snk_roots_,
                                        a = snakehead::own::add<3>(lshift_1, floordiv_1));
         }
@@ -134,20 +132,17 @@ snakehead::Int isqrt(snakehead::Int n)
             snakehead::shadow::root<3>(snk_roots_, d);
             snakehead::shadow::root<4>(snk_roots_, prev);
             snakehead::shadow::root<3>(snk_roots_, d = snakehead::Int());
-            // L726: d = c >> s
-            snakehead::Int rshift_3{};
-            SNK_REQUIRE(snakehead::rshift(c, snakehead::Int(s), rshift_3), 726);
-            snakehead::replace(d, rshift_3);
+            snakehead::replace(d, snakehead::rshift(c, snakehead::Int(s)));
             snakehead::shadow::root<3>(snk_roots_, d);
             // L727: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             snakehead::Int lshift_2{};
             SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_2),
                         727);
-            snakehead::Int rshift_4{};
-            SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_4),
+            snakehead::Int rshift_2{};
+            SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_2),
                         727);
             snakehead::Int floordiv_2{};
-            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_4, a, floordiv_2), 727);
+            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_2, a, floordiv_2), 727);
             snakehead::shadow::root<2>(snk_roots_,
                                        a = snakehead::own::add<3>(lshift_2, floordiv_2));
         }

@@ -34,7 +34,7 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
                "tests/modules/zoo/zoo.py", "tests/modules/arcade/arcade", "tests/modules/kinds/kinds.py", "tests/modules/finder/finder.py", "tests/modules/decorated/decorated.py", "tests/modules/decorplaces/decorplaces.py", "tests/modules/methmain/methmain.py", "tests/modules/cachemain/cachemain.py",
                "tests/modules/shelf/shelf.py", "tests/modules/skipped/skipped.py",
                "tests/modules/cycles/cycles.py", "tests/modules/tables/tables.py", "tests/modules/initorder/initorder.py",
-               "tests/modules/reservednames/reservednames.py", "tests/modules/macromod/macromod.py", "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py", "tests/modules/dyntyped/dyntyped.py",
+               "tests/modules/reservednames/reservednames.py", "tests/modules/macromod/macromod.py", "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py", "tests/modules/tryimport/tryimport.py", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dynoverride/dynoverride.py",
                "tests/modules/typechecking/tcheck_main.py", "tests/modules/constrained/constrained.py",
                "tests/modules/mainpkg/launch", "tests/cycles/plain/plain.py", "tests/cycles/cyclepkg/cyclepkg",
                # the checks of reads of a module still initialising, and a variable copied by
@@ -71,9 +71,8 @@ def reserved_identifiers(text: str) -> set[str]:
 def golden_path(golden_dir: Path, program: str, name: str) -> Path:
     """Where a generated file is kept: a standard module's (stdlib/) under the program's name in
     stdlib/, since each program reaches other parts of it."""
-    stem = name.split(".")[0]
-    top = stem.split(".")[0]   # (json.decoder: of the package json)
-    if stem != program and ((ROOT / "stdlib" / (stem + ".py")).exists() or (ROOT / "stdlib" / top).is_dir()):
+    stem = name.split(".")[0].rstrip("_")   # (errno_, struct_: a module named as a macro of C's or a word of C++; json.decoder: of json)
+    if stem != program and ((ROOT / "stdlib" / (stem + ".py")).exists() or (ROOT / "stdlib" / stem).is_dir()):
         return golden_dir / "stdlib" / program / name
     return golden_dir / name
 

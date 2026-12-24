@@ -110,7 +110,7 @@ SNK_SMALL void Point::init_(snakehead::Int x, snakehead::Int y)
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 43};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
     this->y = snakehead::stored<snakehead::Int>(this, y);
     note = snakehead::stored<snakehead::str>(this, "p");
@@ -165,7 +165,7 @@ SNK_SMALL void Secret::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 57};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snk_u_ZuSecret_Zupin = 7;
     _hint = snakehead::stored<snakehead::str>(this, "h");
 }
@@ -175,7 +175,7 @@ SNK_SMALL snakehead::Int Secret::pin()
 {
     static constexpr snakehead::Function fn_{"pin", "reflect_fields.py", 61};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_u_ZuSecret_Zupin;
 }
 
@@ -454,7 +454,7 @@ void main()
         }
     }
     snakehead::Any lim = snakehead::reflect::getattr(d,
-                                                     snakehead::list<snakehead::str>{"LIMIT"}[0]);
+                                                     snakehead::list<snakehead::str>{"LIMIT"}.unchecked(0));
     snakehead::shadow::root<3>(snk_roots_, lim);
     snakehead::shadow::root<0>(snk_roots_, d);
     SNK_CHECK(109);
@@ -794,11 +794,11 @@ void main()
             snakehead::shadow::root_moved<40>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(162);
-            snakehead::reflect::setattr(d, key, snakehead::box(xs[i_big_1]));
+            snakehead::reflect::setattr(d, key, snakehead::box(xs.unchecked(i_big_1.value())));
             snakehead::shadow::root<0>(snk_roots_, d);
             snakehead::shadow::root<8>(snk_roots_, key);
             SNK_CHECK(163);
-            snakehead::shadow::root<37>(snk_roots_, total += xs[i_big_1] + d->hp);
+            snakehead::shadow::root<37>(snk_roots_, total += xs.unchecked(i_big_1.value()) + d->hp);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -808,11 +808,11 @@ void main()
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                snakehead::reflect::setattr(d, key, snakehead::box(xs[i]));
+                snakehead::reflect::setattr(d, key, snakehead::box(xs.unchecked(i)));
                 snakehead::shadow::root<0>(snk_roots_, d);
                 snakehead::shadow::root<8>(snk_roots_, key);
                 SNK_CHECK(163);
-                snakehead::shadow::root<37>(snk_roots_, total += xs[i] + d->hp);
+                snakehead::shadow::root<37>(snk_roots_, total += xs.unchecked(i) + d->hp);
             }
         }
     }

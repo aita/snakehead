@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// collections: deque, defaultdict, Counter and OrderedDict.
+// collections: deque, defaultdict, Counter, OrderedDict and ChainMap.
 //
 // `collections.abc` is the compiler's own (its names are types), not a submodule of this one.
 //
@@ -12,11 +12,14 @@
 // (deriving from dict, and overloads of methods, are not supported yet), so none is accepted where a
 // dict[K, V] is expected: write dict(d). What a dict has and the class does not define is called on
 // the dict it holds. Every type is typeshed's or narrower. Not yet: deque's < <= > >= (they need an
-// order of T), ChainMap, namedtuple (typing.NamedTuple is supported), UserDict, UserList, UserString,
+// order of T), namedtuple (typing.NamedTuple is supported), UserDict, UserList, UserString,
 // fromkeys(), a mapping and keywords in one call, and a class of the program's deriving from one of
 // these.
 //
-// OrderedDict (its linked list) and Counter, and the public docstrings, are adapted from CPython
+// A ChainMap is of dicts. get(k, d) is a V | None, pop() takes no default, update() takes one dict,
+// and the KeyError of del and pop() does not name the key (a K has no repr there).
+//
+// OrderedDict (its linked list), ChainMap and Counter, and the public docstrings, are adapted from CPython
 // 3.14's Lib/collections/__init__.py (the docstrings of what CPython writes in C from
 // Modules/_collectionsmodule.c and Objects/odictobject.c). Copyright (c) 2001 Python Software
 // Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's

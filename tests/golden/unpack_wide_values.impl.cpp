@@ -59,7 +59,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "unpack_wide_values.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -256,7 +256,7 @@ void main()
     std::tuple<Node*, Four, Four, snakehead::str> snk_held_9 = std::tuple<Node*, Four, Four, snakehead::str>{node_5,
                                                                                                              ::snk::unpack_wide_values::FOUR,
                                                                                                              ::snk::unpack_wide_values::FOUR,
-                                                                                                             "s" + snakehead::to_str(c->n)};
+                                                                                                             snakehead::format("s", c->n)};
     snakehead::shadow::root<29>(snk_roots_, snk_held_9);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<28>(snk_roots_);

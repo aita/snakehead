@@ -2,8 +2,8 @@ Ship.__init__: noraise; noalloc
 Box.__init__: noraise; noalloc
 add: noraise; noalloc
 length: noraise; noalloc
-first: may raise IndexError; noalloc
+first: noraise; noalloc
 describe: noraise; noalloc
 show: noraise; may allocate: line 54 allocates a str
 mode_name: noraise; noalloc
-main: may raise KeyError, IndexError; may allocate: line 63 makes the text it prints, which allocates
+main: may raise KeyError; may allocate: line 63 makes the text it prints, which allocates

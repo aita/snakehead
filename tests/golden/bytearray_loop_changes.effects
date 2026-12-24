@@ -1,3 +1,3 @@
-main: may raise ValueError, IndexError, KeyError; may allocate: line 4 allocates a bytearray
-$init: may raise ValueError, IndexError, KeyError; may allocate: line 23 calls main, which allocates a bytearray (line 4)
-$start: may raise ValueError, IndexError, KeyError; may allocate: line 23 calls $init, which calls main, which allocates a bytearray (line 4)
+main: may raise ValueError; may allocate: line 4 allocates a bytearray
+$init: may raise ValueError; may allocate: line 23 calls main, which allocates a bytearray (line 4)
+$start: may raise ValueError; may allocate: line 23 calls $init, which calls main, which allocates a bytearray (line 4)

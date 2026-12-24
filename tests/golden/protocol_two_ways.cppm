@@ -56,6 +56,8 @@ struct Sized2 : snakehead::Object {
 
     // L28: def size(self) -> int:
     virtual snakehead::Int size() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Sized2, stored as a Sized2 (type erasure): its functions call the object's
@@ -68,6 +70,8 @@ struct Sized2_of final : Sized2 {
     explicit Sized2_of(T obj);
 
     snakehead::Int size() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -106,30 +110,24 @@ template <Sized2_protocol Sized2_extra> snakehead::Int measure(snakehead::list<S
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L32: return sum(x.size() for x in xs) + extra.size()
-    snakehead::list<snakehead::Int> snk_h_comp_32_14;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(extra), snakehead::list<snakehead::Int>,
-              Sized2*, snakehead::Int);
+    snakehead::Int snk_h_sum_of_comp_32_14 = 0;
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(extra), snakehead::Int, Sized2*);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, extra);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_32_14);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_32_14);
     for (Sized2* snk_h_v_x_32_14 : xs) {
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_32_14);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(32);
-        // L32: (x.size() for x in xs) + extra.size()
+        // L32: x.size() for x in xs) + extra.size()
         snakehead::Int size_1 = snk_h_v_x_32_14->size();
         SNK_CHECK(32);
-        snk_h_comp_32_14.append(size_1);
+        snakehead::shadow::root<2>(snk_roots_,
+                                   snk_h_sum_of_comp_32_14 = snakehead::own::add<1>(snk_h_sum_of_comp_32_14, size_1));
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::Int tmp_1 = snakehead::list_sum(snk_h_comp_32_14);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_32_14);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::Int size_2 = extra->size();
     SNK_CHECK(32);
-    return tmp_1 + size_2;
+    return snk_h_sum_of_comp_32_14 + size_2;
 }
 
 // L35: def units(xs: list[Sized2], extra: Sized2) -> str:
@@ -172,7 +170,7 @@ template <Sized2_protocol Sized2_extra> std::pair<snakehead::Int, snakehead::str
     // L42: return (xs[0].size(), xs[0].unit)
     snakehead::Int size_1 = xs[0]->size();
     SNK_CHECK(42);
-    return {size_1, xs[0]->unit};
+    return {size_1, xs.unchecked(0)->unit};
 }
 
 // L45: def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:

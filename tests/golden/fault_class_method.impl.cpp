@@ -33,7 +33,7 @@ SNK_SMALL snakehead::Int Level::n()
 {
     static constexpr snakehead::Function fn_{"n", "fault_class_method.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return _n;
 }
 
@@ -63,7 +63,7 @@ SNK_SMALL snakehead::str Level::text(snakehead::Int value)
     static constexpr snakehead::Function fn_{"text", "fault_class_method.py", 21};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "level " + snakehead::to_str(value);
+    return snakehead::format("level ", value);
 }
 
 // L25: def parse(cls, s: str) -> "Level":

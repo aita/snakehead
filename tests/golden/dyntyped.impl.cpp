@@ -24,7 +24,7 @@ SNK_SMALL void Guard::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dyntyped.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -33,7 +33,7 @@ SNK_SMALL Guard* Guard::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dyntyped.py", 17};
     SNK_FRAME(Guard*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -184,7 +184,7 @@ SNK_SMALL void Square::init_(double s)
 {
     static constexpr snakehead::Function fn_{"__init__", "dyntyped.py", 62};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->s = s;
 }
 
@@ -193,7 +193,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "dyntyped.py", 65};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return s * s;
 }
 
@@ -214,7 +214,7 @@ SNK_SMALL void Holder::init_(Shape* shape)
 {
     static constexpr snakehead::Function fn_{"__init__", "dyntyped.py", 70};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->shape = shape;
 }
 
@@ -223,7 +223,7 @@ SNK_SMALL void Holder::swap(Shape* shape)
 {
     static constexpr snakehead::Function fn_{"swap", "dyntyped.py", 73};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->shape = shape;
 }
 
@@ -307,6 +307,7 @@ void main()
     snakehead::shadow::safe_point();
     Box* c = snakehead::dyn::to_object<Box>(deepcopy_1, false);
     snakehead::shadow::root<8>(snk_roots_, c);
+    snakehead::shadow::root<7>(snk_roots_, deepcopy_1);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     c->xs.append(5);
@@ -320,6 +321,7 @@ void main()
     snakehead::shadow::safe_point();
     Box* s = snakehead::dyn::to_object<Box>(copy_1, false);
     snakehead::shadow::root<10>(snk_roots_, s);
+    snakehead::shadow::root<9>(snk_roots_, copy_1);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
     s->xs.append(6);
@@ -352,6 +354,7 @@ void main()
     snakehead::shadow::safe_point();
     Node* k = snakehead::dyn::to_object<Node>(deepcopy_2, false);
     snakehead::shadow::root<14>(snk_roots_, k);
+    snakehead::shadow::root<13>(snk_roots_, deepcopy_2);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
     // L101: k.peers.append(Node("new"))
@@ -363,8 +366,9 @@ void main()
     snakehead::shadow::safe_point();
     snk_u.append(node_1);
     snakehead::print(snakehead::len(k->same), snakehead::len(k->peers[0]->other),
-                     snakehead::len(k->peers[0]->peers), snakehead::same_object(k->peers[1], k),
-                     snakehead::len(n->peers), k->peers[0]->name);
+                     snakehead::len(k->peers.unchecked(0)->peers),
+                     snakehead::same_object(k->peers[1], k), snakehead::len(n->peers),
+                     k->peers[0]->name);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> shared{1, 2};
     snakehead::shadow::root<17>(snk_roots_, shared);
@@ -386,6 +390,7 @@ void main()
     snakehead::list<D*> es = snakehead::dyn::to_list_by<D*>(deepcopy_3, "list[D]",
                                                             [](const snakehead::Any& x) -> D* { return snakehead::dyn::to_object<D>(x, false); });
     snakehead::shadow::root<21>(snk_roots_, es);
+    snakehead::shadow::root<20>(snk_roots_, deepcopy_3);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);

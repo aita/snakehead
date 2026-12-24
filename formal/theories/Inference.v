@@ -135,6 +135,7 @@ Fixpoint of_ty (t : ty) : pty :=
   | TInt => PInt | TBool => PBool | TNone => PNone | TStr => PStr | TFloat => PFloat
   | TClass c => PClass c | TOptional c => POpt c | TList a => PList (of_ty a)
   | TTuple ts => PTuple (map of_ty ts)
+  | TUnion [] => PAny  (** no value's type: a part not known yet ([known_ty]) *)
   | TUnion ts => PFixed (TUnion ts)
   | TAny => PFixed TAny
   | TDict a b => PDict (of_ty a) (of_ty b)
@@ -167,6 +168,18 @@ Fixpoint default_ty (p : pty) : ty :=
   | PList a => TList (default_ty a)
   | PTuple ps => TTuple (map default_ty ps)
   | PDict a b => TDict (default_ty a) (default_ty b)
+  | PFixed t => t
+  end.
+
+(** The type as far as it is known: a hole stays one ([of_ty] gives it back). *)
+Fixpoint known_ty (p : pty) : ty :=
+  match p with
+  | PAny => TUnion []
+  | PInt => TInt | PBool => TBool | PNone => TNone | PStr => TStr | PFloat => TFloat
+  | PClass c => TClass c | POpt c => TOptional c
+  | PList a => TList (known_ty a)
+  | PTuple ps => TTuple (map known_ty ps)
+  | PDict a b => TDict (known_ty a) (known_ty b)
   | PFixed t => t
   end.
 
@@ -488,6 +501,7 @@ Definition passign_narrow (G : list pty) (x : nat) (t : pty) (n : list fact) : l
   | PClass _ => [FIsNot x VKNone]
   | PInt => [FIs x VKInt] | PBool => [FIs x VKBool] | PNone => [FIs x VKNone]
   | PStr => [FIs x VKStr] | PFloat => [FIs x VKFloat]
+  | PList _ | PDict _ _ => [FIs x VKRef] | PTuple _ => [FIs x VKTuple]
   | _ => []
   end end ++ forget x n.
 
@@ -1196,10 +1210,19 @@ Definition cl_of (decl : list (list nat)) (pcl : list (list (option ty))) (fs : 
                                  (map (fun i => nth i (nth (owner decl (fst ic) i) fs []) PAny) (seq 0 (length (snd ic)))) |})
       (index_from 0 pcl).
 
+(** The same while the rounds go on: a field no store is known of yet says nothing where it is
+    read (a [None] there would come back by [c.f = c.f] as a store of [None]). *)
+Definition cl_known (decl : list (list nat)) (pcl : list (list (option ty))) (fs : fields_state) : list cls :=
+  map (fun ic => {| cfields := map (fun io => match snd io with
+                                              | Some t => t
+                                              | None => known_ty (nth (fst io) (nth (owner decl (fst ic) (fst io)) fs []) PAny)
+                                              end) (index_from 0 (snd ic)) |})
+      (index_from 0 pcl).
+
 Definition round_cl (decl : list (list nat)) (pcl : list (list (option ty))) (given : list event) (pfs : list pfunc)
     (stf : sig_state * fields_state) : sig_state * fields_state :=
   let '(st, fs) := stf in
-  let cl := cl_of decl pcl fs in
+  let cl := cl_known decl pcl fs in
   let evss := map2 (fun pf s => fn_events cl st pf (fst s) (snd s)) pfs st in
   let calls := given ++ concat (map fst evss) in
   (map2 (fun ipf es =>

@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file dyn_slice_texts.cppm dyn_slice_texts.py
+19 3 class Plain:
+file dyn_slice_texts.impl.cpp dyn_slice_texts.py
+31 7 def each(x):
+38 8 try:
+42 9 print(x[1:2])
+l 39 51
+53 11 print("read:", e)
+l 52 55
+56 8 try:
+57 12 try:
+60 13 x[1:2] = [1]
+l 58 64
+66 15 print("store:", e)
+l 65 68
+69 12 try:
+70 16 try:
+73 17 del x[1:2]
+l 71 77
+79 19 print("del:", e)
+l 78 81
+82 16 try:
+f 32 83 7 each
+86 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+153 23 each(v)
+f 87 157 1 <module>
+160 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:

@@ -30,7 +30,7 @@ SNK_SMALL void C::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_genexp_reads.py", 108};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -4200,7 +4200,7 @@ snakehead::Int bump_closure_8::operator()()
 {
     static constexpr snakehead::Function fn_{"bump", "dynamic_genexp_reads.py", 39};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n->value += 1;
     return n->value;
 }
@@ -4608,7 +4608,7 @@ snakehead::Any lambda_closure_19::operator()(snakehead::Any n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 70};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -4926,7 +4926,7 @@ snakehead::Any lambda_closure_30::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 87};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L87: (x + late for x in [1])
     snakehead::Any tmp_1 = snakehead::dyn::free(late->value, "late");
     SNK_CHECK(87);

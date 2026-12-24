@@ -48,8 +48,8 @@ void bounds(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, snk_held_1);
     snakehead::shadow::root<2>(snk_roots_, xs);
-    auto snk_held_2 = std::pair<snakehead::bytes, snakehead::bytearray>{snakehead::bytes(std::string_view("abcab", 5)),
-                                                                        snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcab", 5)))};
+    auto snk_held_2 = std::pair<snakehead::bytes, snakehead::bytearray>{snakehead::bytes_literal<"abcab">(),
+                                                                        snakehead::bytearray::of_view(snakehead::bytes_literal<"abcab">())};
     snakehead::shadow::root<3>(snk_roots_, snk_held_2);
     snakehead::shadow::safe_point();
     auto& [b, ba] = snk_held_2;
@@ -241,12 +241,12 @@ void bounds(snakehead::Int n)
                      s.endswith("b", 0, n));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::safe_point();
-    snakehead::print(b.find(snakehead::bytes(std::string_view("a", 1)), n),
-                     b.find(snakehead::bytes(std::string_view("b", 1)), 0, n),
-                     b.count(snakehead::bytes(std::string_view("a", 1)), n),
-                     b.startswith(snakehead::bytes(std::string_view("a", 1)), n),
-                     b.endswith(snakehead::bytes(std::string_view("b", 1)), 0, n),
-                     ba.find(snakehead::bytes(std::string_view("a", 1)), n));
+    snakehead::print(b.find(snakehead::bytes_literal<"a">(), n),
+                     b.find(snakehead::bytes_literal<"b">(), 0, n),
+                     b.count(snakehead::bytes_literal<"a">(), n),
+                     b.startswith(snakehead::bytes_literal<"a">(), n),
+                     b.endswith(snakehead::bytes_literal<"b">(), 0, n),
+                     ba.find(snakehead::bytes_literal<"a">(), n));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> ys = xs.slice(0,
@@ -276,7 +276,7 @@ void bounds(snakehead::Int n)
     snakehead::shadow::root<30>(snk_roots_, ys);
     snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::safe_point();
-    ba.set_slice(n, nullptr, snakehead::bytes(std::string_view("xy", 2)));
+    ba.set_slice(n, nullptr, snakehead::bytes_literal<"xy">());
     snakehead::shadow::root<0>(snk_roots_, n);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
@@ -310,8 +310,8 @@ void attempt(snakehead::Int k, snakehead::Int n)
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, snk_held_3);
     snakehead::shadow::root<3>(snk_roots_, xs);
-    auto snk_held_4 = std::pair<snakehead::bytes, snakehead::bytearray>{snakehead::bytes(std::string_view("abcab", 5)),
-                                                                        snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcab", 5)))};
+    auto snk_held_4 = std::pair<snakehead::bytes, snakehead::bytearray>{snakehead::bytes_literal<"abcab">(),
+                                                                        snakehead::bytearray::of_view(snakehead::bytes_literal<"abcab">())};
     snakehead::shadow::root<4>(snk_roots_, snk_held_4);
     snakehead::shadow::safe_point();
     auto& [b, ba] = snk_held_4;
@@ -488,8 +488,7 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
     } else if (k == 31) {
         // L102: print(b.split(b"b", n))
-        snakehead::list<snakehead::bytes> tmp_10 = b.split(snakehead::bytes(std::string_view("b", 1)),
-                                                           n);
+        snakehead::list<snakehead::bytes> tmp_10 = b.split(snakehead::bytes_literal<"b">(), n);
         snakehead::shadow::root<14>(snk_roots_, tmp_10);
         snakehead::shadow::root<1>(snk_roots_, n);
         SNK_CHECK(102);
@@ -499,8 +498,8 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::unroot<14>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 32) {
-        snakehead::print(b.replace(snakehead::bytes(std::string_view("a", 1)),
-                                   snakehead::bytes(std::string_view("x", 1)), n));
+        snakehead::print(b.replace(snakehead::bytes_literal<"a">(), snakehead::bytes_literal<"x">(),
+                                   n));
         snakehead::shadow::root<1>(snk_roots_, n);
         snakehead::shadow::safe_point();
     } else if (k == 33) {
@@ -552,7 +551,7 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
     } else if (k == 41) {
         snakehead::print(snakehead::str("") * n, snakehead::list<snakehead::Int>{0}.slice(0, 0) * n,
-                         snakehead::bytes(std::string_view("", 0)) * n);
+                         snakehead::bytes_literal<"">() * n);
         snakehead::shadow::safe_point();
     } else if (k == 42) {
         snakehead::shadow::root<3>(snk_roots_, xs *= n);

@@ -129,11 +129,12 @@ struct lambda_closure_2 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L51: len
+// L52: lambda:
 struct lambda_closure_3 {
-    snakehead::Any operator()(snakehead::Any _value);
+    snakehead::Cell<snakehead::Any>* p;
+    snakehead::Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L52: lambda:
@@ -162,14 +163,6 @@ struct lambda_closure_6 {
 
 // L52: lambda:
 struct lambda_closure_7 {
-    snakehead::Cell<snakehead::Any>* p;
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L52: lambda:
-struct lambda_closure_8 {
     snakehead::Cell<snakehead::Any>* inc;
     snakehead::Any operator()();
 
@@ -179,44 +172,23 @@ struct lambda_closure_8 {
 // L42: def values():
 void values();
 
-// L61: len
-struct lambda_closure_9 {
-    snakehead::Any operator()(snakehead::Any _value);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
 // L61: lambda w:
-struct lambda_closure_10 {
+struct lambda_closure_8 {
     snakehead::Any operator()(snakehead::Any w);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L62: len
-struct lambda_closure_11 {
-    snakehead::Any operator()(snakehead::Any _value);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L62: lambda w:
-struct lambda_closure_12 {
+struct lambda_closure_9 {
     snakehead::Any operator()(snakehead::Any w);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L64: abs
-struct lambda_closure_13 {
-    snakehead::Int operator()(snakehead::Int snk_h_key);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
 // L66: lambda v:
-struct lambda_closure_14 {
-    snakehead::Int operator()(snakehead::Int v);
+struct lambda_closure_10 {
+    snakehead::Any operator()(snakehead::Any v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -233,7 +205,7 @@ void snk_h_top();
 // The module's initialisation (dynamic_cpp_functions.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L98: values() keys() generators()
+// L0: from collections.abc import Iterator def power(base, exp=2, *, scale=1):
 void snk_h_start();
 
 }  // namespace snk::dynamic_cpp_functions

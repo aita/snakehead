@@ -32,7 +32,7 @@ SNK_SMALL void Point::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_generic.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 

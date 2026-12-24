@@ -86,7 +86,7 @@ template <class S> void Gallery<S>::add(S s)
 {
     static constexpr snakehead::Function fn_{"add", "generic_class_bounds.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     items.append(s);
 }
 
@@ -188,7 +188,7 @@ template <class N> void Tally<N>::init_(N start)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 48};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     total = snakehead::stored<N>(this, start);
 }
 

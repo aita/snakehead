@@ -22,7 +22,7 @@ SNK_SMALL void Node::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "identity.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     parent = nullptr;
 }
@@ -35,7 +35,7 @@ SNK_SMALL bool Node::eq_(Node* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::print("eq called");
-    return true && other->name == name;
+    return other->name == name;
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -156,7 +156,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_37_10);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
-    bool same = snakehead::same_object(seen[0], a);
+    bool same = snakehead::same_object(seen.unchecked(0), a);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(same);

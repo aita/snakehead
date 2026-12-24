@@ -21,7 +21,7 @@ SNK_SMALL void Tag::init_(snakehead::str name, snakehead::list<snakehead::str> l
 {
     static constexpr snakehead::Function fn_{"__init__", "contains_eq.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->log = snakehead::stored<snakehead::list<snakehead::str>>(this, log);
 }
@@ -34,12 +34,9 @@ SNK_SMALL bool Tag::eq_(Tag* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
-    log.append(name + "==" + other->name);
+    log.append(snakehead::format(name, "==", other->name));
     snakehead::shadow::safe_point();
     return name.lower() == other->name.lower();
 }

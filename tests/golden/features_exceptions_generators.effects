@@ -10,7 +10,7 @@ Session.__enter__: noraise; noalloc
 Session.__exit__: noraise; noalloc
 _contextmanager_tag: noraise; may allocate: line 37 is a generator, whose call allocates its frame
 tag: noraise; may allocate: line 38 creates a generator, which allocates its frame
-risky: may raise ValueError, NotFound, ZeroDivisionError; noalloc
+risky: may raise ValueError, NotFound; noalloc
 catch: noraise; may allocate: line 58 allocates a str
 chain: noraise; may allocate: line 76 allocates a str
 chain_none: noraise; may allocate: line 86 allocates a str

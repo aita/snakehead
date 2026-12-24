@@ -142,7 +142,7 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs);
 snakehead::str mapping(snakehead::dict<snakehead::str, snakehead::Int> d);
 
 // L99: def pair(v: Pair) -> str:
-snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> v);
+SNK_SMALL snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> v);
 
 // L111: def mode(m: Mode) -> int:
 SNK_SMALL snakehead::Int mode(snakehead::str m);

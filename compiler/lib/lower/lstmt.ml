@@ -177,10 +177,11 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
        x may be zero or a negative count, tested into a temporary before the store. With
        --assert-ranges, on snakehead::Int and checked against the range (snakehead::proven). *)
     let pre, c, k = lexpr_k fx sx x in
+    let c = proven_operand op x c in
     let target = C.Id (var_id v) in
     let pre, old = if aug_reorder (mk (Local v) v.vty s.sloc) x then begin
         let o = fresh fx "old" in
-        ((C.s (C.Decl ((need "cstdint"; "std::int64_t"), o, C.Eq target))) :: pre, C.Id o)
+        ((C.s (C.Decl (raw_int (), o, C.Eq target))) :: pre, C.Id o)
       end else (pre, target) in
     let tested = Semantic.Effects.arith_raises op v.vty (Some x) <> [] in
     let name = match op with FloorDiv -> "floordiv" | Mod -> "mod" | LShift -> "lshift" | Pow -> "pow" | _ -> "rshift" in
@@ -189,7 +190,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | _ -> None in
     let machine = range = None && machine64 fx.place x in
     let f, args, ty =
-      if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], (need "cstdint"; "std::int64_t"))
+      if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], raw_int ())
       else ("snakehead::" ^ (if op = Pow then "ipow" else name), [ C.Call (C.Id "snakehead::Int", [ old ]); as_int_k c k ], "snakehead::Int") in
     let result r = match range with
       | Some rg -> proven ~line:s.sloc.line rg target r
@@ -211,7 +212,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let reorder = aug_reorder (mk (Local v) v.vty s.sloc) x in
     let pre, old = if reorder then begin
         let o = fresh fx "old" in
-        ((C.s (C.Decl ((need "cstdint"; "std::int64_t"), o, C.Eq target))) :: pre, C.Id o)
+        ((C.s (C.Decl (raw_int (), o, C.Eq target))) :: pre, C.Id o)
       end else (pre, target) in
     let value =
       if (not reorder) && (k <> KInt || machine64 fx.place x) then None
@@ -301,7 +302,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | Some i -> C.Call (C.Id "snakehead::stamp_field", [ target; C.Arrow (co, "fields_order_"); C.Id (string_of_int i) ])
         | None -> target)
       | _ -> target in
-    split pre [ C.s (stores target cx) ]
+    let holder = match field_holder obj co target with
+      | C.Un ("&", _) -> None
+      | h -> if holds_references f.fty && rereadable h then Some h else None in
+    split pre [ C.s (stores ?holder target cx) ]
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
@@ -310,8 +314,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let store = match l.ty with
       | TList _ when asked fx l <> None -> set_asked_at (Option.get (asked fx l)) cl ci cv
       | TList _ when not (unchecked_index l i) -> set_at cl ci cv
-      | TList _ -> set_unchecked_at cl ci ki cv
-      | TByteArray -> set_at cl ci cv
+      | TList _ -> set_unchecked_at l cl ci ki cv
+      | TByteArray | TArray _ -> set_at cl ci cv
       | _ ->
         let cv = shaded_store x.ty cv in
         C.ExprS (C.Bin ("=", C.Index (cl, ci), cv)) in
@@ -353,7 +357,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     if Syntax.Threads.atomic_fields () && (match obj.ty with TClass c -> not c.value | _ -> true) then
       let target = field_cpp ~write:true fx co obj f in
       let write cv =
-        stores target (if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) co cv else cv) in
+        stores ?holder:(if holds_references f.fty && rereadable co then Some co else None) target (if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) co cv else cv) in
       aug fx sx s ~read:(field_read fx co obj f) ~write target target_h op x (pre @ pre' @ test) split
     else
     let target = field_cpp ~update:true fx co obj f in
@@ -364,7 +368,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | AugIndex (l, i, op, x) ->
     (* the target's type is the element's (a list element's `*=` is the list's own, in place),
        not the value's *)
-    let elem = match l.ty with TList t -> t | TDict (_, v) -> v | TByteArray -> TInt | _ -> x.ty in
+    let elem = match l.ty with TList t -> t | TDict (_, v) -> v | TByteArray -> TInt | TArray t -> t | _ -> x.ty in
     let target_h = mk (Index (l, i)) elem s.sloc in
     let key = u64_key l i in
     let i = Option.value key ~default:i in
@@ -372,7 +376,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let (cl, kl), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
     (* a list's, a dict's and a bytearray's element is read, combined and stored back with
        set(), as CPython's getitem and setitem: they name the container and the index twice *)
-    let by_value = key <> None || (match l.ty with TList _ | TDict _ | TByteArray -> true | _ -> false) in
+    let by_value = key <> None || (match l.ty with TList _ | TDict _ | TByteArray | TArray _ -> true | _ -> false) in
     let pre', cl, ci =
       if by_value || aug_twice op target_h x then begin
         let p1, cl = once fx l kl cl in
@@ -406,8 +410,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       if name <> None && key = None && simple && equal_ty x.ty elem && not key_runs_code then name else None in
     let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
     let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
-      else if unchecked then unchecked_at cl ci ki
-      else match asked fx l with Some own -> asked_at l own cl ci ki | None -> C.Index (cl, ci) in
+      else match asked fx l with
+        | Some own when not unchecked -> asked_at l own cl ci ki
+        | _ -> if (match l.ty with TList _ | TByteArray -> true | _ -> false) then index_at l i cl ci ki else C.Index (cl, ci) in
     begin match one_lookup with
     | Some f ->
       let pre_v, cx = lexpr fx sx x in
@@ -417,7 +422,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     if by_value then begin
       let write v =
         if key <> None then C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ]))
-        else if unchecked then set_unchecked_at cl ci ki v
+        else if unchecked then set_unchecked_at l cl ci ki v
         else match (asked fx l, l.ty) with
           | Some own, TDict _ -> C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; v; asked_arg own ]))
           | Some own, _ -> set_asked_at own cl ci v
@@ -466,6 +471,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v.vty (get k))))   (* a root: the barrier *)
              else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), get k)))) vs)
     end
+  | ExprStmt { e = Widen ({ e = Call _; _ } as x); _ } -> lstmt_ fx sx { s with s = ExprStmt x }   (* the value is not read *)
   | ExprStmt x -> (
     match x.e with
     | Local { vglobal = None; vforward = None; _ } -> [ comment () ]   (* (a read alone does nothing: assigned, by Defassign) *)
@@ -484,7 +490,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                  :: (if raises_call x then [ check_stmt fx sx ] else []))
     | Call (callee, args, order) ->
       let pre, ce = lcall fx sx ~top:true x callee args order in
-      split pre (C.s (C.ExprS ce) :: (if raises_call x then [ check_stmt fx sx ] else []))
+      (* (a temporary's machine integer, dropped: xs.pop() of a list[i64]) *)
+      let unused = match (ce, x.ty) with C.Id _, TFixed _ -> true | _ -> false in
+      split pre ((if unused then [] else [ C.s (C.ExprS ce) ]) @ (if raises_call x then [ check_stmt fx sx ] else []))
     | CallValue (c, _, _) when Semantic.Effects.value_raises c.ty <> [] ->
       let pre, ce, _ = lcall_value fx sx x in
       split pre [ C.s (C.ExprS ce); check_stmt fx sx ]
@@ -723,13 +731,14 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
       C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), if Semantic.Check.const_value x <> None then "value" else "clamped"), [])
     else cx in
+  let cx = proven_operand op x cx in
   (* a set, list, dict or bytearray changes in place (an alias sees it: its operator op=); a frozenset or a
      tuple[T, ...] (a list no code changes) has no such operator: a new one is made and stored back,
      as CPython does *)
   let in_place =
     match (target_h.ty, op) with
     | (TSet _, (Syntax.Ast.BitOr | BitAnd | BitXor | Sub)) -> true
-    | (TList _ | TByteArray), (Add | Mult) -> true
+    | (TList _ | TByteArray | TArray _), (Add | Mult) -> true
     | TDict _, BitOr -> true
     | _ -> false in
   let frozen = (match target_h.ty with TFrozenSet _ | TTupleOf _ -> true | _ -> false) in
@@ -817,7 +826,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let strip =
     Semantic.Effects.polls s && fx.gen = None && fx.framed
     && (let _, brk, _ = escapes b ~in_loop:false in not brk) in
-  (* the indexes its counter proves in range were found by An.prove_indices (unchecked_index) *)
+  (* the indexes proven in range were found by Semantic.Relations (unchecked_index) *)
   let make_body () = loop_flags lp (if strip then lblock fx sx' b else polled fx sx' s (lblock fx sx' b)) in
   (* in the copy of an outer loop for values past 64 bits (in_cold_copy) a loop that would have two
      copies has that one only, so that nested loops do not double the code at each level *)
@@ -885,8 +894,8 @@ and lfor_range fx sx (s : stmt) v start stop step b =
                          C.Eq (C.Call (C.Id (Printf.sprintf "snakehead::RangeLoop<%b>" (Int64.compare step 0L > 0)),
                                        [ C.Id from; C.Id upto; C.Id (int_literal step) ])))) ]
         | None ->
-          [ C.s (C.Decl ((need "cstdint"; "std::int64_t"), lo, C.Eq (C.Id "0")));
-            C.s (C.Decl ((need "cstdint"; "std::int64_t"), hi, C.Eq (C.Id "0"))) ] @ base_decl
+          [ C.s (C.Decl (raw_int (), lo, C.Eq (C.Id "0")));
+            C.s (C.Decl (raw_int (), hi, C.Eq (C.Id "0"))) ] @ base_decl
           @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi ] @ base_args))) ] in
       (pre_a @ [ C.s (C.Decl ("snakehead::Int", from, C.Eq (as_int ca ka))) ] @ pre_b
        @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb))) ] @ bounds_decls,
@@ -903,7 +912,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
         if An.stable start then ([], ca)
         else begin
           let t = fresh fx (v.cname_ ^ "_start") in
-          ([ C.s (C.Decl ((need "cstdint"; "std::int64_t"), t, C.Eq ca)) ], C.Id t)
+          ([ C.s (C.Decl (raw_int (), t, C.Eq ca)) ], C.Id t)
         end
       in
       let t = fresh fx (v.cname_ ^ "_stop") in
@@ -919,10 +928,10 @@ and lfor_range fx sx (s : stmt) v start stop step b =
      pass it (CPython's range ends there) *)
   let far =
     match (stop.e, Semantic.Check.const_value stop) with
-    | _, Some v -> if step > 0L then Int64.compare v (Int64.sub Int64.max_int step) <= 0 else Int64.compare v (Int64.sub Int64.min_int step) >= 0
+    | _, Some v -> if step > 0L then Int64.compare v (Int64.sub (Syntax.Int_mode.max_value ()) step) <= 0 else Int64.compare v (Int64.sub (Syntax.Int_mode.min_value ()) step) >= 0
     (* a length is in [0, 2**62): a counter below it plus a step below 2**62 fits, and a counter
        above it (> 0) plus a negative step fits too *)
-    | Call (Builtin { bk = Len; _ }, _, _), _ -> Int64.compare step 0L < 0 || Int64.compare step (Int64.shift_left 1L 62) < 0
+    | Call (Builtin { bk = Len; _ }, _, _), _ -> Int64.compare step 0L < 0 || (Int64.compare step (Int64.shift_left 1L 62) < 0 && not (Syntax.Int_mode.narrow ()))
     | _ -> false
   in
   let incr ?(stop = cb) n =
@@ -967,14 +976,14 @@ and lfor_range fx sx (s : stmt) v start stop step b =
         let stop64 = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
         C.s (C.For ({ C.ftype = ty; fvar = n; fstart = ca; fcond = cond n; fstep = none },
                     [ sp;
-                      C.s (C.Decl ((need "cstdint"; "const std::int64_t"), e,
+                      C.s (C.Decl ("const " ^ raw_int (), e,
                                    C.Eq (C.Call (C.Id "snakehead::range_block_end", [ C.Id n; stop64; C.Id (int_literal step) ]))));
                       C.s (C.For ({ C.ftype = None; fvar = ""; fstart = none; fcond = C.Bin (cmp, C.Id n, C.Id e); fstep = incr ~stop:(C.Id e) n },
                                   inner)) ]))
     end in
   need "cstdint";
   if raw then begin
-    let ty = if fx.gen <> None then None else Some (need "cstdint"; "std::int64_t") in   (* a generator's counter is a field *)
+    let ty = if fx.gen <> None then None else Some (raw_int ()) in   (* a generator's counter is a field *)
     let fast () =
       let out = stop_pre @ [ loop ~ty v.cname_ (Lazy.force body) ] in
       match left with
@@ -1045,7 +1054,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     in
     (* a generator's counter is a field (declared here, hoisted) *)
     let counter_decl, ty =
-      if fx.gen <> None then ([ C.s (C.Decl ((need "cstdint"; "std::int64_t"), counter, C.NoInit)) ], None) else ([], Some (need "cstdint"; "std::int64_t")) in
+      if fx.gen <> None then ([ C.s (C.Decl (raw_int (), counter, C.NoInit)) ], None) else ([], Some (raw_int ())) in
     with_src s.id
       (pre_a @ pre_b @ stop_pre @ counter_decl @ [ loop ~ty counter (set :: Lazy.force body) ])
   end

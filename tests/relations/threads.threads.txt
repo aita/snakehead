@@ -1,0 +1,24 @@
+line 14, in Box.total: self.xs[i]: `i < len(self.xs)` is not proven (another thread may change it)
+line 21, in given: xs[i]: `i < len(xs)` is not proven (another thread may change it)
+line 35, in let_out: out[2]: `len(out) >= 3` is not proven (another thread may change it)
+3 of 4 list indexes keep their bounds check
+line 28, in made: 0 <= i
+    h1: 0 <= the pass of line 27
+    h2: the pass of line 27 + 1 <= 0
+    s1 = h1 + h2
+line 28, in made: i < len(out)
+    h1: the pass of line 27 <= 7
+    h2: 8 <= the pass of line 27
+    s1 = h2 + h1
+line 41, in unchanging: 0 <= i
+    h1: 0 <= the pass of line 40
+    h2: the pass of line 40 + 1 <= 0
+    s1 = h1 + h2
+line 41, in unchanging: i < len(s)
+    h1: the pass of line 40 + 1 <= len(s)
+    h2: len(s) <= the pass of line 40
+    s1 = h1 + h2
+line 47, in locals_stay: n != 0
+    h1: 1 <= n
+    h2: n <= 0
+    s1 = h1 + h2

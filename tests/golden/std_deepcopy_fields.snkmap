@@ -102,11 +102,11 @@ file copy.impl.cpp ../../stdlib/copy.py
 1175 203 key = ("field", id(held))
 1182 204 first = memo.get(key)
 1185 205 if first is None:
-1186 206 setattr(y, name, [])
+1186 206 __put__(y, name, [])
 1189 207 memo[key] = (y, name)
 1193 208 __fill__(y, name, [_deepcopy(value, memo) for value in held])
 1227 210 __alias__(y, name, first[0], first[1])
-1245 212 setattr(y, name, _deepcopy(held, memo))
+1245 212 __put__(y, name, _deepcopy(held, memo))
 1256 197 for name in __fields__(y):
 1257 213 return y
 1269 216 def _keep_alive(x, memo):
@@ -133,11 +133,11 @@ l 1287 1296
 1484 251 slotstate = None
 1487 252 if state is not None:
 1492 253 for key, value in state.items():
-1514 254 setattr(y, key, value)
+1514 254 __put__(y, key, value)
 1522 253 for key, value in state.items():
 1525 255 if slotstate is not None:
 1530 256 for key, value in slotstate.items():
-1552 257 setattr(y, key, value)
+1552 257 __put__(y, key, value)
 1560 256 for key, value in slotstate.items():
 1567 259 if listiter is not None:
 1575 260 if deep:
@@ -203,14 +203,14 @@ f 144 149 15 hello
 170 49 r.kids.append(k)
 171 50 k.o = 4
 175 51 s = copy.deepcopy(r)
-184 52 k.name = "changed"
-185 53 r.ps[0].x = 9
-186 54 r.tp[0].x = 8
-189 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
-223 56 s2 = copy.copy(r)
-243 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
-f 153 249 46 main
-252 3 import copy
-258 60 main()
-f 253 261 1 <module>
-264 3 import copy
+186 52 k.name = "changed"
+187 53 r.ps[0].x = 9
+188 54 r.tp[0].x = 8
+191 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
+234 56 s2 = copy.copy(r)
+245 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
+f 153 251 46 main
+254 3 import copy
+260 60 main()
+f 255 263 1 <module>
+266 3 import copy

@@ -55,7 +55,7 @@ SNK_SMALL void Node::take(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"take", "any_features.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     data = snakehead::stored<snakehead::Any>(this, v);
 }
 
@@ -229,7 +229,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> maybe(sna
 {
     static constexpr snakehead::Function fn_{"maybe", "any_features.py", 76};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (n > 0) {
         return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                             n};

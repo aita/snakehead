@@ -4,6 +4,8 @@ from __future__ import annotations
 
 class Tag:
     def __init__(self, id: int = 0) -> None:
+        if id < 0:
+            raise ValueError("a tag's id is not negative")
         self.id = id
 
 
@@ -14,12 +16,35 @@ class Point:
         self.hits = 0
         self.cell = (0, 0)
         self._zoom = 1.0
+        self._limit: float | None = None
+        self._rank: int | None = None
+        self.note: str | None = None
         self._level = 0
         self._title = ""
         self._sets = 0
 
     def norm2(self) -> float:
         return self.x * self.x + self.y * self.y
+
+    @property
+    def limit(self) -> float | None:
+        return self._limit
+
+    @limit.setter
+    def limit(self, value: float | None) -> None:
+        if value is not None and value < 0.0:
+            raise ValueError("a limit below 0")
+        self._limit = value
+
+    @property
+    def rank(self) -> int | None:
+        return self._rank
+
+    @rank.setter
+    def rank(self, value: int | None) -> None:
+        if value is not None and not -(2**63) <= value < 2**63:
+            raise OverflowError("int too big to convert")
+        self._rank = value
 
     @property
     def area(self) -> float:
@@ -77,6 +102,10 @@ class Labeled(Point):
     def label(self) -> Tag | None:
         return self.tag
 
+    @label.setter
+    def label(self, value: Tag | None) -> None:
+        self.tag = value
+
     def tag_id(self) -> int:
         return self.tag.id if self.tag is not None else -1
 
@@ -88,11 +117,18 @@ class Counter:
     def bump(self) -> None:
         self.n += 1
 
+    def plus(self, k: int) -> int:
+        if not -(2**63) <= k < 2**63:
+            raise OverflowError("int too big to convert")
+        return self.n + k
+
 
 counter = Counter()
 
 
 def scaled(n: int | None = None, by: int = 2) -> int | None:
+    if n is not None and not -(2**63) <= n < 2**63:
+        raise OverflowError("int too big to convert")
     return None if n is None else n * by
 
 

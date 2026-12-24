@@ -47,4 +47,4 @@ def split(s: str, comments: bool, posix: bool) -> list[str]: may raise TypeError
 def join(split_command: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, LookupError, StopIteration; may allocate; escapes split_command
 def quote(s: str) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, LookupError; may allocate; escapes s
 def $init() -> None: noalloc
-cpp-interface 84e0d00395519d679e800e01d95338c8
+cpp-interface f7f14f6038a65b68e6d885a43bfe5580

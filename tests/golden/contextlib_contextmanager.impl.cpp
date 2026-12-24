@@ -68,7 +68,7 @@ void _contextmanager_tag_2::finally_1()
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"tag", "contextlib_contextmanager.py",
                                                               13};
-    snakehead::print("</" + name + ">");
+    snakehead::print(snakehead::format("</", name, ">"));
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
@@ -85,7 +85,7 @@ bool _contextmanager_tag_2::snk_h_step(snakehead::str& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        snakehead::print("<" + name + ">");
+        snakehead::print(snakehead::format("<", name, ">"));
         snakehead::shadow::safe_point();
         // L17: try:
     case 1:;
@@ -1675,7 +1675,7 @@ bool _contextmanager_captured_gen::body_1(snakehead::str& out)
     switch (tstate_1) {
     case 0:
         // L120: yield prefix + str(n)
-        out = prefix + snakehead::to_str(n);
+        out = snakehead::format(prefix, n);
         tstate_1 = 1;
         return true;
     case 1:;
@@ -1792,7 +1792,7 @@ void Account::init_(snakehead::Int balance)
 {
     static constexpr snakehead::Function fn_{"__init__", "contextlib_contextmanager.py", 133};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->balance = snakehead::stored<snakehead::Int>(this, balance);
 }
 
@@ -1965,7 +1965,7 @@ SNK_SMALL snakehead::str _contextmanager_tag()
     static constexpr snakehead::Function fn_{"_contextmanager_tag", "contextlib_contextmanager.py",
                                              104};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "the program's own";
 }
 
@@ -2606,7 +2606,8 @@ void main()
         //           if k == 2:
         //               break
         //           print("k", k)
-        ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_5 = ::snk::contextlib_contextmanager::tag("loop" + snakehead::to_str(snakehead::Int(k)));
+        ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_5 = ::snk::contextlib_contextmanager::tag(snakehead::format("loop",
+                                                                                                                                     k));
         snakehead::shadow::root<36>(snk_roots_, tag_5);
         SNK_CHECK(243);
         if (snakehead::with_(snk_fn_, 243, tag_5, [&](snakehead::str) {

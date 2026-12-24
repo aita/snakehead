@@ -101,6 +101,60 @@ let slot_type t =
   | [ ("auto" | "auto&" | "auto&&") ] | [ "auto"; ("&" | "&&") ] -> "snakehead::shadow::Erased"
   | _ -> t
 
+(* -- objects whose finalizer is seen --------------------------------------------------- *)
+
+(* A file or a temporary directory of stdlib/ (io, tempfile) is closed, or removed, by the finalizer of
+   the cdata it owns (ffi.gc). CPython runs it when the last name goes, so a variable of the program's that
+   may hold such an object keeps it until its function returns, used again or not:
+   `d = TemporaryDirectory()`, then only d.name's path. By the variable's type; other variables, and the
+   compiler's own temporaries, are let go after their last use as ever.
+   (A program with C functions of its own keeps every local: Semantic.Ffi.program_uses.) *)
+
+(* The classes that may be or hold one: with a cdata, or with a field, a base or a subclass that does.
+   Empty in a program that loads no such class. *)
+let holders : Hir.cls list ref = ref []
+
+let rec holds (t : Hir.ty) =
+  let open Hir in
+  match t with
+  | TClass c -> Semantic.Types.is_cdata_class t || List.memq (Option.value c.origin ~default:c) !holders || is_protocol c || List.exists holds c.targs
+  | TOptional t | TList t | TSet t | TFrozenSet t | TTupleOf t -> holds t
+  | TDict (k, v) -> holds k || holds v
+  | TTuple ts | TUnion ts -> List.exists holds ts
+  (* a generator's frame, a closure's cells, and what a type does not say *)
+  | TGen _ | TIter _ | TCoro _ | TFunc _ | TAny -> true
+  | _ -> false
+
+let note_finalized (classes : Hir.cls list) =
+  let open Hir in
+  holders := [];
+  let generic (c : cls) = Option.value c.origin ~default:c in
+  let owns_cdata (c : cls) = c.chost = None && List.exists (fun (f : field) -> Semantic.Types.is_cdata_class f.fty) c.fields in
+  if List.exists owns_cdata classes then begin
+    let owners : cls list ref = ref [] and more = ref true in
+    let rec up (c : cls) =
+      if not (List.memq c !holders || c.cbuiltin) then holders := c :: !holders;
+      Option.iter (fun b -> up (generic b)) c.base in
+    while !more do
+      more := false;
+      List.iter (fun (c : cls) ->
+          let c = generic c in
+          if c.chost = None && not (List.memq c !owners)
+             && (List.exists (fun (f : field) -> holds f.fty) c.fields
+                 || Option.fold ~none:false ~some:(fun b -> List.memq (generic b) !owners) c.base) then begin
+            owners := c :: !owners;
+            more := true;
+            up c
+          end) classes
+    done
+  end
+
+(* Of a function's variables (its parameters too), those that keep what they hold, by C++ name *)
+let kept_vars (vars : Hir.var list) =
+  if !holders = [] then []
+  else List.filter_map (fun (v : Hir.var) ->
+      if holds v.vty && not (Semantic.Names.is_hidden v.vname) && not (starts "snk_h_" v.cname_) then Some v.cname_ else None) vars
+
 (* -- liveness ("live") ---------------------------------------------------------------- *)
 
 (* The atomic reads and stores of a program with threads (Lexpr.loaded, Lexpr.stores): no call, as
@@ -128,7 +182,7 @@ let quiet_calls = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
     [ "len"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "stamp_field"; "holds_member"; "not_none"; "not_none_attr_ok";
-      "narrowed_ok"; "narrowed_cast"; "same_object"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_bounds";
+      "narrowed_ok"; "narrowed_cast"; "same_object"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_bounds";
       "floordiv64"; "mod64"; "lshift64"; "rshift64"; "pow64"; "own::low_bits"; "drop"; "hash_int"; "hash_float"; "line_arg";
       "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
@@ -141,7 +195,7 @@ let no_room = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
     [ "len"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "not_none"; "not_none_attr_ok";
-      "narrowed_ok"; "narrowed_cast"; "same_object"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps";
+      "narrowed_ok"; "narrowed_cast"; "same_object"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps";
       "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
@@ -192,7 +246,7 @@ let reach_of (g : C.expr) =
 let roomless (g : C.expr) =
   match g with
   | C.Lined (k, _) -> k = C.mark_pure
-  | C.Id f -> Hashtbl.mem no_room f || Hashtbl.mem no_room (bare f) || starts "static_cast<" f
+  | C.Id f -> Hashtbl.mem no_room f || Hashtbl.mem no_room (bare f) || starts "static_cast<" f || is_access f
   | C.Dot (_, m) -> List.mem m no_room_methods
   | _ -> false
 
@@ -232,7 +286,7 @@ let rec allocates_any (e : C.expr) =
   | C.Call (C.Id f, xs) when is_root_fn f -> !in_roots && List.exists go xs
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
   | C.Call (C.Dot (a, "index"), []) -> go a
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
   | C.Call (C.Id "snakehead::text_has", xs) -> List.exists go xs
   | C.Call (g, xs) -> not (roomless g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
@@ -523,13 +577,17 @@ let rec step_safe_points (xs : C.stmt list) : C.stmt list =
   (* the place whose new value is the one thing the statement may allocate *)
   let one_int (x : C.stmt) =
     let quiet e = not (allocates_any e) in
+    let is_stored f = String.starts_with ~prefix:"snakehead::stored<" f in
+    let value (e : C.expr) = match e with C.Call (C.Id f, [ _; r ]) when is_stored f -> r | e -> e in
     let made (e : C.expr) = match e with
       | C.Bin (_, C.Lined (k, a), b) when k = C.mark_int -> quiet a && quiet b
       | C.Un (_, C.Lined (k, a)) when k = C.mark_int -> quiet a
       | _ -> false in
     match x.st with
     | C.ExprS (C.Bin (("+=" | "-=" | "*="), p, C.Lined (k, r))) when k = C.mark_int && place p && quiet r -> Some p
-    | C.ExprS (C.Bin ("=", p, C.Call (C.Id "snakehead::stored", [ _; r ]))) when place p && made r -> Some p
+    | C.ExprS (C.Bin ("=", p, C.Call (C.Id f, [ _; r ]))) when is_stored f && place p && made r -> Some p
+    (* a program with threads (Lexpr.stores): the place read again as any other is *)
+    | C.ExprS (C.Call (C.Id "snakehead::store", ([ p; r ] | [ _; p; r ]))) when place p && made (value r) -> Some (C.Call (C.Id "snakehead::load", [ p ]))
     | C.ExprS (C.Bin ("=", p, r)) when place p && made r -> Some p
     | C.Decl ("snakehead::Int", n, C.Eq r) when made r -> Some (C.Id n)
     | _ -> None in
@@ -615,7 +673,7 @@ let quiet_checks (body : C.stmt list) : C.stmt list =
     let around x k =
       incr n;
       let v = Printf.sprintf "snk_quiet_%d" !n in
-      let read = C.s (C.Decl ("const std::uint64_t", v, C.Eq (C.Call (C.Id "snakehead::shadow::allocations", [])))) in
+      let read = C.s (C.Decl ("const auto", v, C.Eq (C.Call (C.Id "snakehead::shadow::allocations", [])))) in
       let test = C.s (C.ExprS (C.Call (C.Id "snakehead::shadow::said_quiet", [ C.Id v; C.Id "__func__"; C.Id "__LINE__" ]))) in
       ignore x; read :: k test in
     let quiet (x : C.stmt) = List.exists calls (own_exprs x) && not (own_allocates x) in
@@ -637,10 +695,10 @@ let quiet_checks (body : C.stmt list) : C.stmt list =
     Fun.protect ~finally:(fun () -> in_roots := false) (fun () -> go body)
   end
 
-let rec frame ?context ?always ?recursive ~allocates ~enter ~params body =
-  let out = frame_ ?context ?always ?recursive ~allocates ~enter ~params body in
+let rec frame ?context ?always ?owned ?recursive ~allocates ~enter ~params body =
+  let out = frame_ ?context ?always ?owned ?recursive ~allocates ~enter ~params body in
   if Lazy.force checked then quiet_checks out else out
-and frame_ ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
+and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
   let m = Lazy.force mode in
   on_cycle := recursive;
   if m = Off then body
@@ -658,6 +716,9 @@ and frame_ ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter
     (* each slot: its index in order of first sight, and its C++ type *)
     let slots : (string, int * string) Hashtbl.t = Hashtbl.create 16 and n = ref 0 in
     let stacks = Hashtbl.create 4 in
+    (* the locals that may hold an object whose finalizer is seen: kept until the function returns
+       ([owned], kept_vars) *)
+    let kept_whole : (string, unit) Hashtbl.t = Hashtbl.create 4 in
     let slot name t =
       let t = if is_held name && starts "auto" t then "snakehead::shadow::ErasedWide" else slot_type t in
       match Hashtbl.find_opt slots name with
@@ -696,13 +757,15 @@ and frame_ ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter
         (* a program with cdata (snakehead.ffi): every local that may hold a reference keeps it
            until its function returns, as CPython's locals do. C memory may hold a pointer into
            memory that a local alone keeps (s.name = name), which no trace sees *)
-        let all = Semantic.Ffi.used () <> [] in
+        let all = Semantic.Ffi.program_uses () in
+        List.iter (fun k -> if Hashtbl.mem slots k then Hashtbl.replace kept_whole k ()) owned;
+        let keeps name _ = Hashtbl.mem kept_whole name in
         let need = needed ~params:(List.map fst params) body in
         let kept = Hashtbl.create 16 and n' = ref 0 in
         let names = Hashtbl.fold (fun name (k, t) acc -> (k, name, t) :: acc) slots [] |> List.sort compare in
         List.iter (fun (_, name, t) ->
             (* a bound value: what the names bound to its parts read, or the range a loop runs over *)
-            if all || Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name || is_as name || List.mem name always then (Hashtbl.replace kept name (!n', t); incr n')) names;
+            if all || keeps name t || Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name || is_as name || List.mem name always then (Hashtbl.replace kept name (!n', t); incr n')) names;
         (kept, !n')
       end in
     let params = List.filter (fun (p, _) -> Hashtbl.mem slots p) params in
@@ -845,7 +908,7 @@ and frame_ ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter
         | C.Id _ | C.Line _ | C.Rows _ -> () in
       let rec all_steps (xs : C.stmt list) = List.iter (fun x -> List.iter note_steps (own_exprs x); all_steps (sub_stmts x)) xs in
       all_steps body;
-      let clears = m = Live && context = "" && Semantic.Ffi.used () = [] in
+      let clears = m = Live && context = "" && not (Semantic.Ffi.program_uses ()) in
       let referred =
         let acc = Hashtbl.create 4 in
         let rec go (xs : C.stmt list) = List.iter (fun (x : C.stmt) ->
@@ -859,7 +922,7 @@ and frame_ ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter
         acc in
       let clearable name =
         slotted name && not (Hashtbl.mem referred name) && not (Hashtbl.mem stacks name) && not (is_held name)
-        && not (is_as name) && not (List.mem name always) && not (in_place name)
+        && not (Hashtbl.mem kept_whole name) && not (is_as name) && not (List.mem name always) && not (in_place name)
         && snd (Hashtbl.find slots name) <> "snakehead::Int" in
       (* the statements of a block, each with the slots to clear after it; [held]: the locals
          declared before the block that end with it (the parameters, the frame's prefix) *)

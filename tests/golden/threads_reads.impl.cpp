@@ -25,9 +25,9 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_reads.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::store(this->v, snakehead::stored<snakehead::Int>(this, v));
-    snakehead::store(twice, snakehead::stored<snakehead::Int>(this, 2 * v));
+    SNK_ENTER_LEAF();
+    snakehead::store(this, this->v, snakehead::stored<snakehead::Int>(this, v));
+    snakehead::store(this, twice, snakehead::stored<snakehead::Int>(this, 2 * v));
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -51,25 +51,25 @@ SNK_SMALL void Lists::init_()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(small,
+    snakehead::store(this, small,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>()));
     snakehead::shadow::safe_point();
-    snakehead::store(big,
+    snakehead::store(this, big,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>()));
     snakehead::shadow::safe_point();
-    snakehead::store(floats,
+    snakehead::store(this, floats,
                      snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>()));
     snakehead::shadow::safe_point();
-    snakehead::store(texts,
+    snakehead::store(this, texts,
                      snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>()));
     snakehead::shadow::safe_point();
-    snakehead::store(nodes,
+    snakehead::store(this, nodes,
                      snakehead::stored<snakehead::list<Node*>>(this, snakehead::list<Node*>()));
     snakehead::shadow::safe_point();
-    snakehead::store(pairs, snakehead::stored<snakehead::list<std::pair<snakehead::Int,
+    snakehead::store(this, pairs, snakehead::stored<snakehead::list<std::pair<snakehead::Int,
                      snakehead::Int>>>(this, snakehead::list<std::pair<snakehead::Int, snakehead::Int>>()));
     snakehead::shadow::safe_point();
-    snakehead::store(inner,
+    snakehead::store(this, inner,
                      snakehead::stored<snakehead::list<snakehead::list<snakehead::Int>>>(this, snakehead::list<snakehead::list<snakehead::Int>>()));
     snakehead::shadow::safe_point();
 }
@@ -97,8 +97,8 @@ SNK_SMALL void Random::init_(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_reads.py", 30};
     SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::store(s, snakehead::stored<snakehead::Int>(this, seed));
+    SNK_ENTER_LEAF();
+    snakehead::store(this, s, snakehead::stored<snakehead::Int>(this, seed));
 }
 
 // L33: def below(self, n: int) -> int:
@@ -106,8 +106,8 @@ SNK_SMALL snakehead::Int Random::below(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"below", "threads_reads.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::store(s,
+    SNK_ENTER_LEAF();
+    snakehead::store(this, s,
                      snakehead::small(static_cast<std::int64_t>(snakehead::load(s).low_bits() * 1103515245ULL + 12345ULL & 2147483647ULL)));
     // L35: return (self.s >> 8) % n
     snakehead::Int mod_1{};
@@ -132,7 +132,7 @@ snakehead::Int lambda_closure_0::operator()(Node* n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "threads_reads.py", 103};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -snakehead::load(n->v);
 }
 
@@ -605,7 +605,7 @@ void main()
         // L153: [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
         ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                     ::snk::threading::_call2<snakehead::Int,
-                                                                    snakehead::list<snakehead::str>>(::snk::threads_reads::read, snk_h_v_i_153_9 + 1, snk_h_v_bad_153_9),
+                                                                    snakehead::list<snakehead::str>>(::snk::threads_reads::read, snakehead::small(snk_h_v_i_153_9.value() + 1), snk_h_v_bad_153_9),
                                                                     std::variant<snakehead::str,
                                                                     std::monostate>{std::in_place_index<1>},
                                                                     "read");

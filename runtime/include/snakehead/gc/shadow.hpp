@@ -19,9 +19,14 @@ SNAKEHEAD_EXPORT namespace snakehead::shadow {
 // exception they set aside (HeldException) is one too.
 
 // Whether a value of T can refer to a heap object: what the collector traces, but numbers (an Int
-// is one: a big int's word refers to its Big, unless SNAKEHEAD_BIGINT is 0).
+// is one: a big int's word refers to its Big, unless SNAKEHEAD_BIGINT is 0). An Enum's members
+// (enum_members_, which a loop over the class binds) are an array of numbers, of any length.
 template <class T>
-concept rooted = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && (SNAKEHEAD_BIGINT != 0 || !std::is_same_v<T, Int>) &&
+inline constexpr bool enum_array = false;
+template <class E, std::size_t N>
+inline constexpr bool enum_array<std::array<E, N>> = std::is_enum_v<E>;
+template <class T>
+concept rooted = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && !enum_array<T> && (SNAKEHEAD_BIGINT != 0 || !std::is_same_v<T, Int>) &&
                  requires(Tracer& t, const T& v) { trace(t, v); };
 
 template <class T>
@@ -248,7 +253,17 @@ struct NoStep : Frame {
     NoStep(const NoStep&) = delete;
     NoStep& operator=(const NoStep&) = delete;
 
+    // The same before the calling thread waits where others may collect what it holds: whether one does while
+    // it waits is chance.
+    static inline void none_here() noexcept
+    {
+        for (const auto* f = static_cast<const Frame*>(ctx().shadow_frames); f != nullptr; f = f->prev)
+            if (f->trace == &found)
+                waited_under(static_cast<const NoStep*>(f)->name_);
+    }
+
 private:
+    [[noreturn]] static void waited_under(const char* name) noexcept;   // core.cpp
     static inline void found(const Frame* f, Tracer&) noexcept { collected_under(static_cast<const NoStep*>(f)->name_); }
     [[noreturn]] static void collected_under(const char* name) noexcept;   // core.cpp
     const char* name_;
@@ -299,12 +314,8 @@ SNAKEHEAD_INLINE void safe_point()
 {
 #if defined(SNAKEHEAD_GC_STRESS)
     step();
-#elif defined(SNAKEHEAD_THREADS)
-    // (or the shared heap's collector asks every thread to stop: threads.hpp)
-    if (snakehead::gc::step_wanted()
-        || (detail::interrupt_state.load(std::memory_order_relaxed) & detail::interrupt_stop) != 0) [[unlikely]]
-        step();
 #else
+    // (in a program with threads also when the shared heap's collector asks every thread to stop: ask_to_stop)
     if (snakehead::gc::step_wanted()) [[unlikely]]
         step();
 #endif

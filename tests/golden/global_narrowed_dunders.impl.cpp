@@ -93,7 +93,7 @@ SNK_SMALL snakehead::Int Bag::q()
 {
     static constexpr snakehead::Function fn_{"q", "global_narrowed_dunders.py", 58};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -178,7 +178,7 @@ SNK_SMALL void N::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "global_narrowed_dunders.py", 104};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -258,7 +258,7 @@ bool Clearing::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "global_narrowed_dunders.py", 94};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -284,7 +284,7 @@ SNK_SMALL void clear()
 {
     static constexpr snakehead::Function fn_{"clear", "global_narrowed_dunders.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_narrowed_dunders::cur = snakehead::stored_global<N*>(nullptr);
 }
 
@@ -293,7 +293,7 @@ SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"add", "global_narrowed_dunders.py", 113};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a + b;
 }
 
@@ -364,7 +364,7 @@ SNK_SMALL snakehead::Int truth_and(snakehead::Int w)
         //           return cur.k
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();
         SNK_CHECK(146);
-        if (_bool_1 && true) {
+        if (_bool_1) {
             // L147: return cur.k
             SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 147);
             return snakehead::not_none(::snk::global_narrowed_dunders::cur)->k;
@@ -1214,7 +1214,7 @@ snakehead::Int lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "global_narrowed_dunders.py", 442};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L442: 1 if cur is None else cur.k
     snakehead::Int value_1;
     if (::snk::global_narrowed_dunders::cur == nullptr) {
@@ -1497,13 +1497,12 @@ snakehead::Int comprehension(snakehead::Int w)
     SNK_CHECK(525);
     ::snk::global_narrowed_dunders::cur = snakehead::stored_global<N*>(n_1);
     SNK_CHECK(525);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int,
+              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*);
     if (::snk::global_narrowed_dunders::cur != nullptr) {
         // L527: return sum([x for x in bag]) + cur.k
-        snakehead::list<snakehead::Int> snk_h_comp_527_19;
-        snakehead::shadow::root<0>(snk_roots_, snk_h_comp_527_19);
+        snakehead::Int snk_h_sum_of_comp_527_19 = 0;
+        snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_527_19);
         snakehead::Int snk_h_v_x_527_19;
         snakehead::shadow::root<1>(snk_roots_, snk_h_v_x_527_19);
         // L527: [x for x in bag]) + cur.k
@@ -1521,7 +1520,8 @@ snakehead::Int comprehension(snakehead::Int w)
                     snakehead::shadow::root<1>(snk_roots_, snk_h_v_x_527_19);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(527);
-                    snk_h_comp_527_19.append(snk_h_v_x_527_19);
+                    snakehead::shadow::root<0>(snk_roots_,
+                                               snk_h_sum_of_comp_527_19 = snakehead::own::add<1>(snk_h_sum_of_comp_527_19, snk_h_v_x_527_19));
                 }
                 snakehead::shadow::root<1>(snk_roots_, snk_h_v_x_527_19);
             },
@@ -1530,16 +1530,10 @@ snakehead::Int comprehension(snakehead::Int w)
                 snakehead::shadow::root<3>(snk_roots_, generator_1);
                 snakehead::shadow::safe_point();
             }));
-        snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(527);
-        snakehead::Int tmp_1 = snakehead::list_sum(snk_h_comp_527_19);
-        snakehead::shadow::root<4>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, snk_h_comp_527_19);
-        snakehead::shadow::unroot<0>(snk_roots_);
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 527);
-        snakehead::shadow::safe_point();
-        snakehead::Int tmp_2 = snakehead::not_none(::snk::global_narrowed_dunders::cur)->k;
-        return tmp_1 + tmp_2;
+        return snk_h_sum_of_comp_527_19 +
+               snakehead::not_none(::snk::global_narrowed_dunders::cur)->k;
     }
     return 0;
 }
@@ -1582,7 +1576,7 @@ SNK_SMALL snakehead::Int kept_text(snakehead::Int w)
         snakehead::str s = snakehead::str("a") + snakehead::str("b");
         snakehead::shadow::root<0>(snk_roots_, s);
         snakehead::shadow::safe_point();
-        return snakehead::len(s + snakehead::to_str(::snk::global_narrowed_dunders::cur->k));
+        return snakehead::len(snakehead::format(s, ::snk::global_narrowed_dunders::cur->k));
     }
     return 0;
 }

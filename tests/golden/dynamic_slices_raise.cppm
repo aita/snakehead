@@ -112,7 +112,7 @@ void snk_h_start();
 inline const snakehead::dyn::Method snk_dyn_Bad_methods_[] = {
     {"__iter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Bad*>(o)->snk_u_ZuZuiter_Zu(); return snakehead::Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Bad_{&Bad::descriptor, nullptr, 0, snk_dyn_Bad_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Bad*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Bad>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Bad>};
+inline const snakehead::dyn::ClassTable snk_dyn_Bad_{&Bad::descriptor, nullptr, 0, snk_dyn_Bad_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Bad*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Bad>())); }, "Bad", 0, nullptr, 0, &snakehead::dyn::clone_object<Bad>};
 inline const bool snk_dyn_Bad_registered_ = snakehead::dyn::register_class(&snk_dyn_Bad_);
 
 // the names of class Bad2 for dynamic code (snakehead::dyn::ClassTable)
@@ -120,10 +120,11 @@ inline const snakehead::dyn::Field snk_dyn_Bad2_fields_[] = {
     {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Bad2*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Bad2*>(o)->n = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
 inline const snakehead::dyn::Method snk_dyn_Bad2_methods_[] = {
+    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Bad2*>(o)->init_(); return snakehead::Any(); }},
     {"__iter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Bad2*>(o)->snk_u_ZuZuiter_Zu()); }},
     {"__next__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Bad2*>(o)->snk_u_ZuZunext_Zu()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Bad2_{&Bad2::descriptor, snk_dyn_Bad2_fields_, 1, snk_dyn_Bad2_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Bad2*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Bad2>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Bad2>};
+inline const snakehead::dyn::ClassTable snk_dyn_Bad2_{&Bad2::descriptor, snk_dyn_Bad2_fields_, 1, snk_dyn_Bad2_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Bad2*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Bad2>()))); }, "Bad2.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Bad2>};
 inline const bool snk_dyn_Bad2_registered_ = snakehead::dyn::register_class(&snk_dyn_Bad2_);
 
 }  // namespace snk::dynamic_slices_raise

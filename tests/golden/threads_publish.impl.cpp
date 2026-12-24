@@ -25,11 +25,11 @@ SNK_SMALL void Box::init_()
     static constexpr snakehead::Function fn_{"__init__", "threads_publish.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(n, 0);
-    snakehead::store(s, snakehead::stored<snakehead::str>(this, ""));
+    snakehead::store(this, n, 0);
+    snakehead::store(this, s, snakehead::stored<snakehead::str>(this, ""));
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(xs,
+    snakehead::store(this, xs,
                      snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>()));
     snakehead::shadow::safe_point();
 }
@@ -89,7 +89,7 @@ snakehead::Int churn(snakehead::Int n)
                                                snakehead::to_str(i_big_1 + 2)};
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
             snakehead::shadow::root<0>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, snakehead::Int(snakehead::len(xs[1]).value() + snakehead::own::mod<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) + i_big_1, snakehead::Int(3)).value())));
+                                       total = snakehead::own::add<1>(total, snakehead::Int(snakehead::len(xs.unchecked(1)).value() + snakehead::own::mod<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) + i_big_1, snakehead::Int(3)).value())));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -103,7 +103,7 @@ snakehead::Int churn(snakehead::Int n)
                                                    snakehead::to_str(snakehead::Int(i) + 1),
                                                    snakehead::to_str(snakehead::Int(i) + 2)};
                 snakehead::shadow::root<0>(snk_roots_,
-                                           total = snakehead::own::add<1>(total, snakehead::Int(snakehead::len(xs[1]).value() + snakehead::own::mod<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) + i, snakehead::Int(3)).value())));
+                                           total = snakehead::own::add<1>(total, snakehead::Int(snakehead::len(xs.unchecked(1)).value() + snakehead::own::mod<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) + i, snakehead::Int(3)).value())));
             }
         }
     }
@@ -133,7 +133,7 @@ void main(snakehead::str number, snakehead::str text)
             snakehead::shadow::root<0>(snk_roots_, number);
             SNK_CHECK(29);
             snakehead::reflect::setattr(snakehead::load_global(::snk::threads_publish::BOX), text,
-                                        snakehead::box("text-" + snakehead::to_str(snakehead::Int(i))));
+                                        snakehead::box(snakehead::format("text-", i)));
             snakehead::shadow::root<1>(snk_roots_, text);
             SNK_CHECK(30);
             // L31: total += churn(400)
@@ -143,7 +143,7 @@ void main(snakehead::str number, snakehead::str text)
             if (snakehead::load(snakehead::load_global(::snk::threads_publish::BOX)->n) != ([]() noexcept { static constexpr snakehead::bigint::Constant<7> k{&snakehead::bigint::Big::gc_type,
                                                                                                                                                               7,
                                                                                                                                                               7,
-                                                                                                                                                              {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()) + snakehead::small(i) || snakehead::load(snakehead::load_global(::snk::threads_publish::BOX)->s) != "text-" + snakehead::to_str(snakehead::Int(i))) {
+                                                                                                                                                              {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()) + snakehead::small(i) || snakehead::load(snakehead::load_global(::snk::threads_publish::BOX)->s) != snakehead::format("text-", i)) {
                 bad += 1;
             }
         }

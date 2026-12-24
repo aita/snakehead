@@ -119,6 +119,7 @@ type body_result = {
 let rec may_be_object = function
   | TClass _ | TOptional _ | TAny | TVar _ -> true
   | TUnion ts -> List.exists may_be_object ts
+  | TMaybe t -> may_be_object t
   | _ -> false
 
 (* The operands whose value [e] may give back as it is. *)
@@ -126,7 +127,7 @@ let gives_back (e : expr) : expr list =
   match e.e with
   | IfExp (_, a, b) -> [ a; b ]
   | Or xs | And xs -> xs
-  | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> [ x ]
+  | Widen x | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> [ x ]
   (* an object boxed as Any, or read back from one, is the same object *)
   | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ x ], _) -> [ x ]
   (* any other built-in that only reads its arguments, and gives an object: it may be one of them (an Any
@@ -137,7 +138,7 @@ let gives_back (e : expr) : expr list =
   (* every other named, as in kept_operands *)
   | Int _ | Float _ | Bool _ | Str _ | Bytes _ | BigInt _ | None_ | Const _ | EnumMember _ | Local _ | Self
   | TypeOf _ | TypeRef _ | FuncRef _ | GenericRef _ | Closure _ | BoundMethod _ | CallValue _ | Operator _
-  | Field _ | HasField _ | Index _ | Compare _ | Chain _ | Arith _ | Neg _ | Not _ | Truth _ | IsNone _ | IsInstance _ | InstanceOf _ | ToFloat _ | Widen _
+  | Field _ | HasField _ | Index _ | Compare _ | Chain _ | Arith _ | Neg _ | Not _ | Truth _ | IsNone _ | IsInstance _ | InstanceOf _ | ToFloat _
   | ListLit _ | TupleLit _ | Pack _ | Format _ | Comp _ -> []
 
 let rec flows (e : expr) : value list =
@@ -366,7 +367,8 @@ let recursive_budget = 256
 (* A field type the frame can hold: its C++ type has no destructor. *)
 let rec frame_field (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TEnum _ | TFixed _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TFunc _ | TOptional _ | TAny -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TEnum _ | TFixed _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TFunc _ | TOptional _ | TAny -> true
+  | TMaybe t -> frame_field (or_none t)
   | TClass c -> (not c.value) || List.for_all (fun (f : field) -> frame_field f.fty) c.fields
   | _ -> false
 

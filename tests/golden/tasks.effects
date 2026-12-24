@@ -12,7 +12,7 @@ walker: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexE
 failing: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 89 is a generator, whose call allocates its frame
 faulting: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 94 is a generator, whose call allocates its frame
 waiter: may raise Exception, FetchError, ValueError, TaskCancelled; may allocate: line 102 is a generator, whose call allocates its frame
-witness: may raise Exception, TaskCancelled, IndexError; may allocate: line 114 is a generator, whose call allocates its frame
+witness: may raise Exception, TaskCancelled; may allocate: line 114 is a generator, whose call allocates its frame
 sleeper: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 126 is a generator, whose call allocates its frame
 canceller: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 135 is a generator, whose call allocates its frame
 stubborn: may raise Exception, FetchError, ValueError, Oops, IndexError, TaskCancelled; may allocate: line 142 is a generator, whose call allocates its frame

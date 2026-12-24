@@ -14,23 +14,23 @@ open Hir
    of each that differs from the tree's; [chunk_mod]: that module ("": no chunk). *)
 let device_names : (string, string) Hashtbl.t = Hashtbl.create 8
 let chunk_mod = ref ""
+(* The same of a whole module loaded again: `m$2` *)
+let device_modules : (string, string) Hashtbl.t = Hashtbl.create 8
+let device_module md = if Hashtbl.length device_modules = 0 then md else Option.value (Hashtbl.find_opt device_modules md) ~default:md
 
 let device_name md n =
   if md <> !chunk_mod || Hashtbl.length device_names = 0 then n
-  else match Hashtbl.find_opt device_names n with
-    | Some d -> d
-    | None ->
-      (* (a class attribute's variable has its class's name in it, by which the VM finds it) *)
-      let prefix = "_dyncls_" in
-      if not (String.starts_with ~prefix n) then n
-      else
-        let of_class = Hashtbl.fold (fun c d acc ->
-            let p = prefix ^ c ^ "__" in
-            if String.starts_with ~prefix:p n && (match acc with Some (q, _) -> String.length q < String.length p | None -> true)
-            then Some (p, d) else acc) device_names None in
-        match of_class with
-        | Some (p, d) -> prefix ^ d ^ "__" ^ String.sub n (String.length p) (String.length n - String.length p)
-        | None -> n
+  else
+    let rec go n = match Hashtbl.find_opt device_names n with
+      | Some d -> d
+      | None ->
+        (* (what the compiler made of a definition has its number: what `def f(x=[])` keeps for x) *)
+        match Syntax.Made.parts n with
+        | Some (kind, owner :: rest) ->
+          let d = go owner in
+          if d = owner then n else Syntax.Made.name kind (d :: rest)
+        | _ -> n in
+    go n
 
 (* A type's name as part of a link (Box[P]): the classes in it by their device's names *)
 let link_ty t =
@@ -81,9 +81,12 @@ let echoes : (loc -> bool) ref = ref (fun _ -> true)
    goes through the vtable *)
 let late_bind = ref false
 
-(* the line the image records for line [l] of module [md]: a REPL chunk's are its own *)
-let chunk_line : (int -> int) ref = ref Fun.id
-let image_line md l = if !chunk_mod <> "" && md = !chunk_mod then !chunk_line l else l
+(* the file and the line the image records for line [l] of module [md]: a REPL chunk's are its own
+   ("<stdin>-3") *)
+let chunk_place : (int -> string * int) ref = ref (fun l -> ("", l))
+let in_chunk md = !chunk_mod <> "" && md = !chunk_mod
+let image_line md l = if in_chunk md then snd (!chunk_place l) else l
+let image_file md file l = if in_chunk md then fst (!chunk_place l) else file
 
 (* -- what the device has ----------------------------------------------------------------- *)
 

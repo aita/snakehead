@@ -37,10 +37,11 @@ local time comes from two functions of the runtime.
 from __future__ import annotations
 
 import math as _math
+import sys as _sys
 import time as _clock
 from typing import ClassVar, Final, NamedTuple
 
-from snakehead import cpp
+from snakehead import cpp, u64
 
 __all__ = ["date", "datetime", "time", "timedelta", "timezone", "tzinfo", "MINYEAR", "MAXYEAR",
            "UTC", "IsoCalendarDate"]
@@ -50,6 +51,8 @@ MAXYEAR: Final = 9999
 _MAXORDINAL: Final = 3652059  # date.max.toordinal()
 _DAY_SECONDS: Final = 86400
 _US: Final = 1000000
+_FIXED: Final[bool] = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+_MAX_DAYS: Final[int] = 106481480 if _FIXED else 999999999
 _EPOCH_ORDINAL: Final = 719163  # date(1970, 1, 1).toordinal()
 _HOUR_24: Final = "minute, second, and microsecond must be 0 when hour is 24"
 
@@ -219,6 +222,45 @@ def _ratio(x: float) -> tuple[int, int]:
     if e > 0:
         return n * 2 ** e, 1
     return n, 2 ** -e
+
+
+def _check_span(us: float) -> None:
+    """An int of 64 bits holds a timedelta's microseconds up to 2**63: an error past that, not what wraps."""
+    if not -9.2e18 < us < 9.2e18:
+        raise OverflowError("a timedelta of more than 2**63 microseconds does not fit (an int has 64 bits)")
+
+
+def _scaled(n: int, x: float) -> int:
+    """n * x rounded to the nearest int, a half to even"""
+    if not _FIXED or not _math.isfinite(x):
+        a, b = _ratio(x)
+        return _divide_and_round(n * a, b)
+    # an int of 64 bits: the product of n and x's 53 bits in two halves
+    _check_span(float(n) * x)
+    m, e = _math.frexp(_math.fabs(x))
+    f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
+    e -= 53
+    low = f * g
+    if e >= 0:
+        q = low << e if low != 0 else u64(0)
+    elif e <= -128:
+        q = u64(0)
+    else:
+        f0, f1, g0, g1 = f & 0xFFFFFFFF, f >> 32, g & 0xFFFFFFFF, g >> 32
+        middle = f1 * g0 + ((f0 * g0) >> 32)
+        high = f1 * g1 + (middle >> 32) + (((middle & 0xFFFFFFFF) + f0 * g1) >> 32)
+        k = -e
+        if k > 64:  # (of what falls off below, only whether there is any)
+            sticky = u64(1) if low != 0 else u64(0)
+            q, rest = high >> (k - 64), (high << (128 - k)) | sticky
+        elif k == 64:
+            q, rest = high, low
+        else:
+            q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
+        half = u64(1) << 63
+        if rest > half or (rest == half and (q & 1) == 1):
+            q += 1
+    return -int(q) if (n < 0) != (x < 0.0) else int(q)
 
 
 def _class_name(name: str) -> str:
@@ -674,8 +716,8 @@ class timedelta:
     Snakehead: / takes a timedelta and // an int, and there is no abs() yet.
     """
 
-    min: ClassVar[timedelta] = timedelta(-999999999)
-    max: ClassVar[timedelta] = timedelta(days=999999999, hours=23, minutes=59, seconds=59,
+    min: ClassVar[timedelta] = timedelta(-_MAX_DAYS)
+    max: ClassVar[timedelta] = timedelta(days=_MAX_DAYS, hours=23, minutes=59, seconds=59,
                                          microseconds=999999)
     resolution: ClassVar[timedelta] = timedelta(microseconds=1)
 
@@ -687,6 +729,7 @@ class timedelta:
         # the floats leave over is rounded once, half to even, at the end.
         total = 0
         leftover = 0.0
+        about = 0.0
         for value, factor in ((microseconds, 1), (milliseconds, 1000), (seconds, _US),
                               (minutes, 60 * _US), (hours, 3600 * _US),
                               (days, _DAY_SECONDS * _US), (weeks, 7 * _DAY_SECONDS * _US)):
@@ -694,12 +737,17 @@ class timedelta:
                 _check_finite(value)
                 frac, whole = _math.modf(value)
                 total += int(whole) * factor
+                about += value * factor
                 if frac != 0.0:
                     frac, whole = _math.modf(float(factor) * frac)
                     total += int(whole)
                     leftover += frac
             else:
                 total += value * factor
+                if _FIXED:
+                    about += float(value) * factor
+        if _FIXED:
+            _check_span(about)
         if leftover != 0.0:
             # round half away from zero, then take a tie to even
             frac, whole = _math.modf(leftover)
@@ -803,8 +851,9 @@ class timedelta:
 
     def __mul__(self, other: int | float) -> timedelta:
         if isinstance(other, float):
-            a, b = _ratio(other)
-            return timedelta(0, 0, _divide_and_round(self._to_microseconds() * a, b))
+            return timedelta(0, 0, _scaled(self._to_microseconds(), other))
+        if _FIXED:
+            _check_span(float(self._to_microseconds()) * other)
         return timedelta(self._days * other, self._seconds * other, self._microseconds * other)
 
     def _to_microseconds(self) -> int:

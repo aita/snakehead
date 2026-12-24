@@ -13,4 +13,4 @@ Lion.__init__: noraise; noalloc
 describe: noraise; may allocate: line 30 allocates a str
 attributes: may raise TypeError, AttributeError; may allocate: line 48 makes an int that has no range (`a.lives` is a field of plain int), which may be a big int, which allocates
 tags: may raise TypeError, AttributeError; may allocate: line 59 allocates a Tag object (it escapes: stored in a literal at line 59)
-main: may raise TypeError, AttributeError, IndexError; may allocate: line 72 allocates a Dog object (it escapes: stored in a literal at line 72)
+main: may raise TypeError, AttributeError; may allocate: line 72 allocates a Dog object (it escapes: stored in a literal at line 72)

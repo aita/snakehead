@@ -39,7 +39,7 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int q)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_closures.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return q + n;
 }
 
@@ -174,7 +174,7 @@ SNK_SMALL snakehead::Int _decorated_one(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"one", "decorators_closures.py", 51};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -225,7 +225,7 @@ SNK_SMALL snakehead::str _decorated_two(snakehead::str s, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"two", "decorators_closures.py", 56};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(s), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, k);
@@ -337,7 +337,7 @@ SNK_SMALL snakehead::Int _decorated_three(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"three", "decorators_closures.py", 68};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -394,7 +394,7 @@ SNK_SMALL snakehead::str _decorated_four(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"four", "decorators_closures.py", 73};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     return s + "!";
@@ -456,7 +456,7 @@ SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"a", "decorators_closures.py", 78};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -472,7 +472,7 @@ snakehead::Int inner_closure_11::operator()(snakehead::Int y)
     // L33: return f(y) * n
     snakehead::Int _decorated_a_1 = ::snk::decorators_closures::_decorated_a(y);
     SNK_CHECK(33);
-    return _decorated_a_1 * ::snk::decorators_closures::_decorated_a_n;
+    return _decorated_a_1 * ::snk::decorators_closures::snk_u_Zudecorated_aZd_n;
 }
 
 void inner_closure_11::trace_fields(snakehead::Tracer&) const {}
@@ -481,8 +481,8 @@ snakehead::Int lambda_closure_12::operator()(snakehead::Int q)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_closures.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    return q + ::snk::decorators_closures::_decorated_a_n;
+    SNK_ENTER_LEAF();
+    return q + ::snk::decorators_closures::snk_u_Zudecorated_aZd_n;
 }
 
 void lambda_closure_12::trace_fields(snakehead::Tracer&) const {}
@@ -522,7 +522,7 @@ SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"b", "decorators_closures.py", 83};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -538,7 +538,7 @@ snakehead::Int inner_closure_13::operator()(snakehead::Int y)
     // L33: return f(y) * n
     snakehead::Int _decorated_b_1 = ::snk::decorators_closures::_decorated_b(y);
     SNK_CHECK(33);
-    return _decorated_b_1 * ::snk::decorators_closures::_decorated_b_n;
+    return _decorated_b_1 * ::snk::decorators_closures::snk_u_Zudecorated_bZd_n;
 }
 
 void inner_closure_13::trace_fields(snakehead::Tracer&) const {}
@@ -547,8 +547,8 @@ snakehead::Int lambda_closure_14::operator()(snakehead::Int q)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_closures.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    return q + ::snk::decorators_closures::_decorated_b_n;
+    SNK_ENTER_LEAF();
+    return q + ::snk::decorators_closures::snk_u_Zudecorated_bZd_n;
 }
 
 void lambda_closure_14::trace_fields(snakehead::Tracer&) const {}
@@ -588,7 +588,7 @@ SNK_SMALL snakehead::Int _decorated_up(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"up", "decorators_closures.py", 88};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -643,7 +643,7 @@ SNK_SMALL snakehead::Int _decorated_down(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"down", "decorators_closures.py", 93};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -x;
 }
 
@@ -695,8 +695,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decorators_closures.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::decorators_closures::_decorated_a_n = 1;
-    ::snk::decorators_closures::_decorated_b_n = 100;
+    ::snk::decorators_closures::snk_u_Zudecorated_aZd_n = 1;
+    ::snk::decorators_closures::snk_u_Zudecorated_bZd_n = 100;
     // L98: print(one(5), two("ab"), one(6))
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::Int);

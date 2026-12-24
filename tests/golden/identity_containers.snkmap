@@ -35,17 +35,17 @@ f 68 74 22 named
 181 45 u = t | {4}
 184 46 print(s is t, u is t, s)
 190 47 raw = bytearray(b"ab")
-194 48 raw2 = raw
-196 49 raw2 += b"c"
-198 50 print(raw is raw2, raw is bytearray(raw), raw)
-204 51 if a is not b and a is c:
-205 52 print("branch")
-209 53 c += [3]
-211 54 print(c is a, a)
-214 55 c = c + [4]
-216 56 print(c is a, a)
-f 78 221 27 main
-224 5 EMPTY: list[int] = []
-f 225 231 1 <module>
-253 27 def main() -> None:
-258 60 main()
+193 48 raw2 = raw
+195 49 raw2 += b"c"
+197 50 print(raw is raw2, raw is bytearray(raw), raw)
+203 51 if a is not b and a is c:
+204 52 print("branch")
+208 53 c += [3]
+210 54 print(c is a, a)
+213 55 c = c + [4]
+215 56 print(c is a, a)
+f 78 220 27 main
+223 5 EMPTY: list[int] = []
+f 224 230 1 <module>
+252 27 def main() -> None:
+257 60 main()

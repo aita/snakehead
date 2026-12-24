@@ -112,7 +112,7 @@ SNK_SMALL std::variant<double, snakehead::Int> back(std::variant<double, snakehe
 {
     static constexpr snakehead::Function fn_{"back", "dynamic_int_or_float.py", 31};
     SNK_FRAME(std::variant<double, snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -128,13 +128,14 @@ SNK_SMALL std::variant<double, snakehead::Int> result(snakehead::Any x)
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                                                {x, snakehead::box(snakehead::str("float | int")), snakehead::box(&snakehead::float_type), snakehead::box(&snakehead::int_type)});
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     std::variant<double, snakehead::Int> tmp_2 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_1,
                                                                                                                 "float | int");
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     return tmp_2;
@@ -173,6 +174,26 @@ SNK_SMALL snakehead::str float_or_str(std::variant<double, snakehead::str> x)
     return snakehead::str(::snk::dynamic_int_or_float::union_repr_(x));
 }
 
+snakehead::str lambda_closure_0::operator()(std::variant<double, snakehead::Int> snk_h_shorter_arg0)
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_int_or_float.py", 59};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    // L59: show_default, back, result]:
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str result_2 = snk_h_shorter_fn_59_41(snk_h_shorter_arg0, std::variant<double,
+                                                     snakehead::Int>{std::in_place_index<1>, 2});
+    snakehead::shadow::root<0>(snk_roots_, result_2);
+    SNK_CHECK(59);
+    snakehead::shadow::safe_point();
+    return result_2;
+}
+
+void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->snk_h_shorter_fn_59_41);
+}
+
 // L51: def one(v):
 void one(snakehead::Any v)
 {
@@ -208,6 +229,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> tmp_2 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_1,
                                                                                                                 "float | int");
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::str show_1 = ::snk::dynamic_int_or_float::show(tmp_2);
@@ -221,6 +243,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int, std::monostate> tmp_4 = snakehead::dyn::to_union<std::variant<double, snakehead::Int, std::monostate>>(tmp_3,
                                                                                                                                                 "float | int | None");
     snakehead::shadow::root<6>(snk_roots_, tmp_4);
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::str show_none_1 = ::snk::dynamic_int_or_float::show_none(tmp_4);
@@ -234,6 +257,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int, snakehead::str> tmp_6 = snakehead::dyn::to_union<std::variant<double, snakehead::Int, snakehead::str>>(tmp_5,
                                                                                                                                                 "float | int | str");
     snakehead::shadow::root<9>(snk_roots_, tmp_6);
+    snakehead::shadow::root<8>(snk_roots_, tmp_5);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::str show_str_1 = ::snk::dynamic_int_or_float::show_str(tmp_6);
@@ -247,6 +271,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> tmp_8 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_7,
                                                                                                                 "float | int");
     snakehead::shadow::root<12>(snk_roots_, tmp_8);
+    snakehead::shadow::root<11>(snk_roots_, tmp_7);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::str show_default_1 = ::snk::dynamic_int_or_float::show_default(tmp_8,
@@ -262,6 +287,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> tmp_10 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_9,
                                                                                                                  "float | int");
     snakehead::shadow::root<15>(snk_roots_, tmp_10);
+    snakehead::shadow::root<14>(snk_roots_, tmp_9);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::str show_default_2 = ::snk::dynamic_int_or_float::show_default(std::variant<double,
@@ -277,6 +303,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> tmp_12 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_11,
                                                                                                                  "float | int");
     snakehead::shadow::root<18>(snk_roots_, tmp_12);
+    snakehead::shadow::root<17>(snk_roots_, tmp_11);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     std::variant<double, snakehead::Int> back_1 = ::snk::dynamic_int_or_float::back(tmp_12);
@@ -303,6 +330,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> tmp_14 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_13,
                                                                                                                  "float | int");
     snakehead::shadow::root<22>(snk_roots_, tmp_14);
+    snakehead::shadow::root<21>(snk_roots_, tmp_13);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
     Box* b = snakehead::init_rooted(snakehead::make<Box>(), tmp_14, std::variant<double,
@@ -329,6 +357,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> tmp_16 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_15,
                                                                                                                  "float | int");
     snakehead::shadow::root<27>(snk_roots_, tmp_16);
+    snakehead::shadow::root<26>(snk_roots_, tmp_15);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     b->w = snakehead::stored<std::variant<double, snakehead::Int>>(b, tmp_16);
@@ -344,6 +373,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> tmp_18 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_17,
                                                                                                                  "float | int");
     snakehead::shadow::root<30>(snk_roots_, tmp_18);
+    snakehead::shadow::root<29>(snk_roots_, tmp_17);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
     std::variant<double, snakehead::Int> back_2 = ::snk::dynamic_int_or_float::back(tmp_18);
@@ -366,6 +396,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> local = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_19,
                                                                                                                 "float | int");
     snakehead::shadow::root<34>(snk_roots_, local);
+    snakehead::shadow::root<33>(snk_roots_, tmp_19);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
     // L58: print(local, pair((v, "a")), rest(v, 1, v))
@@ -377,6 +408,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> tmp_21 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_20,
                                                                                                                  "float | int");
     snakehead::shadow::root<36>(snk_roots_, tmp_21);
+    snakehead::shadow::root<35>(snk_roots_, tmp_20);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::str pair_1 = ::snk::dynamic_int_or_float::pair(std::pair<std::variant<double,
@@ -392,6 +424,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> tmp_23 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_22,
                                                                                                                  "float | int");
     snakehead::shadow::root<39>(snk_roots_, tmp_23);
+    snakehead::shadow::root<38>(snk_roots_, tmp_22);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_24 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
@@ -402,6 +435,7 @@ void one(snakehead::Any v)
     std::variant<double, snakehead::Int> tmp_25 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_24,
                                                                                                                  "float | int");
     snakehead::shadow::root<41>(snk_roots_, tmp_25);
+    snakehead::shadow::root<40>(snk_roots_, tmp_24);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::str rest_1 = ::snk::dynamic_int_or_float::rest(snakehead::tuple_of<std::variant<double,
@@ -435,12 +469,12 @@ void one(snakehead::Any v)
     snakehead::shadow::root<46>(snk_roots_, tmp_29);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_30 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_int_or_float::back>, snakehead::fn<std::variant<double, snakehead::Int>(std::variant<double,
-                                                                                                                                                                                snakehead::Int>)>>(::snk::dynamic_int_or_float::back, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"back", ps, 1}; return &info; }(), [](const snakehead::fn<std::variant<double, snakehead::Int>(std::variant<double, snakehead::Int>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0], "float | int"))); });
+                                                                                                                                                                                snakehead::Int>)>>(::snk::dynamic_int_or_float::back, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"back", ps, 1}; return &info; }(), [](const snakehead::fn<std::variant<double, snakehead::Int>(std::variant<double, snakehead::Int>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::boxed(f(snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0], "float | int"))); });
     snakehead::shadow::root<47>(snk_roots_, tmp_30);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_31 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_int_or_float::result>, snakehead::fn<std::variant<double, snakehead::Int>(snakehead::Any)>>(::snk::dynamic_int_or_float::result,
                                                                                                                                                                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"result", ps, 1}; return &info; }(),
-                                                                                                                                                                                                    [](const snakehead::fn<std::variant<double, snakehead::Int>(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(a[0])); });
+                                                                                                                                                                                                    [](const snakehead::fn<std::variant<double, snakehead::Int>(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::boxed(f(a[0])); });
     snakehead::shadow::root<48>(snk_roots_, tmp_31);
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);

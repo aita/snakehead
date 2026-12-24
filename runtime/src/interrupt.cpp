@@ -3,8 +3,13 @@
 // the host's poll callback and the stand-alone program's SIGINT handler.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <atomic>
+#include <cerrno>
 #include <csignal>
 #include <cstdint>
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -89,6 +94,25 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every)
         detail::interrupt_state.fetch_and(~detail::interrupt_poll_set, std::memory_order_release);
 }
 
+void set_stand_alone()
+{
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+    std::signal(SIGPIPE, SIG_IGN);
+    // Started with its output closed (prog >&-): what it prints goes nowhere, as in CPython, whose
+    // sys.stdout is None then; and never into the file that would get the descriptor
+    for (const int fd : {1, 2}) {
+        if (fcntl(fd, F_GETFD) >= 0 || errno != EBADF)
+            continue;
+        const int nowhere = open("/dev/null", O_WRONLY);
+        if (nowhere >= 0 && nowhere != fd) {
+            static_cast<void>(dup2(nowhere, fd));
+            close(nowhere);
+        }
+    }
+#endif
+    detail::output_errors_raise.store(true, std::memory_order_relaxed);
+}
+
 bool detail::safepoint_slow()
 {
 #if defined(_MSC_VER) && !defined(__clang__)
@@ -112,11 +136,30 @@ bool detail::safepoint_slow()
         raise_keyboard_interrupt(at);
         return false;
     }
+    if ((state & interrupt_output) != 0 && interrupt_taker) {
+        if (const int code = take_output_error(1); code != 0) {
+            BaseException* e = system_error(code);
+#if defined(__EMSCRIPTEN__)
+            e->raised_at = e;
+#else
+            e->raised_at = at;
+#endif
+            raise(e);
+            return false;
+        }
+    }
     if ((state & interrupt_poll_set) != 0 && interrupt_poll_thread.load(std::memory_order_relaxed) == &interrupt_poll_count
         && ++interrupt_poll_count >= interrupt_poll_every.load(std::memory_order_relaxed)) {
         interrupt_poll_count = 0;
         const interrupt_poll poll = interrupt_poll_fn.load(std::memory_order_acquire);
-        if (poll != nullptr && poll(interrupt_poll_data.load(std::memory_order_relaxed))) {
+#if defined(SNAKEHEAD_THREADS)
+        in_poll = true;   // (begin_sharing)
+        const bool asked = poll != nullptr && poll(interrupt_poll_data.load(std::memory_order_relaxed));
+        in_poll = false;
+#else
+        const bool asked = poll != nullptr && poll(interrupt_poll_data.load(std::memory_order_relaxed));
+#endif
+        if (asked) {
 #if defined(SNAKEHEAD_HOST_TRACE)
             host_trace::interrupted();
 #endif

@@ -168,12 +168,16 @@ inline const snakehead::dyn::Field snk_dyn_NodeInfo_p_fields_[] = {
     snakehead::dyn::any_field("npredecessors", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NodeInfo_*>(o)->npredecessors; }),
     snakehead::dyn::any_field("successors", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NodeInfo_*>(o)->successors; }),
 };
+inline const snakehead::dyn::Param snk_dyn_NodeInfo_p_params0_[] = {{"node", 0, false}};
+inline const snakehead::dyn::Method snk_dyn_NodeInfo_p_methods_[] = {
+    {"__init__", snk_dyn_NodeInfo_p_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<NodeInfo_*>(o)->init_(a[0]); return snakehead::Any(); }},
+};
 inline const snakehead::dyn::Param snk_dyn_NodeInfo_p_init_[] = {{"node", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_NodeInfo_p_{&NodeInfo_::descriptor, snk_dyn_NodeInfo_p_fields_, 3, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NodeInfo_*>(o)->dyn_attrs_; }, snk_dyn_NodeInfo_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<NodeInfo_>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<NodeInfo_>};
+inline const snakehead::dyn::ClassTable snk_dyn_NodeInfo_p_{&NodeInfo_::descriptor, snk_dyn_NodeInfo_p_fields_, 3, snk_dyn_NodeInfo_p_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NodeInfo_*>(o)->dyn_attrs_; }, snk_dyn_NodeInfo_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<NodeInfo_>(), a[0]))); }, "_NodeInfo.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<NodeInfo_>};
 inline const bool snk_dyn_NodeInfo_p_registered_ = snakehead::dyn::register_class(&snk_dyn_NodeInfo_p_);
 
 // the names of class CycleError for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_CycleError_{&CycleError::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<CycleError>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<CycleError>};
+inline const snakehead::dyn::ClassTable snk_dyn_CycleError_{&CycleError::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<CycleError>())); }, "CycleError", 0, nullptr, 0, &snakehead::dyn::clone_object<CycleError>};
 inline const bool snk_dyn_CycleError_registered_ = snakehead::dyn::register_class(&snk_dyn_CycleError_);
 
 // the names of class TopologicalSorter for dynamic code (snakehead::dyn::ClassTable)
@@ -183,22 +187,24 @@ inline const snakehead::dyn::Field snk_dyn_TopologicalSorter_fields_[] = {
     snakehead::dyn::any_field("_npassedout", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<TopologicalSorter*>(o)->_npassedout; }),
     snakehead::dyn::any_field("_nfinished", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<TopologicalSorter*>(o)->_nfinished; }),
 };
-inline const snakehead::dyn::Param snk_dyn_TopologicalSorter_params0_[] = {{"node", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TopologicalSorter_params1_[] = {{"node", 0, false}, {"predecessors", 3, false}};
-inline const snakehead::dyn::Param snk_dyn_TopologicalSorter_params6_[] = {{"nodes", 3, false}};
+inline const snakehead::dyn::Param snk_dyn_TopologicalSorter_params0_[] = {{"graph", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_TopologicalSorter_params1_[] = {{"node", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_TopologicalSorter_params2_[] = {{"node", 0, false}, {"predecessors", 3, false}};
+inline const snakehead::dyn::Param snk_dyn_TopologicalSorter_params7_[] = {{"nodes", 3, false}};
 inline const snakehead::dyn::Method snk_dyn_TopologicalSorter_methods_[] = {
-    {"_get_nodeinfo", snk_dyn_TopologicalSorter_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<TopologicalSorter*>(o)->_get_nodeinfo(a[0]); }},
-    {"add", snk_dyn_TopologicalSorter_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TopologicalSorter*>(o)->add(a[0], snakehead::dyn::to_tuple(a[1])); return snakehead::Any(); }},
+    {"__init__", snk_dyn_TopologicalSorter_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TopologicalSorter*>(o)->init_((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0])); return snakehead::Any(); }},
+    {"_get_nodeinfo", snk_dyn_TopologicalSorter_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<TopologicalSorter*>(o)->_get_nodeinfo(a[0]); }},
+    {"add", snk_dyn_TopologicalSorter_params2_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TopologicalSorter*>(o)->add(a[0], snakehead::dyn::to_tuple(a[1])); return snakehead::Any(); }},
     {"prepare", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TopologicalSorter*>(o)->prepare(); return snakehead::Any(); }},
     {"get_ready", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TopologicalSorter*>(o)->get_ready()); }},
     {"is_active", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TopologicalSorter*>(o)->is_active()); }},
     {"__bool__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TopologicalSorter*>(o)->snk_u_ZuZubool_Zu()); }},
-    {"done", snk_dyn_TopologicalSorter_params6_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TopologicalSorter*>(o)->done(snakehead::dyn::to_tuple(a[0])); return snakehead::Any(); }},
+    {"done", snk_dyn_TopologicalSorter_params7_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TopologicalSorter*>(o)->done(snakehead::dyn::to_tuple(a[0])); return snakehead::Any(); }},
     {"_find_cycle", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<TopologicalSorter*>(o)->_find_cycle(); }},
     {"static_order", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<TopologicalSorter*>(o)->static_order()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_TopologicalSorter_init_[] = {{"graph", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_TopologicalSorter_{&TopologicalSorter::descriptor, snk_dyn_TopologicalSorter_fields_, 4, snk_dyn_TopologicalSorter_methods_, 9, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<TopologicalSorter*>(o)->dyn_attrs_; }, snk_dyn_TopologicalSorter_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<TopologicalSorter>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<TopologicalSorter>};
+inline const snakehead::dyn::ClassTable snk_dyn_TopologicalSorter_{&TopologicalSorter::descriptor, snk_dyn_TopologicalSorter_fields_, 4, snk_dyn_TopologicalSorter_methods_, 10, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<TopologicalSorter*>(o)->dyn_attrs_; }, snk_dyn_TopologicalSorter_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<TopologicalSorter>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0])))); }, "TopologicalSorter.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<TopologicalSorter>};
 inline const bool snk_dyn_TopologicalSorter_registered_ = snakehead::dyn::register_class(&snk_dyn_TopologicalSorter_);
 
 }  // namespace snk::graphlib

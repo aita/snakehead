@@ -1,0 +1,79 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+43 380 def _floor(x: float, /) -> int: ...
+53 384 def _ceil(x: float, /) -> int: ...
+63 388 def _trunc(x: float, /) -> int: ...
+80 399 def floor(x: int | float, /) -> int:
+83 404 if isinstance(x, int):
+84 405 return x
+87 406 return _floor(x)
+96 413 def ceil(x: int | float, /) -> int:
+99 418 if isinstance(x, int):
+100 419 return x
+103 420 return _ceil(x)
+112 427 def trunc(x: int | float, /) -> int:
+115 432 if isinstance(x, int):
+116 433 return x
+119 434 return _trunc(x)
+125 46 inf: Final = float("inf")
+134 47 nan: Final = float("nan")
+141 46 inf: Final = float("inf")
+file dynamic_math_floor.cppm dynamic_math_floor.py
+27 7 class Half:
+43 15 class Index:
+55 20 class Own:
+73 31 class Plain:
+85 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+file dynamic_math_floor.impl.cpp dynamic_math_floor.py
+20 8 def __init__(self, v):
+25 9 self.v = v
+f 21 26 8 __init__
+29 11 def __float__(self):
+34 12 return self.v
+f 30 35 11 __float__
+51 16 def __index__(self):
+56 17 return 7
+f 52 57 16 __index__
+72 21 def __floor__(self):
+77 22 return "fl"
+f 73 78 21 __floor__
+81 24 def __ceil__(self):
+86 25 return "ce"
+f 82 87 24 __ceil__
+90 27 def __trunc__(self):
+95 28 return "tr"
+f 91 96 27 __trunc__
+123 35 def show(f, v):
+131 36 try:
+135 37 print(f(v))
+l 132 143
+145 39 print(type(e).__name__, e)
+l 144 148
+149 36 try:
+f 124 150 35 show
+152 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+f 153 166 43 <lambda>
+f 171 184 43 <lambda>
+f 189 202 43 <lambda>
+f 207 220 43 <lambda>
+f 225 238 43 <lambda>
+f 243 256 43 <lambda>
+261 42 def main():
+266 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+316 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+373 45 float("inf"), float("nan"), Own(), Plain()):
+376 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+377 45 float("inf"), float("nan"), Own(), Plain()):
+380 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+397 46 for f in fs:
+402 47 show(f, v)
+410 48 for v in (Half(2.5), Index()):
+424 49 for f in (fs[0], fs[1], fs[3], fs[4]):
+435 50 show(f, v)
+f 262 441 42 main
+448 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+488 4 import math
+495 53 main()
+f 489 498 1 <module>
+501 4 import math

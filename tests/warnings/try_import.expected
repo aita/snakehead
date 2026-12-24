@@ -1,0 +1,4 @@
+tests/warnings/try_import.py:4:5: warning: may differ from CPython: there is no module numpy when the program is compiled, so its except clause runs; CPython runs it only where the module is not installed [cpython-may-diff]
+  hint: add the module to the program, or its directory to snakehead.build's paths, to take the import
+tests/warnings/try_import.py:11:5: warning: may differ from CPython: there is no module accelerated.fast when the program is compiled, so its except clause runs; CPython runs it only where the module is not installed [cpython-may-diff]
+  hint: add the module to the program, or its directory to snakehead.build's paths, to take the import

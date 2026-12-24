@@ -82,7 +82,7 @@ void K::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dataclass_key_object_field.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -98,7 +98,7 @@ bool K::eq_(K* other)
     snakehead::shadow::root<0>(snk_roots_, other);
     ::snk::dataclass_key_object_field::LOG.append(snakehead::format("eq", n));
     snakehead::shadow::safe_point();
-    return true && n == other->n;
+    return n == other->n;
 }
 
 // L17: def __hash__(self) -> int:

@@ -8,12 +8,12 @@ Marker.show: noraise; noalloc
 Log.__init__: noraise; noalloc
 check_link: may raise Exception; may allocate: line 57 makes an int that has no range (`times_linked(c)` is a call's result of plain int), which may be a big int, which allocates
 install: may raise Exception; may allocate: line 64 makes a function value, which allocates
-nodes: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 80 allocates a list
-build: may raise IndexError, ZeroDivisionError, Exception; may allocate: line 92 allocates a Item object (a host class, or derived from one)
+nodes: may raise Exception; may allocate: line 80 allocates a list
+build: may raise Exception; may allocate: line 92 allocates a Item object (a host class, or derived from one)
 pick: may raise Exception, ZeroDivisionError; may allocate: line 106 makes an int that has no range (`child_count(n)` is a call's result of plain int), which may be a big int, which allocates
 step: may raise Exception, ZeroDivisionError; may allocate: line 116 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-report: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 143 calls nodes, which allocates a list (line 80)
-downcasts: may raise Exception, IndexError, KeyError, ValueError, TypeError, AttributeError; may allocate: line 164 allocates a Marker object (a host class, or derived from one)
+report: may raise Exception; may allocate: line 143 calls nodes, which allocates a list (line 80)
+downcasts: may raise Exception, TypeError, AttributeError; may allocate: line 164 allocates a Marker object (a host class, or derived from one)
 boundary: may raise Exception, MemoryError, OverflowError; may allocate: line 180 allocates a list
 shrinking: may raise IndexError, Exception; may allocate: line 197 allocates a list
 on_linked (line 67): may raise Exception; may allocate: line 68 makes an int that has no range (`log.count` is a field of plain int), which may be a big int, which allocates

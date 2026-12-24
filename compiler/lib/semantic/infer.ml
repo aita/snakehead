@@ -424,7 +424,7 @@ let aliases_in (u : unit_in) : (string * ty) list =
    rename every hint of that type in the module, those that mean the type itself too. *)
 let spelled_compound (t : ty) =
   match t with
-  | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TDict _ | TSet _ | TFrozenSet _ | TUnion _ | TFunc _ -> true
+  | TList _ | TArray _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TDict _ | TSet _ | TFrozenSet _ | TUnion _ | TMaybe _ | TFunc _ -> true
   | TClass { origin = Some _; targs = _ :: _; _ } -> true
   | _ -> false
 
@@ -468,10 +468,22 @@ and hint_spelled (u : unit_in) (t : ty) : string =
   | TClass c -> cls_name c
   | TEnum en -> en.ename
   | TList t -> "list[" ^ h t ^ "]"
+  | TArray t ->
+    (* by the name the module has for array.array *)
+    let names = match Hashtbl.find_opt Context.pctx.module_globals u.cname with
+      | None -> []
+      | Some g -> Hashtbl.fold (fun n x acc -> match x with
+          | Context.GTyping "array" -> n :: acc
+          | Context.GModule Context.MArray -> (n ^ ".array") :: acc
+          | _ -> acc) g [] in
+    (match List.sort compare names with
+     | n :: _ -> n ^ "[" ^ h t ^ "]"
+     | [] -> raise (Unwritable (Printf.sprintf "it is an array.array, which %s does not import (from array import array there, or write the hint)" u.display)))
   | TTuple [] -> "tuple[()]"
   | TTuple ts -> "tuple[" ^ String.concat ", " (List.map h ts) ^ "]"
   | TTupleOf t -> "tuple[" ^ h t ^ ", ...]"
   | TOptional t -> h t ^ " | None"
+  | TMaybe t -> h t ^ " | Any"
   | TIter t -> "Iterator[" ^ h t ^ "]"
   | TGen (y, s, r) -> "Generator[" ^ h y ^ ", " ^ h s ^ ", " ^ h r ^ "]"
   | TDict (k, v) -> "dict[" ^ h k ^ ", " ^ h v ^ "]"
@@ -763,6 +775,7 @@ let rec resolve (t : ty) = match t with
     (try function_type (String.sub n 4 (String.length n - 4)) with Unwritable _ -> t)
   | TList t -> TList (resolve t) | TSet t -> TSet (resolve t) | TDict (a, b) -> TDict (resolve a, resolve b)
   | TTuple ts -> TTuple (List.map resolve ts) | TOptional t -> TOptional (resolve t)
+  | TMaybe t -> TMaybe (resolve t)
   | t -> t
 
 let rec all_stmts (b : A.stmt list) = List.concat_map (fun (s : A.stmt) -> s :: List.concat_map all_stmts (W.blocks s)) b
@@ -838,14 +851,21 @@ module Record = struct
           { u with ast = { body = stmts "" u.ast.body } }) units
 end
 
+(* The parameters' hints written: those filled, and `*exc: object` of an __exit__ that takes its
+   arguments so (Syntax.Exit_args) *)
+let written_params (ff : fn_fill) (fm : form) =
+  fm.params @ (match (Syntax.Exit_args.original ff.fdef.fargs).vararg with
+      | Some x when Hashtbl.mem Syntax.Exit_args.unhinted (ff.fu.display, x.aloc) -> [ (x.aloc, "object") ]
+      | _ -> [])
+
 (* The record of what [r] wrote. *)
 let record_of (r : result) : Record.t =
   List.concat_map (fun ff ->
       match ff.forms with
       | [] -> []
       | fm :: _ ->
-        let a = ff.fdef.fargs in
-        List.filter_map (fun (x : A.arg) -> Option.map (fun t -> (Record.slot_param ff.fu ff.qual x, t)) (List.assoc_opt x.aloc fm.params))
+        let a = Syntax.Exit_args.original ff.fdef.fargs in
+        List.filter_map (fun (x : A.arg) -> Option.map (fun t -> (Record.slot_param ff.fu ff.qual x, t)) (List.assoc_opt x.aloc (written_params ff fm)))
           (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs)
         @ (match fm.ret with Some t -> [ (Record.slot_ret ff.fu ff.qual, t) ] | None -> [])
         @ (if fm.tparams = [] then [] else
@@ -1056,7 +1076,7 @@ let retry_at (r : result) ~file (loc : A.loc) =
 
 let signature_text (ff : fn_fill) (fm : form) =
   let f = ff.fdef in
-  let a = f.fargs in
+  let a = Syntax.Exit_args.original f.fargs in
   let ann (x : A.arg) =
     match List.assoc_opt x.aloc fm.params with
     | Some t -> ": " ^ t
@@ -1126,7 +1146,8 @@ let annotated_source (r : result) (u : unit_in) =
         let f = ff.fdef in
         List.iter (fun ((l : A.loc), t) ->
             let at = off l.end_line l.end_col in
-            if at < n && src.[at] = '=' then (insert at (": " ^ t ^ " "); insert (at + 1) " ") else insert at (": " ^ t)) fm.params;
+            if at < n && src.[at] = '=' then (insert at (": " ^ t ^ " "); insert (at + 1) " ") else insert at (": " ^ t))
+          (written_params ff fm);
         let i = ref (off ff.fstmt.sloc.line ff.fstmt.sloc.col) in
         let word w = String.length src >= !i + String.length w && String.sub src !i (String.length w) = w in
         if word "async" then (i := !i + 5; while src.[!i] = ' ' do incr i done);

@@ -164,44 +164,44 @@ f 600 635 143 multiplied
 f 639 666 157 matched
 669 168 def wide() -> None:
 675 169 s = ""
-685 170 for i in range(700):
-687 171 s += "aé日😀"[i % 4]
-690 172 if i % 100 == 99:
-691 173 print(len(s), s[i], s[i // 2], s[-1], s[-(i // 3) - 1], s[3:9])
-695 174 t = s
-697 175 s += "end"
-700 176 print(len(t), len(s), t[-1], s[-1])
-703 177 n = len(t)
-704 178 total = 0
-706 179 for i in range(0, n, 7):
-713 180 total += ord(t[i]) + ord(t[n - 1 - i])
-719 181 assert t[i] == t[i : i + 1] == "aé日😀"[i % 4]
-732 182 print(total, t[64], t[63], t[128], t[n - 1], t[640:643], t[127:129])
+684 170 for i in range(700):
+686 171 s += "aé日😀"[i % 4]
+689 172 if i % 100 == 99:
+690 173 print(len(s), s[i], s[i // 2], s[-1], s[-(i // 3) - 1], s[3:9])
+694 174 t = s
+696 175 s += "end"
+699 176 print(len(t), len(s), t[-1], s[-1])
+702 177 n = len(t)
+703 178 total = 0
+705 179 for i in range(0, n, 7):
+712 180 total += ord(t[i]) + ord(t[n - 1 - i])
+718 181 assert t[i] == t[i : i + 1] == "aé日😀"[i % 4]
+731 182 print(total, t[64], t[63], t[128], t[n - 1], t[640:643], t[127:129])
 736 183 print(t.find("😀", 500), t.rfind("日", 0, 400), t.count("é", 60, 200), t[600:20:-99])
 756 184 u = t + t
 759 185 print(len(u), u[n], u[n - 1], u[n + 65], (t * 3)[2 * n + 1])
-762 186 j = "・".join([t, "x", t])
-765 187 print(len(j), j[n], j[n + 1], j[n + 3], j[-2])
-769 188 print(len([c for c in t]), "".join([c for c in t]) == t, [c for c in "añb日"])
-820 189 print(("é" * 128)[127], ("é" * 127 + "b")[127], len("é" * 128))
-f 670 823 168 wide
-826 192 def small() -> None:
-835 193 print("".join([]) == "", ",".join(["a"]), "".join(["", "b", ""]), "--".join(["", ""]))
-841 194 print("a,b,,c".split(","), ",".split(","), " x  y ".split(), "é,日,a".split(","))
-867 195 print([c for c in "hello"], "a\0b".split("\0"), "a\0b"[1] == "\0", len("a\0b" + "\0"))
-893 196 print("abc"[1] == "b", "abc"[1] != "b", "b" == "abc"[1], "abc" == "ab" + "", "" == "abc"[3:])
-f 827 899 192 small
-902 13 kept: list[str] = []
-910 199 aliases()
-912 200 itself()
-914 201 calls()
-917 202 print(final(2), final(9))
-926 203 loops()
-928 204 closures()
-930 205 multiplied(20)
-932 206 matched("a")
-934 207 matched("z")
-936 208 wide()
-938 209 small()
-f 903 940 1 <module>
-943 13 kept: list[str] = []
+763 186 j = "・".join([t, "x", t])
+766 187 print(len(j), j[n], j[n + 1], j[n + 3], j[-2])
+770 188 print(len([c for c in t]), "".join([c for c in t]) == t, [c for c in "añb日"])
+815 189 print(("é" * 128)[127], ("é" * 127 + "b")[127], len("é" * 128))
+f 670 818 168 wide
+821 192 def small() -> None:
+830 193 print("".join([]) == "", ",".join(["a"]), "".join(["", "b", ""]), "--".join(["", ""]))
+836 194 print("a,b,,c".split(","), ",".split(","), " x  y ".split(), "é,日,a".split(","))
+862 195 print([c for c in "hello"], "a\0b".split("\0"), "a\0b"[1] == "\0", len("a\0b" + "\0"))
+888 196 print("abc"[1] == "b", "abc"[1] != "b", "b" == "abc"[1], "abc" == "ab" + "", "" == "abc"[3:])
+f 822 894 192 small
+897 13 kept: list[str] = []
+905 199 aliases()
+907 200 itself()
+909 201 calls()
+912 202 print(final(2), final(9))
+921 203 loops()
+923 204 closures()
+925 205 multiplied(20)
+927 206 matched("a")
+929 207 matched("z")
+931 208 wide()
+933 209 small()
+f 898 935 1 <module>
+938 13 kept: list[str] = []

@@ -112,7 +112,7 @@ SNK_SMALL void Key::init_(snakehead::Int a, snakehead::str b)
 {
     static constexpr snakehead::Function fn_{"__init__", "class_features.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->a = snakehead::stored<snakehead::Int>(this, a);
     this->b = snakehead::stored<snakehead::str>(this, b);
 }
@@ -123,10 +123,7 @@ SNK_SMALL bool Key::eq_(Key* other)
     static constexpr snakehead::Function fn_{"__eq__", "class_features.py", 32};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
-    if (!true) {
-        return false;
-    }
+    SNK_ENTER_LEAF();
     return a == other->a && b == other->b;
 }
 
@@ -136,7 +133,7 @@ SNK_SMALL snakehead::Int Key::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "class_features.py", 37};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(a * 31, snakehead::len(b));
 }
 
@@ -166,10 +163,7 @@ SNK_SMALL bool Point::eq_(Point* other)
     static constexpr snakehead::Function fn_{"__eq__", "class_features.py", 46};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
-    if (!true) {
-        return false;
-    }
+    SNK_ENTER_LEAF();
     return x + y == other->x + other->y;
 }
 
@@ -179,7 +173,7 @@ SNK_SMALL snakehead::Int Point::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "class_features.py", 51};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + y;
 }
 
@@ -204,8 +198,8 @@ SNK_SMALL snakehead::str Money::str_() const
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return "$" + snakehead::to_str(snakehead::floordiv(cents,
-                                                       snakehead::Int(100))) + "." + snakehead::to_str(cents % 100).zfill(2);
+    return snakehead::format("$", snakehead::floordiv(cents, snakehead::Int(100)), ".",
+                             snakehead::to_str(cents % 100).zfill(2));
 }
 
 // L62: def __repr__(self) -> str:
@@ -216,7 +210,7 @@ SNK_SMALL snakehead::str Money::repr_() const
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return "Money(" + snakehead::to_str(cents) + ")";
+    return snakehead::format("Money(", cents, ")");
 }
 
 void Money::trace_fields(snakehead::Tracer& t) const

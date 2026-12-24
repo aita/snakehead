@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file generic_protocol_bound.cppm generic_protocol_bound.py
 0 50 main()
-71 14 class _Resource:
-91 27 class closing[T: _SupportsClose]:
-110 28 def __init__(self, thing: T) -> None:
-115 29 self.thing = thing
-f 111 116 28 __init__
-119 31 def __enter__(self) -> T:
-124 32 return self.thing
-f 120 125 31 __enter__
-128 34 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-133 36 self.thing.close()
-f 129 136 34 __exit__
-155 23 def keep[T: _SupportsClose](x: T) -> T:
-160 24 return x
-f 156 161 23 keep
+75 14 class _Resource:
+95 27 class closing[T: _SupportsClose]:
+114 28 def __init__(self, thing: T) -> None:
+119 29 self.thing = thing
+f 115 120 28 __init__
+123 31 def __enter__(self) -> T:
+128 32 return self.thing
+f 124 129 31 __enter__
+132 34 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+137 36 self.thing.close()
+f 133 140 34 __exit__
+159 23 def keep[T: _SupportsClose](x: T) -> T:
+164 24 return x
+f 160 165 23 keep
 file generic_protocol_bound.impl.cpp generic_protocol_bound.py
 0 50 main()
 22 15 def __init__(self, name: str) -> None:

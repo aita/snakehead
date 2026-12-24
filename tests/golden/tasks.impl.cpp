@@ -60,7 +60,7 @@ SNK_SMALL void Span::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "tasks.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -1353,7 +1353,8 @@ bool witness::snk_h_step(snakehead::Awaitable*& out)
             snakehead::print(name, "saw", snk_u, frame_2);
             snakehead::shadow::safe_point();
             if (snakehead::len(seen) == 2) {
-                snakehead::print(name, "same object", snakehead::same_object(seen[0], seen[1]));
+                snakehead::print(name, "same object",
+                                 snakehead::same_object(seen.unchecked(0), seen.unchecked(1)));
                 snakehead::shadow::safe_point();
             }
             snakehead::generator_unhandle(this, hprev_1);

@@ -1096,13 +1096,13 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
     //                   key = ("field", id(held))
     //                   first = memo.get(key)
     //                   if first is None:
-    //                       setattr(y, name, [])
+    //                       __put__(y, name, [])
     //                       memo[key] = (y, name)
     //                       __fill__(y, name, [_deepcopy(value, memo) for value in held])
     //                   else:
     //                       __alias__(y, name, first[0], first[1])
     //               else:
-    //                   setattr(y, name, _deepcopy(held, memo))
+    //                   __put__(y, name, _deepcopy(held, memo))
     snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "__fields__", {y});
     snakehead::shadow::root<9>(snk_roots_, tmp_2);
     SNK_CHECK(197);
@@ -1128,13 +1128,13 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
         //               key = ("field", id(held))
         //               first = memo.get(key)
         //               if first is None:
-        //                   setattr(y, name, [])
+        //                   __put__(y, name, [])
         //                   memo[key] = (y, name)
         //                   __fill__(y, name, [_deepcopy(value, memo) for value in held])
         //               else:
         //                   __alias__(y, name, first[0], first[1])
         //           else:
-        //               setattr(y, name, _deepcopy(held, memo))
+        //               __put__(y, name, _deepcopy(held, memo))
         snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr", {y, name});
         snakehead::shadow::root<12>(snk_roots_, tmp_4);
         SNK_CHECK(198);
@@ -1150,13 +1150,13 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
             //           key = ("field", id(held))
             //           first = memo.get(key)
             //           if first is None:
-            //               setattr(y, name, [])
+            //               __put__(y, name, [])
             //               memo[key] = (y, name)
             //               __fill__(y, name, [_deepcopy(value, memo) for value in held])
             //           else:
             //               __alias__(y, name, first[0], first[1])
             //       else:
-            //           setattr(y, name, _deepcopy(held, memo))
+            //           __put__(y, name, _deepcopy(held, memo))
             bool tmp_6 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                      "typeis",
                                                                      {held, snakehead::box(snakehead::str("list"))}));
@@ -1183,7 +1183,7 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
                                            first = snakehead::dyn::callmethod(site_get_1, memo, {key}));
                 SNK_CHECK(204);
                 if (first.is_none()) {
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
+                    snakehead::dyn::run(snakehead::dyn::Op(49), "__put__",
                                         {y, name, snakehead::box(snakehead::list<snakehead::Any>())});
                     SNK_CHECK(206);
                     snakehead::dyn::setitem(memo, key,
@@ -1241,11 +1241,11 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
                 snakehead::shadow::unroot<14>(snk_roots_);
                 snakehead::shadow::unroot<13>(snk_roots_);
             } else {
-                // L212: setattr(y, name, _deepcopy(held, memo))
+                // L212: __put__(y, name, _deepcopy(held, memo))
                 snakehead::Any _deepcopy_2 = ::snk::copy::_deepcopy(held, memo);
                 snakehead::shadow::root<21>(snk_roots_, _deepcopy_2);
                 SNK_CHECK(212);
-                snakehead::dyn::run(snakehead::dyn::Op(49), "setattr", {y, name, _deepcopy_2});
+                snakehead::dyn::run(snakehead::dyn::Op(49), "__put__", {y, name, _deepcopy_2});
                 snakehead::shadow::unroot<21>(snk_roots_);
                 SNK_CHECK(212);
             }
@@ -1440,10 +1440,10 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
         //               slotstate = None
         //           if state is not None:
         //               for key, value in state.items():
-        //                   setattr(y, key, value)
+        //                   __put__(y, key, value)
         //           if slotstate is not None:
         //               for key, value in slotstate.items():
-        //                   setattr(y, key, value)
+        //                   __put__(y, key, value)
         snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",
                                                    {y, snakehead::box(snakehead::str("__setstate__"))});
         snakehead::shadow::root<20>(snk_roots_, tmp_9);
@@ -1488,7 +1488,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 snakehead::Any snk_h_item253_20;
                 snakehead::shadow::root<22>(snk_roots_, snk_h_item253_20);
                 // L253: for key, value in state.items():
-                //           setattr(y, key, value)
+                //           __put__(y, key, value)
                 snakehead::Any tmp_13 = snakehead::dyn::callmethod(site_items_1, state_, {});
                 snakehead::shadow::root<23>(snk_roots_, tmp_13);
                 SNK_CHECK(253);
@@ -1511,7 +1511,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                     SNK_CHECK(253);
                     snakehead::shadow::root<10>(snk_roots_, key = _dyn_key_253_16);
                     snakehead::shadow::root<11>(snk_roots_, value = _dyn_value_253_16);
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "setattr", {y, key, value});
+                    snakehead::dyn::run(snakehead::dyn::Op(49), "__put__", {y, key, value});
                     SNK_CHECK(254);
                 }
                 snakehead::shadow::root<22>(snk_roots_, snk_h_item253_20);
@@ -1526,7 +1526,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 snakehead::Any snk_h_item256_20;
                 snakehead::shadow::root<27>(snk_roots_, snk_h_item256_20);
                 // L256: for key, value in slotstate.items():
-                //           setattr(y, key, value)
+                //           __put__(y, key, value)
                 snakehead::Any tmp_15 = snakehead::dyn::callmethod(site_items_2, slotstate, {});
                 snakehead::shadow::root<28>(snk_roots_, tmp_15);
                 SNK_CHECK(256);
@@ -1549,7 +1549,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                     SNK_CHECK(256);
                     snakehead::shadow::root<10>(snk_roots_, key = _dyn_key_256_16);
                     snakehead::shadow::root<11>(snk_roots_, value = _dyn_value_256_16);
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "setattr", {y, key, value});
+                    snakehead::dyn::run(snakehead::dyn::Op(49), "__put__", {y, key, value});
                     SNK_CHECK(257);
                 }
                 snakehead::shadow::root<27>(snk_roots_, snk_h_item256_20);

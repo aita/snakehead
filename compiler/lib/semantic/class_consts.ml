@@ -28,8 +28,6 @@ let mark_of (ann : A.expr) =
   | A.Subscript ({ desc = A.Name n; _ }, t) -> Option.map (fun f -> (f, Some t)) (final n)
   | _ -> None
 
-let prefix = Names.hidden "class_"
-
 (* Which classes of the program's modules bind each name as a constant, and whether one of them has
    a base: a constant read through an object may be a subclass's only then. By the module's
    C++ name and the class. Lifetime: one program (Front.load_program resets it). *)
@@ -214,7 +212,7 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
     end
     else begin
       let rec fresh k =
-        let h = prefix ^ c.cname ^ "_" ^ n ^ (if k = 0 then "" else "_" ^ string_of_int k) in
+        let h = Syntax.Made.name Syntax.Made.class_const ([ c.cname; n ] @ (if k = 0 then [] else [ string_of_int k ])) in
         if Hashtbl.mem taken h then fresh (k + 1) else h in
       let h = fresh 0 in
       Hashtbl.replace taken h ();
@@ -284,11 +282,44 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
       | _ -> st) c.cbody in
   { s with s = A.ClassDef { c with cbody } } :: List.rev !after
 
+(* A class body's `A, B = 0, 1` and `A = B = 0`, each as an assignment a name. *)
+let single_targets (c : A.classdef) =
+  let rec pairs (t : A.expr) (v : A.expr) = match t.desc, v.desc with
+    | A.Name _, _ -> Some [ (t, v) ]
+    | (A.Tuple ts | A.List ts), (A.Tuple vs | A.List vs) when List.length ts = List.length vs ->
+      List.fold_right2 (fun t v rest -> match pairs t v, rest with Some a, Some b -> Some (a @ b) | _ -> None) ts vs (Some [])
+    | _ -> None in
+  let reads (t : A.expr) v = W.exists_expr (fun (x : A.expr) -> x.desc = t.desc) v in
+  let one (st : A.stmt) =
+    let assign (t, v) = { st with s = A.Assign ([ t ], v) } in
+    match st.s with
+    | A.Assign ([ { desc = A.Tuple _ | A.List _; _ } as t ], v) -> (
+      match pairs t v with
+      | Some ps ->
+        (* every value is read before the first name is bound *)
+        ignore (List.fold_left (fun before (t, (v : A.expr)) ->
+            if List.exists (fun b -> reads b v) before then
+              Diag.error v.loc "a value of this assignment reads a name it binds: not supported yet in a class body";
+            t :: before) [] ps);
+        List.map assign ps
+      | None -> [ st ])
+    | A.Assign (({ desc = A.Name _; _ } as first) :: (_ :: _ as more), v) when List.for_all (fun (t : A.expr) -> match t.desc with A.Name _ -> true | _ -> false) more ->
+      let again = match v.desc with A.Constant _ -> v | _ -> first in
+      assign (first, v) :: List.map (fun t -> assign (t, again)) more
+    | _ -> [ st ] in
+  { c with cbody = List.concat_map one c.cbody }
+
+let unpacked (m : A.module_) =
+  { A.body = List.map (fun (s : A.stmt) -> match s.s with
+        | A.ClassDef c -> { s with s = A.ClassDef (single_targets c) }
+        | _ -> s) m.body }
+
 (* The module [m] ([md] its C++ name) with its classes' constants rewritten; not those of the
    classes whose bodies are read otherwise (an Enum's members, a NamedTuple's, a TypedDict's and a
    Protocol's names). *)
 let module_ ~const_shape ~md (m : A.module_) : A.module_ =
   note_assignments m;
+  let m = unpacked m in
   let taken = Hashtbl.create 8 in
   let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some (c.cname, c) | _ -> None) m.body in
   (* what a name the module imports is in its module (`from enum import Enum as E`) *)

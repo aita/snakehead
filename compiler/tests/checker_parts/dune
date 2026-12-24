@@ -1,0 +1,4 @@
+; the OCaml side of tests/checker_parts_test.py: what parts of the checker give on questions and programs
+(executable
+ (name parts)
+ (libraries syntax hir semantic hirjson))

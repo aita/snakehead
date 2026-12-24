@@ -22,7 +22,7 @@ snakehead::Int Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "recursion_values.py", 29};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -40,7 +40,7 @@ SNK_SMALL void Square::init_(snakehead::Int side)
 {
     static constexpr snakehead::Function fn_{"__init__", "recursion_values.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->side = snakehead::stored<snakehead::Int>(this, side);
 }
 
@@ -108,7 +108,7 @@ SNK_SMALL snakehead::Int inc(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"inc", "recursion_values.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n + 1;
 }
 
@@ -117,7 +117,7 @@ SNK_SMALL snakehead::str shout(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"shout", "recursion_values.py", 11};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     return s + "!";

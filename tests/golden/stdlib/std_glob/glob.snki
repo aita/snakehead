@@ -1,0 +1,14 @@
+snakehead-interface 1
+module glob (../../stdlib/glob.py)
+imports os snakehead_files snakehead_pattern os.path
+def glob(pathname: str, root_dir: PathLike | str | None, recursive: bool, include_hidden: bool) -> list[str]: may raise MemoryError, OverflowError, Exception, LookupError, IndexError, RuntimeError, TypeError, ValueError, UnicodeEncodeError, UnicodeDecodeError, KeyError, RecursionError, KeyboardInterrupt, ZeroDivisionError, BaseException; may allocate; escapes pathname, root_dir, recursive, include_hidden
+def iglob(pathname: str, root_dir: PathLike | str | None, recursive: bool, include_hidden: bool) -> Iterator[str]: generator; may raise MemoryError, OverflowError, Exception, LookupError, IndexError, RuntimeError, TypeError, ValueError, UnicodeEncodeError, UnicodeDecodeError, KeyError, RecursionError, KeyboardInterrupt, ZeroDivisionError, BaseException; may allocate; escapes pathname, root_dir, recursive, include_hidden
+def _iglob(pathname: str, root_dir: str, recursive: bool, dironly: bool, include_hidden: bool) -> Iterator[str]: generator; may raise MemoryError, OverflowError, Exception, LookupError, IndexError, RuntimeError, TypeError, ValueError, UnicodeEncodeError, UnicodeDecodeError, KeyError, RecursionError, KeyboardInterrupt, ZeroDivisionError, BaseException; may allocate; escapes pathname, root_dir, recursive, dironly, include_hidden
+def _glob_in(dirname: str, basename: str, recursive: bool, dironly: bool, include_hidden: bool) -> list[str]: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, ValueError, UnicodeEncodeError, UnicodeDecodeError, KeyError, RecursionError, KeyboardInterrupt, ZeroDivisionError, BaseException; may allocate; escapes dirname, basename
+def _names(dirname: str, dironly: bool) -> list[str]: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, KeyError, RecursionError, KeyboardInterrupt, ZeroDivisionError, BaseException; may allocate; escapes dirname
+def _below(found: list[str], dirname: str, prefix: str, dironly: bool, include_hidden: bool) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, KeyError, RecursionError, KeyboardInterrupt, ZeroDivisionError, BaseException; may allocate; escapes dirname, prefix
+def _join(dirname: str, basename: str) -> str: may allocate; escapes dirname, basename
+def escape(pathname: str) -> str: may allocate; escapes pathname
+def translate(pat: str, recursive: bool, include_hidden: bool, seps: str | None) -> str: may raise IndexError, ValueError, KeyError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 5df2bf56a48d6b30e6536dc1f7f1b1ff

@@ -149,21 +149,19 @@ void main()
     snakehead::print(snk_u_5, tmp_4);
     snakehead::shadow::root<10>(snk_roots_, tmp_4);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::bytearray> b{snakehead::bytearray::of_view(snakehead::bytes(std::string_view("a", 1))),
-                                            snakehead::bytearray::of_view(snakehead::bytes(std::string_view("b", 1)))};
+    snakehead::list<snakehead::bytearray> b{snakehead::bytearray::of_view(snakehead::bytes_literal<"a">()),
+                                            snakehead::bytearray::of_view(snakehead::bytes_literal<"b">())};
     snakehead::shadow::root<11>(snk_roots_, b);
     snakehead::shadow::safe_point();
     // L22: print(bytearray(b"b") in b, b.index(bytearray(b"b")), b.count(bytearray(b"a")))
-    bool snk_u_6 = b.contains(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("b",
-                                                                                              1))));
+    bool snk_u_6 = b.contains(snakehead::bytearray::of_view(snakehead::bytes_literal<"b">()));
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_5 = b.index(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("b",
-                                                                                                   1))));
+    snakehead::Int tmp_5 = b.index(snakehead::bytearray::of_view(snakehead::bytes_literal<"b">()));
     snakehead::shadow::root<12>(snk_roots_, tmp_5);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_6, tmp_5,
-                     b.count(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("a", 1)))));
+                     b.count(snakehead::bytearray::of_view(snakehead::bytes_literal<"a">())));
     snakehead::shadow::root<12>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();

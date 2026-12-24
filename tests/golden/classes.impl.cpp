@@ -31,7 +31,7 @@ SNK_SMALL P P::operator+(const P& o) const
     static constexpr snakehead::Function fn_{"__add__", "classes.py", 20};
     SNK_FRAME(P);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x + o.x, y + o.y};
 }
 
@@ -40,7 +40,7 @@ SNK_SMALL double P::norm1() const
 {
     static constexpr snakehead::Function fn_{"norm1", "classes.py", 23};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::abs(x) + snakehead::abs(y);
 }
 
@@ -198,7 +198,7 @@ SNK_SMALL void Base::init_(snakehead::Int tag)
 {
     static constexpr snakehead::Function fn_{"__init__", "classes.py", 49};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->tag = snakehead::stored<snakehead::Int>(this, tag);
 }
 
@@ -207,7 +207,7 @@ SNK_SMALL snakehead::Int Base::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "classes.py", 52};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return tag * 10;
 }
 
@@ -254,7 +254,7 @@ SNK_SMALL void Cursor::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "classes.py", 62};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = 0;
 }
 
@@ -263,7 +263,7 @@ SNK_SMALL snakehead::Int Cursor::move(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"move", "classes.py", 65};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x += x;
     return this->x;
 }
@@ -317,7 +317,7 @@ void main()
     // L76: print(b.size, len(b.items), b.items[1], b.opened)
     snakehead::Int snk_h_print_arg0_76_4 = b->size;
     std::int64_t snk_h_print_arg1_76_4 = snakehead::len(b->items).value();
-    Item* snk_h_print_arg2_76_4 = b->items[1];
+    Item* snk_h_print_arg2_76_4 = b->items.unchecked(1);
     bool snk_h_print_arg3_76_4 = b->opened;
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::str snk_h_print_text2_76_4 = snk_h_print_arg2_76_4->str_();

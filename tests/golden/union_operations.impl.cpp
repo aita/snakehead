@@ -56,7 +56,7 @@ SNK_SMALL void Node::init_(snakehead::str name, Node* next)
 {
     static constexpr snakehead::Function fn_{"__init__", "union_operations.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->next = next;
 }
@@ -79,7 +79,7 @@ SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "union_operations.py", 26};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
                                                                             std::variant<snakehead::Int,
                                                                             std::monostate>{std::in_place_index<1>});
@@ -94,7 +94,7 @@ SNK_SMALL void Counter::bump()
 {
     static constexpr snakehead::Function fn_{"bump", "union_operations.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (count.index() == 1) {
         count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
                                                                                 std::variant<snakehead::Int,
@@ -119,7 +119,7 @@ SNK_SMALL void Counter::relabel()
 {
     static constexpr snakehead::Function fn_{"relabel", "union_operations.py", 37};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     if (label.index() == 1) {
@@ -146,7 +146,7 @@ SNK_SMALL snakehead::str Counter::drop_first()
 {
     static constexpr snakehead::Function fn_{"drop_first", "union_operations.py", 43};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (head != nullptr) {
         // L45: name = self.head.name
         SNK_REQUIRE(snakehead::not_none_attr_ok(head, "name"), 45);

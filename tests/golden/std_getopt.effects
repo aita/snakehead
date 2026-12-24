@@ -3,9 +3,9 @@ GetoptError.__init__: noraise; may allocate: line 27 allocates the exception's a
 getopt: may raise IndexError, GetoptError; may allocate: line 53 allocates a list
 gnu_getopt: may raise ValueError, IndexError, GetoptError; may allocate: line 79 allocates a list
 _do_longs: may raise GetoptError, IndexError; may allocate: line 119 allocates a str
-_long_has_args: may raise GetoptError, IndexError; may allocate: line 135 allocates a list
+_long_has_args: may raise GetoptError; may allocate: line 135 allocates a list
 _do_shorts: may raise IndexError, GetoptError; may allocate: line 159 allocates a str
-_short_has_arg: may raise IndexError, GetoptError; may allocate: line 175 allocates a str
+_short_has_arg: may raise GetoptError; may allocate: line 175 allocates a str
 $init: noraise; noalloc
 [std_getopt.py]
 run: may raise ValueError, IndexError; may allocate: line 12 allocates a list

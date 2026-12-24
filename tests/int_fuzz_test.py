@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Int arithmetic against CPython, on random programs (docs/design/integers.md section 9).
 
-    python tests/int_fuzz_test.py [--count N] [--functions N] [--seed S] [--cc clang] [--release] [-j J] [--keep DIR]
+    python tests/int_fuzz_test.py [--count N] [--functions N] [--seed S] [--cc clang] [--release] [-j J] [--keep DIR] [--int 64|32]
 
 Each program has functions of random int expressions (+ - * // % & | ^ ~ << >> **, masks, comparisons,
 conditional expressions, locals, compound assignments, a field a method updates, an index into a
@@ -9,10 +9,14 @@ list), called on values around 0, 2**31, 2**32, 2**61 ... 2**64, 2**90 and their
 line a function and set of values, so that a difference names the function. The masks and the divisors
 are chosen to reach what the compiler computes in machine arithmetic: the low bits of a result, an
 overflow that a wider mask reads back, a divisor of either sign.
+
+With --int N (an int of N bits that wraps, docs/design/int-size.md) the literals are cut to N bits, and what
+CPython runs has each operation's result taken modulo 2**N.
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import os
 import random
 import subprocess
@@ -119,6 +123,50 @@ def program(seed: int, functions: int) -> str:
     return "\n".join([*out, "", "", 'if __name__ == "__main__":', "    main()", ""])
 
 
+def wrap(v: int, bits: int) -> int:
+    v &= (1 << bits) - 1
+    return v - (1 << bits) if v >> (bits - 1) else v
+
+
+class Cut(ast.NodeTransformer):
+    """Each int literal cut to N bits (one that would be 0 is 1: it may be a divisor)."""
+
+    def __init__(self, bits: int) -> None:
+        self.bits = bits
+
+    def visit_Constant(self, node: ast.Constant) -> ast.expr:
+        if type(node.value) is not int:
+            return node
+        v = wrap(node.value, self.bits)
+        if v == -(1 << (self.bits - 1)):   # (its digits alone do not fit)
+            v += 1
+        v = v or min(node.value, 1)
+        return ast.Constant(v) if v >= 0 else ast.UnaryOp(ast.USub(), ast.Constant(-v))
+
+
+class Wrapped(ast.NodeTransformer):
+    """Each operation's result as an int of N bits gives it."""
+
+    def operation(self, node: ast.expr) -> ast.expr:
+        self.generic_visit(node)
+        return ast.Call(ast.Name("wrap_", ast.Load()), [node], [])
+
+    visit_BinOp = visit_UnaryOp = operation
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> ast.stmt:
+        self.generic_visit(node)
+        read = ast.parse(ast.unparse(node.target), mode="eval").body
+        return ast.Assign([node.target], ast.Call(ast.Name("wrap_", ast.Load()), [ast.BinOp(read, node.op, node.value)], []))
+
+
+def fixed(text: str, bits: int) -> tuple[str, str]:
+    """The program with literals of N bits, and what CPython runs to give its output."""
+    cut = ast.unparse(ast.fix_missing_locations(Cut(bits).visit(ast.parse(text))))
+    oracle = ast.unparse(ast.fix_missing_locations(Wrapped().visit(ast.parse(cut))))
+    top = 1 << (bits - 1)
+    return cut + "\n", f"def wrap_(v: int) -> int:\n    return (v + {top}) % {2 * top} - {top}\n\n\n{oracle}\n"
+
+
 def run(cmd: list[str], **env: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", env={**os.environ, **env})
 
@@ -127,11 +175,16 @@ def one(seed: int, args: argparse.Namespace, root: Path) -> str | None:
     d = root / f"s{seed}"
     d.mkdir(parents=True, exist_ok=True)
     src = d / "fuzz.py"
-    src.write_text(program(seed, args.functions), encoding="utf-8")
-    want = run([sys.executable, str(src)])
+    text = oracle = program(seed, args.functions)
+    if args.int:
+        text, oracle = fixed(text, int(args.int))
+    src.write_text(text, encoding="utf-8")
+    wanted = d / "oracle.py"
+    wanted.write_text(oracle, encoding="utf-8")
+    want = run([sys.executable, str(wanted)])
     if want.returncode:
         return f"seed {seed}: CPython failed\n{want.stderr[-800:]}"
-    got = run([str(SNAKEHEAD), "run", str(src), "--cc", args.cc, "-o", str(d / "build"), *(["--release"] if args.release else [])])
+    got = run([str(SNAKEHEAD), "run", str(src), "--cc", args.cc, "-o", str(d / "build"), *(["--release"] if args.release else []), *(["--int", args.int] if args.int else [])])
     if got.returncode:
         return f"seed {seed}: exit status {got.returncode}\n{(got.stdout + got.stderr)[-1500:]}"
     for i, (w, g) in enumerate(zip(want.stdout.splitlines(), got.stdout.splitlines())):
@@ -148,6 +201,7 @@ def main() -> int:
     ap.add_argument("--cc", default="clang")
     ap.add_argument("--release", action="store_true")
     ap.add_argument("-j", type=int, default=os.cpu_count() or 1)
+    ap.add_argument("--int", choices=["64", "32"], help="an int of so many bits that wraps")
     ap.add_argument("--keep", help="write the programs and their builds here")
     args = ap.parse_args()
     require_oracle("tests/int_fuzz_test.py")

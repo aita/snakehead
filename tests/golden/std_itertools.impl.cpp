@@ -98,7 +98,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a * b;
 }
 
@@ -108,7 +108,7 @@ bool lambda_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 33};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x < 5;
 }
 
@@ -118,7 +118,7 @@ bool lambda_closure_2::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 34};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x < 5;
 }
 
@@ -128,7 +128,7 @@ bool lambda_closure_3::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 35};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return static_cast<std::int64_t>(x.low_bits() & 1ULL) == 0;
 }
 
@@ -138,7 +138,7 @@ snakehead::Int lambda_closure_4::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));
 }
 
@@ -148,7 +148,7 @@ double lambda_closure_5::operator()(double x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 66};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * nan;
 }
 
@@ -281,9 +281,9 @@ void main()
               snakehead::list<double>, snakehead::Iterator<double>*,
               snakehead::list<snakehead::Int>, std::pair<double, snakehead::Iterator<double>*>,
               snakehead::Iterator<double>*, snakehead::Iterator<std::pair<double,
-              snakehead::Iterator<double>*>>*, snakehead::shadow::ErasedWide,
-              snakehead::list<double>, snakehead::Iterator<double>*, snakehead::list<double>,
-              std::pair<double, snakehead::Iterator<double>*>, snakehead::Iterator<std::pair<double,
+              snakehead::Iterator<double>*>>*, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::Iterator<double>*, snakehead::list<double>, std::pair<double,
+              snakehead::Iterator<double>*>, snakehead::Iterator<std::pair<double,
               snakehead::Iterator<double>*>>*, snakehead::shadow::ErasedWide,
               snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>,
               std::variant<snakehead::Int, std::monostate>>>, std::pair<std::variant<snakehead::Int,
@@ -1952,8 +1952,8 @@ void main()
                 snakehead::shadow::root<189>(snk_roots_, snk_held_8);
                 auto& [snk_h_v_ZuZu66_10, snk_h_v_g_66_10] = snk_held_8;
                 // L66: [len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
-                snakehead::list<double> snk_h_comp_66_15;
-                snakehead::shadow::root<190>(snk_roots_, snk_h_comp_66_15);
+                snakehead::Int snk_h_len_of_comp_66_15 = 0;
+                snakehead::shadow::root<190>(snk_roots_, snk_h_len_of_comp_66_15);
                 double snk_h_v_x_66_15;
                 // L66: [x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
                 snakehead::Iterator<double>* generator_34 = snk_h_v_g_66_10;
@@ -1961,12 +1961,11 @@ void main()
                 while (generator_34->next(snk_h_v_x_66_15)) {
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(66);
-                    snk_h_comp_66_15.append(snk_h_v_x_66_15);
+                    snakehead::shadow::root<190>(snk_roots_, snk_h_len_of_comp_66_15 += 1);
                 }
                 snakehead::shadow::unroot<191>(snk_roots_);
                 SNK_CHECK(66);
-                snk_h_comp_66_10.append(snakehead::len(snk_h_comp_66_15));
-                snakehead::shadow::unroot<190>(snk_roots_);
+                snk_h_comp_66_10.append(snk_h_len_of_comp_66_15);
             }
             snakehead::shadow::root<186>(snk_roots_, snk_h_item66_35_66_10);
         },
@@ -2165,7 +2164,7 @@ SNK_SMALL snakehead::Int larger(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"larger", "std_itertools.py", 74};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a > b ? a : b;
 }
 

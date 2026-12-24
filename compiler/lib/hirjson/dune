@@ -1,6 +1,7 @@
 ; The HIR as JSON (docs/design/hir-json.md). Warnings 8 (a match without a constructor) and 9 (a
 ; record pattern without a field) are errors: a constructor or a field added to Hir fails this
 ; build until the format has it.
+
 (library
  (name hirjson)
  (libraries syntax hir semantic yojson)

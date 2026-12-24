@@ -42,7 +42,7 @@ SNK_SMALL void Move::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "trace_pair_value_structs.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
                                                                                 std::variant<std::pair<Reg,
                                                                                 Reg>,
@@ -160,7 +160,7 @@ void main()
     snakehead::print(total);
     snakehead::shadow::root<2>(snk_roots_, total);
     snakehead::shadow::safe_point();
-    std::variant<std::pair<Reg, Reg>, std::monostate> first = moves[0]->pair;
+    std::variant<std::pair<Reg, Reg>, std::monostate> first = moves.unchecked(0)->pair;
     snakehead::shadow::root<6>(snk_roots_, first);
     snakehead::shadow::unroot<0>(snk_roots_);
     if (first.index() != 1) {

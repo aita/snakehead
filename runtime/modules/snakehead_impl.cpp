@@ -24,6 +24,7 @@ module;
 #include <ctime>
 #include <bit>
 #include <cstring>
+#include <deque>
 #include <functional>
 #include <initializer_list>
 #include <limits>
@@ -35,14 +36,20 @@ module;
 #include <string_view>
 #include <thread>
 #include <tuple>
+#include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
 #include <variant>
 #include <vector>
-// int.hpp's mode macro (big integers on by default; -DSNAKEHEAD_BIGINT=0 for --no-bigint), which
-// the sources below test and which the module does not carry across
+// int.hpp's macros of the int's size, which the sources below test and which the module does not
+// carry across
+#if !defined(SNAKEHEAD_INT_BITS) && defined(SNAKEHEAD_BIGINT) && !SNAKEHEAD_BIGINT
+#define SNAKEHEAD_INT_BITS 64
+#elif !defined(SNAKEHEAD_INT_BITS)
+#define SNAKEHEAD_INT_BITS 0
+#endif
 #ifndef SNAKEHEAD_BIGINT
-#define SNAKEHEAD_BIGINT 1
+#define SNAKEHEAD_BIGINT (SNAKEHEAD_INT_BITS == 0)
 #endif
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>   // _ReturnAddress (macros and headers do not cross module boundaries)
@@ -52,6 +59,10 @@ module;
 #if !defined(_WIN32)
 #include <pthread.h>   // jobs.cpp's worker threads (WorkerThread)
 #endif
+#endif
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+#include <fcntl.h>   // set_stand_alone (interrupt.cpp)
+#include <unistd.h>
 #endif
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
@@ -72,6 +83,8 @@ module;
 #include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
 #include <malloc.h>
+#include <fcntl.h>   // _O_BINARY (text.cpp)
+#include <io.h>      // _setmode
 #endif
 // excpt.h (through <windows.h>) defines exception_code as _exception_code; errors.cpp's own
 // exception_code keeps its name.
@@ -88,6 +101,16 @@ module;
 #endif
 #include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"
+// the runtime's core and what it is written with: C linkage, so not attached to the module
+#include <float.h>
+#include "snakehead/low.hpp"
+#include "snakehead/core/bigint.hpp"
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/hash.hpp"
+#include "snakehead/core/message.hpp"
+#include "snakehead/core/number.hpp"
+#include "snakehead/core/text.hpp"
+#include "snakehead/core/unicode.hpp"
 #include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
 
 module snakehead;
@@ -102,6 +125,14 @@ extern "C++" {
 #include "../src/array.cpp"
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
+#include "../src/core_bigint.cpp"
+#include "../src/core_bytes.cpp"
+#include "../src/core_hash.cpp"
+#include "../src/core_message.cpp"
+#include "../src/core_number.cpp"
+#include "../src/core_number_tables.cpp"
+#include "../src/core_text.cpp"
+#include "../src/core_unicode.cpp"
 #include "../src/dynamic.cpp"
 #include "../src/dynamic_bytes.cpp"
 #include "../src/dynamic_str.cpp"
@@ -112,6 +143,7 @@ extern "C++" {
 #include "../src/jobs.cpp"
 #include "../src/modules.cpp"
 #include "../src/notices.cpp"
+#include "../src/re.cpp"
 #include "../src/reflect.cpp"
 #include "../src/report.cpp"
 #include "../src/str.cpp"
@@ -120,7 +152,6 @@ extern "C++" {
 #if defined(SNAKEHEAD_HOST_TRACE)
 #include "../src/trace.cpp"
 #endif
-#include "../src/unicode_data.cpp"
 #if defined(__clang__) && (__clang_major__ == 19 || __clang_major__ == 20)
 }
 #endif

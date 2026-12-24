@@ -32,7 +32,8 @@
 //
 // Snakehead: a Match is a class of this module that compares, unpacks and prints as CPython's named
 // tuple; sequences are strs, lists and tuples
-// (get_close_matches() is of strs); there is no diff_bytes(), and
+// (get_close_matches() is of strs); diff_bytes() reads the bytes as latin-1, where CPython reads
+// ascii with surrogateescape (the same for unified_diff() and context_diff()); and
 // HtmlDiff knows the charsets utf-8, us-ascii and iso-8859-1.
 //
 // Adapted from CPython 3.14's Lib/difflib.py.
@@ -100,7 +101,7 @@ snakehead::Any _charrefs(snakehead::Any text, snakehead::Any charset);
 
 export namespace snk::difflib {
 
-// L50: class Match:
+// L51: class Match:
 // a[a:a+size] == b[b:b+size]: a triple
 struct Match : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -113,25 +114,25 @@ struct Match : snakehead::Object {
     // (object.__str__: its __repr__)
     snakehead::str str_();
 
-    // L53: def __init__(self, a: int, b: int, size: int) -> None:
+    // L54: def __init__(self, a: int, b: int, size: int) -> None:
     SNK_SMALL void init_(snakehead::Int a, snakehead::Int b, snakehead::Int size);
 
-    // L58: def __iter__(self):
+    // L59: def __iter__(self):
     SNK_SMALL snakehead::Any snk_u_ZuZuiter_Zu();
 
-    // L61: def __len__(self):
+    // L62: def __len__(self):
     SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
-    // L64: def __getitem__(self, i):
+    // L65: def __getitem__(self, i):
     SNK_SMALL snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any i);
 
-    // L67: def __eq__(self, other):
+    // L68: def __eq__(self, other):
     SNK_SMALL bool eq_(snakehead::Any other);
 
-    // L70: def __hash__(self):
+    // L71: def __hash__(self):
     SNK_SMALL snakehead::Int hash_();
 
-    // L73: def __repr__(self):
+    // L74: def __repr__(self):
     SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -139,7 +140,7 @@ struct Match : snakehead::Object {
 inline std::uint64_t hash_key(Match* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(Match* a, Match* b) { return snakehead::py_eq(a, b); }
 
-// L82: class SequenceMatcher:
+// L83: class SequenceMatcher:
 // SequenceMatcher is a flexible class for comparing pairs of sequences of
 // any type, so long as the sequence elements are hashable.  The basic
 // algorithm predates, and is a little fancier than, an algorithm
@@ -259,7 +260,7 @@ struct SequenceMatcher : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L764: class Differ:
+// L765: class Differ:
 // Differ is a class for comparing sequences of lines of text, and
 // producing human-readable differences or deltas.  Differ uses
 // SequenceMatcher both to compare sequences of lines, and to compare
@@ -388,14 +389,14 @@ struct Differ : snakehead::Object {
 
 struct HtmlDiff;
 
-// L1777: def expand_tabs(line):
-struct expand_tabs_closure_0 {
+// L1804: def expand_tabs(line):
+struct expand_tabs_closure_1 {
     HtmlDiff* self_;
     snakehead::Any operator()(snakehead::Any line);
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1700: class HtmlDiff:
+// L1727: class HtmlDiff:
 // For producing HTML side by side comparison with change highlights.
 //
 // This class can be used to create an HTML table (or a complete HTML file
@@ -454,17 +455,24 @@ struct HtmlDiff : snakehead::Object {
 };
 
 inline snakehead::Any snk_u_ZuZuall_Zu{};
+inline snakehead::Any snk_u_Zudyndef_ZumdiffZd_charjunk{};
 inline snakehead::Any _file_template{};
 inline snakehead::Any _styles{};
 inline snakehead::Any _table_template{};
 inline snakehead::Any _legend{};
-inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZufile_template{};
-inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZustyles{};
-inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZutable_template{};
-inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZulegend{};
-inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix{};
+inline snakehead::Any snk_u_Zudyncls_HtmlDiffZd_Zufile_template{};
+inline snakehead::Any snk_u_Zudyncls_HtmlDiffZd_Zustyles{};
+inline snakehead::Any snk_u_Zudyncls_HtmlDiffZd_Zutable_template{};
+inline snakehead::Any snk_u_Zudyncls_HtmlDiffZd_Zulegend{};
+inline snakehead::Any snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix{};
+inline snakehead::bytes snk_h_default_diff_bytesZd_fromfile{};
+inline snakehead::bytes snk_h_default_diff_bytesZd_tofile{};
+inline snakehead::bytes snk_h_default_diff_bytesZd_fromfiledate{};
+inline snakehead::bytes snk_h_default_diff_bytesZd_tofiledate{};
+inline snakehead::bytes snk_h_default_diff_bytesZd_lineterm{};
+inline snakehead::Any snk_h_default_ndiffZd_charjunk{};
 
-// L589: def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
+// L590: def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct SequenceMatcher_get_grouped_opcodes final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -484,12 +492,12 @@ struct SequenceMatcher_get_grouped_opcodes final : snakehead::Generator<snakehea
     snakehead::Any j2;
     snakehead::Any nn;
     snakehead::Any group;
-    snakehead::Any snk_h_item627_12;
-    snakehead::Any _dyn_tag_627_8;
-    snakehead::Any _dyn_i1_627_8;
-    snakehead::Any _dyn_i2_627_8;
-    snakehead::Any _dyn_j1_627_8;
-    snakehead::Any _dyn_j2_627_8;
+    snakehead::Any snk_h_item628_12;
+    snakehead::Any _dyn_tag_628_8;
+    snakehead::Any _dyn_i1_628_8;
+    snakehead::Any _dyn_i2_628_8;
+    snakehead::Any _dyn_j1_628_8;
+    snakehead::Any _dyn_j2_628_8;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -548,7 +556,7 @@ struct SequenceMatcher_get_grouped_opcodes final : snakehead::Generator<snakehea
 
     SequenceMatcher_get_grouped_opcodes(SequenceMatcher* self, snakehead::Int n = 3);
 
-    // L627: for: the body, to its next yield (false when it ends)
+    // L628: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -566,7 +574,7 @@ struct SequenceMatcher_get_grouped_opcodes final : snakehead::Generator<snakehea
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1136: def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '', tofiledate: str = '', n: int = 3, lineterm: str = '\n') -> Iterator[str]:
+// L1137: def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '', tofiledate: str = '', n: int = 3, lineterm: str = '\n') -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct unified_diff final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -596,16 +604,16 @@ struct unified_diff final : snakehead::Generator<snakehead::str, snakehead::None
     snakehead::Any j1;
     snakehead::Any j2;
     snakehead::Any line;
-    snakehead::Any _dyn_group_1179_4;
-    snakehead::Any snk_h_item1192_12;
-    snakehead::Any _dyn_tag_1192_8;
-    snakehead::Any _dyn_i1_1192_8;
-    snakehead::Any _dyn_i2_1192_8;
-    snakehead::Any _dyn_j1_1192_8;
-    snakehead::Any _dyn_j2_1192_8;
-    snakehead::Any _dyn_line_1194_16;
-    snakehead::Any _dyn_line_1198_16;
-    snakehead::Any _dyn_line_1201_16;
+    snakehead::Any _dyn_group_1180_4;
+    snakehead::Any snk_h_item1193_12;
+    snakehead::Any _dyn_tag_1193_8;
+    snakehead::Any _dyn_i1_1193_8;
+    snakehead::Any _dyn_i2_1193_8;
+    snakehead::Any _dyn_j1_1193_8;
+    snakehead::Any _dyn_j2_1193_8;
+    snakehead::Any _dyn_line_1195_16;
+    snakehead::Any _dyn_line_1199_16;
+    snakehead::Any _dyn_line_1202_16;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -675,19 +683,19 @@ struct unified_diff final : snakehead::Generator<snakehead::str, snakehead::None
                  snakehead::str tofiledate = "", snakehead::Int n = 3,
                  snakehead::str lineterm = "\n");
 
-    // L1179: for: the body, to its next yield (false when it ends)
+    // L1180: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L1192: for: the body, to its next yield (false when it ends)
+    // L1193: for: the body, to its next yield (false when it ends)
     bool body_2(snakehead::str& out);
 
-    // L1194: for: the body, to its next yield (false when it ends)
+    // L1195: for: the body, to its next yield (false when it ends)
     bool body_3(snakehead::str& out);
 
-    // L1198: for: the body, to its next yield (false when it ends)
+    // L1199: for: the body, to its next yield (false when it ends)
     bool body_4(snakehead::str& out);
 
-    // L1201: for: the body, to its next yield (false when it ends)
+    // L1202: for: the body, to its next yield (false when it ends)
     bool body_5(snakehead::str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -705,7 +713,7 @@ struct unified_diff final : snakehead::Generator<snakehead::str, snakehead::None
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1221: def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '', tofiledate: str = '', n: int = 3, lineterm: str = '\n') -> Iterator[str]:
+// L1222: def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '', tofiledate: str = '', n: int = 3, lineterm: str = '\n') -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct context_diff final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -737,39 +745,39 @@ struct context_diff final : snakehead::Generator<snakehead::str, snakehead::None
     snakehead::Any file2_range;
     snakehead::Any j1;
     snakehead::Any j2;
-    snakehead::Any _dyn_group_1268_4;
-    snakehead::Any snk_h_item1282_48_1282_11;
-    snakehead::Any snk_h_v_tag_1282_11;
-    snakehead::Any snk_h_unpacked1282_53_1_1282_11;
-    snakehead::Any snk_h_unpacked1282_56_2_1282_11;
-    snakehead::Any snk_h_unpacked1282_59_3_1282_11;
-    snakehead::Any snk_h_v_ZuZu1282_11;
-    bool snk_h_comp_1282_11;
-    snakehead::StopIteration* snk_h_part_stop_1282_11 = nullptr;
-    bool snk_h_part_running_1282_11;
-    snakehead::Any snk_h_item1283_16;
-    snakehead::Any _dyn_tag_1283_12;
-    snakehead::Any _dyn_i1_1283_12;
-    snakehead::Any _dyn_i2_1283_12;
-    snakehead::Any snk_h_unpacked1283_29_3;
-    snakehead::Any snk_u_Zudyn_ZuZu1283_12;
-    snakehead::Any _dyn_line_1285_20;
-    snakehead::Any snk_h_item1291_48_1291_11;
-    snakehead::Any snk_h_v_tag_1291_11;
-    snakehead::Any snk_h_unpacked1291_53_1_1291_11;
-    snakehead::Any snk_h_unpacked1291_56_2_1291_11;
-    snakehead::Any snk_h_unpacked1291_59_3_1291_11;
-    snakehead::Any snk_h_v_ZuZu1291_11;
-    bool snk_h_comp_1291_11;
-    snakehead::StopIteration* snk_h_part_stop_1291_11 = nullptr;
-    bool snk_h_part_running_1291_11;
-    snakehead::Any snk_h_item1292_16;
-    snakehead::Any _dyn_tag_1292_12;
-    snakehead::Any snk_h_unpacked1292_21_1;
-    snakehead::Any snk_u_Zudyn_ZuZu1292_12;
-    snakehead::Any _dyn_j1_1292_12;
-    snakehead::Any _dyn_j2_1292_12;
-    snakehead::Any _dyn_line_1294_20;
+    snakehead::Any _dyn_group_1269_4;
+    snakehead::Any snk_h_item1283_48_1283_11;
+    snakehead::Any snk_h_v_tag_1283_11;
+    snakehead::Any snk_h_unpacked1283_53_1_1283_11;
+    snakehead::Any snk_h_unpacked1283_56_2_1283_11;
+    snakehead::Any snk_h_unpacked1283_59_3_1283_11;
+    snakehead::Any snk_h_v_ZuZu1283_11;
+    bool snk_h_comp_1283_11;
+    snakehead::StopIteration* snk_h_part_stop_1283_11 = nullptr;
+    bool snk_h_part_running_1283_11;
+    snakehead::Any snk_h_item1284_16;
+    snakehead::Any _dyn_tag_1284_12;
+    snakehead::Any _dyn_i1_1284_12;
+    snakehead::Any _dyn_i2_1284_12;
+    snakehead::Any snk_h_unpacked1284_29_3;
+    snakehead::Any snk_u_Zudyn_ZuZu1284_12;
+    snakehead::Any _dyn_line_1286_20;
+    snakehead::Any snk_h_item1292_48_1292_11;
+    snakehead::Any snk_h_v_tag_1292_11;
+    snakehead::Any snk_h_unpacked1292_53_1_1292_11;
+    snakehead::Any snk_h_unpacked1292_56_2_1292_11;
+    snakehead::Any snk_h_unpacked1292_59_3_1292_11;
+    snakehead::Any snk_h_v_ZuZu1292_11;
+    bool snk_h_comp_1292_11;
+    snakehead::StopIteration* snk_h_part_stop_1292_11 = nullptr;
+    bool snk_h_part_running_1292_11;
+    snakehead::Any snk_h_item1293_16;
+    snakehead::Any _dyn_tag_1293_12;
+    snakehead::Any snk_h_unpacked1293_21_1;
+    snakehead::Any snk_u_Zudyn_ZuZu1293_12;
+    snakehead::Any _dyn_j1_1293_12;
+    snakehead::Any _dyn_j2_1293_12;
+    snakehead::Any _dyn_line_1295_20;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -840,19 +848,19 @@ struct context_diff final : snakehead::Generator<snakehead::str, snakehead::None
                  snakehead::str tofiledate = "", snakehead::Int n = 3,
                  snakehead::str lineterm = "\n");
 
-    // L1268: for: the body, to its next yield (false when it ends)
+    // L1269: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L1283: for: the body, to its next yield (false when it ends)
+    // L1284: for: the body, to its next yield (false when it ends)
     bool body_2(snakehead::str& out);
 
-    // L1285: for: the body, to its next yield (false when it ends)
+    // L1286: for: the body, to its next yield (false when it ends)
     bool body_3(snakehead::str& out);
 
-    // L1292: for: the body, to its next yield (false when it ends)
+    // L1293: for: the body, to its next yield (false when it ends)
     bool body_4(snakehead::str& out);
 
-    // L1294: for: the body, to its next yield (false when it ends)
+    // L1295: for: the body, to its next yield (false when it ends)
     bool body_5(snakehead::str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -870,11 +878,88 @@ struct context_diff final : snakehead::Generator<snakehead::str, snakehead::None
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+// L1333: def decode(s):
+struct decode_closure_0 {
+    snakehead::Any operator()(snakehead::Any s);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L1321: def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'', fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3, lineterm: bytes = b'\n') -> Iterator[bytes]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct diff_bytes final : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
+    static inline constinit const snakehead::dyn::Site site_encode_1{"encode"};
+    snakehead::Any dfunc;
+    snakehead::Any a;
+    snakehead::Any b;
+    snakehead::bytes fromfile;
+    snakehead::bytes tofile;
+    snakehead::bytes fromfiledate;
+    snakehead::bytes tofiledate;
+    snakehead::Int n;
+    snakehead::bytes lineterm;
+    snakehead::Any lines;
+    snakehead::Any line;
+    snakehead::fn<snakehead::Any(snakehead::Any)> decode;
+    snakehead::Any snk_h_v_x_1339_8;
+    snakehead::list<snakehead::Any> snk_h_comp_1339_8;
+    snakehead::Any snk_h_v_x_1340_8;
+    snakehead::list<snakehead::Any> snk_h_comp_1340_8;
+    snakehead::Any _dyn_line_1343_4;
+    snakehead::Any tmp_1;
+    snakehead::Any tmp_2;
+    snakehead::Iterator<snakehead::Any>* tmp_3 = nullptr;
+    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    snakehead::Any result_1;
+    snakehead::Iterator<snakehead::Any>* tmp_4 = nullptr;
+    snakehead::Iterator<snakehead::Any>* generator_2 = nullptr;
+    snakehead::Any result_2;
+    snakehead::Any result_3;
+    snakehead::Any result_4;
+    snakehead::Any result_5;
+    snakehead::Any result_6;
+    snakehead::Any snk_u;
+    snakehead::Any result_7;
+    snakehead::Any tmp_5;
+    snakehead::Iterator<snakehead::Any>* tmp_6 = nullptr;
+    snakehead::Any tmp_7;
+    snakehead::bytes tmp_8;
+    snakehead::Iterator<snakehead::Any>* generator_3 = nullptr;
+    int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
+
+    diff_bytes(snakehead::Any dfunc, snakehead::Any a, snakehead::Any b, snakehead::bytes fromfile,
+               snakehead::bytes tofile, snakehead::bytes fromfiledate, snakehead::bytes tofiledate,
+               snakehead::Int n, snakehead::bytes lineterm);
+
+    // L1343: for: the body, to its next yield (false when it ends)
+    bool body_1(snakehead::bytes& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(snakehead::bytes& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::bytes& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::bytes& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
 }  // namespace snk::difflib
 
 namespace snk::difflib {
 
-// L1418: def _line_iterator(diff_lines_iterator):
+// L1445: def _line_iterator(diff_lines_iterator):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _line_iterator final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -902,8 +987,8 @@ struct _line_iterator final : snakehead::Generator<snakehead::Any, snakehead::No
     snakehead::Any s;
     snakehead::Any from_line;
     snakehead::Any to_line;
-    snakehead::Any snk_h_v_line_1437_20;
-    snakehead::list<snakehead::str> snk_h_comp_1437_20;
+    snakehead::Any snk_h_v_line_1464_20;
+    snakehead::list<snakehead::str> snk_h_comp_1464_20;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -991,7 +1076,7 @@ struct _line_iterator final : snakehead::Generator<snakehead::Any, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1504: def _line_pair_iterator(line_iterator):
+// L1531: def _line_pair_iterator(line_iterator):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _line_pair_iterator final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1010,7 +1095,7 @@ struct _line_pair_iterator final : snakehead::Generator<snakehead::Any, snakehea
     snakehead::Any found_diff;
     snakehead::Any fromDiff;
     snakehead::Any to_diff;
-    snakehead::Any snk_h_boolop_1528_33;
+    snakehead::Any snk_h_boolop_1555_33;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -1043,7 +1128,7 @@ struct _line_pair_iterator final : snakehead::Generator<snakehead::Any, snakehea
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1531: def _mdiff(fromlines, tolines, context=None, linejunk=None, charjunk=IS_CHARACTER_JUNK):
+// L1558: def _mdiff(fromlines, tolines, context=None, linejunk=None, charjunk=IS_CHARACTER_JUNK):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _mdiff final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1065,7 +1150,7 @@ struct _mdiff final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
     snakehead::Any from_line;
     snakehead::Any to_line;
     snakehead::Any i;
-    snakehead::Any _dyn_from_1572_8;
+    snakehead::Any _dyn_from_1599_8;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -1075,27 +1160,29 @@ struct _mdiff final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
     snakehead::Any tmp_7;
     snakehead::Any tmp_8;
     snakehead::Any tmp_9;
-    snakehead::Any tmp_11;
+    snakehead::Any tmp_10;
+    bool tmp_11;
     snakehead::Any tmp_13;
-    snakehead::Any tmp_12;
+    snakehead::Any tmp_15;
+    snakehead::Any tmp_14;
     std::pair<snakehead::Any, snakehead::Any> values_1;
-    bool tmp_14;
-    snakehead::Any tmp_16;
-    snakehead::Any tmp_17;
-    bool tmp_18;
-    bool tmp_19;
-    snakehead::Any tmp_20;
-    snakehead::Any tmp_21;
+    bool tmp_16;
+    snakehead::Any tmp_18;
+    snakehead::Any tmp_19;
+    bool tmp_20;
+    bool tmp_21;
     snakehead::Any tmp_22;
     snakehead::Any tmp_23;
     snakehead::Any tmp_24;
-    snakehead::Iterator<snakehead::Any>* tmp_10 = nullptr;
-    bool tmp_25;
+    snakehead::Any tmp_25;
     snakehead::Any tmp_26;
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_3;
+    snakehead::Iterator<snakehead::Any>* tmp_12 = nullptr;
     bool tmp_27;
-    snakehead::Any tmp_29;
     snakehead::Any tmp_28;
+    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_3;
+    bool tmp_29;
+    snakehead::Any tmp_31;
+    snakehead::Any tmp_30;
     bool returning = false;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -1106,13 +1193,12 @@ struct _mdiff final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
 
     _mdiff(snakehead::Any fromlines, snakehead::Any tolines,
            snakehead::Any context = snakehead::Any(), snakehead::Any linejunk = snakehead::Any(),
-           snakehead::Any charjunk = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
-           snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
+           snakehead::Any charjunk = snakehead::Any::of_type(&snakehead::dyn::omitted));
 
-    // L1572: for: the body, to its next yield (false when it ends)
+    // L1599: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Any& out);
 
-    // L1607: try (except): the body, to its next yield (false when it ends)
+    // L1634: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1134,7 +1220,7 @@ struct _mdiff final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
 
 export namespace snk::difflib {
 
-// L2053: def restore(delta: Any, which: int) -> Iterator[str]:
+// L2080: def restore(delta: Any, which: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct restore final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1147,7 +1233,7 @@ struct restore final : snakehead::Generator<snakehead::str, snakehead::NoneType,
     snakehead::Any tag;
     snakehead::Any prefixes;
     snakehead::Any line;
-    snakehead::Any _dyn_line_2081_4;
+    snakehead::Any _dyn_line_2108_4;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -1162,7 +1248,7 @@ struct restore final : snakehead::Generator<snakehead::str, snakehead::NoneType,
 
     restore(snakehead::Any delta, snakehead::Int which);
 
-    // L2081: for: the body, to its next yield (false when it ends)
+    // L2108: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1180,7 +1266,7 @@ struct restore final : snakehead::Generator<snakehead::str, snakehead::NoneType,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L914: def _dump(self, tag, x, lo, hi):
+// L915: def _dump(self, tag, x, lo, hi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_Zudump final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1193,15 +1279,15 @@ struct Differ_Zudump final : snakehead::Generator<snakehead::Any, snakehead::Non
     snakehead::Any lo;
     snakehead::Any hi;
     snakehead::Any i;
-    snakehead::Int _dyn_i_916_8;
+    snakehead::Int _dyn_i_917_8;
     snakehead::Any tmp_1;
     snakehead::Any tmp_4;
     snakehead::Int tmp_5;
-    snakehead::Int _dyn_i_916_8_from_1;
+    snakehead::Int _dyn_i_917_8_from_1;
     snakehead::Any tmp_6;
     snakehead::Int tmp_7;
-    snakehead::Int _dyn_i_916_8_to_1;
-    snakehead::RangeLoop<true> _dyn_i_916_8_range_1;
+    snakehead::Int _dyn_i_917_8_to_1;
+    snakehead::RangeLoop<true> _dyn_i_917_8_range_1;
     snakehead::Any snk_u;
     snakehead::Any tmp_2;
     snakehead::Any snk_u_1;
@@ -1222,7 +1308,7 @@ struct Differ_Zudump final : snakehead::Generator<snakehead::Any, snakehead::Non
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L919: def _plain_replace(self, a, alo, ahi, b, blo, bhi):
+// L920: def _plain_replace(self, a, alo, ahi, b, blo, bhi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_Zuplain_replace final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1240,8 +1326,8 @@ struct Differ_Zuplain_replace final : snakehead::Generator<snakehead::Any, snake
     snakehead::Any first;
     snakehead::Any second;
     snakehead::Any g;
-    snakehead::Any _dyn_g_930_8;
-    snakehead::Any _dyn_from_931_12;
+    snakehead::Any _dyn_g_931_8;
+    snakehead::Any _dyn_from_932_12;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -1251,8 +1337,8 @@ struct Differ_Zuplain_replace final : snakehead::Generator<snakehead::Any, snake
     snakehead::Any tmp_6;
     snakehead::Any tmp_7;
     bool tmp_8;
-    snakehead::list<snakehead::Any> _dyn_g_930_8_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Any>> _dyn_g_930_8_it_1;
+    snakehead::list<snakehead::Any> _dyn_g_931_8_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Any>> _dyn_g_931_8_it_1;
     snakehead::Iterator<snakehead::Any>* tmp_9 = nullptr;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -1261,7 +1347,7 @@ struct Differ_Zuplain_replace final : snakehead::Generator<snakehead::Any, snake
     Differ_Zuplain_replace(Differ* self, snakehead::Any a, snakehead::Any alo, snakehead::Any ahi,
                            snakehead::Any b, snakehead::Any blo, snakehead::Any bhi);
 
-    // L931: for: the body, to its next yield (false when it ends)
+    // L932: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1279,7 +1365,7 @@ struct Differ_Zuplain_replace final : snakehead::Generator<snakehead::Any, snake
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1025: def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
+// L1026: def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_Zufancy_helper final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1295,7 +1381,7 @@ struct Differ_Zufancy_helper final : snakehead::Generator<snakehead::Any, snakeh
     snakehead::Any blo;
     snakehead::Any bhi;
     snakehead::Any g;
-    snakehead::Any _dyn_from_1035_8;
+    snakehead::Any _dyn_from_1036_8;
     snakehead::Any tmp_1;
     bool tmp_2;
     bool tmp_4;
@@ -1308,7 +1394,7 @@ struct Differ_Zufancy_helper final : snakehead::Generator<snakehead::Any, snakeh
     Differ_Zufancy_helper(Differ* self, snakehead::Any a, snakehead::Any alo, snakehead::Any ahi,
                           snakehead::Any b, snakehead::Any blo, snakehead::Any bhi);
 
-    // L1035: for: the body, to its next yield (false when it ends)
+    // L1036: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1326,7 +1412,7 @@ struct Differ_Zufancy_helper final : snakehead::Generator<snakehead::Any, snakeh
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1037: def _qformat(self, aline, bline, atags, btags):
+// L1038: def _qformat(self, aline, bline, atags, btags):
 // Format "?" output and deal with tabs.
 //
 // Example:
@@ -1379,7 +1465,7 @@ struct Differ_Zuqformat final : snakehead::Generator<snakehead::Any, snakehead::
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L933: def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
+// L934: def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_Zufancy_replace final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1427,14 +1513,14 @@ struct Differ_Zufancy_replace final : snakehead::Generator<snakehead::Any, snake
     snakehead::Any bj2;
     snakehead::Any la;
     snakehead::Any lb;
-    snakehead::Int _dyn_j_968_8;
-    snakehead::Any _dyn_i_978_12;
-    snakehead::Any snk_h_item1000_20;
-    snakehead::Any _dyn_tag_1000_16;
-    snakehead::Any _dyn_ai1_1000_16;
-    snakehead::Any _dyn_ai2_1000_16;
-    snakehead::Any _dyn_bj1_1000_16;
-    snakehead::Any _dyn_bj2_1000_16;
+    snakehead::Int _dyn_j_969_8;
+    snakehead::Any _dyn_i_979_12;
+    snakehead::Any snk_h_item1001_20;
+    snakehead::Any _dyn_tag_1001_16;
+    snakehead::Any _dyn_ai1_1001_16;
+    snakehead::Any _dyn_ai2_1001_16;
+    snakehead::Any _dyn_bj1_1001_16;
+    snakehead::Any _dyn_bj2_1001_16;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -1468,11 +1554,11 @@ struct Differ_Zufancy_replace final : snakehead::Generator<snakehead::Any, snake
     std::pair<snakehead::Any, snakehead::Any> values_1;
     snakehead::Any tmp_30;
     snakehead::Int tmp_31;
-    snakehead::Int _dyn_j_968_8_from_1;
+    snakehead::Int _dyn_j_969_8_from_1;
     snakehead::Any tmp_32;
     snakehead::Int tmp_33;
-    snakehead::Int _dyn_j_968_8_to_1;
-    snakehead::RangeLoop<true> _dyn_j_968_8_range_1;
+    snakehead::Int _dyn_j_969_8_to_1;
+    snakehead::RangeLoop<true> _dyn_j_969_8_range_1;
     snakehead::Any tmp_34;
     snakehead::Any tmp_35;
     snakehead::Any tmp_36;
@@ -1546,7 +1632,7 @@ struct Differ_Zufancy_replace final : snakehead::Generator<snakehead::Any, snake
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L873: def compare(self, a: Any, b: Any) -> Iterator[str]:
+// L874: def compare(self, a: Any, b: Any) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_compare final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1565,13 +1651,13 @@ struct Differ_compare final : snakehead::Generator<snakehead::str, snakehead::No
     snakehead::Any blo;
     snakehead::Any bhi;
     snakehead::Any g;
-    snakehead::Any snk_h_item900_12;
-    snakehead::Any _dyn_tag_900_8;
-    snakehead::Any _dyn_alo_900_8;
-    snakehead::Any _dyn_ahi_900_8;
-    snakehead::Any _dyn_blo_900_8;
-    snakehead::Any _dyn_bhi_900_8;
-    snakehead::Any _dyn_from_912_12;
+    snakehead::Any snk_h_item901_12;
+    snakehead::Any _dyn_tag_901_8;
+    snakehead::Any _dyn_alo_901_8;
+    snakehead::Any _dyn_ahi_901_8;
+    snakehead::Any _dyn_blo_901_8;
+    snakehead::Any _dyn_bhi_901_8;
+    snakehead::Any _dyn_from_913_12;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -1599,10 +1685,10 @@ struct Differ_compare final : snakehead::Generator<snakehead::str, snakehead::No
 
     Differ_compare(Differ* self, snakehead::Any a, snakehead::Any b);
 
-    // L900: for: the body, to its next yield (false when it ends)
+    // L901: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L912: for: the body, to its next yield (false when it ends)
+    // L913: for: the body, to its next yield (false when it ends)
     bool body_2(snakehead::str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1620,7 +1706,7 @@ struct Differ_compare final : snakehead::Generator<snakehead::str, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1845: def _line_wrapper(self,diffs):
+// L1872: def _line_wrapper(self,diffs):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct HtmlDiff_Zuline_wrapper final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1641,12 +1727,12 @@ struct HtmlDiff_Zuline_wrapper final : snakehead::Generator<snakehead::Any, snak
     snakehead::Any totext;
     snakehead::Any fromlist;
     snakehead::Any tolist;
-    snakehead::Any snk_h_item1849_12;
-    snakehead::Any _dyn_fromdata_1849_8;
-    snakehead::Any _dyn_todata_1849_8;
-    snakehead::Any _dyn_flag_1849_8;
-    snakehead::Any snk_h_unpacked1854_12_0;
-    snakehead::Any snk_h_unpacked1854_32_1;
+    snakehead::Any snk_h_item1876_12;
+    snakehead::Any _dyn_fromdata_1876_8;
+    snakehead::Any _dyn_todata_1876_8;
+    snakehead::Any _dyn_flag_1876_8;
+    snakehead::Any snk_h_unpacked1881_12_0;
+    snakehead::Any snk_h_unpacked1881_32_1;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
     snakehead::Any tmp_3;
@@ -1675,7 +1761,7 @@ struct HtmlDiff_Zuline_wrapper final : snakehead::Generator<snakehead::Any, snak
 
     HtmlDiff_Zuline_wrapper(HtmlDiff* self, snakehead::Any diffs);
 
-    // L1849: for: the body, to its next yield (false when it ends)
+    // L1876: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1697,14 +1783,14 @@ struct HtmlDiff_Zuline_wrapper final : snakehead::Generator<snakehead::Any, snak
 
 namespace snk::difflib {
 
-// L77: def _calculate_ratio(matches, length):
+// L78: def _calculate_ratio(matches, length):
 SNK_SMALL snakehead::Any _calculate_ratio(snakehead::Any matches, snakehead::Any length);
 
 }  // namespace snk::difflib
 
 export namespace snk::difflib {
 
-// L706: def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) -> list[str]:
+// L707: def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) -> list[str]:
 snakehead::list<snakehead::str> get_close_matches(snakehead::str word, snakehead::Any possibilities,
                                                   snakehead::Int n = 3, double cutoff = 0.6);
 
@@ -1712,7 +1798,7 @@ snakehead::list<snakehead::str> get_close_matches(snakehead::str word, snakehead
 
 namespace snk::difflib {
 
-// L755: def _keep_original_ws(s, tag_s):
+// L756: def _keep_original_ws(s, tag_s):
 // Replace whitespace with the original whitespace characters in `s`
 snakehead::Any _keep_original_ws(snakehead::Any s, snakehead::Any tag_s);
 
@@ -1720,7 +1806,7 @@ snakehead::Any _keep_original_ws(snakehead::Any s, snakehead::Any tag_s);
 
 export namespace snk::difflib {
 
-// L1081: def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
+// L1082: def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
 // Return True for ignorable line: if `line` is blank or contains a single '#'.
 //
 // Examples:
@@ -1733,7 +1819,7 @@ export namespace snk::difflib {
 // False
 SNK_SMALL bool IS_LINE_JUNK(snakehead::str line, snakehead::Any pat = snakehead::Any());
 
-// L1102: def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
+// L1103: def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
 // Return True for ignorable character: iff `ch` is a space or tab.
 //
 // Examples:
@@ -1752,13 +1838,13 @@ SNK_SMALL bool IS_CHARACTER_JUNK(snakehead::str ch, snakehead::str ws = " \t");
 
 namespace snk::difflib {
 
-// L1125: def _format_range_unified(start, stop):
+// L1126: def _format_range_unified(start, stop):
 snakehead::Any _format_range_unified(snakehead::Any start, snakehead::Any stop);
 
-// L1209: def _format_range_context(start, stop):
+// L1210: def _format_range_context(start, stop):
 snakehead::Any _format_range_context(snakehead::Any start, snakehead::Any stop);
 
-// L1297: def _check_types(a, b, *args):
+// L1298: def _check_types(a, b, *args):
 void _check_types(snakehead::Any a, snakehead::Any b,
                   snakehead::tuple_of<snakehead::Any> _dyn_args);
 
@@ -1766,7 +1852,7 @@ void _check_types(snakehead::Any a, snakehead::Any b,
 
 export namespace snk::difflib {
 
-// L1320: def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+// L1347: def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
 // Compare `a` and `b` (lists of strings); return a `Differ`-style delta.
 //
 // Optional keyword parameters `linejunk` and `charjunk` are for filter
@@ -1800,22 +1886,21 @@ export namespace snk::difflib {
 // + tree
 // + emu
 SNK_SMALL snakehead::Iterator<snakehead::str>* ndiff(snakehead::Any a, snakehead::Any b,
-                                                     snakehead::Any linejunk = snakehead::Any(),
-                                                     snakehead::Any charjunk = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
-                                                     snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
+                                                     snakehead::Any linejunk,
+                                                     snakehead::Any charjunk);
 
 }  // namespace snk::difflib
 
 namespace snk::difflib {
 
-// L1357: def _marker_runs(markers):
+// L1384: def _marker_runs(markers):
 snakehead::Any _marker_runs(snakehead::Any markers);
 
-// L1372: def _make_line(lines, format_key, side, num_lines):
+// L1399: def _make_line(lines, format_key, side, num_lines):
 snakehead::Any _make_line(snakehead::Any lines, snakehead::Any format_key, snakehead::Any side,
                           snakehead::Any num_lines);
 
-// L1686: def _charrefs(text, charset):
+// L1713: def _charrefs(text, charset):
 snakehead::Any _charrefs(snakehead::Any text, snakehead::Any charset);
 
 }  // namespace snk::difflib
@@ -1826,15 +1911,22 @@ export namespace snk::difflib {
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, snk_u_ZuZuall_Zu);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyndef_ZumdiffZd_charjunk);
     snakehead::trace(snk_h_tracer, _file_template);
     snakehead::trace(snk_h_tracer, _styles);
     snakehead::trace(snk_h_tracer, _table_template);
     snakehead::trace(snk_h_tracer, _legend);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZufile_template);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZustyles);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZutable_template);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZulegend);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiffZd_Zufile_template);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiffZd_Zustyles);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiffZd_Zutable_template);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiffZd_Zulegend);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix);
+    snakehead::trace(snk_h_tracer, snk_h_default_diff_bytesZd_fromfile);
+    snakehead::trace(snk_h_tracer, snk_h_default_diff_bytesZd_tofile);
+    snakehead::trace(snk_h_tracer, snk_h_default_diff_bytesZd_fromfiledate);
+    snakehead::trace(snk_h_tracer, snk_h_default_diff_bytesZd_tofiledate);
+    snakehead::trace(snk_h_tracer, snk_h_default_diff_bytesZd_lineterm);
+    snakehead::trace(snk_h_tracer, snk_h_default_ndiffZd_charjunk);
 }
 
 // ../../stdlib/difflib.py's top, which the initialisation runs.
@@ -1849,18 +1941,20 @@ inline const snakehead::dyn::Field snk_dyn_Match_fields_[] = {
     {"b", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Match*>(o)->b); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Match*>(o)->b = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
     {"size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Match*>(o)->size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Match*>(o)->size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Match_params2_[] = {{"i", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Match_params3_[] = {{"other", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Match_params0_[] = {{"a", 0, false}, {"b", 0, false}, {"size", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Match_params3_[] = {{"i", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Match_params4_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Match_methods_[] = {
+    {"__init__", snk_dyn_Match_params0_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Match*>(o)->init_(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]), snakehead::dyn::to_int(a[2])); return snakehead::Any(); }},
     {"__iter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Match*>(o)->snk_u_ZuZuiter_Zu(); }},
     {"__len__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Match*>(o)->snk_u_ZuZulen_Zu()); }},
-    {"__getitem__", snk_dyn_Match_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Match*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
-    {"__eq__", snk_dyn_Match_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Match*>(o)->eq_(a[0])); }},
+    {"__getitem__", snk_dyn_Match_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Match*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+    {"__eq__", snk_dyn_Match_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Match*>(o)->eq_(a[0])); }},
     {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Match*>(o)->hash_()); }},
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Match*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Match_init_[] = {{"a", 0, false}, {"b", 0, false}, {"size", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Match_{&Match::descriptor, snk_dyn_Match_fields_, 3, snk_dyn_Match_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Match*>(o)->dyn_attrs_; }, snk_dyn_Match_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Match>(), snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]), snakehead::dyn::to_int(a[2])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Match>};
+inline const snakehead::dyn::ClassTable snk_dyn_Match_{&Match::descriptor, snk_dyn_Match_fields_, 3, snk_dyn_Match_methods_, 7, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Match*>(o)->dyn_attrs_; }, snk_dyn_Match_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Match>(), snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]), snakehead::dyn::to_int(a[2])))); }, "Match.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Match>};
 inline const bool snk_dyn_Match_registered_ = snakehead::dyn::register_class(&snk_dyn_Match_);
 
 // the names of class SequenceMatcher for dynamic code (snakehead::dyn::ClassTable)
@@ -1870,29 +1964,31 @@ inline const snakehead::dyn::Field snk_dyn_SequenceMatcher_fields_[] = {
     snakehead::dyn::any_field("b", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<SequenceMatcher*>(o)->b; }),
     snakehead::dyn::any_field("autojunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<SequenceMatcher*>(o)->autojunk; }),
 };
-inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params0_[] = {{"a", 0, false}, {"b", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params1_[] = {{"a", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params2_[] = {{"b", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params4_[] = {{"alo", 0, true}, {"ahi", 0, true}, {"blo", 0, true}, {"bhi", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params5_[] = {{"alo", 0, false}, {"ahi", 0, false}, {"blo", 0, false}, {"bhi", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params9_[] = {{"n", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params0_[] = {{"isjunk", 0, true}, {"a", 0, true}, {"b", 0, true}, {"autojunk", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params1_[] = {{"a", 0, false}, {"b", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params2_[] = {{"a", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params3_[] = {{"b", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params5_[] = {{"alo", 0, true}, {"ahi", 0, true}, {"blo", 0, true}, {"bhi", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params6_[] = {{"alo", 0, false}, {"ahi", 0, false}, {"blo", 0, false}, {"bhi", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params10_[] = {{"n", 0, true}};
 inline const snakehead::dyn::Method snk_dyn_SequenceMatcher_methods_[] = {
-    {"set_seqs", snk_dyn_SequenceMatcher_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<SequenceMatcher*>(o)->set_seqs(a[0], a[1]); return snakehead::Any(); }},
-    {"set_seq1", snk_dyn_SequenceMatcher_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<SequenceMatcher*>(o)->set_seq1(a[0]); return snakehead::Any(); }},
-    {"set_seq2", snk_dyn_SequenceMatcher_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<SequenceMatcher*>(o)->set_seq2(a[0]); return snakehead::Any(); }},
+    {"__init__", snk_dyn_SequenceMatcher_params0_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<SequenceMatcher*>(o)->init_((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3]))); return snakehead::Any(); }},
+    {"set_seqs", snk_dyn_SequenceMatcher_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<SequenceMatcher*>(o)->set_seqs(a[0], a[1]); return snakehead::Any(); }},
+    {"set_seq1", snk_dyn_SequenceMatcher_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<SequenceMatcher*>(o)->set_seq1(a[0]); return snakehead::Any(); }},
+    {"set_seq2", snk_dyn_SequenceMatcher_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<SequenceMatcher*>(o)->set_seq2(a[0]); return snakehead::Any(); }},
     {"_SequenceMatcher__chain_b", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<SequenceMatcher*>(o)->snk_u_ZuSequenceMatcher_Zuchain_b(); return snakehead::Any(); }},
-    {"find_longest_match", snk_dyn_SequenceMatcher_params4_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<SequenceMatcher*>(o)->find_longest_match((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[3], "int | None")))); }},
-    {"_longest", snk_dyn_SequenceMatcher_params5_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<SequenceMatcher*>(o)->_longest(a[0], a[1], a[2], a[3]); }},
+    {"find_longest_match", snk_dyn_SequenceMatcher_params5_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<SequenceMatcher*>(o)->find_longest_match((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[3], "int | None")))); }},
+    {"_longest", snk_dyn_SequenceMatcher_params6_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<SequenceMatcher*>(o)->_longest(a[0], a[1], a[2], a[3]); }},
     {"get_matching_blocks", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<SequenceMatcher*>(o)->get_matching_blocks()); }},
     {"get_opcodes", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<SequenceMatcher*>(o)->get_opcodes()); }},
     {"_opcodes", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<SequenceMatcher*>(o)->_opcodes(); }},
-    {"get_grouped_opcodes", snk_dyn_SequenceMatcher_params9_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<SequenceMatcher*>(o)->get_grouped_opcodes((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(3) : snakehead::dyn::to_int(a[0])))); }},
+    {"get_grouped_opcodes", snk_dyn_SequenceMatcher_params10_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<SequenceMatcher*>(o)->get_grouped_opcodes((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(3) : snakehead::dyn::to_int(a[0])))); }},
     {"ratio", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<SequenceMatcher*>(o)->ratio()); }},
     {"quick_ratio", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<SequenceMatcher*>(o)->quick_ratio()); }},
     {"real_quick_ratio", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<SequenceMatcher*>(o)->real_quick_ratio()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_init_[] = {{"isjunk", 0, true}, {"a", 0, true}, {"b", 0, true}, {"autojunk", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_SequenceMatcher_{&SequenceMatcher::descriptor, snk_dyn_SequenceMatcher_fields_, 4, snk_dyn_SequenceMatcher_methods_, 13, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<SequenceMatcher*>(o)->dyn_attrs_; }, snk_dyn_SequenceMatcher_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<SequenceMatcher>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<SequenceMatcher>};
+inline const snakehead::dyn::ClassTable snk_dyn_SequenceMatcher_{&SequenceMatcher::descriptor, snk_dyn_SequenceMatcher_fields_, 4, snk_dyn_SequenceMatcher_methods_, 14, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<SequenceMatcher*>(o)->dyn_attrs_; }, snk_dyn_SequenceMatcher_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<SequenceMatcher>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3]))))); }, "SequenceMatcher.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<SequenceMatcher>};
 inline const bool snk_dyn_SequenceMatcher_registered_ = snakehead::dyn::register_class(&snk_dyn_SequenceMatcher_);
 
 // the names of class Differ for dynamic code (snakehead::dyn::ClassTable)
@@ -1900,22 +1996,24 @@ inline const snakehead::dyn::Field snk_dyn_Differ_fields_[] = {
     snakehead::dyn::any_field("linejunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Differ*>(o)->linejunk; }),
     snakehead::dyn::any_field("charjunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Differ*>(o)->charjunk; }),
 };
-inline const snakehead::dyn::Param snk_dyn_Differ_params0_[] = {{"a", 0, false}, {"b", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Differ_params1_[] = {{"tag", 0, false}, {"x", 0, false}, {"lo", 0, false}, {"hi", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Differ_params2_[] = {{"a", 0, false}, {"alo", 0, false}, {"ahi", 0, false}, {"b", 0, false}, {"blo", 0, false}, {"bhi", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Differ_params0_[] = {{"linejunk", 0, true}, {"charjunk", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Differ_params1_[] = {{"a", 0, false}, {"b", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Differ_params2_[] = {{"tag", 0, false}, {"x", 0, false}, {"lo", 0, false}, {"hi", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Differ_params3_[] = {{"a", 0, false}, {"alo", 0, false}, {"ahi", 0, false}, {"b", 0, false}, {"blo", 0, false}, {"bhi", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Differ_params4_[] = {{"a", 0, false}, {"alo", 0, false}, {"ahi", 0, false}, {"b", 0, false}, {"blo", 0, false}, {"bhi", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Differ_params5_[] = {{"aline", 0, false}, {"bline", 0, false}, {"atags", 0, false}, {"btags", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Differ_params5_[] = {{"a", 0, false}, {"alo", 0, false}, {"ahi", 0, false}, {"b", 0, false}, {"blo", 0, false}, {"bhi", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Differ_params6_[] = {{"aline", 0, false}, {"bline", 0, false}, {"atags", 0, false}, {"btags", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Differ_methods_[] = {
-    {"compare", snk_dyn_Differ_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->compare(a[0], a[1])); }},
-    {"_dump", snk_dyn_Differ_params1_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_dump(a[0], a[1], a[2], a[3])); }},
-    {"_plain_replace", snk_dyn_Differ_params2_, 6, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_plain_replace(a[0], a[1], a[2], a[3], a[4], a[5])); }},
-    {"_fancy_replace", snk_dyn_Differ_params3_, 6, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_fancy_replace(a[0], a[1], a[2], a[3], a[4], a[5])); }},
-    {"_fancy_helper", snk_dyn_Differ_params4_, 6, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_fancy_helper(a[0], a[1], a[2], a[3], a[4], a[5])); }},
-    {"_qformat", snk_dyn_Differ_params5_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_qformat(a[0], a[1], a[2], a[3])); }},
+    {"__init__", snk_dyn_Differ_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Differ*>(o)->init_((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1])); return snakehead::Any(); }},
+    {"compare", snk_dyn_Differ_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->compare(a[0], a[1])); }},
+    {"_dump", snk_dyn_Differ_params2_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_dump(a[0], a[1], a[2], a[3])); }},
+    {"_plain_replace", snk_dyn_Differ_params3_, 6, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_plain_replace(a[0], a[1], a[2], a[3], a[4], a[5])); }},
+    {"_fancy_replace", snk_dyn_Differ_params4_, 6, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_fancy_replace(a[0], a[1], a[2], a[3], a[4], a[5])); }},
+    {"_fancy_helper", snk_dyn_Differ_params5_, 6, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_fancy_helper(a[0], a[1], a[2], a[3], a[4], a[5])); }},
+    {"_qformat", snk_dyn_Differ_params6_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_qformat(a[0], a[1], a[2], a[3])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Differ_init_[] = {{"linejunk", 0, true}, {"charjunk", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Differ_{&Differ::descriptor, snk_dyn_Differ_fields_, 2, snk_dyn_Differ_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Differ*>(o)->dyn_attrs_; }, snk_dyn_Differ_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Differ>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Differ>};
+inline const snakehead::dyn::ClassTable snk_dyn_Differ_{&Differ::descriptor, snk_dyn_Differ_fields_, 2, snk_dyn_Differ_methods_, 7, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Differ*>(o)->dyn_attrs_; }, snk_dyn_Differ_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Differ>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1])))); }, "Differ.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Differ>};
 inline const bool snk_dyn_Differ_registered_ = snakehead::dyn::register_class(&snk_dyn_Differ_);
 
 // the names of class HtmlDiff for dynamic code (snakehead::dyn::ClassTable)
@@ -1925,34 +2023,36 @@ inline const snakehead::dyn::Field snk_dyn_HtmlDiff_fields_[] = {
     snakehead::dyn::any_field("_linejunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->_linejunk; }),
     snakehead::dyn::any_field("_charjunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->_charjunk; }),
 };
-inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params0_[] = {{"fromlines", 0, false}, {"tolines", 0, false}, {"fromdesc", 0, true}, {"todesc", 0, true}, {"context", 0, true}, {"numlines", 0, true}, {"charset", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params1_[] = {{"fromlines", 0, false}, {"tolines", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params2_[] = {{"data_list", 0, false}, {"line_num", 0, false}, {"text", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params3_[] = {{"diffs", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params0_[] = {{"tabsize", 0, true}, {"wrapcolumn", 0, true}, {"linejunk", 0, true}, {"charjunk", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params1_[] = {{"fromlines", 0, false}, {"tolines", 0, false}, {"fromdesc", 0, true}, {"todesc", 0, true}, {"context", 0, true}, {"numlines", 0, true}, {"charset", 2, true}};
+inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params2_[] = {{"fromlines", 0, false}, {"tolines", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params3_[] = {{"data_list", 0, false}, {"line_num", 0, false}, {"text", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params4_[] = {{"diffs", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params5_[] = {{"side", 0, false}, {"flag", 0, false}, {"linenum", 0, false}, {"text", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params7_[] = {{"fromlist", 0, false}, {"tolist", 0, false}, {"flaglist", 0, false}, {"context", 0, false}, {"numlines", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params8_[] = {{"fromlines", 0, false}, {"tolines", 0, false}, {"fromdesc", 0, true}, {"todesc", 0, true}, {"context", 0, true}, {"numlines", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params5_[] = {{"diffs", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params6_[] = {{"side", 0, false}, {"flag", 0, false}, {"linenum", 0, false}, {"text", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params8_[] = {{"fromlist", 0, false}, {"tolist", 0, false}, {"flaglist", 0, false}, {"context", 0, false}, {"numlines", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params9_[] = {{"fromlines", 0, false}, {"tolines", 0, false}, {"fromdesc", 0, true}, {"todesc", 0, true}, {"context", 0, true}, {"numlines", 0, true}};
 inline const snakehead::dyn::Method snk_dyn_HtmlDiff_methods_[] = {
-    {"make_file", snk_dyn_HtmlDiff_params0_, 7, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<HtmlDiff*>(o)->make_file(a[0], a[1], (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(5) : snakehead::dyn::to_int(a[5])), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::str>("utf-8") : snakehead::dyn::to_str(a[6])))); }},
-    {"_tab_newline_replace", snk_dyn_HtmlDiff_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_tab_newline_replace(a[0], a[1]); }},
-    {"_split_line", snk_dyn_HtmlDiff_params2_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<HtmlDiff*>(o)->_split_line(a[0], a[1], a[2]); return snakehead::Any(); }},
-    {"_line_wrapper", snk_dyn_HtmlDiff_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<HtmlDiff*>(o)->_line_wrapper(a[0])); }},
-    {"_collect_lines", snk_dyn_HtmlDiff_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_collect_lines(a[0]); }},
-    {"_format_line", snk_dyn_HtmlDiff_params5_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_format_line(a[0], a[1], a[2], a[3]); }},
+    {"__init__", snk_dyn_HtmlDiff_params0_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<HtmlDiff*>(o)->init_((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(8) : snakehead::dyn::to_int(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("IS_CHARACTER_JUNK"))) : a[3])); return snakehead::Any(); }},
+    {"make_file", snk_dyn_HtmlDiff_params1_, 7, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<HtmlDiff*>(o)->make_file(a[0], a[1], (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(5) : snakehead::dyn::to_int(a[5])), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::str>("utf-8") : snakehead::dyn::to_str(a[6])))); }},
+    {"_tab_newline_replace", snk_dyn_HtmlDiff_params2_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_tab_newline_replace(a[0], a[1]); }},
+    {"_split_line", snk_dyn_HtmlDiff_params3_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<HtmlDiff*>(o)->_split_line(a[0], a[1], a[2]); return snakehead::Any(); }},
+    {"_line_wrapper", snk_dyn_HtmlDiff_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<HtmlDiff*>(o)->_line_wrapper(a[0])); }},
+    {"_collect_lines", snk_dyn_HtmlDiff_params5_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_collect_lines(a[0]); }},
+    {"_format_line", snk_dyn_HtmlDiff_params6_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_format_line(a[0], a[1], a[2], a[3]); }},
     {"_make_prefix", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<HtmlDiff*>(o)->_make_prefix(); return snakehead::Any(); }},
-    {"_convert_flags", snk_dyn_HtmlDiff_params7_, 5, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_convert_flags(a[0], a[1], a[2], a[3], a[4]); }},
-    {"make_table", snk_dyn_HtmlDiff_params8_, 6, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<HtmlDiff*>(o)->make_table(a[0], a[1], (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(5) : snakehead::dyn::to_int(a[5])))); }},
+    {"_convert_flags", snk_dyn_HtmlDiff_params8_, 5, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_convert_flags(a[0], a[1], a[2], a[3], a[4]); }},
+    {"make_table", snk_dyn_HtmlDiff_params9_, 6, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<HtmlDiff*>(o)->make_table(a[0], a[1], (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(5) : snakehead::dyn::to_int(a[5])))); }},
 };
 inline const snakehead::dyn::Field snk_dyn_HtmlDiff_attrs_[] = {
-    {"_file_template", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZufile_template; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZufile_template = snakehead::stored_global<snakehead::Any>(v); }},
-    {"_styles", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZustyles; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZustyles = snakehead::stored_global<snakehead::Any>(v); }},
-    {"_table_template", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZutable_template; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZutable_template = snakehead::stored_global<snakehead::Any>(v); }},
-    {"_legend", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZulegend; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZulegend = snakehead::stored_global<snakehead::Any>(v); }},
-    {"_default_prefix", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_file_template", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_styles", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_table_template", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_legend", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_default_prefix", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_HtmlDiff_init_[] = {{"tabsize", 0, true}, {"wrapcolumn", 0, true}, {"linejunk", 0, true}, {"charjunk", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_HtmlDiff_{&HtmlDiff::descriptor, snk_dyn_HtmlDiff_fields_, 4, snk_dyn_HtmlDiff_methods_, 9, snk_dyn_HtmlDiff_attrs_, 5, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->dyn_attrs_; }, snk_dyn_HtmlDiff_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<HtmlDiff>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(8) : snakehead::dyn::to_int(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("IS_CHARACTER_JUNK"))) : a[3])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<HtmlDiff>};
+inline const snakehead::dyn::ClassTable snk_dyn_HtmlDiff_{&HtmlDiff::descriptor, snk_dyn_HtmlDiff_fields_, 4, snk_dyn_HtmlDiff_methods_, 10, snk_dyn_HtmlDiff_attrs_, 5, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->dyn_attrs_; }, snk_dyn_HtmlDiff_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<HtmlDiff>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(8) : snakehead::dyn::to_int(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("IS_CHARACTER_JUNK"))) : a[3])))); }, "HtmlDiff.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<HtmlDiff>};
 inline const bool snk_dyn_HtmlDiff_registered_ = snakehead::dyn::register_class(&snk_dyn_HtmlDiff_);
 
 }  // namespace snk::difflib

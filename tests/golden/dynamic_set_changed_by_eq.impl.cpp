@@ -33,7 +33,7 @@ void K::init_(snakehead::Any x, snakehead::Any h)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_set_changed_by_eq.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Any>(this, x);
     this->h = snakehead::stored<snakehead::Any>(this, h);
 }
