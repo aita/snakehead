@@ -716,6 +716,7 @@ std_statistics
 std_statistics_spread
 std_string
 std_struct
+std_struct_array
 std_struct_bytes_format
 std_struct_dynamic
 std_struct_dynamic_formats

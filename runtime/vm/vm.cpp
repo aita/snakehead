@@ -1613,6 +1613,15 @@ inline snakehead::ByteView bview(Word w)
     return v;
 }
 inline bytearray ba(Word w) { return bytearray::of_object(static_cast<ByteArrayObject*>(w.p)); }
+// f called with a bytearray or an array, whose bytes struct's writes change
+template <class F>
+void on_buffer(Word w, F f)
+{
+    if (is_array(w.p))
+        f(snakehead::array<Int>::of_object(static_cast<ArrayObject*>(w.p)));
+    else
+        f(ba(w));
+}
 inline Word wbytes(const bytes& b)
 {
     BytesObject* o = b.object();
@@ -1916,17 +1925,18 @@ const NativeEntry native_table[] = {
     {"max_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), true); NE},
     // jobs (dynamic.inc): an executor, a Future made (RuntimeError after shutdown), its value
     // or exception set, result() (what left the job raised again, each time), shutdown
-    {"struct.snapshot", NV(x) *r = wbytes(snakehead::structs::snapshot(ba(a[0]))); NE},
+    {"struct.snapshot", NV(x) *r = is_array(a[0].p) ? a[0] : wbytes(snakehead::structs::snapshot(ba(a[0]))); NE},
     {"struct.read_uint", NV(x) *r = wI(snakehead::structs::read_uint(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
     {"struct.read_int", NV(x) *r = wI(snakehead::structs::read_int(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
     {"struct.read_bool", NV(x) *r = wi(snakehead::structs::read_bool(bview(a[0]), iv(a[1])) ? 1 : 0); NE},
     {"struct.read_float", NV(x) *r = wf(snakehead::structs::read_float(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
     {"struct.read_bytes", NV(x) *r = wbytes(snakehead::structs::read_bytes(bview(a[0]), iv(a[1]), iv(a[2]))); NE},
     {"struct.read_pascal", NV(x) *r = wbytes(snakehead::structs::read_pascal(bview(a[0]), iv(a[1]), iv(a[2]))); NE},
-    {"struct.write_int", NV(x) snakehead::structs::write_int(ba(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0, iv(a[4])); *r = wp(nullptr); NE},
-    {"struct.write_float", NV(x) snakehead::structs::write_float(ba(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0, a[4].f); *r = wp(nullptr); NE},
-    {"struct.write_bytes", NV(x) snakehead::structs::write_bytes(ba(a[0]), iv(a[1]), iv(a[2]), bview(a[3])); *r = wp(nullptr); NE},
-    {"struct.write_pascal", NV(x) snakehead::structs::write_pascal(ba(a[0]), iv(a[1]), iv(a[2]), bview(a[3])); *r = wp(nullptr); NE},
+    {"struct.write_int", NV(x) on_buffer(a[0], [&](auto b) { snakehead::structs::write_int(b, iv(a[1]), iv(a[2]), a[3].i != 0, iv(a[4])); }); *r = wp(nullptr); NE},
+    {"struct.write_float", NV(x) on_buffer(a[0], [&](auto b) { snakehead::structs::write_float(b, iv(a[1]), iv(a[2]), a[3].i != 0, a[4].f); }); *r = wp(nullptr); NE},
+    {"struct.write_bytes", NV(x) on_buffer(a[0], [&](auto b) { snakehead::structs::write_bytes(b, iv(a[1]), iv(a[2]), bview(a[3])); }); *r = wp(nullptr); NE},
+    {"struct.write_pascal", NV(x) on_buffer(a[0], [&](auto b) { snakehead::structs::write_pascal(b, iv(a[1]), iv(a[2]), bview(a[3])); }); *r = wp(nullptr); NE},
+    {"struct.byte_length", NV(x) *r = wI(snakehead::structs::byte_length(bview(a[0]))); NE},
     {"struct.number", NV(x) *r = struct_number(a[0], iv(a[1]).value()); NE},
     {"struct.native_long", NV(x) *r = wI(snakehead::structs::native_long()); NE},
     {"struct.native_pointer", NV(x) *r = wI(snakehead::structs::native_pointer()); NE},

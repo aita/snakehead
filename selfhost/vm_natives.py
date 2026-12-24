@@ -393,6 +393,7 @@ NATIVES_KNOWN = {
     "str.translate": True,
     "str.upper": True,
     "str.zfill": True,
+    "struct.byte_length": True,
     "struct.native_long": True,
     "struct.native_pointer": True,
     "struct.number": True,

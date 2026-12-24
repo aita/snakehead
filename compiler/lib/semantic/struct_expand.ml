@@ -133,11 +133,20 @@ let given (i : item) (v : expr) =
 
 let buffer what (b : expr) =
   match b.ty with
-  | TBytes | TByteArray -> b
-  | t -> error b.loc "%s takes a bytes or a bytearray, not %s" what (ty_name t)
+  | TBytes | TByteArray | TArray _ -> b
+  | t -> error b.loc "%s takes a bytes, a bytearray or an array, not %s" what (ty_name t)
 
-(* What the items are read from: a bytearray as it is at one moment, other threads or not *)
-let snapshot h loc (b : expr) = if b.ty = TByteArray then h.call "_snapshot" [ b ] else b
+(* What the items are read from: a bytearray or an array as it is at one moment, other threads or not *)
+let snapshot h loc (b : expr) =
+  match b.ty with
+  | TByteArray | TArray _ -> { (h.call "_snapshot" [ b ]) with ty = b.ty }
+  | _ -> b
+
+(* A buffer's length in bytes: an array's own items may be of several *)
+let size_of loc (b : expr) =
+  match b.ty with
+  | TArray _ -> call_rt (runtime ~allocates:nothing (CFunc "snakehead::structs::byte_length")) TInt loc [ b ]
+  | _ -> len loc b
 
 let index what (x : expr) =
   let x = Builtins.bool_int (widen x) in
@@ -164,7 +173,7 @@ let expand h loc name (l : layout) (args : expr list) =
   | "unpack", _ ->
     arity loc name 1 1 n;
     let b, s = hold "buffer" (snapshot h loc (buffer name (List.hd args))) in
-    let at, t = hold "at" (h.call "_exact" [ len loc b; int loc l.total ]) in
+    let at, t = hold "at" (h.call "_exact" [ size_of loc b; int loc l.total ]) in
     whole h loc [ s; t ] (tuple h loc l b at)
   | "unpack_from", _ ->
     arity loc name 1 2 n;
@@ -172,14 +181,14 @@ let expand h loc name (l : layout) (args : expr list) =
     let off, more = match args with
       | [ _; o ] -> let o, s = hold "offset" (index name o) in (o, [ s ])
       | _ -> (int loc 0, []) in
-    let at, t = hold "at" (h.call "_start" [ len loc b; off; int loc l.total ]) in
+    let at, t = hold "at" (h.call "_start" [ size_of loc b; off; int loc l.total ]) in
     whole h loc ((s :: more) @ [ t ]) (tuple h loc l b at)
   | "iter_unpack", _ ->
     arity loc name 1 1 n;
     let b = buffer name (List.hd args) in
-    if b.ty = TByteArray then error b.loc "iter_unpack() of a bytearray is not supported yet: the records are read at once, and CPython reads each as the loop comes to it (pass bytes(b))";
+    if b.ty <> TBytes then error b.loc "iter_unpack() of a bytearray or an array is not supported yet: the records are read at once, and CPython reads each as the loop comes to it (pass bytes(b))";
     let b, s = hold "buffer" b in
-    let many, t = hold "records" (h.call "_multiple" [ len loc b; int loc l.total ]) in
+    let many, t = hold "records" (h.call "_multiple" [ size_of loc b; int loc l.total ]) in
     let k, first = hold "record" (int loc 0) in
     let at = mk (Arith (Syntax.Ast.Mult, k, int loc l.total)) TInt loc in
     let one = tuple h loc l b at in
@@ -199,7 +208,7 @@ let expand h loc name (l : layout) (args : expr list) =
     (* every argument is evaluated before anything is written *)
     let into = if skip = 0 then None else match args with
         | b :: o :: _ ->
-          if b.ty <> TByteArray then error b.loc "pack_into() writes into a bytearray, not %s" (ty_name b.ty);
+          (match b.ty with TByteArray | TArray _ -> () | t -> error b.loc "pack_into() writes into a bytearray or an array, not %s" (ty_name t));
           let b, s = hold "buffer" b in
           let o, t = hold "offset" (index name o) in
           Some (b, o, [ s; t ])
@@ -219,7 +228,7 @@ let expand h loc name (l : layout) (args : expr list) =
        whole h loc (sets @ (make :: writes out (int loc 0)))
          (call_rt (runtime ~allocates:(Some "allocates a bytes") (CFunc "snakehead::bytes::of_view")) TBytes loc [ out ])
      | Some (b, o, first) ->
-       let at, start = hold "at" (h.call "_into_start" [ len loc b; o; int loc l.total ]) in
+       let at, start = hold "at" (h.call "_into_start" [ size_of loc b; o; int loc l.total ]) in
        let clear = mk_stmt (ExprStmt (h.call "_write_bytes" [ b; at; int loc l.total; mk (Bytes "") TBytes loc ])) loc in
        (* (a statement's: no value is read) *)
        { (whole h loc (first @ sets @ (start :: clear :: writes b at)) (flag loc true)) with ty = TNone })

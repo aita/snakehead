@@ -182,6 +182,7 @@ NATIVES = {
     "snakehead::random::entropy": "random.entropy",
     "snakehead::structs::snapshot": "struct.snapshot",
     "snakehead::structs::number": "struct.number",
+    "snakehead::structs::byte_length": "struct.byte_length",
     "snakehead::structs::read_uint": "struct.read_uint",
     "snakehead::structs::read_int": "struct.read_int",
     "snakehead::structs::read_bool": "struct.read_bool",

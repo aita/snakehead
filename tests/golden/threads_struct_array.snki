@@ -1,0 +1,8 @@
+snakehead-interface 1
+module threads_struct_array (threads_struct_array.py)
+imports threading struct_
+def work(k: int) -> None: may raise struct.error, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes k
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, struct.error, ValueError, OverflowError; may allocate
+def $init() -> None: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, KeyboardInterrupt, RuntimeError, RecursionError, struct.error; may allocate
+def $start() -> None: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, KeyboardInterrupt, RuntimeError, RecursionError, struct.error; may allocate
+cpp-interface 0bfcb7740c049fb055459aded0396c66
