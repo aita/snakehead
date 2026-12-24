@@ -20,6 +20,11 @@ from __future__ import annotations
 
 import argparse
 
+# the standard modules over C libraries (docs/design/native-libs.md), and what links the system's
+NATIVE = {"zlib": ["-lz"], "sqlite3": ["-lsqlite3"], "hashlib": [], "bz2": ["-lbz2"], "lzma": ["-llzma"], "zstd": ["-lzstd"]}
+# ... and those whose library's sources are in runtime/native/DIRECTORY
+KEPT = {"hashlib": "hacl"}
+
 PROFILES: dict[str, dict[str, str]] = {
     # a desktop: the image in RAM, quickened, with the caches
     "desktop": {"image": "ram", "quicken": "on", "caches": "on", "hot_sram": "off", "dispatch": "goto", "narrow_lists": "on"},

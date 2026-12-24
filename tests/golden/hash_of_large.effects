@@ -1,9 +1,9 @@
 U.__init__: noraise; noalloc
-U.__hash__: noraise; noalloc
+U.__hash__: noraise; may allocate: line 8 makes an int that has no range (`hash((self.a, self.b))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 U.__eq__: noraise; noalloc
 W.__init__: noraise; noalloc
 W.__hash__: noraise; noalloc
 W.__eq__: noraise; noalloc
-main: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 27 allocates a list
-$init: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 34 calls main, which allocates a list (line 27)
-$start: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 34 calls $init, which calls main, which allocates a list (line 27)
+main: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 26 calls U.__hash__, which makes an int that has no range (`hash((self.a, self.b))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 8)
+$init: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 34 calls main, which makes an int that has no range (`hash(U(1, 2))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 26)
+$start: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 34 calls $init, which calls main, which makes an int that has no range (`hash(U(1, 2))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 26)

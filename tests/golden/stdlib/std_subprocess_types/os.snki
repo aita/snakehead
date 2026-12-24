@@ -1,0 +1,9 @@
+snakehead-interface 1
+module os (../../stdlib/os/__init__.py)
+imports io os.path snakehead_files snakehead_osbase
+def fstat(fd: int) -> stat_result: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes fd
+def open(path: PathLike | str, flags: int, mode: int) -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path, flags, mode
+def write(fd: int, data: bytes) -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fd
+def pipe() -> tuple[int, int]: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 21b0fb1c24d07525f9bce727a2c33ffc

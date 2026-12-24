@@ -423,7 +423,7 @@ void snk_h_top()
     SNK_CHECK(7);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_struct::REC,
-                            snakehead::stored_global<::snk::struct_::Struct*>(struct_1));
+                            snakehead::stored_own_global<::snk::struct_::Struct*>(struct_1));
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(7);
     snakehead::store_global(::snk::threads_struct::ROUNDS, 3000);
@@ -442,6 +442,7 @@ void snk_h_init()
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
+        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

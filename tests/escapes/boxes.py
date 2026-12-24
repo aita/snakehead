@@ -2,7 +2,7 @@
 and one whose box escapes (into a list[Any], a field, a result) goes on the heap with it."""
 from typing import Any
 
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 class Point:

@@ -4,51 +4,51 @@ file type_name_union.cppm type_name_union.py
 29 9 class B(A):
 37 49 class Holder:
 file type_name_union.impl.cpp type_name_union.py
-43 50 def __init__(self, value: int | str | A) -> None:
-45 51 self.value = value
-49 53 def kind(self) -> str:
-55 54 return type(self.value).__name__
-f 50 71 53 kind
-86 16 def f(x: T) -> str:
-93 17 return type(x).__name__
-f 88 116 16 f
-119 24 def g(x: int | str, y: A | None, z: dict[str, int] | tuple[int, int]) -> None:
-127 25 print(type(x).__name__, type(y).__name__, type(z).__name__)
-161 26 if isinstance(x, int):
-162 27 print(type(x).__name__)
-166 28 raise TypeError(f"bad {type(x).__name__}")
-f 122 177 24 g
-180 41 def h(a: int | None, b: str | None) -> None:
-187 42 print(type(a).__name__, type(b).__name__)
-f 182 210 41 h
-213 60 def names(xs: list[int | str]) -> list[str]:
-219 61 return [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
-f 215 245 60 names
-248 64 def first(xs: list[int | str]) -> str:
-253 65 n = 0
-256 66 while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
-267 67 n += 1
-270 68 return type(xs[n]).__qualname__
-f 249 278 64 first
-281 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
-338 21 print(v)
-341 31 try:
-344 32 g(1, None, {})
-l 342 351
-353 34 print(e)
-l 352 355
-356 31 try:
-357 35 try:
-360 36 g("", B(), (1, 2))
-l 358 367
-369 38 print(e)
-l 368 371
-372 35 try:
-373 45 h(1, None)
-377 46 h(None, "")
-381 57 shared: int | str = 5
-384 71 print(Holder(1).kind(), Holder(B()).kind(), type(shared).__name__)
-408 72 print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
-426 73 print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
-f 282 443 1 <module>
-446 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
+42 50 def __init__(self, value: int | str | A) -> None:
+44 51 self.value = value
+48 53 def kind(self) -> str:
+54 54 return type(self.value).__name__
+f 49 70 53 kind
+85 16 def f(x: T) -> str:
+92 17 return type(x).__name__
+f 87 115 16 f
+118 24 def g(x: int | str, y: A | None, z: dict[str, int] | tuple[int, int]) -> None:
+126 25 print(type(x).__name__, type(y).__name__, type(z).__name__)
+160 26 if isinstance(x, int):
+161 27 print(type(x).__name__)
+165 28 raise TypeError(f"bad {type(x).__name__}")
+f 121 176 24 g
+179 41 def h(a: int | None, b: str | None) -> None:
+186 42 print(type(a).__name__, type(b).__name__)
+f 181 209 41 h
+212 60 def names(xs: list[int | str]) -> list[str]:
+218 61 return [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
+f 214 244 60 names
+247 64 def first(xs: list[int | str]) -> str:
+252 65 n = 0
+255 66 while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
+266 67 n += 1
+269 68 return type(xs[n]).__qualname__
+f 248 277 64 first
+280 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
+337 21 print(v)
+340 31 try:
+343 32 g(1, None, {})
+l 341 350
+352 34 print(e)
+l 351 354
+355 31 try:
+356 35 try:
+359 36 g("", B(), (1, 2))
+l 357 366
+368 38 print(e)
+l 367 370
+371 35 try:
+372 45 h(1, None)
+376 46 h(None, "")
+380 57 shared: int | str = 5
+383 71 print(Holder(1).kind(), Holder(B()).kind(), type(shared).__name__)
+407 72 print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
+425 73 print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
+f 281 442 1 <module>
+445 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):

@@ -2,6 +2,13 @@ snakehead-sourcemap 1
 file dynamic_hash_of_large.cppm dynamic_hash_of_large.py
 19 3 class U:
 41 15 class W:
+g 78
+g 79
+g 80
+81 15 class W:
+g 92
+g 93
+94 15 class W:
 file dynamic_hash_of_large.impl.cpp dynamic_hash_of_large.py
 19 4 def __init__(self, a, b):
 21 5 self.a = a

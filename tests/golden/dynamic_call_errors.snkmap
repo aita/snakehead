@@ -3,6 +3,10 @@ file dynamic_call_errors.cppm dynamic_call_errors.py
 19 29 class A:
 59 42 def inner(q, *, w):
 66 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 88
+g 89
+g 90
+91 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
 file dynamic_call_errors.impl.cpp dynamic_call_errors.py
 19 30 def m(self, a, *, k=1):
 22 33 def n(self):
@@ -20,6 +24,22 @@ f 48 54 13 f2
 94 42 def inner(q, *, w):
 112 45 a = A()
 122 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 124
+125 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 130
+131 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 137
+138 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 142
+143 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 146
+147 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 152
+153 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 169
+170 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 174
+175 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
 187 47 for args in ((), (1,), (1, 2), (1, 2, 3)):
 204 48 for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b": 2}, {"b": 1, "a": 2}, {"w": 1}, {"dat": 1}, {"Verbose": 1, "data": 2}, {"name_of": 1, "count": 2}):
 259 49 try:

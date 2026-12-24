@@ -1,7 +1,7 @@
 """snakehead.narrow over unions and class hierarchies (C6 review): a union of classes with
 methods, a class that is a union member's subclass or base, an upcast (always one), an Optional
 of a subclass narrowed to its base (TypeError only for None), and a bool narrowed to int."""
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 class Base:

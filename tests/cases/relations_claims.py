@@ -1,7 +1,8 @@
 """What @noraise and @noalloc accept because relations between values prove it (docs/design/relations.md):
 indexes, divisions, shifts and pop() that cannot raise, and int operations whose range follows from
 a length."""
-from snakehead import i32, noalloc, noraise
+from snakehead.pragma import noalloc, noraise
+from snakehead.types import i32
 
 
 @noraise

@@ -97,8 +97,8 @@ snakehead::str Shade::name()
 
 void Shade::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Shade::gc_type{sizeof(Shade), &snakehead::trace_object<Shade>, nullptr,
-                                       false, 0, &Shade::descriptor};
+const snakehead::GcType Shade::gc_type{sizeof(Shade), nullptr, nullptr, false, 0,
+                                       &Shade::descriptor};
 const snakehead::Descriptor Shade::descriptor{"Shade", nullptr, &Shade::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shade"),
                                               snakehead::Kind::Class, 0,
@@ -115,8 +115,8 @@ void Light::trace_fields(snakehead::Tracer& t) const
     Shade::trace_fields(t);
 }
 
-const snakehead::GcType Light::gc_type{sizeof(Light), &snakehead::trace_object<Light>,
-                                       Shade::gc_type.finalize, false, 0, &Light::descriptor};
+const snakehead::GcType Light::gc_type{sizeof(Light), nullptr, Shade::gc_type.finalize, false, 0,
+                                       &Light::descriptor};
 const snakehead::Descriptor Light::descriptor{"Light", &Shade::descriptor, &Light::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Light"),
                                               snakehead::Kind::Class, 0,
@@ -128,8 +128,8 @@ void Dark::trace_fields(snakehead::Tracer& t) const
     Shade::trace_fields(t);
 }
 
-const snakehead::GcType Dark::gc_type{sizeof(Dark), &snakehead::trace_object<Dark>,
-                                      Shade::gc_type.finalize, false, 0, &Dark::descriptor};
+const snakehead::GcType Dark::gc_type{sizeof(Dark), nullptr, Shade::gc_type.finalize, false, 0,
+                                      &Dark::descriptor};
 const snakehead::Descriptor Dark::descriptor{"Dark", &Shade::descriptor, &Dark::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Dark"),
                                              snakehead::Kind::Class, 0,

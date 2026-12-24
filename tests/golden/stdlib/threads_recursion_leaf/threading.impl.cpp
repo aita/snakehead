@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// threading (SPEC.md 5.3): Thread, Lock, RLock, Condition and Event, on real threads.
+// threading (SPEC.md 5.3): Thread, Lock, RLock, Condition, Event and Barrier, on real threads.
 //
 // A program that imports this module runs its threads in parallel: there is no GIL. Each operation of
 // a list, dict, set or bytearray, and each read or store of a field, is atomic, as in CPython (T7);
@@ -13,10 +13,10 @@
 // Thread(target=f, args=(a, b)) is a call the compiler knows (Syntax.Threads): the arguments are
 // bound to f by _call0 to _call6 below, which is what gives them their types. args= is a tuple
 // written at the call; every argument of Thread is passed by keyword. Not yet: group=, daemon=, kwargs=, current_thread(), enumerate(), local, Semaphore,
-// Barrier, Timer, excepthook and the trace functions; Lock is a class (CPython's is a type of
+// Timer, excepthook and the trace functions; Lock is a class (CPython's is a type of
 // _thread's). Not on WebAssembly.
 //
-// Thread's checks and messages, RLock, Condition and Event, with their docstrings, are adapted from
+// Thread's checks and messages, RLock, Condition, Event and Barrier, with their docstrings, are adapted from
 // CPython 3.14's Lib/threading.py; Lock's messages from Modules/_threadmodule.c. Copyright (c) 2001
 // Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest
 // of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
@@ -36,7 +36,7 @@ namespace snk::threading {
 // L97: def __init__(self) -> None:
 SNK_SMALL void Lock::init_()
 {
-    snakehead::store(_state, 0);
+    snakehead::store(this, _state, 0);
 }
 
 // L100: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
@@ -106,9 +106,9 @@ const snakehead::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::g
 // L135: def __init__(self) -> None:
 SNK_SMALL void RLock::init_()
 {
-    snakehead::store(_block, snakehead::init(snakehead::make<Lock>()));
-    snakehead::store(_owner, 0);
-    snakehead::store(_count, 0);
+    snakehead::store(this, _block, snakehead::init(snakehead::make<Lock>()));
+    snakehead::store(this, _owner, 0);
+    snakehead::store(this, _count, 0);
 }
 
 // L140: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
@@ -123,15 +123,15 @@ SNK_SMALL bool RLock::acquire(bool blocking, double timeout)
     snakehead::Int me = snakehead::threading::get_ident();
     snakehead::shadow::root<1>(snk_roots_, me);
     if (snakehead::load(_owner) == me) {
-        snakehead::store(_count,
+        snakehead::store(this, _count,
                          snakehead::stored<snakehead::Int>(this, snakehead::load(_count) + 1));
         return true;
     }
     bool rc = snakehead::threading::lock_acquire(snakehead::load(_block), blocking, timeout);
     SNK_CHECK(147);
     if (rc) {
-        snakehead::store(_owner, snakehead::stored<snakehead::Int>(this, me));
-        snakehead::store(_count, 1);
+        snakehead::store(this, _owner, snakehead::stored<snakehead::Int>(this, me));
+        snakehead::store(this, _count, 1);
     }
     return rc;
 }
@@ -146,9 +146,12 @@ void RLock::release()
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot release un-acquired lock"))),
                   156);
     }
-    snakehead::store(_count, snakehead::stored<snakehead::Int>(this, snakehead::load(_count) - 1));
-    if (snakehead::load(_count) == 0) {
-        snakehead::store(_owner, 0);
+    const bool snk_test_1 = snakehead::shadow::update_test_at<true, snakehead::shadow::Cmp::Eq, false>(this,
+                                                                                                       _count,
+                                                                                                       1,
+                                                                                                       0);
+    if (snk_test_1) {
+        snakehead::store(this, _owner, 0);
         snakehead::threading::lock_release(snakehead::load(_block));
         SNK_CHECK(160);
     }
@@ -188,22 +191,23 @@ SNK_SMALL void RLock::_acquire_restore(snakehead::Int count, snakehead::Int owne
     snakehead::shadow::root<1>(snk_roots_, count);
     snakehead::shadow::root<2>(snk_roots_, owner);
     snakehead::threading::lock_restore(snakehead::load(_block));
-    snakehead::store(_count, snakehead::stored<snakehead::Int>(this, count));
-    snakehead::store(_owner, snakehead::stored<snakehead::Int>(this, owner));
+    snakehead::store(this, _count, snakehead::stored<snakehead::Int>(this, count));
+    snakehead::store(this, _owner, snakehead::stored<snakehead::Int>(this, owner));
 }
 
 // L179: def _release_save(self) -> int:
 snakehead::Int RLock::_release_save()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    if (snakehead::load(_count) == 0) {
+    snakehead::kept_t<decltype(_count)> snk_kept_1 = snakehead::load(_count);
+    if (snk_kept_1 == 0) {
         // L181: raise RuntimeError("cannot release un-acquired lock")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot release un-acquired lock"))),
                   181);
     }
-    snakehead::Int count = snakehead::load(_count);
-    snakehead::store(_count, 0);
-    snakehead::store(_owner, 0);
+    snakehead::Int count = snk_kept_1;
+    snakehead::store(this, _count, 0);
+    snakehead::store(this, _owner, 0);
     snakehead::threading::lock_release(snakehead::load(_block));
     SNK_CHECK(185);
     return count;
@@ -232,22 +236,22 @@ const snakehead::Descriptor RLock::descriptor{"threading.RLock", nullptr, &RLock
 // L203: def __init__(self, lock: Lock | RLock | None = None) -> None:
 SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock)
 {
-    snakehead::store(_lock, nullptr);
-    snakehead::store(_rlock, nullptr);
+    snakehead::store(this, _lock, nullptr);
+    snakehead::store(this, _rlock, nullptr);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(lock));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, lock);
     if (lock.index() == 2) {
-        snakehead::store(_rlock, snakehead::init_rooted(snakehead::make<RLock>()));
+        snakehead::store(this, _rlock, snakehead::init_rooted(snakehead::make<RLock>()));
     } else if (lock.index() == 0) {
-        snakehead::store(_lock, *std::get_if<0>(&lock));
+        snakehead::store(this, _lock, *std::get_if<0>(&lock));
         snakehead::shadow::root<1>(snk_roots_, lock);
     } else {
-        snakehead::store(_rlock, *std::get_if<1>(&lock));
+        snakehead::store(this, _rlock, *std::get_if<1>(&lock));
         snakehead::shadow::root<1>(snk_roots_, lock);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::store(_waiters,
+    snakehead::store(this, _waiters,
                      snakehead::stored<snakehead::list<Lock*>>(this, snakehead::list<Lock*>()));
 }
 
@@ -550,7 +554,9 @@ const snakehead::Descriptor Condition::descriptor{"threading.Condition", nullptr
 // L357: def __init__(self) -> None:
 SNK_SMALL void Event::init_()
 {
-    snakehead::store(_cond,
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::store(this, _cond,
                      snakehead::init_rooted(snakehead::make<Condition>(), std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<0>, snakehead::init(snakehead::make<Lock>())}));
     snakehead::store(_flag, false);
 }
@@ -648,7 +654,7 @@ const snakehead::Descriptor Event::descriptor{"threading.Event", nullptr, &Event
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Event>};
 
-// L422: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None, _target_name: str = "") -> None:
+// L585: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None, _target_name: str = "") -> None:
 // target is the callable object to be invoked by the run()
 // method. Defaults to None, meaning nothing is called.
 //
@@ -658,8 +664,8 @@ SNK_SMALL void Thread::init_(snakehead::fn<void()> target, std::variant<snakehea
                              std::monostate> name, snakehead::str _target_name)
 {
     SNK_LIB_FRAME(void);
-    snakehead::store(_target, snakehead::stored<snakehead::fn<void()>>(this, target));
-    // L432: self.name = _newname(_target_name) if name is None or name == "" else name
+    snakehead::store(this, _target, snakehead::stored<snakehead::fn<void()>>(this, target));
+    // L595: self.name = _newname(_target_name) if name is None or name == "" else name
     snakehead::str value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name), decltype(_target_name),
               snakehead::str);
@@ -670,20 +676,20 @@ SNK_SMALL void Thread::init_(snakehead::fn<void()> target, std::variant<snakehea
     if (name.index() == 1 || *std::get_if<0>(&name) == "") {
         snakehead::shadow::root<1>(snk_roots_, name);
         snakehead::str _newname_1 = ::snk::threading::_newname(_target_name);
-        SNK_CHECK(432);
+        SNK_CHECK(595);
         snakehead::shadow::root<3>(snk_roots_, value_1 = _newname_1);
     } else {
         snakehead::shadow::root<1>(snk_roots_, name);
         snakehead::shadow::root<3>(snk_roots_, value_1 = *std::get_if<0>(&name));
         snakehead::shadow::root<1>(snk_roots_, name);
     }
-    snakehead::store(this->name, snakehead::stored<snakehead::str>(this, value_1));
-    snakehead::store(_ident, 0);
-    snakehead::store(_started, 0);
-    snakehead::store(_done, 0);
+    snakehead::store(this, this->name, snakehead::stored<snakehead::str>(this, value_1));
+    snakehead::store(this, _ident, 0);
+    snakehead::store(this, _started, 0);
+    snakehead::store(this, _done, 0);
 }
 
-// L437: def start(self) -> None:
+// L600: def start(self) -> None:
 // Start the thread's activity.
 //
 // It must be called at most once per thread object. It arranges for the
@@ -695,10 +701,10 @@ SNK_SMALL void Thread::start()
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::threading::thread_start(this, snakehead::load(name),
                                        snakehead::bind_method(this, &Thread::run));
-    SNK_CHECK(443);
+    SNK_CHECK(606);
 }
 
-// L445: def run(self) -> None:
+// L608: def run(self) -> None:
 // Method representing the thread's activity.
 //
 // You may override this method in a subclass. The standard run() method
@@ -713,12 +719,12 @@ void Thread::run()
     snakehead::shadow::root<0>(snk_roots_, target);
     if (target != nullptr) {
         target();
-        SNK_CHECK(454);
+        SNK_CHECK(617);
         snakehead::shadow::safe_point();
     }
 }
 
-// L456: def join(self, timeout: float | None = None) -> None:
+// L619: def join(self, timeout: float | None = None) -> None:
 // Wait until the thread terminates.
 //
 // This blocks the calling thread until the thread whose join() method is
@@ -730,28 +736,28 @@ void Thread::join(std::variant<double, std::monostate> timeout)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::load(_started) == 0) {
-        // L464: raise RuntimeError("cannot join thread before it is started")
+        // L627: raise RuntimeError("cannot join thread before it is started")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot join thread before it is started"))),
-                  464);
+                  627);
     }
     if (snakehead::load(_ident) == snakehead::threading::get_ident()) {
-        // L466: raise RuntimeError("cannot join current thread")
+        // L629: raise RuntimeError("cannot join current thread")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot join current thread"))),
-                  466);
+                  629);
     }
     if (timeout.index() == 1) {
         snakehead::threading::thread_join(this, -1.0);
-        SNK_CHECK(468);
+        SNK_CHECK(631);
     } else {
         ::snk::threading::_check_range(*std::get_if<0>(&timeout));
-        SNK_CHECK(470);
+        SNK_CHECK(633);
         snakehead::threading::thread_join(this,
                                           snakehead::max_of<double>(*std::get_if<0>(&timeout), 0.0));
-        SNK_CHECK(471);
+        SNK_CHECK(634);
     }
 }
 
-// L474: def ident(self) -> int | None:
+// L637: def ident(self) -> int | None:
 // Thread identifier of this thread or None if it has not been started.
 SNK_SMALL std::variant<snakehead::Int, std::monostate> Thread::ident()
 {
@@ -760,7 +766,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> Thread::ident()
                                                                      ident} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
 
-// L479: def is_alive(self) -> bool:
+// L642: def is_alive(self) -> bool:
 // Return whether the thread is alive.
 SNK_SMALL bool Thread::is_alive()
 {
@@ -896,7 +902,7 @@ SNK_SMALL double _time()
     return snakehead::time::perf_counter();
 }
 
-// L404: def _newname(target: str) -> str:
+// L567: def _newname(target: str) -> str:
 snakehead::str _newname(snakehead::str target)
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -907,7 +913,7 @@ snakehead::str _newname(snakehead::str target)
     {
         auto snk_held_4 = snakehead::load_global(::snk::threading::_counter_lock);
         snakehead::shadow::root<2>(snk_roots_, snk_held_4);
-        snakehead::with_(snk_fn_, 406, snk_held_4, [&](bool) {
+        snakehead::with_(snk_fn_, 569, snk_held_4, [&](bool) {
             snakehead::store_global(::snk::threading::_counter,
                                     snakehead::stored_global<snakehead::Int>(snakehead::load_global(::snk::threading::_counter) + 1));
             snakehead::shadow::root<1>(snk_roots_,

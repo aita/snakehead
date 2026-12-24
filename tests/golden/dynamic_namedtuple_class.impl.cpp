@@ -68,8 +68,9 @@ const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, nullp
                                    &Q::descriptor};
 const snakehead::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Q"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<Q>};
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Q>,
+                                          0, nullptr, nullptr,
+                                          &snakehead::detail::namedtuple_items<Q>};
 
 // (the __init__ @dataclass generates)
 void F::init_(snakehead::Int x)

@@ -486,8 +486,7 @@ void Base::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->ok);
 }
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Base"),
                                              snakehead::Kind::Class,

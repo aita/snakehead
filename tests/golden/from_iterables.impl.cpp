@@ -33,8 +33,8 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 
 void Color::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Color::gc_type{sizeof(Color), &snakehead::trace_object<Color>, nullptr,
-                                       false, 0, &Color::descriptor};
+const snakehead::GcType Color::gc_type{sizeof(Color), nullptr, nullptr, false, 0,
+                                       &Color::descriptor};
 const snakehead::Descriptor Color::descriptor{"Color", nullptr, &Color::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Color"),
                                               snakehead::Kind::Class, 0,

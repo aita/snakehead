@@ -1,0 +1,9 @@
+snakehead-interface 1
+module threads_zlib (threads_zlib.py)
+imports threading zlib
+def pack(seed: int) -> None: may raise MemoryError, OverflowError, ValueError, Exception, zlib.error, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def churn(rounds: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def feed(n: int) -> None: may raise Exception, zlib.error, ValueError, MemoryError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def $init() -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def $start() -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+cpp-interface 9ec30041c04cae0dae7784a9792ef618

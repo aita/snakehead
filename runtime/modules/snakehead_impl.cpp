@@ -19,7 +19,6 @@ module;
 #include <csignal>
 #include <condition_variable>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <bit>
@@ -60,31 +59,48 @@ module;
 #include <pthread.h>   // jobs.cpp's worker threads (WorkerThread)
 #endif
 #endif
-#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
-#include <fcntl.h>   // set_stand_alone (interrupt.cpp)
+#if !defined(SNAKEHEAD_MCU)
+#include <fcntl.h>   // set_stand_alone (interrupt.cpp), files (log.cpp)
+#include <sys/stat.h>   // place.cpp, log.cpp
+#if !defined(_WIN32)
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>   // place.cpp
+#endif
+#endif
 #endif
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
 #elif defined(__linux__)
+#include <fcntl.h>   // text.cpp: the outputs' writes
+#include <poll.h>
+#include <sys/stat.h>
 #include <dlfcn.h>
 #include <execinfo.h>
+#include <spawn.h>   // files.hpp: a symboliser
+#include <sys/wait.h>
 #include <sys/resource.h>   // errors.cpp: the bounds of the native stack
 #include <sys/syscall.h>
 #include <unistd.h>
 #include <unwind.h>
 #elif !defined(_WIN32)
+#include <fcntl.h>   // text.cpp: the outputs' writes
+#include <poll.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <dlfcn.h>   // snakehead.ffi's loader (ffi.cpp) on other systems
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <io.h>   // text.cpp: the outputs' handles; _isatty (log.cpp)
 #include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
 #include <malloc.h>
 #include <fcntl.h>   // _O_BINARY (text.cpp)
-#include <io.h>      // _setmode
+#include <share.h>   // files.hpp
+#include <sys/stat.h>
 #endif
 // excpt.h (through <windows.h>) defines exception_code as _exception_code; errors.cpp's own
 // exception_code keeps its name.
@@ -109,6 +125,7 @@ module;
 #include "snakehead/core/hash.hpp"
 #include "snakehead/core/message.hpp"
 #include "snakehead/core/number.hpp"
+#include "snakehead/core/output.hpp"
 #include "snakehead/core/text.hpp"
 #include "snakehead/core/unicode.hpp"
 #include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
@@ -131,6 +148,7 @@ extern "C++" {
 #include "../src/core_message.cpp"
 #include "../src/core_number.cpp"
 #include "../src/core_number_tables.cpp"
+#include "../src/core_output.cpp"
 #include "../src/core_text.cpp"
 #include "../src/core_unicode.cpp"
 #include "../src/dynamic.cpp"
@@ -141,8 +159,10 @@ extern "C++" {
 #include "../src/math.cpp"
 #include "../src/ffi.cpp"
 #include "../src/jobs.cpp"
+#include "../src/log.cpp"
 #include "../src/modules.cpp"
 #include "../src/notices.cpp"
+#include "../src/place.cpp"
 #include "../src/re.cpp"
 #include "../src/reflect.cpp"
 #include "../src/report.cpp"

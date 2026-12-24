@@ -21,6 +21,48 @@ file difflib.cppm ../../stdlib/difflib.py
 1453 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
 1613 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
 1690 1872 def _line_wrapper(self,diffs):
+g 1925
+g 1926
+g 1927
+g 1928
+g 1929
+g 1930
+g 1931
+1932 1872 def _line_wrapper(self,diffs):
+g 1952
+g 1953
+g 1954
+g 1955
+g 1956
+g 1957
+g 1958
+g 1959
+g 1960
+g 1961
+g 1962
+g 1963
+g 1964
+g 1965
+1966 1872 def _line_wrapper(self,diffs):
+g 1984
+g 1985
+g 1986
+g 1987
+g 1988
+g 1989
+g 1990
+1991 1872 def _line_wrapper(self,diffs):
+g 2013
+g 2014
+g 2015
+g 2016
+g 2017
+g 2018
+g 2019
+g 2020
+g 2021
+g 2022
+2023 1872 def _line_wrapper(self,diffs):
 file difflib.impl.cpp ../../stdlib/difflib.py
 60 54 def __init__(self, a: int, b: int, size: int) -> None:
 62 55 self.a: int = a
@@ -564,6 +606,8 @@ l 11472 11482
 11849 1762 self._wrapcolumn = wrapcolumn
 11852 1763 self._linejunk = linejunk
 11853 1765 self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
+g 11855
+11856 1765 self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
 11875 1767 def make_file(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
 11898 1786 return _charrefs((self._file_template % dict(
 11902 1787 styles=self._styles,
@@ -869,7 +913,9 @@ l 13545 13561
 14498 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
 14500 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
 14501 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+g 14502
 14503 1559 charjunk=IS_CHARACTER_JUNK):
+g 14504
 14505 1648 _file_template = """
 14506 1668 _styles = """
 14507 1686 _table_template = """
@@ -887,11 +933,15 @@ file std_difflib_bytes.impl.cpp std_difflib_bytes.py
 34 5 A = [b"one\n", b"two\n", b"caf\xc3\xa9\n", b"\xff\x00\n", b"same\n"]
 40 6 B = [b"one\n", b"2\n", b"caf\xc3\xa9\n", b"\xfe\x00\n", b"same\n", b"new\n"]
 49 7 for line in difflib.diff_bytes(difflib.unified_diff, A, B, b"a.txt", b"b\xff.txt", b"then", b"now"):
+g 56
+57 7 for line in difflib.diff_bytes(difflib.unified_diff, A, B, b"a.txt", b"b\xff.txt", b"then", b"now"):
 78 8 print(line)
 l 71 81
 l 82 86
 87 7 for line in difflib.diff_bytes(difflib.unified_diff, A, B, b"a.txt", b"b\xff.txt", b"then", b"now"):
 90 9 for line in difflib.diff_bytes(difflib.context_diff, A, B, lineterm=b""):
+g 97
+98 9 for line in difflib.diff_bytes(difflib.context_diff, A, B, lineterm=b""):
 122 10 print(line)
 l 115 125
 l 126 130

@@ -2,6 +2,9 @@ snakehead-sourcemap 1
 file dynamic_fall_off.cppm dynamic_fall_off.py
 17 25 class Box:
 42 35 def inner(m):
+g 68
+g 69
+70 35 def inner(m):
 file dynamic_fall_off.impl.cpp dynamic_fall_off.py
 18 26 def __init__(self, v):
 20 27 self.v = v

@@ -21,6 +21,48 @@ file difflib.cppm ../../stdlib/difflib.py
 1456 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
 1616 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
 1693 1872 def _line_wrapper(self,diffs):
+g 1928
+g 1929
+g 1930
+g 1931
+g 1932
+g 1933
+g 1934
+1935 1872 def _line_wrapper(self,diffs):
+g 1955
+g 1956
+g 1957
+g 1958
+g 1959
+g 1960
+g 1961
+g 1962
+g 1963
+g 1964
+g 1965
+g 1966
+g 1967
+g 1968
+1969 1872 def _line_wrapper(self,diffs):
+g 1987
+g 1988
+g 1989
+g 1990
+g 1991
+g 1992
+g 1993
+1994 1872 def _line_wrapper(self,diffs):
+g 2016
+g 2017
+g 2018
+g 2019
+g 2020
+g 2021
+g 2022
+g 2023
+g 2024
+g 2025
+2026 1872 def _line_wrapper(self,diffs):
 file difflib.impl.cpp ../../stdlib/difflib.py
 g 60
 66 54 def __init__(self, a: int, b: int, size: int) -> None:
@@ -565,6 +607,8 @@ l 11478 11488
 11855 1762 self._wrapcolumn = wrapcolumn
 11858 1763 self._linejunk = linejunk
 11859 1765 self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
+g 11861
+11862 1765 self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
 11881 1767 def make_file(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
 11904 1786 return _charrefs((self._file_template % dict(
 11908 1787 styles=self._styles,
@@ -870,7 +914,9 @@ l 13551 13567
 14504 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
 14506 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
 14507 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+g 14508
 14509 1559 charjunk=IS_CHARACTER_JUNK):
+g 14510
 14511 1648 _file_template = """
 14512 1668 _styles = """
 14513 1686 _table_template = """

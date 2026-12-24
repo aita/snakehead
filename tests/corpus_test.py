@@ -160,8 +160,14 @@ PROGRAMS = [
     ("cells", "tests/hosts/vectors/cells.py", "tests/hosts/vectors/cells.py", []),
     # host functions with *args, keyword-only and `T | list[T]` parameters (tests/hosts/controls)
     ("presses", "tests/hosts/controls/presses.py", "tests/hosts/controls/presses.py", []),
+    # a host that takes the program's log, and writes to it (tests/hosts/log)
+    ("journal", "tests/hosts/log/run.py", "tests/hosts/log/journal.py", []),
     # the worked example of docs/hosts.md, whose host has main() (tests/hosts/arena)
     ("bounce", "tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py", []),
+    # hosts that find the script's functions and classes by name (build(register=...)): of the whole
+    # program, and of the modules a list names
+    ("troupe", "tests/hosts/troupe/run.py", "tests/hosts/troupe/troupe.py", []),
+    ("roster", "tests/hosts/roster/run.py", "tests/hosts/roster/roster.py", []),
     # the same with lists that other threads change meanwhile
     ("shared_presses", "tests/hosts/controls/shared_presses.py", "tests/hosts/controls/shared_presses.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
@@ -234,6 +240,7 @@ PROGRAMS += [
     ("shadow_math", "tests/modules/shadow_math/main.py", "tests/modules/shadow_math/main.py", []),
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
     # python -m launch: the package's __init__.py runs before __main__.py, which imports nothing of it
+    ("log_names", "tests/modules/log_names/shop", "tests/modules/log_names/shop", []),
     ("launch", "tests/modules/mainpkg/launch", "tests/modules/mainpkg/launch", []),
     ("report", "tests/hosts/counter/report.py", "tests/hosts/counter/report.py", []),
     # another module's methods in a loop (the release check of COMPILER.md "Build speed", B4b)
@@ -243,6 +250,7 @@ PROGRAMS += [
     ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),
     # a program without files (snakehead.build's files=False)
     ("nofiles", "tests/modules/nofiles/nofiles.py", "tests/modules/nofiles/nofiles.py", []),
+    ("nofiles_compressed", "tests/modules/nofiles_compressed/nofiles_compressed.py", "tests/modules/nofiles_compressed/nofiles_compressed.py", []),
     # a first module named main.py (its C++ module is snk_u_main)
     ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
     # a module of the program named time_ beside the standard module time (once both were the C++ module time_)
@@ -257,6 +265,10 @@ PROGRAMS += [
      "tests/modules/std_decimal/std_decimal.py", []),
     ("std_decimal_random", "tests/modules/std_decimal_random/std_decimal_random.py",
      "tests/modules/std_decimal_random/std_decimal_random.py", []),
+    ("std_decimal_math", "tests/modules/std_decimal_math/std_decimal_math.py",
+     "tests/modules/std_decimal_math/std_decimal_math.py", []),
+    ("std_decimal_ops", "tests/modules/std_decimal_ops/std_decimal_ops.py",
+     "tests/modules/std_decimal_ops/std_decimal_ops.py", []),
     ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",
      "tests/modules/std_decimal_threads/std_decimal_threads.py", []),
     ("std_statistics_normal", "tests/modules/std_statistics_normal/std_statistics_normal.py",
@@ -285,6 +297,9 @@ PROGRAMS += [
     ("methmain", "tests/modules/methmain/methmain.py", "tests/modules/methmain/methmain.py", []),
     # cached functions of another module: called, cache_info(), cache_clear()
     ("cachemain", "tests/modules/cachemain/cachemain.py", "tests/modules/cachemain/cachemain.py", []),
+    ("totalmain", "tests/modules/totalmain/totalmain.py", "tests/modules/totalmain/totalmain.py", []),
+    ("readmain", "tests/modules/readmain/readmain.py", "tests/modules/readmain/readmain.py", []),
+    ("eqdynmain", "tests/modules/eqdynmain/eqdynmain.py", "tests/modules/eqdynmain/eqdynmain.py", []),
     # cached and decorated methods of classes A (method B_c) and A_B (method c)
     ("sepmain", "tests/modules/sepmain/sepmain.py", "tests/modules/sepmain/sepmain.py", []),
     # super().__init__ of another module's base class skipped (item 6)
@@ -329,10 +344,16 @@ PROGRAMS += [
     ("dyniters", "tests/modules/dyniters/dyniters.py", "tests/modules/dyniters/dyniters.py", []),
     ("dynfrozen", "tests/modules/dynfrozen/dynfrozen.py", "tests/modules/dynfrozen/dynfrozen.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
+    ("dynprop", "tests/modules/dynprop/dynprop.py", "tests/modules/dynprop/dynprop.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
+    ("dynbaseinit", "tests/modules/dynbaseinit/dynbaseinit.py", "tests/modules/dynbaseinit/dynbaseinit.py", []),
+    ("dynnesteddict", "tests/modules/dynnesteddict/dynnesteddict.py", "tests/modules/dynnesteddict/dynnesteddict.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     ("dyntop", "tests/modules/dyntop/dyntop.py", "tests/modules/dyntop/dyntop.py", []),
+    # an item of another module's tuple, in a module that names no tuple of its own
+    ("tupleitem", "tests/modules/tupleitem/tupleitem.py", "tests/modules/tupleitem/tupleitem.py", []),
+    ("dynconst", "tests/modules/dynconst/dynconst.py", "tests/modules/dynconst/dynconst.py", []),
     # names bound by := at a module's top, read and rebound across modules
     ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
     # __name__ in each module and m.__name__ (python -m names), a package's __init__.py
@@ -349,9 +370,16 @@ PROGRAMS += [
     ("classlevel", "tests/modules/classlevel/classlevel.py", "tests/modules/classlevel/classlevel.py", []),
     # classes deriving from another module's generic classes
     ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
+    ("std_decimal_rational", "tests/modules/std_decimal_rational/std_decimal_rational.py", "tests/modules/std_decimal_rational/std_decimal_rational.py", []),
+    ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),
+    ("numdecimal", "tests/modules/numdecimal/numdecimal.py", "tests/modules/numdecimal/numdecimal.py", []),
+    ("std_decimal_eq_other", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", []),
+    ("std_decimal_eq_dynamic", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", []),
+    ("numeric_decimal", "tests/modules/numeric_decimal/numeric_decimal.py", "tests/modules/numeric_decimal/numeric_decimal.py", []),
     # class constants another module's subclasses give other values, read in the base's methods
     ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
     ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),
+    ("threadpool", "tests/modules/threadpool/threadpool.py", "tests/modules/threadpool/threadpool.py", []),
     ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
 ]
 
@@ -383,10 +411,10 @@ MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the programs against a host header that includes the runtime's C++ headers (its classes derive
 # snakehead::Object): the module form imports the runtime as a module, so the build falls back to
 # the header form, with a note, and runs them as any other
-RUNTIME_HEADER_HOSTS = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce"}
+RUNTIME_HEADER_HOSTS = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce", "troupe"}
 RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
 # those of them whose host has main() (runner=): in the header form with clang 19 and 20 too
-RUNTIME_HEADER_RUNNERS = {"bounce"}
+RUNTIME_HEADER_RUNNERS = {"bounce", "troupe"}
 
 
 @functools.cache
@@ -729,6 +757,10 @@ WINDOWS_NOT_RUN = {
     "dynamic_equal_raises": "CPython ends there without a message, hashing a tuple 80,000 deep: its stack is smaller",
 }
 
+# Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
+# runs there)
+CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "threads_children"}
+
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {
     name: "its @noraise function reads a module variable twice, which another thread may set between (an error with threads)"
@@ -845,7 +877,7 @@ def main() -> int:
                     help="with --all-threads: the data is shared in the middle, at a construction or a call of a function value that differs "
                          "from program to program (SNAKEHEAD_SHARE_AT sets which), as a first start() there does")
     ap.add_argument("--racy", action="store_true",
-                    help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text")
+                    help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text; with --all-threads, those of one thread as well")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
@@ -868,12 +900,19 @@ def main() -> int:
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     shard.add_option(ap)
     ap.add_argument("--only", metavar="TEXT", help="only the programs whose name holds TEXT")
+    ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names, one a line (tests/affected.py)")
     args = ap.parse_args()
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
+    if args.programs:
+        names = set(shard.named(args.programs))
+        if unknown := names - {p[0] for p in PROGRAMS}:
+            ap.error(f"--programs: no program is named {', '.join(sorted(unknown))}")
+        programs = [p for p in programs if p[0] in names]
     if args.threads:
         programs = [p for p in programs if uses_threads(p[1])]
-    if args.racy:
-        programs = [p for p in programs if uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8")]
+    if args.racy:   # (with --all-threads, the programs of one thread as well, which races with nobody)
+        programs = [p for p in programs if (uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8"))
+                    or (args.all_threads and not uses_threads(p[1]))]
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     if args.no_opt:
@@ -911,6 +950,8 @@ def main() -> int:
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
     clang_tested = any(cc == "clang" or cc.startswith("clang=") for cc in toolchains)
     for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")) if clang_tested and args.shard.k == 1 else []:
+        if args.programs and not any((ROOT / p[2]).is_relative_to(project.parent) for p in programs):
+            continue   # (--programs: the projects of the programs it names)
         r = run([str(args.snakehead), "stubgen", "--check", "--project", str(project)])
         if r.returncode != 0:
             ok = False
@@ -930,6 +971,9 @@ def main() -> int:
             continue
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
+            continue
+        if program in CHILDREN and (sys.platform == "win32" or toolchains == ["wasm"]):
+            rows.append(f"| {program} | | not run: it imports subprocess, which Windows and WebAssembly do not have yet | | | |")
             continue
         if sys.platform == "win32" and program in WINDOWS_NOT_RUN:
             rows.append(f"| {program} | | not run on Windows: {WINDOWS_NOT_RUN[program]} | | | |")

@@ -120,9 +120,8 @@ const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__ma
 
 void snk_h_type_Own::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType snk_h_type_Own::gc_type{sizeof(snk_h_type_Own),
-                                                &snakehead::trace_object<snk_h_type_Own>, nullptr,
-                                                false, 0, &snk_h_type_Own::descriptor};
+const snakehead::GcType snk_h_type_Own::gc_type{sizeof(snk_h_type_Own), nullptr, nullptr, false, 0,
+                                                &snk_h_type_Own::descriptor};
 const snakehead::Descriptor snk_h_type_Own::descriptor{"Own", nullptr, &snk_h_type_Own::gc_type,
                                                        "__main__",
                                                        snakehead::type_id("__main__", "Own"),

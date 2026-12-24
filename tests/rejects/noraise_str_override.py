@@ -1,5 +1,5 @@
 # error: 17:15: show is claimed @noraise (line 15), but this calls K2.__str__, which raises ValueError (line 12)
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 class K:

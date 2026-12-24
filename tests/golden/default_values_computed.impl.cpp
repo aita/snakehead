@@ -69,8 +69,7 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 
 void C::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, false, 0,
-                                   &C::descriptor};
+const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
 const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
                                           snakehead::type_id("__main__", "C"),
                                           snakehead::Kind::Class, 0,
@@ -81,8 +80,8 @@ void D::trace_fields(snakehead::Tracer& t) const
     C::trace_fields(t);
 }
 
-const snakehead::GcType D::gc_type{sizeof(D), &snakehead::trace_object<D>, C::gc_type.finalize,
-                                   false, 0, &D::descriptor};
+const snakehead::GcType D::gc_type{sizeof(D), nullptr, C::gc_type.finalize, false, 0,
+                                   &D::descriptor};
 const snakehead::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
                                           snakehead::type_id("__main__", "D"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<D>,

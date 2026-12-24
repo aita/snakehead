@@ -4,7 +4,7 @@ back (a bool is an int); compiled code cannot hold it in an int and raises TypeE
 reading a bool narrowed to int out of an Any does."""
 from typing import Any
 
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 def main() -> None:

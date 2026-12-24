@@ -5,7 +5,7 @@ numbers.py CPython would import instead of its own."""
 import math
 from fractions import Fraction
 
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 def harmonic(n: int) -> Fraction:

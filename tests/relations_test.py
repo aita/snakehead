@@ -323,7 +323,7 @@ def tested(source: str, answers: Answers, name: str, wraps: int = 0) -> dict[str
 PRELUDE = '''\
 from collections.abc import Iterator
 
-from snakehead import i8, u8
+from snakehead.types import i8, u8
 
 
 class Box:

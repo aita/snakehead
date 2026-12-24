@@ -21,11 +21,12 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = [
     (["check", "tests/no_such_program.py"], "snakehead: error: tests/no_such_program.py: No such file or directory"),
     (["build", "tests/corpus/aobench.py", "--cc", "no_such_toolchain"], "snakehead: error: unknown toolchain no_such_toolchain"),
-    # the shipping kind is a build under a host: a stand-alone program keeps its interrupt checks
+    # a shipping build is one under a host: a stand-alone program keeps its interrupt checks
     (["build", "tests/corpus/aobench.py", "--shipping"],
      "snakehead: error: --shipping builds a program under a host (build(main=...) or build(runner=...) "
      "in snakehead.build): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)"),
-    (["cpp", "tests/corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is a kind of build: use it with build or run"),
+    (["cpp", "tests/corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is an option of a build: use it with build or run"),
+    (["check", "tests/corpus/aobench.py", "--shvm", "shvm"], "snakehead check: --shvm is the VM a bundle is made of: use it with build or run"),
     # a program's HIR as JSON (docs/design/hir-json.md; tests/hir_json_test.py): compiled by cpp and vm
     (["build", "app.hir.json", "--from-hir"], "snakehead build: --from-hir reads a program for cpp, vm or hir"),
     # an image does not say its int's size: the VM refuses the one it does not have
@@ -35,6 +36,8 @@ CASES = [
     # the profiles are options of build and run (--release, --dev), not files
     (["run", "tests/corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],
      "snakehead: error: unknown toolchain no_such_toolchain"),
+    # the release for size is one of two (--size=small, --size=normal)
+    (["build", "tests/corpus/aobench.py", "--size", "tiny"], "--size takes small or normal, not tiny"),
     # a WebAssembly report needs the program's .wasm beside its .js
     (["symbolize", "build/wasm/no_such_program.js"], "snakehead: error: build/wasm/no_such_program.wasm: No such file or directory"),
     # an error of a whole file: a program built with a generated main needs an entry point
@@ -47,6 +50,28 @@ CASES = [
      "snakehead: error: the host API host that reentry.py imports is a C++ module: the header form "
      "(the default, build(modules=False), or --cc gcc) needs its host API as a header (__cpp_header__)"),
 ]
+
+
+def small(snakehead: Path) -> int:
+    """build(size="small") and --size: the release for size has a directory of its own, and `snakehead cpp`
+    says it to a build by other means (runtime/mcu/build.py); --size=normal overrides the project file."""
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "hi.py"
+        src.write_text('def main() -> None:\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n')
+        (Path(tmp) / "snakehead.build").write_text('build(size="small")\n')
+        said = []
+        for i, options in enumerate(([], ["--size=normal"])):
+            r = subprocess.run([str(snakehead), "cpp", str(src), "-o", f"{tmp}/{i}", *options], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            said.append(r.returncode == 0 and "// size: small" in (Path(tmp) / str(i) / "hi_main.cpp").read_text())
+        if said != [True, False]:
+            print(f"FAIL size: snakehead cpp with build(size=\"small\"), then with --size=normal: {said}")
+            return 1
+        if shutil.which("clang++"):
+            r = subprocess.run([str(snakehead), "run", str(src), "--release", "-o", f"{tmp}/build"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            if r.stdout != "hi\n" or not list(Path(tmp, "build").glob("*-release-small/hi.exe")):
+                print(f"FAIL size: exit {r.returncode}, {r.stdout!r}, {r.stderr[-1500:]}")
+                return 1
+    return 0
 
 
 def version(snakehead: Path) -> int:
@@ -352,6 +377,7 @@ def main() -> int:
     failed += interrupted_at_exit(args.snakehead)
     failed += interrupted_sleep(args.snakehead)
     failed += static_cxx(args.snakehead)
+    failed += small(args.snakehead)
     return 1 if failed else 0
 
 

@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// threading (SPEC.md 5.3): Thread, Lock, RLock, Condition and Event, on real threads.
+// threading (SPEC.md 5.3): Thread, Lock, RLock, Condition, Event and Barrier, on real threads.
 //
 // A program that imports this module runs its threads in parallel: there is no GIL. Each operation of
 // a list, dict, set or bytearray, and each read or store of a field, is atomic, as in CPython (T7);
@@ -13,10 +13,10 @@
 // Thread(target=f, args=(a, b)) is a call the compiler knows (Syntax.Threads): the arguments are
 // bound to f by _call0 to _call6 below, which is what gives them their types. args= is a tuple
 // written at the call; every argument of Thread is passed by keyword. Not yet: group=, daemon=, kwargs=, current_thread(), enumerate(), local, Semaphore,
-// Barrier, Timer, excepthook and the trace functions; Lock is a class (CPython's is a type of
+// Timer, excepthook and the trace functions; Lock is a class (CPython's is a type of
 // _thread's). Not on WebAssembly.
 //
-// Thread's checks and messages, RLock, Condition and Event, with their docstrings, are adapted from
+// Thread's checks and messages, RLock, Condition, Event and Barrier, with their docstrings, are adapted from
 // CPython 3.14's Lib/threading.py; Lock's messages from Modules/_threadmodule.c. Copyright (c) 2001
 // Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest
 // of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the

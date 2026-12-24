@@ -63,8 +63,7 @@ snakehead::Int Base::area(snakehead::Int scale)
 
 void Base::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Base"),
                                              snakehead::Kind::Class, 0,
@@ -81,8 +80,8 @@ void Child::trace_fields(snakehead::Tracer& t) const
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Child::gc_type{sizeof(Child), &snakehead::trace_object<Child>,
-                                       Base::gc_type.finalize, false, 0, &Child::descriptor};
+const snakehead::GcType Child::gc_type{sizeof(Child), nullptr, Base::gc_type.finalize, false, 0,
+                                       &Child::descriptor};
 const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Child"),
                                               snakehead::Kind::Class, 0,

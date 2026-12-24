@@ -7,6 +7,7 @@
 // open() and os in dynamic code: a path that is an Any, and a mode known when the program runs.
 module;
 
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 

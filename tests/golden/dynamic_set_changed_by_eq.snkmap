@@ -3,6 +3,11 @@ file dynamic_set_changed_by_eq.cppm dynamic_set_changed_by_eq.py
 18 3 class K:
 41 25 ACT.append(lambda: big.clear())
 49 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 106
+g 107
+g 108
+g 109
+110 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
 file dynamic_set_changed_by_eq.impl.cpp dynamic_set_changed_by_eq.py
 32 4 def __init__(self, x, h):
 34 5 self.x = x
@@ -28,6 +33,7 @@ f 213 244 33 <lambda>
 252 23 def main():
 270 24 big = {K(i, i) for i in range(3000)}
 334 25 ACT.append(lambda: big.clear())
+g 335
 339 26 big.add(K(-1, 2900))
 350 27 print(big, len(big))
 361 28 ops = ["add", "discard", "in", "|=", "&=", "-=", "^=", "|", "&", "-", "^", "<=", "=="]
@@ -36,6 +42,14 @@ f 213 244 33 <lambda>
 428 31 s = {K(i, i % 3) for i in range(5)}
 450 32 t = {K(i, i % 3) for i in range(3, 9)}
 469 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 471
+472 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 475
+476 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 479
+480 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 483
+484 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
 488 34 ACT[:] = [acts[act]]
 497 35 x = K(77, 1)
 499 36 r = None

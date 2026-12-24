@@ -46,7 +46,7 @@ __all__ = ["DirEntry", "F_OK", "O_APPEND", "O_BINARY", "O_CLOEXEC", "O_CREAT", "
            "cpu_count", "curdir", "defpath", "devnull", "dup", "environ", "extsep", "fdopen", "fsdecode", "fsencode",
            "fspath", "fstat", "fsync", "ftruncate", "get_terminal_size", "getcwd", "getenv", "getpid", "getppid",
            "isatty", "linesep", "link", "listdir", "lseek", "lstat", "makedirs", "mkdir", "name", "open", "pardir",
-           "path", "pathsep", "pipe", "putenv", "read", "readlink", "remove", "removedirs", "rename", "renames",
+           "path", "pathsep", "pipe", "pread", "putenv", "pwrite", "read", "readlink", "remove", "removedirs", "rename", "renames",
            "replace", "rmdir", "scandir", "sep", "stat", "stat_result", "strerror", "symlink", "terminal_size",
            "umask", "unlink", "unsetenv", "urandom", "utime", "walk", "write"]
 
@@ -540,6 +540,39 @@ def write(fd: int, data: bytes, /) -> int:
         raise os_error(n)
     if n < len(data):
         check_signals()   # (interrupted after some of them)
+    return n
+
+
+def pread(fd: int, length: int, offset: int, /) -> bytes:
+    """Read a number of bytes from a file descriptor starting at a particular offset.
+
+    Read length bytes from file descriptor fd, starting at offset bytes from
+    the beginning of the file.  The file offset remains unchanged."""
+    if on_windows:
+        raise AttributeError("module 'os' has no attribute 'pread'")
+    n = lib.sys_pread(fd, length, offset)
+    while n == EINTR:
+        check_signals()
+        n = lib.sys_pread(fd, length, offset)
+    if n < 0:
+        raise os_error(n)
+    return taken(n)
+
+
+def pwrite(fd: int, data: bytes, offset: int, /) -> int:
+    """Write bytes to a file descriptor starting at a particular offset.
+
+    Write buffer to fd, starting at offset bytes from the beginning of
+    the file.  Returns the number of bytes written.  Does not change the
+    current file offset."""
+    if on_windows:
+        raise AttributeError("module 'os' has no attribute 'pwrite'")
+    n = lib.sys_pwrite(fd, data, len(data), offset)
+    while n == EINTR:
+        check_signals()
+        n = lib.sys_pwrite(fd, data, len(data), offset)
+    if n < 0:
+        raise os_error(n)
     return n
 
 

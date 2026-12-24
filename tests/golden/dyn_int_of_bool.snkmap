@@ -1,0 +1,18 @@
+snakehead-sourcemap 1
+file dyn_int_of_bool.cppm dyn_int_of_bool.py
+file dyn_int_of_bool.impl.cpp dyn_int_of_bool.py
+17 3 def f(a):
+25 4 if isinstance(a, int):
+28 5 return [int(a), +a, round(a), a]
+56 6 return None
+f 18 57 3 f
+60 9 def g(a):
+68 10 if isinstance(a, int):
+71 11 a = int(a)
+80 12 return str(a) + f"{a}"
+100 13 return "no"
+f 61 101 9 g
+104 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
+152 17 print(g(True), g(False), g(7), g(2.0))
+f 105 178 1 <module>
+181 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))

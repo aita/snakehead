@@ -106,8 +106,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_missing_key(const char* key);
 
 // The text of a message for the report, which make() writes into out from the value at from; what
 // CPython's report says where making it raises ("<exception str() failed>"), as nothing is raised
-// here.
-SNAKEHEAD_COLD void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out);
+// here. With `raised`, the exception itself instead (null where there was none; `out` is then
+// unchanged): an Exception alone, as `except Exception`: a KeyboardInterrupt or a SystemExit goes on.
+SNAKEHEAD_COLD void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out,
+                                BaseException** raised = nullptr);
 
 // A fault whose message is built as a std::string (or anything with data() and size()) by
 // build(): the message is copied out and destroyed before the fault's longjmp, which must
@@ -1535,16 +1537,22 @@ SNAKEHEAD_INLINE bool host_left() { return ctx().host_fault ? host_left_() : fal
 // thread that is there already it changes in a call it makes, between two operations and never in one.
 // Never cleared.
 #if defined(SNAKEHEAD_THREADS_MET)   // (a test's: shared from the beginning)
-inline std::atomic<bool> threads_met{true};
+inline std::atomic<bool> threads_met{true}, all_shared{true};
 #else
-inline std::atomic<bool> threads_met{false};
+inline std::atomic<bool> threads_met{false}, all_shared{false};
 #endif
+#if defined(SNAKEHEAD_THREADS_ALONE)
+SNAKEHEAD_INLINE constexpr bool one_thread_yet() noexcept { return true; }
+#else
 SNAKEHEAD_INLINE bool one_thread_yet() noexcept { return !threads_met.load(std::memory_order_relaxed); }
+#endif
 // On the thread that is there: every module variable's objects published. Called by the first start(), by
 // Handle::share(), and by a host before a thread of its own enters script code (snakehead::begin_sharing).
 // A fatal error from another thread, in a job, and in an interrupt poll's callback, which runs inside a loop that
 // may have asked already.
-void begin_sharing();
+// (all: also the variables that the compiler found no started thread's code to touch, which the first start() leaves
+// to the main thread (stored_own_global): what a host asks for, whose threads may enter anywhere.)
+void begin_sharing(bool all = false);
 inline constinit thread_local bool in_poll = false;   // (interrupt.cpp)
 #if defined(SNAKEHEAD_SHARE_AT_CALL)
 // A test's: the data is shared at the SNAKEHEAD_SHARE_AT'th (an environment variable) construction of an object of the

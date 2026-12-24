@@ -45,8 +45,7 @@ snakehead::Int K::m(snakehead::Int k)
 
 void K::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType K::gc_type{sizeof(K), &snakehead::trace_object<K>, nullptr, false, 0,
-                                   &K::descriptor};
+const snakehead::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
 const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
                                           snakehead::type_id("__main__", "K"),
                                           snakehead::Kind::Class, 0,

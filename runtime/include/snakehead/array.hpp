@@ -406,7 +406,7 @@ public:
     inline array stable() const
     {
         if constexpr (atomic_operations)
-            if (detail::shared_now(o_)) [[unlikely]]
+            if (detail::shared_for_read(o_)) [[unlikely]]
                 return copy();
         return *this;
     }

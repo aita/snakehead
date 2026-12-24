@@ -48,6 +48,9 @@ file dynamic_genexp_reads.cppm dynamic_genexp_reads.py
 1350 160 g = (str(e) + x for x in "bc")
 1357 163 for q in (n + x for x in [1, 2]):
 1376 6 top = (x + n for x in [1, 2])
+g 1405
+g 1406
+1407 6 top = (x + n for x in [1, 2])
 file dynamic_genexp_reads.impl.cpp dynamic_genexp_reads.py
 29 108 def __init__(self, n):
 31 109 self.n = n
@@ -186,6 +189,8 @@ f 4303 4309 46 _genexpr_46_8
 4359 44 g = (x + n for x in [10, 20, 30])
 4379 45 print(next(g), bump(), next(g), bump(), next(g))
 4407 46 h = (n * 100 + bump() + n for _ in range(3))
+g 4422
+4423 46 h = (n * 100 + bump() + n for _ in range(3))
 4440 47 print(list(h), n)
 f 4325 4469 36 by_nonlocal
 4471 54 gs.append((x + i + k for x in [1, 2]))

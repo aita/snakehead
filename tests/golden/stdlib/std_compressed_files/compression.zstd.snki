@@ -1,0 +1,30 @@
+snakehead-interface 1
+module compression.zstd (../../stdlib/compression/zstd.py)
+imports io _zstd compression compression._streams snakehead_files
+class _ZstdDecoder(compression._streams.Decoder): heap
+  field _zstd_dict: Any
+  field _options: dict[int, int] | None
+  field _stream: ZstdDecompressor
+  def __init__(zstd_dict: Any, options: dict[int, int] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes zstd_dict, options
+  def decompress(data: bytes, max_length: int) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, EOFError, Exception, MemoryError; may allocate; escapes data
+  def ended() -> bool: noalloc
+  def needs_input() -> bool: noalloc
+  def unused_data() -> bytes: noalloc
+  def another() -> Decoder: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate
+class ZstdFile(compression._streams.CompressedFile): heap
+  field _compressor: ZstdCompressor | None
+  classvar FLUSH_BLOCK: int = 1
+  classvar FLUSH_FRAME: int = 2
+  def __init__(file: PathLike | _BinaryBase | str, mode: str, level: int | None, options: dict[int, int] | None, zstd_dict: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyboardInterrupt, BaseException; may allocate; escapes self, file, options, zstd_dict
+  def __enter__() -> ZstdFile: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; escapes self
+  def _packed(data: bytes) -> bytes: may raise AttributeError, ValueError, TypeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate
+  def _rest() -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError; may allocate
+  def mode() -> str: noalloc
+  def seek(offset: int, whence: int) -> int: may raise ValueError, io.UnsupportedOperation, Exception, RecursionError, KeyboardInterrupt, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, EOFError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate; escapes offset
+  def flush() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt; may allocate
+  def $own_5_flush_ZstdFile(mode: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt; may allocate; escapes mode
+  def $get4_FLUSH_BLOCK() -> int: noalloc
+  def $get4_FLUSH_FRAME() -> int: noalloc
+def open(file: PathLike | _BinaryBase | str, mode: str, level: int | None, options: dict[int, int] | None, zstd_dict: Any, encoding: str | None, errors: str | None, newline: str | None) -> TextIOWrapper | ZstdFile: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyboardInterrupt, BaseException, EOFError; may allocate; escapes file, options, zstd_dict, encoding, errors, newline
+def $init() -> None: may allocate
+cpp-interface c6216463bb49bb3cfd4d2d0ffff4a84c

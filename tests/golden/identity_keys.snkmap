@@ -32,39 +32,39 @@ f 69 76 17 note
 92 25 self.note()
 94 26 return self.note.cache_info().misses
 f 80 95 21 forget
-133 12 @cache
-193 17 @cache
-245 42 def main() -> None:
-263 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
-271 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-276 44 print(
-296 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-308 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
-319 48 seen: dict[Node, int] = {}
-321 49 nodes = [Node() for _ in range(1000)]
-336 50 for i, n in enumerate(nodes):
-345 51 seen[n] = i
-348 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
-366 53 s = {nodes[0], nodes[1], nodes[0]}
-368 54 s.discard(nodes[1])
-370 55 print(len(s), nodes[0] in s, nodes[1] in s)
-374 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
-378 57 pairs: set[Repo] = {a, b, c}
-380 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
-386 59 boxes: dict[Box[int], str] = {}
-388 60 x, y = Box(1), Box(1)
-392 61 boxes[x] = "x"
-393 62 print(x in boxes, y in boxes, boxes.get(y, "none"))
-396 63 try:
-399 64 del seen[Node()]
-l 397 402
-404 66 print("KeyError")
-l 403 406
-407 63 try:
-f 246 408 42 main
-411 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
-416 12 @cache
-423 17 @cache
-429 69 main()
-f 412 431 1 <module>
-434 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
+132 12 @cache
+192 17 @cache
+244 42 def main() -> None:
+262 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
+270 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+275 44 print(
+295 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+307 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
+318 48 seen: dict[Node, int] = {}
+320 49 nodes = [Node() for _ in range(1000)]
+335 50 for i, n in enumerate(nodes):
+344 51 seen[n] = i
+347 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
+365 53 s = {nodes[0], nodes[1], nodes[0]}
+367 54 s.discard(nodes[1])
+369 55 print(len(s), nodes[0] in s, nodes[1] in s)
+373 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
+377 57 pairs: set[Repo] = {a, b, c}
+379 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
+385 59 boxes: dict[Box[int], str] = {}
+387 60 x, y = Box(1), Box(1)
+391 61 boxes[x] = "x"
+392 62 print(x in boxes, y in boxes, boxes.get(y, "none"))
+395 63 try:
+398 64 del seen[Node()]
+l 396 401
+403 66 print("KeyError")
+l 402 405
+406 63 try:
+f 245 407 42 main
+410 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
+415 12 @cache
+422 17 @cache
+428 69 main()
+f 411 430 1 <module>
+433 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached

@@ -10,7 +10,7 @@ from typing import Final
 
 __all__ = ["Error", "QUOTE_ALL", "QUOTE_MINIMAL", "QUOTE_NONE", "QUOTE_NONNUMERIC", "QUOTE_NOTNULL",
            "QUOTE_STRINGS", "Dialect", "field_size_limit", "get_dialect", "join_row", "join_strs", "list_dialects",
-           "make_dialect", "register_dialect", "unregister_dialect"]
+           "make_dialect", "register_dialect", "unregister_dialect", "excel", "excel_tab", "unix_dialect"]
 
 QUOTE_MINIMAL: Final = 0
 QUOTE_ALL: Final = 1
@@ -25,25 +25,61 @@ class Error(Exception):
 
 
 class Dialect:
-    """A dialect's settings. quotechar and escapechar are None where there is none."""
+    """A dialect's settings. Derive from it, or from excel, and set those that differ; give an
+    instance (csv.reader(f, MyDialect())). quotechar and escapechar are None where there is none."""
 
-    def __init__(self, delimiter: str, quotechar: str | None, escapechar: str | None, doublequote: bool,
-                 skipinitialspace: bool, lineterminator: str, quoting: int, strict: bool) -> None:
-        self.delimiter = delimiter
-        self.quotechar = quotechar
-        self.escapechar = escapechar
-        self.doublequote = doublequote
-        self.skipinitialspace = skipinitialspace
-        self.lineterminator = lineterminator
-        self.quoting = quoting
-        self.strict = strict
+    # (what a class derived from Dialect itself has to set: "", -1 are none)
+    delimiter: str = ""
+    quotechar: str | None = None
+    escapechar: str | None = None
+    doublequote: bool = False
+    skipinitialspace: bool = False
+    lineterminator: str = ""
+    quoting: int = -1
+    strict: bool = False
 
 
-_dialects: dict[str, Dialect] = {
-    "excel": Dialect(",", '"', None, True, False, "\r\n", 0, False),
-    "excel-tab": Dialect("\t", '"', None, True, False, "\r\n", 0, False),
-    "unix": Dialect(",", '"', None, True, False, "\n", 1, False),
-}
+class excel(Dialect):
+    """Describe the usual properties of Excel-generated CSV files."""
+
+    delimiter = ","
+    quotechar = '"'
+    doublequote = True
+    lineterminator = "\r\n"
+    quoting = 0
+
+
+class excel_tab(excel):
+    """Describe the usual properties of Excel-generated TAB-delimited files."""
+
+    delimiter = "\t"
+
+
+class unix_dialect(Dialect):
+    """Describe the usual properties of Unix-generated CSV files."""
+
+    delimiter = ","
+    quotechar = '"'
+    doublequote = True
+    lineterminator = "\n"
+    quoting = 1
+
+
+def _settings(delimiter: str, quotechar: str | None, escapechar: str | None, doublequote: bool,
+              skipinitialspace: bool, lineterminator: str, quoting: int, strict: bool) -> Dialect:
+    made = Dialect()
+    made.delimiter = delimiter
+    made.quotechar = quotechar
+    made.escapechar = escapechar
+    made.doublequote = doublequote
+    made.skipinitialspace = skipinitialspace
+    made.lineterminator = lineterminator
+    made.quoting = quoting
+    made.strict = strict
+    return made
+
+
+_dialects: dict[str, Dialect] = {"excel": excel(), "excel-tab": excel_tab(), "unix": unix_dialect()}
 
 
 def get_dialect(name: str) -> Dialect:
@@ -58,14 +94,22 @@ def _one_char(name: str, c: str, nullable: str) -> str:
     return c
 
 
-def make_dialect(dialect: str, delimiter: str | None, quotechar: str | None, escapechar: str | None,
+def make_dialect(dialect: "str | Dialect", delimiter: str | None, quotechar: str | None, escapechar: str | None,
                  doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None,
                  quoting: int | None, strict: bool | None) -> Dialect:
     """the named dialect with the settings given, checked as CPython checks them. quotechar and
     escapechar are "" where the dialect's is meant, None for none."""
-    base = get_dialect(dialect)
-    d = base.delimiter if delimiter is None else _one_char("delimiter", delimiter, "")
+    base = get_dialect(dialect) if isinstance(dialect, str) else dialect
+    if lineterminator is None and not base.lineterminator:
+        raise TypeError('"lineterminator" must be a string')
+    if quoting is None and base.quoting == -1:
+        raise TypeError('"quoting" must be an integer, not NoneType')
+    d = _one_char("delimiter", base.delimiter if delimiter is None else delimiter, "")
     q = base.quotechar
+    if q is not None:
+        _one_char("quotechar", q, " or None")
+    if base.escapechar is not None:
+        _one_char("escapechar", base.escapechar, " or None")
     if quotechar is None:
         q = None
     elif quotechar != "":
@@ -95,8 +139,8 @@ def make_dialect(dialect: str, delimiter: str | None, quotechar: str | None, esc
         raise ValueError("bad delimiter or quotechar value")
     if q is not None and e is not None and e == q:
         raise ValueError("bad escapechar or quotechar value")
-    return Dialect(d, q, e, base.doublequote if doublequote is None else doublequote, skip, term, how,
-                   base.strict if strict is None else strict)
+    return _settings(d, q, e, base.doublequote if doublequote is None else doublequote, skip, term, how,
+                     base.strict if strict is None else strict)
 
 
 def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None:
@@ -106,7 +150,7 @@ def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None:
         raise ValueError(f"bad {name} or lineterminator value")
 
 
-def register_dialect(name: str, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+def register_dialect(name: str, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
                      escapechar: str | None = "", doublequote: bool | None = None,
                      skipinitialspace: bool | None = None, lineterminator: str | None = None,
                      quoting: int | None = None, strict: bool | None = None) -> None:

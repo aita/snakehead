@@ -96,7 +96,11 @@ class ReplayReader:
             o = as_obj(x)
             name = o.text("module")
             names = {as_obj(b).text("name"): self.binding(as_obj(b).obj("is")) for b in o.items("names")}
-            self.state.modules[name] = ModuleState(name, name in dynamic, names, o.text("tree"))
+            enums: dict[str, dict[str, str]] = {}
+            for e in o.items("enums"):
+                k = as_obj(e)
+                enums[k.text("name")] = {as_obj(m).text("name"): as_obj(m).text("first") for m in k.items("members")}
+            self.state.modules[name] = ModuleState(name, name in dynamic, names, o.text("tree"), enums)
         for x in doc.items("crossings"):
             self.crossings.append(self.crossing(as_obj(x)))
 

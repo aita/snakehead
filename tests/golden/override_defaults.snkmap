@@ -18,39 +18,39 @@ f 40 45 14 show
 73 8 def g(self, x: float = 1.5) -> float:
 84 11 def h(self, *, k: int = 0) -> int:
 95 14 def show(self, x: int = 7) -> None:
-116 19 def f(self, x: int = 5, y: str = "a") -> str:
-121 20 return "B" + str(x) + y
-f 117 122 19 f
-125 22 def g(self, x: float = 2.5) -> float:
-127 23 return x * 10
-131 25 def h(self, *, k: int = 3) -> int:
-133 26 return k + 100
-137 28 def show(self, x: int = 8) -> None:
-142 29 print("show B", x)
-f 138 143 28 show
-146 19 def f(self, x: int = 5, y: str = "a") -> str:
-171 22 def g(self, x: float = 2.5) -> float:
-182 25 def h(self, *, k: int = 3) -> int:
-193 28 def show(self, x: int = 8) -> None:
-217 33 def f(self, x: int = 9, y: str = "c") -> str:
-222 34 return "C" + str(x) + y
-f 218 223 33 f
-226 33 def f(self, x: int = 9, y: str = "c") -> str:
-264 37 def through(a: A) -> None:
-272 38 print(a.f(), a.f(2), a.f(y="z"), a.g(), a.h(), a.h(k=1))
-293 39 a.show()
-f 265 295 37 through
-298 42 def main() -> None:
-316 43 through(A())
-319 44 through(B())
-322 45 through(C())
-325 46 b = B()
-329 47 print(b.f(), b.g(), b.h())
-337 48 c: B = C()
-341 49 print(c.f(), c.f(x=4))
-351 50 items: list[A] = [A(), B(), C()]
-353 51 for it in items:
-358 52 print(it.f(), it.g())
-f 299 364 42 main
-367 55 main()
-f 368 375 1 <module>
+115 19 def f(self, x: int = 5, y: str = "a") -> str:
+120 20 return "B" + str(x) + y
+f 116 121 19 f
+124 22 def g(self, x: float = 2.5) -> float:
+126 23 return x * 10
+130 25 def h(self, *, k: int = 3) -> int:
+132 26 return k + 100
+136 28 def show(self, x: int = 8) -> None:
+141 29 print("show B", x)
+f 137 142 28 show
+145 19 def f(self, x: int = 5, y: str = "a") -> str:
+170 22 def g(self, x: float = 2.5) -> float:
+181 25 def h(self, *, k: int = 3) -> int:
+192 28 def show(self, x: int = 8) -> None:
+216 33 def f(self, x: int = 9, y: str = "c") -> str:
+221 34 return "C" + str(x) + y
+f 217 222 33 f
+225 33 def f(self, x: int = 9, y: str = "c") -> str:
+263 37 def through(a: A) -> None:
+271 38 print(a.f(), a.f(2), a.f(y="z"), a.g(), a.h(), a.h(k=1))
+292 39 a.show()
+f 264 294 37 through
+297 42 def main() -> None:
+315 43 through(A())
+318 44 through(B())
+321 45 through(C())
+324 46 b = B()
+328 47 print(b.f(), b.g(), b.h())
+336 48 c: B = C()
+340 49 print(c.f(), c.f(x=4))
+350 50 items: list[A] = [A(), B(), C()]
+352 51 for it in items:
+357 52 print(it.f(), it.g())
+f 298 363 42 main
+366 55 main()
+f 367 374 1 <module>

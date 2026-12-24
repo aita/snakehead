@@ -1,6 +1,6 @@
 """A fixed-width value made from, or combined with, an int past 64 bits: wrapped to the width, and a
 shift by such a count shifts everything out."""
-from snakehead import i8, i32, i64, u8, u32, u64
+from snakehead.types import i8, i32, i64, u8, u32, u64
 
 
 def big(n: int) -> int:

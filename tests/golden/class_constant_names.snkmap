@@ -17,19 +17,19 @@ file class_constant_names.impl.cpp class_constant_names.py
 41 16 return self.x
 57 27 def get(self) -> int:
 59 28 return self.v
-133 55 def __init__(self) -> None:
-139 56 self.id = type(self).next_id()
-f 134 141 55 __init__
-144 59 def next_id(cls) -> int:
-146 60 Tag.made += 1
-148 61 return Tag.made
-152 31 b = B()
-170 33 print(b.x, B.x, b.get(), IB(4).v, IB.v, IB(3).get())
-174 34 b.x = 5
-175 36 print(b.x, B.x)
-177 49 print(Low(1, 9).b, Low.b)
-179 53 made = 0
-181 64 print(Tag().id, Tag().id)
-197 71 print(Own.Own)
-f 153 199 1 <module>
-202 31 b = B()
+132 55 def __init__(self) -> None:
+138 56 self.id = type(self).next_id()
+f 133 140 55 __init__
+143 59 def next_id(cls) -> int:
+145 60 Tag.made += 1
+147 61 return Tag.made
+151 31 b = B()
+169 33 print(b.x, B.x, b.get(), IB(4).v, IB.v, IB(3).get())
+173 34 b.x = 5
+174 36 print(b.x, B.x)
+176 49 print(Low(1, 9).b, Low.b)
+178 53 made = 0
+180 64 print(Tag().id, Tag().id)
+196 71 print(Own.Own)
+f 152 198 1 <module>
+201 31 b = B()

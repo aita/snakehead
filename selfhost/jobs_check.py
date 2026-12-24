@@ -2,7 +2,7 @@
 """What a job may reach (compiler/lib/semantic/jobs_check.ml; SPEC.md 5.3 J1, J2): a function given to
 InterpreterPoolExecutor.submit() runs on another thread, on a heap of its own, so it and every function and method it may
 call must not touch what the caller's thread owns: module variables, constants of a mutable type, the host API in any
-form, the random module's one stream, another job's submission; and it makes no thread.
+form, the random module's one stream, the gc module, another job's submission; and it makes no thread.
 
 The walk follows calls, constructors, methods with their overrides, and the function values the code makes. The runtime
 calls some methods itself (__eq__ and __hash__ for a dict, __repr__ for print...), so every dunder method of a class whose
@@ -202,6 +202,8 @@ class Job:
 
     def callee(self, path: list[str], at: Place, c: Callee) -> None:
         match c:
+            case CFunc(f) if f.module == "_snakehead_log" and f.name == "_deliver":
+                pass   # a log call's way to a sink of the program's: the runtime does not give it a job's records
             case CFunc(f) | CGeneric(f, _):
                 if f.host:
                     self.fail(path, at, f"calls the host function {f.name}")
@@ -228,6 +230,10 @@ class Job:
         drawn = b.form == "function" and b.cpp.startswith("snakehead::random::")
         if drawn or b.op == "random_random" or b.op == "random_seed":
             self.fail(path, at, "uses the random module")
+        if b.form == "function" and b.cpp in ("snakehead::heap::collect", "snakehead::heap::hold", "snakehead::heap::held"):
+            self.fail(path, at, "uses the gc module")
+        if b.cpp.startswith("snakehead::ffi::Destructor{") and b.cpp.endswith("::Runs::c}"):
+            self.fail(path, at, "calls ffi.gc, whose destructor is a host function")
 
     # -- the values it may hold --
 

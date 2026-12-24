@@ -119,8 +119,7 @@ void Only::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->other);
 }
 
-const snakehead::GcType Only::gc_type{sizeof(Only), &snakehead::trace_object<Only>, nullptr, false,
-                                      0, &Only::descriptor};
+const snakehead::GcType Only::gc_type{sizeof(Only), nullptr, nullptr, false, 0, &Only::descriptor};
 const snakehead::Descriptor Only::descriptor{"Only", nullptr, &Only::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Only"),
                                              snakehead::Kind::Class, 0,

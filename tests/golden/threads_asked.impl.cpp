@@ -1332,7 +1332,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, total_3);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(268);
-    snakehead::Int nested_2 = ::snk::threads_asked::nested(snakehead::load_global(::snk::threads_asked::CELLS));
+    snakehead::Int nested_2 = ::snk::threads_asked::nested(snakehead::load_own_global(::snk::threads_asked::CELLS));
     SNK_CHECK(268);
     snakehead::print(total_3 > 0, nested_2);
     snakehead::shadow::safe_point();
@@ -1473,7 +1473,7 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_asked::SHARED, snakehead::stored_global<Box*>(box_1));
     SNK_CHECK(25);
     snakehead::store_global(::snk::threads_asked::CELLS,
-                            snakehead::stored_global<snakehead::list<Cell*>>(snakehead::list<Cell*>{snakehead::init(snakehead::make<Cell>(), 0)}));
+                            snakehead::stored_own_global<snakehead::list<Cell*>>(snakehead::list<Cell*>{snakehead::init(snakehead::make<Cell>(), 0)}));
 }
 
 // The module's initialisation (threads_asked.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -1487,6 +1487,7 @@ void snk_h_init()
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
+        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

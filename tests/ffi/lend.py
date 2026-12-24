@@ -5,7 +5,7 @@ from array import array
 from collections.abc import Callable
 
 from _tiny_pointers import ffi, lib
-from snakehead import f32, i16, u8, u16, u32, u64
+from snakehead.types import f32, i16, u8, u16, u32, u64
 
 
 def attempt(what: str, f: Callable[[], None]) -> None:

@@ -1,6 +1,6 @@
 # error: 6:2: a generator cannot be @noalloc
 from collections.abc import Iterator
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 @noalloc

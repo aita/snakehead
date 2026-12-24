@@ -29,8 +29,7 @@ void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
 
 void Calc::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Calc::gc_type{sizeof(Calc), &snakehead::trace_object<Calc>, nullptr, false,
-                                      0, &Calc::descriptor};
+const snakehead::GcType Calc::gc_type{sizeof(Calc), nullptr, nullptr, false, 0, &Calc::descriptor};
 const snakehead::Descriptor Calc::descriptor{"Calc", nullptr, &Calc::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Calc"),
                                              snakehead::Kind::Class, 0,

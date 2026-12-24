@@ -2034,6 +2034,7 @@ type exp =
 | EIf of cnd * exp * exp
 | EFrom of cnd * range
 | ESay of range * exp
+| EMeet of range * exp
 and cnd =
 | CCmp of cmp * exp * exp
 | CAnd of cnd * cnd
@@ -2052,7 +2053,7 @@ type exit =
 type stm =
 | SSkip
 | SAssign of int * exp
-| SAug of int * iop * exp * range
+| SAug of int * iop * exp * range * range * range
 | SAny of int * range
 | SUse of cnd
 | SSeq of stm * stm
@@ -2129,6 +2130,8 @@ val opposite : cmp -> cmp
 val facts_of : cmp -> exp -> exp -> range -> range -> fact0 list
 
 val cut : fact0 list -> int -> range -> range
+
+val confine : range -> range -> range
 
 val rng : intsize -> (int -> range) -> fact0 list -> exp -> range option
 
@@ -2340,6 +2343,7 @@ type rstm =
 | TRef of int * source
 | TLen of int * rexp * rexp
 | THavoc
+| TCall of int
 | TClaim of int * claim
 | TSeq of rstm * rstm
 | TIf of rcnd * rstm * rstm
@@ -2468,9 +2472,9 @@ val none_ : changes
 
 val and_ : changes -> changes -> changes
 
-val changed : rstm -> changes
+val changed : (int -> bool) -> rstm -> changes
 
-val cchanged : rcnd -> changes
+val cchanged : (int -> bool) -> rcnd -> changes
 
 val mem0 : int -> int list -> bool
 
@@ -2495,10 +2499,25 @@ val cfrom : st option -> (st -> tested option) -> tested option
 
 val through : after_ -> after_ -> after_
 
-val walk0 : oracle -> int -> st -> rstm -> after_ option
+val walk0 : (int -> bool) -> oracle -> int -> st -> rstm -> after_ option
 
-val unproven : oracle -> int -> rstm -> int list option
+val unproven : (int -> bool) -> oracle -> int -> rstm -> int list option
 
 (* kept : logical inductive *)
 (* with constructors : mkkept *)
 
+
+val claims0 : rstm -> int list
+
+val cclaims : rcnd -> int list
+
+val keeps_ : bool list -> int -> bool
+
+val numbered : int -> 'a1 list -> (int * 'a1) list
+
+val closed : rstm list -> bool list -> bool
+
+val left_of : bool list -> (int -> oracle) -> int -> (int * rstm) -> int list
+
+val program_unproven :
+  rstm list -> bool list -> (int -> oracle) -> int -> int list option

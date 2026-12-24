@@ -37,8 +37,7 @@ bool Exit::exit_(snakehead::BaseException*)
 
 void Exit::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Exit::gc_type{sizeof(Exit), &snakehead::trace_object<Exit>, nullptr, false,
-                                      0, &Exit::descriptor};
+const snakehead::GcType Exit::gc_type{sizeof(Exit), nullptr, nullptr, false, 0, &Exit::descriptor};
 const snakehead::Descriptor Exit::descriptor{"Exit", nullptr, &Exit::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Exit"),
                                              snakehead::Kind::Class, 0,

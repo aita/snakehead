@@ -284,6 +284,14 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(named = fals
     let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id ((if poll then "SNK_ENTER_POLL" else "SNK_ENTER") ^ if called then "_CALLED" else ""), []))) ] else [] in
     fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ onward @ enter @ body
 
+(* Whether no object of class [c] refers to another: its fields, its bases' too, are floats, bools, enums. The collector is
+   told so (a type without a trace function): it puts none of them in line to be traced, and a thread that shares one
+   has nothing to follow. *)
+let rec refers_to_nothing (c : cls) =
+  c.tparams = [] && c.targs = [] && c.chost = None && (not c.cbuiltin) && (not (Dyn_tables.carries_extras c))
+  && (match c.base with None -> true | Some b -> refers_to_nothing b)
+  && List.for_all (fun (f : field) -> not (holds_references f.fty)) (c.fields @ c.dfields)
+
 (* The methods the runtime calls by their C++ names without a test after them, until Q1:
    __eq__ and __hash__ (dict keys, set elements, == of containers), the text methods (print,
    str(), f-strings), __lt__, and a value struct's operators. *)
@@ -323,7 +331,8 @@ let shadow_frame ?(this = false) ~recursive ~allocates ~enter ~(hir : stmt list)
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
     let owned = Shadow.kept_vars (collect_vars (List.map (fun (p : param) -> p.pvar) params) hir) in
-    Fuse.statements (Shadow.frame ~owned ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body)
+    let body = Shadow.frame ~owned ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body in
+    Fuse.statements (if Syntax.Threads.marked_stores () then Keep.statements body else body)
 
 (* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
 let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")
@@ -828,6 +837,8 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
    specialisation (template <> template <class U> Int Box<Int>::bump(U u)) defined in a module
    interface, for an importer or the module's own implementation unit, so the link failed;
    the overloads are templates of the class, which it instantiates. *)
+let mono_protos : (meth * C.decl list) list ref = ref []   (* the prototypes of a method's specialisations, for those used before *)
+
 let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   let ncls = List.length c.tparams in
   let class_in = match me.mmono with
@@ -882,6 +893,16 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
         let inst = if ctys = [] then cls_cpp c
           else cls_name c ^ "<" ^ String.concat ", " (List.map cty ctys) ^ ">" in
         let _, ds = lower_method_one ~out_of_line:true m src c g in
+        let name = inst ^ "::" ^ method_cpp_name me ^ (if mtys = [] then "" else "<" ^ String.concat ", " (List.map cty mtys) ^ ">") in
+        let head = if ncls = 0 || mtys = [] then "template <> inline " else "template <> template <> inline " in
+        (* (a generic class's is defined in the implementation unit of a module, without inline: Split) *)
+        let proto = C.DText (Printf.sprintf "%s%s %s(%s)%s;" (if ncls > 0 && mtys = [] then "template <> " else head) (cty g.msig.ret) name
+                               (String.concat ", " (param_decls ~by_value:(assigned_params g.msig.params g.mbody) ~defaults:false g.msig.params))
+                               (if c.value then " const" else "")) in
+        mono_protos := (match List.assq_opt me !mono_protos with
+            | Some known when List.mem proto known -> !mono_protos   (* (lowered twice) *)
+            | Some known -> (me, known @ [ proto ]) :: List.filter (fun (o, _) -> o != me) !mono_protos
+            | None -> (me, [ proto ]) :: !mono_protos);
         List.filter_map (function
             | C.DFunc d -> Some (C.DFunc { d with
                 name = inst ^ "::" ^ method_cpp_name me
@@ -1431,7 +1452,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
      moves it there; the call is virtual for overrides below) *)
   let exc_text what = match List.find_opt (fun (me : meth) -> me.mname = "__" ^ what ^ "__") c.methods with
     | Some me when head = "" && (not c.value) && Hir.subclass c Semantic.Exceptions.base_exc ->
-      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
+      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn |> fun v -> if String.ends_with ~suffix:"_" v then v ^ "Zu" else v in   (* (no two underscores in a row) *)
       [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_exception_%s(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
                    var what what cn cn (method_cpp_name me)) ]
     | _ -> [] in
@@ -1444,7 +1465,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       | _ -> None in
     match own with
     | Some name when head = "" && (not c.value) && not (Hir.subclass c Semantic.Exceptions.base_exc) ->
-      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
+      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn |> fun v -> if String.ends_with ~suffix:"_" v then v ^ "Zu" else v in   (* (no two underscores in a row) *)
       [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_object_%s(&%s::descriptor, [](snakehead::Object* o) -> snakehead::str { return static_cast<%s*>(o)->%s(); });"
                    var what what cn cn name) ]
     | _ -> [] in
@@ -1455,8 +1476,19 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
      descriptor, which points to it *)
   let table = Reflect_tables.class_decls c in
   let members_arg = Reflect_tables.members_arg c in
-  (C.DStruct (comment, head ^ cls_name c, base, members, Some (def_id m c.cloc))
-   :: table
+  (* a table that names a class defined after this one (a field's type) needs it whole: this class's
+     table and descriptor come after all the classes then *)
+  let after_all =
+    let rec later = function
+      | IClass k :: rest when k == c -> List.filter_map (function IClass k -> Some ("&" ^ cls_name k ^ "::descriptor") | _ -> None) rest
+      | _ :: rest -> later rest
+      | [] -> [] in
+    table <> [] && head = ""
+    && (let names = later m.items in
+        List.exists (function C.DText t -> List.exists (fun n -> Cppgen.Split.contains t n) names | _ -> false) table) in
+  let struct_ = C.DStruct (comment, head ^ cls_name c, base, members, Some (def_id m c.cloc)) in
+  let described =
+   table
    @ (if c.value then
          (* a value struct's descriptor: a constant, for type() and reflection; its values carry
             no header (N10) *)
@@ -1479,6 +1511,10 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
            | [], None -> ""
            | [], Some t -> ", 0, nullptr, " ^ t
            | xs, t -> Printf.sprintf ", %d, snakehead::ancestors<%s>%s" (List.length xs) (String.concat ", " xs) (match t with Some t -> ", " ^ t | None -> "") in
+         (* (of a NamedTuple: its fields as a tuple of Anys, for isinstance(x, tuple) of an object) *)
+         let display = if not (is_namedtuple c) then display else
+             (if display = "" then ", 0, nullptr, nullptr" else if members_arg = None then display ^ ", nullptr" else display)
+             ^ Printf.sprintf ", &snakehead::detail::namedtuple_items<%s>" cn in
          (* its kind and flags, and where its Object part sits: `host` when it derives
             from a host class; `closed` and `complete` are not computed yet (unset: reflection
             fails rather than answer wrongly) *)
@@ -1490,12 +1526,13 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
          let md = Hir.py_module_of c in
          (* the collector's type, whose extension pointer is the descriptor (what makes the
             class visible to script code), and the descriptor, which points back to it *)
-         [ C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, %s, false, 0, &%s::descriptor};"
-                      head cn cn cn finalize cn);
+         [ C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), %s, %s, false, 0, &%s::descriptor};"
+                      head cn cn (if refers_to_nothing c then "nullptr" else "&snakehead::trace_object<" ^ cn ^ ">") finalize cn);
            C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, &%s::gc_type, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Class, %s, snakehead::object_offset_of<%s>%s};"
                       head cn (exc_type_name c) base_desc cn md md c.cname flags cn display) ])
-   @ exc_str @ hashing @ Structural.class_decls c,
-   defs)
+   @ exc_str in
+  let rest = hashing @ Structural.class_decls c in
+  if after_all then (struct_ :: rest, described @ defs) else (struct_ :: described @ rest, defs)
 
 (* The value of a constant's float expression, as CPython computes it on doubles; None where an int
    in it is past 2**53, which a double may not hold (a division of such ints rounds once), or the
@@ -1617,12 +1654,17 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
   let tracer_name = Semantic.Names.cpp (Semantic.Names.hidden "trace") in
   (* hidden: a module variable that is a root may itself be named t *)
   let tracer_param = Semantic.Names.cpp (Semantic.Names.hidden "tracer") in
-  let tracer =
-    if traced = [] then []
-    else [ C.DFunc { comment = [ "The module variables that hold references: roots of the collector." ]; ret = "void"; name = tracer_name;
+  (* in a program with threads those that no started thread's code touches apart (Thread_vars): the main thread's *)
+  let own, traced = if !Syntax.Threads.on then List.partition Semantic.Thread_vars.is_own traced else ([], traced) in
+  let own_name = Semantic.Names.cpp (Semantic.Names.hidden "trace_own") in
+  let tracer_of comment name vars =
+    if vars = [] then []
+    else [ C.DFunc { comment = [ comment ]; ret = "void"; name;
                      params = [ "snakehead::Tracer& " ^ tracer_param; "void*" ]; qual = " noexcept"; inits = []; fsrc = None; prefix = "inline ";
-                     body = List.map (fun (v : var) -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id tracer_param; C.Id v.cname_ ])))) traced };
+                     body = List.map (fun (v : var) -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id tracer_param; C.Id v.cname_ ])))) vars };
            C.DBlank ] in
+  let tracer = tracer_of "The module variables that hold references: roots of the collector." tracer_name traced
+    @ tracer_of "Those that only the main thread touches." own_name own in
   let lowered = Lctx.init_of := Some m.mod_name; Fun.protect ~finally:(fun () -> Lctx.init_of := None) (fun () -> lower_func m src f) in
   match lowered with
   | C.DFunc d ->
@@ -1632,11 +1674,12 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
     (* the top itself, in a function of its own: a raise in it returns from there *)
     let top_fn = C.DFunc { d with comment = [ Printf.sprintf "%s's top, which the initialisation runs." m.file ]; name = top } in
     let roots =
-      if traced = [] then []
+      if traced = [] && own = [] then []
       else [ C.s (C.Decl ("static bool", rooted, C.Eq (C.Id "false")));
              C.s (C.If (C.Un ("!", C.Id rooted),
-                        [ C.s (C.ExprS (C.Bin ("=", C.Id rooted, C.Id "true")));
-                          C.s (C.ExprS (C.Call (C.Id (if !Syntax.Threads.on then "snakehead::add_module_roots" else "snakehead::add_root_tracer"), [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ], [])) ] in
+                        [ C.s (C.ExprS (C.Bin ("=", C.Id rooted, C.Id "true"))) ]
+                          @ (if traced = [] then [] else [ C.s (C.ExprS (C.Call (C.Id (if !Syntax.Threads.on then "snakehead::add_module_roots" else "snakehead::add_root_tracer"), [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ])
+                          @ (if own = [] then [] else [ C.s (C.ExprS (C.Call (C.Id "snakehead::add_own_roots", [ C.Id ("&" ^ own_name); C.Id "nullptr" ]))) ]), [])) ] in
     let body =
       if !Syntax.Threads.on then
         (* two threads may import it at once: one runs the top, the other waits until it is done;
@@ -1688,7 +1731,7 @@ let guard_call_line (m : module_) =
 
 (* [entry]: the C++ function the generated main calls (snakehead.build's build(entry=...));
    without it, the module's `main`; with build(main=...) no main is generated. *)
-let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) (m : module_) : output =
+let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) ?(registered = false) (m : module_) : output =
   (* B6: with --timings, record the whole-program facts the lowering reads, so that a
      lowering cache's key can include them (Semantic.Facts). *)
   if !Syntax.Timing.enabled then Semantic.Facts.start ();
@@ -1774,6 +1817,23 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                    :: List.filter_map (fun (tys, (i : func)) ->
                        if i.fast.type_params <> [] then None
                        else Some (proto "template <> inline " i (func_decl_cpp g ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"))) g.mono) in
+  (* the methods checked once for each type that a method written before them calls: their specialisations are declared
+     before the first body, as C++ takes none after the call that would instantiate it *)
+  mono_protos := [];
+  let mono_early =
+    let early = ref [] and passed = ref [] in
+    List.iter (function
+        | IClass c ->
+          List.iter (fun (me : meth) ->
+              passed := me :: !passed;
+              let used (o : meth) = if o.mmono <> [] && not (List.memq o !passed) && not (List.memq o !early) then early := o :: !early in
+              List.iter (Semantic.Ordered_args.iter_all (fun (x : expr) -> match x.e with
+                  | Call ((GenericMethod (o, _) | Method o), _, _) ->
+                    used (match List.find_opt (fun (k : meth) -> k.mname = o.mname) (generic_of o.mcls).methods with Some k -> k | None -> o)
+                  | _ -> ()))
+                (if me.mmono = [] then [ me.mbody ] else List.map (fun (_, (g : meth)) -> g.mbody) me.mmono)) c.methods
+        | _ -> ()) m.items;
+    !early in
   let pieces = List.concat_map (fun item ->
       if (match item with IEnum _ -> true | _ -> false) then [] else
       let name = match item with IConst k -> k.kname | IClass c -> c.cname | IFunc f -> f.name | IEnum en -> en.ename in
@@ -1822,7 +1882,12 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
       let is_const = match item with IConst _ -> true | _ -> false in
       let sep = if is_const && !prev_const then [] else [ C.DBlank ] in
       prev_const := is_const;
-      let flush () = let p = !pending in pending := []; List.map (fun (e, d) -> (e, [ d ])) p in
+      let flush () =
+        let p = !pending in
+        pending := [];
+        let declared = List.concat_map (fun ((me : meth), ds) ->
+            if List.memq me mono_early then List.map (fun d -> (not (List.mem me.mcls.cname m.private_names), d)) ds else []) (List.rev !mono_protos) in
+        List.map (fun (e, d) -> (e, [ d ])) (declared @ p) in
       let after = match (item, last_class, last_gen) with
         | IFunc f, _, Some g when methods_make_gens && f == g -> flush ()
         | IClass c, Some l, _ when c == l && not (methods_make_gens && last_gen <> None) -> var_pieces @ flush ()
@@ -1890,7 +1955,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pre = List.map (fun d -> (false, d)) (Reflect_tables.pool_decls ()) @ pre in
   let pieces = if last_class = None then var_pieces @ pieces else pieces in
   let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
-  (* the names of a dynamic module's classes (Dyn_tables), after everything they reach *)
+  (* the names of a dynamic module's classes (Dyn_tables), after everything they reach, and a host's record of the
+     module (Register_cpp) *)
   let pieces =
     let default_of = function
       | None | Some { e = Local { vglobal = None; _ }; _ } -> None
@@ -1898,6 +1964,12 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
       | Some d -> (match lexpr (const_fctx ()) top_sx d with
           | [], e -> Some (Cppgen.Emit.expr e)
           | _ -> None) in   (* (statements before it) *)
+    let pieces =
+      if not registered then pieces
+      else begin
+        let init = if List.exists (function IFunc f -> f.name = init_name | _ -> false) m.items then Some (Semantic.Names.cpp init_name) else None in
+        pieces @ [ (true, C.DBlank :: Register_cpp.module_record ~cpp_name:method_cpp_name ~default_of ~init mod_vars m) ]
+      end in
     match List.concat_map (function
         | IClass c -> Dyn_tables.class_decls ~cpp_name:method_cpp_name ~default_of mod_vars c
         | _ -> []) m.items with
@@ -1993,8 +2065,11 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
 (* The source map (specification 7.5): `file <C++ file> <Python file>`, then
    `<C++ line> <Python line> <Python source>` records, and the frame records of E3: `f`
    for a function of the program (its C++ lines, def line and name), `c` for a generator's machine
-   function (part of the generator's frame), `l` for a guard's lambda (part of its function's). *)
-let source_map (m : module_) ~cpp_name (records : (int * int) list) =
+   function (part of the generator's frame), `l` for a guard's lambda (part of its function's).
+   [thunks]: the lines of function values' thunks (Dyn_conv.thunk_lines), no lines of the program
+   (`g`), where a traceback would show the place that names the function in
+   place of the one that calls it. *)
+let source_map (m : module_) ~cpp_name ~thunks (records : (int * int) list) =
   let src = source_of m in
   let b = Buffer.create 4096 in
   Buffer.add_string b "snakehead-sourcemap 1\n";
@@ -2005,7 +2080,17 @@ let source_map (m : module_) ~cpp_name (records : (int * int) list) =
    | Some l when m.main <> None -> Buffer.add_string b (Printf.sprintf "0 %d %s\n" l (String.trim (src_line src l)))
    | _ -> ());
   let last = ref (-1) in
+  let thunks = ref thunks in
+  let rec pass_thunks before = match !thunks with
+    | n :: rest when n < before ->
+      thunks := rest;
+      Buffer.add_string b (Printf.sprintf "g %d\n" n);
+      if !last > 0 && before > n + 1 && (match rest with r :: _ -> r <> n + 1 | [] -> true) then
+        Buffer.add_string b (Printf.sprintf "%d %d %s\n" (n + 1) !last (String.trim (src_line src !last)));
+      pass_thunks before
+    | _ -> () in
   List.iter (fun (cpp_line, id) ->
+      pass_thunks cpp_line;
       if id < 0 then begin
         (* a frame record (Cppgen.Emit.frame_record): `f <first> <last> <def line> <name>`, `l <first> <last>` *)
         match Cppgen.Emit.frame_of id with
@@ -2027,4 +2112,5 @@ let source_map (m : module_) ~cpp_name (records : (int * int) list) =
         last := loc.line;
         Buffer.add_string b (Printf.sprintf "%d %d %s\n" cpp_line loc.line (String.trim (src_line src loc.line)))
       | _ -> ()) records;
+  pass_thunks max_int;
   Buffer.contents b

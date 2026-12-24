@@ -1,5 +1,5 @@
 # error: 14:26: check is claimed @noalloc (line 11), but this calls notify, which calls the host function emit, which can re-enter script code (line 7)
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 from host import Node, emit
 
 

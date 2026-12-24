@@ -1,0 +1,18 @@
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[class_slots.py]
+P.__init__: noraise; noalloc
+P.__repr__: noraise; may allocate: line 14 allocates a str
+Q.__init__: noraise; noalloc
+Q.tell: noraise; noalloc
+Free.__init__: noraise; noalloc
+One.__init__: noraise; may allocate: line 41 allocates a list
+Empty.f: noraise; noalloc
+Shape.area: may raise NotImplementedError; noalloc
+Square.__init__: noraise; noalloc
+Square.area: noraise; may allocate: line 67 makes an int that has no range (`self.side` is a field of plain int), which may be a big int, which allocates
+Node.__init__: noraise; noalloc
+Err.__init__: noraise; may allocate: line 89 allocates a str
+main: may raise AttributeError; may allocate: line 96 makes an int that has no range (`p.x` is a field of plain int), which may be a big int, which allocates
+$init: may raise AttributeError; may allocate: line 107 calls main, which makes an int that has no range (`p.x` is a field of plain int), which may be a big int, which allocates (line 96)
+$start: may raise AttributeError; may allocate: line 2 calls $init, which calls main, which makes an int that has no range (`p.x` is a field of plain int), which may be a big int, which allocates (line 96)

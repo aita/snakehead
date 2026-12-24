@@ -50,8 +50,9 @@ type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : strin
 (* [lld]: the lld that clang or GCC links with through -fuse-ld=lld (ld.lld, or lld-link with
    clang on Windows); None: the platform's linker. Always None for MSVC (link.exe) and
    Emscripten (whose wasm-ld is lld already).
-   [static_cxx]: the C++ standard library is linked into the program (--static-cxx). *)
-type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool }
+   [static_cxx]: the C++ standard library is linked into the program (--static-cxx).
+   [small]: a release build is optimised for size before speed (--size=small). *)
+type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool }
 
 (* [checks]: whether SNAKEHEAD_DEBUG is defined, the runtime's and the collector's debug checks.
    Unless it is asked for ([checks], --debug-checks), a dev build with debug information has them. *)
@@ -60,8 +61,8 @@ let checks_of ~checks ~debug profile = checks || (debug && profile = Dev)
 let check_define prefix t = if t.checks then [ prefix ^ "SNAKEHEAD_DEBUG" ] else []
 
 (* The build directory of this toolchain and profile (under -o): the two profiles keep separate
-   caches, so switching between them throws neither away. *)
-let dir_name t = t.name ^ "-" ^ profile_name t.profile
+   caches, so switching between them throws neither away; so does a release build for size. *)
+let dir_name t = t.name ^ "-" ^ profile_name t.profile ^ (if t.small && t.profile = Release then "-small" else "")
 
 (* Link-time optimisation: release builds with MSVC, and with clang when it links with lld (the
    platform's linkers do not read LLVM bitcode). GCC and Emscripten are optimised without it. *)
@@ -77,6 +78,10 @@ let wants_lld t =
   | Gcc _ -> true
   | Msvc _ | Emscripten _ -> false
 
+(* A release build's optimisation, compiling and linking (GCC's -Oz is new in 12 and no smaller here) *)
+let optimise t =
+  if not t.small then (match t.kind with Clang _ | Gcc _ -> "-O3" | Emscripten _ | Msvc _ -> "-O2") else match t.kind with Gcc _ -> "-Os" | Clang _ | Emscripten _ | Msvc _ -> "-Oz"
+
 (* ([engine]: a standard module that is one, Semantic.Stdmods.engines) *)
 let opt_flags ?(engine = false) t =
   (* /MT: every object names the C runtime it is linked with, C's too *)
@@ -86,10 +91,9 @@ let opt_flags ?(engine = false) t =
   (* /Ob1: /Od alone ignores __forceinline, and the runtime's checks an error is located by
      (SNAKEHEAD_INLINE) must be inlined into the caller for the error to be reported at its line *)
   | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
-  | Msvc _, Release -> [ "/O2"; "/GL" ]
+  | Msvc _, Release -> [ (if t.small then "/O1" else "/O2"); "/GL" ]
   | (Clang _ | Gcc _ | Emscripten _), Dev -> [ "-O0" ]
-  | (Clang _ | Gcc _), Release -> "-O3" :: (if lto t then [ "-flto=thin" ] else [])
-  | Emscripten _, Release -> [ "-O2" ]
+  | (Clang _ | Gcc _ | Emscripten _), Release -> optimise t :: (if lto t then [ "-flto=thin" ] else [])
 
 let obj_ext t = match t.kind with Clang _ | Gcc _ | Emscripten _ -> ".o" | Msvc _ -> ".obj"
 
@@ -135,8 +139,9 @@ let rec waitpid ?(interrupted = fun () -> ()) pid =
    (on Windows the C runtime's SIGINT, which takes the console's Ctrl+C), so that a Ctrl+C at the
    terminal, which reaches both, leaves the program to raise KeyboardInterrupt, write its report
    and end, and snakehead run to report its status. A signal that ends this process ends the
-   one it runs (stoppable). *)
-let run ?env ?(quiet = false) ?(program = false) prog args =
+   one it runs (stoppable). [quiet]: its output is printed only when it fails; [silent] too: not then
+   either (a test whose failure is an answer). [output]: a quiet one's output goes here. *)
+let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) prog args =
   let previous = if program then Some (Sys.signal Sys.sigint Sys.Signal_ignore) else None in
   Fun.protect ~finally:(fun () -> Option.iter (Sys.set_signal Sys.sigint) previous) @@ fun () ->
   stoppable @@ fun got ->
@@ -158,7 +163,8 @@ let run ?env ?(quiet = false) ?(program = false) prog args =
   (match err_fd with
    | Some (fd, tmp) ->
      Unix.close fd;
-     if code <> 0 && got () = None then prerr_string (Syntax.Parse.read_file tmp);
+     if code <> 0 && got () = None && not silent then prerr_string (Syntax.Parse.read_file tmp);
+     Option.iter (fun r -> r := Syntax.Parse.read_file tmp) output;
      Sys.remove tmp
    | None -> ());
   code
@@ -267,7 +273,7 @@ let clang ?(exe = "clang++") ?(profile = Dev) ?(checks = false) ~debug () =
   (* the build directory's name: Windows and Linux (WSL) may share a checkout, and the runtime
      module built by one clang 18 is no use to the other *)
   { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:true exe; static_cxx = false }
+    lld = find_lld ~windows_clang:true exe; static_cxx = false; small = false }
 
 (* g++ on PATH, or another (--cc gcc=PATH). Its version is the last word of the first line of
    `g++ --version` ("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"). *)
@@ -283,7 +289,7 @@ let gcc ?(exe = "g++") ?(profile = Dev) ?(checks = false) ~debug () =
   let last = match List.rev (String.split_on_char ' ' first) with w :: _ -> w | [] -> "" in
   let major = match String.split_on_char '.' last with m :: _ when m <> "" && String.for_all (fun c -> c >= '0' && c <= '9') m -> m | _ -> "x" in
   { kind = Gcc exe; name = "gcc-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:false exe; static_cxx = false }
+    lld = find_lld ~windows_clang:false exe; static_cxx = false; small = false }
 
 (* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
 let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
@@ -296,7 +302,7 @@ let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
       (* Windows: emsdk's launcher, em++.exe *)
       | Some d when Sys.win32 && Sys.file_exists (Filename.concat d "upstream/emscripten/em++.exe") -> Filename.concat d "upstream/emscripten/em++.exe"
       | _ -> failwith "em++ not found: source emsdk_env.sh first") in
-  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false }
+  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false }
 
 let vcvars () =
   let pf = try Sys.getenv "ProgramFiles(x86)" with Not_found -> "C:\\Program Files (x86)" in
@@ -341,7 +347,7 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
       | Some k when String.uppercase_ascii (String.sub l 0 k) = "PATH" -> String.sub l (k + 1) (String.length l - k - 1)
       | _ -> acc) "" env in
   match find_on_path path "cl.exe" with
-  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false }
+  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false }
   | None -> failwith "cl.exe not found after vcvars64.bat"
 
 (* -- compiling and linking -------------------------------------------------------- *)
@@ -388,10 +394,11 @@ let int_mode_defines d =
   (if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_INT_BITS=" ^ string_of_int !Syntax.Int_mode.bits ])
   (* a program that imports threading, and --threads=racy (Syntax.Threads): the same *)
   @ (if !Syntax.Threads.on then [ d ^ "SNAKEHEAD_THREADS" ] else [])
-  @ (if !Syntax.Threads.on && !Syntax.Threads.racy then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
+  @ (if !Syntax.Threads.on && Syntax.Threads.unlocked () then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
+  @ (if !Syntax.Threads.on && !Syntax.Threads.alone then [ d ^ "SNAKEHEAD_THREADS_ALONE" ] else [])
 
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
-    ?(generated = false) ?(engine = false) ?pch src obj =
+    ?(generated = false) ?(engine = false) ?(cflags = []) ?pch src obj =
   (* the generated C++ (not the runtime's, not a host's): no warning of a comparison the Python
      wrote whose C++ is a tautology (x == x of an object or an Enum value); before
      SNAKEHEAD_CLANG_FLAGS, which may turn it back on (the corpus test's -Werror). The nesting
@@ -408,7 +415,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     if not modules then [ "-DSNAKEHEAD_NO_MODULES" ]
     else List.map (fun d -> "-fprebuilt-module-path=" ^ d) bmi_dirs
          @ (if interface && not (two_phase t ~interface ~modules) then [ "-fmodule-output=" ^ Option.get (bmi_file t ~bmi src) ] else []) in
-  let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
+  let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines @ cflags in
   (* the headers the unit read, written beside the object: clang's, gcc's and em++'s make rules
      (without the system headers), MSVC's JSON *)
   let dep_args = match (deps, t.kind) with
@@ -445,12 +452,13 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
       else List.map (fun d -> "/ifcSearchDir" ^ d) bmi_dirs
            @ (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
     [ step ~env ~quiet:true cl (msvc_flags @ opt_flags ~engine t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
-                                @ List.map (fun d -> "/D" ^ d) defines
+                                @ List.map (fun d -> "/D" ^ d) defines @ cflags
                                 @ dep_args @ [ "/c"; src; "/Fo" ^ obj ]) ]
 
 (* Compile the runtime's headers [src] into the precompiled header [pch] (clang's -include-pch;
    the header form's default): the same flags, include directories and defines as a unit of the
-   program's, so that the state precompiled is the one the units read. *)
+   program's, so that the state precompiled is the one the units read. The headers it read, the
+   system's too, are written to [pch].d. *)
 let pch_steps t ~include_dir ~extra_includes ~defines src pch =
   let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
   match t.kind with
@@ -459,7 +467,7 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
     (* no -flto=thin: a precompiled header is no object to link, and clang 23 refuses it *)
     let opt = List.filter (fun f -> f <> "-flto=thin") (opt_flags t) in
     [ { prog = exe; args = clang_flags @ opt @ extra_clang_flags () @ debug @ includes
-                   @ [ "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
+                   @ [ "-MD"; "-MF"; pch ^ ".d"; "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
   | Gcc _ | Msvc _ | Emscripten _ -> []
 
 (* (stdlib/snakehead_system_build.py locks a file's buffer in a program with threads) *)
@@ -468,18 +476,37 @@ let threads_define d = if !Syntax.Threads.on then [ d ^ "SNAKEHEAD_THREADS" ] el
 (* The steps that compile a C translation unit [src] (snakehead.ffi's, Semantic.Ffi.c_unit) into
    [obj] as C11, with the profile's optimisation and debug information, [includes] and the
    headers it read written to [deps] (as compile_steps does). *)
-let c_compile_steps t ~includes ~deps src obj =
+let c_compile_steps ?(library = false) ?(defines = []) t ~includes ~deps src obj =
+  (* [library]: of a C library's sources (Native): optimised in every profile, no debug information, no warnings *)
+  let opt_flags t =
+    if library && t.profile = Dev then
+      List.filter_map (function "/Od" -> Some "/O2" | "-O0" -> Some "-O2" | "/Ob1" -> None | f -> Some f) (opt_flags t)
+    else opt_flags t in
+  let t' = if library then { t with debug = false } else t in
+  let quiet_flags gnu msvc = if not library then [] else match t.kind with Msvc _ -> msvc | _ -> gnu in
+  let t = t' in
   let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
   match t.kind with
   | Clang exe | Gcc exe | Emscripten exe ->
     let debug = if t.debug then "-g" :: (if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then [ "-gcodeview" ] else []) else [] in
     let em = match t.kind with Emscripten _ -> emscripten_flags | _ -> [] in
-    [ step exe ([ "-x"; "c"; "-std=c11" ] @ threads_define "-D" @ opt_flags t @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
+    [ step exe ([ "-x"; "c"; "-std=c11" ] @ (if library then [] else threads_define "-D") @ opt_flags t @ quiet_flags [ "-w" ] [] @ List.map (fun d -> "-D" ^ d) defines @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
                 @ [ "-MMD"; "-MF"; deps; "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
-    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8"; "/W3" ] @ threads_define "/D" @ opt_flags t @ debug
+    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8" ] @ (if library then [ "/w" ] else [ "/W3" ]) @ (if library then [] else threads_define "/D") @ opt_flags t @ List.map (fun d -> "/D" ^ d) defines @ debug
                                 @ List.map (fun d -> "/I" ^ d) includes @ [ "/sourceDependencies"; deps; "/c"; src; "/Fo" ^ obj ]) ]
+
+(* A C program of one file, compiled and linked in one go: Native's test for a library. *)
+let c_program_step ?(trace = false) t ~cflags ~libs ~deps src exe =
+  match t.kind with
+  | Clang c | Gcc c | Emscripten c ->
+    let linker = if t.lld <> None && wants_lld t then [ "-fuse-ld=lld" ] else [] in
+    { prog = c; args = [ "-w"; "-x"; "c" ] @ cflags @ extra_clang_flags () @ [ "-MD"; "-MF"; deps; src; "-x"; "none" ] @ linker @ extra_link_flags () @ libs @ (if trace then [ "-Wl,-t" ] else []) @ [ "-o"; exe ];
+      env = None; quiet = true }
+  | Msvc { cl; env } ->
+    { prog = cl; args = [ "/nologo"; "/w"; "/TC" ] @ cflags @ [ "/sourceDependencies"; deps; src; "/Fe" ^ exe; "/Fo" ^ exe ^ ".obj"; "/link" ] @ libs;
+      env = Some env; quiet = true }
 
 (* What decides how [compile] compiles a unit, besides the unit and the include paths: an
    object built with other flags (another profile, link-time optimisation or not, debug
@@ -487,12 +514,12 @@ let c_compile_steps t ~includes ~deps src obj =
 let flags_key t =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
   String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
-                       "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.racy then "racy" else "atomic"); profile_name t.profile;
+                       "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.alone then "alone" else if !Syntax.Threads.racy then "racy" else "atomic"); profile_name t.profile;
                        "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ extra_clang_flags ())
 
 (* The files a dependency file written by [compile ~deps] names (not the system headers: MSVC's
-   lists them, those under its INCLUDE are left out). *)
-let read_deps t path =
+   lists them, those under its INCLUDE are left out, but with [system]). *)
+let read_deps ?(system = false) t path =
   if not (Sys.file_exists path) then []
   else
     let text = Syntax.Parse.read_file path in
@@ -526,7 +553,7 @@ let read_deps t path =
            end;
            incr i
          done;
-         List.filter (fun f -> not (List.exists (fun d -> String.starts_with ~prefix:d (norm f)) sys_dirs)) (List.rev !out))
+         List.filter (fun f -> system || not (List.exists (fun d -> String.starts_with ~prefix:d (norm f)) sys_dirs)) (List.rev !out))
     | Clang _ | Gcc _ | Emscripten _ ->
       (* "obj.o: a.cpp b.hpp <backslash><newline> c.hpp": the target dropped, the words split on
          white space, a space escaped by a backslash kept, a line continuation a space *)
@@ -602,6 +629,9 @@ let archive_symbols path =
 
 (* Whether this is an ELF system: Unix, not macOS (Mach-O). *)
 let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with _ -> "") <> "Darwin")
+
+(* [t] with a release build for size (--size=small, build(size="small")). *)
+let with_small t = { t with small = true }
 
 (* An executable's manifest, which MSVC's linker embeds: written beside it (write_manifest) *)
 let manifest_file exe = Filename.remove_extension exe ^ ".manifest"
@@ -684,7 +714,7 @@ let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefine
        then named a function twice, or the first line of a frame's region (rep_tb_reread,
        rep_close_at_exit). With debug information the link stops at -O1, which leaves the
        compiler's code (-O2) and its DWARF as they are *)
-    let opt = if t.profile <> Release then [] else if t.debug then [ "-O1" ] else [ "-O2" ] in
+    let opt = if t.profile <> Release then [] else if t.debug then [ "-O1" ] else [ optimise t ] in
     (e, None, true, emscripten_link @ debug @ opt @ extra_link_flags () @ objs @ libraries @ [ "-o"; exe ])
   | Msvc { cl; env } ->
     (* link.exe: incremental in dev, link-time code generation of the /GL objects in release *)

@@ -346,6 +346,8 @@ struct Records {
     std::uint64_t drain_traced = 0;
     /* The element to go on from in the object partway traced (State::partial). */
     std::size_t partial_next = 0;
+    /* How many times in this mark one was started anew (mark_again()). */
+    std::uint32_t started_anew = 0;
 
     /* Promotion and the shared heap (shared.inc). The promoted objects the walk
      * took from the queue, and the element to go on from in the one it is
@@ -1488,6 +1490,7 @@ void start_mark(Heap &h, Records &r) noexcept
     r.log_turn = true;
     r.log_idle = false;
     r.log_laps = 0;
+    r.started_anew = 0;
     log_point(h, r);
     h.state.partial = nullptr;
     r.cross_heap = false;
@@ -1824,6 +1827,17 @@ void detail::finish_partial(Heap &h) noexcept
 {
     Tracer t = marker(h);
     trace_rest(h, records(h), t);
+}
+std::size_t detail::partial_from(Heap &h) noexcept { return records(h).partial_next; }
+void detail::restart_partial(Heap &h) noexcept
+{
+    Records &r = records(h);
+    if (r.started_anew >= anew_most) {
+        finish_partial(h);
+        return;
+    }
+    r.started_anew += 1;
+    r.partial_next = 0;
 }
 
 Heap::~Heap() noexcept

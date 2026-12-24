@@ -5,22 +5,22 @@ file object_annotation.impl.cpp object_annotation.py
 20 7 def __enter__(self) -> int:
 22 8 return 1
 26 10 def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: object) -> None:
-41 14 def f(x: object) -> str:
-48 15 if isinstance(x, int):
-51 16 return "int " + str(x + 1)
-61 17 if isinstance(x, str):
-64 18 return "str " + x
-75 19 return "other"
-f 42 76 14 f
-79 22 def g(xs: list[object]) -> int:
-81 23 return len(xs)
-85 26 def h(a: Any) -> object:
-87 27 return a
-91 30 y: object = 3
-102 31 with N() as n:
-109 32 print(n)
-l 106 111
-113 31 with N() as n:
-116 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
-f 92 149 1 <module>
-152 30 y: object = 3
+40 14 def f(x: object) -> str:
+47 15 if isinstance(x, int):
+50 16 return "int " + str(x + 1)
+60 17 if isinstance(x, str):
+63 18 return "str " + x
+74 19 return "other"
+f 41 75 14 f
+78 22 def g(xs: list[object]) -> int:
+80 23 return len(xs)
+84 26 def h(a: Any) -> object:
+86 27 return a
+90 30 y: object = 3
+101 31 with N() as n:
+108 32 print(n)
+l 105 110
+112 31 with N() as n:
+115 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
+f 91 148 1 <module>
+151 30 y: object = 3

@@ -1,0 +1,23 @@
+snakehead-interface 1
+module bz2 (../../stdlib/bz2.py)
+imports io _bz2 compression compression._streams snakehead_files
+class _Bz2Decoder(compression._streams.Decoder): heap
+  field _stream: BZ2Decompressor
+  def __init__() -> None: may raise Exception, OSError, ValueError, MemoryError; may allocate
+  def decompress(data: bytes, max_length: int) -> bytes: may raise OverflowError, EOFError, Exception, OSError, ValueError, MemoryError; may allocate; escapes data
+  def ended() -> bool: noalloc
+  def needs_input() -> bool: noalloc
+  def unused_data() -> bytes: noalloc
+  def another() -> Decoder: may raise Exception, OSError, ValueError, MemoryError; may allocate
+  def follows(data: bytes, max_length: int) -> bytes | None: may raise OverflowError, EOFError, Exception, ValueError, MemoryError; may allocate; escapes data
+class BZ2File(compression._streams.CompressedFile): heap
+  field _compressor: BZ2Compressor | None
+  def __init__(filename: PathLike | _BinaryBase | str, mode: str, compresslevel: int) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, io.UnsupportedOperation; may allocate; escapes filename, mode
+  def __enter__() -> BZ2File: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; escapes self
+  def _packed(data: bytes) -> bytes: may raise AttributeError, Exception, OSError, ValueError, MemoryError; may allocate
+  def _rest() -> bytes: may raise AttributeError, Exception, OSError, ValueError, MemoryError; may allocate
+  def readline(size: int | None) -> bytes: may raise TypeError, ValueError, io.UnsupportedOperation, NotImplementedError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, EOFError, KeyboardInterrupt, RecursionError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate
+  def readlines(size: int | None) -> list[bytes]: may raise TypeError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, EOFError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate
+def open(filename: PathLike | _BinaryBase | str, mode: str, compresslevel: int, encoding: str | None, errors: str | None, newline: str | None) -> BZ2File | TextIOWrapper: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, AttributeError, zlib.error, NotImplementedError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, EOFError, BaseException; may allocate; escapes filename, encoding, errors, newline
+def $init() -> None: noalloc
+cpp-interface 95e2be95839ad1b5644752d6a3b17043

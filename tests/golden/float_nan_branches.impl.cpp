@@ -27,8 +27,7 @@ void Box::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->x);
 }
 
-const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
-                                     &Box::descriptor};
+const snakehead::GcType Box::gc_type{sizeof(Box), nullptr, nullptr, false, 0, &Box::descriptor};
 const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Box"),
                                             snakehead::Kind::Class, 0,

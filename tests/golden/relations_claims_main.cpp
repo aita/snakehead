@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "relations_claims.p
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::relations_claims::main, argc, argv, &snk_module_, 128);
+    return snakehead::run_main(snk::relations_claims::main, argc, argv, &snk_module_, 129);
 }

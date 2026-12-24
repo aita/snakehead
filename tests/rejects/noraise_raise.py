@@ -1,5 +1,5 @@
 # error: 8:9: check is claimed @noraise (line 5), but this raises ValueError
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 @noraise

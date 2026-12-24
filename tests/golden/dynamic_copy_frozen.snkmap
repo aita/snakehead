@@ -20,6 +20,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 195 94 if isinstance(rv, str):
 197 95 return x
 202 96 return _reconstruct(x, None, *rv)
+g 208
+209 96 return _reconstruct(x, None, *rv)
 228 99 def _reduced(x, how):
 236 100 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
 242 101 reductor = getattr(x, "__reduce_ex__", None)
@@ -64,6 +66,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 746 153 elif isinstance(rv, str):
 748 154 y = x
 752 156 y = _reconstruct(x, memo, *rv)
+g 758
+759 156 y = _reconstruct(x, memo, *rv)
 799 159 if y is not x:
 803 160 memo[d] = y
 806 161 _keep_alive(x, memo) # Make sure x lives at least as long as d
@@ -172,39 +176,44 @@ file dynamic_copy_frozen.cppm dynamic_copy_frozen.py
 19 9 class P(NamedTuple):
 46 17 class F:
 60 23 class Box:
+g 102
+g 103
+104 23 class Box:
+g 140
+141 23 class Box:
 file dynamic_copy_frozen.impl.cpp dynamic_copy_frozen.py
 30 9 class P(NamedTuple):
 f 31 63 9 _make
 f 67 93 9 __repr__
-135 24 def __init__(self, v):
-137 25 self.v = v
-138 26 self.w = v
-156 29 def main():
-173 30 held = [1]
-216 31 p = P(1, [2, 3], held)
-220 32 a, b = copy.copy(p), copy.deepcopy(p)
-232 33 held.append(4)
-236 34 print(p, a, b)
-242 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
-282 36 f = F(p, p, {"k": 1})
-301 37 c, g = copy.copy(f), copy.deepcopy(f)
-313 38 held.append(5)
-317 39 print(f, c, g)
-323 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
-359 41 e = copy.deepcopy(Box(p))
-364 42 print(e.v, e.v is e.w, e.v is p)
-392 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
-416 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
-454 45 try:
-457 46 setattr(o, n, 1)
-l 455 460
-463 48 print(type(err).__name__, err)
-l 461 469
-470 45 try:
-f 157 473 29 main
-476 4 import copy
-482 0 
-484 9 class P(NamedTuple):
-489 51 main()
-f 477 491 1 <module>
-494 4 import copy
+136 24 def __init__(self, v):
+138 25 self.v = v
+139 26 self.w = v
+157 29 def main():
+174 30 held = [1]
+217 31 p = P(1, [2, 3], held)
+221 32 a, b = copy.copy(p), copy.deepcopy(p)
+233 33 held.append(4)
+237 34 print(p, a, b)
+243 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
+283 36 f = F(p, p, {"k": 1})
+302 37 c, g = copy.copy(f), copy.deepcopy(f)
+314 38 held.append(5)
+318 39 print(f, c, g)
+324 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
+360 41 e = copy.deepcopy(Box(p))
+365 42 print(e.v, e.v is e.w, e.v is p)
+393 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
+417 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
+455 45 try:
+458 46 setattr(o, n, 1)
+l 456 461
+464 48 print(type(err).__name__, err)
+l 462 470
+471 45 try:
+f 158 474 29 main
+477 4 import copy
+483 0 
+485 9 class P(NamedTuple):
+490 51 main()
+f 478 492 1 <module>
+495 4 import copy

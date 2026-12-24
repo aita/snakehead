@@ -143,7 +143,6 @@ snakehead::Any Writer::writerow(snakehead::Any row)
         snakehead::shadow::root<15>(snk_roots_, join_strs_1);
         snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(36), "write",
                                                     {snk_u, snk_u_1});
-        snakehead::shadow::unroot<8>(snk_roots_);
         snakehead::shadow::unroot<10>(snk_roots_);
         snakehead::shadow::unroot<15>(snk_roots_);
         snakehead::shadow::unroot<13>(snk_roots_);
@@ -352,9 +351,10 @@ const snakehead::Descriptor Writer::descriptor{"csv._writer.Writer", nullptr, &W
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Writer>};
 
-// L59: def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
+// L59: def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
 // Return a writer object that writes rows of data to f.
-SNK_SMALL Writer* writer(snakehead::Any f, snakehead::str dialect, std::variant<snakehead::str,
+SNK_SMALL Writer* writer(snakehead::Any f, std::variant<::snk::csv::_core::Dialect*,
+                         snakehead::str> dialect, std::variant<snakehead::str,
                          std::monostate> delimiter, std::variant<snakehead::str,
                          std::monostate> quotechar, std::variant<snakehead::str,
                          std::monostate> escapechar, std::variant<bool, std::monostate> doublequote,
