@@ -215,6 +215,8 @@ def main() -> int:
     ap.add_argument("program", nargs="?")
     ap.add_argument("--vm", action="store_true",
                     help="the register VM: its REPL, or with PROGRAM the program's image run by the VM (linked in, in flash)")
+    ap.add_argument("--whole-vm", dest="vm_uses", action="store_false",
+                    help="--vm PROGRAM: a VM with every instruction and native, not only those the program's image uses")
     ap.add_argument("--board", default="qemu-mps2")
     ap.add_argument("-o", "--out", default=None)
     ap.add_argument("--run", action="store_true")
@@ -230,7 +232,7 @@ def main() -> int:
                     "the few functions used, and the C heap's end is a fatal error with a message")
     ap.add_argument("--lto", action=argparse.BooleanOptionalAction, default=None,
                     help="a board without FreeRTOS: link-time optimisation of the runtime and the program, 10 to 20 KB "
-                    "smaller; the default there. --no-lto for sizes.py, which reads the link map by its files")
+                    "smaller; the default there but for --vm. --no-lto for sizes.py, which reads the link map by its files")
     ap.add_argument("--stats", action="store_true",
                     help="a board without FreeRTOS: the program's time, stack, heap and collections on its output, at its end")
     ap.add_argument("--cpu", default="cortex-m3", choices=["cortex-m3", "cortex-m0plus"],
@@ -243,7 +245,8 @@ def main() -> int:
     if bare and a.hot_sram is None:
         a.hot_sram = "off"   # (the dispatch loop is larger than the fast RAM these boards have to spare)
     libstdcxx = not bare if a.libstdcxx is None else a.libstdcxx
-    lto = bare if a.lto is None else a.lto
+    # (the VM is one source, kept out of it: the rest of the runtime is then smaller without)
+    lto = bare and not a.vm if a.lto is None else a.lto
     if lto and not bare:
         raise SystemExit("build.py: --lto is for a board without FreeRTOS")
     if not bare and not libstdcxx:
@@ -278,10 +281,17 @@ def main() -> int:
         # the program's image, as a constant the firmware links in (in flash): vm_main.cpp runs it
         program = pathlib.Path(a.program).resolve()
         image = gen / "program.shbc"
-        r = subprocess.run([a.snakehead, "vm", str(program), "-o", str(image)], capture_output=True, text=True)
+        r = subprocess.run([a.snakehead, "vm", str(program), "-o", str(image), "--uses", str(gen / "vm_uses.hpp.new")], capture_output=True, text=True)
         if r.returncode != 0:
             sys.stderr.write(r.stderr)
             return 1
+        # the instructions and natives it uses: the firmware has no others (a header kept when it says
+        # the same, as the VM takes a minute to compile)
+        uses = gen / "vm_uses.hpp"
+        new = (gen / "vm_uses.hpp.new").read_text()
+        (gen / "vm_uses.hpp.new").unlink()
+        if not uses.exists() or uses.read_text() != new:
+            uses.write_text(new)
         data = image.read_bytes()
         rows = ",\n".join(", ".join(str(b) for b in data[i:i + 24]) for i in range(0, len(data), 24))
         text = ("// SPDX-License-Identifier: MIT\n// the program's image (runtime/mcu/build.py --vm PROGRAM)\n#include <cstdint>\n"
@@ -315,6 +325,10 @@ def main() -> int:
         vm_flags = cxx + [f"-I{RUNTIME / 'vm'}", "-Wno-psabi", "-fno-lto"] + profiles.defines(vm_options, board=True)
         if vm_program:
             vm_flags.append("-DSNAKEHEAD_VM_PROGRAM")
+            if a.vm_uses:
+                # (its content in the flags: another program's is another object)
+                digest = hashlib.sha1(uses.read_bytes()).hexdigest()[:8]
+                vm_flags += ["-DSNAKEHEAD_VM_USES=\"vm_uses.hpp\"", f"-DSNAKEHEAD_VM_USES_ID=0x{digest}"]
             jobs.append((cxx, gen / "program_image.cpp", objdir / "program_image.gen.o"))
         for src in (RUNTIME / "vm" / "vm.cpp", HERE / "vm_main.cpp"):
             jobs.append((vm_flags, src, objdir / (src.stem + ".vm.o")))

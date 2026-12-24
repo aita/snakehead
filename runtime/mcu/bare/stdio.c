@@ -25,6 +25,9 @@
 
 const _Alignas(8) char __sf[3 * sizeof(FILE)] = {0};
 
+/* what newlib's exit() calls to flush: nothing is held back */
+void (*__stdio_exit_handler)(void) = NULL;
+
 int fflush(FILE *f) { return (void)f, 0; }
 
 size_t fwrite(const void *p, size_t size, size_t n, FILE *f)

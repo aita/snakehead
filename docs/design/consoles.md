@@ -29,7 +29,7 @@ In `runtime/mcu/`:
 
 - **`bare/`**: what `freertos/` gives, for one thread and no scheduler: the collector's port (root
   ranges, clock), newlib's system calls, the atomic operations as plain ones (`atomic.c`), and the
-  few functions of libstdc++ in use (`libstdcxx.cpp`, section 8). The
+  few functions of libstdc++ in use (`libstdcxx.cpp`, section 8) and of `<stdio.h>` (`stdio.c`). The
   build defines `thread_local` as nothing: there is one thread.
 - **`boards/gba`, `boards/ps1`**: startup, linker script, interrupts (the vertical blank, a
   timer), a 64-bit cycle count, output, and a runner for this machine that gives the program's
@@ -79,16 +79,35 @@ What differs:
 
 | | GBA | PlayStation |
 |---|---|---|
-| `print("hi")`, code and constants | 78 KB | 124 KB |
-| the measurements' program (`bench/ops.py`) | 107 KB | 180 KB |
-| the same on the VM: firmware with its image | 697 KB | 1,132 KB |
-| data and bss beside the arena | 5 KB | 11 KB, 4 of them the output's ring |
-| stack used by `bench/ops.py` | 1.9 KB | 1.5 KB |
+| `print("hi")`, code and constants | 43 KB | 66 KB |
+| a game's loop: sprites, lists, ints, no `print` | 64 KB | |
+| the measurements' program (`bench/ops.py`) | 78 KB | 127 KB |
+| the same on the VM: firmware for this image | 226 KB | 362 KB |
+| the same on the whole VM (`--whole-vm`) | 716 KB | |
+| data and bss beside the arena | 1.8 KB | 7 KB, 4 of them the output's ring |
+| stack used by `bench/ops.py` | 1.8 KB | 1.3 KB |
+| C heap used by `bench/ops.py` | 0.3 KB | 0.3 KB |
 
-**Where it goes** (`runtime/mcu/sizes.py`, from the linker map of the GBA's `print("hi")`, in KB):
-errors and exception objects 16, the collector 12, exceptions' reports and tracebacks 11, strings
-and formatting 10, newlib 10, big integers 8, the rest 13 (sections as the map
-lists them, before equal strings are merged). The VM adds 318 KB of its own.
+`runtime/mcu/sizes.py` says where it goes, from the linker map of a build with `--no-lto`: link-time
+optimisation leaves no map by file.
+
+**What keeps it small,** with nothing to ask for (the sizes are the GBA's):
+
+- **Link-time optimisation,** 10 to 20 KB, but for the collector, which `link.ld` places by its object's
+  name, and the VM.
+- **The text of an exception's arguments, 20 KB.** A report prints any value, so it linked the `repr()` of
+  each kind: floats, big integers, bytes, the Unicode tables. Now a str, no argument and a missing
+  key are known to the report; what makes an exception with another argument links the rest
+  (`link_argument_texts`, any.hpp). The report itself reads the traceback where it is.
+- **Exception classes by name, 13 KB.** An argument too big for a host function named its class by a
+  string, and the table of the names linked all sixty.
+- **`<stdio.h>`'s output half, 7 KB** and 1 KB of C heap: `bare/stdio.c`, without a buffer, so a program
+  that ends in a fatal error loses no output. A format of a float is written as it stands.
+- **One function makes every exception class without fields,** 2.4 KB.
+- **A firmware for one program's image** has the instructions and natives that image uses
+  (`snakehead vm --uses` lists them) and refuses another's: 226 KB where the whole VM is 716.
+- **RAM:** two arenas are described and not sixteen (2 KB), and the first runtime error takes no 16 KB of
+  C heap for a walk of the stack that a board cannot do.
 
 **What was left out.** Before, the same program took 266 KB:
 
@@ -102,14 +121,15 @@ lists them, before equal strings are merged). The VM adds 318 KB of its own.
 - **The Unicode tables, 33 KB:** every program took them for two questions, whether `repr()` escapes a
   character and what digit `int()` reads. Both have tables of their own now, 2 KB
   (`runtime/src/core_unicode.cpp`); the large ones are linked where a program calls a method that needs
-  them, such as `upper()` or `isalpha()`. The VM, whose programs may call any, keeps them.
+  them, such as `upper()` or `isalpha()`. The whole VM, whose programs may call any, keeps them.
 - **The source map's reader, 15 KB,** and libstdc++, 4 KB: section 8.
 - **The unwinder, 5 KB:** newlib's `setjmp` names one of its routines, and nothing calls it
   (`bare/syscalls.c`).
-- **Big integers** (`--int 32` or `64`), 2 KB of `print("hi")` and 18 KB of `bench/ops.py`; on the
-  PlayStation 3 KB and 34. Section 6 has what that does for speed.
+- **Big integers** (`--int 32` or `64`), 18 KB of `bench/ops.py` and 32 KB on the
+  PlayStation. Section 6 has what that does for speed.
 
-Microseconds an operation, a loop's own cost (the first row, which also makes an int of the
+The speeds are of builds without link-time optimisation, which puts the called function of a row into its
+loop; the rows that it leaves alone are as fast with it. Microseconds an operation, a loop's own cost (the first row, which also makes an int of the
 counter) taken off; the smallest are within what that hides:
 
 | | GBA, C++ | GBA, VM | PlayStation, C++ | PlayStation, VM |
@@ -182,7 +202,7 @@ measurements' program with each size, in microseconds as in section 4:
 
 | | GBA: `big` | `64` | `32` | PlayStation: `big` | `64` | `32` |
 |---|---|---|---|---|---|---|
-| code and constants, KB | 107 | 91 | 89 | 180 | 151 | 146 |
+| code and constants, KB | 78 | 60 | 59 | 127 | 98 | 95 |
 | an iteration with an int `^` | 9.7 | 4.7 | 4.0 | 2.3 | 0.9 | 0.8 |
 | two list reads and an int `*` | 12.4 | 11.3 | 4.1 | 1.0 | 2.8 | 1.6 |
 | list read and `// 7` | 69.4 | 63.1 | 21.7 | 6.6 | 11.8 | 2.4 |
@@ -194,7 +214,7 @@ measurements' program with each size, in microseconds as in section 4:
 | `dict[str, int]` read | 142 | 101 | 101 | 33.0 | 23.5 | 22.2 |
 
 **In a game,** `shooter.py` with an arena of 64 KiB works 7% of a frame
-instead of 11, and its code is 89 KB instead of 123. The loop's own cost is taken off every row but its
+instead of 11, and its code is 58 KB instead of 79. The loop's own cost is taken off every row but its
 own, so what the loop gains comes on top; the PlayStation's rows of a few microseconds also move with where the code falls in its 4 KiB cache.
 
 **What it costs** is what wraps: a 16.16 product, a linear congruential random number. Those are
@@ -269,19 +289,19 @@ instead. What this gives:
   exit status 1. The library, as newlib's toolchain has it, aborts without a word.
 - **A new dependency shows.** The link has no C++ library to look in, so a function that the file lacks is
   an undefined reference; `tests/mcu_build_test.py` builds both boards this way.
-- **Size,** the least of the reasons: 4 KB of `print("hi")` on the GBA, 34 KB on the PlayStation.
+- **Size,** the least of the reasons: 4 KB of `print("hi")` on the GBA, 34 KB on the PlayStation when it was done.
 
 `tests/runtime/libstdcxx_small.cpp` tests the tree, the tables and the strings on the host. It is for one thread:
 FreeRTOS's builds have more, need the library's guards for statics and `thread_local`, and keep it.
 
-**What does cost are the library's headers.** Their templates are 12 KB of `print("hi")`, compiled into the
-runtime's own objects:
+**What does cost are the library's headers.** Their templates were 12 KB of `print("hi")` when it was 78,
+compiled into the runtime's own objects:
 
 | | KB | where | what would replace it |
 |---|---|---|---|
 | `std::vector` | 2.6 | 18 files, 124 uses | arrays that grow, of the core; one body for each element size |
 | `std::string`, `std::to_string` | 4 | 28 files, 731 uses | a text builder on the C heap, one type, no template |
-| `std::unordered_set` | 0.5 | `report.cpp` alone | a list searched from its end |
+| `std::unordered_set` | 0.5 | `report.cpp` alone, no longer linked by most programs | a list searched from its end |
 | the rest (`std::pair`, iterators, algorithms) | 5 | | mostly goes with the first two |
 
 Type traits, `std::variant`, `std::tuple`, `std::atomic`, `<bit>` and `<concepts>` are headers alone and

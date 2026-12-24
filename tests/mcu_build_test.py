@@ -60,7 +60,7 @@ BUILDS: list[tuple[str, str, list[str]]] = [
     ("gba", "arm-none-eabi-g++", ["--vm"]),
     ("ps1", "mipsel-none-elf-g++", []),
     ("ps1", "mipsel-none-elf-g++", ["--int", "native"]),
-    ("qemu-mps2", "arm-none-eabi-g++", ["--vm"]),
+    ("qemu-mps2", "arm-none-eabi-g++", ["--vm", "--whole-vm"]),
     ("qemu-mps2", "arm-none-eabi-g++", ["--cpu", "cortex-m0plus"]),
 ]
 

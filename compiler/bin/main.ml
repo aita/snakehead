@@ -27,7 +27,8 @@ let usage =
                      that would change (exit 1), --diff prints the change; --no-infer only
                      formats (the one mode for now)
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
-                     run it with shvm (docs/design/microcontroller.md)
+                     run it with shvm (docs/design/microcontroller.md); --uses PATH: also the list of the
+                     instructions and natives it uses, a header for a firmware with no others
   repl               the tethered REPL: each chunk is compiled here and runs on the device
                      (shvm --repl, or --device CMD: a command speaking its protocol on stdin/stdout);
                      what is typed is dynamic code (unannotated names are Any), --typed: checked
@@ -152,6 +153,7 @@ type opts = {
   mutable write_record : string option;
   mutable jobs : int option;
   mutable vm_run : bool;  (** vm --run *)
+  mutable vm_uses : string option;  (** vm --uses PATH *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
   mutable int_size : Syntax.Int_mode.size option;  (** --int, --no-bigint; the project's build(int=...) otherwise *)
@@ -183,7 +185,7 @@ let int_size s =
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; debug_checks = false; release = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; int_size = None;
-            vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
+            vm_run = false; vm_uses = None; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -195,6 +197,7 @@ let parse_opts args =
     | "--debug-checks" :: rest -> o.debug_checks <- true; go rest
     | "--dump-cpp-tree" :: f :: rest -> Driver.Tree_dump.path := Some f; go rest
     | "--run" :: rest -> o.vm_run <- true; go rest
+    | "--uses" :: p :: rest -> o.vm_uses <- Some p; go rest
     | "--device" :: d :: rest -> o.device <- Some d; go rest
     | "--from-hir" :: rest -> o.from_hir <- true; go rest
     | "--analyse" :: rest -> o.analyse <- true; go rest
@@ -493,7 +496,7 @@ let () =
       print_endline (file ^ ": ok")
     | "vm" ->
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
-      Vm_cmd.vm ?program ~project ?runtime:o.runtime ~out:o.out ~run:o.vm_run ~args:o.args file
+      Vm_cmd.vm ?program ~project ?runtime:o.runtime ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
       let p = match program with
         | Some p -> p
