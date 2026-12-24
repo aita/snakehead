@@ -5465,18 +5465,22 @@ const Answer* answer_of(const Site& s, const Any& o)
     return made;
 }
 
-// where o keeps the attributes set after __init__ (None before the first), or null
-Any* extras_at(const Answer* a, const Any& o)
+// Where o keeps the attributes set after __init__ (None before the first), or null
+const Any* extras_at(const Answer* a, const Any& o)
 {
-    return a->extras < 0 ? nullptr : reinterpret_cast<Any*>(reinterpret_cast<char*>(o.object_unchecked()) + a->extras);
+    return a->extras < 0 ? nullptr : reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->extras);
 }
-// the attribute of the name among them, or null
-const Any* extra_at(const Answer* a, const Site& s, const Any& o)
+// the attribute of the name among them, or false (a value read, and no place: another thread may move that)
+bool extra_at(const Answer* a, const Site& s, const Any& o, Any& out)
 {
-    const Any* const x = extras_at(a, o);
-    if (x == nullptr || x->is_none()) [[likely]]
-        return nullptr;
-    return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(x->object_unchecked())).find(str::of_literal(s.name, s.size));
+    const Any* const slot = extras_at(a, o);
+    if (slot == nullptr) [[likely]]
+        return false;
+    const Any x = load(*slot);
+    if (x.is_none()) [[likely]]
+        return false;
+    out = dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(x.object_unchecked())).get(str::of_literal(s.name, s.size), unbound());
+    return out.type() != &unbound_desc;
 }
 
 }  // namespace
@@ -5624,8 +5628,8 @@ Any getattr_of(const Site& s, Any o)
     default: break;
     }
     if (a->type == o.type()) {
-        if (const Any* x = extra_at(a, s, o))
-            return *x;
+        if (Any x; extra_at(a, s, o, x))
+            return x;
         if (a->what == Answer::OfClass)
             return a->field->get(o.object_unchecked());
     }
@@ -5646,8 +5650,8 @@ void setattr(const Site& s, Any o, Any v)
         return;
     }
     if (a->type == o.type() && a->what != Answer::ByCall)
-        if (const Any* const x = extras_at(a, o); x != nullptr && !x->is_none()) {
-            dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(x->object_unchecked())).set(str::of_literal(s.name, s.size), v);
+        if (const Any* const slot = extras_at(a, o); slot != nullptr && !load(*slot).is_none()) {
+            dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(load(*slot).object_unchecked())).set(str::of_literal(s.name, s.size), v);
             return;
         }
     (void)run(Op::SetAttr, std::string_view(s.name, s.size), {o, v});
@@ -5656,7 +5660,7 @@ void setattr(const Site& s, Any o, Any v)
 Any callmethod(const Site& s, Any o, std::initializer_list<Any> args)
 {
     const Answer* const a = answer_of(s, o);
-    if (a->what == Answer::IsMethod && extra_at(a, s, o) == nullptr) {
+    if (Any own; a->what == Answer::IsMethod && !extra_at(a, s, o, own)) {
         // (the arguments are the callee's to keep, as any call's: what is held here is not read again)
         if (a->plain && args.size() == a->nparams)
             return a->call(o.object_unchecked(), args.begin());
@@ -5702,9 +5706,9 @@ Any getitem_other(Any a, Any key)
         if (i >= 0 && i < n) [[likely]]
             return items[static_cast<std::size_t>(i)];
     } else if (is_dict(a) && key.type() == &StrObject::descriptor) {   // (a key whose hash runs no code of the program's)
-        const Any* v = is_adict(a) ? adict_of(a).find(AnyKey{key}) : sdict_of(a).find(str_of(key));
-        if (v != nullptr) [[likely]]
-            return *v;
+        const Any v = is_adict(a) ? adict_of(a).get(AnyKey{key}, unbound()) : sdict_of(a).get(str_of(key), unbound());
+        if (v.type() != &unbound_desc) [[likely]]
+            return v;
     }
     return run(Op::GetItem, "", {a, key});
 }
