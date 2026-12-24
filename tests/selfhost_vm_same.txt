@@ -161,6 +161,7 @@ dict_display_probes
 dict_dunder_calls
 dict_eval_order
 dict_get_tuple
+dict_hash_once
 dict_key_changes_table
 dict_key_hashes
 dict_keys_taken
@@ -171,10 +172,12 @@ dict_popitem_in_eq
 dict_union_other_keys
 dict_unpack
 dict_views
+display_tables
 driven
 dynamic_bytes
 dynamic_bytes_basics
 dynamic_bytes_errors
+dynamic_callee_keeps
 dynamic_cpp
 dynamic_cpp_classes
 dynamic_cpp_containers
@@ -211,6 +214,7 @@ dynamic_set_small_table
 dynamic_set_strs
 dynamic_sort_changed
 dynamic_type_values
+dynamic_typed_place_keeps
 dyneq
 dynexit
 dyntyped
@@ -280,9 +284,11 @@ finder
 fixed_abs_int
 fixed_from_big_int
 fixed_of_big
+fixed_of_float
 fixed_u64
 fixed_width
 fixed_wrap
+float_nan_branches
 float_percent_inf
 for_concat
 for_tuple_items
@@ -418,6 +424,7 @@ int_big_containers
 int_big_conversions
 int_bits
 int_comparisons
+int_constants
 int_divide_big
 int_eager
 int_eager_jobs
@@ -446,6 +453,7 @@ jobs_generic
 jobs_many
 jobs_ordered
 jump_cancelled
+key_collects
 key_error_text
 key_raises
 keyboard_interrupt
@@ -454,6 +462,7 @@ keyerror_enum_key
 keyerror_tuple_key
 keys
 kinds
+large_tuple_list
 launch
 layout_and_literals
 lazyimport
@@ -639,10 +648,13 @@ star_args_order
 star_targets
 star_targets_module
 std_abc
+std_base64
+std_binascii
 std_bisect
 std_calendar
 std_collections
 std_collections_more
+std_colorsys
 std_copy
 std_counted_args
 std_counter
@@ -653,6 +665,7 @@ std_deque
 std_difflib
 std_fnmatch
 std_functools_operator
+std_getopt
 std_graphlib
 std_heapq
 std_heapq_max
@@ -661,17 +674,21 @@ std_islice_stop_min
 std_itertools
 std_itertools_inline
 std_json
+std_keyword
 std_math
 std_math_fma
 std_ordered_dict
+std_posixpath
 std_pprint
 std_random
 std_shlex
 std_statistics
+std_statistics_spread
 std_string
 std_struct
 std_sys_maxsize
 std_textwrap
+std_textwrap_wrap
 std_time
 std_traceback
 std_traceback_frames
@@ -750,6 +767,7 @@ unionmod
 unions
 unpack_changed_twice
 unpack_other_types
+unpack_wide_values
 unpacked_in_loops
 unpacked_loop_roots
 value_aug_operator

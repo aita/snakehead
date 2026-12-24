@@ -10,8 +10,8 @@ and the host glue (`host_glue.ml`) are left out: no document describes them.
 
 ## Where it stands
 
-`selfhost/vmgen.py` makes 827 of the 866 documents' images, each byte for byte the OCaml's, under CPython and
-compiled. Of the other 39 it refuses 32 for a host (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for
+`selfhost/vmgen.py` makes 859 of the 899 documents' images, each byte for byte the OCaml's, under CPython and
+compiled. Of the other 40 it refuses 33 for a host (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for
 `reflect.fields()`, whose record classes no document describes, and 3 as the OCaml does.
 
 **Hardly an image differed**: an arm not ported raises `NotPorted`, and the tables' indices
