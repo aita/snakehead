@@ -4,4 +4,6 @@
 (library
  (name formal)
  (optional)
+ ; relations_bridge.ml reads what Semantic.Relations answers, a module this tree does not have yet
+ (modules :standard \ relations_bridge)
  (libraries syntax hir semantic lowering formal_hir zarith))

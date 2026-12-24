@@ -129,19 +129,19 @@ INTERP_GAPS = {
     "tests/cases/bytearray_repr_quotes.py": "a bytearray's repr escapes a quote",
     "tests/cases/eq_changes_container.py": "an __eq__ that changes the list or dict being searched",
     "tests/cases/text_changes_container.py": "a __repr__ that changes the list or dict being shown",
-    "tests/cases/float_percent_inf.py": "the % format of a float whose hundredfold is past the range is no inf",
     "tests/cases/format_fraction_separators.py": "a separator in the digits of a fraction (3.14)",
     "tests/cases/format_spec_checks.py": "the text of a format specifier's error",
     "tests/cases/format_spec_runtime.py": "the text of a format specifier's error, and a separator in the digits of a fraction (3.14)",
     "tests/cases/str_padding_huge.py": "a width past 64 bits",
     "tests/cases/slice_big.py": "the text of the error of an index past 64 bits",
-    "tests/cases/int_float_overflow.py": "float(n) of an n past a float's range is inf, not an OverflowError",
+    "tests/cases/lines_of_operations.py": "a traceback's line of an operation on a later line of its statement is the statement's",
+    "tests/cases/opt_lines.py": "a traceback's line of an operation on a later line of its statement is the statement's",
     "tests/cases/int_text_pieces.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/int_text_limit.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/int_text_order.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/map_stop_iteration.py": "a StopIteration of map()'s function does not end the loop",
     "tests/cases/map_function_stops.py": "a StopIteration of map()'s function does not end the loop",
-    "tests/cases/int_big_conversions.py": "float(n) of an n past a float's range, and the text of an int past 4300 digits, are no error",
+    "tests/cases/int_big_conversions.py": "the text of the error of an index past 64 bits, and a round() to such a number of places",
 }
 
 # The functions the verified inference finds no type for, and what it does not know.
@@ -166,6 +166,9 @@ UNTYPED = {
     ("tests/cases/threads_recursion_limit.py", "main"): "a comprehension's list",
     ("tests/cases/list_starred.py", "main"): "the parts of a display with stars",
     ("tests/cases/next_genexp_order.py", "defaults"): "the part of a next() of a generator expression",
+    ("tests/cases/none_in_displays.py", "main"): "rows, shapes: None among the items of a display's tuples",
+    ("tests/cases/comprehension_none.py", "make"): "a comprehension's list of None, by the type it goes to",
+    ("tests/cases/comprehension_none.py", "main"): "a comprehension's list of None, by the type it goes to",
     ("tests/cases/union_fields.py", "deep"): "a local of the compiler's own for a union's part",
 }
 
@@ -177,6 +180,7 @@ UNTYPED = {
 # a lambda given where dynamic code takes any, whose result the compiler has as Any.
 DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("dynamic_list_of_tuples.py", "tup"),
             ("dynamic_list_of_tuples.py", "dl"), ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
+            ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
             ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)")}
 
@@ -438,7 +442,7 @@ def rewritten(snakehead: Path, exe: Path, python: str, f: Path, plain: subproces
 WIDER = {("examples.py", False): 1}
 
 
-def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool, opt: bool) -> tuple[Counter[str], Counter[str], str, list[str]]:
+def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) -> tuple[Counter[str], Counter[str], str, list[str]]:
     """The gate on one program ([new]: not in FIGURES): its counts ("failed" among them), why its functions are
     outside the slice, what to print, and the functions FIGURES names."""
 
@@ -532,16 +536,14 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool, 
     n["same"], n["holes"], n["whole"] = inferred_counts(i)
     # not run: the demos, which are long, and the range rules' ints that wrap, which are not CPython's
     if f.parent in (ROOT / "tests" / "corpus", ROOT / "tests" / "ranges" / "no_bigint"):
-        if opt:
-            c, said = rewritten(snakehead, exe, python, f, None)
-            n += c
-            out += said
-        return n, why, out, names
-    i = interp(exe, f)
-    if opt:
-        c, said = rewritten(snakehead, exe, python, f, None if i.returncode == 2 or "out of time" in i.stderr else i)
+        c, said = rewritten(snakehead, exe, python, f, None)
         n += c
         out += said
+        return n, why, out, names
+    i = interp(exe, f)
+    c, said = rewritten(snakehead, exe, python, f, None if i.returncode == 2 or "out of time" in i.stderr else i)
+    n += c
+    out += said
     if "out of time" in i.stderr:   # (its 60 s, which a busy machine may take)
         n["runs"] += 1
         n["slow"] += 1
@@ -679,10 +681,8 @@ def main() -> int:
         lines: list[str] = []
         known = {} if args.update else listed()
         new: list[str] = []
-        # (a compiler without lib/opt has no rewrites to check)
-        opt = "this compiler has no rewrites" not in formal(args.formal, "check", ROOT / "tests" / "formal" / "lists.py", None, "--opt").stderr
         with ThreadPoolExecutor(args.jobs) as pool:
-            for f, (c, why, out, names) in zip(corpus, pool.map(lambda f: corpus_program(args.snakehead, args.formal, args.python, f, not args.update and f.relative_to(ROOT).as_posix() not in known, opt), corpus)):
+            for f, (c, why, out, names) in zip(corpus, pool.map(lambda f: corpus_program(args.snakehead, args.formal, args.python, f, not args.update and f.relative_to(ROOT).as_posix() not in known), corpus)):
                 n += c
                 reasons += why
                 print(out, end="")
@@ -721,7 +721,7 @@ def main() -> int:
             print(f"FAIL {n['rewritten_not_run']} programs are no longer run by the verified interpreter once rewritten, {REWRITTEN_NOT_RUN} are expected (REWRITTEN_NOT_RUN)")
             failed += 1
         print(f"rewritten (lib/opt): {n['rewritten']} programs checked again; {n['rewritten_runs']} run by the verified interpreter and held to their run "
-              f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)" if opt else "rewritten: no lib/opt in this compiler")
+              f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)")
         print(f"tests/cases: {n['cases']} programs, {n['cases_whole']} with every function in the slice and every claim verified, "
               f"{n['cases_alone']} of them with none given the compiler's word for an opaque part, {n['cases_plain']} with no opaque part")
         if args.reasons:
