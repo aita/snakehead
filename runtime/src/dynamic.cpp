@@ -6232,6 +6232,15 @@ bool items_here(const Any& a)
 constexpr std::size_t answer_chains = 1024;   // (a power of two)
 std::atomic<Answer*> answers[answer_chains];
 
+// Whether setting an attribute of an object of the class is an error, by the class alone
+bool is_fixed(const Descriptor* type)
+{
+    for (const Descriptor* d = type; d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_frozen) != 0)
+            return true;
+    return namedtuple_of(type) != nullptr;
+}
+
 Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
 {
     const std::string_view name(s.name, s.size);
@@ -6242,13 +6251,17 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
             a->extras = offset_of(t->extras(o));
             break;
         }
+    if (a->extras >= 0 && is_fixed(type)) {   // (one that has both asks each time)
+        a->extras = -1;
+        return a;
+    }
     if (const Field* f = find_field(type, name)) {
         if (f->has != nullptr) {   // (it may not be there yet: asked each time)
             a->extras = -1;
             return a;
         }
         a->field = f;
-        a->what = f->slot != nullptr ? Answer::Slot : Answer::ByCall;
+        a->what = is_fixed(type) ? Answer::Fixed : f->slot != nullptr ? Answer::Slot : Answer::ByCall;
         if (f->slot != nullptr)
             a->offset = offset_of(f->slot(o));
         return a;
@@ -6449,6 +6462,7 @@ Any getattr_of(const Site& s, Any o)
     switch (a->what) {
     case Answer::Slot: return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     case Answer::ByCall: return settled(a->field->get(o.object_unchecked()));
+    case Answer::Fixed: return settled(field_get(a->field, o.object_unchecked()));
     default: break;
     }
     if (a->type == o.type()) {
