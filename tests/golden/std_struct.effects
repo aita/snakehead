@@ -1,9 +1,47 @@
 [../../stdlib/struct.py]
+_snapshot: noraise; noalloc
+_read_uint: noraise; noalloc
+_read_int: noraise; noalloc
+_read_bool: noraise; noalloc
+_read_float: noraise; noalloc
+_read_bytes: noraise; noalloc
+_read_pascal: noraise; noalloc
+_write_int: noraise; noalloc
+_write_float: may raise Exception; noalloc
+_write_bytes: noraise; noalloc
+_write_pascal: noraise; noalloc
 _native_long: noraise; noalloc
 _native_pointer: noraise; noalloc
+_int: may raise ValueError, error; may allocate: line 113 makes an int that has no range (`size` is a parameter of plain int), which may be a big int, which allocates
+_char: may raise error; noalloc
+_count: may raise error; noalloc
+_exact: may raise error; noalloc
+_start: may raise error; may allocate: line 147 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_into_start: may raise error; may allocate: line 161 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_multiple: may raise error, ZeroDivisionError; may allocate: line 176 makes an int that has no range (`size` is a parameter of plain int), which may be a big int, which allocates
 _item_size: noraise; noalloc
-calcsize: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 200 allocates a str
-Struct.__init__: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 237 calls calcsize, which allocates a str (line 200)
+_groups: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 205 allocates a list
+calcsize: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 244 calls _groups, which allocates a list (line 205)
+_items: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 252 allocates a list
+_as_int: may raise TypeError, AttributeError, error; noalloc
+_as_float: may raise TypeError, AttributeError, OverflowError, error; noalloc
+_as_bytes: may raise TypeError, AttributeError, error; may allocate: line 296 allocates a bytes
+_truth: may raise TypeError, AttributeError, error; noalloc
+_fill: may raise IndexError, TypeError, error, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate: line 327 calls _groups, which allocates a list (line 205)
+_expected: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 352 calls _groups, which allocates a list (line 205)
+_held: noraise; may allocate: line 361 allocates a bytes
+unpack: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 366 calls calcsize, which calls _groups, which allocates a list (line 205)
+unpack_from: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 373 calls calcsize, which calls _groups, which allocates a list (line 205)
+_records: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 378 is a generator, whose call allocates its frame
+iter_unpack: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 385 calls calcsize, which calls _groups, which allocates a list (line 205)
+pack: may raise IndexError, TypeError, error, ZeroDivisionError, ValueError, MemoryError, AttributeError, OverflowError, Exception; may allocate: line 392 calls calcsize, which calls _groups, which allocates a list (line 205)
+pack_into: may raise IndexError, TypeError, error, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate: line 400 calls calcsize, which calls _groups, which allocates a list (line 205)
+Struct.__init__: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 412 calls calcsize, which calls _groups, which allocates a list (line 205)
+Struct.unpack: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 416 calls unpack, which calls calcsize, which calls _groups, which allocates a list (line 205)
+Struct.unpack_from: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 420 calls unpack_from, which calls calcsize, which calls _groups, which allocates a list (line 205)
+Struct.iter_unpack: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 424 calls iter_unpack, which calls calcsize, which calls _groups, which allocates a list (line 205)
+Struct.pack: may raise IndexError, TypeError, error, ZeroDivisionError, ValueError, MemoryError, AttributeError, OverflowError, Exception; may allocate: line 428 calls pack, which calls calcsize, which calls _groups, which allocates a list (line 205)
+Struct.pack_into: may raise IndexError, TypeError, error, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate: line 432 calls pack_into, which calls calcsize, which calls _groups, which allocates a list (line 205)
 [std_struct.py]
 $init: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 4 allocates a list
 $start: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 2 calls $init, which allocates a list (line 4)

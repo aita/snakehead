@@ -187,6 +187,8 @@ struct BytesHost {
 };
 // a op b with a bytes or a bytearray on either side (false: no operation of theirs), and a op= b of
 // a bytearray changed in place
+// a + b of a str, a bytes or a bytearray and something else, once no __radd__ took it
+[[noreturn]] SNAKEHEAD_COLD void concat_error(const Any& a, const Any& b);
 bool bytes_binary(Op op, const Any& a, const Any& b, Any& out);
 bool bytes_inplace(Op op, const Any& a, const Any& b);
 Any bytes_getitem(const Any& a, const Any& key);

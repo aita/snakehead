@@ -619,6 +619,8 @@ let any_form prefix (t : ty) =
   | TFloat -> prefix ^ "_float"
   | TBool -> prefix ^ "_bool"
   | TStr -> prefix ^ "_str"
+  | TBytes -> prefix ^ "_bytes"
+  | TByteArray -> prefix ^ "_bytearray"
   | TList _ -> prefix ^ "_list"
   | TDict _ -> prefix ^ "_dict"
   | TClass _ ->

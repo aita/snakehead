@@ -221,8 +221,8 @@ bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace)
     }
     if (op == Op::Mul && (sa || sb) && known(sa ? b : a))
         type_error(std::string("can't multiply sequence by non-int of type '") + type_name(sa ? b : a) + "'");
-    if (sa && op == Op::Add)
-        type_error(std::string("can only concatenate str (not \"") + type_name(b) + "\") to str");
+    if (sa && op == Op::Add && known(b))   // (of an object: its __radd__ first)
+        concat_error(a, b);
     if (sa && op == Op::Mod) {
         if (!known(b))
             return false;   // a tuple of the engine's: it calls percent() with its values
@@ -3230,7 +3230,7 @@ Int slice_step(const Any& a)
 bool contains_any(const Any& c, const Any& x)
 {
     bool in = false;
-    if (contains(c, x, in))
+    if (contains(c, is_bytes_like(c) ? indexed(x) : x, in))
         return in;
     if (is_seq(c)) {
         for (const Any& v : list_of(c))
@@ -3835,7 +3835,7 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
         const list<Any> pairs = is_dict(args[0]) ? dict_list(args[0], 2) : values_of(args[0]);
         for (std::int64_t i = 0; i < pairs.size().value(); i++) {
             const Any kv = pairs[Int(i)];
-            if (known(kv) && kv.kind() != Kind::Str)
+            if (known(kv) && kv.kind() != Kind::Str && !is_bytes_like(kv))
                 type_error("object is not iterable");
             const list<Any> p = is_seq(kv) ? list_of(kv) : values_of(kv);
             if (p.size() != 2)
@@ -4252,13 +4252,16 @@ Any arithmetic(Op o, const Any& a, const Any& b, bool in)
     }
     if (o == Op::Add && (la || ta))
         type_error(std::string("can only concatenate ") + type_name(a) + " (not \"" + type_name(b) + "\") to " + type_name(a));
-    if (o == Op::Mul && (la || lb || ta || tb || a.kind() == Kind::Str || b.kind() == Kind::Str)) {
-        const bool first = la || ta || a.kind() == Kind::Str;
+    const bool sa = a.kind() == Kind::Str || is_bytes_like(a), sb = b.kind() == Kind::Str || is_bytes_like(b);
+    if (o == Op::Add && sa)
+        concat_error(a, b);
+    if (o == Op::Mul && (la || lb || ta || tb || sa || sb)) {
+        const bool first = la || ta || sa;
         const Any& l = first ? a : b;
         const Any k = indexed(first ? b : a);
         if (!is_intlike(k))
             type_error(std::string("can't multiply sequence by non-int of type '") + type_name(k) + "'");
-        if (l.kind() == Kind::Str)
+        if (l.kind() == Kind::Str || is_bytes_like(l))
             return arithmetic(o, l, k, in);
         const list<Any> items = list_of(l);
         const std::int64_t given = index_sized(k, false), times = items.size() == 0 ? 0 : given;
@@ -4279,13 +4282,15 @@ Any arithmetic(Op o, const Any& a, const Any& b, bool in)
 // object's __iadd__ and the rest, else a op b
 Any inplace(Op o, const Any& a, const Any& b)
 {
+    if (Any r; is_list(a) && o == Op::Add && has_method(b, "__radd__") && binary_dunder_call(o, a, b, r))
+        return r;
     if (is_list(a) && o == Op::Add) {   // any iterable
         (void)list_method(a, "extend", &b, 1);
         return a;
     }
     if (is_field_list(a))
         refuse_field_list("an operator that assigns");
-    if (bytes_inplace(o, a, b))
+    if (bytes_inplace(o, a, o == Op::Mul && is_bytearray(a) && !has_method(b, "__rmul__") ? indexed(b) : b))
         return a;
     if (is_list(a) && o == Op::Mul && (is_intlike(b) || has_method(b, "__index__"))) {
         list<Any> l = list_of(a);
@@ -4581,6 +4586,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         Any acc = npos == 2 ? x[1] : kw("start", Any::of_int(0));
         if (acc.kind() == Kind::Str)
             type_error("sum() can't sum strings [use ''.join(seq) instead]");
+        if (is_bytes_like(acc))
+            type_error(std::string("sum() can't sum ") + type_name(acc) + " [use b''.join(seq) instead]");
         FloatSum floats;   // while acc is a float: its value
         if (acc.kind() == Kind::Float)
             floats.high = acc.float_value();

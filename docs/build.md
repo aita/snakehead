@@ -264,8 +264,9 @@ cpp-interface 44234468420188e9d9ad0631289eec43
   changed interface.
 - **No change**: `<program>.inputs` records the files the build read (modules, project, stubs,
   host sources), the listings of the directories modules are found in (a new file may shadow a
-  module) and the options; when all are as recorded and the executable is there, the build
-  skips the front end too.
+  module) and the options (the runtime's directory among them); when all are as recorded and the
+  executable is there, the build skips the front end too. A build that had a warning to show
+  records nothing, so that the next one shows it again.
 - `snakehead build --explain` prints each file compiled and the link. `tests/cache_test.py` builds
   a copy of `tests/cache/farm`, edits it step by step and checks exactly which files each build
   compiles, and that the program still prints what CPython prints:

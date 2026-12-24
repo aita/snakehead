@@ -176,6 +176,7 @@ NATIVES = {
     "snakehead::random::seed": "random.seed",
     "snakehead::random::random": "random.random",
     "snakehead::random::word": "random.word",
+    "snakehead::structs::snapshot": "struct.snapshot",
     "snakehead::structs::read_uint": "struct.read_uint",
     "snakehead::structs::read_int": "struct.read_int",
     "snakehead::structs::read_bool": "struct.read_bool",

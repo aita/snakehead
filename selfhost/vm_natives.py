@@ -358,6 +358,7 @@ NATIVES_KNOWN = {
     "struct.read_int": True,
     "struct.read_pascal": True,
     "struct.read_uint": True,
+    "struct.snapshot": True,
     "struct.write_bytes": True,
     "struct.write_float": True,
     "struct.write_int": True,
