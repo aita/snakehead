@@ -2702,8 +2702,8 @@ snakehead::str datetime::repr_()
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<snakehead::str>,
               snk_h_type_tzinfo*);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::list<snakehead::str> parts{snakehead::to_str(_year), snakehead::to_str(_month), snakehead::to_str(_day), snakehead::to_str(_hour), snakehead::to_str(
-            snakehead::line_arg(_minute))};
+    snakehead::list<snakehead::str> parts{snakehead::to_str(_year), snakehead::to_str(_month), snakehead::to_str(_day), snakehead::to_str(_hour),
+            snakehead::to_str(_minute)};
     snakehead::shadow::root<1>(snk_roots_, parts);
     if (_microsecond != 0) {
         parts.append(snakehead::to_str(_second));

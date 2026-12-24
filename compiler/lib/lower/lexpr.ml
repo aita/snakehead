@@ -956,6 +956,12 @@ let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
      callee's frame gives the innermost entry; this frame's entry gives the call's line) *)
   let operation = match e.e with
     | Index _ | Field _ -> true
+    (* an int past a float's range, a negative count *)
+    | ToFloat _ | Arith ((Syntax.Ast.LShift | Syntax.Ast.RShift), _, _) -> Semantic.Effects.op_raises e <> []
+    | Arith (Syntax.Ast.Div, a, _) when Semantic.Effects.float_overflows a -> true
+    (* the text of an int past 4300 digits *)
+    | Call (Builtin { bk = StrOf | ReprOf; _ }, [ x ], _) when !Syntax.Int_mode.bigint && Semantic.Effects.int_in_text x.ty ->
+      Semantic.Check.const_value x = None
     | Arith ((Syntax.Ast.Div | Syntax.Ast.FloorDiv | Syntax.Ast.Mod), _, b) -> (
       (* a division by a constant other than zero cannot fail *)
       match (b.e, Semantic.Check.const_value b) with

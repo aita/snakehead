@@ -295,6 +295,7 @@ f 111 116 31 count
 231 43 sizes = [
 232 57 ("bytearray", len(bytearray(ONES))),
 234 43 sizes = [
+241 60 ("repr", len(repr(ONES)) - 2 + 2 if ONES else 0),
 243 61 ("set", len(set(KEYS))),
 245 43 sizes = [
 246 61 ("set", len(set(KEYS))),
