@@ -1,0 +1,11 @@
+area: may raise AssertionError; noalloc
+total: may raise AssertionError; may allocate: line 39 allocates a list
+speed: noraise; noalloc
+twice: noraise; may allocate: line 47 calls a function value, which may do anything
+first: may raise AssertionError; may allocate: line 51 allocates a str
+Held.__init__: noraise; noalloc
+Held.put: noraise; may allocate: line 60 stores into a dict, which can allocate
+size: noraise; noalloc
+$init: may raise AssertionError; may allocate: line 70 makes an int that has no range (`type` is a module variable), which may be a big int, which allocates
+$start: may raise AssertionError; may allocate: line 69 calls $init, which makes an int that has no range (`type` is a module variable), which may be a big int, which allocates (line 70)
+lambda (line 73): noraise; may allocate: line 73 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

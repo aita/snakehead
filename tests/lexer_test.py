@@ -40,7 +40,7 @@ CASES = [
     b"rf'\\{x}\\d' fr'{x}\\'", b"f'}'", b"f'{'", b"f'{x'", b"f'{x!z}'", b"f'{x:{y}'", b"f'{x:a'", b"f'{x#}'", b"f'''{\nx\n}''' y", b"f'{\nx}'", b"f'{(lambda x: 1)}' f'{x[1:2]}' f'{ {1: 2}[1] }'",
     b"f'{}'", b"f'{x!r:^{w}.{p}}'", b"f'\\N{DASH}'", b"f'{x:%H:%M}' f'{x:{{}}}'", b"f'{a)}'", b"f'{1x}'", b"f'{$}'", b"f'{\xe3\x81\x82}'", b"f'\\\n{x}'\ny",
     b"match x:\n    case 1:\n        pass\n", b"match = 1\nmatch: int\nmatch.x = lambda: 0\nmatch[0]: int = 1\nmatch(x)\ncase = 2\n", b"match (x):\n  case [a, *b] if a: pass\n  case {'k': v}: pass\n", b"match -x:\n  pass\n",
-    b"x; match y:\n", b"case x: y\n", b"match", b"match x", b"match x, y:\n  case _: pass\n",
+    b"type A = int\ntype B[T] = x\ntype = 1\ntype (a)\nx; type C = a\ntype a, b = 1\ntype match = 1\n", b"type A", b"type", b"x; match y:\n", b"case x: y\n", b"match", b"match x", b"match x, y:\n  case _: pass\n",
     b"x  # type: ignore\n", b"x  # type: int\n", b"x  # a # type: int\n", b"x  # a type: int\n", b"x  #type:ignore[x]\n", b"# type :x\n",
     b"# -*- coding: latin-1 -*-\n", b"\n# coding=ascii\n", b"\n\n# coding: x\n", b"# coding: utf-8\n", b"x = 1 # coding: ascii\n", b"  # CODING: UTF8\n", b"#",
     b"a**=b//=c>>=d<<=e+=f-=g*=h/=i%=j&=k|=l^=m@=n", b"a->b:=c**d//e>>f<<g<=h>=i==j!=k~l@m", b"a<>b", b"a!b", b")]}", b"([)]\nx\n", b"x\n)\n  y\n",

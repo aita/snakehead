@@ -822,7 +822,7 @@ class Lexer:
 
 
 def soft_keywords(toks: list[Token]) -> None:
-    """`match` and `case` are keywords only where they head a match statement or a case clause (PEP 634): first in a
+    """`type` heads a type statement (PEP 695); `match` and `case` are keywords only where they head a match statement or a case clause (PEP 634): first in a
     statement, followed by something that can start an expression or a pattern, with a colon later on the line
     outside brackets and no `=` before it (`match = 1`, `match: int`, `match.x = lambda: 0` keep the names)."""
     heads: list[int] = []
@@ -830,9 +830,13 @@ def soft_keywords(toks: list[Token]) -> None:
     for i, t in enumerate(toks):
         if first and t.kind == "NAME" and (t.text == b"match" or t.text == b"case") and is_head(toks, i):
             heads.append(i)
+        # `type Name =`, `type Name[T] =`: no two names stand side by side elsewhere
+        elif t.kind == "NAME" and t.text == b"type" and i + 2 < len(toks) and toks[i + 1].kind == "NAME":
+            if toks[i + 2].kind == "EQUAL" or toks[i + 2].kind == "LSQB":
+                heads.append(i)
         first = t.kind == "NEWLINE" or t.kind == "INDENT" or t.kind == "DEDENT"
     for i in heads:
-        toks[i].kind = "MATCH" if toks[i].text == b"match" else "CASE"
+        toks[i].kind = {b"match": "MATCH", b"case": "CASE", b"type": "TYPE"}[toks[i].text]
         toks[i].text = b""
 
 

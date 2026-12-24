@@ -431,11 +431,17 @@ let type_alias = W.type_alias
    ones ([ordered]) and every alias of a Literal (an annotation may name one the loader did not
    see as used). *)
 let declare_aliases menv ~ordered (body : A.stmt list) =
-  List.iter (fun (s : A.stmt) ->
+  (* (a type statement's value is read only where a type is asked of it, so it may name aliases below it: those first) *)
+  let lazily (s : A.stmt) = match s.s with A.AnnAssign (_, ann, _, _) -> ann.loc = A.type_statement | _ -> false in
+  let named = List.filter_map (fun (s : A.stmt) -> Option.map (fun (n, _) -> (n, s)) (type_alias body s)) body in
+  let begun = ref [] and declared = ref [] in
+  let rec declare (s : A.stmt) =
+    if not (List.memq s !begun) then begin
+      begun := s :: !begun;
       match type_alias body s with
       | Some (n, v) when List.memq s ordered || (match v.desc with A.Subscript ({ desc = A.Name "Literal"; _ }, _) -> true | _ -> false) ->
         (match s.s with
-         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") && ann.loc <> A.no_loc ->
+         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") && ann.loc <> A.no_loc && not (lazily s) ->
            error ann.loc "TypeAlias needs `from typing import TypeAlias`"
          | _ -> ());
         (* the names it reads when CPython runs it: a class or an alias defined below is a
@@ -444,13 +450,18 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
           | [] -> []
           | (st : A.stmt) :: rest when st == s -> rest
           | _ :: rest -> after rest in
-        let later = List.filter_map (fun (st : A.stmt) ->
+        let later = if lazily s then [] else List.filter_map (fun (st : A.stmt) ->
             match st.s with
             | A.ClassDef c -> Some c.cname
             | _ -> Option.map fst (type_alias body st)) (after body) in
         let rec reads (x : A.expr) =
           match x.desc with
           | A.Name m when m = n -> error x.loc "the alias %s names itself: a recursive type alias is not supported" n
+          | A.Name m when lazily s && (match Option.bind (List.assoc_opt m named) (fun d -> if List.memq d !declared then None else Some d) with
+              | Some d -> List.memq d !begun
+              | None -> false) ->
+            error x.loc "the alias %s names %s, which names it: a recursive type alias is not supported" n m
+          | A.Name m when lazily s && List.mem_assoc m named -> declare (List.assoc m named)
           | A.Name m when List.mem m later ->
             error x.loc "%s is defined below this alias: CPython raises NameError here (move the alias below it, or quote the type)" m
           | A.Constant (A.Str text) ->
@@ -461,8 +472,11 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
         reads v;
         let t = ann_ty menv v in
         if t = TNone then error v.loc "an alias of None is not supported: write None";
+        declared := s :: !declared;
         Hashtbl.replace menv.globals n (GAlias t)
-      | _ -> ()) body
+      | _ -> ()
+    end in
+  List.iter declare body
 
 (* @overload (from typing) *)
 let is_overload_dec = Syntax.Overloads.is_overload

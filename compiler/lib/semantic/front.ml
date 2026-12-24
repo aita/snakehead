@@ -535,6 +535,16 @@ let enum_twin st m =
         end
       | _ -> None
 
+(* `type Name = T` stands at the top of a module, as every alias does *)
+let rec type_statements ~top (body : A.stmt list) =
+  List.iter (fun (s : A.stmt) ->
+      match s.s with
+      | A.AnnAssign (_, ann, _, _) when ann.loc = A.type_statement && not top ->
+        error s.sloc "a type statement is supported only at the top of a module yet, outside functions, classes and blocks"
+      | A.FunctionDef f -> type_statements ~top:false f.body
+      | A.ClassDef c -> type_statements ~top:false c.cbody
+      | _ -> List.iter (type_statements ~top:false) (W.blocks s)) body
+
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
   if not (List.mem n u.deps) && not package_self then u.deps <- u.deps @ [ n ];
@@ -709,6 +719,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
       Syntax.Walrus.check parsed;
+      type_statements ~top:true parsed.body;
       if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
       let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
       (* open(), input() and sys.stdin, which every module sees, are io's *)

@@ -617,6 +617,8 @@ and soft_keywords (toks : tok array) =
       match tk.t with
       | NAME "match" when starts_statement i && heads i -> { tk with t = MATCH }
       | NAME "case" when starts_statement i && heads i -> { tk with t = CASE }
+      (* `type Name =`, `type Name[T] =`: no two names stand side by side elsewhere *)
+      | NAME "type" when i + 2 < n && (match toks.(i + 1).t, toks.(i + 2).t with NAME _, (EQUAL | LSQB) -> true | _ -> false) -> { tk with t = TYPE }
       | _ -> tk) toks
 
 (* A source encoding other than UTF-8 (PEP 263) is not supported. *)

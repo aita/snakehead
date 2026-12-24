@@ -706,8 +706,13 @@ aliases too (`P = Dot | shapes.Circle`: `Front.imported_aliases`, `tests/modules
 Anything else is a module variable; to make an alias of a class another module defines, alone,
 annotate it with `TypeAlias`. An alias is not a
 value: `Target()` is a compile-time error (call the class itself). Another module imports one
-as any name (`from shapes import Vec`). The statement `type Name = T` (Python 3.12) is not
-parsed yet.
+as any name (`from shapes import Vec`).
+
+`type Name = T` (Python 3.12, PEP 695) is the same alias, whose `T` may name classes and aliases below it, as CPython
+reads it only where it is asked for. It stands at the top of a module, in typed and in dynamic code and at the REPL. The tree holds it as
+`Name: TypeAlias = T` with a place of its own (`Ast.type_statement`). Not yet: type parameters (`type Pair[T] = ...`), a recursive
+one, one inside a function, a class or a block. Tests: `tests/cases/type_statement.py`, `tests/modules/typestmt`,
+`tests/rejects/type_statement_*.py`.
 
 ## match statements
 
