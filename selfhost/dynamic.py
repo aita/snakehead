@@ -633,7 +633,6 @@ class Attributes:
             case _:
                 return x
 
-
     def own(self, x: Expr) -> bool:
         """The class's own name in a value (outside a function in it, which runs later)."""
         match x.e:
@@ -643,11 +642,6 @@ class Attributes:
                 return n == self.cname and n not in self.seen
             case _:
                 return any(self.own(y) for y in children(x))
-
-    def check(self, name: str, value: Expr, loc: Loc, before: list[Stmt]) -> None:
-        if self.own(value) and not any(binds(self.cname, s) for s in before):
-            what = "is bound only when its class statement ends: CPython raises NameError here"
-            raise SourceError(loc, f"{self.cname} {what} (set {self.cname}.{name} after the class)")
 
 
 def binds(name: str, s: Stmt) -> bool:
@@ -694,7 +688,7 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
             case ClassDef() as c if not any(base_name(b) in FLAGS for b in c.bases):
                 rest: list[Stmt] = []
                 after: list[Stmt] = []
-                values = Attributes(c.name)
+                attrs: list[tuple[str, Expr, Loc]] = []
                 for t in c.body:
                     match t.s:
                         case Assign([Expr(e=Name(n))], v):
@@ -702,12 +696,16 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                                 # (looked up as a method it would not be found, and the operation go on without it)
                                 what = "in a class (the operation taken away) is not supported yet"
                                 raise SourceError(t.loc, f"{n} = None {what}")
-                            values.check(n, v, t.loc, ss[:i])
-                            value = Mapper(values.expr).expr(v)
-                            after.append(Stmt(Assign([name_expr(class_attr(c.name, n), t.loc)], value), t.loc))
-                            values.seen[n] = True
+                            attrs.append((n, v, t.loc))
                         case _:
                             rest.append(t)
+                values = Attributes(c.name)
+                for n, v, loc in attrs:
+                    if values.own(v) and not any(binds(c.name, t) for t in ss[:i]):
+                        when = "is bound only when its class statement ends: CPython raises NameError here"
+                        raise SourceError(loc, f"{c.name} {when} (set {c.name}.{n} after the class)")
+                    after.append(Stmt(Assign([name_expr(class_attr(c.name, n), loc)], Mapper(values.expr).expr(v)), loc))
+                    values.seen[n] = True
                 if len(after) == 0:
                     out.append(s)
                     continue

@@ -652,62 +652,64 @@ inline const snakehead::dyn::Field snk_dyn_PurePath_fields_[] = {
     {"_str", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_str); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PurePath*>(o)->_str = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
     {"_tail", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_field_list(static_cast<PurePath*>(o)->_tail); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PurePath*>(o)->_tail = snakehead::stored<snakehead::list<snakehead::str>>(o, snakehead::dyn::to_list_str(v)); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<PurePath*>(o)->_tail, set, fill); }},
 };
-inline const snakehead::dyn::Param snk_dyn_PurePath_params1_[] = {{"path", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params2_[] = {{"drv", 0, false}, {"root", 0, false}, {"tail", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params3_[] = {{"others", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params4_[] = {{"pathsegments", 3, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params0_[] = {{"args", 3, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params2_[] = {{"path", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params3_[] = {{"drv", 0, false}, {"root", 0, false}, {"tail", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params4_[] = {{"others", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_PurePath_params5_[] = {{"pathsegments", 3, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params6_[] = {{"key", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params6_[] = {{"pathsegments", 3, false}};
 inline const snakehead::dyn::Param snk_dyn_PurePath_params7_[] = {{"key", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params14_[] = {{"other", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params8_[] = {{"key", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_PurePath_params15_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params17_[] = {{"other", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params16_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_PurePath_params18_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_PurePath_params19_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_PurePath_params20_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params22_[] = {{"name", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params23_[] = {{"stem", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params24_[] = {{"suffix", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params25_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params26_[] = {{"other", 0, false}, {"walk_up", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params27_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params30_[] = {{"case_sensitive", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params31_[] = {{"pattern", 0, false}, {"case_sensitive", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params32_[] = {{"path_pattern", 0, false}, {"case_sensitive", 2, true}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params21_[] = {{"other", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params23_[] = {{"name", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params24_[] = {{"stem", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params25_[] = {{"suffix", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params26_[] = {{"other", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params27_[] = {{"other", 0, false}, {"walk_up", 2, true}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params28_[] = {{"other", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params31_[] = {{"case_sensitive", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params32_[] = {{"pattern", 0, false}, {"case_sensitive", 2, true}};
+inline const snakehead::dyn::Param snk_dyn_PurePath_params33_[] = {{"path_pattern", 0, false}, {"case_sensitive", 2, true}};
 inline const snakehead::dyn::Method snk_dyn_PurePath_methods_[] = {
+    {"__init__", snk_dyn_PurePath_params0_, 1, nullptr},
     {"_is_windows", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_is_windows()); }},
-    {"_made", snk_dyn_PurePath_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_made(snakehead::dyn::to_str(a[0]))); }},
-    {"_of_parts", snk_dyn_PurePath_params2_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_of_parts(snakehead::dyn::to_str(a[0]), snakehead::dyn::to_str(a[1]), snakehead::dyn::to_list_str(a[2]))); }},
-    {"_joined", snk_dyn_PurePath_params3_, 1, nullptr},
-    {"with_segments", snk_dyn_PurePath_params4_, 1, nullptr},
-    {"joinpath", snk_dyn_PurePath_params5_, 1, nullptr},
-    {"__truediv__", snk_dyn_PurePath_params6_, 1, nullptr},
-    {"__rtruediv__", snk_dyn_PurePath_params7_, 1, nullptr},
+    {"_made", snk_dyn_PurePath_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_made(snakehead::dyn::to_str(a[0]))); }},
+    {"_of_parts", snk_dyn_PurePath_params3_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_of_parts(snakehead::dyn::to_str(a[0]), snakehead::dyn::to_str(a[1]), snakehead::dyn::to_list_str(a[2]))); }},
+    {"_joined", snk_dyn_PurePath_params4_, 1, nullptr},
+    {"with_segments", snk_dyn_PurePath_params5_, 1, nullptr},
+    {"joinpath", snk_dyn_PurePath_params6_, 1, nullptr},
+    {"__truediv__", snk_dyn_PurePath_params7_, 1, nullptr},
+    {"__rtruediv__", snk_dyn_PurePath_params8_, 1, nullptr},
     {"_kind", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_kind()); }},
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->repr_()); }},
     {"__fspath__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZufspath_Zu()); }},
     {"__str__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->str_()); }},
     {"_normcase", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_normcase()); }},
     {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->hash_()); }},
-    {"__eq__", snk_dyn_PurePath_params14_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { if (!snakehead::any_is_object<PurePath>(a[0])) return snakehead::Any::of_type(&snakehead::dyn::not_implemented); return snakehead::box(static_cast<PurePath*>(o)->eq_(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
-    {"_compared", snk_dyn_PurePath_params15_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_compared(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
+    {"__eq__", snk_dyn_PurePath_params15_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { if (!snakehead::any_is_object<PurePath>(a[0])) return snakehead::Any::of_type(&snakehead::dyn::not_implemented); return snakehead::box(static_cast<PurePath*>(o)->eq_(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
+    {"_compared", snk_dyn_PurePath_params16_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_compared(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
     {"_snk_sort_key", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<PurePath*>(o)->_snk_sort_key()); }},
-    {"__lt__", snk_dyn_PurePath_params17_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZult_Zu(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
-    {"__le__", snk_dyn_PurePath_params18_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZule_Zu(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
-    {"__gt__", snk_dyn_PurePath_params19_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZugt_Zu(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
-    {"__ge__", snk_dyn_PurePath_params20_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZuge_Zu(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
+    {"__lt__", snk_dyn_PurePath_params18_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZult_Zu(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
+    {"__le__", snk_dyn_PurePath_params19_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZule_Zu(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
+    {"__gt__", snk_dyn_PurePath_params20_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZugt_Zu(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
+    {"__ge__", snk_dyn_PurePath_params21_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZuge_Zu(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
     {"as_posix", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->as_posix()); }},
-    {"with_name", snk_dyn_PurePath_params22_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->with_name(snakehead::dyn::to_str(a[0]))); }},
-    {"with_stem", snk_dyn_PurePath_params23_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->with_stem(snakehead::dyn::to_str(a[0]))); }},
-    {"with_suffix", snk_dyn_PurePath_params24_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->with_suffix(snakehead::dyn::to_str(a[0]))); }},
-    {"_starts_with", snk_dyn_PurePath_params25_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_starts_with(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
-    {"relative_to", snk_dyn_PurePath_params26_, 2, nullptr},
-    {"is_relative_to", snk_dyn_PurePath_params27_, 1, nullptr},
+    {"with_name", snk_dyn_PurePath_params23_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->with_name(snakehead::dyn::to_str(a[0]))); }},
+    {"with_stem", snk_dyn_PurePath_params24_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->with_stem(snakehead::dyn::to_str(a[0]))); }},
+    {"with_suffix", snk_dyn_PurePath_params25_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->with_suffix(snakehead::dyn::to_str(a[0]))); }},
+    {"_starts_with", snk_dyn_PurePath_params26_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_starts_with(snakehead::dyn::to_object<PurePath>(a[0], false))); }},
+    {"relative_to", snk_dyn_PurePath_params27_, 2, nullptr},
+    {"is_relative_to", snk_dyn_PurePath_params28_, 1, nullptr},
     {"is_absolute", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->is_absolute()); }},
     {"as_uri", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->as_uri()); }},
-    {"_folds", snk_dyn_PurePath_params30_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_folds(snakehead::dyn::to_union<std::variant<bool, std::monostate>>(a[0], "bool | None"))); }},
-    {"full_match", snk_dyn_PurePath_params31_, 2, nullptr},
-    {"match", snk_dyn_PurePath_params32_, 2, nullptr},
+    {"_folds", snk_dyn_PurePath_params31_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->_folds(snakehead::dyn::to_union<std::variant<bool, std::monostate>>(a[0], "bool | None"))); }},
+    {"full_match", snk_dyn_PurePath_params32_, 2, nullptr},
+    {"match", snk_dyn_PurePath_params33_, 2, nullptr},
 };
 inline const snakehead::dyn::Field snk_dyn_PurePath_attrs_[] = {
     {"drive", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<PurePath*>(o)->drive()); }, &snakehead::dyn::property_set},
@@ -722,7 +724,7 @@ inline const snakehead::dyn::Field snk_dyn_PurePath_attrs_[] = {
     {"suffixes", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<PurePath*>(o)->suffixes()); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_PurePath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PurePath_{&PurePath::descriptor, snk_dyn_PurePath_fields_, 5, snk_dyn_PurePath_methods_, 33, snk_dyn_PurePath_attrs_, 10, nullptr, snk_dyn_PurePath_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<PurePath>};
+inline const snakehead::dyn::ClassTable snk_dyn_PurePath_{&PurePath::descriptor, snk_dyn_PurePath_fields_, 5, snk_dyn_PurePath_methods_, 34, snk_dyn_PurePath_attrs_, 10, nullptr, snk_dyn_PurePath_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<PurePath>};
 inline const bool snk_dyn_PurePath_registered_ = snakehead::dyn::register_class(&snk_dyn_PurePath_);
 
 // the names of class PurePosixPath for dynamic code (snakehead::dyn::ClassTable)

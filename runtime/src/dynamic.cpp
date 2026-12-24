@@ -6042,7 +6042,7 @@ Any tuple_sized(const Any& a, std::int64_t n, const char* type)
             return tuple_any(items);
     expected(a, type);
 }
-bool any_is_tuple(const Any& a) { return is_tuple(a); }
+bool is_any_tuple(const Any& a) { return is_tuple(a); }
 
 Any item(const Any& a, std::int64_t i) { return list_of(a)[Int(i)]; }
 

@@ -326,8 +326,8 @@ SNK_ANY_TO(bytes, is_bytes(a), to_bytes(a));
 SNK_ANY_TO(bytearray, is_bytearray(a), to_bytearray(a));
 SNK_ANY_TO(list<Any>, any_is_list(a), to_list(a));
 // (a NamedTuple too: a tuple of its fields)
-bool any_is_tuple(const Any& a);
-SNK_ANY_TO(tuple_of<Any>, any_is_tuple(a), to_tuple(a));
+bool is_any_tuple(const Any& a);
+SNK_ANY_TO(tuple_of<Any>, is_any_tuple(a), to_tuple(a));
 #undef SNK_ANY_TO
 template <>
 struct AnyTo<dict<str, Any>> {
@@ -618,7 +618,7 @@ list<T> to_list_by(const Any& a, const char* type, F convert)
 template <class T, class F>
 tuple_of<T> to_tuple_by(const Any& a, const char* type, F convert)
 {
-    if (!any_is_tuple(a))
+    if (!is_any_tuple(a))
         expected(a, type);
     tuple_of<T> out;
     for (const Any& x : to_tuple(a))

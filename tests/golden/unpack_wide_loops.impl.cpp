@@ -105,7 +105,7 @@ bool gen::snk_h_step(snakehead::str& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::root<1>(snk_roots_, out = a + b + s_1);
+            snakehead::shadow::root<1>(snk_roots_, out = snakehead::format(a, b, s_1));
             state = 1;
             return true;
         case 1:;
@@ -192,7 +192,7 @@ SNK_SMALL snakehead::str s(snakehead::Int x)
     static constexpr snakehead::Function fn_{"s", "unpack_wide_loops.py", 21};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "<" + snakehead::to_str(x) + ">";
+    return snakehead::format("<", x, ">");
 }
 
 // L30: def with_ctx(d: dict[str, T10]) -> list[str]:
@@ -237,7 +237,7 @@ snakehead::list<snakehead::str> with_ctx(snakehead::dict<snakehead::str, std::tu
             std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> v = values_1.second;
             snakehead::shadow::root<5>(snk_roots_, v);
             // L33: out.append(k + v[1] + s(v[9]))
-            snakehead::str tmp_1 = k + std::get<1>(v);
+            snakehead::str tmp_1 = std::get<1>(v);
             snakehead::shadow::root<6>(snk_roots_, tmp_1);
             snakehead::shadow::root<5>(snk_roots_, v);
             snakehead::str s_1 = ::snk::unpack_wide_loops::s(std::get<9>(v));
@@ -245,7 +245,10 @@ snakehead::list<snakehead::str> with_ctx(snakehead::dict<snakehead::str, std::tu
             snakehead::shadow::root<5>(snk_roots_, v);
             snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(33);
-            out_.append(tmp_1 + s_1);
+            out_.append(snakehead::format(k, tmp_1, s_1));
+            snakehead::shadow::root<2>(snk_roots_, k);
+            snakehead::shadow::root<7>(snk_roots_, s_1);
+            snakehead::shadow::root<6>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<6>(snk_roots_);
         }
@@ -269,7 +272,9 @@ snakehead::list<snakehead::str> with_ctx(snakehead::dict<snakehead::str, std::tu
             snakehead::str s_2 = ::snk::unpack_wide_loops::s(j);
             snakehead::shadow::root<11>(snk_roots_, s_2);
             SNK_CHECK(35);
-            out_.append(k + a + s_2);
+            out_.append(snakehead::format(k, a, s_2));
+            snakehead::shadow::root<2>(snk_roots_, k);
+            snakehead::shadow::root<11>(snk_roots_, s_2);
             snakehead::shadow::unroot<11>(snk_roots_);
         }
     }
@@ -424,7 +429,8 @@ void snk_h_top()
             snakehead::str s_2 = ::snk::unpack_wide_loops::s(snk_h_v_j_42_6);
             snakehead::shadow::root<7>(snk_roots_, s_2);
             SNK_CHECK(42);
-            snk_h_comp_42_6.append(snk_h_v_a_42_6 + s_2 + snk_h_v_b_42_6);
+            snk_h_comp_42_6.append(snakehead::format(snk_h_v_a_42_6, s_2, snk_h_v_b_42_6));
+            snakehead::shadow::root<7>(snk_roots_, s_2);
             snakehead::shadow::unroot<7>(snk_roots_);
         }
     }

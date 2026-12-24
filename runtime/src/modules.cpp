@@ -69,6 +69,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/modules.hpp"
+#include "snakehead/any.hpp"
 #include "snakehead/threads.hpp"
 #include "snakehead/os.hpp"
 #endif
