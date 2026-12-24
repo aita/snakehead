@@ -104,6 +104,8 @@ SNK_SMALL snakehead::str FrameSummary::repr_()
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
     // L124: return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("<FrameSummary file ", filename, ", line ",
                                                ::snk::traceback::union_text_(lineno), " in ", name,
                                                ">");

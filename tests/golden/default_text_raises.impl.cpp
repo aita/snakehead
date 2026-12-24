@@ -42,18 +42,19 @@ snakehead::str A::repr_()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (n > 2) {
         // L13: raise ValueError(f"n {self.n}")
         snakehead::str value_1 = snakehead::format("n ", n);
-        snakehead::shadow::root<0>(snk_roots_, value_1);
+        snakehead::shadow::root<1>(snk_roots_, value_1);
         SNK_CHECK(13);
         snakehead::shadow::safe_point();
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 13);
     }
     // L14: return f"A{self.n}"
     snakehead::str value_2 = snakehead::format("A", n);
-    snakehead::shadow::root<1>(snk_roots_, value_2);
+    snakehead::shadow::root<2>(snk_roots_, value_2);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     return value_2;

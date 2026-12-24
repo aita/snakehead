@@ -87,11 +87,11 @@ inline snakehead::Any snk_u_Zudyncls_MZd_Zufields{};
 inline snakehead::Any snk_u_Zudyncls_QZd_Zufields{};
 
 // L36: def t(f):
-void t(snakehead::Any f);
+void t(snakehead::fn<snakehead::Any()> f);
 
 // L45: lambda:
 struct lambda_closure_0 {
-    snakehead::Cell<snakehead::Any>* f;
+    snakehead::Any f;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -99,7 +99,7 @@ struct lambda_closure_0 {
 
 // L46: lambda:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::Any>* f;
+    snakehead::Any f;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -107,7 +107,7 @@ struct lambda_closure_1 {
 
 // L47: lambda:
 struct lambda_closure_2 {
-    snakehead::Cell<snakehead::Any>* f;
+    snakehead::Any f;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -115,7 +115,7 @@ struct lambda_closure_2 {
 
 // L48: lambda:
 struct lambda_closure_3 {
-    snakehead::Cell<snakehead::Any>* m;
+    snakehead::Any m;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -123,7 +123,7 @@ struct lambda_closure_3 {
 
 // L49: lambda:
 struct lambda_closure_4 {
-    snakehead::Cell<snakehead::Any>* q;
+    snakehead::Any q;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -145,7 +145,7 @@ struct lambda_closure_6 {
 
 // L52: lambda:
 struct lambda_closure_7 {
-    snakehead::Cell<snakehead::Any>* m;
+    snakehead::Any m;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -153,7 +153,7 @@ struct lambda_closure_7 {
 
 // L53: lambda:
 struct lambda_closure_8 {
-    snakehead::Cell<snakehead::Any>* m;
+    snakehead::Any m;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -187,8 +187,8 @@ void snk_h_start();
 
 // the names of class F for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_F_fields_[] = {
-    {"a", [](snakehead::Object* o) -> snakehead::Any { return static_cast<F*>(o)->a; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<F*>(o)->a = snakehead::stored<snakehead::Any>(o, v); }},
-    {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<F*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<F*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("a", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<F*>(o)->a; }),
+    snakehead::dyn::any_field("b", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<F*>(o)->b; }),
 };
 inline const snakehead::dyn::Param snk_dyn_F_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const snakehead::dyn::DataField snk_dyn_F_data_[] = {
@@ -200,8 +200,8 @@ inline const bool snk_dyn_F_registered_ = snakehead::dyn::register_class(&snk_dy
 
 // the names of class M for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_M_fields_[] = {
-    {"x", [](snakehead::Object* o) -> snakehead::Any { return static_cast<M*>(o)->x; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<M*>(o)->x = snakehead::stored<snakehead::Any>(o, v); }},
-    {"y", [](snakehead::Object* o) -> snakehead::Any { return static_cast<M*>(o)->y; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<M*>(o)->y = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("x", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<M*>(o)->x; }),
+    snakehead::dyn::any_field("y", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<M*>(o)->y; }),
 };
 inline const snakehead::dyn::Param snk_dyn_M_params2_[] = {{"iterable", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_M_methods_[] = {
@@ -223,7 +223,7 @@ inline const bool snk_dyn_M_registered_ = snakehead::dyn::register_class(&snk_dy
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Q_fields_[] = {
-    {"k", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Q*>(o)->k; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Q*>(o)->k = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("k", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Q*>(o)->k; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Q_params0_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Q_params2_[] = {{"iterable", 0, false}};

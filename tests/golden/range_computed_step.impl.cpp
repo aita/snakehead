@@ -214,7 +214,7 @@ snakehead::list<snakehead::Int> up(snakehead::Int a, snakehead::Int b, snakehead
         snakehead::shadow::root<10>(snk_roots_, snk_h_part_range_at_12_13_big_1);
         for (; snk_h_part_range_at_12_13_range_1.next(snk_h_part_range_at_12_13_big_1); ) {
             snakehead::shadow::root<10>(snk_roots_, snk_h_part_range_at_12_13_big_1);
-            snakehead::shadow::root<9>(snk_roots_, snk_h_part_range_at_12_13_range_1);
+            snakehead::shadow::root_moved<9>(snk_roots_, snk_h_part_range_at_12_13_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(12);
             snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_12_13,
@@ -308,7 +308,7 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
         snakehead::shadow::root<11>(snk_roots_, snk_h_part_range_at_22_32_22_11_big_1);
         for (; snk_h_part_range_at_22_32_22_11_range_1.next(snk_h_part_range_at_22_32_22_11_big_1); ) {
             snakehead::shadow::root<11>(snk_roots_, snk_h_part_range_at_22_32_22_11_big_1);
-            snakehead::shadow::root<10>(snk_roots_, snk_h_part_range_at_22_32_22_11_range_1);
+            snakehead::shadow::root_moved<10>(snk_roots_, snk_h_part_range_at_22_32_22_11_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(22);
             snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_22_32,
@@ -420,7 +420,7 @@ void order()
         snakehead::shadow::root<10>(snk_roots_, snk_h_part_range_at_37_13_big_1);
         for (; snk_h_part_range_at_37_13_range_1.next(snk_h_part_range_at_37_13_big_1); ) {
             snakehead::shadow::root<10>(snk_roots_, snk_h_part_range_at_37_13_big_1);
-            snakehead::shadow::root<9>(snk_roots_, snk_h_part_range_at_37_13_range_1);
+            snakehead::shadow::root_moved<9>(snk_roots_, snk_h_part_range_at_37_13_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(37);
             snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_37_13,
@@ -514,7 +514,7 @@ void snk_h_top()
         snakehead::shadow::root<5>(snk_roots_, snk_h_part_range_at_41_9_big_1);
         for (; snk_h_part_range_at_41_9_range_1.next(snk_h_part_range_at_41_9_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_part_range_at_41_9_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_part_range_at_41_9_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_part_range_at_41_9_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(41);
             ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snk_h_part_range_start_41_9 + (snk_h_part_range_at_41_9_big_1 * snk_h_part_range_step_41_9).value());
@@ -655,7 +655,8 @@ void snk_h_top()
                 snakehead::shadow::root<29>(snk_roots_, snk_h_part_range_at_56_24_56_8_big_1);
                 for (; snk_h_part_range_at_56_24_56_8_range_1.next(snk_h_part_range_at_56_24_56_8_big_1); ) {
                     snakehead::shadow::root<29>(snk_roots_, snk_h_part_range_at_56_24_56_8_big_1);
-                    snakehead::shadow::root<28>(snk_roots_, snk_h_part_range_at_56_24_56_8_range_1);
+                    snakehead::shadow::root_moved<28>(snk_roots_,
+                                                      snk_h_part_range_at_56_24_56_8_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(56);
                     ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snk_h_part_range_start_56_24,
@@ -737,8 +738,8 @@ void snk_h_top()
                 snakehead::shadow::root<40>(snk_roots_, snk_h_part_range_at_57_23_57_11_big_1);
                 for (; snk_h_part_range_at_57_23_57_11_range_1.next(snk_h_part_range_at_57_23_57_11_big_1); ) {
                     snakehead::shadow::root<40>(snk_roots_, snk_h_part_range_at_57_23_57_11_big_1);
-                    snakehead::shadow::root<39>(snk_roots_,
-                                                snk_h_part_range_at_57_23_57_11_range_1);
+                    snakehead::shadow::root_moved<39>(snk_roots_,
+                                                      snk_h_part_range_at_57_23_57_11_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(57);
                     ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snk_h_part_range_start_57_23,
@@ -834,7 +835,7 @@ void snk_h_top()
         snakehead::shadow::root<50>(snk_roots_, snk_h_part_range_at_59_41_59_24_big_1);
         for (; snk_h_part_range_at_59_41_59_24_range_1.next(snk_h_part_range_at_59_41_59_24_big_1); ) {
             snakehead::shadow::root<50>(snk_roots_, snk_h_part_range_at_59_41_59_24_big_1);
-            snakehead::shadow::root<49>(snk_roots_, snk_h_part_range_at_59_41_59_24_range_1);
+            snakehead::shadow::root_moved<49>(snk_roots_, snk_h_part_range_at_59_41_59_24_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(59);
             ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snk_h_part_range_start_59_41 + (snk_h_part_range_at_59_41_59_24_big_1 * snk_h_part_range_step_59_41).value());
@@ -976,7 +977,7 @@ void snk_h_top()
         snakehead::shadow::root<64>(snk_roots_, snk_h_part_range_at_62_9_big_1);
         for (; snk_h_part_range_at_62_9_range_1.next(snk_h_part_range_at_62_9_big_1); ) {
             snakehead::shadow::root<64>(snk_roots_, snk_h_part_range_at_62_9_big_1);
-            snakehead::shadow::root<63>(snk_roots_, snk_h_part_range_at_62_9_range_1);
+            snakehead::shadow::root_moved<63>(snk_roots_, snk_h_part_range_at_62_9_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(62);
             ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snk_h_part_range_start_62_9,
@@ -1055,7 +1056,7 @@ void snk_h_top()
         snakehead::shadow::root<69>(snk_roots_, snk_h_part_range_at_64_9_big_1);
         for (; snk_h_part_range_at_64_9_range_1.next(snk_h_part_range_at_64_9_big_1); ) {
             snakehead::shadow::root<69>(snk_roots_, snk_h_part_range_at_64_9_big_1);
-            snakehead::shadow::root<68>(snk_roots_, snk_h_part_range_at_64_9_range_1);
+            snakehead::shadow::root_moved<68>(snk_roots_, snk_h_part_range_at_64_9_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(64);
             ::snk::range_computed_step::x = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snakehead::small(snk_h_part_range_start_64_9),

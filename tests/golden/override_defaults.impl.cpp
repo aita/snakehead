@@ -64,13 +64,14 @@ snakehead::str A::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
     }
     // L5: def f(self, x: int = 1, y: str = "a") -> str:
     //         return "A" + str(x) + y
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, y);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(x), decltype(y), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::root<2>(snk_roots_, y);
     snakehead::str f_1 = f(x, y);
-    snakehead::shadow::root<2>(snk_roots_, f_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, f_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(5);
     snakehead::shadow::safe_point();
     return f_1;
@@ -168,13 +169,14 @@ snakehead::str B::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
     }
     // L19: def f(self, x: int = 5, y: str = "a") -> str:
     //          return "B" + str(x) + y
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, y);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(x), decltype(y), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::root<2>(snk_roots_, y);
     snakehead::str f_1 = f(x, y);
-    snakehead::shadow::root<2>(snk_roots_, f_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, f_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     return f_1;
@@ -255,13 +257,14 @@ SNK_SMALL snakehead::str C::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::I
     }
     // L33: def f(self, x: int = 9, y: str = "c") -> str:
     //          return "C" + str(x) + y
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, y);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(x), decltype(y), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::root<2>(snk_roots_, y);
     snakehead::str f_1 = f(x, y);
-    snakehead::shadow::root<2>(snk_roots_, f_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, f_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     return f_1;

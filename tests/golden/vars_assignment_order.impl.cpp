@@ -34,6 +34,8 @@ SNK_SMALL void Base::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     first = 1;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     hook();
     SNK_CHECK(15);
     snakehead::shadow::safe_point();

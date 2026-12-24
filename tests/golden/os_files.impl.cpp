@@ -55,12 +55,13 @@ snakehead::str Named::snk_u_ZuZufspath_Zu()
     SNK_FRAME(snakehead::str);
     SNK_ENTER_POLL();
     // L15: return os.path.join(ROOT, self.name)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>{std::in_place_index<1>, ::snk::os_files::ROOT},
                                                   snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name}});
-    snakehead::shadow::root<0>(snk_roots_, join_1);
+    snakehead::shadow::root<1>(snk_roots_, join_1);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     return join_1;
@@ -128,7 +129,7 @@ void clear(snakehead::str top)
     if (!lexists_1) {
         return;
     }
-    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item25_8;
+    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item25_8 = snakehead::unset<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>();
     snakehead::shadow::root<1>(snk_roots_, snk_h_item25_8);
     ::snk::os::walk* walk_1 = snakehead::make<::snk::os::walk>(std::variant<::snk::snakehead_files::PathLike*,
                                                                snakehead::str>{std::in_place_index<1>, top},
@@ -546,7 +547,7 @@ void walking()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::str here;
-    snakehead::list<snakehead::str> dirs;
+    snakehead::list<snakehead::str> dirs = snakehead::unset<snakehead::list<snakehead::str>>();
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, std::tuple<snakehead::str,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>, ::snk::os::walk*,
@@ -568,7 +569,7 @@ void walking()
         for (bool top_down : snk_held_31) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(89);
-            std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item90_12;
+            std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item90_12 = snakehead::unset<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>();
             snakehead::shadow::root<3>(snk_roots_, snk_h_item90_12);
             ::snk::os::walk* walk_1 = snakehead::make<::snk::os::walk>(std::variant<::snk::snakehead_files::PathLike*,
                                                                        snakehead::str>{std::in_place_index<1>, ::snk::os_files::ROOT},
@@ -615,7 +616,7 @@ void walking()
             SNK_CHECK(90);
         }
     }
-    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item93_8;
+    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item93_8 = snakehead::unset<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>();
     snakehead::shadow::root<9>(snk_roots_, snk_h_item93_8);
     ::snk::os::walk* walk_2 = snakehead::make<::snk::os::walk>(std::variant<::snk::snakehead_files::PathLike*,
                                                                snakehead::str>{std::in_place_index<1>, ::snk::os_files::ROOT},
@@ -655,7 +656,7 @@ void walking()
     // L96: print(list(os.walk(os.path.join(ROOT, "none"))))
     snakehead::list<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>> snk_h_comp_96_15;
     snakehead::shadow::root<13>(snk_roots_, snk_h_comp_96_15);
-    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_elt_96_15;
+    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_elt_96_15 = snakehead::unset<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>();
     snakehead::shadow::root<14>(snk_roots_, snk_h_elt_96_15);
     // L96: os.walk(os.path.join(ROOT, "none"))))
     snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
@@ -685,7 +686,7 @@ void walking()
     snakehead::make<::snk::os::walk>(std::variant<::snk::snakehead_files::PathLike*,
                                      snakehead::str>{std::in_place_index<1>, ::snk::os_files::ROOT},
                                      true, nullptr, false);
-    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> place;
+    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> place = snakehead::unset<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>();
     snakehead::shadow::root<16>(snk_roots_, place);
     // L98: for place in os.walk(os.path.join(ROOT, "none"), onerror=lambda e: fails("walk", e)):
     //          print("not here", place)

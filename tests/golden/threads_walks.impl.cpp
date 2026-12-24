@@ -149,8 +149,9 @@ bool Key::eq_(Key* other)
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     if (snakehead::load(n) == 5 || snakehead::load(other->n) == 5) {
         snakehead::store(snakehead::load_global(::snk::threads_walks::HELD)->keys,
                          snakehead::stored<snakehead::list<Key*>>(snakehead::load_global(::snk::threads_walks::HELD), snakehead::load(own)));
@@ -503,7 +504,7 @@ void walk(snakehead::list<snakehead::str> bad)
         snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(54);
             Node* n = nullptr;
@@ -698,7 +699,7 @@ snakehead::Int compare()
         snakehead::shadow::root<6>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, _big_1);
-            snakehead::shadow::root<5>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(104);
             snakehead::list<Key*> xs;

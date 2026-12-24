@@ -1213,6 +1213,11 @@ print(lib.tiny_add(1, 2))
     - *Not collected*: a cdata that what it was made from reaches (`self.p = ffi.gc(ffi.new_handle(self),
       lib.f)`), as that lives until the destructor was called: at the program's end.
     - *Not supported*: a function of the program's as the destructor; `ffi.gc` in a job.
+  - *Threads*. While one thread is in a C function the others run, and collect, as under cffi, which lets go of the
+    GIL: the call is a wait (`threading::Blocked`), and what it was given lives until it returns. So a C function
+    may be called by several threads at once: whether it can be is the library's to say. A function C calls
+    runs beside the other threads. While that one is itself in a C function, the heap the threads
+    share is not collected.
   - *A lent bytearray or array*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
     would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
     Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards

@@ -44,9 +44,10 @@ snakehead::str K::repr_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L13: return f"K{self.x}"
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("K", x);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     return value_1;
@@ -59,8 +60,9 @@ bool K::eq_(K* other)
     SNK_FRAME(bool);
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print_with(" ", "; ", "eq", x);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();

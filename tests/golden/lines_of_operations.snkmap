@@ -15,22 +15,22 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 96 116 def __eq__(self, other: object) -> bool:
 98 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
 102 123 def __repr__(self) -> str:
-107 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-137 49 def _tb_name(tb: TracebackType, /) -> str:
-144 55 def _tb_filename(tb: TracebackType, /) -> str:
-151 61 def _tb_source(tb: TracebackType, /) -> str:
-173 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-177 143 frames: list[FrameSummary] = []
-184 144 while tb is not None:
-186 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-208 146 tb = tb.tb_next
-212 147 if limit is not None:
-213 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-217 149 return frames
-221 45 _RECURSIVE_CUTOFF = 3
-224 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-225 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-229 45 _RECURSIVE_CUTOFF = 3
+109 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+139 49 def _tb_name(tb: TracebackType, /) -> str:
+146 55 def _tb_filename(tb: TracebackType, /) -> str:
+153 61 def _tb_source(tb: TracebackType, /) -> str:
+175 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+179 143 frames: list[FrameSummary] = []
+186 144 while tb is not None:
+188 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+210 146 tb = tb.tb_next
+214 147 if limit is not None:
+215 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+219 149 return frames
+223 45 _RECURSIVE_CUTOFF = 3
+226 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+227 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+231 45 _RECURSIVE_CUTOFF = 3
 file lines_of_operations.cppm lines_of_operations.py
 file lines_of_operations.impl.cpp lines_of_operations.py
 24 6 def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None:

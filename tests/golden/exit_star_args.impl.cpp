@@ -155,6 +155,8 @@ SNK_SMALL bool Outer::exit_(snakehead::BaseException* snk_h_exc_value)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L43: print(self.done(exc[1]))
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool done_1 = done(snk_h_exc_value);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();

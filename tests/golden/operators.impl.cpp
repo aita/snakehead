@@ -35,38 +35,28 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
     bool snk_h_v_i_9_11_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_9_11_from_1, snk_h_v_i_9_11_to_1, 1, snk_h_v_i_9_11_a_1,
                             snk_h_v_i_9_11_b_1, nullptr, &snk_h_v_i_9_11_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_9_11);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_9_11_from_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_9_11_to_1);
     if (snk_h_v_i_9_11_cut_1) {
         snakehead::RangeLoop<true> snk_h_v_i_9_11_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_9_11_from_1,
                                                                                        snk_h_v_i_9_11_to_1,
                                                                                        1);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_9_11_range_1);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_9_11_from_1);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_9_11_to_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(snk_h_comp_9_11, snk_h_v_i_9_11_range_1);
         snakehead::Int snk_h_v_i_9_11_big_1;
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_9_11_big_1);
         for (; snk_h_v_i_9_11_range_1.next(snk_h_v_i_9_11_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_9_11_big_1);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_9_11_range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(snk_h_comp_9_11, snk_h_v_i_9_11_range_1,
+                                               snk_h_v_i_9_11_big_1);
             SNK_SAFEPOINT(9);
             snk_h_comp_9_11.append(snk_h_v_i_9_11_big_1 * snk_h_v_i_9_11_big_1);
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(snk_h_comp_9_11);
     } else {
         for (std::int64_t snk_h_v_i_9_11 = snk_h_v_i_9_11_a_1; snk_h_v_i_9_11 < snk_h_v_i_9_11_b_1; ) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(snk_h_comp_9_11);
             SNK_SAFEPOINT(9);
             const std::int64_t snk_h_v_i_9_11_end_1 = snakehead::range_block_end(snk_h_v_i_9_11,
                                                                                  snk_h_v_i_9_11_b_1,
                                                                                  1);
             for (; snk_h_v_i_9_11 < snk_h_v_i_9_11_end_1; snk_h_v_i_9_11++) {
-                snakehead::shadow::safe_point();
+                snakehead::shadow::safe_point_with(snk_h_comp_9_11);
                 snk_h_comp_9_11.append(snakehead::Int(snk_h_v_i_9_11) * snakehead::Int(snk_h_v_i_9_11));
             }
         }
@@ -81,14 +71,10 @@ snakehead::list<snakehead::Int> evens_of(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_13_10;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::Int>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_13_10);
     for (snakehead::Int snk_h_v_x_13_10 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_13_10);
         SNK_SAFEPOINT(13);
         if (static_cast<std::int64_t>(snk_h_v_x_13_10.low_bits() & 1ULL) == 0) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(xs, snk_h_comp_13_10, snk_h_v_x_13_10);
             snk_h_comp_13_10.append(snk_h_v_x_13_10);
         }
     }
@@ -103,11 +89,8 @@ snakehead::list<snakehead::Int> flags(snakehead::Int bits)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_18_11;
-    SNK_ROOTS(depth_.context(), decltype(bits), snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, bits);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_11);
     for (std::int64_t snk_h_v_i_18_11 = 0; snk_h_v_i_18_11 < 8; snk_h_v_i_18_11++) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(bits, snk_h_comp_18_11);
         snk_h_comp_18_11.append((bits & snakehead::small(snakehead::lshift64(1,
                                                                              snk_h_v_i_18_11))) != 0 ? snakehead::Int(1) : snakehead::Int(0));
     }

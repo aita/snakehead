@@ -2241,7 +2241,7 @@ void files()
         for (bool top_down : snk_held_39) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(99);
-            std::tuple<::snk::pathlib::Path*, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item100_12;
+            std::tuple<::snk::pathlib::Path*, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item100_12 = snakehead::unset<std::tuple<::snk::pathlib::Path*, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>();
             snakehead::shadow::root<72>(snk_roots_, snk_h_item100_12);
             ::snk::pathlib::Path_walk* Path_walk_1 = snakehead::make<::snk::pathlib::Path_walk>(::snk::std_pathlib::ROOT,
                                                                                                 top_down,

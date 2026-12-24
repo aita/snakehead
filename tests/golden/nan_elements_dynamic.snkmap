@@ -2,43 +2,43 @@ snakehead-sourcemap 1
 file nan_elements_dynamic.cppm nan_elements_dynamic.py
 file nan_elements_dynamic.impl.cpp nan_elements_dynamic.py
 22 22 def store(x):
-30 23 d = {}
-42 24 for k in range(4):
-45 25 try:
-56 26 if k == 0:
-62 27 print(len({x, 1.0}))
-80 28 elif k == 1:
-86 29 print(len({x: 1}))
-103 30 elif k == 2:
-108 31 d[x] = 1
-113 33 print(d.setdefault(x, 2), len(d))
-l 46 129
-133 35 print("ValueError:", e)
-l 130 137
-138 25 try:
-f 23 140 22 store
-143 0 
-160 5 n = float("nan")
-165 6 for x in [n, (1, n), 2.5]:
-182 7 d = {1.0: "one"}
-189 8 s = {1.0, 2.0}
-196 9 print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
-221 10 s.discard(x)
-225 11 print(len(s), len(s & {1.0}))
-246 12 try:
-250 13 print(d[x])
-l 247 255
-259 15 print("KeyError", e)
-l 256 263
-264 12 try:
+28 23 d = {}
+40 24 for k in range(4):
+43 25 try:
+54 26 if k == 0:
+58 27 print(len({x, 1.0}))
+72 28 elif k == 1:
+76 29 print(len({x: 1}))
+89 30 elif k == 2:
+92 31 d[x] = 1
+96 33 print(d.setdefault(x, 2), len(d))
+l 44 109
+113 35 print("ValueError:", e)
+l 110 117
+118 25 try:
+f 23 120 22 store
+123 0 
+145 5 n = float("nan")
+150 6 for x in [n, (1, n), 2.5]:
+167 7 d = {1.0: "one"}
+174 8 s = {1.0, 2.0}
+181 9 print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
+208 10 s.discard(x)
+212 11 print(len(s), len(s & {1.0}))
+231 12 try:
+235 13 print(d[x])
+l 232 240
+244 15 print("KeyError", e)
+l 241 248
+249 12 try:
+250 16 try:
+253 17 s.remove(x)
+l 251 256
+260 19 print("KeyError", e)
+l 257 264
 265 16 try:
-268 17 s.remove(x)
-l 266 271
-275 19 print("KeyError", e)
-l 272 279
-288 16 try:
-291 38 store(2.5)
-294 39 store(n)
-296 40 store((1, n))
-f 144 300 1 <module>
-303 0 
+268 38 store(2.5)
+271 39 store(n)
+273 40 store((1, n))
+f 124 277 1 <module>
+280 0 

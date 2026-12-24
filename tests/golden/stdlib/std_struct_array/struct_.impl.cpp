@@ -97,6 +97,8 @@ SNK_SMALL snakehead::tuple_of<snakehead::Any> Struct::unpack(std::variant<snakeh
 {
     SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Any>);
     // L498: return unpack(self.format, buffer)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
                                                                           snakehead::str>{std::in_place_index<1>, format},
                                                                           buffer);
@@ -112,6 +114,8 @@ SNK_SMALL snakehead::tuple_of<snakehead::Any> Struct::unpack_from(std::variant<s
 {
     SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Any>);
     // L502: return unpack_from(self.format, buffer, offset)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
                                                                                     snakehead::str>{std::in_place_index<1>, format},
                                                                                     buffer, offset);
@@ -126,6 +130,8 @@ SNK_SMALL snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* Struct::iter
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>*);
     // L506: return iter_unpack(self.format, buffer)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
                                                                                                           snakehead::str>{std::in_place_index<1>, format},
                                                                                                           buffer);
@@ -139,6 +145,8 @@ SNK_SMALL snakehead::bytes Struct::pack(snakehead::tuple_of<snakehead::Any> valu
 {
     SNK_LIB_FRAME(snakehead::bytes);
     // L510: return pack(self.format, *values)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
                                                    snakehead::str>{std::in_place_index<1>, format},
                                                    values);
@@ -152,6 +160,8 @@ SNK_SMALL void Struct::pack_into(snakehead::bytearray buffer, snakehead::Any off
                                  snakehead::tuple_of<snakehead::Any> values)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::struct_::pack_into(std::variant<snakehead::bytes,
                               snakehead::str>{std::in_place_index<1>, format}, buffer, offset,
                               values);
@@ -686,29 +696,20 @@ std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::
         i = 1;
     }
     snakehead::Int size = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(format), snakehead::list<std::tuple<snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::Int>>, snakehead::Int, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, format);
-    snakehead::shadow::root<1>(snk_roots_, groups);
-    snakehead::shadow::root<2>(snk_roots_, size);
     while (i < n) {
         snakehead::str c = format.unchecked(i);
-        snakehead::shadow::root<3>(snk_roots_, c);
         i += 1;
         if (snakehead::text_has(" \t\n\r\014\013", c)) {
             continue;
         }
         snakehead::Int count = 1;
-        snakehead::shadow::root<4>(snk_roots_, count);
         if (snakehead::text_has("0123456789", c)) {
             // L246: count = ord(c) - ord("0")
             snakehead::Int tmp_1 = snakehead::ord(c);
             SNK_CHECK(246);
             snakehead::Int tmp_2 = snakehead::ord("0");
             SNK_CHECK(246);
-            snakehead::shadow::root<4>(snk_roots_,
-                                       count = snakehead::small(tmp_1.value() - tmp_2.value()));
+            count = snakehead::small(tmp_1.value() - tmp_2.value());
             while (i < n && snakehead::text_has("0123456789", format.code_unchecked(i))) {
                 // L248: digit = ord(format[i]) - ord("0")
                 snakehead::Int tmp_3 = snakehead::ord(format.unchecked(i));
@@ -722,8 +723,7 @@ std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::
                     SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("total struct size too long"))),
                               250);
                 }
-                snakehead::shadow::root<4>(snk_roots_,
-                                           count = snakehead::own::add<1>(count * 10, snakehead::small(digit)));
+                count = snakehead::own::add<1>(count * 10, snakehead::small(digit));
                 i += 1;
             }
             if (i >= n) {
@@ -731,27 +731,24 @@ std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::
                 SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("repeat count given without format specifier"))),
                           254);
             }
-            snakehead::shadow::root<3>(snk_roots_, c = format.unchecked(i));
+            c = format.unchecked(i);
             i += 1;
         }
         snakehead::Int item = ::snk::struct_::_item_size(c, native);
-        snakehead::shadow::root<5>(snk_roots_, item);
         if (item == 0) {
             // L259: raise error("bad char in struct format")
             SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("bad char in struct format"))),
                       259);
         }
         if (native && item > 1) {
-            snakehead::shadow::root<2>(snk_roots_,
-                                       size = snakehead::own::mul<1>(snakehead::own::floordiv<1>(snakehead::own::sub<1>(size + item, snakehead::Int(1)), item), item));
-            snakehead::shadow::root<5>(snk_roots_, item);
+            size = snakehead::own::mul<1>(snakehead::own::floordiv<1>(snakehead::own::sub<1>(size + item, snakehead::Int(1)), item),
+                                          item);
         }
         // L262: if count > (_MAX - size) // item:
         //           raise error("total struct size too long")
         snakehead::Int floordiv_1{};
         SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::int_constant<MAX_>() - size, item, floordiv_1),
                     262);
-        snakehead::shadow::root<6>(snk_roots_, floordiv_1);
         if (count > floordiv_1) {
             // L263: raise error("total struct size too long")
             SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("total struct size too long"))),
@@ -759,8 +756,7 @@ std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::
         }
         groups.append(std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
                       snakehead::Int>{c, count, size, item});
-        snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::root<2>(snk_roots_, size += count * item);
+        size += count * item;
     }
     return {groups, size};
 }
@@ -880,7 +876,7 @@ snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes b
                     snakehead::shadow::root<11>(snk_roots_, k_big_1);
                     for (; k_range_1.next(k_big_1); ) {
                         snakehead::shadow::root<11>(snk_roots_, k_big_1);
-                        snakehead::shadow::root<10>(snk_roots_, k_range_1);
+                        snakehead::shadow::root_moved<10>(snk_roots_, k_range_1);
                         if (code == "c") {
                             out_.append(snakehead::box(snakehead::structs::read_bytes(buffer,
                                                                                       at + k_big_1,
@@ -1343,7 +1339,7 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                     snakehead::shadow::root<11>(snk_roots_, k_big_1);
                     for (; k_range_1.next(k_big_1); ) {
                         snakehead::shadow::root<11>(snk_roots_, k_big_1);
-                        snakehead::shadow::root<10>(snk_roots_, k_range_1);
+                        snakehead::shadow::root_moved<10>(snk_roots_, k_range_1);
                         // L396: value = values[i]
                         snakehead::Any item_3{};
                         SNK_REQUIRE(values.item(i, item_3), 396);

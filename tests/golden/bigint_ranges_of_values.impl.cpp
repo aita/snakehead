@@ -54,7 +54,7 @@ void show(snakehead::Int what)
                 snakehead::shadow::unroot<3>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else {
-                snakehead::bytearray b;
+                snakehead::bytearray b = snakehead::unset<snakehead::bytearray>();
                 snakehead::shadow::root<4>(snk_roots_, b);
                 if (what == 2) {
                     snakehead::shadow::root<4>(snk_roots_,

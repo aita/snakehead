@@ -9,25 +9,25 @@ file for_tuple_items.impl.cpp for_tuple_items.py
 26 7 self.n = n
 54 14 def total(a: int, b: int, c: int) -> int:
 59 15 t = 0
-66 16 for x in (a, b, c):
-73 17 t += x
-76 18 return t
-f 55 77 14 total
-80 21 def main() -> None:
-90 22 print(total(1, 2, 3))
-98 23 for s in ("a", "b"):
-105 24 print(s)
-110 25 r = R(1)
-112 26 for o in (r, S(2), None):
-120 27 print(o is None)
-123 28 for i in (1, None, 3):
-135 29 print(i)
-139 30 for x in (r, S(5)):
-146 31 print(x.n)
-150 32 for f in (1.5, 2.5):
-156 33 print(f)
-159 34 n = 0
-160 35 for _ in (n, n + 1):
-166 36 n += 1
-169 37 print(n)
-f 81 171 21 main
+60 16 for x in (a, b, c):
+65 17 t += x
+68 18 return t
+f 55 69 14 total
+72 21 def main() -> None:
+82 22 print(total(1, 2, 3))
+90 23 for s in ("a", "b"):
+97 24 print(s)
+102 25 r = R(1)
+104 26 for o in (r, S(2), None):
+112 27 print(o is None)
+115 28 for i in (1, None, 3):
+127 29 print(i)
+131 30 for x in (r, S(5)):
+138 31 print(x.n)
+142 32 for f in (1.5, 2.5):
+148 33 print(f)
+151 34 n = 0
+152 35 for _ in (n, n + 1):
+158 36 n += 1
+161 37 print(n)
+f 73 163 21 main

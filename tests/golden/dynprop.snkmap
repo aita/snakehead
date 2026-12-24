@@ -21,20 +21,20 @@ f 43 54 18 level
 57 25 def fixed(self) -> int:
 59 26 return 5
 78 31 def level(self) -> str | None:
-83 32 return "loud " + str(self._level)
-f 79 85 31 level
-88 35 def level(self, value: str | None) -> None:
-90 36 self.stores += 10
-91 37 self._level = value
-108 40 def store(o: Any, value: Any) -> None:
+85 32 return "loud " + str(self._level)
+f 79 87 31 level
+90 35 def level(self, value: str | None) -> None:
+92 36 self.stores += 10
+93 37 self._level = value
+110 40 def store(o: Any, value: Any) -> None:
 116 41 o.level = value
-f 109 121 40 store
-124 44 def by_name(o: Any, name: str, value: Any) -> None:
-133 45 setattr(o, name, value)
-f 125 140 44 by_name
-143 48 def row(n: int) -> Any:
-149 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
-f 144 218 48 row
+f 111 119 40 store
+122 44 def by_name(o: Any, name: str, value: Any) -> None:
+131 45 setattr(o, name, value)
+f 123 138 44 by_name
+141 48 def row(n: int) -> Any:
+147 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
+f 142 218 48 row
 221 52 def other(n: int) -> Any:
 228 53 return [n] if n else None
 f 222 229 52 other

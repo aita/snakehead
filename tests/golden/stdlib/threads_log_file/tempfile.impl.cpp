@@ -1386,17 +1386,18 @@ SNK_SMALL void Doomed_::init_(snakehead::str path, snakehead::Int kind)
 SNK_SMALL void Doomed_::spare()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::ffi::CData*, snakehead::ffi::CData*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::ffi::CData*, snakehead::ffi::CData*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes none = snakehead::bytes_literal<"">();
     // L232: lib.file_doom(self._record, none, 0)
     snakehead::ffi::CData* a0 = snakehead::load(_record);
-    snakehead::shadow::root<0>(snk_roots_, a0);
+    snakehead::shadow::root<1>(snk_roots_, a0);
     snakehead::ffi::CData* a1 = snakehead::ffi::of_bytes(none);
-    snakehead::shadow::root<1>(snk_roots_, a1);
+    snakehead::shadow::root<2>(snk_roots_, a1);
     snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_file_doom_, a0, a1,
                                                     snakehead::Int(0)));
-    snakehead::shadow::root<0>(snk_roots_, a0);
-    snakehead::shadow::root<1>(snk_roots_, a1);
+    snakehead::shadow::root<1>(snk_roots_, a0);
+    snakehead::shadow::root<2>(snk_roots_, a1);
     SNK_CHECK(232);
 }
 
@@ -1445,6 +1446,8 @@ SNK_SMALL void TemporaryDirectory::init_(std::variant<snakehead::str, std::monos
 SNK_SMALL snakehead::str TemporaryDirectory::repr_()
 {
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("<TemporaryDirectory ", snakehead::repr(snakehead::load(name)), ">");
 }
 
@@ -1459,6 +1462,8 @@ SNK_SMALL bool TemporaryDirectory::exit_(snakehead::BaseException*)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::load(_delete)) {
         cleanup();
         SNK_CHECK(460);
@@ -1470,6 +1475,8 @@ SNK_SMALL bool TemporaryDirectory::exit_(snakehead::BaseException*)
 SNK_SMALL void TemporaryDirectory::cleanup()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::load(_doomed)->spare();
     SNK_CHECK(463);
     // L464: if os.path.lexists(self.name):

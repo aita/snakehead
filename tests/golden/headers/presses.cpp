@@ -115,8 +115,6 @@ SNK_SMALL std::variant<snakehead::list<snakehead::str>, snakehead::str> either(b
 SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x)
 {
     xs.append(x);
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return "g" + x;
 }
 
@@ -1435,7 +1433,7 @@ void derived()
                 snakehead::shadow::root<12>(snk_roots_, snk_h_v_ZuZu137_18_big_1);
                 for (; snk_h_v_ZuZu137_18_range_1.next(snk_h_v_ZuZu137_18_big_1); ) {
                     snakehead::shadow::root<12>(snk_roots_, snk_h_v_ZuZu137_18_big_1);
-                    snakehead::shadow::root<11>(snk_roots_, snk_h_v_ZuZu137_18_range_1);
+                    snakehead::shadow::root_moved<11>(snk_roots_, snk_h_v_ZuZu137_18_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(137);
                     // L137: [Combo(["up"]) for _ in range(more)]

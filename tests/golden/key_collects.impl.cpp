@@ -70,7 +70,7 @@ snakehead::Int junk(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_16_11_big_1);
         for (; snk_h_v_i_16_11_range_1.next(snk_h_v_i_16_11_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_16_11_big_1);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_16_11_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, snk_h_v_i_16_11_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(16);
             // L16: [str(i) + "-junk" for i in range(n)]
@@ -150,7 +150,7 @@ snakehead::list<Item*> fresh(snakehead::Int n)
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_26_11_big_1);
         for (; snk_h_v_i_26_11_range_1.next(snk_h_v_i_26_11_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_26_11_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_26_11_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_i_26_11_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(26);
             // L26: [Item("n" + str((i * 7) % n), i) for i in range(n)]
@@ -272,7 +272,7 @@ snakehead::fn<snakehead::str(Item*)> with_capture(snakehead::str prefix, snakehe
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_34_12_big_1);
         for (; snk_h_v_i_34_12_range_1.next(snk_h_v_i_34_12_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_34_12_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_34_12_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_i_34_12_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(34);
             // L34: [prefix + str(i) for i in range(n)]
@@ -442,7 +442,7 @@ snakehead::Int rounds(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(65);
             snakehead::list<Item*> xs = ::snk::key_collects::fresh(40);

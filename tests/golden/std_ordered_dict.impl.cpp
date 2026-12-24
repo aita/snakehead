@@ -29,14 +29,16 @@ SNK_SMALL void LRU::init_(snakehead::Int size)
     SNK_ENTER();
     this->size = snakehead::stored<snakehead::Int>(this, size);
     // L36: self.items: OrderedDict[int, str] = OrderedDict()
-    SNK_ROOTS(depth_.context(), ::snk::collections::OrderedDict<snakehead::Int, snakehead::str>*);
+    SNK_ROOTS(depth_.context(), decltype(this), ::snk::collections::OrderedDict<snakehead::Int,
+              snakehead::str>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::collections::OrderedDict<snakehead::Int, snakehead::str>* ordereddict_1 = snakehead::init_rooted(snakehead::make<::snk::collections::OrderedDict<snakehead::Int,
                                                                                                             snakehead::str>>(),
                                                                                                             nullptr,
                                                                                                             std::variant<snakehead::dict<snakehead::Int,
                                                                                                             snakehead::str>,
                                                                                                             std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<0>(snk_roots_, ordereddict_1);
+    snakehead::shadow::root<1>(snk_roots_, ordereddict_1);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     items = ordereddict_1;
@@ -62,16 +64,17 @@ snakehead::str LRU::get(snakehead::Int k)
         return _getitem_1;
     }
     // L42: v = f"v{k}"
-    SNK_ROOTS(depth_.context(), decltype(k), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, k);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::str value_1 = snakehead::format("v", k);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, k);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::str v = value_1;
-    snakehead::shadow::root<2>(snk_roots_, v);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, v);
+    snakehead::shadow::unroot<2>(snk_roots_);
     items->snk_u_ZuZusetitem_Zu(k, v);
     SNK_CHECK(43);
     if (items->snk_u_ZuZulen_Zu() > size) {

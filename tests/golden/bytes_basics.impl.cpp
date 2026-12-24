@@ -42,14 +42,10 @@ snakehead::Int total(snakehead::bytes b)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int s = 0;
-    SNK_ROOTS(depth_.context(), decltype(b), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::shadow::root<1>(snk_roots_, s);
     for (snakehead::Int x : b) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(b, s, x);
         SNK_SAFEPOINT(10);
-        snakehead::shadow::root<1>(snk_roots_, s = snakehead::own::add<1>(s, x));
+        s = snakehead::own::add<1>(s, x);
     }
     return s;
 }

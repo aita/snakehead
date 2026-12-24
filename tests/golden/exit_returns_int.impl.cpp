@@ -97,13 +97,14 @@ SNK_SMALL snakehead::list<snakehead::str> Items::exit_(snakehead::BaseException*
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (v != nullptr && snakehead::len(seen) != 0) {
         // L36: self.seen.append(str(v))
         snakehead::list<snakehead::str> snk_u = seen;
-        snakehead::shadow::root<0>(snk_roots_, snk_u);
+        snakehead::shadow::root<1>(snk_roots_, snk_u);
         snakehead::str tmp_1 = snakehead::exception_str(v);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
         SNK_CHECK(36);
         snakehead::shadow::safe_point();
         snk_u.append(tmp_1);

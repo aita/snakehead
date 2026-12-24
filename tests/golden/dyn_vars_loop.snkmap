@@ -14,44 +14,44 @@ g 142
 file dyn_vars_loop.impl.cpp dyn_vars_loop.py
 18 7 def __init__(self, **kw):
 32 8 for k in kw:
-54 9 setattr(self, k, kw[k])
-65 8 for k in kw:
-f 19 66 7 __init__
-81 15 def __init__(self):
-88 16 self.a = 1
-90 17 self.xs = [1, 2]
-f 82 93 15 __init__
-110 21 def __init__(self):
-117 22 super().__init__()
-120 23 self.late = None
-f 111 122 21 __init__
-125 25 def shown(self):
-130 26 return [f"{k}={v!r}" for k, v in vars(self).items()]
-f 126 189 25 shown
-225 35 def pairs(o):
-234 36 out = []
-253 37 for k, v in vars(o).items():
-280 38 out.append((k, v))
-285 37 for k, v in vars(o).items():
-286 39 return out
-f 226 287 35 pairs
-290 0 
-314 13 z = 1
-317 42 n = N(a=1, b="x")
-325 43 n.c = 3
-330 44 print(pairs(n), pairs(N()))
-349 45 m = M()
-356 46 m.q = 2
-360 47 setattr(m, "r", [3])
-364 48 m.a = "changed"
-369 49 print(pairs(m), pairs(M()))
-387 50 k = K()
-394 51 k.extra = (1, 2)
-399 52 print(k.shown(), pairs(P(1)))
-417 53 for name in vars(n):
-437 54 print(name)
-440 53 for name in vars(n):
-443 55 for v in vars(k).values():
+53 9 setattr(self, k, kw[k])
+64 8 for k in kw:
+f 19 65 7 __init__
+80 15 def __init__(self):
+85 16 self.a = 1
+87 17 self.xs = [1, 2]
+f 81 90 15 __init__
+107 21 def __init__(self):
+114 22 super().__init__()
+117 23 self.late = None
+f 108 119 21 __init__
+122 25 def shown(self):
+128 26 return [f"{k}={v!r}" for k, v in vars(self).items()]
+f 123 187 25 shown
+223 35 def pairs(o):
+230 36 out = []
+250 37 for k, v in vars(o).items():
+279 38 out.append((k, v))
+284 37 for k, v in vars(o).items():
+285 39 return out
+f 224 286 35 pairs
+289 0 
+319 13 z = 1
+322 42 n = N(a=1, b="x")
+330 43 n.c = 3
+334 44 print(pairs(n), pairs(N()))
+353 45 m = M()
+360 46 m.q = 2
+363 47 setattr(m, "r", [3])
+367 48 m.a = "changed"
+372 49 print(pairs(m), pairs(M()))
+390 50 k = K()
+397 51 k.extra = (1, 2)
+402 52 print(k.shown(), pairs(P(1)))
+418 53 for name in vars(n):
+438 54 print(name)
+441 53 for name in vars(n):
+444 55 for v in vars(k).values():
 484 56 print(v)
 488 55 for v in vars(k).values():
 489 57 for bad in (3, "s", [1], None):
@@ -61,5 +61,5 @@ l 506 510
 514 61 print(e)
 l 511 518
 519 58 try:
-f 291 522 1 <module>
+f 290 522 1 <module>
 525 0 

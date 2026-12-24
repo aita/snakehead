@@ -72,7 +72,7 @@ snakehead::list<snakehead::str> job(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_14_11_big_1);
         for (; snk_h_v_i_14_11_range_1.next(snk_h_v_i_14_11_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_14_11_big_1);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_14_11_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, snk_h_v_i_14_11_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(14);
             // L14: [f"r{i}" for i in range(n)]
@@ -396,7 +396,7 @@ void main()
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::Executor* pool;
-    snakehead::list<::snk::threading::Thread*> ts;
+    snakehead::list<::snk::threading::Thread*> ts = snakehead::unset<snakehead::list<::snk::threading::Thread*>>();
     snakehead::shadow::root<5>(snk_roots_, ts);
     ::snk::threading::Thread* t;
     snakehead::try_(

@@ -40,4 +40,4 @@ def blake2s(data: bytes, digest_size: int, key: bytes, salt: bytes, person: byte
 def _number_of(name: str) -> int: may raise ValueError; may allocate; escapes name
 def new(name: str, data: bytes, usedforsecurity: bool) -> _Hash: may raise ValueError, Exception, IndexError; may allocate; escapes name
 def $init() -> None: may raise Exception; may allocate
-cpp-interface 306a35e828d4114e4d048d76a98749e7
+cpp-interface 31b78fbc27e6cec233f78c9ccee7638c

@@ -201,7 +201,7 @@ snakehead::Int picks(snakehead::list<Item*> items)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(61);
             // L62: WORLD.last = items[i]
@@ -282,7 +282,7 @@ snakehead::Int by_subclass(snakehead::list<Item*> items, Bag* bag, snakehead::In
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(72);
             if (i_big_1 == 0) {
@@ -374,7 +374,7 @@ snakehead::Int by_base(snakehead::list<Item*> items, SmallBag* bag, snakehead::I
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(85);
             if (i_big_1 == 0) {
@@ -466,7 +466,7 @@ snakehead::Int deeper(snakehead::list<Item*> items, Link* link, snakehead::Int t
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(98);
             if (i_big_1 == 0) {
@@ -558,7 +558,7 @@ snakehead::Int by_object(snakehead::list<Item*> items, Bag* bag, snakehead::Int 
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(111);
             if (i_big_1 == 0) {
@@ -652,7 +652,7 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
         snakehead::shadow::root<5>(snk_roots_, y_big_1);
         for (; y_range_1.next(y_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, y_big_1);
-            snakehead::shadow::root<4>(snk_roots_, y_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, y_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(125);
             // L126: row = rows[y]
@@ -684,7 +684,7 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                 snakehead::shadow::root<10>(snk_roots_, x_big_2);
                 for (; x_range_2.next(x_big_2); ) {
                     snakehead::shadow::root<10>(snk_roots_, x_big_2);
-                    snakehead::shadow::root<9>(snk_roots_, x_range_2);
+                    snakehead::shadow::root_moved<9>(snk_roots_, x_range_2);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(127);
                     // L128: WORLD.last = row[x]
@@ -736,7 +736,7 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                     snakehead::shadow::root<14>(snk_roots_, x_big_1);
                     for (; x_range_1.next(x_big_1); ) {
                         snakehead::shadow::root<14>(snk_roots_, x_big_1);
-                        snakehead::shadow::root<13>(snk_roots_, x_range_1);
+                        snakehead::shadow::root_moved<13>(snk_roots_, x_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(127);
                         // L128: WORLD.last = row[x]
@@ -812,7 +812,7 @@ snakehead::list<Item*> found(snakehead::Int which)
     snakehead::Any held = snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->any);
     snakehead::shadow::root<6>(snk_roots_, held);
     // L145: return held.items if isinstance(held, Bag) else []
-    snakehead::list<Item*> value_1;
+    snakehead::list<Item*> value_1 = snakehead::unset<snakehead::list<Item*>>();
     snakehead::shadow::root<7>(snk_roots_, value_1);
     if (snakehead::any_is_object<Bag>(held)) {
         snakehead::shadow::root<6>(snk_roots_, held);

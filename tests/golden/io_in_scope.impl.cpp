@@ -86,11 +86,12 @@ SNK_SMALL void Outer::init_(snakehead::str path)
     SNK_FRAME(void);
     SNK_ENTER();
     // L33: self.holder = Holder(path)
-    SNK_ROOTS(depth_.context(), decltype(path), Holder*);
-    snakehead::shadow::root<0>(snk_roots_, path);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(path), Holder*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, path);
     Holder* holder_1 = snakehead::init_rooted(snakehead::make<Holder>(), path);
-    snakehead::shadow::root<1>(snk_roots_, holder_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, holder_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     holder = holder_1;
@@ -145,7 +146,8 @@ void Job::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     // L95: self.dir = tempfile.TemporaryDirectory(dir=ROOT)
-    SNK_ROOTS(depth_.context(), ::snk::tempfile::TemporaryDirectory*);
+    SNK_ROOTS(depth_.context(), decltype(this), ::snk::tempfile::TemporaryDirectory*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::tempfile::TemporaryDirectory* temporarydirectory_1 = snakehead::init_rooted(snakehead::make<::snk::tempfile::TemporaryDirectory>(),
                                                                                        std::variant<snakehead::str,
                                                                                        std::monostate>{std::in_place_index<1>},
@@ -155,7 +157,7 @@ void Job::init_()
                                                                                        snakehead::str,
                                                                                        std::monostate>{std::in_place_index<1>, ::snk::io_in_scope::ROOT},
                                                                                        false, true);
-    snakehead::shadow::root<0>(snk_roots_, temporarydirectory_1);
+    snakehead::shadow::root<1>(snk_roots_, temporarydirectory_1);
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
     dir = temporarydirectory_1;

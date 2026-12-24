@@ -49,7 +49,7 @@ snakehead::Int add(snakehead::Int n, snakehead::Int step)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(10);
             snakehead::load_global(::snk::threads_basic::items).append(i_big_1 * step);

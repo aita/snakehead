@@ -4,44 +4,44 @@ file generic_constrained_branches.cppm generic_constrained_branches.py
 48 7 def __init__(self, s: S) -> None:
 50 8 self.s: S = s
 54 10 def plain(self) -> str:
-61 11 return decoded(self.s)
-f 55 66 10 plain
-69 13 def part(self, a: int) -> S:
-76 14 return cut(self.s, a)
-f 70 81 13 part
-104 23 def ends[S: (str, bytes)](s: S) -> S:
-112 24 return cut(s, 0, 1) + cut(s, len(s) - 1)
-f 105 123 23 ends
-125 23 def ends[S: (str, bytes)](s: S) -> S:
-133 24 return cut(s, 0, 1) + cut(s, len(s) - 1)
-f 126 144 23 ends
-148 27 def cut[S: (str, bytes)](s: S, a: int, b: int = 1000) -> S:
-156 28 return s[a:b]
-f 150 157 27 cut
-159 27 def cut[S: (str, bytes)](s: S, a: int, b: int = 1000) -> S:
-167 28 return s[a:b]
-f 161 168 27 cut
-172 31 def decoded[S: (str, bytes)](s: S) -> str:
-177 33 return s
-f 173 178 31 decoded
-180 31 def decoded[S: (str, bytes)](s: S) -> str:
-187 34 return s.decode("latin-1")
-f 181 188 31 decoded
-192 37 def encoded[S: (str, bytes)](like: S, s: str) -> S:
-197 41 return s
-f 193 198 37 encoded
-200 37 def encoded[S: (str, bytes)](like: S, s: str) -> S:
-208 39 return s.encode("latin-1")
-f 202 213 37 encoded
-217 44 def kind[S: (str, bytes, int)](s: S) -> str:
-224 48 return "str " + s.upper()
-f 218 225 44 kind
-227 44 def kind[S: (str, bytes, int)](s: S) -> str:
-234 46 return "bytes " + s.hex()
-f 228 235 44 kind
-237 44 def kind[S: (str, bytes, int)](s: S) -> str:
-242 49 return "int"
-f 238 243 44 kind
+62 11 return decoded(self.s)
+f 55 67 10 plain
+70 13 def part(self, a: int) -> S:
+78 14 return cut(self.s, a)
+f 71 83 13 part
+106 23 def ends[S: (str, bytes)](s: S) -> S:
+114 24 return cut(s, 0, 1) + cut(s, len(s) - 1)
+f 107 125 23 ends
+127 23 def ends[S: (str, bytes)](s: S) -> S:
+135 24 return cut(s, 0, 1) + cut(s, len(s) - 1)
+f 128 146 23 ends
+150 27 def cut[S: (str, bytes)](s: S, a: int, b: int = 1000) -> S:
+158 28 return s[a:b]
+f 152 159 27 cut
+161 27 def cut[S: (str, bytes)](s: S, a: int, b: int = 1000) -> S:
+169 28 return s[a:b]
+f 163 170 27 cut
+174 31 def decoded[S: (str, bytes)](s: S) -> str:
+179 33 return s
+f 175 180 31 decoded
+182 31 def decoded[S: (str, bytes)](s: S) -> str:
+189 34 return s.decode("latin-1")
+f 183 190 31 decoded
+194 37 def encoded[S: (str, bytes)](like: S, s: str) -> S:
+199 41 return s
+f 195 200 37 encoded
+202 37 def encoded[S: (str, bytes)](like: S, s: str) -> S:
+210 39 return s.encode("latin-1")
+f 204 215 37 encoded
+219 44 def kind[S: (str, bytes, int)](s: S) -> str:
+226 48 return "str " + s.upper()
+f 220 227 44 kind
+229 44 def kind[S: (str, bytes, int)](s: S) -> str:
+236 46 return "bytes " + s.hex()
+f 230 237 44 kind
+239 44 def kind[S: (str, bytes, int)](s: S) -> str:
+244 49 return "int"
+f 240 245 44 kind
 file generic_constrained_branches.impl.cpp generic_constrained_branches.py
 18 16 def code(self, i: int) -> int:
 23 17 s = self.s

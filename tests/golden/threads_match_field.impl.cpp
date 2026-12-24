@@ -85,19 +85,20 @@ SNK_SMALL snakehead::str Y::go()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     std::variant<A*, B*> snk_h_subject_28_8 = snakehead::load(snakehead::load(x)->e);
-    SNK_ROOTS(depth_.context(), std::variant<A*, B*>, std::variant<A*, B*>, snakehead::str,
-              std::variant<A*, B*>);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_subject_28_8);
+    SNK_ROOTS(depth_.context(), decltype(this), std::variant<A*, B*>, std::variant<A*, B*>,
+              snakehead::str, std::variant<A*, B*>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_subject_28_8);
     if (snk_h_subject_28_8.index() == 0) {
         // L30: self.x.e = B("from " + str(self.x.e.n))
         std::variant<A*, B*> value_1 = snakehead::load(snakehead::load(x)->e);
-        snakehead::shadow::root<1>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1);
         SNK_REQUIRE(snakehead::holds_member<0>(value_1, "field 'e' of 'X'", "A", "A|B"), 30);
         snakehead::str value_2 = snakehead::format("from ",
                                                    snakehead::load((*std::get_if<0>(&value_1))->n));
-        snakehead::shadow::root<2>(snk_roots_, value_2);
-        snakehead::shadow::root<1>(snk_roots_, value_1);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::root<3>(snk_roots_, value_2);
+        snakehead::shadow::root<2>(snk_roots_, value_1);
+        snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(30);
         snakehead::shadow::safe_point();
         snakehead::store(snakehead::load(x)->e, snakehead::stored<std::variant<A*,
@@ -106,12 +107,12 @@ SNK_SMALL snakehead::str Y::go()
     } else {
         // L33: self.x.e = A(len(self.x.e.s))
         std::variant<A*, B*> value_3 = snakehead::load(snakehead::load(x)->e);
-        snakehead::shadow::root<3>(snk_roots_, value_3);
+        snakehead::shadow::root<4>(snk_roots_, value_3);
         SNK_REQUIRE(snakehead::holds_member<1>(value_3, "field 'e' of 'X'", "B", "A|B"), 33);
         snakehead::store(snakehead::load(x)->e, snakehead::stored<std::variant<A*,
                          B*>>(snakehead::load(x), std::variant<A*, B*>{std::in_place_index<0>, snakehead::init(snakehead::make<A>(), snakehead::len(snakehead::load((*std::get_if<1>(&value_3))->s)))}));
-        snakehead::shadow::root<3>(snk_roots_, value_3);
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, value_3);
+        snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::safe_point();
         return "B";
     }

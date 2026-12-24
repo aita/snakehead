@@ -104,11 +104,12 @@ snakehead::Int Counter::down(snakehead::Int n)
         return 0;
     }
     // L50: return self.down(n - 1) + 1
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::Int down_1 = down(n - 1);
-    snakehead::shadow::root<1>(snk_roots_, down_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, down_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     return down_1 + 1;
@@ -134,12 +135,13 @@ void Chain::init_(snakehead::Int n)
     SNK_ENTER_POLL();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     next = nullptr;
-    SNK_ROOTS(depth_.context(), decltype(n), Chain*);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), Chain*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     if (n > 0) {
         // L58: self.next = Chain(n - 1)
         Chain* chain_1 = snakehead::init_rooted(snakehead::make<Chain>(), n - 1);
-        snakehead::shadow::root<1>(snk_roots_, chain_1);
+        snakehead::shadow::root<2>(snk_roots_, chain_1);
         SNK_CHECK(58);
         snakehead::shadow::safe_point();
         next = chain_1;

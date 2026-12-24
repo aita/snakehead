@@ -34,8 +34,6 @@ SNK_SMALL snakehead::str More::snk_u_ZuZurmul_Zu(snakehead::str o)
     static constexpr snakehead::Function fn_{"__rmul__", "aug_reflected.py", 14};
     SNK_FRAME(snakehead::str);
     // L15: return o * self.n
-    SNK_ROOTS(snakehead::ctx(), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::str value_1 = o * n;
     SNK_CHECK(15);
     return value_1;
@@ -286,8 +284,6 @@ snakehead::list<snakehead::Int> Tail::snk_u_ZuZuradd_Zu(snakehead::list<snakehea
     static constexpr snakehead::Function fn_{"__radd__", "aug_reflected.py", 23};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, o);
     return o + items;
 }
 

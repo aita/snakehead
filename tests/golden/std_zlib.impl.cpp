@@ -56,7 +56,7 @@ snakehead::bytes noise(::snk::random::Random* rng, snakehead::Int size, snakehea
         snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu35_17_big_1);
         for (; snk_h_v_ZuZu35_17_range_1.next(snk_h_v_ZuZu35_17_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu35_17_big_1);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_ZuZu35_17_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, snk_h_v_ZuZu35_17_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(35);
             // L35: [rng.randrange(kinds) for _ in range(size)])
@@ -453,7 +453,7 @@ void damaged()
                     snakehead::shadow::root<6>(snk_roots_, _from_1);
                     for (; _range_1.next(_); ) {
                         snakehead::shadow::root<1>(snk_roots_, _);
-                        snakehead::shadow::root<7>(snk_roots_, _range_1);
+                        snakehead::shadow::root_moved<7>(snk_roots_, _range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(98);
                         // L99: bad[rng.randrange(len(bad))] ^= 1 << rng.randrange(8)

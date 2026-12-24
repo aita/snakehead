@@ -20,13 +20,9 @@ SNK_SMALL snakehead::list<snakehead::Int> fill(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     // L2: return [n] * n
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{n} * n;
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(2);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(value_1);
     return value_1;
 }
 

@@ -34,6 +34,7 @@ void main()
     for (std::int64_t snk_h_v_x_9_25 = 0; snk_h_v_x_9_25 < 20; snk_h_v_x_9_25++) {
         snakehead::shadow::safe_point();
         snk_h_comp_9_25.append(snakehead::box(snakehead::Int(snk_h_v_x_9_25 * 1111)));
+        SNK_CHECK(9);
     }
     snakehead::list<snakehead::Any> numbers = snk_h_comp_9_25;
     snakehead::shadow::root<1>(snk_roots_, numbers);

@@ -160,27 +160,28 @@ template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
     SNK_ENTER();
     // L63: if k not in self.d:
     //          self.d[k] = self.make()
-    SNK_ROOTS(depth_.context(), decltype(k), V, V);
-    snakehead::shadow::root<0>(snk_roots_, k);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k), V, V);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, k);
     bool tmp_1 = !d.contains(k);
-    snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::shadow::root<1>(snk_roots_, k);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
     if (tmp_1) {
         // L64: self.d[k] = self.make()
         V result_1 = make();
-        snakehead::shadow::root<1>(snk_roots_, result_1);
+        snakehead::shadow::root<2>(snk_roots_, result_1);
         SNK_CHECK(64);
         snakehead::shadow::safe_point();
         d.set(k, result_1);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(64);
     }
     // L65: return self.d[k]
     V item_1 = snakehead::unfilled<V>();
     SNK_REQUIRE(d.item(k, item_1), 65);
-    snakehead::shadow::root<2>(snk_roots_, item_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, item_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return item_1;
 }

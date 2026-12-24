@@ -47,6 +47,8 @@ SNK_SMALL void DeflateDecoder_::init_()
 {
     SNK_LIB_FRAME(void);
     // L40: self._stream = zlib._ZlibDecompressor(wbits=-zlib.MAX_WBITS)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::zlib::ZlibDecompressor_* _zlibdecompressor_1 = snakehead::init_rooted(snakehead::make<::snk::zlib::ZlibDecompressor_>(),
                                                                                  -::snk::zlib::MAX_WBITS,
                                                                                  snakehead::bytes_literal<"">());
@@ -60,6 +62,8 @@ SNK_SMALL snakehead::bytes DeflateDecoder_::decompress(snakehead::bytes data,
 {
     SNK_LIB_FRAME(snakehead::bytes);
     // L43: return self._stream.decompress(data, max_length)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes decompress_1 = _stream->decompress(data, max_length);
     SNK_CHECK(43);
     return decompress_1;
@@ -139,11 +143,12 @@ snakehead::bytes GzipReader_::_take(snakehead::Int n)
 {
     SNK_LIB_FRAME(snakehead::bytes);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::bytes, snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::bytes, snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     if (_from < snakehead::len(_held)) {
         snakehead::bytes out_ = _held.slice(_from, _from + n);
-        snakehead::shadow::root<1>(snk_roots_, out_);
+        snakehead::shadow::root<2>(snk_roots_, out_);
         snakehead::shadow::safe_point();
         _from += snakehead::len(out_);
         return out_;
@@ -151,8 +156,8 @@ snakehead::bytes GzipReader_::_take(snakehead::Int n)
     // L78: return self._fp.read(n)
     snakehead::bytes read_1 = _fp->read(std::variant<snakehead::Int,
                                         std::monostate>{std::in_place_index<0>, n});
-    snakehead::shadow::root<2>(snk_roots_, read_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, read_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
     return read_1;
@@ -163,25 +168,26 @@ snakehead::bytes GzipReader_::_exactly(snakehead::Int n)
 {
     SNK_LIB_FRAME(snakehead::bytes);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::bytes, snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::bytes, snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::bytes data = _take(n);
-    snakehead::shadow::root<1>(snk_roots_, data);
+    snakehead::shadow::root<2>(snk_roots_, data);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
     while (snakehead::len(data) < n) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(82);
         snakehead::bytes more = _take(n - snakehead::len(data));
-        snakehead::shadow::root<2>(snk_roots_, more);
+        snakehead::shadow::root<3>(snk_roots_, more);
         SNK_CHECK(83);
         if (snakehead::len(more) == 0) {
             // L85: raise end_of_file()
             snakehead::EOFError* end_of_file_1 = ::snk::compression::_streams::end_of_file();
             SNK_RAISE(end_of_file_1, 85);
         }
-        snakehead::shadow::root<1>(snk_roots_, data += more);
-        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::root<2>(snk_roots_, data += more);
+        snakehead::shadow::unroot<3>(snk_roots_);
     }
     return data;
 }
@@ -192,17 +198,18 @@ void GzipReader_::_skip_text()
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
     while (true) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(91);
         snakehead::bytes c = _take(1);
-        snakehead::shadow::root<0>(snk_roots_, c);
+        snakehead::shadow::root<1>(snk_roots_, c);
         SNK_CHECK(92);
         if (snakehead::len(c) == 0 || c == snakehead::bytes_literal<"\000">()) {
             return;
         }
-        snakehead::shadow::unroot<0>(snk_roots_);
+        snakehead::shadow::unroot<1>(snk_roots_);
     }
 }
 
@@ -635,6 +642,8 @@ SNK_SMALL GzipFile* GzipFile::enter_()
 SNK_SMALL snakehead::str GzipFile::repr_()
 {
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("<gzip ", _name, ">");
 }
 
@@ -678,62 +687,64 @@ void GzipFile::_write_header(snakehead::Int compresslevel, std::variant<double,
 {
     SNK_LIB_FRAME(void);
     snakehead::bytes name;
-    SNK_ROOTS(snakehead::ctx(), decltype(compresslevel), snakehead::bytes, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::bytes, ::snk::io::BinaryBase_*,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, compresslevel);
-    snakehead::shadow::root<1>(snk_roots_, name);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(compresslevel), snakehead::bytes,
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::bytes,
+              ::snk::io::BinaryBase_*, snakehead::bytes, snakehead::bytes, snakehead::bytes,
+              snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, compresslevel);
+    snakehead::shadow::root<2>(snk_roots_, name);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             // L289: name = os.path.basename(self._name).removesuffix(".gz").encode("latin-1")
             snakehead::str basename_1 = ::snk::os::path::basename(std::variant<::snk::snakehead_files::PathLike*,
                                                                   snakehead::str>{std::in_place_index<1>, _name});
-            snakehead::shadow::root<2>(snk_roots_, basename_1);
+            snakehead::shadow::root<3>(snk_roots_, basename_1);
             snakehead::bytes tmp_1 = snakehead::encode_latin1(basename_1.removesuffix(".gz"));
-            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(289);
-            snakehead::shadow::root<1>(snk_roots_, name = tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, name = tmp_1);
         },
         snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError*) {
-            snakehead::shadow::root<1>(snk_roots_, name = snakehead::bytes_literal<"">());
+            snakehead::shadow::root<2>(snk_roots_, name = snakehead::bytes_literal<"">());
         }));
     snakehead::expect_none_left();
     // L292: seconds = int(time.time()) if mtime is None else int(mtime)
     snakehead::Int value_1;
-    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<4>(snk_roots_, value_1);
     if (mtime.index() == 1) {
         snakehead::Int tmp_2 = snakehead::to_int(snakehead::time::time());
         SNK_CHECK(292);
-        snakehead::shadow::root<3>(snk_roots_, value_1 = tmp_2);
+        snakehead::shadow::root<4>(snk_roots_, value_1 = tmp_2);
     } else {
         snakehead::Int tmp_3 = snakehead::to_int(*std::get_if<0>(&mtime));
         SNK_CHECK(292);
-        snakehead::shadow::root<3>(snk_roots_, value_1 = tmp_3);
+        snakehead::shadow::root<4>(snk_roots_, value_1 = tmp_3);
     }
     snakehead::Int seconds = value_1;
-    snakehead::shadow::root<4>(snk_roots_, seconds);
+    snakehead::shadow::root<5>(snk_roots_, seconds);
     if (!(0 <= seconds && seconds <= std::int64_t{4294967295})) {
         // L294: raise struct.error("'L' format requires 0 <= number <= 4294967295")
         SNK_RAISE(snakehead::exception_with<::snk::struct_::error>(snakehead::box(snakehead::str("'L' format requires 0 <= number <= 4294967295"))),
                   294);
     }
     snakehead::bytes effort = compresslevel == 9 ? snakehead::bytes_literal<"\002">() : compresslevel == 1 ? snakehead::bytes_literal<"\004">() : snakehead::bytes_literal<"\000">();
-    snakehead::shadow::root<5>(snk_roots_, effort);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, effort);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L296: self._fp.write(b"".join([b"\037\213\010", b"\10" if name else b"\0", seconds.to_bytes(4, "little"), effort, b"\xff",
     //                                name + b"\0" if name else b""]))
     ::snk::io::BinaryBase_* self_1 = _fp;
-    snakehead::shadow::root<6>(snk_roots_, self_1);
+    snakehead::shadow::root<7>(snk_roots_, self_1);
     snakehead::bytes snk_u = snakehead::bytes_literal<"">();
-    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    snakehead::shadow::root<8>(snk_roots_, snk_u);
     snakehead::bytes tmp_4 = snakehead::bytes_literal<"\037\213\010">();
-    snakehead::shadow::root<8>(snk_roots_, tmp_4);
+    snakehead::shadow::root<9>(snk_roots_, tmp_4);
     snakehead::bytes tmp_5 = snakehead::len(name) != 0 ? snakehead::bytes_literal<"\010">() : snakehead::bytes_literal<"\000">();
-    snakehead::shadow::root<9>(snk_roots_, tmp_5);
+    snakehead::shadow::root<10>(snk_roots_, tmp_5);
     snakehead::bytes tmp_6 = snakehead::int_to_bytes(seconds, 4, "little", false);
-    snakehead::shadow::root<10>(snk_roots_, tmp_6);
-    snakehead::shadow::root<4>(snk_roots_, seconds);
+    snakehead::shadow::root<11>(snk_roots_, tmp_6);
+    snakehead::shadow::root<5>(snk_roots_, seconds);
     SNK_CHECK(296);
     self_1->write(snk_u.join(snakehead::list<snakehead::bytes>{tmp_4, tmp_5, tmp_6, effort,
                                                                snakehead::bytes_literal<"\377">(),
@@ -749,14 +760,15 @@ SNK_SMALL snakehead::bytes GzipFile::_packed(snakehead::bytes data)
     _waits += snakehead::len(data);
     // L302: return self._pack_waiting() if self._waits >= GzipFile._ENOUGH else b""
     snakehead::bytes value_1;
-    SNK_ROOTS(snakehead::ctx(), snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (_waits >= GzipFile::ENOUGH_) {
         snakehead::bytes _pack_waiting_1 = _pack_waiting();
         SNK_CHECK(302);
-        snakehead::shadow::root<0>(snk_roots_, value_1 = _pack_waiting_1);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = _pack_waiting_1);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
+        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
     }
     return value_1;
 }
@@ -787,34 +799,35 @@ snakehead::bytes GzipFile::_pack_waiting()
 snakehead::bytes GzipFile::_rest()
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::bytes, snakehead::bytes,
+              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes packed = _pack_waiting();
-    snakehead::shadow::root<0>(snk_roots_, packed);
+    snakehead::shadow::root<1>(snk_roots_, packed);
     SNK_CHECK(314);
     // L315: end = b"" if self._deflate is None else self._deflate.flush()
     snakehead::bytes value_1;
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     if (_deflate == nullptr) {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
+        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::bytes_literal<"">());
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_deflate, "flush"), 315);
         snakehead::bytes flush_1 = snakehead::not_none(_deflate)->flush(4);
         SNK_CHECK(315);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = flush_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = flush_1);
     }
     snakehead::bytes end = value_1;
-    snakehead::shadow::root<2>(snk_roots_, end);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, end);
+    snakehead::shadow::unroot<2>(snk_roots_);
     // L316: return b"".join([packed, end, self._crc.to_bytes(4, "little"), (self._written & 0xFFFFFFFF).to_bytes(4, "little")])
     snakehead::bytes snk_u = snakehead::bytes_literal<"">();
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::bytes tmp_1 = snakehead::int_to_bytes(_crc, 4, "little", false);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::root<5>(snk_roots_, tmp_1);
     SNK_CHECK(316);
     snakehead::bytes tmp_2 = snakehead::int_to_bytes(static_cast<std::int64_t>(_written.low_bits() & 4294967295ULL),
                                                      4, "little", false);
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::root<6>(snk_roots_, tmp_2);
     SNK_CHECK(316);
     return snk_u.join(snakehead::list<snakehead::bytes>{packed, end, tmp_1, tmp_2});
 }
@@ -904,6 +917,8 @@ void GzipFile::flush()
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snk_h_own_5_flush_GzipFile(2);
     SNK_CHECK(344);
     snakehead::shadow::safe_point();
@@ -916,25 +931,26 @@ void GzipFile::snk_h_own_5_flush_GzipFile(snakehead::Int zlib_mode)
     SNK_ENTER_POLL();
     _check_not_closed();
     SNK_CHECK(345);
-    SNK_ROOTS(depth_.context(), decltype(zlib_mode), ::snk::io::BinaryBase_*, snakehead::bytes,
-              snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, zlib_mode);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(zlib_mode), ::snk::io::BinaryBase_*,
+              snakehead::bytes, snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, zlib_mode);
     if (_deflate != nullptr) {
         // L348: self._fp.write(self._pack_waiting() + self._deflate.flush(zlib_mode))
         ::snk::io::BinaryBase_* self_1 = _fp;
-        snakehead::shadow::root<1>(snk_roots_, self_1);
+        snakehead::shadow::root<2>(snk_roots_, self_1);
         snakehead::bytes _pack_waiting_1 = _pack_waiting();
-        snakehead::shadow::root<2>(snk_roots_, _pack_waiting_1);
+        snakehead::shadow::root<3>(snk_roots_, _pack_waiting_1);
         SNK_CHECK(348);
         SNK_REQUIRE(snakehead::not_none_attr_ok(_deflate, "flush"), 348);
         snakehead::shadow::safe_point();
         snakehead::bytes flush_1 = snakehead::not_none(_deflate)->flush(zlib_mode);
-        snakehead::shadow::root<3>(snk_roots_, flush_1);
+        snakehead::shadow::root<4>(snk_roots_, flush_1);
         SNK_CHECK(348);
         self_1->write(_pack_waiting_1 + flush_1);
-        snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(348);
         snakehead::shadow::safe_point();
         _fp->flush();
@@ -968,6 +984,8 @@ snakehead::Int GzipFile::fileno()
 void GzipFile::rewind()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (_writes) {
         // L365: raise OSError("Can't rewind in write mode")
         SNK_RAISE(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("Can't rewind in write mode"))),
@@ -1002,26 +1020,27 @@ snakehead::Int GzipFile::seek(snakehead::Int offset, snakehead::Int whence)
     SNK_ENTER_POLL();
     _check_not_closed();
     SNK_CHECK(378);
-    SNK_ROOTS(depth_.context(), decltype(offset), decltype(whence), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, offset);
-    snakehead::shadow::root<1>(snk_roots_, whence);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(offset), decltype(whence), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, offset);
+    snakehead::shadow::root<2>(snk_roots_, whence);
     if (_gzip != nullptr) {
         // L380: return self._gzip.seek(offset, whence)
         SNK_REQUIRE(snakehead::not_none_attr_ok(_gzip, "seek"), 380);
         snakehead::Int seek_1 = snakehead::not_none(_gzip)->seek(offset, whence);
-        snakehead::shadow::root<2>(snk_roots_, seek_1);
+        snakehead::shadow::root<3>(snk_roots_, seek_1);
         SNK_CHECK(380);
         snakehead::shadow::safe_point();
         return seek_1;
     }
     if (whence == 1) {
-        snakehead::shadow::root<0>(snk_roots_, offset += _written);
+        snakehead::shadow::root<1>(snk_roots_, offset += _written);
     } else if (whence != 0) {
         // L384: raise ValueError("Seek from end not supported")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Seek from end not supported"))),
                   384);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     if (offset < _written) {
         // L386: raise OSError("Negative seek in write mode")
         SNK_RAISE(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("Negative seek in write mode"))),

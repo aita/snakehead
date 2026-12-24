@@ -487,8 +487,8 @@ bool runs_own_text(const Any& a, std::unordered_set<const void*>& seen)
             return true;
         return e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_), seen);
     }
-    if (a.type() == &ListObject<Any>::descriptor || a.type() == &tuple_type) {
-        for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
+    if (a.type() == &ListObject<Any>::descriptor || a.type() == &tuple_type || a.type() == &FieldList::descriptor) {
+        for (const Any& x : a.type() == &FieldList::descriptor ? field_list_items(a) : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
             if (runs_own_text(x, seen))
                 return true;
     } else if (a.type() == &DictObject<str, Any>::descriptor) {

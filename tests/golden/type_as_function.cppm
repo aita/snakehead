@@ -231,7 +231,7 @@ template <class T> std::variant<T, std::monostate> maybe(snakehead::str text,
     SNK_FRAME(std::variant<T, std::monostate>);
     SNK_ENTER();
     // L44: return None if f is None else f(text)
-    std::variant<T, std::monostate> value_1;
+    std::variant<T, std::monostate> value_1 = snakehead::unset<std::variant<T, std::monostate>>();
     SNK_ROOTS(depth_.context(), decltype(text), decltype(f), std::variant<T, std::monostate>, T);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::root<1>(snk_roots_, f);

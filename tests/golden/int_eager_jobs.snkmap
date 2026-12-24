@@ -7,21 +7,21 @@ file int_eager_jobs.impl.cpp int_eager_jobs.py
 28 8 s = 0
 29 9 p = 2**90 * k
 35 10 for i in range(n):
-60 11 s = s + p * (i + 1)
-62 12 s = s - (i + 1)
-68 10 for i in range(n):
-72 11 s = s + p * (i + 1)
-74 12 s = s - (i + 1)
-79 13 return s
-f 24 80 7 total
-83 16 def main() -> None:
-92 17 ex = InterpreterPoolExecutor()
-96 18 futures = [ex.submit(total, 2**70 + k, 20000) for k in range(1, 9)]
-112 19 whole = 0
-114 20 for f in futures:
-118 21 r = f.result()
-121 22 whole = whole + r
-122 23 print(r % 1000000007)
-125 24 print(whole)
-129 25 ex.shutdown()
-f 84 130 16 main
+48 11 s = s + p * (i + 1)
+49 12 s = s - (i + 1)
+55 10 for i in range(n):
+59 11 s = s + p * (i + 1)
+60 12 s = s - (i + 1)
+64 13 return s
+f 24 65 7 total
+68 16 def main() -> None:
+77 17 ex = InterpreterPoolExecutor()
+81 18 futures = [ex.submit(total, 2**70 + k, 20000) for k in range(1, 9)]
+97 19 whole = 0
+99 20 for f in futures:
+103 21 r = f.result()
+106 22 whole = whole + r
+107 23 print(r % 1000000007)
+110 24 print(whole)
+114 25 ex.shutdown()
+f 69 115 16 main

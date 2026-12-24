@@ -462,6 +462,7 @@ void main()
     snakehead::shadow::root<31>(snk_roots_, loop);
     loop.append(snakehead::box(loop));
     snakehead::shadow::root<31>(snk_roots_, loop);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {

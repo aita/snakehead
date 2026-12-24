@@ -17,47 +17,47 @@ f 24 30 10 __init__
 g 57
 g 64
 70 21 def __post_init__(self) -> None:
-76 22 if self.value < 0:
-78 23 raise BadValue(self.name + " is negative")
-84 24 self.history.append(self.value)
-f 71 85 21 __post_init__
-g 112
-g 144
-151 36 def __post_init__(self) -> None:
-156 37 self.history.append(float(self.ticks))
-f 152 160 36 __post_init__
-177 41 def __init__(self, name: str, value: float) -> None:
-185 42 self.label = name.upper()
-187 43 super().__init__(name, value, "A")
-f 178 191 41 __init__
-g 208
-g 214
-g 230
-g 236
-252 61 def make(name: str, value: float) -> None:
-261 62 try:
-264 63 g = Gauge(name, value)
-269 64 print(g, g.history)
-l 262 276
-279 66 print("error:", e.what)
-l 277 282
-283 62 try:
-f 253 284 61 make
-287 69 def main() -> None:
-300 70 make("v", 1.5)
-303 71 make("w", -1.0)
-305 72 d = Dial("d", -5.0, 3)
-310 73 print(d, d.history)
-317 74 try:
-320 75 p = Panel("p", 2.0)
-325 76 print(p, p.label, p.history)
-333 77 Panel("q", -2.0)
-l 318 336
-339 79 print("error:", e.what)
-l 337 342
-343 74 try:
-344 80 b = Box(2, h=3)
-346 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
-351 82 s = Spot(1, 2)
-353 83 print(s, s.z, s == Spot(1, 2))
-f 288 358 69 main
+75 22 if self.value < 0:
+77 23 raise BadValue(self.name + " is negative")
+82 24 self.history.append(self.value)
+f 71 83 21 __post_init__
+g 110
+g 142
+149 36 def __post_init__(self) -> None:
+154 37 self.history.append(float(self.ticks))
+f 150 158 36 __post_init__
+175 41 def __init__(self, name: str, value: float) -> None:
+183 42 self.label = name.upper()
+185 43 super().__init__(name, value, "A")
+f 176 189 41 __init__
+g 206
+g 212
+g 228
+g 234
+250 61 def make(name: str, value: float) -> None:
+259 62 try:
+262 63 g = Gauge(name, value)
+267 64 print(g, g.history)
+l 260 274
+277 66 print("error:", e.what)
+l 275 280
+281 62 try:
+f 251 282 61 make
+285 69 def main() -> None:
+298 70 make("v", 1.5)
+301 71 make("w", -1.0)
+303 72 d = Dial("d", -5.0, 3)
+308 73 print(d, d.history)
+315 74 try:
+318 75 p = Panel("p", 2.0)
+323 76 print(p, p.label, p.history)
+331 77 Panel("q", -2.0)
+l 316 334
+337 79 print("error:", e.what)
+l 335 340
+341 74 try:
+342 80 b = Box(2, h=3)
+344 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+349 82 s = Spot(1, 2)
+351 83 print(s, s.z, s == Spot(1, 2))
+f 286 356 69 main

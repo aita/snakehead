@@ -510,22 +510,16 @@ snakehead::Int range_bounds()
     snakehead::Int trace_2 = ::snk::regressions::trace("stop", 3);
     SNK_CHECK(82);
     snakehead::Int k_to_1 = trace_2;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
-    snakehead::shadow::root<1>(snk_roots_, k_range_1);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(s, k_range_1);
     {
         snakehead::Int k;
-        snakehead::shadow::root<2>(snk_roots_, k);
         for (; k_range_1.next(k); ) {
-            snakehead::shadow::root<2>(snk_roots_, k);
-            snakehead::shadow::root<1>(snk_roots_, k_range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(s, k_range_1, k);
             SNK_SAFEPOINT(82);
-            snakehead::shadow::root<0>(snk_roots_, s = snakehead::own::add<1>(s, k));
+            s = snakehead::own::add<1>(s, k);
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(s);
     }
     return s;
 }

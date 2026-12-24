@@ -59,9 +59,10 @@ snakehead::str R::repr_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L12: return f"R{self.x}!"
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("R", x, "!");
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     return value_1;

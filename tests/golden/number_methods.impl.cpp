@@ -40,9 +40,10 @@ SNK_SMALL snakehead::str Span::repr_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L13: return f"{self.name}{self.days}"
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format(name, days);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     return value_1;
@@ -87,12 +88,13 @@ SNK_SMALL snakehead::str Span::snk_u_ZuZuround_Zu(std::variant<snakehead::Int,
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L26: return f"rounded {self.days} {ndigits}"
-    SNK_ROOTS(depth_.context(), decltype(ndigits), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, ndigits);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(ndigits), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, ndigits);
     snakehead::str value_1 = snakehead::format("rounded ", days, " ",
                                                ::snk::number_methods::union_text_(ndigits));
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     return value_1;
@@ -104,11 +106,12 @@ SNK_SMALL std::pair<snakehead::Int, Span*> Span::snk_u_ZuZudivmod_Zu(Span* other
     static constexpr snakehead::Function fn_{"__divmod__", "number_methods.py", 28};
     SNK_FRAME(std::pair<snakehead::Int, Span*>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     auto snk_held_1 = snakehead::divmod_int(days, other->days);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     auto& [q, r] = snk_held_1;
     SNK_CHECK(29);
@@ -165,14 +168,15 @@ SNK_SMALL std::variant<Money*, snakehead::Int> Money::snk_u_ZuZuround_Zu(std::va
     static constexpr snakehead::Function fn_{"__round__", "number_methods.py", 49};
     SNK_FRAME(std::variant<Money*, snakehead::Int>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(ndigits), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, ndigits);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(ndigits), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, ndigits);
     if (ndigits.index() == 1) {
         // L51: return round(self.cents / 100)
         double truediv_1{};
         SNK_REQUIRE(snakehead::truediv(cents, 100, truediv_1), 51);
         snakehead::Int tmp_1 = snakehead::round_float(truediv_1);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
         SNK_CHECK(51);
         snakehead::shadow::safe_point();
         return std::variant<Money*, snakehead::Int>{std::in_place_index<1>, tmp_1};

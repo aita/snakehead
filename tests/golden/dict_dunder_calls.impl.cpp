@@ -125,9 +125,10 @@ snakehead::str K::repr_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L120: return str(self.x)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::to_str(x);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(120);
     snakehead::shadow::safe_point();
     return tmp_1;

@@ -8,14 +8,14 @@ file zero_products.impl.cpp zero_products.py
 23 7 self.n = n
 39 10 def total(xs: list[int]) -> int:
 45 11 t = xs[0] * 0
-51 12 for x in xs:
-55 13 t = t + x
-57 14 return t
-f 40 58 10 total
-61 17 def main() -> None:
-70 18 xs = [3, 4, 5]
-72 19 n = 7
-73 20 c = Counter(9)
-77 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-87 22 print("ab" * 0 == "", len([1] * 0))
-f 62 90 17 main
+48 12 for x in xs:
+51 13 t = t + x
+53 14 return t
+f 40 54 10 total
+57 17 def main() -> None:
+66 18 xs = [3, 4, 5]
+68 19 n = 7
+69 20 c = Counter(9)
+73 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
+83 22 print("ab" * 0 == "", len([1] * 0))
+f 58 86 17 main

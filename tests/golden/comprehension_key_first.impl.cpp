@@ -90,7 +90,7 @@ void snk_h_top()
                 snakehead::shadow::root<8>(snk_roots_, snk_h_v_i_10_18_big_1);
                 for (; snk_h_v_i_10_18_range_1.next(snk_h_v_i_10_18_big_1); ) {
                     snakehead::shadow::root<8>(snk_roots_, snk_h_v_i_10_18_big_1);
-                    snakehead::shadow::root<7>(snk_roots_, snk_h_v_i_10_18_range_1);
+                    snakehead::shadow::root_moved<7>(snk_roots_, snk_h_v_i_10_18_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(10);
                     // L10: [say(2, i) for i in range(k)] for k in [1, 2]})
@@ -165,7 +165,7 @@ void snk_h_top()
                 snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_11_22_big_1);
                 for (; snk_h_v_i_11_22_range_1.next(snk_h_v_i_11_22_big_1); ) {
                     snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_11_22_big_1);
-                    snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_11_22_range_1);
+                    snakehead::shadow::root_moved<16>(snk_roots_, snk_h_v_i_11_22_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(11);
                     // L11: {say(4, i): i for i in range(k)} for k in [1]})
@@ -236,7 +236,7 @@ void snk_h_top()
                 snakehead::shadow::root<25>(snk_roots_, snk_h_v_i_12_10_big_1);
                 for (; snk_h_v_i_12_10_range_1.next(snk_h_v_i_12_10_big_1); ) {
                     snakehead::shadow::root<25>(snk_roots_, snk_h_v_i_12_10_big_1);
-                    snakehead::shadow::root<24>(snk_roots_, snk_h_v_i_12_10_range_1);
+                    snakehead::shadow::root_moved<24>(snk_roots_, snk_h_v_i_12_10_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(12);
                     // L12: [say(5, i) for i in range(k)] for k in [2]})
@@ -307,7 +307,7 @@ void snk_h_top()
                 snakehead::shadow::root<33>(snk_roots_, snk_h_v_i_13_12_big_1);
                 for (; snk_h_v_i_13_12_range_1.next(snk_h_v_i_13_12_big_1); ) {
                     snakehead::shadow::root<33>(snk_roots_, snk_h_v_i_13_12_big_1);
-                    snakehead::shadow::root<32>(snk_roots_, snk_h_v_i_13_12_range_1);
+                    snakehead::shadow::root_moved<32>(snk_roots_, snk_h_v_i_13_12_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(13);
                     // L13: [say(6, i) for i in range(k)] for k in [1]})

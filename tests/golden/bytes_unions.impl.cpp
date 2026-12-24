@@ -62,6 +62,8 @@ template <> snakehead::str Text<snakehead::str>::cut(snakehead::Int a, snakehead
     static constexpr snakehead::Function fn_{"cut", "bytes_unions.py", 79};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return s.slice(a, b);
 }
 
@@ -71,6 +73,8 @@ template <> snakehead::bytes Text<snakehead::bytes>::cut(snakehead::Int a, snake
     static constexpr snakehead::Function fn_{"cut", "bytes_unions.py", 79};
     SNK_FRAME(snakehead::bytes);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return s.slice(a, b);
 }
 

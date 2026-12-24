@@ -83,10 +83,11 @@ struct Labeler : snakehead::Object {
         SNK_ENTER();
         count += 1;
         // L102: return (self.prefix + str(self.count), x)
-        SNK_ROOTS(depth_.context(), decltype(x), snakehead::str);
-        snakehead::shadow::root<0>(snk_roots_, x);
+        SNK_ROOTS(depth_.context(), decltype(this), decltype(x), snakehead::str);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::root<1>(snk_roots_, x);
         snakehead::str value_1 = snakehead::format(prefix, count);
-        snakehead::shadow::root<1>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1);
         SNK_CHECK(102);
         snakehead::shadow::safe_point();
         return {value_1, x};
@@ -155,14 +156,10 @@ template <class N> snakehead::Int total(snakehead::list<N> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int t = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, N);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, t);
     for (N x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, t, x);
         SNK_SAFEPOINT(48);
-        snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, x));
+        t = snakehead::own::add<1>(t, x);
     }
     return t;
 }
@@ -194,20 +191,13 @@ template <class T> snakehead::list<T> pad(snakehead::list<T> xs, T fill, snakehe
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
     snakehead::list<T> out_;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(fill), decltype(n), snakehead::list<T>, T);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, fill);
-    snakehead::shadow::root<2>(snk_roots_, n);
-    snakehead::shadow::root<3>(snk_roots_, out_);
     for (T x : xs) {
-        snakehead::shadow::root<4>(snk_roots_, x);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, fill, n, out_, x);
         SNK_SAFEPOINT(63);
         out_.append(x);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     while (snakehead::len(out_) < n) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(fill, n, out_);
         SNK_SAFEPOINT(65);
         out_.append(fill);
     }
@@ -355,7 +345,7 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
             snakehead::shadow::root<10>(snk_roots_, _big_1);
             for (; _range_1.next(_big_1); ) {
                 snakehead::shadow::root<10>(snk_roots_, _big_1);
-                snakehead::shadow::root<9>(snk_roots_, _range_1);
+                snakehead::shadow::root_moved<9>(snk_roots_, _range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(89);
                 // L90: y = step(y)

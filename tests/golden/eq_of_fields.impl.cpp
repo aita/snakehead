@@ -186,18 +186,19 @@ snakehead::str L::has(Node* n)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L50: return f"{n == self.head} {self.head != n} {n != self.head} {self.head == None} {None == self.head} {self.head == self.head} {n in self.items} {n not in self.items} {n in [self.head]}"
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     bool eq_1 = snakehead::py_eq(n, head);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     bool value_1 = !snakehead::py_eq(head, n);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     bool ne_1 = !snakehead::py_eq(n, head);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     bool value_2 = head == nullptr;
@@ -207,16 +208,16 @@ snakehead::str L::has(Node* n)
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     bool tmp_2 = snakehead::py_contains(items, n);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     bool tmp_3 = snakehead::py_contains(items, n);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     bool tmp_4 = snakehead::py_contains(snakehead::list<Node*>{head}, n);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     return snakehead::format(eq_1, " ", value_1, " ", ne_1, " ", value_2, " ", tmp_1, " ", value_3,

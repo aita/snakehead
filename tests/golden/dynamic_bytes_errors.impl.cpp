@@ -35,12 +35,12 @@ void show(snakehead::Any what, snakehead::Any f)
         [&] {
             SNK_FRAME(void);
             // L15: print(what, repr(f()))
-            snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(37), "", {f});
+            snakehead::Any tmp_1 = snakehead::dyn::call(f, {});
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
             SNK_CHECK(15);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
-                                                                               "", {tmp_1}));
+            snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
+                                                                              "", {tmp_1}));
             snakehead::shadow::root<3>(snk_roots_, tmp_2);
             snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(15);
@@ -81,8 +81,8 @@ snakehead::Any lambda_closure_0::operator()()
     SNK_ENTER();
     // L20: v(b"a")+v(("s")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s")))});
+    snakehead::Any tmp_1 = snakehead::dyn::add(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())),
+                                               ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s"))));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
@@ -98,8 +98,8 @@ snakehead::Any lambda_closure_1::operator()()
     SNK_ENTER();
     // L21: v(b"a")+1)
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::add(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())),
+                                               snakehead::box(snakehead::Int(1)));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
@@ -115,13 +115,13 @@ snakehead::Any lambda_closure_2::operator()()
     SNK_ENTER();
     // L22: bytearray(v(b"a"))+v(("s")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s")))});
+    snakehead::Any tmp_2 = snakehead::dyn::add(tmp_1,
+                                               ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s"))));
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(22);
@@ -138,13 +138,12 @@ snakehead::Any lambda_closure_3::operator()()
     SNK_ENTER();
     // L23: bytearray(v(b"a"))+1)
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                {tmp_1, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_2 = snakehead::dyn::add(tmp_1, snakehead::box(snakehead::Int(1)));
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(23);
@@ -161,8 +160,8 @@ snakehead::Any lambda_closure_4::operator()()
     SNK_ENTER();
     // L24: 1+v(b"a"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                {snakehead::box(snakehead::Int(1)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::add(snakehead::box(snakehead::Int(1)),
+                                               ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
@@ -178,8 +177,8 @@ snakehead::Any lambda_closure_5::operator()()
     SNK_ENTER();
     // L25: v(("s"))+v(b"a"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::add(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s"))),
+                                               ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
@@ -194,21 +193,17 @@ snakehead::Any lambda_closure_6::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L26: v(b"a")+bytearray(v(b"b")))
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
     snakehead::Any snk_u = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {snk_u, tmp_1});
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::Any tmp_2 = snakehead::dyn::add(snk_u, tmp_1);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     return tmp_2;
 }
 
@@ -221,13 +216,13 @@ snakehead::Any lambda_closure_7::operator()()
     SNK_ENTER();
     // L27: bytearray(v(b"b"))+v(b"a"))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_2 = snakehead::dyn::add(tmp_1,
+                                               ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())));
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(27);
@@ -244,8 +239,8 @@ snakehead::Any lambda_closure_8::operator()()
     SNK_ENTER();
     // L28: v(b"a")*v(("x")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(2), "",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("x")))});
+    snakehead::Any tmp_1 = snakehead::dyn::mul(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())),
+                                               ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("x"))));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
@@ -261,8 +256,8 @@ snakehead::Any lambda_closure_9::operator()()
     SNK_ENTER();
     // L29: v(b"a")*1.5)
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(2), "",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), snakehead::box(1.5)});
+    snakehead::Any tmp_1 = snakehead::dyn::mul(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())),
+                                               snakehead::box(1.5));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
@@ -278,8 +273,8 @@ snakehead::Any lambda_closure_10::operator()()
     SNK_ENTER();
     // L30: v(b"a")*-1)
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(2), "",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), snakehead::box(snakehead::Int(-1))});
+    snakehead::Any tmp_1 = snakehead::dyn::mul(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())),
+                                               snakehead::box(snakehead::Int(-1)));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
@@ -295,8 +290,8 @@ snakehead::Any lambda_closure_11::operator()()
     SNK_ENTER();
     // L31: v(b"a")-v(b"b"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::sub(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())),
+                                               ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">())));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
@@ -312,8 +307,8 @@ snakehead::Any lambda_closure_12::operator()()
     SNK_ENTER();
     // L32: A[v(("a"))])
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::getitem(::snk::dynamic_bytes_errors::A,
+                                                   ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a"))));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
@@ -329,13 +324,13 @@ snakehead::Any lambda_closure_13::operator()()
     SNK_ENTER();
     // L33: bytearray(A)[v(("a"))])
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_2 = snakehead::dyn::getitem(tmp_1,
+                                                   ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a"))));
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(33);
@@ -352,8 +347,8 @@ snakehead::Any lambda_closure_14::operator()()
     SNK_ENTER();
     // L34: A[9])
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(9))});
+    snakehead::Any tmp_1 = snakehead::dyn::getitem(::snk::dynamic_bytes_errors::A,
+                                                   snakehead::box(snakehead::Int(9)));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
@@ -369,13 +364,12 @@ snakehead::Any lambda_closure_15::operator()()
     SNK_ENTER();
     // L35: bytearray(A)[9])
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                {tmp_1, snakehead::box(snakehead::Int(9))});
+    snakehead::Any tmp_2 = snakehead::dyn::getitem(tmp_1, snakehead::box(snakehead::Int(9)));
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(35);
@@ -392,8 +386,8 @@ snakehead::Any lambda_closure_16::operator()()
     SNK_ENTER();
     // L36: A[2**70])
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()))});
+    snakehead::Any tmp_1 = snakehead::dyn::getitem(::snk::dynamic_bytes_errors::A,
+                                                   snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
@@ -408,8 +402,8 @@ snakehead::Any lambda_closure_17::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L37: v(("s")) in A)
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
-                                                              {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s"))), ::snk::dynamic_bytes_errors::A}));
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                             {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s"))), ::snk::dynamic_bytes_errors::A}));
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);
@@ -423,8 +417,8 @@ snakehead::Any lambda_closure_18::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L38: 300 in A)
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
-                                                              {snakehead::box(snakehead::Int(300)), ::snk::dynamic_bytes_errors::A}));
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                             {snakehead::box(snakehead::Int(300)), ::snk::dynamic_bytes_errors::A}));
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);
@@ -438,8 +432,8 @@ snakehead::Any lambda_closure_19::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L39: 98 in A)
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
-                                                              {snakehead::box(snakehead::Int(98)), ::snk::dynamic_bytes_errors::A}));
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                             {snakehead::box(snakehead::Int(98)), ::snk::dynamic_bytes_errors::A}));
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);
@@ -453,8 +447,8 @@ snakehead::Any lambda_closure_20::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L40: 1.5 in A)
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
-                                                              {snakehead::box(1.5), ::snk::dynamic_bytes_errors::A}));
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                             {snakehead::box(1.5), ::snk::dynamic_bytes_errors::A}));
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);
@@ -468,8 +462,8 @@ snakehead::Any lambda_closure_21::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L41: None in A)
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
-                                                              {snakehead::Any(), ::snk::dynamic_bytes_errors::A}));
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                             {snakehead::Any(), ::snk::dynamic_bytes_errors::A}));
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);
@@ -483,8 +477,8 @@ snakehead::Any lambda_closure_22::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L42: v(b"a")<v(("s")))
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
-                                                              {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s")))}));
+    bool tmp_1 = snakehead::dyn::lt(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())),
+                                    ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s"))));
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);
@@ -502,17 +496,15 @@ snakehead::Any lambda_closure_23::operator()()
     snakehead::Any snk_u = ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()));
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
-                                                              {snk_u, tmp_1}));
+    bool tmp_2 = snakehead::dyn::lt(snk_u, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     return snakehead::box(tmp_2);
 }
 
@@ -524,8 +516,8 @@ snakehead::Any lambda_closure_24::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L44: v(b"a")==v(("a")))
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                              {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))}));
+    bool tmp_1 = snakehead::dyn::eq(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())),
+                                    ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a"))));
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);
@@ -540,8 +532,7 @@ snakehead::Any lambda_closure_25::operator()()
     SNK_ENTER();
     // L45: int(v(b"12")))
     SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int tmp_1 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(31), "",
-                                                                       {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"12">()))}));
+    snakehead::Int tmp_1 = snakehead::dyn::whole_of(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"12">())));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
@@ -557,8 +548,7 @@ snakehead::Any lambda_closure_26::operator()()
     SNK_ENTER();
     // L46: int(v(b"x")))
     SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int tmp_1 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(31), "",
-                                                                       {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()))}));
+    snakehead::Int tmp_1 = snakehead::dyn::whole_of(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">())));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
@@ -573,18 +563,15 @@ snakehead::Any lambda_closure_27::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L47: int(bytearray(v(b"x"))))
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Int);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()))});
+    SNK_ROOTS(depth_.context(), snakehead::Any);
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_2 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(31), "",
-                                                                       {tmp_1}));
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::Int tmp_2 = snakehead::dyn::whole_of(tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(47);
-    snakehead::shadow::safe_point();
     return snakehead::box(tmp_2);
 }
 
@@ -596,8 +583,7 @@ snakehead::Any lambda_closure_28::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L48: float(v(b"1.5")))
-    double tmp_1 = snakehead::dyn::as_float(snakehead::dyn::eval(snakehead::dyn::Op(32), "",
-                                                                 {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"1.5">()))}));
+    double tmp_1 = snakehead::dyn::number_of(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"1.5">())));
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);
@@ -611,8 +597,7 @@ snakehead::Any lambda_closure_29::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L49: float(v(b"x")))
-    double tmp_1 = snakehead::dyn::as_float(snakehead::dyn::eval(snakehead::dyn::Op(32), "",
-                                                                 {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()))}));
+    double tmp_1 = snakehead::dyn::number_of(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">())));
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);
@@ -627,16 +612,14 @@ snakehead::Any lambda_closure_30::operator()()
     SNK_ENTER();
     // L50: float(bytearray(v(b"x"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    double tmp_2 = snakehead::dyn::as_float(snakehead::dyn::eval(snakehead::dyn::Op(32), "",
-                                                                 {tmp_1}));
+    double tmp_2 = snakehead::dyn::number_of(tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(50);
-    snakehead::shadow::safe_point();
     return snakehead::box(tmp_2);
 }
 
@@ -647,10 +630,11 @@ snakehead::Any lambda_closure_31::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 51};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_find_1{"find"};
     // L51: A.find(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "find",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_find_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
@@ -664,10 +648,11 @@ snakehead::Any lambda_closure_32::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 52};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_find_1{"find"};
     // L52: A.find(300))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "find",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(300))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_find_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(300))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
@@ -681,10 +666,11 @@ snakehead::Any lambda_closure_33::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 53};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_find_1{"find"};
     // L53: A.find(1.5))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "find",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(1.5)});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_find_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(1.5)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
@@ -698,10 +684,11 @@ snakehead::Any lambda_closure_34::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 54};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_index_1{"index"};
     // L54: A.index(v(b"z")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "index",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"z">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_index_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"z">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
@@ -715,10 +702,11 @@ snakehead::Any lambda_closure_35::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 55};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_rindex_1{"rindex"};
     // L55: A.rindex(v(b"z")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "rindex",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"z">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_rindex_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"z">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
@@ -732,10 +720,11 @@ snakehead::Any lambda_closure_36::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 56};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_count_1{"count"};
     // L56: A.count(None))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "count",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::Any()});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_count_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::Any()});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
@@ -749,10 +738,12 @@ snakehead::Any lambda_closure_37::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 57};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
     // L57: A.startswith(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "startswith",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_startswith_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
@@ -766,10 +757,12 @@ snakehead::Any lambda_closure_38::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 58};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
     // L58: A.startswith((v(b"x"),v(b"a"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "startswith",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(std::pair<snakehead::Any, snakehead::Any>{::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))})});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_startswith_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(std::pair<snakehead::Any, snakehead::Any>{::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))})});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
@@ -783,10 +776,12 @@ snakehead::Any lambda_closure_39::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 59};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
     // L59: A.startswith((v(b"x"),v(("a")))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "startswith",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(std::pair<snakehead::Any, snakehead::Any>{::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))})});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_startswith_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(std::pair<snakehead::Any, snakehead::Any>{::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))})});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
@@ -800,10 +795,12 @@ snakehead::Any lambda_closure_40::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 60};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
     // L60: A.startswith(97))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "startswith",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(97))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_startswith_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(97))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
@@ -817,10 +814,11 @@ snakehead::Any lambda_closure_41::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 61};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_strip_1{"strip"};
     // L61: A.strip(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "strip",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_strip_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
@@ -834,10 +832,11 @@ snakehead::Any lambda_closure_42::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 62};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_strip_1{"strip"};
     // L62: A.strip(1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "strip",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_strip_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
@@ -851,10 +850,11 @@ snakehead::Any lambda_closure_43::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 63};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_split_1{"split"};
     // L63: A.split(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "split",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_split_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
@@ -868,10 +868,11 @@ snakehead::Any lambda_closure_44::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 64};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_split_1{"split"};
     // L64: A.split(v(b"")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "split",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_split_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
@@ -885,10 +886,11 @@ snakehead::Any lambda_closure_45::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 65};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_split_1{"split"};
     // L65: A.split(None,1.5))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "split",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::Any(), snakehead::box(1.5)});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_split_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::Any(), snakehead::box(1.5)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
@@ -904,8 +906,8 @@ snakehead::Any lambda_closure_46::operator()()
     SNK_ENTER();
     // L66: A.split(sep=v(b"b"),maxsplit=0))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "split/sep,maxsplit",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">())), snakehead::box(snakehead::Int(0))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "split/sep,maxsplit",
+                                               {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">())), snakehead::box(snakehead::Int(0))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
@@ -921,8 +923,8 @@ snakehead::Any lambda_closure_47::operator()()
     SNK_ENTER();
     // L67: A.split(foo=1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "split/foo",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "split/foo",
+                                               {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
@@ -936,10 +938,11 @@ snakehead::Any lambda_closure_48::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 68};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_rsplit_1{"rsplit"};
     // L68: A.rsplit(v(b"b")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "rsplit",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_rsplit_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
@@ -953,10 +956,12 @@ snakehead::Any lambda_closure_49::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 69};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_replace_1{"replace"};
     // L69: A.replace(v("a"),v(b"b")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "replace",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_replace_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
@@ -970,10 +975,12 @@ snakehead::Any lambda_closure_50::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 70};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_replace_1{"replace"};
     // L70: A.replace(v(b"a"),1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "replace",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_replace_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(70);
     snakehead::shadow::safe_point();
@@ -987,10 +994,12 @@ snakehead::Any lambda_closure_51::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 71};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_replace_1{"replace"};
     // L71: A.replace(v(b"a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "replace",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_replace_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
@@ -1006,8 +1015,8 @@ snakehead::Any lambda_closure_52::operator()()
     SNK_ENTER();
     // L72: A.replace(v(b"a"),v(b"b"),count=1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "replace/count",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">())), snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "replace/count",
+                                               {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">())), snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
@@ -1021,10 +1030,12 @@ snakehead::Any lambda_closure_53::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 73};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_join_1{"join"};
     // L73: v(b",v((").join([v(b"))a"),v(("b"))]))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "join",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",v((">())), snakehead::box(snakehead::list<snakehead::Any>{::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"))a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("b")))})});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_join_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",v((">())),
+                                                      {snakehead::box(snakehead::list<snakehead::Any>{::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"))a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("b")))})});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
@@ -1038,10 +1049,12 @@ snakehead::Any lambda_closure_54::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 74};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_join_1{"join"};
     // L74: v(b",").join(5))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "join",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",">())), snakehead::box(snakehead::Int(5))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_join_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",">())),
+                                                      {snakehead::box(snakehead::Int(5))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
@@ -1055,10 +1068,12 @@ snakehead::Any lambda_closure_55::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 75};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_join_1{"join"};
     // L75: v(b",").join([1]))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "join",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",">())), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_join_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",">())),
+                                                      {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
@@ -1072,10 +1087,12 @@ snakehead::Any lambda_closure_56::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 76};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_join_1{"join"};
     // L76: v(b",v((").join("))ab"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "join",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",v((">())), snakehead::box(snakehead::str("))ab"))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_join_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<",v((">())),
+                                                      {snakehead::box(snakehead::str("))ab"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(76);
     snakehead::shadow::safe_point();
@@ -1089,10 +1106,12 @@ snakehead::Any lambda_closure_57::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 77};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_partition_1{"partition"};
     // L77: A.partition(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "partition",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_partition_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
@@ -1106,10 +1125,12 @@ snakehead::Any lambda_closure_58::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 78};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_partition_1{"partition"};
     // L78: A.partition(v(b"")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "partition",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_partition_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
@@ -1123,10 +1144,12 @@ snakehead::Any lambda_closure_59::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 79};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_partition_1{"partition"};
     // L79: A.partition(v(b"b")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "partition",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_partition_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
@@ -1140,10 +1163,12 @@ snakehead::Any lambda_closure_60::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 80};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_removeprefix_1{"removeprefix"};
     // L80: A.removeprefix(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "removeprefix",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_removeprefix_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
@@ -1157,10 +1182,11 @@ snakehead::Any lambda_closure_61::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 81};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_center_1{"center"};
     // L81: A.center(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "center",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_center_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
@@ -1174,10 +1200,11 @@ snakehead::Any lambda_closure_62::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 82};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_center_1{"center"};
     // L82: A.center(6,v(("x"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "center",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(6)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("x")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_center_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(6)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("x")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(82);
     snakehead::shadow::safe_point();
@@ -1191,10 +1218,11 @@ snakehead::Any lambda_closure_63::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 83};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_center_1{"center"};
     // L83: A.center(6,v(b"xy")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "center",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(6)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"xy">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_center_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(6)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"xy">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
@@ -1208,10 +1236,11 @@ snakehead::Any lambda_closure_64::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 84};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_center_1{"center"};
     // L84: A.center(7,v(b"x")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "center",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(7)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_center_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(7)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"x">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(84);
     snakehead::shadow::safe_point();
@@ -1225,10 +1254,11 @@ snakehead::Any lambda_closure_65::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 85};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_center_1{"center"};
     // L85: A.center(6))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "center",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(6))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_center_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(6))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(85);
     snakehead::shadow::safe_point();
@@ -1242,10 +1272,12 @@ snakehead::Any lambda_closure_66::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 86};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_center_1{"center"};
     // L86: v(b"ab").center(5,v(b".")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "center",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"ab">())), snakehead::box(snakehead::Int(5)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<".">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_center_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"ab">())),
+                                                      {snakehead::box(snakehead::Int(5)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<".">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
@@ -1259,10 +1291,11 @@ snakehead::Any lambda_closure_67::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 87};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_zfill_1{"zfill"};
     // L87: A.zfill(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "zfill",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_zfill_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
@@ -1276,10 +1309,12 @@ snakehead::Any lambda_closure_68::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 88};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_zfill_1{"zfill"};
     // L88: v(b"-5").zfill(5))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "zfill",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"-5">())), snakehead::box(snakehead::Int(5))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_zfill_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"-5">())),
+                                                      {snakehead::box(snakehead::Int(5))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(88);
     snakehead::shadow::safe_point();
@@ -1293,10 +1328,11 @@ snakehead::Any lambda_closure_69::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 89};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_hex_1{"hex"};
     // L89: A.hex(v(":")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "hex",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str(":")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_hex_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str(":")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
@@ -1310,10 +1346,12 @@ snakehead::Any lambda_closure_70::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 90};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_hex_1{"hex"};
     // L90: v(b"abcde").hex(v(":"),2))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "hex",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"abcde">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str(":"))), snakehead::box(snakehead::Int(2))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_hex_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"abcde">())),
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str(":"))), snakehead::box(snakehead::Int(2))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(90);
     snakehead::shadow::safe_point();
@@ -1327,10 +1365,12 @@ snakehead::Any lambda_closure_71::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 91};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_hex_1{"hex"};
     // L91: v(b"abcde").hex(v(b":"),-2))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "hex",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"abcde">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<":">())), snakehead::box(snakehead::Int(-2))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_hex_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"abcde">())),
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<":">())), snakehead::box(snakehead::Int(-2))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(91);
     snakehead::shadow::safe_point();
@@ -1344,10 +1384,11 @@ snakehead::Any lambda_closure_72::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 92};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_hex_1{"hex"};
     // L92: A.hex(v("ab")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "hex",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ab")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_hex_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ab")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
@@ -1361,10 +1402,11 @@ snakehead::Any lambda_closure_73::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 93};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_hex_1{"hex"};
     // L93: A.hex(1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "hex",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_hex_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(93);
     snakehead::shadow::safe_point();
@@ -1378,10 +1420,11 @@ snakehead::Any lambda_closure_74::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 94};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_decode_1{"decode"};
     // L94: A.decode())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "decode",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_decode_1, ::snk::dynamic_bytes_errors::A,
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(94);
     snakehead::shadow::safe_point();
@@ -1395,10 +1438,11 @@ snakehead::Any lambda_closure_75::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 95};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_decode_1{"decode"};
     // L95: A.decode(v("ascii"),v(("strict"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "decode",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ascii"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("strict")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_decode_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ascii"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("strict")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
@@ -1414,8 +1458,8 @@ snakehead::Any lambda_closure_76::operator()()
     SNK_ENTER();
     // L96: A.decode(encoding=v(("latin-1"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "decode/encoding",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("latin-1")))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "decode/encoding",
+                                               {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("latin-1")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
@@ -1429,10 +1473,11 @@ snakehead::Any lambda_closure_77::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 97};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_decode_1{"decode"};
     // L97: A.decode(1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "decode",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_decode_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
@@ -1446,10 +1491,11 @@ snakehead::Any lambda_closure_78::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 98};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_decode_1{"decode"};
     // L98: A.decode(v("nope")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "decode",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("nope")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_decode_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("nope")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(98);
     snakehead::shadow::safe_point();
@@ -1463,10 +1509,11 @@ snakehead::Any lambda_closure_79::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 99};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_upper_1{"upper"};
     // L99: A.upper(1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "upper",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_upper_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
@@ -1480,10 +1527,11 @@ snakehead::Any lambda_closure_80::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 100};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_foo_1{"foo"};
     // L100: A.foo())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "foo",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_foo_1, ::snk::dynamic_bytes_errors::A,
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
@@ -1497,10 +1545,11 @@ snakehead::Any lambda_closure_81::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 101};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_append_1{"append"};
     // L101: A.append(1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "append",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(101);
     snakehead::shadow::safe_point();
@@ -1516,8 +1565,8 @@ snakehead::Any lambda_closure_82::operator()()
     SNK_ENTER();
     // L102: bytes(v(3)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(3)))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(3)))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(102);
     snakehead::shadow::safe_point();
@@ -1533,8 +1582,8 @@ snakehead::Any lambda_closure_83::operator()()
     SNK_ENTER();
     // L103: bytes(v(-1)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(-1)))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(-1)))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(103);
     snakehead::shadow::safe_point();
@@ -1550,8 +1599,8 @@ snakehead::Any lambda_closure_84::operator()()
     SNK_ENTER();
     // L104: bytearray(v(-1)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(-1)))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(-1)))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
@@ -1567,8 +1616,8 @@ snakehead::Any lambda_closure_85::operator()()
     SNK_ENTER();
     // L105: bytes(v("s")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s")))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
@@ -1584,8 +1633,8 @@ snakehead::Any lambda_closure_86::operator()()
     SNK_ENTER();
     // L106: bytearray(v("s")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s")))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("s")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
@@ -1601,8 +1650,8 @@ snakehead::Any lambda_closure_87::operator()()
     SNK_ENTER();
     // L107: bytes(v(1.5)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(1.5))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(1.5))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(107);
     snakehead::shadow::safe_point();
@@ -1618,8 +1667,8 @@ snakehead::Any lambda_closure_88::operator()()
     SNK_ENTER();
     // L108: bytearray(v(1.5)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(1.5))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(1.5))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(108);
     snakehead::shadow::safe_point();
@@ -1635,8 +1684,8 @@ snakehead::Any lambda_closure_89::operator()()
     SNK_ENTER();
     // L109: bytes(v(None)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::Any())});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::Any())});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
@@ -1652,8 +1701,8 @@ snakehead::Any lambda_closure_90::operator()()
     SNK_ENTER();
     // L110: bytearray(v(None)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::Any())});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::Any())});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
@@ -1669,8 +1718,8 @@ snakehead::Any lambda_closure_91::operator()()
     SNK_ENTER();
     // L111: bytes(v([1,v(("a"))])))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))}))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))}))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
@@ -1686,8 +1735,8 @@ snakehead::Any lambda_closure_92::operator()()
     SNK_ENTER();
     // L112: bytearray(v([1,v(("a"))])))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))}))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))}))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
@@ -1703,8 +1752,8 @@ snakehead::Any lambda_closure_93::operator()()
     SNK_ENTER();
     // L113: bytes(v([1,300])))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(300))}))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(300))}))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(113);
     snakehead::shadow::safe_point();
@@ -1720,8 +1769,8 @@ snakehead::Any lambda_closure_94::operator()()
     SNK_ENTER();
     // L114: bytearray(v([1,300])))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(300))}))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(300))}))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(114);
     snakehead::shadow::safe_point();
@@ -1737,8 +1786,8 @@ snakehead::Any lambda_closure_95::operator()()
     SNK_ENTER();
     // L115: bytes(v("é"),v(("utf-8"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("utf-8")))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("utf-8")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(115);
     snakehead::shadow::safe_point();
@@ -1754,8 +1803,8 @@ snakehead::Any lambda_closure_96::operator()()
     SNK_ENTER();
     // L116: bytes(v("é"),v(("utf-8")),v(("strict"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("utf-8"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("strict")))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("utf-8"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("strict")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(116);
     snakehead::shadow::safe_point();
@@ -1771,8 +1820,8 @@ snakehead::Any lambda_closure_97::operator()()
     SNK_ENTER();
     // L117: bytes(v("é"),encoding=v(("ascii"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes/encoding",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ascii")))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes/encoding",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ascii")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(117);
     snakehead::shadow::safe_point();
@@ -1788,8 +1837,8 @@ snakehead::Any lambda_closure_98::operator()()
     SNK_ENTER();
     // L118: bytes(v(b"a"),v(("utf-8"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("utf-8")))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("utf-8")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(118);
     snakehead::shadow::safe_point();
@@ -1805,8 +1854,8 @@ snakehead::Any lambda_closure_99::operator()()
     SNK_ENTER();
     // L119: bytes(v(1),2,3,4))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(1))), snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(4))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(1))), snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(4))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(119);
     snakehead::shadow::safe_point();
@@ -1822,8 +1871,8 @@ snakehead::Any lambda_closure_100::operator()()
     SNK_ENTER();
     // L120: bytes(source=v(b"a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes/source",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes/source",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(120);
     snakehead::shadow::safe_point();
@@ -1839,8 +1888,8 @@ snakehead::Any lambda_closure_101::operator()()
     SNK_ENTER();
     // L121: bytes(encoding=v(("utf-8"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes/encoding",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("utf-8")))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes/encoding",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("utf-8")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(121);
     snakehead::shadow::safe_point();
@@ -1856,8 +1905,8 @@ snakehead::Any lambda_closure_102::operator()()
     SNK_ENTER();
     // L122: bytes(v(True)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(true))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(true))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(122);
     snakehead::shadow::safe_point();
@@ -1873,13 +1922,13 @@ snakehead::Any lambda_closure_103::operator()()
     SNK_ENTER();
     // L123: bytes(v({1:2})))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of",
-                                                {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
+                                               {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(123);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes",
-                                                {::snk::dynamic_bytes_errors::v(tmp_1)});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
+                                               {::snk::dynamic_bytes_errors::v(tmp_1)});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(123);
@@ -1894,15 +1943,16 @@ snakehead::Any lambda_closure_104::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 124};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_append_1{"append"};
     // L124: bytearray(A).append(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(124);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "append",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_append_1, tmp_1,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(124);
@@ -1917,15 +1967,16 @@ snakehead::Any lambda_closure_105::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 125};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_append_1{"append"};
     // L125: bytearray(A).append(300))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(125);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "append",
-                                                {tmp_1, snakehead::box(snakehead::Int(300))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_append_1, tmp_1,
+                                                      {snakehead::box(snakehead::Int(300))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(125);
@@ -1940,15 +1991,16 @@ snakehead::Any lambda_closure_106::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 126};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_append_1{"append"};
     // L126: bytearray(A).append(v(b"a")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(126);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "append",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_append_1, tmp_1,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(126);
@@ -1963,15 +2015,16 @@ snakehead::Any lambda_closure_107::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 127};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_extend_1{"extend"};
     // L127: bytearray(A).extend(v("ab")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(127);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "extend",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ab")))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_extend_1, tmp_1,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ab")))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(127);
@@ -1986,15 +2039,16 @@ snakehead::Any lambda_closure_108::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 128};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_extend_1{"extend"};
     // L128: bytearray(A).extend(5))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(128);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "extend",
-                                                {tmp_1, snakehead::box(snakehead::Int(5))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_extend_1, tmp_1,
+                                                      {snakehead::box(snakehead::Int(5))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(128);
@@ -2009,15 +2063,16 @@ snakehead::Any lambda_closure_109::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 129};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_extend_1{"extend"};
     // L129: bytearray(A).extend([1,v(("a"))]))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(129);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "extend",
-                                                {tmp_1, snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))})});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_extend_1, tmp_1,
+                                                      {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))})});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(129);
@@ -2032,15 +2087,16 @@ snakehead::Any lambda_closure_110::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 130};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_extend_1{"extend"};
     // L130: bytearray(A).extend([1,300]))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(130);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "extend",
-                                                {tmp_1, snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(300))})});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_extend_1, tmp_1,
+                                                      {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(300))})});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(130);
@@ -2055,15 +2111,16 @@ snakehead::Any lambda_closure_111::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 131};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_insert_1{"insert"};
     // L131: bytearray(A).insert(v("a"),1))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(131);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "insert",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a"))), snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_insert_1, tmp_1,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a"))), snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(131);
@@ -2078,15 +2135,16 @@ snakehead::Any lambda_closure_112::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 132};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_insert_1{"insert"};
     // L132: bytearray(A).insert(1))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(132);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "insert",
-                                                {tmp_1, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_insert_1, tmp_1,
+                                                      {snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(132);
@@ -2101,15 +2159,16 @@ snakehead::Any lambda_closure_113::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 133};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     // L133: bytearray(A).pop(9))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(133);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "pop",
-                                                {tmp_1, snakehead::box(snakehead::Int(9))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_pop_1, tmp_1,
+                                                      {snakehead::box(snakehead::Int(9))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(133);
@@ -2140,15 +2199,16 @@ snakehead::Any lambda_closure_115::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 135};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     // L135: bytearray(A).pop(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(135);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "pop",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_pop_1, tmp_1,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(135);
@@ -2163,15 +2223,16 @@ snakehead::Any lambda_closure_116::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 136};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_remove_1{"remove"};
     // L136: bytearray(A).remove(1))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(136);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "remove",
-                                                {tmp_1, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_remove_1, tmp_1,
+                                                      {snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(136);
@@ -2186,15 +2247,16 @@ snakehead::Any lambda_closure_117::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 137};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_remove_1{"remove"};
     // L137: bytearray(A).remove(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(137);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "remove",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_remove_1, tmp_1,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(137);
@@ -2209,18 +2271,16 @@ snakehead::Any lambda_closure_118::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 138};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_copy_1{"copy"};
     // L138: bytearray(A).copy())
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    SNK_ROOTS(depth_.context(), snakehead::Any);
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(138);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "copy", {tmp_1});
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_copy_1, tmp_1, {});
     SNK_CHECK(138);
-    snakehead::shadow::safe_point();
     return tmp_2;
 }
 
@@ -2231,18 +2291,16 @@ snakehead::Any lambda_closure_119::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 139};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_reverse_1{"reverse"};
     // L139: bytearray(A).reverse())
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::A});
+    SNK_ROOTS(depth_.context(), snakehead::Any);
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(139);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "reverse", {tmp_1});
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_reverse_1, tmp_1, {});
     SNK_CHECK(139);
-    snakehead::shadow::safe_point();
     return tmp_2;
 }
 
@@ -2255,12 +2313,12 @@ snakehead::Any lambda_closure_120::operator()()
     SNK_ENTER();
     // L140: hash(bytearray(v(b"a"))))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(140);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "hash", {tmp_1});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "hash", {tmp_1});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(140);
@@ -2277,13 +2335,13 @@ snakehead::Any lambda_closure_121::operator()()
     SNK_ENTER();
     // L141: {bytearray(v(b"a")):1})
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(141);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of",
-                                                {tmp_1, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
+                                               {tmp_1, snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(141);
@@ -2300,12 +2358,12 @@ snakehead::Any lambda_closure_122::operator()()
     SNK_ENTER();
     // L142: {bytearray(v(b"a"))})
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytearray",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytearray",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(142);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_of", {tmp_1});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of", {tmp_1});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(142);
@@ -2321,18 +2379,15 @@ snakehead::Any lambda_closure_123::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L143: format(v(b"a"),v(("5"))))
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::str);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "format",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("5")))});
+    SNK_ROOTS(depth_.context(), snakehead::Any);
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "format",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("5")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(143);
     snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(143);
-    snakehead::shadow::safe_point();
     return snakehead::box(tmp_2);
 }
 
@@ -2344,18 +2399,15 @@ snakehead::Any lambda_closure_124::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L144: format(v(b"a"),v((""))))
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::str);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "format",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("")))});
+    SNK_ROOTS(depth_.context(), snakehead::Any);
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "format",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(144);
     snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(144);
-    snakehead::shadow::safe_point();
     return snakehead::box(tmp_2);
 }
 
@@ -2368,8 +2420,8 @@ snakehead::Any lambda_closure_125::operator()()
     SNK_ENTER();
     // L145: v(("%s %r"))%(v(b"a"),v(b"b")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("%s %r"))), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))})});
+    snakehead::Any tmp_1 = snakehead::dyn::mod(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("%s %r"))),
+                                               snakehead::box(std::pair<snakehead::Any, snakehead::Any>{::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">()))}));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(145);
     snakehead::shadow::safe_point();
@@ -2385,8 +2437,8 @@ snakehead::Any lambda_closure_126::operator()()
     SNK_ENTER();
     // L146: v(("%d"))%v(b"a"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("%d"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::mod(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("%d"))),
+                                               ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(146);
     snakehead::shadow::safe_point();
@@ -2402,8 +2454,7 @@ snakehead::Any lambda_closure_127::operator()()
     SNK_ENTER();
     // L147: -v(b"a"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(23), "",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::neg(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(147);
     snakehead::shadow::safe_point();
@@ -2417,10 +2468,11 @@ snakehead::Any lambda_closure_128::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 148};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_islower_1{"islower"};
     // L148: A.islower())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "islower",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_islower_1,
+                                                      ::snk::dynamic_bytes_errors::A, {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(148);
     snakehead::shadow::safe_point();
@@ -2434,10 +2486,12 @@ snakehead::Any lambda_closure_129::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 149};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_title_1{"title"};
     // L149: v(b"aBc").title())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "title",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"aBc">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_title_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"aBc">())),
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(149);
     snakehead::shadow::safe_point();
@@ -2451,10 +2505,12 @@ snakehead::Any lambda_closure_130::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 150};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_swapcase_1{"swapcase"};
     // L150: v(b"aBc").swapcase())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "swapcase",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"aBc">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_swapcase_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"aBc">())),
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(150);
     snakehead::shadow::safe_point();
@@ -2468,10 +2524,12 @@ snakehead::Any lambda_closure_131::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 151};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_capitalize_1{"capitalize"};
     // L151: v(b"aBc").capitalize())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "capitalize",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"aBc">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_capitalize_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"aBc">())),
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(151);
     snakehead::shadow::safe_point();
@@ -2485,10 +2543,12 @@ snakehead::Any lambda_closure_132::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 152};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_expandtabs_1{"expandtabs"};
     // L152: v(b"a\tb").expandtabs())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "expandtabs",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a\011b">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_expandtabs_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a\011b">())),
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(152);
     snakehead::shadow::safe_point();
@@ -2502,10 +2562,12 @@ snakehead::Any lambda_closure_133::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 153};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_splitlines_1{"splitlines"};
     // L153: v(b"a\nb\r\nc").splitlines())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "splitlines",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a\012b\015\012c">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_splitlines_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a\012b\015\012c">())),
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(153);
     snakehead::shadow::safe_point();
@@ -2519,10 +2581,12 @@ snakehead::Any lambda_closure_134::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 154};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_splitlines_1{"splitlines"};
     // L154: v(b"a\nb\r\nc").splitlines(True))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "splitlines",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a\012b\015\012c">())), snakehead::box(true)});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_splitlines_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a\012b\015\012c">())),
+                                                      {snakehead::box(true)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(154);
     snakehead::shadow::safe_point();
@@ -2536,10 +2600,12 @@ snakehead::Any lambda_closure_135::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 155};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_translate_1{"translate"};
     // L155: A.translate(None,v(b"a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "translate",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::Any(), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_translate_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::Any(), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(155);
     snakehead::shadow::safe_point();
@@ -2553,10 +2619,12 @@ snakehead::Any lambda_closure_136::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 156};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_translate_1{"translate"};
     // L156: A.translate(5))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "translate",
-                                                {::snk::dynamic_bytes_errors::A, snakehead::box(snakehead::Int(5))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_translate_1,
+                                                      ::snk::dynamic_bytes_errors::A,
+                                                      {snakehead::box(snakehead::Int(5))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(156);
     snakehead::shadow::safe_point();
@@ -2572,8 +2640,8 @@ snakehead::Any lambda_closure_137::operator()()
     SNK_ENTER();
     // L157: ord(v(b"a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "ord",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "ord",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(157);
     snakehead::shadow::safe_point();
@@ -2589,8 +2657,8 @@ snakehead::Any lambda_closure_138::operator()()
     SNK_ENTER();
     // L158: ord(v(b"ab")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "ord",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"ab">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "ord",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"ab">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(158);
     snakehead::shadow::safe_point();
@@ -2604,10 +2672,11 @@ snakehead::Any lambda_closure_139::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 159};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_isdigit_1{"isdigit"};
     // L159: A.isdigit())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "isdigit",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_isdigit_1,
+                                                      ::snk::dynamic_bytes_errors::A, {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(159);
     snakehead::shadow::safe_point();
@@ -2623,8 +2692,8 @@ snakehead::Any lambda_closure_140::operator()()
     SNK_ENTER();
     // L160: max(A))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "max",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "max",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(160);
     snakehead::shadow::safe_point();
@@ -2640,8 +2709,8 @@ snakehead::Any lambda_closure_141::operator()()
     SNK_ENTER();
     // L161: sorted(v(b"cab")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "sorted",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"cab">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"cab">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(161);
     snakehead::shadow::safe_point();
@@ -2657,12 +2726,12 @@ snakehead::Any lambda_closure_142::operator()()
     SNK_ENTER();
     // L162: list(reversed(A)))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "reversed",
-                                                {::snk::dynamic_bytes_errors::A});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "reversed",
+                                               {::snk::dynamic_bytes_errors::A});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(162);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list", {tmp_1});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {tmp_1});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(162);
@@ -2677,10 +2746,11 @@ snakehead::Any lambda_closure_143::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 163};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_find_1{"find"};
     // L163: A.find(v(b"b"),None,1.5))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "find",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">())), snakehead::Any(), snakehead::box(1.5)});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_find_1, ::snk::dynamic_bytes_errors::A,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"b">())), snakehead::Any(), snakehead::box(1.5)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(163);
     snakehead::shadow::safe_point();
@@ -2694,10 +2764,12 @@ snakehead::Any lambda_closure_144::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 164};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_isalnum_1{"isalnum"};
     // L164: v(b"a").isalnum())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "isalnum",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_isalnum_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())),
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(164);
     snakehead::shadow::safe_point();
@@ -2713,8 +2785,8 @@ snakehead::Any lambda_closure_145::operator()()
     SNK_ENTER();
     // L165: str(A,v(("utf-8"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "str",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("utf-8")))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "str",
+                                               {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("utf-8")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(165);
     snakehead::shadow::safe_point();
@@ -2730,8 +2802,8 @@ snakehead::Any lambda_closure_146::operator()()
     SNK_ENTER();
     // L166: str(A))
     SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                       {::snk::dynamic_bytes_errors::A}));
+    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                      {::snk::dynamic_bytes_errors::A}));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(166);
     snakehead::shadow::safe_point();
@@ -2745,10 +2817,12 @@ snakehead::Any lambda_closure_147::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 167};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_encode_1{"encode"};
     // L167: v(("é")).encode())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "encode",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_encode_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))),
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(167);
     snakehead::shadow::safe_point();
@@ -2762,10 +2836,12 @@ snakehead::Any lambda_closure_148::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 168};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_encode_1{"encode"};
     // L168: v(("é")).encode(v("ascii"),v(("replace"))))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "encode",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ascii"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("replace")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_encode_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))),
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ascii"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("replace")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(168);
     snakehead::shadow::safe_point();
@@ -2779,10 +2855,12 @@ snakehead::Any lambda_closure_149::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 169};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_encode_1{"encode"};
     // L169: v(("é")).encode(v("ascii")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "encode",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ascii")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_encode_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))),
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("ascii")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(169);
     snakehead::shadow::safe_point();
@@ -2796,10 +2874,12 @@ snakehead::Any lambda_closure_150::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 170};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_encode_1{"encode"};
     // L170: v(("é")).encode(1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "encode",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))), snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_encode_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("é"))),
+                                                      {snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(170);
     snakehead::shadow::safe_point();
@@ -2815,8 +2895,8 @@ snakehead::Any lambda_closure_151::operator()()
     SNK_ENTER();
     // L171: [*v(b"ab")])
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"ab">()))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*1",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"ab">()))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(171);
     snakehead::shadow::safe_point();
@@ -2832,8 +2912,8 @@ snakehead::Any lambda_closure_152::operator()()
     SNK_ENTER();
     // L172: A[v(("a")):])
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(44), "",
-                                                {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a"))), snakehead::Any(), snakehead::Any()});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
+                                               {::snk::dynamic_bytes_errors::A, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a"))), snakehead::Any(), snakehead::Any()});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(172);
     snakehead::shadow::safe_point();
@@ -2847,10 +2927,11 @@ snakehead::Any lambda_closure_153::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 176};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L176: N.to_bytes())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {::snk::dynamic_bytes_errors::N});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::N, {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(176);
     snakehead::shadow::safe_point();
@@ -2864,10 +2945,12 @@ snakehead::Any lambda_closure_154::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 177};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L177: N.to_bytes(0))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(0))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::N,
+                                                      {snakehead::box(snakehead::Int(0))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(177);
     snakehead::shadow::safe_point();
@@ -2881,10 +2964,12 @@ snakehead::Any lambda_closure_155::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 178};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L178: N.to_bytes(-1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(-1))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::N,
+                                                      {snakehead::box(snakehead::Int(-1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(178);
     snakehead::shadow::safe_point();
@@ -2898,10 +2983,12 @@ snakehead::Any lambda_closure_156::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 179};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L179: v(300).to_bytes())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(300)))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(300))),
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(179);
     snakehead::shadow::safe_point();
@@ -2915,10 +3002,12 @@ snakehead::Any lambda_closure_157::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 180};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L180: v(-1).to_bytes())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(-1)))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(-1))),
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(180);
     snakehead::shadow::safe_point();
@@ -2934,8 +3023,8 @@ snakehead::Any lambda_closure_158::operator()()
     SNK_ENTER();
     // L181: v(-1).to_bytes(2, "big", signed=True))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes/signed",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(-1))), snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::str("big")), snakehead::box(true)});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "to_bytes/signed",
+                                               {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(-1))), snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::str("big")), snakehead::box(true)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(181);
     snakehead::shadow::safe_point();
@@ -2949,10 +3038,12 @@ snakehead::Any lambda_closure_159::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 182};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L182: N.to_bytes(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {::snk::dynamic_bytes_errors::N, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::N,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(182);
     snakehead::shadow::safe_point();
@@ -2966,10 +3057,12 @@ snakehead::Any lambda_closure_160::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 183};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L183: N.to_bytes(1, v(5)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(1)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(5)))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::N,
+                                                      {snakehead::box(snakehead::Int(1)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(5)))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(183);
     snakehead::shadow::safe_point();
@@ -2983,10 +3076,12 @@ snakehead::Any lambda_closure_161::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 184};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L184: N.to_bytes(1, "x"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("x"))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::N,
+                                                      {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("x"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(184);
     snakehead::shadow::safe_point();
@@ -3000,10 +3095,12 @@ snakehead::Any lambda_closure_162::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 185};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L185: N.to_bytes(1, "big", True))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("big")), snakehead::box(true)});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::N,
+                                                      {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("big")), snakehead::box(true)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(185);
     snakehead::shadow::safe_point();
@@ -3019,8 +3116,8 @@ snakehead::Any lambda_closure_163::operator()()
     SNK_ENTER();
     // L186: N.to_bytes(foo=1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes/foo",
-                                                {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "to_bytes/foo",
+                                               {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(186);
     snakehead::shadow::safe_point();
@@ -3036,8 +3133,8 @@ snakehead::Any lambda_closure_164::operator()()
     SNK_ENTER();
     // L187: N.to_bytes(length=2, byteorder="little"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes/length,byteorder",
-                                                {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::str("little"))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "to_bytes/length,byteorder",
+                                               {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::str("little"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(187);
     snakehead::shadow::safe_point();
@@ -3051,10 +3148,12 @@ snakehead::Any lambda_closure_165::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 188};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L188: v(True).to_bytes())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {::snk::dynamic_bytes_errors::v(snakehead::box(true))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::v(snakehead::box(true)),
+                                                      {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(188);
     snakehead::shadow::safe_point();
@@ -3068,10 +3167,12 @@ snakehead::Any lambda_closure_166::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 189};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L189: I.from_bytes(b""))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, snakehead::box(snakehead::bytes_literal<"">())});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
+                                                      {snakehead::box(snakehead::bytes_literal<"">())});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(189);
     snakehead::shadow::safe_point();
@@ -3087,13 +3188,13 @@ snakehead::Any lambda_closure_167::operator()()
     SNK_ENTER();
     // L190: int.from_bytes(v(b"\xff\x00"), "little", signed=True))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                {snakehead::box(snakehead::str("int"))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                               {snakehead::box(snakehead::str("int"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(190);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes/signed",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"\377\000">())), snakehead::box(snakehead::str("little")), snakehead::box(true)});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(36), "from_bytes/signed",
+                                               {tmp_1, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"\377\000">())), snakehead::box(snakehead::str("little")), snakehead::box(true)});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(190);
@@ -3110,13 +3211,13 @@ snakehead::Any lambda_closure_168::operator()()
     SNK_ENTER();
     // L191: int.from_bytes(b"\xff\x00", signed=True))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                {snakehead::box(snakehead::str("int"))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                               {snakehead::box(snakehead::str("int"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(191);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes/signed",
-                                                {tmp_1, snakehead::box(snakehead::bytes_literal<"\377\000">()), snakehead::box(true)});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(36), "from_bytes/signed",
+                                               {tmp_1, snakehead::box(snakehead::bytes_literal<"\377\000">()), snakehead::box(true)});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(191);
@@ -3131,10 +3232,12 @@ snakehead::Any lambda_closure_169::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 192};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L192: I.from_bytes(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(192);
     snakehead::shadow::safe_point();
@@ -3148,10 +3251,12 @@ snakehead::Any lambda_closure_170::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 193};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L193: I.from_bytes(v(5)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(5)))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(5)))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(193);
     snakehead::shadow::safe_point();
@@ -3165,10 +3270,12 @@ snakehead::Any lambda_closure_171::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 194};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L194: I.from_bytes(v([1, 2])))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))}))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))}))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(194);
     snakehead::shadow::safe_point();
@@ -3182,10 +3289,12 @@ snakehead::Any lambda_closure_172::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 195};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L195: I.from_bytes(v([1, 300])))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(300))}))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
+                                                      {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(300))}))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(195);
     snakehead::shadow::safe_point();
@@ -3199,10 +3308,12 @@ snakehead::Any lambda_closure_173::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 196};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L196: I.from_bytes(AA, "x"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::str("x"))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
+                                                      {::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::str("x"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(196);
     snakehead::shadow::safe_point();
@@ -3216,10 +3327,12 @@ snakehead::Any lambda_closure_174::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 197};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L197: I.from_bytes(AA, 5))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::Int(5))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
+                                                      {::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::Int(5))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(197);
     snakehead::shadow::safe_point();
@@ -3233,10 +3346,11 @@ snakehead::Any lambda_closure_175::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 198};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L198: I.from_bytes())
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I, {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(198);
     snakehead::shadow::safe_point();
@@ -3250,10 +3364,12 @@ snakehead::Any lambda_closure_176::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 199};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L199: I.from_bytes(AA, "big", True))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::str("big")), snakehead::box(true)});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
+                                                      {::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::str("big")), snakehead::box(true)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(199);
     snakehead::shadow::safe_point();
@@ -3269,9 +3385,8 @@ snakehead::Any lambda_closure_177::operator()()
     SNK_ENTER();
     // L200: I.from_bytes(bytes=AA, byteorder="big"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                "from_bytes/bytes,byteorder",
-                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::str("big"))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "from_bytes/bytes,byteorder",
+                                               {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::str("big"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(200);
     snakehead::shadow::safe_point();
@@ -3287,8 +3402,8 @@ snakehead::Any lambda_closure_178::operator()()
     SNK_ENTER();
     // L201: I.from_bytes(AA, foo=1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes/foo",
-                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "from_bytes/foo",
+                                               {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(201);
     snakehead::shadow::safe_point();
@@ -3302,10 +3417,12 @@ snakehead::Any lambda_closure_179::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 202};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L202: I.from_bytes(None))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, snakehead::Any()});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
+                                                      {snakehead::Any()});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(202);
     snakehead::shadow::safe_point();
@@ -3319,24 +3436,22 @@ snakehead::Any lambda_closure_180::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 203};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L203: I.from_bytes(bytes(range(1, 30))))
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "range",
-                                                {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(30))});
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
+                                               {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(30))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(203);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes", {tmp_1});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes", {tmp_1});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    SNK_CHECK(203);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, tmp_2});
-    snakehead::shadow::root<2>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(203);
     snakehead::shadow::safe_point();
+    snakehead::Any tmp_3 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I, {tmp_2});
+    SNK_CHECK(203);
     return tmp_3;
 }
 
@@ -3349,17 +3464,17 @@ snakehead::Any lambda_closure_181::operator()()
     SNK_ENTER();
     // L204: I.from_bytes(bytes(range(200, 230)), "little", signed=True))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "range",
-                                                {snakehead::box(snakehead::Int(200)), snakehead::box(snakehead::Int(230))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
+                                               {snakehead::box(snakehead::Int(200)), snakehead::box(snakehead::Int(230))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(204);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes", {tmp_1});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes", {tmp_1});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     SNK_CHECK(204);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes/signed",
-                                                {::snk::dynamic_bytes_errors::I, tmp_2, snakehead::box(snakehead::str("little")), snakehead::box(true)});
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(36), "from_bytes/signed",
+                                               {::snk::dynamic_bytes_errors::I, tmp_2, snakehead::box(snakehead::str("little")), snakehead::box(true)});
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -3375,21 +3490,25 @@ snakehead::Any lambda_closure_182::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 205};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
+    static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L205: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7)
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
-                                                {snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {7u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())), snakehead::box(snakehead::Int(12)), snakehead::box(snakehead::str("little"))});
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
+                                                      snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {7u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())),
+                                                      {snakehead::box(snakehead::Int(12)), snakehead::box(snakehead::str("little"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(205);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "from_bytes",
-                                                {::snk::dynamic_bytes_errors::I, tmp_1, snakehead::box(snakehead::str("little"))});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
+                                                      {tmp_1, snakehead::box(snakehead::str("little"))});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(205);
     snakehead::shadow::safe_point();
-    bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                              {tmp_2, snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {7u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()))}));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    bool tmp_3 = snakehead::dyn::eq(tmp_2,
+                                    snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {7u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())));
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(205);
     snakehead::shadow::safe_point();
@@ -3403,20 +3522,21 @@ snakehead::Any lambda_closure_183::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 206};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_fromhex_1{"fromhex"};
     // L206: v(bytes).fromhex("6162"))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                {snakehead::box(snakehead::str("bytes"))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                               {snakehead::box(snakehead::str("bytes"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(206);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u = ::snk::dynamic_bytes_errors::v(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "fromhex",
-                                                {snk_u, snakehead::box(snakehead::str("6162"))});
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_fromhex_1, snk_u,
+                                                      {snakehead::box(snakehead::str("6162"))});
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(206);
     snakehead::shadow::safe_point();
     return tmp_2;
@@ -3429,20 +3549,21 @@ snakehead::Any lambda_closure_184::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 207};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_fromhex_1{"fromhex"};
     // L207: v(bytearray).fromhex("61 62"))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                {snakehead::box(snakehead::str("bytearray"))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                               {snakehead::box(snakehead::str("bytearray"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(207);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u = ::snk::dynamic_bytes_errors::v(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "fromhex",
-                                                {snk_u, snakehead::box(snakehead::str("61 62"))});
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_fromhex_1, snk_u,
+                                                      {snakehead::box(snakehead::str("61 62"))});
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(207);
     snakehead::shadow::safe_point();
     return tmp_2;
@@ -3455,20 +3576,21 @@ snakehead::Any lambda_closure_185::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 208};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_fromhex_1{"fromhex"};
     // L208: v(bytes).fromhex("6"))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                {snakehead::box(snakehead::str("bytes"))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                               {snakehead::box(snakehead::str("bytes"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(208);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u = ::snk::dynamic_bytes_errors::v(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "fromhex",
-                                                {snk_u, snakehead::box(snakehead::str("6"))});
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_fromhex_1, snk_u,
+                                                      {snakehead::box(snakehead::str("6"))});
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(208);
     snakehead::shadow::safe_point();
     return tmp_2;
@@ -3481,20 +3603,21 @@ snakehead::Any lambda_closure_186::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 209};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_fromhex_1{"fromhex"};
     // L209: v(bytes).fromhex(5))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                {snakehead::box(snakehead::str("bytes"))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                               {snakehead::box(snakehead::str("bytes"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(209);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u = ::snk::dynamic_bytes_errors::v(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "fromhex",
-                                                {snk_u, snakehead::box(snakehead::Int(5))});
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_fromhex_1, snk_u,
+                                                      {snakehead::box(snakehead::Int(5))});
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(209);
     snakehead::shadow::safe_point();
     return tmp_2;
@@ -3507,19 +3630,17 @@ snakehead::Any lambda_closure_187::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 210};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_upper_1{"upper"};
     // L210: bytes.upper(AA))
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                {snakehead::box(snakehead::str("bytes"))});
+    SNK_ROOTS(depth_.context(), snakehead::Any);
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                               {snakehead::box(snakehead::str("bytes"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(210);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "upper",
-                                                {tmp_1, ::snk::dynamic_bytes_errors::AA});
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_upper_1, tmp_1,
+                                                      {::snk::dynamic_bytes_errors::AA});
     SNK_CHECK(210);
-    snakehead::shadow::safe_point();
     return tmp_2;
 }
 
@@ -3530,6 +3651,8 @@ snakehead::Any lambda_closure_188::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_bytes_errors.py", 211};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_title_1{"title"};
+    static constinit const snakehead::dyn::Site site_hex_1{"hex"};
     // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
     snakehead::list<snakehead::Any> snk_h_comp_211_18;
     // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
@@ -3537,27 +3660,27 @@ snakehead::Any lambda_closure_188::operator()()
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,
               snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_211_18);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                {snakehead::box(snakehead::str("bytes"))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                               {snakehead::box(snakehead::str("bytes"))});
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(211);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(34), "title", {tmp_1});
+    snakehead::Any tmp_2 = snakehead::dyn::getattr(site_title_1, tmp_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(211);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                {snakehead::box(snakehead::str("bytes"))});
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                               {snakehead::box(snakehead::str("bytes"))});
     snakehead::shadow::root<3>(snk_roots_, tmp_3);
     SNK_CHECK(211);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(34), "hex", {tmp_3});
+    snakehead::Any tmp_4 = snakehead::dyn::getattr(site_hex_1, tmp_3);
     snakehead::shadow::root<4>(snk_roots_, tmp_4);
     SNK_CHECK(211);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                {snakehead::box(snakehead::str("bytearray"))});
+    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                               {snakehead::box(snakehead::str("bytearray"))});
     snakehead::shadow::root<5>(snk_roots_, tmp_5);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(211);
     snakehead::shadow::safe_point();
     {
@@ -3568,14 +3691,13 @@ snakehead::Any lambda_closure_188::operator()()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(211);
             // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
-            snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
-                                                        {snk_h_v_f_211_18, ::snk::dynamic_bytes_errors::AA});
+            snakehead::Any tmp_6 = snakehead::dyn::call(snk_h_v_f_211_18,
+                                                        {::snk::dynamic_bytes_errors::AA});
             SNK_CHECK(211);
             snk_h_comp_211_18.append(tmp_6);
+            SNK_CHECK(211);
         }
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     return snakehead::box(snk_h_comp_211_18);
 }
 
@@ -3665,8 +3787,6 @@ void snk_h_top()
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
     ::snk::dynamic_bytes_errors::A = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::B = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_errors::AA = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_errors::N = snakehead::stored_global<snakehead::Any>(snakehead::Any());
@@ -3675,7 +3795,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_errors::A = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytes_literal<"abc">()));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::B = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">())));
+    ::snk::dynamic_bytes_errors::B = snakehead::stored_global<snakehead::bytearray>(snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">()));
     snakehead::shadow::safe_point();
     // L20: show(1, lambda: v(b"a")+v(("s")))
     snakehead::Any what = snakehead::box(snakehead::Int(1));
@@ -5518,8 +5638,8 @@ void snk_h_top()
     ::snk::dynamic_bytes_errors::N = snakehead::stored_global<snakehead::Any>(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(5))));
     snakehead::shadow::safe_point();
     // L175: I = v(int)
-    snakehead::Any tmp_154 = snakehead::dyn::eval(snakehead::dyn::Op(49), "typeobj",
-                                                  {snakehead::box(snakehead::str("int"))});
+    snakehead::Any tmp_154 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                                 {snakehead::box(snakehead::str("int"))});
     snakehead::shadow::root<306>(snk_roots_, tmp_154);
     SNK_CHECK(175);
     snakehead::shadow::safe_point();

@@ -261,10 +261,11 @@ struct Holder : snakehead::Object {
         SNK_FRAME(snakehead::Int);
         SNK_ENTER();
         snakehead::fn<void()> bump = bump_closure_2<T>{this, xs};
-        SNK_ROOTS(depth_.context(), snakehead::fn<void()>);
-        snakehead::shadow::root<0>(snk_roots_, bump);
+        SNK_ROOTS(depth_.context(), decltype(this), snakehead::fn<void()>);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::root<1>(snk_roots_, bump);
         bump();
-        snakehead::shadow::unroot<0>(snk_roots_);
+        snakehead::shadow::unroot<1>(snk_roots_);
         SNK_CHECK(47);
         snakehead::shadow::safe_point();
         return n;

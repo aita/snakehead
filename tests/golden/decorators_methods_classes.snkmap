@@ -36,83 +36,83 @@ file decorators_methods_classes.impl.cpp decorators_methods_classes.py
 43 39 return f(a, b)
 f 36 44 48 inner
 47 52 @chk
-51 54 return P2(self.x + o.x)
-55 52 @chk
-62 11 print(f.__name__)
-64 12 return f(*args, **kwargs)
-f 56 65 52 wrapper
-68 56 @chk
-74 58 return isinstance(o, P2) and o.x == self.x
-f 69 81 56 __eq__
-84 56 @chk
-89 11 print(f.__name__)
-91 12 return f(*args, **kwargs)
-f 85 96 56 wrapper
-99 60 @chk
-101 62 return self.x
-105 60 @chk
-110 11 print(f.__name__)
-111 12 return f(*args, **kwargs)
-f 106 112 60 wrapper
-127 79 @chk
-129 81 return x
-133 79 @chk
-138 11 print(f.__name__)
-139 12 return f(*args, **kwargs)
-f 134 140 79 wrapper
-143 83 def run(self) -> int:
-149 84 return self.go(3)
-f 144 152 83 run
-163 88 def go(self, x: int) -> int:
-169 89 return super().go(x) + 1
-f 164 172 88 go
-188 93 @chk
-194 95 return super().go(x) + 1
-f 189 197 93 go
-200 93 @chk
-205 11 print(f.__name__)
-207 12 return f(*args, **kwargs)
-f 201 210 93 wrapper
-213 97 @chk
-219 99 raise ValueError(self.go(1))
-f 214 222 97 fail
-225 97 @chk
-230 11 print(f.__name__)
-232 12 return f(*args, **kwargs)
-f 226 235 97 wrapper
-250 36 def inner(a: "P2", b: "P2") -> int:
-258 37 if a.x > b.x:
-260 38 return f(b, a)
-269 39 return f(a, b)
-f 251 278 36 inner
-286 35 def swap(f: Callable[["P2", "P2"], int]) -> Callable[["P2", "P2"], int]:
-291 36 def inner(a: "P2", b: "P2") -> int:
-292 41 return inner
-f 287 293 35 swap
-296 102 def main() -> None:
-317 103 b = Box(3)
-320 104 b.put(4)
-323 105 print(b.get(), b.val, Box("s").get())
-341 106 p, q = P2(1), P2(5)
-347 107 print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
-365 108 h: HasDist = p
-369 109 print(h.dist(q))
-376 110 print(E.A.twice(), E.B.twice())
-383 111 for x in [Base(), Kid(), Grand()]:
-392 112 print(x.run())
-398 113 g = Grand().go
-403 114 print(g(7), list(map(Base().go, [1, 2])))
-436 115 Grand().fail()
-f 297 439 102 main
-442 73 @chk
-448 75 return self.value * 2
-f 443 449 73 E__decorated_decorators_methods_classes_1_E_twice
-452 73 @chk
-457 11 print(f.__name__)
-459 12 return f(*args, **kwargs)
-f 453 462 73 E_twice
-464 48 @swap
-f 465 470 48 <lambda>
-480 118 main()
-f 476 483 1 <module>
-486 48 @swap
+52 54 return P2(self.x + o.x)
+56 52 @chk
+64 11 print(f.__name__)
+66 12 return f(*args, **kwargs)
+f 57 67 52 wrapper
+70 56 @chk
+76 58 return isinstance(o, P2) and o.x == self.x
+f 71 83 56 __eq__
+86 56 @chk
+91 11 print(f.__name__)
+93 12 return f(*args, **kwargs)
+f 87 98 56 wrapper
+101 60 @chk
+103 62 return self.x
+107 60 @chk
+112 11 print(f.__name__)
+113 12 return f(*args, **kwargs)
+f 108 114 60 wrapper
+129 79 @chk
+131 81 return x
+135 79 @chk
+140 11 print(f.__name__)
+141 12 return f(*args, **kwargs)
+f 136 142 79 wrapper
+145 83 def run(self) -> int:
+151 84 return self.go(3)
+f 146 154 83 run
+165 88 def go(self, x: int) -> int:
+171 89 return super().go(x) + 1
+f 166 174 88 go
+190 93 @chk
+196 95 return super().go(x) + 1
+f 191 199 93 go
+202 93 @chk
+207 11 print(f.__name__)
+209 12 return f(*args, **kwargs)
+f 203 212 93 wrapper
+215 97 @chk
+221 99 raise ValueError(self.go(1))
+f 216 224 97 fail
+227 97 @chk
+232 11 print(f.__name__)
+234 12 return f(*args, **kwargs)
+f 228 237 97 wrapper
+252 36 def inner(a: "P2", b: "P2") -> int:
+260 37 if a.x > b.x:
+262 38 return f(b, a)
+271 39 return f(a, b)
+f 253 280 36 inner
+288 35 def swap(f: Callable[["P2", "P2"], int]) -> Callable[["P2", "P2"], int]:
+293 36 def inner(a: "P2", b: "P2") -> int:
+294 41 return inner
+f 289 295 35 swap
+298 102 def main() -> None:
+319 103 b = Box(3)
+322 104 b.put(4)
+325 105 print(b.get(), b.val, Box("s").get())
+343 106 p, q = P2(1), P2(5)
+349 107 print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
+367 108 h: HasDist = p
+371 109 print(h.dist(q))
+378 110 print(E.A.twice(), E.B.twice())
+385 111 for x in [Base(), Kid(), Grand()]:
+394 112 print(x.run())
+400 113 g = Grand().go
+405 114 print(g(7), list(map(Base().go, [1, 2])))
+438 115 Grand().fail()
+f 299 441 102 main
+444 73 @chk
+450 75 return self.value * 2
+f 445 451 73 E__decorated_decorators_methods_classes_1_E_twice
+454 73 @chk
+459 11 print(f.__name__)
+461 12 return f(*args, **kwargs)
+f 455 464 73 E_twice
+466 48 @swap
+f 467 472 48 <lambda>
+482 118 main()
+f 478 485 1 <module>
+488 48 @swap

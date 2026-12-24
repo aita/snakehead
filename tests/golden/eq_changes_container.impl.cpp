@@ -74,9 +74,10 @@ bool Item::eq_(Item* other)
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
     ::snk::eq_changes_container::W->calls += 1;
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::list<Item*>, snakehead::list<Item*>,
-              snakehead::list<Item*>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::list<Item*>,
+              snakehead::list<Item*>, snakehead::list<Item*>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     if (::snk::eq_changes_container::W->calls == 2) {
         if (::snk::eq_changes_container::W->how == 1) {
             ::snk::eq_changes_container::W->xs.clear();
@@ -86,9 +87,9 @@ bool Item::eq_(Item* other)
         } else if (::snk::eq_changes_container::W->how == 2) {
             // L25: W.xs.extend([Item(50 + i) for i in range(100)])
             snakehead::list<Item*> snk_u = ::snk::eq_changes_container::W->xs;
-            snakehead::shadow::root<1>(snk_roots_, snk_u);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
             snakehead::list<Item*> snk_h_comp_25_28;
-            snakehead::shadow::root<2>(snk_roots_, snk_h_comp_25_28);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_comp_25_28);
             for (std::int64_t snk_h_v_i_25_28 = 0; snk_h_v_i_25_28 < 100; ) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(25);
@@ -102,9 +103,9 @@ bool Item::eq_(Item* other)
                 }
             }
             snk_u.extend(snk_h_comp_25_28);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_comp_25_28);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_comp_25_28);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(25);
             snakehead::shadow::safe_point();
             for (std::int64_t i = 0; i < 100; ) {
@@ -129,7 +130,7 @@ bool Item::eq_(Item* other)
                       31);
         }
         snakehead::list<Item*> snk_h_comp_32_19;
-        snakehead::shadow::root<3>(snk_roots_, snk_h_comp_32_19);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_comp_32_19);
         for (std::int64_t snk_h_v_i_32_19 = 0; snk_h_v_i_32_19 < 200; ) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(32);
@@ -143,10 +144,10 @@ bool Item::eq_(Item* other)
             }
         }
         snakehead::list<Item*> junk = snk_h_comp_32_19;
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
         // L33: assert len(junk) == 200
         snakehead::Int tmp_1 = snakehead::len(junk);
-        snakehead::shadow::root<4>(snk_roots_, tmp_1);
+        snakehead::shadow::root<5>(snk_roots_, tmp_1);
         SNK_CHECK(33);
         if (!(tmp_1 == 200)) {
             snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
@@ -171,9 +172,10 @@ snakehead::str Item::repr_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L40: return f"I{self.n}"
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("I", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
     return value_1;

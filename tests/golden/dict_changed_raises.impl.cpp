@@ -107,14 +107,10 @@ snakehead::Int grow(snakehead::dict<snakehead::Int, snakehead::Int> d)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = 0;
-    SNK_ROOTS(depth_.context(), decltype(d), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, d);
-    snakehead::shadow::root<1>(snk_roots_, n);
     for (snakehead::Int k : d) {
-        snakehead::shadow::root<2>(snk_roots_, k);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(d, n, k);
         SNK_SAFEPOINT(9);
-        snakehead::shadow::root<1>(snk_roots_, n = snakehead::own::add<1>(n, k));
+        n = snakehead::own::add<1>(n, k);
         d.set(k + 10, 1);
     }
     SNK_CHECK(9);

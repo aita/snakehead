@@ -48,29 +48,29 @@ l 61 67
 68 8 try:
 f 23 69 7 show
 72 14 def main():
-92 15 h, two, ten = [math.log, math.log2, math.log10]
-g 118
-119 15 h, two, ten = [math.log, math.log2, math.log10]
-g 124
-125 15 h, two, ten = [math.log, math.log2, math.log10]
-g 130
-131 15 h, two, ten = [math.log, math.log2, math.log10]
-149 16 for args in ((8, 2), (8.0, 2), (8, 2.0), (8.0, 2.0), (1,), (1.0,), (10**400, 10), (True, 3), (3, 9),
-175 18 show(h, *args)
-g 176
-177 18 show(h, *args)
-193 19 show(two, 8)
-197 20 show(two, 8.0)
-200 21 show(ten, 10**30)
-204 22 show(ten, "1")
-209 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-g 223
-224 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-237 24 a, b = [9, 3.0]
-259 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
-f 73 615 14 main
-622 15 h, two, ten = [math.log, math.log2, math.log10]
-845 4 import math
-852 28 main()
-f 846 855 1 <module>
-858 4 import math
+78 15 h, two, ten = [math.log, math.log2, math.log10]
+g 93
+94 15 h, two, ten = [math.log, math.log2, math.log10]
+g 99
+100 15 h, two, ten = [math.log, math.log2, math.log10]
+g 105
+106 15 h, two, ten = [math.log, math.log2, math.log10]
+126 16 for args in ((8, 2), (8.0, 2), (8, 2.0), (8.0, 2.0), (1,), (1.0,), (10**400, 10), (True, 3), (3, 9),
+152 18 show(h, *args)
+g 153
+154 18 show(h, *args)
+170 19 show(two, 8)
+174 20 show(two, 8.0)
+177 21 show(ten, 10**30)
+181 22 show(ten, "1")
+186 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+g 199
+200 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+224 24 a, b = [9, 3.0]
+231 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
+f 73 496 14 main
+503 15 h, two, ten = [math.log, math.log2, math.log10]
+702 4 import math
+709 28 main()
+f 703 712 1 <module>
+715 4 import math

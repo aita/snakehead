@@ -271,7 +271,7 @@ void write(snakehead::Int rounds)
         snakehead::shadow::root<20>(snk_roots_, k_big_1);
         for (; k_range_1.next(k_big_1); ) {
             snakehead::shadow::root<20>(snk_roots_, k_big_1);
-            snakehead::shadow::root<19>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<19>(snk_roots_, k_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(90);
             ::snk::threads_reads::one<snakehead::Int>(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->small),

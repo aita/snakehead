@@ -32,54 +32,54 @@ f 99 112 39 a2
 115 48 def a3() -> int:
 120 50 cur = N(4)
 122 51 t = 0
-125 52 if cur is not None:
-126 53 for i in range(3):
-133 54 t += cur.n
-137 55 if i == 1:
-138 56 clear()
-143 57 return t
-f 116 144 48 a3
-147 60 def a4() -> int:
-152 62 cur = N(5)
-154 63 if cur is not None:
-156 64 return cur.go() + cur.n
-160 65 return 0
-f 148 161 60 a4
-164 68 def a5() -> int:
-169 70 cur = N(6)
-171 71 if cur is None:
-172 72 return 0
-174 73 if len("ab") == 2:
-175 74 clear()
-178 75 return cur.n
-f 165 180 68 a5
-183 78 def a6() -> int:
-188 80 cur = N(7)
-191 81 while cur is not None:
-193 82 t = cur.n
-195 83 clear()
-197 84 t += cur.n
-202 85 return t
-204 86 return 0
-f 184 205 78 a6
-208 89 def a7() -> int:
-213 91 cur = N(8)
-215 92 if cur is not None:
-216 93 try:
-218 94 clear()
-l 217 219
-223 96 print(cur.n)
-l 220 228
-229 93 try:
-231 97 return 0
-f 209 232 89 a7
-235 15 cur: N | None = None
-243 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
-258 101 try:
-262 102 print(f())
-l 259 269
-273 104 print("AE", e)
-l 270 277
-278 101 try:
-f 236 281 1 <module>
-284 15 cur: N | None = None
+123 52 if cur is not None:
+124 53 for i in range(3):
+131 54 t += cur.n
+135 55 if i == 1:
+136 56 clear()
+141 57 return t
+f 116 142 48 a3
+145 60 def a4() -> int:
+150 62 cur = N(5)
+152 63 if cur is not None:
+154 64 return cur.go() + cur.n
+158 65 return 0
+f 146 159 60 a4
+162 68 def a5() -> int:
+167 70 cur = N(6)
+169 71 if cur is None:
+170 72 return 0
+172 73 if len("ab") == 2:
+173 74 clear()
+176 75 return cur.n
+f 163 178 68 a5
+181 78 def a6() -> int:
+186 80 cur = N(7)
+188 81 while cur is not None:
+190 82 t = cur.n
+191 83 clear()
+193 84 t += cur.n
+196 85 return t
+198 86 return 0
+f 182 199 78 a6
+202 89 def a7() -> int:
+207 91 cur = N(8)
+209 92 if cur is not None:
+210 93 try:
+212 94 clear()
+l 211 213
+217 96 print(cur.n)
+l 214 222
+223 93 try:
+225 97 return 0
+f 203 226 89 a7
+229 15 cur: N | None = None
+237 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
+252 101 try:
+256 102 print(f())
+l 253 263
+267 104 print("AE", e)
+l 264 271
+272 101 try:
+f 230 275 1 <module>
+278 15 cur: N | None = None

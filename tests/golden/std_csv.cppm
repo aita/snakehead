@@ -64,7 +64,7 @@ void snk_h_start();
 
 // the names of class Out for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Out_fields_[] = {
-    {"parts", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_field_list(static_cast<Out*>(o)->parts); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_list_str(v); if (snakehead::raised()) return; static_cast<Out*>(o)->parts = snakehead::stored<snakehead::list<snakehead::str>>(o, x); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Out*>(o)->parts, set, fill); }},
+    {"parts", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Out*>(o)->parts, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return; static_cast<Out*>(o)->parts = snakehead::stored<snakehead::list<snakehead::str>>(o, x); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Out*>(o)->parts, set, fill); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Out_params1_[] = {{"s", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Out_methods_[] = {

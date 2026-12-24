@@ -379,18 +379,16 @@ void main()
     snakehead::shadow::root<23>(snk_roots_, ds);
     snakehead::shadow::safe_point();
     // L105: es = copy.deepcopy(ds)
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(ds)});
+    snakehead::Any tmp_2 = snakehead::dyn::box_list(ds, "list[D]");
     snakehead::shadow::root<24>(snk_roots_, tmp_2);
-    snakehead::shadow::root<23>(snk_roots_, ds);
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
     snakehead::Any deepcopy_3 = ::snk::copy::deepcopy(tmp_2, snakehead::Any());
     snakehead::shadow::root<25>(snk_roots_, deepcopy_3);
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
-    snakehead::list<D*> es = snakehead::dyn::to_list_by<D*>(deepcopy_3, "list[D]",
-                                                            [](const snakehead::Any& x) -> D* { return snakehead::dyn::to_object<D>(x, false); });
+    snakehead::list<D*> es = snakehead::dyn::given<snakehead::dyn::Given::Keep>(deepcopy_3,
+                                                                                [](const snakehead::Any& v) -> snakehead::list<D*> { return snakehead::dyn::to_list_by<D*>(v, "list[D]", [](const snakehead::Any& x) -> D* { return snakehead::dyn::to_object<D>(x, false); }); });
     snakehead::shadow::root<26>(snk_roots_, es);
     snakehead::shadow::root<25>(snk_roots_, deepcopy_3);
     snakehead::shadow::unroot<4>(snk_roots_);

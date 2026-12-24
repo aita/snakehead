@@ -52,6 +52,8 @@ SNK_SMALL snakehead::str Drone::describe()
     static constexpr snakehead::Function fn_{"describe", "reflect_fields.py", 32};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(label, " at ", speed);
 }
 
@@ -796,7 +798,7 @@ void main()
         snakehead::shadow::root<41>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<41>(snk_roots_, i_big_1);
-            snakehead::shadow::root<40>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<40>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(162);
             snakehead::reflect::setattr(d, key, snakehead::box(xs.unchecked(i_big_1.value())));

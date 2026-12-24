@@ -359,7 +359,7 @@ inline const bool snk_dyn_error_registered_ = snakehead::dyn::register_class(&sn
 
 // the names of class _Compress for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Compress_p_fields_[] = {
-    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Compress_*>(o)->_stream; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Compress_*>(o)->_stream = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_stream", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Compress_*>(o)->_stream; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Compress_p_params0_[] = {{"stream", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Compress_p_params1_[] = {{"data", 1, false}};
@@ -379,7 +379,7 @@ inline const bool snk_dyn_Compress_p_registered_ = snakehead::dyn::register_clas
 
 // the names of class _Decompress for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Decompress_p_fields_[] = {
-    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Decompress_*>(o)->_stream; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Decompress_*>(o)->_stream = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_stream", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Decompress_*>(o)->_stream; }),
     {"_zdict", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Decompress_*>(o)->_zdict); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return; static_cast<Decompress_*>(o)->_zdict = snakehead::stored<snakehead::bytes>(o, x); }, true},
     {"unused_data", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Decompress_*>(o)->unused_data); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return; static_cast<Decompress_*>(o)->unused_data = snakehead::stored<snakehead::bytes>(o, x); }, true},
     {"unconsumed_tail", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Decompress_*>(o)->unconsumed_tail); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return; static_cast<Decompress_*>(o)->unconsumed_tail = snakehead::stored<snakehead::bytes>(o, x); }, true},

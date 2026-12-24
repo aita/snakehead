@@ -184,27 +184,27 @@ f 559 564 51 step
 572 52 self.at.move(self.speed)
 f 568 573 51 step
 576 54 def push(self) -> Vec[T]:
-583 55 return self.speed.scale(self.mass)
-f 577 588 54 push
-591 54 def push(self) -> Vec[T]:
-598 55 return self.speed.scale(self.mass)
-f 592 603 54 push
-606 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
-628 71 c = Vec(i8(100), i8(-100))
-643 72 print(
-665 81 a.x,
-679 82 b.longer(b.twice()),
-681 72 print(
-682 82 b.longer(b.twice()),
+584 55 return self.speed.scale(self.mass)
+f 577 589 54 push
+592 54 def push(self) -> Vec[T]:
+600 55 return self.speed.scale(self.mass)
+f 593 605 54 push
+608 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
+630 71 c = Vec(i8(100), i8(-100))
+645 72 print(
+667 81 a.x,
+681 82 b.longer(b.twice()),
 683 72 print(
-707 84 print(c + c, c.twice(), c.dot(c), -c)
-728 85 p = Body(Vec(0.0, 0.0), Vec(1.0, 0.5), 2.0)
-733 86 p.step()
-735 87 p.step()
-738 88 print(p.at, p.push(), p)
-752 89 q = Body(Vec(i32(2**31 - 1), i32(0)), Vec(i32(1), i32(1)), i32(3))
-757 90 q.step()
-760 91 print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
-788 92 print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
-f 607 818 1 <module>
-821 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
+684 82 b.longer(b.twice()),
+685 72 print(
+709 84 print(c + c, c.twice(), c.dot(c), -c)
+730 85 p = Body(Vec(0.0, 0.0), Vec(1.0, 0.5), 2.0)
+735 86 p.step()
+737 87 p.step()
+740 88 print(p.at, p.push(), p)
+754 89 q = Body(Vec(i32(2**31 - 1), i32(0)), Vec(i32(1), i32(1)), i32(3))
+759 90 q.step()
+762 91 print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
+790 92 print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
+f 609 820 1 <module>
+823 70 a, b = Vec(1, 2), Vec(1.5, 2.5)

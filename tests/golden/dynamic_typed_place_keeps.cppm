@@ -17,11 +17,11 @@ export namespace snk::dynamic_typed_place_keeps {
 struct N : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any n{};
+    snakehead::Int n{};
     snakehead::Any dyn_attrs_{};
 
     // L9: def __init__(self, n):
-    SNK_SMALL void init_(snakehead::Any n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -41,22 +41,22 @@ struct Box : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::Any KEPT{};
+inline snakehead::list<N*> KEPT = snakehead::list<N*>::of_object(nullptr);
 
 // L16: def keep(o: N) -> int:
 SNK_SMALL snakehead::Int keep(N* o);
 
 // L29: def handed(k):
-snakehead::Any handed(snakehead::Any k);
+SNK_SMALL snakehead::Int handed(snakehead::Int k);
 
 // L34: def boxed(k):
-SNK_SMALL snakehead::Any boxed(snakehead::Any k);
+SNK_SMALL snakehead::Int boxed(snakehead::Int k);
 
 // L39: def back(k):
-SNK_SMALL snakehead::Any back(snakehead::Any k);
+SNK_SMALL N* back(snakehead::Int k);
 
 // L45: def fill(k):
-SNK_SMALL snakehead::Any fill(snakehead::Any k);
+SNK_SMALL snakehead::Int fill(snakehead::Int k);
 
 // L51: def main():
 void main();
@@ -73,19 +73,19 @@ void snk_h_top();
 // The module's initialisation (dynamic_typed_place_keeps.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: from dataclasses import dataclass class N:
+// L13: KEPT = [] def keep(o: N) -> int:
 void snk_h_start();
 
 // the names of class N for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_N_fields_[] = {
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return static_cast<N*>(o)->n; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<N*>(o)->n = snakehead::stored<snakehead::Any>(o, v); }},
+    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<N*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<N*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_N_params0_[] = {{"n", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_N_methods_[] = {
-    {"__init__", snk_dyn_N_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<N*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"__init__", snk_dyn_N_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<N*>(o)->init_(a0_); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_N_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 1, snk_dyn_N_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<N*>(o)->dyn_attrs_; }, snk_dyn_N_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<N>(), a[0]))); }, "N.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<N>};
+inline const snakehead::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 1, snk_dyn_N_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<N*>(o)->dyn_attrs_; }, snk_dyn_N_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<N>(), a0_))); }, "N.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<N>};
 inline const bool snk_dyn_N_registered_ = snakehead::dyn::register_class(&snk_dyn_N_);
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)

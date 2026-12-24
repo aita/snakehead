@@ -29,14 +29,14 @@ let statements (body : C.stmt list) : C.stmt list =
   (* a declaration with a value may not be jumped over by a generator's switch *)
   if List.exists has_case body then body
   else
-    let join (x : C.stmt) p op by poll rest =
+    let join (x : C.stmt) p op by poll live rest =
       let rec next seen = function
         | ({ C.st = C.Comment _; _ } as c) :: tl -> next (c :: seen) tl
         | ({ C.st = C.If (c, a, d); _ } as i) :: tl ->
           let name = Printf.sprintf "snk_test_%d" (!n + 1) in
           let call = ref None in
           let c = first_test p (fun cmp m ->
-              call := Some (C.Call (C.Id (Printf.sprintf "snakehead::shadow::update_test<%b, snakehead::shadow::Cmp::%s, %b>" (op = "-=") cmp poll), [ p; by; m ]));
+              call := Some (C.Call (C.Id (Printf.sprintf "snakehead::shadow::update_test<%b, snakehead::shadow::Cmp::%s, %b>" (op = "-=") cmp poll), [ p; by; m ] @ live));
               C.Id name) c in
           Option.map (fun c ->
               incr n;
@@ -45,10 +45,11 @@ let statements (body : C.stmt list) : C.stmt list =
       next [] rest in
     let rec go (xs : C.stmt list) = match xs with
       | ({ C.st = C.ExprS (C.Bin (("+=" | "-=") as op, p, C.Lined (k, by))); _ } as x) :: rest when k = C.mark_int && field p && literal by ->
-        let poll, tl = match rest with
-          | { C.st = C.ExprS (C.Call (C.Id f, [ q ])); _ } :: tl when f = Shadow.safe_point_big_fn && q = p -> true, tl
-          | _ -> false, rest in
-        (match join x p op by poll tl with
+        let poll, live, tl = match rest with
+          | { C.st = C.ExprS (C.Call (C.Id f, [ q ])); _ } :: tl when f = Shadow.safe_point_big_fn && q = p -> true, [], tl
+          | { C.st = C.ExprS (C.Call (C.Id f, q :: live)); _ } :: tl when f = Shadow.safe_point_big_with_fn && q = p -> true, live, tl
+          | _ -> false, [], rest in
+        (match join x p op by poll live tl with
          | Some (made, rest) -> made @ go rest
          | None -> x :: go rest)
       | x :: rest -> let x = inside x in x :: go rest

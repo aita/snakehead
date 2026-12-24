@@ -62,33 +62,34 @@ void Counter::count(snakehead::list<snakehead::str> words)
     static constexpr snakehead::Function fn_{"count", "threads_opt.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, words);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(words), snakehead::str,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, words);
     for (snakehead::str w : words) {
-        snakehead::shadow::root<1>(snk_roots_, w);
+        snakehead::shadow::root<2>(snk_roots_, w);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(21);
         {
             auto snk_held_4 = snakehead::load(lock);
-            snakehead::shadow::root<2>(snk_roots_, snk_held_4);
+            snakehead::shadow::root<3>(snk_roots_, snk_held_4);
             snakehead::with_(snk_fn_, 22, snk_held_4, [&](bool) {
                 snakehead::load(seen).add_or(w, 0, 1);
-                snakehead::shadow::root<1>(snk_roots_, w);
+                snakehead::shadow::root<2>(snk_roots_, w);
                 snakehead::load(seen).set(w,
                                           snakehead::load(seen).get(w, 0) + snakehead::load(step));
-                snakehead::shadow::root<1>(snk_roots_, w);
+                snakehead::shadow::root<2>(snk_roots_, w);
                 snakehead::load(seen).add_or(w, 0, 2);
-                snakehead::shadow::root<1>(snk_roots_, w);
+                snakehead::shadow::root<2>(snk_roots_, w);
             });
         }
         SNK_PASS
         {
             auto snk_held_5 = snakehead::load_global(::snk::threads_opt::LOCK);
-            snakehead::shadow::root<3>(snk_roots_, snk_held_5);
+            snakehead::shadow::root<4>(snk_roots_, snk_held_5);
             snakehead::with_(snk_fn_, 29, snk_held_5, [&](bool) {
                 snakehead::load_global(::snk::threads_opt::TOTALS).add_or(w, 100, 1);
-                snakehead::shadow::root<1>(snk_roots_, w);
+                snakehead::shadow::root<2>(snk_roots_, w);
                 snakehead::load(weights).set(std::pair<snakehead::Int,
                                              snakehead::str>{snakehead::len(w), w},
                                              snakehead::load(weights).get(std::pair<snakehead::Int, snakehead::str>{snakehead::len(w), w}, 0.5) + 0.25);
@@ -105,12 +106,13 @@ snakehead::str Counter::shown()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L34: return self.name + ": " + str(self.step) + " " + str(sum(self.seen.values())) + "/" + self.name
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format(snakehead::load(name), ": ", snakehead::load(step),
                                                " ",
                                                snakehead::list_sum(snakehead::load(seen).values_view().list()),
                                                "/", snakehead::load(name));
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     return value_1;
@@ -151,7 +153,7 @@ void own(snakehead::Int k, snakehead::Int rounds)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(39);
             std::int64_t n = (i_big_1 % 10).value();

@@ -15,8 +15,8 @@ file closure_default_captures.cppm closure_default_captures.py
 164 47 return rep() + rep(1)
 f 155 174 43 get
 192 44 def rep(m: int = 2) -> list[T]:
-200 45 return [self.v] * (m + n)
-f 193 206 44 rep
+198 45 return [self.v] * (m + n)
+f 193 202 44 rep
 file closure_default_captures.impl.cpp closure_default_captures.py
 47 5 def __init__(self) -> None:
 49 6 self.k = 1

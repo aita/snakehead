@@ -24,59 +24,59 @@ f 23 36 18 __init__
 103 41 self.item = item
 104 42 self.spare = spare
 108 44 def kind(self) -> str:
-114 45 if isinstance(self.item, Tile):
-115 46 return "tile"
-118 47 if isinstance(self.item, Square):
-120 48 return f"side {self.item.side}"
-131 49 return "no square"
-f 109 132 44 kind
-135 51 def spare_side(self) -> int:
-140 52 if isinstance(self.spare, Square):
-142 53 self.spare.side += 1
-146 54 return self.spare.side
-150 55 return -1
-f 136 151 51 spare_side
-167 58 def side(s: HasArea) -> int:
-172 59 if isinstance(s, Square):
-173 60 return s.side
-176 61 return -s.area()
-f 168 179 58 side
-182 64 def many(*items: HasArea) -> list[int]:
-187 65 return [i.side for i in items if isinstance(i, Square)]
-f 183 204 64 many
-207 68 def pattern(s: HasArea) -> str:
-214 70 case Tile():
-216 71 return "Tile"
-219 72 case Square(side=n):
-226 73 return f"Square {n}"
-234 75 return "other"
-f 208 237 68 pattern
-240 83 def same(a: HasArea, b: Square) -> bool:
-245 84 return isinstance(a, Square) and a is b
-f 241 247 83 same
-250 87 def both(s: HasArea) -> str:
-259 88 if isinstance(s, (Tile, Dot)):
-261 89 return "tile or dot"
-266 90 if not isinstance(s, Square):
-268 91 return "other"
-273 92 s = Dot()
-276 93 return "a dot now" if isinstance(s, Dot) else "?"
-f 251 277 87 both
-280 96 def main() -> None:
-329 97 sq = Square(3)
-334 98 print(side(sq), side(Tile(4)), side(Dot()))
-360 99 print(many(sq, Dot(), Tile(7)), pattern(sq), pattern(Tile(1)), pattern(Dot()))
-407 100 print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
-446 101 box = Box(Dot(), sq)
-452 102 print(box.spare_side(), sq.side, Box(sq, None).spare_side())
-471 103 print(again(sq), again(Dot()), same(sq, sq), same(Square(4), sq))
-496 104 print(both(sq), both(Dot()), both(Tile(2)))
-525 105 held: list[HasArea] = [sq, Dot(), Tile(8)]
-540 106 for h in held:
-544 107 if isinstance(h, Square) and h.side > 2:
-546 108 print(h.name)
-553 109 maybe: HasArea | None = held[0] if len(held) > 1 else None
-556 110 print(isinstance(maybe, Square), isinstance(maybe, Dot))
-f 281 561 96 main
-564 113 main()
-f 565 572 1 <module>
+115 45 if isinstance(self.item, Tile):
+116 46 return "tile"
+119 47 if isinstance(self.item, Square):
+121 48 return f"side {self.item.side}"
+132 49 return "no square"
+f 109 133 44 kind
+136 51 def spare_side(self) -> int:
+141 52 if isinstance(self.spare, Square):
+143 53 self.spare.side += 1
+147 54 return self.spare.side
+151 55 return -1
+f 137 152 51 spare_side
+168 58 def side(s: HasArea) -> int:
+173 59 if isinstance(s, Square):
+174 60 return s.side
+177 61 return -s.area()
+f 169 180 58 side
+183 64 def many(*items: HasArea) -> list[int]:
+188 65 return [i.side for i in items if isinstance(i, Square)]
+f 184 205 64 many
+208 68 def pattern(s: HasArea) -> str:
+215 70 case Tile():
+217 71 return "Tile"
+220 72 case Square(side=n):
+227 73 return f"Square {n}"
+235 75 return "other"
+f 209 238 68 pattern
+241 83 def same(a: HasArea, b: Square) -> bool:
+246 84 return isinstance(a, Square) and a is b
+f 242 248 83 same
+251 87 def both(s: HasArea) -> str:
+260 88 if isinstance(s, (Tile, Dot)):
+262 89 return "tile or dot"
+267 90 if not isinstance(s, Square):
+269 91 return "other"
+274 92 s = Dot()
+277 93 return "a dot now" if isinstance(s, Dot) else "?"
+f 252 278 87 both
+281 96 def main() -> None:
+330 97 sq = Square(3)
+335 98 print(side(sq), side(Tile(4)), side(Dot()))
+361 99 print(many(sq, Dot(), Tile(7)), pattern(sq), pattern(Tile(1)), pattern(Dot()))
+408 100 print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
+447 101 box = Box(Dot(), sq)
+453 102 print(box.spare_side(), sq.side, Box(sq, None).spare_side())
+472 103 print(again(sq), again(Dot()), same(sq, sq), same(Square(4), sq))
+497 104 print(both(sq), both(Dot()), both(Tile(2)))
+526 105 held: list[HasArea] = [sq, Dot(), Tile(8)]
+541 106 for h in held:
+545 107 if isinstance(h, Square) and h.side > 2:
+547 108 print(h.name)
+554 109 maybe: HasArea | None = held[0] if len(held) > 1 else None
+557 110 print(isinstance(maybe, Square), isinstance(maybe, Dot))
+f 282 562 96 main
+565 113 main()
+f 566 573 1 <module>

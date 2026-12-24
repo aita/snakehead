@@ -161,7 +161,7 @@ void snk_h_init();
 
 // the names of class _ZstdDecoder for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_ZstdDecoder_p_fields_[] = {
-    {"_zstd_dict", [](snakehead::Object* o) -> snakehead::Any { return static_cast<ZstdDecoder_*>(o)->_zstd_dict; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<ZstdDecoder_*>(o)->_zstd_dict = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_zstd_dict", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<ZstdDecoder_*>(o)->_zstd_dict; }),
     {"_options", [](snakehead::Object*) -> snakehead::Any { return snakehead::dyn::not_supported("reading the attribute '_options' of a '_ZstdDecoder'"), snakehead::Any(); }, nullptr},
     {"_stream", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::_zstd::ZstdDecompressor*>(static_cast<ZstdDecoder_*>(o)->_stream)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<::snk::_zstd::ZstdDecompressor>(v, false); if (snakehead::raised()) return; static_cast<ZstdDecoder_*>(o)->_stream = x; }},
 };

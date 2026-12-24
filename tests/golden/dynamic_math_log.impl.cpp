@@ -36,16 +36,16 @@ void show(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a)
         [&] {
             SNK_FRAME(void);
             // L9: print(a, f(*a))
-            snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1", {a});
+            snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*1", {a});
             snakehead::shadow::root<3>(snk_roots_, tmp_1);
             SNK_CHECK(9);
             snakehead::shadow::safe_point();
-            snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*", {});
+            snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*", {});
             snakehead::shadow::root<4>(snk_roots_, tmp_2);
             SNK_CHECK(9);
             snakehead::shadow::safe_point();
-            snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*",
-                                                        {f, tmp_1, tmp_2});
+            snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*",
+                                                       {f, tmp_1, tmp_2});
             snakehead::shadow::root<5>(snk_roots_, tmp_3);
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
@@ -74,119 +74,96 @@ void main()
     static constexpr snakehead::Function fn_{"main", "dynamic_math_log.py", 14};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>,
-              snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              std::pair<snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any,
-              snakehead::Int, std::variant<double, snakehead::Int>, snakehead::Int, snakehead::Int,
-              std::variant<double, snakehead::Int>, std::variant<double, snakehead::Int>,
-              snakehead::Int, std::variant<double, snakehead::Int>, snakehead::Any, snakehead::Any,
-              snakehead::Int, std::variant<double, snakehead::Int>, snakehead::Int, snakehead::Int,
-              std::variant<double, snakehead::Int>, std::variant<double, snakehead::Int>,
-              snakehead::Int, std::variant<double, snakehead::Int>, snakehead::Any, snakehead::Any,
-              snakehead::Int, std::variant<double, snakehead::Int>, snakehead::Int, snakehead::Int,
-              std::variant<double, snakehead::Int>, std::variant<double, snakehead::Int>,
-              snakehead::Int, std::variant<double, snakehead::Int>, snakehead::Any, snakehead::Int);
-    snakehead::Any h = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<0>(snk_roots_, h);
+    static constinit const snakehead::dyn::Site site_name_1{"__name__"};
+    snakehead::Any h = snakehead::dyn::unbound();
     SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::Any two = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<1>(snk_roots_, two);
+    snakehead::Any args = snakehead::dyn::unbound();
     SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::Any ten = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<2>(snk_roots_, ten);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::Any args = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<3>(snk_roots_, args);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::Any a = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<4>(snk_roots_, a);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::Any b = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<5>(snk_roots_, b);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
     // L15: h, two, ten = [math.log, math.log2, math.log10]
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>,
+              snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, h);
+    snakehead::shadow::root<1>(snk_roots_, args);
     snakehead::Any tmp_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_math_log::snk_h_called_log_of_math>, snakehead::fn<snakehead::Any(snakehead::Any,
                                                                                                                                                                          snakehead::Any)>>(::snk::dynamic_math_log::snk_h_called_log_of_math, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 1, false}, {"base", 1, true}}; static constexpr snakehead::dyn::FuncInfo info{"log", ps, 2}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(std::string_view("\000not given", 10)))) : a[1]); if (snakehead::raised()) return snakehead::Any(); return f(a[0], a1_); });
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_math_log::snk_h_called_log2_of_math>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_math_log::snk_h_called_log2_of_math,
                                                                                                                                                                                             []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 1, false}}; static constexpr snakehead::dyn::FuncInfo info{"log2", ps, 1}; return &info; }(),
                                                                                                                                                                                             [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
-    snakehead::shadow::root<7>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_3 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_math_log::snk_h_called_log10_of_math>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_math_log::snk_h_called_log10_of_math,
                                                                                                                                                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 1, false}}; static constexpr snakehead::dyn::FuncInfo info{"log10", ps, 1}; return &info; }(),
                                                                                                                                                                                              [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
-    snakehead::shadow::root<8>(snk_roots_, tmp_3);
+    snakehead::shadow::root<4>(snk_roots_, tmp_3);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                        snakehead::Any,
-                                                                                                       snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snakehead::box(snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_3})}));
-    snakehead::shadow::root<9>(snk_roots_, values_1);
+                                                                                                       snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(snakehead::box(snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_3}), 3));
+    snakehead::shadow::root<5>(snk_roots_, values_1);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, h = std::get<0>(values_1));
-    snakehead::shadow::root<9>(snk_roots_, values_1);
+    snakehead::shadow::root<5>(snk_roots_, values_1);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<1>(snk_roots_, two = std::get<1>(values_1));
-    snakehead::shadow::root<9>(snk_roots_, values_1);
+    snakehead::Any two = std::get<1>(values_1);
+    snakehead::shadow::root<6>(snk_roots_, two);
+    snakehead::shadow::root<5>(snk_roots_, values_1);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<2>(snk_roots_, ten = std::get<2>(values_1));
-    snakehead::shadow::root<9>(snk_roots_, values_1);
+    snakehead::Any ten = std::get<2>(values_1);
+    snakehead::shadow::root<7>(snk_roots_, ten);
+    snakehead::shadow::root<5>(snk_roots_, values_1);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Any>{snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::Int(2))}),
-                                                            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(8.0), snakehead::box(snakehead::Int(2))}),
-                                                            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(8)), snakehead::box(2.0)}),
-                                                            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(8.0), snakehead::box(2.0)}),
-                                                            snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(1))}),
-                                                            snakehead::box(std::tuple<snakehead::Any>{snakehead::box(1.0)}),
-                                                            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<45> k{&snakehead::bigint::Big::gc_type, 45, 45, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u, 436u}}; return snakehead::bigint::constant_int(k); }())), snakehead::box(snakehead::Int(10))}),
-                                                            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(true), snakehead::box(snakehead::Int(3))}),
-                                                            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(9))}),
+        auto&& snk_held_1 = snakehead::list<snakehead::Any>{snakehead::box(std::pair<snakehead::Int, snakehead::Int>{8, 2}),
+                                                            snakehead::box(std::pair<double, snakehead::Int>{8.0, 2}),
+                                                            snakehead::box(std::pair<snakehead::Int, double>{8, 2.0}),
+                                                            snakehead::box(std::pair<double, double>{8.0, 2.0}),
+                                                            snakehead::box(std::tuple<snakehead::Int>{1}),
+                                                            snakehead::box(std::tuple<double>{1.0}),
+                                                            snakehead::box(std::pair<snakehead::Int, snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<45> k{&snakehead::bigint::Big::gc_type, 45, 45, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u, 436u}}; return snakehead::bigint::constant_int(k); }()), 10}),
+                                                            snakehead::box(std::pair<bool, snakehead::Int>{true, 3}),
+                                                            snakehead::box(std::pair<snakehead::Int, snakehead::Int>{3, 9}),
                                                             snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::Any()}),
                                                             snakehead::box(std::tuple<>{}),
-                                                            snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(3))}),
-                                                            snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(0))}),
-                                                            snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::str("8"))}),
-                                                            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::str("2"))}),
+                                                            snakehead::box(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3}),
+                                                            snakehead::box(std::tuple<snakehead::Int>{0}),
+                                                            snakehead::box(std::tuple<snakehead::str>{"8"}),
+                                                            snakehead::box(std::pair<snakehead::Int, snakehead::str>{8, "2"}),
                                                             snakehead::box(std::tuple<snakehead::Any>{snakehead::Any()}),
-                                                            snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})})};
-        snakehead::shadow::root<10>(snk_roots_, snk_held_1);
+                                                            snakehead::dyn::boxed(std::tuple<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}})};
+        snakehead::shadow::root<8>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::Any _dyn_args_16_4 : snk_held_1) {
-            snakehead::shadow::root<11>(snk_roots_, _dyn_args_16_4);
+            snakehead::shadow::root<9>(snk_roots_, _dyn_args_16_4);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(16);
-            snakehead::shadow::root<3>(snk_roots_, args = _dyn_args_16_4);
+            snakehead::shadow::root<1>(snk_roots_, args = _dyn_args_16_4);
             // L18: show(h, *args)
             snakehead::Any tmp_4 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_math_log::show>, snakehead::fn<void(snakehead::Any,
                                                                                                                                                    snakehead::tuple_of<snakehead::Any>)>>(::snk::dynamic_math_log::show, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"f", 0, false}, {"_dyn_a", 3, false}}; static constexpr snakehead::dyn::FuncInfo info{"show", ps, 2}; return &info; }(), [](const snakehead::fn<void(snakehead::Any, snakehead::tuple_of<snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = snakehead::dyn::to_tuple(a[1]); if (snakehead::raised()) return snakehead::Any(); f(a[0], a1_); return snakehead::Any(); });
-            snakehead::shadow::root<12>(snk_roots_, tmp_4);
+            snakehead::shadow::root<10>(snk_roots_, tmp_4);
             SNK_CHECK(18);
-            snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*01",
-                                                        {h, args});
-            snakehead::shadow::root<13>(snk_roots_, tmp_5);
+            snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*01",
+                                                       {h, args});
+            snakehead::shadow::root<11>(snk_roots_, tmp_5);
             SNK_CHECK(18);
-            snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*", {});
-            snakehead::shadow::root<14>(snk_roots_, tmp_6);
+            snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*", {});
+            snakehead::shadow::root<12>(snk_roots_, tmp_6);
             SNK_CHECK(18);
-            snakehead::dyn::eval(snakehead::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});
+            snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});
+            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::shadow::unroot<12>(snk_roots_);
-            snakehead::shadow::unroot<13>(snk_roots_);
-            snakehead::shadow::unroot<14>(snk_roots_);
             SNK_CHECK(18);
         }
     }
@@ -206,387 +183,293 @@ void main()
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     // L23: print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-    snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(49), "map",
-                                                {h, snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(8))}), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(2))})});
-    snakehead::shadow::root<15>(snk_roots_, tmp_7);
+    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "map",
+                                               {h, snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(8))}), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(2))})});
+    snakehead::shadow::root<13>(snk_roots_, tmp_7);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list", {tmp_7});
-    snakehead::shadow::root<16>(snk_roots_, tmp_8);
+    snakehead::Any tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {tmp_7});
+    snakehead::shadow::root<14>(snk_roots_, tmp_8);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(34), "__name__", {h});
-    snakehead::shadow::root<17>(snk_roots_, tmp_9);
+    snakehead::Any tmp_9 = snakehead::dyn::getattr(site_name_1, h);
+    snakehead::shadow::root<15>(snk_roots_, tmp_9);
     SNK_CHECK(23);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_10 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_math_log::snk_h_called_log_of_math>, snakehead::fn<snakehead::Any(snakehead::Any,
                                                                                                                                                                           snakehead::Any)>>(::snk::dynamic_math_log::snk_h_called_log_of_math, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 1, false}, {"base", 1, true}}; static constexpr snakehead::dyn::FuncInfo info{"log", ps, 2}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(std::string_view("\000not given", 10)))) : a[1]); if (snakehead::raised()) return snakehead::Any(); return f(a[0], a1_); });
-    snakehead::shadow::root<18>(snk_roots_, tmp_10);
+    snakehead::shadow::root<16>(snk_roots_, tmp_10);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    bool tmp_11 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(21), "",
-                                                               {h, snakehead::list<snakehead::Any>{tmp_10}.unchecked(0)}));
+    bool tmp_11 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
+                                                              {h, snakehead::list<snakehead::Any>{tmp_10}.unchecked(0)}));
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_8, tmp_9, tmp_11);
-    snakehead::shadow::root<16>(snk_roots_, tmp_8);
-    snakehead::shadow::root<17>(snk_roots_, tmp_9);
+    snakehead::shadow::root<14>(snk_roots_, tmp_8);
+    snakehead::shadow::root<15>(snk_roots_, tmp_9);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    // L24: a, b = [9, 3.0]
-    std::pair<snakehead::Any, snakehead::Any> values_2 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
-                                                                                                      "2",
-                                                                                                      {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(9)), snakehead::box(3.0)})}));
-    snakehead::shadow::root<19>(snk_roots_, values_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(24);
+    auto snk_held_2 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(9)), snakehead::box(3.0)}),
+                                                                       2));
+    snakehead::shadow::root<17>(snk_roots_, snk_held_2);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<4>(snk_roots_, a = values_2.first);
-    snakehead::shadow::root<5>(snk_roots_, b = values_2.second);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    auto& [a, b] = snk_held_2;
+    SNK_CHECK(24);
     // L25: print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
     snakehead::Any snk_h_overload_arg0_25_19 = a;
-    snakehead::shadow::root<20>(snk_roots_, snk_h_overload_arg0_25_19);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_overload_arg0_25_19);
     // L25: math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
     double value_1;
     if (snakehead::any_is_int(snk_h_overload_arg0_25_19)) {
-        snakehead::shadow::root<20>(snk_roots_, snk_h_overload_arg0_25_19);
+        snakehead::shadow::root<18>(snk_roots_, snk_h_overload_arg0_25_19);
         snakehead::Any snk_h_overload_arg1_25_22 = b;
-        snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_22);
+        snakehead::shadow::root<19>(snk_roots_, snk_h_overload_arg1_25_22);
         // L25: math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
         double value_2;
         if (snakehead::any_is_int(snk_h_overload_arg1_25_22)) {
-            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_22);
+            snakehead::shadow::root<19>(snk_roots_, snk_h_overload_arg1_25_22);
             snakehead::Int tmp_12 = snakehead::dyn::to_int(snk_h_overload_arg0_25_19);
-            snakehead::shadow::root<22>(snk_roots_, tmp_12);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_overload_arg0_25_19);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x = std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                                                           tmp_12};
-            snakehead::shadow::root<23>(snk_roots_, x);
             snakehead::Int tmp_13 = snakehead::dyn::to_int(snk_h_overload_arg1_25_22);
-            snakehead::shadow::root<24>(snk_roots_, tmp_13);
-            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_22);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_1 = ::snk::math::log(x, std::variant<double, snakehead::Int,
                                             std::monostate>{std::in_place_index<1>, tmp_13});
-            snakehead::shadow::unroot<23>(snk_roots_);
             SNK_CHECK(25);
             value_2 = log_1;
         } else {
-            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_22);
+            snakehead::shadow::root<19>(snk_roots_, snk_h_overload_arg1_25_22);
             snakehead::Int tmp_14 = snakehead::dyn::to_int(snk_h_overload_arg0_25_19);
-            snakehead::shadow::root<25>(snk_roots_, tmp_14);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_overload_arg0_25_19);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_1 = std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                                                             tmp_14};
-            snakehead::shadow::root<26>(snk_roots_, x_1);
             double tmp_15 = snakehead::dyn::to_float(snk_h_overload_arg1_25_22);
-            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_22);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_2 = ::snk::math::log(x_1, std::variant<double, snakehead::Int,
                                             std::monostate>{std::in_place_index<0>, tmp_15});
-            snakehead::shadow::unroot<26>(snk_roots_);
             SNK_CHECK(25);
             value_2 = log_2;
         }
-        snakehead::shadow::unroot<21>(snk_roots_);
+        snakehead::shadow::unroot<19>(snk_roots_);
         snakehead::shadow::safe_point();
         double snk_h_overload_result1_25_10 = value_2;
         value_1 = snk_h_overload_result1_25_10;
     } else {
-        snakehead::shadow::root<20>(snk_roots_, snk_h_overload_arg0_25_19);
+        snakehead::shadow::root<18>(snk_roots_, snk_h_overload_arg0_25_19);
         snakehead::Any snk_h_overload_arg1_25_22 = b;
-        snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_22);
+        snakehead::shadow::root<19>(snk_roots_, snk_h_overload_arg1_25_22);
         // L25: math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
         double value_3;
         if (snakehead::any_is_int(snk_h_overload_arg1_25_22)) {
-            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_22);
+            snakehead::shadow::root<19>(snk_roots_, snk_h_overload_arg1_25_22);
             double tmp_16 = snakehead::dyn::to_float(snk_h_overload_arg0_25_19);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_overload_arg0_25_19);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_2 = std::variant<double, snakehead::Int>{std::in_place_index<0>,
                                                                                             tmp_16};
-            snakehead::shadow::root<27>(snk_roots_, x_2);
             snakehead::Int tmp_17 = snakehead::dyn::to_int(snk_h_overload_arg1_25_22);
-            snakehead::shadow::root<28>(snk_roots_, tmp_17);
-            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_22);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_3 = ::snk::math::log(x_2, std::variant<double, snakehead::Int,
                                             std::monostate>{std::in_place_index<1>, tmp_17});
-            snakehead::shadow::unroot<27>(snk_roots_);
             SNK_CHECK(25);
             value_3 = log_3;
         } else {
-            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_22);
+            snakehead::shadow::root<19>(snk_roots_, snk_h_overload_arg1_25_22);
             double tmp_18 = snakehead::dyn::to_float(snk_h_overload_arg0_25_19);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_overload_arg0_25_19);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_3 = std::variant<double, snakehead::Int>{std::in_place_index<0>,
                                                                                             tmp_18};
-            snakehead::shadow::root<29>(snk_roots_, x_3);
             double tmp_19 = snakehead::dyn::to_float(snk_h_overload_arg1_25_22);
-            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_22);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_4 = ::snk::math::log(x_3, std::variant<double, snakehead::Int,
                                             std::monostate>{std::in_place_index<0>, tmp_19});
-            snakehead::shadow::unroot<29>(snk_roots_);
             SNK_CHECK(25);
             value_3 = log_4;
         }
-        snakehead::shadow::unroot<21>(snk_roots_);
+        snakehead::shadow::unroot<19>(snk_roots_);
         snakehead::shadow::safe_point();
         double snk_h_overload_result1_25_10 = value_3;
         value_1 = snk_h_overload_result1_25_10;
     }
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
     double snk_h_overload_result0_25_10 = value_1;
     snakehead::Any snk_h_overload_arg0_25_35 = b;
-    snakehead::shadow::root<30>(snk_roots_, snk_h_overload_arg0_25_35);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<20>(snk_roots_, snk_h_overload_arg0_25_35);
     // L25: math.log(b, a), math.log(a, a), math.log(a))
     double value_4;
     if (snakehead::any_is_int(snk_h_overload_arg0_25_35)) {
-        snakehead::shadow::root<30>(snk_roots_, snk_h_overload_arg0_25_35);
+        snakehead::shadow::root<20>(snk_roots_, snk_h_overload_arg0_25_35);
         snakehead::Any snk_h_overload_arg1_25_38 = a;
-        snakehead::shadow::root<31>(snk_roots_, snk_h_overload_arg1_25_38);
+        snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_38);
         // L25: math.log(b, a), math.log(a, a), math.log(a))
         double value_5;
         if (snakehead::any_is_int(snk_h_overload_arg1_25_38)) {
-            snakehead::shadow::root<31>(snk_roots_, snk_h_overload_arg1_25_38);
+            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_38);
             snakehead::Int tmp_20 = snakehead::dyn::to_int(snk_h_overload_arg0_25_35);
-            snakehead::shadow::root<32>(snk_roots_, tmp_20);
-            snakehead::shadow::root<30>(snk_roots_, snk_h_overload_arg0_25_35);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_4 = std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                                                             tmp_20};
-            snakehead::shadow::root<33>(snk_roots_, x_4);
             snakehead::Int tmp_21 = snakehead::dyn::to_int(snk_h_overload_arg1_25_38);
-            snakehead::shadow::root<34>(snk_roots_, tmp_21);
-            snakehead::shadow::root<31>(snk_roots_, snk_h_overload_arg1_25_38);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_5 = ::snk::math::log(x_4, std::variant<double, snakehead::Int,
                                             std::monostate>{std::in_place_index<1>, tmp_21});
-            snakehead::shadow::unroot<33>(snk_roots_);
             SNK_CHECK(25);
             value_5 = log_5;
         } else {
-            snakehead::shadow::root<31>(snk_roots_, snk_h_overload_arg1_25_38);
+            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_38);
             snakehead::Int tmp_22 = snakehead::dyn::to_int(snk_h_overload_arg0_25_35);
-            snakehead::shadow::root<35>(snk_roots_, tmp_22);
-            snakehead::shadow::root<30>(snk_roots_, snk_h_overload_arg0_25_35);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_5 = std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                                                             tmp_22};
-            snakehead::shadow::root<36>(snk_roots_, x_5);
             double tmp_23 = snakehead::dyn::to_float(snk_h_overload_arg1_25_38);
-            snakehead::shadow::root<31>(snk_roots_, snk_h_overload_arg1_25_38);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_6 = ::snk::math::log(x_5, std::variant<double, snakehead::Int,
                                             std::monostate>{std::in_place_index<0>, tmp_23});
-            snakehead::shadow::unroot<36>(snk_roots_);
             SNK_CHECK(25);
             value_5 = log_6;
         }
-        snakehead::shadow::unroot<31>(snk_roots_);
+        snakehead::shadow::unroot<21>(snk_roots_);
         snakehead::shadow::safe_point();
         double snk_h_overload_result1_25_26 = value_5;
         value_4 = snk_h_overload_result1_25_26;
     } else {
-        snakehead::shadow::root<30>(snk_roots_, snk_h_overload_arg0_25_35);
+        snakehead::shadow::root<20>(snk_roots_, snk_h_overload_arg0_25_35);
         snakehead::Any snk_h_overload_arg1_25_38 = a;
-        snakehead::shadow::root<31>(snk_roots_, snk_h_overload_arg1_25_38);
+        snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_38);
         // L25: math.log(b, a), math.log(a, a), math.log(a))
         double value_6;
         if (snakehead::any_is_int(snk_h_overload_arg1_25_38)) {
-            snakehead::shadow::root<31>(snk_roots_, snk_h_overload_arg1_25_38);
+            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_38);
             double tmp_24 = snakehead::dyn::to_float(snk_h_overload_arg0_25_35);
-            snakehead::shadow::root<30>(snk_roots_, snk_h_overload_arg0_25_35);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_6 = std::variant<double, snakehead::Int>{std::in_place_index<0>,
                                                                                             tmp_24};
-            snakehead::shadow::root<37>(snk_roots_, x_6);
             snakehead::Int tmp_25 = snakehead::dyn::to_int(snk_h_overload_arg1_25_38);
-            snakehead::shadow::root<38>(snk_roots_, tmp_25);
-            snakehead::shadow::root<31>(snk_roots_, snk_h_overload_arg1_25_38);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_7 = ::snk::math::log(x_6, std::variant<double, snakehead::Int,
                                             std::monostate>{std::in_place_index<1>, tmp_25});
-            snakehead::shadow::unroot<37>(snk_roots_);
             SNK_CHECK(25);
             value_6 = log_7;
         } else {
-            snakehead::shadow::root<31>(snk_roots_, snk_h_overload_arg1_25_38);
+            snakehead::shadow::root<21>(snk_roots_, snk_h_overload_arg1_25_38);
             double tmp_26 = snakehead::dyn::to_float(snk_h_overload_arg0_25_35);
-            snakehead::shadow::root<30>(snk_roots_, snk_h_overload_arg0_25_35);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_7 = std::variant<double, snakehead::Int>{std::in_place_index<0>,
                                                                                             tmp_26};
-            snakehead::shadow::root<39>(snk_roots_, x_7);
             double tmp_27 = snakehead::dyn::to_float(snk_h_overload_arg1_25_38);
-            snakehead::shadow::root<31>(snk_roots_, snk_h_overload_arg1_25_38);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_8 = ::snk::math::log(x_7, std::variant<double, snakehead::Int,
                                             std::monostate>{std::in_place_index<0>, tmp_27});
-            snakehead::shadow::unroot<39>(snk_roots_);
             SNK_CHECK(25);
             value_6 = log_8;
         }
-        snakehead::shadow::unroot<31>(snk_roots_);
+        snakehead::shadow::unroot<21>(snk_roots_);
         snakehead::shadow::safe_point();
         double snk_h_overload_result1_25_26 = value_6;
         value_4 = snk_h_overload_result1_25_26;
     }
-    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::safe_point();
     double snk_h_overload_result0_25_26 = value_4;
     snakehead::Any snk_h_overload_arg0_25_51 = a;
-    snakehead::shadow::root<40>(snk_roots_, snk_h_overload_arg0_25_51);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_overload_arg0_25_51);
     // L25: math.log(a, a), math.log(a))
     double value_7;
     if (snakehead::any_is_int(snk_h_overload_arg0_25_51)) {
-        snakehead::shadow::root<40>(snk_roots_, snk_h_overload_arg0_25_51);
+        snakehead::shadow::root<22>(snk_roots_, snk_h_overload_arg0_25_51);
         snakehead::Any snk_h_overload_arg1_25_54 = a;
-        snakehead::shadow::root<41>(snk_roots_, snk_h_overload_arg1_25_54);
+        snakehead::shadow::root<23>(snk_roots_, snk_h_overload_arg1_25_54);
         // L25: math.log(a, a), math.log(a))
         double value_8;
         if (snakehead::any_is_int(snk_h_overload_arg1_25_54)) {
-            snakehead::shadow::root<41>(snk_roots_, snk_h_overload_arg1_25_54);
+            snakehead::shadow::root<23>(snk_roots_, snk_h_overload_arg1_25_54);
             snakehead::Int tmp_28 = snakehead::dyn::to_int(snk_h_overload_arg0_25_51);
-            snakehead::shadow::root<42>(snk_roots_, tmp_28);
-            snakehead::shadow::root<40>(snk_roots_, snk_h_overload_arg0_25_51);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_8 = std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                                                             tmp_28};
-            snakehead::shadow::root<43>(snk_roots_, x_8);
             snakehead::Int tmp_29 = snakehead::dyn::to_int(snk_h_overload_arg1_25_54);
-            snakehead::shadow::root<44>(snk_roots_, tmp_29);
-            snakehead::shadow::root<41>(snk_roots_, snk_h_overload_arg1_25_54);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_9 = ::snk::math::log(x_8, std::variant<double, snakehead::Int,
                                             std::monostate>{std::in_place_index<1>, tmp_29});
-            snakehead::shadow::unroot<43>(snk_roots_);
             SNK_CHECK(25);
             value_8 = log_9;
         } else {
-            snakehead::shadow::root<41>(snk_roots_, snk_h_overload_arg1_25_54);
+            snakehead::shadow::root<23>(snk_roots_, snk_h_overload_arg1_25_54);
             snakehead::Int tmp_30 = snakehead::dyn::to_int(snk_h_overload_arg0_25_51);
-            snakehead::shadow::root<45>(snk_roots_, tmp_30);
-            snakehead::shadow::root<40>(snk_roots_, snk_h_overload_arg0_25_51);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_9 = std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                                                             tmp_30};
-            snakehead::shadow::root<46>(snk_roots_, x_9);
             double tmp_31 = snakehead::dyn::to_float(snk_h_overload_arg1_25_54);
-            snakehead::shadow::root<41>(snk_roots_, snk_h_overload_arg1_25_54);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_10 = ::snk::math::log(x_9, std::variant<double, snakehead::Int,
                                              std::monostate>{std::in_place_index<0>, tmp_31});
-            snakehead::shadow::unroot<46>(snk_roots_);
             SNK_CHECK(25);
             value_8 = log_10;
         }
-        snakehead::shadow::unroot<41>(snk_roots_);
+        snakehead::shadow::unroot<23>(snk_roots_);
         snakehead::shadow::safe_point();
         double snk_h_overload_result1_25_42 = value_8;
         value_7 = snk_h_overload_result1_25_42;
     } else {
-        snakehead::shadow::root<40>(snk_roots_, snk_h_overload_arg0_25_51);
+        snakehead::shadow::root<22>(snk_roots_, snk_h_overload_arg0_25_51);
         snakehead::Any snk_h_overload_arg1_25_54 = a;
-        snakehead::shadow::root<41>(snk_roots_, snk_h_overload_arg1_25_54);
+        snakehead::shadow::root<23>(snk_roots_, snk_h_overload_arg1_25_54);
         // L25: math.log(a, a), math.log(a))
         double value_9;
         if (snakehead::any_is_int(snk_h_overload_arg1_25_54)) {
-            snakehead::shadow::root<41>(snk_roots_, snk_h_overload_arg1_25_54);
+            snakehead::shadow::root<23>(snk_roots_, snk_h_overload_arg1_25_54);
             double tmp_32 = snakehead::dyn::to_float(snk_h_overload_arg0_25_51);
-            snakehead::shadow::root<40>(snk_roots_, snk_h_overload_arg0_25_51);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_10 = std::variant<double, snakehead::Int>{std::in_place_index<0>,
                                                                                              tmp_32};
-            snakehead::shadow::root<47>(snk_roots_, x_10);
             snakehead::Int tmp_33 = snakehead::dyn::to_int(snk_h_overload_arg1_25_54);
-            snakehead::shadow::root<48>(snk_roots_, tmp_33);
-            snakehead::shadow::root<41>(snk_roots_, snk_h_overload_arg1_25_54);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_11 = ::snk::math::log(x_10, std::variant<double, snakehead::Int,
                                              std::monostate>{std::in_place_index<1>, tmp_33});
-            snakehead::shadow::unroot<47>(snk_roots_);
             SNK_CHECK(25);
             value_9 = log_11;
         } else {
-            snakehead::shadow::root<41>(snk_roots_, snk_h_overload_arg1_25_54);
+            snakehead::shadow::root<23>(snk_roots_, snk_h_overload_arg1_25_54);
             double tmp_34 = snakehead::dyn::to_float(snk_h_overload_arg0_25_51);
-            snakehead::shadow::root<40>(snk_roots_, snk_h_overload_arg0_25_51);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             std::variant<double, snakehead::Int> x_11 = std::variant<double, snakehead::Int>{std::in_place_index<0>,
                                                                                              tmp_34};
-            snakehead::shadow::root<49>(snk_roots_, x_11);
             double tmp_35 = snakehead::dyn::to_float(snk_h_overload_arg1_25_54);
-            snakehead::shadow::root<41>(snk_roots_, snk_h_overload_arg1_25_54);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             double log_12 = ::snk::math::log(x_11, std::variant<double, snakehead::Int,
                                              std::monostate>{std::in_place_index<0>, tmp_35});
-            snakehead::shadow::unroot<49>(snk_roots_);
             SNK_CHECK(25);
             value_9 = log_12;
         }
-        snakehead::shadow::unroot<41>(snk_roots_);
+        snakehead::shadow::unroot<23>(snk_roots_);
         snakehead::shadow::safe_point();
         double snk_h_overload_result1_25_42 = value_9;
         value_7 = snk_h_overload_result1_25_42;
     }
-    snakehead::shadow::unroot<40>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::safe_point();
     double snk_h_overload_result0_25_42 = value_7;
     snakehead::Any snk_h_overload_arg0_25_67 = a;
-    snakehead::shadow::root<50>(snk_roots_, snk_h_overload_arg0_25_67);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::root<24>(snk_roots_, snk_h_overload_arg0_25_67);
     // L25: math.log(a))
     double value_10;
     if (snakehead::any_is_int(snk_h_overload_arg0_25_67)) {
-        snakehead::shadow::root<50>(snk_roots_, snk_h_overload_arg0_25_67);
+        snakehead::shadow::root<24>(snk_roots_, snk_h_overload_arg0_25_67);
         snakehead::Int tmp_36 = snakehead::dyn::to_int(snk_h_overload_arg0_25_67);
-        snakehead::shadow::root<51>(snk_roots_, tmp_36);
-        snakehead::shadow::root<50>(snk_roots_, snk_h_overload_arg0_25_67);
         SNK_CHECK(25);
-        snakehead::shadow::safe_point();
         double log_13 = ::snk::math::log(std::variant<double,
                                          snakehead::Int>{std::in_place_index<1>, tmp_36},
                                          std::variant<double, snakehead::Int,
@@ -594,11 +477,9 @@ void main()
         SNK_CHECK(25);
         value_10 = log_13;
     } else {
-        snakehead::shadow::root<50>(snk_roots_, snk_h_overload_arg0_25_67);
+        snakehead::shadow::root<24>(snk_roots_, snk_h_overload_arg0_25_67);
         double tmp_37 = snakehead::dyn::to_float(snk_h_overload_arg0_25_67);
-        snakehead::shadow::root<50>(snk_roots_, snk_h_overload_arg0_25_67);
         SNK_CHECK(25);
-        snakehead::shadow::safe_point();
         double log_14 = ::snk::math::log(std::variant<double,
                                          snakehead::Int>{std::in_place_index<0>, tmp_37},
                                          std::variant<double, snakehead::Int,
@@ -606,7 +487,7 @@ void main()
         SNK_CHECK(25);
         value_10 = log_14;
     }
-    snakehead::shadow::unroot<50>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::safe_point();
     double snk_h_overload_result0_25_58 = value_10;
     snakehead::print(snk_h_overload_result0_25_10, snk_h_overload_result0_25_26,
@@ -624,16 +505,14 @@ snakehead::Any snk_h_called_log_of_math(snakehead::Any x, snakehead::Any base)
     SNK_LIB_FRAME(snakehead::Any);
     // L15: math.log, math.log2, math.log10]
     SNK_ROOTS(snakehead::ctx(), decltype(x), decltype(base), snakehead::Any, snakehead::Any,
-              snakehead::Any, std::variant<double, snakehead::Int>, std::variant<double,
-              snakehead::Int>, std::variant<double, snakehead::Int>, std::variant<double,
-              snakehead::Int>);
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, base);
     bool and_1 = snakehead::any_is_str(base);
     snakehead::shadow::root<1>(snk_roots_, base);
     if (and_1) {
-        bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                  {base, snakehead::box(snakehead::str(std::string_view("\000not given", 10)))}));
+        bool tmp_1 = snakehead::dyn::eq(base,
+                                        snakehead::box(snakehead::str(std::string_view("\000not given", 10))));
         SNK_CHECK(15);
         and_1 = tmp_1;
     }
@@ -647,7 +526,6 @@ snakehead::Any snk_h_called_log_of_math(snakehead::Any x, snakehead::Any base)
         if (snakehead::any_is_int(snk_h_overload_arg0_15_19)) {
             snakehead::shadow::root<3>(snk_roots_, snk_h_overload_arg0_15_19);
             snakehead::Int tmp_2 = snakehead::dyn::to_int(snk_h_overload_arg0_15_19);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_overload_arg0_15_19);
             SNK_CHECK(15);
             double log_1 = ::snk::math::log(std::variant<double,
                                             snakehead::Int>{std::in_place_index<1>, tmp_2},
@@ -658,7 +536,6 @@ snakehead::Any snk_h_called_log_of_math(snakehead::Any x, snakehead::Any base)
         } else {
             snakehead::shadow::root<3>(snk_roots_, snk_h_overload_arg0_15_19);
             double tmp_3 = snakehead::dyn::to_float(snk_h_overload_arg0_15_19);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_overload_arg0_15_19);
             SNK_CHECK(15);
             double log_2 = ::snk::math::log(std::variant<double,
                                             snakehead::Int>{std::in_place_index<0>, tmp_3},
@@ -685,33 +562,25 @@ snakehead::Any snk_h_called_log_of_math(snakehead::Any x, snakehead::Any base)
             if (snakehead::any_is_int(snk_h_overload_arg1_15_19)) {
                 snakehead::shadow::root<4>(snk_roots_, snk_h_overload_arg1_15_19);
                 snakehead::Int tmp_4 = snakehead::dyn::to_int(snk_h_overload_arg0_15_19);
-                snakehead::shadow::root<3>(snk_roots_, snk_h_overload_arg0_15_19);
                 SNK_CHECK(15);
                 std::variant<double, snakehead::Int> x_1 = std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                                                                 tmp_4};
-                snakehead::shadow::root<5>(snk_roots_, x_1);
                 snakehead::Int tmp_5 = snakehead::dyn::to_int(snk_h_overload_arg1_15_19);
-                snakehead::shadow::root<4>(snk_roots_, snk_h_overload_arg1_15_19);
                 SNK_CHECK(15);
                 double log_3 = ::snk::math::log(x_1, std::variant<double, snakehead::Int,
                                                 std::monostate>{std::in_place_index<1>, tmp_5});
-                snakehead::shadow::unroot<5>(snk_roots_);
                 SNK_CHECK(15);
                 value_4 = log_3;
             } else {
                 snakehead::shadow::root<4>(snk_roots_, snk_h_overload_arg1_15_19);
                 snakehead::Int tmp_6 = snakehead::dyn::to_int(snk_h_overload_arg0_15_19);
-                snakehead::shadow::root<3>(snk_roots_, snk_h_overload_arg0_15_19);
                 SNK_CHECK(15);
                 std::variant<double, snakehead::Int> x_2 = std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                                                                 tmp_6};
-                snakehead::shadow::root<6>(snk_roots_, x_2);
                 double tmp_7 = snakehead::dyn::to_float(snk_h_overload_arg1_15_19);
-                snakehead::shadow::root<4>(snk_roots_, snk_h_overload_arg1_15_19);
                 SNK_CHECK(15);
                 double log_4 = ::snk::math::log(x_2, std::variant<double, snakehead::Int,
                                                 std::monostate>{std::in_place_index<0>, tmp_7});
-                snakehead::shadow::unroot<6>(snk_roots_);
                 SNK_CHECK(15);
                 value_4 = log_4;
             }
@@ -727,33 +596,25 @@ snakehead::Any snk_h_called_log_of_math(snakehead::Any x, snakehead::Any base)
             if (snakehead::any_is_int(snk_h_overload_arg1_15_19)) {
                 snakehead::shadow::root<4>(snk_roots_, snk_h_overload_arg1_15_19);
                 double tmp_8 = snakehead::dyn::to_float(snk_h_overload_arg0_15_19);
-                snakehead::shadow::root<3>(snk_roots_, snk_h_overload_arg0_15_19);
                 SNK_CHECK(15);
                 std::variant<double, snakehead::Int> x_3 = std::variant<double, snakehead::Int>{std::in_place_index<0>,
                                                                                                 tmp_8};
-                snakehead::shadow::root<7>(snk_roots_, x_3);
                 snakehead::Int tmp_9 = snakehead::dyn::to_int(snk_h_overload_arg1_15_19);
-                snakehead::shadow::root<4>(snk_roots_, snk_h_overload_arg1_15_19);
                 SNK_CHECK(15);
                 double log_5 = ::snk::math::log(x_3, std::variant<double, snakehead::Int,
                                                 std::monostate>{std::in_place_index<1>, tmp_9});
-                snakehead::shadow::unroot<7>(snk_roots_);
                 SNK_CHECK(15);
                 value_5 = log_5;
             } else {
                 snakehead::shadow::root<4>(snk_roots_, snk_h_overload_arg1_15_19);
                 double tmp_10 = snakehead::dyn::to_float(snk_h_overload_arg0_15_19);
-                snakehead::shadow::root<3>(snk_roots_, snk_h_overload_arg0_15_19);
                 SNK_CHECK(15);
                 std::variant<double, snakehead::Int> x_4 = std::variant<double, snakehead::Int>{std::in_place_index<0>,
                                                                                                 tmp_10};
-                snakehead::shadow::root<8>(snk_roots_, x_4);
                 double tmp_11 = snakehead::dyn::to_float(snk_h_overload_arg1_15_19);
-                snakehead::shadow::root<4>(snk_roots_, snk_h_overload_arg1_15_19);
                 SNK_CHECK(15);
                 double log_6 = ::snk::math::log(x_4, std::variant<double, snakehead::Int,
                                                 std::monostate>{std::in_place_index<0>, tmp_11});
-                snakehead::shadow::unroot<8>(snk_roots_);
                 SNK_CHECK(15);
                 value_5 = log_6;
             }
@@ -782,7 +643,6 @@ snakehead::Any snk_h_called_log2_of_math(snakehead::Any x)
     if (snakehead::any_is_int(snk_h_overload_arg0_15_29)) {
         snakehead::shadow::root<0>(snk_roots_, snk_h_overload_arg0_15_29);
         snakehead::Int tmp_1 = snakehead::dyn::to_int(snk_h_overload_arg0_15_29);
-        snakehead::shadow::root<0>(snk_roots_, snk_h_overload_arg0_15_29);
         SNK_CHECK(15);
         double log2_1 = ::snk::math::log2(std::variant<double,
                                           snakehead::Int>{std::in_place_index<1>, tmp_1});
@@ -791,7 +651,6 @@ snakehead::Any snk_h_called_log2_of_math(snakehead::Any x)
     } else {
         snakehead::shadow::root<0>(snk_roots_, snk_h_overload_arg0_15_29);
         double tmp_2 = snakehead::dyn::to_float(snk_h_overload_arg0_15_29);
-        snakehead::shadow::root<0>(snk_roots_, snk_h_overload_arg0_15_29);
         SNK_CHECK(15);
         double log2_2 = ::snk::math::log2(std::variant<double,
                                           snakehead::Int>{std::in_place_index<0>, tmp_2});
@@ -816,7 +675,6 @@ snakehead::Any snk_h_called_log10_of_math(snakehead::Any x)
     if (snakehead::any_is_int(snk_h_overload_arg0_15_40)) {
         snakehead::shadow::root<0>(snk_roots_, snk_h_overload_arg0_15_40);
         snakehead::Int tmp_1 = snakehead::dyn::to_int(snk_h_overload_arg0_15_40);
-        snakehead::shadow::root<0>(snk_roots_, snk_h_overload_arg0_15_40);
         SNK_CHECK(15);
         double log10_1 = ::snk::math::log10(std::variant<double,
                                             snakehead::Int>{std::in_place_index<1>, tmp_1});
@@ -825,7 +683,6 @@ snakehead::Any snk_h_called_log10_of_math(snakehead::Any x)
     } else {
         snakehead::shadow::root<0>(snk_roots_, snk_h_overload_arg0_15_40);
         double tmp_2 = snakehead::dyn::to_float(snk_h_overload_arg0_15_40);
-        snakehead::shadow::root<0>(snk_roots_, snk_h_overload_arg0_15_40);
         SNK_CHECK(15);
         double log10_2 = ::snk::math::log10(std::variant<double,
                                             snakehead::Int>{std::in_place_index<0>, tmp_2});

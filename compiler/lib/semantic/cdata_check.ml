@@ -123,15 +123,15 @@ let type_arg (t : Cdef.ctype) = Ffi.note_type !cur_mod t; Ffi.type_cpp t
 
 let allocates = Some ("makes a cdata, which allocates")
 
-let rt ?(fails = false) ~allocates ?(writes = false) ?(escape = in_container) name targs ty loc args order =
+let rt ?(fails = false) ~allocates ?waits ?(writes = false) ?(escape = in_container) name targs ty loc args order =
   let name = "snakehead::ffi::" ^ name ^ (if targs = [] then "" else "<" ^ String.concat ", " targs ^ ">") in
-  call_rt_ (runtime ~fails ~allocates ~level:(if writes then Heap else Pure) ~writes ~escape (CFunc name)) ty loc args order
+  call_rt_ (runtime ~fails ~allocates ?waits ~level:(if writes then Heap else Pure) ~writes ~escape (CFunc name)) ty loc args order
 
 let seq n = List.init n Fun.id
 (* ffi.release(x), and `with x:` (Check.check_with): its test, which gives x, and its end. The destructor
    of ffi.gc's runs, which may call the program (Effects.calls_of). *)
 let released loc (x : expr) =
-  rt ~allocates:(Some "runs the destructor of ffi.gc, which may do anything") ~fails:true ~writes:true "release" [] TNone loc [ x ] [ 0 ]
+  rt ~allocates:(Some "runs the destructor of ffi.gc, which may do anything") ~waits:true ~fails:true ~writes:true "release" [] TNone loc [ x ] [ 0 ]
 (* the end of a with, a call that no source spells *)
 let release_name = "_ffi release"
 let entered loc (x : expr) = rt ~allocates:nothing ~fails:true "entered" [] x.ty loc [ x ] [ 0 ]

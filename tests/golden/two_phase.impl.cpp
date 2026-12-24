@@ -58,17 +58,9 @@ void Grid::init_(snakehead::Int w, snakehead::Int h)
     this->w = snakehead::stored<snakehead::Int>(this, w);
     this->h = snakehead::stored<snakehead::Int>(this, h);
     // L20: self.cells = [0] * (w * h)
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(w), decltype(h),
-              snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, w);
-    snakehead::shadow::root<2>(snk_roots_, h);
     snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{0} * (w * h);
-    snakehead::shadow::root<3>(snk_roots_, value_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this, value_1);
     cells = snakehead::stored<snakehead::list<snakehead::Int>>(this, value_1);
 }
 

@@ -23,11 +23,11 @@ export namespace snk::dynamic_equal_raises {
 struct E : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any n{};
+    snakehead::Int n{};
     snakehead::Any dyn_attrs_{};
 
     // L7: def __init__(self, n):
-    SNK_SMALL void init_(snakehead::Any n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L10: def __eq__(self, other):
     bool eq_(snakehead::Any other);
@@ -41,21 +41,21 @@ inline std::uint64_t hash_key(E* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(E* a, E* b) { return snakehead::py_eq(a, b); }
 
 // L17: def nest(n: int, make):
-snakehead::Any nest(snakehead::Int n, snakehead::Any make);
+snakehead::Any nest(snakehead::Int n, snakehead::fn<snakehead::Any(snakehead::Any)> make);
 
 // L24: def tuple_nest(n: int):
 snakehead::Any tuple_nest(snakehead::Int n);
 
 // L31: def tried(f):
-snakehead::Any tried(snakehead::Any f);
+snakehead::Any tried(snakehead::fn<snakehead::Any()> f);
 
 // L38: def idx(t, e):
 SNK_SMALL snakehead::Any idx(snakehead::Any t, snakehead::Any e);
 
 // L46: lambda:
 struct lambda_closure_0 {
-    snakehead::Cell<snakehead::Any>* a;
-    snakehead::Cell<snakehead::Any>* e;
+    snakehead::list<snakehead::Any> a;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -63,8 +63,8 @@ struct lambda_closure_0 {
 
 // L47: lambda:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::Any>* a;
-    snakehead::Cell<snakehead::Any>* e;
+    snakehead::list<snakehead::Any> a;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -72,8 +72,8 @@ struct lambda_closure_1 {
 
 // L48: lambda:
 struct lambda_closure_2 {
-    snakehead::Cell<snakehead::Any>* a;
-    snakehead::Cell<snakehead::Any>* e;
+    snakehead::list<snakehead::Any> a;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -81,8 +81,8 @@ struct lambda_closure_2 {
 
 // L49: lambda:
 struct lambda_closure_3 {
-    snakehead::Cell<snakehead::Any>* e;
-    snakehead::Cell<snakehead::Any>* a;
+    E* e;
+    snakehead::list<snakehead::Any> a;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -90,7 +90,7 @@ struct lambda_closure_3 {
 
 // L50: lambda:
 struct lambda_closure_4 {
-    snakehead::Cell<snakehead::Any>* e;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -98,7 +98,7 @@ struct lambda_closure_4 {
 
 // L53: lambda:
 struct lambda_closure_5 {
-    snakehead::Cell<snakehead::Any>* e;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -106,7 +106,7 @@ struct lambda_closure_5 {
 
 // L54: lambda:
 struct lambda_closure_6 {
-    snakehead::Cell<snakehead::Any>* e;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -114,8 +114,8 @@ struct lambda_closure_6 {
 
 // L55: lambda:
 struct lambda_closure_7 {
-    snakehead::Cell<snakehead::Any>* a;
-    snakehead::Cell<snakehead::Any>* e;
+    snakehead::list<snakehead::Any> a;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -123,7 +123,7 @@ struct lambda_closure_7 {
 
 // L56: lambda:
 struct lambda_closure_8 {
-    snakehead::Cell<snakehead::Any>* e;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -131,7 +131,7 @@ struct lambda_closure_8 {
 
 // L58: lambda:
 struct lambda_closure_9 {
-    snakehead::Cell<snakehead::Any>* e;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -188,17 +188,17 @@ void snk_h_start();
 
 // the names of class E for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_E_fields_[] = {
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return static_cast<E*>(o)->n; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<E*>(o)->n = snakehead::stored<snakehead::Any>(o, v); }},
+    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<E*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<E*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_E_params0_[] = {{"n", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_E_params1_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_E_methods_[] = {
-    {"__init__", snk_dyn_E_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<E*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"__init__", snk_dyn_E_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<E*>(o)->init_(a0_); return snakehead::Any(); }},
     {"__eq__", snk_dyn_E_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<E*>(o)->eq_(a[0])); }},
     {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<E*>(o)->hash_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_E_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1, snk_dyn_E_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<E*>(o)->dyn_attrs_; }, snk_dyn_E_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<E>(), a[0]))); }, "E.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<E>};
+inline const snakehead::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1, snk_dyn_E_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<E*>(o)->dyn_attrs_; }, snk_dyn_E_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<E>(), a0_))); }, "E.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<E>};
 inline const bool snk_dyn_E_registered_ = snakehead::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_equal_raises

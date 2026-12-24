@@ -100,7 +100,7 @@ SNK_SMALL snakehead::Any other(snakehead::Int n);
 inline const snakehead::dyn::Field snk_dyn_Box_fields_[] = {
     {"_level", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Box*>(o)->_level); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v, "str | None"); if (snakehead::raised()) return; static_cast<Box*>(o)->_level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
     {"stores", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Box*>(o)->stores); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Box*>(o)->stores = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"anything", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Box*>(o)->anything; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Box*>(o)->anything = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("anything", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Box*>(o)->anything; }),
 };
 inline const snakehead::dyn::Method snk_dyn_Box_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Box*>(o)->init_(); return snakehead::Any(); }},

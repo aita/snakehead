@@ -579,9 +579,10 @@ template <> Vec<double>* Body<double>::push()
     SNK_FRAME(Vec<double>*);
     SNK_ENTER();
     // L55: return self.speed.scale(self.mass)
-    SNK_ROOTS(depth_.context(), Vec<double>*);
+    SNK_ROOTS(depth_.context(), decltype(this), Vec<double>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Vec<double>* scale_1 = speed->scale(mass);
-    snakehead::shadow::root<0>(snk_roots_, scale_1);
+    snakehead::shadow::root<1>(snk_roots_, scale_1);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     return scale_1;
@@ -594,9 +595,10 @@ template <> Vec<std::int32_t>* Body<std::int32_t>::push()
     SNK_FRAME(Vec<std::int32_t>*);
     SNK_ENTER();
     // L55: return self.speed.scale(self.mass)
-    SNK_ROOTS(depth_.context(), Vec<std::int32_t>*);
+    SNK_ROOTS(depth_.context(), decltype(this), Vec<std::int32_t>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Vec<std::int32_t>* scale_1 = speed->scale(mass);
-    snakehead::shadow::root<0>(snk_roots_, scale_1);
+    snakehead::shadow::root<1>(snk_roots_, scale_1);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     return scale_1;

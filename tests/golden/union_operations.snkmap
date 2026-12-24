@@ -21,49 +21,49 @@ g 35
 103 35 self.count *= 2
 f 88 108 31 bump
 111 37 def relabel(self) -> None:
-117 38 if isinstance(self.label, str):
-119 39 self.label += "!"
-126 41 self.label += 10
-f 112 132 37 relabel
-135 43 def drop_first(self) -> str:
-139 44 if self.head is not None:
-141 45 name = self.head.name
-144 46 self.head = self.head.next
-146 47 return name
-148 48 return "-"
-f 136 149 43 drop_first
-166 51 def same(a: int | str, b: int | str) -> bool:
-172 52 return a == b
-f 168 173 51 same
-176 55 def describe(k: int | str | None) -> str:
-181 56 if k == None:   # noqa: E711
-182 57 return "none"
-184 58 if k == 0 or k == "zero":
-187 59 return "zero"
-189 60 if k != 1:
-191 61 return "other"
-193 62 return "one"
-f 177 194 55 describe
-197 65 def main() -> None:
-203 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
-234 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
-254 68 print([describe(k) for k in keys])
-271 69 shade: Color | int = Color.RED
-274 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
-281 71 flag: bool | str = True
-284 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
-289 73 c = Counter()
-291 74 c.bump()
-293 75 c.bump()
-295 76 print(c.count)
-298 77 c.relabel()
-300 78 print(c.label)
-303 79 c.label = "x"
-306 80 c.relabel()
-308 81 c.relabel()
-311 82 print(c.label)
-316 83 c.head = Node("a", Node("b", None))
-319 84 print(c.drop_first(), c.drop_first(), c.drop_first())
-329 85 a = Tagged(1, [1, "x"])
-335 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
-f 198 341 65 main
+115 38 if isinstance(self.label, str):
+117 39 self.label += "!"
+124 41 self.label += 10
+f 112 130 37 relabel
+133 43 def drop_first(self) -> str:
+137 44 if self.head is not None:
+139 45 name = self.head.name
+142 46 self.head = self.head.next
+144 47 return name
+146 48 return "-"
+f 134 147 43 drop_first
+164 51 def same(a: int | str, b: int | str) -> bool:
+170 52 return a == b
+f 166 171 51 same
+174 55 def describe(k: int | str | None) -> str:
+179 56 if k == None:   # noqa: E711
+180 57 return "none"
+182 58 if k == 0 or k == "zero":
+185 59 return "zero"
+187 60 if k != 1:
+189 61 return "other"
+191 62 return "one"
+f 175 192 55 describe
+195 65 def main() -> None:
+201 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
+232 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
+252 68 print([describe(k) for k in keys])
+269 69 shade: Color | int = Color.RED
+272 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
+279 71 flag: bool | str = True
+282 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
+287 73 c = Counter()
+289 74 c.bump()
+291 75 c.bump()
+293 76 print(c.count)
+296 77 c.relabel()
+298 78 print(c.label)
+301 79 c.label = "x"
+304 80 c.relabel()
+306 81 c.relabel()
+309 82 print(c.label)
+314 83 c.head = Node("a", Node("b", None))
+317 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+327 85 a = Tagged(1, [1, "x"])
+333 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+f 196 339 65 main

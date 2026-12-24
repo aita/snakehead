@@ -252,71 +252,71 @@ file math.impl.cpp ../../stdlib/math.py
 1444 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
 1457 731 return a - 1 if a > n // a else a
 1474 734 def comb(n: int, k: int, /) -> int:
-1484 747 if n < 0:
-1486 748 raise ValueError("n must be a non-negative integer")
-1489 749 if k < 0:
-1491 750 raise ValueError("k must be a non-negative integer")
-1494 751 if k > n:
-1495 752 return 0
-1497 753 k = min(k, n - k)
-1498 758 factors = [n - k + j for j in range(1, k + 1)]
-1536 759 composite = [False] * (k + 1)
-1540 760 first = n - k + 1
-1563 761 for p in range(2, k + 1):
-1583 762 if composite[p]:
-1584 763 continue
-1586 764 m = 2 * p
-1587 765 while m <= k:
-1588 766 composite[m] = True
-1589 767 m += p
-1591 768 e = 0
-1593 769 q = k
-1594 770 while q > 0:
-1595 771 q //= p
-1596 772 e += q
-1598 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1600 774 while e > 0:
-1604 775 while e > 0 and factors[j] % p == 0:
-1613 776 factors[j] //= p
-1615 777 e -= 1
-1618 778 j += p
-1623 762 if composite[p]:
-1624 763 continue
-1626 764 m = 2 * p
-1627 765 while m <= k:
-1628 766 composite[m] = True
-1629 767 m += p
-1631 768 e = 0
-1633 769 q = k
-1634 770 while q > 0:
-1635 771 q //= p
-1636 772 e += q
-1638 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1640 774 while e > 0:
-1644 775 while e > 0 and factors[j] % p == 0:
-1653 776 factors[j] //= p
-1655 777 e -= 1
-1658 778 j += p
-1662 779 r = 1
-1663 780 for f in factors:
-1664 781 r *= f
-1666 782 return r
-1680 785 def perm(n: int, k: int | None = None, /) -> int:
-1687 797 if k is None:
-1689 798 return factorial(n)
-1693 799 if n < 0:
-1695 800 raise ValueError("n must be a non-negative integer")
-1698 801 if k < 0:
-1701 802 raise ValueError("k must be a non-negative integer")
-1706 803 if k > n:
-1708 804 return 0
-1712 806 r = 1
-1716 807 for i in range(k):
-1738 808 r *= n - i
-1745 809 return r
-1749 46 inf: Final = float("inf")
-1758 47 nan: Final = float("nan")
-1765 46 inf: Final = float("inf")
+1477 747 if n < 0:
+1479 748 raise ValueError("n must be a non-negative integer")
+1482 749 if k < 0:
+1484 750 raise ValueError("k must be a non-negative integer")
+1487 751 if k > n:
+1488 752 return 0
+1490 753 k = min(k, n - k)
+1491 758 factors = [n - k + j for j in range(1, k + 1)]
+1516 759 composite = [False] * (k + 1)
+1519 760 first = n - k + 1
+1539 761 for p in range(2, k + 1):
+1549 762 if composite[p]:
+1550 763 continue
+1552 764 m = 2 * p
+1553 765 while m <= k:
+1554 766 composite[m] = True
+1555 767 m += p
+1557 768 e = 0
+1558 769 q = k
+1559 770 while q > 0:
+1560 771 q //= p
+1561 772 e += q
+1563 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1565 774 while e > 0:
+1569 775 while e > 0 and factors[j] % p == 0:
+1578 776 factors[j] //= p
+1580 777 e -= 1
+1582 778 j += p
+1587 762 if composite[p]:
+1588 763 continue
+1590 764 m = 2 * p
+1591 765 while m <= k:
+1592 766 composite[m] = True
+1593 767 m += p
+1595 768 e = 0
+1596 769 q = k
+1597 770 while q > 0:
+1598 771 q //= p
+1599 772 e += q
+1601 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1603 774 while e > 0:
+1607 775 while e > 0 and factors[j] % p == 0:
+1616 776 factors[j] //= p
+1618 777 e -= 1
+1620 778 j += p
+1624 779 r = 1
+1625 780 for f in factors:
+1626 781 r *= f
+1628 782 return r
+1642 785 def perm(n: int, k: int | None = None, /) -> int:
+1649 797 if k is None:
+1651 798 return factorial(n)
+1655 799 if n < 0:
+1657 800 raise ValueError("n must be a non-negative integer")
+1660 801 if k < 0:
+1663 802 raise ValueError("k must be a non-negative integer")
+1668 803 if k > n:
+1670 804 return 0
+1674 806 r = 1
+1678 807 for i in range(k):
+1700 808 r *= n - i
+1707 809 return r
+1711 46 inf: Final = float("inf")
+1720 47 nan: Final = float("nan")
+1727 46 inf: Final = float("inf")
 file std_math.cppm std_math.py
 0 113 main()
 file std_math.impl.cpp std_math.py

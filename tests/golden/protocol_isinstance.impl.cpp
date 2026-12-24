@@ -110,7 +110,8 @@ SNK_SMALL snakehead::str Box::kind()
     static constexpr snakehead::Function fn_{"kind", "protocol_isinstance.py", 44};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::is<Tile>(snakehead::proto_object(item))) {
         return "tile";
     }
@@ -122,7 +123,7 @@ SNK_SMALL snakehead::str Box::kind()
         snakehead::shadow::safe_point();
         snakehead::str value_1 = snakehead::format("side ", snakehead::narrowed_cast<Square,
                                                    snakehead::Object>(snakehead::proto_object(item))->side);
-        snakehead::shadow::root<0>(snk_roots_, value_1);
+        snakehead::shadow::root<1>(snk_roots_, value_1);
         SNK_CHECK(48);
         snakehead::shadow::safe_point();
         return value_1;

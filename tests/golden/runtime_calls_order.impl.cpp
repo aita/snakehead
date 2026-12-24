@@ -31,10 +31,11 @@ SNK_SMALL bool K::eq_(K* other)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L21: tick(f"eq{self.n}")
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::str value_1 = snakehead::format("eq", n);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     ::snk::runtime_calls_order::tick(value_1);
@@ -50,9 +51,10 @@ SNK_SMALL snakehead::Int K::hash_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L25: tick(f"hash{self.n}")
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("hash", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     ::snk::runtime_calls_order::tick(value_1);
@@ -68,16 +70,17 @@ SNK_SMALL snakehead::str K::str_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L29: return f"str{self.n}:{tick('str')}"
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int tmp_1 = snakehead::int_text(n);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::Int tick_1 = ::snk::runtime_calls_order::tick("str");
     SNK_CHECK(29);
     snakehead::str value_1 = snakehead::format("str", tmp_1, ":", tick_1);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     return value_1;
@@ -91,16 +94,17 @@ SNK_SMALL snakehead::str K::repr_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L32: return f"repr{self.n}:{tick('repr')}"
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int tmp_1 = snakehead::int_text(n);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     snakehead::Int tick_1 = ::snk::runtime_calls_order::tick("repr");
     SNK_CHECK(32);
     snakehead::str value_1 = snakehead::format("repr", tmp_1, ":", tick_1);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     return value_1;
@@ -114,16 +118,17 @@ SNK_SMALL snakehead::str K::format_(snakehead::str spec)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L35: return f"fmt{self.n}:{tick('fmt')}"
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int tmp_1 = snakehead::int_text(n);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     snakehead::Int tick_1 = ::snk::runtime_calls_order::tick("fmt");
     SNK_CHECK(35);
     snakehead::str value_1 = snakehead::format("fmt", tmp_1, ":", tick_1);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     return value_1;

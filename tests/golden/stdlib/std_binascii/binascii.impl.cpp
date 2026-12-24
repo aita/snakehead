@@ -46,33 +46,19 @@ namespace snk::binascii {
 // the value of each byte in the alphabet, 64 where it has none
 snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(alphabet), snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, alphabet);
     snakehead::list<snakehead::Int> table = snakehead::list<snakehead::Int>{64} * 256;
-    snakehead::shadow::root<1>(snk_roots_, table);
     // L37: for i in range(len(alphabet)):
     //          table[alphabet[i]] = i
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = snakehead::len(alphabet);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
             table.set_unchecked(alphabet.unchecked(i_big_1.value()).value(), i_big_1);
         }
     } else {
@@ -217,7 +203,7 @@ snakehead::bytes a2b_hex(snakehead::bytes hexstr)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             // L89: out.append(_digit(hexstr[i]) << 4 | _digit(hexstr[i + 1]))
             snakehead::Int _digit_1 = ::snk::binascii::_digit(hexstr.unchecked(i_big_1.value()));
             SNK_CHECK(89);
@@ -414,7 +400,7 @@ snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::Int c = data.unchecked(i_big_1.value());
             snakehead::shadow::root<7>(snk_roots_, c);
             if (c == 61) {
@@ -594,29 +580,16 @@ snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, crc);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
             // L190: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
             snakehead::Int item_1{};
             SNK_REQUIRE(::snk::binascii::CRC_.item(static_cast<std::int64_t>((crc.low_bits() ^ data.unchecked(i_big_1.value()).low_bits()) & 255ULL), item_1),
                         190);
             snakehead::replace(crc,
                                snakehead::own::xor_<2>(item_1, snakehead::rshift(crc, snakehead::Int(8))));
-            snakehead::shadow::root<1>(snk_roots_, crc);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
@@ -626,7 +599,6 @@ snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
                         190);
             snakehead::replace(crc,
                                snakehead::own::xor_<2>(item_2, snakehead::rshift(crc, snakehead::Int(8))));
-            snakehead::shadow::root<1>(snk_roots_, crc);
         }
     }
     return crc ^ std::int64_t{4294967295};

@@ -30,36 +30,36 @@ file protocol_bases.impl.cpp protocol_bases.py
 30 38 self.pos = 0
 31 39 self.size = len(text)
 35 41 def read(self, n: int) -> str:
-42 42 out = self.text[self.pos : self.pos + n]
-46 43 self.pos += len(out)
-47 44 return out
-f 36 48 41 read
-51 46 def seek(self, pos: int) -> int:
-53 47 self.pos = pos
-54 48 return pos
-58 50 def tell(self) -> int:
-60 51 return self.pos
-64 53 def close(self) -> None:
-69 54 print("close", self.name)
-f 65 71 53 close
-74 56 def flush(self) -> None:
-79 57 print("flush")
-f 75 80 56 flush
-98 61 def read(self, n: int) -> str:
-105 62 print("read", n)
-110 63 return super().read(n)
-f 99 113 61 read
-129 92 t = Text("abcdef")
-141 93 print(twice(t), same(t).size, same(t).tell(), finish(t))
-159 94 print(twice(Loud("xyzw")))
-169 95 files: list[File] = [Text("12345"), Loud("6789")]
-171 96 for f in files:
-181 97 print(twice(f), head(f), finish(f))
-197 98 kept: ReadSeeker = files[1]
-198 99 kept.name = "kept"
-200 100 kept.seek(0)
-202 101 closers: list[Closable] = [t, files[0], files[1]]
-205 102 for c in closers:
-213 103 c.close()
-f 130 218 1 <module>
-221 92 t = Text("abcdef")
+43 42 out = self.text[self.pos : self.pos + n]
+47 43 self.pos += len(out)
+48 44 return out
+f 36 49 41 read
+52 46 def seek(self, pos: int) -> int:
+54 47 self.pos = pos
+55 48 return pos
+59 50 def tell(self) -> int:
+61 51 return self.pos
+65 53 def close(self) -> None:
+70 54 print("close", self.name)
+f 66 72 53 close
+75 56 def flush(self) -> None:
+80 57 print("flush")
+f 76 81 56 flush
+99 61 def read(self, n: int) -> str:
+106 62 print("read", n)
+111 63 return super().read(n)
+f 100 114 61 read
+130 92 t = Text("abcdef")
+142 93 print(twice(t), same(t).size, same(t).tell(), finish(t))
+160 94 print(twice(Loud("xyzw")))
+170 95 files: list[File] = [Text("12345"), Loud("6789")]
+172 96 for f in files:
+182 97 print(twice(f), head(f), finish(f))
+198 98 kept: ReadSeeker = files[1]
+199 99 kept.name = "kept"
+201 100 kept.seek(0)
+203 101 closers: list[Closable] = [t, files[0], files[1]]
+206 102 for c in closers:
+214 103 c.close()
+f 131 219 1 <module>
+222 92 t = Text("abcdef")

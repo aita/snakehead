@@ -55,10 +55,8 @@ snakehead::list<snakehead::Int> squares()
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_32_11;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_32_11);
     for (std::int64_t snk_h_v_math_32_11 = 0; snk_h_v_math_32_11 < 4; snk_h_v_math_32_11++) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(snk_h_comp_32_11);
         snk_h_comp_32_11.append(snakehead::small(snk_h_v_math_32_11 * snk_h_v_math_32_11));
     }
     return snk_h_comp_32_11;

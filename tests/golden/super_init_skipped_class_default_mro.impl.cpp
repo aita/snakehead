@@ -878,13 +878,10 @@ SNK_SMALL snakehead::str shape(B* o)
                                              175};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, o);
     if (snakehead::field_is_readable(o, &B::fields_set_, 1, 1)) {
         // L177: yy):
         SNK_REQUIRE(snakehead::field_readable_ok(o, &B::fields_set_, 1, 1, "y"), 177);
         snakehead::str yy = snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y");
-        snakehead::shadow::root<1>(snk_roots_, yy);
         return "y=" + yy;
     } else {
         return "no y";

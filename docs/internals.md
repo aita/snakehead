@@ -237,6 +237,8 @@ python tests/checks_test.py [--update]              # tests/checks: the list ind
 python tests/opts_test.py [--update]                # tests/opts: each rewrite of the HIR, and each candidate left and why (--opts);
                                                     # --no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
+python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` changes nothing in a program that compiles without it
+python tests/dynamic_random_test.py [--seeds A:B] [--cpp]  # random programs without hints that mix types, against CPython
 python tests/relations_test.py [--update] [--fuzz N] [--seed S]  # tests/relations: the proofs about indexes (--checks, --relations); then
                                                     # every answer (indexes, divisors, counts, pop(), ranges) tested as CPython
                                                     # runs random programs with it, half as many with 64-bit ints that wrap

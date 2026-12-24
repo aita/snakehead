@@ -36,7 +36,9 @@ bool Manager::exit_(const snakehead::Descriptor* exc_type, snakehead::BaseExcept
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (exc_type == nullptr) {
         snakehead::print(name, "clean:", exc == nullptr, tb == nullptr);
         SNK_CHECK(17);
@@ -47,27 +49,27 @@ bool Manager::exit_(const snakehead::Descriptor* exc_type, snakehead::BaseExcept
     snakehead::shadow::safe_point();
     // L21: print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
     snakehead::str snk_h_print_arg0_21_8 = name;
-    snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_21_8);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_21_8);
     snakehead::str snk_h_print_arg2_21_8 = snakehead::type_attr_name(exc_type);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_21_8);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_21_8);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_arg3_21_8 = snakehead::exception_repr_or_none(exc);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg3_21_8);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg3_21_8);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text1_21_8 = snakehead::type_repr(exc_type);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_print_text1_21_8);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_print_text1_21_8);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_print_arg0_21_8, snk_h_print_text1_21_8, snk_h_print_arg2_21_8,
                      snk_h_print_arg3_21_8, shown);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_21_8);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_21_8);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg3_21_8);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_print_text1_21_8);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_21_8);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_21_8);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg3_21_8);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_print_text1_21_8);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     return name == "swallow";

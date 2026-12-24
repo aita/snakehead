@@ -47,7 +47,8 @@ SNK_SMALL bool Scope::exit_(const snakehead::Descriptor* exc_type, snakehead::Ba
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (exc_type == nullptr) {
         snakehead::print("exit", name);
         SNK_CHECK(25);
@@ -55,21 +56,21 @@ SNK_SMALL bool Scope::exit_(const snakehead::Descriptor* exc_type, snakehead::Ba
     } else {
         // L27: print("exit", self.name, exc_type.__name__, repr(exc))
         snakehead::str snk_u = name;
-        snakehead::shadow::root<0>(snk_roots_, snk_u);
+        snakehead::shadow::root<1>(snk_roots_, snk_u);
         snakehead::str snk_u_1 = snakehead::type_attr_name(exc_type);
-        snakehead::shadow::root<1>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_u_1);
         snakehead::shadow::safe_point();
         snakehead::str tmp_1 = snakehead::exception_repr_or_none(exc);
-        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        snakehead::shadow::root<3>(snk_roots_, tmp_1);
         SNK_CHECK(27);
         snakehead::shadow::safe_point();
         snakehead::print("exit", snk_u, snk_u_1, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, snk_u);
-        snakehead::shadow::root<1>(snk_roots_, snk_u_1);
-        snakehead::shadow::root<2>(snk_roots_, tmp_1);
-        snakehead::shadow::unroot<0>(snk_roots_);
+        snakehead::shadow::root<1>(snk_roots_, snk_u);
+        snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<3>(snk_roots_, tmp_1);
         snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(27);
         snakehead::shadow::safe_point();
     }

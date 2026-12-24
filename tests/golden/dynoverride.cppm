@@ -248,7 +248,7 @@ inline const bool snk_dyn_C_registered_ = snakehead::dyn::register_class(&snk_dy
 
 // the names of class V for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_V_fields_[] = {
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return static_cast<V*>(o)->n; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<V*>(o)->n = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("n", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<V*>(o)->n; }),
 };
 inline const snakehead::dyn::Param snk_dyn_V_params0_[] = {{"n", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_V_params1_[] = {{"k", 0, true}, {"extra", 0, true}};

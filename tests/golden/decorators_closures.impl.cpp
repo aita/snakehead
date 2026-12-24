@@ -218,9 +218,6 @@ SNK_SMALL snakehead::str _decorated_two(snakehead::str s, snakehead::Int k)
     static constexpr snakehead::Function fn_{"two", "decorators_closures.py", 56};
     SNK_FRAME(snakehead::str);
     // L58: return s * k
-    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::str value_1 = s * k;
     SNK_CHECK(58);
     return value_1;
@@ -388,8 +385,6 @@ namespace snk::decorators_closures {
 // L73: @kept def four(s: str) -> str:
 SNK_SMALL snakehead::str _decorated_four(snakehead::str s)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     return s + "!";
 }
 

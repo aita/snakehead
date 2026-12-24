@@ -42,11 +42,12 @@ SNK_SMALL snakehead::str Shape::describe(snakehead::str prefix, snakehead::Int n
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L19: return prefix + str(n * self.size)
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::str value_1 = snakehead::format(prefix, n * size);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     return value_1;

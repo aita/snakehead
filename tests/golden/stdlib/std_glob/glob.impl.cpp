@@ -687,7 +687,7 @@ snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden
 {
     SNK_LIB_FRAME(snakehead::str);
     // L175: used = [os.sep] if seps is None else [c for c in seps]
-    snakehead::list<snakehead::str> value_1;
+    snakehead::list<snakehead::str> value_1 = snakehead::unset<snakehead::list<snakehead::str>>();
     SNK_ROOTS(snakehead::ctx(), decltype(pat), decltype(seps), snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::list<snakehead::str>, std::variant<snakehead::str, std::monostate>,

@@ -342,15 +342,15 @@ void snk_h_init();
 
 // the names of class LogRecord for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_LogRecord_fields_[] = {
-    {"name", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LogRecord*>(o)->name; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LogRecord*>(o)->name = snakehead::stored<snakehead::Any>(o, v); }},
-    {"levelno", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LogRecord*>(o)->levelno; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LogRecord*>(o)->levelno = snakehead::stored<snakehead::Any>(o, v); }},
-    {"levelname", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LogRecord*>(o)->levelname; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LogRecord*>(o)->levelname = snakehead::stored<snakehead::Any>(o, v); }},
-    {"msg", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LogRecord*>(o)->msg; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LogRecord*>(o)->msg = snakehead::stored<snakehead::Any>(o, v); }},
-    {"args", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LogRecord*>(o)->args; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LogRecord*>(o)->args = snakehead::stored<snakehead::Any>(o, v); }},
-    {"created", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LogRecord*>(o)->created; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LogRecord*>(o)->created = snakehead::stored<snakehead::Any>(o, v); }},
-    {"msecs", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LogRecord*>(o)->msecs; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LogRecord*>(o)->msecs = snakehead::stored<snakehead::Any>(o, v); }},
-    {"exc_text", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LogRecord*>(o)->exc_text; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LogRecord*>(o)->exc_text = snakehead::stored<snakehead::Any>(o, v); }},
-    {"message", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LogRecord*>(o)->message; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LogRecord*>(o)->message = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("name", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->name; }),
+    snakehead::dyn::any_field("levelno", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->levelno; }),
+    snakehead::dyn::any_field("levelname", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->levelname; }),
+    snakehead::dyn::any_field("msg", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->msg; }),
+    snakehead::dyn::any_field("args", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->args; }),
+    snakehead::dyn::any_field("created", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->created; }),
+    snakehead::dyn::any_field("msecs", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->msecs; }),
+    snakehead::dyn::any_field("exc_text", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->exc_text; }),
+    snakehead::dyn::any_field("message", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LogRecord*>(o)->message; }),
 };
 inline const snakehead::dyn::Param snk_dyn_LogRecord_params0_[] = {{"name", 0, false}, {"level", 0, false}, {"msg", 0, false}, {"args", 0, false}, {"exc_text", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_LogRecord_methods_[] = {
@@ -363,8 +363,8 @@ inline const bool snk_dyn_LogRecord_registered_ = snakehead::dyn::register_class
 
 // the names of class Formatter for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Formatter_fields_[] = {
-    {"_fmt", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Formatter*>(o)->_fmt; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Formatter*>(o)->_fmt = snakehead::stored<snakehead::Any>(o, v); }},
-    {"datefmt", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Formatter*>(o)->datefmt; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Formatter*>(o)->datefmt = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_fmt", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Formatter*>(o)->_fmt; }),
+    snakehead::dyn::any_field("datefmt", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Formatter*>(o)->datefmt; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Formatter_params0_[] = {{"fmt", 0, true}, {"datefmt", 0, true}, {"style", 0, true}};
 inline const snakehead::dyn::Param snk_dyn_Formatter_params1_[] = {{"record", 0, false}, {"datefmt", 0, true}};
@@ -381,8 +381,8 @@ inline const bool snk_dyn_Formatter_registered_ = snakehead::dyn::register_class
 
 // the names of class Handler for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Handler_fields_[] = {
-    {"level", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Handler*>(o)->level; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Handler*>(o)->level = snakehead::stored<snakehead::Any>(o, v); }},
-    {"formatter", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Handler*>(o)->formatter; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Handler*>(o)->formatter = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("level", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Handler*>(o)->level; }),
+    snakehead::dyn::any_field("formatter", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Handler*>(o)->formatter; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Handler_params0_[] = {{"level", 0, true}};
 inline const snakehead::dyn::Param snk_dyn_Handler_params1_[] = {{"level", 0, false}};
@@ -406,7 +406,7 @@ inline const bool snk_dyn_Handler_registered_ = snakehead::dyn::register_class(&
 
 // the names of class StreamHandler for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_StreamHandler_fields_[] = {
-    {"stream", [](snakehead::Object* o) -> snakehead::Any { return static_cast<StreamHandler*>(o)->stream; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<StreamHandler*>(o)->stream = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("stream", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<StreamHandler*>(o)->stream; }),
 };
 inline const snakehead::dyn::Param snk_dyn_StreamHandler_params0_[] = {{"stream", 0, true}};
 inline const snakehead::dyn::Param snk_dyn_StreamHandler_params1_[] = {{"record", 0, false}};
@@ -431,12 +431,12 @@ inline const bool snk_dyn_NullHandler_registered_ = snakehead::dyn::register_cla
 
 // the names of class Logger for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Logger_fields_[] = {
-    {"name", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Logger*>(o)->name; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Logger*>(o)->name = snakehead::stored<snakehead::Any>(o, v); }},
-    {"level", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Logger*>(o)->level; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Logger*>(o)->level = snakehead::stored<snakehead::Any>(o, v); }},
-    {"parent", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Logger*>(o)->parent; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Logger*>(o)->parent = snakehead::stored<snakehead::Any>(o, v); }},
-    {"propagate", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Logger*>(o)->propagate; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Logger*>(o)->propagate = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("name", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Logger*>(o)->name; }),
+    snakehead::dyn::any_field("level", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Logger*>(o)->level; }),
+    snakehead::dyn::any_field("parent", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Logger*>(o)->parent; }),
+    snakehead::dyn::any_field("propagate", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Logger*>(o)->propagate; }),
     {"handlers", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Logger*>(o)->handlers); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_list(v); if (snakehead::raised()) return; static_cast<Logger*>(o)->handlers = snakehead::stored<snakehead::list<snakehead::Any>>(o, x); }},
-    {"disabled", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Logger*>(o)->disabled; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Logger*>(o)->disabled = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("disabled", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Logger*>(o)->disabled; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Logger_params0_[] = {{"name", 0, false}, {"level", 0, true}};
 inline const snakehead::dyn::Param snk_dyn_Logger_params1_[] = {{"level", 0, false}};

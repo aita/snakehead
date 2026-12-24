@@ -31,9 +31,6 @@ SNK_SMALL snakehead::str label(snakehead::Int n, snakehead::str s)
     static constexpr snakehead::Function fn_{"label", "std_itertools_inline.py", 12};
     SNK_FRAME(snakehead::str);
     // L13: return s * n
-    SNK_ROOTS(snakehead::ctx(), decltype(n), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::str value_1 = s * n;
     SNK_CHECK(13);
     return value_1;
@@ -126,7 +123,7 @@ void main()
     // L18: print(list(itertools.combinations([1, 2, 3], 2)))
     snakehead::list<snakehead::tuple_of<snakehead::Int>> snk_h_comp_18_15;
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_18_15);
-    snakehead::tuple_of<snakehead::Int> snk_h_elt_18_15;
+    snakehead::tuple_of<snakehead::Int> snk_h_elt_18_15 = snakehead::unset<snakehead::tuple_of<snakehead::Int>>();
     snakehead::shadow::root<5>(snk_roots_, snk_h_elt_18_15);
     // L18: itertools.combinations([1, 2, 3], 2)))
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* combinations_1 = ::snk::itertools::combinations<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}),
@@ -164,7 +161,7 @@ void main()
     // L19: print(list(itertools.permutations([1, 2, 3], 2)))
     snakehead::list<snakehead::tuple_of<snakehead::Int>> snk_h_comp_19_15;
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_19_15);
-    snakehead::tuple_of<snakehead::Int> snk_h_elt_19_15;
+    snakehead::tuple_of<snakehead::Int> snk_h_elt_19_15 = snakehead::unset<snakehead::tuple_of<snakehead::Int>>();
     snakehead::shadow::root<9>(snk_roots_, snk_h_elt_19_15);
     // L19: itertools.permutations([1, 2, 3], 2)))
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* permutations_1 = ::snk::itertools::permutations<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}),
@@ -203,7 +200,7 @@ void main()
     // L20: print(list(itertools.batched([1, 2, 3, 4, 5], 2)))
     snakehead::list<snakehead::tuple_of<snakehead::Int>> snk_h_comp_20_15;
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_20_15);
-    snakehead::tuple_of<snakehead::Int> snk_h_elt_20_15;
+    snakehead::tuple_of<snakehead::Int> snk_h_elt_20_15 = snakehead::unset<snakehead::tuple_of<snakehead::Int>>();
     snakehead::shadow::root<13>(snk_roots_, snk_h_elt_20_15);
     // L20: itertools.batched([1, 2, 3, 4, 5], 2)))
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* batched_1 = ::snk::itertools::batched<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3, 4, 5}),
@@ -275,7 +272,7 @@ void main()
     SNK_CHECK(21);
     snakehead::list<snakehead::tuple_of<snakehead::str>> snk_h_comp_21_48;
     snakehead::shadow::root<20>(snk_roots_, snk_h_comp_21_48);
-    snakehead::tuple_of<snakehead::str> snk_h_elt_21_48;
+    snakehead::tuple_of<snakehead::str> snk_h_elt_21_48 = snakehead::unset<snakehead::tuple_of<snakehead::str>>();
     snakehead::shadow::root<21>(snk_roots_, snk_h_elt_21_48);
     // L21: batched("abcde", 3)))
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* batched_2 = ::snk::itertools::batched<snakehead::str>(snakehead::iter_list(snakehead::str("abcde").chars()),
@@ -316,7 +313,7 @@ void main()
     // L22: print(sorted(itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
     snakehead::list<snakehead::tuple_of<snakehead::Int>> snk_h_comp_22_17;
     snakehead::shadow::root<24>(snk_roots_, snk_h_comp_22_17);
-    snakehead::tuple_of<snakehead::Int> snk_h_elt_22_17;
+    snakehead::tuple_of<snakehead::Int> snk_h_elt_22_17 = snakehead::unset<snakehead::tuple_of<snakehead::Int>>();
     snakehead::shadow::root<25>(snk_roots_, snk_h_elt_22_17);
     // L22: itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* permutations_2 = ::snk::itertools::permutations<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1}),

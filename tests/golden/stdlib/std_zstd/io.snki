@@ -141,7 +141,7 @@ class BufferedReader(BufferedFile): heap
   def peek(size: int) -> bytes: may raise ValueError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
   def readline(size: int | None) -> bytes: may raise ValueError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
   def _long_line(limit: int) -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
-  def seek(offset: int, whence: int) -> int: may raise ValueError, Exception, io.UnsupportedOperation, RuntimeError, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes offset, whence
+  def seek(offset: int, whence: int) -> int: may raise ValueError, RuntimeError, Exception, io.UnsupportedOperation, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes offset, whence
   def tell() -> int: may raise RuntimeError, ValueError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
   def truncate(size: int | None) -> int: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation; noalloc
 class BufferedWriter(BufferedFile): heap
@@ -262,4 +262,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, EOFError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, _zstd.ZstdError, UnicodeEncodeError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, EOFError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, _zstd.ZstdError, UnicodeEncodeError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 3f5659aefbedf7d58baf708de57e00a8
+cpp-interface 7a29ecf261d8292bb8b17ac683d306a3

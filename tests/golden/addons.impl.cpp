@@ -28,9 +28,10 @@ snakehead::str Plugin::run()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L10: return "plugin " + str(self.n)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("plugin ", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
     return value_1;
@@ -55,9 +56,10 @@ SNK_SMALL snakehead::str Upper::run()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L15: return "UPPER " + str(self.n)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("UPPER ", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     return value_1;

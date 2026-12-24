@@ -35,12 +35,13 @@ SNK_SMALL void Node::init_(snakehead::str name)
     SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
     // L12: self.kids: deque[Node] = deque()
-    SNK_ROOTS(depth_.context(), ::snk::collections::deque<Node*>*);
+    SNK_ROOTS(depth_.context(), decltype(this), ::snk::collections::deque<Node*>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::collections::deque<Node*>* deque_1 = snakehead::init_rooted(snakehead::make<::snk::collections::deque<Node*>>(),
                                                                        nullptr,
                                                                        std::variant<snakehead::Int,
                                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<0>(snk_roots_, deque_1);
+    snakehead::shadow::root<1>(snk_roots_, deque_1);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     kids = deque_1;

@@ -19,6 +19,7 @@
 //   object needs no lock of the system's, and nothing to free.
 #ifndef SNAKEHEAD_IN_MODULE
 #include <atomic>
+#include <cerrno>
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
@@ -192,8 +193,15 @@ void unlink(World& w, Record* r)
 // nanoseconds passes both (docs/design/threads-gc.md section 3). The thread writes its state and then reads
 // `stopping`; who asks for a stop writes `stopping` and then reads the states; all in the one order of the
 // sequentially consistent operations, so one of the two sees the other's.
+// (errno is the program's C's, before the call and after it: these alone may change it)
+struct SavedErrno {
+    int value = errno;
+    ~SavedErrno() { errno = value; }
+};
+
 SNK_APART void blocked_in_a_stop(Record& r) noexcept
 {
+    const SavedErrno saved;
     World& w = world();
     std::lock_guard<std::mutex> hold(w.lock);
     if (!w.stopping)
@@ -214,6 +222,7 @@ void enter_blocked(Record& r) noexcept
 // (`was`: blocked or unrooted, what it goes back to while it has to wait on)
 SNK_APART void leave_in_a_stop(Record& r, State was) noexcept
 {
+    const SavedErrno saved;
     World& w = world();
     std::unique_lock<std::mutex> hold(w.lock);
     if (r.state == State::running) {
@@ -569,6 +578,19 @@ Blocked::~Blocked()
 {
     if (r_ != nullptr)
         leave_blocked(*r_);
+}
+
+// (its own state: no other thread makes a running one blocked, or a blocked one running)
+Unblocked::Unblocked() noexcept : r_(self != nullptr && self->state.load(std::memory_order_relaxed) != State::running ? self : nullptr)
+{
+    if (r_ != nullptr)
+        leave_blocked(*r_);
+}
+
+Unblocked::~Unblocked()
+{
+    if (r_ != nullptr)
+        enter_blocked(*r_);
 }
 
 void open_main()

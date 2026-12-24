@@ -48,35 +48,35 @@ f 351 448 32 order
 584 54 up(a, b, k),
 593 55 down(a, b, k),
 603 56 [i * i for i in range(a, b, k)],
-686 57 sum(i for i in range(a, b, k)),
-767 53 print(
-768 54 up(a, b, k),
-769 55 down(a, b, k),
-775 53 print(
-779 59 print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
-927 60 order()
-929 61 big = 2**70
-933 62 for i in range(big, big * 3, big):
-986 63 print(i)
-994 62 for i in range(big, big * 3, big):
-1004 63 print(i)
-1010 64 for x in range(0, 100, big):
-1064 65 x += 1
-1067 66 print(x)
-1075 64 for x in range(0, 100, big):
-1084 65 x += 1
-1087 66 print(x)
-1093 67 try:
-1096 68 up(1, 2, 0)
-l 1094 1098
-1102 70 print(e)
-l 1099 1111
-1112 67 try:
-1113 71 print("a", 1, flush=True)
-1117 72 print("b", end="", flush=False)
-1119 73 print("c", sep="-", flush=None is None)
-1126 74 verbose = SIZE > 3
-1127 75 print("d", file=sys.stderr, flush=verbose)
-1134 76 print("e", flush=len([1]) == 1)
-f 452 1141 1 <module>
-1144 6 SIZE = 4
+687 57 sum(i for i in range(a, b, k)),
+768 53 print(
+769 54 up(a, b, k),
+770 55 down(a, b, k),
+776 53 print(
+780 59 print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
+928 60 order()
+930 61 big = 2**70
+934 62 for i in range(big, big * 3, big):
+987 63 print(i)
+995 62 for i in range(big, big * 3, big):
+1005 63 print(i)
+1011 64 for x in range(0, 100, big):
+1065 65 x += 1
+1068 66 print(x)
+1076 64 for x in range(0, 100, big):
+1085 65 x += 1
+1088 66 print(x)
+1094 67 try:
+1097 68 up(1, 2, 0)
+l 1095 1099
+1103 70 print(e)
+l 1100 1112
+1113 67 try:
+1114 71 print("a", 1, flush=True)
+1118 72 print("b", end="", flush=False)
+1120 73 print("c", sep="-", flush=None is None)
+1127 74 verbose = SIZE > 3
+1128 75 print("d", file=sys.stderr, flush=verbose)
+1135 76 print("e", flush=len([1]) == 1)
+f 452 1142 1 <module>
+1145 6 SIZE = 4

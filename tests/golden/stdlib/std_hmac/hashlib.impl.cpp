@@ -150,9 +150,10 @@ snakehead::str Hash_::hexdigest(std::variant<snakehead::Int, std::monostate> len
 {
     SNK_LIB_FRAME(snakehead::str);
     // L121: return self.digest(length).hex()
-    SNK_ROOTS(snakehead::ctx(), snakehead::bytes);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes digest_1 = digest(length);
-    snakehead::shadow::root<0>(snk_roots_, digest_1);
+    snakehead::shadow::root<1>(snk_roots_, digest_1);
     SNK_CHECK(121);
     return digest_1.hex();
 }
@@ -164,8 +165,9 @@ Hash_* Hash_::copy()
     SNK_LIB_FRAME(Hash_*);
     // L125: return _Hash(self._algorithm, _copy(self._state), self.digest_size)
     snakehead::Int algorithm = _algorithm;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, algorithm);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, algorithm);
     snakehead::Any tmp_1 = snakehead::hashlib::copy(_state);
     SNK_CHECK(125);
     Hash_* _hash_1 = snakehead::init(snakehead::make<Hash_>(), algorithm, tmp_1, digest_size);
@@ -177,6 +179,8 @@ Hash_* Hash_::copy()
 snakehead::str Hash_::repr_()
 {
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("<", name, " hashlib._Hash object>");
 }
 

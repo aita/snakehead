@@ -73,26 +73,28 @@ snakehead::list<snakehead::str> Lexer::all()
     //          if (up := c.upper()) in ("A", "B"):
     //              continue
     //          out.append(up)
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, out_);
-    snakehead::shadow::root<1>(snk_roots_, c);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out_);
+    snakehead::shadow::root<2>(snk_roots_, c);
     while (true) {
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, c = next());
+        snakehead::shadow::root<2>(snk_roots_, c = next());
         SNK_CHECK(49);
         if (!(c != ""))
             break;
         SNK_SAFEPOINT(49);
         snakehead::str up;
-        snakehead::shadow::root<2>(snk_roots_, up);
+        snakehead::shadow::root<3>(snk_roots_, up);
         // L50: if (up := c.upper()) in ("A", "B"):
         //          continue
-        snakehead::shadow::root<2>(snk_roots_, up = c.upper());
+        snakehead::shadow::root<3>(snk_roots_, up = c.upper());
         if (up == "A" || up == "B") {
             continue;
         }
         out_.append(up);
-        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
     }
     return out_;
 }
@@ -384,7 +386,7 @@ void main()
     snakehead::print(total, total != 0 ? sq : snakehead::Int(0));
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs;
+    snakehead::list<snakehead::Int> xs = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<16>(snk_roots_, xs);
     snakehead::str s;
     snakehead::shadow::root<17>(snk_roots_, s);

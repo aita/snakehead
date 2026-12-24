@@ -50,6 +50,8 @@ snakehead::str Rect::label()
     static constexpr snakehead::Function fn_{"label", "properties.py", 16};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(w, "x", h);
 }
 
@@ -80,6 +82,8 @@ SNK_SMALL snakehead::str Square::label()
     static constexpr snakehead::Function fn_{"label", "properties.py", 25};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("square ", w);
 }
 

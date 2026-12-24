@@ -1,0 +1,9 @@
+Canvas.__init__: may raise MemoryError; may allocate: line 10 allocates a list
+Canvas.clear: may raise MemoryError, ValueError; may allocate: line 14 allocates a list
+Canvas.row: may raise MemoryError, ValueError; may allocate: line 18 allocates a list
+Canvas.col: may raise IndexError; may allocate: line 25 makes an int that has no range (`y0` is a parameter of plain int), which may be a big int, which allocates
+B.__init__: noraise; may allocate: line 32 allocates a list
+fill: may raise ValueError, IndexError, KeyError; may allocate: line 37 makes an int that has no range (`at` is a parameter of plain int), which may be a big int, which allocates
+local: may raise ValueError, IndexError, OverflowError, KeyError, MemoryError; may allocate: line 47 allocates a list
+$init: may raise NameError, ValueError, IndexError, KeyError, OverflowError, MemoryError; may allocate: line 61 allocates a Canvas object (it escapes: stored in a literal at line 61)
+$start: may raise NameError, ValueError, IndexError, KeyError, OverflowError, MemoryError; may allocate: line 61 calls $init, which allocates a Canvas object (it escapes: stored in a literal at line 61) (line 61)

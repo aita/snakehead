@@ -101,7 +101,7 @@ snakehead::Int isqrt(snakehead::Int n)
         snakehead::shadow::root<9>(snk_roots_, s_big_1);
         for (; s_range_1.next(s_big_1); ) {
             snakehead::shadow::root<9>(snk_roots_, s_big_1);
-            snakehead::shadow::root<8>(snk_roots_, s_range_1);
+            snakehead::shadow::root_moved<8>(snk_roots_, s_range_1);
             snakehead::replace(prev, d);
             snakehead::shadow::root<3>(snk_roots_, d);
             snakehead::shadow::root<4>(snk_roots_, prev);

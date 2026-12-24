@@ -18,8 +18,6 @@ namespace snk::decorators_state {
 
 snakehead::fn<snakehead::Int(snakehead::Int)> deco_closure_0::operator()(snakehead::fn<snakehead::Int(snakehead::Int)> f)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(f));
-    snakehead::shadow::root<0>(snk_roots_, f);
     ::snk::decorators_state::seen.append("apply " + tag);
     return f;
 }
@@ -35,10 +33,8 @@ snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakeh
     static constexpr snakehead::Function fn_{"note", "decorators_state.py", 9};
     SNK_FRAME(snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(tag));
-    snakehead::shadow::root<0>(snk_roots_, tag);
     ::snk::decorators_state::seen.append("make " + tag);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(tag);
     snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> deco = deco_closure_0{tag};
     return deco;
 }

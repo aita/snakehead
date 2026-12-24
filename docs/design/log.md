@@ -501,7 +501,8 @@ whole by `configure`.
     from then on for the first one too.
   - A write or a rename that fails is one line on stderr, the first time; the record is lost where it
     could not be written, and a file that cannot be renamed is written on, past its size.
-  - It is never closed by itself: the process holds one open file for each path.
+  - It is never closed by itself: the process holds one open file for each path. So Windows, which removes and
+    renames no open file, refuses to remove a directory the program has logged into, under CPython too.
   - On a microcontroller there is none: `OSError`, function not implemented. A WebAssembly program that uses it has
     node's own files, as one that uses `open()` has, and does not start in a browser.
 - **The uncaught exception's report stays CPython's traceback** on stderr (SPEC.md 4.8), also

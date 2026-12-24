@@ -47,9 +47,6 @@ SNK_SMALL snakehead::list<snakehead::Int> grown(snakehead::list<snakehead::Int> 
     static constexpr snakehead::Function fn_{"grown", "identity_containers.py", 14};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, n);
     return n > 0 ? xs + snakehead::list<snakehead::Int>{n} : xs;
 }
 

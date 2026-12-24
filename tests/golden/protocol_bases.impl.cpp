@@ -37,11 +37,12 @@ snakehead::str Text::read(snakehead::Int n)
     static constexpr snakehead::Function fn_{"read", "protocol_bases.py", 41};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::str out_ = text.slice(pos, pos + n);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, out_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     pos += snakehead::len(out_);
     return out_;

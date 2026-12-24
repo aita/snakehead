@@ -379,8 +379,8 @@ inline const bool snk_dyn_NestedDict_registered_ = snakehead::dyn::register_clas
 
 // the names of class Output for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Output_fields_[] = {
-    {"data", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Output*>(o)->data; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Output*>(o)->data = snakehead::stored<snakehead::Any>(o, v); }},
-    {"flags", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Output*>(o)->flags; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Output*>(o)->flags = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("data", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Output*>(o)->data; }),
+    snakehead::dyn::any_field("flags", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Output*>(o)->flags; }),
 };
 inline const snakehead::dyn::Method snk_dyn_Output_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Output*>(o)->init_(); return snakehead::Any(); }},

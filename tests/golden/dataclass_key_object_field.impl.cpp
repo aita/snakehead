@@ -91,10 +91,11 @@ bool K::eq_(K* other)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L14: LOG.append(f"eq{self.n}")
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::str value_1 = snakehead::format("eq", n);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     ::snk::dataclass_key_object_field::LOG.append(value_1);
@@ -109,9 +110,10 @@ snakehead::Int K::hash_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L18: LOG.append(f"hash{self.n}")
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("hash", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     ::snk::dataclass_key_object_field::LOG.append(value_1);

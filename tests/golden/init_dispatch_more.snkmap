@@ -21,13 +21,13 @@ f 112 119 45 __init__
 180 66 super().__init__()
 f 175 183 64 __init__
 186 68 def show(self) -> str:
-191 69 return "gbox of " + str(len(self.items))
-f 187 192 68 show
-213 72 class Root:
-228 81 class Mid(Root):
-239 86 class Tip(Mid):
-251 92 class EqA:
-267 101 class EqB(EqA):
+193 69 return "gbox of " + str(len(self.items))
+f 187 194 68 show
+215 72 class Root:
+230 81 class Mid(Root):
+241 86 class Tip(Mid):
+253 92 class EqA:
+269 101 class EqB(EqA):
 file init_dispatch_more.impl.cpp init_dispatch_more.py
 0 117 main()
 29 11 def __init__(self, n: int) -> None:

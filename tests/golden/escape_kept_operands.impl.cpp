@@ -79,9 +79,10 @@ snakehead::str Base::format_(snakehead::str spec)
     snakehead::Unrooted unrooted_;
     ::snk::escape_kept_operands::KEPT.append(this);
     // L32: return "F" + str(self.n)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("F", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     return value_1;
@@ -95,9 +96,10 @@ snakehead::str Base::str_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L35: return "S" + str(self.n)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("S", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     return value_1;
@@ -118,9 +120,10 @@ snakehead::str Derived::str_()
     snakehead::Unrooted unrooted_;
     ::snk::escape_kept_operands::KEPT.append(this);
     // L44: return "D" + str(self.n)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("D", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     return value_1;

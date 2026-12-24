@@ -160,42 +160,42 @@ f 606 612 164 say
 632 98 print("done", last)
 f 620 634 164 wrapper
 641 169 @quiet
-648 171 return s * 2
-f 642 651 169 two
-658 169 @quiet
-664 95 r = f(*args, **kwargs)
-668 96 out: R = r
-670 97 last = out
-672 98 print("done", last)
-676 99 return last
-f 659 677 169 wrapper
-684 179 @shown
-689 181 print(s)
-f 685 691 179 bye
-697 108 def show() -> None:
-702 109 print("result", r)
-f 698 703 108 show
-708 179 @shown
-713 106 r = f(*args, **kwargs)
-718 108 def show() -> None:
-722 111 show()
-726 112 match f.__name__:
-728 113 case "bye":
-729 114 t = f(*args, **kwargs)
-733 115 print(t)
-f 709 737 179 wrapper
-740 123 @times(5)
-767 128 @lam(7)
-776 133 @comp(100)
-785 138 @shadow
-791 143 @caught(3)
-808 149 @opt(None)
-810 148 @opt("a")
-812 154 @limit(0)
-814 159 @limit(2, scale=2.5)
-817 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
-851 175 print(caught_one(1))
-856 176 say("hi")
-858 184 bye("bye")
-f 741 860 1 <module>
-863 123 @times(5)
+646 171 return s * 2
+f 642 649 169 two
+656 169 @quiet
+662 95 r = f(*args, **kwargs)
+666 96 out: R = r
+668 97 last = out
+670 98 print("done", last)
+674 99 return last
+f 657 675 169 wrapper
+682 179 @shown
+687 181 print(s)
+f 683 689 179 bye
+695 108 def show() -> None:
+700 109 print("result", r)
+f 696 701 108 show
+706 179 @shown
+711 106 r = f(*args, **kwargs)
+716 108 def show() -> None:
+720 111 show()
+724 112 match f.__name__:
+726 113 case "bye":
+727 114 t = f(*args, **kwargs)
+731 115 print(t)
+f 707 735 179 wrapper
+738 123 @times(5)
+765 128 @lam(7)
+774 133 @comp(100)
+783 138 @shadow
+789 143 @caught(3)
+806 149 @opt(None)
+808 148 @opt("a")
+810 154 @limit(0)
+812 159 @limit(2, scale=2.5)
+815 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
+849 175 print(caught_one(1))
+854 176 say("hi")
+856 184 bye("bye")
+f 739 858 1 <module>
+861 123 @times(5)

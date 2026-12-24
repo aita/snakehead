@@ -1,0 +1,12 @@
+g: may raise ValueError; may allocate: line 6 is a generator, whose call allocates its frame
+Bad.__iter__: may raise KeyError; noalloc
+Bad2.__init__: noraise; noalloc
+Bad2.__iter__: noraise; noalloc
+Bad2.__next__: may raise ZeroDivisionError; may allocate: line 24 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+tries: noraise; may allocate: line 32 runs a dynamic operation, which may do anything
+s1: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 38 runs a dynamic operation, which may do anything
+s2: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 42 runs a dynamic operation, which may do anything
+s3: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 46 runs a dynamic operation, which may do anything
+s4: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 50 runs a dynamic operation, which may do anything
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 53 makes a function value, which allocates
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 0 calls $init, which makes a function value, which allocates (line 53)

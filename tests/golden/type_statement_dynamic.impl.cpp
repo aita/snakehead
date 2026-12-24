@@ -20,19 +20,12 @@ SNK_SMALL snakehead::Int f(snakehead::Int x, snakehead::list<snakehead::str> ys)
 }
 
 // L10: def g(x):
-SNK_SMALL snakehead::Any g(snakehead::Any x)
+SNK_SMALL snakehead::Int g(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"g", "type_statement_dynamic.py", 10};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L11: return f(x, ["a", "b"])
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int tmp_1 = snakehead::dyn::to_int(x);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    return snakehead::box(::snk::type_statement_dynamic::f(tmp_1,
-                                                           snakehead::list<snakehead::str>{"a", "b"}));
+    return ::snk::type_statement_dynamic::f(x, snakehead::list<snakehead::str>{"a", "b"});
 }
 
 // type_statement_dynamic.py's top, which the initialisation runs.
@@ -42,14 +35,13 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L14: print(g(1), f(2, []))
-    SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any g_1 = ::snk::type_statement_dynamic::g(snakehead::box(snakehead::Int(1)));
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int g_1 = ::snk::type_statement_dynamic::g(1);
     snakehead::shadow::root<0>(snk_roots_, g_1);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::print(g_1, ::snk::type_statement_dynamic::f(2, snakehead::list<snakehead::str>()));
     snakehead::shadow::root<0>(snk_roots_, g_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
 }

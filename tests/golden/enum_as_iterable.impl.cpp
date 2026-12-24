@@ -1361,7 +1361,7 @@ void snk_h_top()
     // L62: print(len(list(itertools.product(Color, Color))), len(list(itertools.combinations(Color, 2))))
     snakehead::Int snk_h_len_of_comp_62_15 = 0;
     snakehead::shadow::root<180>(snk_roots_, snk_h_len_of_comp_62_15);
-    snakehead::tuple_of<Color> snk_h_elt_62_15;
+    snakehead::tuple_of<Color> snk_h_elt_62_15 = snakehead::unset<snakehead::tuple_of<Color>>();
     snakehead::shadow::root<181>(snk_roots_, snk_h_elt_62_15);
     // L62: itertools.product(Color, Color))), len(list(itertools.combinations(Color, 2))))
     snakehead::list<Color> snk_h_comp_62_33;
@@ -1428,7 +1428,7 @@ void snk_h_top()
     SNK_CHECK(62);
     snakehead::Int snk_h_len_of_comp_62_59 = 0;
     snakehead::shadow::root<191>(snk_roots_, snk_h_len_of_comp_62_59);
-    snakehead::tuple_of<Color> snk_h_elt_62_59;
+    snakehead::tuple_of<Color> snk_h_elt_62_59 = snakehead::unset<snakehead::tuple_of<Color>>();
     snakehead::shadow::root<192>(snk_roots_, snk_h_elt_62_59);
     // L62: itertools.combinations(Color, 2))))
     snakehead::list<Color> snk_h_comp_62_82;

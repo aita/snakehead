@@ -1,5 +1,5 @@
 At.__init__: noraise; noalloc
-At.__index__: may raise TypeError; may allocate: line 10 makes the text it prints, which allocates
+At.__index__: noraise; noalloc
 attempt: may raise AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
 pick: noraise; noalloc
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 runs a dynamic operation, which may do anything

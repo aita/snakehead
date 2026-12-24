@@ -168,15 +168,11 @@ SNK_SMALL snakehead::str kind(snakehead::Int k)
     SNK_ENTER();
     std::variant<snakehead::str, std::monostate> snk_h_subject_56_4 = ::snk::maybe_none_kinds::text(k);
     SNK_CHECK(56);
-    SNK_ROOTS(depth_.context(), std::variant<snakehead::str, std::monostate>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_subject_56_4);
     if (snk_h_subject_56_4.index() == 1) {
         return "none";
     } else {
         snakehead::str s = *std::get_if<0>(&snk_h_subject_56_4);
-        snakehead::shadow::root<1>(snk_roots_, s);
-        snakehead::shadow::root<0>(snk_roots_, snk_h_subject_56_4);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(s);
         return "str " + s;
     }
     return "other";

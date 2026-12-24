@@ -128,10 +128,17 @@ void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_asci
           snakehead::dict<snakehead::str, snakehead::Any> kw)
 {
     SNK_LIB_FRAME(void);
+    static constinit const snakehead::dyn::Site site_iterencode_1{"iterencode"};
+    static constinit const snakehead::dyn::Site site_iterencode_2{"iterencode"};
+    static constinit const snakehead::dyn::Site site_write_1{"write"};
+    snakehead::Any iterable = snakehead::dyn::unbound();
+    SNK_CHECK(130);
+    snakehead::Any chunk = snakehead::dyn::unbound();
+    SNK_CHECK(130);
     SNK_ROOTS(snakehead::ctx(), decltype(obj), decltype(fp), decltype(cls), decltype(indent),
               decltype(separators), decltype(default_), decltype(kw), snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Iterator<snakehead::Any>*);
     snakehead::shadow::root<0>(snk_roots_, obj);
     snakehead::shadow::root<1>(snk_roots_, fp);
     snakehead::shadow::root<2>(snk_roots_, cls);
@@ -139,15 +146,11 @@ void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_asci
     snakehead::shadow::root<4>(snk_roots_, separators);
     snakehead::shadow::root<5>(snk_roots_, default_);
     snakehead::shadow::root<6>(snk_roots_, kw);
-    snakehead::Any iterable = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<7>(snk_roots_, iterable);
-    SNK_CHECK(130);
-    snakehead::Any chunk = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<8>(snk_roots_, chunk);
-    SNK_CHECK(130);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() && indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys && snakehead::len(kw) == 0) {
         snakehead::shadow::root<7>(snk_roots_,
-                                   iterable = snakehead::dyn::eval(snakehead::dyn::Op(36), "iterencode", {::snk::json::_default_encoder, obj}));
+                                   iterable = snakehead::dyn::callmethod(site_iterencode_1, ::snk::json::_default_encoder, {obj}));
         SNK_CHECK(178);
     } else {
         if (cls.is_none()) {
@@ -158,43 +161,40 @@ void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_asci
         //           check_circular=check_circular, allow_nan=allow_nan, indent=indent,
         //           separators=separators,
         //           default=default, sort_keys=sort_keys, **kw).iterencode(obj)
-        snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*", {});
+        snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*", {});
         snakehead::shadow::root<9>(snk_roots_, tmp_1);
         SNK_CHECK(182);
-        snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*000000001",
-                                                    {snakehead::box(snakehead::str("skipkeys")), snakehead::box(skipkeys), snakehead::box(snakehead::str("ensure_ascii")), snakehead::box(ensure_ascii), snakehead::box(snakehead::str("check_circular")), snakehead::box(check_circular), snakehead::box(snakehead::str("allow_nan")), snakehead::box(allow_nan), snakehead::box(snakehead::str("indent")), indent, snakehead::box(snakehead::str("separators")), separators, snakehead::box(snakehead::str("default")), default_, snakehead::box(snakehead::str("sort_keys")), snakehead::box(sort_keys), snakehead::box(kw)});
+        snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*000000001",
+                                                   {snakehead::box(snakehead::str("skipkeys")), snakehead::box(skipkeys), snakehead::box(snakehead::str("ensure_ascii")), snakehead::box(ensure_ascii), snakehead::box(snakehead::str("check_circular")), snakehead::box(check_circular), snakehead::box(snakehead::str("allow_nan")), snakehead::box(allow_nan), snakehead::box(snakehead::str("indent")), indent, snakehead::box(snakehead::str("separators")), separators, snakehead::box(snakehead::str("default")), default_, snakehead::box(snakehead::str("sort_keys")), snakehead::box(sort_keys), snakehead::box(kw)});
         snakehead::shadow::root<10>(snk_roots_, tmp_2);
         snakehead::shadow::root<6>(snk_roots_, kw);
         SNK_CHECK(182);
-        snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*",
-                                                    {cls, tmp_1, tmp_2});
-        snakehead::shadow::root<11>(snk_roots_, tmp_3);
-        SNK_CHECK(182);
-        snakehead::shadow::root<7>(snk_roots_,
-                                   iterable = snakehead::dyn::eval(snakehead::dyn::Op(36), "iterencode", {tmp_3, obj}));
+        snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*",
+                                                   {cls, tmp_1, tmp_2});
         snakehead::shadow::unroot<9>(snk_roots_);
         snakehead::shadow::unroot<10>(snk_roots_);
-        snakehead::shadow::unroot<11>(snk_roots_);
+        SNK_CHECK(182);
+        snakehead::shadow::root<7>(snk_roots_,
+                                   iterable = snakehead::dyn::callmethod(site_iterencode_2, tmp_3, {obj}));
         SNK_CHECK(182);
     }
     snakehead::Any _dyn_chunk_188_4;
-    snakehead::shadow::root<12>(snk_roots_, _dyn_chunk_188_4);
+    snakehead::shadow::root<11>(snk_roots_, _dyn_chunk_188_4);
     // L188: for chunk in iterable:
     //           fp.write(chunk)
-    snakehead::Iterator<snakehead::Any>* tmp_4 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                              "",
-                                                                                              {iterable}));
-    snakehead::shadow::root<13>(snk_roots_, tmp_4);
+    snakehead::Iterator<snakehead::Any>* tmp_4 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
+                                                                                             "",
+                                                                                             {iterable}));
     SNK_CHECK(188);
     snakehead::Iterator<snakehead::Any>* generator_1 = tmp_4;
-    snakehead::shadow::root<14>(snk_roots_, generator_1);
+    snakehead::shadow::root<12>(snk_roots_, generator_1);
     while (generator_1->next(_dyn_chunk_188_4)) {
-        snakehead::shadow::root<12>(snk_roots_, _dyn_chunk_188_4);
+        snakehead::shadow::root<11>(snk_roots_, _dyn_chunk_188_4);
         snakehead::shadow::root<8>(snk_roots_, chunk = _dyn_chunk_188_4);
-        snakehead::dyn::eval(snakehead::dyn::Op(36), "write", {fp, chunk});
+        snakehead::dyn::callmethod(site_write_1, fp, {chunk});
         SNK_CHECK(189);
     }
-    snakehead::shadow::root<12>(snk_roots_, _dyn_chunk_188_4);
+    snakehead::shadow::root<11>(snk_roots_, _dyn_chunk_188_4);
     SNK_CHECK(188);
 }
 
@@ -245,9 +245,11 @@ snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool 
                      snakehead::dict<snakehead::str, snakehead::Any> kw)
 {
     SNK_LIB_FRAME(snakehead::str);
+    static constinit const snakehead::dyn::Site site_encode_1{"encode"};
+    static constinit const snakehead::dyn::Site site_encode_2{"encode"};
     SNK_ROOTS(snakehead::ctx(), decltype(obj), decltype(cls), decltype(indent),
               decltype(separators), decltype(default_), decltype(kw), snakehead::Any,
-              snakehead::Any, snakehead::Any);
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, obj);
     snakehead::shadow::root<1>(snk_roots_, cls);
     snakehead::shadow::root<2>(snk_roots_, indent);
@@ -256,8 +258,8 @@ snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool 
     snakehead::shadow::root<5>(snk_roots_, kw);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() && indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys && snakehead::len(kw) == 0) {
         // L242: return _default_encoder.encode(obj)
-        snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "encode",
-                                                    {::snk::json::_default_encoder, obj});
+        snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_encode_1,
+                                                          ::snk::json::_default_encoder, {obj});
         SNK_CHECK(242);
         snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);
         SNK_CHECK(242);
@@ -272,21 +274,19 @@ snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool 
     //           check_circular=check_circular, allow_nan=allow_nan, indent=indent,
     //           separators=separators, default=default, sort_keys=sort_keys,
     //           **kw).encode(obj)
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*", {});
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*", {});
     snakehead::shadow::root<6>(snk_roots_, tmp_3);
     SNK_CHECK(245);
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*000000001",
-                                                {snakehead::box(snakehead::str("skipkeys")), snakehead::box(skipkeys), snakehead::box(snakehead::str("ensure_ascii")), snakehead::box(ensure_ascii), snakehead::box(snakehead::str("check_circular")), snakehead::box(check_circular), snakehead::box(snakehead::str("allow_nan")), snakehead::box(allow_nan), snakehead::box(snakehead::str("indent")), indent, snakehead::box(snakehead::str("separators")), separators, snakehead::box(snakehead::str("default")), default_, snakehead::box(snakehead::str("sort_keys")), snakehead::box(sort_keys), snakehead::box(kw)});
+    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*000000001",
+                                               {snakehead::box(snakehead::str("skipkeys")), snakehead::box(skipkeys), snakehead::box(snakehead::str("ensure_ascii")), snakehead::box(ensure_ascii), snakehead::box(snakehead::str("check_circular")), snakehead::box(check_circular), snakehead::box(snakehead::str("allow_nan")), snakehead::box(allow_nan), snakehead::box(snakehead::str("indent")), indent, snakehead::box(snakehead::str("separators")), separators, snakehead::box(snakehead::str("default")), default_, snakehead::box(snakehead::str("sort_keys")), snakehead::box(sort_keys), snakehead::box(kw)});
     snakehead::shadow::root<7>(snk_roots_, tmp_4);
     snakehead::shadow::root<5>(snk_roots_, kw);
     SNK_CHECK(245);
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*", {cls, tmp_3, tmp_4});
-    snakehead::shadow::root<8>(snk_roots_, tmp_5);
-    SNK_CHECK(245);
-    snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(36), "encode", {tmp_5, obj});
+    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {cls, tmp_3, tmp_4});
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(245);
+    snakehead::Any tmp_6 = snakehead::dyn::callmethod(site_encode_2, tmp_5, {obj});
     SNK_CHECK(245);
     snakehead::str text = snakehead::dyn::to_str(tmp_6);
     SNK_CHECK(245);
@@ -317,6 +317,7 @@ snakehead::Any load(snakehead::Any fp, snakehead::Any cls, snakehead::Any object
                     snakehead::dict<snakehead::str, snakehead::Any> kw)
 {
     SNK_LIB_FRAME(snakehead::Any);
+    static constinit const snakehead::dyn::Site site_read_1{"read"};
     // L273: return loads(fp.read(),
     //           cls=cls, object_hook=object_hook,
     //           parse_float=parse_float, parse_int=parse_int,
@@ -344,19 +345,18 @@ snakehead::Any load(snakehead::Any fp, snakehead::Any cls, snakehead::Any object
                                                                                                                                           snakehead::Any>)>>(::snk::json::loads, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"s", 0, false}, {"cls", 2, true}, {"object_hook", 2, true}, {"parse_float", 2, true}, {"parse_int", 2, true}, {"parse_constant", 2, true}, {"object_pairs_hook", 2, true}, {"kw", 4, false}}; static constexpr snakehead::dyn::FuncInfo info{"loads", ps, 8}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::dict<snakehead::str, snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1]); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[3]); const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[4]); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]); const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[6]); const auto a7_ = snakehead::dyn::to_dict(a[7]); if (snakehead::raised()) return snakehead::Any(); return f(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_); });
     snakehead::shadow::root<8>(snk_roots_, tmp_1);
     SNK_CHECK(273);
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "read", {fp});
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_read_1, fp, {});
     snakehead::shadow::root<9>(snk_roots_, tmp_2);
     SNK_CHECK(273);
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*0", {tmp_2});
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*0", {tmp_2});
     snakehead::shadow::root<10>(snk_roots_, tmp_3);
     SNK_CHECK(273);
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*0000001",
-                                                {snakehead::box(snakehead::str("cls")), cls, snakehead::box(snakehead::str("object_hook")), object_hook, snakehead::box(snakehead::str("parse_float")), parse_float, snakehead::box(snakehead::str("parse_int")), parse_int, snakehead::box(snakehead::str("parse_constant")), parse_constant, snakehead::box(snakehead::str("object_pairs_hook")), object_pairs_hook, snakehead::box(kw)});
+    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*0000001",
+                                               {snakehead::box(snakehead::str("cls")), cls, snakehead::box(snakehead::str("object_hook")), object_hook, snakehead::box(snakehead::str("parse_float")), parse_float, snakehead::box(snakehead::str("parse_int")), parse_int, snakehead::box(snakehead::str("parse_constant")), parse_constant, snakehead::box(snakehead::str("object_pairs_hook")), object_pairs_hook, snakehead::box(kw)});
     snakehead::shadow::root<11>(snk_roots_, tmp_4);
     snakehead::shadow::root<7>(snk_roots_, kw);
     SNK_CHECK(273);
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*",
-                                                {tmp_1, tmp_3, tmp_4});
+    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {tmp_1, tmp_3, tmp_4});
     SNK_CHECK(273);
     return tmp_5;
 }
@@ -400,6 +400,8 @@ snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object
                      snakehead::dict<snakehead::str, snakehead::Any> kw)
 {
     SNK_LIB_FRAME(snakehead::Any);
+    static constinit const snakehead::dyn::Site site_decode_1{"decode"};
+    static constinit const snakehead::dyn::Site site_decode_2{"decode"};
     SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(cls), decltype(object_hook),
               decltype(parse_float), decltype(parse_int), decltype(parse_constant),
               decltype(object_pairs_hook), decltype(kw), snakehead::Any, snakehead::Any,
@@ -423,8 +425,9 @@ snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object
     }
     if (cls.is_none() && object_hook.is_none() && parse_int.is_none() && parse_float.is_none() && parse_constant.is_none() && object_pairs_hook.is_none() && snakehead::len(kw) == 0) {
         // L321: return _default_decoder.decode(s)
-        snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "decode",
-                                                    {::snk::json::_default_decoder, snakehead::box(s)});
+        snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_decode_1,
+                                                          ::snk::json::_default_decoder,
+                                                          {snakehead::box(s)});
         snakehead::shadow::root<0>(snk_roots_, s);
         SNK_CHECK(321);
         return tmp_1;
@@ -449,19 +452,20 @@ snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object
         kw.set("parse_constant", parse_constant);
     }
     // L334: return cls(**kw).decode(s)
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*", {});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*", {});
     snakehead::shadow::root<8>(snk_roots_, tmp_2);
     SNK_CHECK(334);
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*1",
-                                                {snakehead::box(kw)});
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*1",
+                                               {snakehead::box(kw)});
     snakehead::shadow::root<9>(snk_roots_, tmp_3);
     snakehead::shadow::root<7>(snk_roots_, kw);
     SNK_CHECK(334);
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*", {cls, tmp_2, tmp_3});
+    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {cls, tmp_2, tmp_3});
     snakehead::shadow::root<10>(snk_roots_, tmp_4);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(334);
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(36), "decode",
-                                                {tmp_4, snakehead::box(s)});
+    snakehead::Any tmp_5 = snakehead::dyn::callmethod(site_decode_2, tmp_4, {snakehead::box(s)});
     snakehead::shadow::root<0>(snk_roots_, s);
     SNK_CHECK(334);
     return tmp_5;

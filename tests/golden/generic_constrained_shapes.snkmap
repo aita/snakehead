@@ -11,41 +11,41 @@ file generic_constrained_shapes.cppm generic_constrained_shapes.py
 121 24 def twice[U: (int, float)](self, x: U) -> U:
 123 25 return x * 2
 125 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
-136 28 print(len([self.a, self.a]), len([v]))
-140 29 return x * 2 + n
-f 128 141 27 pair
-142 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
-151 28 print(len([self.a, self.a]), len([v]))
-156 29 return x * 2 + n
-f 144 159 27 pair
-160 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
-168 34 print(len([v, v, v]))
-171 35 return x + 1
-f 161 172 33 mix
-173 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
-180 34 print(len([v, v, v]))
-183 35 return x + 1
-f 174 184 33 mix
-189 42 def bump[U](self, u: U) -> T:
-195 43 self.x = self.x + 1
-198 44 print(len([u]))
-201 45 return self.x * 2
-f 191 202 42 bump
-203 42 def bump[U](self, u: U) -> T:
-209 43 self.x = self.x + 1
-212 44 print(len([u]))
-215 45 return self.x * 2
-f 205 216 42 bump
-222 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
-264 49 print(len([y, y]))
-267 50 yield x * 2
-278 51 yield x * 3
-c 252 291 48 doubles
-342 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
-384 49 print(len([y, y]))
-387 50 yield x * 2
-398 51 yield x * 3
-c 372 411 48 doubles
+137 28 print(len([self.a, self.a]), len([v]))
+141 29 return x * 2 + n
+f 128 142 27 pair
+143 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
+153 28 print(len([self.a, self.a]), len([v]))
+158 29 return x * 2 + n
+f 145 161 27 pair
+162 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
+170 34 print(len([v, v, v]))
+173 35 return x + 1
+f 163 174 33 mix
+175 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
+182 34 print(len([v, v, v]))
+185 35 return x + 1
+f 176 186 33 mix
+191 42 def bump[U](self, u: U) -> T:
+197 43 self.x = self.x + 1
+201 44 print(len([u]))
+204 45 return self.x * 2
+f 193 205 42 bump
+206 42 def bump[U](self, u: U) -> T:
+212 43 self.x = self.x + 1
+216 44 print(len([u]))
+219 45 return self.x * 2
+f 208 220 42 bump
+226 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
+268 49 print(len([y, y]))
+271 50 yield x * 2
+282 51 yield x * 3
+c 256 295 48 doubles
+346 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
+388 49 print(len([y, y]))
+391 50 yield x * 2
+402 51 yield x * 3
+c 376 415 48 doubles
 file generic_constrained_shapes.impl.cpp generic_constrained_shapes.py
 0 70 main()
 42 39 def __init__(self, x: T) -> None:

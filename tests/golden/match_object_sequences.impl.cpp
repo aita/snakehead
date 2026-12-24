@@ -119,7 +119,7 @@ snakehead::str shown(snakehead::Any o)
                     if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                         snakehead::shadow::root<0>(snk_roots_, o);
                         // L24: []:
-                        snakehead::list<snakehead::Any> value_1;
+                        snakehead::list<snakehead::Any> value_1 = snakehead::unset<snakehead::list<snakehead::Any>>();
                         snakehead::shadow::root<5>(snk_roots_, value_1);
                         if (snakehead::any_is_list(o)) {
                             snakehead::shadow::root<0>(snk_roots_, o);
@@ -133,7 +133,7 @@ snakehead::str shown(snakehead::Any o)
                             snakehead::shadow::unroot<6>(snk_roots_);
                         } else {
                             snakehead::shadow::root<0>(snk_roots_, o);
-                            snakehead::list<snakehead::Any> value_2;
+                            snakehead::list<snakehead::Any> value_2 = snakehead::unset<snakehead::list<snakehead::Any>>();
                             snakehead::shadow::root<7>(snk_roots_, value_2);
                             if (snakehead::any_is_tuple(o)) {
                                 snakehead::shadow::root<0>(snk_roots_, o);
@@ -173,7 +173,7 @@ snakehead::str shown(snakehead::Any o)
                         if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                             snakehead::shadow::root<0>(snk_roots_, o);
                             // L26: [a]:
-                            snakehead::list<snakehead::Any> value_3;
+                            snakehead::list<snakehead::Any> value_3 = snakehead::unset<snakehead::list<snakehead::Any>>();
                             snakehead::shadow::root<10>(snk_roots_, value_3);
                             if (snakehead::any_is_list(o)) {
                                 snakehead::shadow::root<0>(snk_roots_, o);
@@ -187,7 +187,7 @@ snakehead::str shown(snakehead::Any o)
                                 snakehead::shadow::unroot<11>(snk_roots_);
                             } else {
                                 snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::list<snakehead::Any> value_4;
+                                snakehead::list<snakehead::Any> value_4 = snakehead::unset<snakehead::list<snakehead::Any>>();
                                 snakehead::shadow::root<12>(snk_roots_, value_4);
                                 if (snakehead::any_is_tuple(o)) {
                                     snakehead::shadow::root<0>(snk_roots_, o);
@@ -232,7 +232,7 @@ snakehead::str shown(snakehead::Any o)
                             if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                                 snakehead::shadow::root<0>(snk_roots_, o);
                                 // L28: [a, *rest]:
-                                snakehead::list<snakehead::Any> value_5;
+                                snakehead::list<snakehead::Any> value_5 = snakehead::unset<snakehead::list<snakehead::Any>>();
                                 snakehead::shadow::root<15>(snk_roots_, value_5);
                                 if (snakehead::any_is_list(o)) {
                                     snakehead::shadow::root<0>(snk_roots_, o);
@@ -246,7 +246,7 @@ snakehead::str shown(snakehead::Any o)
                                     snakehead::shadow::unroot<16>(snk_roots_);
                                 } else {
                                     snakehead::shadow::root<0>(snk_roots_, o);
-                                    snakehead::list<snakehead::Any> value_6;
+                                    snakehead::list<snakehead::Any> value_6 = snakehead::unset<snakehead::list<snakehead::Any>>();
                                     snakehead::shadow::root<17>(snk_roots_, value_6);
                                     if (snakehead::any_is_tuple(o)) {
                                         snakehead::shadow::root<0>(snk_roots_, o);
@@ -332,7 +332,7 @@ snakehead::str shown(snakehead::Any o)
                                         snakehead::shadow::root<25>(snk_roots_,
                                                                     snk_h_part_value_30_19);
                                         // L30: [p, q]}:
-                                        snakehead::list<snakehead::Any> value_7;
+                                        snakehead::list<snakehead::Any> value_7 = snakehead::unset<snakehead::list<snakehead::Any>>();
                                         snakehead::shadow::root<26>(snk_roots_, value_7);
                                         if (snakehead::any_is_list(snk_h_part_value_30_19)) {
                                             snakehead::shadow::root<25>(snk_roots_,
@@ -350,7 +350,7 @@ snakehead::str shown(snakehead::Any o)
                                         } else {
                                             snakehead::shadow::root<25>(snk_roots_,
                                                                         snk_h_part_value_30_19);
-                                            snakehead::list<snakehead::Any> value_8;
+                                            snakehead::list<snakehead::Any> value_8 = snakehead::unset<snakehead::list<snakehead::Any>>();
                                             snakehead::shadow::root<28>(snk_roots_, value_8);
                                             if (snakehead::any_is_tuple(snk_h_part_value_30_19)) {
                                                 snakehead::shadow::root<25>(snk_roots_,
@@ -457,7 +457,7 @@ snakehead::str kind(snakehead::Any o)
     if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
         snakehead::shadow::root<0>(snk_roots_, o);
         // L38: [int(a), str(b)]:
-        snakehead::list<snakehead::Any> value_1;
+        snakehead::list<snakehead::Any> value_1 = snakehead::unset<snakehead::list<snakehead::Any>>();
         snakehead::shadow::root<1>(snk_roots_, value_1);
         if (snakehead::any_is_list(o)) {
             snakehead::shadow::root<0>(snk_roots_, o);
@@ -470,7 +470,7 @@ snakehead::str kind(snakehead::Any o)
             snakehead::shadow::unroot<2>(snk_roots_);
         } else {
             snakehead::shadow::root<0>(snk_roots_, o);
-            snakehead::list<snakehead::Any> value_2;
+            snakehead::list<snakehead::Any> value_2 = snakehead::unset<snakehead::list<snakehead::Any>>();
             snakehead::shadow::root<3>(snk_roots_, value_2);
             if (snakehead::any_is_tuple(o)) {
                 snakehead::shadow::root<0>(snk_roots_, o);
@@ -547,7 +547,7 @@ snakehead::str kind(snakehead::Any o)
         if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
             snakehead::shadow::root<0>(snk_roots_, o);
             // L40: (int(x), [int(y), *_]):
-            snakehead::list<snakehead::Any> value_4;
+            snakehead::list<snakehead::Any> value_4 = snakehead::unset<snakehead::list<snakehead::Any>>();
             snakehead::shadow::root<12>(snk_roots_, value_4);
             if (snakehead::any_is_list(o)) {
                 snakehead::shadow::root<0>(snk_roots_, o);
@@ -560,7 +560,7 @@ snakehead::str kind(snakehead::Any o)
                 snakehead::shadow::unroot<13>(snk_roots_);
             } else {
                 snakehead::shadow::root<0>(snk_roots_, o);
-                snakehead::list<snakehead::Any> value_5;
+                snakehead::list<snakehead::Any> value_5 = snakehead::unset<snakehead::list<snakehead::Any>>();
                 snakehead::shadow::root<14>(snk_roots_, value_5);
                 if (snakehead::any_is_tuple(o)) {
                     snakehead::shadow::root<0>(snk_roots_, o);
@@ -596,7 +596,7 @@ snakehead::str kind(snakehead::Any o)
                     if (snakehead::any_is_list(snk_h_part_item_40_22) || snakehead::any_is_tuple(snk_h_part_item_40_22)) {
                         snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
                         // L40: [int(y), *_]):
-                        snakehead::list<snakehead::Any> value_6;
+                        snakehead::list<snakehead::Any> value_6 = snakehead::unset<snakehead::list<snakehead::Any>>();
                         snakehead::shadow::root<19>(snk_roots_, value_6);
                         if (snakehead::any_is_list(snk_h_part_item_40_22)) {
                             snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
@@ -610,7 +610,7 @@ snakehead::str kind(snakehead::Any o)
                             snakehead::shadow::unroot<20>(snk_roots_);
                         } else {
                             snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
-                            snakehead::list<snakehead::Any> value_7;
+                            snakehead::list<snakehead::Any> value_7 = snakehead::unset<snakehead::list<snakehead::Any>>();
                             snakehead::shadow::root<21>(snk_roots_, value_7);
                             if (snakehead::any_is_tuple(snk_h_part_item_40_22)) {
                                 snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
@@ -688,7 +688,7 @@ snakehead::str kind(snakehead::Any o)
             if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                 snakehead::shadow::root<0>(snk_roots_, o);
                 // L42: [*_, None]:
-                snakehead::list<snakehead::Any> value_9;
+                snakehead::list<snakehead::Any> value_9 = snakehead::unset<snakehead::list<snakehead::Any>>();
                 snakehead::shadow::root<28>(snk_roots_, value_9);
                 if (snakehead::any_is_list(o)) {
                     snakehead::shadow::root<0>(snk_roots_, o);
@@ -701,7 +701,7 @@ snakehead::str kind(snakehead::Any o)
                     snakehead::shadow::unroot<29>(snk_roots_);
                 } else {
                     snakehead::shadow::root<0>(snk_roots_, o);
-                    snakehead::list<snakehead::Any> value_10;
+                    snakehead::list<snakehead::Any> value_10 = snakehead::unset<snakehead::list<snakehead::Any>>();
                     snakehead::shadow::root<30>(snk_roots_, value_10);
                     if (snakehead::any_is_tuple(o)) {
                         snakehead::shadow::root<0>(snk_roots_, o);
@@ -741,7 +741,7 @@ snakehead::str kind(snakehead::Any o)
                 if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                     snakehead::shadow::root<0>(snk_roots_, o);
                     // L44: [(str() | bytes()) as s, _, *more] if len(more) < 2:
-                    snakehead::list<snakehead::Any> value_11;
+                    snakehead::list<snakehead::Any> value_11 = snakehead::unset<snakehead::list<snakehead::Any>>();
                     snakehead::shadow::root<33>(snk_roots_, value_11);
                     if (snakehead::any_is_list(o)) {
                         snakehead::shadow::root<0>(snk_roots_, o);
@@ -754,7 +754,7 @@ snakehead::str kind(snakehead::Any o)
                         snakehead::shadow::unroot<34>(snk_roots_);
                     } else {
                         snakehead::shadow::root<0>(snk_roots_, o);
-                        snakehead::list<snakehead::Any> value_12;
+                        snakehead::list<snakehead::Any> value_12 = snakehead::unset<snakehead::list<snakehead::Any>>();
                         snakehead::shadow::root<35>(snk_roots_, value_12);
                         if (snakehead::any_is_tuple(o)) {
                             snakehead::shadow::root<0>(snk_roots_, o);
@@ -814,7 +814,7 @@ snakehead::str kind(snakehead::Any o)
                     if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                         snakehead::shadow::root<0>(snk_roots_, o);
                         // L46: [_, _, _]:
-                        snakehead::list<snakehead::Any> value_13;
+                        snakehead::list<snakehead::Any> value_13 = snakehead::unset<snakehead::list<snakehead::Any>>();
                         snakehead::shadow::root<41>(snk_roots_, value_13);
                         if (snakehead::any_is_list(o)) {
                             snakehead::shadow::root<0>(snk_roots_, o);
@@ -828,7 +828,7 @@ snakehead::str kind(snakehead::Any o)
                             snakehead::shadow::unroot<42>(snk_roots_);
                         } else {
                             snakehead::shadow::root<0>(snk_roots_, o);
-                            snakehead::list<snakehead::Any> value_14;
+                            snakehead::list<snakehead::Any> value_14 = snakehead::unset<snakehead::list<snakehead::Any>>();
                             snakehead::shadow::root<43>(snk_roots_, value_14);
                             if (snakehead::any_is_tuple(o)) {
                                 snakehead::shadow::root<0>(snk_roots_, o);
@@ -866,7 +866,7 @@ snakehead::str kind(snakehead::Any o)
                         if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                             snakehead::shadow::root<0>(snk_roots_, o);
                             // L48: [*all_]:
-                            snakehead::list<snakehead::Any> value_15;
+                            snakehead::list<snakehead::Any> value_15 = snakehead::unset<snakehead::list<snakehead::Any>>();
                             snakehead::shadow::root<45>(snk_roots_, value_15);
                             if (snakehead::any_is_list(o)) {
                                 snakehead::shadow::root<0>(snk_roots_, o);
@@ -880,7 +880,7 @@ snakehead::str kind(snakehead::Any o)
                                 snakehead::shadow::unroot<46>(snk_roots_);
                             } else {
                                 snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::list<snakehead::Any> value_16;
+                                snakehead::list<snakehead::Any> value_16 = snakehead::unset<snakehead::list<snakehead::Any>>();
                                 snakehead::shadow::root<47>(snk_roots_, value_16);
                                 if (snakehead::any_is_tuple(o)) {
                                     snakehead::shadow::root<0>(snk_roots_, o);
@@ -943,7 +943,7 @@ snakehead::Int walk(snakehead::Any x)
     if (snakehead::any_is_list(x) || snakehead::any_is_tuple(x)) {
         snakehead::shadow::root<0>(snk_roots_, x);
         // L55: []:
-        snakehead::list<snakehead::Any> value_1;
+        snakehead::list<snakehead::Any> value_1 = snakehead::unset<snakehead::list<snakehead::Any>>();
         snakehead::shadow::root<1>(snk_roots_, value_1);
         if (snakehead::any_is_list(x)) {
             snakehead::shadow::root<0>(snk_roots_, x);
@@ -956,7 +956,7 @@ snakehead::Int walk(snakehead::Any x)
             snakehead::shadow::unroot<2>(snk_roots_);
         } else {
             snakehead::shadow::root<0>(snk_roots_, x);
-            snakehead::list<snakehead::Any> value_2;
+            snakehead::list<snakehead::Any> value_2 = snakehead::unset<snakehead::list<snakehead::Any>>();
             snakehead::shadow::root<3>(snk_roots_, value_2);
             if (snakehead::any_is_tuple(x)) {
                 snakehead::shadow::root<0>(snk_roots_, x);
@@ -992,7 +992,7 @@ snakehead::Int walk(snakehead::Any x)
         if (snakehead::any_is_list(x) || snakehead::any_is_tuple(x)) {
             snakehead::shadow::root<0>(snk_roots_, x);
             // L57: [first, *rest]:
-            snakehead::list<snakehead::Any> value_3;
+            snakehead::list<snakehead::Any> value_3 = snakehead::unset<snakehead::list<snakehead::Any>>();
             snakehead::shadow::root<5>(snk_roots_, value_3);
             if (snakehead::any_is_list(x)) {
                 snakehead::shadow::root<0>(snk_roots_, x);
@@ -1005,7 +1005,7 @@ snakehead::Int walk(snakehead::Any x)
                 snakehead::shadow::unroot<6>(snk_roots_);
             } else {
                 snakehead::shadow::root<0>(snk_roots_, x);
-                snakehead::list<snakehead::Any> value_4;
+                snakehead::list<snakehead::Any> value_4 = snakehead::unset<snakehead::list<snakehead::Any>>();
                 snakehead::shadow::root<7>(snk_roots_, value_4);
                 if (snakehead::any_is_tuple(x)) {
                     snakehead::shadow::root<0>(snk_roots_, x);

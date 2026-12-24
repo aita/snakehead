@@ -51,6 +51,8 @@ snakehead::str Name::str_()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::opt_concat::LOG.append("str of " + first);
     snakehead::shadow::safe_point();
     return snakehead::format(last, ", ", first);
@@ -63,9 +65,10 @@ snakehead::str Name::tag(snakehead::Int n)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L27: return "<" + self.first + " " + self.last + " n=" + str(n) + ">"
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("<", first, " ", last, " n=", n, ">");
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     return value_1;

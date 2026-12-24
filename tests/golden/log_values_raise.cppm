@@ -8,42 +8,12 @@
 // raises SystemExit. No record is written, and the exception goes on from the call.
 module;
 
-#include <string>
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
 export module log_values_raise;
 
 import snakehead;
-
-namespace snk::log_values_raise {
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
-
-}  // namespace snk::log_values_raise
 
 export namespace snk::log_values_raise {
 
@@ -72,7 +42,7 @@ struct Fails : snakehead::Object {
 };
 
 // L21: def values(last):
-snakehead::Any values(snakehead::Any last);
+snakehead::Any values(Leaves* last);
 
 // L25: def after() -> str:
 SNK_SMALL snakehead::str after();

@@ -286,11 +286,12 @@ and tag w : tagv -> json = function
   | TagEnum (e, k) -> node "enum" [ ("enum", enum w e); ("member", int k) ]
   | TagValue (c, vs) -> node "value" [ ("class", cls w c); ("fields", list (tag w) vs) ]
 
-and signature w { params; ret } = [ ("params", list (param w) params); ("result", ty w ret) ]
+and signature w lents { params; ret } =
+  [ ("params", list (fun (l, p) -> param w l p) (List.combine (Semantic.Given.written lents params) params)); ("result", ty w ret) ]
 
-and param w { pname; pty; pdefault; pvar; pkind } : json =
+and param w lent { pname; pty; pdefault; pvar; pkind } : json =
   obj [ ("name", str pname); ("type", ty w pty); ("kind", name Format.pkind pkind); ("default", opt (expr w) pdefault);
-           ("var", var w pvar) ]
+           ("var", var w pvar); ("lent", name Format.lent lent) ]
 
 and extern { cpp; reenters; allocates } =
   [ ("cpp", str cpp); ("reenters", bool reenters); ("allocates", bool allocates) ]
@@ -304,13 +305,13 @@ and unsafe { at; path; root_at; root } : json =
 and meth w m : json = entry w w.methods meth_row m
 
 and meth_row w
-    { mname; mcls; msig; mbody; mloc; mdoc; mast; mraises; mfails; mvirtual; moverrides; mnoalloc; mnoraise; munsafe; mhost;
-      mmono } : json =
+    ({ mname; mcls; msig; mbody; mloc; mdoc; mast; mraises; mfails; mvirtual; moverrides; mnoalloc; mnoraise; munsafe; mhost;
+      mmono } as self) : json =
   let host (h : extern) : json =
     obj (extern h @ [ ("property", bool (Hashtbl.mem host_properties h.cpp));
                          ("setter", opt (meth w) (Hashtbl.find_opt host_setters h.cpp));
                          ("unchecked", opt (meth w) (if mname = "__getitem__" then Hashtbl.find_opt host_unchecked h.cpp else None)) ]) in
-  obj ([ ("name", str mname); ("class", cls w mcls); ("loc", loc mloc) ] @ signature w msig
+  obj ([ ("name", str mname); ("class", cls w mcls); ("loc", loc mloc) ] @ signature w (fun () -> Semantic.Given.meth_lents self) msig
           @ [ ("doc", opt str mdoc) ] @ definition mast
           @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files mcls.cmod) mname mloc.line));
               ("host", opt host mhost); ("virtual", bool mvirtual); ("overridden_by", list (meth w) moverrides);
@@ -321,9 +322,9 @@ and meth_row w
 and func w f : json = entry w w.functions func_row f
 
 and func_row w
-    { name; fsig; body; floc_; fdoc; fast; generator; raises; fails; extern = host; noalloc; noraise; unsafe = why; captures;
-      captures_self; fmod; fcname; mono } : json =
-  obj ([ ("name", str name); ("module", str fmod); ("cpp_name", opt str fcname); ("loc", loc floc_) ] @ signature w fsig
+    ({ name; fsig; body; floc_; fdoc; fast; generator; raises; fails; extern = host; noalloc; noraise; unsafe = why; captures;
+      captures_self; fmod; fcname; mono } as self) : json =
+  obj ([ ("name", str name); ("module", str fmod); ("cpp_name", opt str fcname); ("loc", loc floc_) ] @ signature w (fun () -> Semantic.Given.func_lents self) fsig
           @ [ ("yields", opt (ty w) generator); ("doc", opt str fdoc) ] @ definition fast
           @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files fmod) name floc_.line));
               ("exceptions_pass", bool (Hashtbl.mem Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files fmod) ~default:"", floc_)));
@@ -491,7 +492,7 @@ and bkind w : bkind -> json =
   | FrozenSetOf -> node "frozenset" []
   | RangeLast -> node "range_last" []
   | Dyn n -> op "dynamic" n
-  | DynTo t -> of_ "dynamic_to" t
+  | DynTo (t, l) -> node "dynamic_to" [ ("of", ty w t); ("lent", name Format.lent l) ]
   | AnyBox -> node "any_box" []
   | AnyIs t -> of_ "any_is" t
   | AnyGet t -> of_ "any_get" t

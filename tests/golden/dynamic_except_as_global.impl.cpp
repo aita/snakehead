@@ -88,8 +88,8 @@ void snk_h_top()
                     // L15: print(repr(e))
                     snakehead::Any e_1 = ::snk::dynamic_except_as_global::e;
                     snakehead::shadow::root<0>(snk_roots_, e_1);
-                    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
-                                                                                       "", {e_1}));
+                    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
+                                                                                      "", {e_1}));
                     snakehead::shadow::root<1>(snk_roots_, tmp_1);
                     SNK_CHECK(15);
                     snakehead::shadow::safe_point();
@@ -102,8 +102,8 @@ void snk_h_top()
                     // L17: print(repr(e))
                     snakehead::Any e_2 = ::snk::dynamic_except_as_global::e;
                     snakehead::shadow::root<2>(snk_roots_, e_2);
-                    snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
-                                                                                       "", {e_2}));
+                    snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
+                                                                                      "", {e_2}));
                     snakehead::shadow::root<3>(snk_roots_, tmp_2);
                     snakehead::shadow::unroot<0>(snk_roots_);
                     snakehead::shadow::unroot<2>(snk_roots_);

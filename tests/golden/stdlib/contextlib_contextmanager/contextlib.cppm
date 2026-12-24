@@ -82,17 +82,18 @@ template <class T> T GeneratorContextManager_<T>::enter_()
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
     T result = {};
-    SNK_ROOTS(depth_.context(), T, T);
-    snakehead::shadow::root<0>(snk_roots_, result);
+    SNK_ROOTS(depth_.context(), decltype(this), T, T);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             // L51: return next(self.gen)
             T tmp_1 = snakehead::next_or_stop(gen);
-            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
             SNK_CHECK(51);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<0>(snk_roots_, result = tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, result = tmp_1);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             SNK_LIB_FRAME(void);
@@ -198,6 +199,8 @@ template <class T> bool GeneratorContextManager_<T>::_finish()
     SNK_ENTER_POLL();
     bool result = false;
     bool returning = false;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);

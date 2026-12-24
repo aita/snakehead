@@ -1,0 +1,88 @@
+snakehead-sourcemap 1
+file dynamic_typed_list_changes.cppm dynamic_typed_list_changes.py
+21 6 class T:
+36 13 class I:
+56 47 l.extend(x for x in [n])
+g 135
+136 47 l.extend(x for x in [n])
+g 142
+143 47 l.extend(x for x in [n])
+file dynamic_typed_list_changes.impl.cpp dynamic_typed_list_changes.py
+21 7 def __init__(self):
+26 8 self.xs: list[int] = [1, 2, 3, 4, 5, 6]
+28 9 self.fs: list[float] = [0.5, 1.5]
+29 10 self.ps: list[tuple[int, str]] = [(1, "a"), (2, "b"), (3, "c")]
+f 22 32 7 __init__
+50 14 def __index__(self):
+52 15 return 1
+81 47 l.extend(x for x in [n])
+c 75 104 47 _genexpr_47_12_gen
+c 108 146 47 _genexpr_47_12_gen
+206 18 def tries(f, *a):
+219 19 try:
+223 20 print(f(*a))
+l 220 243
+247 22 print(type(e).__name__, e)
+l 244 261
+262 19 try:
+f 207 263 18 tries
+265 47 l.extend(x for x in [n])
+f 266 271 47 _genexpr_47_12
+276 25 def change(l, n):
+308 26 l[1:3] = [n]
+312 27 print(l)
+317 28 l[::2] = [n] * len(l[::2])
+339 29 print(l)
+344 30 l[len(l) :] = l
+355 31 print(l)
+359 32 l[0:0] = (n, n)
+364 33 l[-1:] = iter([n, n + 1])
+377 34 print(l)
+381 35 del l[::2]
+385 36 print(l)
+389 37 del l[1:2]
+393 38 del l[-1]
+396 39 print(l)
+400 40 l.insert(-100, n)
+403 41 l.insert(100, n)
+406 42 l.insert(-1, n)
+409 43 l.insert(I(), n)
+413 44 print(l, l.pop(), l.pop(0), l.pop(-1), l.pop(I()), l)
+439 45 l.extend(l)
+441 46 l.extend((n, n))
+446 47 l.extend(x for x in [n])
+466 48 l.extend({n: 1})
+489 49 l += l
+491 50 l += (n,)
+496 51 print(l)
+501 52 tries(l.pop, 99)
+510 53 tries(l.pop, -99)
+519 54 tries(l.pop, "a")
+528 55 tries(l.insert, None, 1)
+536 56 l.clear()
+538 57 print(l)
+543 58 tries(l.pop)
+f 277 551 25 change
+554 61 def steps(l):
+561 62 l[::2] = [1]
+f 555 566 61 steps
+569 65 def ends(l):
+577 66 print(l.pop(), l)
+587 67 del l[0]
+590 68 print(l)
+594 69 l.clear()
+596 70 print(l)
+f 570 601 65 ends
+604 73 t = T()
+617 74 xs = t.xs
+619 75 change(t.xs, 7)
+628 76 change(t.fs, 2.5)
+636 77 print(t.xs is xs)
+639 78 t.xs.extend([1, 2, 3, 4])
+642 79 tries(steps, t.xs)
+g 644
+645 79 tries(steps, t.xs)
+660 80 ends(t.ps)
+662 81 print(t.ps, t.xs)
+f 605 666 1 <module>
+669 73 t = T()

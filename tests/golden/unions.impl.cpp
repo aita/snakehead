@@ -148,16 +148,11 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text
     //          return int(text)
     snakehead::str item_1{};
     SNK_REQUIRE(text.item(0, item_1), 45);
-    SNK_ROOTS(depth_.context(), decltype(text), snakehead::str, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, text);
-    snakehead::shadow::root<1>(snk_roots_, item_1);
     if (item_1 >= "0" && text.unchecked(0) <= "9") {
         // L46: return int(text)
         snakehead::Int tmp_1 = snakehead::parse_int(text);
-        snakehead::shadow::root<2>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, text);
         SNK_CHECK(46);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(text, tmp_1);
         return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, tmp_1};
     }
     return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, text};

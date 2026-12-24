@@ -169,6 +169,8 @@ bool RLock::enter_()
 {
     SNK_LIB_FRAME(bool);
     // L167: return self.acquire()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool acquire_1 = acquire(true, -1.0);
     SNK_CHECK(167);
     return acquire_1;
@@ -261,17 +263,18 @@ bool Condition::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
     Lock* lock = snakehead::load(_lock);
-    SNK_ROOTS(snakehead::ctx(), Lock*, RLock*);
-    snakehead::shadow::root<0>(snk_roots_, lock);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), Lock*, RLock*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, lock);
     if (lock != nullptr) {
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);
         SNK_CHECK(219);
         return acquire_1;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     RLock* rlock = snakehead::load(_rlock);
-    snakehead::shadow::root<1>(snk_roots_, rlock);
+    snakehead::shadow::root<2>(snk_roots_, rlock);
     if (!(rlock != nullptr)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(221);
@@ -324,6 +327,8 @@ SNK_SMALL bool Condition::enter_()
 {
     SNK_LIB_FRAME(bool);
     // L244: return self.acquire()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool acquire_1 = acquire(true, -1.0);
     SNK_CHECK(244);
     return acquire_1;
@@ -343,8 +348,9 @@ bool Condition::_is_owned()
 {
     SNK_LIB_FRAME(bool);
     Lock* lock = snakehead::load(_lock);
-    SNK_ROOTS(snakehead::ctx(), Lock*, RLock*);
-    snakehead::shadow::root<0>(snk_roots_, lock);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), Lock*, RLock*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, lock);
     if (lock != nullptr) {
         // L253: if lock.acquire(False):
         //           lock.release()
@@ -358,9 +364,9 @@ bool Condition::_is_owned()
         }
         return true;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     RLock* rlock = snakehead::load(_rlock);
-    snakehead::shadow::root<1>(snk_roots_, rlock);
+    snakehead::shadow::root<2>(snk_roots_, rlock);
     if (!(rlock != nullptr)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(258);
@@ -383,7 +389,8 @@ bool Condition::wait(std::variant<double, std::monostate> timeout)
     SNK_LIB_FRAME(bool);
     // L272: if not self._is_owned():
     //           raise RuntimeError("cannot wait on un-acquired lock")
-    SNK_ROOTS(snakehead::ctx(), Lock*, RLock*, snakehead::Int, Lock*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), Lock*, RLock*, snakehead::Int, Lock*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool _is_owned_1 = _is_owned();
     SNK_CHECK(272);
     if (!_is_owned_1) {
@@ -392,16 +399,16 @@ bool Condition::wait(std::variant<double, std::monostate> timeout)
                   273);
     }
     Lock* waiter = snakehead::init(snakehead::make<Lock>());
-    snakehead::shadow::root<0>(snk_roots_, waiter);
+    snakehead::shadow::root<1>(snk_roots_, waiter);
     waiter->acquire(true, -1.0);
     SNK_CHECK(275);
     snakehead::load(_waiters).append(waiter);
     RLock* rlock = snakehead::load(_rlock);
-    snakehead::shadow::root<1>(snk_roots_, rlock);
+    snakehead::shadow::root<2>(snk_roots_, rlock);
     snakehead::Int count = 0;
-    snakehead::shadow::root<2>(snk_roots_, count);
+    snakehead::shadow::root<3>(snk_roots_, count);
     if (rlock != nullptr) {
-        snakehead::shadow::root<2>(snk_roots_, count = rlock->_release_save());
+        snakehead::shadow::root<3>(snk_roots_, count = rlock->_release_save());
         SNK_CHECK(280);
     } else {
         release();
@@ -435,20 +442,20 @@ bool Condition::wait(std::variant<double, std::monostate> timeout)
             } else if (snakehead::load(_lock) != nullptr) {
                 // L295: _lock_restore(self._lock)
                 Lock* value_1 = snakehead::load(_lock);
-                snakehead::shadow::root<3>(snk_roots_, value_1);
+                snakehead::shadow::root<4>(snk_roots_, value_1);
                 SNK_REQUIRE(snakehead::not_none_ok(value_1, "field '_lock' of 'Condition'", "Lock"),
                             295);
-                snakehead::shadow::root<3>(snk_roots_, value_1);
+                snakehead::shadow::root<4>(snk_roots_, value_1);
                 snakehead::threading::lock_restore(snakehead::not_none(value_1));
-                snakehead::shadow::unroot<3>(snk_roots_);
+                snakehead::shadow::unroot<4>(snk_roots_);
             }
             if (!gotit && snakehead::load(_waiters).contains(waiter)) {
-                snakehead::shadow::root<0>(snk_roots_, waiter);
+                snakehead::shadow::root<1>(snk_roots_, waiter);
                 snakehead::load(_waiters).remove(waiter);
-                snakehead::shadow::root<0>(snk_roots_, waiter);
+                snakehead::shadow::root<1>(snk_roots_, waiter);
                 SNK_CHECK(297);
             } else {
-                snakehead::shadow::root<0>(snk_roots_, waiter);
+                snakehead::shadow::root<1>(snk_roots_, waiter);
             }
         }));
     SNK_PASS
@@ -467,23 +474,25 @@ bool Condition::wait_for(snakehead::fn<bool()> predicate, std::variant<double,
     SNK_LIB_FRAME(bool);
     std::variant<double, std::monostate> waittime = timeout;
     double endtime = -1.0;
-    SNK_ROOTS(snakehead::ctx(), decltype(predicate), std::variant<double, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, predicate);
-    snakehead::shadow::root<1>(snk_roots_, waittime);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(predicate), std::variant<double,
+              std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, predicate);
+    snakehead::shadow::root<2>(snk_roots_, waittime);
     bool result = predicate();
     while (!result) {
         if (waittime.index() != 1) {
             if (endtime < 0) {
                 endtime = snakehead::time::perf_counter() + *std::get_if<0>(&waittime);
-                snakehead::shadow::root<1>(snk_roots_, waittime);
+                snakehead::shadow::root<2>(snk_roots_, waittime);
             } else {
-                snakehead::shadow::root<1>(snk_roots_, waittime = std::variant<double,
+                snakehead::shadow::root<2>(snk_roots_, waittime = std::variant<double,
                                            std::monostate>{std::in_place_index<0>, endtime - snakehead::time::perf_counter()});
                 if (*std::get_if<0>(&waittime) <= 0) {
-                    snakehead::shadow::root<1>(snk_roots_, waittime);
+                    snakehead::shadow::root<2>(snk_roots_, waittime);
                     break;
                 } else {
-                    snakehead::shadow::root<1>(snk_roots_, waittime);
+                    snakehead::shadow::root<2>(snk_roots_, waittime);
                 }
             }
         }
@@ -504,8 +513,9 @@ void Condition::notify(snakehead::Int n)
     SNK_LIB_FRAME(void);
     // L328: if not self._is_owned():
     //           raise RuntimeError("cannot notify on un-acquired lock")
-    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::list<Lock*>);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(n), snakehead::list<Lock*>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     bool _is_owned_1 = _is_owned();
     SNK_CHECK(328);
     if (!_is_owned_1) {
@@ -514,13 +524,13 @@ void Condition::notify(snakehead::Int n)
                   329);
     }
     snakehead::list<Lock*> waiters = snakehead::load(_waiters);
-    snakehead::shadow::root<1>(snk_roots_, waiters);
+    snakehead::shadow::root<2>(snk_roots_, waiters);
     while (snakehead::len(waiters) > 0 && n > 0) {
         Lock* waiter = waiters.pop(0);
         SNK_CHECK(332);
         waiter->release();
         SNK_CHECK(333);
-        snakehead::shadow::root<0>(snk_roots_, n -= 1);
+        snakehead::shadow::root<1>(snk_roots_, n -= 1);
     }
 }
 
@@ -532,6 +542,8 @@ void Condition::notify(snakehead::Int n)
 SNK_SMALL void Condition::notify_all()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     notify(snakehead::len(snakehead::load(_waiters)));
     SNK_CHECK(342);
 }
@@ -576,10 +588,11 @@ SNK_SMALL bool Event::is_set()
 void Event::set()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_1 = snakehead::load(_cond);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         snakehead::with_(snk_fn_, 371, snk_held_1, [&](bool) {
             SNK_LIB_FRAME(void);
             snakehead::store(_flag, true);
@@ -598,10 +611,11 @@ void Event::set()
 void Event::clear()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_2 = snakehead::load(_cond);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
         snakehead::with_(snk_fn_, 381, snk_held_2, [&](bool) {
             snakehead::store(_flag, false);
         });
@@ -621,10 +635,11 @@ bool Event::wait(std::variant<double, std::monostate> timeout)
 {
     SNK_LIB_FRAME(bool);
     bool result = false;
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_3 = snakehead::load(_cond);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_3);
         snakehead::with_(snk_fn_, 393, snk_held_3, [&](bool) {
             SNK_LIB_FRAME(void);
             bool signaled = snakehead::load(_flag);

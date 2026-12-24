@@ -61,14 +61,11 @@ snakehead::list<snakehead::str> names(Node* n)
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> out_;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, out_);
     while (n != nullptr) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(n, out_);
         SNK_SAFEPOINT(18);
         out_.append(n->name);
-        snakehead::shadow::root<0>(snk_roots_, n = n->next);
+        n = n->next;
     }
     return out_;
 }

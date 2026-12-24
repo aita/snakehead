@@ -2017,7 +2017,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
                   355);
     }
     // L356: start_parts = start_tail.split("\\") if start_tail else []
-    snakehead::list<snakehead::str> value_1;
+    snakehead::list<snakehead::str> value_1 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<8>(snk_roots_, value_1);
     if (snakehead::len(start_tail) != 0) {
         snakehead::list<snakehead::str> tmp_1 = start_tail.split("\\");
@@ -2030,7 +2030,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
     snakehead::shadow::root<9>(snk_roots_, start_parts);
     snakehead::shadow::unroot<8>(snk_roots_);
     // L357: path_parts = path_tail.split("\\") if path_tail else []
-    snakehead::list<snakehead::str> value_2;
+    snakehead::list<snakehead::str> value_2 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<10>(snk_roots_, value_2);
     if (snakehead::len(path_tail) != 0) {
         snakehead::list<snakehead::str> tmp_2 = path_tail.split("\\");

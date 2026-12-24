@@ -16,18 +16,18 @@ l 55 59
 63 14 self.n = len(self)
 f 21 69 8 __init__
 72 16 def __iter__(self) -> Iterator[int]:
-77 17 return iter(self.items)
-f 73 78 16 __iter__
-81 19 def __len__(self) -> int:
-83 20 return len(self.items)
-101 24 def __iter__(self) -> Iterator[int]:
-106 25 return iter([10, 20])
-f 102 107 24 __iter__
-123 29 def __len__(self) -> int:
-125 30 return 10
-142 33 def main() -> None:
-164 34 print(Seq().total, Other().total, Longer().total)
-190 35 print(Seq().n, Other().n, Longer().n)
-f 143 215 33 main
-218 38 main()
-f 219 226 1 <module>
+79 17 return iter(self.items)
+f 73 80 16 __iter__
+83 19 def __len__(self) -> int:
+85 20 return len(self.items)
+103 24 def __iter__(self) -> Iterator[int]:
+108 25 return iter([10, 20])
+f 104 109 24 __iter__
+125 29 def __len__(self) -> int:
+127 30 return 10
+144 33 def main() -> None:
+166 34 print(Seq().total, Other().total, Longer().total)
+192 35 print(Seq().n, Other().n, Longer().n)
+f 145 217 33 main
+220 38 main()
+f 221 228 1 <module>

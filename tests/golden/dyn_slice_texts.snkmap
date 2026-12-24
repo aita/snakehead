@@ -22,8 +22,7 @@ l 91 97
 l 98 110
 111 16 try:
 f 32 112 7 each
-115 0 
-128 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
-187 23 each(v)
-f 116 191 1 <module>
-194 0 
+115 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+183 23 each(v)
+f 116 188 1 <module>
+191 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:

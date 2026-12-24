@@ -7,55 +7,55 @@ file dict_changed_raises.impl.cpp dict_changed_raises.py
 c 24 62 21 gen
 104 7 def grow(d: dict[int, int]) -> int:
 109 8 n = 0
-113 9 for k in d:
-117 10 n += k
-118 11 d[k + 10] = 1
-120 9 for k in d:
-121 12 return n
-f 105 122 7 grow
-125 15 def pairs(d: dict[int, str]) -> None:
-130 16 for k, v in d.items():
-132 17 print(k, v)
-134 18 del d[k]
-137 16 for k, v in d.items():
-f 126 138 15 pairs
-141 26 def swap(d: dict[int, int]) -> None:
-148 27 for k in d:
-152 28 del d[k]
-155 29 d[k + 100] = 1
-157 27 for k in d:
-f 142 158 26 swap
-161 32 def comp(d: dict[int, int]) -> list[int]:
-166 33 return [d.pop(k) for k in d]
-f 162 182 32 comp
-185 36 def main() -> None:
-193 37 for i in range(5):
-199 38 try:
-202 39 if i == 0:
-203 40 grow({1: 1})
-206 41 elif i == 1:
-207 42 pairs({1: "a", 2: "b"})
-210 43 elif i == 2:
-211 44 e = {1: "x", 2: "y"}
-216 45 for v in gen(e):
-222 46 e[5] = v
-228 45 for v in gen(e):
-229 47 elif i == 3:
-230 48 swap({1: 1, 2: 2})
-234 50 comp({1: 1, 2: 2})
-l 200 238
-242 52 print(i, x)
-l 239 246
-247 38 try:
-250 53 d = {1: 1}
-255 54 for k in d.keys():
-264 55 d[k] += 1
-266 56 if k == 1:
-267 57 break
-271 58 for k in d:
-276 59 d[k] = 7
-278 58 for k in d:
-279 60 print(d)
-f 186 283 36 main
-286 63 main()
-f 287 294 1 <module>
+110 9 for k in d:
+113 10 n += k
+114 11 d[k + 10] = 1
+116 9 for k in d:
+117 12 return n
+f 105 118 7 grow
+121 15 def pairs(d: dict[int, str]) -> None:
+126 16 for k, v in d.items():
+128 17 print(k, v)
+130 18 del d[k]
+133 16 for k, v in d.items():
+f 122 134 15 pairs
+137 26 def swap(d: dict[int, int]) -> None:
+144 27 for k in d:
+148 28 del d[k]
+151 29 d[k + 100] = 1
+153 27 for k in d:
+f 138 154 26 swap
+157 32 def comp(d: dict[int, int]) -> list[int]:
+162 33 return [d.pop(k) for k in d]
+f 158 178 32 comp
+181 36 def main() -> None:
+189 37 for i in range(5):
+195 38 try:
+198 39 if i == 0:
+199 40 grow({1: 1})
+202 41 elif i == 1:
+203 42 pairs({1: "a", 2: "b"})
+206 43 elif i == 2:
+207 44 e = {1: "x", 2: "y"}
+212 45 for v in gen(e):
+218 46 e[5] = v
+224 45 for v in gen(e):
+225 47 elif i == 3:
+226 48 swap({1: 1, 2: 2})
+230 50 comp({1: 1, 2: 2})
+l 196 234
+238 52 print(i, x)
+l 235 242
+243 38 try:
+246 53 d = {1: 1}
+251 54 for k in d.keys():
+260 55 d[k] += 1
+262 56 if k == 1:
+263 57 break
+267 58 for k in d:
+272 59 d[k] = 7
+274 58 for k in d:
+275 60 print(d)
+f 182 279 36 main
+282 63 main()
+f 283 290 1 <module>

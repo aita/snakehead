@@ -19,8 +19,7 @@ export namespace snk::dynamic_dict_changed_in_loop {
 struct K : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any x{};
-    snakehead::Any dyn_attrs_{};
+    snakehead::Int x{};
 
     // L4: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(snakehead::Int x);
@@ -29,7 +28,7 @@ struct K : snakehead::Object {
     SNK_SMALL snakehead::Int hash_();
 
     // L10: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(K* other);
 
     // L13: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
@@ -41,9 +40,9 @@ inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
 
 // L23: def change() -> None:
 struct change_closure_0 {
-    snakehead::Cell<snakehead::Any>* act;
-    snakehead::Cell<snakehead::Any>* d;
-    snakehead::Cell<snakehead::Any>* seen;
+    snakehead::Cell<snakehead::Int>* act;
+    snakehead::Cell<snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>>* d;
+    snakehead::Cell<snakehead::Int>* seen;
     void operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -60,21 +59,5 @@ void snk_h_init();
 
 // L84: main()
 void snk_h_start();
-
-// the names of class K for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_K_fields_[] = {
-    {"x", [](snakehead::Object* o) -> snakehead::Any { return static_cast<K*>(o)->x; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<K*>(o)->x = snakehead::stored<snakehead::Any>(o, v); }},
-};
-inline const snakehead::dyn::Param snk_dyn_K_params0_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_K_params2_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_K_methods_[] = {
-    {"__init__", snk_dyn_K_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<K*>(o)->init_(a0_); return snakehead::Any(); }},
-    {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<K*>(o)->hash_()); }},
-    {"__eq__", snk_dyn_K_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<K*>(o)->eq_(a[0])); }},
-    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<K*>(o)->repr_()); }},
-};
-inline const snakehead::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1, snk_dyn_K_methods_, 4, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<K>(), a0_))); }, "K.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<K>};
-inline const bool snk_dyn_K_registered_ = snakehead::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_dict_changed_in_loop

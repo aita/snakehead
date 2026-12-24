@@ -12,4 +12,4 @@ class suppress: heap
   def __init__(exceptions: tuple[type[BaseException], ...]) -> None: noalloc; escapes exceptions
   def __enter__() -> None: noalloc
   def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool: noalloc; escapes exctype
-cpp-interface 79f6bcca2012fce18b3e06f5b37e2b53
+cpp-interface c66eaed782177b1ee15bc715eed4ef69

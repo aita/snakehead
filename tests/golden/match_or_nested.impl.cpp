@@ -1015,7 +1015,7 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
         }
         if (!snk_h_matched_122_4) {
             bool snk_h_matched_alt_127_13 = false;
-            snakehead::list<snakehead::Int> snk_h_part_capture_rest_127_13;
+            snakehead::list<snakehead::Int> snk_h_part_capture_rest_127_13 = snakehead::unset<snakehead::list<snakehead::Int>>();
             snakehead::shadow::root<6>(snk_roots_, snk_h_part_capture_rest_127_13);
             if (d.contains("c")) {
                 // L127: rest} | {"d": [_, *rest]}:
@@ -1146,7 +1146,7 @@ snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
     SNK_ENTER();
     bool snk_h_matched_146_4 = false;
     bool snk_h_matched_alt_147_13 = false;
-    snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_capture_more_147_13;
+    snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_capture_more_147_13 = snakehead::unset<snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>>();
     SNK_ROOTS(depth_.context(), decltype(t), snakehead::list<std::variant<TFun*, TInt, TList*,
               TPair*, TStr>>, snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>,
               snakehead::Int, std::variant<TFun*, TInt, TList*, TPair*, TStr>,

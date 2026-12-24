@@ -77,6 +77,8 @@ snakehead::str Box::show()
     static constexpr snakehead::Function fn_{"show", "initorder.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(::snk::initorder::name, "/", name);
 }
 

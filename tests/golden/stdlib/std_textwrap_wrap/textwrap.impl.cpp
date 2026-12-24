@@ -62,38 +62,39 @@ SNK_SMALL void TextWrapper::init_(snakehead::Int width, snakehead::str initial_i
 snakehead::list<snakehead::str> TextWrapper::_split(snakehead::str text)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    SNK_ROOTS(snakehead::ctx(), decltype(text), snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, text);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(text), snakehead::shadow::ErasedWide,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, text);
     if (expand_tabs) {
-        snakehead::shadow::root<0>(snk_roots_, text = text.expandtabs(tabsize));
+        snakehead::shadow::root<1>(snk_roots_, text = text.expandtabs(tabsize));
         SNK_CHECK(165);
     }
     if (replace_whitespace) {
         {
             auto&& snk_held_1 = snakehead::str("\t\n\013\014\r ").slice(0, -1).chars();
-            snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+            snakehead::shadow::root<2>(snk_roots_, snk_held_1);
             for (snakehead::str c : snk_held_1) {
-                snakehead::shadow::root<2>(snk_roots_, c);
-                snakehead::shadow::root<0>(snk_roots_, text = text.replace(c, " "));
-                snakehead::shadow::root<2>(snk_roots_, c);
+                snakehead::shadow::root<3>(snk_roots_, c);
+                snakehead::shadow::root<1>(snk_roots_, text = text.replace(c, " "));
+                snakehead::shadow::root<3>(snk_roots_, c);
             }
         }
     }
     snakehead::list<snakehead::str> chunks;
-    snakehead::shadow::root<3>(snk_roots_, chunks);
+    snakehead::shadow::root<4>(snk_roots_, chunks);
     snakehead::Int i = 0;
-    snakehead::shadow::root<4>(snk_roots_, i);
+    snakehead::shadow::root<5>(snk_roots_, i);
     std::int64_t n = snakehead::len(text).value();
     bool hyphens = break_on_hyphens;
     while (i < snakehead::small(n)) {
         snakehead::Int j = ::snk::textwrap::_chunk_end(text, i, hyphens);
-        snakehead::shadow::root<5>(snk_roots_, j);
+        snakehead::shadow::root<6>(snk_roots_, j);
         SNK_CHECK(174);
         chunks.append(text.slice(i, j));
-        snakehead::shadow::root<4>(snk_roots_, i);
-        snakehead::shadow::root<5>(snk_roots_, j);
-        snakehead::shadow::root<4>(snk_roots_, i = j);
+        snakehead::shadow::root<5>(snk_roots_, i);
+        snakehead::shadow::root<6>(snk_roots_, j);
+        snakehead::shadow::root<5>(snk_roots_, i = j);
     }
     return chunks;
 }
@@ -147,24 +148,25 @@ void TextWrapper::_handle_long_word(snakehead::list<snakehead::str> reversed_chu
 {
     SNK_LIB_FRAME(void);
     snakehead::Int space_left = width < 1 ? snakehead::Int(1) : width - cur_len;
-    SNK_ROOTS(snakehead::ctx(), decltype(reversed_chunks), decltype(cur_line), snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::Int, snakehead::list<bool>,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(reversed_chunks), decltype(cur_line),
+              snakehead::Int, snakehead::Int, snakehead::str, snakehead::Int, snakehead::list<bool>,
               snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, reversed_chunks);
-    snakehead::shadow::root<1>(snk_roots_, cur_line);
-    snakehead::shadow::root<2>(snk_roots_, space_left);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, reversed_chunks);
+    snakehead::shadow::root<2>(snk_roots_, cur_line);
+    snakehead::shadow::root<3>(snk_roots_, space_left);
     if (break_long_words && space_left > 0) {
         snakehead::Int end = space_left;
-        snakehead::shadow::root<3>(snk_roots_, end);
+        snakehead::shadow::root<4>(snk_roots_, end);
         // L204: chunk = reversed_chunks[-1]
         snakehead::str item_1{};
         SNK_REQUIRE(reversed_chunks.item(-1, item_1), 204);
         snakehead::str chunk = item_1;
-        snakehead::shadow::root<4>(snk_roots_, chunk);
+        snakehead::shadow::root<5>(snk_roots_, chunk);
         if (break_on_hyphens && snakehead::len(chunk) > space_left) {
             snakehead::Int hyphen = chunk.rfind("-", 0, space_left);
-            snakehead::shadow::root<5>(snk_roots_, hyphen);
-            snakehead::shadow::root<2>(snk_roots_, space_left);
+            snakehead::shadow::root<6>(snk_roots_, hyphen);
+            snakehead::shadow::root<3>(snk_roots_, space_left);
             // L208: if hyphen > 0 and any([c != "-" for c in chunk[:hyphen]]):
             //           end = hyphen + 1
             bool and_1 = hyphen > 0;
@@ -172,11 +174,11 @@ void TextWrapper::_handle_long_word(snakehead::list<snakehead::str> reversed_chu
                 bool snk_h_comp_208_34 = false;
                 // L208: any([c != "-" for c in chunk[:hyphen]]):
                 snakehead::list<bool> snk_h_comp_208_38;
-                snakehead::shadow::root<6>(snk_roots_, snk_h_comp_208_38);
+                snakehead::shadow::root<7>(snk_roots_, snk_h_comp_208_38);
                 {
                     auto&& snk_held_2 = chunk.slice(0, hyphen).chars();
-                    snakehead::shadow::root<7>(snk_roots_, snk_held_2);
-                    snakehead::shadow::root<5>(snk_roots_, hyphen);
+                    snakehead::shadow::root<8>(snk_roots_, snk_held_2);
+                    snakehead::shadow::root<6>(snk_roots_, hyphen);
                     for (snakehead::str snk_h_v_c_208_38 : snk_held_2) {
                         snk_h_comp_208_38.append(snk_h_v_c_208_38 != "-");
                     }
@@ -187,17 +189,17 @@ void TextWrapper::_handle_long_word(snakehead::list<snakehead::str> reversed_chu
                         break;
                     }
                 }
-                snakehead::shadow::unroot<6>(snk_roots_);
+                snakehead::shadow::unroot<7>(snk_roots_);
                 and_1 = snk_h_comp_208_34;
             }
             if (and_1) {
-                snakehead::shadow::root<3>(snk_roots_, end = snakehead::small(hyphen.value() + 1));
+                snakehead::shadow::root<4>(snk_roots_, end = snakehead::small(hyphen.value() + 1));
             }
         }
         cur_line.append(chunk.slice(0, end));
-        snakehead::shadow::root<3>(snk_roots_, end);
+        snakehead::shadow::root<4>(snk_roots_, end);
         reversed_chunks.set(-1, chunk.slice(end, snakehead::len(chunk)));
-        snakehead::shadow::root<3>(snk_roots_, end);
+        snakehead::shadow::root<4>(snk_roots_, end);
     } else if (snakehead::len(cur_line) == 0) {
         // L214: cur_line.append(reversed_chunks.pop())
         snakehead::str tmp_1 = reversed_chunks.pop();
@@ -319,9 +321,10 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
 SNK_SMALL snakehead::list<snakehead::str> TextWrapper::wrap(snakehead::str text)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::list<snakehead::str> chunks = _split(text);
-    snakehead::shadow::root<0>(snk_roots_, chunks);
+    snakehead::shadow::root<1>(snk_roots_, chunks);
     SNK_CHECK(279);
     if (fix_sentence_endings) {
         _fix_sentence_endings(chunks);
@@ -340,9 +343,10 @@ SNK_SMALL snakehead::str TextWrapper::fill(snakehead::str text)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L289: return "\n".join(self.wrap(text))
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::list<snakehead::str> wrap_1 = wrap(text);
-    snakehead::shadow::root<0>(snk_roots_, wrap_1);
+    snakehead::shadow::root<1>(snk_roots_, wrap_1);
     SNK_CHECK(289);
     return snakehead::str("\n").join(wrap_1);
 }

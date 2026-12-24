@@ -85,15 +85,11 @@ snakehead::list<snakehead::Int> values(Link* ring)
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
     Link* at = ring->next;
-    SNK_ROOTS(depth_.context(), decltype(ring), snakehead::list<snakehead::Int>, Link*);
-    snakehead::shadow::root<0>(snk_roots_, ring);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::shadow::root<2>(snk_roots_, at);
     while (!snakehead::same_object(at, ring)) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(ring, out_, at);
         SNK_SAFEPOINT(30);
         out_.append(at->value);
-        snakehead::shadow::root<2>(snk_roots_, at = at->next);
+        at = at->next;
     }
     return out_;
 }

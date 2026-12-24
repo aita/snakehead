@@ -112,8 +112,6 @@ SNK_SMALL void Counter::relabel()
 {
     static constexpr snakehead::Function fn_{"relabel", "union_operations.py", 37};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     if (label.index() == 1) {
         // L39: self.label += "!"
         SNK_REQUIRE(snakehead::holds_member<1>(label, "field 'label' of 'Counter'", "str", "int|str"),

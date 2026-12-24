@@ -45,14 +45,10 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
     snakehead::Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 11);
     snakehead::Int t = item_1 * 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, t);
     for (snakehead::Int x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, t, x);
         SNK_SAFEPOINT(12);
-        snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, x));
+        t = snakehead::own::add<1>(t, x);
     }
     return t;
 }

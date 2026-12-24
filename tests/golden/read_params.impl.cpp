@@ -92,18 +92,19 @@ bool Bag::has_all(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     // L84: return all(x in self.items for x in xs) and len(xs) <= len(self.items)
     bool snk_h_comp_84_15 = true;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(xs), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, xs);
     for (snakehead::Int snk_h_v_x_84_15 : xs) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_x_84_15);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_84_15);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(84);
         if (!items.contains(snk_h_v_x_84_15)) {
-            snakehead::shadow::root<1>(snk_roots_, snk_h_v_x_84_15);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_84_15);
             snk_h_comp_84_15 = false;
             break;
         } else {
-            snakehead::shadow::root<1>(snk_roots_, snk_h_v_x_84_15);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_84_15);
         }
     }
     return snk_h_comp_84_15 && snakehead::len(xs) <= snakehead::len(items);
@@ -117,18 +118,19 @@ bool Bag::snk_h_ov1_has_all(snakehead::tuple_of<snakehead::Int> xs)
     SNK_ENTER();
     // L84: return all(x in self.items for x in xs) and len(xs) <= len(self.items)
     bool snk_h_comp_84_4100015 = true;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(xs), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, xs);
     for (snakehead::Int snk_h_v_x_84_4100015 : xs) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_x_84_4100015);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_84_4100015);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(84);
         if (!items.contains(snk_h_v_x_84_4100015)) {
-            snakehead::shadow::root<1>(snk_roots_, snk_h_v_x_84_4100015);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_84_4100015);
             snk_h_comp_84_4100015 = false;
             break;
         } else {
-            snakehead::shadow::root<1>(snk_roots_, snk_h_v_x_84_4100015);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_84_4100015);
         }
     }
     return snk_h_comp_84_4100015 && snakehead::len(xs) <= snakehead::len(items);
@@ -575,14 +577,10 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, n);
     for (snakehead::Int x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, n, x);
         SNK_SAFEPOINT(11);
-        snakehead::shadow::root<1>(snk_roots_, n = snakehead::own::add<1>(n, x));
+        n = snakehead::own::add<1>(n, x);
     }
     return n;
 }
@@ -594,14 +592,10 @@ snakehead::Int snk_h_ov1_total(snakehead::tuple_of<snakehead::Int> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, n);
     for (snakehead::Int x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, n, x);
         SNK_SAFEPOINT(11);
-        snakehead::shadow::root<1>(snk_roots_, n = snakehead::own::add<1>(n, x));
+        n = snakehead::own::add<1>(n, x);
     }
     return n;
 }

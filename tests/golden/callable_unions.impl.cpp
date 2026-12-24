@@ -35,11 +35,12 @@ SNK_SMALL snakehead::str Adder::text(snakehead::Int n)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L30: return "m" + str(n + self.by)
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::str value_1 = snakehead::format("m", n + by);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     return value_1;
@@ -54,24 +55,25 @@ SNK_SMALL snakehead::str Adder::shown(snakehead::Int n)
     std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> show = this->show;
     // L34: return show + "!" if isinstance(show, str) else show(n)
     snakehead::str value_1;
-    SNK_ROOTS(depth_.context(), decltype(n),
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n),
               std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>,
               snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, show);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::root<2>(snk_roots_, show);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
     if (show.index() == 1) {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = *std::get_if<1>(&show) + "!");
-        snakehead::shadow::root<1>(snk_roots_, show);
+        snakehead::shadow::root<3>(snk_roots_, value_1 = *std::get_if<1>(&show) + "!");
+        snakehead::shadow::root<2>(snk_roots_, show);
         snakehead::shadow::safe_point();
     } else {
         snakehead::str result_1 = (*std::get_if<0>(&show))(n);
-        snakehead::shadow::root<3>(snk_roots_, result_1);
-        snakehead::shadow::root<1>(snk_roots_, show);
-        snakehead::shadow::root<0>(snk_roots_, n);
+        snakehead::shadow::root<4>(snk_roots_, result_1);
+        snakehead::shadow::root<2>(snk_roots_, show);
+        snakehead::shadow::root<1>(snk_roots_, n);
         SNK_CHECK(34);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<2>(snk_roots_, value_1 = result_1);
+        snakehead::shadow::root<3>(snk_roots_, value_1 = result_1);
     }
     return value_1;
 }
@@ -195,8 +197,6 @@ SNK_SMALL snakehead::str twice(Holder<snakehead::str>* h)
     static constexpr snakehead::Function fn_{"twice", "callable_unions.py", 47};
     SNK_FRAME(snakehead::str);
     // L48: return h.s * 2
-    SNK_ROOTS(snakehead::ctx(), decltype(h));
-    snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::str value_1 = h->s * 2;
     SNK_CHECK(48);
     return value_1;
@@ -285,8 +285,6 @@ void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
 
 snakehead::str lambda_closure_5::operator()(Holder<snakehead::str>* h)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(h));
-    snakehead::shadow::root<0>(snk_roots_, h);
     return h->s + "!";
 }
 

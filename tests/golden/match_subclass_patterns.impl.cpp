@@ -45,9 +45,10 @@ SNK_SMALL snakehead::str B::name()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L17: return "B" + str(self.k)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("B", k);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     return value_1;

@@ -25,8 +25,7 @@ snakehead::Any f(snakehead::Any a)
     if (snakehead::any_is_int(a)) {
         snakehead::shadow::root<0>(snk_roots_, a);
         // L5: return [int(a), +a, round(a), a]
-        snakehead::Int tmp_1 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(31),
-                                                                           "", {a}));
+        snakehead::Int tmp_1 = snakehead::dyn::whole_of(a);
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
         SNK_CHECK(5);
         snakehead::shadow::safe_point();
@@ -34,16 +33,14 @@ snakehead::Any f(snakehead::Any a)
         snakehead::shadow::root<2>(snk_roots_, tmp_2);
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
         snakehead::shadow::safe_point();
-        snakehead::Int tmp_3 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(31),
-                                                                           "", {a}));
+        snakehead::Int tmp_3 = snakehead::dyn::whole_of(a);
         snakehead::shadow::root<3>(snk_roots_, tmp_3);
         SNK_CHECK(5);
-        snakehead::shadow::safe_point();
         snakehead::Any tmp_4 = snakehead::box(tmp_3);
         snakehead::shadow::root<4>(snk_roots_, tmp_4);
         snakehead::shadow::root<3>(snk_roots_, tmp_3);
         snakehead::shadow::safe_point();
-        snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "round", {a});
+        snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "round", {a});
         snakehead::shadow::root<5>(snk_roots_, tmp_5);
         SNK_CHECK(5);
         snakehead::shadow::safe_point();
@@ -57,10 +54,10 @@ snakehead::Any f(snakehead::Any a)
 }
 
 // L9: def g(a):
-snakehead::Any g(snakehead::Any a)
+SNK_SMALL snakehead::str g(snakehead::Any a)
 {
     static constexpr snakehead::Function fn_{"g", "dyn_int_of_bool.py", 9};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(snakehead::str);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::str);
@@ -68,8 +65,7 @@ snakehead::Any g(snakehead::Any a)
     if (snakehead::any_is_int(a)) {
         snakehead::shadow::root<0>(snk_roots_, a);
         // L11: a = int(a)
-        snakehead::Int tmp_1 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(31),
-                                                                           "", {a}));
+        snakehead::Int tmp_1 = snakehead::dyn::whole_of(a);
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
         SNK_CHECK(11);
         snakehead::shadow::safe_point();
@@ -98,13 +94,13 @@ snakehead::Any g(snakehead::Any a)
         snakehead::shadow::root<4>(snk_roots_, tmp_4);
         SNK_CHECK(12);
         snakehead::shadow::safe_point();
-        return snakehead::box(value_1);
+        return value_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, a);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    return snakehead::box(snakehead::str("no"));
+    return "no";
 }
 
 // dyn_int_of_bool.py's top, which the initialisation runs.
@@ -115,8 +111,8 @@ void snk_h_top()
     SNK_ENTER();
     // L16: print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::Any f_1 = ::snk::dyn_int_of_bool::f(snakehead::box(true));
     snakehead::shadow::root<0>(snk_roots_, f_1);
     SNK_CHECK(16);
@@ -157,19 +153,19 @@ void snk_h_top()
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     // L17: print(g(True), g(False), g(7), g(2.0))
-    snakehead::Any g_1 = ::snk::dyn_int_of_bool::g(snakehead::box(true));
+    snakehead::str g_1 = ::snk::dyn_int_of_bool::g(snakehead::box(true));
     snakehead::shadow::root<6>(snk_roots_, g_1);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    snakehead::Any g_2 = ::snk::dyn_int_of_bool::g(snakehead::box(false));
+    snakehead::str g_2 = ::snk::dyn_int_of_bool::g(snakehead::box(false));
     snakehead::shadow::root<7>(snk_roots_, g_2);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    snakehead::Any g_3 = ::snk::dyn_int_of_bool::g(snakehead::box(snakehead::Int(7)));
+    snakehead::str g_3 = ::snk::dyn_int_of_bool::g(snakehead::box(snakehead::Int(7)));
     snakehead::shadow::root<8>(snk_roots_, g_3);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    snakehead::Any g_4 = ::snk::dyn_int_of_bool::g(snakehead::box(2.0));
+    snakehead::str g_4 = ::snk::dyn_int_of_bool::g(snakehead::box(2.0));
     snakehead::shadow::root<9>(snk_roots_, g_4);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();

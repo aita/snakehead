@@ -7,23 +7,23 @@ file reflect_late_field_vars.impl.cpp reflect_late_field_vars.py
 0 38 main()
 28 11 def __init__(self) -> None:
 33 12 self.ready = True
-34 13 self.announce()
-f 29 37 11 __init__
-40 15 def announce(self) -> None:
-48 16 print("ready", hasattr(self, ["ready"][0]))
-f 41 54 15 announce
-70 20 def __init__(self) -> None:
-77 21 super().__init__()
-82 22 self.late = 1
-f 71 83 20 __init__
-86 24 def announce(self) -> None:
-95 25 print("late", hasattr(self, ["late"][0]))
-103 26 for k, v in vars(self).items():
-116 27 print(k)
-f 87 120 24 announce
-137 30 def main() -> None:
-144 31 Base()
-147 32 c = Child()
-153 33 for k, v in vars(c).items():
-168 34 print(k)
-f 138 172 30 main
+36 13 self.announce()
+f 29 39 11 __init__
+42 15 def announce(self) -> None:
+50 16 print("ready", hasattr(self, ["ready"][0]))
+f 43 56 15 announce
+72 20 def __init__(self) -> None:
+79 21 super().__init__()
+84 22 self.late = 1
+f 73 85 20 __init__
+88 24 def announce(self) -> None:
+97 25 print("late", hasattr(self, ["late"][0]))
+105 26 for k, v in vars(self).items():
+118 27 print(k)
+f 89 122 24 announce
+139 30 def main() -> None:
+146 31 Base()
+149 32 c = Child()
+155 33 for k, v in vars(c).items():
+170 34 print(k)
+f 140 174 30 main

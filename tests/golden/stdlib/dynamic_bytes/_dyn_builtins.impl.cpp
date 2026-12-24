@@ -22,11 +22,7 @@ SNK_SMALL snakehead::Any len_(snakehead::Any obj)
 {
     SNK_LIB_FRAME(snakehead::Any);
     // L68: return len(obj)
-    SNK_ROOTS(snakehead::ctx(), decltype(obj));
-    snakehead::shadow::root<0>(snk_roots_, obj);
-    snakehead::Int tmp_1 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
-                                                                       {obj}));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Int tmp_1 = snakehead::dyn::len(obj);
     SNK_CHECK(68);
     return snakehead::box(tmp_1);
 }
@@ -47,13 +43,13 @@ SNK_SMALL snakehead::Any max_(snakehead::tuple_of<snakehead::Any> _dyn_args,
     snakehead::shadow::root<3>(snk_roots_, kwds);
     snakehead::shadow::root<1>(snk_roots_, _dyn_kwds);
     // L72: return max(*args, **kwds)
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1", {args});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*1", {args});
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(72);
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*1", {kwds});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*1", {kwds});
     snakehead::shadow::root<5>(snk_roots_, tmp_2);
     SNK_CHECK(72);
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "max/*", {tmp_1, tmp_2});
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "max/*", {tmp_1, tmp_2});
     SNK_CHECK(72);
     return tmp_3;
 }

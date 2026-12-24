@@ -187,7 +187,7 @@ void main()
               snakehead::bytes, snakehead::dict<snakehead::str, snakehead::Any>,
               snakehead::list<snakehead::list<snakehead::Any>>, snakehead::str,
               snakehead::list<snakehead::Any>, snakehead::str, snakehead::str,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str);
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str, snakehead::str);
     snakehead::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;
     snakehead::shadow::root<0>(snk_roots_, lzmacompressor_obj);
     snakehead::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj;
@@ -301,7 +301,7 @@ void main()
                         snakehead::shadow::root<24>(snk_roots_, snk_h_v_at_36_30_big_1);
                         for (; snk_h_v_at_36_30_range_1.next(snk_h_v_at_36_30_big_1); ) {
                             snakehead::shadow::root<24>(snk_roots_, snk_h_v_at_36_30_big_1);
-                            snakehead::shadow::root<23>(snk_roots_, snk_h_v_at_36_30_range_1);
+                            snakehead::shadow::root_moved<23>(snk_roots_, snk_h_v_at_36_30_range_1);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(36);
                             // L36: [c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) + c.flush()
@@ -353,7 +353,7 @@ void main()
                     snakehead::shadow::root<28>(snk_roots_, at_range_1);
                     for (; at_range_1.next(at); ) {
                         snakehead::shadow::root<14>(snk_roots_, at);
-                        snakehead::shadow::root<28>(snk_roots_, at_range_1);
+                        snakehead::shadow::root_moved<28>(snk_roots_, at_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(40);
                         // L41: got += d.decompress(packed[at:at + 401])
@@ -874,15 +874,24 @@ void main()
                 },
                 snakehead::except_as<snakehead::Exception, ::snk::_lzma::LZMAError, snakehead::ValueError, snakehead::EOFError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    // L119: print(turn, type(e).__name__, e)
+                    // L120: print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
                     snakehead::str snk_u_3 = snakehead::type_attr_name(snakehead::type_of(e));
                     snakehead::shadow::root<65>(snk_roots_, snk_u_3);
-                    snakehead::str tmp_6 = snakehead::exception_str(e);
-                    SNK_CHECK(119);
-                    snakehead::print(turn, snk_u_3, tmp_6);
+                    snakehead::str value_2;
+                    snakehead::shadow::root<66>(snk_roots_, value_2);
+                    if (snakehead::is<snakehead::OverflowError>(e)) {
+                        snakehead::shadow::root<66>(snk_roots_, value_2 = "");
+                    } else {
+                        snakehead::str tmp_6 = snakehead::exception_str(e);
+                        SNK_CHECK(120);
+                        snakehead::shadow::root<66>(snk_roots_, value_2 = tmp_6);
+                    }
+                    snakehead::print(turn, snk_u_3, value_2);
                     snakehead::shadow::root<65>(snk_roots_, snk_u_3);
+                    snakehead::shadow::root<66>(snk_roots_, value_2);
                     snakehead::shadow::unroot<65>(snk_roots_);
-                    SNK_CHECK(119);
+                    snakehead::shadow::unroot<66>(snk_roots_);
+                    SNK_CHECK(120);
                 }));
             SNK_PASS
         }
@@ -902,7 +911,7 @@ void snk_h_top()
     ::snk::std_lzma::HELLO_XZ = snakehead::stored_global<snakehead::str>("fd377a585a000004e6d6b4460200210116000000742fe5a301000468656c6c6f00000000b137b9dbe5da1e9b00011d05b82d80af1fb6f37d010000000004595a");
     ::snk::std_lzma::HELLO_ALONE = snakehead::stored_global<snakehead::str>("5d00008000ffffffffffffffff00341949ee8e6821ffffffb9e00000");
     ::snk::std_lzma::main();
-    SNK_CHECK(125);
+    SNK_CHECK(126);
 }
 
 // The module's initialisation (std_lzma.py's top): it runs once, at the first import of the module (again after one that raised).

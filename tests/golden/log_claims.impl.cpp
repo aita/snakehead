@@ -462,7 +462,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, snk_h_executor_50_9);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Future<snakehead::Int>*> futures;
+    snakehead::list<snakehead::Future<snakehead::Int>*> futures = snakehead::unset<snakehead::list<snakehead::Future<snakehead::Int>*>>();
     snakehead::shadow::root<6>(snk_roots_, futures);
     snakehead::try_(
         [&] {

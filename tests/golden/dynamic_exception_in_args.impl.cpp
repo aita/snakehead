@@ -78,9 +78,9 @@ void f(snakehead::Any x)
             snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg4_14_8);
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
             snakehead::shadow::safe_point();
-            snakehead::Any snk_h_print_arg5_14_8 = snakehead::dyn::eval(snakehead::dyn::Op(49),
-                                                                        "dict_of",
-                                                                        {snakehead::box(snakehead::str("a")), snakehead::box(e)});
+            snakehead::Any snk_h_print_arg5_14_8 = snakehead::dyn::run(snakehead::dyn::Op(49),
+                                                                       "dict_of",
+                                                                       {snakehead::box(snakehead::str("a")), snakehead::box(e)});
             snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg5_14_8);
             snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(14);

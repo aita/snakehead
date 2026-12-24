@@ -64,8 +64,9 @@ SNK_SMALL void Segment::init_(snakehead::str part, bool fold, bool recursive)
     SNK_LIB_FRAME(void);
     many = recursive && part == "**";
     // L163: self.pattern = Pattern(part, fold)
-    SNK_ROOTS(snakehead::ctx(), decltype(part));
-    snakehead::shadow::root<0>(snk_roots_, part);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(part));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, part);
     Pattern* pattern_1 = snakehead::init_rooted(snakehead::make<Pattern>(), part, fold, "");
     SNK_CHECK(163);
     pattern = pattern_1;
@@ -198,10 +199,11 @@ void Pattern::init_(snakehead::str pattern, bool fold, snakehead::str sep)
 bool Pattern::matches(snakehead::str name)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS(snakehead::ctx(), decltype(name));
-    snakehead::shadow::root<0>(snk_roots_, name);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, name);
     if (_fold) {
-        snakehead::shadow::root<0>(snk_roots_, name = name.lower());
+        snakehead::shadow::root<1>(snk_roots_, name = name.lower());
     }
     snakehead::list<Piece*> pieces = _pieces;
     std::int64_t n = snakehead::len(name).value();
@@ -328,7 +330,7 @@ Piece* _set(snakehead::str stuff)
         snakehead::shadow::root<9>(snk_roots_, k_range_1);
         for (; k_range_1.next(k); ) {
             snakehead::shadow::root<5>(snk_roots_, k);
-            snakehead::shadow::root<9>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<9>(snk_roots_, k_range_1);
             snakehead::str chunk = chunks.unchecked(k.value());
             snakehead::shadow::root<10>(snk_roots_, chunk);
             std::int64_t start = (k > 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
@@ -402,7 +404,7 @@ bool match_from(snakehead::list<snakehead::str> names, snakehead::Int i,
                 snakehead::shadow::root<6>(snk_roots_, j);
                 for (; j_range_1.next(j); ) {
                     snakehead::shadow::root<6>(snk_roots_, j);
-                    snakehead::shadow::root<5>(snk_roots_, j_range_1);
+                    snakehead::shadow::root_moved<5>(snk_roots_, j_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(173);
                     // L175: if not (j == i + 1 and not names[i]) and match_from(names, j, parts, k + 1):

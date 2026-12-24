@@ -23,13 +23,13 @@ struct R : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L6: def __radd__(self, o):
-    SNK_SMALL snakehead::Any snk_u_ZuZuradd_Zu(snakehead::Any o);
+    SNK_SMALL std::pair<snakehead::str, snakehead::Any> snk_u_ZuZuradd_Zu(snakehead::Any o);
 
     // L9: def __rmul__(self, o):
-    SNK_SMALL snakehead::Any snk_u_ZuZurmul_Zu(snakehead::Any o);
+    SNK_SMALL std::pair<snakehead::str, snakehead::Any> snk_u_ZuZurmul_Zu(snakehead::Any o);
 
     // L12: def __rmod__(self, o):
-    SNK_SMALL snakehead::Any snk_u_ZuZurmod_Zu(snakehead::Any o);
+    SNK_SMALL std::pair<snakehead::str, snakehead::Any> snk_u_ZuZurmod_Zu(snakehead::Any o);
 
     // L15: def __lt__(self, o):
     SNK_SMALL bool snk_u_ZuZult_Zu(snakehead::Any o);
@@ -44,11 +44,11 @@ struct R : snakehead::Object {
 struct Ix : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any n{};
+    snakehead::Int n{};
     snakehead::Any dyn_attrs_{};
 
     // L23: def __init__(self, n):
-    SNK_SMALL void init_(snakehead::Any n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L26: def __index__(self):
     SNK_SMALL snakehead::Int snk_u_ZuZuindex_Zu();
@@ -61,11 +61,11 @@ struct Sh : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Any b{};
-    snakehead::Any n{};
+    snakehead::Int n{};
     snakehead::Any dyn_attrs_{};
 
     // L31: def __init__(self, b, n):
-    SNK_SMALL void init_(snakehead::Any b, snakehead::Any n);
+    SNK_SMALL void init_(snakehead::Any b, snakehead::Int n);
 
     // L35: def __index__(self):
     SNK_SMALL snakehead::Int snk_u_ZuZuindex_Zu();
@@ -74,10 +74,10 @@ struct Sh : snakehead::Object {
 };
 
 // L40: def t(f):
-void t(snakehead::Any f);
+void t(snakehead::fn<snakehead::Any()> f);
 
 // L47: def iadd(x, y):
-SNK_SMALL snakehead::Any iadd(snakehead::Any x, snakehead::Any y);
+SNK_SMALL snakehead::Any iadd(snakehead::Any x, R* y);
 
 // L52: def imul(x, y):
 SNK_SMALL snakehead::Any imul(snakehead::Any x, snakehead::Any y);
@@ -364,9 +364,9 @@ inline const snakehead::dyn::Param snk_dyn_R_params2_[] = {{"o", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_R_params3_[] = {{"o", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_R_params4_[] = {{"o", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_R_methods_[] = {
-    {"__radd__", snk_dyn_R_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<R*>(o)->snk_u_ZuZuradd_Zu(a[0]); }},
-    {"__rmul__", snk_dyn_R_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<R*>(o)->snk_u_ZuZurmul_Zu(a[0]); }},
-    {"__rmod__", snk_dyn_R_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<R*>(o)->snk_u_ZuZurmod_Zu(a[0]); }},
+    {"__radd__", snk_dyn_R_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<R*>(o)->snk_u_ZuZuradd_Zu(a[0])); }},
+    {"__rmul__", snk_dyn_R_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<R*>(o)->snk_u_ZuZurmul_Zu(a[0])); }},
+    {"__rmod__", snk_dyn_R_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<R*>(o)->snk_u_ZuZurmod_Zu(a[0])); }},
     {"__lt__", snk_dyn_R_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<R*>(o)->snk_u_ZuZult_Zu(a[0])); }},
     {"__gt__", snk_dyn_R_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<R*>(o)->snk_u_ZuZugt_Zu(a[0])); }},
 };
@@ -375,29 +375,29 @@ inline const bool snk_dyn_R_registered_ = snakehead::dyn::register_class(&snk_dy
 
 // the names of class Ix for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Ix_fields_[] = {
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Ix*>(o)->n; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Ix*>(o)->n = snakehead::stored<snakehead::Any>(o, v); }},
+    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Ix*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Ix*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Ix_params0_[] = {{"n", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Ix_methods_[] = {
-    {"__init__", snk_dyn_Ix_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Ix*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Ix_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<Ix*>(o)->init_(a0_); return snakehead::Any(); }},
     {"__index__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Ix*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Ix_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_, 1, snk_dyn_Ix_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Ix*>(o)->dyn_attrs_; }, snk_dyn_Ix_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Ix>(), a[0]))); }, "Ix.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Ix>};
+inline const snakehead::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_, 1, snk_dyn_Ix_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Ix*>(o)->dyn_attrs_; }, snk_dyn_Ix_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Ix>(), a0_))); }, "Ix.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Ix>};
 inline const bool snk_dyn_Ix_registered_ = snakehead::dyn::register_class(&snk_dyn_Ix_);
 
 // the names of class Sh for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Sh_fields_[] = {
-    {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Sh*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Sh*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Sh*>(o)->n; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Sh*>(o)->n = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("b", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Sh*>(o)->b; }),
+    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Sh*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Sh*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Sh_params0_[] = {{"b", 0, false}, {"n", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Sh_methods_[] = {
-    {"__init__", snk_dyn_Sh_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Sh*>(o)->init_(a[0], a[1]); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Sh_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); static_cast<Sh*>(o)->init_(a[0], a1_); return snakehead::Any(); }},
     {"__index__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Sh*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Sh_init_[] = {{"b", 0, false}, {"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Sh_{&Sh::descriptor, snk_dyn_Sh_fields_, 2, snk_dyn_Sh_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Sh*>(o)->dyn_attrs_; }, snk_dyn_Sh_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Sh>(), a[0], a[1]))); }, "Sh.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Sh>};
+inline const snakehead::dyn::ClassTable snk_dyn_Sh_{&Sh::descriptor, snk_dyn_Sh_fields_, 2, snk_dyn_Sh_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Sh*>(o)->dyn_attrs_; }, snk_dyn_Sh_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Sh>(), a[0], a1_))); }, "Sh.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Sh>};
 inline const bool snk_dyn_Sh_registered_ = snakehead::dyn::register_class(&snk_dyn_Sh_);
 
 }  // namespace snk::dynamic_bytes_objects

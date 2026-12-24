@@ -40,7 +40,7 @@ def reads(o: Any) -> None:
     print(t, xs < [4], [1] < xs, bool(xs), not xs)
 
 
-# (what is refused of a typed list's copy: refusals.py)
+# (the changes of a field's typed list: refusals.py)
 def append(b: Any) -> None:
     b.xs.append(1)
 
@@ -88,15 +88,67 @@ def assign(b: Any) -> None:
 
 
 def tries(make_box: Any) -> None:
-    refused = 0
-    for f in (append, bound, item, items, delete, delete_slice, add, held, sort, sort_key):
+    for f in (
+        append,
+        bound,
+        item,
+        items,
+        delete,
+        delete_slice,
+        add,
+        held,
+        sort,
+        sort_key,
+    ):
+        b = make_box([3, 2])
+        xs = b.xs
+        f(b)
+        print(b.xs, xs is b.xs, len(xs))
+    b = make_box([3, 2])
+    assign(b)
+    print(b.xs, b.xs is b.xs)
+
+
+def append_str(b: Any) -> None:
+    b.xs.append("s")
+
+
+def item_none(b: Any) -> None:
+    b.xs[0] = None
+
+
+def items_str(b: Any) -> None:
+    b.xs[0:1] = [4, "s"]
+
+
+def add_float(b: Any) -> None:
+    b.xs += [1.5]
+
+
+def insert_list(b: Any) -> None:
+    b.xs.insert(0, [1])
+
+
+def append_pair(b: Any) -> None:
+    b.pairs.append((1, 2))
+
+
+def append_nested(b: Any) -> None:
+    b.rows[0].append("s")
+
+
+def append_row(b: Any) -> None:
+    b.rows.append(["s"])
+
+
+def refused(make_box: Any) -> None:
+    n = 0
+    for f in (append_str, item_none, items_str, add_float, insert_list, append_pair, append_nested, append_row):
         b = make_box([3, 2])
         try:
             f(b)
         except TypeError as e:
-            refused += 1
-            if f is append:
-                print(e)
-    b = make_box([3, 2])
-    assign(b)
-    print(refused, b.xs, b.xs is b.xs)
+            n += 1
+            print(e)
+            print(b.xs, b.pairs, b.rows)
+    print(n)

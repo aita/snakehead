@@ -1208,7 +1208,7 @@ void line_ends()
             snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, newline = newline_item_1);
             SNK_SAFEPOINT(136);
-            snakehead::list<snakehead::str> lines;
+            snakehead::list<snakehead::str> lines = snakehead::unset<snakehead::list<snakehead::str>>();
             snakehead::shadow::root<4>(snk_roots_, lines);
             // L137: with open(PATH, newline=newline) as f:
             //           lines = f.readlines()

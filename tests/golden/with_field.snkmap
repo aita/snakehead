@@ -15,21 +15,21 @@ file with_field.impl.cpp with_field.py
 51 18 def __init__(self, g: Gate) -> None:
 53 19 self.g = g
 57 21 def use(self) -> int:
-66 22 with self.g:
-70 23 first = self.g.n
-71 24 old = self.g
-72 25 self.g = Gate()
-l 69 73
-75 22 with self.g:
-77 26 return first * 10 + old.n + self.g.n
-f 58 78 21 use
-93 29 def main() -> None:
-102 30 g = Gate()
-104 31 h = Holder(g)
-108 32 print(h.use(), g.n)
-114 33 with h.g as entered:
-119 34 print(entered, h.g.n)
-l 117 122
-124 33 with h.g as entered:
-125 35 print(h.g.n)
-f 94 128 29 main
+68 22 with self.g:
+72 23 first = self.g.n
+73 24 old = self.g
+74 25 self.g = Gate()
+l 71 75
+77 22 with self.g:
+79 26 return first * 10 + old.n + self.g.n
+f 58 80 21 use
+95 29 def main() -> None:
+104 30 g = Gate()
+106 31 h = Holder(g)
+110 32 print(h.use(), g.n)
+116 33 with h.g as entered:
+121 34 print(entered, h.g.n)
+l 119 124
+126 33 with h.g as entered:
+127 35 print(h.g.n)
+f 96 130 29 main

@@ -164,12 +164,13 @@ SNK_SMALL snakehead::str Counter::format_(snakehead::str spec)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L55: return format(self.n, spec)
-    SNK_ROOTS(depth_.context(), decltype(spec), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, spec);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(spec), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, spec);
     snakehead::str tmp_1 = snakehead::format_int(n, snakehead::format(spec));
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, spec);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, spec);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     return snakehead::format(tmp_1);

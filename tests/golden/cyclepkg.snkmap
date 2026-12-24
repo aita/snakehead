@@ -22,9 +22,9 @@ f 21 30 7 __init__
 f 40 52 13 spawn
 55 18 def names(self) -> str:
 61 19 return ", ".join(u.name for u in self.units)
-f 56 71 18 names
-87 2 from . import units
-f 88 94 1 <module>
+f 56 73 18 names
+89 2 from . import units
+f 90 96 1 <module>
 file cyclepkg.snk_u_main.cppm cyclepkg/__main__.py
 0 13 main()
 file cyclepkg.snk_u_main.impl.cpp cyclepkg/__main__.py

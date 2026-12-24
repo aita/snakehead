@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file bisect.cppm ../../stdlib/bisect.py
 44 24 def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-56 38 if lo < 0:
-58 39 raise ValueError("lo must be non-negative")
-61 40 end = len(a) if hi is None or hi == -1 else hi
-65 41 while lo < end:
-66 42 mid = (lo + end) // 2
-71 43 if x < a[mid]:
-74 44 end = mid
-76 46 lo = mid + 1
-79 47 return lo
-95 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-107 64 if lo < 0:
-109 65 raise ValueError("lo must be non-negative")
-112 66 end = len(a) if hi is None or hi == -1 else hi
-116 67 while lo < end:
-117 68 mid = (lo + end) // 2
-122 69 if a[mid] < x:
-125 70 lo = mid + 1
-127 72 end = mid
-130 73 return lo
-144 76 def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-154 88 a.insert(bisect_right(a, x, lo, hi), x)
-172 91 def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-182 103 a.insert(bisect_left(a, x, lo, hi), x)
-202 106 def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-209 120 return bisect_right(a, x, lo, hi)
-225 123 def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-231 135 insort_right(a, x, lo, hi)
+50 38 if lo < 0:
+52 39 raise ValueError("lo must be non-negative")
+55 40 end = len(a) if hi is None or hi == -1 else hi
+57 41 while lo < end:
+58 42 mid = (lo + end) // 2
+63 43 if x < a[mid]:
+66 44 end = mid
+68 46 lo = mid + 1
+71 47 return lo
+87 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+93 64 if lo < 0:
+95 65 raise ValueError("lo must be non-negative")
+98 66 end = len(a) if hi is None or hi == -1 else hi
+100 67 while lo < end:
+101 68 mid = (lo + end) // 2
+106 69 if a[mid] < x:
+109 70 lo = mid + 1
+111 72 end = mid
+114 73 return lo
+128 76 def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+138 88 a.insert(bisect_right(a, x, lo, hi), x)
+156 91 def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+166 103 a.insert(bisect_left(a, x, lo, hi), x)
+186 106 def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+193 120 return bisect_right(a, x, lo, hi)
+209 123 def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+215 135 insort_right(a, x, lo, hi)
 file bisect.impl.cpp ../../stdlib/bisect.py
 file std_bisect.cppm std_bisect.py
 0 37 main()

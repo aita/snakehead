@@ -6,11 +6,11 @@ file totals.impl.cpp totals.py
 23 7 self.name = name
 24 8 self.added = 0
 28 10 def add_all(self, xs: list[int]) -> int:
-35 11 for x in xs:
-39 12 add(x)
-42 13 self.added += x
-46 14 return total()
-f 29 50 10 add_all
+36 11 for x in xs:
+40 12 add(x)
+43 13 self.added += x
+47 14 return total()
+f 29 51 10 add_all
 file report.cppm report.py
 0 13 main()
 file report.impl.cpp report.py

@@ -93,8 +93,9 @@ SNK_SMALL snakehead::str Machine::step()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     State snk_h_subject_48_8 = state_;
-    SNK_ROOTS(depth_.context(), State, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_subject_48_8);
+    SNK_ROOTS(depth_.context(), decltype(this), State, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_subject_48_8);
     if (snk_h_subject_48_8 == State::IDLE) {
         state_ = State::RUNNING;
         return "start";
@@ -102,7 +103,7 @@ SNK_SMALL snakehead::str Machine::step()
         steps += 1;
         // L54: return f"run {self.steps}"
         snakehead::str value_1 = snakehead::format("run ", steps);
-        snakehead::shadow::root<1>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1);
         SNK_CHECK(54);
         snakehead::shadow::safe_point();
         return value_1;

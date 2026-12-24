@@ -28,9 +28,10 @@ SNK_SMALL snakehead::str Shape::label()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L10: return str(self.sides) + " sides"
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format(sides, " sides");
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
     return value_1;

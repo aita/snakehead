@@ -120,13 +120,15 @@ bool Key::eq_(Key* other)
     //          HELD.append(SHARES.pop())
     snakehead::Int tmp_1 = snakehead::len(snakehead::load_global(::snk::threads_twice::SHARES));
     SNK_CHECK(28);
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::Int, snakehead::dict<Key*, Value*>);
-    snakehead::shadow::root<0>(snk_roots_, other);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::Int,
+              snakehead::dict<Key*, Value*>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     if (tmp_1 > 0) {
         // L29: HELD.append(SHARES.pop())
         snakehead::dict<Key*, Value*> tmp_2 = snakehead::load_global(::snk::threads_twice::SHARES).pop();
-        snakehead::shadow::root<2>(snk_roots_, tmp_2);
+        snakehead::shadow::root<3>(snk_roots_, tmp_2);
         SNK_CHECK(29);
         snakehead::shadow::safe_point();
         snakehead::load_global(::snk::threads_twice::HELD).append(tmp_2);
@@ -231,7 +233,7 @@ snakehead::Int joined(snakehead::list<snakehead::str> words, snakehead::Int roun
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(68);
             snakehead::str text = snakehead::str(",").join(words);
@@ -332,7 +334,7 @@ snakehead::Int extremes(snakehead::list<snakehead::Int> nums, snakehead::Int rou
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(78);
             snakehead::try_(
@@ -559,7 +561,7 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
         snakehead::shadow::root<6>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, _big_1);
-            snakehead::shadow::root<5>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(97);
             snakehead::Int n;
@@ -835,7 +837,7 @@ void grow(Box* box, snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(116);
             // L117: box.raw += b"ab"
@@ -893,7 +895,7 @@ void grow_global(snakehead::Int n)
         snakehead::shadow::root<3>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<3>(snk_roots_, _big_1);
-            snakehead::shadow::root<2>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(122);
             // L123: RAW += b"abc"
@@ -953,7 +955,7 @@ void take_out(snakehead::list<Key*> xs, snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(127);
             snakehead::py_remove(xs, snakehead::init(snakehead::make<Key>(), 1));

@@ -16,15 +16,13 @@ export namespace snk::dynamic_map_function_stops {
 
 // L15: def gen():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
+struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any i;
-    std::int64_t _dyn_i_17_8 = 0;
-    snakehead::Any tmp_1;
+    std::int64_t i = 0;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -33,16 +31,16 @@ struct gen final : snakehead::Generator<snakehead::Any, snakehead::NoneType, sna
     gen();
 
     // L16: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
@@ -54,7 +52,7 @@ struct gen final : snakehead::Generator<snakehead::Any, snakehead::NoneType, sna
 snakehead::Any f(snakehead::Any x);
 
 // L11: def keep(x):
-SNK_SMALL snakehead::Any keep(snakehead::Any x);
+SNK_SMALL bool keep(snakehead::Any x);
 
 // L23: def drain(it):
 void drain(snakehead::Any it);

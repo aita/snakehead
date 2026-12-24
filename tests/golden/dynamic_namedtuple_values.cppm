@@ -47,7 +47,7 @@ struct Q : snakehead::Object {
     void init_(snakehead::Int k, snakehead::Any items);
 
     // L18: def __iadd__(self, o):
-    SNK_SMALL snakehead::Any snk_u_ZuZuiadd_Zu(snakehead::Any o);
+    SNK_SMALL Q* snk_u_ZuZuiadd_Zu(snakehead::Any o);
 
     // L22: def __contains__(self, x):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::Any x);
@@ -153,7 +153,7 @@ void snk_h_start();
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
     {"a", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<P*>(o)->a); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<P*>(o)->a = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("b", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<P*>(o)->b; }),
 };
 inline const snakehead::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_P_methods_[] = {
@@ -174,13 +174,13 @@ inline const bool snk_dyn_P_registered_ = snakehead::dyn::register_class(&snk_dy
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Q_fields_[] = {
     {"k", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Q*>(o)->k); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Q*>(o)->k = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"items", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Q*>(o)->items; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Q*>(o)->items = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("items", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Q*>(o)->items; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Q_params0_[] = {{"o", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Q_params2_[] = {{"i", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Q_methods_[] = {
-    {"__iadd__", snk_dyn_Q_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Q*>(o)->snk_u_ZuZuiadd_Zu(a[0]); }},
+    {"__iadd__", snk_dyn_Q_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Q*>(o)->snk_u_ZuZuiadd_Zu(a[0])); }},
     {"__contains__", snk_dyn_Q_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Q*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
     {"__getitem__", snk_dyn_Q_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Q*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
     {"__len__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Q*>(o)->snk_u_ZuZulen_Zu()); }},

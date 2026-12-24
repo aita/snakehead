@@ -34,10 +34,11 @@ SNK_SMALL snakehead::Int Key::hash_()
     snakehead::Unrooted unrooted_;
     // L13: self.log.append(f"h{self.n}")
     snakehead::list<snakehead::str> snk_u = log;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::str value_1 = snakehead::format("h", n);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snk_u.append(value_1);
@@ -53,11 +54,13 @@ SNK_SMALL bool Key::eq_(Key* other)
     snakehead::Unrooted unrooted_;
     // L17: self.log.append(f"e{self.n}")
     snakehead::list<snakehead::str> snk_u = log;
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::list<snakehead::str>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, other);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::list<snakehead::str>,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::str value_1 = snakehead::format("e", n);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     snk_u.append(value_1);

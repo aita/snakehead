@@ -112,33 +112,25 @@ snakehead::Int f2(N* a)
     static constexpr snakehead::Function fn_{"f2", "global_narrowed_silent.py", 44};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, a);
     if (::snk::global_narrowed_silent::cur != nullptr) {
         snakehead::Int t = 0;
-        snakehead::shadow::root<1>(snk_roots_, t);
         for (std::int64_t i = 0; i < 3; i++) {
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_,
-                                       t = snakehead::own::add<3>(t, snakehead::small(i) * ::snk::global_narrowed_silent::cur->n));
+            snakehead::shadow::safe_point_with(a, t);
+            t = snakehead::own::add<3>(t,
+                                       snakehead::small(i) * ::snk::global_narrowed_silent::cur->n);
         }
         {
-            auto&& snk_held_1 = a->xs;
-            snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+            auto snk_held_1 = a->xs;
             for (snakehead::Int x : snk_held_1) {
-                snakehead::shadow::root<3>(snk_roots_, x);
-                snakehead::shadow::safe_point();
+                snakehead::shadow::safe_point_with(a, t, snk_held_1, x);
                 SNK_SAFEPOINT(50);
-                snakehead::shadow::root<1>(snk_roots_,
-                                           t = snakehead::own::add<3>(t, x + ::snk::global_narrowed_silent::cur->n));
+                t = snakehead::own::add<3>(t, x + ::snk::global_narrowed_silent::cur->n);
             }
         }
         while (t < 100) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(a, t);
             SNK_SAFEPOINT(52);
-            snakehead::shadow::root<1>(snk_roots_,
-                                       t = snakehead::own::add<1>(t, ::snk::global_narrowed_silent::cur->n));
+            t = snakehead::own::add<1>(t, ::snk::global_narrowed_silent::cur->n);
             a->hits += 1;
         }
         return ::snk::global_narrowed_silent::cur->n + t;

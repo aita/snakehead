@@ -60,15 +60,17 @@ snakehead::Int Holder::use()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int first;
-    SNK_ROOTS(depth_.context(), snakehead::Int, Gate*, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, first);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, Gate*,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, first);
     Gate* old;
     {
         auto&& snk_held_1 = g;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
         snakehead::with_(snk_held_1, [&](bool) {
-            snakehead::shadow::root<0>(snk_roots_, first = g->n);
-            snakehead::shadow::root<1>(snk_roots_, old = g);
+            snakehead::shadow::root<1>(snk_roots_, first = g->n);
+            snakehead::shadow::root<2>(snk_roots_, old = g);
             g = snakehead::init(snakehead::make<Gate>());
         });
     }

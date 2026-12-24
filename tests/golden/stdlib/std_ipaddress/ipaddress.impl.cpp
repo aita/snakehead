@@ -263,8 +263,9 @@ SNK_SMALL BaseAddress_* BaseAddress_::operator+(snakehead::Int other)
     SNK_LIB_FRAME(BaseAddress_*);
     snakehead::Unrooted unrooted_;
     // L158: return self._make(self._ip + other)
-    SNK_ROOTS(snakehead::ctx(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     BaseAddress_* _make_1 = _make(_ip + other);
     SNK_CHECK(158);
     return _make_1;
@@ -276,8 +277,9 @@ SNK_SMALL BaseAddress_* BaseAddress_::operator-(snakehead::Int other)
     SNK_LIB_FRAME(BaseAddress_*);
     snakehead::Unrooted unrooted_;
     // L161: return self._make(self._ip - other)
-    SNK_ROOTS(snakehead::ctx(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     BaseAddress_* _make_1 = _make(_ip - other);
     SNK_CHECK(161);
     return _make_1;
@@ -302,6 +304,8 @@ SNK_SMALL snakehead::str BaseAddress_::compressed()
 {
     SNK_LIB_FRAME(snakehead::str);
     // L171: return str(self)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str _str_1 = str_();
     SNK_CHECK(171);
     return _str_1;
@@ -312,6 +316,8 @@ snakehead::str BaseAddress_::exploded()
 {
     SNK_LIB_FRAME(snakehead::str);
     // L175: return str(self)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str _str_1 = str_();
     SNK_CHECK(175);
     return _str_1;
@@ -456,6 +462,8 @@ snakehead::str IPv4Address::str_()
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
     // L244: return _v4_to_string(self._ip)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str _v4_to_string_1 = ::snk::ipaddress::_v4_to_string(_ip);
     SNK_CHECK(244);
     return _v4_to_string_1;
@@ -480,18 +488,19 @@ snakehead::str IPv4Address::reverse_pointer()
 {
     SNK_LIB_FRAME(snakehead::str);
     // L251: return ".".join(str(self).split(".")[::-1]) + ".in-addr.arpa"
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::list<snakehead::str>,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str _str_1 = str_();
-    snakehead::shadow::root<0>(snk_roots_, _str_1);
+    snakehead::shadow::root<1>(snk_roots_, _str_1);
     SNK_CHECK(251);
     snakehead::list<snakehead::str> tmp_1 = _str_1.split(".");
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(251);
     snakehead::list<snakehead::str> tmp_2 = tmp_1.slice(nullptr, nullptr, -1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(251);
     return snakehead::str(".").join(tmp_2) + ".in-addr.arpa";
 }
@@ -510,6 +519,8 @@ bool IPv4Address::is_private()
 {
     SNK_LIB_FRAME(bool);
     // L262: return _inside(self._ip, _V4_PRIVATE, 32) and not _inside(self._ip, _V4_EXCEPTIONS, 32)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool _inside_1 = ::snk::ipaddress::_inside(_ip, ::snk::ipaddress::V4_PRIVATE_, 32);
     SNK_CHECK(262);
     bool and_1 = _inside_1;
@@ -528,6 +539,8 @@ bool IPv4Address::is_global()
     SNK_LIB_FRAME(bool);
     // L267: return self._ip >> 22 != 0x64400000 >> 22 and not self.is_private
     bool and_1 = snakehead::rshift(_ip, snakehead::Int(22)) != 401;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (and_1) {
         bool is_private_1 = is_private();
         SNK_CHECK(267);
@@ -672,25 +685,26 @@ snakehead::str IPv6Address::str_()
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
     snakehead::str text;
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, std::variant<snakehead::str,
-              std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, text);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str, snakehead::str,
+              std::variant<snakehead::str, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, text);
     if (snakehead::rshift(_ip, snakehead::Int(32)) != 65535) {
-        snakehead::shadow::root<0>(snk_roots_, text = ::snk::ipaddress::_v6_to_string(_ip, 8));
+        snakehead::shadow::root<1>(snk_roots_, text = ::snk::ipaddress::_v6_to_string(_ip, 8));
     } else {
         // L436: text = f"{_v6_to_string(self._ip >> 32)}:{_v4_to_string(self._ip & 0xFFFFFFFF)}"
         snakehead::str _v6_to_string_1 = ::snk::ipaddress::_v6_to_string(snakehead::rshift(_ip, snakehead::Int(32)),
                                                                          8);
-        snakehead::shadow::root<1>(snk_roots_, _v6_to_string_1);
+        snakehead::shadow::root<2>(snk_roots_, _v6_to_string_1);
         snakehead::str _v4_to_string_1 = ::snk::ipaddress::_v4_to_string(snakehead::small(static_cast<std::int64_t>(_ip.low_bits() & 4294967295ULL)));
         SNK_CHECK(436);
-        snakehead::shadow::root<0>(snk_roots_,
+        snakehead::shadow::root<1>(snk_roots_,
                                    text = snakehead::format(_v6_to_string_1, ":", _v4_to_string_1));
-        snakehead::shadow::root<1>(snk_roots_, _v6_to_string_1);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::root<2>(snk_roots_, _v6_to_string_1);
+        snakehead::shadow::unroot<2>(snk_roots_);
     }
     std::variant<snakehead::str, std::monostate> zone = scope_id;
-    snakehead::shadow::root<2>(snk_roots_, zone);
+    snakehead::shadow::root<3>(snk_roots_, zone);
     return zone.index() == 1 ? text : snakehead::format(text, "%", *std::get_if<0>(&zone));
 }
 
@@ -729,7 +743,8 @@ snakehead::Int IPv6Address::hash_()
 snakehead::str IPv6Address::_full()
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::list<snakehead::str>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str, snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (scope_id.index() != 1) {
         // L448: _v6_from_string(str(self))  # CPython reads str(self) again, where a zone is an error
         snakehead::str _str_1 = str_();
@@ -738,14 +753,14 @@ snakehead::str IPv6Address::_full()
         SNK_CHECK(448);
     }
     snakehead::str hex_str = snakehead::format(snakehead::format_int(_ip, "032x"));
-    snakehead::shadow::root<0>(snk_roots_, hex_str);
+    snakehead::shadow::root<1>(snk_roots_, hex_str);
     // L450: return ":".join([hex_str[x * 4:x * 4 + 4] for x in range(8)])
     snakehead::list<snakehead::str> snk_h_comp_450_24;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_450_24);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_450_24);
     for (std::int64_t snk_h_v_x_450_24 = 0; snk_h_v_x_450_24 < 8; snk_h_v_x_450_24++) {
         snk_h_comp_450_24.append(hex_str.slice(snk_h_v_x_450_24 * 4, snk_h_v_x_450_24 * 4 + 4));
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     return snakehead::str(":").join(snk_h_comp_450_24);
 }
 
@@ -753,9 +768,10 @@ snakehead::str IPv6Address::_full()
 snakehead::str IPv6Address::exploded()
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), IPv4Address*, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), IPv4Address*, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* mapped = ipv4_mapped();
-    snakehead::shadow::root<0>(snk_roots_, mapped);
+    snakehead::shadow::root<1>(snk_roots_, mapped);
     SNK_CHECK(454);
     if (mapped == nullptr) {
         // L456: return self._full()
@@ -765,12 +781,12 @@ snakehead::str IPv6Address::exploded()
     }
     // L457: return f"{self._full()[:30]}{mapped}"
     snakehead::str _full_2 = _full();
-    snakehead::shadow::root<1>(snk_roots_, _full_2);
+    snakehead::shadow::root<2>(snk_roots_, _full_2);
     SNK_CHECK(457);
     snakehead::str tmp_1 = _full_2.slice(0, 30);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::str _format_1 = mapped->format_("");
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(457);
     return snakehead::format(tmp_1, _format_1);
 }
@@ -779,41 +795,43 @@ snakehead::str IPv6Address::exploded()
 snakehead::str IPv6Address::reverse_pointer()
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), IPv4Address*, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::str, snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), IPv4Address*, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* mapped = ipv4_mapped();
-    snakehead::shadow::root<0>(snk_roots_, mapped);
+    snakehead::shadow::root<1>(snk_roots_, mapped);
     SNK_CHECK(461);
     snakehead::str text;
-    snakehead::shadow::root<1>(snk_roots_, text);
+    snakehead::shadow::root<2>(snk_roots_, text);
     if (mapped == nullptr) {
-        snakehead::shadow::root<1>(snk_roots_, text = exploded());
+        snakehead::shadow::root<2>(snk_roots_, text = exploded());
         SNK_CHECK(463);
     } else {
         // L465: text = f"{self._full()[:30]}{mapped._ip:008x}"
         snakehead::str _full_1 = _full();
-        snakehead::shadow::root<2>(snk_roots_, _full_1);
+        snakehead::shadow::root<3>(snk_roots_, _full_1);
         SNK_CHECK(465);
         snakehead::str tmp_1 = _full_1.slice(0, 30);
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
-        snakehead::shadow::unroot<2>(snk_roots_);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   text = snakehead::format(tmp_1, snakehead::format_int(mapped->_ip, "008x")));
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
+        snakehead::shadow::root<4>(snk_roots_, tmp_1);
         snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::root<2>(snk_roots_,
+                                   text = snakehead::format(tmp_1, snakehead::format_int(mapped->_ip, "008x")));
+        snakehead::shadow::root<4>(snk_roots_, tmp_1);
+        snakehead::shadow::unroot<4>(snk_roots_);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L466: return ".".join([c for c in text[::-1] if c != ":"]) + ".ip6.arpa"
     snakehead::list<snakehead::str> snk_h_comp_466_24;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_466_24);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_466_24);
     // L466: [c for c in text[::-1] if c != ":"]) + ".ip6.arpa"
     snakehead::str tmp_2 = text.slice(nullptr, nullptr, -1);
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(466);
     {
         auto&& snk_held_4 = tmp_2.chars();
-        snakehead::shadow::root<6>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<7>(snk_roots_, snk_held_4);
         for (snakehead::str snk_h_v_c_466_24 : snk_held_4) {
             if (snk_h_v_c_466_24 != ":") {
                 snk_h_comp_466_24.append(snk_h_v_c_466_24);
@@ -827,6 +845,8 @@ snakehead::str IPv6Address::reverse_pointer()
 bool IPv6Address::is_multicast()
 {
     SNK_LIB_FRAME(bool);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* mapped = ipv4_mapped();
     SNK_CHECK(470);
     if (mapped != nullptr) {
@@ -839,6 +859,8 @@ bool IPv6Address::is_multicast()
 bool IPv6Address::is_reserved()
 {
     SNK_LIB_FRAME(bool);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* mapped = ipv4_mapped();
     SNK_CHECK(477);
     if (mapped != nullptr) {
@@ -854,6 +876,8 @@ bool IPv6Address::is_reserved()
 bool IPv6Address::is_link_local()
 {
     SNK_LIB_FRAME(bool);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* mapped = ipv4_mapped();
     SNK_CHECK(484);
     if (mapped != nullptr) {
@@ -874,9 +898,10 @@ bool IPv6Address::is_site_local()
 bool IPv6Address::is_private()
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS(snakehead::ctx(), IPv4Address*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), IPv4Address*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* mapped = ipv4_mapped();
-    snakehead::shadow::root<0>(snk_roots_, mapped);
+    snakehead::shadow::root<1>(snk_roots_, mapped);
     SNK_CHECK(497);
     if (mapped != nullptr) {
         // L499: return mapped.is_private
@@ -884,7 +909,7 @@ bool IPv6Address::is_private()
         SNK_CHECK(499);
         return is_private_1;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L500: return _inside(self._ip, _V6_PRIVATE, 128) and not _inside(self._ip, _V6_EXCEPTIONS, 128)
     bool _inside_1 = ::snk::ipaddress::_inside(_ip, ::snk::ipaddress::V6_PRIVATE_, 128);
     SNK_CHECK(500);
@@ -901,9 +926,10 @@ bool IPv6Address::is_private()
 bool IPv6Address::is_global()
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS(snakehead::ctx(), IPv4Address*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), IPv4Address*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* mapped = ipv4_mapped();
-    snakehead::shadow::root<0>(snk_roots_, mapped);
+    snakehead::shadow::root<1>(snk_roots_, mapped);
     SNK_CHECK(504);
     if (mapped != nullptr) {
         // L506: return mapped.is_global
@@ -911,7 +937,7 @@ bool IPv6Address::is_global()
         SNK_CHECK(506);
         return is_global_1;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L507: return not self.is_private
     bool is_private_1 = is_private();
     SNK_CHECK(507);
@@ -922,6 +948,8 @@ bool IPv6Address::is_global()
 bool IPv6Address::is_unspecified()
 {
     SNK_LIB_FRAME(bool);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* mapped = ipv4_mapped();
     SNK_CHECK(511);
     if (mapped != nullptr) {
@@ -934,6 +962,8 @@ bool IPv6Address::is_unspecified()
 bool IPv6Address::is_loopback()
 {
     SNK_LIB_FRAME(bool);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* mapped = ipv4_mapped();
     SNK_CHECK(518);
     if (mapped != nullptr) {
@@ -950,6 +980,8 @@ IPv4Address* IPv6Address::ipv4_mapped()
         return nullptr;
     }
     // L527: return IPv4Address(self._ip & 0xFFFFFFFF)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* ipv4address_1 = snakehead::init_rooted(snakehead::make<IPv4Address>(),
                                                         std::variant<snakehead::bytes,
                                                         snakehead::Int,
@@ -966,12 +998,13 @@ std::variant<std::pair<IPv4Address*, IPv4Address*>, std::monostate> IPv6Address:
         return std::variant<std::pair<IPv4Address*, IPv4Address*>, std::monostate>{std::in_place_index<1>};
     }
     // L533: return IPv4Address(self._ip >> 64 & 0xFFFFFFFF), IPv4Address(~self._ip & 0xFFFFFFFF)
-    SNK_ROOTS(snakehead::ctx(), IPv4Address*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), IPv4Address*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* ipv4address_1 = snakehead::init_rooted(snakehead::make<IPv4Address>(),
                                                         std::variant<snakehead::bytes,
                                                         snakehead::Int,
                                                         snakehead::str>{std::in_place_index<1>, static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(_ip, snakehead::Int(64))) & 4294967295ULL)});
-    snakehead::shadow::root<0>(snk_roots_, ipv4address_1);
+    snakehead::shadow::root<1>(snk_roots_, ipv4address_1);
     SNK_CHECK(533);
     IPv4Address* ipv4address_2 = snakehead::init_rooted(snakehead::make<IPv4Address>(),
                                                         std::variant<snakehead::bytes,
@@ -991,6 +1024,8 @@ IPv4Address* IPv6Address::sixtofour()
         return nullptr;
     }
     // L539: return IPv4Address(self._ip >> 80 & 0xFFFFFFFF)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     IPv4Address* ipv4address_1 = snakehead::init_rooted(snakehead::make<IPv4Address>(),
                                                         std::variant<snakehead::bytes,
                                                         snakehead::Int,
@@ -1333,7 +1368,7 @@ snakehead::Int _v6_from_string(snakehead::str text)
             snakehead::shadow::root<13>(snk_roots_, i_range_1);
             for (; i_range_1.next(i); ) {
                 snakehead::shadow::root<9>(snk_roots_, i);
-                snakehead::shadow::root<13>(snk_roots_, i_range_1);
+                snakehead::shadow::root_moved<13>(snk_roots_, i_range_1);
                 // L357: value = value << 16 | _parse_hextet(parts[i])
                 snakehead::str item_1{};
                 SNK_REQUIRE(parts.item(i, item_1), 357);
@@ -1355,7 +1390,7 @@ snakehead::Int _v6_from_string(snakehead::str text)
             snakehead::shadow::root<14>(snk_roots_, i_range_2);
             for (; i_range_2.next(i); ) {
                 snakehead::shadow::root<9>(snk_roots_, i);
-                snakehead::shadow::root<14>(snk_roots_, i_range_2);
+                snakehead::shadow::root_moved<14>(snk_roots_, i_range_2);
                 // L360: value = value << 16 | _parse_hextet(parts[i])
                 snakehead::str item_2{};
                 SNK_REQUIRE(parts.item(i, item_2), 360);
@@ -1413,7 +1448,7 @@ snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count)
         snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_367_14_big_1);
         for (; snk_h_v_i_367_14_range_1.next(snk_h_v_i_367_14_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_367_14_big_1);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_367_14_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, snk_h_v_i_367_14_range_1);
             snk_h_comp_367_14.append(snakehead::format(snakehead::format_int(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(ip, snakehead::own::mul<2>(snakehead::Int(16), snakehead::own::sub<1>(count - 1, snk_h_v_i_367_14_big_1)))) & 65535ULL),
                                                                              "x")));
         }
@@ -1464,7 +1499,7 @@ snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count)
         snakehead::shadow::root<11>(snk_roots_, index_big_1);
         for (; index_range_1.next(index_big_1); ) {
             snakehead::shadow::root<11>(snk_roots_, index_big_1);
-            snakehead::shadow::root<10>(snk_roots_, index_range_1);
+            snakehead::shadow::root_moved<10>(snk_roots_, index_range_1);
             if (hextets.unchecked(index_big_1.value()) == "0") {
                 length += 1;
                 if (start == -1) {

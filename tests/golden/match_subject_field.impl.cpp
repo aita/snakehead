@@ -90,8 +90,9 @@ snakehead::Int Y::go()
     std::variant<A*, B*> snk_h_subject_87_8 = x->e;
     // L88: A() if self.x.e.n > 100:
     bool and_1 = snk_h_subject_87_8.index() == 0;
-    SNK_ROOTS(depth_.context(), std::variant<A*, B*>);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_subject_87_8);
+    SNK_ROOTS(depth_.context(), decltype(this), std::variant<A*, B*>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_subject_87_8);
     if (and_1) {
         SNK_REQUIRE(snakehead::holds_member<0>(x->e, "field 'e' of 'X'", "A", "A|B"), 88);
         and_1 = (*std::get_if<0>(&x->e))->n > 100;

@@ -1650,15 +1650,17 @@ snakehead::str Environ::_key(snakehead::str key)
 snakehead::str Environ::snk_u_ZuZugetitem_Zu(snakehead::str key)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(key), std::variant<snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, key);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), std::variant<snakehead::str,
+              std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
     std::variant<snakehead::str, std::monostate> value = _data.get_or_none(_key(key));
-    snakehead::shadow::root<1>(snk_roots_, value);
+    snakehead::shadow::root<2>(snk_roots_, value);
     if (value.index() == 1) {
         // L157: raise KeyError(key)
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(key)), 157);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     return *std::get_if<0>(&value);
 }
 
@@ -1666,10 +1668,11 @@ snakehead::str Environ::snk_u_ZuZugetitem_Zu(snakehead::str key)
 void Environ::snk_u_ZuZusetitem_Zu(snakehead::str key, snakehead::str value)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(value), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, value);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(value), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value);
     snakehead::str name = _key(key);
-    snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::root<2>(snk_roots_, name);
     ::snk::snakehead_osbase::put(name, value);
     SNK_CHECK(162);
     _data.set(name, value);
@@ -1679,30 +1682,32 @@ void Environ::snk_u_ZuZusetitem_Zu(snakehead::str key, snakehead::str value)
 void Environ::snk_u_ZuZudelitem_Zu(snakehead::str key)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(key), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, key);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::str name = _key(key);
-    snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::root<2>(snk_roots_, name);
     ::snk::snakehead_osbase::remove(name);
     SNK_CHECK(167);
     if (!_data.contains(name)) {
-        snakehead::shadow::root<1>(snk_roots_, name);
+        snakehead::shadow::root<2>(snk_roots_, name);
         // L169: raise KeyError(key)
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(key)), 169);
     } else {
-        snakehead::shadow::root<1>(snk_roots_, name);
+        snakehead::shadow::root<2>(snk_roots_, name);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     _data.erase(name);
-    snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::root<2>(snk_roots_, name);
     SNK_CHECK(170);
 }
 
 // L172: def __contains__(self, key: str) -> bool:
 bool Environ::snk_u_ZuZucontains_Zu(snakehead::str key)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(key));
-    snakehead::shadow::root<0>(snk_roots_, key);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
     return _data.contains(_key(key));
 }
 
@@ -1750,9 +1755,10 @@ std::variant<snakehead::str, std::monostate> Environ::get(snakehead::str key,
                                                           std::variant<snakehead::str,
                                                           std::monostate> default_)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(default_));
-    snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::shadow::root<1>(snk_roots_, default_);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(default_));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, default_);
     std::variant<snakehead::str, std::monostate> value = _data.get_or_none(_key(key));
     return value.index() == 1 ? default_ : value;
 }
@@ -1760,24 +1766,32 @@ std::variant<snakehead::str, std::monostate> Environ::get(snakehead::str key,
 // L191: def keys(self) -> list[str]:
 snakehead::list<snakehead::str> Environ::keys()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return _data.keys_view().list();
 }
 
 // L194: def values(self) -> list[str]:
 snakehead::list<snakehead::str> Environ::values()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return _data.values_view().list();
 }
 
 // L197: def items(self) -> list[tuple[str, str]]:
 snakehead::list<std::pair<snakehead::str, snakehead::str>> Environ::items()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return _data.items_view().list();
 }
 
 // L200: def copy(self) -> dict[str, str]:
 snakehead::dict<snakehead::str, snakehead::str> Environ::copy()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return _data.copy();
 }
 
@@ -1785,14 +1799,15 @@ snakehead::dict<snakehead::str, snakehead::str> Environ::copy()
 snakehead::str Environ::setdefault(snakehead::str key, snakehead::str value)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(value));
-    snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::shadow::root<1>(snk_roots_, value);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(value));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, value);
     if (!snk_u_ZuZucontains_Zu(key)) {
         snk_u_ZuZusetitem_Zu(key, value);
         SNK_CHECK(205);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     // L206: return self[key]
     snakehead::str _getitem_1 = snk_u_ZuZugetitem_Zu(key);
     SNK_CHECK(206);
@@ -1805,12 +1820,13 @@ std::variant<snakehead::str, std::monostate> Environ::pop(snakehead::str key,
                                                           std::monostate> default_)
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(default_), std::variant<snakehead::str,
-              std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::shadow::root<1>(snk_roots_, default_);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(default_),
+              std::variant<snakehead::str, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, default_);
     std::variant<snakehead::str, std::monostate> value = _data.get_or_none(_key(key));
-    snakehead::shadow::root<2>(snk_roots_, value);
+    snakehead::shadow::root<3>(snk_roots_, value);
     if (value.index() == 1) {
         if (default_.index() == 1) {
             // L212: raise KeyError(key)
@@ -1818,7 +1834,7 @@ std::variant<snakehead::str, std::monostate> Environ::pop(snakehead::str key,
         }
         return default_;
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snk_u_ZuZudelitem_Zu(key);
     SNK_CHECK(214);
     return value;
@@ -1828,14 +1844,15 @@ std::variant<snakehead::str, std::monostate> Environ::pop(snakehead::str key,
 void Environ::update(snakehead::dict<snakehead::str, snakehead::str> other)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::shadow::ErasedWide,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     {
         auto&& snk_held_16 = other.items();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_16);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_16);
         for (auto snk_held_15 : snk_held_16) {
-            snakehead::shadow::root<2>(snk_roots_, snk_held_15);
+            snakehead::shadow::root<3>(snk_roots_, snk_held_15);
             auto& [key, value] = snk_held_15;
             snk_u_ZuZusetitem_Zu(key, value);
             SNK_CHECK(219);

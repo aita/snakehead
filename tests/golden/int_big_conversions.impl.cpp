@@ -334,11 +334,8 @@ SNK_SMALL snakehead::str get_char()
     SNK_ENTER();
     // L81: return "abc"[-big(1)]
     snakehead::str item_1{};
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, item_1);
     SNK_REQUIRE(snakehead::str("abc").item(-::snk::int_big_conversions::big(1), item_1), 81);
-    snakehead::shadow::root<0>(snk_roots_, item_1);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(item_1);
     return item_1;
 }
 
@@ -479,11 +476,9 @@ SNK_SMALL snakehead::str repeat_str()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L116: return "ab" * -big(1)
-    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::str value_1 = snakehead::str("ab") * -::snk::int_big_conversions::big(1);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
     SNK_CHECK(116);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(value_1);
     return value_1;
 }
 

@@ -44,58 +44,58 @@ file math.impl.cpp ../../stdlib/math.py
 259 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
 272 731 return a - 1 if a > n // a else a
 289 734 def comb(n: int, k: int, /) -> int:
-299 747 if n < 0:
-301 748 raise ValueError("n must be a non-negative integer")
-304 749 if k < 0:
-306 750 raise ValueError("k must be a non-negative integer")
-309 751 if k > n:
-310 752 return 0
-312 753 k = min(k, n - k)
-313 758 factors = [n - k + j for j in range(1, k + 1)]
-351 759 composite = [False] * (k + 1)
-355 760 first = n - k + 1
-378 761 for p in range(2, k + 1):
-398 762 if composite[p]:
-399 763 continue
-401 764 m = 2 * p
-402 765 while m <= k:
-403 766 composite[m] = True
-404 767 m += p
-406 768 e = 0
-408 769 q = k
-409 770 while q > 0:
-410 771 q //= p
-411 772 e += q
-413 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
-415 774 while e > 0:
-419 775 while e > 0 and factors[j] % p == 0:
-428 776 factors[j] //= p
-430 777 e -= 1
-433 778 j += p
-438 762 if composite[p]:
-439 763 continue
-441 764 m = 2 * p
-442 765 while m <= k:
-443 766 composite[m] = True
-444 767 m += p
-446 768 e = 0
-448 769 q = k
-449 770 while q > 0:
-450 771 q //= p
-451 772 e += q
-453 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
-455 774 while e > 0:
-459 775 while e > 0 and factors[j] % p == 0:
-468 776 factors[j] //= p
-470 777 e -= 1
-473 778 j += p
-477 779 r = 1
-478 780 for f in factors:
-479 781 r *= f
-481 782 return r
-485 46 inf: Final = float("inf")
-494 47 nan: Final = float("nan")
-501 46 inf: Final = float("inf")
+292 747 if n < 0:
+294 748 raise ValueError("n must be a non-negative integer")
+297 749 if k < 0:
+299 750 raise ValueError("k must be a non-negative integer")
+302 751 if k > n:
+303 752 return 0
+305 753 k = min(k, n - k)
+306 758 factors = [n - k + j for j in range(1, k + 1)]
+331 759 composite = [False] * (k + 1)
+334 760 first = n - k + 1
+354 761 for p in range(2, k + 1):
+364 762 if composite[p]:
+365 763 continue
+367 764 m = 2 * p
+368 765 while m <= k:
+369 766 composite[m] = True
+370 767 m += p
+372 768 e = 0
+373 769 q = k
+374 770 while q > 0:
+375 771 q //= p
+376 772 e += q
+378 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
+380 774 while e > 0:
+384 775 while e > 0 and factors[j] % p == 0:
+393 776 factors[j] //= p
+395 777 e -= 1
+397 778 j += p
+402 762 if composite[p]:
+403 763 continue
+405 764 m = 2 * p
+406 765 while m <= k:
+407 766 composite[m] = True
+408 767 m += p
+410 768 e = 0
+411 769 q = k
+412 770 while q > 0:
+413 771 q //= p
+414 772 e += q
+416 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
+418 774 while e > 0:
+422 775 while e > 0 and factors[j] % p == 0:
+431 776 factors[j] //= p
+433 777 e -= 1
+435 778 j += p
+439 779 r = 1
+440 780 for f in factors:
+441 781 r *= f
+443 782 return r
+447 46 inf: Final = float("inf")
+456 47 nan: Final = float("nan")
+463 46 inf: Final = float("inf")
 file int_big.cppm int_big.py
 0 181 main()
 38 16 class Limits:
@@ -112,139 +112,139 @@ c 121 157 61 wide
 201 20 def factorial(n: int) -> int:
 206 21 r = 1
 209 22 for i in range(2, n + 1):
-233 23 r *= i
-239 22 for i in range(2, n + 1):
-243 23 r *= i
-248 24 return r
-f 202 249 20 factorial
-252 27 def fib(n: int) -> int:
-257 28 a, b = 0, 1
-261 29 for _ in range(n):
-286 30 a, b = b, a + b
-296 29 for _ in range(n):
-301 30 a, b = b, a + b
-309 31 return a
-f 253 310 27 fib
-313 34 def churn(n: int) -> list[int]:
-318 35 xs: list[int] = []
-321 36 for i in range(n):
-345 37 xs.append(BIG + i if i % 2 == 0 else BIG)
-354 36 for i in range(n):
-358 37 xs.append(BIG + i if i % 2 == 0 else BIG)
-365 38 return xs
-f 314 366 34 churn
-369 41 def first(a: int, b: int, step: int) -> list[int]:
-374 42 out: list[int] = []
-384 43 if step == 1:
-385 44 for i in range(a, b):
-395 45 out.append(i)
-396 46 if len(out) > 3:
-397 47 break
-402 49 for i in range(a, b, -3):
-412 50 out.append(i)
-413 51 if len(out) > 3:
-414 52 break
-419 53 return out
-f 370 420 41 first
-423 68 def down(a: int, b: int) -> list[int]:
-428 69 out: list[int] = []
-429 70 for i in range(a, b, -5000):
-445 71 out.append(i)
-449 72 return out
-f 424 450 68 down
-453 75 def ranges() -> None:
-471 76 print(first(0, 2**70, 1), first(2**64, 2**64 + 2, 1), first(-(2**70), -(2**70) + 2, 1))
-494 77 print(first(2**63 - 2, 2**64, 1), first(-(2**63) + 1, -(2**64), -3), first(2**64, 0, 1))
-515 78 print(list(counted(2**62 - 4, 2**62 + 7)), list(counted(-5, 5)))
-553 79 total = 0
-557 80 for _ in range(2**64, 2**64 - 5, -1):
-572 81 total += 1
-575 82 for _ in range(2**64, 0):
-588 83 total += 1
-591 84 for i in reversed(range(2**63 - 4, 2**63 - 1)):
-614 85 total += i - 2**63
-619 86 print(total)
-623 89 seen: list[int] = []
-625 90 for i in range(2**63 - 2, 2**63 + 2):
-637 91 seen.append(i - 2**63)
-642 92 for i in range(-(2**63) + 1, -(2**63) - 2, -1):
-655 93 seen.append(i + 2**63)
-660 94 for i in range(0, 2**65, 2**62):  # a large constant step: counted by steps
-673 95 seen.append(i >> 62)
-676 96 print(seen)
-682 97 print(list(wide(0, 2**65)), list(wide(-(2**64), 2**63)), list(wide(5, 3)))
-739 98 print(down(10, -20000), down(2**64, 2**64 - 12000), down(0, 1))
-f 454 755 75 ranges
-758 101 def main() -> None:
-763 102 x = 123456789012345678901234567890
-774 103 print(x, 2**64, x * 3, -x, 0xFFFFFFFFFFFFFFFFFFFF, 0b1 << 80)
-782 104 print(BIG, NEG, BACK, Limits.HUGE, BIG // 3, BIG % 7, BIG > x)
-790 105 print(TOP + 1, -(-TOP - 1), (-TOP - 1) // -1, 3 * 2**62)
-796 106 y = TOP
-798 107 y += 2**64
-800 108 print(y, y + 2**64, y * (1 << 64), y - 2**64 - TOP)
-808 109 print(factorial(30), fib(100), factorial(25) // factorial(23))
-826 110 print(-(2**62), -(2**62) - 1, 2**62 - 1, 2**62, (2**62) * 2 // 2)
-834 111 print(str(BIG), repr(-BIG), f"{BIG:x}", f"{BIG:,}", f"{-BIG:>40}", hex(BIG), bin(2**65))
-883 112 print(float(BIG), BIG / 3, int(1e30), int("9" * 40), int("-0x" + "f" * 20, 16), round(BIG, -25))
-907 113 print(hash(BIG) == hash(2**100), hash(-x) == hash(-123456789012345678901234567890))
-911 114 print(abs(NEG), divmod(BIG, -3), pow(3, 200, 10**40), pow(BIG, 2))
-934 115 print(BIG & (2**90 - 1) == 0, BIG | 1, BIG ^ BIG, ~BIG, BIG >> 98, -BIG >> 99)
-941 116 total = 0
-943 117 for _ in range(20):
-949 118 ys = churn(5000)
-952 119 total += ys[-1] - BIG + len(ys)
-958 120 d = {BIG: "a", 2**100: "b", 1: "c"}
-961 121 keep = [BIG, NEG, x]
-966 122 print(total, keep, len(d), d[BIG], sorted([BIG, -BIG, 0, x]))
-981 123 print(max(BIG, x), min(NEG, 0), sum([BIG, BIG, -BIG]), BIG == 2**100, BIG != x)
-988 124 print(2**100 // 3**20, 2**70 % 7, -(10**30) // 7)
-993 125 n = len(keep) * 10
-996 126 print(math.factorial(n), math.comb(4 * n, n), math.gcd(3**n * 2**70, 6**n), math.lcm(3**n, 2**n), math.isqrt(3**n))
-1037 127 ranges()
-1039 128 edges()
-f 759 1041 101 main
-1044 131 def walk(a: int, b: int, keep: list[int]) -> int:
-1049 134 n = 0
-1050 135 for i in range(a, b):
-1067 136 keep.append(i)
-1068 137 n += 1
-1073 138 return n
-f 1045 1074 131 walk
-1077 141 def walk_down(a: int, b: int, keep: list[int]) -> int:
-1082 142 n = 0
-1083 143 for i in range(a, b, -3):
-1100 144 keep.append(i)
-1101 145 n += 1
-1106 146 return n
-f 1078 1107 141 walk_down
-1110 149 def leap(a: int, b: int) -> list[int]:
-1115 151 out: list[int] = []
-1116 152 for i in range(a, b, 2**62 + 5):
-1133 153 out.append(i)
-1137 154 return out
-f 1111 1138 149 leap
-1141 157 def first_past(a: int, b: int, limit: int) -> int:
-1146 159 for i in range(a, b):
-1161 160 if i > limit:
-1162 161 return i
-1167 162 return -1
-f 1142 1168 157 first_past
-1171 165 def edges() -> None:
-1176 166 keep: list[int] = []
-1182 167 print(walk(2**62 - 3, 2**62 + 3, keep), keep)
-1193 168 keep.clear()
-1196 169 print(walk(2**63 - 2, 2**63 + 2, keep), keep)
-1206 170 keep.clear()
-1209 171 print(walk(2**80, 2**80 + 2, keep), keep, walk(5, -(2**70), keep), walk(2**70, 3, keep))
-1230 172 keep.clear()
-1233 173 print(walk_down(-(2**62) + 4, -(2**62) - 6, keep), keep)
-1243 174 keep.clear()
-1246 175 print(walk_down(3, 2**70, keep), walk_down(2**70, 2**70 - 7, keep), keep)
-1263 176 print(leap(0, 2**64), leap(-(2**63), 1))
-1281 177 print(first_past(2**62 - 2, 2**90, 2**62 + 1))
-f 1172 1288 165 edges
-1291 7 import math
-f 1292 1298 1 <module>
-1315 101 def main() -> None:
-1320 181 main()
+222 23 r *= i
+228 22 for i in range(2, n + 1):
+232 23 r *= i
+236 24 return r
+f 202 237 20 factorial
+240 27 def fib(n: int) -> int:
+245 28 a, b = 0, 1
+249 29 for _ in range(n):
+263 30 a, b = b, a + b
+272 29 for _ in range(n):
+277 30 a, b = b, a + b
+284 31 return a
+f 241 285 27 fib
+288 34 def churn(n: int) -> list[int]:
+293 35 xs: list[int] = []
+296 36 for i in range(n):
+309 37 xs.append(BIG + i if i % 2 == 0 else BIG)
+318 36 for i in range(n):
+322 37 xs.append(BIG + i if i % 2 == 0 else BIG)
+329 38 return xs
+f 289 330 34 churn
+333 41 def first(a: int, b: int, step: int) -> list[int]:
+338 42 out: list[int] = []
+340 43 if step == 1:
+341 44 for i in range(a, b):
+348 45 out.append(i)
+349 46 if len(out) > 3:
+350 47 break
+355 49 for i in range(a, b, -3):
+362 50 out.append(i)
+363 51 if len(out) > 3:
+364 52 break
+369 53 return out
+f 334 370 41 first
+373 68 def down(a: int, b: int) -> list[int]:
+378 69 out: list[int] = []
+379 70 for i in range(a, b, -5000):
+388 71 out.append(i)
+392 72 return out
+f 374 393 68 down
+396 75 def ranges() -> None:
+414 76 print(first(0, 2**70, 1), first(2**64, 2**64 + 2, 1), first(-(2**70), -(2**70) + 2, 1))
+437 77 print(first(2**63 - 2, 2**64, 1), first(-(2**63) + 1, -(2**64), -3), first(2**64, 0, 1))
+458 78 print(list(counted(2**62 - 4, 2**62 + 7)), list(counted(-5, 5)))
+496 79 total = 0
+500 80 for _ in range(2**64, 2**64 - 5, -1):
+515 81 total += 1
+518 82 for _ in range(2**64, 0):
+531 83 total += 1
+534 84 for i in reversed(range(2**63 - 4, 2**63 - 1)):
+557 85 total += i - 2**63
+562 86 print(total)
+566 89 seen: list[int] = []
+568 90 for i in range(2**63 - 2, 2**63 + 2):
+580 91 seen.append(i - 2**63)
+585 92 for i in range(-(2**63) + 1, -(2**63) - 2, -1):
+598 93 seen.append(i + 2**63)
+603 94 for i in range(0, 2**65, 2**62):  # a large constant step: counted by steps
+616 95 seen.append(i >> 62)
+619 96 print(seen)
+625 97 print(list(wide(0, 2**65)), list(wide(-(2**64), 2**63)), list(wide(5, 3)))
+682 98 print(down(10, -20000), down(2**64, 2**64 - 12000), down(0, 1))
+f 397 698 75 ranges
+701 101 def main() -> None:
+706 102 x = 123456789012345678901234567890
+717 103 print(x, 2**64, x * 3, -x, 0xFFFFFFFFFFFFFFFFFFFF, 0b1 << 80)
+725 104 print(BIG, NEG, BACK, Limits.HUGE, BIG // 3, BIG % 7, BIG > x)
+733 105 print(TOP + 1, -(-TOP - 1), (-TOP - 1) // -1, 3 * 2**62)
+739 106 y = TOP
+741 107 y += 2**64
+743 108 print(y, y + 2**64, y * (1 << 64), y - 2**64 - TOP)
+751 109 print(factorial(30), fib(100), factorial(25) // factorial(23))
+769 110 print(-(2**62), -(2**62) - 1, 2**62 - 1, 2**62, (2**62) * 2 // 2)
+777 111 print(str(BIG), repr(-BIG), f"{BIG:x}", f"{BIG:,}", f"{-BIG:>40}", hex(BIG), bin(2**65))
+826 112 print(float(BIG), BIG / 3, int(1e30), int("9" * 40), int("-0x" + "f" * 20, 16), round(BIG, -25))
+850 113 print(hash(BIG) == hash(2**100), hash(-x) == hash(-123456789012345678901234567890))
+854 114 print(abs(NEG), divmod(BIG, -3), pow(3, 200, 10**40), pow(BIG, 2))
+877 115 print(BIG & (2**90 - 1) == 0, BIG | 1, BIG ^ BIG, ~BIG, BIG >> 98, -BIG >> 99)
+884 116 total = 0
+886 117 for _ in range(20):
+892 118 ys = churn(5000)
+895 119 total += ys[-1] - BIG + len(ys)
+901 120 d = {BIG: "a", 2**100: "b", 1: "c"}
+904 121 keep = [BIG, NEG, x]
+909 122 print(total, keep, len(d), d[BIG], sorted([BIG, -BIG, 0, x]))
+924 123 print(max(BIG, x), min(NEG, 0), sum([BIG, BIG, -BIG]), BIG == 2**100, BIG != x)
+931 124 print(2**100 // 3**20, 2**70 % 7, -(10**30) // 7)
+936 125 n = len(keep) * 10
+939 126 print(math.factorial(n), math.comb(4 * n, n), math.gcd(3**n * 2**70, 6**n), math.lcm(3**n, 2**n), math.isqrt(3**n))
+980 127 ranges()
+982 128 edges()
+f 702 984 101 main
+987 131 def walk(a: int, b: int, keep: list[int]) -> int:
+992 134 n = 0
+993 135 for i in range(a, b):
+1002 136 keep.append(i)
+1003 137 n += 1
+1007 138 return n
+f 988 1008 131 walk
+1011 141 def walk_down(a: int, b: int, keep: list[int]) -> int:
+1016 142 n = 0
+1017 143 for i in range(a, b, -3):
+1026 144 keep.append(i)
+1027 145 n += 1
+1031 146 return n
+f 1012 1032 141 walk_down
+1035 149 def leap(a: int, b: int) -> list[int]:
+1040 151 out: list[int] = []
+1041 152 for i in range(a, b, 2**62 + 5):
+1051 153 out.append(i)
+1055 154 return out
+f 1036 1056 149 leap
+1059 157 def first_past(a: int, b: int, limit: int) -> int:
+1064 159 for i in range(a, b):
+1073 160 if i > limit:
+1074 161 return i
+1079 162 return -1
+f 1060 1080 157 first_past
+1083 165 def edges() -> None:
+1088 166 keep: list[int] = []
+1094 167 print(walk(2**62 - 3, 2**62 + 3, keep), keep)
+1105 168 keep.clear()
+1108 169 print(walk(2**63 - 2, 2**63 + 2, keep), keep)
+1118 170 keep.clear()
+1121 171 print(walk(2**80, 2**80 + 2, keep), keep, walk(5, -(2**70), keep), walk(2**70, 3, keep))
+1142 172 keep.clear()
+1145 173 print(walk_down(-(2**62) + 4, -(2**62) - 6, keep), keep)
+1155 174 keep.clear()
+1158 175 print(walk_down(3, 2**70, keep), walk_down(2**70, 2**70 - 7, keep), keep)
+1175 176 print(leap(0, 2**64), leap(-(2**63), 1))
+1193 177 print(first_past(2**62 - 2, 2**90, 2**62 + 1))
+f 1084 1200 165 edges
+1203 7 import math
+f 1204 1210 1 <module>
+1227 101 def main() -> None:
+1232 181 main()

@@ -207,7 +207,7 @@ export namespace snk::_dyn_operator {
 
 // the names of class itemgetter for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_itemgetter_fields_[] = {
-    {"_items", [](snakehead::Object* o) -> snakehead::Any { return static_cast<itemgetter*>(o)->_items; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<itemgetter*>(o)->_items = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_items", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<itemgetter*>(o)->_items; }),
 };
 inline const snakehead::dyn::Param snk_dyn_itemgetter_params0_[] = {{"item", 1, false}, {"_dyn_items", 3, false}};
 inline const snakehead::dyn::Param snk_dyn_itemgetter_params1_[] = {{"obj", 1, false}};
@@ -222,7 +222,7 @@ inline const bool snk_dyn_itemgetter_registered_ = snakehead::dyn::register_clas
 
 // the names of class attrgetter for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_attrgetter_fields_[] = {
-    {"_attrs", [](snakehead::Object* o) -> snakehead::Any { return static_cast<attrgetter*>(o)->_attrs; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<attrgetter*>(o)->_attrs = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_attrs", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<attrgetter*>(o)->_attrs; }),
 };
 inline const snakehead::dyn::Param snk_dyn_attrgetter_params0_[] = {{"attr", 1, false}, {"_dyn_attrs", 3, false}};
 inline const snakehead::dyn::Param snk_dyn_attrgetter_params1_[] = {{"obj", 1, false}};
@@ -237,9 +237,9 @@ inline const bool snk_dyn_attrgetter_registered_ = snakehead::dyn::register_clas
 
 // the names of class methodcaller for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_methodcaller_fields_[] = {
-    {"_name", [](snakehead::Object* o) -> snakehead::Any { return static_cast<methodcaller*>(o)->_name; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<methodcaller*>(o)->_name = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_args", [](snakehead::Object* o) -> snakehead::Any { return static_cast<methodcaller*>(o)->_args; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<methodcaller*>(o)->_args = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_kwargs", [](snakehead::Object* o) -> snakehead::Any { return static_cast<methodcaller*>(o)->_kwargs; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<methodcaller*>(o)->_kwargs = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_name", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<methodcaller*>(o)->_name; }),
+    snakehead::dyn::any_field("_args", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<methodcaller*>(o)->_args; }),
+    snakehead::dyn::any_field("_kwargs", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<methodcaller*>(o)->_kwargs; }),
 };
 inline const snakehead::dyn::Param snk_dyn_methodcaller_params0_[] = {{"name", 1, false}, {"_dyn_args", 3, false}, {"_dyn_kwargs", 4, false}};
 inline const snakehead::dyn::Param snk_dyn_methodcaller_params1_[] = {{"obj", 1, false}};

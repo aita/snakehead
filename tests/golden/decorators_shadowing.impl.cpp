@@ -643,8 +643,6 @@ SNK_SMALL snakehead::str _decorated_two(snakehead::str s)
     static constexpr snakehead::Function fn_{"two", "decorators_shadowing.py", 169};
     SNK_FRAME(snakehead::str);
     // L171: return s * 2
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::str value_1 = s * 2;
     SNK_CHECK(171);
     return value_1;

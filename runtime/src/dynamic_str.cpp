@@ -43,10 +43,10 @@ list<Any> maketrans(const Any* args, std::size_t n)
         for (std::int64_t i = 0; i + 1 < given.size().value(); i += 2) {
             const Any key = given[Int(i)];
             if (key.kind() == Kind::Str) {
-                const auto chars = detail::code_points_of(str_at(key));
-                if (chars.size() != 1)
+                const str one = str_at(key);
+                if (one.size() != Int(1))
                     return raise_text<ValueError>("string keys in translatetable must be of length 1", 49), pairs;
-                pairs.append(code(chars[0]));
+                pairs.append(code(detail::code_points_of(one)[0]));
             } else if (key.kind() == Kind::Int || key.kind() == Kind::Bool)
                 pairs.append(key);
             else
@@ -57,20 +57,20 @@ list<Any> maketrans(const Any* args, std::size_t n)
     }
     if (args[0].kind() != Kind::Str)
         return bad_type("first maketrans argument must be a string if there is a second argument"), pairs;
-    const auto from = detail::code_points_of(str_at(args[0])), to = detail::code_points_of(text_arg(args, 1));
+    const str x = str_at(args[0]), y = text_arg(args, 1), z = n == 3 && !raised() ? text_arg(args, 2) : str();
     if (raised())
         return pairs;
-    if (from.size() != to.size())
+    if (x.size() != y.size())
         return raise_text<ValueError>("the first two maketrans arguments must have equal length", 56), pairs;
+    const auto from = detail::code_points_of(x), to = detail::code_points_of(y);
     for (std::size_t i = 0; i < from.size(); i++) {
         pairs.append(code(from[i]));
         pairs.append(code(to[i]));
     }
-    if (n == 3)   // (none where the third is no str)
-        for (const char32_t c : detail::code_points_of(text_arg(args, 2))) {
-            pairs.append(code(c));
-            pairs.append(Any());
-        }
+    for (const char32_t c : detail::code_points_of(z)) {
+        pairs.append(code(c));
+        pairs.append(Any());
+    }
     return pairs;
 }
 

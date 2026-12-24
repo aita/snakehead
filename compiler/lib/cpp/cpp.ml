@@ -38,6 +38,8 @@ let mark_steps = -3
 (* On the first operand of an operator that may allocate any amount (a list repeated, two strs
    joined, a value class's __add__), which is no call in the tree. *)
 let mark_bulk = -4
+(* Inside it, where the operator copies a sequence and so runs no code of the program's (no dunder, no hash). *)
+let mark_copies = -7
 (* On an operand of an int operator whose result may be a big int, no call in the tree either. *)
 let mark_int = -5
 (* On the manager of a with statement whose __enter__ a collection may run in (a program with threads,

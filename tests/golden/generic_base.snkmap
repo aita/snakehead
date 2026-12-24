@@ -49,32 +49,32 @@ f 396 402 10 __init__
 414 19 self.log.append(item)
 418 21 def swap(self, other: "Box[T]") -> None:
 423 22 mine = self.item
-428 23 self.put(other.get())
-435 24 other.put(mine)
-f 419 437 21 swap
-440 26 def with_item(self, item: T) -> Self:
-447 27 self.put(item)
-450 28 return self
-f 441 451 26 with_item
-454 31 def size(self) -> int:
-456 32 return len(self.log)
-460 35 def kind() -> str:
-462 36 return "box"
-466 38 def show(self) -> str:
-474 39 return f"{type(self).__name__}:{self.kind()}:{self.size}"
-f 467 488 38 show
-491 42 def info(cls) -> str:
-499 43 return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
-f 492 518 42 info
-521 45 def is_int(self) -> bool:
-526 46 return type(self) is IntBox
-f 522 527 45 is_int
-530 48 def same(self) -> "Box[T]":
-532 49 return self
-536 6 class Box[T]:
-551 145 def first[T](b: Box[T]) -> T:
-559 146 return b.get()
-f 552 565 145 first
+429 23 self.put(other.get())
+436 24 other.put(mine)
+f 419 438 21 swap
+441 26 def with_item(self, item: T) -> Self:
+448 27 self.put(item)
+451 28 return self
+f 442 452 26 with_item
+455 31 def size(self) -> int:
+457 32 return len(self.log)
+461 35 def kind() -> str:
+463 36 return "box"
+467 38 def show(self) -> str:
+475 39 return f"{type(self).__name__}:{self.kind()}:{self.size}"
+f 468 489 38 show
+492 42 def info(cls) -> str:
+500 43 return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
+f 493 519 42 info
+522 45 def is_int(self) -> bool:
+527 46 return type(self) is IntBox
+f 523 528 45 is_int
+531 48 def same(self) -> "Box[T]":
+533 49 return self
+537 6 class Box[T]:
+552 145 def first[T](b: Box[T]) -> T:
+560 146 return b.get()
+f 553 566 145 first
 file generic_base.impl.cpp generic_base.py
 0 182 main()
 37 70 def __init__(self, name: str, n: int) -> None:
@@ -87,21 +87,21 @@ f 62 67 74 get
 86 79 def get(self) -> int:
 88 80 return -self.item
 105 114 def join(self) -> str:
-110 115 return " ".join(self.item)
-f 106 111 114 join
-131 119 def __init__(self, w: int) -> None:
-133 120 self.w = w
-149 124 def weight(self) -> int:
-155 125 return self.item.w + sum([i.w for i in self.log])
-f 150 168 124 weight
-202 56 def double(self) -> int:
-207 57 self.item *= 2
-208 58 self.item += 1
-210 59 return self.item + self.get()
-f 203 218 56 double
-221 61 def put(self, item: int) -> None:
+112 115 return " ".join(self.item)
+f 106 113 114 join
+133 119 def __init__(self, w: int) -> None:
+135 120 self.w = w
+151 124 def weight(self) -> int:
+157 125 return self.item.w + sum([i.w for i in self.log])
+f 152 166 124 weight
+200 56 def double(self) -> int:
+205 57 self.item *= 2
+206 58 self.item += 1
+208 59 return self.item + self.get()
+f 201 217 56 double
+220 61 def put(self, item: int) -> None:
 228 62 super().put(item + 100)
-f 222 231 61 put
+f 221 231 61 put
 234 65 def kind() -> str:
 236 66 return "int box"
 240 52 class IntBox(Box[int]):

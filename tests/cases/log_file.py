@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
 import os
+import sys
 import tempfile
 
 from snakehead import log
@@ -56,6 +57,9 @@ def moved(d: str) -> None:
     log.info("into a new one")
     shown(path + ".old")
     shown(path)
+
+
+def relative(d: str) -> None:
     here = os.getcwd()
     os.chdir(d)
     log.configure(sink=log.File("rel.log", max_bytes=1))
@@ -71,7 +75,7 @@ def fails(d: str) -> None:
         try:
             log.File(path)
         except (OSError, ValueError) as e:
-            print(type(e).__name__, str(e).replace(d, "D"))
+            print(type(e).__name__, str(e).replace(repr(d)[1:-1], "D"))
     try:
         log.File(os.path.join(d, "x"), keep=0)
     except ValueError as e:
@@ -87,10 +91,13 @@ def fails(d: str) -> None:
 
 
 def main() -> None:
-    with tempfile.TemporaryDirectory() as d:
+    # (Windows removes and renames no open file, and a log's stay open: docs/design/log.md)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
         kinds(d)
         sizes(d)
-        moved(d)
+        if sys.platform != "win32":
+            moved(d)
+        relative(d)
         fails(d)
         log.configure(sink=log.stderr())
 

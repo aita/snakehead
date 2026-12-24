@@ -14,45 +14,45 @@ f 55 61 10 __init__
 72 18 self.item = item
 73 19 self.history.append(item)
 77 21 def apply(self, f: Callable[[T], T]) -> None:
-84 22 self.put(f(self.item))
-f 78 87 21 apply
-90 27 def copy(self) -> "Box[T]":
-97 28 return Box(self.item)
-f 91 102 27 copy
-120 31 class Stack[T]:
-142 32 def __init__(self) -> None:
-149 33 self.items: list[T] = []
-f 143 151 32 __init__
-154 35 def push(self, x: T) -> None:
-156 36 self.items.append(x)
-160 38 def pop(self) -> T:
-166 39 return self.items.pop()
-f 161 169 38 pop
-172 41 def size(self) -> int:
-174 42 return len(self.items)
-194 46 class Pair[K, V]:
-g 223
-g 237
-264 53 class Unit:
-282 97 class Tagged[T]:
-312 105 class Tag:
-325 112 class Mark[T]:
-g 340
-346 115 def same(self, x: T) -> T:
-348 116 return x
-362 100 def __init__(self, v: T) -> None:
-367 101 self.tag = Tag("x")
-368 102 self.v: T = v
-f 363 369 100 __init__
-372 57 def unbox[T](b: Box[T]) -> T:
-377 58 return b.get()
-f 373 378 57 unbox
-381 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
-389 62 for x in xs:
-393 63 s.push(x)
-395 64 return s
-f 382 396 61 fill
-399 70 b.apply(lambda x: x * 10)
+85 22 self.put(f(self.item))
+f 78 88 21 apply
+91 27 def copy(self) -> "Box[T]":
+99 28 return Box(self.item)
+f 92 104 27 copy
+122 31 class Stack[T]:
+144 32 def __init__(self) -> None:
+151 33 self.items: list[T] = []
+f 145 153 32 __init__
+156 35 def push(self, x: T) -> None:
+158 36 self.items.append(x)
+162 38 def pop(self) -> T:
+168 39 return self.items.pop()
+f 163 171 38 pop
+174 41 def size(self) -> int:
+176 42 return len(self.items)
+196 46 class Pair[K, V]:
+g 225
+g 239
+266 53 class Unit:
+284 97 class Tagged[T]:
+314 105 class Tag:
+327 112 class Mark[T]:
+g 342
+348 115 def same(self, x: T) -> T:
+350 116 return x
+364 100 def __init__(self, v: T) -> None:
+369 101 self.tag = Tag("x")
+370 102 self.v: T = v
+f 365 371 100 __init__
+374 57 def unbox[T](b: Box[T]) -> T:
+379 58 return b.get()
+f 375 380 57 unbox
+383 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
+391 62 for x in xs:
+395 63 s.push(x)
+397 64 return s
+f 384 398 61 fill
+401 70 b.apply(lambda x: x * 10)
 file generic_classes.impl.cpp generic_classes.py
 0 120 main()
 g 29

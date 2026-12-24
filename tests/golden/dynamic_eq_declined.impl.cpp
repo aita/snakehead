@@ -26,8 +26,8 @@ bool A::eq_(snakehead::Any other)
     snakehead::print_with(" ", " ", "A.eq");
     snakehead::shadow::safe_point();
     // L6: return NotImplemented
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(49), "declined",
-                                                              {}));
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49), "declined",
+                                                             {}));
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(6);
     snakehead::shadow::safe_point();
@@ -59,8 +59,8 @@ SNK_SMALL bool B::eq_(snakehead::Any other)
     snakehead::print_with(" ", " ", "B.eq");
     snakehead::shadow::safe_point();
     // L12: return NotImplemented
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(49), "declined",
-                                                              {}));
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49), "declined",
+                                                             {}));
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
@@ -92,8 +92,8 @@ SNK_SMALL bool C::eq_(snakehead::Any other)
     snakehead::print_with(" ", " ", "C.eq");
     snakehead::shadow::safe_point();
     // L18: return NotImplemented
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(49), "declined",
-                                                              {}));
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49), "declined",
+                                                             {}));
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
@@ -112,8 +112,8 @@ SNK_SMALL bool C::ne_(snakehead::Any other)
     snakehead::print_with(" ", " ", "C.ne");
     snakehead::shadow::safe_point();
     // L22: return NotImplemented
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(49), "declined",
-                                                              {}));
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49), "declined",
+                                                             {}));
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
@@ -166,31 +166,28 @@ void f(snakehead::Any a, snakehead::Any b)
     SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "", {a, b}));
+    bool tmp_1 = snakehead::dyn::eq(a, b);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::print_with(" ", " | ", tmp_1);
     snakehead::shadow::safe_point();
     // L35: print(b == a, end=" | ")
-    bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "", {b, a}));
+    bool tmp_2 = snakehead::dyn::eq(b, a);
     SNK_CHECK(35);
-    snakehead::shadow::safe_point();
     snakehead::print_with(" ", " | ", tmp_2);
     snakehead::shadow::safe_point();
     // L36: print(a != b, end=" | ")
-    bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(14), "", {a, b}));
+    bool tmp_3 = snakehead::dyn::ne(a, b);
     SNK_CHECK(36);
-    snakehead::shadow::safe_point();
     snakehead::print_with(" ", " | ", tmp_3);
     snakehead::shadow::safe_point();
     // L37: print(b != a, end=" | ")
-    bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(14), "", {b, a}));
+    bool tmp_4 = snakehead::dyn::ne(b, a);
     SNK_CHECK(37);
-    snakehead::shadow::safe_point();
     snakehead::print_with(" ", " | ", tmp_4);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                  {snakehead::box(snakehead::list<snakehead::Any>{a}), snakehead::box(snakehead::list<snakehead::Any>{b})})));
+    snakehead::print(snakehead::dyn::eq(snakehead::box(snakehead::list<snakehead::Any>{a}),
+                                        snakehead::box(snakehead::list<snakehead::Any>{b})));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -202,89 +199,51 @@ void main()
     static constexpr snakehead::Function fn_{"main", "dynamic_eq_declined.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Any, snakehead::Iterator<snakehead::Any>*);
-    snakehead::Any xs = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
-    snakehead::Any a = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<1>(snk_roots_, a);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
-    snakehead::Any b = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<2>(snk_roots_, b);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
     // L42: xs = [A(), B(), C(), D(), E(), 1, "s", None]
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any);
     snakehead::Any tmp_1 = snakehead::box(snakehead::make<A>());
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::box(snakehead::make<B>());
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_3 = snakehead::box(snakehead::make<C>());
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::shadow::root<2>(snk_roots_, tmp_3);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_4 = snakehead::box(snakehead::make<D>());
-    snakehead::shadow::root<6>(snk_roots_, tmp_4);
+    snakehead::shadow::root<3>(snk_roots_, tmp_4);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_5 = snakehead::box(snakehead::make<E>());
-    snakehead::shadow::root<7>(snk_roots_, tmp_5);
+    snakehead::shadow::root<4>(snk_roots_, tmp_5);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<0>(snk_roots_,
-                               xs = snakehead::box(snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("s")), snakehead::Any()}));
+    snakehead::list<snakehead::Any> xs{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
+                                       snakehead::box(snakehead::Int(1)),
+                                       snakehead::box(snakehead::str("s")), snakehead::Any()};
+    snakehead::shadow::root<5>(snk_roots_, xs);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::Any _dyn_a_43_4;
-    snakehead::shadow::root<8>(snk_roots_, _dyn_a_43_4);
-    // L43: for a in xs:
-    //          for b in xs:
-    //              f(a, b)
-    snakehead::Iterator<snakehead::Any>* tmp_6 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                              "",
-                                                                                              {xs}));
-    snakehead::shadow::root<9>(snk_roots_, tmp_6);
-    SNK_CHECK(43);
-    snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_6;
-    snakehead::shadow::root<10>(snk_roots_, generator_1);
-    while (generator_1->next(_dyn_a_43_4)) {
-        snakehead::shadow::root<8>(snk_roots_, _dyn_a_43_4);
+    for (snakehead::Any a : xs) {
+        snakehead::shadow::root<6>(snk_roots_, a);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(43);
-        snakehead::shadow::root<1>(snk_roots_, a = _dyn_a_43_4);
-        snakehead::Any _dyn_b_44_8;
-        snakehead::shadow::root<11>(snk_roots_, _dyn_b_44_8);
-        // L44: for b in xs:
-        //          f(a, b)
-        snakehead::Iterator<snakehead::Any>* tmp_7 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                                  "",
-                                                                                                  {xs}));
-        SNK_CHECK(44);
-        snakehead::Iterator<snakehead::Any>* generator_2 = tmp_7;
-        snakehead::shadow::root<12>(snk_roots_, generator_2);
-        while (generator_2->next(_dyn_b_44_8)) {
-            snakehead::shadow::root<11>(snk_roots_, _dyn_b_44_8);
+        for (snakehead::Any b : xs) {
+            snakehead::shadow::root<7>(snk_roots_, b);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(44);
-            snakehead::shadow::root<2>(snk_roots_, b = _dyn_b_44_8);
             ::snk::dynamic_eq_declined::f(a, b);
             SNK_CHECK(45);
         }
-        snakehead::shadow::root<11>(snk_roots_, _dyn_b_44_8);
-        snakehead::shadow::unroot<11>(snk_roots_);
-        snakehead::shadow::unroot<12>(snk_roots_);
-        SNK_CHECK(44);
     }
-    snakehead::shadow::root<8>(snk_roots_, _dyn_a_43_4);
-    SNK_CHECK(43);
 }
 
 // dynamic_eq_declined.py's top, which the initialisation runs.

@@ -31,14 +31,10 @@ snakehead::Int count_items(snakehead::list<snakehead::Int> tools)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(depth_.context(), decltype(tools), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, tools);
-    snakehead::shadow::root<1>(snk_roots_, total);
     for (snakehead::Int t : tools) {
-        snakehead::shadow::root<2>(snk_roots_, t);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(tools, total, t);
         SNK_SAFEPOINT(16);
-        snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, t));
+        total = snakehead::own::add<1>(total, t);
     }
     return total + snakehead::len(tools);
 }

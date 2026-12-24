@@ -38,54 +38,54 @@ f 112 117 44 raw
 g 142
 g 148
 154 54 def tags(self) -> list[str]:
-161 55 return self.owner.split(",")
-f 155 166 54 tags
-169 58 def tags(self, value: list[str]) -> None:
-177 59 self.owner = ",".join(value)
-f 170 181 58 tags
-184 62 def euros(self) -> int:
-186 63 return self.cents // 100
-190 66 def euros(self, n: int) -> None:
-192 67 self.cents = n * 100
-209 70 def note(s: str, a: Account) -> Account:
-214 71 print("eval", s)
-216 72 return a
-f 210 217 70 note
-220 75 def five() -> int:
-225 76 print("five")
-226 77 return 5
-f 221 227 75 five
-230 80 def main() -> None:
-242 81 t = Thermostat(20.0)
-246 82 t.celsius = 25
-249 83 t.celsius += 5.0
-254 84 print(t.celsius, t.fahrenheit, t.writes)
-261 85 t.fahrenheit = 212.0
-264 86 print(t.celsius, t.writes)
-269 87 try:
-272 88 t.celsius = -300.0
-l 270 274
-278 90 print("ValueError", e)
-l 275 287
-288 87 try:
-290 91 print(t.celsius)
-296 92 both: list[Thermostat] = [Thermostat(1.0), Limited(30.0)]
-302 93 for b in both:
-306 94 b.celsius = 60.0
-308 95 b.fahrenheit = 50.0
-311 96 print(b.celsius, b._c)
-316 97 lim = Limited(80.0)
-321 98 print(lim.celsius, lim.raw)
-328 99 a = Account("ann")
-332 100 a.euros = five()
-335 101 a.euros += 2
-337 102 print(a, a.euros)
-343 103 note("target", a).euros = five()
-349 104 note("aug", a).euros -= five()
-357 105 a.tags = a.tags + ["bob"]
-365 106 print(a, a.tags)
-372 107 setattr(a, "euros", 9)
-373 108 print(a.cents, getattr(a, "euros"), hasattr(a, "euros"))
-376 109 a.euros, a.owner = 3, "carl"
-382 110 print(a)
-f 231 388 80 main
+162 55 return self.owner.split(",")
+f 155 167 54 tags
+170 58 def tags(self, value: list[str]) -> None:
+178 59 self.owner = ",".join(value)
+f 171 182 58 tags
+185 62 def euros(self) -> int:
+187 63 return self.cents // 100
+191 66 def euros(self, n: int) -> None:
+193 67 self.cents = n * 100
+210 70 def note(s: str, a: Account) -> Account:
+215 71 print("eval", s)
+217 72 return a
+f 211 218 70 note
+221 75 def five() -> int:
+226 76 print("five")
+227 77 return 5
+f 222 228 75 five
+231 80 def main() -> None:
+243 81 t = Thermostat(20.0)
+247 82 t.celsius = 25
+250 83 t.celsius += 5.0
+255 84 print(t.celsius, t.fahrenheit, t.writes)
+262 85 t.fahrenheit = 212.0
+265 86 print(t.celsius, t.writes)
+270 87 try:
+273 88 t.celsius = -300.0
+l 271 275
+279 90 print("ValueError", e)
+l 276 288
+289 87 try:
+291 91 print(t.celsius)
+297 92 both: list[Thermostat] = [Thermostat(1.0), Limited(30.0)]
+303 93 for b in both:
+307 94 b.celsius = 60.0
+309 95 b.fahrenheit = 50.0
+312 96 print(b.celsius, b._c)
+317 97 lim = Limited(80.0)
+322 98 print(lim.celsius, lim.raw)
+329 99 a = Account("ann")
+333 100 a.euros = five()
+336 101 a.euros += 2
+338 102 print(a, a.euros)
+344 103 note("target", a).euros = five()
+350 104 note("aug", a).euros -= five()
+358 105 a.tags = a.tags + ["bob"]
+366 106 print(a, a.tags)
+373 107 setattr(a, "euros", 9)
+374 108 print(a.cents, getattr(a, "euros"), hasattr(a, "euros"))
+377 109 a.euros, a.owner = 3, "carl"
+383 110 print(a)
+f 232 389 80 main

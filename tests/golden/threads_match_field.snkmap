@@ -95,27 +95,27 @@ file threads_match_field.impl.cpp threads_match_field.py
 78 25 self.x = x
 82 27 def go(self) -> str:
 87 28 match self.x.e:
-91 29 case A():
-93 30 self.x.e = B("from " + str(self.x.e.n))
-105 31 return "A"
-108 33 self.x.e = A(len(self.x.e.s))
-116 34 return "B"
-f 83 118 27 go
-133 40 def run() -> None:
-139 41 print(SHARED[0].go(), SHARED[0].go())
-f 134 159 40 run
-162 44 def main() -> None:
-167 45 y = Y(X(A(5)))
-174 46 print(y.go(), y.go())
-185 47 SHARED.append(y)
-187 48 t = Thread(target=run)
-198 49 t.start()
-200 50 t.join()
-203 51 e = y.x.e
-206 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
-f 163 233 44 main
-236 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
-243 37 SHARED: list[Y] = []
-246 55 main()
-f 237 248 1 <module>
-251 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+92 29 case A():
+94 30 self.x.e = B("from " + str(self.x.e.n))
+106 31 return "A"
+109 33 self.x.e = A(len(self.x.e.s))
+117 34 return "B"
+f 83 119 27 go
+134 40 def run() -> None:
+140 41 print(SHARED[0].go(), SHARED[0].go())
+f 135 160 40 run
+163 44 def main() -> None:
+168 45 y = Y(X(A(5)))
+175 46 print(y.go(), y.go())
+186 47 SHARED.append(y)
+188 48 t = Thread(target=run)
+199 49 t.start()
+201 50 t.join()
+204 51 e = y.x.e
+207 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
+f 164 234 44 main
+237 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+244 37 SHARED: list[Y] = []
+247 55 main()
+f 238 249 1 <module>
+252 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before

@@ -111,7 +111,8 @@ void main()
                                 snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_25_20_big_1);
                                 for (; snk_h_v_i_25_20_range_1.next(snk_h_v_i_25_20_big_1); ) {
                                     snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_25_20_big_1);
-                                    snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_25_20_range_1);
+                                    snakehead::shadow::root_moved<9>(snk_roots_,
+                                                                     snk_h_v_i_25_20_range_1);
                                     snakehead::shadow::safe_point();
                                     SNK_SAFEPOINT(25);
                                     // L25: {K(i, i % spread) for i in range(m)}
@@ -172,8 +173,8 @@ void main()
                                 snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_26_20_big_1);
                                 for (; snk_h_v_i_26_20_range_1.next(snk_h_v_i_26_20_big_1); ) {
                                     snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_26_20_big_1);
-                                    snakehead::shadow::root<17>(snk_roots_,
-                                                                snk_h_v_i_26_20_range_1);
+                                    snakehead::shadow::root_moved<17>(snk_roots_,
+                                                                      snk_h_v_i_26_20_range_1);
                                     snakehead::shadow::safe_point();
                                     SNK_SAFEPOINT(26);
                                     // L26: {K(i, i % spread) for i in range(1, n)}
@@ -239,8 +240,8 @@ void main()
                                 snakehead::shadow::root<26>(snk_roots_, snk_h_v_i_31_20_big_1);
                                 for (; snk_h_v_i_31_20_range_1.next(snk_h_v_i_31_20_big_1); ) {
                                     snakehead::shadow::root<26>(snk_roots_, snk_h_v_i_31_20_big_1);
-                                    snakehead::shadow::root<25>(snk_roots_,
-                                                                snk_h_v_i_31_20_range_1);
+                                    snakehead::shadow::root_moved<25>(snk_roots_,
+                                                                      snk_h_v_i_31_20_range_1);
                                     snakehead::shadow::safe_point();
                                     SNK_SAFEPOINT(31);
                                     // L31: {K(i, i % spread) for i in range(m)}

@@ -44,14 +44,15 @@ void Tally::add(snakehead::str w, double x)
     static constexpr snakehead::Function fn_{"add", "opt_probe.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(w));
-    snakehead::shadow::root<0>(snk_roots_, w);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(w));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, w);
     counts.add_or(w, 0, 1);
-    snakehead::shadow::root<0>(snk_roots_, w);
+    snakehead::shadow::root<1>(snk_roots_, w);
     snakehead::shadow::safe_point();
     sums.set(std::pair<snakehead::Int, bool>{snakehead::len(w), x > 0},
              sums.get(std::pair<snakehead::Int, bool>{snakehead::len(w), x > 0}, -0.0) + x);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

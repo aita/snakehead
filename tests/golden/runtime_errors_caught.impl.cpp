@@ -26,9 +26,6 @@ SNK_SMALL snakehead::str rep(snakehead::str s, snakehead::Int n)
     static constexpr snakehead::Function fn_{"rep", "runtime_errors_caught.py", 5};
     SNK_FRAME(snakehead::str);
     // L6: return s * n
-    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::str value_1 = s * n;
     SNK_CHECK(6);
     return value_1;

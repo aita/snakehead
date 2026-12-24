@@ -783,6 +783,9 @@ and int_binop_ loc op (a : expr) (b : expr) =
     match const_int b with
     | Some n when Int64.compare n 0L >= 0 -> mk (Arith (A.Pow, a, b)) TInt loc
     | Some _ -> mk (Arith (A.Pow, to_float a, to_float b)) TFloat loc
+    (* (an int or a float: CPython's) *)
+    | None when known_when_run ~hinted:(hinted_number a && hinted_number b) loc "whether ** of ints gives an int or a float" ->
+      dyn (dyn_binop op) TAny loc [ a; b ]
     | None ->
       (* known only when it runs: an int, and a negative exponent (a float in CPython) is a
          ValueError *)

@@ -2,41 +2,41 @@ snakehead-sourcemap 1
 file exception_text_deep.cppm exception_text_deep.py
 file exception_text_deep.impl.cpp exception_text_deep.py
 22 7 def nest(k: int) -> ValueError:
-30 8 e = ValueError("x")
-35 9 for _ in range(k):
-59 10 e = ValueError(e)
-67 9 for _ in range(k):
-71 10 e = ValueError(e)
-77 11 return e
-f 23 78 7 nest
-81 14 def nd(k: int) -> ValueError:
-90 15 e = ValueError("x")
-96 16 for _ in range(k):
-120 17 d: dict[str, Any] = {"a": e}
-124 18 e = ValueError(d, 2)
-133 16 for _ in range(k):
-137 17 d: dict[str, Any] = {"a": e}
-141 18 e = ValueError(d, 2)
-148 19 return e
-f 82 149 14 nd
-152 22 for k in [10, 150, 400, 900, 1300]:
-171 23 a, b = nest(k), nd(min(k, 600))
-187 24 try:
-191 25 print(k, len(repr(a)), len(str(a)))
-208 26 print(len(repr(b)), len(str(b)))
-l 188 220
-224 28 print(k, "rec")
-l 221 227
-228 24 try:
-231 29 for k in [60000]:
-240 30 for w in range(2):
-248 31 try:
-255 32 if w == 0:
-259 33 print(len(repr(nest(k))))
-269 35 print(len(repr(nd(k))))
-l 249 278
-280 37 print("rec")
-l 279 281
-282 31 try:
-f 153 287 1 <module>
-290 22 for k in [10, 150, 400, 900, 1300]:
+27 8 e = ValueError("x")
+31 9 for _ in range(k):
+44 10 e = ValueError(e)
+50 9 for _ in range(k):
+54 10 e = ValueError(e)
+58 11 return e
+f 23 59 7 nest
+62 14 def nd(k: int) -> ValueError:
+67 15 e = ValueError("x")
+72 16 for _ in range(k):
+85 17 d: dict[str, Any] = {"a": e}
+87 18 e = ValueError(d, 2)
+94 16 for _ in range(k):
+98 17 d: dict[str, Any] = {"a": e}
+100 18 e = ValueError(d, 2)
+105 19 return e
+f 63 106 14 nd
+109 22 for k in [10, 150, 400, 900, 1300]:
+128 23 a, b = nest(k), nd(min(k, 600))
+144 24 try:
+148 25 print(k, len(repr(a)), len(str(a)))
+165 26 print(len(repr(b)), len(str(b)))
+l 145 177
+181 28 print(k, "rec")
+l 178 184
+185 24 try:
+188 29 for k in [60000]:
+197 30 for w in range(2):
+205 31 try:
+212 32 if w == 0:
+216 33 print(len(repr(nest(k))))
+226 35 print(len(repr(nd(k))))
+l 206 235
+237 37 print("rec")
+l 236 238
+239 31 try:
+f 110 244 1 <module>
+247 22 for k in [10, 150, 400, 900, 1300]:

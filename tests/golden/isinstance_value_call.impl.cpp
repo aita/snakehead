@@ -47,8 +47,6 @@ snakehead::Int test(snakehead::Int n)
     }
     // L21: while n < 0 and isinstance(f(), F):
     //          n += 1
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     while (true) {
         bool and_1 = n < 0;
         if (and_1) {
@@ -60,9 +58,8 @@ snakehead::Int test(snakehead::Int n)
         if (!and_1)
             break;
         SNK_SAFEPOINT(21);
-        snakehead::shadow::root<0>(snk_roots_, n += 1);
-        snakehead::shadow::safe_point_big(n);
-        snakehead::shadow::root<0>(snk_roots_, n);
+        n += 1;
+        snakehead::shadow::safe_point_big_with(n, n);
     }
     return n;
 }

@@ -287,7 +287,7 @@ def container_kind(t: Ty) -> str:
             return "set"
         case TFrozenSet():
             return "frozenset"
-        case TTuple():
+        case TTuple() | TTupleOf():
             return "tuple"
         case TFunc():
             return "Callable"

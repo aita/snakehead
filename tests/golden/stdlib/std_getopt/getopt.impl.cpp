@@ -441,7 +441,7 @@ snakehead::Int _short_has_arg(snakehead::str opt, snakehead::str shortopts)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             if (opt == shortopts.unchecked(i_big_1.value()) && opt != ":") {
                 if (!shortopts.startswith(":", i_big_1.value() + 1)) {
                     return ::snk::getopt::NONE_;

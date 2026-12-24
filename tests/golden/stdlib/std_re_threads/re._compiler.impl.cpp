@@ -126,11 +126,12 @@ SNK_SMALL void Dis_::more(snakehead::str text)
 {
     SNK_LIB_FRAME(void);
     // L697: print(" " * (self.offset_width + 2 * self.level) + text)
-    SNK_ROOTS(snakehead::ctx(), decltype(text), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, text);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(text), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, text);
     snakehead::str value_1 = snakehead::str(" ") * snakehead::own::add<2>(snakehead::load(offset_width),
                                                                           2 * snakehead::load(level));
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     SNK_CHECK(697);
     snakehead::print(value_1 + text);
     SNK_CHECK(697);
@@ -393,7 +394,7 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                     snakehead::shadow::root<34>(snk_roots_, j_big_1);
                     for (; j_range_1.next(j_big_1); ) {
                         snakehead::shadow::root<34>(snk_roots_, j_big_1);
-                        snakehead::shadow::root<33>(snk_roots_, j_range_1);
+                        snakehead::shadow::root_moved<33>(snk_roots_, j_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(747);
                         // L748: self.more(_hex_code(code[i:i + 8]))
@@ -1312,7 +1313,7 @@ bool _put_range(snakehead::bytearray charmap, snakehead::Int lo, snakehead::Int 
         snakehead::shadow::root<5>(snk_roots_, i_range_1);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<4>(snk_roots_, i);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             SNK_REQUIRE(charmap.put(i, 1), 298);
         }
         return hi < snakehead::small(size);
@@ -1325,7 +1326,7 @@ bool _put_range(snakehead::bytearray charmap, snakehead::Int lo, snakehead::Int 
     snakehead::shadow::root<6>(snk_roots_, i_range_2);
     for (; i_range_2.next(i); ) {
         snakehead::shadow::root<4>(snk_roots_, i);
-        snakehead::shadow::root<6>(snk_roots_, i_range_2);
+        snakehead::shadow::root_moved<6>(snk_roots_, i_range_2);
         snakehead::Int c = ::snk::re::_compiler::snk_u_Zutolower(mode, i);
         snakehead::shadow::root<7>(snk_roots_, c);
         if (c >= snakehead::small(size)) {
@@ -1368,7 +1369,7 @@ bool _range_iscased(snakehead::Int mode, snakehead::Int lo, snakehead::Int hi)
         snakehead::shadow::root<2>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<2>(snk_roots_, i);
-            snakehead::shadow::root<1>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<1>(snk_roots_, i_range_1);
             if (::snk::re::_compiler::_iscased(mode, i)) {
                 return true;
             }
@@ -1679,7 +1680,7 @@ snakehead::list<snakehead::Int> _mk_bitmap(snakehead::bytearray bits)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::Int word = 0;
             for (std::int64_t j = 0; j < 32; j++) {
                 // L478: if bits[i + j] != 0:
@@ -1789,7 +1790,7 @@ snakehead::list<snakehead::Int> _generate_overlap_table(snakehead::list<snakehea
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             // L506: idx = table[i - 1]
             snakehead::Int item_1{};
             SNK_REQUIRE(table.item_asked(table_own_1, i_big_1.value() - 1, item_1), 506);

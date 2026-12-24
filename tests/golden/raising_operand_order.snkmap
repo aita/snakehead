@@ -8,62 +8,62 @@ file raising_operand_order.impl.cpp raising_operand_order.py
 33 12 return f"{a} {b} {c}"
 f 29 34 11 show
 37 15 def strs(a: str, b: str) -> str:
-42 16 return a + b
-46 19 def attempt(k: int, n: int, z: int, xs: list[int], s: str, d: dict[str, int], b: bytes) -> str:
-78 20 if k == 0: return show(xs[n % 100], tick("a"), 1)
-93 21 if k == 1: return show(tick("a"), xs[n % 100], tick("b"))
-111 22 if k == 2: return show(n * 1.5, tick("a"), 1)
-124 23 if k == 3: return show(tick("a"), n / 2, tick("b"))
-140 24 if k == 4: return str(n * 0.5 + tick("a"))
-151 25 if k == 5: return str(tick("a") + 1 // z + tick("b"))
-168 26 if k == 6: return show(1 % z, tick("a"), 1)
-183 27 if k == 7: return str([d["zz"], tick("a")])
-198 28 if k == 8: return str((tick("a"), d["zz"], tick("b")))
-216 29 if k == 9: return strs(s[n % 100], str(tick("a")))
-231 30 if k == 10: return strs(str(tick("a")), s[n % 100])
-245 31 if k == 11: return str({tick("a"): xs[90], tick("b"): 1})
-262 32 if k == 12: return show(float(s), tick("a"), 1)
-275 33 if k == 13: return show(int(s), tick("a"), 1)
-291 34 if k == 14: return strs(chr(n), str(tick("a")))
-305 35 if k == 15: return show(1 << (z - 1), tick("a"), 1)
-320 36 if k == 16: return show(b[50], tick("a"), 1)
-335 37 if k == 17: return show(xs.index(77), tick("a"), 1)
-350 38 if k == 18: return show(min([x for x in xs if x > 9]), tick("a"), 1)
-385 39 if k == 19: return show(xs.pop(50), tick("a"), 1)
-400 40 if k == 20: return strs(s * n, str(tick("a")))
-413 41 if k == 21: return show(2.0 ** 5000, tick("a"), 1)
-425 42 if k == 22: return show(1.5 / z, tick("a"), 1)
-440 43 if k == 23: return f"{xs[90]} {tick('a')}"
-456 44 if k == 24: return f"{tick('a')} {n / 3} {tick('b')}"
-476 45 if k == 25: return str(xs[90] < tick("a"))
-486 46 if k == 26: return str(tick("a") < xs[90] < tick("b"))
-504 47 if k == 27: return str(max(xs[90], tick("a")))
-519 48 if k == 28: return strs(f"{n:c}", str(tick("a")))
-538 49 if k == 29: return strs(b"\xff".decode(), str(tick("a")))
-551 50 if k == 30: return strs(s.split("")[0], str(tick("a")))
-567 51 if k == 31: return str(xs[tick("a"):z:z]) + str(tick("b"))
-594 52 if k == 32: return show(round(n * 1.0), tick("a"), 1)
-611 53 if k == 33: return str([n * 1.5, float(tick("a"))])
-622 54 if k == 34: return str(pow(3, -1, z) + tick("a"))
-637 55 if k == 35: return str(sum([1.5], n * 1.0) + tick("a"))
-649 56 if k == 36: return str(-(n / 2) - tick("a"))
-660 57 if k == 37: return str(divmod(5, z)[0] + tick("a"))
-681 58 if k == 38: return strs("%d" % xs[90], str(tick("a")))
-703 59 if k == 39: return strs(s.center(n), str(tick("a")))
-717 60 return "?"
-f 49 718 19 attempt
-721 63 def main() -> None:
-727 64 for k in range(40):
-733 65 LOG.clear()
-736 66 try:
-740 67 r = attempt(k, 10**400 + 99, 0, [1, 2], "abc", {"a": 1}, b"xy")
-l 737 750
-752 69 r = type(e).__name__
-l 751 754
-755 66 try:
-756 70 print(k, r[:60], LOG)
-f 722 761 63 main
-764 3 LOG: list[str] = []
-771 73 main()
-f 765 773 1 <module>
-776 3 LOG: list[str] = []
+39 16 return a + b
+43 19 def attempt(k: int, n: int, z: int, xs: list[int], s: str, d: dict[str, int], b: bytes) -> str:
+75 20 if k == 0: return show(xs[n % 100], tick("a"), 1)
+90 21 if k == 1: return show(tick("a"), xs[n % 100], tick("b"))
+108 22 if k == 2: return show(n * 1.5, tick("a"), 1)
+121 23 if k == 3: return show(tick("a"), n / 2, tick("b"))
+137 24 if k == 4: return str(n * 0.5 + tick("a"))
+148 25 if k == 5: return str(tick("a") + 1 // z + tick("b"))
+165 26 if k == 6: return show(1 % z, tick("a"), 1)
+180 27 if k == 7: return str([d["zz"], tick("a")])
+195 28 if k == 8: return str((tick("a"), d["zz"], tick("b")))
+213 29 if k == 9: return strs(s[n % 100], str(tick("a")))
+228 30 if k == 10: return strs(str(tick("a")), s[n % 100])
+242 31 if k == 11: return str({tick("a"): xs[90], tick("b"): 1})
+259 32 if k == 12: return show(float(s), tick("a"), 1)
+272 33 if k == 13: return show(int(s), tick("a"), 1)
+288 34 if k == 14: return strs(chr(n), str(tick("a")))
+302 35 if k == 15: return show(1 << (z - 1), tick("a"), 1)
+317 36 if k == 16: return show(b[50], tick("a"), 1)
+332 37 if k == 17: return show(xs.index(77), tick("a"), 1)
+347 38 if k == 18: return show(min([x for x in xs if x > 9]), tick("a"), 1)
+382 39 if k == 19: return show(xs.pop(50), tick("a"), 1)
+397 40 if k == 20: return strs(s * n, str(tick("a")))
+410 41 if k == 21: return show(2.0 ** 5000, tick("a"), 1)
+422 42 if k == 22: return show(1.5 / z, tick("a"), 1)
+437 43 if k == 23: return f"{xs[90]} {tick('a')}"
+453 44 if k == 24: return f"{tick('a')} {n / 3} {tick('b')}"
+473 45 if k == 25: return str(xs[90] < tick("a"))
+483 46 if k == 26: return str(tick("a") < xs[90] < tick("b"))
+501 47 if k == 27: return str(max(xs[90], tick("a")))
+516 48 if k == 28: return strs(f"{n:c}", str(tick("a")))
+535 49 if k == 29: return strs(b"\xff".decode(), str(tick("a")))
+548 50 if k == 30: return strs(s.split("")[0], str(tick("a")))
+564 51 if k == 31: return str(xs[tick("a"):z:z]) + str(tick("b"))
+591 52 if k == 32: return show(round(n * 1.0), tick("a"), 1)
+608 53 if k == 33: return str([n * 1.5, float(tick("a"))])
+619 54 if k == 34: return str(pow(3, -1, z) + tick("a"))
+634 55 if k == 35: return str(sum([1.5], n * 1.0) + tick("a"))
+646 56 if k == 36: return str(-(n / 2) - tick("a"))
+657 57 if k == 37: return str(divmod(5, z)[0] + tick("a"))
+678 58 if k == 38: return strs("%d" % xs[90], str(tick("a")))
+700 59 if k == 39: return strs(s.center(n), str(tick("a")))
+714 60 return "?"
+f 46 715 19 attempt
+718 63 def main() -> None:
+724 64 for k in range(40):
+730 65 LOG.clear()
+733 66 try:
+737 67 r = attempt(k, 10**400 + 99, 0, [1, 2], "abc", {"a": 1}, b"xy")
+l 734 747
+749 69 r = type(e).__name__
+l 748 751
+752 66 try:
+753 70 print(k, r[:60], LOG)
+f 719 758 63 main
+761 3 LOG: list[str] = []
+768 73 main()
+f 762 770 1 <module>
+773 3 LOG: list[str] = []

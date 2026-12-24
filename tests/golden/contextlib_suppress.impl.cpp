@@ -104,6 +104,8 @@ bool Only::exit_(const snakehead::Descriptor* exc_type, snakehead::BaseException
     if (exc_type == nullptr) {
         return false;
     }
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool caught = snakehead::is_subtype(exc_type,
                                         kind) || (snakehead::is_subtype(exc_type, other) || snakehead::is_subtype(exc_type, &snakehead::KeyError::descriptor));
     snakehead::shadow::safe_point();

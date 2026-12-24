@@ -52,6 +52,8 @@ SNK_SMALL void Button::click()
     static constexpr snakehead::Function fn_{"click", "closures.py", 64};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::print("click", label);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();

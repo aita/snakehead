@@ -152,10 +152,11 @@ template <class T> template <class U> inline snakehead::Int Box<T>::snk_h_bump_m
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     x = snakehead::stored<snakehead::Int>(this, x + 1);
-    SNK_ROOTS(depth_.context(), decltype(u));
-    snakehead::shadow::root<0>(snk_roots_, u);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(u));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, u);
     snakehead::print(snakehead::len(snakehead::list<U>{u, u}));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return x * 3;
 }
@@ -166,10 +167,11 @@ template <class T> template <class U> inline double Box<T>::snk_h_bump_mono(snak
     SNK_FRAME(double);
     SNK_ENTER();
     x = snakehead::stored<double>(this, x + 1.0);
-    SNK_ROOTS(depth_.context(), decltype(u));
-    snakehead::shadow::root<0>(snk_roots_, u);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(u));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, u);
     snakehead::print(snakehead::len(snakehead::list<U>{u, u}));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return x * 3.0;
 }
@@ -196,10 +198,11 @@ template <class T, class U> template <class V> inline snakehead::Int Grid<T, U>:
     static constexpr snakehead::Function fn_{"scale", "boxes.py", 32};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::print(snakehead::len(snakehead::list<V>{v}));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return x * 2;
 }
@@ -210,10 +213,11 @@ template <class T, class U> template <class V> inline snakehead::Int Grid<T, U>:
     static constexpr snakehead::Function fn_{"scale", "boxes.py", 32};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::print(snakehead::len(snakehead::list<V>{v}));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return x * 2;
 }
@@ -224,10 +228,11 @@ template <class T, class U> template <class V> inline double Grid<T, U>::snk_h_s
     static constexpr snakehead::Function fn_{"scale", "boxes.py", 32};
     SNK_FRAME(double);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::print(snakehead::len(snakehead::list<V>{v}));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return x * 2.0;
 }
@@ -238,10 +243,11 @@ template <class T, class U> template <class V> inline double Grid<T, U>::snk_h_s
     static constexpr snakehead::Function fn_{"scale", "boxes.py", 32};
     SNK_FRAME(double);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::print(snakehead::len(snakehead::list<V>{v}));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return x * 2.0;
 }

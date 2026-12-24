@@ -57,8 +57,9 @@ bool W::eq_(W* other)
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     give("eq");
     snakehead::shadow::safe_point();
     return snakehead::load(n) == snakehead::load(other->n);
@@ -71,6 +72,8 @@ snakehead::Int W::hash_()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     give("hash");
     snakehead::shadow::safe_point();
     return 7;
@@ -83,6 +86,8 @@ snakehead::str W::repr_()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     give("repr");
     snakehead::shadow::safe_point();
     return "W";
@@ -128,7 +133,7 @@ void grow()
         std::variant<snakehead::list<snakehead::Int>, std::monostate> tmp_2 = item_2.get_or_none("k");
         snakehead::shadow::root<2>(snk_roots_, tmp_2);
         snakehead::shadow::unroot<1>(snk_roots_);
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> value_1;
+        std::variant<snakehead::list<snakehead::Int>, std::monostate> value_1 = snakehead::unset<std::variant<snakehead::list<snakehead::Int>, std::monostate>>();
         snakehead::shadow::root<3>(snk_roots_, value_1);
         if (snakehead::len(snakehead::load_global(::snk::threads_asked_operators::GIVEN)) != 0) {
             snakehead::list<snakehead::Int> item_3 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
@@ -208,7 +213,7 @@ snakehead::Int contains(snakehead::list<snakehead::Int> xs, snakehead::list<W*> 
         snakehead::shadow::root<7>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, i_big_1);
-            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(51);
             // L52: if i == 1000 and w in ws:
@@ -309,7 +314,7 @@ snakehead::Int index(snakehead::list<snakehead::Int> xs, snakehead::list<W*> ws,
         snakehead::shadow::root<7>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, i_big_1);
-            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(62);
             // L63: if i == 1000 and ws.count(w) == 9:
@@ -409,7 +414,7 @@ snakehead::Int made_a_set(snakehead::list<snakehead::Int> xs, snakehead::list<W*
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(73);
             // L74: if i == 1000 and len(set(ws)) == 9:
@@ -513,7 +518,7 @@ snakehead::Int set_in_place(snakehead::list<snakehead::Int> xs, snakehead::set<W
         snakehead::shadow::root<7>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, i_big_1);
-            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(84);
             if (i_big_1 == 1000) {
@@ -593,7 +598,7 @@ snakehead::Int as_text(snakehead::list<snakehead::Int> xs, snakehead::list<W*> w
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(95);
             // L96: if i == 1000 and repr(ws) == "":
@@ -697,7 +702,7 @@ snakehead::Int dict_in_place()
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(108);
             if (i_big_1 == 1000) {
@@ -786,7 +791,7 @@ snakehead::Int dict_in_a_list()
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(121);
             if (i_big_1 == 1000) {
@@ -886,7 +891,7 @@ snakehead::Int list_in_place()
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(134);
             if (i_big_1 == 1000) {

@@ -37,9 +37,9 @@ void run(snakehead::list<snakehead::str> args, snakehead::str shortopts)
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    snakehead::list<std::pair<snakehead::str, snakehead::str>> opts;
+                    snakehead::list<std::pair<snakehead::str, snakehead::str>> opts = snakehead::unset<snakehead::list<std::pair<snakehead::str, snakehead::str>>>();
                     snakehead::shadow::root<3>(snk_roots_, opts);
-                    snakehead::list<snakehead::str> rest;
+                    snakehead::list<snakehead::str> rest = snakehead::unset<snakehead::list<snakehead::str>>();
                     snakehead::shadow::root<4>(snk_roots_, rest);
                     if (gnu) {
                         // L15: opts, rest = getopt.gnu_getopt(args, shortopts, LONG)

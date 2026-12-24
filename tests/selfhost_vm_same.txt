@@ -187,6 +187,7 @@ dict_get_union
 dict_hash_once
 dict_key_changes_table
 dict_key_hashes
+dict_key_own_hash
 dict_keys_taken
 dict_methods
 dict_pop_none
@@ -199,9 +200,11 @@ dict_views
 dict_views_key_errors
 display_tables
 driven
+dyn_compressed_files
 dyn_int_of_bool
 dyn_operator
 dyn_slice_texts
+dyn_vars_loop
 dynamic_bytes
 dynamic_bytes_basics
 dynamic_bytes_errors
@@ -224,6 +227,7 @@ dynamic_except_as_closures
 dynamic_except_as_global
 dynamic_except_as_module
 dynamic_except_as_nested
+dynamic_exception_args
 dynamic_exception_containers
 dynamic_exception_in_args
 dynamic_exit
@@ -238,6 +242,7 @@ dynamic_inplace
 dynamic_int_or_float
 dynamic_item_equality
 dynamic_list_of_tuples
+dynamic_lists_by_reference
 dynamic_map_function_stops
 dynamic_math_floor
 dynamic_math_log
@@ -255,11 +260,18 @@ dynamic_repr_cycles
 dynamic_set_changed_by_eq
 dynamic_set_small_table
 dynamic_set_strs
+dynamic_slices_raise
 dynamic_sort_changed
 dynamic_special_results
 dynamic_std_functions
 dynamic_type_values
+dynamic_typed_list_changes
+dynamic_typed_list_places
+dynamic_typed_list_raises
+dynamic_typed_list_reads
 dynamic_typed_place_keeps
+dynamic_when_run
+dynamic_when_run_mixed
 dynbaseinit
 dynconst
 dyneq
@@ -271,6 +283,7 @@ dynlists_tuples
 dynnesteddict
 dynoverride
 dynprop
+dynshared
 dynsigs
 dyntop
 dyntuple
@@ -329,6 +342,8 @@ exception_objects
 exception_reraise
 exception_text_deep
 excshown
+exhausted_bools
+exhausted_cases
 exit_arguments
 exit_literal
 exit_object_parameters
@@ -391,6 +406,7 @@ functools_cache_names
 functools_cache_objects
 functools_reduce_initial
 future_annotations
+gc_module
 generator_close_raises
 generator_closures
 generator_dropped
@@ -475,6 +491,8 @@ hashes
 heap_figures
 heapq_objects_expression
 heapq_raising
+heldkinds
+heldlists
 hidden_names
 hunt_accepts
 hunted
@@ -497,6 +515,7 @@ infer_forward
 infer_generic_calls
 infer_generic_constrained
 infer_joins
+infer_made_later
 infer_module_vars
 infer_optional
 infer_union_field
@@ -509,6 +528,7 @@ init_names_later
 init_raises_midway
 init_self_link
 initorder
+innerclasses
 inplace_stores_back
 int_base
 int_big
@@ -577,6 +597,8 @@ large_tuple_list
 launch
 layout_and_literals
 lazyimport
+lentlists
+lentlists_refusals
 libcnames
 lines_of_operations
 list_display_add
@@ -609,8 +631,10 @@ loop_else_print
 loop_over_made_list
 loop_variable_comprehension
 macromod
+madelater
 mandel_jobs
 map_function_stops
+map_goes_on
 map_stop_iteration
 masked_shift
 match_classes
@@ -656,11 +680,16 @@ narrowed_none_attribute
 narrowing_after_calls
 ne_default_virtual
 neg_of_big_part
+nested_classes
 nested_element_search
+new_types
+new_types_dynamic
 next_default_order
 next_genexp
 next_genexp_order
+noalloc_generic_local
 nofiles
+nofiles_compressed
 none_again_attribute
 none_in_displays
 none_yielded
@@ -675,6 +704,7 @@ number_text_space
 numbers
 numdecimal
 numeric_bound
+numeric_called_early
 numeric_class
 numeric_decimal
 numeric_listed
@@ -703,9 +733,11 @@ order_reflected
 ordered_listed
 ordered_objects
 ordered_sorting
+ordered_value_classes
 os_errors
 os_files
 os_path
+os_pread
 os_realpath
 overload_keyword_only
 overload_methods
@@ -714,6 +746,7 @@ overloads
 override_default_dropped
 override_defaults
 override_wider
+ownlists
 parsing
 paths
 pixels
@@ -729,6 +762,7 @@ properties
 property_setters
 protocol_bases
 protocol_called_early
+protocol_defaults
 protocol_in_union
 protocol_isinstance
 protocol_name_field
@@ -760,6 +794,7 @@ reflect_errors
 reflect_find_type
 reflect_gc
 reflect_late_field_vars
+reflect_later_class
 reflect_method_values
 reflect_methods
 reflected_operators
@@ -813,9 +848,10 @@ shift_constants
 skipped
 slice_annotation
 slice_big
+slice_objects
+slices_replaced
 snakehead_types
 some_systems
-slice_objects
 sort_key_fault
 sort_listsort
 sort_modified_empty
@@ -843,11 +879,13 @@ std_collections
 std_collections_more
 std_colorsys
 std_compression_big_ints
+std_compressed_files
 std_configparser
 std_copy
 std_counted_args
 std_counter
 std_csv
+std_csv_sniffer
 std_datetime
 std_decimal
 std_decimal_eq_dynamic
@@ -855,6 +893,8 @@ std_decimal_eq_other
 std_decimal_math
 std_decimal_ops
 std_decimal_random
+std_decimal_rational
+std_decimal_rational_dynamic
 std_deepcopy_fields
 std_defaultdict
 std_deque
@@ -886,6 +926,7 @@ std_lzma
 std_math
 std_math_fma
 std_method_floats
+std_mimetypes
 std_ordered_dict
 std_pathlib
 std_posixpath
@@ -913,6 +954,7 @@ std_struct_formats
 std_struct_layouts
 std_struct_objects
 std_subprocess
+std_subprocess_failed
 std_subprocess_types
 std_sys
 std_sys_maxsize
@@ -973,6 +1015,7 @@ toplevel
 total_ordering
 totalmain
 trace_pair_value_structs
+traceback_field
 tracebacks
 tryimport
 tuple_concat
@@ -987,12 +1030,19 @@ type_as_function
 type_checking_annotations
 type_checking_reads
 type_name_union
+type_statement
+type_statement_dynamic
 type_values
 typechecking
 typed_dicts
 types_closable
 types_closable_files
+typestmt
+typevar_generics
+typesonly
 typing_cast
+typing_forms
+typing_names
 typing_self
 typing_self_more
 uncaught
@@ -1036,8 +1086,10 @@ vars_assignment_order
 vars_assignment_order_mixed
 vecbench
 visibility
+vm_dynamic_aliases
 vm_dynamic_assignment_expr
 vm_dynamic_augmented
+vm_dynamic_bare_return
 vm_dynamic_basics
 vm_dynamic_bigint
 vm_dynamic_builtin_default
@@ -1071,6 +1123,7 @@ vm_dynamic_enum
 vm_dynamic_eq_object
 vm_dynamic_equals_none
 vm_dynamic_exception_values
+vm_dynamic_exit_code
 vm_dynamic_factories
 vm_dynamic_format_numbers
 vm_dynamic_formats_sums
@@ -1097,8 +1150,10 @@ vm_dynamic_methods
 vm_dynamic_named_tuples
 vm_dynamic_namedtuple_frozen
 vm_dynamic_nested
+vm_dynamic_nested_classes
 vm_dynamic_numbers
 vm_dynamic_objects
+vm_dynamic_one_tuple
 vm_dynamic_order
 vm_dynamic_oserror
 vm_dynamic_range_ends
@@ -1107,6 +1162,7 @@ vm_dynamic_same_list
 vm_dynamic_sequences
 vm_dynamic_set_constants
 vm_dynamic_sets
+vm_dynamic_slices
 vm_dynamic_spread
 vm_dynamic_spread_order
 vm_dynamic_star_objects
@@ -1114,10 +1170,13 @@ vm_dynamic_star_targets
 vm_dynamic_std_iterables
 vm_dynamic_str_enum
 vm_dynamic_top_functions
+vm_dynamic_tuple_field
 vm_dynamic_type_is
 vm_dynamic_typed_reads
+vm_dynamic_unbound_any
 vm_dynamic_uncaught
 vm_dynamic_uncaught_cycle
+vm_dynamic_union_lists
 vm_dynamic_values
 walrus
 while_true_assigns

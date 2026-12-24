@@ -269,7 +269,7 @@ f 3866 3916 248 host_exceptions
 f 3920 4044 266 setup
 4048 297 def churn(r: int) -> int:
 4053 299 junk: list[list[int]] = []
-4057 300 for i in range(40):
-4059 301 junk.append([r, i, r * i])
-4061 302 return len(junk)
-f 4049 4062 297 churn
+4054 300 for i in range(40):
+4056 301 junk.append([r, i, r * i])
+4058 302 return len(junk)
+f 4049 4059 297 churn

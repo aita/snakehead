@@ -11,18 +11,18 @@ file generic_optional_param.cppm generic_optional_param.py
 74 15 def total(self) -> int:
 79 16 n = 0
 80 17 cur: Node[T] | None = self
-84 18 while cur is not None:
-87 19 n += 1
-88 20 cur = cur.nxt
-90 21 return n
-f 75 91 15 total
-110 24 class Holder[T]:
-123 25 def __init__(self, b: Box[T] | None) -> None:
-125 26 self.b = b
-145 29 def get[T](b: Box[T] | None, d: T) -> T:
-147 30 if b is None:
-148 31 return d
-150 32 return b.v
+81 18 while cur is not None:
+84 19 n += 1
+85 20 cur = cur.nxt
+87 21 return n
+f 75 88 15 total
+107 24 class Holder[T]:
+120 25 def __init__(self, b: Box[T] | None) -> None:
+122 26 self.b = b
+142 29 def get[T](b: Box[T] | None, d: T) -> T:
+144 30 if b is None:
+145 31 return d
+147 32 return b.v
 file generic_optional_param.impl.cpp generic_optional_param.py
 0 46 main()
 17 35 def main() -> None:

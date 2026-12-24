@@ -30,10 +30,7 @@ SNK_SMALL snakehead::str f(bool flag)
         return "none";
     }
     // L15: return z * 2
-    SNK_ROOTS(snakehead::ctx(), std::variant<snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, z);
     snakehead::str value_1 = *std::get_if<0>(&z) * 2;
-    snakehead::shadow::root<0>(snk_roots_, z);
     SNK_CHECK(15);
     return value_1;
 }

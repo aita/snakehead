@@ -1,0 +1,10 @@
+f: may raise StopIteration, ValueError; noalloc
+big: may raise ValueError; noalloc
+drain: may raise ZeroDivisionError; may allocate: line 21 allocates a list
+g: noraise; may allocate: line 43 is a generator, whose call allocates its frame
+held: noraise; may allocate: line 60 is a generator, whose call allocates its frame
+inv: may raise ZeroDivisionError; noalloc
+run: may raise ZeroDivisionError, StopIteration, ValueError; may allocate: line 101 makes a function value, which allocates
+$init: may raise StopIteration, ValueError, NameError, ZeroDivisionError; may allocate: line 32 makes a function value, which allocates
+$start: may raise StopIteration, ValueError, NameError, ZeroDivisionError; may allocate: line 32 calls $init, which makes a function value, which allocates (line 32)
+lambda (line 83): noraise; noalloc

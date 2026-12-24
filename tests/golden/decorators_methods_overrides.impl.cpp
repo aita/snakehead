@@ -47,8 +47,6 @@ snakehead::str Base::n()
     // L9: return f(*args, **kwargs) + "!"
     snakehead::str _decorated_decorators_methods_overrides_4_Base_n_1 = _decorated_decorators_methods_overrides_4_Base_n();
     SNK_CHECK(9);
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, _decorated_decorators_methods_overrides_4_Base_n_1);
     return _decorated_decorators_methods_overrides_4_Base_n_1 + "!";
 }
 

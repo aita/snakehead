@@ -21,75 +21,41 @@ namespace snk::tomllib::_re {
 std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> match_to_datetime(::snk::re::Match<snakehead::str>* match)
 {
     SNK_LIB_FRAME(std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*>);
-    SNK_ROOTS(snakehead::ctx(), decltype(match), snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>,
-              std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any>, snakehead::str, snakehead::Int, snakehead::Any,
-              snakehead::str, snakehead::Int, snakehead::Any, snakehead::str, snakehead::Int,
-              snakehead::Any, std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>,
-              snakehead::Int, snakehead::Int, snakehead::str, snakehead::Int, snakehead::Any,
-              snakehead::str, snakehead::Int, snakehead::Any, snakehead::str, snakehead::Int,
-              snakehead::Any, std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>,
-              snakehead::Int, snakehead::str, ::snk::datetime::snk_h_type_tzinfo*, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, match);
-    snakehead::Any year_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<1>(snk_roots_, year_str);
+    snakehead::Any year_str = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any month_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<2>(snk_roots_, month_str);
+    snakehead::Any month_str = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any day_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<3>(snk_roots_, day_str);
+    snakehead::Any day_str = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any hour_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<4>(snk_roots_, hour_str);
+    snakehead::Any hour_str = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any minute_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<5>(snk_roots_, minute_str);
+    snakehead::Any minute_str = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any sec_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<6>(snk_roots_, sec_str);
+    snakehead::Any sec_str = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any micros_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<7>(snk_roots_, micros_str);
+    snakehead::Any micros_str = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any zulu_time = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<8>(snk_roots_, zulu_time);
+    snakehead::Any zulu_time = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any offset_sign_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<9>(snk_roots_, offset_sign_str);
+    snakehead::Any offset_sign_str = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any offset_hour_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<10>(snk_roots_, offset_hour_str);
+    snakehead::Any offset_hour_str = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any offset_minute_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<11>(snk_roots_, offset_minute_str);
+    snakehead::Any offset_minute_str = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any year = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<12>(snk_roots_, year);
+    snakehead::Any year = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any month = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<13>(snk_roots_, month);
+    snakehead::Any month = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any day = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<14>(snk_roots_, day);
+    snakehead::Any day = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any hour = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<15>(snk_roots_, hour);
+    snakehead::Any hour = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any minute = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<16>(snk_roots_, minute);
+    snakehead::Any minute = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any sec = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<17>(snk_roots_, sec);
+    snakehead::Any sec = snakehead::dyn::unbound();
     SNK_CHECK(55);
-    snakehead::Any micros = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<18>(snk_roots_, micros);
+    snakehead::Any micros = snakehead::dyn::unbound();
     SNK_CHECK(55);
     // L60: (
     //          year_str,
@@ -104,6 +70,39 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     //          offset_hour_str,
     //          offset_minute_str,
     //      ) = match.groups()
+    SNK_ROOTS(snakehead::ctx(), decltype(match), snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>,
+              std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any>, snakehead::str, snakehead::Int, snakehead::Any,
+              snakehead::str, snakehead::Int, snakehead::Any, snakehead::str, snakehead::Int,
+              snakehead::Any, std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>,
+              snakehead::str, snakehead::Int, snakehead::Any, snakehead::str, snakehead::Int,
+              snakehead::Any, snakehead::str, snakehead::Int, snakehead::Any,
+              std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>, snakehead::Int,
+              snakehead::str, ::snk::datetime::snk_h_type_tzinfo*);
+    snakehead::shadow::root<0>(snk_roots_, match);
+    snakehead::shadow::root<1>(snk_roots_, year_str);
+    snakehead::shadow::root<2>(snk_roots_, month_str);
+    snakehead::shadow::root<3>(snk_roots_, day_str);
+    snakehead::shadow::root<4>(snk_roots_, hour_str);
+    snakehead::shadow::root<5>(snk_roots_, minute_str);
+    snakehead::shadow::root<6>(snk_roots_, sec_str);
+    snakehead::shadow::root<7>(snk_roots_, micros_str);
+    snakehead::shadow::root<8>(snk_roots_, zulu_time);
+    snakehead::shadow::root<9>(snk_roots_, offset_sign_str);
+    snakehead::shadow::root<10>(snk_roots_, offset_hour_str);
+    snakehead::shadow::root<11>(snk_roots_, offset_minute_str);
+    snakehead::shadow::root<12>(snk_roots_, year);
+    snakehead::shadow::root<13>(snk_roots_, month);
+    snakehead::shadow::root<14>(snk_roots_, day);
+    snakehead::shadow::root<15>(snk_roots_, hour);
+    snakehead::shadow::root<16>(snk_roots_, minute);
+    snakehead::shadow::root<17>(snk_roots_, sec);
+    snakehead::shadow::root<18>(snk_roots_, micros);
     snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 = match->groups(std::variant<snakehead::str,
                                                                                                std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<19>(snk_roots_, groups_1);
@@ -118,8 +117,8 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
                                                                                                                                                                                                                                        snakehead::Any,
                                                                                                                                                                                                                                        snakehead::Any,
                                                                                                                                                                                                                                        snakehead::Any,
-                                                                                                                                                                                                                                       snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4), snakehead::dyn::item(t, 5), snakehead::dyn::item(t, 6), snakehead::dyn::item(t, 7), snakehead::dyn::item(t, 8), snakehead::dyn::item(t, 9), snakehead::dyn::item(t, 10)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "11", {snakehead::box(
-            snakehead::line_arg(groups_1))}));
+                                                                                                                                                                                                                                       snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4), snakehead::dyn::item(t, 5), snakehead::dyn::item(t, 6), snakehead::dyn::item(t, 7), snakehead::dyn::item(t, 8), snakehead::dyn::item(t, 9), snakehead::dyn::item(t, 10)}; }(snakehead::dyn::unpacked(snakehead::box(
+            snakehead::line_arg(groups_1)), 11));
     snakehead::shadow::root<20>(snk_roots_, values_1);
     SNK_CHECK(72);
     snakehead::shadow::root<1>(snk_roots_, year_str = std::get<0>(values_1));
@@ -145,8 +144,8 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     snakehead::shadow::root<11>(snk_roots_, offset_minute_str = std::get<10>(values_1));
     snakehead::shadow::root<20>(snk_roots_, values_1);
     // L73: year, month, day = int(str(year_str)), int(str(month_str)), int(str(day_str))
-    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                       {year_str}));
+    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                      {year_str}));
     snakehead::shadow::root<21>(snk_roots_, tmp_1);
     SNK_CHECK(73);
     snakehead::Int tmp_2 = snakehead::parse_int(tmp_1);
@@ -156,8 +155,8 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     snakehead::Any tmp_3 = snakehead::box(tmp_2);
     snakehead::shadow::root<23>(snk_roots_, tmp_3);
     snakehead::shadow::root<22>(snk_roots_, tmp_2);
-    snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                       {month_str}));
+    snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                      {month_str}));
     snakehead::shadow::root<24>(snk_roots_, tmp_4);
     SNK_CHECK(73);
     snakehead::Int tmp_5 = snakehead::parse_int(tmp_4);
@@ -167,8 +166,8 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     snakehead::Any tmp_6 = snakehead::box(tmp_5);
     snakehead::shadow::root<26>(snk_roots_, tmp_6);
     snakehead::shadow::root<25>(snk_roots_, tmp_5);
-    snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                       {day_str}));
+    snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                      {day_str}));
     snakehead::shadow::root<27>(snk_roots_, tmp_7);
     SNK_CHECK(73);
     snakehead::Int tmp_8 = snakehead::parse_int(tmp_7);
@@ -191,15 +190,10 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     if (hour_str.is_none()) {
         // L75: return date(year, month, day)
         snakehead::Int tmp_10 = snakehead::dyn::to_int(year);
-        snakehead::shadow::root<31>(snk_roots_, tmp_10);
-        snakehead::shadow::root<12>(snk_roots_, year);
         SNK_CHECK(75);
         snakehead::Int tmp_11 = snakehead::dyn::to_int(month);
-        snakehead::shadow::root<32>(snk_roots_, tmp_11);
-        snakehead::shadow::root<13>(snk_roots_, month);
         SNK_CHECK(75);
         snakehead::Int tmp_12 = snakehead::dyn::to_int(day);
-        snakehead::shadow::root<14>(snk_roots_, day);
         SNK_CHECK(75);
         ::snk::datetime::snk_h_type_date* date_1 = snakehead::init(snakehead::make<::snk::datetime::snk_h_type_date>(),
                                                                    tmp_10, tmp_11, tmp_12);
@@ -208,71 +202,94 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
                                                                                            date_1};
     }
     // L76: hour, minute, sec = int(str(hour_str)), int(str(minute_str)), int(str(sec_str))
-    snakehead::str tmp_13 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                        {hour_str}));
-    snakehead::shadow::root<33>(snk_roots_, tmp_13);
+    snakehead::str tmp_13 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                       {hour_str}));
+    snakehead::shadow::root<31>(snk_roots_, tmp_13);
     SNK_CHECK(76);
     snakehead::Int tmp_14 = snakehead::parse_int(tmp_13);
-    snakehead::shadow::root<34>(snk_roots_, tmp_14);
-    snakehead::shadow::root<33>(snk_roots_, tmp_13);
+    snakehead::shadow::root<32>(snk_roots_, tmp_14);
+    snakehead::shadow::root<31>(snk_roots_, tmp_13);
     SNK_CHECK(76);
     snakehead::Any tmp_15 = snakehead::box(tmp_14);
-    snakehead::shadow::root<35>(snk_roots_, tmp_15);
-    snakehead::shadow::root<34>(snk_roots_, tmp_14);
-    snakehead::str tmp_16 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                        {minute_str}));
-    snakehead::shadow::root<36>(snk_roots_, tmp_16);
+    snakehead::shadow::root<33>(snk_roots_, tmp_15);
+    snakehead::shadow::root<32>(snk_roots_, tmp_14);
+    snakehead::str tmp_16 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                       {minute_str}));
+    snakehead::shadow::root<34>(snk_roots_, tmp_16);
     SNK_CHECK(76);
     snakehead::Int tmp_17 = snakehead::parse_int(tmp_16);
-    snakehead::shadow::root<37>(snk_roots_, tmp_17);
-    snakehead::shadow::root<36>(snk_roots_, tmp_16);
+    snakehead::shadow::root<35>(snk_roots_, tmp_17);
+    snakehead::shadow::root<34>(snk_roots_, tmp_16);
     SNK_CHECK(76);
     snakehead::Any tmp_18 = snakehead::box(tmp_17);
-    snakehead::shadow::root<38>(snk_roots_, tmp_18);
-    snakehead::shadow::root<37>(snk_roots_, tmp_17);
-    snakehead::str tmp_19 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                        {sec_str}));
-    snakehead::shadow::root<39>(snk_roots_, tmp_19);
+    snakehead::shadow::root<36>(snk_roots_, tmp_18);
+    snakehead::shadow::root<35>(snk_roots_, tmp_17);
+    snakehead::str tmp_19 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                       {sec_str}));
+    snakehead::shadow::root<37>(snk_roots_, tmp_19);
     SNK_CHECK(76);
     snakehead::Int tmp_20 = snakehead::parse_int(tmp_19);
-    snakehead::shadow::root<40>(snk_roots_, tmp_20);
-    snakehead::shadow::root<39>(snk_roots_, tmp_19);
+    snakehead::shadow::root<38>(snk_roots_, tmp_20);
+    snakehead::shadow::root<37>(snk_roots_, tmp_19);
     SNK_CHECK(76);
     snakehead::Any tmp_21 = snakehead::box(tmp_20);
-    snakehead::shadow::root<41>(snk_roots_, tmp_21);
-    snakehead::shadow::root<40>(snk_roots_, tmp_20);
+    snakehead::shadow::root<39>(snk_roots_, tmp_21);
+    snakehead::shadow::root<38>(snk_roots_, tmp_20);
     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_3 = std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_15,
                                                                                                                                      tmp_18,
                                                                                                                                      tmp_21};
-    snakehead::shadow::root<42>(snk_roots_, values_3);
+    snakehead::shadow::root<40>(snk_roots_, values_3);
     snakehead::shadow::root<15>(snk_roots_, hour = std::get<0>(values_3));
-    snakehead::shadow::root<42>(snk_roots_, values_3);
+    snakehead::shadow::root<40>(snk_roots_, values_3);
     snakehead::shadow::root<16>(snk_roots_, minute = std::get<1>(values_3));
-    snakehead::shadow::root<42>(snk_roots_, values_3);
+    snakehead::shadow::root<40>(snk_roots_, values_3);
     snakehead::shadow::root<17>(snk_roots_, sec = std::get<2>(values_3));
-    snakehead::shadow::root<42>(snk_roots_, values_3);
+    snakehead::shadow::root<40>(snk_roots_, values_3);
     // L77: micros = int(str(micros_str).ljust(6, "0")) if micros_str else 0
-    bool tmp_22 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                               {micros_str}));
+    bool tmp_22 = snakehead::dyn::truth(micros_str);
     SNK_CHECK(77);
     snakehead::Int value_1;
-    snakehead::shadow::root<43>(snk_roots_, value_1);
+    snakehead::shadow::root<41>(snk_roots_, value_1);
     if (tmp_22) {
-        snakehead::str tmp_23 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
-                                                                            "", {micros_str}));
-        snakehead::shadow::root<44>(snk_roots_, tmp_23);
+        snakehead::str tmp_23 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
+                                                                           "", {micros_str}));
+        snakehead::shadow::root<42>(snk_roots_, tmp_23);
         SNK_CHECK(77);
         snakehead::str tmp_24 = tmp_23.ljust(6, "0");
-        snakehead::shadow::unroot<44>(snk_roots_);
+        snakehead::shadow::unroot<42>(snk_roots_);
         SNK_CHECK(77);
         snakehead::Int tmp_25 = snakehead::parse_int(tmp_24);
         SNK_CHECK(77);
-        snakehead::shadow::root<43>(snk_roots_, value_1 = tmp_25);
+        snakehead::shadow::root<41>(snk_roots_, value_1 = tmp_25);
     } else {
-        snakehead::shadow::root<43>(snk_roots_, value_1 = snakehead::Int(0));
+        snakehead::shadow::root<41>(snk_roots_, value_1 = snakehead::Int(0));
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::unroot<39>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<40>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::root<18>(snk_roots_, micros = snakehead::box(value_1));
-    snakehead::shadow::root<43>(snk_roots_, value_1);
+    snakehead::shadow::root<41>(snk_roots_, value_1);
     ::snk::datetime::snk_h_type_tzinfo* tz;
     // L78: if offset_sign_str:
     //          tz: tzinfo | None = cached_tz(
@@ -282,8 +299,7 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     //          tz = timezone.utc
     //      else:  # local date-time
     //          tz = None
-    bool tmp_26 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                               {offset_sign_str}));
+    bool tmp_26 = snakehead::dyn::truth(offset_sign_str);
     SNK_CHECK(78);
     if (tmp_26) {
         // L79: tz: tzinfo | None = cached_tz(
@@ -293,7 +309,7 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
                                                                     offset_minute_str,
                                                                     offset_sign_str);
         SNK_CHECK(79);
-        snakehead::shadow::root<45>(snk_roots_,
+        snakehead::shadow::root<43>(snk_roots_,
                                     tz = snakehead::dyn::to_object<::snk::datetime::snk_h_type_tzinfo>(cached_tz_1, true));
         SNK_CHECK(79);
     } else {
@@ -301,77 +317,29 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
         //          tz = timezone.utc
         //      else:  # local date-time
         //          tz = None
-        bool tmp_27 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                                   {zulu_time}));
+        bool tmp_27 = snakehead::dyn::truth(zulu_time);
         SNK_CHECK(82);
         if (tmp_27) {
-            snakehead::shadow::root<45>(snk_roots_,
+            snakehead::shadow::root<43>(snk_roots_,
                                         tz = ::snk::datetime::snk_h_class_timezoneZd_utc);
         } else {
-            snakehead::shadow::root<45>(snk_roots_, tz = nullptr);
+            snakehead::shadow::root<43>(snk_roots_, tz = nullptr);
         }
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::unroot<35>(snk_roots_);
-    snakehead::shadow::unroot<36>(snk_roots_);
-    snakehead::shadow::unroot<38>(snk_roots_);
-    snakehead::shadow::unroot<39>(snk_roots_);
-    snakehead::shadow::unroot<41>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::shadow::unroot<42>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     // L86: return datetime(year, month, day, hour, minute, sec, micros, tzinfo=tz)
     snakehead::Int tmp_28 = snakehead::dyn::to_int(year);
-    snakehead::shadow::root<46>(snk_roots_, tmp_28);
-    snakehead::shadow::root<12>(snk_roots_, year);
-    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(86);
     snakehead::Int tmp_29 = snakehead::dyn::to_int(month);
-    snakehead::shadow::root<47>(snk_roots_, tmp_29);
-    snakehead::shadow::root<13>(snk_roots_, month);
-    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(86);
     snakehead::Int tmp_30 = snakehead::dyn::to_int(day);
-    snakehead::shadow::root<48>(snk_roots_, tmp_30);
-    snakehead::shadow::root<14>(snk_roots_, day);
-    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(86);
     snakehead::Int tmp_31 = snakehead::dyn::to_int(hour);
-    snakehead::shadow::root<49>(snk_roots_, tmp_31);
-    snakehead::shadow::root<15>(snk_roots_, hour);
-    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(86);
     snakehead::Int tmp_32 = snakehead::dyn::to_int(minute);
-    snakehead::shadow::root<50>(snk_roots_, tmp_32);
-    snakehead::shadow::root<16>(snk_roots_, minute);
-    snakehead::shadow::unroot<16>(snk_roots_);
     SNK_CHECK(86);
     snakehead::Int tmp_33 = snakehead::dyn::to_int(sec);
-    snakehead::shadow::root<51>(snk_roots_, tmp_33);
-    snakehead::shadow::root<17>(snk_roots_, sec);
-    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(86);
     snakehead::Int tmp_34 = snakehead::dyn::to_int(micros);
-    snakehead::shadow::root<18>(snk_roots_, micros);
     SNK_CHECK(86);
     ::snk::datetime::datetime* datetime_1 = snakehead::init(snakehead::make<::snk::datetime::datetime>(),
                                                             tmp_28, tmp_29, tmp_30, tmp_31, tmp_32,
@@ -386,6 +354,9 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
                          snakehead::Any sign_str)
 {
     SNK_LIB_FRAME(snakehead::Any);
+    snakehead::Any sign = snakehead::dyn::unbound();
+    SNK_CHECK(93);
+    // L93: sign = 1 if sign_str == "+" else -1
     SNK_ROOTS(snakehead::ctx(), decltype(hour_str), decltype(minute_str), decltype(sign_str),
               snakehead::Any, snakehead::str, snakehead::Int, snakehead::Any, snakehead::Any,
               std::variant<double, snakehead::Int>, snakehead::str, snakehead::Int, snakehead::Any,
@@ -393,12 +364,8 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
     snakehead::shadow::root<0>(snk_roots_, hour_str);
     snakehead::shadow::root<1>(snk_roots_, minute_str);
     snakehead::shadow::root<2>(snk_roots_, sign_str);
-    snakehead::Any sign = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<3>(snk_roots_, sign);
-    SNK_CHECK(93);
-    // L93: sign = 1 if sign_str == "+" else -1
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                              {sign_str, snakehead::box(snakehead::str("+"))}));
+    bool tmp_1 = snakehead::dyn::eq(sign_str, snakehead::box(snakehead::str("+")));
     SNK_CHECK(93);
     snakehead::shadow::root<3>(snk_roots_,
                                sign = snakehead::box(tmp_1 ? snakehead::Int(1) : snakehead::Int(-1)));
@@ -408,21 +375,20 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
     //              minutes=sign * int(str(minute_str)),
     //          )
     //      )
-    snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                       {hour_str}));
+    snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                      {hour_str}));
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
     SNK_CHECK(96);
     snakehead::Int tmp_3 = snakehead::parse_int(tmp_2);
     snakehead::shadow::root<5>(snk_roots_, tmp_3);
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
     SNK_CHECK(96);
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(2), "",
-                                                {sign, snakehead::box(tmp_3)});
+    snakehead::Any tmp_4 = snakehead::dyn::mul(sign, snakehead::box(tmp_3));
     snakehead::shadow::root<6>(snk_roots_, tmp_4);
     snakehead::shadow::root<5>(snk_roots_, tmp_3);
     SNK_CHECK(96);
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {tmp_4, snakehead::box(snakehead::str("float | int")), snakehead::box(&snakehead::float_type), snakehead::box(&snakehead::int_type)});
+    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {tmp_4, snakehead::box(snakehead::str("float | int")), snakehead::box(&snakehead::float_type), snakehead::box(&snakehead::int_type)});
     snakehead::shadow::root<7>(snk_roots_, tmp_5);
     SNK_CHECK(96);
     std::variant<double, snakehead::Int> tmp_6 = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_5,
@@ -430,21 +396,20 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
     snakehead::shadow::root<8>(snk_roots_, tmp_6);
     snakehead::shadow::root<7>(snk_roots_, tmp_5);
     SNK_CHECK(96);
-    snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                       {minute_str}));
+    snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                      {minute_str}));
     snakehead::shadow::root<9>(snk_roots_, tmp_7);
     SNK_CHECK(97);
     snakehead::Int tmp_8 = snakehead::parse_int(tmp_7);
     snakehead::shadow::root<10>(snk_roots_, tmp_8);
     snakehead::shadow::root<9>(snk_roots_, tmp_7);
     SNK_CHECK(97);
-    snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(2), "",
-                                                {sign, snakehead::box(tmp_8)});
+    snakehead::Any tmp_9 = snakehead::dyn::mul(sign, snakehead::box(tmp_8));
     snakehead::shadow::root<11>(snk_roots_, tmp_9);
     snakehead::shadow::root<10>(snk_roots_, tmp_8);
     SNK_CHECK(97);
-    snakehead::Any tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                 {tmp_9, snakehead::box(snakehead::str("float | int")), snakehead::box(&snakehead::float_type), snakehead::box(&snakehead::int_type)});
+    snakehead::Any tmp_10 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                                {tmp_9, snakehead::box(snakehead::str("float | int")), snakehead::box(&snakehead::float_type), snakehead::box(&snakehead::int_type)});
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -477,28 +442,28 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
 ::snk::datetime::snk_h_type_time* match_to_localtime(::snk::re::Match<snakehead::str>* match)
 {
     SNK_LIB_FRAME(::snk::datetime::snk_h_type_time*);
+    snakehead::Any hour_str = snakehead::dyn::unbound();
+    SNK_CHECK(103);
+    snakehead::Any minute_str = snakehead::dyn::unbound();
+    SNK_CHECK(103);
+    snakehead::Any sec_str = snakehead::dyn::unbound();
+    SNK_CHECK(103);
+    snakehead::Any micros_str = snakehead::dyn::unbound();
+    SNK_CHECK(103);
+    snakehead::Any micros = snakehead::dyn::unbound();
+    SNK_CHECK(103);
+    // L103: hour_str, minute_str, sec_str, micros_str = match.groups()
     SNK_ROOTS(snakehead::ctx(), decltype(match), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::tuple_of<std::variant<snakehead::str,
               std::monostate>>, std::tuple<snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any>, snakehead::Int, snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::Int);
+              snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, match);
-    snakehead::Any hour_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<1>(snk_roots_, hour_str);
-    SNK_CHECK(103);
-    snakehead::Any minute_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<2>(snk_roots_, minute_str);
-    SNK_CHECK(103);
-    snakehead::Any sec_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<3>(snk_roots_, sec_str);
-    SNK_CHECK(103);
-    snakehead::Any micros_str = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<4>(snk_roots_, micros_str);
-    SNK_CHECK(103);
-    snakehead::Any micros = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<5>(snk_roots_, micros);
-    SNK_CHECK(103);
-    // L103: hour_str, minute_str, sec_str, micros_str = match.groups()
     snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 = match->groups(std::variant<snakehead::str,
                                                                                                std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<6>(snk_roots_, groups_1);
@@ -506,7 +471,7 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any> values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                                        snakehead::Any,
                                                                                                                        snakehead::Any,
-                                                                                                                       snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "4", {snakehead::box(groups_1)}));
+                                                                                                                       snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3)}; }(snakehead::dyn::unpacked(snakehead::box(groups_1), 4));
     snakehead::shadow::root<7>(snk_roots_, values_1);
     snakehead::shadow::root<6>(snk_roots_, groups_1);
     SNK_CHECK(103);
@@ -519,14 +484,13 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
     snakehead::shadow::root<4>(snk_roots_, micros_str = std::get<3>(values_1));
     snakehead::shadow::root<7>(snk_roots_, values_1);
     // L104: micros = int(str(micros_str).ljust(6, "0")) if micros_str else 0
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                              {micros_str}));
+    bool tmp_1 = snakehead::dyn::truth(micros_str);
     SNK_CHECK(104);
     snakehead::Int value_1;
     snakehead::shadow::root<8>(snk_roots_, value_1);
     if (tmp_1) {
-        snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
-                                                                           "", {micros_str}));
+        snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
+                                                                          "", {micros_str}));
         snakehead::shadow::root<9>(snk_roots_, tmp_2);
         SNK_CHECK(104);
         snakehead::str tmp_3 = tmp_2.ljust(6, "0");
@@ -541,24 +505,24 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
     snakehead::shadow::root<5>(snk_roots_, micros = snakehead::box(value_1));
     snakehead::shadow::root<8>(snk_roots_, value_1);
     // L105: return time(int(str(hour_str)), int(str(minute_str)), int(str(sec_str)), micros)
-    snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                       {hour_str}));
+    snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                      {hour_str}));
     snakehead::shadow::root<10>(snk_roots_, tmp_5);
     SNK_CHECK(105);
     snakehead::Int tmp_6 = snakehead::parse_int(tmp_5);
     snakehead::shadow::root<11>(snk_roots_, tmp_6);
     snakehead::shadow::root<10>(snk_roots_, tmp_5);
     SNK_CHECK(105);
-    snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                       {minute_str}));
+    snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                      {minute_str}));
     snakehead::shadow::root<12>(snk_roots_, tmp_7);
     SNK_CHECK(105);
     snakehead::Int tmp_8 = snakehead::parse_int(tmp_7);
     snakehead::shadow::root<13>(snk_roots_, tmp_8);
     snakehead::shadow::root<12>(snk_roots_, tmp_7);
     SNK_CHECK(105);
-    snakehead::str tmp_9 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
-                                                                       {sec_str}));
+    snakehead::str tmp_9 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                      {sec_str}));
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -570,10 +534,8 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(105);
     snakehead::Int tmp_10 = snakehead::parse_int(tmp_9);
-    snakehead::shadow::root<14>(snk_roots_, tmp_10);
     SNK_CHECK(105);
     snakehead::Int tmp_11 = snakehead::dyn::to_int(micros);
-    snakehead::shadow::root<5>(snk_roots_, micros);
     SNK_CHECK(105);
     ::snk::datetime::snk_h_type_time* time_1 = snakehead::init(snakehead::make<::snk::datetime::snk_h_type_time>(),
                                                                tmp_6, tmp_8, tmp_10, tmp_11,
@@ -590,28 +552,25 @@ snakehead::Any match_to_number(::snk::re::Match<snakehead::str>* match, snakehea
     //           return parse_float(match.group())
     // L109: match.group("floatpart"):
     SNK_ROOTS(snakehead::ctx(), decltype(match), decltype(parse_float), std::variant<snakehead::str,
-              std::monostate>, std::variant<snakehead::str, std::monostate>);
+              std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, match);
     snakehead::shadow::root<1>(snk_roots_, parse_float);
     std::variant<snakehead::str, std::monostate> group_1 = match->group(std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<1>, "floatpart"});
-    snakehead::shadow::root<2>(snk_roots_, group_1);
     SNK_CHECK(109);
     std::variant<snakehead::str, std::monostate> snk_h_tested109_7 = group_1;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_tested109_7);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_tested109_7);
     bool snk_h_test_answer109_7 = snk_h_tested109_7.index() != 1 &&
                                   snakehead::len(*std::get_if<0>(&snk_h_tested109_7)) != 0;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_tested109_7);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_tested109_7);
+    snakehead::shadow::unroot<2>(snk_roots_);
     if (snk_h_test_answer109_7) {
         // L110: return parse_float(match.group())
-        snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
-                                                    {parse_float, snakehead::box(match->_whole())});
+        snakehead::Any tmp_1 = snakehead::dyn::call(parse_float, {snakehead::box(match->_whole())});
         SNK_CHECK(110);
         return tmp_1;
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     // L111: return int(str(match.group()), 0)
     snakehead::Int tmp_2 = snakehead::parse_int_base(match->_whole(), 0);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -632,8 +591,7 @@ void snk_h_top()
     ::snk::tomllib::_re::TYPE_CHECKING = snakehead::stored_global<snakehead::Any>(snakehead::box(false));
     // L12: if TYPE_CHECKING:
     //          from typing import Any
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                              {::snk::tomllib::_re::TYPE_CHECKING}));
+    bool tmp_1 = snakehead::dyn::truth(::snk::tomllib::_re::TYPE_CHECKING);
     SNK_CHECK(12);
     if (tmp_1) {
     }

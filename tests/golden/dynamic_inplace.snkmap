@@ -18,66 +18,66 @@ f 18 36 56 __init__
 56 64 self.x = x
 60 66 def __isub__(self, n):
 65 67 self.x -= n
-77 68 return self
-f 61 78 66 __isub__
-81 70 def __or__(self, n):
-90 71 return V(self.x | n)
-f 82 96 70 __or__
-112 3 def main():
-126 4 s = {1, 2}
-186 5 a = s
-188 6 s |= {3}
-198 7 s &= {2, 3, 4}
-208 8 s -= {4}
-218 9 s ^= {9}
-228 10 print(a == s, sorted(a), sorted(s))
-244 11 d = {1: 2}
-248 12 e = d
-250 13 d |= {3: 4}
-259 14 print(e, d)
-264 15 xs = [1]
-267 16 ys = xs
-268 17 xs += [2]
-272 18 xs *= 2
-276 19 print(xs, ys)
-282 20 q = [{1}]
-290 21 r = q[0]
-294 22 q[0] |= {5}
-313 23 print(q, r)
-319 24 h = Holder()
-326 25 h.s |= {4}
-343 26 h.xs += [2]
-355 27 print(h.s, h.xs, h.first == h.xs)
-380 28 q[pick()] |= {6}
-401 29 n = 5
-403 30 n -= 2
-407 31 n *= 3
-411 32 n |= 8
-415 33 n ^= 1
-419 34 n &= 13
-423 35 print(q, n)
-428 36 v = V(1)
-431 37 w = v
-432 38 v -= 2
-436 39 v |= 7
-441 40 print(v.x, w.x)
-454 41 for bad in [1, "a", None]:
-465 42 try:
-469 43 t = {1}
-475 44 t |= bad
-480 45 print(t)
-l 466 483
-486 46 except TypeError as e:
-490 47 print("TypeError")
-l 487 491
-496 46 except TypeError as e:
-l 492 500
-l 484 502
-503 42 try:
-f 113 506 3 main
-509 50 def pick():
-514 51 print("pick")
-515 52 return 0
-f 510 516 50 pick
-519 74 main()
-f 520 527 1 <module>
+75 68 return self
+f 61 76 66 __isub__
+79 70 def __or__(self, n):
+87 71 return V(self.x | n)
+f 80 92 70 __or__
+108 3 def main():
+123 4 s = {1, 2}
+178 5 a = s
+180 6 s |= {3}
+190 7 s &= {2, 3, 4}
+200 8 s -= {4}
+208 9 s ^= {9}
+218 10 print(a == s, sorted(a), sorted(s))
+233 11 d = {1: 2}
+237 12 e = d
+239 13 d |= {3: 4}
+248 14 print(e, d)
+253 15 xs = [1]
+256 16 ys = xs
+257 17 xs += [2]
+261 18 xs *= 2
+265 19 print(xs, ys)
+271 20 q = [{1}]
+279 21 r = q[0]
+283 22 q[0] |= {5}
+301 23 print(q, r)
+307 24 h = Holder()
+314 25 h.s |= {4}
+329 26 h.xs += [2]
+339 27 print(h.s, h.xs, h.first == h.xs)
+358 28 q[pick()] |= {6}
+376 29 n = 5
+378 30 n -= 2
+382 31 n *= 3
+386 32 n |= 8
+390 33 n ^= 1
+394 34 n &= 13
+398 35 print(q, n)
+403 36 v = V(1)
+406 37 w = v
+407 38 v -= 2
+411 39 v |= 7
+416 40 print(v.x, w.x)
+427 41 for bad in [1, "a", None]:
+438 42 try:
+442 43 t = {1}
+448 44 t |= bad
+452 45 print(t)
+l 439 455
+458 46 except TypeError as e:
+462 47 print("TypeError")
+l 459 463
+468 46 except TypeError as e:
+l 464 471
+l 456 473
+474 42 try:
+f 109 477 3 main
+480 50 def pick():
+485 51 print("pick")
+486 52 return 0
+f 481 487 50 pick
+490 74 main()
+f 491 498 1 <module>

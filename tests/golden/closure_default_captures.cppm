@@ -195,13 +195,9 @@ template <class T> snakehead::list<T> rep_closure_5<T>::operator()(snakehead::In
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
     // L45: return [self.v] * (m + n)
-    SNK_ROOTS(depth_.context(), decltype(m), snakehead::list<T>);
-    snakehead::shadow::root<0>(snk_roots_, m);
     snakehead::list<T> value_1 = snakehead::list<T>{self_->v} * (m + n);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(45);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(value_1);
     return value_1;
 }
 

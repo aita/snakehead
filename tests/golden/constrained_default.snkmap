@@ -3,15 +3,15 @@ file constrained_default.cppm constrained_default.py
 0 19 main()
 21 5 def scale[T: (int, float)](xs: list[T], k: int = 2) -> list[T]:
 27 6 return [x * k for x in xs]
-f 23 40 5 scale
-42 5 def scale[T: (int, float)](xs: list[T], k: int = 2) -> list[T]:
-48 6 return [x * k for x in xs]
-f 44 62 5 scale
-66 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
-69 10 return (x + by) * scale
-72 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
-78 10 return (x + by) * scale
-f 74 81 9 shift
+f 23 34 5 scale
+36 5 def scale[T: (int, float)](xs: list[T], k: int = 2) -> list[T]:
+42 6 return [x * k for x in xs]
+f 38 52 5 scale
+56 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
+59 10 return (x + by) * scale
+62 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
+68 10 return (x + by) * scale
+f 64 71 9 shift
 file constrained_default.impl.cpp constrained_default.py
 0 19 main()
 20 13 def main() -> None:

@@ -120,20 +120,18 @@ snakehead::Int a3()
     ::snk::global_narrowed_calls::cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
                                                                                      4));
     snakehead::Int t = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, t);
     if (::snk::global_narrowed_calls::cur != nullptr) {
         for (std::int64_t i = 0; i < 3; ) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(t);
             SNK_SAFEPOINT(53);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
             for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point();
+                snakehead::shadow::safe_point_with(t);
                 // L54: t += cur.n
                 SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_calls::cur, "n"),
                             54);
-                snakehead::shadow::root<0>(snk_roots_,
-                                           t = snakehead::own::add<1>(t, snakehead::not_none(::snk::global_narrowed_calls::cur)->n));
+                t = snakehead::own::add<1>(t,
+                                           snakehead::not_none(::snk::global_narrowed_calls::cur)->n);
                 if (i == 1) {
                     ::snk::global_narrowed_calls::clear();
                 }
@@ -187,18 +185,14 @@ snakehead::Int a6()
     SNK_ENTER();
     ::snk::global_narrowed_calls::cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
                                                                                      7));
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     while (::snk::global_narrowed_calls::cur != nullptr) {
         SNK_SAFEPOINT(81);
         snakehead::Int t = ::snk::global_narrowed_calls::cur->n;
-        snakehead::shadow::root<0>(snk_roots_, t);
         ::snk::global_narrowed_calls::clear();
         // L84: t += cur.n
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_calls::cur, "n"), 84);
-        snakehead::shadow::root<0>(snk_roots_,
-                                   t += snakehead::not_none(::snk::global_narrowed_calls::cur)->n);
-        snakehead::shadow::safe_point_big(t);
-        snakehead::shadow::root<0>(snk_roots_, t);
+        t += snakehead::not_none(::snk::global_narrowed_calls::cur)->n;
+        snakehead::shadow::safe_point_big_with(t, t);
         return t;
     }
     return 0;

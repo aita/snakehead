@@ -42,41 +42,41 @@ file shelf.impl.cpp shelf.py
 0 65 main()
 28 13 def count_items(tools: list[int]) -> int:
 33 15 total = 0
-37 16 for t in tools:
-41 17 total += t
-43 18 return total + len(tools)
-f 29 44 13 count_items
-48 21 def shadowed() -> int:
-53 23 measures = [1, 2, 3]
-54 24 measures.append(4)
-55 25 return len(measures)
-f 49 56 21 shadowed
-59 28 def lazy_area(w: float, h: float) -> float:
-64 31 return area(w, h)
-f 60 65 28 lazy_area
-68 34 def lazy_root(x: float) -> float:
-73 35 import math
-76 37 return math.sqrt(x) + m.sqrt(x + 9.0)
-f 69 81 34 lazy_root
-84 40 def lazy_module(n: int) -> int:
-89 43 return t.double(n) + tools.triple(n)
-f 85 90 40 lazy_module
-92 49 def inner(k: int) -> int:
-97 50 return colors.mix(k, n)
-f 93 98 49 inner
-106 46 def nested(n: int) -> int:
-111 49 def inner(k: int) -> int:
-115 52 return inner(1)
-f 107 121 46 nested
-124 55 def main() -> None:
-135 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
-141 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
-156 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
-179 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-205 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
-208 61 tools.lookup("missing")
-f 125 210 55 main
-213 5 import math as m
-f 214 220 1 <module>
-237 55 def main() -> None:
-242 65 main()
+34 16 for t in tools:
+37 17 total += t
+39 18 return total + len(tools)
+f 29 40 13 count_items
+44 21 def shadowed() -> int:
+49 23 measures = [1, 2, 3]
+50 24 measures.append(4)
+51 25 return len(measures)
+f 45 52 21 shadowed
+55 28 def lazy_area(w: float, h: float) -> float:
+60 31 return area(w, h)
+f 56 61 28 lazy_area
+64 34 def lazy_root(x: float) -> float:
+69 35 import math
+72 37 return math.sqrt(x) + m.sqrt(x + 9.0)
+f 65 77 34 lazy_root
+80 40 def lazy_module(n: int) -> int:
+85 43 return t.double(n) + tools.triple(n)
+f 81 86 40 lazy_module
+88 49 def inner(k: int) -> int:
+93 50 return colors.mix(k, n)
+f 89 94 49 inner
+102 46 def nested(n: int) -> int:
+107 49 def inner(k: int) -> int:
+111 52 return inner(1)
+f 103 117 46 nested
+120 55 def main() -> None:
+131 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
+137 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
+152 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
+175 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
+201 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
+204 61 tools.lookup("missing")
+f 121 206 55 main
+209 5 import math as m
+f 210 216 1 <module>
+233 55 def main() -> None:
+238 65 main()

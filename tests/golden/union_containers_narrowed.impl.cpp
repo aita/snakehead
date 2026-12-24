@@ -80,18 +80,13 @@ SNK_SMALL snakehead::Int ints(std::variant<snakehead::dict<snakehead::Int, snake
     static constexpr snakehead::Function fn_{"ints", "union_containers_narrowed.py", 17};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(d), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, d);
     if (d.index() != 1) {
         (*std::get_if<0>(&d)).set(5, 6);
-        snakehead::shadow::root<0>(snk_roots_, d);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(d);
         // L20: return d[1] + len(d)
         snakehead::Int item_1{};
         SNK_REQUIRE((*std::get_if<0>(&d)).item(1, item_1), 20);
-        snakehead::shadow::root<0>(snk_roots_, d);
-        snakehead::shadow::root<1>(snk_roots_, item_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(d, item_1);
         return item_1 + snakehead::len(*std::get_if<0>(&d));
     }
     return -1;

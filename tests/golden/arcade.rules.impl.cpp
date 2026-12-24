@@ -29,12 +29,8 @@ snakehead::Int walk(::snk::arcade::board::Board* b, snakehead::list<Move> moves)
     std::int64_t row = 0;
     std::int64_t col = 0;
     std::int64_t step = 1;
-    SNK_ROOTS(depth_.context(), decltype(b), decltype(moves), Move);
-    snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::shadow::root<1>(snk_roots_, moves);
     for (Move m : moves) {
-        snakehead::shadow::root<2>(snk_roots_, m);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(b, moves, m);
         SNK_SAFEPOINT(18);
         if (m == Move::RIGHT) {
             col += 1;

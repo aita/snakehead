@@ -3,62 +3,62 @@ file dynamic_map_function_stops.cppm dynamic_map_function_stops.py
 19 15 def gen():
 file dynamic_map_function_stops.impl.cpp dynamic_map_function_stops.py
 26 17 for i in range(1, 13):
-29 18 yield i
-c 21 42 15 gen
-63 16 try:
-84 20 print("closed")
-86 16 try:
-c 46 96 15 gen
-151 3 def f(x):
-160 4 if x % 3 == 0:
-171 5 raise StopIteration(x, "why")
-176 6 if x == 8:
-182 7 raise StopIteration
-185 8 return x * 10
-f 152 193 3 f
-196 11 def keep(x):
-204 12 return f(x) != 10
-f 197 215 11 keep
-218 23 def drain(it):
-225 24 for _ in range(16):
-233 25 try:
-237 26 print(next(it), end=" ")
-l 234 241
-245 28 print(repr(e), end=" ")
-l 242 249
-250 25 try:
-254 29 print()
-f 219 256 23 drain
-259 32 def main():
-271 33 drain(map(f, gen()))
-g 286
-287 33 drain(map(f, gen()))
-298 34 drain(filter(keep, gen()))
-g 300
-301 34 drain(filter(keep, gen()))
-312 35 drain(map(f, [1, 2, 3, 4, 5]))
-g 314
-315 35 drain(map(f, [1, 2, 3, 4, 5]))
-326 36 m = map(f, [1, 2, 3, 4, 5, 6, 7])
-g 328
-329 36 m = map(f, [1, 2, 3, 4, 5, 6, 7])
-337 37 print(list(m), list(m), list(m), next(m, -1))
-362 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
-g 364
-365 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
-376 39 for v in m:
-389 40 print(v)
-394 39 for v in m:
-396 41 print(next(m, -1), next(m, -1), next(m, -1))
-418 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-g 420
-421 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-g 438
-439 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-456 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
-g 458
-459 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
-467 44 print(list(k), list(k), list(k))
-f 260 516 32 main
-519 47 main()
-f 520 527 1 <module>
+28 18 yield i
+c 21 41 15 gen
+59 16 try:
+69 20 print("closed")
+71 16 try:
+c 45 81 15 gen
+134 3 def f(x):
+143 4 if x % 3 == 0:
+153 5 raise StopIteration(x, "why")
+158 6 if x == 8:
+163 7 raise StopIteration
+166 8 return x * 10
+f 135 172 3 f
+175 11 def keep(x):
+182 12 return f(x) != 10
+f 176 191 11 keep
+194 23 def drain(it):
+201 24 for _ in range(16):
+203 25 try:
+207 26 print(next(it), end=" ")
+l 204 211
+215 28 print(repr(e), end=" ")
+l 212 219
+220 25 try:
+223 29 print()
+f 195 225 23 drain
+228 32 def main():
+241 33 drain(map(f, gen()))
+g 243
+244 33 drain(map(f, gen()))
+255 34 drain(filter(keep, gen()))
+g 257
+258 34 drain(filter(keep, gen()))
+269 35 drain(map(f, [1, 2, 3, 4, 5]))
+g 271
+272 35 drain(map(f, [1, 2, 3, 4, 5]))
+283 36 m = map(f, [1, 2, 3, 4, 5, 6, 7])
+g 285
+286 36 m = map(f, [1, 2, 3, 4, 5, 6, 7])
+295 37 print(list(m), list(m), list(m), next(m, -1))
+320 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
+g 322
+323 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
+334 39 for v in m:
+346 40 print(v)
+351 39 for v in m:
+353 41 print(next(m, -1), next(m, -1), next(m, -1))
+375 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+g 377
+378 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+g 395
+396 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+413 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
+g 415
+416 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
+425 44 print(list(k), list(k), list(k))
+f 229 473 32 main
+476 47 main()
+f 477 484 1 <module>

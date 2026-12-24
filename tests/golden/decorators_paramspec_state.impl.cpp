@@ -77,9 +77,10 @@ snakehead::str Shape::_decorated_decorators_paramspec_state_5_Shape_label()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L132: return f"side {self.side}"
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("side ", side);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(132);
     snakehead::shadow::safe_point();
     return value_1;
@@ -91,17 +92,18 @@ snakehead::str Shape::label()
     static constexpr snakehead::Function fn_{"wrapper", "decorators_paramspec_state.py", 130};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last.index() == 1) {
         // L40: last = f(*args, **kwargs)
         snakehead::str _decorated_decorators_paramspec_state_5_Shape_label_1 = _decorated_decorators_paramspec_state_5_Shape_label();
-        snakehead::shadow::root<0>(snk_roots_,
+        snakehead::shadow::root<1>(snk_roots_,
                                    _decorated_decorators_paramspec_state_5_Shape_label_1);
         SNK_CHECK(40);
         snakehead::shadow::safe_point();
         ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
                                                                                                                                                            std::monostate>{std::in_place_index<0>, _decorated_decorators_paramspec_state_5_Shape_label_1});
-        snakehead::shadow::unroot<0>(snk_roots_);
+        snakehead::shadow::unroot<1>(snk_roots_);
     }
     // L41: return last
     SNK_REQUIRE(snakehead::holds_member<0>(::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last, nullptr, "str", "str|NoneType"),
@@ -336,9 +338,6 @@ SNK_SMALL snakehead::str _decorated_name(snakehead::str first, snakehead::Int re
     static constexpr snakehead::Function fn_{"name", "decorators_paramspec_state.py", 96};
     SNK_FRAME(snakehead::str);
     // L99: return first * results
-    SNK_ROOTS(snakehead::ctx(), decltype(first), decltype(results));
-    snakehead::shadow::root<0>(snk_roots_, first);
-    snakehead::shadow::root<1>(snk_roots_, results);
     snakehead::str value_1 = first * results;
     SNK_CHECK(99);
     return value_1;

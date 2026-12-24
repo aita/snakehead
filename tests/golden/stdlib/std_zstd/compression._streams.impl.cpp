@@ -76,6 +76,8 @@ SNK_SMALL std::variant<snakehead::bytes, std::monostate> Decoder::follows(snakeh
 {
     SNK_LIB_FRAME(std::variant<snakehead::bytes, std::monostate>);
     // L67: return self.decompress(data, max_length)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes decompress_1 = decompress(data, max_length);
     SNK_CHECK(67);
     return std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>, decompress_1};
@@ -206,6 +208,8 @@ void DecompressReader::rewind()
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     _fp->seek(0, 0);
     SNK_CHECK(115);
     snakehead::shadow::safe_point();
@@ -239,8 +243,9 @@ SNK_SMALL bool DecompressReader::_fill()
 // L131: def _next(self, n: int) -> bytes:
 SNK_SMALL snakehead::bytes DecompressReader::_next(snakehead::Int n)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::bytes out_ = _data.slice(_at, _at + n);
     _at += snakehead::len(out_);
     return out_;
@@ -267,7 +272,7 @@ snakehead::bytes DecompressReader::read(snakehead::Int size)
         return _next(size);
     }
     // L142: parts: list[bytes] = [self._next(have)] if have else []
-    snakehead::list<snakehead::bytes> value_1;
+    snakehead::list<snakehead::bytes> value_1 = snakehead::unset<snakehead::list<snakehead::bytes>>();
     snakehead::shadow::root<3>(snk_roots_, value_1);
     if (have != 0) {
         snakehead::bytes _next_1 = _next(have);
@@ -312,8 +317,9 @@ snakehead::bytes DecompressReader::read(snakehead::Int size)
 snakehead::bytes DecompressReader::read1(snakehead::Int size)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), decltype(size));
-    snakehead::shadow::root<0>(snk_roots_, size);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(size));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, size);
     if (size == 0) {
         return snakehead::bytes_literal<"">();
     }
@@ -330,6 +336,8 @@ snakehead::bytes DecompressReader::read1(snakehead::Int size)
 snakehead::bytes DecompressReader::peek()
 {
     SNK_LIB_FRAME(snakehead::bytes);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (_at >= snakehead::len(_data)) {
         _fill();
         SNK_CHECK(165);
@@ -396,6 +404,8 @@ bool DecompressReader::seekable()
     SNK_LIB_FRAME(bool);
     SNK_ENTER_POLL();
     // L187: return self._fp.seekable()
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool seekable_1 = _fp->seekable();
     SNK_CHECK(187);
     snakehead::shadow::safe_point();
@@ -520,6 +530,8 @@ SNK_SMALL void CompressedFile::_abandon()
 {
     SNK_LIB_FRAME(void);
     _closed = true;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (_owned) {
         _fp->close();
         SNK_CHECK(232);
@@ -583,16 +595,17 @@ void CompressedFile::close()
     }
     _closed = true;
     _wrote = _reader == nullptr;
-    SNK_ROOTS(depth_.context(), ::snk::io::BinaryBase_*, snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(this), ::snk::io::BinaryBase_*, snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             if (_reader == nullptr) {
                 // L266: self._fp.write(self._rest())
                 ::snk::io::BinaryBase_* self_1 = _fp;
-                snakehead::shadow::root<0>(snk_roots_, self_1);
+                snakehead::shadow::root<1>(snk_roots_, self_1);
                 snakehead::bytes _rest_1 = _rest();
-                snakehead::shadow::root<1>(snk_roots_, _rest_1);
+                snakehead::shadow::root<2>(snk_roots_, _rest_1);
                 SNK_CHECK(266);
                 snakehead::shadow::safe_point();
                 self_1->write(_rest_1);
@@ -799,8 +812,10 @@ snakehead::Int CompressedFile::write(snakehead::bytes data)
     SNK_ENTER_POLL();
     _check_not_closed();
     SNK_CHECK(350);
-    SNK_ROOTS(depth_.context(), decltype(data), ::snk::io::BinaryBase_*, snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, data);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(data), ::snk::io::BinaryBase_*,
+              snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
     if (_reader != nullptr) {
         // L352: raise io.UnsupportedOperation("File not open for writing")
         SNK_RAISE(snakehead::exception_with<::snk::io::UnsupportedOperation>(snakehead::box(snakehead::str("File not open for writing"))),
@@ -808,9 +823,9 @@ snakehead::Int CompressedFile::write(snakehead::bytes data)
     }
     // L353: self._fp.write(self._packed(data))
     ::snk::io::BinaryBase_* self_1 = _fp;
-    snakehead::shadow::root<1>(snk_roots_, self_1);
+    snakehead::shadow::root<2>(snk_roots_, self_1);
     snakehead::bytes _packed_1 = _packed(data);
-    snakehead::shadow::root<2>(snk_roots_, _packed_1);
+    snakehead::shadow::root<3>(snk_roots_, _packed_1);
     SNK_CHECK(353);
     snakehead::shadow::safe_point();
     self_1->write(_packed_1);

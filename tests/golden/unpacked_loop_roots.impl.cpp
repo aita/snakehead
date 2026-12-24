@@ -198,7 +198,7 @@ snakehead::Int waste(snakehead::Int n)
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_j_17_11_big_1);
         for (; snk_h_v_j_17_11_range_1.next(snk_h_v_j_17_11_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_j_17_11_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_j_17_11_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_j_17_11_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(17);
             snk_h_comp_17_11.append(snakehead::list<snakehead::Int>{snk_h_v_j_17_11_big_1,
@@ -249,7 +249,7 @@ snakehead::Int waste(snakehead::Int n)
         snakehead::shadow::root<11>(snk_roots_, snk_h_v_j_18_11_big_1);
         for (; snk_h_v_j_18_11_range_1.next(snk_h_v_j_18_11_big_1); ) {
             snakehead::shadow::root<11>(snk_roots_, snk_h_v_j_18_11_big_1);
-            snakehead::shadow::root<10>(snk_roots_, snk_h_v_j_18_11_range_1);
+            snakehead::shadow::root_moved<10>(snk_roots_, snk_h_v_j_18_11_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(18);
             // L18: [Node(-j) for j in range(n)]
@@ -370,7 +370,7 @@ std::pair<snakehead::Int, snakehead::Int> items(snakehead::Int rounds)
         snakehead::shadow::root<8>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<8>(snk_roots_, _big_1);
-            snakehead::shadow::root<7>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<7>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(29);
             {
@@ -524,7 +524,7 @@ snakehead::Int pairs(snakehead::Int rounds)
         snakehead::shadow::root<8>(snk_roots_, r_big_1);
         for (; r_range_1.next(r_big_1); ) {
             snakehead::shadow::root<8>(snk_roots_, r_big_1);
-            snakehead::shadow::root<7>(snk_roots_, r_range_1);
+            snakehead::shadow::root_moved<7>(snk_roots_, r_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(42);
             std::int64_t i = 0;
@@ -697,7 +697,7 @@ snakehead::Int enumerated(snakehead::Int rounds)
         snakehead::shadow::root<9>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<9>(snk_roots_, _big_1);
-            snakehead::shadow::root<8>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<8>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(62);
             std::int64_t snk_h_count63_20 = 0;
@@ -731,7 +731,7 @@ snakehead::Int enumerated(snakehead::Int rounds)
                                                bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
                 }
             }
-            std::pair<Node*, snakehead::list<snakehead::Int>> snk_h_item69_12;
+            std::pair<Node*, snakehead::list<snakehead::Int>> snk_h_item69_12 = snakehead::unset<std::pair<Node*, snakehead::list<snakehead::Int>>>();
             snakehead::shadow::root<14>(snk_roots_, snk_h_item69_12);
             // L69: for x, y in zip(xs, ys):
             //          was = x.v
@@ -820,7 +820,7 @@ snakehead::Int enumerated(snakehead::Int rounds)
                                                    bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
                     }
                 }
-                std::pair<Node*, snakehead::list<snakehead::Int>> snk_h_item69_12;
+                std::pair<Node*, snakehead::list<snakehead::Int>> snk_h_item69_12 = snakehead::unset<std::pair<Node*, snakehead::list<snakehead::Int>>>();
                 snakehead::shadow::root<14>(snk_roots_, snk_h_item69_12);
                 // L69: for x, y in zip(xs, ys):
                 //          was = x.v
@@ -962,7 +962,7 @@ snakehead::Int comprehended(snakehead::Int rounds)
         snakehead::shadow::root<7>(snk_roots_, r_big_1);
         for (; r_range_1.next(r_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, r_big_1);
-            snakehead::shadow::root<6>(snk_roots_, r_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, r_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(87);
             snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::str>> snk_h_comp_88_14;
@@ -1140,7 +1140,7 @@ snakehead::Int wide(snakehead::Int rounds)
         snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(100);
             std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str> snk_held_16 = ::snk::unpacked_loop_roots::many();
@@ -1312,7 +1312,7 @@ snakehead::Int generated(snakehead::Int rounds)
         snakehead::shadow::root<7>(snk_roots_, r_big_1);
         for (; r_range_1.next(r_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, r_big_1);
-            snakehead::shadow::root<6>(snk_roots_, r_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, r_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(122);
             Node* x = nullptr;

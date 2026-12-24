@@ -13,45 +13,45 @@ f 31 45 19 __init__
 67 9 def __hash__(self) -> int:
 69 10 return 1
 73 12 def __eq__(self, o: object) -> bool:
-81 13 if ACT:
-82 14 ACT.pop()()
-86 15 return isinstance(o, K) and self.x == o.x
-f 74 87 12 __eq__
-90 28 def swap() -> None:
-96 30 G = {K(9)}
-f 91 100 28 swap
-102 37 def field() -> None:
-108 38 h.s = {K(9)}
-112 39 h.d = {K(8): 8}
-f 103 116 37 field
-124 33 def main() -> None:
-133 35 h = H()
-137 37 def field() -> None:
-139 41 ACT.append(field)
-142 42 h.s |= {K(3)}
-154 43 print(len(h.s))
-158 44 ACT.append(field)
-161 45 h.s -= {K(3), K(1)}
-174 46 print(len(h.s))
-178 47 ACT.append(field)
-181 48 h.s &= {K(3), K(1)}
-194 49 print(len(h.s))
-199 50 h.s = {K(1), K(4)}
-203 51 ACT.append(field)
-206 52 h.s ^= {K(3), K(1)}
-219 53 print(len(h.s))
-223 54 ACT.append(field)
-227 55 h.d.update({K(3): 3})
-237 56 print(len(h.d))
-242 57 ACT.append(swap)
-245 58 G |= {K(3)}
-258 59 print(len(G))
-262 60 ACT.append(swap)
-265 61 G -= {K(3)}
-278 62 print(len(G))
-f 125 282 33 main
-285 24 ACT: list[Callable[[], None]] = []
-293 25 G = {K(1), K(2)}
-298 65 main()
-f 286 300 1 <module>
-303 24 ACT: list[Callable[[], None]] = []
+82 13 if ACT:
+83 14 ACT.pop()()
+87 15 return isinstance(o, K) and self.x == o.x
+f 74 88 12 __eq__
+91 28 def swap() -> None:
+97 30 G = {K(9)}
+f 92 101 28 swap
+103 37 def field() -> None:
+109 38 h.s = {K(9)}
+113 39 h.d = {K(8): 8}
+f 104 117 37 field
+125 33 def main() -> None:
+134 35 h = H()
+138 37 def field() -> None:
+140 41 ACT.append(field)
+143 42 h.s |= {K(3)}
+155 43 print(len(h.s))
+159 44 ACT.append(field)
+162 45 h.s -= {K(3), K(1)}
+175 46 print(len(h.s))
+179 47 ACT.append(field)
+182 48 h.s &= {K(3), K(1)}
+195 49 print(len(h.s))
+200 50 h.s = {K(1), K(4)}
+204 51 ACT.append(field)
+207 52 h.s ^= {K(3), K(1)}
+220 53 print(len(h.s))
+224 54 ACT.append(field)
+228 55 h.d.update({K(3): 3})
+238 56 print(len(h.d))
+243 57 ACT.append(swap)
+246 58 G |= {K(3)}
+259 59 print(len(G))
+263 60 ACT.append(swap)
+266 61 G -= {K(3)}
+279 62 print(len(G))
+f 126 283 33 main
+286 24 ACT: list[Callable[[], None]] = []
+294 25 G = {K(1), K(2)}
+299 65 main()
+f 287 301 1 <module>
+304 24 ACT: list[Callable[[], None]] = []

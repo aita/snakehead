@@ -106,27 +106,20 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> val(snake
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str, std::monostate>);
     // L33: return None if k == 0 else k if k > 0 else "s" * -k
     std::variant<snakehead::Int, snakehead::str, std::monostate> value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(k), std::variant<snakehead::Int, snakehead::str,
-              std::monostate>, std::variant<snakehead::Int, snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (k == 0) {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = std::variant<snakehead::Int,
-                                   snakehead::str, std::monostate>{std::in_place_index<2>});
+        value_1 = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>};
     } else {
         std::variant<snakehead::Int, snakehead::str, std::monostate> value_2;
-        snakehead::shadow::root<2>(snk_roots_, value_2);
         if (k > 0) {
-            snakehead::shadow::root<2>(snk_roots_, value_2 = std::variant<snakehead::Int,
-                                       snakehead::str, std::monostate>{std::in_place_index<0>, k});
+            value_2 = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
+                                                                                   k};
         } else {
             snakehead::str value_3 = snakehead::str("s") * -k;
             SNK_CHECK(33);
-            snakehead::shadow::root<2>(snk_roots_, value_2 = std::variant<snakehead::Int,
-                                       snakehead::str,
-                                       std::monostate>{std::in_place_index<1>, value_3});
+            value_2 = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>,
+                                                                                   value_3};
         }
-        snakehead::shadow::root<1>(snk_roots_, value_1 = value_2);
+        value_1 = value_2;
     }
     return value_1;
 }
@@ -144,16 +137,13 @@ snakehead::Int walk(Node* node)
     total = snakehead::own::add<1>(total, node->v);
     // L41: while (node := node.next) is not None:
     //          total += node.v
-    SNK_ROOTS(depth_.context(), decltype(node), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, node);
-    snakehead::shadow::root<1>(snk_roots_, total);
     while (true) {
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<0>(snk_roots_, node = node->next);
+        snakehead::shadow::safe_point_with(node, total);
+        node = node->next;
         if (!(node != nullptr))
             break;
         SNK_SAFEPOINT(41);
-        snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, node->v));
+        total = snakehead::own::add<1>(total, node->v);
     }
     return total;
 }

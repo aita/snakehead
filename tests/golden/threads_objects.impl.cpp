@@ -175,6 +175,8 @@ void Worker::run()
     static constexpr snakehead::Function fn_{"run", "threads_objects.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     for (std::int64_t i = 0; i < 500; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(42);
@@ -233,11 +235,12 @@ void Queue::put(snakehead::str s)
     static constexpr snakehead::Function fn_{"put", "threads_objects.py", 54};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, s);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(s), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, s);
     {
         auto snk_held_6 = snakehead::load(cond);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_6);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_6);
         snakehead::with_(snk_fn_, 55, snk_held_6, [&](bool) {
             SNK_FRAME(void);
             while (snakehead::len(snakehead::load(items)) >= snakehead::load(size)) {
@@ -264,19 +267,20 @@ std::variant<snakehead::str, std::monostate> Queue::get()
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
     SNK_ENTER();
     std::variant<snakehead::str, std::monostate> result = {};
-    SNK_ROOTS(depth_.context(), std::variant<snakehead::str, std::monostate>,
+    SNK_ROOTS(depth_.context(), decltype(this), std::variant<snakehead::str, std::monostate>,
               snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, result);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result);
     {
         auto snk_held_7 = snakehead::load(cond);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_7);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_7);
         snakehead::with_(snk_fn_, 62, snk_held_7, [&](bool) {
             SNK_FRAME(void);
             while (snakehead::len(snakehead::load(items)) == 0) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(63);
                 if (snakehead::load(closed)) {
-                    snakehead::shadow::root<0>(snk_roots_, result = std::variant<snakehead::str,
+                    snakehead::shadow::root<1>(snk_roots_, result = std::variant<snakehead::str,
                                                std::monostate>{std::in_place_index<1>});
                     return;
                 }
@@ -285,14 +289,14 @@ std::variant<snakehead::str, std::monostate> Queue::get()
                 SNK_CHECK(66);
             }
             snakehead::str s = snakehead::load(items).pop(0);
-            snakehead::shadow::root<2>(snk_roots_, s);
+            snakehead::shadow::root<3>(snk_roots_, s);
             SNK_CHECK(67);
             snakehead::shadow::safe_point();
             snakehead::load(cond)->notify_all();
             SNK_CHECK(68);
-            snakehead::shadow::root<0>(snk_roots_, result = std::variant<snakehead::str,
+            snakehead::shadow::root<1>(snk_roots_, result = std::variant<snakehead::str,
                                        std::monostate>{std::in_place_index<0>, s});
-            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
         });
         snakehead::shadow::safe_point();
     }
@@ -306,10 +310,11 @@ void Queue::close()
     static constexpr snakehead::Function fn_{"close", "threads_objects.py", 71};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_8 = snakehead::load(cond);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_8);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_8);
         snakehead::with_(snk_fn_, 72, snk_held_8, [&](bool) {
             SNK_FRAME(void);
             snakehead::store(closed, true);

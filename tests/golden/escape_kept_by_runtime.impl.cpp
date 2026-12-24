@@ -107,9 +107,10 @@ snakehead::str R::repr_()
     snakehead::Unrooted unrooted_;
     ::snk::escape_kept_by_runtime::REPR.append(this);
     // L28: return f"R{self.n}"
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("R", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     return value_1;
@@ -130,9 +131,10 @@ snakehead::str T::str_()
     snakehead::Unrooted unrooted_;
     ::snk::escape_kept_by_runtime::STR.append(this);
     // L37: return f"T{self.n}"
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("T", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     return value_1;

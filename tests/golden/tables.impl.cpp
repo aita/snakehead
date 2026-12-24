@@ -57,22 +57,23 @@ snakehead::str Walker::where()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L34: return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int tmp_1 = snakehead::int_text(at.x);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_2 = snakehead::int_text(at.y);
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::str item_1{};
     SNK_REQUIRE(::snk::tables::NAMES.item(0, item_1), 34);
     snakehead::str value_1 = snakehead::format(tmp_1, ",", tmp_2, " ", item_1, " ",
                                                ::snk::tables::SCALE);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     return value_1;

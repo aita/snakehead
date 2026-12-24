@@ -124,7 +124,7 @@ void again(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::Int tim
                         snakehead::shadow::root<7>(snk_roots_, _big_1);
                         for (; _range_1.next(_big_1); ) {
                             snakehead::shadow::root<7>(snk_roots_, _big_1);
-                            snakehead::shadow::root<6>(snk_roots_, _range_1);
+                            snakehead::shadow::root_moved<6>(snk_roots_, _range_1);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(27);
                             // L28: d[k] = d.pop(k) + 1
@@ -220,7 +220,7 @@ void snk_h_top()
                 snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_35_10_big_1);
                 for (; snk_h_v_i_35_10_range_1.next(snk_h_v_i_35_10_big_1); ) {
                     snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_35_10_big_1);
-                    snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_35_10_range_1);
+                    snakehead::shadow::root_moved<5>(snk_roots_, snk_h_v_i_35_10_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(35);
                     snk_h_comp_35_10.set(snk_h_v_i_35_10_big_1, snk_h_v_i_35_10_big_1);

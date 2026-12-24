@@ -150,35 +150,23 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::list<T>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::shadow::root<2>(snk_roots_, _from_1);
-    snakehead::shadow::root<3>(snk_roots_, _to_1);
     if (_cut_1) {
         snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, _range_1);
-        snakehead::shadow::root<2>(snk_roots_, _from_1);
-        snakehead::shadow::root<3>(snk_roots_, _to_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(x, out_, _range_1);
         snakehead::Int _big_1;
-        snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(x, out_, _range_1, _big_1);
             SNK_SAFEPOINT(52);
             out_.append(x);
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(out_);
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; ) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(x, out_);
             SNK_SAFEPOINT(52);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
-                snakehead::shadow::safe_point();
+                snakehead::shadow::safe_point_with(x, out_);
                 out_.append(x);
             }
         }
@@ -208,11 +196,8 @@ template <class T> snakehead::list<T> reversed_copy(snakehead::list<T> xs)
     SNK_ENTER();
     snakehead::list<T> out_;
     std::int64_t i = snakehead::len(xs).value() - 1;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<T>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, out_);
     while (i >= 0) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, out_);
         SNK_SAFEPOINT(64);
         out_.append(xs.unchecked(i));
         i -= 1;

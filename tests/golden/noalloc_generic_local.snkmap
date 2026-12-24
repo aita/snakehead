@@ -1,35 +1,66 @@
 snakehead-sourcemap 1
 file noalloc_generic_local.cppm noalloc_generic_local.py
-52 26 class Point:
-65 17 def both[T](a: T, b: T) -> Iterator[T]:
-111 18 for c in (True, False):
-122 19 if c:
-123 20 r = a
-125 22 r = b
-128 23 yield r
-c 99 142 17 both
-189 9 def pick[T](a: T, b: T, c: bool) -> T:
-192 10 if c:
-193 11 r = a
-195 13 r = b
-197 14 return r
+53 50 class Point:
+66 17 def both[T](a: T, b: T) -> Iterator[T]:
+112 18 for c in (True, False):
+123 19 if c:
+124 20 r = a
+126 22 r = b
+129 23 yield r
+c 100 143 17 both
+190 9 def pick[T](a: T, b: T, c: bool) -> T:
+193 10 if c:
+194 11 r = a
+196 13 r = b
+198 14 return r
+208 36 def swapped[K](
+217 39 if c:
+218 40 d = a
+219 41 f = b
+220 42 p = (k, 1)
+222 44 p = (k, 2)
+223 45 d = a
+224 46 f = b
+226 47 return d, f, p
 file noalloc_generic_local.impl.cpp noalloc_generic_local.py
-25 27 def __init__(self, x: int) -> None:
-27 28 self.x = x
-43 31 def main() -> None:
-48 32 x = [1]
-49 33 y = [2]
-50 34 n = 0
-62 35 for i in range(1000):
-68 36 n += pick(x, y, i % 2 == 0)[0]
-76 37 print(n, x, y)
-82 38 print(pick({"a": 1}, {"b": 2}, False), pick({1}, {2}, True), pick(bytearray(b"p"), bytearray(b"q"), False))
-88 39 print(pick("s", "t", True), pick(1.5, 2.5, False), pick(10**30, 3, True), pick(b"u", b"v", False))
-94 40 print(pick(([1], "a"), ([2], "b"), False), pick(Point(1), Point(2), False).x)
-99 41 u: list[int] | str = [3]
-102 42 v: list[int] | str = "w"
-105 43 print(pick(u, v, True), pick(u, v, False))
-112 44 print(list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))])
-f 44 173 31 main
-176 47 main()
-f 177 184 1 <module>
+26 51 def __init__(self, x: int) -> None:
+28 52 self.x = x
+45 27 def longer(a: list[int], b: list[int]) -> list[int]:
+49 28 if len(a) > len(b):
+50 29 r = a
+52 31 r = b
+54 32 return r
+58 55 def main() -> None:
+63 56 x = [1]
+64 57 y = [2]
+65 58 n = 0
+82 59 for i in range(1000):
+88 60 n += pick(x, y, i % 2 == 0)[0]
+96 61 print(n, x, y)
+102 62 print(
+108 67 print(
+114 73 print(pick(([1], "a"), ([2], "b"), False), pick(Point(1), Point(2), False).x)
+119 74 print(longer(x, y), longer([1, 2], y))
+127 75 print(
+130 76 swapped({"a": 1}, frozenset([4]), y, True),
+134 75 print(
+135 76 swapped({"a": 1}, frozenset([4]), y, True),
+139 75 print(
+142 77 swapped({"b": 1}, frozenset([5]), "k", False),
+146 75 print(
+147 77 swapped({"b": 1}, frozenset([5]), "k", False),
+152 75 print(
+154 79 u: list[int] | str = [3]
+157 80 v: list[int] | str = "w"
+160 81 print(pick(u, v, True), pick(u, v, False))
+169 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+171 82 print(
+173 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+190 82 print(
+192 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+207 82 print(
+208 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+221 82 print(
+f 59 230 55 main
+233 87 main()
+f 234 241 1 <module>

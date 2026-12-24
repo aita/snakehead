@@ -37,9 +37,10 @@ SNK_SMALL void Shelf::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     // L17: self.bag = Bag(2)
-    SNK_ROOTS(depth_.context(), Bag*);
+    SNK_ROOTS(depth_.context(), decltype(this), Bag*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Bag* bag_1 = snakehead::init_rooted(snakehead::make<Bag>(), 2, 10);
-    snakehead::shadow::root<0>(snk_roots_, bag_1);
+    snakehead::shadow::root<1>(snk_roots_, bag_1);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     bag = bag_1;
@@ -178,9 +179,10 @@ snakehead::Int Bag::take()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L12: return next(self.items)
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int tmp_1 = snakehead::next_or_stop(items);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     return tmp_1;

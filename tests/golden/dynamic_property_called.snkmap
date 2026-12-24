@@ -20,17 +20,17 @@ g 56
 f 47 61 17 g
 f 90 103 18 <lambda>
 106 4 def add(x, y=1):
-115 5 return x + y
-f 107 122 4 add
-125 25 def main():
-133 26 c, d, e1 = [C(3), D(5), C(1)]
-162 27 print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
-195 28 try:
-198 29 e1.f()
-l 196 201
-205 31 print(e)
-l 202 214
-215 28 try:
-f 126 216 25 main
-219 34 main()
-f 220 227 1 <module>
+113 5 return x + y
+f 107 118 4 add
+121 25 def main():
+135 26 c, d, e1 = [C(3), D(5), C(1)]
+149 27 print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
+188 28 try:
+191 29 e1.f()
+l 189 193
+197 31 print(e)
+l 194 206
+207 28 try:
+f 122 208 25 main
+211 34 main()
+f 212 219 1 <module>

@@ -198,6 +198,8 @@ template <class T> snakehead::Int Queue<T>::_qsize()
 template <class T> void Queue<T>::_put(T item)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::load(queue)->append(item);
     SNK_CHECK(55);
 }
@@ -207,6 +209,8 @@ template <class T> T Queue<T>::_get()
 {
     SNK_LIB_FRAME(T);
     // L58: return self.queue.popleft()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     T popleft_1 = snakehead::load(queue)->popleft();
     SNK_CHECK(58);
     return popleft_1;
@@ -254,10 +258,11 @@ template <class T> void Queue<T>::task_done()
 template <class T> void Queue<T>::join()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_3 = snakehead::load(all_tasks_done);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_3);
         snakehead::with_(snk_fn_, 80, snk_held_3, [&](bool) {
             SNK_LIB_FRAME(void);
             while (snakehead::load(unfinished_tasks) != 0) {
@@ -276,13 +281,14 @@ template <class T> snakehead::Int Queue<T>::qsize()
 {
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int result = 0;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result);
     {
         auto snk_held_4 = snakehead::load(mutex);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_4);
         snakehead::with_(snk_fn_, 86, snk_held_4, [&](bool) {
-            snakehead::shadow::root<0>(snk_roots_, result = _qsize());
+            snakehead::shadow::root<1>(snk_roots_, result = _qsize());
         });
     }
     SNK_PASS
@@ -295,10 +301,11 @@ template <class T> bool Queue<T>::empty()
 {
     SNK_LIB_FRAME(bool);
     bool result = false;
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_5 = snakehead::load(mutex);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_5);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_5);
         snakehead::with_(snk_fn_, 91, snk_held_5, [&](bool) {
             result = !(_qsize() != 0);
         });
@@ -313,10 +320,11 @@ template <class T> bool Queue<T>::full()
 {
     SNK_LIB_FRAME(bool);
     bool result = false;
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_6 = snakehead::load(mutex);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_6);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_6);
         snakehead::with_(snk_fn_, 96, snk_held_6, [&](bool) {
             // L97: return 0 < self.maxsize <= self._qsize()
             snakehead::Int tmp_1 = snakehead::load(maxsize);
@@ -421,11 +429,12 @@ template <class T> T Queue<T>::get(bool block, std::variant<double, std::monosta
 {
     SNK_LIB_FRAME(T);
     T result = {};
-    SNK_ROOTS(snakehead::ctx(), T, snakehead::shadow::ErasedWide, T);
-    snakehead::shadow::root<0>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), T, snakehead::shadow::ErasedWide, T);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result);
     {
         auto snk_held_8 = snakehead::load(not_empty);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_8);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_8);
         snakehead::with_(snk_fn_, 153, snk_held_8, [&](bool) {
             SNK_LIB_FRAME(void);
             if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
@@ -469,11 +478,11 @@ template <class T> T Queue<T>::get(bool block, std::variant<double, std::monosta
                 }
             }
             T item = _get();
-            snakehead::shadow::root<2>(snk_roots_, item);
+            snakehead::shadow::root<3>(snk_roots_, item);
             SNK_CHECK(175);
             snakehead::load(not_full)->notify(1);
             SNK_CHECK(176);
-            snakehead::shadow::root<0>(snk_roots_, result = item);
+            snakehead::shadow::root<1>(snk_roots_, result = item);
         });
     }
     SNK_PASS
@@ -485,6 +494,8 @@ template <class T> T Queue<T>::get(bool block, std::variant<double, std::monosta
 template <class T> void Queue<T>::put_nowait(T item)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     put(item, false, std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(181);
 }
@@ -495,6 +506,8 @@ template <class T> T Queue<T>::get_nowait()
 {
     SNK_LIB_FRAME(T);
     // L185: return self.get(False)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     T get_1 = get(false, std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(185);
     return get_1;
@@ -750,10 +763,11 @@ template <class T> void LifoQueue<T>::task_done()
 template <class T> void LifoQueue<T>::join()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_11 = snakehead::load(all_tasks_done);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_11);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_11);
         snakehead::with_(snk_fn_, 249, snk_held_11, [&](bool) {
             SNK_LIB_FRAME(void);
             while (snakehead::load(unfinished_tasks) != 0) {
@@ -772,13 +786,14 @@ template <class T> snakehead::Int LifoQueue<T>::qsize()
 {
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int result = 0;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result);
     {
         auto snk_held_12 = snakehead::load(mutex);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_12);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_12);
         snakehead::with_(snk_fn_, 255, snk_held_12, [&](bool) {
-            snakehead::shadow::root<0>(snk_roots_, result = _qsize());
+            snakehead::shadow::root<1>(snk_roots_, result = _qsize());
         });
     }
     SNK_PASS
@@ -791,10 +806,11 @@ template <class T> bool LifoQueue<T>::empty()
 {
     SNK_LIB_FRAME(bool);
     bool result = false;
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_13 = snakehead::load(mutex);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_13);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_13);
         snakehead::with_(snk_fn_, 260, snk_held_13, [&](bool) {
             result = !(_qsize() != 0);
         });
@@ -809,10 +825,11 @@ template <class T> bool LifoQueue<T>::full()
 {
     SNK_LIB_FRAME(bool);
     bool result = false;
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_14 = snakehead::load(mutex);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_14);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_14);
         snakehead::with_(snk_fn_, 265, snk_held_14, [&](bool) {
             // L266: return 0 < self.maxsize <= self._qsize()
             snakehead::Int tmp_1 = snakehead::load(maxsize);
@@ -916,11 +933,12 @@ template <class T> T LifoQueue<T>::get(bool block, std::variant<double, std::mon
 {
     SNK_LIB_FRAME(T);
     T result = {};
-    SNK_ROOTS(snakehead::ctx(), T, snakehead::shadow::ErasedWide, T);
-    snakehead::shadow::root<0>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), T, snakehead::shadow::ErasedWide, T);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result);
     {
         auto snk_held_16 = snakehead::load(not_empty);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_16);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_16);
         snakehead::with_(snk_fn_, 322, snk_held_16, [&](bool) {
             SNK_LIB_FRAME(void);
             if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
@@ -964,11 +982,11 @@ template <class T> T LifoQueue<T>::get(bool block, std::variant<double, std::mon
                 }
             }
             T item = _get();
-            snakehead::shadow::root<2>(snk_roots_, item);
+            snakehead::shadow::root<3>(snk_roots_, item);
             SNK_CHECK(344);
             snakehead::load(not_full)->notify(1);
             SNK_CHECK(345);
-            snakehead::shadow::root<0>(snk_roots_, result = item);
+            snakehead::shadow::root<1>(snk_roots_, result = item);
         });
     }
     SNK_PASS
@@ -980,6 +998,8 @@ template <class T> T LifoQueue<T>::get(bool block, std::variant<double, std::mon
 template <class T> void LifoQueue<T>::put_nowait(T item)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     put(item, false, std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(350);
 }
@@ -990,6 +1010,8 @@ template <class T> T LifoQueue<T>::get_nowait()
 {
     SNK_LIB_FRAME(T);
     // L354: return self.get(False)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     T get_1 = get(false, std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(354);
     return get_1;
@@ -1136,11 +1158,12 @@ template <class T> void SimpleQueue<T>::put(T item, bool block, std::variant<dou
                                             std::monostate> timeout)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(item), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, item);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(item), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, item);
     {
         auto snk_held_18 = snakehead::load(_ready);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_18);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_18);
         snakehead::with_(snk_fn_, 389, snk_held_18, [&](bool) {
             SNK_LIB_FRAME(void);
             snakehead::load(_queue)->append(item);
@@ -1166,8 +1189,9 @@ template <class T> T SimpleQueue<T>::get(bool block, std::variant<double, std::m
 {
     SNK_LIB_FRAME(T);
     T result = {};
-    SNK_ROOTS(snakehead::ctx(), T, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), T, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result);
     if (block && timeout.index() != 1 && *std::get_if<0>(&timeout) < 0) {
         // L406: raise ValueError("'timeout' must be a non-negative number")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("'timeout' must be a non-negative number"))),
@@ -1175,7 +1199,7 @@ template <class T> T SimpleQueue<T>::get(bool block, std::variant<double, std::m
     }
     {
         auto snk_held_19 = snakehead::load(_ready);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_19);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_19);
         snakehead::with_(snk_fn_, 407, snk_held_19, [&](bool) {
             SNK_LIB_FRAME(void);
             if (block) {
@@ -1205,7 +1229,7 @@ template <class T> T SimpleQueue<T>::get(bool block, std::variant<double, std::m
             // L421: return self._queue.popleft()
             T popleft_1 = snakehead::load(_queue)->popleft();
             SNK_CHECK(421);
-            snakehead::shadow::root<0>(snk_roots_, result = popleft_1);
+            snakehead::shadow::root<1>(snk_roots_, result = popleft_1);
         });
     }
     SNK_PASS
@@ -1217,6 +1241,8 @@ template <class T> T SimpleQueue<T>::get(bool block, std::variant<double, std::m
 template <class T> void SimpleQueue<T>::put_nowait(T item)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     put(item, false, std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(425);
 }
@@ -1227,6 +1253,8 @@ template <class T> T SimpleQueue<T>::get_nowait()
 {
     SNK_LIB_FRAME(T);
     // L429: return self.get(False)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     T get_1 = get(false, std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(429);
     return get_1;

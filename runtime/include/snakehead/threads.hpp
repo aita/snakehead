@@ -74,6 +74,20 @@ private:
     Record* r_;
 };
 
+// The program's code called from inside a wait (a C function's callback), from here to the end of the
+// scope: the thread runs, once no stop is under way, and is in its wait again afterwards. Nothing where the
+// thread is in no wait.
+class Unblocked {
+public:
+    Unblocked() noexcept;
+    ~Unblocked();
+    Unblocked(const Unblocked&) = delete;
+    Unblocked& operator=(const Unblocked&) = delete;
+
+private:
+    Record* r_;
+};
+
 // A job run on the calling thread, from before its heap is current to the end of the scope: whether
 // what the thread held before it is in roots is asked of the thread's own heap, here.
 class Aside {
@@ -260,6 +274,9 @@ SNAKEHEAD_INLINE void unclaim_now(const F& file)
 
 struct Blocked {
     inline Blocked() noexcept {}
+};
+struct Unblocked {
+    inline Unblocked() noexcept {}
 };
 struct Aside {
     inline Aside() noexcept {}

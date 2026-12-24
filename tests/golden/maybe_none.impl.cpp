@@ -33,6 +33,8 @@ SNK_SMALL snakehead::str Node::shout()
     static constexpr snakehead::Function fn_{"shout", "maybe_none.py", 12};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return name.upper();
 }
 
@@ -62,14 +64,15 @@ SNK_SMALL snakehead::str Holder::show()
     SNK_ENTER();
     // L21: return "none" if self.value is None else self.value.upper()
     snakehead::str value_1;
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (value.index() == 1) {
-        snakehead::shadow::root<0>(snk_roots_, value_1 = "none");
+        snakehead::shadow::root<1>(snk_roots_, value_1 = "none");
     } else {
         SNK_REQUIRE(snakehead::holds_member<0>(value, "field 'value' of 'Holder'", "str", "str|NoneType"),
                     21);
-        snakehead::shadow::root<0>(snk_roots_, value_1 = (*std::get_if<0>(&value)).upper());
+        snakehead::shadow::root<1>(snk_roots_, value_1 = (*std::get_if<0>(&value)).upper());
         snakehead::shadow::safe_point();
     }
     return value_1;
@@ -244,23 +247,15 @@ SNK_SMALL std::variant<snakehead::list<snakehead::str>, std::monostate> words(sn
     SNK_FRAME(std::variant<snakehead::list<snakehead::str>, std::monostate>);
     SNK_ENTER();
     // L37: return None if x < 0 else ["a", "b"] * x
-    std::variant<snakehead::list<snakehead::str>, std::monostate> value_1;
-    SNK_ROOTS(depth_.context(), decltype(x), std::variant<snakehead::list<snakehead::str>,
-              std::monostate>, snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    std::variant<snakehead::list<snakehead::str>, std::monostate> value_1 = snakehead::unset<std::variant<snakehead::list<snakehead::str>, std::monostate>>();
     if (x < 0) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   value_1 = std::variant<snakehead::list<snakehead::str>,
-                                   std::monostate>{std::in_place_index<1>});
+        value_1 = std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>};
     } else {
         snakehead::list<snakehead::str> value_2 = snakehead::list<snakehead::str>{"a", "b"} * x;
-        snakehead::shadow::root<2>(snk_roots_, value_2);
         SNK_CHECK(37);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_,
-                                   value_1 = std::variant<snakehead::list<snakehead::str>,
-                                   std::monostate>{std::in_place_index<0>, value_2});
+        snakehead::shadow::safe_point_with(value_1, value_2);
+        value_1 = std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
+                                                                                value_2};
     }
     return value_1;
 }
@@ -867,7 +862,8 @@ void errors(snakehead::Int x)
                             snakehead::shadow::root<20>(snk_roots_, snk_h_elt_168_26_big_1);
                             for (; snk_h_elt_168_26_range_1.next(snk_h_elt_168_26_big_1); ) {
                                 snakehead::shadow::root<20>(snk_roots_, snk_h_elt_168_26_big_1);
-                                snakehead::shadow::root<19>(snk_roots_, snk_h_elt_168_26_range_1);
+                                snakehead::shadow::root_moved<19>(snk_roots_,
+                                                                  snk_h_elt_168_26_range_1);
                                 snakehead::shadow::safe_point();
                                 SNK_SAFEPOINT(168);
                                 snakehead::shadow::root<16>(snk_roots_,

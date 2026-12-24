@@ -111,10 +111,11 @@ template <class S> snakehead::str Gallery<S>::names()
     SNK_ENTER();
     // L37: return ", ".join([s.name for s in self.items])
     snakehead::list<snakehead::str> snk_h_comp_37_25;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, S);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_37_25);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>, S);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_37_25);
     for (S snk_h_v_s_37_25 : items) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_s_37_25);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_s_37_25);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(37);
         snk_h_comp_37_25.append(snk_h_v_s_37_25->name);
