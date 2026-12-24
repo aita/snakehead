@@ -27,7 +27,7 @@ SNK_SMALL void Key::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "threads_races.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
 // L16: def __eq__(self, other: object) -> bool:
@@ -213,16 +213,16 @@ void write(Cell* c, snakehead::Int who, ::snk::threading::Event* stop)
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(50);
         snakehead::shadow::root<3>(snk_roots_, n += 1);
-        snakehead::store(c->value, snakehead::stored<std::variant<snakehead::Int, snakehead::str,
+        snakehead::store(c, c->value, snakehead::stored<std::variant<snakehead::Int, snakehead::str,
                          std::monostate>>(c, n % 3 == 0 ? std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, who * 1000} : n % 3 == 1 ? std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>} : std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, snakehead::format("v", who)}));
         snakehead::shadow::root<1>(snk_roots_, who);
-        snakehead::store(c->pair, snakehead::stored<std::pair<snakehead::str,
+        snakehead::store(c, c->pair, snakehead::stored<std::pair<snakehead::str,
                          snakehead::Int>>(c, std::pair<snakehead::str, snakehead::Int>{snakehead::format("p", who), who}));
         snakehead::shadow::root<1>(snk_roots_, who);
-        snakehead::store(c->text,
+        snakehead::store(c, c->text,
                          snakehead::stored<snakehead::str>(c, snakehead::format("text ", who) * ((n % 3).value() + 1)));
         snakehead::shadow::root<1>(snk_roots_, who);
-        snakehead::store(c->link,
+        snakehead::store(c, c->link,
                          snakehead::init_rooted(snakehead::make<Cell>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, n}, std::pair<snakehead::str, snakehead::Int>{snakehead::format("q", n), n}, "leaf", nullptr));
         snakehead::shadow::root<3>(snk_roots_, n);
     }
@@ -404,6 +404,7 @@ snakehead::Int churn(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<snakehead::list<snakehead::Int>> keep;
+    const bool keep_own_1 = keep.unshared();
     // L87: for i in range(n):
     //          keep.append([i, i + 1])
     //          if len(keep) > 50:
@@ -433,9 +434,10 @@ snakehead::Int churn(snakehead::Int n)
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(87);
-            keep.append(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1});
-            if (snakehead::len(keep) > 50) {
-                keep.pop(0);
+            keep.append(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1},
+                        snakehead::Asked{keep_own_1});
+            if (keep.size_asked(keep_own_1) > 50) {
+                keep.pop(0, snakehead::Asked{keep_own_1});
                 SNK_CHECK(90);
             }
         }
@@ -447,9 +449,10 @@ snakehead::Int churn(snakehead::Int n)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                keep.append(snakehead::list<snakehead::Int>{i, snakehead::Int(i) + 1});
-                if (snakehead::len(keep) > 50) {
-                    keep.pop(0);
+                keep.append(snakehead::list<snakehead::Int>{i, snakehead::Int(i) + 1},
+                            snakehead::Asked{keep_own_1});
+                if (keep.size_asked(keep_own_1) > 50) {
+                    keep.pop(0, snakehead::Asked{keep_own_1});
                     SNK_CHECK(90);
                 }
             }
@@ -458,8 +461,8 @@ snakehead::Int churn(snakehead::Int n)
     // L91: return sum(a[0] for a in keep)
     snakehead::Int snk_h_sum_of_comp_91_14 = 0;
     snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_91_14);
-    const bool keep_own_1 = keep.unshared();
-    for (snakehead::list<snakehead::Int> snk_h_v_a_91_14 : keep.each_asked(keep_own_1)) {
+    const bool keep_own_2 = keep.unshared();
+    for (snakehead::list<snakehead::Int> snk_h_v_a_91_14 : keep.each_asked(keep_own_2)) {
         snakehead::shadow::root<6>(snk_roots_, snk_h_v_a_91_14);
         SNK_SAFEPOINT(91);
         snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_91_14 += snk_h_v_a_91_14[0]);

@@ -42,18 +42,18 @@ void Counter::init_()
     static constexpr snakehead::Function fn_{"__init__", "threads_opt.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(lock, snakehead::init(snakehead::make<::snk::threading::Lock>()));
+    snakehead::store(this, lock, snakehead::init(snakehead::make<::snk::threading::Lock>()));
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(seen, snakehead::stored<snakehead::dict<snakehead::str,
+    snakehead::store(this, seen, snakehead::stored<snakehead::dict<snakehead::str,
                      snakehead::Int>>(this, snakehead::dict<snakehead::str, snakehead::Int>()));
     snakehead::shadow::safe_point();
-    snakehead::store(weights, snakehead::stored<snakehead::dict<std::pair<snakehead::Int,
+    snakehead::store(this, weights, snakehead::stored<snakehead::dict<std::pair<snakehead::Int,
                      snakehead::str>,
                      double>>(this, snakehead::dict<std::pair<snakehead::Int, snakehead::str>, double>()));
     snakehead::shadow::safe_point();
-    snakehead::store(step, 1);
-    snakehead::store(name, snakehead::stored<snakehead::str>(this, "counter"));
+    snakehead::store(this, step, 1);
+    snakehead::store(this, name, snakehead::stored<snakehead::str>(this, "counter"));
 }
 
 // L20: def count(self, words: list[str]) -> None:
@@ -274,6 +274,7 @@ void reads(Counter* c, snakehead::list<snakehead::Int> out_, snakehead::Int k)
             // L53: assert sorted([w for w in WORDS])[0] == "a"
             snakehead::list<snakehead::str> snk_h_comp_53_22;
             snakehead::shadow::root<12>(snk_roots_, snk_h_comp_53_22);
+            const bool snk_h_comp_53_22_own_1 = snk_h_comp_53_22.unshared();
             {
                 auto snk_held_11 = snakehead::load_global(::snk::threads_opt::WORDS);
                 snakehead::shadow::root<13>(snk_roots_, snk_held_11);
@@ -281,7 +282,8 @@ void reads(Counter* c, snakehead::list<snakehead::Int> out_, snakehead::Int k)
                     snakehead::shadow::root<14>(snk_roots_, snk_h_v_w_53_22);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(53);
-                    snk_h_comp_53_22.append(snk_h_v_w_53_22);
+                    snk_h_comp_53_22.append(snk_h_v_w_53_22,
+                                            snakehead::Asked{snk_h_comp_53_22_own_1});
                 }
             }
             snk_h_comp_53_22.sort(false);

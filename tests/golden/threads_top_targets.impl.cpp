@@ -28,7 +28,8 @@ SNK_SMALL void Node::init_(snakehead::Int n)
     SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::store(text, snakehead::stored<snakehead::str>(this, snakehead::format("node ", n)));
+    snakehead::store(this, text,
+                     snakehead::stored<snakehead::str>(this, snakehead::format("node ", n)));
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -357,9 +358,11 @@ void snk_h_top()
     //          print(seen())
     snakehead::list<snakehead::str> snk_h_comp_55_12;
     snakehead::shadow::root<22>(snk_roots_, snk_h_comp_55_12);
+    const bool snk_h_comp_55_12_own_1 = snk_h_comp_55_12.unshared();
     for (std::int64_t snk_h_v_k_55_12 = 0; snk_h_v_k_55_12 < 3; snk_h_v_k_55_12++) {
         snakehead::shadow::safe_point();
-        snk_h_comp_55_12.append(snakehead::format("x", snk_h_v_k_55_12));
+        snk_h_comp_55_12.append(snakehead::format("x", snk_h_v_k_55_12),
+                                snakehead::Asked{snk_h_comp_55_12_own_1});
     }
     for (snakehead::str word_value_item_1 : snk_h_comp_55_12) {
         snakehead::shadow::root<23>(snk_roots_, word_value_item_1);

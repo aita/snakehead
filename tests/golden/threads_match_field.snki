@@ -18,4 +18,4 @@ def run() -> None: may raise IndexError, TypeError, RecursionError; may allocate
 def main() -> None: may raise RecursionError, TypeError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RecursionError, TypeError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
 def $start() -> None: may raise RecursionError, TypeError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
-cpp-interface e6b941e29669ed4ec2f367e0493c1363
+cpp-interface 28bc17aa7fdf3317cf64a5a7deb0d56d

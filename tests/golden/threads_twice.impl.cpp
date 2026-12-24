@@ -32,19 +32,21 @@ SNK_SMALL void Box::init_()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(words,
+    snakehead::store(this, words,
                      snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>()));
     snakehead::shadow::safe_point();
-    snakehead::store(nums,
+    snakehead::store(this, nums,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>()));
     snakehead::shadow::safe_point();
-    snakehead::store(floats,
+    snakehead::store(this, floats,
                      snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>()));
     snakehead::shadow::safe_point();
-    snakehead::store(raw, snakehead::stored<snakehead::bytearray>(this, snakehead::bytearray()));
+    snakehead::store(this, raw,
+                     snakehead::stored<snakehead::bytearray>(this, snakehead::bytearray()));
     snakehead::shadow::safe_point();
     snakehead::store(stop, false);
-    snakehead::store(began, snakehead::init_rooted(snakehead::make<::snk::threading::Event>()));
+    snakehead::store(this, began,
+                     snakehead::init_rooted(snakehead::make<::snk::threading::Event>()));
     snakehead::shadow::safe_point();
 }
 
@@ -83,7 +85,7 @@ SNK_SMALL void Value::init_(snakehead::list<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"__init__", "threads_twice.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->xs, snakehead::stored<snakehead::list<snakehead::Int>>(this, xs));
+    snakehead::store(this, this->xs, snakehead::stored<snakehead::list<snakehead::Int>>(this, xs));
 }
 
 void Value::trace_fields(snakehead::Tracer& t) const
@@ -104,7 +106,7 @@ void Key::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "threads_twice.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
 // L24: def __hash__(self) -> int:
@@ -812,7 +814,7 @@ void grow(Box* box, snakehead::Int n)
             snakehead::bytearray old_2 = snakehead::load(box->raw);
             snakehead::shadow::root<5>(snk_roots_, old_2);
             snakehead::shadow::root<5>(snk_roots_, old_2 += snakehead::bytes_literal<"ab">());
-            snakehead::store(box->raw, snakehead::stored<snakehead::bytearray>(box, old_2));
+            snakehead::store(box, box->raw, snakehead::stored<snakehead::bytearray>(box, old_2));
             snakehead::shadow::unroot<5>(snk_roots_);
         }
         snakehead::shadow::safe_point();
@@ -827,7 +829,8 @@ void grow(Box* box, snakehead::Int n)
                 snakehead::bytearray old_1 = snakehead::load(box->raw);
                 snakehead::shadow::root<6>(snk_roots_, old_1);
                 snakehead::shadow::root<6>(snk_roots_, old_1 += snakehead::bytes_literal<"ab">());
-                snakehead::store(box->raw, snakehead::stored<snakehead::bytearray>(box, old_1));
+                snakehead::store(box, box->raw,
+                                 snakehead::stored<snakehead::bytearray>(box, old_1));
                 snakehead::shadow::unroot<6>(snk_roots_);
             }
         }
@@ -973,10 +976,11 @@ void lambda_closure_0::operator()()
                 snakehead::shadow::root<3>(snk_roots_, snk_held_10);
                 for (Value* snk_h_v_each_145_46 : snk_held_10) {
                     snakehead::shadow::root<4>(snk_roots_, snk_h_v_each_145_46);
-                    snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(145);
                     snakehead::shadow::root<0>(snk_roots_,
                                                snk_h_sum_of_comp_145_46 += snakehead::load(snk_h_v_each_145_46->xs)[-1]);
+                    snakehead::shadow::safe_point_big(snk_h_sum_of_comp_145_46);
+                    snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_145_46);
                 }
             }
         }

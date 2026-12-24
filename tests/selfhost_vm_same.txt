@@ -30,6 +30,7 @@ big_int_owners
 bigint_exception_args
 bigint_ranges_of_values
 bool_arithmetic
+bound_method_of_field
 builtins_more
 bytearray_alias_grow
 bytearray_loop_changes
@@ -223,6 +224,7 @@ dynamic_type_values
 dynamic_typed_place_keeps
 dyneq
 dynexit
+dynfrozen
 dyntyped
 dyntyped_refusals
 entry
@@ -309,6 +311,7 @@ frame_reuse_shapes
 frames
 from_iterables
 frozenset_keys
+function_values_in_comprehension
 functools_cache
 functools_cache_calls
 functools_cache_depth
@@ -691,6 +694,7 @@ std_graphlib
 std_heapq
 std_heapq_max
 std_html
+std_ipaddress
 std_islice_stop_min
 std_itertools
 std_itertools_inline
