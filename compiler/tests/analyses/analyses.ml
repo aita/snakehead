@@ -252,6 +252,7 @@ let names (ns : string list) =
   String.concat "" (go ns)
 
 let () =
+  Semantic.Relations.off := true;   (* the ports have no prover *)
   let each f list = List.iter (fun job -> match String.split_on_char ' ' job with
       | [ json; out ] -> write out (f (snd (Hirjson.Read.of_string (read json))))
       | _ -> failwith job) (lines (read list)) in

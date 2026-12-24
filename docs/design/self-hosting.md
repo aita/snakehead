@@ -276,22 +276,25 @@ the compiler found.
 | `selfhost/allocations.py` | what allocates, where a collection may run and where a thread may stop (`effects.ml`) |
 | `selfhost/claims.py` | the claims `@noalloc` and `@noraise`, with the calls that lead to what breaks one, and what a generator or an override of a host's method may raise (`effects.ml`) |
 | `selfhost/may_differ.py` | the warnings of code that may differ from CPython (`passes.ml`) |
-| not yet | of `effects.ml`, the rule on objects whose text the runtime makes for a union, which reads what the checker noted, the report of `--effects`, and what the lowering alone asks; `cdata_views.ml`; of `passes.ml`, what generic code does with the classes it is given (`check_type_args`), which reads what the checker noted, and the order of the passes; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
+| not yet | of `effects.ml`, the rule on objects whose text the runtime makes for a union, which reads what the checker noted, the report of `--effects`, and what the lowering alone asks; `cdata_views.ml`; of `passes.ml`, what generic code does with the classes it is given (`check_type_args`), which reads what the checker noted, and the order of the passes; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document; the relations between values (`relations.ml`, [relations.md](relations.md)) |
 
-**The same result.** `tests/analyses_test.py` compares 294,228 lines of 887 programs, under CPython and compiled: each class's fields; each
-function's level, size, escaping parameters and locals; where each of 7,100 objects lives and why; and eight answers about every expression. No program that compiles
-has instances without an end, so `instances.py` is also asked about 4,735 documents whose generic calls are changed at random; 124 have none, and the
-error and its place are the same. The same documents give generic code other types as keys, 166 of them some that cannot be one.
+Without the relations a port cannot know that an index is inside or a divisor is not 0, so the tests make the documents, and ask the
+compiler, with nothing proven (`--no-relations`).
 
-What the lowering cannot write is asked of each definition: of those programs, of the 128 of `tests/rejects` that the analyses reject (as
-they were then), and of 1,896 documents with statements and expressions moved. Another document of each
+**The same result.** `tests/analyses_test.py` compares 505,456 lines of 982 programs, under CPython and compiled: each class's fields; each
+function's level, size, escaping parameters and locals; where each of 10,146 objects lives and why; and eight answers about every expression. No program that compiles
+has instances without an end, so `instances.py` is also asked about 5,165 documents whose generic calls are changed at random; 154 have none, and the
+error and its place are the same. The same documents give generic code other types as keys, 223 of them some that cannot be one.
+
+What the lowering cannot write is asked of each definition: of those programs, of the 137 of `tests/rejects` that the analyses reject (as
+they were then), and of 2,026 documents with statements and expressions moved. Another document of each
 program but the largest has some definitions made private or given the C++ name of another, and each generator's locals get their C++ names again.
 
 `names.py` is asked about 95,000 names: every macro and keyword with underscores around it, and names made at random of what the rules look
 at. No two of them have one C++ name.
 
-Each function (at most about 60 functions and 60 methods of a program) is claimed `@noalloc` and `@noraise` in turn: 77,400
-answers, 38,400 of them errors with the calls that lead to what breaks the claim, the same.
+Each function (at most about 60 functions and 60 methods of a program) is claimed `@noalloc` and `@noraise` in turn: 95,181
+answers, 48,678 of them errors with the calls that lead to what breaks the claim, the same.
 
 Every warning of a difference from CPython is the same, and what hashing each dataclass by its fields marks or rejects. One warning reads
 the syntax tree, which the HIR does not have: a generator that yields where dropping it leaves something to run. `may_differ.py` is given those

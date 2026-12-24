@@ -1594,7 +1594,7 @@ and expr_raise_site want (e : expr) =
             | Call (c, xs, _) when claimed_host c xs <> None ->
               (* the argument that may not fit, asked of the ranges of this function's ints too *)
               let m, xs = Option.get (claimed_host c xs) in
-              let known x = match !cur_ranges with Some r -> Ranges.width (Ranges.of_expr (Lazy.force r) x) <> Ranges.Tagged | None -> false in
+              let known x = match !cur_ranges with Some r -> Ranges.width (Ranges.of_expr (Lazy.force r) x) = Ranges.H64 | None -> false in
               List.find_map (fun ((p : param), x) ->
                   if fits_host ~known x then None
                   else here (Printf.sprintf "gives %s of the host method %s an int that may be past 64 bits, which raises " p.pname (meth_name m)) (host_own_raises m))
@@ -1607,7 +1607,7 @@ and expr_raise_site want (e : expr) =
 (* A call at [at] of [name] ([key]), whose raise set is [rs] and body [body]: where in the body
    the classes of [want] among [rs] come from. Of an int given to a host's method alone ([converted]),
    None where the ranges of [params] and the body show that each fits. *)
-and body_raise_site want at name key params rs body =
+and body_raise_site want at name key ~in_mod params rs body =
   match List.filter (fun c -> List.memq c want) rs with
   | [] -> None
   | cs ->
@@ -1618,7 +1618,10 @@ and body_raise_site want at name key params rs body =
       | None when Hashtbl.mem raise_busy k -> None
       | None ->
         Hashtbl.replace raise_busy k ();
-        let r = with_ranges params body (fun () -> block_raise_site cs body) in
+        (* (its sites quote its own module's source) *)
+        let caller = !cur_mod in
+        cur_mod := in_mod;
+        let r = Fun.protect ~finally:(fun () -> cur_mod := caller) (fun () -> with_ranges params body (fun () -> block_raise_site cs body)) in
         Hashtbl.remove raise_busy k;
         (* (None inside a cycle may be another's still being searched) *)
         if r <> None || Hashtbl.length raise_busy = 0 then Hashtbl.replace raise_sites k r;
@@ -1634,12 +1637,12 @@ and meth_raise_site want at (m : meth) =
     (match List.filter (fun c -> List.memq c want) (host_own_raises m) with
      | [] -> None
      | cs -> Some (site at (Printf.sprintf "calls the host method %s, which may raise %s" (meth_name m) (class_names cs))))
-  | None -> body_raise_site want at (meth_name m) (meth_key m) m.msig.params m.mraises m.mbody
+  | None -> body_raise_site want at (meth_name m) (meth_key m) ~in_mod:m.mcls.cmod m.msig.params m.mraises m.mbody
 
 and callee_raise_site want at (c : callee) =
   match c with
   | Func ({ extern = None; generator = None; _ } as f) | Generic (({ extern = None; generator = None; _ } as f), _) ->
-    body_raise_site want at f.name (func_key f) f.fsig.params f.raises f.body
+    body_raise_site want at f.name (func_key f) ~in_mod:f.fmod f.fsig.params f.raises f.body
   | Func ({ extern = Some _; _ } as f) | Generic (({ extern = Some _; _ } as f), _) -> (
     match List.filter (fun c -> List.memq c want) (callee_raises c) with
     | [] -> None
