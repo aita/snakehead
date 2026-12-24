@@ -62,12 +62,14 @@ void snk_h_start();
 inline const snakehead::dyn::Field snk_dyn_Box_fields_[] = {
     {"v", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Box*>(o)->v; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Box*>(o)->v = snakehead::stored<snakehead::Any>(o, v); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Box_params0_[] = {{"want", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Box_params1_[] = {{"want", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Box_methods_[] = {
-    {"get", snk_dyn_Box_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Box*>(o)->get(a[0]); }},
+    {"__init__", snk_dyn_Box_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Box*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"get", snk_dyn_Box_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Box*>(o)->get(a[0]); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1, snk_dyn_Box_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Box>(), a[0]))); }, "Box.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Box>};
+inline const snakehead::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1, snk_dyn_Box_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Box>(), a[0]))); }, "Box.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = snakehead::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_fall_off

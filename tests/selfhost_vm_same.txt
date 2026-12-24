@@ -209,6 +209,7 @@ dynamic_free_unbound
 dynamic_genexp_reads
 dynamic_genexp_stop
 dynamic_hash_of_large
+dynamic_init_again
 dynamic_inplace
 dynamic_int_or_float
 dynamic_item_equality

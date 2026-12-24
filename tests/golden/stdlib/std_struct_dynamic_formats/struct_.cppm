@@ -398,21 +398,23 @@ inline const snakehead::dyn::Field snk_dyn_Struct_fields_[] = {
     {"format", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Struct*>(o)->format); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Struct*>(o)->format = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
     {"size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Struct*>(o)->size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Struct*>(o)->size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Struct_params1_[] = {{"buffer", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_Struct_params2_[] = {{"buffer", 0, false}, {"offset", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Struct_params3_[] = {{"buffer", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_Struct_params4_[] = {{"values", 3, false}};
-inline const snakehead::dyn::Param snk_dyn_Struct_params5_[] = {{"buffer", 1, false}, {"offset", 1, false}, {"values", 3, false}};
+inline const snakehead::dyn::Param snk_dyn_Struct_params0_[] = {{"format", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Struct_params2_[] = {{"buffer", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_Struct_params3_[] = {{"buffer", 0, false}, {"offset", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Struct_params4_[] = {{"buffer", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_Struct_params5_[] = {{"values", 3, false}};
+inline const snakehead::dyn::Param snk_dyn_Struct_params6_[] = {{"buffer", 1, false}, {"offset", 1, false}, {"values", 3, false}};
 inline const snakehead::dyn::Method snk_dyn_Struct_methods_[] = {
+    {"__init__", snk_dyn_Struct_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Struct*>(o)->init_(snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0], "bytes | str")); return snakehead::Any(); }},
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Struct*>(o)->repr_()); }},
-    {"unpack", snk_dyn_Struct_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Struct*>(o)->unpack(snakehead::dyn::to_union<std::variant<snakehead::bytearray, snakehead::bytes>>(a[0], "bytearray | bytes"))); }},
-    {"unpack_from", snk_dyn_Struct_params2_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Struct*>(o)->unpack_from(snakehead::dyn::to_union<std::variant<snakehead::bytearray, snakehead::bytes>>(a[0], "bytearray | bytes"), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(0))) : a[1]))); }},
-    {"iter_unpack", snk_dyn_Struct_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Struct*>(o)->iter_unpack(snakehead::dyn::to_union<std::variant<snakehead::bytearray, snakehead::bytes>>(a[0], "bytearray | bytes"))); }},
-    {"pack", snk_dyn_Struct_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Struct*>(o)->pack(snakehead::dyn::to_tuple(a[0]))); }},
-    {"pack_into", snk_dyn_Struct_params5_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Struct*>(o)->pack_into(snakehead::dyn::to_bytearray(a[0]), a[1], snakehead::dyn::to_tuple(a[2])); return snakehead::Any(); }},
+    {"unpack", snk_dyn_Struct_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Struct*>(o)->unpack(snakehead::dyn::to_union<std::variant<snakehead::bytearray, snakehead::bytes>>(a[0], "bytearray | bytes"))); }},
+    {"unpack_from", snk_dyn_Struct_params3_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Struct*>(o)->unpack_from(snakehead::dyn::to_union<std::variant<snakehead::bytearray, snakehead::bytes>>(a[0], "bytearray | bytes"), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(0))) : a[1]))); }},
+    {"iter_unpack", snk_dyn_Struct_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Struct*>(o)->iter_unpack(snakehead::dyn::to_union<std::variant<snakehead::bytearray, snakehead::bytes>>(a[0], "bytearray | bytes"))); }},
+    {"pack", snk_dyn_Struct_params5_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Struct*>(o)->pack(snakehead::dyn::to_tuple(a[0]))); }},
+    {"pack_into", snk_dyn_Struct_params6_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Struct*>(o)->pack_into(snakehead::dyn::to_bytearray(a[0]), a[1], snakehead::dyn::to_tuple(a[2])); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Struct_init_[] = {{"format", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Struct_{&Struct::descriptor, snk_dyn_Struct_fields_, 2, snk_dyn_Struct_methods_, 6, nullptr, 0, nullptr, snk_dyn_Struct_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Struct>(), snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0], "bytes | str")))); }, "Struct.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Struct>};
+inline const snakehead::dyn::ClassTable snk_dyn_Struct_{&Struct::descriptor, snk_dyn_Struct_fields_, 2, snk_dyn_Struct_methods_, 7, nullptr, 0, nullptr, snk_dyn_Struct_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Struct>(), snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0], "bytes | str")))); }, "Struct.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Struct>};
 inline const bool snk_dyn_Struct_registered_ = snakehead::dyn::register_class(&snk_dyn_Struct_);
 
 }  // namespace snk::struct_

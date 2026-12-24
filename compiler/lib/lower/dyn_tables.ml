@@ -104,7 +104,8 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
                         (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
           Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
     let attrs = props @ attrs in
-    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Semantic.Names.is_hidden me.mname) && not (Hir.is_user_property me)) c.methods in
+    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && (me.mname <> "__init__" || (c.two_phase && not (Hir.subclass c Semantic.Exceptions.base_exc)))   (* (o.__init__(...) again) *)
+                                              && not (Semantic.Names.is_hidden me.mname) && not (Hir.is_user_property me)) c.methods in
     (* each method's parameters, by the method's index *)
     let params_name i = Printf.sprintf "%s_params%d_" pre i in
     let param_tables = List.concat (List.mapi (fun i (me : meth) ->
