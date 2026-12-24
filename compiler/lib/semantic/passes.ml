@@ -218,7 +218,15 @@ let check_hashed (p : program) =
     | TTuple ts | TUnion ts -> List.iter parts ts
     | TTupleOf t | TOptional t | TMaybe t -> parts t
     | _ -> () in
-  List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
+  List.iter (fun (cls : cls) ->
+      if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)
+      else if cls.hashed && find_method cls "__hash__" <> None && Types.has_gen_eq cls then begin
+        enter_mod cls.cmod;
+        if not (Builtins.eq_comparable (TClass cls)) then
+          Syntax.Diag.error cls.cloc "%s is a dict key or set element, compared by its fields, but a field of it cannot be compared as CPython does yet: write an __eq__ on it" cls.cname;
+        Builtins.mark_compared (TClass cls);
+        (try Builtins.printable_check ~try_:true ~as_repr:true cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
+      end) (program_classes p)
 
 (* What generic code does with the classes its type parameters stand for (Type_args): the
    __eq__ and __repr__ dataclasses generate are written where it may run them, and an instance
@@ -435,7 +443,6 @@ let analyse (p : program) =
   Effects.find_stops (program_funcs p) (program_meths p);
   Thread_vars.program p;
   Thread_vars.find_alone p;
-  Effects.find_limit_moves p;
   Small.reset ();
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);

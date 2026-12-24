@@ -669,9 +669,8 @@ snakehead::str IPv6Address::str_()
         snakehead::str _v6_to_string_1 = ::snk::ipaddress::_v6_to_string(snakehead::rshift(_ip, snakehead::Int(32)),
                                                                          8);
         snakehead::shadow::root<1>(snk_roots_, _v6_to_string_1);
-        snakehead::str _v4_to_string_1 = ::snk::ipaddress::_v4_to_string(snakehead::small(static_cast<std::int64_t>(_ip.low_bits() & 4294967295ULL)));
         snakehead::shadow::root<0>(snk_roots_,
-                                   text = snakehead::format(_v6_to_string_1, ":", _v4_to_string_1));
+                                   text = snakehead::format(_v6_to_string_1, ":", ::snk::ipaddress::_v4_to_string(snakehead::small(static_cast<std::int64_t>(_ip.low_bits() & 4294967295ULL)))));
         snakehead::shadow::root<1>(snk_roots_, _v6_to_string_1);
         snakehead::shadow::unroot<1>(snk_roots_);
     }
@@ -719,7 +718,9 @@ snakehead::str IPv6Address::_full()
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::list<snakehead::str>);
     if (scope_id.index() != 1) {
-        ::snk::ipaddress::_v6_from_string(str_());
+        // L448: _v6_from_string(str(self))  # CPython reads str(self) again, where a zone is an error
+        snakehead::str _str_1 = str_();
+        ::snk::ipaddress::_v6_from_string(_str_1);
         SNK_CHECK(448);
     }
     snakehead::str hex_str = snakehead::format(snakehead::format_int(_ip, "032x"));

@@ -19,9 +19,6 @@ namespace snk::heapq_raising {
 // L8: def __init__(self, name: str, pri: int | None) -> None:
 SNK_SMALL void Job::init_(snakehead::str name, std::variant<snakehead::Int, std::monostate> pri)
 {
-    static constexpr snakehead::Function fn_{"__init__", "heapq_raising.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->pri = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, pri);
 }
@@ -32,7 +29,7 @@ bool Job::snk_u_ZuZult_Zu(Job* other)
     static constexpr snakehead::Function fn_{"__lt__", "heapq_raising.py", 12};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (pri.index() == 1 || other->pri.index() == 1) {
         // L14: raise ValueError("no priority")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no priority"))),
@@ -75,9 +72,6 @@ const snakehead::Descriptor Grows::descriptor{"Grows", nullptr, &Grows::gc_type,
 // L22: def __init__(self, n: int, how: str = "") -> None:
 void Grows::init_(snakehead::Int n, snakehead::str how)
 {
-    static constexpr snakehead::Function fn_{"__init__", "heapq_raising.py", 22};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->how = snakehead::stored<snakehead::str>(this, how);
 }
@@ -88,7 +82,7 @@ bool Grows::snk_u_ZuZult_Zu(Grows* other)
     static constexpr snakehead::Function fn_{"__lt__", "heapq_raising.py", 26};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::shadow::ErasedWide,
               Grows*);
@@ -102,10 +96,7 @@ bool Grows::snk_u_ZuZult_Zu(Grows* other)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(27);
             if (x->how == "more") {
-                // L29: held.append(Grows(9))
-                Grows* grows_1 = snakehead::init(snakehead::make<Grows>(), 9, "");
-                SNK_CHECK(29);
-                ::snk::heapq_raising::held.append(grows_1);
+                ::snk::heapq_raising::held.append(snakehead::init(snakehead::make<Grows>(), 9, ""));
             } else if (x->how == "none") {
                 ::snk::heapq_raising::held.clear();
             }
@@ -139,26 +130,12 @@ snakehead::list<Job*> jobs()
     static constexpr snakehead::Function fn_{"jobs", "heapq_raising.py", 39};
     SNK_FRAME(snakehead::list<Job*>);
     SNK_ENTER();
-    // L40: return [Job("root", None), Job("b", 4), Job("c", 3), Job("d", 8), Job("e", 5), Job("f", 9)]
-    Job* job_1 = snakehead::init(snakehead::make<Job>(), "root", std::variant<snakehead::Int,
-                                 std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(40);
-    Job* job_2 = snakehead::init(snakehead::make<Job>(), "b", std::variant<snakehead::Int,
-                                 std::monostate>{std::in_place_index<0>, 4});
-    SNK_CHECK(40);
-    Job* job_3 = snakehead::init(snakehead::make<Job>(), "c", std::variant<snakehead::Int,
-                                 std::monostate>{std::in_place_index<0>, 3});
-    SNK_CHECK(40);
-    Job* job_4 = snakehead::init(snakehead::make<Job>(), "d", std::variant<snakehead::Int,
-                                 std::monostate>{std::in_place_index<0>, 8});
-    SNK_CHECK(40);
-    Job* job_5 = snakehead::init(snakehead::make<Job>(), "e", std::variant<snakehead::Int,
-                                 std::monostate>{std::in_place_index<0>, 5});
-    SNK_CHECK(40);
-    Job* job_6 = snakehead::init(snakehead::make<Job>(), "f", std::variant<snakehead::Int,
-                                 std::monostate>{std::in_place_index<0>, 9});
-    SNK_CHECK(40);
-    return snakehead::list<Job*>{job_1, job_2, job_3, job_4, job_5, job_6};
+    return snakehead::list<Job*>{snakehead::init(snakehead::make<Job>(), "root", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+                                 snakehead::init(snakehead::make<Job>(), "b", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4}),
+                                 snakehead::init(snakehead::make<Job>(), "c", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}),
+                                 snakehead::init(snakehead::make<Job>(), "d", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 8}),
+                                 snakehead::init(snakehead::make<Job>(), "e", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}),
+                                 snakehead::init(snakehead::make<Job>(), "f", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 9})};
 }
 
 bool lambda_closure_0::operator()(Job* snk_h_left, Job* snk_h_right)
@@ -243,25 +220,17 @@ void tried(snakehead::str what)
             SNK_FRAME(void);
             if (what == "push") {
                 // L47: heapq.heappush(heap, Job("new", 1))
-                Job* job_1 = snakehead::init(snakehead::make<Job>(), "new",
-                                             std::variant<snakehead::Int,
-                                             std::monostate>{std::in_place_index<0>, 1});
-                SNK_CHECK(47);
-                ::snk::heapq::_heappush_objects<Job*>(heap, job_1, lambda_closure_0{});
+                Job* item = snakehead::init(snakehead::make<Job>(), "new",
+                                            std::variant<snakehead::Int,
+                                            std::monostate>{std::in_place_index<0>, 1});
+                snakehead::fn<bool(Job*, Job*)> less = lambda_closure_0{};
+                ::snk::heapq::_heappush_objects<Job*>(heap, item, less);
                 SNK_CHECK(47);
             } else if (what == "pop") {
-                // L49: heap[0] = Job("first", 0)
-                Job* job_2 = snakehead::init(snakehead::make<Job>(), "first",
-                                             std::variant<snakehead::Int,
-                                             std::monostate>{std::in_place_index<0>, 0});
-                SNK_CHECK(49);
-                heap.set(0, job_2);
-                // L50: heap[4] = Job("bad", None)
-                Job* job_3 = snakehead::init(snakehead::make<Job>(), "bad",
-                                             std::variant<snakehead::Int,
-                                             std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(50);
-                heap.set(4, job_3);
+                heap.set(0,
+                         snakehead::init(snakehead::make<Job>(), "first", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}));
+                heap.set(4,
+                         snakehead::init(snakehead::make<Job>(), "bad", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
                 // L51: print(heapq.heappop(heap).name)
                 Job* _heappop_objects_1 = ::snk::heapq::_heappop_objects<Job*>(heap,
                                                                                lambda_closure_1{});
@@ -271,19 +240,15 @@ void tried(snakehead::str what)
                 snakehead::shadow::unroot<2>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else if (what == "replace") {
-                // L53: heap[5] = Job("bad", None)
-                Job* job_4 = snakehead::init(snakehead::make<Job>(), "bad",
-                                             std::variant<snakehead::Int,
-                                             std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(53);
-                heap.set(5, job_4);
+                heap.set(5,
+                         snakehead::init(snakehead::make<Job>(), "bad", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
                 // L54: print(heapq.heapreplace(heap, Job("new", 7)).name)
-                Job* job_5 = snakehead::init(snakehead::make<Job>(), "new",
-                                             std::variant<snakehead::Int,
-                                             std::monostate>{std::in_place_index<0>, 7});
-                SNK_CHECK(54);
-                Job* _heapreplace_objects_1 = ::snk::heapq::_heapreplace_objects<Job*>(heap, job_5,
-                                                                                       lambda_closure_2{});
+                Job* item_1 = snakehead::init(snakehead::make<Job>(), "new",
+                                              std::variant<snakehead::Int,
+                                              std::monostate>{std::in_place_index<0>, 7});
+                snakehead::fn<bool(Job*, Job*)> less_1 = lambda_closure_2{};
+                Job* _heapreplace_objects_1 = ::snk::heapq::_heapreplace_objects<Job*>(heap, item_1,
+                                                                                       less_1);
                 snakehead::shadow::root<3>(snk_roots_, _heapreplace_objects_1);
                 SNK_CHECK(54);
                 snakehead::print(_heapreplace_objects_1->name);
@@ -291,12 +256,12 @@ void tried(snakehead::str what)
                 snakehead::shadow::safe_point();
             } else if (what == "pushpop") {
                 // L56: print(heapq.heappushpop(heap, Job("new", 7)).name)
-                Job* job_6 = snakehead::init(snakehead::make<Job>(), "new",
-                                             std::variant<snakehead::Int,
-                                             std::monostate>{std::in_place_index<0>, 7});
-                SNK_CHECK(56);
-                Job* _heappushpop_objects_1 = ::snk::heapq::_heappushpop_objects<Job*>(heap, job_6,
-                                                                                       lambda_closure_3{});
+                Job* item_2 = snakehead::init(snakehead::make<Job>(), "new",
+                                              std::variant<snakehead::Int,
+                                              std::monostate>{std::in_place_index<0>, 7});
+                snakehead::fn<bool(Job*, Job*)> less_2 = lambda_closure_3{};
+                Job* _heappushpop_objects_1 = ::snk::heapq::_heappushpop_objects<Job*>(heap, item_2,
+                                                                                       less_2);
                 snakehead::shadow::root<4>(snk_roots_, _heappushpop_objects_1);
                 SNK_CHECK(56);
                 snakehead::print(_heappushpop_objects_1->name);
@@ -393,11 +358,8 @@ void grown(snakehead::str how, snakehead::Int n)
                                                                               1);
         for (; snk_h_v_k_65_14 < snk_h_v_k_65_14_end_1; snk_h_v_k_65_14++) {
             snakehead::shadow::safe_point();
-            // L65: [Grows(k) for k in range(6)]
-            Grows* grows_1 = snakehead::init(snakehead::make<Grows>(),
-                                             snakehead::small(snk_h_v_k_65_14), "");
-            SNK_CHECK(65);
-            snk_h_comp_65_14.append(grows_1);
+            snk_h_comp_65_14.append(snakehead::init(snakehead::make<Grows>(),
+                                                    snakehead::small(snk_h_v_k_65_14), ""));
         }
     }
     ::snk::heapq_raising::held.set_slice(nullptr, nullptr, snk_h_comp_65_14);
@@ -409,10 +371,9 @@ void grown(snakehead::str how, snakehead::Int n)
         [&] {
             SNK_FRAME(void);
             // L67: heapq.heappush(held, Grows(n, how))
-            Grows* grows_2 = snakehead::init(snakehead::make<Grows>(), n, how);
-            SNK_CHECK(67);
-            ::snk::heapq::_heappush_objects<Grows*>(::snk::heapq_raising::held, grows_2,
-                                                    lambda_closure_5{});
+            Grows* item = snakehead::init(snakehead::make<Grows>(), n, how);
+            snakehead::fn<bool(Grows*, Grows*)> less = lambda_closure_5{};
+            ::snk::heapq::_heappush_objects<Grows*>(::snk::heapq_raising::held, item, less);
             SNK_CHECK(67);
             snakehead::print("pushed");
             snakehead::shadow::safe_point();
@@ -443,11 +404,8 @@ void grown(snakehead::str how, snakehead::Int n)
                                                                               1);
         for (; snk_h_v_k_71_14 < snk_h_v_k_71_14_end_1; snk_h_v_k_71_14++) {
             snakehead::shadow::safe_point();
-            // L71: [Grows(k) for k in range(6)]
-            Grows* grows_3 = snakehead::init(snakehead::make<Grows>(),
-                                             snakehead::small(snk_h_v_k_71_14), "");
-            SNK_CHECK(71);
-            snk_h_comp_71_14.append(grows_3);
+            snk_h_comp_71_14.append(snakehead::init(snakehead::make<Grows>(),
+                                                    snakehead::small(snk_h_v_k_71_14), ""));
         }
     }
     ::snk::heapq_raising::held.set_slice(nullptr, nullptr, snk_h_comp_71_14);
@@ -495,11 +453,8 @@ void grown(snakehead::str how, snakehead::Int n)
                                                                               1);
         for (; snk_h_v_k_77_14 < snk_h_v_k_77_14_end_1; snk_h_v_k_77_14++) {
             snakehead::shadow::safe_point();
-            // L77: [Grows(k) for k in range(6)]
-            Grows* grows_4 = snakehead::init(snakehead::make<Grows>(),
-                                             snakehead::small(snk_h_v_k_77_14), "");
-            SNK_CHECK(77);
-            snk_h_comp_77_14.append(grows_4);
+            snk_h_comp_77_14.append(snakehead::init(snakehead::make<Grows>(),
+                                                    snakehead::small(snk_h_v_k_77_14), ""));
         }
     }
     ::snk::heapq_raising::held.set_slice(nullptr, nullptr, snk_h_comp_77_14);
@@ -514,11 +469,11 @@ void grown(snakehead::str how, snakehead::Int n)
         [&] {
             SNK_FRAME(void);
             // L80: print(heapq.heappushpop(held, Grows(n)).n)
-            Grows* grows_5 = snakehead::init(snakehead::make<Grows>(), n, "");
-            SNK_CHECK(80);
+            Grows* item_1 = snakehead::init(snakehead::make<Grows>(), n, "");
+            snakehead::fn<bool(Grows*, Grows*)> less_1 = lambda_closure_7{};
             Grows* _heappushpop_objects_1 = ::snk::heapq::_heappushpop_objects<Grows*>(::snk::heapq_raising::held,
-                                                                                       grows_5,
-                                                                                       lambda_closure_7{});
+                                                                                       item_1,
+                                                                                       less_1);
             snakehead::shadow::root<10>(snk_roots_, _heappushpop_objects_1);
             SNK_CHECK(80);
             snakehead::print(_heappushpop_objects_1->n);
@@ -613,13 +568,10 @@ void main()
                                                                               1);
         for (; snk_h_v_n_91_11 < snk_h_v_n_91_11_end_1; snk_h_v_n_91_11++) {
             snakehead::shadow::safe_point();
-            // L91: [Job(str(n), n * 7 % 11) for n in range(11)]
-            Job* job_1 = snakehead::init(snakehead::make<Job>(),
-                                         snakehead::to_str(snakehead::Int(snk_h_v_n_91_11)),
-                                         std::variant<snakehead::Int,
-                                         std::monostate>{std::in_place_index<0>, snakehead::mod64(snk_h_v_n_91_11 * 7, 11)});
-            SNK_CHECK(91);
-            snk_h_comp_91_11.append(job_1);
+            snk_h_comp_91_11.append(snakehead::init(snakehead::make<Job>(),
+                                                    snakehead::to_str(snakehead::Int(snk_h_v_n_91_11)),
+                                                    std::variant<snakehead::Int,
+                                                    std::monostate>{std::in_place_index<0>, snakehead::mod64(snk_h_v_n_91_11 * 7, 11)}));
         }
     }
     snakehead::list<Job*> good = snk_h_comp_91_11;

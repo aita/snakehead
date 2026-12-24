@@ -17,9 +17,6 @@ namespace snk::eq_declined_finally {
 // L7: def __init__(self, s: str) -> None:
 SNK_SMALL void Tag::init_(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_declined_finally.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->s = snakehead::stored<snakehead::str>(this, s);
 }
 
@@ -29,7 +26,7 @@ SNK_SMALL bool Tag::eq_(Tag* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 10};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (s == "") {
         return snakehead::decline();
     }
@@ -68,10 +65,7 @@ SNK_SMALL void K::init_(std::variant<snakehead::Int, std::monostate> n)
     SNK_FRAME(void);
     SNK_ENTER();
     this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
-    // L23: self.tag = Tag("a")
-    Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "a");
-    SNK_CHECK(23);
-    tag = tag_1;
+    tag = snakehead::init(snakehead::make<Tag>(), "a");
 }
 
 // L25: def __eq__(self, other: object) -> bool:
@@ -80,7 +74,7 @@ bool K::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 25};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (n.index() == 1) {
         return snakehead::decline();
     }
@@ -109,7 +103,7 @@ SNK_SMALL bool L::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 32};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     // L33: super().__eq__(other)
     bool _eq_1 = K::eq_(other);
     SNK_CHECK(33);
@@ -135,7 +129,7 @@ bool Tried::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 38};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::stack<Tag> tag_obj;
     bool result = false;
     snakehead::try_(
@@ -151,10 +145,7 @@ bool Tried::eq_(K* other)
             bool snk_h_declined39_8_1 = snakehead::put_aside();
             // L42: if self.tag == Tag("a"):
             //          print("same tag")
-            Tag* tmp_1 = tag;
-            Tag* tag_1 = snakehead::init(tag_obj.make(), "a");
-            SNK_CHECK(42);
-            bool eq_1 = snakehead::asked<false>(tmp_1, tag_1,
+            bool eq_1 = snakehead::asked<false>(tag, snakehead::init(tag_obj.make(), "a"),
                                                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK(42);
             if (eq_1) {
@@ -185,7 +176,7 @@ bool Told::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 47};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::stack<Tag> tag_obj;
     snakehead::stack<Tag> tag_obj_1;
     bool result = false;
@@ -200,11 +191,8 @@ bool Told::eq_(K* other)
             bool eq_1 = snakehead::asked<false>(tag, tag,
                                                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK(51);
-            Tag* tag_1 = snakehead::init(tag_obj.make(), "");
-            SNK_CHECK(51);
-            Tag* tag_2 = snakehead::init(tag_obj_1.make(), "");
-            SNK_CHECK(51);
-            bool eq_2 = snakehead::asked<false>(tag_1, tag_2,
+            bool eq_2 = snakehead::asked<false>(snakehead::init(tag_obj.make(), ""),
+                                                snakehead::init(tag_obj_1.make(), ""),
                                                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK(51);
             snakehead::print(eq_1, eq_2);
@@ -233,7 +221,7 @@ bool Raising::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 55};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     bool result = false;
     snakehead::try_(
         [&] {
@@ -290,7 +278,7 @@ bool Caught::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 67};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -334,7 +322,7 @@ SNK_SMALL bool Branch::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 76};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
@@ -376,7 +364,7 @@ bool Late::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 83};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     bool result = false;
     SNK_ROOTS(depth_.context(), decltype(other));

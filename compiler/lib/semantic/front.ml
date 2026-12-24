@@ -141,12 +141,12 @@ let candidates st pyname = candidates_in (search_path st) pyname
 (* The modules a file of the program's (or of the user's paths) cannot shadow:
    exactly CPython 3.14's built-in and frozen modules that Snakehead provides. Its
    import machinery finds those before sys.path (BuiltinImporter, FrozenImporter, or sys.modules
-   from startup): sys (built in, in sys.modules from startup), math, time and itertools (built
+   from startup): sys (built in, in sys.modules from startup), math, time, itertools and gc (built
    in), abc (frozen). A sibling math.py or sys.py never stands for `import math` or `import sys`,
    whether the program or a standard module imports it; it is ignored, as CPython ignores it.
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
-let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap"; "_snakehead_protocols"; "_snakehead_log" ]
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "gc"; "_snakehead_heap"; "_snakehead_protocols"; "_snakehead_log"; "snakehead_rational" ]
 
 (* The names of snakehead.runtime (and of snakehead, where 0.2 had them) that are a standard module's, written in Python: importing them imports
    that module (rewritten where imports are read). *)
@@ -178,7 +178,7 @@ let rec heap_imports (body : A.stmt list) =
 (* Those that Snakehead does not provide, built in or frozen in every CPython 3.14: `import gc`
    is never the program's gc.py there, so importing one here is an error (require). *)
 let cpythons_own =
-  [ "atexit"; "builtins"; "codecs"; "errno"; "faulthandler"; "gc"; "genericpath"; "io"; "marshal"; "ntpath"; "os"; "posix"; "posixpath";
+  [ "atexit"; "builtins"; "codecs"; "errno"; "faulthandler"; "genericpath"; "io"; "marshal"; "ntpath"; "os"; "posix"; "posixpath";
     "runpy"; "site"; "stat"; "zipimport"; "_abc"; "_ast"; "_codecs"; "_collections"; "_collections_abc"; "_functools"; "_imp"; "_io"; "_locale";
     "_operator"; "_signal"; "_sitebuiltins"; "_sre"; "_stat"; "_string"; "_symtable"; "_thread"; "_tokenize"; "_tracemalloc"; "_types";
     "_typing"; "_warnings"; "_weakref" ]
@@ -238,8 +238,13 @@ let is_namespace st pyname =
    modules only when no module of the program's own has that name: a random.py beside the program
    shadows the standard random, as CPython's sys.path[0] does; never for an import made by
    a standard module (std_importer). *)
-let is_builtin st n =
+let rec is_builtin st n =
   let first = List.hd (String.split_on_char '.' n) in
+  (* concurrent.futures: stdlib/'s package in a program with thread pools, else the checker's (Pools); the program's own
+     package of that name before both *)
+  if first = "concurrent" && not (Pools.own_package (fun m -> find_file st m)) then not !Pools.on else is_builtin_ st n first
+
+and is_builtin_ st n first =
   let reserved = first = "sys" || first = "snakehead" in
   (List.mem first builtin_modules && (reserved || (find_file st n = None && not (is_namespace st n))))
   || List.exists (fun (sp : Project.stubspec) -> sp.module_name = n) st.stubs
@@ -403,9 +408,21 @@ let no_name loc m x =
       ("local", "keep what is a thread's own in an object made by its function");
       ("Timer", "a Thread that waits on an Event with a timeout (event.wait(interval)) and then calls the function");
       ("Semaphore", "a Condition and a count"); ("BoundedSemaphore", "a Condition and a count");
-      ("Barrier", "a Condition and a count"); ("excepthook", "catch the exception in the thread's function");
+      ("excepthook", "catch the exception in the thread's function");
       ("enumerate", "keep the Threads in a list"); ("active_count", "keep the Threads in a list") ] in
+  (* gc's, which say how CPython's own collector works *)
+  let gc =
+    [ ("freeze", "there is no permanent generation"); ("unfreeze", "there is no permanent generation");
+      ("get_freeze_count", "there is no permanent generation");
+      ("get_count", "there are no generations; snakehead.heap_info() has the heap's figures");
+      ("get_stats", "there are no generations; snakehead.heap_info() has the heap's figures");
+      ("get_threshold", "there are no generations, and the collector paces itself");
+      ("set_threshold", "there are no generations, and the collector paces itself; disable() and enable() hold it off for a while") ] in
   match List.assoc_opt m not_yet with
+  | _ when m = "concurrent.futures" -> Pools.no_name loc x
+  | _ when m = "gc" && List.mem_assoc x gc -> error loc "gc.%s is not supported: %s" x (List.assoc x gc)
+  | _ when m = "gc" && List.mem x [ "callbacks"; "garbage"; "get_debug"; "set_debug"; "get_objects"; "get_referents"; "get_referrers"; "is_finalized"; "is_tracked"; "DEBUG_COLLECTABLE"; "DEBUG_LEAK"; "DEBUG_SAVEALL"; "DEBUG_STATS"; "DEBUG_UNCOLLECTABLE" ] ->
+    error loc "gc.%s is not supported: Snakehead's gc has collect, enable, disable and isenabled" x
   | _ when m = "threading" && List.mem_assoc x threading ->
     error loc "threading.%s is not supported by Snakehead yet (SPEC.md 5.3): %s" x (List.assoc x threading)
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
@@ -474,6 +491,18 @@ let in_annotation f =
   let saved = !recording in
   recording := false;
   Fun.protect ~finally:(fun () -> recording := saved) f
+
+(* The parameter that is the object or the class in the method being rewritten, and its class. *)
+let receiver : (string * string) option ref = ref None
+let with_receiver r f =
+  let saved = !receiver in
+  receiver := r;
+  Fun.protect ~finally:(fun () -> receiver := saved) f
+
+(* Where self.B read a class defined inside a class: the file, the place, the method's class and B
+   (inner_overridden). Lifetime: one program. *)
+let method_def = ref false   (* the def rewritten next is a method's own *)
+let through_object : (string * A.loc * (unit_ * string) * string) list ref = ref []
 
 (* A use of [n] in the scope being rewritten, when [u]'s top binds it by a def, a class, an
    import (of the program's modules or of the standard library's) or a constant (u.top_lines). *)
@@ -549,6 +578,16 @@ let enum_twin st m =
           Some (name, names tree)
         end
       | _ -> None
+
+(* `type Name = T` stands at the top of a module, as every alias does *)
+let rec type_statements ~top (body : A.stmt list) =
+  List.iter (fun (s : A.stmt) ->
+      match s.s with
+      | A.AnnAssign (_, ann, _, _) when ann.loc = A.type_statement && not top ->
+        error s.sloc "a type statement is supported only at the top of a module yet, outside functions, classes and blocks"
+      | A.FunctionDef f -> type_statements ~top:false f.body
+      | A.ClassDef c -> type_statements ~top:false c.cbody
+      | _ -> List.iter (type_statements ~top:false) (W.blocks s)) body
 
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
@@ -719,16 +758,23 @@ and load_unit ?(again = false) st (u : unit_) =
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
       Syntax.Walrus.check parsed;
+      type_statements ~top:true parsed.body;
       if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
       let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
       (* open(), input() and sys.stdin, which every module sees, are io's *)
       let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
       let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Implicit_import.on_some_systems parsed in
+      let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
       let parsed = decided_imports st u parsed in
       if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
       let ast = Syntax.Suspend.module_ parsed in
       let ast = { A.body = strip_future ast.body } in
       let ast = { A.body = heap_imports ast.body } in
+      (* the classes defined inside classes (Syntax.Nested) *)
+      let ast = Syntax.Nested.module_ ast in
+      if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then Pools.check ~dynamic ast.body;
+      let ast = if Stdmods.in_dir u.path then ast else Pools.module_ ast in
+      let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
@@ -764,6 +810,9 @@ and load_unit ?(again = false) st (u : unit_) =
             (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.unpacked ast))
         end
         else
+          (* the built-in slice as a name (a parameter's type, isinstance(k, slice), slice(1, 2)): stdlib/'s class *)
+          let ast = if u.pyname <> "snakehead_slice" && Syntax.Implicit_import.(reads "slice" ast.body || annotates "slice" ast.body) && not (Syntax.Implicit_import.binds "slice" ast.body) then
+              { A.body = Syntax.Implicit_import.add ~m:"snakehead_slice" "slice" ast.body } else ast in
           (* __exit__(self, *exc: object) (Syntax.Exit_args) *)
           let ast = Syntax.Exit_args.module_ ast in
           Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
@@ -1240,6 +1289,64 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
     walk (Option.get (module_of env first)) first rest
   | _ -> None
 
+(* The class defined inside another (Syntax.Nested) that a dotted chain names (A.B, m.A.B, D.B where D derives
+   from A): the name the checker sees it by, and the parts after it. The chain may be of a chain that module_ref
+   resolved: [key] a name of [u.names]. *)
+and inner_class st (u : unit_) (env : env) (parts : string list) loc : (string * string list) option =
+  let start = match parts with
+    | p :: rest when module_of env p = None -> (
+      let imported k = Option.bind (Hashtbl.find_opt u.names k) (function (Def (m, x), _) -> Some ((Hashtbl.find st.units m, x), rest) | _ -> None) in
+      match lookup env p with
+      | Some { bind = BKey k; _ } -> imported k
+      | Some { bind = BLocal; top = true; _ } | None -> if Hashtbl.mem u.defs p then Some ((u, p), rest) else imported p
+      | _ -> None)
+    | _ :: _ :: _ :: _ -> (
+      match deferring st u ~none:None (fun () -> module_ref st u env ~quiet:true parts loc) with
+      | Some (key, rest) -> Option.bind (Hashtbl.find_opt u.names key) (function (Def (m, x), _) -> Some ((Hashtbl.find st.units m, x), rest) | _ -> None)
+      | None -> None)
+    | _ -> None in
+  let rec walk (at, rest) = match rest with
+    | b :: tail -> (match inner_of st at b with Some found -> walk (found, tail) | None -> (at, rest))
+    | [] -> (at, rest) in
+  match start with
+  | None -> None
+  | Some ((v, x), rest) ->
+    let (v', x'), rest' = walk ((v, x), rest) in
+    if List.length rest' = List.length rest then None else Some (inner_key u (v', x') loc, rest')
+
+and inner_key (u : unit_) ((v : unit_), x) loc = if v == u then x else bind_key u (v.pyname ^ "." ^ x) (Def (v.pyname, x)) loc
+
+(* The class [b] of the body of class [x] of [v], or of a base's: where it is defined *)
+and inner_of st ((v : unit_), x) b : (unit_ * string) option =
+  match Hashtbl.find_opt v.defs x with
+  | Some { s = A.ClassDef c; _ } ->
+    let full = x ^ "." ^ b in
+    if Hashtbl.mem v.defs full then Some (v, full)
+    else if List.exists (fun (s : A.stmt) -> W.def_name s = Some b) c.cbody then None
+    else List.find_map (fun (e : A.expr) ->
+        match base_class st v (match e.desc with A.Subscript (e, _) -> e | _ -> e) with Some k -> inner_of st k b | None -> None) c.bases
+  | _ -> None
+
+(* The class of the program that a class statement of [v] names as a base *)
+and base_class st (v : unit_) (e : A.expr) : (unit_ * string) option =
+  match W.dotted_name e with
+  | None -> None
+  | Some n when Hashtbl.mem v.defs n -> Some (v, n)
+  | Some n -> (
+    match Hashtbl.find_opt v.names n with
+    | Some (Def (m, x), _) -> Option.map (fun w -> (w, x)) (Hashtbl.find_opt st.units m)
+    | Some _ -> None
+    | None ->
+      (* (a base not rewritten yet: m.A by the import of m) *)
+      match String.rindex_opt n '.' with
+      | Some i -> (
+        let m = String.sub n 0 i and x = String.sub n (i + 1) (String.length n - i - 1) in
+        let m = Option.value (Hashtbl.find_opt v.aliases m) ~default:m in
+        match Hashtbl.find_opt st.units m with
+        | Some w when Hashtbl.mem w.defs x -> Some (w, x)
+        | _ -> None)
+      | None -> None)
+
 (* A name an import inside the function binds, used before the import. *)
 and check_since env n (loc : A.loc) =
   match lookup env n with
@@ -1274,6 +1381,17 @@ and module_path st (u : unit_) (env : env) (parts : string list) loc =
    package's __main__.py), its dotted name in the others. A constant, as each module's is. *)
 and dunder_name st pyname = if pyname = st.root_py || pyname = !main_module then "__main__" else pyname
 
+(* self.B and cls.B in a method of a class, or in a function or lambda inside it: the class B defined inside that class
+   or a base. It is found by the class of the text: one a subclass defines anew is refused (inner_overridden). *)
+and receivers_class st (u : unit_) (env : env) (parts : string list) loc =
+  match parts, !receiver with
+  (* (dynamic code reads it from the object, as any class attribute) *)
+  | p :: b :: rest, Some (name, x) when p = name && not (Hashtbl.mem Types.dynamic_mods u.cname) && (match lookup env p with Some { bind = BLocal; top = false; _ } -> true | _ -> false) ->
+    Option.map (fun k ->
+        through_object := (u.display, loc, (u, x), b) :: !through_object;
+        (inner_key u k loc, rest)) (inner_of st (u, x) b)
+  | _ -> None
+
 and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   let r = rewrite_expr st u env in
   match e.desc with
@@ -1281,6 +1399,19 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
     let m = Option.get (module_path st u env (Option.get (W.dotted_parts b)) e.loc) in
     { e with desc = A.Constant (A.Str (dunder_name st m)) }
   | A.Name "__name__" when lookup env "__name__" = None -> { e with desc = A.Constant (A.Str (dunder_name st u.pyname)) }
+  | A.Attribute _ when (match W.dotted_parts e with Some parts -> receivers_class st u env parts e.loc <> None | None -> false) ->
+    let key, tail = Option.get (receivers_class st u env (Option.get (W.dotted_parts e)) e.loc) in
+    List.fold_left (fun (acc : A.expr) x -> { A.desc = A.Attribute (acc, x); loc = e.loc }) { A.desc = A.Name key; loc = e.loc } tail
+  | A.Attribute _ when (match W.dotted_parts e with Some parts -> inner_class st u env parts e.loc <> None | None -> false) ->
+    let parts = Option.get (W.dotted_parts e) in
+    top_use u (List.hd parts);
+    let key, tail = Option.get (inner_class st u env parts e.loc) in
+    List.fold_left (fun (acc : A.expr) x -> { A.desc = A.Attribute (acc, x); loc = e.loc }) { A.desc = A.Name key; loc = e.loc } tail
+  | A.Constant (A.Str s) when not !recording && String.contains s '.'
+                             && (match W.parse_string_annotation e.loc s with
+                                 | x -> W.exists_expr (fun x -> match W.dotted_parts x with Some (_ :: _ :: _ as p) -> inner_class st u env p e.loc <> None | _ -> false) x
+                                 | exception Syntax.Diag.Error _ -> false) ->
+    r (W.parse_string_annotation e.loc s)
   | A.Attribute _ when (match W.dotted_parts e with Some (p :: _ :: _) -> module_of env p <> None | _ -> false) -> (
     (match W.dotted_parts e with
      | Some (p :: _) when (match lookup env p with Some { top = true; _ } -> true | _ -> false) -> top_use u p
@@ -1318,7 +1449,8 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   | A.Lambda (args, b) ->
     let inner = List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) (arg_names args) @ env in
     let args = rewrite_args st u env args in
-    { e with desc = A.Lambda (args, in_scope e.loc (fun () -> rewrite_expr st u inner b)) }
+    let kept = match !receiver with Some (n, _) when List.mem n (arg_names args) -> None | r -> r in
+    { e with desc = A.Lambda (args, with_receiver kept (fun () -> in_scope e.loc (fun () -> rewrite_expr st u inner b))) }
   | A.IfExp (a, b, c) -> { e with desc = A.IfExp (r a, r b, r c) }
   | A.Dict (ks, vs) -> { e with desc = A.Dict (List.map (Option.map r) ks, List.map r vs) }
   | A.Set xs -> { e with desc = A.Set (List.map r xs) }
@@ -1372,6 +1504,11 @@ and rewrite_args st u env (a : A.arguments) =
 (* [form]: the statement as the error shows it, around the name. *)
 and no_module_store st u (env : env) ?(form = fun n -> n ^ " = ...") (t : A.expr) =
   match t.desc with
+  | A.Attribute _ when (match W.dotted_parts t with
+      | Some parts -> (match inner_class st u env parts t.loc, receivers_class st u env parts t.loc with Some (_, []), _ | _, Some (_, []) -> true | _ -> false)
+      | None -> false) ->
+    let name = Option.get (W.dotted_name t) in
+    error t.loc "%s: %s is a class defined inside a class, which cannot be given another value yet" (form name) name
   | A.Tuple xs | A.List xs -> List.iter (no_module_store st u env ~form) xs
   | A.Starred x -> no_module_store st u env ~form x
   | A.Attribute _ -> (
@@ -1409,7 +1546,9 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
             error (Option.value e.since ~default:s.sloc) "%s is both imported and assigned in %s: not supported (rename one)" n f.fname)
         imported;
       let inner = imported @ List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) locals @ fn_env in
-      let body = in_scope s.sloc (fun () -> List.concat_map (fun (st' : A.stmt) ->
+      let kept = match !receiver with Some (n, _) when not !method_def && List.mem n locals -> None | r -> r in
+      method_def := false;
+      let body = with_receiver kept (fun () -> in_scope s.sloc (fun () -> List.concat_map (fun (st' : A.stmt) ->
           match st'.s with
           | A.Import _ | A.ImportFrom _ -> (
             let copies = List.map (fun (local, key) ->
@@ -1419,7 +1558,7 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
                     (fun modname level -> from_module u st' modname level) with
             | [] when copies = [] -> [ { st' with s = A.Pass } ]
             | ms -> ms @ copies)
-          | _ -> [ rewrite_stmt st u inner ~fn_env:inner st' ]) f.body) in
+          | _ -> [ rewrite_stmt st u inner ~fn_env:inner st' ]) f.body)) in
       A.FunctionDef { f with fargs = rewrite_args st u env f.fargs; body; decorators = List.map r f.decorators;
                              returns = Option.map (fun a -> in_annotation (fun () -> r a)) f.returns }
     | A.ClassDef c ->
@@ -1428,6 +1567,13 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
       let cbody = List.map (fun (st' : A.stmt) ->
           match st'.s with
           | A.Import _ | A.ImportFrom _ -> error st'.sloc "an import in a class body is not supported: import at the top of the module"
+          | A.FunctionDef { fname; fargs = a; decorators; body; _ } ->
+            let is n = List.exists (fun (d : A.expr) -> d.desc = A.Name n) decorators in
+            let first = match a.posonlyargs @ a.args with
+              | p :: _ when not (is "staticmethod") && fname <> "__new__" && not (List.mem p.name (fst (scope_names body))) -> Some (p.name, c.cname)
+              | _ -> None in
+            method_def := true;
+            Fun.protect ~finally:(fun () -> method_def := false) (fun () -> with_receiver first (fun () -> rewrite_stmt st u inner ~fn_env st'))
           | _ -> rewrite_stmt st u inner ~fn_env st') c.cbody in
       A.ClassDef { c with bases = List.map r c.bases; keywords = List.map (fun (k : A.keyword) -> { k with value = r k.value }) c.keywords;
                           cbody; cdecorators = List.map r c.cdecorators }
@@ -1647,6 +1793,20 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
     List.iter (fun (u : unit_) ->
         if List.mem u.pyname [ "bisect"; "heapq" ] then
           List.iter (fun n -> if Hashtbl.mem seen (u.pyname, n) then visit u (objects_variant n)) (List.of_seq (Hashtbl.to_seq_keys u.defs))) st.order;
+  (* the functions that a thread pool's submit(f, a) and map(f, xs) are calls of (Check.pool_call) *)
+  (match Hashtbl.find_opt st.units "concurrent.futures.thread" with
+   | None -> ()
+   | Some pool ->
+     let asks (e : A.expr) = match e.desc with
+       | A.Call ({ desc = A.Attribute (_, (("submit" | "map") as m)); _ }, args, _) -> let n = List.length args - 1 in
+         visit pool (Printf.sprintf "_%s%d" m n); visit pool (Printf.sprintf "_none%d" n); false
+       | A.Call ({ desc = A.Attribute (_, "add_done_callback"); _ }, _, _) -> visit pool "_done1"; visit pool "_none1"; false
+       | _ -> false in
+     let rec look (s : A.stmt) =
+       List.iter (fun e -> ignore (W.exists_expr asks e)) (W.stmt_exprs s);
+       List.iter (List.iter look) (W.blocks s);
+       match s.s with A.FunctionDef f -> List.iter look f.body | A.ClassDef c -> List.iter look c.cbody | _ -> () in
+     List.iter (fun (u : unit_) -> if not (Stdmods.in_dir u.path) then List.iter look u.ast.body) st.order);
   fun (u : unit_) -> List.sort compare (Hashtbl.fold (fun (m, n) () acc -> if m = u.pyname then n :: acc else acc) seen [])
 
 (* -- reads of a module still initialising (PR 4b, 4c) ------------------------- *)
@@ -2589,14 +2749,39 @@ let search_dirs ~(project : Project.t) source =
   let std = Stdmods.search_dirs () in
   (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
 
+(* self.B, where a subclass of the method's class has a B of its own: the object's class decides in CPython which it is,
+   and here the method's did. *)
+let inner_overridden st =
+  let binds (c : A.classdef) b = List.exists (fun (s : A.stmt) -> W.def_name s = Some b) c.cbody in
+  List.iter (fun (file, loc, ((u : unit_), x), b) ->
+      let owner = inner_of st (u, x) b in
+      let rec derives ((v : unit_), y) = match Hashtbl.find_opt v.defs y with
+        | Some { s = A.ClassDef c; _ } ->
+          List.exists (fun e -> match base_class st v e with Some (w, z) -> (w == u && z = x) || derives (w, z) | None -> false) c.bases
+        | _ -> false in
+      List.iter (fun (v : unit_) ->
+          Hashtbl.iter (fun y (d : A.stmt) -> match d.s with
+              | A.ClassDef c when derives (v, y) && (binds c b || Hashtbl.mem v.defs (y ^ "." ^ b) || inner_of st (v, y) b <> owner) ->
+                Syntax.Diag.file := file;
+                error loc "%s here is a class that %s, a subclass, has another of: which one an object has is decided when the program runs, which is not supported yet (write %s.%s, or a method that subclasses override)" b y x b
+              | _ -> ()) v.defs) st.order) !through_object
+
 let rec load_program ?(again = false) ?(project : Project.t = Project.empty) source : program =
-  try load_program_once ~again ~project source with Class_consts.Load_again -> load_program ~again:true ~project source
+  if not again then Pools.on := false;
+  let rec from again =
+    try load_program_once ~again ~project source with
+    | Class_consts.Load_again -> load_program ~again:true ~project source
+    | Pools.Load_again -> from again in
+  from again
 
 and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
   Log_calls.reset ();
   Class_consts.reset ~again;
   Def_defaults.reset ~again;
+  Syntax.Place.named := [];
+  Syntax.Place.project_dir := Option.map Filename.dirname project.pfile;
+  through_object := [];
   closing := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []; not_there := [];
   cycle_rejected := None;
   Guards.reset ();
@@ -2636,7 +2821,7 @@ and load_program_once ~again ~project source : program =
   Check.reflect_checks := [];
   program_reflects := false;
   ne_defaults := [];
-  Type_args.reset (); Numeric_args.reset (); Eq_object.reset (); Closed_world.reset ();
+  Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
   let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
@@ -2647,6 +2832,7 @@ and load_program_once ~again ~project source : program =
   (* a program that imports threading (T7): how its units are lowered and built *)
   Syntax.Threads.on := !Syntax.Threads.always || Hashtbl.mem st.units "threading";
   Syntax.Threads.alone := false;
+  inner_overridden st;
   if !Syntax.Threads.on then Hashtbl.iter (fun _ (u : unit_) -> u.ast <- Syntax.Memo.for_threads u.ast) st.units;
   (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
   if Class_consts.found_assigned () then load_program ~again:true ~project source else
@@ -2696,9 +2882,9 @@ and load_program_once ~again ~project source : program =
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
-      Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
+      Context.match_narrowing := []; Narrow.always_so := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
-      all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
+      all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
     fresh := false in
   (* each module's source, read once: every run of the checker takes it *)
@@ -2765,6 +2951,7 @@ and load_program_once ~again ~project source : program =
         | Some _ -> ()) st.order;
     let modules = List.map (fun (u : unit_) -> Hashtbl.find checked u.pyname) st.order in
     Check.recheck_attributes ();
+    Decl.check_protocol_calls ();
     Check.recheck_closed_world ();
     Check.check_type_ids ();
     modules in

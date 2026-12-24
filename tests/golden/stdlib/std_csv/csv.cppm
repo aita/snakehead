@@ -364,6 +364,14 @@ struct DictReader_Zusnk_iterate final : snakehead::Generator<snakehead::dict<sna
 
     void trace_fields(snakehead::Tracer& t) const;
 };
+template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead::dict<snakehead::str,
+                                                                       snakehead::str> rowdict);
+template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead::dict<snakehead::str,
+                                                                       snakehead::Int> rowdict);
+template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<snakehead::str,
+                                                               double> rowdict);
+template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<snakehead::str,
+                                                             bool> rowdict);
 
 }  // namespace snk::csv
 
@@ -464,9 +472,7 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(368);
-    snakehead::Int write_1 = self_1->write(join_row_1);
-    SNK_CHECK(368);
-    return write_1;
+    return self_1->write(join_row_1);
 }
 // L343: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
 template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead::dict<snakehead::str,
@@ -563,9 +569,7 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(368);
-    snakehead::Int write_1 = self_1->write(join_row_1);
-    SNK_CHECK(368);
-    return write_1;
+    return self_1->write(join_row_1);
 }
 // L343: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
 template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<snakehead::str,
@@ -659,9 +663,7 @@ template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<s
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(368);
-    snakehead::Int write_1 = self_1->write(join_row_1);
-    SNK_CHECK(368);
-    return write_1;
+    return self_1->write(join_row_1);
 }
 // L343: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
 template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<snakehead::str,
@@ -755,9 +757,7 @@ template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<sna
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(368);
-    snakehead::Int write_1 = self_1->write(join_row_1);
-    SNK_CHECK(368);
-    return write_1;
+    return self_1->write(join_row_1);
 }
 
 }  // namespace snk::csv

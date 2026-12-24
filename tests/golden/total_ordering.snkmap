@@ -43,144 +43,138 @@ f 256 285 116 largest
 302 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
 file total_ordering.impl.cpp total_ordering.py
 20 13 def __init__(self, n: int) -> None:
-25 14 self.n = n
-f 21 26 13 __init__
-29 16 def __eq__(self, other: object) -> bool:
-35 17 print("eq", end=" ")
-36 18 return isinstance(other, ByLt) and self.n == other.n
-f 30 37 16 __eq__
-40 20 def __lt__(self, other: "ByLt") -> bool:
-46 21 print("lt", end=" ")
-47 22 return self.n < other.n
-f 41 48 20 __lt__
-51 11 @total_ordering
-f 52 66 11 __le__
-f 70 84 11 __gt__
-f 88 96 11 __ge__
-111 27 def __init__(self, n: int) -> None:
-116 28 self.n = n
-f 112 117 27 __init__
-120 30 def __eq__(self, other: object) -> bool:
-126 31 print("eq", end=" ")
-127 32 return isinstance(other, ByLe) and self.n == other.n
-f 121 128 30 __eq__
-131 34 def __le__(self, other: "ByLe") -> bool:
-136 35 print("le", end=" ")
-137 36 return self.n <= other.n
-f 132 138 34 __le__
-141 25 @functools.total_ordering
-f 142 157 25 __lt__
-f 161 169 25 __gt__
-f 173 187 25 __ge__
-202 41 def __init__(self, n: int) -> None:
-207 42 self.n = n
-f 203 208 41 __init__
-211 44 def __eq__(self, other: object) -> bool:
-217 45 print("eq", end=" ")
-218 46 return isinstance(other, ByGt) and self.n == other.n
-f 212 219 44 __eq__
-222 48 def __gt__(self, other: "ByGt") -> bool:
-227 49 print("gt", end=" ")
-228 50 return self.n > other.n
-f 223 229 48 __gt__
-232 39 @total_ordering
-f 233 248 39 __lt__
-f 252 260 39 __le__
-f 264 278 39 __ge__
-293 55 def __init__(self, n: int) -> None:
-298 56 self.n = n
-f 294 299 55 __init__
-302 58 def __eq__(self, other: object) -> bool:
-308 59 print("eq", end=" ")
-309 60 return isinstance(other, ByGe) and self.n == other.n
-f 303 310 58 __eq__
-313 62 def __ge__(self, other: "ByGe") -> bool:
-318 63 print("ge", end=" ")
-319 64 return self.n >= other.n
-f 314 320 62 __ge__
-323 53 @total_ordering
-f 324 333 53 __lt__
-f 337 351 53 __le__
-f 355 369 53 __gt__
-g 391
-g 398
-g 404
-411 73 def __lt__(self, other: "Version") -> bool:
-417 74 return (self.major, self.minor) < (other.major, other.minor)
-f 412 419 73 __lt__
-422 67 @total_ordering
-f 423 431 67 __le__
-f 435 443 67 __gt__
-f 447 455 67 __ge__
-471 78 def __lt__(self, other: Version) -> bool:
-477 79 print("Pre.lt", end=" ")
-478 80 return (self.major, self.minor) <= (other.major, other.minor)
-f 472 480 78 __lt__
-496 84 def __init__(self, n: int) -> None:
-501 85 self.n = n
-f 497 502 84 __init__
-505 87 def __eq__(self, other: object) -> bool:
-511 88 return isinstance(other, Half) and self.n == other.n
-f 506 512 87 __eq__
-515 90 def __le__(self, other: "Half") -> bool:
-520 91 print("Half.le", end=" ")
-521 92 return self.n <= other.n
-f 516 522 90 __le__
-537 97 def __lt__(self, other: Half) -> bool:
-543 98 print("Whole.lt", end=" ")
-544 99 return self.n < other.n
-f 538 545 97 __lt__
-548 95 @total_ordering
-f 549 564 95 __gt__
-f 568 576 95 __ge__
-592 102 @total_ordering
-f 593 609 102 __lt__
-f 613 621 102 __gt__
-f 625 640 102 __ge__
-657 109 def __eq__(self, other: object) -> bool:
-663 110 return self is other
-f 658 664 109 __eq__
-667 112 def __lt__(self, other: "Raises") -> bool:
-674 113 raise ValueError("no order")
-f 668 676 112 __lt__
-679 107 @total_ordering
-f 680 694 107 __le__
-f 698 712 107 __gt__
-f 716 724 107 __ge__
-735 144 max(vs),
-f 736 752 144 <lambda>
-756 145 sorted(vs),
-f 757 773 145 <lambda>
-777 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
-f 778 794 149 <lambda>
-799 4 import functools
-936 124 for i, j in [(1, 2), (2, 2), (3, 2)]:
-955 125 print(ByLt(i) < ByLt(j), ByLt(i) <= ByLt(j), ByLt(i) > ByLt(j), ByLt(i) >= ByLt(j))
-998 126 print(ByLe(i) < ByLe(j), ByLe(i) <= ByLe(j), ByLe(i) > ByLe(j), ByLe(i) >= ByLe(j))
-1041 127 print(ByGt(i) < ByGt(j), ByGt(i) <= ByGt(j), ByGt(i) > ByGt(j), ByGt(i) >= ByGt(j))
-1084 128 print(ByGe(i) < ByGe(j), ByGe(i) <= ByGe(j), ByGe(i) > ByGe(j), ByGe(i) >= ByGe(j))
-1132 130 Whole(i) < Whole(j),
-1142 131 Whole(i) <= Whole(j),
-1152 132 Whole(i) > Whole(j),
-1162 133 Whole(i) >= Whole(j),
-1172 129 print(
-1180 136 Inherits(i) < Inherits(j),
-1190 137 Inherits(i) <= Inherits(j),
-1200 138 Inherits(i) > Inherits(j),
-1210 139 Inherits(i) >= Inherits(j),
-1220 135 print(
-1224 141 vs = [Version(1, 2), Version(1, 10), Pre(1, 10), Version(0, 9)]
-1236 142 print(
-1257 146 Pre(1, 1) >= Version(1, 1),
-1267 142 print(
-1275 147 Version(1, 1) >= Pre(1, 1),
-1295 142 print(
-1306 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
-1332 150 try:
-1336 151 print(Raises() >= Raises())
-l 1333 1348
-1350 153 print(e)
-l 1349 1352
-1353 150 try:
-f 800 1354 1 <module>
-1357 4 import functools
+22 14 self.n = n
+26 16 def __eq__(self, other: object) -> bool:
+32 17 print("eq", end=" ")
+33 18 return isinstance(other, ByLt) and self.n == other.n
+f 27 34 16 __eq__
+37 20 def __lt__(self, other: "ByLt") -> bool:
+43 21 print("lt", end=" ")
+44 22 return self.n < other.n
+f 38 45 20 __lt__
+48 11 @total_ordering
+f 49 63 11 __le__
+f 67 81 11 __gt__
+f 85 93 11 __ge__
+108 27 def __init__(self, n: int) -> None:
+110 28 self.n = n
+114 30 def __eq__(self, other: object) -> bool:
+120 31 print("eq", end=" ")
+121 32 return isinstance(other, ByLe) and self.n == other.n
+f 115 122 30 __eq__
+125 34 def __le__(self, other: "ByLe") -> bool:
+130 35 print("le", end=" ")
+131 36 return self.n <= other.n
+f 126 132 34 __le__
+135 25 @functools.total_ordering
+f 136 151 25 __lt__
+f 155 163 25 __gt__
+f 167 181 25 __ge__
+196 41 def __init__(self, n: int) -> None:
+198 42 self.n = n
+202 44 def __eq__(self, other: object) -> bool:
+208 45 print("eq", end=" ")
+209 46 return isinstance(other, ByGt) and self.n == other.n
+f 203 210 44 __eq__
+213 48 def __gt__(self, other: "ByGt") -> bool:
+218 49 print("gt", end=" ")
+219 50 return self.n > other.n
+f 214 220 48 __gt__
+223 39 @total_ordering
+f 224 239 39 __lt__
+f 243 251 39 __le__
+f 255 269 39 __ge__
+284 55 def __init__(self, n: int) -> None:
+286 56 self.n = n
+290 58 def __eq__(self, other: object) -> bool:
+296 59 print("eq", end=" ")
+297 60 return isinstance(other, ByGe) and self.n == other.n
+f 291 298 58 __eq__
+301 62 def __ge__(self, other: "ByGe") -> bool:
+306 63 print("ge", end=" ")
+307 64 return self.n >= other.n
+f 302 308 62 __ge__
+311 53 @total_ordering
+f 312 321 53 __lt__
+f 325 339 53 __le__
+f 343 357 53 __gt__
+g 379
+g 386
+g 392
+399 73 def __lt__(self, other: "Version") -> bool:
+405 74 return (self.major, self.minor) < (other.major, other.minor)
+f 400 407 73 __lt__
+410 67 @total_ordering
+f 411 419 67 __le__
+f 423 431 67 __gt__
+f 435 443 67 __ge__
+459 78 def __lt__(self, other: Version) -> bool:
+465 79 print("Pre.lt", end=" ")
+466 80 return (self.major, self.minor) <= (other.major, other.minor)
+f 460 468 78 __lt__
+484 84 def __init__(self, n: int) -> None:
+486 85 self.n = n
+490 87 def __eq__(self, other: object) -> bool:
+492 88 return isinstance(other, Half) and self.n == other.n
+496 90 def __le__(self, other: "Half") -> bool:
+501 91 print("Half.le", end=" ")
+502 92 return self.n <= other.n
+f 497 503 90 __le__
+518 97 def __lt__(self, other: Half) -> bool:
+524 98 print("Whole.lt", end=" ")
+525 99 return self.n < other.n
+f 519 526 97 __lt__
+529 95 @total_ordering
+f 530 539 95 __gt__
+f 543 551 95 __ge__
+567 102 @total_ordering
+f 568 578 102 __lt__
+f 582 590 102 __gt__
+f 594 603 102 __ge__
+620 109 def __eq__(self, other: object) -> bool:
+626 110 return self is other
+f 621 627 109 __eq__
+630 112 def __lt__(self, other: "Raises") -> bool:
+637 113 raise ValueError("no order")
+f 631 639 112 __lt__
+642 107 @total_ordering
+f 643 657 107 __le__
+f 661 675 107 __gt__
+f 679 687 107 __ge__
+698 144 max(vs),
+f 699 715 144 <lambda>
+719 145 sorted(vs),
+f 720 736 145 <lambda>
+740 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
+f 741 757 149 <lambda>
+762 4 import functools
+899 124 for i, j in [(1, 2), (2, 2), (3, 2)]:
+918 125 print(ByLt(i) < ByLt(j), ByLt(i) <= ByLt(j), ByLt(i) > ByLt(j), ByLt(i) >= ByLt(j))
+953 126 print(ByLe(i) < ByLe(j), ByLe(i) <= ByLe(j), ByLe(i) > ByLe(j), ByLe(i) >= ByLe(j))
+988 127 print(ByGt(i) < ByGt(j), ByGt(i) <= ByGt(j), ByGt(i) > ByGt(j), ByGt(i) >= ByGt(j))
+1023 128 print(ByGe(i) < ByGe(j), ByGe(i) <= ByGe(j), ByGe(i) > ByGe(j), ByGe(i) >= ByGe(j))
+1063 130 Whole(i) < Whole(j),
+1071 131 Whole(i) <= Whole(j),
+1079 132 Whole(i) > Whole(j),
+1087 133 Whole(i) >= Whole(j),
+1095 129 print(
+1103 136 Inherits(i) < Inherits(j),
+1111 137 Inherits(i) <= Inherits(j),
+1119 138 Inherits(i) > Inherits(j),
+1127 139 Inherits(i) >= Inherits(j),
+1135 135 print(
+1139 141 vs = [Version(1, 2), Version(1, 10), Pre(1, 10), Version(0, 9)]
+1151 142 print(
+1172 146 Pre(1, 1) >= Version(1, 1),
+1182 142 print(
+1190 147 Version(1, 1) >= Pre(1, 1),
+1210 142 print(
+1221 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
+1240 150 try:
+1244 151 print(Raises() >= Raises())
+l 1241 1256
+1258 153 print(e)
+l 1257 1260
+1261 150 try:
+f 763 1262 1 <module>
+1265 4 import functools

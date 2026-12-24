@@ -137,6 +137,23 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     the rest.
   - Under CPython the byte figures and the shared ones are 0 (it does not say them), the others are its `gc` module's, and
     `collect_for` returns True.
+- **`gc`** (`stdlib/gc.py`; `snakehead::heap::hold`, `held` and `collect` in `runtime/src/core.cpp`): `collect`, `enable`,
+  `disable` and `isenabled`.
+  - `gc.disable()` holds the automatic collections off, in all the program's threads: no safe point takes a step of the
+    collector's until `enable()`. What is asked for still collects: `gc.collect()`, `collect_for()` and a host's own calls.
+    CPython goes on freeing what no reference is left to, and holds only the search for cycles; here **everything** the
+    program lets go of stays, so a call is a `cpython-may-diff` warning. With the mini collector (a board, the VM) an
+    allocation that finds no room takes more memory first, and collects only where there is none to take: the program would
+    end otherwise.
+  - `gc.collect(generation=2)` is a whole collection whichever generation is named (`ValueError` for one that CPython does not
+    have). It is a statement of its own: CPython returns how many objects its reference counts left over, a number Snakehead
+    does not have, and a use of the value, or of the function as one, is a compile error. The REPL shows no number after it.
+    Under a host that drives the program, where a reference may be in no root, it is made at the next safe point where none may.
+    A generator it finds dropped is closed as after any collection (SPEC.md 5.2 A8), not before `collect()` returns.
+  - A job (`InterpreterPoolExecutor`) may not use the module, as `random`: its heap is its own, and collects while the
+    program's is held.
+  - Refused, each with its reason: `freeze`, `unfreeze`, `get_count`, `get_stats`, the thresholds, `get_objects`, `callbacks`,
+    `garbage` and the rest, which say how CPython's own collector works.
 - **The log library** (`from snakehead import log`, or names of it `from snakehead.log import Record`; `stdlib/_snakehead_log.py`, which
   that import is read as; the runtime's part `runtime/include/snakehead/log.hpp`; under CPython `cpython-compat/snakehead/log.py`, which
   writes the same bytes). Its design, with why each thing is as it is: [design/log.md](design/log.md).
@@ -467,9 +484,11 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     groups gives a `list[str]`. A variable or a result annotated with another type mypy accepts
     (`list[tuple[str, str]]`) takes it, each item tested. `tests/cases/std_re.py`,
     `std_re_types.py`.
+  - `concurrent.futures`: `ThreadPoolExecutor`, `Future`, `wait` and `as_completed` over `threading`
+    ([concurrency.md](concurrency.md), "Thread pools"), or `InterpreterPoolExecutor` (Jobs, there): one of the two in a program.
   - `threading`: `Thread` (`target=`, `args=` a tuple written at the call, of up to six, `name=`;
     `start`, `join`, `is_alive`, `run` overridden in a subclass), `Lock`, `RLock`, `Condition`,
-    `Event`, `get_ident`, `TIMEOUT_MAX`, on real threads (SPEC.md 5.3). The program ends when its
+    `Event`, `Barrier` (with `BrokenBarrierError`), `get_ident`, `TIMEOUT_MAX`, on real threads (SPEC.md 5.3). The program ends when its
     last thread does, or at Ctrl+C while it waits for them, as in CPython. A thread's default name has
     the target's name as it is written at the call (`Thread-1 (work)`; CPython reads `__name__`,
     which differs for a function held in a variable). `args=` follows `target=` at once when it
@@ -477,7 +496,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     a `target=` alone. What `collections` has here is Python code over lists and dicts: one operation
     of a `deque`, a `Counter` or an `OrderedDict` is several atomic ones, so a deque that several
     threads use needs a `Lock`, which CPython's does not. Not `daemon=`, `kwargs=`, `current_thread()`, `local`, `Semaphore`,
-    `Barrier`, `Timer` or `excepthook`; not on WebAssembly, with `--gc mini` or in the VM.
+    `Timer` or `excepthook`; not on WebAssembly, with `--gc mini` or in the VM.
   - `io`: `open()`, `FileIO`, `BufferedReader`, `BufferedWriter`, `BufferedRandom`, `BytesIO`,
     `TextIOWrapper`, `StringIO`, their base classes and `UnsupportedOperation`. The mode is a literal,
     which chooses the class, as typeshed's overloads do (a computed one is an error). A path is a
@@ -497,7 +516,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `os`: `environ`, `getenv`, `putenv`, `unsetenv`; `getcwd`, `chdir`, `listdir`, `scandir`, `walk`,
     `mkdir`, `makedirs`, `rmdir`, `removedirs`, `remove`, `unlink`, `rename`, `renames`, `replace`,
     `link`, `symlink`, `readlink`, `stat`, `lstat`, `fstat`, `chmod`, `access`, `utime`; the
-    descriptors' `close`, `read`, `write`, `lseek`, `fsync`, `ftruncate`, `isatty`, `dup`, `pipe`;
+    descriptors' `close`, `read`, `write`, `pread`, `pwrite`, `lseek`, `fsync`, `ftruncate`, `isatty`, `dup`, `pipe`;
     `getpid`, `getppid`, `umask`, `urandom`, `cpu_count`, `strerror`, `get_terminal_size`, `fspath`,
     `fsencode`, `fsdecode`, `_exit` and the constants (`sep`, `linesep`, `name`...).
     - A path is a str or an `os.PathLike[str]`, never bytes. `stat_result` and `terminal_size` are
@@ -505,6 +524,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     - `os.path` is `posixpath` or `ntpath` (CPython's code, both of them importable), chosen as the
       program runs, since one compiled module serves both. All of CPython's functions but `isdevdrive`;
       `commonpath()` and `commonprefix()` take strs. `expanduser` knows `~`, not `~user`.
+    - `os.pread` and `os.pwrite` are not on Windows, as in CPython: a call there raises the
+      `AttributeError` (CPython raises it where the name is read, an ImportError at `from os import pread`).
     - `os.open` takes the `O_*` flags every system has and POSIX's (0 on Windows); `os.fdopen` is
       `open`.
     - `errno` has the common names; `stat` the modes and `filemode`.
@@ -548,7 +569,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     - Two hooks of the checker, for `stdlib/` alone: the overloaded function `_snk_new_Popen` is what a call of the
       generic class means, and `_snk_class_Popen_str` and `_snk_class_Popen_bytes` are the classes that `Popen[str]`
       and `Popen[bytes]` name (`Types.maker`, `given_class`).
-    - Tests: `tests/cases/std_subprocess.py`, `std_subprocess_types.py`, `threads_children.py`; `tests/io/interrupted_child.py`,
+    - Tests: `tests/cases/std_subprocess.py`, `std_subprocess_types.py`, `std_subprocess_failed.py`, `threads_children.py`; `tests/io/interrupted_child.py`,
       `reaped_child.py`, `many_children.py`.
   - `sys`: `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding()`,
     `getfilesystemencoding()` and `exit` as a value are `snakehead_sys`'s, imported as `open` is, in
@@ -566,7 +587,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   one that runs under a host has none unless `snakehead.build` says `build(files=True)`, and
   `build(files=False)` takes them from any program: an error at the import of `io`, `os`, `errno`,
   `ntpath`, `glob`, `shutil`, `tempfile` or `pathlib`, or at the call of `open()`. `fnmatch` is there without
-  files, and so is `posixpath`, with the functions that read the string alone (`stdlib/nofiles/`).
+  files, and so is `posixpath`, with the functions that read the string alone, and `gzip`, `bz2`, `lzma` and
+  `compression.zstd`, with what is of bytes alone (`stdlib/nofiles/`).
 - **Engines.** The dev profile does not optimise, which a module that is a loop over a program of its own
   pays many times over: those listed in `Stdmods.engines` (today `re._engine`) are built with `-O1`
   there (clang, GCC and Emscripten; not MSVC), without the precompiled header, which clang takes
@@ -707,12 +729,12 @@ module was the root.
 | `configparser` | `ConfigParser`, `RawConfigParser`, `SectionProxy`, basic and extended interpolation, `read`, `read_string`, `read_file`, `read_dict`, `write`, the getters with `fallback=`, `defaults=`, `optionxform()` overridden in a subclass, the errors (a typed `stdlib/` module; CPython's parser) | a value is a str: `get()` of an option without one (`allow_no_value`) is a TypeError; `defaults=`, `read_dict()` and `config[s] = {...}` take strs only; `keys()`, `values()`, `items()` without a section are iterators; an exception's `args` are its message; needs files | | `converters=`, `dict_type=`, `UNNAMED_SECTION`, `clear()`, `update()`, `setdefault()`, `pop()` | |
 | `keyword` | `kwlist`, `softkwlist`, `iskeyword`, `issoftkeyword` | of a str | | |
 | `binascii` | `hexlify`, `b2a_hex`, `unhexlify`, `a2b_hex`, `b2a_base64`, `a2b_base64`, `crc32`, `a2b_qp`, `b2a_qp`, `Error`, `Incomplete` | of bytes only | str and bytearray arguments | uu, `crc_hqx` |
-| `bz2` | `compress`, `decompress`, `BZ2Compressor`, `BZ2Decompressor` (the C library itself: [design/native-libs.md](design/native-libs.md); 24 of the 102 tests of `test_bz2.py`, the others, most of them of files, named with their reasons in `tests/cpython_lib_test.py`) | of bytes only (`bytes(b)` of a bytearray) | `BZ2File` and `open`: not written yet | |
-| `compression.zstd` | `compress`, `decompress`, `ZstdCompressor`, `ZstdDecompressor`, `ZstdDict`, `train_dict`, `finalize_dict`, `get_frame_info`, `get_frame_size`, `CompressionParameter`, `DecompressionParameter`, `Strategy`, `ZstdError`, the versions (the C library itself: [design/native-libs.md](design/native-libs.md); 25 of the 119 tests of `test_zstd.py`, the others, most of them of files, named with their reasons in `tests/cpython_lib_test.py`) | of bytes only (`bytes(b)` of a bytearray); `options` is a `dict[int, int]`, so that a key of the wrong Enum is not refused | `ZstdFile` and `open`: not written yet; the other modules of `compression` | |
-| `gzip` | `compress`, `decompress`, `BadGzipFile` (over `zlib`, whose C library the program then needs) | of bytes only (`bytes(b)` of a bytearray) | `GzipFile`, `open` and the command line: not written yet | |
-| `hashlib` | `new`, `md5`, `sha1`, `sha224` to `sha512`, `sha3_224` to `sha3_512`, `shake_128`, `shake_256`, `blake2b`, `blake2s` with their parameters, `pbkdf2_hmac`, `algorithms_guaranteed`, `algorithms_available` (HACL\*, which CPython carries too: [design/native-libs.md](design/native-libs.md)) | of bytes only; each hash is a `_Hash`; `blake2b` and `blake2s` are functions; `algorithms_available` is `algorithms_guaranteed`; without the instructions that OpenSSL uses, SHA-1 and SHA-256 are about three times slower than CPython's | the other hashes of OpenSSL, `scrypt`, `file_digest` | |
+| `bz2` | `compress`, `decompress`, `BZ2Compressor`, `BZ2Decompressor`, `BZ2File`, `open` (the C library itself: [design/native-libs.md](design/native-libs.md); 83 of the 102 tests of `test_bz2.py`, the others named with their reasons in `tests/cpython_lib_test.py`) | of bytes only (`bytes(b)` of a bytearray); the files as `gzip`'s | the command line | |
+| `compression.zstd` | `compress`, `decompress`, `ZstdCompressor`, `ZstdDecompressor`, `ZstdDict`, `train_dict`, `finalize_dict`, `get_frame_info`, `get_frame_size`, `CompressionParameter`, `DecompressionParameter`, `Strategy`, `ZstdError`, `ZstdFile`, `open`, the versions (the C library itself: [design/native-libs.md](design/native-libs.md); 75 of the 119 tests of `test_zstd.py`, the others named with their reasons in `tests/cpython_lib_test.py`) | of bytes only (`bytes(b)` of a bytearray); `options` is a `dict[int, int]`, so that a key of the wrong Enum is not refused; the files as `gzip`'s | the other modules of `compression` | |
+| `gzip` | `compress`, `decompress`, `BadGzipFile`, `GzipFile`, `open` (over `zlib`, whose C library the program then needs; 40 of the 75 tests of `test_gzip.py`, the others named with their reasons in `tests/cpython_lib_test.py`) | of bytes only (`bytes(b)` of a bytearray); `open`'s mode, a literal, chooses the class of the file, as `io.open`'s does; a file is a str, an `os.PathLike[str]` or a file of `io`'s; one that is not closed is not finished ([design/files.md](design/files.md)); in a program without files the module has `compress`, `decompress` and `BadGzipFile`, and the three modules like it no files either | a file's name as bytes or a descriptor; the command line | |
+| `hashlib` | `new`, `md5`, `sha1`, `sha224` to `sha512`, `sha3_224` to `sha3_512`, `shake_128`, `shake_256`, `blake2b`, `blake2s` with their parameters, `pbkdf2_hmac`, `file_digest`, `algorithms_guaranteed`, `algorithms_available` (HACL\*, which CPython carries too: [design/native-libs.md](design/native-libs.md)) | of bytes only; each hash is a `_Hash`; `blake2b` and `blake2s` are functions; `algorithms_available` is `algorithms_guaranteed`; without the instructions that OpenSSL uses, SHA-1 and SHA-256 are about three times slower than CPython's | the other hashes of OpenSSL, `scrypt` | |
 | `hmac` | `new`, `HMAC`, `digest`, `compare_digest` (over `hashlib`) | keys and messages are bytes; `digestmod` is a name or a function (`hashlib.sha256`; `blake2b` and `blake2s` by name) | a module as `digestmod` | |
-| `lzma` | `compress`, `decompress`, `LZMACompressor`, `LZMADecompressor`, `is_check_supported`, `LZMAError`, the constants (the C library itself: [design/native-libs.md](design/native-libs.md); 36 of the 121 tests of `test_lzma.py`, the others, most of them of files, named with their reasons in `tests/cpython_lib_test.py`) | of bytes only (`bytes(b)` of a bytearray); `filters` is a `list[Any]` of dicts | `LZMAFile` and `open`: not written yet | |
+| `lzma` | `compress`, `decompress`, `LZMACompressor`, `LZMADecompressor`, `is_check_supported`, `LZMAError`, `LZMAFile`, `open`, the constants (the C library itself: [design/native-libs.md](design/native-libs.md); 87 of the 121 tests of `test_lzma.py`, the others named with their reasons in `tests/cpython_lib_test.py`) | of bytes only (`bytes(b)` of a bytearray); `filters` is a `list[Any]` of dicts; the files as `gzip`'s | | |
 | `sqlite3` | `connect`, `Connection` and `Cursor` (`execute`, `executemany`, `executescript`, the fetch methods and iteration, `commit`, `rollback`, `with`, `isolation_level`, `in_transaction`, `row_factory`, `getlimit`, `setlimit`, `interrupt`), `Row`, the exceptions with SQLite's codes, `complete_statement` (the C library itself: [design/native-libs.md](design/native-libs.md); 171 of the 362 tests of five files of `test_sqlite3`, the others named with their reasons in `tests/cpython_lib_test.py`) | a row is an `Any`, as typeshed has it: typed code says what it is, then what each value is (`if isinstance(row, tuple):` or `sqlite3.Row`, `name = row[0]`, `if isinstance(name, str):`; the module's docstring has the example), and `for (a, b) in cur:` is an error that says so; `connect()`'s options are keywords; a cursor dropped in the middle of its rows holds its lock until the collector finds it ([differences.md](differences.md)); `sqlite_errorcode` is 0 in an error that is not SQLite's own; threads that share a connection do not disturb each other's cursors | `text_factory`, `factory=`; a slice of a `Row`; adapters, converters and `detect_types`; what has SQLite call Python (`create_function`, collations, hooks); `autocommit=`; `Blob`, `backup`, `serialize`, `iterdump`; a path that is no str | |
 | `zlib` | `compress`, `decompress`, `compressobj`, `decompressobj` and their objects, `crc32`, `adler32`, the constants, `error` (the C library itself: [design/native-libs.md](design/native-libs.md); 60 of the 76 tests of `test_zlib.py`, the others named with their reasons in `tests/cpython_lib_test.py`) | of bytes only (`bytes(b)` of a bytearray); an empty `zdict` is none; the objects' classes are `_Compress` and `_Decompress`, typeshed's names; deflate's bytes are those of the library found, which may be another version than CPython's | a bytearray; an object with `__index__` as an int | |
 | `base64` | `b64encode`, `b64decode`, the standard, URL-safe, base32, base32hex, base16 and base85 forms, `encodebytes`, `decodebytes` | of bytes only; empty `altchars`/`map01` for None | `bytes \| None`, str or bytearray arguments (not yet written) | `a85encode`, `a85decode`, z85, `encode`/`decode` of files, the command line |

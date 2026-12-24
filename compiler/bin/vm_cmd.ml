@@ -37,7 +37,7 @@ let native_args ~runtime ~libs ~dir =
    sources as they are: the script need not run to find that out, which takes longer than all else at
    the start of a REPL. *)
 let built root out args =
-  let exe = Filename.concat out "shvm" in
+  let exe = Filename.concat out (if Sys.win32 then "shvm.exe" else "shvm") in
   let env n = Option.value (Sys.getenv_opt n) ~default:"" in
   let made = String.concat "\n" (args @ [ env "CXX"; env "SNAKEHEAD_SHVM_JIT" ]) ^ "\n" in
   let mtime f = (Unix.stat f).Unix.st_mtime in
@@ -51,6 +51,24 @@ let built root out args =
     else None
   with Sys_error _ | Unix.Unix_error _ -> None
 
+let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f
+
+(* The shvm runtime/vm/build.py makes in [out] with the options [opts] *)
+let make_shvm ~building root out opts =
+    let script = Filename.concat root "runtime/vm/build.py" in
+    match built root out ([ "-o"; out ] @ opts) with
+    | Some exe -> exe
+    | None ->
+    building ();
+    let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
+    let cmd = Filename.quote_command python ([ script; "-o"; out ] @ opts) in
+    let ic = Unix.open_process_in cmd in
+    let path = try String.trim (input_line ic) with End_of_file -> "" in
+    (match Unix.close_process_in ic with
+     | Unix.WEXITED 0 when path <> "" -> ()
+     | _ -> failwith "building shvm failed (runtime/vm/build.py)");
+    path
+
 (* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
    the project's VM options, build/vm-PROFILE...; for a program that needs C libraries, with those:
    build/vm-native-zlib). *)
@@ -59,7 +77,6 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
   | Some p -> p
   | None ->
     let root = runtime_root ?runtime () in
-    let script = Filename.concat root "runtime/vm/build.py" in
     let opts = vm_option_args project in
     let out = Filename.concat root (match opts with
         | [] -> "build/vm"
@@ -71,21 +88,26 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
       | [] -> out
       | needed -> String.concat "-" ((out ^ "-native") :: List.map (fun (l : Driver.Native.t) -> l.name) needed
                                      @ (if libs = Driver.Native.Auto then [] else [ Driver.Native.mode_name libs ])) in
-    let opts = opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out in
-    match built root out ([ "-o"; out ] @ opts) with
-    | Some exe -> exe
-    | None ->
-    building ();
-    let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
-    let cmd = Filename.quote_command python ([ script; "-o"; out ] @ opts) in
-    let ic = Unix.open_process_in cmd in
-    let path = try String.trim (input_line ic) with End_of_file -> "" in
-    (match Unix.close_process_in ic with
-     | Unix.WEXITED 0 when path <> "" -> ()
-     | _ -> failwith "building shvm failed (runtime/vm/build.py)");
-    path
+    make_shvm ~building root out (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
 
-let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f
+(* The shvm a bundle is made of: --shvm, SNAKEHEAD_SHVM, or one built to be shipped (build.py --ship) and
+   kept in the user's cache, for each runtime, the project's VM options and the C libraries that the
+   program just loaded needs. *)
+let shvm_to_ship ?runtime ?given ~libs ~project () =
+  match given, Sys.getenv_opt "SNAKEHEAD_SHVM" with
+  | Some p, _ | None, Some p -> p
+  | None, None ->
+    let root = runtime_root ?runtime () in
+    let opts = "--ship" :: vm_option_args project in
+    let out = match Driver.Build.cache_root () with
+      | Some cache ->
+        let key = Digest.to_hex (Digest.string (String.concat "\n" (absolute root :: Driver.Native.mode_name libs :: opts @ List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ())))) in
+        Filename.concat (Filename.concat cache "shvm") (String.sub key 0 16)
+      | None -> Filename.concat root "build/vm-ship" in
+    Driver.Toolchain.mkdir_p out;
+    Driver.Toolchain.with_lock out @@ fun () ->
+    make_shvm ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") root out
+      (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
 
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
@@ -115,7 +137,7 @@ let compile_file ?program ~(project : Semantic.Project.t) file =
 let shvm_with_host ?runtime ?entry ~libs ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
   let root = runtime_root ?runtime () in
   let script = Filename.concat root "runtime/vm/build.py" in
-  let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
+  let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
   let header_dirs = List.concat_map (fun (m : Hir.module_) ->
       List.filter_map (function Hir.HostHeader h -> Some (Filename.dirname (absolute h)) | Hir.HostModule _ -> None) m.host_imports)
       program.modules in

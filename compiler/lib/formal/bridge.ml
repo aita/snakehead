@@ -1021,6 +1021,12 @@ let lent_by (x : expr) (y : expr) =
 (* Whether [x] gives back the value of its one operand, read as another type (Escape.flows) *)
 let passes_on (x : expr) = match Semantic.Escape.gives_back x with [ _ ] -> true | [] | _ :: _ :: _ -> false
 
+(* Whether reading [y] once more gives the same object and does nothing else: a local, or a field of one *)
+let rec read_again (y : expr) = match[@warning "-4"] y.e with
+  | Local _ | Self -> true
+  | Field (o, _, _) -> read_again o
+  | _ -> (match Semantic.Escape.gives_back y with [ z ] -> read_again z | [] | _ :: _ :: _ -> false)
+
 let slice_raises cs =
   let cs = Semantic.Effects.claimed_raises cs in
   List.sort_uniq compare (List.map class_exc cs)
@@ -1208,6 +1214,18 @@ and opaque env ls (x : expr) : F.expr option =
       let rs, bs = if env.opq = 1 || env.opq = 3 then ([ exc_of Semantic.Exceptions.base_exc ], List.map (fun (i, _, _) -> plain i) hoisted)
         else (opaque_raises x, List.map (fun (i, _, _) -> plain i || (match[@warning "-4"] c with Some (Builtin _) | None -> lent_by x (List.nth args i) | Some c -> not (Semantic.Escape.arg_escapes c i))) hoisted) in
       let bs = if bs = [ false ] && passes_on x then same else bs in
+      let back = Semantic.Escape.gives_back x in
+      let kept y = List.exists (fun (z, _) -> z == y) (Semantic.Escape.kept_operands x) in
+      if env.opq = 2 && n > 1 && back <> [] && (match[@warning "-4"] c with Some (Builtin _) -> true | _ -> false) && not (no_object x.ty)
+         && List.for_all (fun y -> read_again y && not (kept y)) back then
+        (* a built-in of several arguments that may give back one of them and keeps none of those: it runs on them, then what it gives is
+           one of these or anything else (an opaque part of several operands can only be said to keep one or not) *)
+        let runs = F.X (F.XOpaque (F.TBool, List.map (fun (_, _, t) -> t) hoisted, rs, List.map (fun (i, _, _) -> plain i || not (kept (List.nth args i))) hoisted), List.map (fun (_, e, _) -> e) hoisted) in
+        let any_bool = F.X (F.XOpaque (F.TBool, [], [], []), []) in
+        Some (fst (List.fold_left (fun (rest, left) y ->
+            (F.IfExp ((if left = 1 then runs else any_bool), F.X (F.XOpaque (t, [ part_ty env y ], [], same), [ expr env ls y ]), rest), left - 1))
+            (F.X (F.XOpaque (t, [], [], []), []), List.length back) (List.rev back)))
+      else
       Some (F.X (F.XOpaque (t, List.map (fun (_, _, t) -> t) hoisted, rs, bs), List.map (fun (_, e, _) -> e) hoisted))
     with Outside _ -> None)
 

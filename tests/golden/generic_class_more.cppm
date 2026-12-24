@@ -324,9 +324,6 @@ struct Box : snakehead::Object {
 // L52: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_more.py", 52};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->item = snakehead::stored<T>(this, item);
 }
 
@@ -355,9 +352,6 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
 // L37: def same() -> T:
 template <class T> T same_closure_0<T>::operator()()
 {
-    static constexpr snakehead::Function fn_{"same", "generic_class_more.py", 37};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return x;
 }
 // L42: lambda:
@@ -372,24 +366,16 @@ template <class T> snakehead::list<T> lambda_closure_1<T>::operator()()
 template <class T> void bump_closure_2<T>::operator()()
 {
     static constexpr snakehead::Function fn_{"bump", "generic_class_more.py", 45};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     self_->n += snakehead::len(xs);
 }
 // L56: lambda:
 template <class T> T lambda_closure_3<T>::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_class_more.py", 56};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return self_->item;
 }
 // L59: def both() -> tuple[T, U]:
 template <class T, class U> std::pair<T, U> both_closure_4<T, U>::operator()()
 {
-    static constexpr snakehead::Function fn_{"both", "generic_class_more.py", 59};
-    SNK_FRAME(std::pair<T, U>);
-    SNK_ENTER_LEAF();
     return {self_->item, other};
 }
 

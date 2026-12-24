@@ -96,6 +96,8 @@ CPython closes a file at its last reference. Here nothing counts references, so:
    reachable while its name is: a local whose type may hold one (a class with such a cdata, or with a
    field, a base or a subclass that has) keeps its slot in the shadow stack until the function returns,
    where other locals are let go after their last use (`Lower.Shadow.note_finalized`).
+   The file of `gzip`, `bz2`, `lzma` or `compression.zstd` is Snakehead's own object over another file, and has no
+   finalizer: one that writes and is never closed leaves a stream without its end, which CPython writes.
 
 What differs in case 3 goes into differences.md: another reader may see the file short until then,
 Windows refuses to delete it, and an error of that last write is lost (CPython prints it as

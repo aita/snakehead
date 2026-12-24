@@ -54,9 +54,6 @@ struct Holder : snakehead::Object {
 // L38: def __init__(self, s: S) -> None:
 template <class S> void Holder<S>::init_(S s)
 {
-    static constexpr snakehead::Function fn_{"__init__", "callable_unions.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->s = snakehead::stored<S>(this, s);
 }
 

@@ -54,9 +54,6 @@ bool Temp::eq_(const Temp* snk_h_other) const
 // L16: def __init__(self, celsius: float) -> None:
 SNK_SMALL void Temp::init_(double celsius)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dataclass_init_false_unset.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::stamp_field(this->celsius, this->fields_order_, 0) = celsius;
 }
 
@@ -110,7 +107,6 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, temp_obj_1);
     Temp* t = snakehead::init(snakehead::make<Temp>(), 20.0);
     snakehead::shadow::root<2>(snk_roots_, t);
-    SNK_CHECK(24);
     // L25: print(t.celsius, t.label, t.count, t.describe())
     double snk_u = t->celsius;
     SNK_REQUIRE(snakehead::field_readable_ok(t, &Temp::fields_set_, 0, 1, "label"), 25);
@@ -232,7 +228,6 @@ void main()
     snakehead::shadow::safe_point();
     Temp* v = snakehead::init(temp_obj.make(), 20.0);
     snakehead::shadow::root<16>(snk_roots_, v);
-    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::set_field(v, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_,
                          1) = snakehead::stored<snakehead::str>(v, "z");
@@ -244,7 +239,6 @@ void main()
     snakehead::shadow::safe_point();
     Temp* u = snakehead::init(temp_obj_1.make(), 1.0);
     snakehead::shadow::root<17>(snk_roots_, u);
-    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {

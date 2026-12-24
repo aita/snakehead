@@ -23,7 +23,6 @@
 #include <climits>
 #include <cmath>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <algorithm>
 #include <bit>
@@ -293,18 +292,15 @@ void report_fatal(Fatal kind, const char* text, const char* more)
 {
     ctx().stopped = kind;
     snakehead::gc::set_constructing(nullptr);
-    std::fflush(stdout);
     // the kind, the text, then the program's frames where the debug information names them
     // (SPEC.md 4.8), or the report of the fault that led to it
 #if defined(SNAKEHEAD_HOST_TRACE)
     host_trace::fatal_event(fatal_kind_name(kind), text);
 #endif
-    std::fprintf(stderr, "Fatal error: %s\n%s\n", fatal_kind_name(kind), text);
-    if (more != nullptr)
-        std::fputs(more, stderr);
-    else
-        std::fputs(fatal_frames().c_str(), stderr);
-    std::fflush(stderr);
+    // (piece by piece, as there may be no memory to put them together)
+    for (const char* part : {"Fatal error: ", fatal_kind_name(kind), "\n", text, "\n"})
+        detail::write_report(part, true);
+    detail::write_report(more != nullptr ? std::string_view(more) : std::string_view(fatal_frames()), true);
 }
 
 // The generators and coroutines a jump to r leaves (their next() under way): finished, as an
@@ -375,8 +371,7 @@ void detail::stop_again(Fatal kind)
 
 void fatal_exit(Fatal kind)
 {
-    std::fflush(stdout);
-    std::fflush(stderr);
+    detail::flush_last();
     (void)kind;   // every kind ends with status 1, as an uncaught exception
     std::_Exit(1);
 }
@@ -798,9 +793,7 @@ bool any_repr_into(std::string& out, const Any& a)
     } else {
         // object.__repr__: <module.Name object at 0x...>
         const Descriptor* d = a.type();
-        std::string_view name = d->name;
-        if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
-            name.remove_prefix(dot + 1);
+        const std::string_view name = type_qual_name(d);
         const std::string address = detail::address_text(a.object());
         out += '<';
         out += d->module != nullptr ? d->module : "builtins";
@@ -1255,9 +1248,7 @@ int system_exit_status(const BaseException* e)
     // str(code): str(e) from args, which is str(arg) for one and str(args) for several (a class's
     // own __str__ is not CPython's choice here either)
     const str text = exception_str(e);
-    const std::string_view v = text.view();
-    std::fwrite(v.data(), 1, v.size(), stderr);
-    std::fputc('\n', stderr);
+    detail::write_report(text.text() + "\n");
     return 1;
 }
 
@@ -1496,6 +1487,14 @@ namespace {
 // (errors.hpp) The pending exception becomes the fault it was again (entry_uncaught rebuilds the
 // fault from it, as for the report), and the fault goes on to the next recovery record, where a
 // try_ with a matching clause catches it.
+thread_local bool leaves_refused = false;
+
+void raise_refused()
+{
+    leaves_refused = is_instance(ctx().raised, &RecursionError::descriptor);
+    raise_onward();
+}
+
 void raise_onward()
 {
     (void)entry_uncaught();   // (onward_if_raised calls it only when one is pending)
@@ -1536,6 +1535,7 @@ namespace {
     // uncatchable fault, an int's overflow, is taken by no clause)
     if (r->quiet == nullptr || c.fault_object == nullptr || uncatchable_fault || !r->quiet(c.fault_object))
         native_leg(c.fault_object, r);
+    leaves_refused = false;
 #if defined(__EMSCRIPTEN__)
     wasm_forget_stack();   // (a fault's: native_leg read it, or nothing did)
 #endif
@@ -2103,7 +2103,11 @@ thread_local StackBounds stack_bounds;
 void list_thread() {}
 void reach_threads() {}
 #else
+#if defined(__MINGW32__)   // (its library's mutex has no constexpr constructor)
+snakehead::os::mutex listed_lock;
+#else
 constinit snakehead::os::mutex listed_lock;
+#endif
 constinit struct Listed* listed = nullptr;
 struct Listed {
     Context* context = nullptr;   // null: not in the list

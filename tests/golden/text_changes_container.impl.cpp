@@ -99,11 +99,8 @@ void World::act()
                                                                                   40, 1);
             for (; snk_h_v_i_18_27 < snk_h_v_i_18_27_end_1; snk_h_v_i_18_27++) {
                 snakehead::shadow::safe_point();
-                // L18: [Item(50 + i) for i in range(40)])
-                Item* item_1 = snakehead::init(snakehead::make<Item>(),
-                                               snakehead::small(50 + snk_h_v_i_18_27));
-                SNK_CHECK(18);
-                snk_h_comp_18_27.append(item_1);
+                snk_h_comp_18_27.append(snakehead::init(snakehead::make<Item>(),
+                                                        snakehead::small(50 + snk_h_v_i_18_27)));
             }
         }
         snk_u.extend(snk_h_comp_18_27);
@@ -120,10 +117,7 @@ void World::act()
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("text"))),
                   22);
     } else if (how == 5) {
-        // L24: self.d[77] = Item(1)
-        Item* item_2 = snakehead::init(snakehead::make<Item>(), 1);
-        SNK_CHECK(24);
-        d.set(77, item_2);
+        d.set(77, snakehead::init(snakehead::make<Item>(), 1));
     } else if (how == 6) {
         k.clear();
         snakehead::shadow::safe_point();
@@ -137,11 +131,8 @@ void World::act()
                                                                               1);
         for (; snk_h_v_i_27_15 < snk_h_v_i_27_15_end_1; snk_h_v_i_27_15++) {
             snakehead::shadow::safe_point();
-            // L27: [Item(i) for i in range(300)]
-            Item* item_3 = snakehead::init(snakehead::make<Item>(),
-                                           snakehead::small(snk_h_v_i_27_15));
-            SNK_CHECK(27);
-            snk_h_comp_27_15.append(item_3);
+            snk_h_comp_27_15.append(snakehead::init(snakehead::make<Item>(),
+                                                    snakehead::small(snk_h_v_i_27_15)));
         }
     }
     snakehead::list<Item*> junk = snk_h_comp_27_15;
@@ -157,9 +148,6 @@ void World::act()
 // L35: def __init__(self, n: int) -> None:
 void Item::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "text_changes_container.py", 35};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -169,7 +157,7 @@ snakehead::str Item::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "text_changes_container.py", 38};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     ::snk::text_changes_container::W->act();
     SNK_CHECK(39);
@@ -180,20 +168,12 @@ snakehead::str Item::repr_()
 // L42: def __hash__(self) -> int:
 snakehead::Int Item::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "text_changes_container.py", 42};
-    SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n;
 }
 
 // L45: def __eq__(self, other: object) -> bool:
 bool Item::eq_(Item* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "text_changes_container.py", 45};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -651,11 +631,8 @@ void main()
                                                                                                1);
                         for (; snk_h_v_i_104_19 < snk_h_v_i_104_19_end_1; snk_h_v_i_104_19++) {
                             snakehead::shadow::safe_point();
-                            // L104: [Item(i + 1) for i in range(5)]
-                            Item* item_1 = snakehead::init(snakehead::make<Item>(),
-                                                           snakehead::small(snk_h_v_i_104_19 + 1));
-                            SNK_CHECK(104);
-                            snk_h_comp_104_19.append(item_1);
+                            snk_h_comp_104_19.append(snakehead::init(snakehead::make<Item>(),
+                                                                     snakehead::small(snk_h_v_i_104_19 + 1)));
                         }
                     }
                     ::snk::text_changes_container::W->xs = snakehead::stored<snakehead::list<Item*>>(::snk::text_changes_container::W,
@@ -671,11 +648,8 @@ void main()
                                                                                                1);
                         for (; snk_h_v_i_105_18 < snk_h_v_i_105_18_end_1; snk_h_v_i_105_18++) {
                             snakehead::shadow::safe_point();
-                            // L105: {i: Item(i) for i in range(5)}
-                            Item* item_2 = snakehead::init(snakehead::make<Item>(),
-                                                           snakehead::small(snk_h_v_i_105_18));
-                            SNK_CHECK(105);
-                            snk_h_comp_105_18.set(snk_h_v_i_105_18, item_2);
+                            snk_h_comp_105_18.set(snk_h_v_i_105_18,
+                                                  snakehead::init(snakehead::make<Item>(), snakehead::small(snk_h_v_i_105_18)));
                         }
                     }
                     ::snk::text_changes_container::W->d = snakehead::stored<snakehead::dict<snakehead::Int, Item*>>(::snk::text_changes_container::W,
@@ -695,11 +669,8 @@ void main()
                                                                                                    1);
                             for (; snk_h_v_i_106_18 < snk_h_v_i_106_18_end_1; snk_h_v_i_106_18++) {
                                 snakehead::shadow::safe_point();
-                                // L106: {Item(i): i for i in range(4)} if k == 15 else {}
-                                Item* item_3 = snakehead::init(snakehead::make<Item>(),
-                                                               snakehead::small(snk_h_v_i_106_18));
-                                SNK_CHECK(106);
-                                snk_h_comp_106_18.set(item_3, snk_h_v_i_106_18);
+                                snk_h_comp_106_18.set(snakehead::init(snakehead::make<Item>(), snakehead::small(snk_h_v_i_106_18)),
+                                                      snk_h_v_i_106_18);
                             }
                         }
                         snakehead::shadow::root<2>(snk_roots_, value_1 = snk_h_comp_106_18);

@@ -748,6 +748,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
          if (match mtime cf with Some t -> t >= made | None -> false) && headers_current ch then begin
            copy_file_atomic ch headers;
            copy_file_atomic cf pch;
+           copy_file_atomic (cf ^ ".read") (pch ^ ".read");
            if Sys.file_exists pch then Toolchain.write_file_atomic kf stamp
          end
        | None -> ());
@@ -956,6 +957,29 @@ let copy_ffi_libraries dir =
         let same = Sys.file_exists dest && In_channel.with_open_bin dest In_channel.input_all = data in
         if not same then Out_channel.with_open_bin dest (fun oc -> Out_channel.output_string oc data)) files
 
+(* The project's data files (application(data=...)) laid in [dir], each with its path from the project
+   file's directory, and the directories of the modules that ask for their __file__, which a path such as
+   `dirname(__file__) + "/../images"` goes through. Copied when changed. *)
+let lay_data ~(project : Semantic.Project.t) dir =
+  let data = match project.application with Some a -> a.data | None -> [] in
+  if data <> [] then begin
+    let from = Filename.dirname (Option.get project.pfile) in
+    let rec lay name =
+      let src = Filename.concat from name and dst = Filename.concat dir name in
+      if Sys.is_directory src then begin
+        Toolchain.mkdir_p dst;
+        Array.iter (fun f -> lay (Filename.concat name f)) (Sys.readdir src)
+      end
+      else begin
+        Toolchain.mkdir_p (Filename.dirname dst);
+        let text = In_channel.with_open_bin src In_channel.input_all in
+        let same = Sys.file_exists dst && In_channel.with_open_bin dst In_channel.input_all = text in
+        if not same then Out_channel.with_open_bin dst (fun oc -> output_string oc text)
+      end in
+    List.iter lay data;
+    List.iter (fun n -> Toolchain.mkdir_p (Filename.dirname (Filename.concat dir n))) !Syntax.Place.named
+  end
+
 (* Build FILE into DIR/<toolchain>/<program>.exe, with the source map beside it:
    the runtime module, the host's module interfaces, the program's modules (each interface
    after the ones it imports, each implementation unit after its interface), the other host
@@ -994,7 +1018,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   (* the runtime's newest file: a key of every object, and the runtime's own; it walks three
      trees, so one build reads it once *)
   let runtime_time = runtime_mtime runtime in
-  (* the shipping kind builds in a directory of its own, so that switching kinds throws neither cache away *)
+  (* a shipping build has a directory of its own, so that switching throws neither cache away *)
   let dir = Filename.concat build_dir (Toolchain.dir_name t ^ if shipping then "-shipping" else "") in
   (* snakehead.ffi: a WebAssembly build links the C functions, a desktop build may look them up *)
   Semantic.Ffi.web := (match t.kind with Toolchain.Emscripten _ -> true | Toolchain.Clang _ | Toolchain.Gcc _ | Toolchain.Msvc _ -> false);
@@ -1034,6 +1058,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                "snakehead " ^ file_digest Sys.executable_name;
                (* which runtime, not its newest file alone: another checkout's may be as new to the second *)
                Printf.sprintf "runtime %s newest %.6f" (norm_path runtime) runtime_time;
+               (* (what __file__ is: Syntax.Place) *)
+               "place " ^ (if !Syntax.Place.moved then "moved" else Sys.getcwd ());
                "source " ^ file;
                Opt.key () ] in
   let opts = List.map (fun o -> String.concat "\\n" (String.split_on_char '\n' o)) opts in   (* (link_flags_key's has several) *)
@@ -1043,6 +1069,10 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
       | None -> false) in
   let functions = ref [] in
   let facts = ref [] in
+  (* the modules that ask for their __file__, for lay_data when the front end does not run *)
+  let places_file = Filename.concat dir (prog_name ^ ".places") in
+  if unchanged then
+    Syntax.Place.named := (if Sys.file_exists places_file then List.filter (( <> ) "") (String.split_on_char '\n' (Syntax.Parse.read_file places_file)) else []);
   let exe = if unchanged then exe
   else begin
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
@@ -1059,6 +1089,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
       if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then
         failwith "import of threading: the mini collector (--gc mini) has one heap and no threads"
     end;
+    Toolchain.write_file places_file (String.concat "\n" !Syntax.Place.named);
     let module_files, main_cpp, register_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in

@@ -1717,10 +1717,11 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
         // L610: subpattern.data.append(Item(IN, items=_uniq(charset)))
         snakehead::list<Item*> snk_u = snakehead::load(subpattern->data);
         snakehead::shadow::root<10>(snk_roots_, snk_u);
+        snakehead::list<Item*> _uniq_1 = ::snk::re::_parser::_uniq(charset);
         Item* snk_u_1 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::IN_, 0, 0,
                                         0, std::variant<snakehead::list<Item*>,
-                                        std::monostate>{std::in_place_index<0>, ::snk::re::_parser::_uniq(charset)},
-                                        nullptr, nullptr, std::variant<snakehead::list<SubPattern*>,
+                                        std::monostate>{std::in_place_index<0>, _uniq_1}, nullptr,
+                                        nullptr, std::variant<snakehead::list<SubPattern*>,
                                         std::monostate>{std::in_place_index<1>},
                                         std::variant<snakehead::list<snakehead::Int>,
                                         std::monostate>{std::in_place_index<1>});

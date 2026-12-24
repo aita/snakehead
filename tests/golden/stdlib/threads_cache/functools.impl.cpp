@@ -55,6 +55,8 @@ const snakehead::Descriptor CacheInfo::descriptor{"functools.CacheInfo", nullptr
                                                   &CacheInfo::gc_type, "functools",
                                                   snakehead::type_id("functools", "CacheInfo"),
                                                   snakehead::Kind::Class, 0,
-                                                  snakehead::object_offset_of<CacheInfo>};
+                                                  snakehead::object_offset_of<CacheInfo>, 0,
+                                                  nullptr, nullptr,
+                                                  &snakehead::detail::namedtuple_items<CacheInfo>};
 
 }  // namespace snk::functools

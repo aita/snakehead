@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import hidden
 import hir
 from ast_names import pattern_names
-from ast_walk import walrus_in
+from ast_walk import dotted_name, walrus_in
 from check_knot import Knot
 from check_state import BClass, BEnum, BodyState, Place, TestNarrowing
 from defassign import completes
@@ -65,6 +65,7 @@ from pyast import (
     MatchValue,
     Name,
     Pattern,
+    Raise,
     Simple,
     Slice,
     SourceError,
@@ -349,6 +350,42 @@ class Matching:
 
     def cls(self, i: int) -> Cls:
         return self.p.classes[i]
+
+    def past_every_member(self) -> None:
+        """A match with a case for each member of the Enum of dynamic code that its subject's hint names: no value goes
+        past it, which a last case says (a typed Enum's cases are known to cover it by its type)."""
+        if not self.body.dynamic or not isinstance(self.subject.e, Name):
+            return
+        v = self.body.local(self.subject.e.id)
+        if v is None or not isinstance(v.ty, TClass):
+            return
+        c = self.cls(v.ty.cls)
+        home = self.body.program.modules.get(c.module)
+        members = home.enums.get(c.name) if home is not None else None
+        if members is None or any(k.guard is None and irrefutable(k.pattern) for k in self.cases):
+            return
+        seen: list[str] = []
+        for k in self.cases:
+            if k.guard is None:
+                seen = seen + self.members_named(k.pattern, c, members)
+        if all(first in seen for first in members.values()):
+            l = self.cases[-1].pattern.loc
+            fails = Stmt(Raise(name_at("AssertionError", l), None), l)
+            self.cases = self.cases + [Case(Pattern(MatchAs(None, None), l), None, [fails])]
+
+    def members_named(self, p: Pattern, c: Cls, members: dict[str, str]) -> list[str]:
+        """The members of c the pattern is for, each by its first name."""
+        match p.p:
+            case MatchValue(Expr(Attribute(b, x))):
+                n = dotted_name(b)
+                g = self.body.bound(n) if n is not None else None
+                return [members[x]] if isinstance(g, BClass) and g.cls is c and x in members else []
+            case MatchOr(qs):
+                return [m for q in qs for m in self.members_named(q, c, members)]
+            case MatchAs(q, _) if q is not None:
+                return self.members_named(q, c, members)
+            case _:
+                return []
 
     def check_syntax(self) -> None:
         """What CPython rejects when it compiles the statement."""
@@ -1111,6 +1148,7 @@ class Matching:
         return [if_at(test, self.build(set_flag, earlier, rest), [], l)]
 
     def run(self) -> list[hir.Stmt]:
+        self.past_every_member()
         self.check_syntax()
         pre = self.take_subject()
         compiled: list[Compiled] = []

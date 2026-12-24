@@ -4,18 +4,18 @@ imports collections
 enum Colour(Enum): RED = 1
 class Box: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
 class Key: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
   def __hash__() -> int: may raise ValueError, RecursionError; noalloc
-  def __eq__(other: Key) -> bool: may raise RecursionError; noalloc
+  def __eq__(other: Key) -> bool: noalloc
 def missing() -> str: may raise RecursionError; noalloc
 def values() -> None: may raise RecursionError, ValueError; may allocate
 def objects() -> None: may raise RecursionError; may allocate
 def with_none() -> None: may raise RecursionError; may allocate
 def defaults() -> None: may raise RecursionError; may allocate
-def keys() -> None: may raise RecursionError, ValueError; may allocate
+def keys() -> None: may raise ValueError, RecursionError; may allocate
 def collections() -> None: may raise ValueError, KeyError, IndexError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise RecursionError, ValueError, KeyError, IndexError, RuntimeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError, ValueError, KeyError, IndexError, RuntimeError, KeyboardInterrupt; may allocate

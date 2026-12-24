@@ -23,7 +23,7 @@ class Modules(unittest.TestCase):
     def test_old_names_are_the_same_objects(self) -> None:
         for module in (pragma, runtime, types):
             for name in module.__all__:
-                if name == "Numeric":  # (0.3's own: never at the top)
+                if name in ("Closable", "Numeric", "Seekable"):  # (0.3's own: never at the top)
                     self.assertFalse(hasattr(snakehead, name))
                     continue
                 self.assertIs(getattr(snakehead, name), getattr(module, name), name)

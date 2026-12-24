@@ -35,16 +35,10 @@ SNK_SMALL void Root::init_()
     snakehead::set_field(this, &Root::tag, &Root::fields_set_, 0, &Root::fields_order_,
                          0) = snakehead::stored<snakehead::str>(this, "r");
     ping();
-    SNK_CHECK(18);
 }
 
 // L20: def ping(self) -> None:
-void Root::ping()
-{
-    static constexpr snakehead::Function fn_{"ping", "vars_assignment_order_mixed.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+void Root::ping() {}
 
 void Root::trace_fields(snakehead::Tracer& t) const
 {
@@ -101,9 +95,6 @@ SNK_SMALL void Leaf::init_(bool go)
 // L36: def ping(self) -> None:
 SNK_SMALL void Leaf::ping()
 {
-    static constexpr snakehead::Function fn_{"ping", "vars_assignment_order_mixed.py", 36};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Leaf::late, &Leaf::fields_set_, 0, &Leaf::fields_order_, 2) = 20;
 }
 
@@ -136,7 +127,7 @@ snakehead::str Slot::repr_() const
 {
     snakehead::require_set(this, &Slot::fields_set_, 0, "a");
     snakehead::require_set(this, &Slot::fields_set_, 1, "b");
-    return snakehead::format(snakehead::type_short_name(type), "(a=", a, ", b=", b, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(a=", a, ", b=", b, ")");
 }
 
 // (the __eq__ @dataclass generates)

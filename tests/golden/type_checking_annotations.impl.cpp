@@ -45,9 +45,6 @@ const snakehead::Descriptor Page::descriptor{"Page", nullptr, &Page::gc_type, "_
 // L27: def shifted(math: int) -> int:
 SNK_SMALL snakehead::Int shifted(snakehead::Int math)
 {
-    static constexpr snakehead::Function fn_{"shifted", "type_checking_annotations.py", 27};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return math + 1;
 }
 
@@ -85,22 +82,18 @@ SNK_SMALL void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L38: print(shifted(2), squares())
-    snakehead::Int shifted_1 = ::snk::type_checking_annotations::shifted(2);
-    snakehead::shadow::root<2>(snk_roots_, shifted_1);
-    SNK_CHECK(38);
+    snakehead::Int snk_u = ::snk::type_checking_annotations::shifted(2);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::list<snakehead::Int> squares_1 = ::snk::type_checking_annotations::squares();
     SNK_CHECK(38);
-    snakehead::print(shifted_1, squares_1);
-    snakehead::shadow::root<2>(snk_roots_, shifted_1);
+    snakehead::print(snk_u, squares_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
 }
 
 // type_checking_annotations.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "type_checking_annotations.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::type_checking_annotations::shown = snakehead::stored_global<::snk::string::Template*>(nullptr);
 }
 
@@ -128,7 +121,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::type_checking_annotations::snk_h_init();
-    SNK_CHECK(35);
     ::snk::type_checking_annotations::main();
     SNK_CHECK(42);
 }

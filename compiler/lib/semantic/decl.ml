@@ -51,8 +51,6 @@ let rec const_same (a : expr) (b : expr) =
   | TupleLit xs, TupleLit ys -> List.length xs = List.length ys && List.for_all2 const_same xs ys
   | _ -> false
 
-let () = Types.same_default := const_same
-
 (* An override of a host class's virtual method keeps its base's defaults: a call through the
    host type fills a missing argument with the stub's default, and a host class has no
    trampoline (add_default_trampolines, for script classes). A base without a default is safe:
@@ -249,6 +247,10 @@ let init_shape (c : cls) (body : A.stmt list) =
         | _ -> List.iter uses_self (W.stmt_exprs s)
       end) body
 
+(* The functions and methods whose result is Never or NoReturn, by module, name and place: a statement that calls one ends
+   its block (Check.is_sys_exit) *)
+let never_returns : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
 (* A function's or method's signature (a method's without self): its parameters with their
    defaults ([const]: a constant expression's value) and its result. A generic one's type
    parameters must each appear in a parameter's type. *)
@@ -368,6 +370,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
   if dynamic_now () then List.iter (fun p -> Hashtbl.replace dynamic_params p.pvar.vid ()) params;
   let ret =
     match f.returns with
+    | Some r when is_never menv r -> Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
     | Some r -> ann_ty menv r
     | None when !Implicit.active -> TVar "?ret"
     | None -> error loc "function %s needs a return annotation" f.fname
@@ -433,11 +436,17 @@ let type_alias = W.type_alias
    ones ([ordered]) and every alias of a Literal (an annotation may name one the loader did not
    see as used). *)
 let declare_aliases menv ~ordered (body : A.stmt list) =
-  List.iter (fun (s : A.stmt) ->
+  (* (a type statement's value is read only where a type is asked of it, so it may name aliases below it: those first) *)
+  let lazily (s : A.stmt) = match s.s with A.AnnAssign (_, ann, _, _) -> ann.loc = A.type_statement | _ -> false in
+  let named = List.filter_map (fun (s : A.stmt) -> Option.map (fun (n, _) -> (n, s)) (type_alias body s)) body in
+  let begun = ref [] and declared = ref [] in
+  let rec declare (s : A.stmt) =
+    if not (List.memq s !begun) then begin
+      begun := s :: !begun;
       match type_alias body s with
       | Some (n, v) when List.memq s ordered || (match v.desc with A.Subscript ({ desc = A.Name "Literal"; _ }, _) -> true | _ -> false) ->
         (match s.s with
-         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") && ann.loc <> A.no_loc ->
+         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") && ann.loc <> A.no_loc && not (lazily s) ->
            error ann.loc "TypeAlias needs `from typing import TypeAlias`"
          | _ -> ());
         (* the names it reads when CPython runs it: a class or an alias defined below is a
@@ -446,13 +455,18 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
           | [] -> []
           | (st : A.stmt) :: rest when st == s -> rest
           | _ :: rest -> after rest in
-        let later = List.filter_map (fun (st : A.stmt) ->
+        let later = if lazily s then [] else List.filter_map (fun (st : A.stmt) ->
             match st.s with
             | A.ClassDef c -> Some c.cname
             | _ -> Option.map fst (type_alias body st)) (after body) in
         let rec reads (x : A.expr) =
           match x.desc with
           | A.Name m when m = n -> error x.loc "the alias %s names itself: a recursive type alias is not supported" n
+          | A.Name m when lazily s && (match Option.bind (List.assoc_opt m named) (fun d -> if List.memq d !declared then None else Some d) with
+              | Some d -> List.memq d !begun
+              | None -> false) ->
+            error x.loc "the alias %s names %s, which names it: a recursive type alias is not supported" n m
+          | A.Name m when lazily s && List.mem_assoc m named -> declare (List.assoc m named)
           | A.Name m when List.mem m later ->
             error x.loc "%s is defined below this alias: CPython raises NameError here (move the alias below it, or quote the type)" m
           | A.Constant (A.Str text) ->
@@ -463,8 +477,11 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
         reads v;
         let t = ann_ty menv v in
         if t = TNone then error v.loc "an alias of None is not supported: write None";
+        declared := s :: !declared;
         Hashtbl.replace menv.globals n (GAlias t)
-      | _ -> ()) body
+      | _ -> ()
+    end in
+  List.iter declare body
 
 (* @overload (from typing) *)
 let is_overload_dec = Syntax.Overloads.is_overload
@@ -525,6 +542,7 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
             | A.Expr { desc = A.Constant (A.Str _); _ } when j = 0 -> ()
             | A.Assign ([ { desc = A.Name _; _ } ], _) when enum -> ()   (* members: checked by enum_decl *)
             | A.Pass -> ()
+            | (A.Assign ([ { desc = A.Name "__slots__"; _ } ], _) | A.AnnAssign ({ desc = A.Name "__slots__"; _ }, _, Some _, _)) when not enum -> ()   (* declare_slots *)
             | A.AnnAssign (_, _, None, _) -> ()
             | A.AnnAssign (_, _, Some { desc = A.Call ({ desc = A.Name "field"; _ }, _, kws); _ }, _) ->
               (* dataclasses.field(...): a default made by a function (default_factory: a name or
@@ -748,6 +766,67 @@ let declare_classes menv mod_name (ordered : A.stmt list) =
         Some (cls, c, s)
       | _ -> None) ordered
 
+(* The names of each class's `__slots__ = (...)`, mangled, by module and class. What an object holds stays as it is:
+   what CPython refuses of such a class is refused when compiling (declare_slots, check_slots). *)
+let slots : (string * string, string list) Hashtbl.t = Hashtbl.create 8
+
+let slots_value (s : A.stmt) = match s.s with
+  | A.Assign ([ { desc = A.Name "__slots__"; _ } ], v) | A.AnnAssign ({ desc = A.Name "__slots__"; _ }, _, Some v, _) -> Some v
+  | _ -> None
+
+let declared_slots (c : cls) = let g = generic_of c in Hashtbl.find_opt slots (g.cmod, g.cname)
+
+(* Whether an object of [c] has a __dict__: a class above it, or it, says no slots (typing's Protocol and
+   Generic and abc's ABC do) *)
+let rec has_dict (c : cls) =
+  let g = generic_of c in
+  let bare = g.ckind = CKProtocol || (g.cname = "ABC" && Stdmods.is_std_module g.cmod) in
+  g.chost <> None || g.cbuiltin
+  || (declared_slots g = None && not g.dslots && not bare)
+  || (match g.base with Some b -> has_dict b | None -> false)
+
+let declare_slots (cls : cls) (c : A.classdef) =
+  let key = (cls.cmod, cls.cname) in
+  Hashtbl.remove slots key;
+  if not (dynamic_now ()) then   (* (dynamic code's is a class attribute: Class_consts) *)
+  match List.filter_map (fun s -> Option.map (fun v -> (s, v)) (slots_value s)) c.cbody with
+  | [] -> ()
+  | _ :: ((s : A.stmt), _) :: _ -> error s.sloc "__slots__ is given twice in class %s" cls.cname
+  | [ (st, v) ] ->
+    if cls.ckind <> CKPlain then error st.sloc "__slots__ in a NamedTuple, a TypedDict or a Protocol is not supported";
+    let name (e : A.expr) = match e.desc with
+      | A.Constant (A.Str n) -> (n, e.loc)
+      | _ -> error e.loc "__slots__ takes a tuple or a list of names written out, or one name" in
+    let names = match v.desc with
+      | A.Tuple xs | A.List xs | A.Set xs -> List.map name xs
+      | _ -> [ name v ] in
+    let identifier n =
+      n <> "" && not (n.[0] >= '0' && n.[0] <= '9')
+      && String.for_all (fun ch -> ch = '_' || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || Char.code ch >= 128) n in
+    let bound = W.assigned_names (List.filter (fun s -> slots_value s = None && (match s.A.s with A.AnnAssign (_, _, None, _) -> false | _ -> true)) c.cbody) in
+    List.iter (fun n -> Hashtbl.replace bound n ()) (W.other_bindings c.cbody);
+    let names = List.map (fun (n, loc) ->
+        if not (identifier n) then error loc "__slots__ must be identifiers (CPython raises TypeError)";
+        if n = "__dict__" || n = "__weakref__" then error loc "%s in __slots__ is not supported yet" n;
+        let m = Syntax.Mangle.mangle cls.cname n in
+        if Hashtbl.mem bound m then error loc "'%s' in __slots__ conflicts with class variable (CPython raises ValueError)" m;
+        m) names in
+    if cls.dslots then error st.sloc "%s already specifies __slots__ (CPython raises TypeError): leave out slots=True or __slots__" cls.cname;
+    Hashtbl.replace slots key names;
+    cls.dslots <- true
+
+(* Once the fields of [c] are known: one that no __slots__ of the class or above it names cannot be assigned *)
+let check_slots (c : cls) =
+  let c = generic_of c in
+  if declared_slots c <> None && not (has_dict c) then
+    List.iter (fun (f : field) ->
+        let named (k : cls) =
+          let g = generic_of k in
+          match declared_slots g with Some ns -> List.mem f.fname ns | None -> g.dslots && List.exists (fun (h : field) -> h.fname = f.fname) g.fields in
+        if not (List.exists named (c :: strict_ancestors c)) then
+          error f.floc "%s is not in the __slots__ of %s: assigning it raises AttributeError ('%s' object has no attribute '%s' and no __dict__ for setting new attributes)"
+            f.fname c.cname c.cname f.fname) c.fields
+
 (* The dataclasses declared with unsafe_hash=True and with kw_only=True. *)
 let dc_unsafe_hash : cls list ref = ref []
 let dc_kw_only : cls list ref = ref []
@@ -882,6 +961,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
             | Some a -> error k.kloc "@dataclass(%s=...) is not supported" a
             | None -> error k.kloc "** arguments are not supported") kws
       | _ -> error d.loc "unsupported class decorator") c.cdecorators);
+  declare_slots cls c;
   if cls.dorder && not cls.deq then error s.sloc "@dataclass(order=True) needs eq=True (CPython raises ValueError)";
   (* a generated __hash__ (an explicit one wins, class_members): eq and frozen, or unsafe_hash;
      a NamedTuple hashes as its tuple instead (Structural.nt_decls) *)
@@ -1092,6 +1172,9 @@ let declare_method_overloads menv ~const (m : meth) (f : A.funcdef) (stubs : A.s
    generator function Class_method (self first), which the method calls: that function's
    class, statement, definition and name come back. *)
 let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
+  (* (a tuple's order is C++'s: nothing would ask the method) *)
+  if is_namedtuple cls && List.mem f.fname Types.order_methods then
+    error s.sloc "a NamedTuple's own %s is not supported yet: it is ordered as the tuple it is" f.fname;
   if cls.ckind = CKProtocol then begin
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" && f.fname <> "__fspath__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
@@ -1473,6 +1556,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       match s.s with
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> []
       | A.Pass -> []
+      | _ when slots_value s <> None && not (dynamic_now ()) -> []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when cls.ckind <> CKPlain && cls.ckind <> CKNamedTuple ->
         (* a TypedDict's key, maybe Required[T] or NotRequired[T]; a Protocol's attribute *)
         let td = cls.ckind <> CKProtocol in
@@ -1589,6 +1673,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
        body; with init=False the body is the class's own, which ensure_fields checks (its
        assignments then write fields that already exist) *)
     cls.fields_done <- not cls.dnoinit;
+    if cls.fields_done then check_slots cls;
     (* an explicit __hash__ wins over the generated one; with unsafe_hash it is CPython's TypeError *)
     if List.exists (fun m -> m.mname = "__hash__") cls.methods then begin
       if List.memq cls !dc_unsafe_hash then error cls.cloc "Cannot overwrite attribute __hash__ in class %s (unsafe_hash=True)" cls.cname;
@@ -2119,6 +2204,40 @@ let add_default_trampolines classes =
                     let subs = List.map (fun x -> List.assq x pairs) o.moverrides in
                     if subs <> [] then begin t.mvirtual <- true; t.moverrides <- subs end) pairs
               end) cls.methods) classes
+
+(* The calls of a Protocol's method that leave arguments out or give some by keyword: the method, the places of those
+   parameters, where. CPython takes the default and the names of the object's class, compiled code the Protocol's *)
+let protocol_calls : (meth * int list * int list * A.loc * string) list ref = ref []
+
+(* Each class that may be called so, and those below it, must have the Protocol's there *)
+let check_protocol_calls () =
+  List.iter (fun ((pm : meth), left_out, by_keyword, loc, file) ->
+      let what = pm.mcls.cname ^ "." ^ pm.mname in
+      let seen = ref [] in
+      let same (m : meth) =
+        let at i = List.nth_opt m.msig.params i and of_p i = List.nth pm.msig.params i in
+        let whose = m.mcls.cname ^ "." ^ pm.mname in
+        let stop fmt = Printf.ksprintf (fun s -> Syntax.Diag.file := file; error loc "%s" s) fmt in
+        List.iter (fun i -> match (of_p i).pdefault, at i with
+            | Some d, Some { pdefault = Some e; pname; _ } when not (const_same d e) ->
+              stop "this call through %s gives its default value of %s, where %s, which it may call, has another (CPython gives the object's class's): give the argument here, or write the same default value there" what pname whose
+            | _ -> ()) left_out;
+        List.iter (fun i -> match at i with
+            | Some q when (q.pkind = Positional || q.pkind = KwOnly) && q.pname = (of_p i).pname -> ()
+            | Some q ->
+              stop "this call through %s gives %s by keyword, where the parameter of %s, which it may call, is %s%s (CPython reads the names of the object's class): give it by position, or name it alike"
+                what (of_p i).pname whose q.pname (if q.pkind = PosOnly then ", taken by position alone" else "")
+            | None -> ()) (by_keyword @ List.filter (fun i -> (of_p i).pkind = KwOnly) left_out) in
+      let rec below (c : cls) =
+        List.iter (fun (m : meth) -> if shown_own m.mname = pm.mname && not (trampoline_of_name m.mname) then same m) c.methods;
+        List.iter below c.subclasses in
+      let rec from (m : meth) =
+        if not (List.memq m !seen) then begin
+          seen := m :: !seen;
+          if is_protocol m.mcls then List.iter from m.moverrides
+          else begin same m; List.iter below (generic_of m.mcls).subclasses end
+        end in
+      List.iter from pm.moverrides) (List.rev !protocol_calls)
 
 (* -- cls(...) in a class method ------------------------------------------------------- *)
 

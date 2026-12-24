@@ -26,7 +26,7 @@ void A::init_(snakehead::Int x)
 // (the __repr__ @dataclass generates)
 snakehead::str A::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ")");
 }
 
 void A::trace_fields(snakehead::Tracer& t) const
@@ -177,9 +177,6 @@ const snakehead::Descriptor count::descriptor{"count", nullptr, &count::gc_type,
 // L17: def grow(xs: list[int]) -> int:
 SNK_SMALL snakehead::Int grow(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"grow", "list_starred.py", 17};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     xs.append(99);
     return snakehead::len(xs);
 }
@@ -1127,12 +1124,10 @@ void main()
     // L207: [*xs, grow(xs)], [grow(xs), *xs])
     snakehead::Int grow_1 = ::snk::list_starred::grow(xs);
     snakehead::shadow::root<5>(snk_roots_, grow_1);
-    SNK_CHECK(207);
     snk_h_part_display_207_53.extend(snakehead::list<snakehead::Int>{grow_1});
     snakehead::shadow::safe_point();
     // L207: [grow(xs), *xs])
     snakehead::Int grow_2 = ::snk::list_starred::grow(xs);
-    SNK_CHECK(207);
     snakehead::list<snakehead::Int> snk_h_part_display_207_70{grow_2};
     snakehead::shadow::root<6>(snk_roots_, snk_h_part_display_207_70);
     snk_h_part_display_207_70.extend(xs);

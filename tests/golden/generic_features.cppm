@@ -121,9 +121,7 @@ template <class S> S largest(snakehead::list<S> shapes)
         // L37: if s.area() > best.area():
         //          best = s
         double area_1 = s->area();
-        SNK_CHECK(37);
         double area_2 = best->area();
-        SNK_CHECK(37);
         if (area_1 > area_2) {
             best = s;
         }
@@ -140,7 +138,6 @@ template <class S> snakehead::str describe(S s)
     // L43: return s.name + " " + str(s.area())
     snakehead::str tmp_1 = s->name;
     double area_1 = s->area();
-    SNK_CHECK(43);
     return snakehead::format(tmp_1, " ", area_1);
 }
 
@@ -214,8 +211,6 @@ template <class T> snakehead::list<T> pad(snakehead::list<T> xs, T fill, snakehe
 template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "generic_features.py", 70};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return xs[0];
 }
 

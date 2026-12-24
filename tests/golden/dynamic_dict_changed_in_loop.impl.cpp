@@ -30,7 +30,7 @@ SNK_SMALL snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_dict_changed_in_loop.py", 7};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     // L8: return self.x
     snakehead::Int tmp_1 = snakehead::dyn::to_int(x);
     SNK_CHECK(8);
@@ -43,7 +43,7 @@ SNK_SMALL bool K::eq_(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_dict_changed_in_loop.py", 10};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L11: return isinstance(other, K) and self.x == other.x
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::Any, snakehead::Any);
@@ -76,7 +76,7 @@ SNK_SMALL snakehead::str K::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_dict_changed_in_loop.py", 13};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L14: return f"K{self.x}"
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);

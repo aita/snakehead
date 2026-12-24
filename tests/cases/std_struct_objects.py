@@ -43,7 +43,10 @@ def main():
         t(struct.Struct("<i").unpack_from, b, offset=off)
     for c in "bBhHiIlLqQnN":
         for v in (I(5), I(-1), I(300), I(2**70), F(), Raises(), True, 1.0, "1", None):
-            t(struct.pack, c, v)
+            if c in "lLnN":   # (of another size on WebAssembly)
+                t(lambda c, v: len(struct.pack(c, v)) // struct.calcsize(c), c, v)
+            else:
+                t(struct.pack, c, v)
             if c not in "nN":
                 t(struct.pack, ">" + c, v)
     for c in "efd":

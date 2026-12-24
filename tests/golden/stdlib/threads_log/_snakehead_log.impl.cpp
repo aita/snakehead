@@ -209,12 +209,10 @@ SNK_SMALL void Streamed_::init_(SupportsWrite* stream, snakehead::Int kind, bool
 // L233: def write(self, r: Record) -> None:
 SNK_SMALL void Streamed_::write(Record* r)
 {
-    SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(r));
     snakehead::shadow::root<0>(snk_roots_, r);
     snakehead::load(stream)->write(snakehead::log::format(snakehead::load(kind), snakehead::load(color), snakehead::load(time), snakehead::load(r->time_ns), snakehead::load(r->level), snakehead::load(r->logger), snakehead::load(r->msg), snakehead::load(r->values), snakehead::load(r->file), snakehead::load(r->line), snakehead::load(r->func),
             snakehead::line_arg(snakehead::load(r->thread)), snakehead::load(r->span), snakehead::load(r->trace_id), snakehead::load(r->span_id)));
-    SNK_CHECK(235);
 }
 
 void Streamed_::trace_fields(snakehead::Tracer& t) const

@@ -34,7 +34,7 @@
 // Snakehead: HACL*, the C library that CPython carries for its own versions of these (runtime/native/hacl),
 // which snakehead build compiles into a program that imports this module (docs/design/native-libs.md). Data
 // is bytes (bytes(b) of a bytearray b). Every hash is a _Hash; blake2b and blake2s are functions, without
-// their classes' constants. Not there: the other hashes that OpenSSL has, scrypt(), file_digest().
+// their classes' constants. Not there: the other hashes that OpenSSL has, scrypt().
 //
 // The interface, the messages and the docstrings are CPython 3.14's Lib/hashlib.py, Modules/blake2module.c and
 // Modules/_hashopenssl.c.
@@ -70,7 +70,7 @@ const snakehead::Descriptor Hash_::descriptor{"hashlib._Hash", nullptr, &Hash_::
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Hash_>};
 
-// L93: def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
+// L94: def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
 void Hash_::init_(snakehead::Int algorithm, snakehead::Any state_, snakehead::Int digest_size)
 {
     _algorithm = snakehead::stored<snakehead::Int>(this, algorithm);
@@ -80,16 +80,16 @@ void Hash_::init_(snakehead::Int algorithm, snakehead::Any state_, snakehead::In
     block_size = snakehead::stored<snakehead::Int>(this, ::snk::hashlib::BLOCK_SIZES_[algorithm]);
 }
 
-// L100: def update(self, data: bytes, /) -> None:
+// L101: def update(self, data: bytes, /) -> None:
 // Update this hash object's state with the provided bytes.
 void Hash_::update(snakehead::bytes data)
 {
     SNK_LIB_FRAME(void);
     snakehead::hashlib::update(_state, data);
-    SNK_CHECK(102);
+    SNK_CHECK(103);
 }
 
-// L104: def digest(self, length: int | None = None, /) -> bytes:
+// L105: def digest(self, length: int | None = None, /) -> bytes:
 // Return the digest value as a bytes object. (length: a shake's alone, which needs it.)
 snakehead::bytes Hash_::digest(std::variant<snakehead::Int, std::monostate> length)
 {
@@ -99,74 +99,74 @@ snakehead::bytes Hash_::digest(std::variant<snakehead::Int, std::monostate> leng
     snakehead::shadow::root<1>(snk_roots_, length);
     if (_algorithm == SHAKE_128_ || _algorithm == SHAKE_256_) {
         if (length.index() == 1) {
-            // L108: raise TypeError("digest() missing required argument 'length' (pos 1)")
+            // L109: raise TypeError("digest() missing required argument 'length' (pos 1)")
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("digest() missing required argument 'length' (pos 1)"))),
-                      108);
+                      109);
         }
         if (*std::get_if<0>(&length) < 0) {
             snakehead::shadow::root<1>(snk_roots_, length);
-            // L110: raise ValueError("length must be non-negative")
+            // L111: raise ValueError("length must be non-negative")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("length must be non-negative"))),
-                      110);
+                      111);
         } else {
             snakehead::shadow::root<1>(snk_roots_, length);
         }
         if (*std::get_if<0>(&length) > std::int64_t{4294967295}) {
             snakehead::shadow::root<1>(snk_roots_, length);
-            // L112: raise OverflowError("length is too large")
+            // L113: raise OverflowError("length is too large")
             SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("length is too large"))),
-                      112);
+                      113);
         } else {
             snakehead::shadow::root<1>(snk_roots_, length);
         }
-        // L113: return _digest(self._state, length)
+        // L114: return _digest(self._state, length)
         snakehead::bytes tmp_1 = snakehead::hashlib::digest(_state, *std::get_if<0>(&length));
         snakehead::shadow::root<1>(snk_roots_, length);
-        SNK_CHECK(113);
+        SNK_CHECK(114);
         return tmp_1;
     }
     if (length.index() != 1) {
-        // L115: raise TypeError("digest() takes no arguments (1 given)")
+        // L116: raise TypeError("digest() takes no arguments (1 given)")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("digest() takes no arguments (1 given)"))),
-                  115);
+                  116);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    // L116: return _digest(self._state, 0)
+    // L117: return _digest(self._state, 0)
     snakehead::bytes tmp_2 = snakehead::hashlib::digest(_state, 0);
-    SNK_CHECK(116);
+    SNK_CHECK(117);
     return tmp_2;
 }
 
-// L118: def hexdigest(self, length: int | None = None, /) -> str:
+// L119: def hexdigest(self, length: int | None = None, /) -> str:
 // Return the digest value as a string of hexadecimal digits. (length: a shake's alone, which needs it.)
 snakehead::str Hash_::hexdigest(std::variant<snakehead::Int, std::monostate> length)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L120: return self.digest(length).hex()
+    // L121: return self.digest(length).hex()
     SNK_ROOTS(snakehead::ctx(), snakehead::bytes);
     snakehead::bytes digest_1 = digest(length);
     snakehead::shadow::root<0>(snk_roots_, digest_1);
-    SNK_CHECK(120);
+    SNK_CHECK(121);
     return digest_1.hex();
 }
 
-// L122: def copy(self) -> _Hash:
+// L123: def copy(self) -> _Hash:
 // Return a copy of the hash object.
 Hash_* Hash_::copy()
 {
     SNK_LIB_FRAME(Hash_*);
-    // L124: return _Hash(self._algorithm, _copy(self._state), self.digest_size)
+    // L125: return _Hash(self._algorithm, _copy(self._state), self.digest_size)
     snakehead::Int algorithm = _algorithm;
     SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, algorithm);
     snakehead::Any tmp_1 = snakehead::hashlib::copy(_state);
-    SNK_CHECK(124);
+    SNK_CHECK(125);
     Hash_* _hash_1 = snakehead::init(snakehead::make<Hash_>(), algorithm, tmp_1, digest_size);
-    SNK_CHECK(124);
+    SNK_CHECK(125);
     return _hash_1;
 }
 
-// L126: def __repr__(self) -> str:
+// L127: def __repr__(self) -> str:
 snakehead::str Hash_::repr_()
 {
     snakehead::Unrooted unrooted_;
@@ -177,17 +177,17 @@ snakehead::str Hash_::repr_()
 
 namespace snk::hashlib {
 
-// L55: def _open(algorithm: int) -> Any:
+// L56: def _open(algorithm: int) -> Any:
 SNK_SMALL snakehead::Any _open(snakehead::Int algorithm)
 {
     SNK_LIB_FRAME(snakehead::Any);
-    // L55: def _open(algorithm: int) -> Any: ...
+    // L56: def _open(algorithm: int) -> Any: ...
     snakehead::Any tmp_1 = snakehead::hashlib::open(algorithm);
-    SNK_CHECK(55);
+    SNK_CHECK(56);
     return tmp_1;
 }
 
-// L59: def _open_blake2(big: bool, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int, node_offset_high: int, node_offset_low: int, node_depth: int, inner_size: int, last_node: bool) -> Any:
+// L60: def _open_blake2(big: bool, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int, node_offset_high: int, node_offset_low: int, node_depth: int, inner_size: int, last_node: bool) -> Any:
 SNK_SMALL snakehead::Any _open_blake2(bool big, snakehead::Int digest_size, snakehead::bytes key,
                                       snakehead::bytes salt, snakehead::bytes person,
                                       snakehead::Int fanout, snakehead::Int depth,
@@ -196,58 +196,58 @@ SNK_SMALL snakehead::Any _open_blake2(bool big, snakehead::Int digest_size, snak
                                       snakehead::Int inner_size, bool last_node)
 {
     SNK_LIB_FRAME(snakehead::Any);
-    // L59: def _open_blake2(big: bool, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int,
+    // L60: def _open_blake2(big: bool, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int,
     //                       node_offset_high: int, node_offset_low: int, node_depth: int, inner_size: int, last_node: bool) -> Any: ...
     snakehead::Any tmp_1 = snakehead::hashlib::open_blake2(big, digest_size, key, salt, person,
                                                            fanout, depth, leaf_size,
                                                            node_offset_high, node_offset_low,
                                                            node_depth, inner_size, last_node);
-    SNK_CHECK(59);
+    SNK_CHECK(60);
     return tmp_1;
 }
 
-// L64: def _update(state: Any, data: bytes) -> None:
+// L65: def _update(state: Any, data: bytes) -> None:
 SNK_SMALL void _update(snakehead::Any state_, snakehead::bytes data)
 {
     SNK_LIB_FRAME(void);
     snakehead::hashlib::update(state_, data);
-    SNK_CHECK(64);
+    SNK_CHECK(65);
 }
 
-// L68: def _digest(state: Any, length: int) -> bytes:
+// L69: def _digest(state: Any, length: int) -> bytes:
 SNK_SMALL snakehead::bytes _digest(snakehead::Any state_, snakehead::Int length)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    // L68: def _digest(state: Any, length: int) -> bytes: ...
+    // L69: def _digest(state: Any, length: int) -> bytes: ...
     snakehead::bytes tmp_1 = snakehead::hashlib::digest(state_, length);
-    SNK_CHECK(68);
+    SNK_CHECK(69);
     return tmp_1;
 }
 
-// L72: def _copy(state: Any) -> Any:
+// L73: def _copy(state: Any) -> Any:
 SNK_SMALL snakehead::Any _copy(snakehead::Any state_)
 {
     SNK_LIB_FRAME(snakehead::Any);
-    // L72: def _copy(state: Any) -> Any: ...
+    // L73: def _copy(state: Any) -> Any: ...
     snakehead::Any tmp_1 = snakehead::hashlib::copy(state_);
-    SNK_CHECK(72);
+    SNK_CHECK(73);
     return tmp_1;
 }
 
-// L76: def _pbkdf2(algorithm: int, password: bytes, salt: bytes, iterations: int, dklen: int) -> bytes:
+// L77: def _pbkdf2(algorithm: int, password: bytes, salt: bytes, iterations: int, dklen: int) -> bytes:
 SNK_SMALL snakehead::bytes _pbkdf2(snakehead::Int algorithm, snakehead::bytes password,
                                    snakehead::bytes salt, snakehead::Int iterations,
                                    snakehead::Int dklen)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    // L76: def _pbkdf2(algorithm: int, password: bytes, salt: bytes, iterations: int, dklen: int) -> bytes: ...
+    // L77: def _pbkdf2(algorithm: int, password: bytes, salt: bytes, iterations: int, dklen: int) -> bytes: ...
     snakehead::bytes tmp_1 = snakehead::hashlib::pbkdf2(algorithm, password, salt, iterations,
                                                         dklen);
-    SNK_CHECK(76);
+    SNK_CHECK(77);
     return tmp_1;
 }
 
-// L130: def _made(algorithm: int, data: bytes) -> _Hash:
+// L131: def _made(algorithm: int, data: bytes) -> _Hash:
 SNK_SMALL Hash_* _made(snakehead::Int algorithm, snakehead::bytes data)
 {
     SNK_LIB_FRAME(Hash_*);
@@ -257,17 +257,17 @@ SNK_SMALL Hash_* _made(snakehead::Int algorithm, snakehead::bytes data)
     snakehead::Any state_ = snakehead::hashlib::open(algorithm);
     snakehead::shadow::root<2>(snk_roots_, state_);
     snakehead::shadow::root<0>(snk_roots_, algorithm);
-    SNK_CHECK(131);
+    SNK_CHECK(132);
     if (snakehead::len(data) != 0) {
         snakehead::hashlib::update(state_, data);
         snakehead::shadow::root<1>(snk_roots_, data);
         snakehead::shadow::root<2>(snk_roots_, state_);
-        SNK_CHECK(133);
+        SNK_CHECK(134);
     }
-    // L134: return _Hash(algorithm, state, _DIGEST_SIZES[algorithm])
+    // L135: return _Hash(algorithm, state, _DIGEST_SIZES[algorithm])
     Hash_* _hash_1 = snakehead::init(snakehead::make<Hash_>(), algorithm, state_,
                                      ::snk::hashlib::DIGEST_SIZES_[algorithm]);
-    SNK_CHECK(134);
+    SNK_CHECK(135);
     return _hash_1;
 }
 
@@ -275,135 +275,135 @@ SNK_SMALL Hash_* _made(snakehead::Int algorithm, snakehead::bytes data)
 
 namespace snk::hashlib {
 
-// L141: def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L142: def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns an md5 hash object; optionally initialized with a string
 SNK_SMALL Hash_* md5(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L143: return _made(0, data)
+    // L144: return _made(0, data)
     Hash_* _made_1 = ::snk::hashlib::_made(0, data);
-    SNK_CHECK(143);
+    SNK_CHECK(144);
     return _made_1;
 }
 
-// L146: def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L147: def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha1 hash object; optionally initialized with a string
 SNK_SMALL Hash_* sha1(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L148: return _made(1, data)
+    // L149: return _made(1, data)
     Hash_* _made_1 = ::snk::hashlib::_made(1, data);
-    SNK_CHECK(148);
+    SNK_CHECK(149);
     return _made_1;
 }
 
-// L151: def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L152: def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha224 hash object; optionally initialized with a string
 SNK_SMALL Hash_* sha224(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L153: return _made(2, data)
+    // L154: return _made(2, data)
     Hash_* _made_1 = ::snk::hashlib::_made(2, data);
-    SNK_CHECK(153);
+    SNK_CHECK(154);
     return _made_1;
 }
 
-// L156: def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L157: def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha256 hash object; optionally initialized with a string
 SNK_SMALL Hash_* sha256(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L158: return _made(3, data)
+    // L159: return _made(3, data)
     Hash_* _made_1 = ::snk::hashlib::_made(3, data);
-    SNK_CHECK(158);
+    SNK_CHECK(159);
     return _made_1;
 }
 
-// L161: def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L162: def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha384 hash object; optionally initialized with a string
 SNK_SMALL Hash_* sha384(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L163: return _made(4, data)
+    // L164: return _made(4, data)
     Hash_* _made_1 = ::snk::hashlib::_made(4, data);
-    SNK_CHECK(163);
+    SNK_CHECK(164);
     return _made_1;
 }
 
-// L166: def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L167: def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha512 hash object; optionally initialized with a string
 SNK_SMALL Hash_* sha512(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L168: return _made(5, data)
+    // L169: return _made(5, data)
     Hash_* _made_1 = ::snk::hashlib::_made(5, data);
-    SNK_CHECK(168);
+    SNK_CHECK(169);
     return _made_1;
 }
 
-// L171: def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L172: def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-224 hash object; optionally initialized with a string
 SNK_SMALL Hash_* sha3_224(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L173: return _made(6, data)
+    // L174: return _made(6, data)
     Hash_* _made_1 = ::snk::hashlib::_made(6, data);
-    SNK_CHECK(173);
+    SNK_CHECK(174);
     return _made_1;
 }
 
-// L176: def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L177: def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-256 hash object; optionally initialized with a string
 SNK_SMALL Hash_* sha3_256(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L178: return _made(7, data)
+    // L179: return _made(7, data)
     Hash_* _made_1 = ::snk::hashlib::_made(7, data);
-    SNK_CHECK(178);
+    SNK_CHECK(179);
     return _made_1;
 }
 
-// L181: def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L182: def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-384 hash object; optionally initialized with a string
 SNK_SMALL Hash_* sha3_384(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L183: return _made(8, data)
+    // L184: return _made(8, data)
     Hash_* _made_1 = ::snk::hashlib::_made(8, data);
-    SNK_CHECK(183);
+    SNK_CHECK(184);
     return _made_1;
 }
 
-// L186: def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L187: def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-512 hash object; optionally initialized with a string
 SNK_SMALL Hash_* sha3_512(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L188: return _made(9, data)
+    // L189: return _made(9, data)
     Hash_* _made_1 = ::snk::hashlib::_made(9, data);
-    SNK_CHECK(188);
+    SNK_CHECK(189);
     return _made_1;
 }
 
-// L191: def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L192: def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a shake-128 variable hash object; optionally initialized with a string
 SNK_SMALL Hash_* shake_128(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L193: return _made(10, data)
+    // L194: return _made(10, data)
     Hash_* _made_1 = ::snk::hashlib::_made(10, data);
-    SNK_CHECK(193);
+    SNK_CHECK(194);
     return _made_1;
 }
 
-// L196: def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+// L197: def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a shake-256 variable hash object; optionally initialized with a string
 SNK_SMALL Hash_* shake_256(snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L198: return _made(11, data)
+    // L199: return _made(11, data)
     Hash_* _made_1 = ::snk::hashlib::_made(11, data);
-    SNK_CHECK(198);
+    SNK_CHECK(199);
     return _made_1;
 }
 
@@ -411,7 +411,7 @@ SNK_SMALL Hash_* shake_256(snakehead::bytes data, bool usedforsecurity)
 
 namespace snk::hashlib {
 
-// L201: def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int, node_offset: int, node_depth: int, inner_size: int, last_node: bool) -> _Hash:
+// L202: def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int, node_offset: int, node_depth: int, inner_size: int, last_node: bool) -> _Hash:
 Hash_* _blake2(snakehead::Int algorithm, snakehead::bytes data, snakehead::Int digest_size,
                snakehead::bytes key, snakehead::bytes salt, snakehead::bytes person,
                snakehead::Int fanout, snakehead::Int depth, snakehead::Int leaf_size,
@@ -438,62 +438,62 @@ Hash_* _blake2(snakehead::Int algorithm, snakehead::bytes data, snakehead::Int d
     snakehead::shadow::root<10>(snk_roots_, node_depth);
     snakehead::shadow::root<11>(snk_roots_, inner_size);
     if (digest_size <= 0 || digest_size > snakehead::small(most)) {
-        // L206: raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
+        // L207: raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("digest_size for ", big ? "Blake2b" : "Blake2s", " must be between 1 and ", most, " bytes, here it is ", digest_size))),
-                  206);
+                  207);
     }
     if (snakehead::len(salt) > snakehead::small(snakehead::floordiv64(most, 4))) {
-        // L208: raise ValueError(f"maximum salt length is {most // 4} bytes")
+        // L209: raise ValueError(f"maximum salt length is {most // 4} bytes")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("maximum salt length is ", snakehead::floordiv64(most, 4), " bytes"))),
-                  208);
+                  209);
     }
     if (snakehead::len(person) > snakehead::small(snakehead::floordiv64(most, 4))) {
-        // L210: raise ValueError(f"maximum person length is {most // 4} bytes")
+        // L211: raise ValueError(f"maximum person length is {most // 4} bytes")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("maximum person length is ", snakehead::floordiv64(most, 4), " bytes"))),
-                  210);
+                  211);
     }
     if (fanout < 0 || fanout > 255) {
-        // L212: raise ValueError("fanout must be between 0 and 255")
+        // L213: raise ValueError("fanout must be between 0 and 255")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("fanout must be between 0 and 255"))),
-                  212);
+                  213);
     }
     if (depth <= 0 || depth > 255) {
-        // L214: raise ValueError("depth must be between 1 and 255")
+        // L215: raise ValueError("depth must be between 1 and 255")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("depth must be between 1 and 255"))),
-                  214);
+                  215);
     }
     if (leaf_size < 0 || node_offset < 0) {
-        // L216: raise ValueError("Cannot convert negative int")
+        // L217: raise ValueError("Cannot convert negative int")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Cannot convert negative int"))),
-                  216);
+                  217);
     }
     if (leaf_size > std::int64_t{4294967295}) {
-        // L218: raise OverflowError("leaf_size is too large")
+        // L219: raise OverflowError("leaf_size is too large")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("leaf_size is too large"))),
-                  218);
+                  219);
     }
     if (node_offset > (big ? ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                 3,
                                                                                                 3,
                                                                                                 {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }()) : snakehead::Int(std::int64_t{281474976710655}))) {
-        // L220: raise OverflowError("node_offset is too large")
+        // L221: raise OverflowError("node_offset is too large")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("node_offset is too large"))),
-                  220);
+                  221);
     }
     if (node_depth < 0 || node_depth > 255) {
-        // L222: raise ValueError("node_depth must be between 0 and 255")
+        // L223: raise ValueError("node_depth must be between 0 and 255")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("node_depth must be between 0 and 255"))),
-                  222);
+                  223);
     }
     if (inner_size < 0 || inner_size > snakehead::small(most)) {
-        // L224: raise ValueError(f"inner_size must be between 0 and is {most}")
+        // L225: raise ValueError(f"inner_size must be between 0 and is {most}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("inner_size must be between 0 and is ", most))),
-                  224);
+                  225);
     }
     if (snakehead::len(key) > snakehead::small(most)) {
-        // L226: raise ValueError(f"maximum key length is {most} bytes")
+        // L227: raise ValueError(f"maximum key length is {most} bytes")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("maximum key length is ", most, " bytes"))),
-                  226);
+                  227);
     }
     snakehead::Any state_ = snakehead::hashlib::open_blake2(big, digest_size, key, salt, person,
                                                             fanout, depth, leaf_size,
@@ -519,16 +519,16 @@ Hash_* _blake2(snakehead::Int algorithm, snakehead::bytes data, snakehead::Int d
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(227);
+    SNK_CHECK(228);
     if (snakehead::len(data) != 0) {
         snakehead::hashlib::update(state_, data);
         snakehead::shadow::root<1>(snk_roots_, data);
         snakehead::shadow::root<12>(snk_roots_, state_);
-        SNK_CHECK(230);
+        SNK_CHECK(231);
     }
-    // L231: return _Hash(algorithm, state, digest_size)
+    // L232: return _Hash(algorithm, state, digest_size)
     Hash_* _hash_1 = snakehead::init(snakehead::make<Hash_>(), algorithm, state_, digest_size);
-    SNK_CHECK(231);
+    SNK_CHECK(232);
     return _hash_1;
 }
 
@@ -536,7 +536,7 @@ Hash_* _blake2(snakehead::Int algorithm, snakehead::bytes data, snakehead::Int d
 
 namespace snk::hashlib {
 
-// L234: def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1, depth: int = 1, leaf_size: int = 0, node_offset: int = 0, node_depth: int = 0, inner_size: int = 0, last_node: bool = False, usedforsecurity: bool = True) -> _Hash:
+// L235: def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1, depth: int = 1, leaf_size: int = 0, node_offset: int = 0, node_depth: int = 0, inner_size: int = 0, last_node: bool = False, usedforsecurity: bool = True) -> _Hash:
 // Return a new BLAKE2b hash object.
 SNK_SMALL Hash_* blake2b(snakehead::bytes data, snakehead::Int digest_size, snakehead::bytes key,
                          snakehead::bytes salt, snakehead::bytes person, snakehead::Int fanout,
@@ -545,15 +545,15 @@ SNK_SMALL Hash_* blake2b(snakehead::bytes data, snakehead::Int digest_size, snak
                          bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L238: return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
+    // L239: return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
     Hash_* _blake2_1 = ::snk::hashlib::_blake2(12, data, digest_size, key, salt, person, fanout,
                                                depth, leaf_size, node_offset, node_depth,
                                                inner_size, last_node);
-    SNK_CHECK(238);
+    SNK_CHECK(239);
     return _blake2_1;
 }
 
-// L241: def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1, depth: int = 1, leaf_size: int = 0, node_offset: int = 0, node_depth: int = 0, inner_size: int = 0, last_node: bool = False, usedforsecurity: bool = True) -> _Hash:
+// L242: def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1, depth: int = 1, leaf_size: int = 0, node_offset: int = 0, node_depth: int = 0, inner_size: int = 0, last_node: bool = False, usedforsecurity: bool = True) -> _Hash:
 // Return a new BLAKE2s hash object.
 SNK_SMALL Hash_* blake2s(snakehead::bytes data, snakehead::Int digest_size, snakehead::bytes key,
                          snakehead::bytes salt, snakehead::bytes person, snakehead::Int fanout,
@@ -562,11 +562,11 @@ SNK_SMALL Hash_* blake2s(snakehead::bytes data, snakehead::Int digest_size, snak
                          bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L245: return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
+    // L246: return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
     Hash_* _blake2_1 = ::snk::hashlib::_blake2(13, data, digest_size, key, salt, person, fanout,
                                                depth, leaf_size, node_offset, node_depth,
                                                inner_size, last_node);
-    SNK_CHECK(245);
+    SNK_CHECK(246);
     return _blake2_1;
 }
 
@@ -574,7 +574,7 @@ SNK_SMALL Hash_* blake2s(snakehead::bytes data, snakehead::Int digest_size, snak
 
 namespace snk::hashlib {
 
-// L248: def _number_of(name: str) -> int:
+// L249: def _number_of(name: str) -> int:
 // the algorithm of a name, or of SHA256 and the like, which are names too
 snakehead::Int _number_of(snakehead::str name)
 {
@@ -588,17 +588,17 @@ snakehead::Int _number_of(snakehead::str name)
     snakehead::shadow::root<0>(snk_roots_, name);
     if (!::snk::hashlib::NAMES_.contains(known)) {
         snakehead::shadow::root<1>(snk_roots_, known);
-        // L252: raise ValueError("unsupported hash type " + name)
+        // L253: raise ValueError("unsupported hash type " + name)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("unsupported hash type " + name)),
-                  252);
+                  253);
     } else {
         snakehead::shadow::root<1>(snk_roots_, known);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L253: return _NAMES.index(known)
+    // L254: return _NAMES.index(known)
     snakehead::Int tmp_1 = ::snk::hashlib::NAMES_.index(known);
     snakehead::shadow::root<1>(snk_roots_, known);
-    SNK_CHECK(253);
+    SNK_CHECK(254);
     return tmp_1;
 }
 
@@ -606,23 +606,23 @@ snakehead::Int _number_of(snakehead::str name)
 
 namespace snk::hashlib {
 
-// L256: def new(name: str, data: bytes = b"", *, usedforsecurity: bool = True) -> _Hash:
+// L257: def new(name: str, data: bytes = b"", *, usedforsecurity: bool = True) -> _Hash:
 // new(name, data=b'') - Return a new hashing object using the named algorithm;
 // optionally initialized with data (which must be a bytes-like object).
 SNK_SMALL Hash_* new_(snakehead::str name, snakehead::bytes data, bool usedforsecurity)
 {
     SNK_LIB_FRAME(Hash_*);
-    // L260: return _made(_number_of(name), data)
+    // L261: return _made(_number_of(name), data)
     SNK_ROOTS(snakehead::ctx(), decltype(data));
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::Int _number_of_1 = ::snk::hashlib::_number_of(name);
-    SNK_CHECK(260);
+    SNK_CHECK(261);
     Hash_* _made_1 = ::snk::hashlib::_made(_number_of_1, data);
-    SNK_CHECK(260);
+    SNK_CHECK(261);
     return _made_1;
 }
 
-// L263: def pbkdf2_hmac(hash_name: str, password: bytes, salt: bytes, iterations: int, dklen: int | None = None) -> bytes:
+// L292: def pbkdf2_hmac(hash_name: str, password: bytes, salt: bytes, iterations: int, dklen: int | None = None) -> bytes:
 // Password based key derivation function 2 (PKCS #5 v2.0) with HMAC as pseudorandom function.
 snakehead::bytes pbkdf2_hmac(snakehead::str hash_name, snakehead::bytes password,
                              snakehead::bytes salt, snakehead::Int iterations,
@@ -638,38 +638,38 @@ snakehead::bytes pbkdf2_hmac(snakehead::str hash_name, snakehead::bytes password
     snakehead::shadow::root<4>(snk_roots_, dklen);
     snakehead::Int algorithm = ::snk::hashlib::_number_of(hash_name);
     snakehead::shadow::root<5>(snk_roots_, algorithm);
-    SNK_CHECK(265);
+    SNK_CHECK(294);
     if (algorithm >= SHAKE_128_) {
-        // L267: raise ValueError("unsupported hash type " + hash_name)
+        // L296: raise ValueError("unsupported hash type " + hash_name)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("unsupported hash type " + hash_name)),
-                  267);
+                  296);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     if (iterations > std::int64_t{9223372036854775807}) {
-        // L269: raise OverflowError("Python int too large to convert to C long")
+        // L298: raise OverflowError("Python int too large to convert to C long")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("Python int too large to convert to C long"))),
-                  269);
+                  298);
     }
     if (iterations < 1) {
-        // L271: raise ValueError("iteration value must be greater than 0.")
+        // L300: raise ValueError("iteration value must be greater than 0.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("iteration value must be greater than 0."))),
-                  271);
+                  300);
     }
     snakehead::Int length = dklen.index() == 1 ? ::snk::hashlib::DIGEST_SIZES_[algorithm] : *std::get_if<0>(&dklen);
     snakehead::shadow::root<6>(snk_roots_, length);
     snakehead::shadow::root<4>(snk_roots_, dklen);
     snakehead::shadow::unroot<4>(snk_roots_);
     if (length < 1) {
-        // L274: raise ValueError("key length must be greater than 0.")
+        // L303: raise ValueError("key length must be greater than 0.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("key length must be greater than 0."))),
-                  274);
+                  303);
     }
     if (length > 2147483647) {
-        // L276: raise OverflowError("key length is too great.")
+        // L305: raise OverflowError("key length is too great.")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("key length is too great."))),
-                  276);
+                  305);
     }
-    // L277: return _pbkdf2(algorithm, password, salt, iterations, length)
+    // L306: return _pbkdf2(algorithm, password, salt, iterations, length)
     snakehead::bytes tmp_1 = snakehead::hashlib::pbkdf2(algorithm, password, salt, iterations,
                                                         length);
     snakehead::shadow::root<5>(snk_roots_, algorithm);
@@ -677,7 +677,7 @@ snakehead::bytes pbkdf2_hmac(snakehead::str hash_name, snakehead::bytes password
     snakehead::shadow::root<2>(snk_roots_, salt);
     snakehead::shadow::root<3>(snk_roots_, iterations);
     snakehead::shadow::root<6>(snk_roots_, length);
-    SNK_CHECK(277);
+    SNK_CHECK(306);
     return tmp_1;
 }
 
@@ -742,16 +742,16 @@ void snk_h_top()
         };
         return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
     }());
-    // L88: algorithms_guaranteed: set[str] = set(_NAMES)
+    // L89: algorithms_guaranteed: set[str] = set(_NAMES)
     snakehead::set<snakehead::str> tmp_1 = snakehead::set_of(::snk::hashlib::NAMES_);
-    SNK_CHECK(88);
+    SNK_CHECK(89);
     ::snk::hashlib::algorithms_guaranteed = snakehead::stored_global<snakehead::set<snakehead::str>>(tmp_1);
-    SNK_CHECK(88);
-    // L89: algorithms_available: set[str] = set(_NAMES)
+    SNK_CHECK(89);
+    // L90: algorithms_available: set[str] = set(_NAMES)
     snakehead::set<snakehead::str> tmp_2 = snakehead::set_of(::snk::hashlib::NAMES_);
-    SNK_CHECK(89);
+    SNK_CHECK(90);
     ::snk::hashlib::algorithms_available = snakehead::stored_global<snakehead::set<snakehead::str>>(tmp_2);
-    SNK_CHECK(89);
+    SNK_CHECK(90);
 }
 
 // The module's initialisation (../../stdlib/hashlib.py's top): it runs once, at the first import of the module (again after one that raised).

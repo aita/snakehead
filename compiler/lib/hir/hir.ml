@@ -910,6 +910,11 @@ let given_name (c : cls) =
   let n = String.sub c.cname (String.length p) (String.length c.cname - String.length p) in
   Option.map (fun i -> (String.sub n 0 i, String.sub n (i + 1) (String.length n - i - 1))) (String.rindex_opt n '_')
 
+(* typing.NewType's `UserId = NewType("UserId", int)`: a Literal type of its base whose one value stands for the name, no
+   value of the program: "$new:module.UserId" *)
+let new_type_mark = "$new:"
+let is_new_type = function LStr s -> String.starts_with ~prefix:new_type_mark s | _ -> false
+
 let rec ty_name = function
   | TClass { cself = true; _ } -> "Self"
   | TClass c when given_name c <> None -> let g, a = Option.get (given_name c) in g ^ "[" ^ a ^ "]"
@@ -949,6 +954,8 @@ let rec ty_name = function
   | TVar n -> (match String.index_opt n '\'' with Some i -> String.sub n 0 i | None -> n)
   | TType t -> "type[" ^ ty_name t ^ "]"
   | TLiteral (_, []) -> "Never"
+  | TLiteral (_, ls) when List.exists is_new_type ls ->
+    String.concat " | " (List.map (function LStr s as l when is_new_type l -> (let k = String.rindex s '.' in String.sub s (k + 1) (String.length s - k - 1)) | l -> lit_name (TNone) l) ls)
   | TLiteral (b, ls) -> "Literal[" ^ String.concat ", " (List.map (lit_name b) ls) ^ "]"
   | TMaybe t -> ty_name t ^ " | Any"
 

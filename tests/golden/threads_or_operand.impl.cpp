@@ -21,9 +21,6 @@ namespace snk::threads_or_operand {
 // L7: def __init__(self) -> None:
 SNK_SMALL void H::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_or_operand.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, s, snakehead::stored<std::variant<snakehead::str,
                      std::monostate>>(this, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "abc"}));
 }
@@ -67,16 +64,20 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     H* h = snakehead::init(snakehead::make<H>());
-    SNK_CHECK(17);
-    SNK_ROOTS(depth_.context(), H*, ::snk::threading::Thread*, std::variant<snakehead::str,
-              std::monostate>);
+    // L18: t = Thread(target=flip, args=(h,))
+    SNK_ROOTS(depth_.context(), H*, snakehead::fn<void()>, ::snk::threading::Thread*,
+              std::variant<snakehead::str, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, h);
+    snakehead::fn<void()> _call1_1 = ::snk::threading::_call1<H*>(::snk::threads_or_operand::flip,
+                                                                  h);
+    snakehead::shadow::root<1>(snk_roots_, _call1_1);
+    snakehead::shadow::safe_point();
     ::snk::threading::Thread* t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                         ::snk::threading::_call1<H*>(::snk::threads_or_operand::flip, h),
-                                                         std::variant<snakehead::str,
+                                                         _call1_1, std::variant<snakehead::str,
                                                          std::monostate>{std::in_place_index<1>},
                                                          "flip");
-    snakehead::shadow::root<1>(snk_roots_, t);
+    snakehead::shadow::root<2>(snk_roots_, t);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     t->start();
@@ -90,11 +91,11 @@ void main()
             snakehead::shadow::safe_point();
             // L22: s = h.s or "zz"
             std::variant<snakehead::str, std::monostate> snk_h_part_operand_22_12 = snakehead::load(h->s);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_part_operand_22_12);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_part_operand_22_12);
             snakehead::str snk_h_part_chosen_22_12 = snk_h_part_operand_22_12.index() != 1 &&
                                                      snakehead::len(*std::get_if<0>(&snk_h_part_operand_22_12)) != 0 ? *std::get_if<0>(&snk_h_part_operand_22_12) : "zz";
-            snakehead::shadow::root<2>(snk_roots_, snk_h_part_operand_22_12);
-            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_part_operand_22_12);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::str s = snk_h_part_chosen_22_12;
             if (snakehead::len(s) == 0) {
                 bad += 1;
@@ -102,7 +103,7 @@ void main()
         }
     }
     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(25);
     snakehead::print(bad, ::snk::threads_or_operand::union_text_(snakehead::load(h->s)));
     snakehead::shadow::unroot<0>(snk_roots_);

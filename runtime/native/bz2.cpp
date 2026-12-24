@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT AND PSF-2.0
-// Snakehead runtime: bz2 over the C library libbzip2 (stdlib/bz2.py; docs/design/native-libs.md). Built only
+// Snakehead runtime: bz2 over the C library libbzip2 (stdlib/_bz2.py; docs/design/native-libs.md). Built only
 // for a program that imports bz2.
 //
 // The loops over BZ2_bzCompress() and BZ2_bzDecompress() and the messages are those of CPython 3.14's

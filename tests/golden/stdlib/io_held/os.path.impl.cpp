@@ -91,9 +91,19 @@ SNK_SMALL snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLik
 SNK_SMALL snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*,
                                     snakehead::str> path)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(path));
+    // L114: return ntpath.expandvars(path) if on_windows else posixpath.expandvars(path)
+    snakehead::str value_1;
+    SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, path);
-    return ::snk::snakehead_osbase::on_windows ? ::snk::ntpath::expandvars(path) : ::snk::posixpath::expandvars(path);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    if (::snk::snakehead_osbase::on_windows) {
+        snakehead::str expandvars_1 = ::snk::ntpath::expandvars(path);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = expandvars_1);
+    } else {
+        snakehead::str expandvars_2 = ::snk::posixpath::expandvars(path);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = expandvars_2);
+    }
+    return value_1;
 }
 
 // L122: def abspath(path: StrPath) -> str:

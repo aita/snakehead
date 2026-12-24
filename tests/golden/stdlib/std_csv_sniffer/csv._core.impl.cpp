@@ -343,7 +343,6 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
                                                             "lineterminator");
         } else {
             snk_h_attribute_value_10 = base->snk_h_get0_lineterminator();
-            SNK_CHECK(103);
         }
         and_1 = snakehead::len(snk_h_attribute_value_10) == 0;
     }
@@ -364,7 +363,6 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
                                                             &Dialect::fields_set_, 6, "quoting");
         } else {
             snk_h_attribute_value_11 = base->snk_h_get0_quoting();
-            SNK_CHECK(105);
         }
         and_2 = snk_h_attribute_value_11 == -1;
     }
@@ -385,7 +383,6 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
                                                             &Dialect::fields_set_, 0, "delimiter");
         } else {
             snk_h_attribute_value_12 = base->snk_h_get0_delimiter();
-            SNK_CHECK(107);
         }
         snakehead::shadow::root<8>(snk_roots_, value_2 = snk_h_attribute_value_12);
     } else {
@@ -407,7 +404,6 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
     } else {
         snakehead::shadow::root<10>(snk_roots_,
                                     snk_h_attribute_value_14 = base->snk_h_get0_quotechar());
-        SNK_CHECK(108);
     }
     std::variant<snakehead::str, std::monostate> q = snk_h_attribute_value_14;
     snakehead::shadow::root<11>(snk_roots_, q);
@@ -513,7 +509,6 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
                                                             "lineterminator");
         } else {
             snk_h_attribute_value_20 = base->snk_h_get0_lineterminator();
-            SNK_CHECK(122);
         }
         snakehead::shadow::root<16>(snk_roots_, value_3 = snk_h_attribute_value_20);
     } else {
@@ -536,7 +531,6 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
                                                             &Dialect::fields_set_, 6, "quoting");
         } else {
             snk_h_attribute_value_22 = base->snk_h_get0_quoting();
-            SNK_CHECK(123);
         }
         snakehead::shadow::root<18>(snk_roots_, value_4 = snk_h_attribute_value_22);
     } else {
@@ -558,7 +552,6 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
                                                             "skipinitialspace");
         } else {
             snk_h_attribute_value_24 = base->snk_h_get0_skipinitialspace();
-            SNK_CHECK(124);
         }
         value_5 = snk_h_attribute_value_24;
     } else {
@@ -634,7 +627,6 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
                                                             "doublequote");
         } else {
             snk_h_attribute_value_26 = base->snk_h_get0_doublequote();
-            SNK_CHECK(142);
         }
         value_6 = snk_h_attribute_value_26;
     } else {
@@ -739,7 +731,6 @@ snakehead::str join_strs(snakehead::list<snakehead::str> row, Dialect* d)
                                                        6, "quoting");
     } else {
         snk_h_attribute_value_2 = d->snk_h_get0_quoting();
-        SNK_CHECK(187);
     }
     snakehead::Int how = snk_h_attribute_value_2;
     bool wrap = how == QUOTE_ALL || how == QUOTE_NONNUMERIC || how == QUOTE_STRINGS ||
@@ -771,7 +762,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                        &Dialect::fields_set_, 0, "delimiter");
     } else {
         snk_h_attribute_value_5 = d->snk_h_get0_delimiter();
-        SNK_CHECK(197);
     }
     snakehead::str delimiter = snk_h_attribute_value_5;
     // L198: quote = d.quotechar
@@ -783,7 +773,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                        &Dialect::fields_set_, 1, "quotechar");
     } else {
         snk_h_attribute_value_7 = d->snk_h_get0_quotechar();
-        SNK_CHECK(198);
     }
     std::variant<snakehead::str, std::monostate> quote = snk_h_attribute_value_7;
     // L199: escape = d.escapechar
@@ -806,7 +795,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                         &Dialect::fields_set_, 5, "lineterminator");
     } else {
         snk_h_attribute_value_11 = d->snk_h_get0_lineterminator();
-        SNK_CHECK(200);
     }
     snakehead::str terminator = snk_h_attribute_value_11;
     // L201: for i in range(len(fields)):
@@ -920,7 +908,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                     "skipinitialspace");
                 } else {
                     snk_h_attribute_value_16 = d->snk_h_get0_skipinitialspace();
-                    SNK_CHECK(204);
                 }
                 and_1 = snk_h_attribute_value_16;
             }
@@ -938,7 +925,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 } else {
                     snakehead::shadow::root<18>(snk_roots_,
                                                 snk_h_attribute_value_17 = d->snk_h_get0_quoting());
-                    SNK_CHECK(205);
                 }
                 bool or_1 = snk_h_attribute_value_17 == QUOTE_NONE;
                 if (!or_1) {
@@ -954,7 +940,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                             6, "quoting");
                         } else {
                             snk_h_attribute_value_18 = d->snk_h_get0_quoting();
-                            SNK_CHECK(205);
                         }
                         bool or_2 = snk_h_attribute_value_18 == QUOTE_STRINGS;
                         if (!or_2) {
@@ -969,7 +954,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                                 6, "quoting");
                             } else {
                                 snk_h_attribute_value_19 = d->snk_h_get0_quoting();
-                                SNK_CHECK(205);
                             }
                             or_2 = snk_h_attribute_value_19 == QUOTE_NOTNULL;
                         }
@@ -1023,7 +1007,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 } else {
                     snakehead::shadow::root<22>(snk_roots_,
                                                 snk_h_attribute_value_22 = d->snk_h_get0_quoting());
-                    SNK_CHECK(216);
                 }
                 bool and_3 = snk_h_attribute_value_22 != QUOTE_NONE;
                 if (and_3) {
@@ -1044,7 +1027,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                             3, "doublequote");
                         } else {
                             snk_h_attribute_value_23 = d->snk_h_get0_doublequote();
-                            SNK_CHECK(217);
                         }
                         or_3 = snk_h_attribute_value_23;
                     }
@@ -1102,7 +1084,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                 } else {
                                     snakehead::shadow::root<26>(snk_roots_,
                                                                 snk_h_attribute_value_27 = d->snk_h_get0_quoting());
-                                    SNK_CHECK(227);
                                 }
                                 if (snk_h_attribute_value_27 == QUOTE_NONE) {
                                     want_escape = true;
@@ -1125,7 +1106,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                                             "doublequote");
                                         } else {
                                             snk_h_attribute_value_28 = d->snk_h_get0_doublequote();
-                                            SNK_CHECK(231);
                                         }
                                         if (snk_h_attribute_value_28) {
                                             chars.append(c);
@@ -1193,7 +1173,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                     "skipinitialspace");
                 } else {
                     snk_h_attribute_value_16 = d->snk_h_get0_skipinitialspace();
-                    SNK_CHECK(204);
                 }
                 and_4 = snk_h_attribute_value_16;
             }
@@ -1211,7 +1190,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 } else {
                     snakehead::shadow::root<18>(snk_roots_,
                                                 snk_h_attribute_value_17 = d->snk_h_get0_quoting());
-                    SNK_CHECK(205);
                 }
                 bool or_4 = snk_h_attribute_value_17 == QUOTE_NONE;
                 if (!or_4) {
@@ -1227,7 +1205,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                             6, "quoting");
                         } else {
                             snk_h_attribute_value_18 = d->snk_h_get0_quoting();
-                            SNK_CHECK(205);
                         }
                         bool or_5 = snk_h_attribute_value_18 == QUOTE_STRINGS;
                         if (!or_5) {
@@ -1242,7 +1219,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                                 6, "quoting");
                             } else {
                                 snk_h_attribute_value_19 = d->snk_h_get0_quoting();
-                                SNK_CHECK(205);
                             }
                             or_5 = snk_h_attribute_value_19 == QUOTE_NOTNULL;
                         }
@@ -1296,7 +1272,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 } else {
                     snakehead::shadow::root<22>(snk_roots_,
                                                 snk_h_attribute_value_22 = d->snk_h_get0_quoting());
-                    SNK_CHECK(216);
                 }
                 bool and_6 = snk_h_attribute_value_22 != QUOTE_NONE;
                 if (and_6) {
@@ -1317,7 +1292,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                             3, "doublequote");
                         } else {
                             snk_h_attribute_value_23 = d->snk_h_get0_doublequote();
-                            SNK_CHECK(217);
                         }
                         or_6 = snk_h_attribute_value_23;
                     }
@@ -1375,7 +1349,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                 } else {
                                     snakehead::shadow::root<26>(snk_roots_,
                                                                 snk_h_attribute_value_27 = d->snk_h_get0_quoting());
-                                    SNK_CHECK(227);
                                 }
                                 if (snk_h_attribute_value_27 == QUOTE_NONE) {
                                     want_escape = true;
@@ -1398,7 +1371,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                                             "doublequote");
                                         } else {
                                             snk_h_attribute_value_28 = d->snk_h_get0_doublequote();
-                                            SNK_CHECK(231);
                                         }
                                         if (snk_h_attribute_value_28) {
                                             chars.append(c);
@@ -1463,7 +1435,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
         } else {
             snakehead::shadow::root<32>(snk_roots_,
                                         snk_h_attribute_value_30 = d->snk_h_get0_quoting());
-            SNK_CHECK(251);
         }
         bool or_7 = snk_h_attribute_value_30 == QUOTE_NONE;
         if (!or_7) {
@@ -1480,7 +1451,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                     "quoting");
                 } else {
                     snk_h_attribute_value_31 = d->snk_h_get0_quoting();
-                    SNK_CHECK(252);
                 }
                 bool or_8 = snk_h_attribute_value_31 == QUOTE_STRINGS;
                 if (!or_8) {
@@ -1494,7 +1464,6 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                                                         "quoting");
                     } else {
                         snk_h_attribute_value_32 = d->snk_h_get0_quoting();
-                        SNK_CHECK(252);
                     }
                     or_8 = snk_h_attribute_value_32 == QUOTE_NOTNULL;
                 }

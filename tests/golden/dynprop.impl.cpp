@@ -215,18 +215,12 @@ SNK_SMALL snakehead::str member(std::variant<snakehead::str, snakehead::tuple_of
 // L29: def packed(*xs: Any) -> tuple[Any, ...]:
 SNK_SMALL snakehead::tuple_of<snakehead::Any> packed(snakehead::tuple_of<snakehead::Any> xs)
 {
-    static constexpr snakehead::Function fn_{"packed", "dynprop.py", 29};
-    SNK_FRAME(snakehead::tuple_of<snakehead::Any>);
-    SNK_ENTER_LEAF();
     return xs;
 }
 
 // L33: def twice(n: int) -> int:
 SNK_SMALL snakehead::Int twice(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"twice", "dynprop.py", 33};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 2 * n;
 }
 
@@ -241,8 +235,7 @@ void stores(::snk::box::Box* b)
     // L39: print(b.level, b.stores)
     SNK_ROOTS(depth_.context(), decltype(b), std::variant<snakehead::str, std::monostate>,
               std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
-              std::monostate>, std::variant<snakehead::str, std::monostate>, snakehead::Int,
-              snakehead::Int);
+              std::monostate>, std::variant<snakehead::str, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, b);
     std::variant<snakehead::str, std::monostate> level_1 = b->level();
     snakehead::shadow::root<1>(snk_roots_, level_1);
@@ -318,24 +311,14 @@ void stores(::snk::box::Box* b)
     std::variant<snakehead::str, std::monostate> level_4 = b->level();
     snakehead::shadow::root<4>(snk_roots_, level_4);
     SNK_CHECK(60);
-    snakehead::Int snk_u = b->stores;
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::Int fixed_1 = b->fixed();
-    snakehead::shadow::root<6>(snk_roots_, fixed_1);
+    snakehead::print(::snk::dynprop::union_text_(level_4), b->stores, b->fixed());
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(60);
-    snakehead::print(::snk::dynprop::union_text_(level_4), snk_u, fixed_1);
-    snakehead::shadow::root<6>(snk_roots_, fixed_1);
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
 snakehead::Any lambda_closure_0::operator()(snakehead::Any x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynprop.py", 71};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -350,10 +333,9 @@ void main()
     // L64: stores(box.Box())
     ::snk::box::Box* box_1 = snakehead::init(snakehead::make<::snk::box::Box>());
     SNK_CHECK(64);
-    SNK_ROOTS(depth_.context(), ::snk::box::Box*, ::snk::box::Loud*, snakehead::str,
-              snakehead::tuple_of<snakehead::Any>, snakehead::str, snakehead::str, snakehead::str,
-              ::snk::box::Box*, snakehead::Any, snakehead::list<snakehead::Any>, snakehead::Any,
-              snakehead::tuple_of<snakehead::Any>);
+    SNK_ROOTS(depth_.context(), ::snk::box::Box*, ::snk::box::Loud*, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, ::snk::box::Box*, snakehead::Any,
+              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::tuple_of<snakehead::Any>);
     snakehead::shadow::root<0>(snk_roots_, box_1);
     ::snk::dynprop::stores(box_1);
     SNK_CHECK(64);
@@ -386,33 +368,29 @@ void main()
         }
     }
     // L68: print(member(packed(1, "x")), member("text"), member(None))
-    snakehead::tuple_of<snakehead::Any> packed_1 = ::snk::dynprop::packed(snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-                                                                                                              snakehead::box(snakehead::str("x"))});
-    snakehead::shadow::root<3>(snk_roots_, packed_1);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
     snakehead::str member_1 = ::snk::dynprop::member(std::variant<snakehead::str,
                                                      snakehead::tuple_of<snakehead::Any>,
-                                                     std::monostate>{std::in_place_index<1>, packed_1});
-    snakehead::shadow::root<4>(snk_roots_, member_1);
+                                                     std::monostate>{std::in_place_index<1>, ::snk::dynprop::packed(snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("x"))})});
+    snakehead::shadow::root<3>(snk_roots_, member_1);
     SNK_CHECK(68);
+    snakehead::shadow::safe_point();
     snakehead::str member_2 = ::snk::dynprop::member(std::variant<snakehead::str,
                                                      snakehead::tuple_of<snakehead::Any>,
                                                      std::monostate>{std::in_place_index<0>, "text"});
-    snakehead::shadow::root<5>(snk_roots_, member_2);
+    snakehead::shadow::root<4>(snk_roots_, member_2);
     SNK_CHECK(68);
     snakehead::str member_3 = ::snk::dynprop::member(std::variant<snakehead::str,
                                                      snakehead::tuple_of<snakehead::Any>,
                                                      std::monostate>{std::in_place_index<2>});
-    snakehead::shadow::root<6>(snk_roots_, member_3);
+    snakehead::shadow::root<5>(snk_roots_, member_3);
     SNK_CHECK(68);
     snakehead::print(member_1, member_2, member_3);
-    snakehead::shadow::root<4>(snk_roots_, member_1);
-    snakehead::shadow::root<5>(snk_roots_, member_2);
-    snakehead::shadow::root<6>(snk_roots_, member_3);
+    snakehead::shadow::root<3>(snk_roots_, member_1);
+    snakehead::shadow::root<4>(snk_roots_, member_2);
+    snakehead::shadow::root<5>(snk_roots_, member_3);
     snakehead::shadow::safe_point();
     ::snk::box::Box* b = snakehead::init(snakehead::make<::snk::box::Box>());
-    snakehead::shadow::root<7>(snk_roots_, b);
+    snakehead::shadow::root<6>(snk_roots_, b);
     SNK_CHECK(69);
     b->anything = snakehead::stored<snakehead::Any>(b,
                                                     snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynprop::twice>,
@@ -422,10 +400,9 @@ void main()
                                                     snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_0{}), []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); }));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     b->anything = snakehead::stored<snakehead::Any>(b,
                                                     snakehead::box(&::snk::box::Loud::descriptor));
@@ -434,42 +411,42 @@ void main()
                                                     snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(std::pair<snakehead::Int, snakehead::str>{1, "a"}), snakehead::box(std::pair<snakehead::Int, snakehead::str>{2, "b"})}));
     snakehead::shadow::safe_point();
     snakehead::Any held = b->anything;
-    snakehead::shadow::root<8>(snk_roots_, held);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, held);
+    snakehead::shadow::unroot<6>(snk_roots_);
     if (snakehead::any_is_list(held)) {
-        snakehead::shadow::root<8>(snk_roots_, held);
+        snakehead::shadow::root<7>(snk_roots_, held);
         // L76: print(shown(held[1]))
         snakehead::list<snakehead::Any> tmp_1 = snakehead::unbox_list(held, nullptr);
-        snakehead::shadow::root<9>(snk_roots_, tmp_1);
-        snakehead::shadow::root<8>(snk_roots_, held);
+        snakehead::shadow::root<8>(snk_roots_, tmp_1);
+        snakehead::shadow::root<7>(snk_roots_, held);
         SNK_CHECK(76);
         snakehead::shadow::safe_point();
         snakehead::str shown_3 = ::snk::dynprop::shown(tmp_1[1]);
-        snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<8>(snk_roots_);
         SNK_CHECK(76);
         snakehead::print(shown_3);
         snakehead::shadow::safe_point();
     } else {
-        snakehead::shadow::root<8>(snk_roots_, held);
+        snakehead::shadow::root<7>(snk_roots_, held);
     }
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Any v = ::snk::box::row(2);
-    snakehead::shadow::root<10>(snk_roots_, v);
+    snakehead::shadow::root<9>(snk_roots_, v);
     SNK_CHECK(77);
     if (snakehead::any_is_tuple(v)) {
-        snakehead::shadow::root<10>(snk_roots_, v);
+        snakehead::shadow::root<9>(snk_roots_, v);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L80: print(shown(v[2]))
                 snakehead::tuple_of<snakehead::Any> tmp_2 = snakehead::unbox_tuple(v, nullptr);
-                snakehead::shadow::root<11>(snk_roots_, tmp_2);
-                snakehead::shadow::root<10>(snk_roots_, v);
+                snakehead::shadow::root<10>(snk_roots_, tmp_2);
+                snakehead::shadow::root<9>(snk_roots_, v);
                 SNK_CHECK(80);
                 snakehead::shadow::safe_point();
                 snakehead::str shown_4 = ::snk::dynprop::shown(tmp_2[2]);
-                snakehead::shadow::unroot<11>(snk_roots_);
+                snakehead::shadow::unroot<10>(snk_roots_);
                 SNK_CHECK(80);
                 snakehead::print(shown_4);
                 snakehead::shadow::safe_point();
@@ -480,9 +457,9 @@ void main()
             }));
         SNK_PASS
     } else {
-        snakehead::shadow::root<10>(snk_roots_, v);
+        snakehead::shadow::root<9>(snk_roots_, v);
     }
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

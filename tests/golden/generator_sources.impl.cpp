@@ -193,9 +193,6 @@ SNK_SMALL snakehead::list<snakehead::Int> one()
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generator_sources.py", 17};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -x;
 }
 
@@ -203,9 +200,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generator_sources.py", 18};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -213,9 +207,6 @@ void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_2::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generator_sources.py", 18};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return x > 1;
 }
 
@@ -223,9 +214,6 @@ void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_3::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generator_sources.py", 20};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -x;
 }
 
@@ -233,9 +221,6 @@ void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_4::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generator_sources.py", 28};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * 2;
 }
 
@@ -253,9 +238,6 @@ void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_6::operator()(snakehead::Int x, snakehead::Int y)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generator_sources.py", 41};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + y;
 }
 

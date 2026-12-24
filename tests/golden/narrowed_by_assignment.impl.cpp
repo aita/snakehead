@@ -74,9 +74,6 @@ snakehead::Int f()
 // L22: def g(v: int | str, c: bool) -> int:
 SNK_SMALL snakehead::Int g(std::variant<snakehead::Int, snakehead::str> v, bool c)
 {
-    static constexpr snakehead::Function fn_{"g", "narrowed_by_assignment.py", 22};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3};
     if (c) {
         v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "abc"};
@@ -126,16 +123,14 @@ void snk_h_top()
     snakehead::shadow::root<1>(snk_roots_, f_1);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
-    snakehead::Int g_1 = ::snk::narrowed_by_assignment::g(std::variant<snakehead::Int,
-                                                          snakehead::str>{std::in_place_index<0>, 1},
-                                                          true);
-    snakehead::shadow::root<2>(snk_roots_, g_1);
-    SNK_CHECK(40);
-    snakehead::Int g_2 = ::snk::narrowed_by_assignment::g(std::variant<snakehead::Int,
-                                                          snakehead::str>{std::in_place_index<1>, "x"},
-                                                          false);
-    snakehead::shadow::root<3>(snk_roots_, g_2);
-    SNK_CHECK(40);
+    snakehead::Int snk_u = ::snk::narrowed_by_assignment::g(std::variant<snakehead::Int,
+                                                            snakehead::str>{std::in_place_index<0>, 1},
+                                                            true);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::Int snk_u_1 = ::snk::narrowed_by_assignment::g(std::variant<snakehead::Int,
+                                                              snakehead::str>{std::in_place_index<1>, "x"},
+                                                              false);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
     Node* node_1 = snakehead::init_rooted(node_obj.make(), 1, nullptr);
     snakehead::shadow::root<4>(snk_roots_, node_1);
     SNK_CHECK(40);
@@ -143,10 +138,10 @@ void snk_h_top()
     snakehead::Int h_1 = ::snk::narrowed_by_assignment::h(node_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(40);
-    snakehead::print(f_1, g_1, g_2, h_1);
+    snakehead::print(f_1, snk_u, snk_u_1, h_1);
     snakehead::shadow::root<1>(snk_roots_, f_1);
-    snakehead::shadow::root<2>(snk_roots_, g_1);
-    snakehead::shadow::root<3>(snk_roots_, g_2);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
 }
 

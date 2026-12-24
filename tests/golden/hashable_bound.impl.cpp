@@ -38,57 +38,36 @@ SNK_SMALL void snk_h_type_V::init_(snakehead::Int n)
 // L28: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool snk_h_type_V::eq_(snk_h_type_V* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "hashable_bound.py", 28};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
 // L31: def __hash__(self) -> int:
 SNK_SMALL snakehead::Int snk_h_type_V::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "hashable_bound.py", 31};
-    SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n - 1;
 }
 
 // L34: def __lt__(self, other: "V") -> bool:
 SNK_SMALL bool snk_h_type_V::snk_u_ZuZult_Zu(snk_h_type_V* other)
 {
-    static constexpr snakehead::Function fn_{"__lt__", "hashable_bound.py", 34};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n < other->n;
 }
 
 // L37: def __le__(self, other: "V") -> bool:
 SNK_SMALL bool snk_h_type_V::snk_u_ZuZule_Zu(snk_h_type_V* other)
 {
-    static constexpr snakehead::Function fn_{"__le__", "hashable_bound.py", 37};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n <= other->n;
 }
 
 // L40: def __gt__(self, other: "V") -> bool:
 SNK_SMALL bool snk_h_type_V::snk_u_ZuZugt_Zu(snk_h_type_V* other)
 {
-    static constexpr snakehead::Function fn_{"__gt__", "hashable_bound.py", 40};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n > other->n;
 }
 
 // L43: def __ge__(self, other: "V") -> bool:
 SNK_SMALL bool snk_h_type_V::snk_u_ZuZuge_Zu(snk_h_type_V* other)
 {
-    static constexpr snakehead::Function fn_{"__ge__", "hashable_bound.py", 43};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n >= other->n;
 }
 
@@ -113,7 +92,7 @@ snakehead::Int Strict::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "hashable_bound.py", 48};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     // L49: raise ValueError("no hash")
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no hash"))),
               49);
@@ -177,8 +156,8 @@ void snk_h_top()
               snakehead::list<snakehead::Int>, snk_h_type_V*, snk_h_type_V*, snk_h_type_V*,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snk_h_type_V*, snk_h_type_V*, snk_h_type_V*,
-              snakehead::Int, snk_h_type_V*, snk_h_type_V*, snk_h_type_V*,
-              Memo<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>*);
+              snk_h_type_V*, snk_h_type_V*, snk_h_type_V*, Memo<std::pair<snakehead::Int,
+              snakehead::str>, snakehead::Int>*);
     snakehead::stack<snk_h_type_V> v_obj;
     snakehead::shadow::root<0>(snk_roots_, v_obj);
     // L101: print(
@@ -397,36 +376,33 @@ void snk_h_top()
     snakehead::shadow::root<31>(snk_roots_, v_13);
     SNK_CHECK(124);
     snakehead::shadow::safe_point();
-    snakehead::Int _hash_1 = v_13->hash_();
-    snakehead::shadow::root<32>(snk_roots_, _hash_1);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    SNK_CHECK(124);
     snakehead::print(
             snakehead::line_arg(same_hash_1),
             snakehead::line_arg(same_hash_2),
             snakehead::line_arg(same_hash_3),
             snakehead::line_arg(same_hash_4), snakehead::hash_result(
-            snakehead::line_arg(_hash_1)));
+            v_13->hash_()));
+    snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::safe_point();
     // L126: print(names([V(2), V(1), V(2)]))
     snk_h_type_V* v_14 = snakehead::init_rooted(snakehead::make<snk_h_type_V>(), 2);
-    snakehead::shadow::root<33>(snk_roots_, v_14);
+    snakehead::shadow::root<32>(snk_roots_, v_14);
     SNK_CHECK(126);
     snakehead::shadow::safe_point();
     snk_h_type_V* v_15 = snakehead::init_rooted(snakehead::make<snk_h_type_V>(), 1);
-    snakehead::shadow::root<34>(snk_roots_, v_15);
+    snakehead::shadow::root<33>(snk_roots_, v_15);
     SNK_CHECK(126);
     snakehead::shadow::safe_point();
     snk_h_type_V* v_16 = snakehead::init_rooted(snakehead::make<snk_h_type_V>(), 2);
-    snakehead::shadow::root<35>(snk_roots_, v_16);
+    snakehead::shadow::root<34>(snk_roots_, v_16);
     SNK_CHECK(126);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names_1 = ::snk::hashable_bound::names<snk_h_type_V*>(snakehead::list<snk_h_type_V*>{v_14,
                                                                                                                          v_15,
                                                                                                                          v_16});
+    snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::unroot<34>(snk_roots_);
-    snakehead::shadow::unroot<35>(snk_roots_);
     SNK_CHECK(126);
     snakehead::print(names_1);
     snakehead::shadow::safe_point();
@@ -434,11 +410,11 @@ void snk_h_top()
     Memo<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>* memo_1 = snakehead::init_rooted(snakehead::make<Memo<std::pair<snakehead::Int,
                                                                                                      snakehead::str>,
                                                                                                      snakehead::Int>>());
-    snakehead::shadow::root<36>(snk_roots_, memo_1);
+    snakehead::shadow::root<35>(snk_roots_, memo_1);
     SNK_CHECK(127);
     snakehead::shadow::safe_point();
     ::snk::hashable_bound::m = snakehead::stored_global<Memo<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>*>(memo_1);
-    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::unroot<35>(snk_roots_);
     SNK_CHECK(127);
     // L128: print(m.put((1, "a"), 5), m.known)
     snakehead::Int put_1 = ::snk::hashable_bound::m->put(std::pair<snakehead::Int,

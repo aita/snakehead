@@ -115,7 +115,7 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
 
 1. **`zlib`, whole**: `compress`, `decompress`, both objects (`unused_data`, `unconsumed_tail`, `eof`,
    `max_length`, `copy()`, `zdict`), `_ZlibDecompressor`, `crc32`, `adler32`, the constants, `error`. Data is `bytes`. Over it `gzip`'s
-   `compress()` and `decompress()`; `GzipFile` and `zipfile` come next, over `io`.
+   `compress()`, `decompress()` and `GzipFile`; `zipfile` comes later.
 2. **`sqlite3`**: `connect` (a path or `:memory:`), `execute`, `executemany`, `executescript`, parameters from a
    tuple, a list or a dict, the `fetch` methods and iteration, `description`, `rowcount`, `lastrowid`, `commit`,
    `rollback`, the context manager, `getlimit`, `setlimit`, `interrupt`, the exceptions with their codes. A row is an `Any`: a tuple, or what `row_factory` makes (`Row`). Not
@@ -126,7 +126,11 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
    Not OpenSSL, a large library for the same digests. They have no system package and no archive of
    their own: kept in the repository (`runtime/native/hacl`, 0.45 MB), compiled only for a program that imports the
    module, whatever `--libs` says. `hmac` is CPython's Python version over them; `pbkdf2_hmac` is in the binding.
-4. **`compression.zstd`, `bz2`, `lzma`**: the objects and one-shot functions first; their file functions with `gzip`.
+4. **`compression.zstd`, `bz2`, `lzma`**: the objects, the one-shot functions and the files.
+   What reads and writes files is apart from the rest, as a program without files has no `io`: `_bz2`, `_gzip`, `_lzma` and
+   `_zstd` have the objects and functions of bytes; `bz2` and the others add the file class and `open()`, and are taken from
+   `stdlib/nofiles/`, without them, in such a program. The four file classes derive from one, in `compression/_streams.py`,
+   whose reader holds what is decompressed and not read yet, as CPython's `io.BufferedReader` does over its reader.
    A filter of `lzma` goes to the binding as eleven numbers: its id, which options are given, the options; the binding
    fills in the others from the preset. liblzma's sources are compiled for one thread a stream and without the
    instructions that only some processors have (its CRC of large data is then slower than the system's).
@@ -134,7 +138,7 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
    them in any order. A zstd stream takes most of its memory at its first call: what it has grown by is counted then,
    for the collector's pace. libzstd from its sources has no threads of its own: `nb_workers` is refused, as its bounds
    (0, 0) say.
-5. **`decimal`**: over libmpdec; CPython's own Python version is much slower.
+5. **`decimal`**: stays in Python (`stdlib/decimal.py`); libmpdec, which is much faster, is not taken for now.
 6. **`xml.parsers.expat`, `xml.etree`**: Expat calls handlers, which are Python: the binding gathers the events of a
    piece of input in C's memory and Python goes through them after the call.
 

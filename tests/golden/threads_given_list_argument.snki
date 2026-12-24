@@ -1,8 +1,8 @@
 snakehead-interface 1
 module threads_given_list_argument (threads_given_list_argument.py)
 imports threading
-def touch() -> None: may raise RecursionError; may allocate
-def other() -> None: may raise RecursionError; may allocate
+def touch() -> None: may allocate
+def other() -> None: may allocate
 def every(fs: list[Callable[[], None]]) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate

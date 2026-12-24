@@ -56,7 +56,7 @@ void Meter::init_(snakehead::str name, double value)
 // (the __repr__ @dataclass generates)
 snakehead::str Meter::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name),
                              ", value=", value, ", history=", history, ")");
 }
 
@@ -111,7 +111,7 @@ void Gauge::init_(snakehead::str name, double value, snakehead::str unit)
 // (the __repr__ @dataclass generates)
 snakehead::str Gauge::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name),
                              ", value=", value, ", history=", history, ", unit=",
                              snakehead::repr(unit), ")");
 }
@@ -151,8 +151,6 @@ snakehead::str Dial::repr_() const
 SNK_SMALL void Dial::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "dataclass_phases.py", 36};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     history.append(snakehead::to_float(ticks));
 }
 

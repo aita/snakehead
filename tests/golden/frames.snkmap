@@ -7,55 +7,50 @@ file frames.cppm frames.py
 file frames.impl.cpp frames.py
 0 79 main()
 29 14 def length2(self) -> float:
-34 15 return self.x * self.x + self.y * self.y
-f 30 35 14 length2
-50 19 def __init__(self, w: float) -> None:
-55 20 self.w = w
-f 51 56 19 __init__
-59 22 def area(self) -> float:
-64 23 return self.w * self.w
-f 60 65 22 area
-80 27 def area(self) -> float:
-85 28 return 3.0 * self.w * self.w
-f 81 86 27 area
-102 31 def scale(v: Vec, k: float) -> None:
-107 32 v.x *= k
-108 33 v.y *= k
-f 103 109 31 scale
-112 36 def total_area(s: Shape) -> float:
-118 37 return s.area()
-f 113 121 36 total_area
-125 41 def dist2(ax: float, ay: float, bx: float, by: float) -> float:
-131 42 d = Vec(bx - ax, by - ay)
-133 43 return d.length2()
-f 126 136 41 dist2
-139 46 def depth(n: int) -> int:
-148 47 v = Vec(float(n), 1.0)
-151 48 if n == 0:
-153 49 return int(v.x)
-158 50 return depth(n - 1) + int(v.y)
-f 140 163 46 depth
-166 53 def main() -> None:
-184 54 acc = 0.0
-185 55 for i in range(5):
-191 56 v = Vec(float(i), 2.0)
-192 57 scale(v, 0.5)
-195 58 acc += v.length2()
-200 59 print(acc)
-202 60 a = Vec(1.0, 1.0)
-205 61 b = a
-207 62 scale(b, 3.0)
-209 63 print(a.x, b.y)
-213 64 shapes = 0.0
-214 65 for k in range(3):
-220 66 s: Shape = Shape(float(k))
-223 67 if k % 2 == 0:
-224 68 s = Circle(float(k))
-229 69 shapes += total_area(s)
-233 70 print(k, s.area())
-240 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-246 72 xs = [1, 2, 3]
-248 73 w = Vec(7.0, 8.0)
-252 74 print(w.x, w.length2())
-258 75 print(xs[int(w.y)])
-f 167 265 53 main
+31 15 return self.x * self.x + self.y * self.y
+47 19 def __init__(self, w: float) -> None:
+49 20 self.w = w
+53 22 def area(self) -> float:
+55 23 return self.w * self.w
+71 27 def area(self) -> float:
+73 28 return 3.0 * self.w * self.w
+90 31 def scale(v: Vec, k: float) -> None:
+92 32 v.x *= k
+93 33 v.y *= k
+97 36 def total_area(s: Shape) -> float:
+102 37 return s.area()
+f 98 103 36 total_area
+107 41 def dist2(ax: float, ay: float, bx: float, by: float) -> float:
+113 42 d = Vec(bx - ax, by - ay)
+114 43 return d.length2()
+f 108 115 41 dist2
+118 46 def depth(n: int) -> int:
+127 47 v = Vec(float(n), 1.0)
+130 48 if n == 0:
+132 49 return int(v.x)
+137 50 return depth(n - 1) + int(v.y)
+f 119 142 46 depth
+145 53 def main() -> None:
+163 54 acc = 0.0
+164 55 for i in range(5):
+170 56 v = Vec(float(i), 2.0)
+171 57 scale(v, 0.5)
+172 58 acc += v.length2()
+175 59 print(acc)
+177 60 a = Vec(1.0, 1.0)
+180 61 b = a
+182 62 scale(b, 3.0)
+183 63 print(a.x, b.y)
+187 64 shapes = 0.0
+188 65 for k in range(3):
+194 66 s: Shape = Shape(float(k))
+196 67 if k % 2 == 0:
+197 68 s = Circle(float(k))
+201 69 shapes += total_area(s)
+205 70 print(k, s.area())
+211 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
+217 72 xs = [1, 2, 3]
+219 73 w = Vec(7.0, 8.0)
+222 74 print(w.x, w.length2())
+225 75 print(xs[int(w.y)])
+f 146 232 53 main

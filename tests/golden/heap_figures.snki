@@ -4,10 +4,10 @@ imports _snakehead_heap
 class Node: heap
   field n: int
   field next: Node | None
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
 def build(n: int) -> Node: may raise KeyboardInterrupt, RecursionError; may allocate
 def total(node: Node | None) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def sound(h: HeapInfo) -> bool: may raise RecursionError; noalloc
+def sound(h: HeapInfo) -> bool: noalloc
 def kept_over(us: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
+def main() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 cpp-interface 7e49aca86fd1cbbc857e93c0558b4876

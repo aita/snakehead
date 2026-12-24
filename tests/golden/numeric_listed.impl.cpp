@@ -17,36 +17,24 @@ namespace snk::numeric_listed {
 // L11: def __init__(self, x: T) -> None:
 template <> void Vec<snakehead::Int>::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "numeric_listed.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
 // L11: def __init__(self, x: T) -> None:
 template <> void Vec<double>::init_(double x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "numeric_listed.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<double>(this, x);
 }
 
 // L14: def twice(self) -> T:
 template <> snakehead::Int Vec<snakehead::Int>::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "numeric_listed.py", 14};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * 2;
 }
 
 // L14: def twice(self) -> T:
 template <> double Vec<double>::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "numeric_listed.py", 14};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x * 2.0;
 }
 

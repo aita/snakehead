@@ -265,9 +265,6 @@ struct Range : snakehead::Object {
 // L125: def __init__(self, lo: T, hi: T) -> None:
 template <class T> void Range<T>::init_(T lo, T hi)
 {
-    static constexpr snakehead::Function fn_{"__init__", "ordered_objects.py", 125};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->lo = snakehead::stored<T>(this, lo);
     this->hi = snakehead::stored<T>(this, hi);
 }
@@ -422,12 +419,7 @@ template <class T> std::pair<bool, bool> same(T a, T b)
     static constexpr snakehead::Function fn_{"same", "ordered_objects.py", 106};
     SNK_FRAME(std::pair<bool, bool>);
     SNK_ENTER();
-    // L107: return a == b, a != b
-    bool order_1 = snakehead::param_eq<T>(a, b);
-    SNK_CHECK(107);
-    bool order_2 = snakehead::param_ne<T>(a, b);
-    SNK_CHECK(107);
-    return {order_1, order_2};
+    return {snakehead::param_eq<T>(a, b), snakehead::param_ne<T>(a, b)};
 }
 
 // L148: isect.bisect_left(vs, Version(3))

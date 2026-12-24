@@ -64,8 +64,6 @@ template <> inline snakehead::Int shift<snakehead::Int>(snakehead::Int x, snakeh
                                                         snakehead::Int scale, snakehead::str label)
 {
     static constexpr snakehead::Function fn_{"shift", "constrained_default.py", 9};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::own::mul<1>(x + by, scale);
 }
 
@@ -73,8 +71,6 @@ template <> inline double shift<double>(double x, double by, snakehead::Int scal
                                         snakehead::str label)
 {
     static constexpr snakehead::Function fn_{"shift", "constrained_default.py", 9};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return (x + by) * snakehead::to_float(scale);
 }
 

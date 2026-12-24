@@ -461,6 +461,7 @@ let rec union_member_ok (t : ty) =
   match t with
   | TVar n when (match List.assoc_opt n !tsubst with Some (TVar _) | None -> false | Some _ -> true) ->
     union_member_ok (List.assoc n !tsubst)   (* a generic instance's type argument *)
+  | TLiteral (b, _) -> union_member_ok b   (* (a NewType's, as its base) *)
   | TUnion ts -> List.for_all union_member_ok ts   (* (a type argument that is a union: one flat Any) *)
   | TOptional e -> kind_of e = KR && union_member_ok e   (* (a reference or None: an Any as it is) *)
   | TInt | TFloat | TBool | TNone | TStr | TBytes | TByteArray | TList _ | TDict _ | TAny | TFunc _ -> true
@@ -3930,6 +3931,14 @@ let shown_meth (m : meth) =
 (* the file of what is being compiled, for the instances it asks for *)
 let cur_file = ref ""
 (* each module's file (an instance's lines are its definition's) *)
+(* A module's file as a traceback names it; none for one of stdlib/, whose frames a traceback does not
+   show, as the C++ path's does not (SPEC.md 4.8): its path is one of the machine that compiles *)
+let shown_file (m : module_) =
+  if Semantic.Stdmods.is_std_module m.mod_name then ""
+  else if !Syntax.Place.moved && not (Filename.is_relative m.file) then
+    (* (a program built to be moved has no path of this machine) *)
+    Syntax.Place.name ~pyname:(Option.value (Hashtbl.find_opt mod_pynames m.mod_name) ~default:m.mod_name) m.file
+  else m.file
 let module_files : (string, string) Hashtbl.t = Hashtbl.create 8
 let file_of_module m = match Hashtbl.find_opt module_files m with Some f -> f | None -> !cur_file
 
@@ -4666,7 +4675,7 @@ let compile (p : program) : string =
   (* the first module by its name alone; a package's __main__.py with the package's, as its other modules *)
   let file_of (m : module_) =
     let last = Filename.basename m.file in
-    if m != p.root then m.file
+    if m != p.root then shown_file m
     else if last = "__main__.py" && String.contains m.file '/' then Filename.basename (Filename.dirname m.file) ^ "/" ^ last
     else last in
   Hashtbl.reset file_paths;

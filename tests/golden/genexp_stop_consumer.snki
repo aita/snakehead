@@ -8,7 +8,7 @@ def gen() -> Generator[int, None, None]: generator; may raise RecursionError; no
 class H: heap
   field n: int
   field how: str
-  def __init__(n: int, how: str) -> None: may raise RecursionError; noalloc; escapes n, how
+  def __init__(n: int, how: str) -> None: noalloc; escapes n, how
   def __hash__() -> int: may raise StopIteration, RecursionError; noalloc
   def __eq__(o: H) -> bool: may raise StopIteration, RecursionError; noalloc
   def __bool__() -> bool: may raise StopIteration, RecursionError; noalloc

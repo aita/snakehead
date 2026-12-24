@@ -7,7 +7,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <limits>
@@ -1133,6 +1132,6 @@ void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v)
 // the program defines, as cffi reports it.
 extern "C" void snakehead_ffi_no_python(const char* mod, const char* name)
 {
-    std::fflush(stdout);
-    std::fprintf(stderr, "extern \"Python\": function %s.%s() called, but no code was attached to it yet with @ffi.def_extern().  Returning 0.\n", mod, name);
+    snakehead::detail::write_report(std::string("extern \"Python\": function ") + mod + "." + name
+                                    + "() called, but no code was attached to it yet with @ffi.def_extern().  Returning 0.\n");
 }

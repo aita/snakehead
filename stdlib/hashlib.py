@@ -30,7 +30,7 @@ Hash objects have these methods:
 Snakehead: HACL*, the C library that CPython carries for its own versions of these (runtime/native/hacl),
 which snakehead build compiles into a program that imports this module (docs/design/native-libs.md). Data
 is bytes (bytes(b) of a bytearray b). Every hash is a _Hash; blake2b and blake2s are functions, without
-their classes' constants. Not there: the other hashes that OpenSSL has, scrypt(), file_digest().
+their classes' constants. Not there: the other hashes that OpenSSL has, scrypt().
 
 The interface, the messages and the docstrings are CPython 3.14's Lib/hashlib.py, Modules/blake2module.c and
 Modules/_hashopenssl.c.
@@ -39,11 +39,12 @@ Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this re
 Changes: one class for all hashes, in Python over functions of the runtime's.
 """
 
-from typing import Any, Final
+from collections.abc import Callable
+from typing import Any, Final, Protocol
 
 from snakehead import cpp
 
-__all__ = ["_Hash", "algorithms_available", "algorithms_guaranteed", "blake2b", "blake2s", "md5", "new", "pbkdf2_hmac",
+__all__ = ["_BinaryFile", "_Hash", "algorithms_available", "algorithms_guaranteed", "blake2b", "blake2s", "md5", "new", "file_digest", "pbkdf2_hmac",
            "sha1", "sha224", "sha256", "sha384", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "sha512",
            "shake_128", "shake_256"]
 
@@ -258,6 +259,34 @@ def new(name: str, data: bytes = b"", *, usedforsecurity: bool = True) -> _Hash:
     optionally initialized with data (which must be a bytes-like object).
     """
     return _made(_number_of(name), data)
+
+
+class _BinaryFile(Protocol):
+    """What file_digest() reads of a file."""
+
+    def readinto(self, buffer: bytearray, /) -> int: ...
+
+    def readable(self) -> bool: ...
+
+
+def file_digest(fileobj: _BinaryFile, digest: str | Callable[[], _Hash], /) -> _Hash:
+    """Hash the contents of a file-like object. Returns a digest object.
+
+    *fileobj* must be a file-like object opened for reading in binary mode.
+    It accepts file objects from open() and io.BytesIO().
+
+    *digest* must either be a hash algorithm name as a *str*, a hash
+    constructor, or a callable that returns a hash object.
+    """
+    made = new(digest) if isinstance(digest, str) else digest()
+    if not fileobj.readable():
+        raise ValueError("the file is not a file-like object in binary reading mode.")
+    buffer = bytearray(262144)
+    while True:
+        size = fileobj.readinto(buffer)
+        if size == 0:
+            return made
+        made.update(bytes(buffer) if size == len(buffer) else bytes(buffer[:size]))
 
 
 def pbkdf2_hmac(hash_name: str, password: bytes, salt: bytes, iterations: int, dklen: int | None = None) -> bytes:

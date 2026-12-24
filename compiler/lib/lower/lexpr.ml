@@ -1010,7 +1010,7 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
 (* A call's C++ [ce] where it is used, after the statements [pre]: a host call that can
    re-enter script code only as a statement of its own; one that can raise, inside an
    expression, into a temporary checked before going on (at the top of a statement, the
-   statement checks). *)
+   statement checks); so one that changes something, for Python's order (Cpp_shape.acts). *)
 let checked_call fx sx ~top (e : expr) callee pre ce =
   (match callee with
    | Func { extern = Some { reenters = true; _ }; name; _ } when not top ->
@@ -1025,6 +1025,9 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
   if (not top) && raises && e.ty <> TNone then begin
     let t = fresh_temp fx (callee_name callee) in
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq ce)); check_stmt fx sx ], C.Id t, k)
+  end else if (not top) && Semantic.Cpp_shape.acts callee && e.ty <> TNone then begin
+    let t = fresh_temp fx (callee_name callee) in
+    (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq ce)) ], C.Id t, k)
   end else if (not top) && raises then
     internal "line %d: a call that can raise and returns nothing inside an expression (Restrictions rejects it)" e.loc.line
   else (pre, ce, k)
@@ -2137,7 +2140,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   let pre, recv, kargs = lcall_args fx sx callee args order in
   (* a program's exception class made with k positional arguments: they are its args as well
      (Hir.exception_sites), boxed, so each is read twice: held in a temporary unless it is a
-     name or a literal *)
+     literal or a constant (Cpp_shape.held_twice) *)
   let pre, kargs, boxed =
     match callee with
     | Ctor (c, site) when subclass c Semantic.Exceptions.base_exc -> (
@@ -2145,10 +2148,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       | Some (Leading k) when k > 0 ->
         let extra = ref [] in
         let kargs = List.mapi (fun i ((x : expr), (c, ik)) ->
-            match c with
-            | C.Id _ -> (c, ik)
-            | _ when i >= k -> (c, ik)
-            | _ ->
+            if i >= k || not (Semantic.Cpp_shape.held_twice x) then (c, ik)
+            else
               let t = fresh fx "arg" in
               Hashtbl.replace fx.temps t ();
               extra := !extra @ [ C.s (C.Decl (temp_ty x ik, t, C.Eq c)) ];

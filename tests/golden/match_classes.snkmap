@@ -15,69 +15,69 @@ f 42 48 14 __init__
 88 26 def __init__(self, side: float) -> None:
 93 27 super().__init__("square", side, side)
 f 89 94 26 __init__
-130 35 def pair_text(p: Pair) -> str:
-135 36 match p:
-140 37 case Pair(0, r):
-142 38 return "zero " + r
-144 39 case Pair(n, "x") if n > 5:
-149 40 return f"big x {n}"
-152 39 case Pair(n, "x") if n > 5:
-153 41 case Pair(right=r):
-154 42 return "other " + r
-159 36 match p:
-f 131 161 35 pair_text
-164 45 def area(s: Shape) -> float:
-169 46 match s:
-170 47 case Circle(r=r):
-172 48 return 3.0 * r * r
-175 49 case Square(w=w):
-177 50 print("a square of", w)
-178 51 return w * w
-181 52 case Rect(_, w, h) if w > 100.0:
-186 53 print("too wide")
-187 54 return 0.0
-190 52 case Rect(_, w, h) if w > 100.0:
-191 55 case Rect(name, w, h):
-195 56 print("a", name)
-196 57 return w * h
-198 59 return -1.0
-203 46 match s:
-f 165 204 45 area
-207 62 def describe(x: Any) -> str:
-212 63 match x:
-217 64 case None:
-218 65 return "nothing"
-221 66 case True:
-232 67 return "yes"
-234 68 case bool(b):
-240 69 return f"bool {b}"
-245 70 case int(n) if n < 0:
-253 71 return f"negative {n}"
-259 70 case int(n) if n < 0:
-260 72 case int(n):
-267 73 return f"int {n + 1}"
-270 74 case float(v):
-276 75 return f"float {v * 2}"
-279 76 case str(t):
-286 77 return f"str {t.upper()}"
-289 78 case list(xs):
-297 79 return f"list of {len(xs)}"
-300 80 case dict(d):
-308 81 return f"dict of {len(d)}"
-311 82 case Circle(r=r):
-322 83 return f"circle {r}"
-325 84 case Shape(name=nm):
-336 85 return f"shape {nm}"
-339 87 return "something else"
-354 63 match x:
-f 208 356 62 describe
-359 90 def main() -> None:
-365 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
-387 92 for s in shapes:
-392 93 print(s.name, area(s))
-399 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
-454 95 for v in values:
-459 96 print(describe(v))
-464 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
-475 98 print(pair_text(p))
-f 360 480 90 main
+131 35 def pair_text(p: Pair) -> str:
+136 36 match p:
+141 37 case Pair(0, r):
+143 38 return "zero " + r
+145 39 case Pair(n, "x") if n > 5:
+150 40 return f"big x {n}"
+153 39 case Pair(n, "x") if n > 5:
+154 41 case Pair(right=r):
+155 42 return "other " + r
+160 36 match p:
+f 132 162 35 pair_text
+165 45 def area(s: Shape) -> float:
+170 46 match s:
+171 47 case Circle(r=r):
+173 48 return 3.0 * r * r
+176 49 case Square(w=w):
+178 50 print("a square of", w)
+179 51 return w * w
+182 52 case Rect(_, w, h) if w > 100.0:
+187 53 print("too wide")
+188 54 return 0.0
+191 52 case Rect(_, w, h) if w > 100.0:
+192 55 case Rect(name, w, h):
+196 56 print("a", name)
+197 57 return w * h
+199 59 return -1.0
+204 46 match s:
+f 166 205 45 area
+208 62 def describe(x: Any) -> str:
+213 63 match x:
+218 64 case None:
+219 65 return "nothing"
+222 66 case True:
+233 67 return "yes"
+235 68 case bool(b):
+241 69 return f"bool {b}"
+246 70 case int(n) if n < 0:
+254 71 return f"negative {n}"
+260 70 case int(n) if n < 0:
+261 72 case int(n):
+268 73 return f"int {n + 1}"
+271 74 case float(v):
+277 75 return f"float {v * 2}"
+280 76 case str(t):
+287 77 return f"str {t.upper()}"
+290 78 case list(xs):
+298 79 return f"list of {len(xs)}"
+301 80 case dict(d):
+309 81 return f"dict of {len(d)}"
+312 82 case Circle(r=r):
+323 83 return f"circle {r}"
+326 84 case Shape(name=nm):
+337 85 return f"shape {nm}"
+340 87 return "something else"
+355 63 match x:
+f 209 357 62 describe
+360 90 def main() -> None:
+366 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
+388 92 for s in shapes:
+393 93 print(s.name, area(s))
+400 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
+455 95 for v in values:
+460 96 print(describe(v))
+465 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
+476 98 print(pair_text(p))
+f 361 481 90 main

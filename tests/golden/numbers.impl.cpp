@@ -23,7 +23,6 @@ SNK_SMALL double ratio(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"ratio", "numbers.py", 9};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L10: return a / b
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(a, b, truediv_1), 10);

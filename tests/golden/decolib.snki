@@ -2,6 +2,6 @@ snakehead-interface 1
 module decolib (decolib.py)
 imports 
 def twice(f: Callable[[int], int]) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes f
-def _decorated_inc(x: int) -> int: may raise RecursionError; may allocate
+def _decorated_inc(x: int) -> int: may allocate
 def $init() -> None: may raise RecursionError; may allocate
 cpp-interface 66e22389c7dd8f9819c910b2de71aebe

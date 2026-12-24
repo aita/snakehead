@@ -20,19 +20,12 @@ namespace snk::eq_other_types {
 // L9: def __init__(self, n: int) -> None:
 SNK_SMALL void A::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_other_types.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L12: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool A::eq_(A* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "eq_other_types.py", 12};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -51,19 +44,12 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // L19: def __init__(self, n: int) -> None:
 SNK_SMALL void B::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_other_types.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L22: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool B::eq_(B* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "eq_other_types.py", 22};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -82,10 +68,6 @@ const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
 // L27: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool C::eq_(C* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "eq_other_types.py", 27};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -123,7 +105,7 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<A>, snakehead::stack<C>,
               snakehead::stack<C>, snakehead::stack<C>, snakehead::stack<C>, snakehead::stack<D>,
-              snakehead::stack<D>, A*, A*);
+              snakehead::stack<D>);
     snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<A> a_obj_1;
@@ -140,48 +122,26 @@ void snk_h_top()
     snakehead::shadow::root<6>(snk_roots_, d_obj);
     snakehead::stack<D> d_obj_1;
     snakehead::shadow::root<7>(snk_roots_, d_obj_1);
-    // L43: a = A(1)
-    A* a_1 = snakehead::init(snakehead::make<A>(), 1);
-    SNK_CHECK(43);
-    ::snk::eq_other_types::a = snakehead::stored_global<A*>(a_1);
-    SNK_CHECK(43);
-    // L44: b = B(1)
-    B* b_1 = snakehead::init(snakehead::make<B>(), 1);
-    SNK_CHECK(44);
-    ::snk::eq_other_types::b = snakehead::stored_global<B*>(b_1);
-    SNK_CHECK(44);
-    // L45: print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
-    A* a_2 = snakehead::init(a_obj.make(), 1);
-    snakehead::shadow::root<8>(snk_roots_, a_2);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
-    bool eq_1 = ::snk::eq_other_types::a->eq_(a_2);
-    snakehead::shadow::root<8>(snk_roots_, a_2);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(45);
-    A* a_3 = snakehead::init(a_obj_1.make(), 2);
-    snakehead::shadow::root<9>(snk_roots_, a_3);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
-    bool ne_1 = !::snk::eq_other_types::a->eq_(a_3);
-    snakehead::shadow::root<9>(snk_roots_, a_3);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(45);
-    snakehead::print(false, true, false, false, eq_1, ne_1);
+    ::snk::eq_other_types::a = snakehead::stored_global<A*>(snakehead::init(snakehead::make<A>(),
+                                                                            1));
+    ::snk::eq_other_types::b = snakehead::stored_global<B*>(snakehead::init(snakehead::make<B>(),
+                                                                            1));
+    snakehead::print(false, true, false, false,
+                     ::snk::eq_other_types::a->eq_(snakehead::init(a_obj.make(), 1)),
+                     !::snk::eq_other_types::a->eq_(snakehead::init(a_obj_1.make(), 2)));
     snakehead::shadow::safe_point();
     // L46: print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
     B* snk_h_part_compared_0_46_22 = ::snk::eq_other_types::b;
     C* snk_h_part_compared_1_46_22 = c_obj.make();
     snakehead::shadow::safe_point();
     bool snk_h_part_compared_2_46_22 = true;
-    bool eq_2 = c_obj_1.make()->eq_(c_obj_2.make());
-    SNK_CHECK(46);
+    bool snk_u = c_obj_1.make()->eq_(c_obj_2.make());
     snakehead::shadow::safe_point();
     C* snk_h_part_compared_0_46_44 = c_obj_3.make();
     snakehead::shadow::safe_point();
     double snk_h_part_compared_1_46_44 = 1.5;
     bool snk_h_part_compared_2_46_44 = false;
-    snakehead::print(false, false, snk_h_part_compared_2_46_22, eq_2, snk_h_part_compared_2_46_44);
+    snakehead::print(false, false, snk_h_part_compared_2_46_22, snk_u, snk_h_part_compared_2_46_44);
     snakehead::shadow::safe_point();
     // L47: print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
     D* snk_h_part_compared_0_47_6 = snakehead::init_rooted(d_obj.make(), 1);

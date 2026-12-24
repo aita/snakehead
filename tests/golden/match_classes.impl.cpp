@@ -124,7 +124,8 @@ const snakehead::GcType Pair::gc_type{sizeof(Pair), &snakehead::trace_object<Pai
 const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Pair"),
                                              snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Pair>};
+                                             snakehead::object_offset_of<Pair>, 0, nullptr, nullptr,
+                                             &snakehead::detail::namedtuple_items<Pair>};
 
 // L35: def pair_text(p: Pair) -> str:
 SNK_SMALL snakehead::str pair_text(Pair* p)

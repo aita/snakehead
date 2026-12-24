@@ -4,8 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The recursion limit in a function that calls nothing: it raises at the depth that any other
-// function does, and counts nothing for what follows it.
+// Functions that call nothing count no depth (SPEC.md 4.3): called deep in a recursion, up to the
+// limit and to the end of the native stack, they work, and the recursion ends in RecursionError.
 module;
 
 #include "snakehead/check.hpp"
@@ -30,12 +30,6 @@ struct Point : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x, snakehead::Int y);
-
-    // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
-
-    // (object.__str__: its __repr__)
-    snakehead::str str_();
 
     // L26: def total(self) -> int:
     SNK_SMALL snakehead::Int total();
@@ -98,8 +92,8 @@ struct Large {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L103: @dataclass
-// L104: class Made:
+// L172: @dataclass
+// L173: class Made:
 struct Made : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -109,32 +103,26 @@ struct Made : snakehead::Object {
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int n, snakehead::list<snakehead::Int> xs);
 
-    // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
-
-    // (object.__str__: its __repr__)
-    snakehead::str str_();
-
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L117: class Text:
+// L186: class Text:
 struct Text : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L118: def __str__(self) -> str:
+    // L187: def __str__(self) -> str:
     SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L122: class Shown(Text):
+// L191: class Shown(Text):
 struct Shown : Text {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L123: def __repr__(self) -> str:
+    // L192: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -157,37 +145,45 @@ SNK_SMALL Large turned(const Large& x);
 // Down to the limit, or to the end of the native stack, with such calls at each depth.
 double fall(snakehead::Int n, Point* p, const Large& x);
 
-// L90: def bottom() -> str:
+// L90: def wide(k: int) -> int:
+// It calls nothing, but a build without optimisation keeps some hundred bytes for each operator, most of what
+// is free where a RecursionError is caught at the end of the native stack: it tests the stack itself too.
+snakehead::Int wide(snakehead::Int k);
+
+// L152: def ended(n: int) -> int:
+snakehead::Int ended(snakehead::Int n);
+
+// L159: def bottom() -> str:
 snakehead::str bottom();
 
-// L99: def fresh() -> list[int]:
+// L168: def fresh() -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> fresh();
 
-// L109: def pair(n: int) -> Point:
+// L178: def pair(n: int) -> Point:
 SNK_SMALL Point* pair(snakehead::Int n);
 
-// L113: def made(n: int) -> Made:
+// L182: def made(n: int) -> Made:
 SNK_SMALL Made* made(snakehead::Int n);
 
-// L143: lambda v:
+// L212: lambda v:
 struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L127: def deepest(kind: int, p: Point, depth: int) -> int:
-// The depth at which a call of this kind raises, counted by the recursion.
+// L196: def deepest(kind: int, p: Point, depth: int) -> int:
+// The depth the recursion reaches with a call of this kind at each.
 snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth);
 
-// L153: def many_leaves(n: int) -> int:
+// L222: def many_leaves(n: int) -> int:
 snakehead::Int many_leaves(snakehead::Int n);
 
-// L160: def at_the_limit(depth: int, p: Point) -> str:
+// L229: def at_the_limit(depth: int, p: Point) -> str:
 // Out of room by one: the error's own text, and an index error of a leaf before it.
 snakehead::str at_the_limit(snakehead::Int depth, Point* p);
 
-// L168: def main() -> None:
+// L237: def main() -> None:
 void main();
 
 }  // namespace snk::recursion_leaf

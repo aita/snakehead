@@ -200,7 +200,7 @@ Any decompress(const Any& stream, const bytes& data, Int max_length);
 
 }  // namespace snakehead::bz2
 
-// lzma (runtime/native/lzma.cpp): filters are bytes, as lzma.py packs them.
+// lzma (runtime/native/lzma.cpp): filters are bytes, as _lzma.py packs them.
 SNAKEHEAD_EXPORT namespace snakehead::lzma {
 
 using native::data;

@@ -23,8 +23,9 @@ CPP_KEYWORDS = [
     # functions it calls unqualified, which a member would hide
     "repr_text", "to_text",
     # the test macros (snakehead/check.hpp)
-    "SNK_FRAME", "SNK_LIB_FRAME", "SNK_ENTER", "SNK_ENTER_POLL", "SNK_ENTER_LEAF", "SNK_SAFEPOINT", "SNK_POLL",
-    "SNK_CHECK", "SNK_REQUIRE", "SNK_PASS", "SNK_RAISE",
+    "SNK_FRAME", "SNK_LIB_FRAME", "SNK_ENTER", "SNK_ENTER_POLL", "SNK_ENTER_CALLED", "SNK_ENTER_POLL_CALLED",
+    "SNK_SAFEPOINT", "SNK_POLL", "SNK_CHECK",
+    "SNK_REQUIRE", "SNK_PASS", "SNK_RAISE",
     # members every class struct has
     "gc_type", "trace_fields",
     # a function of the C library that no macro covers
@@ -83,11 +84,11 @@ def reserved(name: str) -> bool:
 
 def spell(s: str) -> str:
     """The name without "__" and without a leading underscore, one to one: `__init__` -> `ZuZuinit_Zu`; a $ is
-    "Zd"."""
+    "Zd", and a . (of a class defined inside another, `A.B`) "Zp"."""
     out: list[str] = []
     last = "_"
     for c in s:
-        out.append("ZZ" if c == "Z" else "Zd" if c == "$" else "Zu" if c == "_" and last == "_" else c)
+        out.append("ZZ" if c == "Z" else "Zd" if c == "$" else "Zp" if c == "." else "Zu" if c == "_" and last == "_" else c)
         last = c
     return "".join(out)
 
@@ -115,7 +116,7 @@ def cpp(name: str) -> str:
         return name if len(name) == 1 else escape(name)
     before = len(name) - len(name.lstrip("_"))
     after = len(name) - len(name.rstrip("_"))
-    if before >= 2 or after >= 2 or "__" in stem or "$" in name or name.startswith("snk_"):
+    if before >= 2 or after >= 2 or "__" in stem or "$" in name or "." in name or name.startswith("snk_"):
         return escape(name)
     if reserved(name):
         return escape(name) if after > 0 or keyword_name(stem) else stem + "_"

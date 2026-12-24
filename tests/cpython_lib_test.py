@@ -72,6 +72,17 @@ BYTES = "needs more of bytes than the module, or dynamic code, takes yet"
 COLLECTIONS = "gives dynamic code an object of collections' generic classes, or a namedtuple (no Any holds one yet)"
 RE = "needs re"
 PICKLE = "uses the pickle protocol"
+# of the files of gzip, bz2, lzma and compression.zstd
+PATH_ANY = "an object with __fspath__ held as an Any: no Any becomes a Protocol"
+BYTES_NAME = "a file's name given as bytes"
+FD_NAME = "a file opened by its descriptor, whose name is an int"
+WRONG_TYPE = "an argument of a wrong type is an error of the compiler's"
+NOT_VALUE_ERROR = "io.UnsupportedOperation is an OSError alone, not a ValueError too"
+PRIVATE_READER = "the private reader of CPython's file class"
+SET_METHOD = "sets a method of an object"
+ARRAYS = "an array or a memoryview where bytes are expected"
+LINES_ANY = "writelines() of a list held as an Any"
+UTF16 = "an encoding Snakehead does not have yet (utf-16)"
 
 # the operator module's functions as values, which its generic functions are not yet
 OPERATORS = "class _Operators:\n    pass\n\n\noperator = _Operators()\n" + "".join(
@@ -205,7 +216,7 @@ def set_up_at_top(text: str) -> str:
         text = text.replace(old, new)
     text = text.replace("b'%s = %d' % (", "b' = '.join((").replace("i * j % 100)", "str(i * j % 100).encode()))")
     a, b = text.index("def setUpModule():"), text.index("class FunctionsTestCase")
-    body = re.sub(r"(?ms)^    with io\.open.*?^$", '    THIS_FILE_BYTES = "".join([f"line {i * i % 977} of the text" for i in range(4000)]).encode()\n', text[a:b].split("\n", 1)[1])
+    body = re.sub(r"(?ms)^    with io\.open.*?^$", '    THIS_FILE_BYTES = "".join([f"line {i * i % 977} of the text" for i in range(4000)]).encode()\n    THIS_FILE_STR = THIS_FILE_BYTES.decode("utf-8")\n', text[a:b].split("\n", 1)[1])
     return text[:a] + textwrap.dedent(re.sub(r"(?m)^    global .*$", "", body)) + "\n\n" + text[b:]
 
 
@@ -486,40 +497,78 @@ SUITES: dict[str, Suite] = {
             "test_bind_mutating_list", "test_set_isolation_level", "test_str_subclass", "test_recursive_cursor_use",
             "test_invalid_isolation_level_type", "test_bpo31770")},
     }),
-    "gzip": Suite(["test_gzip.py"], changes=[
-        (r"(?m)^(gzip|zlib) = import_helper\..*$", r"import \1"), (r"(?ms)^TEMPDIR = .*?(?=^class TestGzip)", ""),
-        (r"\(BaseTest\)", "(unittest.TestCase)"),
-        (r"(?m)^from test\.support.*$", ""), (r"(?m)^    @(requires_subprocess|bigmemtest|create_and_remove).*\n", "")], not_run={
-        "TestOpen.*": "gzip.open() (its file class is not written yet)", "TestCommandLine.*": "the command line",
-        **{f"TestGzip.test_{t}": "GzipFile (its file class is not written yet)" for t in (
-            "write", "write_read_with_pathlike_file", "write_memoryview", "write_bytearray", "write_array", "write_incompatible_type", "read",
-            "read1", "readinto", "readinto1", "read_large", "io_on_closed_object", "append", "many_append", "exclusive_write", "buffered_reader",
-            "readline", "readlines", "seek_read", "seek_whence", "seek_write", "mode", "1647484", "paddedfile_getattr", "mtime", "metadata",
-            "metadata_ascii_name", "compresslevel_metadata", "with_open", "zero_padded_file", "gzip_BadGzipFile_exception", "bad_gzip_file",
-            "non_seekable_file", "peek", "textio_readlines", "fileobj_with_name", "fileobj_from_fdopen", "fileobj_mode", "bytes_filename",
-            "fileobj_without_name", "fileobj_and_filename", "decompress_limited", "compress", "compress_mtime", "compress_mtime_default",
-            "decompress", "read_truncated", "read_with_extra", "prepend_error", "issue44439", "flush_flushes_compressor", "flush_modes",
-            "write_seek_write", "refloop_unraisable")},
+    "gzip": Suite(["test_gzip.py"], keep={"io", "os", "tempfile"}, decorators=("os_helper.",), beside=["os_helper.py"], changes=[
+        (r"(?m)^(gzip|zlib) = import_helper\..*$", r"import \1"), (r"(?m)^TEMPDIR = .*$", ""),
+        (r"\bgzip\.READ\b", '"rb"'), (r"\bgzip\.WRITE\b", '"wb"'), (r"self\.assertHasAttr\(([\w.]+), (.*?)\)", r"self.assertTrue(hasattr(\1, \2))"),
+        (r"\bself\.test_write\(\)", 'with gzip.GzipFile(self.filename, "wb") as written: written.write(data1 * 50)'),
+        (r"(?m)^from test\.support import os_helper$", "import os_helper"), (r"(?m)^from test\.support.*$", ""), (r"(?m)^    @(requires_subprocess|bigmemtest|create_and_remove).*\n", "")], not_run={
+        **{f"TestGzip.test_{t}": ARRAYS for t in (
+            "write_memoryview write_bytearray write_array readinto1 issue44439").split()},
+        **{f"TestGzip.test_{t}": PRIVATE_READER for t in (
+            "mode peek decompress_limited prepend_error flush_flushes_compressor flush_modes").split()},
+        **{f"TestGzip.test_{t}": "an assertion the tests' unittest does not have" for t in (
+            "gzip_BadGzipFile_exception fileobj_mode refloop_unraisable").split()},
+        "TestGzip.test_write": "a module as a value",
+        "TestGzip.test_write_read_with_pathlike_file": PATH_ANY,
+        "TestGzip.test_read_large": "asks for 4 GiB of a test decorator's",
+        "TestGzip.test_buffered_reader": "io.BufferedReader of a file that is no FileIO",
+        "TestGzip.test_metadata_ascii_name": "os_helper's names of files",
+        "TestGzip.test_non_seekable_file": "a class whose seek(*args) overrides BytesIO's",
+        "TestGzip.test_fileobj_from_fdopen": FD_NAME,
+        "TestGzip.test_bytes_filename": BYTES_NAME,
+        "TestGzip.test_fileobj_and_filename": "a with statement in parentheses",
+        "TestGzip.test_compress_mtime": "an int where a float or None is expected, in a call with *args: the VM does not convert it",
+        "TestOpen.test_pathlike_file": PATH_ANY,
+        "TestOpen.test_bad_params": WRONG_TYPE,
+        "TestOpen.test_encoding": UTF16,
+        "TestCommandLine.*": "the command line",
     }),
-    "bz2": Suite(["test_bz2.py"], changes=[
-        (r"(?m)^bz2 = import_helper\..*$", "import bz2"), (r"(?m)^from bz2 import .*$", "from bz2 import BZ2Compressor, BZ2Decompressor"),
-        (r"(?m)^(from test|import glob|import shutil|from compression).*$", ""),
+    "bz2": Suite(["test_bz2.py"], keep={"io", "os", "tempfile"}, decorators=("os_helper.",), beside=["os_helper.py"], changes=[
+        (r"(?m)^bz2 = import_helper\..*$", "import bz2"), (r"(?m)^from bz2 import .*$", "from bz2 import BZ2File, BZ2Compressor, BZ2Decompressor"),
+        (r"(?m)^from test\.support\.os_helper import .*$", "from os_helper import unlink, FakePath"),
+        (r"(?m)^(from test|import glob|import shutil|from compression).*$", ""), (r"\(len\(bomb\), _streams\.BUFFER_SIZE\)", "(len(bomb), DEFAULT_BUFFER_SIZE)"),
         (r"(?ms)^has_cmdline_bunzip2 = .*?(?=^class )", "def ext_decompress(data):\n    return bz2.decompress(data)\n\n\n", 1), (r"(?m)^    @(bigmemtest|support)\b.*\n", ""),
+        (r"(?m)^    def open\(self, \*args.*\n.*\n", ""), (r"\bself\.open\b", "bz2.open"), (r"\bbz2\.name\b", "bz2f.name"), (r"\bfloat\(\)", "1.5"),
+        (r"(self\.assertRaises\(OSError), BZ2File, (.*)\)", r"with \1): BZ2File(\2)"),
         # (more than two blocks of text, which the file gathers from the tests' own files)
-        (r"(?ms)^    test_size = .*?(?=^class )", '    BIG_TEXT = "".join([f"line {i * i} of the text|" for i in range(20000)]).encode()\n    BIG_DATA = bz2.compress(BIG_TEXT, 1)\n\n\n', 1)], not_run={
-        "BZ2FileTest.*": "BZ2File (its file class is not written yet)", "OpenTest.*": "bz2.open() (its file class is not written yet)",
+        (r"(?ms)^    test_size = .*?(?=^    def setUp)", '    BIG_TEXT = "".join([f"line {i * i} of the text|" for i in range(20000)]).encode()\n    BIG_DATA = bz2.compress(BIG_TEXT, 1)\n\n', 1)], not_run={
+        **{f"BZ2FileTest.test{t}": PRIVATE_READER for t in (
+            "ReadMonkeyMultiStream DecompressLimited").split()},
+        **{f"BZ2FileTest.test{t}": LINES_ANY for t in (
+            "WriteLines WriteMethodsOnReadOnlyFile").split()},
+        "BZ2FileTest.testBadArgs": "a wrong argument of a class made through a value, where a union is expected: the VM does not check it",
+        "BZ2FileTest.testSeekable": SET_METHOD, "BZ2FileTest.testOpenDel": "del of a name", "BZ2FileTest.testThreading": "threads in dynamic code",
+        "BZ2FileTest.testOpenFileWithIntName": FD_NAME, "BZ2FileTest.testOpenBytesFilename": BYTES_NAME,
+        "BZ2FileTest.testOpenPathLikeFilename": PATH_ANY, "BZ2FileTest.test_issue44439": ARRAYS, "OpenTest.test_encoding": UTF16,
         "BZ2CompressorTest.testPickle": PICKLE, "BZ2DecompressorTest.testPickle": PICKLE,
         "BZ2CompressorTest.testCompress4G": "makes a bytes of 4 GiB", "BZ2DecompressorTest.testDecompress4G": "makes a bytes of 4 GiB",
         "BZ2DecompressorTest.test_refleaks_in___init__": "counts references",
         "BZ2DecompressorTest.test_uninitialized_BZ2Decompressor_crash": "a class made without its __init__()"}),
-    "lzma": Suite(["test_lzma.py"], changes=[
-        (r"(?ms)^from test\.support\.os_helper import \(.*?\)$", ""), (r"(?m)^lzma = import_module\(.*$", "import lzma"),
-        (r"(?m)^from lzma import .*$", "from lzma import LZMACompressor, LZMADecompressor, LZMAError"),
-        (r"(?m)^(from test|import os|from compression|from io).*$", ""), (r"(?m)^    @(bigmemtest|support)\b.*\n", ""),
-        # (the one test of that class that is of no file)
-        (r"(?m)^    def test_issue21872", "class FileTestCase2(unittest.TestCase):\n    def test_issue21872")], not_run={
-        "FileTestCase.*": "LZMAFile (its file class is not written yet)", "FileTestCase2.test_issue44439": "LZMAFile (its file class is not written yet)",
-        "OpenTestCase.*": "lzma.open() (its file class is not written yet)",
+    "lzma": Suite(["test_lzma.py"], keep={"io", "os", "tempfile"}, decorators=("os_helper.",), beside=["os_helper.py"], changes=[
+        (r"(?ms)^from test\.support\.os_helper import \(.*?\)$", "from os_helper import FakePath, TESTFN, unlink"), (r"(?m)^lzma = import_module\(.*$", "import lzma"),
+        (r"(?m)^from lzma import .*$", "from lzma import LZMACompressor, LZMADecompressor, LZMAError, LZMAFile"),
+        (r"\(len\(bomb\), _streams\.BUFFER_SIZE\)", "(len(bomb), DEFAULT_BUFFER_SIZE)"), (r"\bfloat\(\)", "1.5"),
+        (r"(?m)^(from test|from compression).*$", ""), (r"(?m)^    @(bigmemtest|support)\b.*\n", "")], not_run={
+        **{f"FileTestCase.test_{t}": WRONG_TYPE for t in (
+            "init_bad_mode init_bad_check init_bad_preset").split()},
+        **{f"FileTestCase.test_{t}": NOT_VALUE_ERROR for t in (
+            "read_bad_args read1_bad_args peek_bad_args write_bad_args seek_bad_args").split()},
+        **{f"FileTestCase.test_{t}": PRIVATE_READER for t in (
+            "read_multistream_buffer_size_aligned decompress_limited").split()},
+        **{f"FileTestCase.test_{t}": BYTES_NAME for t in (
+            "read_from_file_with_bytes_filename write_to_file_with_bytes_filename").split()},
+        **{f"FileTestCase.test_{t}": FD_NAME for t in (
+            "read_from_fileobj_with_int_name write_to_fileobj_with_int_name").split()},
+        **{f"FileTestCase.test_{t}": "b\"\".join() of an Any" for t in (
+            "write_append write_append_to_file").split()},
+        "FileTestCase.test_init_with_PathLike_filename": PATH_ANY,
+        "FileTestCase.test_seekable": SET_METHOD,
+        "FileTestCase.test_write": "needs more memory than the VM's test build has (each stream keeps 100 MB)",
+        "FileTestCase.test_writelines": LINES_ANY,
+        "FileTestCase.test_issue44439": ARRAYS,
+        "OpenTestCase.test_with_pathlike_filename": PATH_ANY,
+        "OpenTestCase.test_format_and_filters": "**kwargs of a call of an overloaded function",
+        "OpenTestCase.test_encoding": UTF16,
         "CompressorDecompressorTestCase.test_simple_bad_args": "an argument of a wrong type is an error of the compiler's",
         "CompressDecompressFunctionTestCase.test_bad_args": "an argument of a wrong type is an error of the compiler's",
         "CompressorDecompressorTestCase.test_compressor_bigmem": "makes a bytes of 4 GiB",
@@ -529,10 +578,10 @@ SUITES: dict[str, Suite] = {
         "CompressorDecompressorTestCase.test_uninitialized_LZMADecompressor_crash": "a class made without its __init__()",
         **{"MiscellaneousTestCase." + n: "private functions of CPython's module" for n in (
             "test__encode_filter_properties", "test__decode_filter_properties", "test_filter_properties_roundtrip")}}),
-    "zstd": Suite(["test_zstd.py"], rewrite=set_up_at_top, changes=[
-        (r"(?m)^import (array|gc|io|pathlib|re|os|tempfile|threading)$", ""), (r"(?m)^from test\..*$", ""),
+    "zstd": Suite(["test_zstd.py"], keep={"io", "os", "random", "tempfile"}, decorators=("os_helper.",), beside=["os_helper.py"], rewrite=set_up_at_top, changes=[
+        (r"(?m)^import (array|gc|pathlib|re|threading)$", ""), (r"(?m)^from test\..*$", ""),
         (r'(?m)^_zstd = import_module.*$', ""), (r'(?m)^zstd = import_module.*$', "from compression import zstd"),
-        (r"(?m)^    (open|ZstdFile),$", ""), (r"\b_1M\b", "1048576"),
+        (r"\b_1M\b", "1048576"), (r"\bfloat\(\)", "1.5"), (r"\bpathlib\.Path\((tmp_f\.name)\)", r"\1"),
         (r"(?m)^_1K = 1024$", """_1K = 1024
 
 
@@ -550,7 +599,23 @@ class Pieces:
         (r"(?m)^    @classmethod\n    def setUpClass", "    def setUp"), (r"\bcls\b", "self"),
         (r"\bSAMPLES, ", "[bytes(s) for s in SAMPLES], "),
         (r"options = \{CompressionParameter.checksum_flag:1\}\n        c = ZstdCompressor\(options=options\)", "c = ZstdCompressor(options={201: 1})")], not_run={
-        "FileTestCase.*": "ZstdFile (its file class is not written yet)", "OpenTestCase.*": "zstd.open() (its file class is not written yet)",
+        **{f"FileTestCase.test_{t}": WRONG_TYPE for t in (
+            "init_bad_mode init_bad_check").split()},
+        **{f"FileTestCase.test_{t}": "a class of the test's own as the file, which is no file of io's" for t in (
+            "init_close_fp fileno name read_exception UnsupportedOperation zstdfile_flush").split()},
+        **{f"FileTestCase.test_{t}": NOT_VALUE_ERROR for t in (
+            "read_bad_args read1_bad_args peek_bad_args write_bad_args seek_bad_args").split()},
+        **{f"FileTestCase.test_{t}": "a member of an Enum as a dynamic value" for t in (
+            "write").split()},
+        "FileTestCase.test_seekable": SET_METHOD,
+        "FileTestCase.test_readinto": ARRAYS,
+        "FileTestCase.test_decompress_limited": PRIVATE_READER,
+        "FileTestCase.test_write_append": "b\"\".join() of an Any",
+        "FileTestCase.test_writelines": LINES_ANY,
+        "FileTestCase.test_zstdfile_flush_mode": "a regular expression",
+        "OpenTestCase.test_option": "a member of an Enum as a dynamic value",
+        "OpenTestCase.test_encoding": UTF16,
+        "OpenTestCase.test_buffer_protocol": ARRAYS,
         "FreeThreadingMethodTests.*": "threads in dynamic code",
         "FunctionsTestCase.test_version": "iterates a tuple of typed code",
         **{"CompressorTestCase.test_" + n: "a member of an Enum as a dynamic value, or a regular expression" for n in (
@@ -626,7 +691,6 @@ class Pieces:
         **dict.fromkeys(["FormatTest.test_formatting", "FormatTest.test_negative_zero_bad_format"], "format(), __format__"),
         "FormatTest.test_n_format": "an import inside a with",
         **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
-        
         "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
         **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize"], "dynamic code cannot pass a signal class to a typed parameter"),
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
@@ -1170,9 +1234,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "realpath_curdir realpath_pardir realpath_deep_recursion"
         ).split()},
-        **{f"PosixCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "exists_fd"
-        ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
         ).split()},
@@ -1197,10 +1258,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         **{f"TestNtpath.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "realpath_curdir realpath_curdir_strict realpath_curdir_missing_ok realpath_pardir realpath_pardir_strict "
-            "realpath_pardir_missing_ok commonpath isfile_anonymous_pipe"
-        ).split()},
-        **{f"NtCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "exists_fd"
+            "realpath_pardir_missing_ok commonpath"
         ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
@@ -1296,7 +1354,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "concrete_parser different_parsers_unequal different_parsers_unordered"
         ).split()},
         **{f"PureWindowsPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "constructor_nested_foreign_flavour fspath_common"
+            "fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -1370,7 +1428,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "copy_file_preserve_metadata_xattrs copy_link_preserve_metadata copy_dir_preserve_metadata_xattrs delete_on_named_pipe is_fifo_true"
         ).split()},
         **{f"PathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "resolve_nonexist_relative_issue38671 glob_pathlike glob_dot rglob_pathlike fspath_common"
+            "glob_pathlike glob_dot rglob_pathlike fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -1846,6 +1904,10 @@ def run(cmd: list[str], cwd: Path) -> tuple[int, str, str]:
 
 def fresh(d: Path) -> Path:
     """An empty directory for a program to run in"""
+    for at, dirs, _ in os.walk(d):   # (a test that failed may leave a directory nobody may list or change)
+        for name in dirs:
+            if not os.path.islink(os.path.join(at, name)):
+                os.chmod(os.path.join(at, name), 0o700)
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir()
     return d

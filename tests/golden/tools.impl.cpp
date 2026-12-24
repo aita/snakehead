@@ -18,9 +18,6 @@ namespace snk::tools {
 // L18: def __init__(self, n: int) -> None:
 SNK_SMALL void Counter::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "tools.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -30,10 +27,7 @@ SNK_SMALL snakehead::Int Counter::bump()
     static constexpr snakehead::Function fn_{"bump", "tools.py", 21};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L22: self.n = helper(self.n)
-    snakehead::Int helper_1 = ::snk::tools::helper(n);
-    SNK_CHECK(22);
-    n = snakehead::stored<snakehead::Int>(this, helper_1);
+    n = snakehead::stored<snakehead::Int>(this, ::snk::tools::helper(n));
     return n;
 }
 
@@ -52,18 +46,12 @@ const snakehead::Descriptor Counter::descriptor{"tools.Counter", nullptr, &Count
 // L5: def double(n: int) -> int:
 SNK_SMALL snakehead::Int double_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"double", "tools.py", 5};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return n * 2;
 }
 
 // L9: def triple(n: int) -> int:
 SNK_SMALL snakehead::Int triple(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"triple", "tools.py", 9};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return n * 3;
 }
 
@@ -74,9 +62,6 @@ namespace snk::tools {
 // L13: def helper(n: int) -> int:
 SNK_SMALL snakehead::Int helper(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"helper", "tools.py", 13};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return n + 1;
 }
 

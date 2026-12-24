@@ -136,49 +136,47 @@ file std_itertools_inline.cppm std_itertools_inline.py
 28 26 it = starmap(lambda a, b: a * b, [(2, 3), (4, 5)])
 file std_itertools_inline.impl.cpp std_itertools_inline.py
 23 8 def add(a: int, b: int) -> int:
-28 9 return a + b
-f 24 29 8 add
-32 12 def label(n: int, s: str) -> str:
-40 13 return s * n
-f 33 41 12 label
-43 26 it = starmap(lambda a, b: a * b, [(2, 3), (4, 5)])
-f 44 49 26 <lambda>
-54 16 def main() -> None:
-60 17 print(list(itertools.islice([1, 2, 3, 4], 2)))
-l 108 117
-l 118 122
-130 18 print(list(itertools.combinations([1, 2, 3], 2)))
-l 144 153
-l 154 158
-167 19 print(list(itertools.permutations([1, 2, 3], 2)))
-l 182 191
-l 192 196
-205 20 print(list(itertools.batched([1, 2, 3, 4, 5], 2)))
-l 220 229
-l 230 234
-243 21 print(list(islice("abcdef", 1, 5, 2)), list(batched("abcde", 3)))
-l 258 267
-l 268 272
-l 291 300
-l 301 305
-316 22 print(sorted(itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
-l 331 340
-l 341 345
-l 366 375
-l 376 380
-389 23 print(list(itertools.starmap(add, [(1, 2), (3, 4)])))
-l 398 408
-l 409 413
-421 24 print(list(starmap(label, [(2, "ab"), (0, "x"), (1, "y")])))
-l 430 440
-l 441 445
-454 25 print(list(starmap(add, zip([1, 2, 3], [10, 20, 30]))))
-l 463 473
-l 474 478
-486 26 it = starmap(lambda a, b: a * b, [(2, 3), (4, 5)])
-494 27 print(next(it), next(it), next(it, -1))
-f 55 515 16 main
-518 4 import itertools
-523 30 main()
-f 519 526 1 <module>
-529 4 import itertools
+25 9 return a + b
+29 12 def label(n: int, s: str) -> str:
+35 13 return s * n
+f 30 36 12 label
+38 26 it = starmap(lambda a, b: a * b, [(2, 3), (4, 5)])
+46 16 def main() -> None:
+52 17 print(list(itertools.islice([1, 2, 3, 4], 2)))
+l 100 109
+l 110 114
+122 18 print(list(itertools.combinations([1, 2, 3], 2)))
+l 136 145
+l 146 150
+159 19 print(list(itertools.permutations([1, 2, 3], 2)))
+l 174 183
+l 184 188
+197 20 print(list(itertools.batched([1, 2, 3, 4, 5], 2)))
+l 212 221
+l 222 226
+235 21 print(list(islice("abcdef", 1, 5, 2)), list(batched("abcde", 3)))
+l 250 259
+l 260 264
+l 283 292
+l 293 297
+308 22 print(sorted(itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
+l 323 332
+l 333 337
+l 358 367
+l 368 372
+381 23 print(list(itertools.starmap(add, [(1, 2), (3, 4)])))
+l 390 400
+l 401 405
+413 24 print(list(starmap(label, [(2, "ab"), (0, "x"), (1, "y")])))
+l 422 432
+l 433 437
+446 25 print(list(starmap(add, zip([1, 2, 3], [10, 20, 30]))))
+l 455 465
+l 466 470
+478 26 it = starmap(lambda a, b: a * b, [(2, 3), (4, 5)])
+486 27 print(next(it), next(it), next(it, -1))
+f 47 507 16 main
+510 4 import itertools
+515 30 main()
+f 511 518 1 <module>
+521 4 import itertools

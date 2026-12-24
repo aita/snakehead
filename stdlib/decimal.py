@@ -26,8 +26,9 @@ when the operation is done, as libmpdec does.
 
 import math
 from collections.abc import Iterator
-from fractions import Fraction
 from typing import NamedTuple, overload
+
+from snakehead_rational import Rational
 
 from snakehead.pragma import cpp
 
@@ -990,15 +991,11 @@ class Decimal:
             return -sign if left < right else sign
         return sign if mine > theirs else -sign
 
-    def _ordered(self, other: "Decimal | int | float | Fraction") -> "int | None":
+    def _ordered(self, other: "Decimal | int | float | Rational") -> "int | None":
         """_cmp for < <= > >=, None where a NaN answers them all False"""
+        if isinstance(other, Rational):
+            return self._cmp_rational(other)
         context = getcontext()
-        if isinstance(other, Fraction):
-            if self.is_nan():
-                context._signal(_INVALID, "InvalidOperation")
-                context._check()
-                return None
-            return self._cmp_fraction(other)
         if isinstance(other, int):
             right = _from_int(other)
         elif isinstance(other, float):
@@ -1012,7 +1009,7 @@ class Decimal:
             return None
         return self._cmp(right)
 
-    def _ordered_float(self, other: "Decimal | int | float | Fraction") -> None:
+    def _ordered_float(self, other: "Decimal | int | float | Rational") -> None:
         """< of a float raises where FloatOperation is trapped"""
         if isinstance(other, float):
             context = getcontext()
@@ -1027,14 +1024,13 @@ class Decimal:
         elif isinstance(other, float):
             getcontext().flags[FloatOperation] = True
             right = _exact_float(other)
-        elif isinstance(other, Fraction):
-            if self.is_nan():
-                if self.is_snan():
-                    context = getcontext()
-                    context._signal(_INVALID, "InvalidOperation")
-                    context._check()
-                return False
-            return self._cmp_fraction(other) == 0
+        elif isinstance(other, Rational):
+            # self == n / d is self * d == n
+            n, d = other._snakehead_ratio()
+            right = _from_int(n)
+            if not self._special:
+                left = _make(self._sign, _to_str(_to_int(self._int) * d), self._exp, "")
+                return left._cmp(right) == 0
         else:
             return NotImplemented
         if self.is_snan() or right.is_snan():
@@ -1046,31 +1042,36 @@ class Decimal:
             return False
         return self._cmp(right) == 0
 
-    def _cmp_fraction(self, other: Fraction) -> int:
-        """-1, 0 or 1 of self, no NaN, and a Fraction"""
+    def _cmp_rational(self, other: Rational) -> "int | None":
+        """-1, 0 or 1 of self and n / d, None of a NaN"""
+        if self.is_nan():
+            context = getcontext()
+            context._signal(_INVALID, "InvalidOperation")
+            context._check()
+            return None
         if self.is_infinite():
             return -1 if self._sign else 1
-        n, d = self.as_integer_ratio()
-        left = n * other.denominator
-        right = other.numerator * d
-        return -1 if left < right else 1 if left > right else 0
+        # self < n / d is self * d < n
+        n, d = other._snakehead_ratio()
+        left = _make(self._sign, _to_str(_to_int(self._int) * d), self._exp, "")
+        return left._cmp(_from_int(n))
 
-    def __lt__(self, other: "Decimal | int | float | Fraction") -> bool:
+    def __lt__(self, other: "Decimal | int | float | Rational") -> bool:
         self._ordered_float(other)
         c = self._ordered(other)
         return c is not None and c < 0
 
-    def __le__(self, other: "Decimal | int | float | Fraction") -> bool:
+    def __le__(self, other: "Decimal | int | float | Rational") -> bool:
         self._ordered_float(other)
         c = self._ordered(other)
         return c is not None and c <= 0
 
-    def __gt__(self, other: "Decimal | int | float | Fraction") -> bool:
+    def __gt__(self, other: "Decimal | int | float | Rational") -> bool:
         self._ordered_float(other)
         c = self._ordered(other)
         return c is not None and c > 0
 
-    def __ge__(self, other: "Decimal | int | float | Fraction") -> bool:
+    def __ge__(self, other: "Decimal | int | float | Rational") -> bool:
         self._ordered_float(other)
         c = self._ordered(other)
         return c is not None and c >= 0

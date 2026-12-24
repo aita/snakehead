@@ -413,6 +413,20 @@ snakehead::log::emit(snakehead::log::level_warning, "engine", "slow frame", keys
 
 Under CPython the host's twin gives `log.configure(sink=...)` a function of a record.
 
+### What the host prints
+
+What a script prints and what the runtime reports is written by the runtime, from a buffer of its own that is no part of C's
+`stdout` or of `std::cout`. On a terminal each line goes out at once; into a file or a pipe the texts of the two come in the order in which
+the buffers are written, as with CPython and a C extension that calls `printf`. A host that prints beside its scripts has two ways to keep the order:
+
+- print by the runtime: `snakehead::print(...)`, or `snakehead::write_text(snakehead::Stream::out, text)`;
+- flush before the other side writes: `snakehead::flush_stream(snakehead::Stream::out)` before the host prints, and `std::fflush(stdout)` before it calls a script.
+
+The same holds for a C function called by `snakehead.ffi`: `print(..., flush=True)` before the call, and `fflush(stdout)` in C. What is still in the runtime's buffer
+goes out when the process exits, also in a process that is not the runtime's own. A host that ends with `_Exit` flushes first.
+
+A host may take the lines itself: `snakehead::set_stream_sink(sink, data)`, or `set_line_sink`, whose sink gets a `std::FILE*`, `stdout` or `stderr`, for the stream.
+
 ## The host API and the project file
 
 Script code meets the host (an application's C++, or a mock of it) only through the host's API. The rules

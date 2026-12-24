@@ -381,11 +381,11 @@ public:
         fault_store_index(at, n);
     }
 
-    // What a change in place stores: past the barrier; and under racy, where the list may be shared as well (apart_now),
-    // published.
+    // What a change in place stores: past the barrier; and published where a shared list may be changed in place as well,
+    // under racy (apart_now) and in a build with the store entry and no threads, whose lists do not hide.
     SNAKEHEAD_INLINE const T& in_place(const T& value) const
     {
-#if defined(SNAKEHEAD_THREADS_RACY)
+#if defined(SNAKEHEAD_THREADS_RACY) || !defined(SNAKEHEAD_THREADS)
         return stored(o_, value);
 #else
         return detail::only_shaded(value);

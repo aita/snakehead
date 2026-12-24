@@ -50,7 +50,7 @@ snakehead::str Name::str_()
     static constexpr snakehead::Function fn_{"__str__", "opt_concat.py", 22};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     ::snk::opt_concat::LOG.append("str of " + first);
     snakehead::shadow::safe_point();
@@ -321,11 +321,7 @@ void order(Name* n)
 
 snakehead::str turn_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"turn", "opt_concat.py", 54};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     a->value = snakehead::stored<snakehead::str>(a, a->value + "b" + a->value);
-    snakehead::shadow::safe_point();
     return "|";
 }
 
@@ -350,18 +346,16 @@ snakehead::str changed()
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, turn);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::str result_1 = turn();
-    snakehead::shadow::root<3>(snk_roots_, result_1);
-    SNK_CHECK(59);
+    snakehead::str tmp_2 = turn();
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_2 = a->value;
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
-    snakehead::str result_2 = turn();
-    snakehead::shadow::root<5>(snk_roots_, result_2);
+    snakehead::str tmp_3 = a->value;
+    snakehead::shadow::root<4>(snk_roots_, tmp_3);
+    snakehead::str tmp_4 = turn();
+    snakehead::shadow::root<5>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(59);
     snakehead::shadow::safe_point();
-    return snakehead::format(tmp_1, result_1, tmp_2, result_2, a->value);
+    return snakehead::format(tmp_1, tmp_2, tmp_3, tmp_4, a->value);
 }
 
 // L62: def grown(words: list[str]) -> str:

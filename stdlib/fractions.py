@@ -18,6 +18,8 @@ import math
 import sys
 from typing import Protocol, overload
 
+from snakehead_rational import Rational
+
 __all__ = ['Fraction', '_SupportsIntegerRatio']  # the second: what Fraction() takes, which a caller's C++ names
 
 
@@ -536,7 +538,7 @@ def _mod(a: "Fraction", b: "Fraction") -> "Fraction":
     return Fraction((a.numerator * db) % (b.numerator * da), da * db)
 
 
-class Fraction:
+class Fraction(Rational):
     """This class implements rational numbers.
 
     In the two-argument form of the constructor, Fraction(8, 6) will
@@ -1145,6 +1147,9 @@ class Fraction:
     def __hash__(self) -> int:
         """hash(self)"""
         return _hash_algorithm(self._numerator, self._denominator)
+
+    def _snakehead_ratio(self) -> tuple[int, int]:
+        return self._numerator, self._denominator
 
     def __eq__(self, other: object) -> bool:
         """a == b"""

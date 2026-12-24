@@ -19,27 +19,26 @@ f 21 29 7 __rmul__
 53 13 return ("m", o)
 f 45 55 12 __mul__
 82 21 def __index__(self):
-87 22 return 3
-f 83 88 21 __index__
-102 29 for f in (lambda: s * x, lambda: x * s):
-f 103 114 29 <lambda>
-f 123 134 29 <lambda>
-143 25 def main():
-157 26 seqs = [(1,), [2], "ab", b"cd", bytearray(b"ef")]
-182 27 for x in [R(), M(), S(), Three(), 2, True, 2.0, None, (3,), [4], "x", b"y"]:
-209 28 for s in seqs:
+84 22 return 3
+99 29 for f in (lambda: s * x, lambda: x * s):
+f 100 111 29 <lambda>
+f 120 131 29 <lambda>
+140 25 def main():
+154 26 seqs = [(1,), [2], "ab", b"cd", bytearray(b"ef")]
+179 27 for x in [R(), M(), S(), Three(), 2, True, 2.0, None, (3,), [4], "x", b"y"]:
+206 28 for s in seqs:
+223 29 for f in (lambda: s * x, lambda: x * s):
+g 225
 226 29 for f in (lambda: s * x, lambda: x * s):
-g 228
-229 29 for f in (lambda: s * x, lambda: x * s):
-g 232
-233 29 for f in (lambda: s * x, lambda: x * s):
-242 30 try:
-246 31 print(f())
-l 243 250
-252 33 print(e)
-l 251 253
-254 30 try:
-262 28 for s in seqs:
-f 144 265 25 main
-268 36 main()
-f 269 276 1 <module>
+g 229
+230 29 for f in (lambda: s * x, lambda: x * s):
+239 30 try:
+243 31 print(f())
+l 240 247
+249 33 print(e)
+l 248 250
+251 30 try:
+259 28 for s in seqs:
+f 141 262 25 main
+265 36 main()
+f 266 273 1 <module>

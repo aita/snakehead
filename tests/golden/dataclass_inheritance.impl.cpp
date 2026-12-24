@@ -23,9 +23,6 @@ namespace snk::dataclass_inheritance {
 // L10: def describe(self) -> str:
 snakehead::str Named::describe()
 {
-    static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 10};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "a thing";
 }
 
@@ -49,7 +46,7 @@ void Shape::init_(snakehead::str name, snakehead::Int sides)
 // (the __repr__ @dataclass generates)
 snakehead::str Shape::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name),
                              ", sides=", sides, ")");
 }
 
@@ -111,7 +108,7 @@ void Polygon::init_(snakehead::str name, snakehead::Int sides, snakehead::str co
 // (the __repr__ @dataclass generates)
 snakehead::str Polygon::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name),
                              ", sides=", sides, ", color=", snakehead::repr(color), ")");
 }
 
@@ -152,7 +149,7 @@ void Square::init_(snakehead::str name, snakehead::Int sides, snakehead::str col
 // (the __repr__ @dataclass generates)
 snakehead::str Square::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name),
                              ", sides=", sides, ", color=", snakehead::repr(color), ", size=", size,
                              ")");
 }
@@ -273,9 +270,6 @@ const snakehead::Descriptor Labeled::descriptor{"Labeled", &Shape::descriptor, &
 // L57: def area(self) -> float:
 SNK_SMALL double Plain::area()
 {
-    static constexpr snakehead::Function fn_{"area", "dataclass_inheritance.py", 57};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return size * size;
 }
 
@@ -306,9 +300,6 @@ SNK_SMALL void Custom::init_(snakehead::str name, snakehead::Int depth)
 // L66: def describe(self) -> str:
 SNK_SMALL snakehead::str Custom::describe()
 {
-    static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 66};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "custom " + name;
 }
 
@@ -336,7 +327,7 @@ void Base::init_(snakehead::Int x, snakehead::Int y)
 // (the __repr__ @dataclass generates)
 snakehead::str Base::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", y, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", y, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -417,7 +408,7 @@ snakehead::str Node::repr_() const
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format(snakehead::type_short_name(type), "(value=", value, ", parent=",
+    return snakehead::format(snakehead::type_qual_name(type), "(value=", value, ", parent=",
                              parent ? parent->repr_() : snakehead::str("None"), ")");
 }
 
@@ -567,7 +558,6 @@ void main()
     snakehead::shadow::safe_point();
     // L105: print(pl, pl.area(), pl.describe())
     double snk_h_print_arg1_105_4 = pl->area();
-    SNK_CHECK(105);
     snakehead::str snk_h_print_arg2_105_4 = pl->describe();
     SNK_CHECK(105);
     snakehead::str snk_h_print_text0_105_4 = pl->str_();
@@ -585,7 +575,6 @@ void main()
                                                                  &Custom::fields_set_, 0, "depth");
     snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg1_107_4);
     snakehead::str snk_h_print_arg2_107_4 = c->describe();
-    SNK_CHECK(107);
     snakehead::str snk_h_print_text0_107_4 = c->str_();
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::print(snk_h_print_text0_107_4, snk_h_print_arg1_107_4, snk_h_print_arg2_107_4);

@@ -11,20 +11,20 @@ class Box: heap
   def __init__() -> None: may raise RecursionError; may allocate
 class Key: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def __hash__() -> int: may raise RecursionError; noalloc
-  def __eq__(other: Key) -> bool: may raise RecursionError, IndexError, KeyError, ValueError, KeyboardInterrupt; may allocate
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __hash__() -> int: noalloc
+  def __eq__(other: Key) -> bool: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
 class Value: heap
   field xs: list[int]
-  def __init__(xs: list[int]) -> None: may raise RecursionError; noalloc; escapes xs
+  def __init__(xs: list[int]) -> None: noalloc; escapes xs
 def change(box: Box) -> None: may raise MemoryError, IndexError, KeyError, ValueError, KeyboardInterrupt, OverflowError, AssertionError, RuntimeError, RecursionError; may allocate
-def key_of(n: int) -> int: may raise RecursionError; may allocate
+def key_of(n: int) -> int: may allocate
 def joined(words: list[str], rounds: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes words
 def extremes(nums: list[int], rounds: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes nums
 def collected(nums: list[int], floats: list[float], rounds: int) -> int: may raise Exception, ValueError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, RecursionError; may allocate; escapes nums, floats
 def grow(box: Box, n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def grow_global(n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def take_out(xs: list[Key], n: int) -> None: may raise RecursionError, IndexError, KeyError, ValueError, KeyboardInterrupt; may allocate; escapes xs
+def take_out(xs: list[Key], n: int) -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes xs
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, KeyError, ValueError, MemoryError, OverflowError, AssertionError, TypeError, Exception; may allocate
 def $init() -> None: may raise ValueError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError, MemoryError, OverflowError, AssertionError, TypeError, Exception; may allocate

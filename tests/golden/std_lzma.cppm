@@ -13,7 +13,7 @@ module;
 export module std_lzma;
 
 import snakehead;
-import lzma;
+import _lzma;
 
 export namespace snk::std_lzma {
 
@@ -21,14 +21,14 @@ inline snakehead::str HELLO_XZ{};
 inline snakehead::str HELLO_ALONE{};
 
 // L8: def tried(data: bytes, format: int = lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:
-snakehead::str tried(snakehead::bytes data, snakehead::Int format = ::snk::lzma::FORMAT_AUTO,
+snakehead::str tried(snakehead::bytes data, snakehead::Int format = ::snk::_lzma::FORMAT_AUTO,
                      std::variant<snakehead::Int,
                      std::monostate> memlimit = std::variant<snakehead::Int,
                      std::monostate>{std::in_place_index<1>});
 
 // L15: def chain(filters: list[Any] | None, format: int = lzma.FORMAT_RAW) -> str:
 snakehead::str chain(std::variant<snakehead::list<snakehead::Any>, std::monostate> filters,
-                     snakehead::Int format = ::snk::lzma::FORMAT_RAW);
+                     snakehead::Int format = ::snk::_lzma::FORMAT_RAW);
 
 // L28: def main() -> None:
 void main();

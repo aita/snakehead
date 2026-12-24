@@ -92,6 +92,7 @@ note and the sections above disagree about what is built, the sections above are
 | Self-hosting: porting the checker | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
 | Self-hosting: the files a part of the checker is tested with | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
 | The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
+| The performance budget: what each mechanism costs against C++, and what could go | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | The size of `int` as an option: `--int big`, `native`, `64`, `32` | [docs/design/int-size.md](docs/design/int-size.md) |
 | Large displays of literals as constant tables, not temporaries in one frame | [docs/design/displays.md](docs/design/displays.md) |
@@ -111,6 +112,7 @@ note and the sections above disagree about what is built, the sections above are
 | `memoryview`, and a str's UTF-8 as one: a proposal with a trial (nothing built) | [docs/design/memoryview.md](docs/design/memoryview.md) |
 | The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | [docs/design/loading.md](docs/design/loading.md) |
+| The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | [docs/design/repl.md](docs/design/repl.md) |
 | The HIR as JSON: the format for tools in other languages | [docs/design/hir-json.md](docs/design/hir-json.md) |
 | Files and the operating system (planned for 0.3) | [docs/design/files.md](docs/design/files.md) |

@@ -21,6 +21,7 @@ from pyast import (
     Assign,
     Attribute,
     AugAssign,
+    Await,
     Call,
     Case,
     ClassDef,
@@ -66,6 +67,8 @@ from pyast import (
     While,
     With,
     WithItem,
+    Yield,
+    YieldFrom,
     name_expr,
 )
 
@@ -82,15 +85,21 @@ class NotWritten(Exception):
 
 class Wrapping:
     """The parameter of a decorator that only wraps (the decorated function), its wrapper, whether that is under
-    functools.wraps, whether the decorator has a ParamSpec, and its result's type parameter, or ""."""
+    functools.wraps, whether the decorator has a ParamSpec, its result's type parameter, or "", and its state: what the
+    decorator does before it defines the wrapper, once for each function it decorates. It sets variables that the
+    wrapper uses, or calls something; each application's are written after the function, with a module variable for each
+    of the decorator's (kept)."""
 
-    def __init__(self, param: str, wrapper: FunctionDef, loc: Loc, wrapped: bool, spec: bool, result: str) -> None:
+    def __init__(
+        self, param: str, wrapper: FunctionDef, loc: Loc, wrapped: bool, spec: bool, result: str, state: list[Stmt]
+    ) -> None:
         self.param = param
         self.wrapper = wrapper
         self.loc = loc
         self.wrapped = wrapped
         self.spec = spec
         self.result = result
+        self.state = state
 
 
 class Given:
@@ -336,6 +345,117 @@ def binds(name: str, ss: list[Stmt], own: bool = True) -> bool:
     return look.found
 
 
+# -- what a decorator keeps for each function -------------------------------------------------------------------------
+
+
+def state_names(state: list[Stmt]) -> list[str]:
+    names: list[str] = []
+    for s in state:
+        match s.s:
+            case Assign([Expr(e=Name(n))], _) | AnnAssign(Expr(e=Name(n)), _, _):
+                if n not in names:
+                    names.append(n)
+            case _:
+                pass
+    return sorted(names)
+
+
+class PlainSearch:
+    """Whether a statement has nothing with a scope or a place of its own (a lambda, a comprehension)."""
+
+    def __init__(self) -> None:
+        self.plain = True
+
+    def see(self, x: Expr) -> Expr:
+        match x.e:
+            case Lambda() | ListComp() | SetComp() | DictComp() | GeneratorExp():
+                self.plain = False
+            case NamedExpr() | Await() | Yield() | YieldFrom():
+                self.plain = False
+            case _:
+                pass
+        return x
+
+
+def is_state(s: Stmt) -> bool:
+    look = PlainSearch()
+    map_block(look.see, [s])
+    match s.s:
+        case Assign([Expr(e=Name())], _) | ExprStmt():
+            return look.plain
+        case AnnAssign(Expr(e=Name()), _, v):
+            return look.plain and v is not None
+        case _:
+            return False
+
+
+def declares_nonlocal(name: str, ss: list[Stmt]) -> bool:
+    """Whether a `nonlocal` of this scope names it."""
+    for s in ss:
+        match s.s:
+            case Nonlocal(ns):
+                if name in ns:
+                    return True
+            case _:
+                pass
+        if any(declares_nonlocal(name, b) for b in blocks(s)):
+            return True
+    return False
+
+
+def has_other(name: str, ss: list[Stmt]) -> bool:
+    """Whether a scope, the wrapper's or one inside it, assigns a variable of its own of the name."""
+    return (name in assigned_names(ss) and not declares_nonlocal(name, ss)) or other_inside(name, ss)
+
+
+def other_inside(name: str, ss: list[Stmt]) -> bool:
+    for s in ss:
+        match s.s:
+            case FunctionDef(_, _, body):
+                if has_other(name, body):
+                    return True
+            case _:
+                pass
+        if any(other_inside(name, b) for b in blocks(s)):
+            return True
+    return False
+
+
+def as_global(name: str, to: str, ss: list[Stmt]) -> list[Stmt]:
+    """`nonlocal name` as `global to`."""
+    out: list[Stmt] = []
+    for s in ss:
+        match s.s:
+            case Nonlocal(ns) if name in ns:
+                rest = [n for n in ns if n != name]
+                if len(rest) > 0:
+                    out.append(Stmt(Nonlocal(rest), s.loc))
+                out.append(Stmt(Global([to]), s.loc))
+            case FunctionDef() as f:
+                out.append(Stmt(with_body(f, f.args, as_global(name, to, f.body)), s.loc))
+            case _:
+                out.append(map_blocks(lambda b: as_global(name, to, b), s))
+    return out
+
+
+def renamed(name: str, to: str, x: Expr) -> Expr:
+    match x.e:
+        case Name(n) if n == name:
+            return name_expr(to, x.loc)
+        case _:
+            return x
+
+
+def kept(name: str, to: str, ss: list[Stmt]) -> list[Stmt] | None:
+    """The wrapper's body with the decorator's variable `name`, which it reads and, where it declares it `nonlocal`,
+    assigns, as the module variable `to`; None where a scope in it has another variable of the name."""
+    if has_other(name, ss):
+        return None
+    body = map_block(lambda x: renamed(name, to, x), as_global(name, to, ss))
+    # (what is left of the name: a parameter, a def, an `except ... as`, a pattern)
+    return None if binds(name, body) else body
+
+
 # -- what a decorator is ---------------------------------------------------------------------------------------------
 
 
@@ -345,7 +465,11 @@ def without_doc(ss: list[Stmt]) -> list[Stmt]:
 
 def returned(ss: list[Stmt]) -> FunctionDef | None:
     """The def of a body that defines one function and returns it."""
-    match without_doc(ss):
+    return last_two(without_doc(ss))
+
+
+def last_two(ss: list[Stmt]) -> FunctionDef | None:
+    match ss:
         case [Stmt(s=FunctionDef() as f), Stmt(s=Return(Expr(e=Name(r))))]:
             return f if r == f.name else None
         case _:
@@ -377,14 +501,21 @@ def wraps_param(d: Expr, name: str) -> bool:
 
 def wrapping(wraps: dict[str, bool], f: FunctionDef, more: FunctionDef | None) -> Wrapping:
     """A decorator as a wrapper and its return; `more`: the factory around it, whose type parameters it may use."""
+    more_than = "it does more than set variables, define a function and return it"
     p = f.args
-    w = returned(f.body)
+    state: list[Stmt] = []
+    after = without_doc(f.body)
+    while len(after) > 0 and is_state(after[0]):
+        state.append(after[0])
+        after = after[1:]
+    names = state_names(state)
+    w = last_two(after)
     if len(p.posonlyargs) > 0 or len(p.args) != 1 or len(p.kwonlyargs) + len(p.defaults) > 0 or w is None:
-        raise NotWritten("it does more than define a function and return it")
+        raise NotWritten(more_than)
     if p.vararg is not None or p.kwarg is not None:
-        raise NotWritten("it does more than define a function and return it")
+        raise NotWritten(more_than)
     fp = p.args[0]
-    loc = without_doc(f.body)[0].loc
+    loc = after[0].loc
     a = w.args
     own = [x.name for x in a.all_args()]
     marks = [d for d in w.decorators if is_wraps(wraps, d)]
@@ -394,12 +525,15 @@ def wrapping(wraps: dict[str, bool], f: FunctionDef, more: FunctionDef | None) -
         raise NotWritten("its wrapper is a generator or an async function")
     if len(w.type_params) > 0:
         raise NotWritten("its wrapper is generic")
-    if rebinds(own, w.body):
+    if rebinds(names + own, w.body):
         raise NotWritten("its wrapper assigns a variable of the decorator (nonlocal)")
     if uses(w.name, w.body):
         raise NotWritten(f"its wrapper names itself ({w.name})")
-    if fp.name in own or binds(fp.name, w.body):
+    if fp.name in names or fp.name in own or binds(fp.name, w.body):
         raise NotWritten(f"its wrapper binds {fp.name} again")
+    for n in names:
+        if n in own or kept(n, "$kept", w.body) is None:
+            raise NotWritten(f"its wrapper has another variable named {n}, as the decorator's")
     params = f.type_params if more is None else more.type_params + f.type_params
     specs = [t for t in params if t.name.startswith("**")]
     tvars = [t for t in params if not t.name.startswith("**")]
@@ -415,7 +549,7 @@ def wrapping(wraps: dict[str, bool], f: FunctionDef, more: FunctionDef | None) -
         fits = len(given) == len(gives.types) and all(annotated(x.annotation, t) for x, t in zip(given, gives.types))
         if not fits or not annotated(w.returns, gives.result):
             raise NotWritten("its wrapper is not annotated as the Callable it gives")
-        return Wrapping(fp.name, w, loc, wrapped, False, "")
+        return Wrapping(fp.name, w, loc, wrapped, False, "", state)
     if len(specs) > 1 or takes is None or gives is None or takes.spec == "" or gives.spec == "":
         raise NotWritten("its annotations are not Callable[P, R]")
     name = specs[0].name[2:]
@@ -438,7 +572,7 @@ def wrapping(wraps: dict[str, bool], f: FunctionDef, more: FunctionDef | None) -
         raise NotWritten("its wrapper binds the name of its *args or **kwargs again")
     if not annotated(w.returns, gives.result):
         raise NotWritten("its wrapper is not annotated as the Callable it gives")
-    return Wrapping(fp.name, w, loc, wrapped, True, result)
+    return Wrapping(fp.name, w, loc, wrapped, True, result, state)
 
 
 Functions = dict[str, FunctionDef]
@@ -1046,7 +1180,7 @@ def as_self(w: Wrapping, cname: str, method: str, loc: Loc) -> Wrapping:
             raise SourceError(w.loc, what + ", and has another meaning there: not supported yet, name it self")
         body = map_block(lambda x: renamed_to_self(first, x), body)
     args = with_positional(wd.args, [], [Arg("self", None, params[0].loc)] + params[1:])
-    return Wrapping(w.param, with_body(wd, args, body), w.loc, w.wrapped, w.spec, w.result)
+    return Wrapping(w.param, with_body(wd, args, body), w.loc, w.wrapped, w.spec, w.result, w.state)
 
 
 def renamed_to_self(name: str, x: Expr) -> Expr:

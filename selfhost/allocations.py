@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from callgraph import NFunc, NMeth, Node, Readers, Worklist, dispatch, func_id, func_key, meth_id, meth_key, nothing
-from effects import FOLDING, KEY_DUNDERS, Effects, chain_dunders, cmp_dunders
+from effects import FOLDING, KEY_DUNDERS, Effects, chain_dunders, compare_dunders
 from escape import Escape
 from hir import (
     Arith,
@@ -110,14 +110,14 @@ DYNAMIC = "runs a dynamic operation, which may do anything"
 
 # The built-ins and the runtime's functions whose int is no new big one: a container holds it already, or it is always small
 HELD_OR_SMALL = [
-    "len", "ord", "hash", "enum_value", "range_last", "generator_op", "job_op", "any_get", "narrow", "dynamic_to", "dynamic",
+    "len", "ord", "enum_value", "range_last", "generator_op", "job_op", "any_get", "narrow", "dynamic_to", "dynamic",
     "reflect",
 ]  # fmt: skip
 HELD_METHODS = ["find", "rfind", "index", "rindex", "count", "pop", "get", "setdefault"]
 HELD_FUNCTIONS = [
     "std::get", "tuple_index", "free_var", "overload_member", "min_of", "max_of", "list_min", "list_max", "list_min_or",
     "list_max_or", "list_min_by", "list_max_by", "min_by", "max_by", "pop_u64", "get_u64", "setdefault_u64", "Int",
-    "len_result", "id_of", "hash_u64", "hash_i64", "hash_result", "int_bit_length", "int_text", "sys::getrecursionlimit",
+    "len_result", "id_of", "hash_u64", "hash_i64", "int_bit_length", "int_bit_count", "int_text", "sys::getrecursionlimit",
     "heap::live_bytes", "heap::used_bytes", "heap::collections", "heap::shared_bytes", "heap::shared_collections",
     "enum_bit_count_", "py_index", "py_count", "index_u64", "count_u64", "unicode_error_start", "unicode_error_end",
     "traceback_lineno", "math::frexp_exponent", "ffi::size_of", "ffi::size_of_type", "ffi::offset", "ffi::length",
@@ -255,6 +255,8 @@ def is_int_result(t: Ty) -> bool:
 def held_or_small(b: Builtin) -> bool:
     if b.op in HELD_OR_SMALL:
         return True
+    if b.op == "hash":  # (of a str, a tuple or an object it is of 64 bits: a big int above 62)
+        return isinstance(b.of, (TInt, TFloat, TBool, TFixed))
     if b.op != "runtime":
         return False
     if b.form == "method":
@@ -296,6 +298,9 @@ def big_why(r: Range) -> str:
     why = "no rule gives it one" if r.why == "" else r.why
     return f"makes an int that has no range ({why}), which may be a big int, which allocates"
 
+
+# The constraints that are numbers; the last is of what may be an int or a float (Read_params.numeric_mark)
+NUMBERS = ["int", "float", "bool", "$numeric"]
 
 # The functions of the system that may wait, for a pipe's other end, a terminal, a disk or another thread (Ffi.waiting)
 SYSTEM_WAITS = [
@@ -524,7 +529,7 @@ class Allocations:
         match t:
             case TVar(n):
                 names = self.constraints.get(n, [])
-                if any(c not in ("int", "float", "bool") for c in names):
+                if any(c not in NUMBERS for c in names):
                     return site(at, f"allocates a str where {n} is str")
                 if "int" in names and not self.for_steps:
                     why = f"makes an int that has no range where {n} is int"
@@ -633,7 +638,8 @@ class Allocations:
         at = place(x)
         match x.e:
             case Compare(op, a, _):
-                u = self.dunders(at, cmp_dunders(op), self.effects.classes_in(a.ty))
+                names = compare_dunders(op, a)
+                u = self.dunders(at, names, self.effects.classes_for(names, a.ty))
                 return self.dunders(at, ["__hash__"], self.effects.hashed_in(a.ty)) if u is None else u
             case Chain(xs, ops):
                 for y in xs:

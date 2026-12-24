@@ -19,9 +19,6 @@ namespace snk::decorators_classes {
 // L9: def hi(self) -> str:
 snakehead::str Base::hi()
 {
-    static constexpr snakehead::Function fn_{"hi", "decorators_classes.py", 9};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -36,9 +33,6 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L40: def hi(self) -> str:
 SNK_SMALL snakehead::str A::hi()
 {
-    static constexpr snakehead::Function fn_{"hi", "decorators_classes.py", 40};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "a";
 }
 
@@ -241,7 +235,6 @@ void snk_h_top()
             snakehead::shadow::unroot<14>(snk_roots_);
             snakehead::str hi_1 = snk_h_tcall_value_66_25->hi();
             snakehead::shadow::unroot<13>(snk_roots_);
-            SNK_CHECK(66);
             snk_h_comp_66_24.append(hi_1);
         }
     }
@@ -256,7 +249,6 @@ void snk_h_top()
     // L67: print(A().hi(), P(2), P().x)
     snakehead::str snk_h_print_arg0_67_0 = a_obj_1.make()->hi();
     snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg0_67_0);
-    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     P* snk_h_print_arg1_67_0 = snakehead::init_rooted(p_obj.make(), 2);
     snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg1_67_0);

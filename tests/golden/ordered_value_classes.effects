@@ -1,0 +1,18 @@
+P.__lt__: noraise; noalloc
+P.__le__: noraise; noalloc
+P.__gt__: noraise; noalloc
+P.__ge__: noraise; noalloc
+Q.__lt__: noraise; noalloc
+Q.__le__: noraise; noalloc
+Q.__gt__: noraise; noalloc
+Q.__ge__: noraise; noalloc
+largest: may raise IndexError; noalloc
+three: noraise; noalloc
+$init: may raise IndexError, ValueError; may allocate: line 46 allocates a list
+$start: may raise IndexError, ValueError; may allocate: line 3 calls $init, which allocates a list (line 46)
+lambda (line 47): noraise; noalloc
+lambda (line 47): noraise; noalloc
+lambda (line 47): noraise; noalloc
+lambda (line 47): noraise; noalloc
+lambda (line 47): noraise; noalloc
+lambda (line 47): noraise; noalloc

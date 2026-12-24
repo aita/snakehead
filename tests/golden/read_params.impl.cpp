@@ -805,9 +805,6 @@ double snk_h_ov2_mean(snakehead::Iterator<double>* xs)
 // L45: def tail[S: Sequence[int]](xs: S) -> S:
 SNK_SMALL snakehead::list<snakehead::Int> tail(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"tail", "read_params.py", 45};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER_LEAF();
     snakehead::list<snakehead::Int> kept = xs;
     return kept;
 }
@@ -815,9 +812,6 @@ SNK_SMALL snakehead::list<snakehead::Int> tail(snakehead::list<snakehead::Int> x
 // L45: def tail[S: Sequence[int]](xs: S) -> S:
 snakehead::tuple_of<snakehead::Int> snk_h_ov1_tail(snakehead::tuple_of<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"tail", "read_params.py", 45};
-    SNK_FRAME(snakehead::tuple_of<snakehead::Int>);
-    SNK_ENTER_LEAF();
     snakehead::tuple_of<snakehead::Int> kept = xs;
     return kept;
 }
@@ -957,12 +951,11 @@ snakehead::Int count(snakehead::list<snakehead::Int> xs, snakehead::fn<bool(snak
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_14);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(72);
-        // L72: (1 for x in xs if keep(x))
-        bool result_1 = keep(snk_h_v_x_72_14);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_14);
-        SNK_CHECK(72);
-        if (result_1) {
+        if (keep(snk_h_v_x_72_14)) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_14);
             snk_h_sum_of_comp_72_14 += 1;
+        } else {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_14);
         }
     }
     return snakehead::small(snk_h_sum_of_comp_72_14);
@@ -984,12 +977,11 @@ snakehead::Int snk_h_ov1_count(snakehead::tuple_of<snakehead::Int> xs,
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_4100014);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(72);
-        // L72: (1 for x in xs if keep(x))
-        bool result_1 = keep(snk_h_v_x_72_4100014);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_4100014);
-        SNK_CHECK(72);
-        if (result_1) {
+        if (keep(snk_h_v_x_72_4100014)) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_4100014);
             snk_h_sum_of_comp_72_4100014 += 1;
+        } else {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_4100014);
         }
     }
     return snakehead::small(snk_h_sum_of_comp_72_4100014);
@@ -1017,12 +1009,11 @@ snakehead::Int snk_h_ov2_count(snakehead::Iterator<snakehead::Int>* xs,
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_4200014);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(72);
-        // L72: (1 for x in xs if keep(x))
-        bool result_1 = keep(snk_h_v_x_72_4200014);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_4200014);
-        SNK_CHECK(72);
-        if (result_1) {
+        if (keep(snk_h_v_x_72_4200014)) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_4200014);
             snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_72_4200014 += 1);
+        } else {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_4200014);
         }
     }
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_72_4200014);
@@ -1035,9 +1026,6 @@ snakehead::Int snk_h_ov2_count(snakehead::Iterator<snakehead::Int>* xs,
 
 bool lambda_closure_0::operator()(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "read_params.py", 138};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n % 3 == 0;
 }
 
@@ -1045,9 +1033,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_1::operator()(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "read_params.py", 138};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n % 3 == 0;
 }
 
@@ -1248,15 +1233,13 @@ void snk_h_top()
     //           price({"x": 3, "other": 9}, "x"),
     //           price({"other": 9}, "y"),
     //       )
-    snakehead::list<snakehead::Int> tail_1 = ::snk::read_params::tail(snakehead::list<snakehead::Int>{1,
-                                                                                                      2});
-    snakehead::shadow::root<19>(snk_roots_, tail_1);
-    SNK_CHECK(119);
-    snakehead::tuple_of<snakehead::Int> snk_h_ov1_tail_1 = ::snk::read_params::snk_h_ov1_tail(snakehead::tuple_of<snakehead::Int>{1,
-                                                                                                                                  2,
-                                                                                                                                  3});
-    snakehead::shadow::root<20>(snk_roots_, snk_h_ov1_tail_1);
-    SNK_CHECK(120);
+    snakehead::list<snakehead::Int> snk_u = ::snk::read_params::tail(snakehead::list<snakehead::Int>{1,
+                                                                                                     2});
+    snakehead::shadow::root<19>(snk_roots_, snk_u);
+    snakehead::tuple_of<snakehead::Int> snk_u_1 = ::snk::read_params::snk_h_ov1_tail(snakehead::tuple_of<snakehead::Int>{1,
+                                                                                                                         2,
+                                                                                                                         3});
+    snakehead::shadow::root<20>(snk_roots_, snk_u_1);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> swapped_1 = ::snk::read_params::swapped<snakehead::str, snakehead::Int>(snakehead::dict<snakehead::str,
                                                                                                                                        snakehead::Int>{{"a", 1}});
     snakehead::shadow::root<21>(snk_roots_, swapped_1);
@@ -1270,15 +1253,15 @@ void snk_h_top()
                                                        snakehead::Int>{{"other", 9}}, "y");
     snakehead::shadow::root<23>(snk_roots_, price_2);
     SNK_CHECK(123);
-    snakehead::print(
-            snakehead::line_arg(tail_1),
-            snakehead::line_arg(snk_h_ov1_tail_1),
+    snakehead::print(snk_u, snk_u_1,
             snakehead::line_arg(swapped_1),
             snakehead::line_arg(price_1),
             snakehead::line_arg(price_2));
+    snakehead::shadow::root<19>(snk_roots_, snk_u);
+    snakehead::shadow::root<20>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::safe_point();
     // L125: print(
     //           maybe(),
@@ -1465,8 +1448,8 @@ void snk_h_top()
     snakehead::shadow::unroot<49>(snk_roots_);
     SNK_CHECK(140);
     // L141: print(b.items, b.has_all((1, 5)), b.has_all([7]), Loud().add_all((1, 2)).items)
-    snakehead::list<snakehead::Int> snk_u = ::snk::read_params::b->items;
-    snakehead::shadow::root<50>(snk_roots_, snk_u);
+    snakehead::list<snakehead::Int> snk_u_2 = ::snk::read_params::b->items;
+    snakehead::shadow::root<50>(snk_roots_, snk_u_2);
     bool snk_h_ov1_has_all_1 = ::snk::read_params::b->snk_h_ov1_has_all(snakehead::tuple_of<snakehead::Int>{1,
                                                                                                             5});
     SNK_CHECK(141);
@@ -1479,9 +1462,9 @@ void snk_h_top()
     Bag* snk_h_ov1_add_all_2 = loud_1->snk_h_ov1_add_all(snakehead::tuple_of<snakehead::Int>{1, 2});
     snakehead::shadow::unroot<51>(snk_roots_);
     SNK_CHECK(141);
-    snakehead::list<snakehead::Int> snk_u_1 = snk_h_ov1_add_all_2->items;
-    snakehead::print(snk_u, snk_h_ov1_has_all_1, has_all_1, snk_u_1);
-    snakehead::shadow::root<50>(snk_roots_, snk_u);
+    snakehead::list<snakehead::Int> snk_u_3 = snk_h_ov1_add_all_2->items;
+    snakehead::print(snk_u_2, snk_h_ov1_has_all_1, has_all_1, snk_u_3);
+    snakehead::shadow::root<50>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<50>(snk_roots_);
     snakehead::shadow::safe_point();
 }

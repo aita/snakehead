@@ -3,19 +3,19 @@ module threads_roots (threads_roots.py)
 imports threading
 class Node: heap
   field v: int
-  def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
+  def __init__(v: int) -> None: noalloc; escapes v
 class Box: heap
   field held: list[Node]
   def __init__() -> None: may raise RecursionError; may allocate
 def make(n: int, base: int) -> list[Node]: may raise KeyboardInterrupt, RecursionError; may allocate
 def total(xs: list[Node]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 class Base: heap
-  def wait() -> None: virtual; may raise RecursionError; noalloc; overridden in threads_roots.Waits, threads_roots.Spins
+  def wait() -> None: virtual; noalloc; overridden in threads_roots.Waits, threads_roots.Spins
 class Waits(Base): heap
   def wait() -> None: virtual; may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc; overridden in threads_roots.Above
 class Spins(Base): heap
   field sum: float
-  def __init__() -> None: may raise RecursionError; noalloc
+  def __init__() -> None: noalloc
   def wait() -> None: may raise KeyboardInterrupt, RecursionError; noalloc
   def done() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
   def __getitem__(i: int) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc; escapes i
@@ -25,7 +25,7 @@ class Above(Waits): heap
   def wait() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
 def fill() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def by_acquire() -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
-def by_method(b: Base) -> list[Node]: may raise RecursionError, ValueError, OverflowError, KeyboardInterrupt, RuntimeError; noalloc
+def by_method(b: Base) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
 def by_property(s: Spins) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
 def by_index(s: Spins) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
 def by_truth(s: Spins) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc

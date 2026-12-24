@@ -1,0 +1,61 @@
+snakehead-interface 1
+module zlib (../../stdlib/zlib.py)
+imports 
+def _failure(reply: Any) -> int: may raise Exception; may allocate
+def _message(reply: Any) -> str: may raise Exception; noalloc
+def _data(reply: Any) -> bytes: may raise Exception; noalloc
+def _ended(reply: Any) -> bool: may raise Exception; noalloc
+def _left(reply: Any) -> int: may raise Exception; may allocate
+def _made(reply: Any) -> Any: may raise Exception; noalloc; escapes reply
+def _compress(data: bytes, level: int, wbits: int) -> Any: may allocate
+def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict: bytes) -> Any: may allocate
+def _open_inflate(wbits: int, zdict: bytes) -> Any: may allocate
+def _deflate(stream: Any, data: bytes, flush: int) -> Any: may raise Exception; may allocate; escapes stream
+def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) -> Any: may raise Exception; may allocate; escapes stream
+def _copy(stream: Any) -> Any: may raise Exception; may allocate; escapes stream
+def _crc32(data: bytes, value: int) -> int: may allocate
+def _version(runtime: bool) -> str: may allocate
+const MAX_WBITS: int = 15
+const DEFLATED: int = 8
+const DEF_MEM_LEVEL: int = 8
+const Z_NO_FLUSH: int = 0
+class error(Exception): heap
+def _check(reply: Any) -> None: may raise Exception, zlib.error, ValueError, MemoryError; may allocate
+def _c_int(value: int) -> int: may raise OverflowError; noalloc; escapes value
+def _c_ssize_t(value: int) -> int: may raise OverflowError; noalloc; escapes value
+def _check_zdict(zdict: bytes) -> None: may raise OverflowError; noalloc
+class _Compress: heap
+  field _stream: Any
+  def __init__(stream: Any) -> None: noalloc; escapes stream
+  def compress(data: bytes) -> bytes: may raise Exception, zlib.error, ValueError, MemoryError; may allocate
+  def flush(mode: int) -> bytes: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes mode
+  def copy() -> _Compress: may raise Exception, zlib.error, ValueError, MemoryError; may allocate
+  def __copy__() -> _Compress: may raise Exception, zlib.error, ValueError, MemoryError; may allocate
+  def __deepcopy__(memo: Any) -> _Compress: may raise Exception, zlib.error, ValueError, MemoryError; may allocate
+class _Decompress: heap
+  field _stream: Any
+  field _zdict: bytes
+  field unused_data: bytes
+  field unconsumed_tail: bytes
+  field eof: bool
+  def __init__(stream: Any, zdict: bytes) -> None: noalloc; escapes stream, zdict
+  def _save(data: bytes, reply: Any) -> None: may raise Exception; may allocate; escapes data
+  def decompress(data: bytes, max_length: int) -> bytes: may raise OverflowError, ValueError, Exception, zlib.error, MemoryError; may allocate; escapes data, max_length
+  def flush(length: int) -> bytes: may raise OverflowError, ValueError, Exception, zlib.error, MemoryError; may allocate; escapes length
+  def copy() -> _Decompress: may raise Exception, zlib.error, ValueError, MemoryError; may allocate
+  def __copy__() -> _Decompress: may raise Exception, zlib.error, ValueError, MemoryError; may allocate
+  def __deepcopy__(memo: Any) -> _Decompress: may raise Exception, zlib.error, ValueError, MemoryError; may allocate
+class _ZlibDecompressor: heap
+  field _stream: _Decompress
+  field _input: bytes
+  field eof: bool
+  field needs_input: bool
+  def __init__(wbits: int, zdict: bytes) -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes wbits, zdict
+  def unused_data() -> bytes: noalloc
+  def decompress(data: bytes, max_length: int) -> bytes: may raise OverflowError, EOFError, ValueError, Exception, zlib.error, MemoryError; may allocate; escapes data, max_length
+def compress(data: bytes, level: int, wbits: int) -> bytes: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes level, wbits
+def compressobj(level: int, method: int, wbits: int, memLevel: int, strategy: int, zdict: bytes) -> _Compress: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes level, method, wbits, memLevel, strategy
+def decompressobj(wbits: int, zdict: bytes) -> _Decompress: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes wbits, zdict
+def crc32(data: bytes, value: int) -> int: may allocate
+def $init() -> None: may allocate
+cpp-interface 558860e4d030d52f3b2b12680e9cf48a
