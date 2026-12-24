@@ -1,0 +1,16 @@
+snakehead-interface 1
+module itertools (../../stdlib/itertools.py)
+imports 
+def _as_tuple[T](items: tuple[T, ...]) -> tuple[T, ...]: noalloc; escapes items
+def count(start: int, step: int) -> Iterator[int]: generator; may allocate; escapes start, step
+def repeat[T](object: T, times: int | None) -> Iterator[T]: generator; noalloc; escapes object, times
+def chain[T](iterables: tuple[Iterator[T], ...]) -> Iterator[T]: generator; may raise ValueError, IndexError, MemoryError, OverflowError, RecursionError; may allocate; escapes iterables
+def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, IndexError, ValueError; may allocate; escapes iterable
+def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, IndexError, MemoryError, OverflowError, RecursionError; may allocate; escapes it, start, stop, step
+def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, IndexError, MemoryError, OverflowError, RecursionError; may allocate
+def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, IndexError, MemoryError, OverflowError, RecursionError; may allocate
+def product[T](iterables: tuple[Iterator[T], ...], repeat: int) -> Iterator[tuple[T, ...]]: may raise ValueError, IndexError, MemoryError, OverflowError, RecursionError; may allocate; escapes repeat
+def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]: generator; may allocate; escapes given, repeat
+def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise ValueError, IndexError, MemoryError, OverflowError, RecursionError; may allocate; escapes r
+def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
+cpp-interface 5fcc2eb53742c43c9ab8d83906112a80

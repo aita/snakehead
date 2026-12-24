@@ -247,6 +247,7 @@ dyntyped_refusals
 dynvalueclasses
 dynvalues
 entry
+enum_as_iterable
 enum_features
 enum_many_members
 enumerate_big_start
