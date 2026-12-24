@@ -50,6 +50,7 @@ NO_OBJECT = {
 # Forms of dynamic code left out of what --build builds and compares
 NOT_BUILT = {
     "function_protocol": "a Protocol's table of attributes makes an object of an abstract class: the C++ does not compile",
+    "thread_method": "an Any given as a Callable is not in the C++ yet, as the compiler says",
     "dict_delete": "del d[k] calls the key's __hash__ twice, CPython once",
 }
 
@@ -94,7 +95,9 @@ def calls(name: str, act: str) -> str:
 
 
 def whole(forms: list[tuple[str, str]]) -> str:
-    return HEAD + "".join(program(n, a) for n, a in forms) + "\n\ndef main() -> None:\n" + "".join(calls(n, a) for n, a in forms) + "\n\nmain()\n"
+    # (a function for each: clang needs memory by the square of a function's calls)
+    runs = "".join(f"\n\ndef run_{n}_{a}() -> None:\n{calls(n, a)}" for n, a in forms)
+    return HEAD + "".join(program(n, a) for n, a in forms) + runs + "\n\ndef main() -> None:\n" + "".join(f"    run_{n}_{a}()\n" for n, a in forms) + "\n\nmain()\n"
 
 
 def env(python_only: bool = True) -> dict[str, str]:

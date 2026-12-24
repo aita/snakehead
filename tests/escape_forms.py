@@ -281,6 +281,21 @@ FORMS: dict[str, str] = {
     "union_some_members": "\ndef f§(o: N | int) -> int:\n    if isinstance(o, N):\n        @ o\n    return 1\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    x: N | int | None = b if k >= 0 else None\n    if x is not None:\n        f§(x)\n    return b.n\n",
     "identity_chain": plain("c = N(k)\n    SEEN.append(1 if b is c is b else 2)"),
     "type_name": plain("SEEN.append(len(type(b).__name__))"),
+    # -- a module of the library
+    "thread_argument": called("from threading import Thread\n\n\ndef f§(o: N) -> None:\n    @ o", "t = Thread(target=f§, args=(b,))\n    t.start()\n    t.join()"),
+    "thread_method": "\nfrom threading import Thread\n\n\nclass C§(N):\n    def m(self) -> None:\n        @ self\n\n\ndef use§(k: int) -> int:\n    b = C§(k + 1)\n    t = Thread(target=b.m)\n    t.start()\n    t.join()\n    return b.n\n",
+    "thread_closure": called("from threading import Thread", "def g() -> None:\n        @ b\n\n    t = Thread(target=g)\n    t.start()\n    t.join()"),
+    "thread_lambda": called("from threading import Thread\n\n\ndef f§(o: N) -> None:\n    @ o", "t = Thread(target=lambda: f§(b))\n    t.start()\n    t.join()"),
+    "thread_run": "\nfrom threading import Thread\n\n\nclass T§(Thread):\n    def __init__(self, o: N) -> None:\n        super().__init__()\n        self.o = o\n\n    def run(self) -> None:\n        @ self.o\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    t = T§(b)\n    t.start()\n    t.join()\n    return b.n\n",
+    "lock_held": "\nfrom threading import Lock\n\n\nclass C§(N):\n    def __init__(self, n: int) -> None:\n        super().__init__(n)\n        self.lock = Lock()\n\n\ndef use§(k: int) -> int:\n    b = C§(k + 1)\n    with b.lock:\n        @ b\n    return b.n\n",
+    "random_choice": called("import random", "x = random.choice([b])\n    @ x"),
+    "random_choices": called("import random", "x = random.choices([b], k=2)[1]\n    @ x"),
+    "random_sample": called("import random", "x = random.sample([b], 1)[0]\n    @ x"),
+    "random_shuffle": called("import random", "xs = [b, b]\n    random.shuffle(xs)\n    @ xs[1]"),
+    "datetime_zone": "\nfrom datetime import datetime, timedelta, tzinfo\n\n\nclass Z§(tzinfo):\n    def __init__(self, n: int) -> None:\n        self.n = n\n\n    def utcoffset(self, dt: datetime | None, /) -> timedelta | None:\n        SEEN.append(self.n)\n        return timedelta(minutes=self.n)\n\n    def tzname(self, dt: datetime | None, /) -> str | None:\n        return \"z\"\n\n    def dst(self, dt: datetime | None, /) -> timedelta | None:\n        return None\n\n\nTIMES§: list[datetime] = []\n\n\ndef use§(k: int) -> int:\n    b = Z§(k + 1)\n    d = datetime(2024, 3, 5, 13, tzinfo=b)\n    TIMES§.append(d)\n    SEEN.append(len(d.isoformat()))\n    return b.n\n\n\ndef after§() -> None:\n    for d in TIMES§:\n        SEEN.append(len(d.isoformat()))\n",
+    # -- what is spread into a call
+    "function_star_two": called("def g§(o: N) -> N:\n    return o\n\n\ndef f§(*os: N) -> int:\n    for o in os:\n        @ o\n    return 1", "xs = [b]\n    f§(*xs, g§(b))"),
+    "method_star": method("m(self, *os: N) -> int", "c.m(*[b], b)", "os[1]"),
     # -- the function's own statements and expressions
     "store_field": plain("HELD.o = b"),
     "store_global": plain("global LAST\n    LAST = b"),
