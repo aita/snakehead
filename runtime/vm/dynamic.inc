@@ -3721,10 +3721,13 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
 // The next value of generator g, boxed by what it yields: false when it finished. It runs in a
 // nested dispatch loop, as call_function runs a function.
 Word execute(int stop);
+// g's next value; false at its end, *out then what it returned, an Any (None once it had ended before)
 bool gen_next(GenObj* g, Word* out)
 {
-    if (g->state == G_FINISHED)
+    if (g->state == G_FINISHED) {
+        out->u = 0;
         return false;
+    }
     if (g->state == G_RUNNING) {
         snakehead::detail::already_executing();
         snakehead::raise_onward();
@@ -3746,8 +3749,14 @@ bool gen_next(GenObj* g, Word* out)
     const Word v = execute(stop);
     if (raised())
         snakehead::raise_onward();
-    if (g->state == G_FINISHED)
+    if (g->state == G_FINISHED) {
+        const std::uint32_t t = g->fn->gtype;
+        if (t == 0 || g->fn->image->types[t - 1].tag == T_NONE)
+            out->u = 0;
+        else
+            *out = box_dynamic(v, g->fn->image, t - 1);
         return false;
+    }
     *out = g->fn->ytype == 0 ? v : box_dynamic(v, g->fn->image, g->fn->ytype - 1);
     return true;
 }
@@ -3924,9 +3933,11 @@ bool dyn_step(DynIter* it, Word* out)
         }
         if (!snakehead::raised_is<StopIteration>() && !(it->kind == DI_GETITEM && snakehead::raised_is<IndexError>()))
             snakehead::raise_onward();
-        snakehead::take_raised();
+        BaseException* const stop = snakehead::take_raised();
         if (it->kind == DI_GETITEM)
             it->index = -1;
+        else
+            it->count = wp(stop->args_);   // (as step_call's)
         return false;
     }
     case DI_CALL: {
@@ -4877,11 +4888,15 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
     case DOp::Next: {
         if (has_method(x[0], "__next__")) {
             Word out;
-            if (dyn_step(static_cast<DynIter*>(new_dyniter(x[0], DI_NEXT, 0).p), &out))
+            const Word it = new_dyniter(x[0], DI_NEXT, 0);
+            if (dyn_step(static_cast<DynIter*>(it.p), &out))
                 return out;
             if (n > 1)
                 return x[1];
-            snakehead::raise(make<StopIteration>());
+            auto* const stop = make<StopIteration>();   // (with its own one's args)
+            if (const Word args = static_cast<DynIter*>(it.p)->count; any_kind(args) == A_OBJ)
+                stop->args_ = snakehead::stored(stop, args.p);
+            snakehead::raise(stop);
             snakehead::raise_onward();
         }
         if (!is_gen(x[0]) && !is_dyniter(x[0]))
@@ -4893,7 +4908,13 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
         if (n > 1)
             return x[1];
         auto* stop = make<StopIteration>();
-        if (!is_gen(x[0]))
+        if (is_gen(x[0])) {
+            if (any_kind(out) != A_NONE) {   // (what it returned)
+                tuple_of<snakehead::Any> args;
+                args.append(to_any(out));
+                stop->args_ = snakehead::stored(stop, static_cast<Object*>(args.object()));
+            }
+        } else
             if (const auto* it = static_cast<DynIter*>(x[0].p); (it->kind == DI_MAP || it->kind == DI_FILTER) && any_kind(it->count) == A_OBJ)
                 stop->args_ = snakehead::stored(stop, it->count.p);
         snakehead::raise(stop);

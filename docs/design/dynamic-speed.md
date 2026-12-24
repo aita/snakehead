@@ -36,7 +36,8 @@ cannot be a list of cases.
 
 So a program whose names all have hints compiles to the same code with the marker and without. Test:
 `snakehead hir` of each such program gives the same document in both, so that both back ends are covered
-(`tests/marker_test.py`; 583 of the 586, the others convert an int to an inferred float, the next table).
+(`tests/marker_test.py`; all but 7 of 692: three convert an int to an inferred float, the next table, and four have a `2 ** k` or a
+`SystemExit.code` whose type is known only when it runs).
 
 **Where the marker keeps to CPython and an ordinary module does not.** Inference in an ordinary
 module lets an int into a float's place and converts it. Without hints, that is not CPython's result:

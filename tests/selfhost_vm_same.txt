@@ -195,6 +195,7 @@ dynamic_except_as_closures
 dynamic_except_as_global
 dynamic_except_as_module
 dynamic_except_as_nested
+dynamic_exception_args
 dynamic_exception_containers
 dynamic_exception_in_args
 dynamic_exit
@@ -216,12 +217,15 @@ dynamic_repr_cycles
 dynamic_set_changed_by_eq
 dynamic_set_small_table
 dynamic_set_strs
+dynamic_slices_raise
 dynamic_sort_changed
 dynamic_type_values
 dynamic_typed_list_changes
 dynamic_typed_list_places
 dynamic_typed_list_reads
 dynamic_typed_place_keeps
+dynamic_when_run
+dynamic_when_run_mixed
 dyneq
 dynexit
 dynshared

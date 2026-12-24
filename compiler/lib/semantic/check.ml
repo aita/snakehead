@@ -1886,7 +1886,7 @@ and field_access fs loc (b : expr) attr =
   | TClass c when ((attr = "code" && subclass c (Exceptions.find "SystemExit"))
                    || (attr = "value" && subclass c (Exceptions.find "StopIteration")))
                   && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
-    if attr = "code" && mixed_now () then dyn "getattr:code" TAny loc [ b ]   (* (of any type) *)
+    if attr = "code" && known_when_run loc "the type of a SystemExit's code" then dyn "getattr:code" TAny loc [ b ]   (* (of any type) *)
     else if attr = "code" then
       call_rt (runtime ~allocates:nothing ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::exception_code")) (TUnion [ TInt; TStr; TNone ]) loc [ b ]
     else call_rt (runtime ~allocates:nothing ~escape:ArgsPrinted (CFunc "snakehead::exception_value")) TAny loc [ b ]
@@ -2103,6 +2103,8 @@ and exception_attribute loc (b : expr) attr =
   let rt ?(fails = false) ~allocates name ty =
     call_rt (runtime ~fails ~allocates ~escape:ArgsPrinted (CFunc ("snakehead::exception_" ^ name))) ty loc [ b ] in
   match attr with
+  (* (dynamic code's: the tuple itself, an Any wherever it goes) *)
+  | "args" when Hashtbl.mem dynamic_mods !cur_mod -> dyn "getattr:args" TAny loc [ b ]
   | "args" -> rt ~allocates:(Some "allocates the tuple () at its first read") "args" (TTupleOf TAny)
   | "__cause__" -> rt ~allocates:nothing "cause" (TOptional (TClass Exceptions.base_exc))
   | "__context__" -> rt ~allocates:nothing "context" (TOptional (TClass Exceptions.base_exc))
