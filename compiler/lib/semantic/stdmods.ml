@@ -196,7 +196,7 @@ let rec unsupported_imports (body : A.stmt list) : (A.loc * string) list =
 
 (* The standard modules that compute on ints of any size, with an int of a fixed size: an error where one is
    imported. *)
-let any_size = [ "statistics" ]
+let any_size = [ "statistics"; "ipaddress" ]
 let rec check_any_size (body : A.stmt list) =
   let one loc n =
     if List.mem n any_size then

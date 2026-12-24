@@ -222,6 +222,7 @@ REFUSED = [
     ("import time\nprint(time.time_ns())\n", "use time.time()"),
     ("import datetime\nprint(datetime.timedelta(days=1))\n", "the standard module datetime needs ints past 32 bits"),
     ("import statistics\nprint(statistics.mean([1.5]))\n", "import of statistics: it needs ints of any size"),
+    ("import ipaddress\nprint(ipaddress.ip_address(\"1.2.3.4\"))\n", "import of ipaddress: it needs ints of any size"),
     ("from enum import IntFlag, auto\nclass F(IntFlag):\n    A = 1073741824\n    B = auto()\n", "auto() passes the 32 bits"),
     ("from enum import IntEnum, auto\nclass E(IntEnum):\n    A = 2147483647\n    B = auto()\n", "auto() passes the 32 bits"),
     ("from enum import Flag\nclass F(Flag):\n    A = 4294967296\n", "the Enum member A is past the 32 bits of an int"),

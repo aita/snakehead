@@ -2062,11 +2062,11 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         }
     }
     if (is_bound(a)) {   // by its object and its method
-        *out = snk_hash_fix(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
+        *out = seen(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
         return true;
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
-    *out = snk_hash_fix(snakehead::identity_hash(identity(a)));
+    *out = seen(snakehead::identity_hash(identity(a)));
     return true;
 }
 

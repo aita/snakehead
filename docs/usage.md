@@ -50,8 +50,8 @@ int arithmetic it would otherwise reject; results past that size are not CPython
 8.1 item 20). `--int native` is the target's: 32 where pointers have 32 bits, 64 elsewhere and on
 WebAssembly; `--no-bigint` and `build(bigint=False)` say the same. With 32, a literal past
 2**31 - 1 is a compile-time error (`u32(...)` and `i64(...)` hold it), as are `time.time_ns()` and
-the other clocks in nanoseconds, and the modules `datetime`, `base64` and `binascii`; `statistics` is one
-with 64 too. The register
+the other clocks in nanoseconds, and the modules `datetime`, `base64` and `binascii`; `statistics` and
+`ipaddress` are with 64 too. The register
 VM has `big` only, the default (docs/design/integers.md, docs/design/int-size.md).
 
 Where the range rules prove an `int` fits 64 bits, the compiler computes it as a machine integer

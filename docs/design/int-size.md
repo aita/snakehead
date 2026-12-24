@@ -43,7 +43,7 @@ the value raises.** Only N differs between the sizes.
 | `hash()` | what CPython gives on a 32-bit machine: a number's modulo 2\*\*31 - 1, the low 32 bits of another's |
 | `time.perf_counter_ns()` and the other `_ns` clocks | a compile-time error that names `perf_counter()`: they pass 2\*\*31 after 2.1 seconds. One taken as a value (`clock = time.perf_counter_ns`) compiles, and faults when it no longer fits |
 | `id()` | a number the runtime gives out in turn: `OverflowError` past 2\*\*31 |
-| `datetime`, `base64`, `binascii` | a compile-time error: they compute past 32 bits. `statistics` is one with `64` too: it needs ints of any size |
+| `datetime`, `base64`, `binascii` | a compile-time error: they compute past 32 bits. `statistics` and `ipaddress` are with `64` too: they need ints of any size |
 
 A set's order is CPython's by the hashes a program sees, so with `32` it is what those of a 32-bit
 machine give, and a set of strs may have another order than with 64. A `dict` is in order of insertion.
