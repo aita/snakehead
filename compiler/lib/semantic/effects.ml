@@ -2310,12 +2310,14 @@ let report (m : module_) =
    of a function that may allocate, at a loop's interrupt check, or in a wait of the runtime's (a
    Lock's, a join's, a sleep, a job's result). A function that may stop, itself or in a call, keeps
    its references in a frame as one that may allocate does (Lower.Shadow). Not at a function's
-   entry check: the caller's arguments may be in no slot there. Computed beside the @noalloc sites
+   entry check: the caller's arguments may be in no slot there. An import is such a wait. Computed beside the @noalloc sites
    and apart from them: a @noalloc function may stop. A function of the runtime's that may wait says so (bwaits:
    @cpp's waits=True, Builtin_facts); the stress mode ends a program that waits under a function said not to. *)
 let find_stops funcs meths =
   Hashtbl.reset stopping;
   if !Syntax.Threads.on then begin
+    (* an import waits for a thread that is initialising the module (snakehead::threading::Import) *)
+    Hashtbl.iter (fun _ (f : func) -> Hashtbl.replace stopping (func_key f) ()) Context.mod_inits;
     let func (f : func) = (if f.extern = None && f.generator = None then func_steps f else f.unsafe <> None) || Hashtbl.mem stopping (func_key f) in
     let meth (m : meth) = List.exists (fun (m : meth) -> if m.mhost = None then meth_steps m else m.munsafe <> None) (m :: all_overrides m) in
     let expr (x : expr) = match x.e with

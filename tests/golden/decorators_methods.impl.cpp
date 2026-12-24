@@ -349,7 +349,7 @@ snakehead::str C::_decorated_decorators_methods_1_C_name()
     static constexpr snakehead::Function fn_{"name", "decorators_methods.py", 62};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "c" + snakehead::to_str(k);
+    return snakehead::format("c", k);
 }
 
 // L63: note("ab") def name(self) -> str:

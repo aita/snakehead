@@ -1,0 +1,45 @@
+[../../stdlib/threading.py]
+get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_thread_start: may raise IndexError, ValueError, RuntimeError; may allocate: line 62 allocates a thread
+_thread_join: noraise; noalloc
+_thread_done: noraise; noalloc
+_isnan: noraise; noalloc
+_check_range: may raise ValueError, OverflowError; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+_newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
+Thread.start: may raise IndexError, ValueError, RuntimeError; may allocate: line 443 makes a function value, which allocates
+Thread.run: may raise IndexError, ValueError; may allocate: line 454 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Thread.ident: noraise; noalloc
+Thread.is_alive: noraise; noalloc
+_call0: noraise; may allocate: line 489 makes a function value, which allocates
+$init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
+run (line 489): may raise IndexError, ValueError; may allocate: line 490 calls a function value, which may do anything
+[threads_asked_operators.py]
+grow: may raise IndexError, ValueError; may allocate: line 16 allocates a list
+W.__init__: noraise; noalloc
+W.give: noraise; may allocate: line 31 appends to a list, which can allocate
+W.__eq__: noraise; may allocate: line 34 calls W.give, which appends to a list, which can allocate (line 31)
+W.__hash__: noraise; may allocate: line 38 calls W.give, which appends to a list, which can allocate (line 31)
+W.__repr__: noraise; may allocate: line 42 calls W.give, which appends to a list, which can allocate (line 31)
+contains: may raise IndexError; may allocate: line 52 calls W.__eq__, which calls W.give, which appends to a list, which can allocate (line 31)
+index: may raise IndexError; may allocate: line 63 calls W.__eq__, which calls W.give, which appends to a list, which can allocate (line 31)
+made_a_set: may raise Exception, IndexError; may allocate: line 74 allocates a set
+set_in_place: may raise IndexError; may allocate: line 86 allocates a set
+as_text: may raise IndexError; may allocate: line 96 allocates a str
+dict_in_place: may raise IndexError; may allocate: line 105 allocates a list
+dict_in_a_list: may raise IndexError; may allocate: line 118 allocates a list
+list_in_place: may raise IndexError; may allocate: line 131 allocates a list
+main: may raise RuntimeError, IndexError, Exception, ValueError, OverflowError; may allocate: line 144 makes a function value, which allocates
+$init: may raise RuntimeError, IndexError, Exception, ValueError, OverflowError; may allocate: line 2 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise RuntimeError, IndexError, Exception, ValueError, OverflowError; may allocate: line 2 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

@@ -419,3 +419,15 @@ let analyse (p : program) =
   Restrictions.program p;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p
+
+(* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
+   back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may
+   allocate...), and the tables the lowering reads. Effects computes both from what a function
+   had, which is nothing after the checker: what it has is forgotten first, or a function that
+   changed would keep facts of its old body. No warnings: they were given when the program was
+   checked. *)
+let analyse_again (p : program) =
+  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p);
+  analyse p;
+  Syntax.Diag.reset_warnings ()

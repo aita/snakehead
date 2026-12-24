@@ -226,7 +226,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, s = s_item_2);
             SNK_SAFEPOINT(119);
-            counts.set(s, counts.get(s, 0) + 1);
+            counts.add_or(s, 0, 1);
             snakehead::shadow::root<2>(snk_roots_, s);
         }
     }

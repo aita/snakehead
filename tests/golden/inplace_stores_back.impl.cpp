@@ -92,7 +92,7 @@ bool K::eq_(K* o)
         SNK_CHECK(14);
         snakehead::shadow::safe_point();
     }
-    return true && x == o->x;
+    return x == o->x;
 }
 
 // L28: def swap() -> None:

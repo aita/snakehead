@@ -28,8 +28,8 @@ SNK_SMALL void Node::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "threads_waits.py", 12};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
-    snakehead::store(pair, snakehead::stored<std::pair<snakehead::Int,
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, pair, snakehead::stored<std::pair<snakehead::Int,
                      snakehead::list<snakehead::Int>>>(this, std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{n, snakehead::list<snakehead::Int>{n}}));
 }
 

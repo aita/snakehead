@@ -38,25 +38,25 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::binascii::snk_h_init();
     // L5: samples = [b"", b"f", b"fo", b"foo", b"foob", b"fooba", b"foobar", bytes(range(256)), b"\xff" * 7, b"\0" * 9]
-    snakehead::bytes tmp_1 = snakehead::bytes(std::string_view("", 0));
+    snakehead::bytes tmp_1 = snakehead::bytes_literal<"">();
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_2 = snakehead::bytes(std::string_view("f", 1));
+    snakehead::bytes tmp_2 = snakehead::bytes_literal<"f">();
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_3 = snakehead::bytes(std::string_view("fo", 2));
+    snakehead::bytes tmp_3 = snakehead::bytes_literal<"fo">();
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_4 = snakehead::bytes(std::string_view("foo", 3));
+    snakehead::bytes tmp_4 = snakehead::bytes_literal<"foo">();
     snakehead::shadow::root<3>(snk_roots_, tmp_4);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_5 = snakehead::bytes(std::string_view("foob", 4));
+    snakehead::bytes tmp_5 = snakehead::bytes_literal<"foob">();
     snakehead::shadow::root<4>(snk_roots_, tmp_5);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_6 = snakehead::bytes(std::string_view("fooba", 5));
+    snakehead::bytes tmp_6 = snakehead::bytes_literal<"fooba">();
     snakehead::shadow::root<5>(snk_roots_, tmp_6);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_7 = snakehead::bytes(std::string_view("foobar", 6));
+    snakehead::bytes tmp_7 = snakehead::bytes_literal<"foobar">();
     snakehead::shadow::root<6>(snk_roots_, tmp_7);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_5_73;
@@ -79,8 +79,8 @@ void snk_h_top()
                                                                                                                                tmp_6,
                                                                                                                                tmp_7,
                                                                                                                                tmp_8,
-                                                                                                                               snakehead::bytes(std::string_view("\377", 1)) * 7,
-                                                                                                                               snakehead::bytes(std::string_view("\000", 1)) * 9});
+                                                                                                                               snakehead::bytes_literal<"\377">() * 7,
+                                                                                                                               snakehead::bytes_literal<"\000">() * 9});
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -102,7 +102,7 @@ void snk_h_top()
             // L7: print(base64.b64encode(data), base64.standard_b64encode(data), base64.urlsafe_b64encode(data),
             //           base64.b64encode(data, b"*&"))
             snakehead::bytes b64encode_1 = ::snk::base64::b64encode(::snk::std_base64::data,
-                                                                    snakehead::bytes(std::string_view("", 0)));
+                                                                    snakehead::bytes_literal<"">());
             snakehead::shadow::root<11>(snk_roots_, b64encode_1);
             SNK_CHECK(7);
             snakehead::bytes standard_b64encode_1 = ::snk::base64::standard_b64encode(::snk::std_base64::data);
@@ -112,7 +112,7 @@ void snk_h_top()
             snakehead::shadow::root<13>(snk_roots_, urlsafe_b64encode_1);
             SNK_CHECK(7);
             snakehead::bytes b64encode_2 = ::snk::base64::b64encode(::snk::std_base64::data,
-                                                                    snakehead::bytes(std::string_view("*&", 2)));
+                                                                    snakehead::bytes_literal<"*&">());
             snakehead::shadow::root<14>(snk_roots_, b64encode_2);
             SNK_CHECK(8);
             snakehead::print(b64encode_1, standard_b64encode_1, urlsafe_b64encode_1,
@@ -127,11 +127,11 @@ void snk_h_top()
             // L9: print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
             //           base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
             snakehead::bytes b64encode_3 = ::snk::base64::b64encode(::snk::std_base64::data,
-                                                                    snakehead::bytes(std::string_view("", 0)));
+                                                                    snakehead::bytes_literal<"">());
             snakehead::shadow::root<15>(snk_roots_, b64encode_3);
             SNK_CHECK(9);
             snakehead::bytes b64decode_1 = ::snk::base64::b64decode(b64encode_3,
-                                                                    snakehead::bytes(std::string_view("", 0)),
+                                                                    snakehead::bytes_literal<"">(),
                                                                     false);
             snakehead::shadow::unroot<15>(snk_roots_);
             SNK_CHECK(9);
@@ -142,11 +142,11 @@ void snk_h_top()
             SNK_CHECK(9);
             bool snk_u_1 = urlsafe_b64decode_1 == ::snk::std_base64::data;
             snakehead::bytes b64encode_4 = ::snk::base64::b64encode(::snk::std_base64::data,
-                                                                    snakehead::bytes(std::string_view("*&", 2)));
+                                                                    snakehead::bytes_literal<"*&">());
             snakehead::shadow::root<16>(snk_roots_, b64encode_4);
             SNK_CHECK(10);
             snakehead::bytes b64decode_2 = ::snk::base64::b64decode(b64encode_4,
-                                                                    snakehead::bytes(std::string_view("*&", 2)),
+                                                                    snakehead::bytes_literal<"*&">(),
                                                                     true);
             snakehead::shadow::unroot<16>(snk_roots_);
             SNK_CHECK(10);
@@ -173,7 +173,7 @@ void snk_h_top()
             snakehead::shadow::root<19>(snk_roots_, b32encode_2);
             SNK_CHECK(12);
             snakehead::bytes b32decode_1 = ::snk::base64::b32decode(b32encode_2, false,
-                                                                    snakehead::bytes(std::string_view("", 0)));
+                                                                    snakehead::bytes_literal<"">());
             snakehead::shadow::unroot<19>(snk_roots_);
             SNK_CHECK(12);
             bool snk_u_3 = b32decode_1 == ::snk::std_base64::data;
@@ -226,14 +226,14 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::bytes>{snakehead::bytes(std::string_view("MZXW6===", 8)),
-                                                              snakehead::bytes(std::string_view("mzxw6===", 8)),
-                                                              snakehead::bytes(std::string_view("MZXW6==", 7)),
-                                                              snakehead::bytes(std::string_view("MZXW6YQ", 7)),
-                                                              snakehead::bytes(std::string_view("1ZXW6===", 8)),
-                                                              snakehead::bytes(std::string_view("========", 8)),
-                                                              snakehead::bytes(std::string_view("M1======", 8)),
-                                                              snakehead::bytes(std::string_view("MY======", 8))};
+        auto&& snk_held_2 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"MZXW6===">(),
+                                                              snakehead::bytes_literal<"mzxw6===">(),
+                                                              snakehead::bytes_literal<"MZXW6==">(),
+                                                              snakehead::bytes_literal<"MZXW6YQ">(),
+                                                              snakehead::bytes_literal<"1ZXW6===">(),
+                                                              snakehead::bytes_literal<"========">(),
+                                                              snakehead::bytes_literal<"M1======">(),
+                                                              snakehead::bytes_literal<"MY======">()};
         snakehead::shadow::root<26>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         for (snakehead::bytes text_item_1 : snk_held_2) {
@@ -244,9 +244,9 @@ void snk_h_top()
             ::snk::std_base64::snk_h_set_text = true;
             {
                 auto&& snk_held_3 = snakehead::list<std::pair<bool, snakehead::bytes>>{std::pair<bool,
-                                                                                       snakehead::bytes>{false, snakehead::bytes(std::string_view("I", 1))},
+                                                                                       snakehead::bytes>{false, snakehead::bytes_literal<"I">()},
                                                                                        std::pair<bool,
-                                                                                       snakehead::bytes>{true, snakehead::bytes(std::string_view("L", 1))}};
+                                                                                       snakehead::bytes>{true, snakehead::bytes_literal<"L">()}};
                 snakehead::shadow::root<28>(snk_roots_, snk_held_3);
                 for (std::pair<bool, snakehead::bytes> snk_h_item17_8 : snk_held_3) {
                     snakehead::shadow::root<29>(snk_roots_, snk_h_item17_8);
@@ -277,10 +277,10 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::bytes>{snakehead::bytes(std::string_view("0A", 2)),
-                                                              snakehead::bytes(std::string_view("0a", 2)),
-                                                              snakehead::bytes(std::string_view("0", 1)),
-                                                              snakehead::bytes(std::string_view("0G", 2))};
+        auto&& snk_held_4 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"0A">(),
+                                                              snakehead::bytes_literal<"0a">(),
+                                                              snakehead::bytes_literal<"0">(),
+                                                              snakehead::bytes_literal<"0G">()};
         snakehead::shadow::root<30>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
         for (snakehead::bytes text_item_2 : snk_held_4) {
@@ -311,10 +311,10 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::bytes>{snakehead::bytes(std::string_view("~~~~~", 5)),
-                                                              snakehead::bytes(std::string_view("ab,de", 5)),
-                                                              snakehead::bytes(std::string_view("a", 1)),
-                                                              snakehead::bytes(std::string_view("abcdefg", 7))};
+        auto&& snk_held_5 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"~~~~~">(),
+                                                              snakehead::bytes_literal<"ab,de">(),
+                                                              snakehead::bytes_literal<"a">(),
+                                                              snakehead::bytes_literal<"abcdefg">()};
         snakehead::shadow::root<33>(snk_roots_, snk_held_5);
         snakehead::shadow::safe_point();
         for (snakehead::bytes text_item_3 : snk_held_5) {

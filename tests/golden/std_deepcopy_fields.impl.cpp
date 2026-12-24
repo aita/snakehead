@@ -86,7 +86,7 @@ void Tree::init_(snakehead::str name, Tree* up)
     u = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
                                                                         std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<1>, "u"});
-    b = snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("ab", 2)));
+    b = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"ab">());
     snakehead::shadow::safe_point();
     f = snakehead::stored<snakehead::fn<snakehead::Int()>>(this, ::snk::std_deepcopy_fields::hello);
     snakehead::shadow::unroot<1>(snk_roots_);

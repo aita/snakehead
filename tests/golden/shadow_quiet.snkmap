@@ -124,19 +124,19 @@ f 728 810 123 replaced
 813 137 def main() -> None:
 819 138 counters: list[Counter] = [Counter(), Loud(), Counter()]
 827 139 print([through_base(c, k) for k in range(12) for c in counters])
-862 140 nodes = [Node(i, Node(i * i, None) if i % 2 else None) for i in range(40)]
-891 141 try:
-895 142 print(sum(check(n, 30) for n in nodes))
-l 892 910
-914 144 print(e, e.node.tag, total(e.node))
-l 911 929
-930 141 try:
-932 145 print(length(chain(10000)))
-938 146 kept = in_a_branch(nodes)
-943 147 print([(k.tag, total(k)) for k in kept])
-962 148 print(grids(20, 15))
-966 149 bags = [Bag(k) for k in range(6)]
-986 150 print([(b.label, sum(n.tag for n in b.items)) for b in bags])
-1019 151 print([big_locals(c, k) for k, c in enumerate(counters)])
-1042 152 print([replaced(c, 30) for c in counters])
-f 814 1058 137 main
+861 140 nodes = [Node(i, Node(i * i, None) if i % 2 else None) for i in range(40)]
+890 141 try:
+894 142 print(sum(check(n, 30) for n in nodes))
+l 891 908
+912 144 print(e, e.node.tag, total(e.node))
+l 909 927
+928 141 try:
+930 145 print(length(chain(10000)))
+936 146 kept = in_a_branch(nodes)
+941 147 print([(k.tag, total(k)) for k in kept])
+960 148 print(grids(20, 15))
+964 149 bags = [Bag(k) for k in range(6)]
+984 150 print([(b.label, sum(n.tag for n in b.items)) for b in bags])
+1013 151 print([big_locals(c, k) for k, c in enumerate(counters)])
+1036 152 print([replaced(c, 30) for c in counters])
+f 814 1052 137 main

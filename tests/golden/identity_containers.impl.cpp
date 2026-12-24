@@ -187,13 +187,12 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytearray raw = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab",
-                                                                                               2)));
+    snakehead::bytearray raw = snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">());
     snakehead::shadow::root<12>(snk_roots_, raw);
     snakehead::shadow::safe_point();
     snakehead::bytearray raw2 = raw;
     snakehead::shadow::root<13>(snk_roots_, raw2);
-    snakehead::shadow::root<13>(snk_roots_, raw2 += snakehead::bytes(std::string_view("c", 1)));
+    snakehead::shadow::root<13>(snk_roots_, raw2 += snakehead::bytes_literal<"c">());
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::same_object(raw, raw2),
                      snakehead::same_object(raw, snakehead::bytearray::of_view(raw)), raw);

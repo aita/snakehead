@@ -191,13 +191,15 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             auto& [snk_h_v_k_53_12, snk_h_v_v_53_12] = snk_held_2;
             SNK_SAFEPOINT(53);
-            // L53: ((k, v()) for k, v in table.items()))
+            // L53: (k, v()) for k, v in table.items()))
             bool result_4 = snk_h_v_v_53_12();
             SNK_CHECK(53);
             snk_h_comp_53_12.append(std::pair<snakehead::str, bool>{snk_h_v_k_53_12, result_4});
         }
     }
-    snakehead::print(snakehead::sorted(snk_h_comp_53_12, false));
+    snk_h_comp_53_12.sort(false);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_h_comp_53_12);
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_53_12);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::o = snakehead::stored_global<Opts*>(snakehead::init_rooted(snakehead::make<Opts>(),

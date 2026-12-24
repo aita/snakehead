@@ -80,37 +80,37 @@ f 323 385 64 sets
 f 389 427 81 unpacking
 430 89 def comprehensions() -> None:
 435 90 comp = [x * x for x in range(6) if x % 2 == 0]
-456 91 pairs = [(x, y) for x in range(3) for y in range(x)]
-482 92 dcomp = {k: len(k) for k in ["a", "bb"]}
-497 93 scomp = {x % 3 for x in range(10)}
-506 94 print(comp, pairs, dcomp, sorted(scomp))
-515 95 print([y for (x, y) in pairs])
-530 96 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
-f 431 576 89 comprehensions
-578 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
-f 579 584 102 <lambda>
-588 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-f 589 594 103 <lambda>
-599 99 def iterators() -> None:
-605 100 print(list(enumerate(["a", "b"])), list(enumerate(["a", "b"], 5)))
-661 101 print(list(zip([1, 2, 3], ["a", "b"])))
-685 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
-712 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-739 104 print(list(iter([4, 5])), list(reversed([1, 2, 3])))
-777 105 print(dict(zip(["a", "b"], [1, 2])))
-804 106 print(next(iter([7, 8])), next(iter([7]), -1))
-819 107 print(sorted(frozenset([1, 2])))
-827 108 g = numbers(3)
-829 109 print(list(g))
-f 600 849 99 iterators
-852 112 def main() -> None:
-857 113 lists()
-860 114 tuples()
-862 115 dicts()
-864 116 sets()
-866 117 unpacking()
-868 118 comprehensions()
-870 119 iterators()
-f 853 872 112 main
-875 122 main()
-f 876 883 1 <module>
+455 91 pairs = [(x, y) for x in range(3) for y in range(x)]
+481 92 dcomp = {k: len(k) for k in ["a", "bb"]}
+496 93 scomp = {x % 3 for x in range(10)}
+505 94 print(comp, pairs, dcomp, sorted(scomp))
+514 95 print([y for (x, y) in pairs])
+529 96 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
+f 431 575 89 comprehensions
+577 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
+f 578 583 102 <lambda>
+587 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+f 588 593 103 <lambda>
+598 99 def iterators() -> None:
+604 100 print(list(enumerate(["a", "b"])), list(enumerate(["a", "b"], 5)))
+660 101 print(list(zip([1, 2, 3], ["a", "b"])))
+684 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
+711 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+738 104 print(list(iter([4, 5])), list(reversed([1, 2, 3])))
+776 105 print(dict(zip(["a", "b"], [1, 2])))
+803 106 print(next(iter([7, 8])), next(iter([7]), -1))
+818 107 print(sorted(frozenset([1, 2])))
+826 108 g = numbers(3)
+828 109 print(list(g))
+f 599 848 99 iterators
+851 112 def main() -> None:
+856 113 lists()
+859 114 tuples()
+861 115 dicts()
+863 116 sets()
+865 117 unpacking()
+867 118 comprehensions()
+869 119 iterators()
+f 852 871 112 main
+874 122 main()
+f 875 882 1 <module>

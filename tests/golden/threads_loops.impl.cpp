@@ -26,11 +26,12 @@ SNK_SMALL void Item::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "threads_loops.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::store(word, snakehead::stored<snakehead::str>(this, snakehead::format("w", n)));
+    snakehead::store(this, word,
+                     snakehead::stored<snakehead::str>(this, snakehead::format("w", n)));
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -58,11 +59,12 @@ SNK_SMALL void Gate::init_(snakehead::Int n)
     SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::store(word, snakehead::stored<snakehead::str>(this, snakehead::format("g", n)));
+    snakehead::store(this, word,
+                     snakehead::stored<snakehead::str>(this, snakehead::format("g", n)));
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::safe_point();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
-    snakehead::store(inside, 0);
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, inside, 0);
 }
 
 // L19: def __enter__(self) -> int:
@@ -71,7 +73,8 @@ SNK_SMALL snakehead::Int Gate::enter_()
     static constexpr snakehead::Function fn_{"__enter__", "threads_loops.py", 19};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::store(inside, snakehead::stored<snakehead::Int>(this, snakehead::load(inside) + 1));
+    snakehead::store(this, inside,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(inside) + 1));
     return snakehead::load(n);
 }
 
@@ -82,7 +85,8 @@ SNK_SMALL bool Gate::exit_(snakehead::BaseException*)
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    snakehead::store(inside, snakehead::stored<snakehead::Int>(this, snakehead::load(inside) - 1));
+    snakehead::store(this, inside,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(inside) - 1));
     if (!(snakehead::load(word) == snakehead::format("g", snakehead::load(n)))) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(25);
@@ -119,20 +123,20 @@ SNK_SMALL void State::init_()
     snakehead::shadow::root<1>(snk_roots_, items_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
-    snakehead::store(xs, snakehead::stored<snakehead::list<Item*>>(this, items_1));
+    snakehead::store(this, xs, snakehead::stored<snakehead::list<Item*>>(this, items_1));
     snakehead::shadow::unroot<1>(snk_roots_);
     // L35: self.a = items(1)
     snakehead::list<Item*> items_2 = ::snk::threads_loops::items(1);
     SNK_CHECK(35);
-    snakehead::store(a, snakehead::stored<snakehead::list<Item*>>(this, items_2));
+    snakehead::store(this, a, snakehead::stored<snakehead::list<Item*>>(this, items_2));
     // L36: self.cm = Gate(0)
     Gate* gate_1 = snakehead::init_rooted(snakehead::make<Gate>(), 0);
     snakehead::shadow::root<2>(snk_roots_, gate_1);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    snakehead::store(cm, gate_1);
+    snakehead::store(this, cm, gate_1);
     snakehead::store(stop, false);
-    snakehead::store(lock, snakehead::init(snakehead::make<::snk::threading::Lock>()));
+    snakehead::store(this, lock, snakehead::init(snakehead::make<::snk::threading::Lock>()));
 }
 
 void State::trace_fields(snakehead::Tracer& t) const

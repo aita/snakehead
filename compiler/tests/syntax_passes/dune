@@ -1,4 +1,4 @@
 ; the OCaml side of tests/syntax_passes_test.py: programs' syntax trees, before and after the passes over them
 (executable
  (name passes)
- (libraries syntax unix))
+ (libraries syntax semantic unix))

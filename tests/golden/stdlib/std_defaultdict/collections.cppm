@@ -450,9 +450,6 @@ template <class K, class V> bool defaultdict<K, V>::eq_(defaultdict<K, V>* other
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
     return snakehead::py_eq(_d, other->_d);
@@ -1681,9 +1678,6 @@ template <class T> bool deque<T>::eq_(deque<T>* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     // L349: return self._items() == other._items()
     SNK_ROOTS(depth_.context(), decltype(other), snakehead::list<T>);
     snakehead::shadow::root<0>(snk_roots_, other);

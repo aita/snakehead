@@ -136,5 +136,5 @@ f 341 353 146 <lambda>
 652 158 print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
 673 159 print(not (g := False), g, (g := True) and g)
 685 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
-699 161 print(en == "!\n")
-f 359 702 117 main
+695 161 print(en == "!\n")
+f 359 698 117 main

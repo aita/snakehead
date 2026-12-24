@@ -21,29 +21,29 @@ f 51 63 18 set_cur
 82 32 ys = [1, k]
 84 33 p = (k, t)
 87 34 s = str(k) + f"{a.name}-{k:3}"
-91 35 m = min(k, t) + max(1, k, 3)
-93 36 if 0 < k < 10:
-94 37 t += m
-96 38 print(k, s, len(ys), p[0] > 0)
-103 39 return cur.n + t
-105 40 return 0
-f 68 106 24 f1
-110 44 def f2(a: N) -> int:
-118 46 if cur is not None:
-119 47 t = 0
-121 48 for i in range(3):
-123 49 t += i * cur.n
-126 50 for x in a.xs:
-133 51 t += x + cur.n
-137 52 while t < 100:
-140 53 t += cur.n
-142 54 a.hits += 1
-144 55 return cur.n + t
-146 56 return 0
-f 111 147 44 f2
-150 15 cur: N | None = None
-157 59 set_cur()
-161 60 a = N(1)
-169 61 print(f1(a), f2(a), a.hits)
-f 151 177 1 <module>
-180 15 cur: N | None = None
+90 35 m = min(k, t) + max(1, k, 3)
+92 36 if 0 < k < 10:
+93 37 t += m
+95 38 print(k, s, len(ys), p[0] > 0)
+102 39 return cur.n + t
+104 40 return 0
+f 68 105 24 f1
+109 44 def f2(a: N) -> int:
+117 46 if cur is not None:
+118 47 t = 0
+120 48 for i in range(3):
+122 49 t += i * cur.n
+125 50 for x in a.xs:
+132 51 t += x + cur.n
+136 52 while t < 100:
+139 53 t += cur.n
+141 54 a.hits += 1
+143 55 return cur.n + t
+145 56 return 0
+f 110 146 44 f2
+149 15 cur: N | None = None
+156 59 set_cur()
+160 60 a = N(1)
+168 61 print(f1(a), f2(a), a.hits)
+f 150 176 1 <module>
+179 15 cur: N | None = None

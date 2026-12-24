@@ -461,10 +461,10 @@ void snk_h_top()
               snakehead::Int, snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, ::snk::range_computed_step::gen*,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::Int, ::snk::range_computed_step::gen*,
               snakehead::list<std::pair<snakehead::Int, snakehead::Int>>, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
@@ -648,8 +648,8 @@ void snk_h_top()
                     }
                 }
             }
-            snakehead::list<snakehead::Int> snk_h_comp_57_11;
-            snakehead::shadow::root<21>(snk_roots_, snk_h_comp_57_11);
+            snakehead::Int snk_h_sum_of_comp_57_11 = 0;
+            snakehead::shadow::root<21>(snk_roots_, snk_h_sum_of_comp_57_11);
             snakehead::Int snk_h_part_range_start_57_23 = ::snk::range_computed_step::a;
             snakehead::shadow::root<22>(snk_roots_, snk_h_part_range_start_57_23);
             snakehead::Int snk_h_part_range_stop_57_23 = ::snk::range_computed_step::b;
@@ -699,7 +699,8 @@ void snk_h_top()
                     SNK_SAFEPOINT(57);
                     ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snk_h_part_range_start_57_23,
                                                                                                                     snk_h_part_range_at_57_23_57_11_big_1 * snk_h_part_range_step_57_23));
-                    snk_h_comp_57_11.append(::snk::range_computed_step::i);
+                    snakehead::shadow::root<21>(snk_roots_,
+                                                snk_h_sum_of_comp_57_11 += ::snk::range_computed_step::i);
                 }
             } else {
                 for (std::int64_t snk_h_part_range_at_57_23_57_11 = snk_h_part_range_at_57_23_57_11_a_1; snk_h_part_range_at_57_23_57_11 < snk_h_part_range_at_57_23_57_11_b_1; ) {
@@ -712,18 +713,18 @@ void snk_h_top()
                         snakehead::shadow::safe_point();
                         ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snk_h_part_range_start_57_23,
                                                                                                                         snakehead::Int(snk_h_part_range_at_57_23_57_11) * snk_h_part_range_step_57_23));
-                        snk_h_comp_57_11.append(::snk::range_computed_step::i);
+                        snakehead::shadow::root<21>(snk_roots_,
+                                                    snk_h_sum_of_comp_57_11 += ::snk::range_computed_step::i);
                     }
                 }
             }
             snakehead::print(
                     snakehead::line_arg(up_1),
-                    snakehead::line_arg(down_1), snk_h_comp_56_8, snakehead::list_sum(snk_h_comp_57_11));
+                    snakehead::line_arg(down_1), snk_h_comp_56_8, snk_h_sum_of_comp_57_11);
             snakehead::shadow::root<11>(snk_roots_, snk_h_comp_56_8);
-            snakehead::shadow::root<21>(snk_roots_, snk_h_comp_57_11);
+            snakehead::shadow::root<21>(snk_roots_, snk_h_sum_of_comp_57_11);
             snakehead::shadow::unroot<10>(snk_roots_);
             snakehead::shadow::unroot<11>(snk_roots_);
-            snakehead::shadow::unroot<21>(snk_roots_);
             snakehead::shadow::unroot<9>(snk_roots_);
         }
     }

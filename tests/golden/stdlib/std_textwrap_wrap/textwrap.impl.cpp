@@ -260,12 +260,11 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
             _handle_long_word(chunks, cur_line, cur_len, width);
             SNK_CHECK(246);
             // L247: cur_len = sum([len(c) for c in cur_line])
-            snakehead::list<snakehead::Int> snk_h_comp_247_30;
+            snakehead::Int snk_h_sum_of_comp_247_30 = 0;
             for (snakehead::str snk_h_v_c_247_30 : cur_line) {
-                snk_h_comp_247_30.append(snakehead::len(snk_h_v_c_247_30));
+                snk_h_sum_of_comp_247_30 += snakehead::len(snk_h_v_c_247_30);
             }
-            snakehead::shadow::root<6>(snk_roots_,
-                                       cur_len = snakehead::list_sum(snk_h_comp_247_30));
+            snakehead::shadow::root<6>(snk_roots_, cur_len = snk_h_sum_of_comp_247_30);
         }
         if (drop_whitespace && snakehead::len(cur_line) != 0 && cur_line[-1].strip() == "") {
             snakehead::shadow::root<6>(snk_roots_, cur_len -= snakehead::len(cur_line[-1]));

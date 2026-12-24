@@ -251,7 +251,7 @@ void main()
             snakehead::shadow::safe_point();
             auto& [snk_h_v_k_42_23, snk_h_v_v_42_23] = snk_held_1;
             SNK_SAFEPOINT(42);
-            snk_h_comp_42_23.append(snk_h_v_k_42_23 + "=" + snakehead::to_str(snk_h_v_v_42_23));
+            snk_h_comp_42_23.append(snakehead::format(snk_h_v_k_42_23, "=", snk_h_v_v_42_23));
         }
     }
     snakehead::list<snakehead::str> names = snk_h_comp_42_23;
@@ -383,7 +383,7 @@ void main()
         snakehead::shadow::safe_point();
     }
     if (!(snakehead::len(snakehead::sys::argv) > 5)) {
-        snakehead::raise_assertion(snakehead::str("needs " + snakehead::to_str(snakehead::Int(5)) + " arguments"));
+        snakehead::raise_assertion(snakehead::str(snakehead::format("needs ", 5, " arguments")));
         SNK_CHECK(53);
         snakehead::shadow::safe_point();
     }

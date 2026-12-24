@@ -126,7 +126,7 @@ snakehead::str shape(std::variant<Circle*, Rect*> s)
             snakehead::shadow::root<0>(snk_roots_, s);
             snakehead::shadow::safe_point();
             snk_h_matched_61_4 = true;
-            return "origin circle " + snakehead::to_str(r);
+            return snakehead::format("origin circle ", r);
         }
         snakehead::shadow::unroot<2>(snk_roots_);
     }
@@ -144,37 +144,28 @@ snakehead::str shape(std::variant<Circle*, Rect*> s)
             snakehead::shadow::root<1>(snk_roots_, r = (*std::get_if<0>(&s))->radius);
             snakehead::shadow::root<0>(snk_roots_, s);
             snakehead::shadow::safe_point();
-            return "circle " + snakehead::to_str(x) + "," + snakehead::to_str(y) + " " +
-                   snakehead::to_str(r);
+            return snakehead::format("circle ", x, ",", y, " ", r);
         } else {
-            snakehead::Int w;
+            snakehead::Int w = (*std::get_if<1>(&s))->w;
             snakehead::shadow::root<6>(snk_roots_, w);
-            snakehead::Int h;
+            snakehead::shadow::root<0>(snk_roots_, s);
+            snakehead::shadow::safe_point();
+            snakehead::Int h = (*std::get_if<1>(&s))->h;
             snakehead::shadow::root<7>(snk_roots_, h);
-            if (true) {
+            snakehead::shadow::root<0>(snk_roots_, s);
+            snakehead::shadow::safe_point();
+            if (w == h) {
+                snk_h_matched_61_4 = true;
+                return snakehead::format("square ", w);
+            }
+            if (!snk_h_matched_61_4) {
                 snakehead::shadow::root<6>(snk_roots_, w = (*std::get_if<1>(&s))->w);
                 snakehead::shadow::root<0>(snk_roots_, s);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<7>(snk_roots_, h = (*std::get_if<1>(&s))->h);
                 snakehead::shadow::root<0>(snk_roots_, s);
                 snakehead::shadow::safe_point();
-                if (w == h) {
-                    snk_h_matched_61_4 = true;
-                    return "square " + snakehead::to_str(w);
-                }
-            }
-            if (!snk_h_matched_61_4) {
-                if (true) {
-                    snakehead::shadow::root<6>(snk_roots_, w = (*std::get_if<1>(&s))->w);
-                    snakehead::shadow::root<0>(snk_roots_, s);
-                    snakehead::shadow::safe_point();
-                    snakehead::shadow::root<7>(snk_roots_, h = (*std::get_if<1>(&s))->h);
-                    snakehead::shadow::root<0>(snk_roots_, s);
-                    snakehead::shadow::safe_point();
-                    return "rect " + snakehead::to_str(w) + "x" + snakehead::to_str(h);
-                } else {
-                    return "?";
-                }
+                return snakehead::format("rect ", w, "x", h);
             }
         }
     }
@@ -196,7 +187,7 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs)
         return "empty";
     } else if (snakehead::len(xs) == 1) {
         snakehead::Int x = xs.unchecked(0);
-        return "one " + snakehead::to_str(x);
+        return snakehead::format("one ", x);
     } else if (snakehead::len(xs) >= 1) {
         snakehead::Int first = xs.unchecked(0);
         snakehead::shadow::root<1>(snk_roots_, first);
@@ -213,7 +204,7 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs)
             snakehead::shadow::safe_point_big(total);
             snakehead::shadow::root<3>(snk_roots_, total);
         }
-        return "head " + snakehead::to_str(first) + " rest " + snakehead::to_str(total);
+        return snakehead::format("head ", first, " rest ", total);
     } else {
         return "?";
     }
@@ -249,17 +240,17 @@ snakehead::str mapping(snakehead::dict<snakehead::str, snakehead::Int> d)
         snakehead::dict<snakehead::str, snakehead::Int> rest = snk_h_comp_91_13;
         snakehead::shadow::root<4>(snk_roots_, rest);
         snakehead::shadow::unroot<1>(snk_roots_);
-        return "kind1 " + snakehead::to_str(snakehead::len(rest));
+        return snakehead::format("kind1 ", snakehead::len(rest));
     } else if (d.contains("kind")) {
         snakehead::Int k = d["kind"];
-        return "kind " + snakehead::to_str(k);
+        return snakehead::format("kind ", k);
     } else {
         return "none";
     }
 }
 
 // L99: def pair(v: Pair) -> str:
-snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> v)
+SNK_SMALL snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> v)
 {
     static constexpr snakehead::Function fn_{"pair", "features_match_aliases.py", 99};
     SNK_FRAME(snakehead::str);
@@ -275,17 +266,17 @@ snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> v)
         snakehead::shadow::root<1>(snk_roots_, x);
         if (snk_h_subject1_100_4 == 0) {
             snakehead::shadow::root<1>(snk_roots_, x = snk_h_subject0_100_4);
-            return "x-axis " + snakehead::to_str(x);
+            return snakehead::format("x-axis ", x);
         } else {
             snakehead::Int y;
             snakehead::shadow::root<2>(snk_roots_, y);
             if (snk_h_subject0_100_4 == 0) {
                 snakehead::shadow::root<2>(snk_roots_, y = snk_h_subject1_100_4);
-                return "y-axis " + snakehead::to_str(y);
+                return snakehead::format("y-axis ", y);
             } else {
                 snakehead::shadow::root<1>(snk_roots_, x = snk_h_subject0_100_4);
                 snakehead::shadow::root<2>(snk_roots_, y = snk_h_subject1_100_4);
-                return "point " + snakehead::to_str(x) + "," + snakehead::to_str(y);
+                return snakehead::format("point ", x, ",", y);
             }
         }
     }

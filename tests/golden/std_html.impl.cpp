@@ -34,7 +34,7 @@ void main()
                                                             "&notit; &notin; &eacute &Eacuteric",
                                                             "&; &#; &#x; &#xg; & &K; &",
                                                             "&#0;&#128;&#x1;&#xD800;&#99999999999999999999999;",
-                                                            "&" + snakehead::str("a") * 40 + ";",
+                                                            snakehead::format("&", snakehead::str("a") * 40, ";"),
                                                             "no reference"};
         snakehead::shadow::root<0>(snk_roots_, snk_held_5);
         snakehead::shadow::safe_point();

@@ -67,7 +67,7 @@ bool K::eq_(K* other)
         SNK_CHECK(18);
         snakehead::shadow::safe_point();
     }
-    return true && x == other->x;
+    return x == other->x;
 }
 
 // L21: def __hash__(self) -> int:

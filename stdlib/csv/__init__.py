@@ -156,8 +156,63 @@ class _Parser:
                             "newline=''?")
 
 
+def _whole_line(line: str, d: Dialect) -> list[str] | None:
+    """The fields of a line that is a row by itself and needs no state machine: no escape, each
+    quote around a whole field. None for any other line (the parser then reads it)."""
+    n = len(line)
+    if n > 0 and line[n - 1] == "\n":
+        n -= 1
+        if n > 0 and line[n - 1] == "\r":
+            n -= 1
+    elif n > 0 and line[n - 1] == "\r":
+        n -= 1
+    body = line[:n]
+    if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
+        return None
+    escape = d.escapechar
+    if escape is not None and escape in body:
+        return None
+    quote = d.quotechar
+    delimiter = d.delimiter
+    if quote is None or d.quoting == QUOTE_NONE or quote not in body:
+        return body.split(delimiter)
+    fields: list[str] = []
+    at = 0
+    pair = quote + quote
+    double = d.doublequote
+    while True:
+        if at < n and body[at] == quote:
+            # a quoted field: up to a quote that is not doubled
+            start = at + 1
+            end = body.find(quote, start)
+            doubled = False
+            while double and 0 <= end < n - 1 and body[end + 1] == quote:
+                doubled = True
+                end = body.find(quote, end + 2)
+            if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
+                return None
+            text = body[start:end]
+            fields.append(text.replace(pair, quote) if doubled else text)
+            at = end + 1
+        else:
+            end = body.find(delimiter, at)
+            if end < 0:
+                end = n
+            fields.append(body[at:end])
+            at = end
+        if at >= n:
+            return fields
+        at += 1  # the delimiter
+
+
 def _rows(lines: Iterable[str], parser: _Parser) -> Iterator[list[str]]:
+    dialect = parser.dialect
     for line in lines:
+        if parser.state == _START_RECORD:
+            fields = _whole_line(line, dialect)
+            if fields is not None:
+                yield fields
+                continue
         for c in line:
             parser.process(c)
         parser.process("")  # the end of the line

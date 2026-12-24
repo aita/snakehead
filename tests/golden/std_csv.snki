@@ -6,8 +6,8 @@ class Out: heap
   def __init__() -> None: may raise RecursionError; may allocate
   def write(s: str) -> int: may raise RecursionError; may allocate; escapes s
 def read() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, KeyboardInterrupt, StopIteration, RecursionError; may allocate
-def write() -> None: may raise RecursionError, csv._core.Error, KeyError, TypeError, ValueError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-def dicts() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, StopIteration, KeyboardInterrupt, RecursionError, IndexError; may allocate
-def $init() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, KeyboardInterrupt, StopIteration, RecursionError, AttributeError, IndexError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
-def $start() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, KeyboardInterrupt, StopIteration, RecursionError, AttributeError, IndexError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
+def write() -> None: may raise RecursionError, csv._core.Error, KeyError, TypeError, ValueError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt; may allocate
+def dicts() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, StopIteration, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, KeyboardInterrupt, StopIteration, RecursionError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
+def $start() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, KeyboardInterrupt, StopIteration, RecursionError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
 cpp-interface 26fa9ad9788510eb0f8c025450f8300a

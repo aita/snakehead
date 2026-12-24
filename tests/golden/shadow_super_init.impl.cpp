@@ -326,7 +326,7 @@ void main()
             // L88: points.append(Named(i, i * i, "n" + str(i)))
             Named* named_1 = snakehead::init_rooted(snakehead::make<Named>(), snakehead::small(i),
                                                     snakehead::small(i * i),
-                                                    "n" + snakehead::to_str(snakehead::Int(i)));
+                                                    snakehead::format("n", i));
             SNK_CHECK(88);
             points.append(named_1);
             // L89: points.append(Placed(i + 50))

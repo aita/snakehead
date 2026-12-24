@@ -36,7 +36,7 @@ namespace snk::threading {
 // L97: def __init__(self) -> None:
 SNK_SMALL void Lock::init_()
 {
-    snakehead::store(_state, 0);
+    snakehead::store(this, _state, 0);
 }
 
 // L100: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
@@ -113,7 +113,7 @@ SNK_SMALL void Thread::init_(snakehead::fn<void()> target, std::variant<snakehea
                              std::monostate> name, snakehead::str _target_name)
 {
     SNK_LIB_FRAME(void);
-    snakehead::store(_target, snakehead::stored<snakehead::fn<void()>>(this, target));
+    snakehead::store(this, _target, snakehead::stored<snakehead::fn<void()>>(this, target));
     // L432: self.name = _newname(_target_name) if name is None or name == "" else name
     snakehead::str value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name), decltype(_target_name),
@@ -132,10 +132,10 @@ SNK_SMALL void Thread::init_(snakehead::fn<void()> target, std::variant<snakehea
         snakehead::shadow::root<3>(snk_roots_, value_1 = *std::get_if<0>(&name));
         snakehead::shadow::root<1>(snk_roots_, name);
     }
-    snakehead::store(this->name, snakehead::stored<snakehead::str>(this, value_1));
-    snakehead::store(_ident, 0);
-    snakehead::store(_started, 0);
-    snakehead::store(_done, 0);
+    snakehead::store(this, this->name, snakehead::stored<snakehead::str>(this, value_1));
+    snakehead::store(this, _ident, 0);
+    snakehead::store(this, _started, 0);
+    snakehead::store(this, _done, 0);
 }
 
 // L437: def start(self) -> None:

@@ -113,7 +113,7 @@ bool Own::eq_(Own* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::print("eq", k);
-    return true && other->k == k;
+    return other->k == k;
 }
 
 void Own::trace_fields(snakehead::Tracer& t) const

@@ -241,7 +241,7 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d, std::v
         snakehead::shadow::unroot<13>(snk_roots_);
         snakehead::shadow::safe_point();
         snakehead::print(snk_h_part_union_result_54_14,
-                         snakehead::Int(snk_h_part_union_result_54_30) + snk_h_part_union_result_54_47);
+                         snk_h_part_union_result_54_30 + snk_h_part_union_result_54_47);
         snakehead::shadow::root<10>(snk_roots_, snk_h_part_union_result_54_14);
         snakehead::shadow::safe_point();
     }
@@ -344,7 +344,7 @@ void snk_h_top()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(f_1, f_2, f_3, snk_h_part_union_result_66_40,
-                     snakehead::Int(snk_h_part_union_result_66_54) * 10);
+                     snk_h_part_union_result_66_54 * 10);
     snakehead::shadow::root<4>(snk_roots_, f_1);
     snakehead::shadow::root<5>(snk_roots_, f_2);
     snakehead::shadow::root<6>(snk_roots_, f_3);

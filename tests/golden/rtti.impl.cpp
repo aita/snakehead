@@ -368,10 +368,10 @@ SNK_SMALL snakehead::str exact(Shape* s)
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     if (snakehead::type_of(s) == &Square::descriptor) {
-        return "exactly a square, side " + snakehead::to_str(static_cast<Square*>(s)->side);
+        return snakehead::format("exactly a square, side ", static_cast<Square*>(s)->side);
     }
     if (snakehead::type_of(s) == &Cube::descriptor) {
-        return "exactly a cube, depth " + snakehead::to_str(static_cast<Cube*>(s)->depth);
+        return snakehead::format("exactly a cube, depth ", static_cast<Cube*>(s)->depth);
     }
     if (snakehead::type_of(s) != &Circle::descriptor) {
         return "not a circle: " + snakehead::type_attr_name(snakehead::type_of(s));
@@ -388,7 +388,7 @@ SNK_SMALL snakehead::str either(Shape* s)
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     if (snakehead::is<Square>(s) || snakehead::is<Cube>(s)) {
-        return "a square or a cube of side " + snakehead::to_str(static_cast<Square*>(s)->side);
+        return snakehead::format("a square or a cube of side ", static_cast<Square*>(s)->side);
     }
     if (s == nullptr) {
         return "nothing";
@@ -396,7 +396,7 @@ SNK_SMALL snakehead::str either(Shape* s)
     if (!snakehead::is<Circle>(s)) {
         return "another shape";
     }
-    return "a circle of radius " + snakehead::to_str(static_cast<Circle*>(s)->r);
+    return snakehead::format("a circle of radius ", static_cast<Circle*>(s)->r);
 }
 
 // L118: def held(h: Holder) -> float:

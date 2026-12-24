@@ -302,7 +302,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | Some i -> C.Call (C.Id "snakehead::stamp_field", [ target; C.Arrow (co, "fields_order_"); C.Id (string_of_int i) ])
         | None -> target)
       | _ -> target in
-    split pre [ C.s (stores target cx) ]
+    let holder = match field_holder obj co target with
+      | C.Un ("&", _) -> None
+      | h -> if holds_references f.fty && rereadable h then Some h else None in
+    split pre [ C.s (stores ?holder target cx) ]
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
@@ -354,7 +357,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     if Syntax.Threads.atomic_fields () && (match obj.ty with TClass c -> not c.value | _ -> true) then
       let target = field_cpp ~write:true fx co obj f in
       let write cv =
-        stores target (if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) co cv else cv) in
+        stores ?holder:(if holds_references f.fty && rereadable co then Some co else None) target (if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) co cv else cv) in
       aug fx sx s ~read:(field_read fx co obj f) ~write target target_h op x (pre @ pre' @ test) split
     else
     let target = field_cpp ~update:true fx co obj f in

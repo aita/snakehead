@@ -567,9 +567,10 @@ and ev_ st facts (x : expr) : info =
       { range = r; held }
     end
     else by_type ()
-  | Comp (b, _) ->
+  | Comp (b, v) ->
     ignore (walk_block st facts b);
-    by_type ()
+    (* (what a comprehension's loops made; an assignment expression's is by its type) *)
+    if is_int_ty x.ty && Names.is_hidden v.vname && not (Names.holds_operand v.vname) then ev st [] (mk (Local v) v.vty x.loc) else by_type ()
   | Compare _ | Chain _ | And _ | Or _ | Not _ ->
     ignore (cond st facts x);
     by_type ()

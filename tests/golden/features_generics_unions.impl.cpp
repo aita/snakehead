@@ -102,7 +102,7 @@ SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> v)
     SNK_ROOTS(depth_.context(), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 0) {
-        return "int " + snakehead::to_str(*std::get_if<0>(&v) + 1);
+        return snakehead::format("int ", *std::get_if<0>(&v) + 1);
     }
     return "str " + (*std::get_if<1>(&v)).upper();
 }
@@ -134,7 +134,7 @@ SNK_SMALL snakehead::str kind(std::variant<snakehead::Int, snakehead::str, std::
     SNK_ROOTS(depth_.context(), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 0) {
-        return "int " + snakehead::to_str(*std::get_if<0>(&v) * 2);
+        return snakehead::format("int ", *std::get_if<0>(&v) * 2);
     }
     return "str " + *std::get_if<1>(&v);
 }

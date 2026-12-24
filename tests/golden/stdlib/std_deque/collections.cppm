@@ -1358,9 +1358,6 @@ template <class T> bool deque<T>::eq_(deque<T>* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     // L349: return self._items() == other._items()
     SNK_ROOTS(depth_.context(), decltype(other), snakehead::list<T>);
     snakehead::shadow::root<0>(snk_roots_, other);

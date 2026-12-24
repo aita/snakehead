@@ -377,7 +377,7 @@ void main()
         snakehead::shadow::root<22>(snk_roots_, snk_h_part_next_58_55 = snk_h_part_found_58_55);
     }
     snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::print(snk_h_part_next_58_10, snakehead::Int(snk_h_part_next_58_55) + 1);
+    snakehead::print(snk_h_part_next_58_10, snk_h_part_next_58_55 + 1);
     snakehead::shadow::root<19>(snk_roots_, snk_h_part_next_58_10);
     snakehead::shadow::safe_point();
     // L59: print(

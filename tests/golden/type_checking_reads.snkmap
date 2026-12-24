@@ -109,66 +109,66 @@ file type_checking_reads.impl.cpp type_checking_reads.py
 37 68 return self.pi
 f 33 38 67 get
 53 15 def root() -> float:
-59 16 return math.sqrt(2.0)
-f 54 67 15 root
-70 19 def is_template(o: int | Template) -> bool:
-75 20 return isinstance(o, Template)
-f 71 81 19 is_template
-84 23 def half() -> float:
-89 24 print("before")
-92 25 return pi / 2.0
-f 85 99 23 half
-102 28 def make(s: str) -> "Template":
-110 29 return Template(s)
-f 103 118 28 make
-121 32 def cond(b: bool) -> float:
-127 33 return 1.0 if b else pi
-f 122 140 32 cond
-143 74 def scale(pi: float) -> float:
-148 75 return pi * 2.0
-f 144 149 74 scale
-151 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
-f 152 157 80 <lambda>
-162 36 try:
-176 37 print(root())
-l 173 181
-183 39 print("NameError:", e)
-l 182 185
-186 36 try:
-187 40 try:
-191 41 print(half())
-l 188 196
-198 43 print("NameError:", e)
-l 197 200
-201 40 try:
-202 44 try:
-206 45 print(is_template(1))
-l 203 211
-213 47 print("NameError:", e)
-l 212 215
-216 44 try:
-217 48 try:
-221 49 print(make("a").template)
-l 218 228
-230 51 print("NameError:", e)
-l 229 232
-233 48 try:
-235 52 print(cond(True))
-240 53 try:
-244 54 print(cond(False))
-l 241 248
-250 56 print("NameError:", e)
-l 249 252
-253 53 try:
-254 57 try:
-258 58 print(half())
-l 255 262
-264 60 print("NameError:", e)
-l 263 266
-267 57 try:
-269 71 print(Holder().get())
-275 78 print(scale(1.5))
-280 79 print([pi * 2.0 for pi in [1.0, 2.0]])
-296 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
-f 163 319 1 <module>
-322 36 try:
+60 16 return math.sqrt(2.0)
+f 54 65 15 root
+68 19 def is_template(o: int | Template) -> bool:
+74 20 return isinstance(o, Template)
+f 69 76 19 is_template
+79 23 def half() -> float:
+84 24 print("before")
+88 25 return pi / 2.0
+f 80 92 23 half
+95 28 def make(s: str) -> "Template":
+104 29 return Template(s)
+f 96 109 28 make
+112 32 def cond(b: bool) -> float:
+118 33 return 1.0 if b else pi
+f 113 129 32 cond
+132 74 def scale(pi: float) -> float:
+137 75 return pi * 2.0
+f 133 138 74 scale
+140 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
+f 141 146 80 <lambda>
+151 36 try:
+165 37 print(root())
+l 162 170
+172 39 print("NameError:", e)
+l 171 174
+175 36 try:
+176 40 try:
+180 41 print(half())
+l 177 185
+187 43 print("NameError:", e)
+l 186 189
+190 40 try:
+191 44 try:
+195 45 print(is_template(1))
+l 192 200
+202 47 print("NameError:", e)
+l 201 204
+205 44 try:
+206 48 try:
+210 49 print(make("a").template)
+l 207 217
+219 51 print("NameError:", e)
+l 218 221
+222 48 try:
+224 52 print(cond(True))
+229 53 try:
+233 54 print(cond(False))
+l 230 237
+239 56 print("NameError:", e)
+l 238 241
+242 53 try:
+243 57 try:
+247 58 print(half())
+l 244 251
+253 60 print("NameError:", e)
+l 252 255
+256 57 try:
+258 71 print(Holder().get())
+264 78 print(scale(1.5))
+269 79 print([pi * 2.0 for pi in [1.0, 2.0]])
+285 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
+f 152 308 1 <module>
+311 36 try:

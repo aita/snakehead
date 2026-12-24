@@ -35,7 +35,7 @@ SNK_SMALL bool K::eq_(K* o)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && o->v == v;
+    return o->v == v;
 }
 
 // L10: def __hash__(self) -> int:
@@ -77,7 +77,7 @@ SNK_SMALL bool N::eq_(N* o)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::print("eq", v);
-    return true && o->v == v;
+    return o->v == v;
 }
 
 void N::trace_fields(snakehead::Tracer& t) const

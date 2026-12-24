@@ -886,20 +886,21 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
         }
     }
     SNK_ROOTS(snakehead::ctx(), decltype(h), decltype(values), decltype(orders),
-              snakehead::list<snakehead::Int>, snakehead::list<double>, snakehead::list<double>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::list<snakehead::Int>);
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<double>, snakehead::list<double>, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, values);
     snakehead::shadow::root<2>(snk_roots_, orders);
-    snakehead::list<snakehead::Int> ranked = snakehead::sorted_by(snk_h_comp_165_20,
-                                                                  lambda_closure_0<T>{values, orders},
-                                                                  false);
-    snakehead::shadow::root<3>(snk_roots_, ranked);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_165_20);
+    snk_h_comp_165_20.sort_by(lambda_closure_0<T>{values, orders}, false);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(165);
+    snakehead::list<snakehead::Int> ranked = snk_h_comp_165_20;
+    snakehead::shadow::root<4>(snk_roots_, ranked);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::list<double> snk_h_comp_166_11;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_166_11);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_166_11);
     for (T snk_h_v_ZuZu166_11 : values) {
         // L166: [float("nan") for _ in values]
         double tmp_1 = snakehead::parse_float("nan");
@@ -907,30 +908,30 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
         snk_h_comp_166_11.append(tmp_1);
     }
     snakehead::list<double> rank = snk_h_comp_166_11;
-    snakehead::shadow::root<5>(snk_roots_, rank);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, rank);
+    snakehead::shadow::unroot<5>(snk_roots_);
     // L167: for r in range(len(ranked)):
     //           rank[ranked[r]] = float(r)
     snakehead::Int r_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<6>(snk_roots_, r_from_1);
+    snakehead::shadow::root<7>(snk_roots_, r_from_1);
     snakehead::Int r_to_1 = snakehead::len(ranked);
-    snakehead::shadow::root<7>(snk_roots_, r_to_1);
+    snakehead::shadow::root<8>(snk_roots_, r_to_1);
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     snakehead::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-    snakehead::shadow::root<6>(snk_roots_, r_from_1);
-    snakehead::shadow::root<7>(snk_roots_, r_to_1);
+    snakehead::shadow::root<7>(snk_roots_, r_from_1);
+    snakehead::shadow::root<8>(snk_roots_, r_to_1);
     if (r_cut_1) {
         snakehead::RangeLoop<true> r_range_1 = snakehead::RangeLoop<true>(r_from_1, r_to_1, 1);
-        snakehead::shadow::root<8>(snk_roots_, r_range_1);
-        snakehead::shadow::root<6>(snk_roots_, r_from_1);
-        snakehead::shadow::root<7>(snk_roots_, r_to_1);
+        snakehead::shadow::root<9>(snk_roots_, r_range_1);
+        snakehead::shadow::root<7>(snk_roots_, r_from_1);
+        snakehead::shadow::root<8>(snk_roots_, r_to_1);
         snakehead::Int r_big_1;
-        snakehead::shadow::root<9>(snk_roots_, r_big_1);
+        snakehead::shadow::root<10>(snk_roots_, r_big_1);
         for (; r_range_1.next(r_big_1); ) {
-            snakehead::shadow::root<9>(snk_roots_, r_big_1);
-            snakehead::shadow::root<8>(snk_roots_, r_range_1);
+            snakehead::shadow::root<10>(snk_roots_, r_big_1);
+            snakehead::shadow::root<9>(snk_roots_, r_range_1);
             rank.set(ranked.unchecked(r_big_1.value()), snakehead::to_float(r_big_1));
         }
     } else {
@@ -938,14 +939,14 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
             rank.set(ranked.unchecked(r), static_cast<double>(r));
         }
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::list<snakehead::Int> snk_h_comp_169_14;
     for (snakehead::Int snk_h_v_e_169_14 : h) {
         snk_h_comp_169_14.append(snk_h_v_e_169_14);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::list<snakehead::Int> entries = snk_h_comp_169_14;
-    snakehead::shadow::root<10>(snk_roots_, entries);
+    snakehead::shadow::root<11>(snk_roots_, entries);
     entries.sort_by(lambda_closure_1<T>{rank}, reverse);
     SNK_CHECK(170);
     snakehead::list<T> snk_h_comp_171_11;

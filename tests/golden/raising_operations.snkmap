@@ -250,80 +250,80 @@ file raising_operations.impl.cpp raising_operations.py
 310 51 elif k == 39: r = str(int("9" * 5000))
 319 52 elif k == 40: r = str(n * 10**5000)
 323 53 elif k == 41: r = str(math.gcd(n, z)) + str(math.comb(3, -1))
-338 54 elif k == 42: r = str(s.index("Q"))
-347 55 elif k == 43: r = str(min([x for x in xs if x > 99]))
-368 56 elif k == 44: r = str(math.fsum([math.inf, -math.inf]))
-376 57 elif k == 45: r = s.ljust(5, "ab")
-384 58 elif k == 46: r = str(sum([f, 1.0], n * 1.0))
-388 59 elif k == 47: r = str(round(f * 1e308, -308))
-395 60 elif k == 48: r = str(math.fmod(math.inf, 1.0))
-402 61 elif k == 49: r = str(math.hypot(f, n))
-406 62 elif k == 50: r = str(math.floor(n / 1))
-415 63 elif k == 51: r = str(max(f, n * 1.0))
-419 64 elif k == 52: r = str(f > n) + str(f == n) + str(n < f)
-423 65 elif k == 53: r = str(xs.index(n))
-433 66 elif k == 54: xs.remove(n)
-438 67 elif k == 55: r = s.partition("")[0]
-448 68 elif k == 56: r = str(s.count("", n))
-452 69 elif k == 57: r = str(bytearray([n]))
-462 70 elif k == 58: r = s.expandtabs(n)
-471 71 elif k == 59: r = str(int(s, 99))
-l 45 482
-484 73 r = "wrong"
-l 483 485
-490 12 try:
-491 74 print("  after op", k)
-495 75 return r
-f 25 496 9 op
-499 78 def mid(k: int, n: int) -> str:
-504 79 xs = [1, 2, 3, 4]
-508 80 r = op(k, n, 0, "aé,b", xs, 1.5)
-512 81 print("  after mid", k, xs)
-518 82 return r + "."
-f 500 519 78 mid
-523 85 def direct(k: int, n: int, z: int) -> float:
-528 87 t = 0.0
-534 88 for i in range(3):
-540 89 try:
-543 90 if k == 0: t += n / 3
-548 91 elif k == 1: t = t + n * 0.5
-550 92 elif k == 2: t -= math.sqrt(n)
-555 93 elif k == 3: t += max(0.5, n / 7)
-560 94 elif k == 4: t = [n / 3, 1.0][0]
-565 95 elif k == 5: t = {1: n / 3}[1]
-570 96 elif k == 6: t = (n / 3, 2.0)[1]
-575 97 elif k == 7: t = abs(n / 3)
-580 98 elif k == 8: t = 1.0 if n / 3 > 5 else 2.0
-585 99 elif k == 9: t = float(n / 3 > 5 and z == 0)
-590 100 elif k == 10: t = -float(n)
-592 101 elif k == 11: t = sum([x / 3 for x in [1, n, 2]], 0.0)
-l 541 614
-616 103 t += 1.0
-617 104 print("  cleanup", i)
-l 615 618
-619 89 try:
-620 105 print("  next", i)
-623 106 return t
-f 524 624 85 direct
-627 109 def main() -> None:
-634 110 for k in range(60):
-640 111 try:
-644 112 print(k, mid(k, BIG)[:60])
-l 641 650
-652 115 print(k, type(e).__name__, "" if k == 19 else str(e)[:90])
-l 651 654
-655 111 try:
-658 116 for k in range(12):
-664 117 for n in (4, BIG):
-672 118 try:
-676 119 print(k, direct(k, n, 0))
-l 673 680
-682 121 print(k, e)
-l 681 683
-684 118 try:
-f 628 689 109 main
-692 4 import math
-699 6 BIG = 10**400
-703 124 main()
-f 693 706 1 <module>
+334 54 elif k == 42: r = str(s.index("Q"))
+343 55 elif k == 43: r = str(min([x for x in xs if x > 99]))
+373 56 elif k == 44: r = str(math.fsum([math.inf, -math.inf]))
+381 57 elif k == 45: r = s.ljust(5, "ab")
+389 58 elif k == 46: r = str(sum([f, 1.0], n * 1.0))
+393 59 elif k == 47: r = str(round(f * 1e308, -308))
+400 60 elif k == 48: r = str(math.fmod(math.inf, 1.0))
+407 61 elif k == 49: r = str(math.hypot(f, n))
+411 62 elif k == 50: r = str(math.floor(n / 1))
+420 63 elif k == 51: r = str(max(f, n * 1.0))
+424 64 elif k == 52: r = str(f > n) + str(f == n) + str(n < f)
+427 65 elif k == 53: r = str(xs.index(n))
+437 66 elif k == 54: xs.remove(n)
+442 67 elif k == 55: r = s.partition("")[0]
+452 68 elif k == 56: r = str(s.count("", n))
+456 69 elif k == 57: r = str(bytearray([n]))
+466 70 elif k == 58: r = s.expandtabs(n)
+475 71 elif k == 59: r = str(int(s, 99))
+l 45 486
+488 73 r = "wrong"
+l 487 489
+494 12 try:
+495 74 print("  after op", k)
+499 75 return r
+f 25 500 9 op
+503 78 def mid(k: int, n: int) -> str:
+508 79 xs = [1, 2, 3, 4]
+512 80 r = op(k, n, 0, "aé,b", xs, 1.5)
+516 81 print("  after mid", k, xs)
+522 82 return r + "."
+f 504 523 78 mid
+527 85 def direct(k: int, n: int, z: int) -> float:
+532 87 t = 0.0
+538 88 for i in range(3):
+544 89 try:
+547 90 if k == 0: t += n / 3
+552 91 elif k == 1: t = t + n * 0.5
+554 92 elif k == 2: t -= math.sqrt(n)
+559 93 elif k == 3: t += max(0.5, n / 7)
+564 94 elif k == 4: t = [n / 3, 1.0][0]
+569 95 elif k == 5: t = {1: n / 3}[1]
+574 96 elif k == 6: t = (n / 3, 2.0)[1]
+579 97 elif k == 7: t = abs(n / 3)
+584 98 elif k == 8: t = 1.0 if n / 3 > 5 else 2.0
+589 99 elif k == 9: t = float(n / 3 > 5 and z == 0)
+594 100 elif k == 10: t = -float(n)
+596 101 elif k == 11: t = sum([x / 3 for x in [1, n, 2]], 0.0)
+l 545 631
+633 103 t += 1.0
+634 104 print("  cleanup", i)
+l 632 635
+636 89 try:
+637 105 print("  next", i)
+640 106 return t
+f 528 641 85 direct
+644 109 def main() -> None:
+651 110 for k in range(60):
+657 111 try:
+661 112 print(k, mid(k, BIG)[:60])
+l 658 667
+669 115 print(k, type(e).__name__, "" if k == 19 else str(e)[:90])
+l 668 671
+672 111 try:
+675 116 for k in range(12):
+681 117 for n in (4, BIG):
+689 118 try:
+693 119 print(k, direct(k, n, 0))
+l 690 697
+699 121 print(k, e)
+l 698 700
+701 118 try:
+f 645 706 109 main
 709 4 import math
+716 6 BIG = 10**400
+720 124 main()
+f 710 723 1 <module>
+726 4 import math

@@ -45,7 +45,7 @@ bool K::eq_(K* other)
     SNK_ENTER();
     ::snk::runtime_calls_ordered::LOG.set_unchecked(0,
                                                     snakehead::own::add<1>(::snk::runtime_calls_ordered::LOG[0] * 3, snakehead::Int(1)));
-    return true && x == other->x;
+    return x == other->x;
 }
 
 // L14: def __hash__(self) -> int:

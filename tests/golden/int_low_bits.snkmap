@@ -43,16 +43,16 @@ l 218 221
 223 68 rng = Rng(2**80 + 99)
 228 69 xs = [3, 1, 4, 1, 5]
 231 70 print(sum(xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
-254 71 print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
-274 72 try:
-277 73 rng.below(0)
-l 275 279
-281 75 print("ZeroDivisionError:", rng.state)
-l 280 283
-284 72 try:
-285 76 print((2**100 + 7) & 0xFF, -1 % 2**64, 10**30 % 2**64)
-f 136 289 58 main
-292 7 VALUES = [0, 1, -1, 7, -8, 2**31 - 1, 2**31, -(2**31), 2**32 + 1, 2**61, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1,
-f 293 321 1 <module>
-343 58 def main() -> None:
-348 80 main()
+250 71 print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
+270 72 try:
+273 73 rng.below(0)
+l 271 275
+277 75 print("ZeroDivisionError:", rng.state)
+l 276 279
+280 72 try:
+281 76 print((2**100 + 7) & 0xFF, -1 % 2**64, 10**30 % 2**64)
+f 136 285 58 main
+288 7 VALUES = [0, 1, -1, 7, -8, 2**31 - 1, 2**31, -(2**31), 2**32 + 1, 2**61, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1,
+f 289 317 1 <module>
+339 58 def main() -> None:
+344 80 main()

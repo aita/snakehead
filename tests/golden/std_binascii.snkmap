@@ -158,10 +158,10 @@ file binascii.impl.cpp ../../stdlib/binascii.py
 558 187 crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
 569 188 return crc ^ 0xFFFFFFFF
 573 27 _HEX = b"0123456789abcdef"
-577 28 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-579 39 _BASE64_VALUES = _values(_BASE64)
-580 180 _CRC = _crc_table()
-584 27 _HEX = b"0123456789abcdef"
+576 28 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+577 39 _BASE64_VALUES = _values(_BASE64)
+578 180 _CRC = _crc_table()
+582 27 _HEX = b"0123456789abcdef"
 file std_binascii.cppm std_binascii.py
 file std_binascii.impl.cpp std_binascii.py
 20 5 def show(data: bytes) -> None:
@@ -198,17 +198,17 @@ l 238 240
 244 34 for text in [b"ab===", b"ab====", b"ab==:", b"abc=a", b"abc=:", b"ab==\n", b"abc==", b"abc===", b"abc====",
 297 39 show(text)
 301 40 packed = b"{s\x05\x00\x00\x00worldi\x02\x00\x00\x00s\x05\x00\x00\x00helloi\x01\x00\x00\x000"
-305 41 hexed = binascii.b2a_hex(packed)
-310 42 print(hexed, binascii.a2b_hex(hexed) == packed)
-316 43 print(binascii.hexlify(packed, ".", 8), binascii.b2a_hex(packed, ":"))
-324 44 for bad in [hexed[:-1], hexed[:-1] + b"q", b"\xff\xff", b"0G", b"0g", b"G0", b"g0"]:
-340 45 try:
-344 46 print(binascii.a2b_hex(bad))
-l 341 347
-349 48 print(e)
-l 348 350
-351 45 try:
-355 49 crc = binascii.crc32(b"Test the CRC-32 of")
-363 50 print(binascii.crc32(b" this string.", crc))
-f 53 371 1 <module>
-374 2 import binascii
+304 41 hexed = binascii.b2a_hex(packed)
+309 42 print(hexed, binascii.a2b_hex(hexed) == packed)
+315 43 print(binascii.hexlify(packed, ".", 8), binascii.b2a_hex(packed, ":"))
+323 44 for bad in [hexed[:-1], hexed[:-1] + b"q", b"\xff\xff", b"0G", b"0g", b"G0", b"g0"]:
+339 45 try:
+343 46 print(binascii.a2b_hex(bad))
+l 340 346
+348 48 print(e)
+l 347 349
+350 45 try:
+354 49 crc = binascii.crc32(b"Test the CRC-32 of")
+362 50 print(binascii.crc32(b" this string.", crc))
+f 53 370 1 <module>
+373 2 import binascii

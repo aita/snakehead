@@ -224,7 +224,7 @@ bool Below::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
     snakehead::shadow::root<0>(snk_roots_, a = snakehead::box(snakehead::str("changed")));
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box("b" + snakehead::to_str(snakehead::len(::snk::exit_object_parameters::kept))));
+                                                 snakehead::box(snakehead::format("b", snakehead::len(::snk::exit_object_parameters::kept))));
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_comp_38_15;
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_38_15);

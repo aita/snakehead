@@ -72,7 +72,7 @@ template <> inline snakehead::str shout<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"shout", "generic_constrained_mono.py", 15};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::to_str(x) + "!";
+    return snakehead::format(x, "!");
 }
 
 // L19: def total[T: (int, float)](xs: list[T]) -> T:

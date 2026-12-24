@@ -44,7 +44,6 @@ from vm_code import BIAS, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
-    raw_native,
     dynamic,
     flag_function,
     flag_members,
@@ -53,6 +52,7 @@ from vm_dyn import (
     job_submit,
     keeps_view,
     live_view,
+    raw_native,
     reflect,
     special,
     view_list,
@@ -182,8 +182,6 @@ NATIVES = {
     "snakehead::flush_output": "flush",
     "snakehead::time::sleep": "time.sleep_any",
     "snakehead::time::sleep_int": "time.sleep_any",
-    "snakehead::time::local_offset": "time.local_offset",
-    "snakehead::time::local_name_of": "time.local_name",
     "snakehead::random::seed": "random.seed",
     "snakehead::random::random": "random.random",
     "snakehead::random::word": "random.word",
@@ -436,7 +434,17 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
                 case IntLit() if b.name == "i64":
                     into(g, code, args[0], d)  # a literal of 64 bits: itself
                 case Call(
-                    CBuiltin(Builtin("runtime", cpp=("snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits") as name)),
+                    CBuiltin(
+                        Builtin(
+                            "runtime",
+                            cpp=(
+                                "snakehead::floor_bits"
+                                | "snakehead::ceil_bits"
+                                | "snakehead::trunc_bits"
+                                | "snakehead::round_bits"
+                            ) as name,
+                        )
+                    ),
                     [y],
                 ):
                     # the int of a float inside the conversion: whole, then wrapped

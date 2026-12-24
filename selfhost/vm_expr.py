@@ -81,7 +81,7 @@ from hir import (
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Code
-from vm_layout import all_fields, class_of, dc_link, field_index, mlink, ordered_by_fields, own_init, refuse_hosts, vslot
+from vm_layout import all_fields, class_of, dc_link, family_tracked, field_index, mlink, ordered_by_fields, own_init, refuse_hosts, vslot
 from vm_ops import (
     ADDF,
     ADDI,
@@ -376,12 +376,30 @@ def is_u64(t: Ty) -> bool:
     return fixed_width(t) == 7
 
 
+def may_fail(g: Gen, x: Expr) -> bool:
+    """Whether an expression's own operation, no call, may raise: a traceback names its line."""
+    match x.e:
+        case Index() | NotNone() | ToFloat():
+            return True
+        case Arith(op, _, _):
+            return op in ("div", "floordiv", "mod", "pow", "lshift", "rshift")
+        case Field(_, _, c):
+            return family_tracked(g, c)
+        case _:
+            return False
+
+
 def into(g: Gen, code: Code, x: Expr, d: int) -> None:
     """An expression's value into register d."""
     line = x.line
     fresh = code.fresh == d
     code.fresh = -1
     saved = code.top
+    # an operation that may fail on a later line of its statement: on its own line, as a call is (below)
+    started = code.line
+    later = line > started and started > 0 and may_fail(g, x)
+    if later:
+        code.at_line(line)
     match x.e:
         case IntLit(n):
             if n < INT_MIN or n > INT_MAX:
@@ -401,10 +419,7 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
         case StrLit(_, data, False):
             load_str(g, code, data, d)
         case StrLit(_, data, _):
-            base = code.temp(line)
-            load_str(g, code, data.hex().encode("utf-8"), base)
-            native(g, code, base, 1, "bytes.lit")
-            code.move(d, base)
+            code.abx(LOADK, d, g.image.bytes_const(data))
         case Leaf() as lf:
             leaf(g, code, lf, line, d)
         case Local(v):
@@ -533,6 +548,8 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
             narrowed_as(g, code, line, a, held, attribute, use, name, d)
         case Operator(m, a, b):
             call(g, code, x, CMethod(m), [a, b], [], d)
+    if later:
+        code.at_line(started)
     code.top = saved
 
 
@@ -884,12 +901,24 @@ def format_(g: Gen, code: Code, line: int, f: Format, d: int) -> None:
 
 
 def to_str(g: Gen, code: Code, x: Expr, d: int) -> None:
+    # (an int whose text is tested in its place: made here, on its own line, as a call's)
+    was = code.line
+    later = False
+    match x.e:
+        case Call(CBuiltin(b), _, _) if b.cpp == "snakehead::int_text":
+            later = x.line > was and was > 0
+        case _:
+            pass
+    if later:
+        code.at_line(x.line)
     r = expr(g, code, x)
     if is_str(x.ty):
         code.move(d, r)
     else:
         code.abc(TOSTR, d, r, 0)
         code.word(type_index(g, x.ty, x.line))
+    if later:
+        code.at_line(was)
 
 
 def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:

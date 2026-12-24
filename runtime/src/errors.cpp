@@ -9,6 +9,7 @@
 #include "snakehead/any.hpp"
 #include "snakehead/list.hpp"
 #include "snakehead/modules.hpp"
+#include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #if defined(SNAKEHEAD_HOST_TRACE)
 #include "snakehead/trace.hpp"
@@ -1791,7 +1792,7 @@ thread_local StackBounds stack_bounds;
 void list_thread() {}
 void reach_threads() {}
 #else
-constinit std::mutex listed_lock;
+constinit snakehead::os::mutex listed_lock;
 constinit struct Listed* listed = nullptr;
 struct Listed {
     Context* context = nullptr;   // null: not in the list
@@ -1802,7 +1803,7 @@ struct Listed {
         ended = true;
         if (context == nullptr)
             return;
-        std::lock_guard<std::mutex> hold(listed_lock);
+        std::lock_guard<snakehead::os::mutex> hold(listed_lock);
         (prev != nullptr ? prev->next : listed) = next;
         if (next != nullptr)
             next->prev = prev;
@@ -1816,7 +1817,7 @@ void list_thread()
     Listed& l = listed_here;
     if (l.context != nullptr || l.ended) [[likely]]
         return;
-    std::lock_guard<std::mutex> hold(listed_lock);
+    std::lock_guard<snakehead::os::mutex> hold(listed_lock);
     l.context = &ctx();
     l.next = listed;
     if (listed != nullptr)
@@ -1827,7 +1828,7 @@ void list_thread()
 // Every other thread's next count goes to detail::count_slow()
 void reach_threads()
 {
-    std::lock_guard<std::mutex> hold(listed_lock);
+    std::lock_guard<snakehead::os::mutex> hold(listed_lock);
     for (Listed* l = listed; l != nullptr; l = l->next)
         if (l->context != &ctx())
             l->context->stack_low.store(UINTPTR_MAX, std::memory_order_seq_cst);

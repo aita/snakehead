@@ -260,12 +260,10 @@ l 876 878
 1346 343 self.append(x)
 1351 344 return self
 1355 346 def __eq__(self, other: object) -> bool:
-1361 347 if not isinstance(other, deque):
-1362 348 return NotImplemented
-1367 349 return self._items() == other._items()
-1383 54 def _move[T](a: list[T], b: list[T], n: int) -> None:
-1388 56 for _ in range(n):
-1411 57 b.append(a.pop())
+1364 349 return self._items() == other._items()
+1380 54 def _move[T](a: list[T], b: list[T], n: int) -> None:
+1385 56 for _ in range(n):
+1408 57 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 file std_deque.cppm std_deque.py
 23 8 class E:
@@ -276,225 +274,223 @@ file std_deque.impl.cpp std_deque.py
 29 10 self.d = d
 f 25 30 9 __init__
 33 12 def __eq__(self, o: object) -> bool:
-40 13 if not isinstance(o, E):
-41 14 return NotImplemented
-43 15 self.d.append(self)
-46 16 return False
-f 34 47 12 __eq__
-g 69
-g 75
-94 25 def show(what: str, d: deque[int]) -> None:
-100 26 print(what, d, len(d))
-f 95 106 25 show
-109 29 def mutate(how: int) -> None:
-117 30 d = deque([1, 2, 3])
-124 31 try:
-153 32 for x in d:
-162 33 print("at", x, end=" ")
-164 34 if how == 0:
-165 35 d.append(x)
-167 36 elif how == 1:
-168 37 d[0] = 5
-170 38 elif how == 2:
-171 39 d.rotate(0)
-173 40 elif how == 3:
-174 41 d.reverse()
-175 42 elif how == 4:
-176 43 d.clear()
-178 44 elif how == 5:
-179 45 d.extend([])
-181 46 elif how == 6:
-182 47 del d[0]
-184 48 elif how == 7:
-185 49 d.insert(1, 7)
-187 50 elif how == 8:
-188 51 d.rotate(1)
-190 52 elif how == 9:
-192 53 d *= 1
-195 54 elif how == 10:
-196 55 d.popleft()
-l 156 201
-l 202 206
-208 32 for x in d:
-209 56 print("done")
-l 125 211
-213 58 print("RuntimeError", e)
-l 212 215
-216 31 try:
-f 110 217 29 mutate
-220 61 def errors() -> None:
-240 62 d = deque([1, 2, 3])
-247 63 try:
-250 64 d.index(9)
-l 248 252
-254 66 print(e)
-l 253 256
-257 63 try:
-258 67 try:
-261 68 d.remove(9)
-l 259 263
-265 70 print(e)
-l 264 267
-268 67 try:
-269 71 try:
-273 72 print(d[3])
-l 270 277
-279 74 print(e)
-l 278 281
-282 71 try:
-283 75 try:
-286 76 d[-4] = 1
-l 284 288
-290 78 print(e)
-l 289 292
-293 75 try:
-294 79 try:
-297 80 del d[7]
-l 295 299
-301 82 print(e)
-l 300 303
-305 79 try:
-306 83 empty: deque[int] = deque()
-313 84 try:
-316 85 empty.pop()
-l 314 318
-320 87 print(e)
-l 319 322
-323 84 try:
-324 88 try:
-327 89 empty.popleft()
-l 325 329
-331 91 print(e)
-l 330 333
-335 88 try:
-336 92 try:
-339 93 deque([1], -1)
-l 337 345
-347 95 print(e)
-l 346 349
-350 92 try:
-351 96 try:
-355 97 deque([1], 1).insert(0, 2)
-l 352 365
-367 99 print(e)
-l 366 369
-370 96 try:
-371 100 q: deque[E] = deque()
-378 101 q.append(E(q))
-382 102 other = E(q)
-385 103 try:
-388 104 q.index(other)
-l 386 391
-393 106 print("index", e)
-l 392 395
-396 103 try:
-397 107 try:
-400 108 q.count(other)
-l 398 402
-404 110 print("count", e)
-l 403 406
-407 107 try:
-408 111 try:
-411 112 q.remove(other)
-l 409 413
-415 114 print("remove", e)
-l 414 417
-418 111 try:
-419 115 try:
-423 116 print(other in q)
-l 420 427
-429 118 print("in", e)
-l 428 431
-432 115 try:
-f 221 433 61 errors
-435 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
-f 436 441 179 <lambda>
-446 121 def main() -> None:
-490 122 d = deque(range(10))
-505 123 d.rotate(3)
-507 124 show("rotate 3", d)
-509 125 d.rotate(-4)
-511 126 show("rotate -4", d)
-513 127 d.rotate(23)
-515 128 show("rotate 23", d)
-517 129 d.rotate()
-519 130 show("rotate", d)
-521 131 d.reverse()
-522 132 show("reverse", d)
-526 133 for i in [0, 4, 9, -1, -5]:
-535 134 print(d[i], end=" ")
-540 135 print()
-542 136 d[2] = 100
-544 137 d[-1] = 200
-546 138 d[7] += 5
-551 139 show("set", d)
-553 140 for i in [3, 0, -1]:
-561 141 del d[i]
-565 142 show("del", d)
-567 143 for i in [0, 100, -100, 3, -1]:
-575 144 d.insert(i, i)
-579 145 show("insert", d)
-582 146 print(d.count(100), d.index(100), d.index(-1), 100 in d, 12345 in d, 12345 not in d)
-605 147 print(d.index(100, 2), d.index(100, -11, -1))
-615 148 d.remove(100)
-617 149 show("remove", d)
-619 150 c = d.copy()
-623 151 print(c == d, c != d, c is d)
-631 152 c.append(1)
-634 153 print(c == d, c != d)
-642 154 c.clear()
-644 155 show("clear", c)
-646 156 m = deque([1, 2, 3], maxlen=4)
-653 157 m.extend([4, 5])
-656 158 show("maxlen", m)
-658 159 m.extendleft([7, 8])
-661 160 show("extendleft", m)
-663 161 m += [9, 9]
-667 162 show("iadd", m)
-670 163 m.extend(m)
-674 164 show("extend self", m)
-677 165 print(m.copy(), m + deque([5]), m * 3, m * 0)
-711 166 m *= 2
-713 167 show("imul", m)
-716 168 z = deque([1, 2], maxlen=0)
-723 169 z.append(3)
-725 170 z.appendleft(3)
-727 171 show("maxlen 0", z)
-730 172 ps = deque([P(1, "a"), P(2, "b")])
-738 173 print(ps, P(2, "b") in ps, ps.index(P(2, "b")), ps.count(P(3, "c")))
-761 174 ps.remove(P(1, "a"))
-766 175 print(ps, ps == deque([P(2, "b")]))
-784 176 n: deque[deque[int]] = deque([deque([1]), deque([2])])
-809 177 print(n, deque([2]) in n)
-824 178 fs = deque([1.5, 2.5])
-833 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
-l 840 847
-l 848 852
-l 867 874
-l 875 879
-l 895 902
-l 903 907
-l 930 939
-l 940 944
-958 180 for i, x in enumerate(deque("ab")):
-987 181 print(i, x)
-l 975 991
-l 992 996
-999 180 for i, x in enumerate(deque("ab")):
-1000 182 it = iter(d)
-1003 183 print(next(it), next(it))
-1017 184 d.pop()
-1020 185 try:
-1023 186 next(it)
-l 1021 1027
-1029 188 print(e)
-l 1028 1031
-1033 185 try:
-1034 189 for how in range(11):
-1040 190 mutate(how)
-1044 191 errors()
-f 447 1046 121 main
-1049 4 from collections import deque
-1054 194 main()
-f 1050 1057 1 <module>
-1060 4 from collections import deque
+40 15 self.d.append(self)
+43 16 return False
+f 34 44 12 __eq__
+g 66
+g 72
+91 25 def show(what: str, d: deque[int]) -> None:
+97 26 print(what, d, len(d))
+f 92 103 25 show
+106 29 def mutate(how: int) -> None:
+114 30 d = deque([1, 2, 3])
+121 31 try:
+150 32 for x in d:
+159 33 print("at", x, end=" ")
+161 34 if how == 0:
+162 35 d.append(x)
+164 36 elif how == 1:
+165 37 d[0] = 5
+167 38 elif how == 2:
+168 39 d.rotate(0)
+170 40 elif how == 3:
+171 41 d.reverse()
+172 42 elif how == 4:
+173 43 d.clear()
+175 44 elif how == 5:
+176 45 d.extend([])
+178 46 elif how == 6:
+179 47 del d[0]
+181 48 elif how == 7:
+182 49 d.insert(1, 7)
+184 50 elif how == 8:
+185 51 d.rotate(1)
+187 52 elif how == 9:
+189 53 d *= 1
+192 54 elif how == 10:
+193 55 d.popleft()
+l 153 198
+l 199 203
+205 32 for x in d:
+206 56 print("done")
+l 122 208
+210 58 print("RuntimeError", e)
+l 209 212
+213 31 try:
+f 107 214 29 mutate
+217 61 def errors() -> None:
+237 62 d = deque([1, 2, 3])
+244 63 try:
+247 64 d.index(9)
+l 245 249
+251 66 print(e)
+l 250 253
+254 63 try:
+255 67 try:
+258 68 d.remove(9)
+l 256 260
+262 70 print(e)
+l 261 264
+265 67 try:
+266 71 try:
+270 72 print(d[3])
+l 267 274
+276 74 print(e)
+l 275 278
+279 71 try:
+280 75 try:
+283 76 d[-4] = 1
+l 281 285
+287 78 print(e)
+l 286 289
+290 75 try:
+291 79 try:
+294 80 del d[7]
+l 292 296
+298 82 print(e)
+l 297 300
+302 79 try:
+303 83 empty: deque[int] = deque()
+310 84 try:
+313 85 empty.pop()
+l 311 315
+317 87 print(e)
+l 316 319
+320 84 try:
+321 88 try:
+324 89 empty.popleft()
+l 322 326
+328 91 print(e)
+l 327 330
+332 88 try:
+333 92 try:
+336 93 deque([1], -1)
+l 334 342
+344 95 print(e)
+l 343 346
+347 92 try:
+348 96 try:
+352 97 deque([1], 1).insert(0, 2)
+l 349 362
+364 99 print(e)
+l 363 366
+367 96 try:
+368 100 q: deque[E] = deque()
+375 101 q.append(E(q))
+379 102 other = E(q)
+382 103 try:
+385 104 q.index(other)
+l 383 388
+390 106 print("index", e)
+l 389 392
+393 103 try:
+394 107 try:
+397 108 q.count(other)
+l 395 399
+401 110 print("count", e)
+l 400 403
+404 107 try:
+405 111 try:
+408 112 q.remove(other)
+l 406 410
+412 114 print("remove", e)
+l 411 414
+415 111 try:
+416 115 try:
+420 116 print(other in q)
+l 417 424
+426 118 print("in", e)
+l 425 428
+429 115 try:
+f 218 430 61 errors
+432 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
+f 433 438 179 <lambda>
+443 121 def main() -> None:
+487 122 d = deque(range(10))
+502 123 d.rotate(3)
+504 124 show("rotate 3", d)
+506 125 d.rotate(-4)
+508 126 show("rotate -4", d)
+510 127 d.rotate(23)
+512 128 show("rotate 23", d)
+514 129 d.rotate()
+516 130 show("rotate", d)
+518 131 d.reverse()
+519 132 show("reverse", d)
+523 133 for i in [0, 4, 9, -1, -5]:
+532 134 print(d[i], end=" ")
+537 135 print()
+539 136 d[2] = 100
+541 137 d[-1] = 200
+543 138 d[7] += 5
+548 139 show("set", d)
+550 140 for i in [3, 0, -1]:
+558 141 del d[i]
+562 142 show("del", d)
+564 143 for i in [0, 100, -100, 3, -1]:
+572 144 d.insert(i, i)
+576 145 show("insert", d)
+579 146 print(d.count(100), d.index(100), d.index(-1), 100 in d, 12345 in d, 12345 not in d)
+602 147 print(d.index(100, 2), d.index(100, -11, -1))
+612 148 d.remove(100)
+614 149 show("remove", d)
+616 150 c = d.copy()
+620 151 print(c == d, c != d, c is d)
+628 152 c.append(1)
+631 153 print(c == d, c != d)
+639 154 c.clear()
+641 155 show("clear", c)
+643 156 m = deque([1, 2, 3], maxlen=4)
+650 157 m.extend([4, 5])
+653 158 show("maxlen", m)
+655 159 m.extendleft([7, 8])
+658 160 show("extendleft", m)
+660 161 m += [9, 9]
+664 162 show("iadd", m)
+667 163 m.extend(m)
+671 164 show("extend self", m)
+674 165 print(m.copy(), m + deque([5]), m * 3, m * 0)
+708 166 m *= 2
+710 167 show("imul", m)
+713 168 z = deque([1, 2], maxlen=0)
+720 169 z.append(3)
+722 170 z.appendleft(3)
+724 171 show("maxlen 0", z)
+727 172 ps = deque([P(1, "a"), P(2, "b")])
+735 173 print(ps, P(2, "b") in ps, ps.index(P(2, "b")), ps.count(P(3, "c")))
+758 174 ps.remove(P(1, "a"))
+763 175 print(ps, ps == deque([P(2, "b")]))
+781 176 n: deque[deque[int]] = deque([deque([1]), deque([2])])
+806 177 print(n, deque([2]) in n)
+821 178 fs = deque([1.5, 2.5])
+830 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
+l 837 853
+l 854 858
+l 873 885
+l 886 890
+l 907 914
+l 915 919
+l 942 951
+l 952 956
+970 180 for i, x in enumerate(deque("ab")):
+999 181 print(i, x)
+l 987 1003
+l 1004 1008
+1011 180 for i, x in enumerate(deque("ab")):
+1012 182 it = iter(d)
+1015 183 print(next(it), next(it))
+1029 184 d.pop()
+1032 185 try:
+1035 186 next(it)
+l 1033 1039
+1041 188 print(e)
+l 1040 1043
+1045 185 try:
+1046 189 for how in range(11):
+1052 190 mutate(how)
+1056 191 errors()
+f 444 1058 121 main
+1061 4 from collections import deque
+1066 194 main()
+f 1062 1069 1 <module>
+1072 4 from collections import deque

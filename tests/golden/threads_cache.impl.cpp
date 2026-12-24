@@ -29,7 +29,7 @@ SNK_SMALL void Shape::init_(snakehead::Int side)
     static constexpr snakehead::Function fn_{"__init__", "threads_cache.py", 19};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->side, snakehead::stored<snakehead::Int>(this, side));
+    snakehead::store(this, this->side, snakehead::stored<snakehead::Int>(this, side));
 }
 
 // L22: @cache def area(self, times: int) -> int:
@@ -80,7 +80,7 @@ SNK_SMALL snakehead::str _decorated_small(snakehead::Int n)
     static constexpr snakehead::Function fn_{"small", "threads_cache.py", 8};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "value " + snakehead::to_str(n);
+    return snakehead::format("value ", n);
 }
 
 }  // namespace snk::threads_cache
@@ -393,7 +393,7 @@ void work(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                                                                                            snakehead::small(n));
             snakehead::shadow::root<2>(snk_roots_, snk_h_cached_small_1);
             SNK_CHECK(33);
-            if (snk_h_cached_small_1 != "value " + snakehead::to_str(snakehead::Int(n))) {
+            if (snk_h_cached_small_1 != snakehead::format("value ", n)) {
                 bad.append("small");
             }
             snakehead::shadow::unroot<2>(snk_roots_);

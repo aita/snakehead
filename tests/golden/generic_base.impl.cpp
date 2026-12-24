@@ -62,7 +62,7 @@ SNK_SMALL snakehead::str Named::get()
     snakehead::shadow::root<0>(snk_roots_, get_1);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
-    return "<" + get_1 + ">";
+    return snakehead::format("<", get_1, ">");
 }
 
 void Named::trace_fields(snakehead::Tracer& t) const
@@ -158,23 +158,18 @@ snakehead::Int ItemBox::weight()
     SNK_ENTER();
     // L125: return self.item.w + sum([i.w for i in self.log])
     snakehead::Int tmp_1 = item->w;
-    snakehead::list<snakehead::Int> snk_h_comp_125_33;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>, Item*,
-              snakehead::Int);
+    snakehead::Int snk_h_sum_of_comp_125_33 = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, Item*);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_125_33);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_125_33);
     for (Item* snk_h_v_i_125_33 : log) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_125_33);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(125);
-        snk_h_comp_125_33.append(snk_h_v_i_125_33->w);
+        snakehead::shadow::root<1>(snk_roots_,
+                                   snk_h_sum_of_comp_125_33 = snakehead::own::add<1>(snk_h_sum_of_comp_125_33, snk_h_v_i_125_33->w));
     }
-    snakehead::Int tmp_2 = snakehead::list_sum(snk_h_comp_125_33);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_125_33);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2;
+    return tmp_1 + snk_h_sum_of_comp_125_33;
 }
 
 void ItemBox::trace_fields(snakehead::Tracer& t) const

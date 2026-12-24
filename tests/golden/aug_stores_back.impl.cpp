@@ -53,7 +53,7 @@ SNK_SMALL bool Key::eq_(Key* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && x == other->x;
+    return x == other->x;
 }
 
 // L84: def __hash__(self) -> int:
@@ -87,7 +87,7 @@ SNK_SMALL void D::init_()
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     b = snakehead::stored<snakehead::bytearray>(this,
-                                                snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab", 2))));
+                                                snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()));
     snakehead::shadow::safe_point();
     d = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this,
                                                                            snakehead::dict<snakehead::str,
@@ -393,8 +393,7 @@ void aliases()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::bytearray> bs{snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab",
-                                                                                                             2)))};
+    snakehead::list<snakehead::bytearray> bs{snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">())};
     snakehead::shadow::root<3>(snk_roots_, bs);
     snakehead::shadow::safe_point();
     snakehead::bytearray b = bs.unchecked(0);
@@ -402,7 +401,7 @@ void aliases()
     // L96: bs[0] += b"cd"
     snakehead::bytearray old_2 = bs.unchecked(0);
     snakehead::shadow::root<5>(snk_roots_, old_2);
-    snakehead::shadow::root<5>(snk_roots_, old_2 += snakehead::bytes(std::string_view("cd", 2)));
+    snakehead::shadow::root<5>(snk_roots_, old_2 += snakehead::bytes_literal<"cd">());
     snakehead::shadow::safe_point();
     bs.set_unchecked(0, old_2);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -507,9 +506,9 @@ snakehead::bytes f_closure_0::operator()()
     SNK_FRAME(snakehead::bytes);
     SNK_ENTER();
     w->value = snakehead::stored<snakehead::bytearray>(w,
-                                                       snakehead::bytearray::of_view(snakehead::bytes(std::string_view("other", 5))));
+                                                       snakehead::bytearray::of_view(snakehead::bytes_literal<"other">()));
     snakehead::shadow::safe_point();
-    return snakehead::bytes(std::string_view("!", 1));
+    return snakehead::bytes_literal<"!">();
 }
 
 void f_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -542,7 +541,7 @@ void places()
     snakehead::shadow::safe_point();
     snakehead::bytearray b = c->b;
     snakehead::shadow::root<3>(snk_roots_, b);
-    c->b += snakehead::bytes(std::string_view("cd", 2));
+    c->b += snakehead::bytes_literal<"cd">();
     snakehead::shadow::safe_point();
     c->b *= 2;
     snakehead::shadow::safe_point();
@@ -558,7 +557,7 @@ void places()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::bytearray> m = snakehead::dict<snakehead::Int, snakehead::bytearray>{{1,
-                                                                                                                     snakehead::bytearray::of_view(snakehead::bytes(std::string_view("m", 1)))}};
+                                                                                                                     snakehead::bytearray::of_view(snakehead::bytes_literal<"m">())}};
     snakehead::shadow::root<5>(snk_roots_, m);
     snakehead::shadow::safe_point();
     snakehead::bytearray x = m[1];
@@ -566,7 +565,7 @@ void places()
     // L137: m[1] += b"n"
     snakehead::bytearray old_1 = m[1];
     snakehead::shadow::root<7>(snk_roots_, old_1);
-    snakehead::shadow::root<7>(snk_roots_, old_1 += snakehead::bytes(std::string_view("n", 1)));
+    snakehead::shadow::root<7>(snk_roots_, old_1 += snakehead::bytes_literal<"n">());
     snakehead::shadow::safe_point();
     m.set(1, old_1);
     snakehead::shadow::unroot<7>(snk_roots_);
@@ -585,7 +584,7 @@ void places()
     snakehead::shadow::safe_point();
     snakehead::bytearray g = ::snk::aug_stores_back::G;
     snakehead::shadow::root<9>(snk_roots_, g);
-    ::snk::aug_stores_back::G += snakehead::bytes(std::string_view("h", 1));
+    ::snk::aug_stores_back::G += snakehead::bytes_literal<"h">();
     snakehead::shadow::safe_point();
     ::snk::aug_stores_back::G = snakehead::stored_global<snakehead::bytearray>(::snk::aug_stores_back::G);
     ::snk::aug_stores_back::G *= 2;
@@ -595,13 +594,12 @@ void places()
     snakehead::shadow::root<9>(snk_roots_, g);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytearray y = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("y",
-                                                                                             1)));
+    snakehead::bytearray y = snakehead::bytearray::of_view(snakehead::bytes_literal<"y">());
     snakehead::shadow::root<10>(snk_roots_, y);
     snakehead::shadow::safe_point();
     snakehead::bytearray z = y;
     snakehead::shadow::root<11>(snk_roots_, z);
-    snakehead::shadow::root<10>(snk_roots_, y += snakehead::bytes(std::string_view("z", 1)));
+    snakehead::shadow::root<10>(snk_roots_, y += snakehead::bytes_literal<"z">());
     snakehead::shadow::safe_point();
     snakehead::shadow::root<10>(snk_roots_, y *= 3);
     snakehead::shadow::safe_point();
@@ -610,7 +608,7 @@ void places()
     snakehead::shadow::root<11>(snk_roots_, z);
     snakehead::shadow::safe_point();
     w->value = snakehead::stored<snakehead::bytearray>(w,
-                                                       snakehead::bytearray::of_view(snakehead::bytes(std::string_view("w", 1))));
+                                                       snakehead::bytearray::of_view(snakehead::bytes_literal<"w">()));
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::bytes()> f = f_closure_0{w};
     snakehead::shadow::root<12>(snk_roots_, f);
@@ -684,8 +682,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::aug_stores_back::aliases();
     SNK_CHECK(114);
-    ::snk::aug_stores_back::G = snakehead::stored_global<snakehead::bytearray>(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("g",
-                                                                                                                                               1))));
+    ::snk::aug_stores_back::G = snakehead::stored_global<snakehead::bytearray>(snakehead::bytearray::of_view(snakehead::bytes_literal<"g">()));
     snakehead::shadow::safe_point();
     ::snk::aug_stores_back::places();
     SNK_CHECK(170);
