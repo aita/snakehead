@@ -2559,13 +2559,18 @@ let find_stops funcs meths =
           | BaseInit (m, _, _) -> meth m
           | _ -> false)
       || List.exists (exists_expr expr) (stmt_exprs s) in
-    let body b = List.exists (exists_stmt stmt) b in
+    (* what an operator, a built-in or the runtime calls of the program's too (a comparison's __ne__, a key's
+       __hash__, a str's __str__) *)
+    let calls = function Callgraph.F f -> func f | Callgraph.V m -> meth m | Callgraph.M m -> meth m | Callgraph.S _ -> false in
+    let body b callees = List.exists (exists_stmt stmt) b || List.exists calls callees in
+    let funcs = List.filter_map (fun (f : func) -> if f.extern = None then Some (f, fst (reads_of f.body)) else None) funcs
+    and meths = List.map (fun (m : meth) -> (m, fst (reads_of m.mbody))) meths in
     let again = ref true in
     while !again do
       again := false;
-      List.iter (fun (f : func) ->
-          if not (Hashtbl.mem stopping (func_key f)) && f.extern = None && body f.body then (Hashtbl.replace stopping (func_key f) (); again := true)) funcs;
-      List.iter (fun (m : meth) ->
-          if not (Hashtbl.mem stopping (meth_key m)) && body m.mbody then (Hashtbl.replace stopping (meth_key m) (); again := true)) meths
+      List.iter (fun ((f : func), callees) ->
+          if not (Hashtbl.mem stopping (func_key f)) && body f.body callees then (Hashtbl.replace stopping (func_key f) (); again := true)) funcs;
+      List.iter (fun ((m : meth), callees) ->
+          if not (Hashtbl.mem stopping (meth_key m)) && body m.mbody callees then (Hashtbl.replace stopping (meth_key m) (); again := true)) meths
     done
   end

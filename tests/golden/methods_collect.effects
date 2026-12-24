@@ -1,0 +1,118 @@
+churn: noraise; may allocate: line 15 allocates a list
+Num.__init__: noraise; may allocate: line 22 allocates a str
+Num.__eq__: noraise; may allocate: line 25 calls churn, which allocates a list (line 15)
+Num.__ne__: may raise TypeError, AttributeError; may allocate: line 29 calls churn, which allocates a list (line 15)
+Num.__hash__: noraise; may allocate: line 33 calls churn, which allocates a list (line 15)
+Num.__lt__: noraise; may allocate: line 37 calls churn, which allocates a list (line 15)
+Num.__le__: noraise; may allocate: line 41 calls churn, which allocates a list (line 15)
+Num.__gt__: noraise; may allocate: line 45 calls churn, which allocates a list (line 15)
+Num.__ge__: noraise; may allocate: line 49 calls churn, which allocates a list (line 15)
+Num.__add__: noraise; may allocate: line 53 calls churn, which allocates a list (line 15)
+Num.__sub__: noraise; may allocate: line 57 calls churn, which allocates a list (line 15)
+Num.__mul__: noraise; may allocate: line 61 calls churn, which allocates a list (line 15)
+Num.__floordiv__: may raise ZeroDivisionError; may allocate: line 65 calls churn, which allocates a list (line 15)
+Num.__mod__: may raise ZeroDivisionError; may allocate: line 69 calls churn, which allocates a list (line 15)
+Num.__neg__: noraise; may allocate: line 73 calls churn, which allocates a list (line 15)
+Num.__iadd__: noraise; may allocate: line 77 calls churn, which allocates a list (line 15)
+Num.__bool__: noraise; may allocate: line 82 calls churn, which allocates a list (line 15)
+Num.__repr__: noraise; may allocate: line 86 calls churn, which allocates a list (line 15)
+Num.__str__: noraise; may allocate: line 90 calls churn, which allocates a list (line 15)
+Num.__format__: noraise; may allocate: line 94 calls churn, which allocates a list (line 15)
+Num.__call__: noraise; may allocate: line 98 calls churn, which allocates a list (line 15)
+Box.__init__: noraise; noalloc
+Box.__len__: noraise; may allocate: line 107 calls churn, which allocates a list (line 15)
+Box.__getitem__: may raise IndexError; may allocate: line 111 calls churn, which allocates a list (line 15)
+Box.__setitem__: may raise IndexError; may allocate: line 115 calls churn, which allocates a list (line 15)
+Box.__contains__: noraise; may allocate: line 119 calls churn, which allocates a list (line 15)
+Box.__iter__: noraise; may allocate: line 123 calls churn, which allocates a list (line 15)
+Box.__enter__: noraise; may allocate: line 127 calls churn, which allocates a list (line 15)
+Box.__exit__: noraise; may allocate: line 131 calls churn, which allocates a list (line 15)
+Row.__post_init__: noraise; may allocate: line 140 calls churn, which allocates a list (line 15)
+Seen.__post_init__: noraise; may allocate: line 154 calls churn, which allocates a list (line 15)
+first: noraise; may allocate: line 159 calls Num.__gt__, which calls churn, which allocates a list (line 15)
+differ: may raise TypeError, AttributeError; may allocate: line 163 calls Num.__eq__, which calls churn, which allocates a list (line 15)
+same: noraise; may allocate: line 167 calls Num.__eq__, which calls churn, which allocates a list (line 15)
+upper: noraise; may allocate: line 171 calls Num.__lt__, which calls churn, which allocates a list (line 15)
+lower: noraise; may allocate: line 175 calls Num.__lt__, which calls churn, which allocates a list (line 15)
+upper_same: noraise; may allocate: line 179 calls Num.__lt__, which calls churn, which allocates a list (line 15)
+lower_same: noraise; may allocate: line 183 calls Num.__lt__, which calls churn, which allocates a list (line 15)
+equal: may raise TypeError, AttributeError; may allocate: line 187 calls Num.__eq__, which calls churn, which allocates a list (line 15)
+unequal: may raise TypeError, AttributeError; may allocate: line 191 calls Num.__eq__, which calls churn, which allocates a list (line 15)
+true: noraise; may allocate: line 195 calls Num.__bool__, which calls churn, which allocates a list (line 15)
+negated: noraise; may allocate: line 199 calls Num.__bool__, which calls churn, which allocates a list (line 15)
+one: noraise; may allocate: line 203 calls Num.__bool__, which calls churn, which allocates a list (line 15)
+size: may raise ValueError; may allocate: line 207 calls Box.__len__, which calls churn, which allocates a list (line 15)
+holds: noraise; may allocate: line 211 calls Box.__contains__, which calls churn, which allocates a list (line 15)
+seen: noraise; may allocate: line 215 allocates a Seen object (it escapes: returned at line 215)
+hashed: noraise; may allocate: line 219 calls Num.__hash__, which calls churn, which allocates a list (line 15)
+key_of: noraise; may allocate: line 223 calls Num.__eq__, which calls churn, which allocates a list (line 15)
+listed: noraise; may allocate: line 227 calls Num.__eq__, which calls churn, which allocates a list (line 15)
+equal_lists: may raise TypeError, AttributeError; may allocate: line 231 calls Num.__eq__, which calls churn, which allocates a list (line 15)
+text: noraise; may allocate: line 235 calls Num.__str__, which calls churn, which allocates a list (line 15)
+called: noraise; may allocate: line 239 calls Num.__call__, which calls churn, which allocates a list (line 15)
+largest: may raise IndexError; may allocate: line 245 calls Num.__gt__, which calls churn, which allocates a list (line 15)
+made: noraise; may allocate: line 251 allocates a Num object (it escapes: passed to Row(), which keeps it at line 251)
+chosen: noraise; may allocate: line 255 calls Num.__gt__, which calls churn, which allocates a list (line 15)
+compares: may raise TypeError, AttributeError; may allocate: line 259 calls Num.__eq__, which calls churn, which allocates a list (line 15)
+Loud.__init__: noraise; noalloc
+Loud.said: noraise; noalloc
+Loud.__eq__: noraise; noalloc
+Loud.__ne__: may raise TypeError, AttributeError; noalloc
+Loud.__hash__: noraise; noalloc
+Loud.__lt__: noraise; noalloc
+Loud.__le__: noraise; noalloc
+Loud.__gt__: noraise; noalloc
+Loud.__ge__: noraise; noalloc
+Loud.__bool__: noraise; noalloc
+Loud.__len__: noraise; noalloc
+Loud.__contains__: noraise; noalloc
+Loud.__str__: noraise; noalloc
+Loud.__format__: noraise; noalloc
+Loud.__call__: noraise; noalloc
+Loud.__getitem__: noraise; may allocate: line 327 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Loud.__setitem__: noraise; noalloc
+Loud.__iadd__: noraise; may allocate: line 335 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Loud.__neg__: noraise; may allocate: line 340 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Loud.__enter__: noraise; noalloc
+Loud.__exit__: noraise; noalloc
+Vague.__init__: noraise; noalloc
+Vague.__lt__: noraise; noalloc
+Vague.__le__: noraise; noalloc
+Vague.__gt__: noraise; noalloc
+Vague.__ge__: noraise; noalloc
+Vague.__eq__: may raise TypeError, AttributeError; noalloc
+Vague.__ne__: may raise TypeError, AttributeError; noalloc
+Vague.__hash__: noraise; noalloc
+Told.__post_init__: noraise; noalloc
+loud_gt: noraise; noalloc
+loud_ne: may raise TypeError, AttributeError; noalloc
+loud_eq: noraise; noalloc
+loud_true: noraise; noalloc
+loud_not: noraise; noalloc
+loud_len: may raise ValueError; noalloc
+loud_in: noraise; noalloc
+loud_hash: noraise; may allocate: line 422 makes an int that has no range (`hash(a)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+loud_key: may raise KeyError; noalloc
+loud_get: noraise; noalloc
+loud_put: noraise; may allocate: line 434 stores into a dict, which can allocate
+loud_member: noraise; noalloc
+loud_listed: noraise; noalloc
+loud_lists: noraise; noalloc
+loud_str: noraise; noalloc
+loud_text: noraise; may allocate: line 454 allocates a str
+loud_call: noraise; noalloc
+loud_item: noraise; may allocate: line 462 calls Loud.__getitem__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 327)
+loud_set: noraise; noalloc
+loud_iadd: noraise; may allocate: line 470 calls Loud.__iadd__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 335)
+loud_neg: noraise; may allocate: line 474 calls Loud.__neg__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 340)
+loud_with: noraise; noalloc
+loud_made: noraise; may allocate: line 483 allocates a Told object (it escapes: returned at line 483)
+loud_kept: noraise; may allocate: line 487 allocates a ToldMore object (it escapes: returned at line 487)
+loud: may raise TypeError, AttributeError, ValueError, KeyError; may allocate: line 491 allocates a Loud object (it escapes: stored in a literal at line 491)
+main: may raise TypeError, AttributeError, ZeroDivisionError, ValueError, IndexError, KeyError; may allocate: line 504 allocates a Num object (it escapes: stored in a literal at line 504)
+lambda (line 500): noraise; noalloc
+lambda (line 500): noraise; noalloc
+lambda (line 500): noraise; noalloc
+lambda (line 511): noraise; may allocate: line 511 calls Num.__lt__, which calls churn, which allocates a list (line 15)
+lambda (line 511): noraise; may allocate: line 511 calls Num.__gt__, which calls churn, which allocates a list (line 15)
+lambda (line 511): noraise; may allocate: line 511 calls Num.__lt__, which calls churn, which allocates a list (line 15)

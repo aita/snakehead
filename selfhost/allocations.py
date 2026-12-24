@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from callgraph import NFunc, NMeth, Node, Readers, Worklist, dispatch, func_id, func_key, meth_id, meth_key, nothing
+from callgraph import NFunc, NMeth, Node, NSet, NVirtual, Readers, Worklist, dispatch, func_id, func_key, meth_id, meth_key, nothing
 from effects import FOLDING, KEY_DUNDERS, Effects, chain_dunders, compare_dunders
 from escape import Escape
 from hir import (
@@ -1023,6 +1023,18 @@ class Allocations:
             return True
         return any(self.stmt_stops(t) for b in sub_blocks(s) for t in b)
 
+    def node_stops(self, n: Node) -> bool:
+        match n:
+            case NFunc(f):
+                return self.func_stops(f)
+            case NMeth(m) | NVirtual(m):
+                return self.meth_stops(m)
+            case NSet():
+                return False
+
+    def body_stops(self, body: list[Stmt], called: list[Node]) -> bool:
+        return any(self.stmt_stops(s) for s in body) or any(self.node_stops(n) for n in called)
+
     def find_stops(self) -> None:
         """In a program with threads the collector of the shared heap stops every thread: at a safe point, at a loop's
         interrupt check, in a wait of the runtime's or an import's."""
@@ -1031,15 +1043,23 @@ class Allocations:
         for m in self.p.modules:
             if m.init is not None:
                 self.stopping[func_key(m.init)] = True
+        # what an operator, a built-in or the runtime calls of the program's too
+        called: dict[str, list[Node]] = {}
+        for f in self.effects.funcs:
+            called[func_key(f)] = []
+            self.effects.reads_of(f.body, called[func_key(f)])
+        for me in self.effects.meths:
+            called[meth_key(me)] = []
+            self.effects.reads_of(me.body, called[meth_key(me)])
         again = True
         while again:
             again = False
             for f in self.effects.funcs:
-                if func_key(f) not in self.stopping and not f.host and any(self.stmt_stops(s) for s in f.body):
+                if func_key(f) not in self.stopping and not f.host and self.body_stops(f.body, called[func_key(f)]):
                     self.stopping[func_key(f)] = True
                     again = True
             for me in self.effects.meths:
-                if meth_key(me) not in self.stopping and any(self.stmt_stops(s) for s in me.body):
+                if meth_key(me) not in self.stopping and self.body_stops(me.body, called[meth_key(me)]):
                     self.stopping[meth_key(me)] = True
                     again = True
 

@@ -1414,9 +1414,11 @@ template <> snakehead::list<snakehead::Any> Pattern<snakehead::bytes>::findall(s
 template <class AnyStr> void Pattern<AnyStr>::_counted(bool right)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     if (!right) {
         // L453: raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
         snakehead::str tmp_1 = snakehead::str(repr_text(snakehead::load(pattern)));
+        snakehead::shadow::root<0>(snk_roots_, tmp_1);
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::format("re: the compiler counted the groups of ", tmp_1, " wrong; it has ", snakehead::load(groups)))),
                   453);
     }
@@ -1428,16 +1430,20 @@ template <class AnyStr> snakehead::list<AnyStr> Pattern<AnyStr>::_findall_texts(
                                                                                 snakehead::Int endpos)
 {
     SNK_LIB_FRAME(snakehead::list<AnyStr>);
+    SNK_ROOTS(snakehead::ctx(), decltype(string), decltype(pos), decltype(endpos),
+              ::snk::re::_engine::State*, snakehead::list<AnyStr>);
+    snakehead::shadow::root<0>(snk_roots_, string);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, endpos);
     _counted(snakehead::load(groups) <= 1);
     SNK_CHECK(457);
-    SNK_ROOTS(snakehead::ctx(), decltype(string), ::snk::re::_engine::State*,
-              snakehead::list<AnyStr>);
-    snakehead::shadow::root<0>(snk_roots_, string);
     ::snk::re::_engine::State* st = _state(string, pos, endpos);
-    snakehead::shadow::root<1>(snk_roots_, st);
+    snakehead::shadow::root<3>(snk_roots_, st);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(458);
     snakehead::list<AnyStr> out_;
-    snakehead::shadow::root<2>(snk_roots_, out_);
+    snakehead::shadow::root<4>(snk_roots_, out_);
     // L460: while st.search():
     //           if self.groups == 0:
     //               out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
@@ -1472,17 +1478,22 @@ template <class AnyStr> snakehead::list<snakehead::tuple_of<AnyStr>> Pattern<Any
                                                                                                       snakehead::Int endpos)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::tuple_of<AnyStr>>);
+    SNK_ROOTS(snakehead::ctx(), decltype(string), decltype(pos), decltype(endpos),
+              ::snk::re::_engine::State*, snakehead::list<snakehead::tuple_of<AnyStr>>,
+              snakehead::list<AnyStr>, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, string);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, endpos);
     _counted(snakehead::load(groups) > 1);
     SNK_CHECK(471);
-    SNK_ROOTS(snakehead::ctx(), decltype(string), ::snk::re::_engine::State*,
-              snakehead::list<snakehead::tuple_of<AnyStr>>, snakehead::list<AnyStr>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, string);
     ::snk::re::_engine::State* st = _state(string, pos, endpos);
-    snakehead::shadow::root<1>(snk_roots_, st);
+    snakehead::shadow::root<3>(snk_roots_, st);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(472);
     snakehead::list<snakehead::tuple_of<AnyStr>> out_;
-    snakehead::shadow::root<2>(snk_roots_, out_);
+    snakehead::shadow::root<4>(snk_roots_, out_);
     // L474: while st.search():
     //           parts: list[AnyStr] = []
     //           for i in range(self.groups):
@@ -1495,29 +1506,29 @@ template <class AnyStr> snakehead::list<snakehead::tuple_of<AnyStr>> Pattern<Any
         if (!search_1)
             break;
         snakehead::list<AnyStr> parts;
-        snakehead::shadow::root<3>(snk_roots_, parts);
+        snakehead::shadow::root<5>(snk_roots_, parts);
         // L476: for i in range(self.groups):
         //           parts.append(_marked(string, st, i))
         snakehead::Int i_from_1 = snakehead::Int(0);
-        snakehead::shadow::root<4>(snk_roots_, i_from_1);
+        snakehead::shadow::root<6>(snk_roots_, i_from_1);
         snakehead::Int i_to_1 = snakehead::load(groups);
-        snakehead::shadow::root<5>(snk_roots_, i_to_1);
+        snakehead::shadow::root<7>(snk_roots_, i_to_1);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        snakehead::shadow::root<4>(snk_roots_, i_from_1);
-        snakehead::shadow::root<5>(snk_roots_, i_to_1);
+        snakehead::shadow::root<6>(snk_roots_, i_from_1);
+        snakehead::shadow::root<7>(snk_roots_, i_to_1);
         if (i_cut_1) {
             snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-            snakehead::shadow::root<6>(snk_roots_, i_range_1);
-            snakehead::shadow::root<4>(snk_roots_, i_from_1);
-            snakehead::shadow::root<5>(snk_roots_, i_to_1);
+            snakehead::shadow::root<8>(snk_roots_, i_range_1);
+            snakehead::shadow::root<6>(snk_roots_, i_from_1);
+            snakehead::shadow::root<7>(snk_roots_, i_to_1);
             snakehead::Int i_big_1;
-            snakehead::shadow::root<7>(snk_roots_, i_big_1);
+            snakehead::shadow::root<9>(snk_roots_, i_big_1);
             for (; i_range_1.next(i_big_1); ) {
-                snakehead::shadow::root<7>(snk_roots_, i_big_1);
-                snakehead::shadow::root<6>(snk_roots_, i_range_1);
+                snakehead::shadow::root<9>(snk_roots_, i_big_1);
+                snakehead::shadow::root<8>(snk_roots_, i_range_1);
                 // L477: parts.append(_marked(string, st, i))
                 AnyStr _marked_1 = ::snk::re::_marked<AnyStr>(string, st, i_big_1);
                 SNK_CHECK(477);
@@ -1532,8 +1543,8 @@ template <class AnyStr> snakehead::list<snakehead::tuple_of<AnyStr>> Pattern<Any
             }
         }
         out_.append(snakehead::to_tuple(parts));
-        snakehead::shadow::root<3>(snk_roots_, parts);
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::root<5>(snk_roots_, parts);
+        snakehead::shadow::unroot<5>(snk_roots_);
         st->advance();
     }
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -1647,12 +1658,12 @@ template <class AnyStr> snakehead::list<AnyStr> Pattern<AnyStr>::_split_texts(An
                                                                               snakehead::Int maxsplit)
 {
     SNK_LIB_FRAME(snakehead::list<AnyStr>);
-    _counted(snakehead::load(groups) == 0);
-    SNK_CHECK(506);
     SNK_ROOTS(snakehead::ctx(), decltype(string), decltype(maxsplit), ::snk::re::_engine::State*,
               snakehead::list<AnyStr>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, maxsplit);
+    _counted(snakehead::load(groups) == 0);
+    SNK_CHECK(506);
     ::snk::re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);
     snakehead::shadow::root<2>(snk_roots_, st);
     SNK_CHECK(507);
