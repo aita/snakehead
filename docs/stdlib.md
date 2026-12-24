@@ -207,6 +207,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `unpack_from`, `pack_into`, `iter_unpack` are not there yet (the compiler's part). A format
     that is not a constant is not supported; dynamic code has none of them (a bytes cannot be an
     Any yet). Tests: `tests/cases/std_struct.py`.
+  - `colorsys` (CPython 3.14's, typed): the six conversions, of floats (an int argument is
+    converted, where CPython's arithmetic keeps it an int in a few results).
+    `tests/cases/std_colorsys.py`; the 7 tests of `test_colorsys.py`.
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -439,6 +442,7 @@ module was the root.
 | `random` | the module's functions and `Random`: `seed(int)`, `random`, `getrandbits`, `randbytes`, `randint`, `randrange`, `choice`, `shuffle`, `sample`, `choices` and the distributions (a `stdlib/` module; the same sequences as CPython's for an int seed) | `choice`, `shuffle` and `choices` take a list (`random.choice(list(s))` for a str), `sample` any iterable (a range is made into a list first) | `choice` of a str (generic overloads), `sample`, `choice` from dynamic code (generic methods) | `seed()` of a str or bytes (it needs SHA-512), `getstate`/`setstate`, `SystemRandom`, `counts=` of `sample` |
 | `datetime` | `date`, `time`, `datetime`, `timedelta`, `timezone`, `tzinfo`, `UTC` (a `stdlib/` module; 193 of the 507 tests that run) | `datetime` is no subclass of `date`; `d - delta` is `d + -delta` (no overloaded methods, no reflected operators); no order for `sorted()` without `key=`; no `abs()` of a timedelta | overloaded methods, reflected operators, overrides with another signature, order of objects | `strptime` (`re`), `timetuple`, pickling |
 | `struct` | `calcsize`, `error`, `Struct(format).size` (a `stdlib/` module) | constant formats only, once the calls below are there | `pack`, `unpack`, `unpack_from`, `pack_into`, `iter_unpack` (the compiler writes a constant format's reads and writes) | formats known only when running |
+| `colorsys` | the six conversions | floats | | |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |

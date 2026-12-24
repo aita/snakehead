@@ -212,6 +212,7 @@ SUITES: dict[str, Suite] = {
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
     }),
     "html": Suite(["test_html.py"]),
+    "colorsys": Suite(["test_colorsys.py"]),
     "random": Suite(["test_random.py"], changes=[
         (r"(?m)^(import (unittest\.mock|os|time|pickle|shlex|warnings|test\.support)|from functools import partial|from fractions.*|from collections import .*|from test import support)$", ""),
         (r"(?ms)^try:\n    random\.SystemRandom\(\).*?(?=^class TestRawMersenneTwister)", ""),
