@@ -82,6 +82,11 @@ prevents collection: a host keeps T5's idle point, as 0.2 left hosts.
 a stopped thread holds none. A `threading.Lock` may be held by a stopped thread; the collecting
 thread takes none of those.
 
+**A wait for a byte lock is no blocked state.** A thread that waits for one holds references in no root (it is in the
+middle of an operation), so a stop cannot count it as stopped; the stop waits for it. That is short: the holder of a
+byte lock runs no code of the program, passes no stopping point and waits for nothing but the second lock of a
+pair, so the wait is as long as one operation of a container.
+
 **T7 still holds.** T7 relies on "no buffer is freed while a thread is in compiled code". It becomes:
 no buffer is freed during an operation, as an operation has no stopping point inside it but where it
 calls user code, after which T7 already makes it read its state again.
