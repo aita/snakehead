@@ -73,6 +73,7 @@ composed_names
 comprehension_enumerate
 comprehension_in_closure
 comprehension_key_first
+comprehension_none
 comprehensions
 constant_divisions
 constant_raises

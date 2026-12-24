@@ -8363,6 +8363,8 @@ and comp_append fs (cs : comp_state) loc =
     let x = match expected with
       | Some t when not (has_type_var t) -> expect_ty e.loc ~target:t (check_expr fs ~expected:t e)
       | _ -> unwiden (check_expr fs e) in
+    (* None where an object or None is expected keeps its own type: the elements' is the one expected *)
+    let x = match expected with Some (TOptional _ as t) when x.ty = TNone && not (has_type_var t) -> { x with ty = t } | _ -> x in
     if x.ty = TNone then error e.loc "None as a comprehension's element is not supported";
     (pre, x) in
   let res_ty_of xs = match (cs.cs_kind, xs) with
