@@ -304,7 +304,7 @@ module is parsed, into one of two forms with the same behaviour:
   value (positional arguments only, as mypy says of a `Callable`).
 - **Expanded**, a function at the module's top whose decorators all only wrap: each is a function
   of the same module that defines one function and returns it (one level more for a decorator
-  with arguments, which must be constants), and the wrapper assigns nothing of the decorator's,
+  with arguments, which must be constants), and the wrapper
   has the parameters and the result its annotation gives, and binds none of the names written in
   (the function's, the arguments') again in a nested function, a lambda, a comprehension or an
   `except`. The arguments are module variables of the parameters' own types, so a test of one is
@@ -314,15 +314,17 @@ module is parsed, into one of two forms with the same behaviour:
 
 A `ParamSpec` decorator (`def d[**P, R](f: Callable[P, R]) -> Callable[P, R]`, `*args: P.args, **kwargs:
 P.kwargs` passed on as `f(*args, **kwargs)`) has the expanded form only: the wrapper takes the
-decorated function's own parameters, names and defaults. One that does more than wrap (a counter,
-a cache), uses `args` alone, or is imported is a compile-time error that says so. On a function that returns
+decorated function's own parameters, names and defaults. It may keep something for each function it
+decorates (a counter, a lock, the last result): before the wrapper it sets variables (`n = 0`, `seen: list[R] =
+[]`) or calls something (`names.append(f.__name__)`), without a lambda or a comprehension there. Each application
+runs those statements after the function's def, with a module variable for each of the decorator's, which the wrapper reads and
+assigns (`nonlocal`). An exception there shows the decorator's line in a traceback, and not the frame
+of its body; and a test of such a variable (`if last is None`) holds until the next call, as with any module variable,
+where mypy keeps it. One that does more (a loop or a branch before the wrapper), uses `args` alone (a cache keyed by the
+arguments: `functools.cache`), or is imported is a compile-time error that says so. On a function that returns
 None, so is one whose variable for the result is bound to something else too (an `except ... as`, a
 nested function's parameter), or read by a
 nested function whose def comes before the call.
-
-A wrapper written into several functions is as many copies of its code, whose places in the file are
-told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
-by its place. Messages and comments give the place as written.
 
 A wrapper written into several functions is as many copies of its code, whose places in the file are
 told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
@@ -344,12 +346,13 @@ expected by `T`'s bound); a decorator with arguments writes `type[Base]`, since 
 infer.
 
 **A method** of a class at the module's top takes the decorators that have the expanded form
-(`ParamSpec` ones, and `Callable[[C, int], int]` ones, whose first parameter is `self`). The def is a
+(`ParamSpec` ones, and `Callable[[C, int], int]` ones, whose first parameter is `self`), what they keep being one
+for all the objects of the class, as in CPython. The def is a
 method of its own, `_decorated_<file>_C_m`, and `m` the wrapper, which calls it as `self._decorated_...(x)`:
 the name is the class's own, so an override of `m`, decorated or not, and `super().m(x)` run what CPython
 runs. `@property` and `@abstractmethod` go above such decorators, `@override` and `@final` anywhere.
 The application is checked after the class, of a lambda that calls the method
-(`Decorate.decorated_method`). Rejected, each by name: a decorator that keeps something (its value would
+(`Decorate.decorated_method`). Rejected, each by name: one that does more than set variables and wrap (its value would
 be a class attribute that binds), one of another module, `@staticmethod` and `@classmethod` with a
 decorator, `__init__`, generic, generator and async methods, classes inside functions.
 
