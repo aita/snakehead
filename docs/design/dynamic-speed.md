@@ -110,6 +110,11 @@ The last step is the old mode, so whatever compiled still does, and the runs end
 finitely many names. There are places too where only the operation is dynamic, and the types stay: a method the object's class
 lacks, a comparison of types that have none, a display whose items have no one type (a `list[Any]`), the None of a call.
 
+**A type the module cannot name.** `def move(s): s.x += 1` in a module that does not import the class of `s`: the type is
+found, and the module gets the import a hint would need, for the types alone (`if TYPE_CHECKING: from shapes import Ship`,
+`Anys.type_imports`), in the next load. `snakehead annotate` writes it. A class of the program's first module, or one
+made in a function, cannot be imported: such a name is an `Any`.
+
 **An `Any` that reaches an inferred type.** It must not be converted: the conversion's TypeError would come at the
 call or the assignment, where CPython raises none. So `Any` joined with `T` is `Any`, and rule 1 applies. (A written hint is
 converted and checked, as today: that is the hint's meaning, docs/differences.md.) It follows that code with inferred types

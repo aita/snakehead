@@ -588,6 +588,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let whole = Hashtbl.mem Anys.whole u.path and some = Hashtbl.mem Anys.some u.path in
       let dynamic = whole || some in
       if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace Anys.marked u.display u.path);
+      let ast = if marked then Anys.with_type_imports u.path ast else ast in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
@@ -2310,7 +2311,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset parsed_files; last_reach := None;
   let runs = ref 0 in
   let rec go again =
-    Infer.notes := []; Anys.failures := []; Anys.start_round ();
+    Infer.notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     incr runs;
     Anys.coarse := !runs > 30;
     match load_program_once ~again ~project source with
@@ -2319,6 +2320,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       else if !Anys.trial then (Anys.trial := false; go false)
       else p
     | exception Class_consts.Load_again -> go true
+    | exception Anys.Widened when !Anys.imports_asked && !Anys.failures = [] && Hashtbl.length Anys.added = 0 -> go false
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)
       when Hashtbl.length Types.marked_mods > 0 || Hashtbl.fold (fun p () any -> any || not (Hashtbl.mem Anys.whole p)) Anys.some false ->
       (match e with
@@ -2331,7 +2333,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       (* (all of them at once: an Any of one reaches the others) *)
       let ordinary = Hashtbl.length Anys.marked > 0 in
       Hashtbl.iter (fun _ path -> Hashtbl.replace Anys.some path ()) Anys.marked;
-      let widened = Hashtbl.length Anys.added > 0 in
+      let widened = Hashtbl.length Anys.added > 0 || !Anys.imports_asked in
       let widened = List.fold_left (fun any f -> Anys.widen f || any) widened failures in
       if e = Anys.Widened then (dynamic_copies (); ignore (Anys.close ()));
       (* (what fails is of an ordinary module, or known no better) *)
@@ -2488,6 +2490,7 @@ and load_program_once ~again ~project source : program =
       let s = match given_for u.path with Some (s, _) -> s | None -> Syntax.Parse.read_file u.path in
       Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
+    if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
     Anys.start_run ();
     Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;

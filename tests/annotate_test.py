@@ -94,6 +94,26 @@ def only_hint_lines(before: bytes, after: bytes) -> str | None:
     return None
 
 
+def types_imported(snakehead: str) -> int:
+    """A class that a dynamic module's types name and it does not import: imported for the types alone."""
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "shapes.py").write_text("# snakehead: dynamic\nclass Ship:\n    def __init__(self, x):\n        self.x = x\n")
+        (t / "use.py").write_text("# snakehead: dynamic\nimport math\n\n\ndef move(s, n):\n    s.x += n\n    return math.gcd(s.x, 4)\n")
+        (t / "main.py").write_text("# snakehead: dynamic\nimport use\nimport shapes\n\nprint(use.move(shapes.Ship(1), 3))\n")
+        shown = run([snakehead, "check", "--show-inferred", "main.py"], cwd=t).stdout
+        run([snakehead, "annotate", "main.py"], cwd=t)
+        want = ("from __future__ import annotations\n# snakehead: dynamic\nimport math\nfrom typing import TYPE_CHECKING\n\n"
+                "if TYPE_CHECKING:\n    from shapes import Ship\n\n\n"
+                "def move(s: Ship, n: int) -> int:\n    s.x += n\n    return math.gcd(s.x, 4)\n")
+        again = run([snakehead, "annotate", "--check", "main.py"], cwd=t)
+        ran = run([sys.executable, "main.py"], cwd=t).stdout
+        if (t / "use.py").read_text() != want or "def move(s: Ship, n: int) -> int" not in shown or again.returncode != 0 or ran != "4\n":
+            print(f"FAIL types_imported:\n{(t / 'use.py').read_text()}\n{shown}{again.stdout}{again.stderr}{ran}")
+            return 1
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -137,7 +157,8 @@ def main() -> int:
                 failed += 1
     failed += check_and_diff(snakehead)
     failed += record(snakehead)
-    total = len(programs) + 2
+    failed += types_imported(snakehead)
+    total = len(programs) + 3
     print(f"{total - failed} of {total} annotate tests as expected")
     return 1 if failed else 0
 

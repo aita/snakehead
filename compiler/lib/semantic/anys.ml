@@ -89,7 +89,41 @@ let coarse = ref false
 (* the modules whose names of [start] are in the set *)
 let started : (string, unit) Hashtbl.t = Hashtbl.create 4
 
-let reset () = trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
+let reset_names () = trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
+
+(* A class that a type of a marked module names and that the module does not import (a parameter whose
+   objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
+   does (Infer asks for it, and the program is loaded again). By the module's path. *)
+let type_imports : (string, string * string) Hashtbl.t = Hashtbl.create 4
+let imports_asked = ref false
+let type_name (m, c) = "_dyn_type_" ^ String.map (fun ch -> if ch = '.' then '_' else ch) m ^ "_" ^ c
+let ask_import path from =
+  if not (List.mem from (Hashtbl.find_all type_imports path)) then (Hashtbl.add type_imports path from; imports_asked := true)
+(* A hint's text with the classes' own names in place of ours *)
+let own_names path text =
+  List.fold_left (fun text (m, c) ->
+      let ours = type_name (m, c) in
+      let n = String.length ours and out = Buffer.create (String.length text) in
+      let word i = i < String.length text && (match text.[i] with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false) in
+      let rec go i =
+        if i + n > String.length text then Buffer.add_string out (String.sub text i (String.length text - i))
+        else if String.sub text i n = ours && not (word (i + n)) then (Buffer.add_string out c; go (i + n))
+        else (Buffer.add_char out text.[i]; go (i + 1)) in
+      go 0;
+      Buffer.contents out) text (Hashtbl.find_all type_imports path)
+let with_type_imports path (m : A.module_) : A.module_ =
+  match List.sort compare (Hashtbl.find_all type_imports path) with
+  | [] -> m
+  | wanted ->
+    let loc = { (match m.body with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
+    let import m n asname = { A.s = A.ImportFrom (Some m, [ { A.aname = n; asname; alias_loc = loc } ], 0); sloc = loc } in
+    let block = List.map (fun (m, c) -> import m c (Some (type_name (m, c)))) wanted in
+    let added = [ import "typing" "TYPE_CHECKING" None; { A.s = A.If (A.mk (A.Name "TYPE_CHECKING") loc, block, []); sloc = loc } ] in
+    (match m.body with
+     | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> { body = doc :: added @ rest }
+     | body -> { body = added @ body })
+
+let reset () = reset_names (); Hashtbl.reset type_imports; imports_asked := false
 
 let at (l : A.loc) = (l.line, l.col)
 let is path k = Hashtbl.mem whole path || Hashtbl.mem names k
