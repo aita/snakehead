@@ -1,5 +1,5 @@
 # error: 7:18: f is claimed @noraise (line 5), but this may raise IndexError
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 @noraise

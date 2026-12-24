@@ -70,26 +70,48 @@ f 720 780 34 <lambda>
 785 0 
 797 18 xs = [1, 2]
 806 20 tried(lambda: sum(stop(x) for x in xs)),
+g 808
+809 20 tried(lambda: sum(stop(x) for x in xs)),
 812 21 tried(lambda: list(stop(x) for x in xs)),
+g 814
+815 21 tried(lambda: list(stop(x) for x in xs)),
 818 22 tried(lambda: set(stop(x) for x in xs)),
+g 820
+821 22 tried(lambda: set(stop(x) for x in xs)),
 824 23 tried(lambda: tuple(stop(x) for x in xs)),
+g 826
+827 23 tried(lambda: tuple(stop(x) for x in xs)),
 830 19 print(
 831 20 tried(lambda: sum(stop(x) for x in xs)),
 832 21 tried(lambda: list(stop(x) for x in xs)),
 833 22 tried(lambda: set(stop(x) for x in xs)),
 834 23 tried(lambda: tuple(stop(x) for x in xs)),
 842 26 tried(lambda: sorted(stop(x) for x in xs)),
+g 844
+845 26 tried(lambda: sorted(stop(x) for x in xs)),
 848 27 tried(lambda: min(stop(x) for x in xs)),
+g 850
+851 27 tried(lambda: min(stop(x) for x in xs)),
 854 28 tried(lambda: any(stop(x) for x in xs)),
+g 856
+857 28 tried(lambda: any(stop(x) for x in xs)),
 860 29 tried(lambda: all(stop(x) for x in xs)),
+g 862
+863 29 tried(lambda: all(stop(x) for x in xs)),
 866 25 print(
 867 26 tried(lambda: sorted(stop(x) for x in xs)),
 868 27 tried(lambda: min(stop(x) for x in xs)),
 869 28 tried(lambda: any(stop(x) for x in xs)),
 870 29 tried(lambda: all(stop(x) for x in xs)),
 878 32 tried(lambda: max(stop(x) for x in xs)),
+g 880
+881 32 tried(lambda: max(stop(x) for x in xs)),
 884 33 tried(lambda: [stop(x) for x in xs]),
+g 886
+887 33 tried(lambda: [stop(x) for x in xs]),
 890 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
+g 892
+893 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
 896 35 sum(x for x in xs),
 l 900 925
 l 926 937

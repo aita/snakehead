@@ -25,16 +25,13 @@ namespace snk::attr_narrowing {
 // L14: def area(self) -> float:
 double Shape::area()
 {
-    static constexpr snakehead::Function fn_{"area", "attr_narrowing.py", 14};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return 0.0;
 }
 
 void Shape::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
+                                       &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shape"),
                                               snakehead::Kind::Class, 0,
@@ -43,18 +40,12 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L19: def __init__(self, r: float) -> None:
 SNK_SMALL void Circle::init_(double r)
 {
-    static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->r = r;
 }
 
 // L22: def area(self) -> float:
 SNK_SMALL double Circle::area()
 {
-    static constexpr snakehead::Function fn_{"area", "attr_narrowing.py", 22};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return 3.0 * r * r;
 }
 
@@ -64,8 +55,8 @@ void Circle::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->r);
 }
 
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
+const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Circle"),
                                                snakehead::Kind::Class, 0,
@@ -75,9 +66,6 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 // L27: def __init__(self, v: int) -> None:
 SNK_SMALL void Leaf::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -96,9 +84,6 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, &Leaf::gc_type, "_
 // L32: def __init__(self, leaf: Leaf | None) -> None:
 SNK_SMALL void Mid::init_(Leaf* leaf)
 {
-    static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 32};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->leaf = leaf;
     tag = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
                                                                           std::variant<snakehead::Int,
@@ -121,9 +106,6 @@ const snakehead::Descriptor Mid::descriptor{"Mid", nullptr, &Mid::gc_type, "__ma
 // L38: def __init__(self, shape: Shape) -> None:
 SNK_SMALL void Body::init_(Shape* shape)
 {
-    static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->shape = shape;
 }
 
@@ -142,9 +124,6 @@ const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "_
 // L43: def __init__(self, mode: Literal["run", "swim", "walk"], gear: Gear) -> None:
 SNK_SMALL void Config::init_(snakehead::str mode, Gear gear)
 {
-    static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 43};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->mode = snakehead::stored<snakehead::str>(this, mode);
     this->gear = gear;
 }
@@ -168,20 +147,10 @@ SNK_SMALL void Top::init_(Leaf* leaf, snakehead::str mode)
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 49};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L50: self.mid = Mid(leaf)
-    Mid* mid_1 = snakehead::init(snakehead::make<Mid>(), leaf);
-    SNK_CHECK(50);
-    mid = mid_1;
-    // L51: self.body = Body(Circle(2.0))
-    Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 2.0);
-    SNK_CHECK(51);
-    Body* body_1 = snakehead::init(snakehead::make<Body>(), circle_1);
-    SNK_CHECK(51);
-    body = body_1;
-    // L52: self.cfg = Config(mode, Gear.HIGH)
-    Config* config_1 = snakehead::init(snakehead::make<Config>(), mode, Gear::HIGH);
-    SNK_CHECK(52);
-    cfg = config_1;
+    mid = snakehead::init(snakehead::make<Mid>(), leaf);
+    body = snakehead::init(snakehead::make<Body>(),
+                           snakehead::init(snakehead::make<Circle>(), 2.0));
+    cfg = snakehead::init(snakehead::make<Config>(), mode, Gear::HIGH);
     this->mode = snakehead::stored<snakehead::str>(this, mode);
 }
 
@@ -190,7 +159,6 @@ SNK_SMALL snakehead::Int Top::leaf_value()
 {
     static constexpr snakehead::Function fn_{"leaf_value", "attr_narrowing.py", 55};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     if (mid->leaf != nullptr) {
         // L57: return self.mid.leaf.v
         SNK_REQUIRE(snakehead::not_none_attr_ok(mid->leaf, "v"), 57);
@@ -204,7 +172,6 @@ SNK_SMALL snakehead::Int Top::leaf_or_zero()
 {
     static constexpr snakehead::Function fn_{"leaf_or_zero", "attr_narrowing.py", 60};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     if (mid->leaf == nullptr) {
         return 0;
     }
@@ -233,7 +200,6 @@ SNK_SMALL snakehead::Int Top::tag_length()
 {
     static constexpr snakehead::Function fn_{"tag_length", "attr_narrowing.py", 70};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     if (mid->tag.index() == 1) {
         // L72: return len(self.mid.tag)
         SNK_REQUIRE(snakehead::holds_member<1>(mid->tag, "field 'tag' of 'Mid'", "str", "int|str"),
@@ -252,10 +218,7 @@ SNK_SMALL snakehead::Int Top::speed()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     if (mode == "walk") {
-        // L77: return walk_speed(self.mode)
-        snakehead::Int walk_speed_1 = ::snk::attr_narrowing::walk_speed(mode);
-        SNK_CHECK(77);
-        return walk_speed_1;
+        return ::snk::attr_narrowing::walk_speed(mode);
     } else if (mode == "run") {
         return 8;
     } else if (mode == "swim") {
@@ -274,10 +237,7 @@ SNK_SMALL snakehead::Int Top::deep_speed()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     if (cfg->mode == "walk" || cfg->mode == "run") {
-        // L87: return on_land(self.cfg.mode)
-        snakehead::Int on_land_1 = ::snk::attr_narrowing::on_land(cfg->mode);
-        SNK_CHECK(87);
-        return on_land_1;
+        return ::snk::attr_narrowing::on_land(cfg->mode);
     }
     return 1;
 }
@@ -336,9 +296,6 @@ const snakehead::Descriptor Top::descriptor{"Top", nullptr, &Top::gc_type, "__ma
 // L140: def __init__(self, v: int, next: "Node | None") -> None:
 SNK_SMALL void Node::init_(snakehead::Int v, Node* next)
 {
-    static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 140};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
     this->next = next;
 }
@@ -359,9 +316,6 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 // L146: def __init__(self, at: Node) -> None:
 SNK_SMALL void Cursor::init_(Node* at)
 {
-    static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 146};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->at = at;
 }
 
@@ -395,18 +349,12 @@ const snakehead::Descriptor Cursor::descriptor{"Cursor", nullptr, &Cursor::gc_ty
 // L101: def walk_speed(m: Literal["walk"]) -> int:
 SNK_SMALL snakehead::Int walk_speed(snakehead::str m)
 {
-    static constexpr snakehead::Function fn_{"walk_speed", "attr_narrowing.py", 101};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(m);
 }
 
 // L105: def on_land(m: Literal["run", "walk"]) -> int:
 SNK_SMALL snakehead::Int on_land(snakehead::str m)
 {
-    static constexpr snakehead::Function fn_{"on_land", "attr_narrowing.py", 105};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::small(snakehead::len(m).value() * 2);
 }
 
@@ -455,7 +403,6 @@ SNK_SMALL snakehead::Int through_union(std::variant<Mid*, snakehead::Int> x)
 {
     static constexpr snakehead::Function fn_{"through_union", "attr_narrowing.py", 123};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     if (x.index() == 0) {
         if ((*std::get_if<0>(&x))->leaf != nullptr) {
             // L127: return x.leaf.v
@@ -473,7 +420,6 @@ SNK_SMALL snakehead::Int chained(Top* t)
 {
     static constexpr snakehead::Function fn_{"chained", "attr_narrowing.py", 132};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     // L134: if t.mid.leaf is not None and t.mid.leaf.v > 2:
     //           return t.mid.leaf.v
     bool and_1 = t->mid->leaf != nullptr;
@@ -494,7 +440,6 @@ SNK_SMALL snakehead::Int leaf_else(Top* t)
 {
     static constexpr snakehead::Function fn_{"leaf_else", "attr_narrowing.py", 156};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     if (t->mid->leaf == nullptr) {
         return -1;
     } else {
@@ -510,10 +455,7 @@ SNK_SMALL snakehead::Int assigned_path(Top* t)
     static constexpr snakehead::Function fn_{"assigned_path", "attr_narrowing.py", 163};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L165: t.mid.leaf = Leaf(8)
-    Leaf* leaf_1 = snakehead::init(snakehead::make<Leaf>(), 8);
-    SNK_CHECK(165);
-    t->mid->leaf = leaf_1;
+    t->mid->leaf = snakehead::init(snakehead::make<Leaf>(), 8);
     // L166: return t.mid.leaf.v
     SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 166);
     return snakehead::not_none(t->mid->leaf)->v;
@@ -549,10 +491,7 @@ SNK_SMALL snakehead::Int one_constant(Top* t)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     if (t->mode == "walk") {
-        // L181: return walk_speed(t.mode)
-        snakehead::Int walk_speed_1 = ::snk::attr_narrowing::walk_speed(t->mode);
-        SNK_CHECK(181);
-        return walk_speed_1;
+        return ::snk::attr_narrowing::walk_speed(t->mode);
     }
     return 0;
 }
@@ -597,10 +536,7 @@ SNK_SMALL snakehead::Int elif_after_call(Top* t)
     } else if (t->mode == "run") {
         return 8;
     } else {
-        // L201: return walk_speed(t.mode)
-        snakehead::Int walk_speed_1 = ::snk::attr_narrowing::walk_speed(t->mode);
-        SNK_CHECK(201);
-        return walk_speed_1;
+        return ::snk::attr_narrowing::walk_speed(t->mode);
     }
 }
 
@@ -718,38 +654,32 @@ void main()
     static constexpr snakehead::Function fn_{"main", "attr_narrowing.py", 218};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Cursor>, Leaf*, Top*, Top*, Leaf*, Top*,
-              snakehead::shadow::ErasedWide, Top*, Node*, Cursor*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Cursor>, Top*, Top*, Top*,
+              snakehead::shadow::ErasedWide, Top*, snakehead::Int);
     snakehead::stack<Cursor> cursor_obj;
     snakehead::shadow::root<0>(snk_roots_, cursor_obj);
     // L219: for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
     //           show(t)
     //           more(t)
-    Leaf* leaf_1 = snakehead::init(snakehead::make<Leaf>(), 3);
-    snakehead::shadow::root<1>(snk_roots_, leaf_1);
-    SNK_CHECK(219);
-    Top* top_1 = snakehead::init_rooted(snakehead::make<Top>(), leaf_1, "walk");
-    snakehead::shadow::root<2>(snk_roots_, top_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    Top* top_1 = snakehead::init_rooted(snakehead::make<Top>(),
+                                        snakehead::init(snakehead::make<Leaf>(), 3), "walk");
+    snakehead::shadow::root<1>(snk_roots_, top_1);
     SNK_CHECK(219);
     snakehead::shadow::safe_point();
     Top* top_2 = snakehead::init_rooted(snakehead::make<Top>(), nullptr, "run");
-    snakehead::shadow::root<3>(snk_roots_, top_2);
+    snakehead::shadow::root<2>(snk_roots_, top_2);
     SNK_CHECK(219);
     snakehead::shadow::safe_point();
-    Leaf* leaf_2 = snakehead::init(snakehead::make<Leaf>(), 7);
-    snakehead::shadow::root<4>(snk_roots_, leaf_2);
-    SNK_CHECK(219);
-    Top* top_3 = snakehead::init_rooted(snakehead::make<Top>(), leaf_2, "swim");
-    snakehead::shadow::root<5>(snk_roots_, top_3);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    Top* top_3 = snakehead::init_rooted(snakehead::make<Top>(),
+                                        snakehead::init(snakehead::make<Leaf>(), 7), "swim");
+    snakehead::shadow::root<3>(snk_roots_, top_3);
     SNK_CHECK(219);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<Top*>{top_1, top_2, top_3};
-        snakehead::shadow::root<6>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
         for (Top* t : snk_held_1) {
-            snakehead::shadow::root<7>(snk_roots_, t);
+            snakehead::shadow::root<5>(snk_roots_, t);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(219);
             ::snk::attr_narrowing::show(t);
@@ -759,22 +689,13 @@ void main()
         }
     }
     // L222: print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), 3, nullptr);
-    SNK_CHECK(222);
-    Node* node_2 = snakehead::init(snakehead::make<Node>(), 2, node_1);
-    SNK_CHECK(222);
-    Node* node_3 = snakehead::init(snakehead::make<Node>(), 1, node_2);
-    snakehead::shadow::root<8>(snk_roots_, node_3);
-    SNK_CHECK(222);
-    Cursor* cursor_1 = snakehead::init(cursor_obj.make(), node_3);
-    snakehead::shadow::root<9>(snk_roots_, cursor_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::Int walk_to_end_1 = snakehead::init(cursor_obj.make(),
+                                                   snakehead::init(snakehead::make<Node>(), 1, snakehead::init(snakehead::make<Node>(), 2, snakehead::init(snakehead::make<Node>(), 3, nullptr))))->walk_to_end();
+    snakehead::shadow::root<6>(snk_roots_, walk_to_end_1);
     SNK_CHECK(222);
     snakehead::shadow::safe_point();
-    snakehead::Int walk_to_end_1 = cursor_1->walk_to_end();
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(222);
     snakehead::print(walk_to_end_1);
+    snakehead::shadow::root<6>(snk_roots_, walk_to_end_1);
     snakehead::shadow::safe_point();
 }
 

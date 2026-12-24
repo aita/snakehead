@@ -155,9 +155,9 @@ file binascii.impl.cpp ../../stdlib/binascii.py
 530 29 _HEX = b"0123456789abcdef"
 533 30 _HEX_UPPER = b"0123456789ABCDEF"
 534 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-535 42 _BASE64_VALUES = _values(_BASE64)
-536 183 _CRC = _crc_table()
-540 29 _HEX = b"0123456789abcdef"
+536 42 _BASE64_VALUES = _values(_BASE64)
+539 183 _CRC = _crc_table()
+544 29 _HEX = b"0123456789abcdef"
 file base64.cppm ../../stdlib/base64.py
 file base64.impl.cpp ../../stdlib/base64.py
 32 22 def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes:

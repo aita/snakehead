@@ -18,9 +18,6 @@ namespace snk::eq_declined_super {
 // L4: def __init__(self, n: int | None) -> None:
 SNK_SMALL void Draft::init_(std::variant<snakehead::Int, std::monostate> n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_declined_super.py", 4};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
 }
 
@@ -30,7 +27,7 @@ bool Draft::eq_(Draft* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_super.py", 7};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (n.index() == 1) {
         return snakehead::decline();
     }
@@ -58,7 +55,7 @@ SNK_SMALL bool Named::eq_(Draft* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_super.py", 14};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     // L15: return super().__eq__(other)
     bool _eq_1 = Draft::eq_(other);
     SNK_CHECK(15);
@@ -84,20 +81,12 @@ void main()
     static constexpr snakehead::Function fn_{"main", "eq_declined_super.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L19: a, b = Named(None), Named(1)
-    Named* named_1 = snakehead::init(snakehead::make<Named>(), std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(19);
-    Named* named_2 = snakehead::init(snakehead::make<Named>(), std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<0>, 1});
-    SNK_CHECK(19);
-    auto snk_held_1 = std::pair<Named*, Named*>{named_1, named_2};
+    auto snk_held_1 = std::pair<Named*, Named*>{snakehead::init(snakehead::make<Named>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+                                                snakehead::init(snakehead::make<Named>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1})};
     auto& [a, b] = snk_held_1;
     // L20: print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
-    SNK_ROOTS(depth_.context(), Named*, Named*, snakehead::shadow::ErasedWide, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, named_1);
-    snakehead::shadow::root<1>(snk_roots_, named_2);
-    snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, snk_held_1);
     bool eq_1 = snakehead::asked<false>(a, a,
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(20);
@@ -112,18 +101,16 @@ void main()
     snakehead::shadow::safe_point();
     bool eq_3 = snakehead::asked<false>(b, a,
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     bool snk_u = snakehead::py_contains(snakehead::list<Named*>{a}, a);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::py_index(snakehead::list<Named*>{a}, a);
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::print(eq_1, ne_1, eq_2, eq_3, snk_u, tmp_1);
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
 }
 

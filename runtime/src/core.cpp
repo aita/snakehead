@@ -24,7 +24,6 @@
 #include <cmath>
 #include <cstdint>
 #include <chrono>
-#include <cstdio>
 #include <cstdlib>
 #include <algorithm>
 #include <atomic>
@@ -136,10 +135,10 @@ struct ModuleRoots {
     void* data;
     snakehead::gc::Heap* heap;   // whose roots they are until begin_sharing()
 };
-std::vector<ModuleRoots>& module_roots()
+std::vector<ModuleRoots>& module_roots(bool own = false)
 {
-    static std::vector<ModuleRoots> all;
-    return all;
+    static std::vector<ModuleRoots> all[2];
+    return all[own ? 1 : 0];
 }
 void add_shared_roots(RootTracerFn fn, void* data)
 {
@@ -159,26 +158,58 @@ void add_module_roots(RootTracerFn fn, void* data)
     module_roots().push_back({fn, data, &snakehead::gc::current_heap()});
 }
 
-void detail::begin_sharing()
+void add_own_roots(RootTracerFn fn, void* data)
 {
-    if (!one_thread_yet())
+    if (detail::all_shared.load(std::memory_order_relaxed)) {
+        add_shared_roots(fn, data);
         return;
-    if (in_poll)
-        fatal(Fatal::host_contract, "begin_sharing() in an interrupt poll's callback: call it, or Handle::share(), before the script runs");
-    const Context* const first = first_entered.load(std::memory_order_acquire);
-    if ((first != nullptr && first != &ctx()) || snakehead::gc::current_heap().state.apart)
-        fatal(Fatal::host_contract, "begin_sharing() on another thread than the one that has run the program, or in a job");
-    for (const ModuleRoots& m : module_roots()) {
+    }
+    snakehead::add_root_tracer(fn, data);
+    module_roots(true).push_back({fn, data, &snakehead::gc::current_heap()});
+}
+
+namespace {
+// The module variables of one of the lists: published, and roots of the shared heap from now on.
+void share_roots(std::vector<ModuleRoots>& roots)
+{
+    for (const ModuleRoots& m : roots) {
+        const snakehead::gc::Heap::Scope in(*m.heap);   // (whose objects they hold)
         Tracer t(&snakehead::gc::detail::publish_visit, nullptr);
         m.fn(t, m.data);
     }
-    for (const ModuleRoots& m : module_roots()) {
+    for (const ModuleRoots& m : roots) {
         add_shared_roots(m.fn, m.data);
         const snakehead::gc::Heap::Scope in(*m.heap);
         snakehead::gc::remove_root_tracer(m.fn, m.data);
     }
-    module_roots().clear();
+    roots.clear();
+}
+}  // namespace
+
+void detail::begin_sharing(bool all)
+{
+    const bool met = !one_thread_yet();
+    if (met && (!all || all_shared.load(std::memory_order_acquire)))
+        return;
+    if (in_poll)
+        fatal(Fatal::host_contract, "begin_sharing() in an interrupt poll's callback: call it, or Handle::share(), before the script runs");
+    if (snakehead::gc::in_finalizer())   // (at a safe point too)
+        fatal(Fatal::host_contract, "begin_sharing() in a finalizer: call it, or Handle::share(), before the script runs");
+    const Context* const first = first_entered.load(std::memory_order_acquire);
+    if ((first != nullptr && first != &ctx()) || snakehead::gc::current_heap().state.apart)
+        fatal(Fatal::host_contract, "begin_sharing() on another thread than the one that has run the program, or in a job");
+    if (!met)
+        share_roots(module_roots());
+    if (all) {
+        share_roots(module_roots(true));
+        all_shared.store(true, std::memory_order_seq_cst);
+    }
     threads_met.store(true, std::memory_order_seq_cst);
+}
+
+void detail::not_the_main_thread()
+{
+    fatal(Fatal::host_contract, "a started thread touches a module variable that was left to the main thread (the compiler's Thread_vars)");
 }
 
 #if defined(SNAKEHEAD_SHARE_AT_CALL)
@@ -196,7 +227,10 @@ void detail::share_sometimes()
 void detail::other_thread_entered(const Context* c)
 {
     const Context* first = nullptr;
-    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || !one_thread_yet())
+    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || all_shared.load(std::memory_order_acquire))
+        return;
+    // (a started thread's own entries; and a program that leaves no variable to the main thread)
+    if (!one_thread_yet() && (threading::current() != nullptr || module_roots(true).empty()))
         return;
     if (snakehead::gc::current_heap().state.apart)   // (a job's: nothing of the program's is shared with it)
         return;
@@ -311,6 +345,22 @@ void shadow::NoStep::collected_under(const char* name) noexcept
     fatal(Fatal::host_contract, text);
 }
 
+#if defined(SNAKEHEAD_GC_STRESS)
+void detail::unset_member(const char* type) noexcept
+{
+    static char text[512];
+    std::snprintf(text, sizeof text, "a member of a new object has no value after its constructor: %s", type);
+    fatal(Fatal::host_contract, text);
+}
+
+void shadow::unset_local(const char* function, int line) noexcept
+{
+    static char text[256];
+    std::snprintf(text, sizeof text, "a slot of the shadow stack takes a local of %s that has no value yet (line %d of the C++)", function, line);
+    fatal(Fatal::host_contract, text);
+}
+#endif
+
 // A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
 // rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
 // back. Nothing here runs script code: the generators it finds dropped are closed at an idle
@@ -393,16 +443,23 @@ void report_pauses()
 {
     static constexpr const char* names[] = {"safe point", "region step", "marking", "helping", "sweeping", "stopped",
                                             "first stop", "last stop", "full stop", "stop, held", "change"};
-    std::fprintf(stderr, "%-12s %9s | %-39s | %s\n", "ms", "times", "clock: p50, p99, p99.9, longest", "the thread's CPU: the same");
+    // (a word in a column so wide, to its left or its right end)
+    const auto left = [](std::string t, std::size_t width) { return t.size() < width ? t + std::string(width - t.size(), ' ') : t; };
+    const auto right = [](std::string t, std::size_t width) { return t.size() < width ? std::string(width - t.size(), ' ') + t : t; };
+    std::string out = left("ms", 12) + ' ' + right("times", 9) + " | " + left("clock: p50, p99, p99.9, longest", 39)
+        + " | the thread's CPU: the same\n";
     for (int i = 0; i < static_cast<int>(Pause::count); ++i) {
         const Times &w = wall_times[i], &c = cpu_times[i];
         if (w.count() == 0)
             continue;
-        std::fprintf(stderr, "%-12s %9llu |", names[i], static_cast<unsigned long long>(w.count()));
-        for (const Times* t : {&w, &c})
-            std::fprintf(stderr, " %9.4f %9.4f %9.4f %9.4f%s", t->ms(0.5), t->ms(0.99), t->ms(0.999),
-                         static_cast<double>(t->longest.load()) / 1e6, t == &w ? " |" : "\n");
+        out += left(names[i], 12) + ' ' + right(std::to_string(w.count()), 9) + " |";
+        for (const Times* t : {&w, &c}) {
+            for (const double ms : {t->ms(0.5), t->ms(0.99), t->ms(0.999), static_cast<double>(t->longest.load()) / 1e6})
+                out += ' ' + right(fixed(ms, 4), 9);
+            out += t == &w ? " |" : "\n";
+        }
     }
+    write_report(out);
 }
 }  // namespace detail
 #endif
@@ -556,6 +613,34 @@ void detail::hand_over_cleanups() noexcept
         }
 }
 
+namespace {
+std::atomic<bool> program_holds{false};   // gc.disable(), of all the program's threads
+thread_local bool in_job = false;
+void tell_allocator() noexcept
+{
+#if defined(SNAKEHEAD_GC_MINI)
+    snakehead::gc::detail::grow_first = heap::held();
+#endif
+}
+}
+void heap::hold(bool held) noexcept
+{
+    program_holds.store(held, std::memory_order_relaxed);
+    tell_allocator();
+}
+bool heap::held() noexcept { return !in_job && program_holds.load(std::memory_order_relaxed); }
+
+detail::JobCollections::JobCollections() noexcept : was_in_job_(in_job)
+{
+    in_job = true;
+    tell_allocator();
+}
+detail::JobCollections::~JobCollections()
+{
+    in_job = was_in_job_;
+    tell_allocator();
+}
+
 static void collector_step();
 
 void shadow::step()
@@ -583,6 +668,10 @@ static void collector_step()
             snakehead::gc::postpone_step();
         else
             snakehead::gc::decline_step();
+        return;
+    }
+    if (heap::held() && !whole_collection_asked) [[unlikely]] {
+        snakehead::gc::postpone_step();
         return;
     }
 #if defined(SNAKEHEAD_GC_STRESS)
@@ -698,6 +787,34 @@ bool collect_for(Int us)
     if (!safepoint()) [[unlikely]]   // (it may take a while: KeyboardInterrupt, as a sleep's)
         return false;
     return !detail::collecting();
+}
+
+void heap::collect()
+{
+    expect_clear();
+    const std::uint32_t depth = snakehead::gc::unrooted_frames();
+    if (depth != ctx().rooted_depth) {
+        request_collection();
+        return;
+    }
+    {
+#if defined(SNAKEHEAD_THREADS)
+        // the shared heap first, its sweep too, which the steps would do: the thread's own collection then
+        // frees the objects of its pages that were shared and are dead
+        if (threading::current() != nullptr) {
+            const detail::PauseTimer pause;
+            if (threading::collect_shared())
+                while (!snakehead::gc::shared_sweep(64) && !threading::stop_wanted()) {
+                }
+        }
+#endif
+        snakehead::gc::set_unrooted_frames(0);
+        (void)host_step([] { return snakehead::gc::collect(); });
+        snakehead::gc::set_unrooted_frames(depth);
+    }
+    if (detail::cleanups_wait(false))
+        detail::run_cleanups(false);   // (the files let go of, closed)
+    static_cast<void>(safepoint());   // (it may take a while: KeyboardInterrupt, as a sleep's)
 }
 
 bool collect()

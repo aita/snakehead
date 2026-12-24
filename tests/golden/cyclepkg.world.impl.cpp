@@ -32,9 +32,6 @@ SNK_SMALL void World::init_()
 // L10: def add(self, u: Unit) -> None:
 SNK_SMALL void World::add(::snk::cyclepkg::units::Unit* u)
 {
-    static constexpr snakehead::Function fn_{"add", "cyclepkg/world.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     units.append(u);
 }
 
@@ -46,7 +43,6 @@ SNK_SMALL ::snk::cyclepkg::units::Unit* World::spawn(snakehead::str name)
     SNK_ENTER();
     ::snk::cyclepkg::units::Unit* u = snakehead::init(snakehead::make<::snk::cyclepkg::units::Unit>(),
                                                       name);
-    SNK_CHECK(14);
     SNK_ROOTS(depth_.context(), ::snk::cyclepkg::units::Unit*);
     snakehead::shadow::root<0>(snk_roots_, u);
     u->place(this);

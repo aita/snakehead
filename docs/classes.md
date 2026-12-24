@@ -361,8 +361,17 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     Tests: `tests/cases/iterator_classes.py`, `tests/rejects/special_iterator_class.py`.
   - **Reflected operators**: `__radd__`, `__rtruediv__` and their like where the left operand is an
     int, a float, a bool or a str, which knows nothing of the class (`tests/cases/reflected_operators.py`).
-  - Not yet: `in` through `__iter__` or `__getitem__`, slices, an in-place
-    operator returning NotImplemented, `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
+  - **Slices**: `o[a:b:c]`, `o[a:b] = v` and `del o[a:b]` give the method a `slice` where its parameter takes one
+    (`slice`, `int | slice`, an overload). `slice` is a class of `stdlib/snakehead_slice.py`, which a module that
+    names it imports (`Syntax.Implicit_import`): its bounds are ints or None, with `start`, `stop`, `step`,
+    `indices()`, `repr` and `==`. `xs[k]`, `xs[k] = ys` and `del xs[k]` of one, `xs` a list, a str, a `tuple[T, ...]`,
+    a bytes or a bytearray (`Check.sliced_by`; `tests/cases/slice_objects.py`).
+  - Not yet: `in` through `__iter__` or `__getitem__`, an in-place
+    operator returning NotImplemented, `__missing__`, and calling one by name (`o.__len__()`).
+  - **`__call__`**: `o(...)` is a call of the method, with its defaults and keywords, and so is
+    `o.__call__(...)`. Where a `Callable` is wanted (a parameter, an annotated name, `key=`, `map()`) the
+    object is its bound `__call__`, or the lambda calling it where the method takes more parameters than
+    the `Callable` (`Check.callable_wanted`; `tests/cases/callable_objects.py`).
   - Tests: `tests/cases/special_methods.py`, `special_methods_generic.py`,
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
@@ -423,6 +432,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     dynamic module (in the VM; in C++ such a read stops as not run yet).
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the fatal error of row 18 for another value.
+- **`__slots__`** in a class body (`tests/cases/class_slots.py`): a tuple or a list of names written out, or one
+  name. It changes no layout: what CPython refuses is refused when compiling (`Decl.declare_slots`,
+  `check_slots`): a name that is no identifier or that the body binds too, an attribute that no class of a
+  chain without a `__dict__` names, `vars()`. `__dict__` and `__weakref__` among them are refused; the `__slots__` of
+  dynamic code's classes is a class attribute like others there, not checked yet.
 - **Static and class methods, properties** (`tests/cases/class_level_methods.py`,
   `class_level_final.py`, `property_setters.py`, `fault_class_method.py`, `tests/modules/classlevel`):
   - A `@staticmethod` or `@classmethod` is a method as any other (`Hir.is_class_level`), so
@@ -455,7 +469,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     the type the getter gives; a subclass overriding the property gives a setter too.
   - Not yet: `cls(*args)`, `cls(...)` in a generic class, a call on a class deriving from a host
     class (on an object of it works), a static or class method overriding another kind, either in
-    a Protocol, a deleter, a setter in a dynamic module, and an object's method called on its class
+    a Protocol, a deleter, and an object's method called on its class
     (`C.m(obj)`).
 - **`typing.Self`** (`tests/cases/typing_self.py`, `typing_self_more.py`): in the annotations of a
   class's methods and fields, the class of the object. It is a type of its own to the checker
@@ -826,7 +840,7 @@ statement's annotations in its own module: a class, an Enum, `int`, `float`, `bo
 is that type object; any other annotation a form (`snakehead::type_form`, interned by its text,
 `DescFlags::type_form`) whose repr is CPython 3.14's: `list[int]`, `int | None` (Optional and
 Union too), `typing.Literal['a']`, `typing.ClassVar[int]`, `dataclasses.InitVar[int]`,
-`typing.Any`, `<class 'snakehead.i32'>`; `Annotated[X, ...]` is X. The result is a
+`typing.Any`, `<class 'snakehead.types.i32'>`; `Annotated[X, ...]` is X. The result is a
 `dict[str, type[Any]]`. Callable and other annotations are rejected for now.
 
 **Methods by name** (step 3, N1): `reflect.method(o, name, R, A1, ..., An)` (0 to 4 parameter

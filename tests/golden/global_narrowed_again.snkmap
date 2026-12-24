@@ -4,72 +4,68 @@ file global_narrowed_again.cppm global_narrowed_again.py
 33 10 class D(C):
 file global_narrowed_again.impl.cpp global_narrowed_again.py
 21 6 def __init__(self, n: int) -> None:
-26 7 self.n = n
-f 22 27 6 __init__
-42 11 def low(self) -> int:
-47 12 return -self.n
-f 43 48 11 low
-63 19 def clear() -> None:
-68 21 LAST = None
-69 22 U = "s"
-f 64 72 19 clear
-75 25 def kept() -> str:
-83 27 LAST = C(1)
-87 28 U = 5
-92 29 if LAST is not None:
-93 30 n = LAST.n
-95 31 clear()
-97 32 try:
-101 33 return str(LAST.n)
-l 98 107
-110 35 print(n, e)
-l 108 113
-114 32 try:
-119 36 return ""
-f 76 120 25 kept
-123 39 def sub() -> int:
-131 41 LAST = D(4)
-137 42 if isinstance(LAST, D):
-139 43 k = LAST.low()
-144 44 clear()
-146 45 try:
-150 46 return LAST.low()
-l 147 156
-159 48 print(k, e)
-l 157 162
-163 45 try:
-167 49 return 0
-f 124 168 39 sub
-171 68 def other() -> None:
-176 70 V = "s"
-f 172 178 68 other
-181 73 def member() -> int:
-190 75 if isinstance(V, int):
-191 76 other()
-193 77 try:
-197 78 return V + 1
-l 194 203
-206 80 print("TypeError")
-l 204 208
-209 77 try:
-214 81 return 0
-f 182 215 73 member
-218 15 LAST: C | None = None
-224 16 U: int | str | None = 1
-227 52 print("start")
-230 53 print(kept())
-235 54 print(sub())
-240 55 LAST = C(2)
-244 56 if LAST is not None:
-245 57 print(LAST.n)
-247 58 clear()
-249 59 try:
-253 60 print(LAST.n)
-l 250 257
-259 62 print("top", e)
-l 258 261
-262 59 try:
-265 65 V: int | str = 1
-268 84 print(member())
-f 219 272 1 <module>
-275 15 LAST: C | None = None
+23 7 self.n = n
+39 11 def low(self) -> int:
+41 12 return -self.n
+57 19 def clear() -> None:
+59 21 LAST = None
+60 22 U = "s"
+66 25 def kept() -> str:
+73 27 LAST = C(1)
+75 28 U = 5
+80 29 if LAST is not None:
+81 30 n = LAST.n
+83 31 clear()
+84 32 try:
+88 33 return str(LAST.n)
+l 85 94
+97 35 print(n, e)
+l 95 100
+101 32 try:
+106 36 return ""
+f 67 107 25 kept
+110 39 def sub() -> int:
+117 41 LAST = D(4)
+121 42 if isinstance(LAST, D):
+123 43 k = LAST.low()
+127 44 clear()
+128 45 try:
+132 46 return LAST.low()
+l 129 137
+140 48 print(k, e)
+l 138 143
+144 45 try:
+148 49 return 0
+f 111 149 39 sub
+152 68 def other() -> None:
+154 70 V = "s"
+159 73 def member() -> int:
+168 75 if isinstance(V, int):
+169 76 other()
+170 77 try:
+174 78 return V + 1
+l 171 180
+183 80 print("TypeError")
+l 181 185
+186 77 try:
+191 81 return 0
+f 160 192 73 member
+195 15 LAST: C | None = None
+201 16 U: int | str | None = 1
+204 52 print("start")
+207 53 print(kept())
+212 54 print(sub())
+216 55 LAST = C(2)
+218 56 if LAST is not None:
+219 57 print(LAST.n)
+221 58 clear()
+222 59 try:
+226 60 print(LAST.n)
+l 223 230
+232 62 print("top", e)
+l 231 234
+235 59 try:
+238 65 V: int | str = 1
+241 84 print(member())
+f 196 245 1 <module>
+248 15 LAST: C | None = None

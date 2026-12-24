@@ -32,17 +32,10 @@ SNK_SMALL void H::init_()
     static constexpr snakehead::Function fn_{"__init__", "inplace_stores_back.py", 19};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L20: self.s = {K(1), K(2)}
-    K* k_1 = snakehead::init(snakehead::make<K>(), 1);
-    SNK_CHECK(20);
-    K* k_2 = snakehead::init(snakehead::make<K>(), 2);
-    SNK_CHECK(20);
-    s = snakehead::stored<snakehead::set<K*>>(this, snakehead::set<K*>{k_1, k_2});
-    // L21: self.d = {K(1): 1}
-    K* k_3 = snakehead::init(snakehead::make<K>(), 1);
-    SNK_CHECK(21);
+    s = snakehead::stored<snakehead::set<K*>>(this,
+                                              snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 1), snakehead::init(snakehead::make<K>(), 2)});
     d = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(this, snakehead::dict<K*,
-                                                               snakehead::Int>{{k_3, 1}});
+                                                               snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1}});
 }
 
 void H::trace_fields(snakehead::Tracer& t) const
@@ -61,19 +54,12 @@ const snakehead::Descriptor H::descriptor{"H", nullptr, &H::gc_type, "__main__",
 // L6: def __init__(self, x: int) -> None:
 void K::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "inplace_stores_back.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
 // L9: def __hash__(self) -> int:
 snakehead::Int K::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "inplace_stores_back.py", 9};
-    SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -83,7 +69,7 @@ bool K::eq_(K* o)
     static constexpr snakehead::Function fn_{"__eq__", "inplace_stores_back.py", 12};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
@@ -101,10 +87,8 @@ void swap()
     static constexpr snakehead::Function fn_{"swap", "inplace_stores_back.py", 28};
     SNK_FRAME(void);
     SNK_ENTER_POLL();
-    // L30: G = {K(9)}
-    K* k_1 = snakehead::init(snakehead::make<K>(), 9);
-    SNK_CHECK(30);
-    ::snk::inplace_stores_back::G = snakehead::stored_global<snakehead::set<K*>>(snakehead::set<K*>{k_1});
+    ::snk::inplace_stores_back::G = snakehead::stored_global<snakehead::set<K*>>(snakehead::set<K*>{snakehead::init(snakehead::make<K>(),
+                                                                                                                    9)});
 }
 
 void field_closure_0::operator()()
@@ -112,15 +96,10 @@ void field_closure_0::operator()()
     static constexpr snakehead::Function fn_{"field", "inplace_stores_back.py", 37};
     SNK_FRAME(void);
     SNK_ENTER_POLL();
-    // L38: h.s = {K(9)}
-    K* k_1 = snakehead::init(snakehead::make<K>(), 9);
-    SNK_CHECK(38);
-    h->s = snakehead::stored<snakehead::set<K*>>(h, snakehead::set<K*>{k_1});
-    // L39: h.d = {K(8): 8}
-    K* k_2 = snakehead::init(snakehead::make<K>(), 8);
-    SNK_CHECK(39);
+    h->s = snakehead::stored<snakehead::set<K*>>(h,
+                                                 snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 9)});
     h->d = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(h, snakehead::dict<K*,
-                                                                  snakehead::Int>{{k_2, 8}});
+                                                                  snakehead::Int>{{snakehead::init(snakehead::make<K>(), 8), 8}});
 }
 
 void field_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -134,9 +113,9 @@ void main()
     static constexpr snakehead::Function fn_{"main", "inplace_stores_back.py", 33};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), H*, snakehead::fn<void()>, snakehead::set<K*>, K*,
-              snakehead::set<K*>, K*, K*, snakehead::set<K*>, K*, K*, snakehead::set<K*>, K*, K*,
-              snakehead::dict<K*, snakehead::Int>, snakehead::set<K*>, K*, snakehead::set<K*>, K*);
+    SNK_ROOTS(depth_.context(), H*, snakehead::fn<void()>, snakehead::set<K*>, snakehead::set<K*>,
+              snakehead::set<K*>, snakehead::set<K*>, snakehead::dict<K*, snakehead::Int>,
+              snakehead::set<K*>, snakehead::set<K*>);
     H* h = snakehead::init_rooted(snakehead::make<H>());
     snakehead::shadow::root<0>(snk_roots_, h);
     SNK_CHECK(35);
@@ -147,11 +126,8 @@ void main()
     // L42: h.s |= {K(3)}
     snakehead::set<K*> old_1 = h->s;
     snakehead::shadow::root<2>(snk_roots_, old_1);
-    K* k_1 = snakehead::init(snakehead::make<K>(), 3);
-    snakehead::shadow::root<3>(snk_roots_, k_1);
-    SNK_CHECK(42);
-    snakehead::shadow::root<2>(snk_roots_, old_1 |= snakehead::set<K*>{k_1});
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_,
+                               old_1 |= snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3)});
     snakehead::shadow::safe_point();
     h->s = old_1;
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -160,73 +136,47 @@ void main()
     ::snk::inplace_stores_back::ACT.append(field);
     // L45: h.s -= {K(3), K(1)}
     snakehead::set<K*> old_2 = h->s;
-    snakehead::shadow::root<4>(snk_roots_, old_2);
-    K* k_2 = snakehead::init(snakehead::make<K>(), 3);
-    snakehead::shadow::root<5>(snk_roots_, k_2);
-    SNK_CHECK(45);
-    K* k_3 = snakehead::init(snakehead::make<K>(), 1);
-    snakehead::shadow::root<6>(snk_roots_, k_3);
-    SNK_CHECK(45);
-    snakehead::shadow::root<4>(snk_roots_, old_2 -= snakehead::set<K*>{k_2, k_3});
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, old_2);
+    snakehead::shadow::root<3>(snk_roots_,
+                               old_2 -= snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3), snakehead::init(snakehead::make<K>(), 1)});
     snakehead::shadow::safe_point();
     h->s = old_2;
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snakehead::len(h->s));
     snakehead::shadow::safe_point();
     ::snk::inplace_stores_back::ACT.append(field);
     // L48: h.s &= {K(3), K(1)}
     snakehead::set<K*> old_3 = h->s;
-    snakehead::shadow::root<7>(snk_roots_, old_3);
-    K* k_4 = snakehead::init(snakehead::make<K>(), 3);
-    snakehead::shadow::root<8>(snk_roots_, k_4);
-    SNK_CHECK(48);
-    K* k_5 = snakehead::init(snakehead::make<K>(), 1);
-    snakehead::shadow::root<9>(snk_roots_, k_5);
-    SNK_CHECK(48);
-    snakehead::shadow::root<7>(snk_roots_, old_3 &= snakehead::set<K*>{k_4, k_5});
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, old_3);
+    snakehead::shadow::root<4>(snk_roots_,
+                               old_3 &= snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3), snakehead::init(snakehead::make<K>(), 1)});
     snakehead::shadow::safe_point();
     h->s = old_3;
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::print(snakehead::len(h->s));
     snakehead::shadow::safe_point();
-    // L50: h.s = {K(1), K(4)}
-    K* k_6 = snakehead::init(snakehead::make<K>(), 1);
-    SNK_CHECK(50);
-    K* k_7 = snakehead::init(snakehead::make<K>(), 4);
-    SNK_CHECK(50);
-    h->s = snakehead::stored<snakehead::set<K*>>(h, snakehead::set<K*>{k_6, k_7});
+    h->s = snakehead::stored<snakehead::set<K*>>(h,
+                                                 snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 1), snakehead::init(snakehead::make<K>(), 4)});
     ::snk::inplace_stores_back::ACT.append(field);
     // L52: h.s ^= {K(3), K(1)}
     snakehead::set<K*> old_4 = h->s;
-    snakehead::shadow::root<10>(snk_roots_, old_4);
-    K* k_8 = snakehead::init(snakehead::make<K>(), 3);
-    snakehead::shadow::root<11>(snk_roots_, k_8);
-    SNK_CHECK(52);
-    K* k_9 = snakehead::init(snakehead::make<K>(), 1);
-    snakehead::shadow::root<12>(snk_roots_, k_9);
-    SNK_CHECK(52);
-    snakehead::shadow::root<10>(snk_roots_, old_4 ^= snakehead::set<K*>{k_8, k_9});
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::root<5>(snk_roots_, old_4);
+    snakehead::shadow::root<5>(snk_roots_,
+                               old_4 ^= snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3), snakehead::init(snakehead::make<K>(), 1)});
     snakehead::shadow::safe_point();
     h->s = old_4;
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(snakehead::len(h->s));
     snakehead::shadow::safe_point();
     ::snk::inplace_stores_back::ACT.append(field);
     snakehead::shadow::unroot<1>(snk_roots_);
     // L55: h.d.update({K(3): 3})
     snakehead::dict<K*, snakehead::Int> snk_u = h->d;
-    snakehead::shadow::root<13>(snk_roots_, snk_u);
-    K* k_10 = snakehead::init(snakehead::make<K>(), 3);
-    SNK_CHECK(55);
-    snakehead::dict<K*, snakehead::Int> snk_u_1 = snakehead::dict<K*, snakehead::Int>{{k_10, 3}};
+    snakehead::shadow::root<6>(snk_roots_, snk_u);
+    snakehead::dict<K*, snakehead::Int> snk_u_1 = snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 3),
+                                                                                       3}};
     snk_u.update(snk_u_1);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(h->d));
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -234,30 +184,24 @@ void main()
     ::snk::inplace_stores_back::ACT.append(::snk::inplace_stores_back::swap);
     // L58: G |= {K(3)}
     snakehead::set<K*> old_5 = ::snk::inplace_stores_back::G;
-    snakehead::shadow::root<14>(snk_roots_, old_5);
-    K* k_11 = snakehead::init(snakehead::make<K>(), 3);
-    snakehead::shadow::root<15>(snk_roots_, k_11);
-    SNK_CHECK(58);
-    snakehead::shadow::root<14>(snk_roots_, old_5 |= snakehead::set<K*>{k_11});
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, old_5);
+    snakehead::shadow::root<7>(snk_roots_,
+                               old_5 |= snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3)});
     snakehead::shadow::safe_point();
     ::snk::inplace_stores_back::G = old_5;
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     ::snk::inplace_stores_back::G = snakehead::stored_global<snakehead::set<K*>>(::snk::inplace_stores_back::G);
     snakehead::print(snakehead::len(::snk::inplace_stores_back::G));
     snakehead::shadow::safe_point();
     ::snk::inplace_stores_back::ACT.append(::snk::inplace_stores_back::swap);
     // L61: G -= {K(3)}
     snakehead::set<K*> old_6 = ::snk::inplace_stores_back::G;
-    snakehead::shadow::root<16>(snk_roots_, old_6);
-    K* k_12 = snakehead::init(snakehead::make<K>(), 3);
-    snakehead::shadow::root<17>(snk_roots_, k_12);
-    SNK_CHECK(61);
-    snakehead::shadow::root<16>(snk_roots_, old_6 -= snakehead::set<K*>{k_12});
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, old_6);
+    snakehead::shadow::root<8>(snk_roots_,
+                               old_6 -= snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3)});
     snakehead::shadow::safe_point();
     ::snk::inplace_stores_back::G = old_6;
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     ::snk::inplace_stores_back::G = snakehead::stored_global<snakehead::set<K*>>(::snk::inplace_stores_back::G);
     snakehead::print(snakehead::len(::snk::inplace_stores_back::G));
     snakehead::shadow::safe_point();
@@ -271,13 +215,8 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::inplace_stores_back::ACT = snakehead::stored_global<snakehead::list<snakehead::fn<void()>>>(snakehead::list<snakehead::fn<void()>>());
     snakehead::shadow::safe_point();
-    // L25: G = {K(1), K(2)}
-    K* k_1 = snakehead::init(snakehead::make<K>(), 1);
-    SNK_CHECK(25);
-    K* k_2 = snakehead::init(snakehead::make<K>(), 2);
-    SNK_CHECK(25);
-    ::snk::inplace_stores_back::G = snakehead::stored_global<snakehead::set<K*>>(snakehead::set<K*>{k_1,
-                                                                                                    k_2});
+    ::snk::inplace_stores_back::G = snakehead::stored_global<snakehead::set<K*>>(snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 1),
+                                                                                                    snakehead::init(snakehead::make<K>(), 2)});
     ::snk::inplace_stores_back::main();
     SNK_CHECK(65);
 }

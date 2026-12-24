@@ -148,10 +148,12 @@ let () =
     (* (the checks take an int of any number of bits; the interpreter has 64) *)
     if Syntax.Int_mode.narrow () && (cmd = "interp" || cmd = "build") then
       failwith "the interpreter has ints of any size and of 64 bits, not of 32 (--int 32: docs/design/int-size.md)";
-    (* The checks of raise sets and ranges have their own rules, which know no relations between values: what
-       they are compared with is the program analysed without them. What the relations add is [relations]' to
-       check (formal/README.md, "Relations between values"). *)
-    if not (List.mem cmd [ "interp"; "build"; "relations" ]) then Semantic.Relations.off := true;
+    (* What the raise sets and the ranges owe to relations between values (docs/design/relations.md) is proved by a
+       walk of its own first; what that does not prove is taken as given, and said so. *)
+    let checked () =
+      let p = Semantic.Front.load_program ~project file in
+      Formal.Relations_bridge.prove p;
+      p in
     match cmd with
     | "check" ->
       let p = Semantic.Front.load_program ~project file in
@@ -160,12 +162,13 @@ let () =
         Printf.printf "rewritten: %d place%s\n" n (if n = 1 then "" else "s");
         if n = 0 then exit 0
       end;
+      Formal.Relations_bridge.prove p;
       let lines, ok = Formal.Bridge.report p in
       let ranges, ranges_ok = Formal.Range_bridge.report p in
       report (ranges @ lines, ok && ranges_ok)
     | "relations" -> List.iter print_endline (Formal.Relations_bridge.report (Semantic.Front.load_program ~project file))
-    | "narrow" -> List.iter print_endline (Formal.Range_bridge.control (Semantic.Front.load_program ~project file))
-    | "mutate" -> List.iter print_endline (Formal.Bridge.mutate (Semantic.Front.load_program ~project file))
+    | "narrow" -> List.iter print_endline (Formal.Range_bridge.control (checked ()))
+    | "mutate" -> List.iter print_endline (Formal.Bridge.mutate (checked ()))
     | "infer" -> report (Formal.Bridge.inference_report (Semantic.Front.load_program ~project file))
     | "types" ->
       let typed, left = Formal.Bridge.verified_inference (Semantic.Front.load_program ~project file) in

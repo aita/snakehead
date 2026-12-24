@@ -106,9 +106,6 @@ SNK_SMALL void Plain::init_(snakehead::Int line)
 // L39: def twice(self) -> int:
 SNK_SMALL snakehead::Int Plain::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "union_fields.py", 39};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return line * 2;
 }
 
@@ -128,9 +125,6 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
 // L24: def f(r: A | B | C) -> int:
 SNK_SMALL snakehead::Int f(std::variant<A*, B*, C> r)
 {
-    static constexpr snakehead::Function fn_{"f", "union_fields.py", 24};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return (r.index() == 0 ? (*std::get_if<0>(&r))->line : r.index() == 1 ? (*std::get_if<1>(&r))->line : (*std::get_if<2>(&r)).line) + 1;
 }
 
@@ -313,20 +307,17 @@ void snk_h_top()
     snakehead::stack<A> a_obj_2;
     snakehead::shadow::root<3>(snk_roots_, a_obj_2);
     // L66: print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
-    snakehead::Int f_1 = ::snk::union_fields::f(std::variant<A*, B*,
-                                                C>{std::in_place_index<0>, snakehead::init_rooted(a_obj.make(), 1, "")});
-    snakehead::shadow::root<4>(snk_roots_, f_1);
-    SNK_CHECK(66);
+    snakehead::Int snk_u = ::snk::union_fields::f(std::variant<A*, B*,
+                                                  C>{std::in_place_index<0>, snakehead::init_rooted(a_obj.make(), 1, "")});
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Int f_2 = ::snk::union_fields::f(std::variant<A*, B*,
-                                                C>{std::in_place_index<1>, snakehead::init_rooted(b_obj.make(), 2, 1)});
-    snakehead::shadow::root<5>(snk_roots_, f_2);
-    SNK_CHECK(66);
+    snakehead::Int snk_u_1 = ::snk::union_fields::f(std::variant<A*, B*,
+                                                    C>{std::in_place_index<1>, snakehead::init_rooted(b_obj.make(), 2, 1)});
+    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
-    snakehead::Int f_3 = ::snk::union_fields::f(std::variant<A*, B*,
-                                                C>{std::in_place_index<2>, C{5}});
-    snakehead::shadow::root<6>(snk_roots_, f_3);
-    SNK_CHECK(66);
+    snakehead::Int snk_u_2 = ::snk::union_fields::f(std::variant<A*, B*,
+                                                    C>{std::in_place_index<2>, C{5}});
+    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
     std::variant<A*, B*> snk_h_part_union_66_40 = ::snk::union_fields::pick(3);
     snakehead::shadow::root<7>(snk_roots_, snk_h_part_union_66_40);
     SNK_CHECK(66);
@@ -343,12 +334,12 @@ void snk_h_top()
     snakehead::shadow::root<9>(snk_roots_, snk_h_part_union_66_54);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(f_1, f_2, f_3, snk_h_part_union_result_66_40,
-                     snk_h_part_union_result_66_54 * 10);
-    snakehead::shadow::root<4>(snk_roots_, f_1);
-    snakehead::shadow::root<5>(snk_roots_, f_2);
-    snakehead::shadow::root<6>(snk_roots_, f_3);
+    snakehead::Int snk_u_3 = snk_h_part_union_result_66_54 * 10;
+    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_h_part_union_result_66_40, snk_u_3);
     snakehead::shadow::root<8>(snk_roots_, snk_h_part_union_result_66_40);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     // L67: pl = Plain(9)
     Plain* plain_1 = snakehead::init_rooted(snakehead::make<Plain>(), 9);

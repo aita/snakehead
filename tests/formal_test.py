@@ -19,7 +19,8 @@ In none of them may
 - a class leave a field unset that the compiler reads without a test;
 - an integer be given back early, or a str grow in place, while something else holds it;
 - an int local or expression have a value outside the range the compiler gives it, with big integers
-  and with --int 64 and --int 32, where an int wraps;
+  and with --int 64 and --int 32, where an int wraps (the raise sets and the ranges are those of a build, with what relations
+  between values prove: where the verified walk proves it too, the verdict is verified, else given the compiler's);
 - a place where the compiler leaves a check out by relations between values (docs/design/relations.md) be left
   unproven by the verified walk (snakehead-formal relations) that is not in tests/formal/relations_left.txt, which
   has what it cannot prove, program by program and without line numbers;
@@ -51,7 +52,10 @@ tests/formal/verified_infer.txt; none may fail.
 --hint-free runs the verified inference on the programs with their hints taken out, which is
 where it has most to infer: no function may be typed otherwise than by the compiler.
 
-    python tests/formal_test.py [--update] [--corpus] [--hint-free] [--reasons] [--jobs N] [--snakehead PATH]
+--lists writes anew everything it compares with, README's figures too: the one command after a merge that brings
+programs. It still fails where something is wrong that no list may have.
+
+    python tests/formal_test.py [--lists] [--update] [--corpus] [--hint-free] [--reasons] [--jobs N] [--snakehead PATH]
                                 [--formal PATH] [--python PATH]
 """
 import argparse
@@ -88,7 +92,7 @@ PINNED = {"accepted": "functions accepted", "opaque": "of them with opaque parts
           "noalloc": "allocating nothing verified", "noalloc_given": "allocating nothing given the compiler's", "noalloc_not": "allocating nothing not verified",
           "classes": "classes whose fields are set before they are read", "owners": "functions giving integers back early",
           "once": "generic functions checked once", "per_instance": "generic functions checked per instance",
-          "ranged": "functions with their int ranges verified", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_64": "functions with their int ranges verified, --int 64", "ranged_32": "functions with their int ranges verified, --int 32",
+          "ranged": "functions with their int ranges verified", "ranged_given": "of them given bounds by relations between values that are not proven", "bounds_given": "such bounds", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_64": "functions with their int ranges verified, --int 64", "ranged_32": "functions with their int ranges verified, --int 32",
           "runs": "programs run by the interpreter", "by_expect": "of them held to their expect line",
           "same": "functions inferred the same", "holes": "of them with something to infer", "left": "definitions left to the compiler's inference",
           "cases": "programs of tests/cases", "cases_whole": "of them with every function in the slice and every claim verified",
@@ -123,10 +127,6 @@ def compared(was: str, now: str) -> tuple[str, str]:
     weaker = [f"{k} {'%d/%d' % a[k]} then, {'%d/%d' % b.get(k, (0, 0))} now" for k, _, _ in PAIRS if k in a and b.get(k, (0, 0))[0] < a[k][0] and b.get(k, (0, 0))[1] > a[k][1]]
     return "", "; ".join(weaker + (["no longer run by the interpreter"] if was.endswith("run") and not now.endswith("run") else []))
 
-
-# Programs whose claims (@noraise, @noalloc) hold only by relations between values, which the checks are run
-# without (docs/design/relations.md, section 8): the compiler rejects them too with --no-relations
-BY_RELATIONS = {"relations_claims.py"}
 
 # Where the verified interpreter does not do what CPython does, and why. One that agrees again fails
 # the test, as one that is not here does.
@@ -188,6 +188,11 @@ UNTYPED = {
     ("tests/cases/comprehension_none.py", "make"): "a comprehension's list of None, by the type it goes to",
     ("tests/cases/comprehension_none.py", "main"): "a comprehension's list of None, by the type it goes to",
     ("tests/cases/union_fields.py", "deep"): "a local of the compiler's own for a union's part",
+    ("tests/cases/sum_objects.py", "$init"): "locals of the compiler's own for a sum() of objects",
+    ("tests/cases/threads_racefree_marks.py", "main"): "a comprehension's list",
+    ("tests/cases/log_values.py", "objects"): "locals of the compiler's own for the parts of a call with more names than parameters",
+    ("tests/cases/std_configparser.py", "RawConfigParser.add_section"): "no local: an empty dict, by the field it goes to",
+    ("tests/cases/std_configparser.py", "RawConfigParser._read_inner"): "no local: an empty dict, by the field it goes to",
 }
 
 
@@ -196,7 +201,7 @@ UNTYPED = {
 # in dynamic code, an *args of the base class's); and
 # `[x]` after `x: int | None = 4`, where a declaration tells the compiler nothing of x; and
 # a lambda given where dynamic code takes any, whose result the compiler has as Any.
-DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("dynamic_list_of_tuples.py", "tup"),
+DISPLAYS = {("dynamic_cpp.py", "main"), ("log_values.py", "cycles"), ("dynamic_exit.py", "Keep.__exit__"), ("dynamic_list_of_tuples.py", "tup"),
             ("dynamic_list_of_tuples.py", "dl"), ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
@@ -449,6 +454,13 @@ def relations_control(exe: Path, update: bool) -> int:
                 print(f"FAIL {f.name}: relations {' '.join(options + mode)}\n{r.stderr}{r.stdout}")
                 return 1
             got += f"== {' '.join(options + mode)}".rstrip() + "\n" + "".join(line + "\n" for line in r.stdout.splitlines())
+    # check says verified only where the walk proves it
+    claims = ROOT / "tests" / "cases" / "relations_claims.py"
+    for options, said in ([], "raise sets: 5 verified, 6 given"), (["--keep-all"], "raise sets: 0 verified, 11 given"):
+        r = formal(exe, "check", claims, None, *options)
+        if r.returncode != 0 or said not in r.stdout:
+            print(f"FAIL {claims.name}: check {' '.join(options)} does not say {said}\n{r.stderr}{r.stdout}")
+            return 1
     expected = f.with_suffix(".claims.txt")
     if update:
         expected.write_text(got, encoding="utf-8", newline="\n")
@@ -553,7 +565,7 @@ def controls(exe: Path, update: bool) -> int:
 REWRITTEN_NOT_RUN = 0
 
 # What the check says of a claim that does not hold
-BROKEN = ("REJECTED", "RAISES", "FRAME", "A FIELD MAY", "AN OBJECT MAY", "AN INT ", "beyond the compiler's word")
+BROKEN = (": REJECTED", "but RAISES", "FRAME OBJECT", "A FIELD MAY", "AN OBJECT MAY", "AN INT ", "beyond the compiler's word")
 
 
 def told(stderr: str) -> str:
@@ -637,6 +649,8 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
     # the ranges the compiler gives the ints
     if m := re.search(r"^int ranges: (\d+) functions? verified \((\d+) locals? with a range, (\d+) expressions?\)$", r.stdout, re.M):
         n["ranged"], n["range_locals"], n["range_exprs"] = map(int, m.groups())
+    if m := re.search(r"^int ranges: (\d+) of them given (\d+) bounds? by relations", r.stdout, re.M):
+        n["ranged_given"], n["bounds_given"] = map(int, m.groups())
     if m := re.search(r"^int ranges: (\d+) functions? with an assignment expression not checked$", r.stdout, re.M):
         n["ranged_not"] = int(m.group(1))
     n["trusted_f"] = r.stdout.count("frame placement " + given)
@@ -658,7 +672,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
         n["failed"] += 1
         return n, why, f"FAIL {f.relative_to(ROOT)} (exit {r.returncode})\n{r.stderr}{r.stdout}", names
     if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
-        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", *(["--no-relations"] if f.name in BY_RELATIONS else []), str(f)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", str(f)], capture_output=True, text=True)
         if c.returncode != 1 or ": error: " not in c.stderr:
             n["failed"] += 1
             return n, why, f"FAIL {f.relative_to(ROOT)}: snakehead-formal stops on what the compiler takes\n{r.stderr}{r.stdout}", names
@@ -719,13 +733,15 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
 # What the verified inference types otherwise than the compiler on a program without its hints:
 # typing.cast, which the HIR does not keep (the value is one already), so that the verified
 # inference finds the value's own, narrower type; a method of each class of a hierarchy, whose own is
-# the narrower one; a __repr__ that only raises, which the compiler takes to give a str.
+# the narrower one; a __repr__ or a __hash__ that only raises or exits, which the compiler takes to give a str, an int.
 NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe"),
             ("class_level_final.py", "Shape.another"), ("override_wider.py", "Square.__add__"), ("eq_declined_super.py", "Named.__eq__"),
             ("eq_declined_dropped.py", "Dropped.__eq__"), ("eq_declined_dropped.py", "Asking.__eq__"), ("eq_declined_dropped.py", "Asking.ask"),
             ("eq_declined_dropped.py", "Chosen.__eq__"), ("eq_declined_dropped.py", "Last.__eq__"), ("exception_in_args_text.py", "Bad.__repr__"),
+            ("hashable_bound.py", "Strict.__hash__"), ("log_limits.py", "Leaves.__repr__"), ("log_values.py", "Broken.__repr__"), ("log_values.py", "Quiet.__repr__"),
             # the instances of a function without hints, one for each call's types
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
+            ("ordered_listed.py", "of_bound[W]"),
             # a field only a function outside the slice fills: any element type fits what is left
             ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
             ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),
@@ -791,6 +807,70 @@ def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:
     return failed
 
 
+def readme_figures(log: str) -> None:
+    """README's figures in the text, from FIGURES and what the run says ([log])."""
+    f = {k: int(v) for k, v in re.findall(r"^# (.*): (\d+)$", FIGURES.read_text(encoding="utf-8"), re.M)}
+    text = README.read_text(encoding="utf-8")
+
+    def found(pattern: str) -> tuple[int, ...]:
+        m = re.search(pattern, log, re.M | re.S)
+        if m is None:
+            raise SystemExit(f"FAIL no {pattern!r} in what the test says")
+        return tuple(map(int, m.groups()))
+
+    def put(sentence: str, *values: int) -> None:
+        """The numbers of [sentence], a # each."""
+        nonlocal text
+        pattern = r"\s+".join(re.escape(w).replace(r"\#", "#").replace("#", r"(\d+)") for w in sentence.split())
+        ms = list(re.finditer(pattern, text))
+        if len(ms) != 1 or len(ms[0].groups()) != len(values):
+            raise SystemExit(f"FAIL formal/README.md has {len(ms)} times: {sentence}")
+        m = ms[0]
+        for i in range(len(values), 0, -1):
+            text = text[:m.start(i)] + str(values[i - 1]) + text[m.end(i):]
+
+    (slow,), (n,), (alone,) = found(r"(\d+) out of time"), found(r"^corpus: (\d+) programs"), found(r"(\d+) files the compiler rejects alone")
+    hints = found(r"without hints: (\d+) programs, (\d+) functions[^\n]*?\((\d+) with something to infer, (\d+) of[^\n]*?\), (\d+) not inferred, (\d+) definitions \((\d+) types\)")
+    runs, expect, gaps = f["programs run by the interpreter"], f["of them held to their expect line"], len(INTERP_GAPS)
+    once, each = f["generic functions checked once"], f["generic functions checked per instance"]
+    whole, own = f["of them with every function in the slice and every claim verified"], f["of these with none given the compiler's word"]
+    put("Over # programs, # functions are typed the same, # of them", *hints[:3])
+    put("# of those with no part typed by the compiler; # are not inferred; # definitions (# types)", *hints[3:])
+    put("test programs' # generic functions", once + each)
+    put("of this kind, # are checked once", once)
+    put("(# functions, # expressions; # functions with ints of 64 bits, # of 32", f["functions with their int ranges verified"],
+        f["int expressions with a range"], f["functions with their int ranges verified, --int 64"], f["functions with their int ranges verified, --int 32"])
+    put("is not checked (# functions)", f["functions with an assignment expression, their int ranges not checked"])
+    put("not proven`: # in # functions", f["such bounds"], f["of them given bounds by relations between values that are not proven"])
+    put("The corpus (# programs) gives: # identical to CPython, # stopping", n, runs - expect - gaps - slow, expect)
+    put("compiled program do (some of them replaying a host), # rejected", alone)
+    put("refuses, exit 1), # different", gaps)
+    put("being searched), # that take more than its 60 s, and # not run", slow, n - runs - alone)
+    put("Of the # programs of `tests/cases`, # have every function in the slice and every raise set and frame placement verified, # of them given the "
+        "compiler's word for some opaque part and # without it", f["programs of tests/cases"], whole, whole - own, own)
+    put("Over all # test programs, # functions are accepted, # of them with opaque parts, and # are outside the slice; # raise sets are verified and # given "
+        "the compiler's; # frame placements are verified and # given", n, f["functions accepted"], f["of them with opaque parts"], f["outside the slice"],
+        f["raise sets verified"], f["raise sets given the compiler's"], f["frame placements verified"], f["frame placements given the compiler's"])
+    README.write_text(text, encoding="utf-8", newline="\n")
+
+
+def lists(argv: list[str]) -> int:
+    """--lists: everything the test compares with written anew, README's figures among it."""
+    log = []
+    with subprocess.Popen([sys.executable, __file__, "--update", "--corpus", "--hint-free", *(a for a in argv if a != "--lists")],
+                          stdout=subprocess.PIPE, text=True, encoding="utf-8") as run:
+        assert run.stdout is not None
+        for line in run.stdout:
+            print(line, end="", flush=True)
+            log.append(line)
+    if run.returncode == 0:
+        readme_figures("".join(log))
+        print("formal/README.md: the figures written")
+    else:
+        print("FAIL what is above is no matter of the lists: README's figures are as they were")
+    return run.returncode
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -801,7 +881,10 @@ def main() -> int:
     ap.add_argument("--hint-free", action="store_true", help="the verified inference on the test programs without their hints")
     ap.add_argument("--reasons", action="store_true", help="with --corpus or --hint-free, why functions are outside the slice")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="programs of the corpus checked at a time")
+    ap.add_argument("--lists", action="store_true", help="write anew all the test compares with: --update --corpus --hint-free, and README's figures")
     args = ap.parse_args()
+    if args.lists:
+        return lists(sys.argv[1:])
     args.snakehead, args.formal = args.snakehead.resolve(), args.formal.resolve()
     if not args.formal.is_file():
         ap.error(f"{args.formal}: not built: dune build compiler/formal/main.exe")
@@ -869,7 +952,7 @@ def main() -> int:
               f"{n['noalloc']} functions verified to allocate nothing (and {n['noalloc_given']} given the compiler's, {n['noalloc_not']} not), {n['classes']} classes with no field read before it is set but those the compiler tests, "
               f"{n['owners']} functions that give integers back early or grow strs in place verified, "
               f"{n['once']} generic functions checked once for every type ({n['per_instance']} per instance), "
-              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_64']} functions with --int 64, {n['ranged_32']} with --int 32), {n['runs']} programs run by the verified interpreter "
+              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_given']} given {n['bounds_given']} bounds by relations that are not proven; {n['ranged_64']} functions with --int 64, {n['ranged_32']} with --int 32), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line, {n['slow']} out of time), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
         failed += relations_corpus(args.snakehead, args.formal, corpus, args.jobs, args.update)

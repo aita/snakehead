@@ -5,45 +5,51 @@ file dynamic_object_index.cppm dynamic_object_index.py
 48 34 attempt(lambda: xs[pick("a")])
 56 35 attempt(lambda: "abc"[pick(1.5)])
 63 36 attempt(lambda: [1, 2][pick(None)])
+g 87
+g 88
+89 36 attempt(lambda: [1, 2][pick(None)])
 file dynamic_object_index.impl.cpp dynamic_object_index.py
 18 6 def __init__(self, n):
-23 7 self.n = n
-f 19 24 6 __init__
-27 9 def __index__(self):
-33 10 print("at", self.n, end=" ")
-36 11 return self.n
-f 28 41 9 __index__
-57 14 def attempt(f):
-64 15 try:
-68 16 print(f())
-l 65 76
-78 18 print(type(e).__name__, e)
-l 77 81
-82 15 try:
-f 58 83 14 attempt
-86 21 def pick(x):
-91 22 return x
-f 87 92 21 pick
-94 33 attempt(lambda: xs[At(7)])
-f 95 116 33 <lambda>
-123 34 attempt(lambda: xs[pick("a")])
-f 124 143 34 <lambda>
-150 35 attempt(lambda: "abc"[pick(1.5)])
-f 151 193 35 <lambda>
-197 36 attempt(lambda: [1, 2][pick(None)])
-f 198 243 36 <lambda>
-248 25 def main() -> None:
-262 26 a = At(1)
-281 27 xs = [1, 2, 3]
-285 28 print([1, 2, 3][a])
-319 29 print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
-368 30 xs[a] = 9
-372 31 xs[At(0)] += 5
-392 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
-456 33 attempt(lambda: xs[At(7)])
-461 34 attempt(lambda: xs[pick("a")])
-466 35 attempt(lambda: "abc"[pick(1.5)])
-471 36 attempt(lambda: [1, 2][pick(None)])
-f 249 496 25 main
-499 39 main()
-f 500 507 1 <module>
+20 7 self.n = n
+24 9 def __index__(self):
+30 10 print("at", self.n, end=" ")
+33 11 return self.n
+f 25 38 9 __index__
+54 14 def attempt(f):
+61 15 try:
+65 16 print(f())
+l 62 73
+75 18 print(type(e).__name__, e)
+l 74 78
+79 15 try:
+f 55 80 14 attempt
+83 21 def pick(x):
+85 22 return x
+88 33 attempt(lambda: xs[At(7)])
+f 89 101 33 <lambda>
+108 34 attempt(lambda: xs[pick("a")])
+f 109 121 34 <lambda>
+128 35 attempt(lambda: "abc"[pick(1.5)])
+f 129 170 35 <lambda>
+174 36 attempt(lambda: [1, 2][pick(None)])
+f 175 219 36 <lambda>
+224 25 def main() -> None:
+237 26 a = At(1)
+251 27 xs = [1, 2, 3]
+255 28 print([1, 2, 3][a])
+289 29 print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
+338 30 xs[a] = 9
+342 31 xs[At(0)] += 5
+361 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
+414 33 attempt(lambda: xs[At(7)])
+g 416
+419 34 attempt(lambda: xs[pick("a")])
+g 421
+424 35 attempt(lambda: "abc"[pick(1.5)])
+g 426
+429 36 attempt(lambda: [1, 2][pick(None)])
+g 431
+432 36 attempt(lambda: [1, 2][pick(None)])
+f 225 449 25 main
+452 39 main()
+f 453 460 1 <module>

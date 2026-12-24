@@ -29,7 +29,7 @@ CPython does; isqrt's loop over 64-bit ints, its last test without squaring; the
 from collections.abc import Iterable
 from typing import Final, overload
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = [
     "acos", "acosh", "asin", "asinh", "atan", "atan2", "atanh", "cbrt", "ceil", "comb", "copysign",

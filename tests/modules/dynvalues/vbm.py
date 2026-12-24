@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any, NamedTuple
 
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 class Pt(NamedTuple):

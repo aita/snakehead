@@ -403,8 +403,8 @@ register file is 4 KiB.
 - **Conservative roots.** Data, bss, the stacks and the C heap stay conservative, and they pin
   (all but the collector's own state, whose `lo` pointer used to pin the arena's first block).
   That is the "mostly" in mostly-copying, and the measured cost is 2–3 KB.
-  A Linux build without the host allocator (`SNAKEHEAD_GC_MINI_NO_HOST_MALLOC`) has a C heap
-  no range can name (glibc's, part of it `mmap()`ed), which is not scanned: it never compacts
+  A desktop build without the host allocator (`SNAKEHEAD_GC_MINI_NO_HOST_MALLOC`) has a C heap
+  no range can name (the system's, on Linux part of it `mmap()`ed), which is not scanned: it never compacts
   (`may_move()`), since a reference only that heap held would not be updated.
 - **A free block one granule too big.** `take()` gives it whole, as its spare granule cannot be a
   block. The block's size is what the start bits say, so the allocation zeroes and counts the

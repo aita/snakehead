@@ -18,9 +18,6 @@ namespace snk::unpacked_in_loops {
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Box::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "unpacked_in_loops.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -42,10 +39,7 @@ SNK_SMALL Box* pick(snakehead::list<Box*> boxes, snakehead::Int i)
     static constexpr snakehead::Function fn_{"pick", "unpacked_in_loops.py", 10};
     SNK_FRAME(Box*);
     SNK_ENTER();
-    // L11: return Box(boxes[i].n + 1)
-    Box* box_1 = snakehead::init(snakehead::make<Box>(), boxes[i]->n + 1);
-    SNK_CHECK(11);
-    return box_1;
+    return snakehead::init(snakehead::make<Box>(), boxes[i]->n + 1);
 }
 
 // L14: def run(steps: int) -> int:
@@ -54,14 +48,9 @@ snakehead::Int run(snakehead::Int steps)
     static constexpr snakehead::Function fn_{"run", "unpacked_in_loops.py", 14};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L15: boxes = [Box(1), Box(2), Box(3)]
-    Box* box_1 = snakehead::init(snakehead::make<Box>(), 1);
-    SNK_CHECK(15);
-    Box* box_2 = snakehead::init(snakehead::make<Box>(), 2);
-    SNK_CHECK(15);
-    Box* box_3 = snakehead::init(snakehead::make<Box>(), 3);
-    SNK_CHECK(15);
-    snakehead::list<Box*> boxes{box_1, box_2, box_3};
+    snakehead::list<Box*> boxes{snakehead::init(snakehead::make<Box>(), 1),
+                                snakehead::init(snakehead::make<Box>(), 2),
+                                snakehead::init(snakehead::make<Box>(), 3)};
     snakehead::list<snakehead::set<snakehead::Int>> sets{snakehead::set<snakehead::Int>{1, 2},
                                                          snakehead::set<snakehead::Int>{2, 3},
                                                          snakehead::set<snakehead::Int>{3, 4}};
@@ -147,17 +136,12 @@ snakehead::Int run(snakehead::Int steps)
                                                                         1);
                 for (; k < k_end_2; k++) {
                     snakehead::shadow::safe_point();
-                    // L28: x, y = Box(k), Box(step)
-                    Box* box_4 = snakehead::init(snakehead::make<Box>(), snakehead::small(k));
-                    SNK_CHECK(28);
-                    Box* box_5 = snakehead::init(snakehead::make<Box>(), step_big_1);
-                    SNK_CHECK(28);
-                    auto snk_held_3 = std::pair<Box*, Box*>{box_4, box_5};
+                    auto snk_held_3 = std::pair<Box*, Box*>{snakehead::init(snakehead::make<Box>(), snakehead::small(k)),
+                                                            snakehead::init(snakehead::make<Box>(), step_big_1)};
                     snakehead::shadow::root<10>(snk_roots_, snk_held_3);
                     auto& [x, y] = snk_held_3;
                     x = snakehead::init(snakehead::make<Box>(), x->n + y->n);
                     snakehead::shadow::root<10>(snk_roots_, snk_held_3);
-                    SNK_CHECK(29);
                     snakehead::shadow::root<2>(snk_roots_,
                                                total = snakehead::own::add<1>(total, x->n));
                 }
@@ -209,17 +193,12 @@ snakehead::Int run(snakehead::Int steps)
                                                                             1);
                     for (; k < k_end_1; k++) {
                         snakehead::shadow::safe_point();
-                        // L28: x, y = Box(k), Box(step)
-                        Box* box_6 = snakehead::init(snakehead::make<Box>(), snakehead::small(k));
-                        SNK_CHECK(28);
-                        Box* box_7 = snakehead::init(snakehead::make<Box>(), step);
-                        SNK_CHECK(28);
-                        auto snk_held_6 = std::pair<Box*, Box*>{box_6, box_7};
+                        auto snk_held_6 = std::pair<Box*, Box*>{snakehead::init(snakehead::make<Box>(), snakehead::small(k)),
+                                                                snakehead::init(snakehead::make<Box>(), step)};
                         snakehead::shadow::root<14>(snk_roots_, snk_held_6);
                         auto& [x, y] = snk_held_6;
                         x = snakehead::init(snakehead::make<Box>(), x->n + y->n);
                         snakehead::shadow::root<14>(snk_roots_, snk_held_6);
-                        SNK_CHECK(29);
                         snakehead::shadow::root<2>(snk_roots_,
                                                    total = snakehead::own::add<1>(total, x->n));
                     }

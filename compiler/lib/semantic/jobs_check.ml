@@ -11,6 +11,7 @@
      host class made, its methods and operators, a host object used as a context manager, and
      any value of a host class: not thread-safe yet;
    - the random module's functions: one stream for the process;
+   - gc's: they are of the program's own heap;
    - another job's submission (not supported yet), and a thread.
 
    The walk follows calls, constructors, methods with their overrides, and the function values
@@ -128,6 +129,8 @@ let check_job (site : loc) (root : func) =
     | TEnum e -> enum path e
     | TLiteral (t, _) -> ty path loc t
   and callee path loc = function
+    (* a log call's way to a sink of the program's: the runtime does not give it a job's records *)
+    | Func f when Log_calls.is_log_module f.fmod && f.name = "_deliver" -> ()
     | Func f | Generic (f, _) when f.extern <> None -> fail path loc (Printf.sprintf "calls the host function %s" f.name)
     | Func f | Generic (f, _) -> within f.fmod loc (pyname f.fmod ^ "." ^ f.name) (fun () -> func path f)
     | Method m | GenericMethod (m, _) | Super m -> meth path loc m
@@ -137,6 +140,8 @@ let check_job (site : loc) (root : func) =
     | Builtin { bk = RandomRandom | RandomSeed; _ } -> fail path loc "uses the random module"
     | Builtin { info = { bcall = CFunc n; _ }; _ } when String.length n > 19 && String.sub n 0 19 = "snakehead::random::" ->
       fail path loc "uses the random module"
+    | Builtin { info = { bcall = CFunc ("snakehead::heap::collect" | "snakehead::heap::hold" | "snakehead::heap::held"); _ }; _ } ->
+      fail path loc "uses the gc module"
     | Builtin { info = { bcall = CFunc n; _ }; _ } when Ffi.programs_destructor n -> fail path loc "calls ffi.gc, whose destructor is a host function"
     | Builtin { bk = JobSubmit; _ } -> fail path loc "submits a job (a job inside a job is not supported yet)"
     | Builtin _ -> ()

@@ -3,7 +3,7 @@ union), and of a u64 key."""
 
 from dataclasses import dataclass
 
-from snakehead import u64
+from snakehead.types import u64
 
 
 @dataclass(frozen=True)

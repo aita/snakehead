@@ -30,7 +30,6 @@ void snk_h_top()
     ::snk::compat::snk_h_init();
     SNK_CHECK(3);
     ::snk::pkg::snk_h_init();
-    SNK_CHECK(5);
     ::snk::tryimport::run = snakehead::stored_global<snakehead::fn<snakehead::list<snakehead::Int>(snakehead::Int)>>(::snk::pkg::slow::fill);
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::Int>);
     ::snk::json::snk_h_init();
@@ -50,15 +49,12 @@ void snk_h_top()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L19: print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0), compat.LEVEL)
-    snakehead::Int twice_1 = ::snk::fast::twice(4);
-    SNK_CHECK(19);
-    snakehead::Int thrice_1 = ::snk::pkg::slow::thrice(5);
-    SNK_CHECK(19);
-    snakehead::Int twice_2 = ::snk::fast::twice(1);
-    SNK_CHECK(19);
+    snakehead::Int snk_u = ::snk::fast::twice(4);
+    snakehead::Int snk_u_1 = ::snk::pkg::slow::thrice(5);
+    snakehead::Int snk_u_2 = ::snk::fast::twice(1);
     double tmp_1 = snakehead::math::sqrt(16.0);
     SNK_CHECK(19);
-    snakehead::print(::snk::compat::HAVE_FAST, twice_1, thrice_1, twice_2, tmp_1,
+    snakehead::print(::snk::compat::HAVE_FAST, snk_u, snk_u_1, snk_u_2, tmp_1,
                      ::snk::compat::LEVEL);
     snakehead::shadow::safe_point();
     // L20: print(SPEED, fill(3), run(2))

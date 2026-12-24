@@ -8,7 +8,8 @@
  * the full stop's mark as well and reports an object that one reaches and the
  * other missed. A mutant leaves out a barrier (50: the stored value of a store,
  * 51: the overwritten one, 52: a change's note of what the object refers to,
- * 9: a region's marks of shared objects), and must be caught.
+ * 55: what moves over the place an array's trace has come to and what goes out after it, 56: a trace
+ * begun anew before a rearrangement, 9: a region's marks of shared objects), and must be caught.
  */
 #include "check.hpp"
 #include "shared_test.hpp"
@@ -129,6 +130,66 @@ Object *pop_first(Bag *b) noexcept
         b->items[--b->count] = nullptr;
     });
     return o;
+}
+
+/* The same three as the runtime's list makes them, which looks at no more elements than change. */
+template <class Fn>
+void locked(Bag *b, Fn &&fn) noexcept
+{
+    std::atomic<gc::LockWord> *lock = gc::lock_byte(b);
+    if (lock != nullptr)
+        lock->store(gc::lock_held);
+    fn();
+    if (lock != nullptr)
+        lock->store(gc::lock_free);
+}
+Object *pop_at(Bag *b, std::size_t i) noexcept
+{
+    if (i >= b->count)
+        return nullptr;
+    Object *o = b->items[i];
+    locked(b, [&] {
+        const std::size_t own = gc::mark_goes_on_from(b);
+        if (own != gc::trace_done && own > i && own < b->count)
+            gc::detail::log_store(*gc::detail::current, b->items[own]);
+        if (gc::shared_at(b) && gc::shared_mark_under_way()) {
+            gc::shade_overwritten(o);
+            const std::size_t at = gc::shared_mark_reached(b);
+            if (at != gc::trace_done && at > i && at < b->count)
+                gc::shade_overwritten(b->items[at]);
+        }
+        std::memmove(&b->items[i], &b->items[i + 1], (b->count - 1 - i) * sizeof(Object *));
+        b->items[--b->count] = nullptr;
+    });
+    return o;
+}
+void turn(Bag *b) noexcept
+{
+    locked(b, [&] {
+        gc::mark_again(b);
+        if (gc::shared_at(b) && gc::shared_mark_under_way())
+            gc::shared_mark_again(b);
+        for (std::size_t i = 0, j = b->count; i + 1 < j; ++i) {
+            Object *const other = b->items[--j];
+            b->items[j] = b->items[i];
+            b->items[i] = other;
+        }
+    });
+}
+/* (all of them out, into a bag of this region's that is shared as it is: what nobody holds is
+ * still what another region may have loaded) */
+void empty(Bag *b) noexcept
+{
+    Bag *gone = make_bag();
+    locked(b, [&] {
+        if (gc::shared_at(b) && gc::shared_mark_under_way() && gc::shared_mark_reached(b) < b->count) {
+            std::memcpy(gone->items, b->items, sizeof b->items);
+            gone->count = b->count;
+            gc::publish_whole(gone);
+        }
+        std::memset(b->items, 0, sizeof b->items);
+        b->count = 0;
+    });
 }
 
 struct World {
@@ -389,8 +450,8 @@ Place wander(Random &r, Globals &globals, TestRegion &me) noexcept
             auto *b = static_cast<Bag *>(at.o);
             if (b->count == 0)
                 break;
-            next.field = 0;
-            next.o = b->items[0];
+            next.field = static_cast<int>(r.below(b->count));
+            next.o = b->items[next.field];
         } else {
             next.field = static_cast<int>(r.below(FIELDS));
             next.o = raw(static_cast<Thing *>(at.o), next.field);
@@ -445,7 +506,7 @@ bool episode(std::uint64_t seed) noexcept
         TestRegion &me = w[i];
         Heap::Scope scope(me.heap);
         Object *&hand = me.locals[r.below(held)];
-        switch (r.below(10)) {
+        switch (r.below(12)) {
         case 0:
         case 1:
         case 2:
@@ -466,7 +527,7 @@ bool episode(std::uint64_t seed) noexcept
                 break;
             hand = at.o;
             if (at.holder->type == &Bag::info)
-                (void)pop_first(static_cast<Bag *>(at.holder));
+                (void)pop_at(static_cast<Bag *>(at.holder), static_cast<std::size_t>(at.field));
             else
                 put(static_cast<Thing *>(at.holder), at.field, nullptr);
             break;
@@ -485,12 +546,75 @@ bool episode(std::uint64_t seed) noexcept
             if (hand == nullptr || hand->type != &Thing::node)
                 put(globals, static_cast<int>(r.below(FIELDS)), hand);
             break;
+        case 10:
+        case 11: {
+            Object *const o = wander(r, globals, me).o;
+            if (o == nullptr || o->type != &Bag::info)
+                break;
+            Bag *const b = static_cast<Bag *>(o);
+            if (r.below(3) != 0) {
+                turn(b);
+            } else {
+                Object *const one = b->count != 0 ? b->items[r.below(b->count)] : nullptr;
+                if (one != nullptr && gc::load_check(one) == Access::ok)
+                    hand = one;
+                empty(b);
+            }
+            break;
+        }
         }
     }
     return w.end();
 }
 
 }  // namespace
+
+TEST(concurrent_mark_a_few_shaded_where_an_array_moves)
+{
+    /* The same, with no more than what moves over the place shaded; the order turned; and all taken out. */
+    for (int what : {0, 1, 2})
+        for (int mutant : {0, 55, 56}) {
+            if (mutant != 0 && (mutant == 56) != (what == 1))
+                continue;
+            Settle settle;
+            Globals globals;
+            World w(2);
+            Bag *b = nullptr;
+            std::vector<Thing *> xs;
+            w[0].in([&] {
+                b = make_bag();
+                for (int i = 0; i < 12; ++i) {
+                    xs.push_back(make());
+                    append(b, xs.back());
+                }
+                put(globals, 0, b);
+            });
+            Mutant m(mutant);
+            w.begin();
+            CHECK(!gc::shared_mark_some(1, 4));   /* four elements in */
+            CHECK_EQ(gc::shared_mark_reached(b), mutant == 55 ? gc::trace_done : std::size_t{4});
+            if (what == 2)
+                w.mark(1);   /* (before it loads one of them: only the change can shade that one) */
+            w[1].in([&] {
+                if (what == 0) {
+                    for (int i = 0; i < 3; ++i)
+                        (void)pop_at(b, 1);
+                } else if (what == 1) {
+                    turn(b);
+                    CHECK_EQ(gc::shared_mark_reached(b), std::size_t{mutant == 56 ? 4u : 0u});
+                } else {
+                    w[1].locals.push_back(b->items[9]);
+                    empty(b);
+                }
+            });
+            w.mark(0);
+            if (what != 2)
+                w.mark(1);
+            CHECK(w.end() == (mutant == 0));
+            for (int i = what == 2 ? 9 : 4; mutant == 0 && i < (what == 2 ? 10 : 12); ++i)
+                CHECK(intact(xs[static_cast<std::size_t>(i)]));
+        }
+}
 
 TEST(concurrent_mark_any_interleaving)
 {
@@ -501,7 +625,7 @@ TEST(concurrent_mark_any_interleaving)
     CHECK_EQ(missed, 0);
     CHECK_EQ(gc::shared_stats().violations, before);
     /* and what it is worth: each barrier left out is found */
-    for (int mutant : {50, 51, 52}) {
+    for (int mutant : {50, 51, 55, 56}) {
         Mutant m(mutant);
         std::uint64_t seed = 1;
         while (seed <= 4000 && episode(seed))

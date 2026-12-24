@@ -57,7 +57,7 @@ snakehead::str R::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_written_repr.py", 11};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     return snakehead::format("R", x, "!");
 }
@@ -80,7 +80,7 @@ SNK_SMALL snakehead::str S::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_written_repr.py", 16};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L17: return "S" + super().__repr__()
     SNK_ROOTS(depth_.context(), snakehead::str);
@@ -112,20 +112,12 @@ snakehead::str Told::repr_() const
 // L21: def __repr__(self) -> str:
 SNK_SMALL snakehead::str Told::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "dataclass_written_repr.py", 21};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "Told";
 }
 
 // L24: def __str__(self) -> str:
 SNK_SMALL snakehead::str Told::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "dataclass_written_repr.py", 24};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "told";
 }
 

@@ -22,9 +22,6 @@ namespace snk::std_traceback_text {
 // L34: def __init__(self, c: float) -> None:
 SNK_SMALL void Temp::init_(double c)
 {
-    static constexpr snakehead::Function fn_{"__init__", "std_traceback_text.py", 34};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->c = c;
 }
 
@@ -47,8 +44,7 @@ void Temp::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->c);
 }
 
-const snakehead::GcType Temp::gc_type{sizeof(Temp), &snakehead::trace_object<Temp>, nullptr, false,
-                                      0, &Temp::descriptor};
+const snakehead::GcType Temp::gc_type{sizeof(Temp), nullptr, nullptr, false, 0, &Temp::descriptor};
 const snakehead::Descriptor Temp::descriptor{"Temp", nullptr, &Temp::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Temp"),
                                              snakehead::Kind::Class, 0,
@@ -147,7 +143,6 @@ snakehead::Int inner_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"inner", "std_traceback_text.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     // L47: return 10 // (x - k)
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(10), x - k, floordiv_1), 47);
@@ -254,7 +249,6 @@ void main()
             SNK_FRAME(void);
             Temp* t = snakehead::init(temp_obj.make(), -300.0);
             snakehead::shadow::root<3>(snk_roots_, t);
-            SNK_CHECK(67);
             snakehead::shadow::safe_point();
             // L68: print(t.kelvin())
             double kelvin_1 = t->kelvin();

@@ -21,9 +21,6 @@ namespace snk::class_attribute_reset {
 // L5: def __init__(self, k: int) -> None:
 SNK_SMALL void N::init_(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"__init__", "class_attribute_reset.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -41,8 +38,7 @@ const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
 
 void C::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, false, 0,
-                                   &C::descriptor};
+const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
 const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
                                           snakehead::type_id("__main__", "C"),
                                           snakehead::Kind::Class, 0,
@@ -62,7 +58,6 @@ SNK_SMALL snakehead::Int a()
 {
     static constexpr snakehead::Function fn_{"a", "class_attribute_reset.py", 18};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     if (::snk::class_attribute_reset::snk_h_class_CZd_lim.index() != 1) {
         // L20: C.lim += 1
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::class_attribute_reset::snk_h_class_CZd_lim, nullptr, "int", "int|NoneType"),
@@ -83,11 +78,8 @@ SNK_SMALL void b()
     static constexpr snakehead::Function fn_{"b", "class_attribute_reset.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L26: C.cur = N(2)
-    N* n_1 = snakehead::init(snakehead::make<N>(), 2);
-    SNK_CHECK(26);
-    ::snk::class_attribute_reset::snk_h_class_CZd_cur = snakehead::stored_global<N*>(n_1);
-    SNK_CHECK(26);
+    ::snk::class_attribute_reset::snk_h_class_CZd_cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
+                                                                                                     2));
     if (::snk::class_attribute_reset::snk_h_class_CZd_cur != nullptr) {
         ::snk::class_attribute_reset::show();
         SNK_CHECK(28);
@@ -116,11 +108,8 @@ void snk_h_top()
     snakehead::print(::snk::class_attribute_reset::snk_h_class_CZd_cur == nullptr,
                      ::snk::class_attribute_reset::union_text_(::snk::class_attribute_reset::snk_h_class_CZd_lim));
     snakehead::shadow::safe_point();
-    // L35: C.cur = N(4)
-    N* n_1 = snakehead::init(snakehead::make<N>(), 4);
-    SNK_CHECK(35);
-    ::snk::class_attribute_reset::snk_h_class_CZd_cur = snakehead::stored_global<N*>(n_1);
-    SNK_CHECK(35);
+    ::snk::class_attribute_reset::snk_h_class_CZd_cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
+                                                                                                     4));
     if (::snk::class_attribute_reset::snk_h_class_CZd_cur != nullptr) {
         snakehead::print(::snk::class_attribute_reset::snk_h_class_CZd_cur->k);
         snakehead::shadow::safe_point();

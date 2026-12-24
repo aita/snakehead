@@ -300,9 +300,9 @@ proof stops there).
 (`formal/theories/Relations.v`), follows each function's int locals and lengths and proves the answers of section 6 again,
 with proofs an unverified search finds. Which functions leave every length as it was it finds itself, as a table checked to be
 closed under calls, and does not read `Touches`. It knows nothing of fields and elements, and takes no program with threads; `formal/README.md` has how much it proves, `tests/formal/relations_left.txt` what it does not. The other checks of
-`snakehead-formal` take the program as it is analysed without relations: the raise sets and the ranges they verify are the wider
-ones, not those a build uses. An answer the walk does not prove is checked by `tests/certificates.py` and `tests/relations_test.py`
-alone, neither of which is proved. (`interp` and `build` run the program with relations.)
+`snakehead-formal` take the program with relations, as a build does: an answer the walk proves is used in them as proven, one it does not as
+the compiler's word (the verdict says `given`). Such an answer is checked by `tests/certificates.py` and `tests/relations_test.py`
+alone, neither of which is proved.
 
 ### The certificate's format
 

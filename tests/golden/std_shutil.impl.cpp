@@ -801,13 +801,14 @@ void main()
     snakehead::shadow::root<29>(snk_roots_, copytree_2);
     snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::safe_point();
+    // L87: shutil.copytree(src, ROOT + "/some", ignore=shutil.ignore_patterns("*.pyc", "skip"))
+    snakehead::fn<snakehead::set<snakehead::str>(snakehead::str,
+                                                 snakehead::list<snakehead::str>)> ignore_patterns_1 = ::snk::shutil::ignore_patterns(snakehead::tuple_of<snakehead::str>{"*.pyc", "skip"});
     ::snk::shutil::copytree(std::variant<::snk::snakehead_files::PathLike*,
                             snakehead::str>{std::in_place_index<1>, src},
                             std::variant<::snk::snakehead_files::PathLike*,
                             snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/some"},
-                            false,
-                            ::snk::shutil::ignore_patterns(snakehead::tuple_of<snakehead::str>{"*.pyc", "skip"}),
-                            nullptr, false, false);
+                            false, ignore_patterns_1, nullptr, false, false);
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
     // L88: print(tree(ROOT + "/some"))

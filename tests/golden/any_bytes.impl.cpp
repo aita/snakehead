@@ -17,8 +17,8 @@ namespace snk::any_bytes {
 
 void Shape::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
+                                       &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shape"),
                                               snakehead::Kind::Class, 0,
@@ -27,10 +27,6 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L66: def __repr__(self) -> str:
 SNK_SMALL snakehead::str Sq::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "any_bytes.py", 66};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "Sq";
 }
 
@@ -39,8 +35,8 @@ void Sq::trace_fields(snakehead::Tracer& t) const
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Sq::gc_type{sizeof(Sq), &snakehead::trace_object<Sq>,
-                                    Shape::gc_type.finalize, false, 0, &Sq::descriptor};
+const snakehead::GcType Sq::gc_type{sizeof(Sq), nullptr, Shape::gc_type.finalize, false, 0,
+                                    &Sq::descriptor};
 const snakehead::Descriptor Sq::descriptor{"Sq", &Shape::descriptor, &Sq::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Sq"),
                                            snakehead::Kind::Class, 0,

@@ -30,6 +30,7 @@ format_spec_runtime: ints past 32 bits
 functools_cache: hash() is a 32-bit machine's, and an order or a comparison by it
 functools_cache_full: sums past 32 bits
 hash_of_large: hash() is a 32-bit machine's, and an order or a comparison by it
+hashable_bound: hash() is a 32-bit machine's, and an order or a comparison by it
 hashes: a literal past 32 bits
 hunted: a literal past 32 bits
 int_base: int() of a str past 32 bits
@@ -56,8 +57,21 @@ int_text_pieces: an int of 5,000 digits
 int_to_bytes: ints past 32 bits
 int_wide_products: a literal past 32 bits
 intword: ints past 32 bits
+journal: snakehead.log keeps times in nanoseconds, past 32 bits
 key_collects: ints past 32 bits
 lines_of_operations: an int of 5,000 digits
+log_bind: snakehead.log keeps times in nanoseconds, past 32 bits
+log_claims: snakehead.log keeps times in nanoseconds, past 32 bits
+log_colors: snakehead.log keeps times in nanoseconds, past 32 bits
+log_dynamic: snakehead.log keeps times in nanoseconds, past 32 bits
+log_file: snakehead.log keeps times in nanoseconds, past 32 bits
+log_inject: snakehead.log keeps times in nanoseconds, past 32 bits
+log_levels: snakehead.log keeps times in nanoseconds, past 32 bits
+log_limits: snakehead.log keeps times in nanoseconds, past 32 bits
+log_names: snakehead.log keeps times in nanoseconds, past 32 bits
+log_pipe: snakehead.log keeps times in nanoseconds, past 32 bits
+log_sinks: snakehead.log keeps times in nanoseconds, past 32 bits
+log_values: snakehead.log keeps times in nanoseconds, past 32 bits
 long_chain: ints past 32 bits
 masked_shift: a literal past 32 bits
 math_log_bigint: ints past 32 bits
@@ -67,6 +81,8 @@ number_space: int() of a str past 32 bits
 number_sweeps: a literal past 32 bits
 number_text: a literal past 32 bits
 numbers: a literal past 32 bits
+numeric_bound: ints past 32 bits
+numeric_class: ints past 32 bits
 operators: ints past 32 bits
 opt_concat: ints past 32 bits
 opt_fuse: ints past 32 bits
@@ -120,6 +136,9 @@ str_sized: a literal past 32 bits
 tally: a host is given an int past 64 bits
 threads_faults: ints past 32 bits
 threads_first_start: ints past 32 bits
+threads_kept_values: one of its fields holds ints past 64 bits
+threads_log: snakehead.log keeps times in nanoseconds, past 32 bits
+threads_log_file: snakehead.log keeps times in nanoseconds, past 32 bits
 threads_reads: a literal past 32 bits
 threads_reads_dicts: a literal past 32 bits
 threads_top_targets: ints past 32 bits

@@ -160,9 +160,9 @@ file binascii.impl.cpp ../../stdlib/binascii.py
 573 29 _HEX = b"0123456789abcdef"
 576 30 _HEX_UPPER = b"0123456789ABCDEF"
 577 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-578 42 _BASE64_VALUES = _values(_BASE64)
-579 183 _CRC = _crc_table()
-583 29 _HEX = b"0123456789abcdef"
+579 42 _BASE64_VALUES = _values(_BASE64)
+582 183 _CRC = _crc_table()
+587 29 _HEX = b"0123456789abcdef"
 file std_binascii.cppm std_binascii.py
 file std_binascii.impl.cpp std_binascii.py
 20 5 def show(data: bytes) -> None:

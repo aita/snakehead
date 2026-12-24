@@ -194,7 +194,7 @@ struct walk final : snakehead::Generator<E, snakehead::NoneType, snakehead::None
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    E e;
+    E e{};
     decltype(enum_members_(E{})) e_seq_1;
     snakehead::iterator_of<decltype(enum_members_(E{}))> e_it_1;
 
@@ -219,7 +219,7 @@ struct texts final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    S s;
+    S s{};
     snakehead::str t;
     decltype(enum_members_(S{})) s_seq_1;
     snakehead::iterator_of<decltype(enum_members_(S{}))> s_it_1;
@@ -249,46 +249,6 @@ struct wide final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static constexpr bool holds_exc = false;
     std::tuple<P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*> ps;
     std::tuple<P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*> a;
-    P* p_1 = nullptr;
-    P* p_2 = nullptr;
-    P* p_3 = nullptr;
-    P* p_4 = nullptr;
-    P* p_5 = nullptr;
-    P* p_6 = nullptr;
-    P* p_7 = nullptr;
-    P* p_8 = nullptr;
-    P* p_9 = nullptr;
-    P* p_10 = nullptr;
-    P* p_11 = nullptr;
-    P* p_12 = nullptr;
-    P* p_13 = nullptr;
-    P* p_14 = nullptr;
-    P* p_15 = nullptr;
-    P* p_16 = nullptr;
-    P* p_17 = nullptr;
-    P* p_18 = nullptr;
-    P* p_19 = nullptr;
-    P* p_20 = nullptr;
-    P* p_21 = nullptr;
-    P* p_22 = nullptr;
-    P* p_23 = nullptr;
-    P* p_24 = nullptr;
-    P* p_25 = nullptr;
-    P* p_26 = nullptr;
-    P* p_27 = nullptr;
-    P* p_28 = nullptr;
-    P* p_29 = nullptr;
-    P* p_30 = nullptr;
-    P* p_31 = nullptr;
-    P* p_32 = nullptr;
-    P* p_33 = nullptr;
-    P* p_34 = nullptr;
-    P* p_35 = nullptr;
-    P* p_36 = nullptr;
-    P* p_37 = nullptr;
-    P* p_38 = nullptr;
-    P* p_39 = nullptr;
-    P* p_40 = nullptr;
 
     wide();
 

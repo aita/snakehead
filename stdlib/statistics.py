@@ -7,8 +7,7 @@ others that CPython computes with exact fractions are computed exactly here too 
 Snakehead: the data are floats. Of ints, a result is a float where CPython may give an int
 (mean, median, variance), and ints past 2**53 are rounded first; no Fraction or Decimal data.
 mode and multimode take the values a dict may key on (ints, floats, strs and bools), not every
-hashable value. Not there: kde and kde_random. A NormalDist is not pickled, and a number cannot
-stand left of one while typed classes have no __radd__ (write `d + 5`, not `5 + d`). The exact sums need
+hashable value. Not there: kde and kde_random. A NormalDist is not pickled. The exact sums need
 ints of any size (not a build with --int 64 or 32).
 
 The functions' docstrings are CPython 3.14's Lib/statistics.py.
@@ -22,7 +21,7 @@ import random
 from collections.abc import Iterable
 from typing import NamedTuple
 
-from snakehead import Ordered
+from snakehead.types import Ordered
 
 __all__ = ["LinearRegression", "NormalDist", "StatisticsError", "correlation", "covariance", "fmean", "geometric_mean",
            "harmonic_mean", "linear_regression", "mean", "median", "median_grouped", "median_high", "median_low", "mode",
@@ -877,6 +876,16 @@ class NormalDist:
 
     def __mul__(self, x2: float) -> "NormalDist":
         """Multiply both mu and sigma by a constant."""
+        return NormalDist(self._mu * x2, self._sigma * math.fabs(x2))
+
+    def __radd__(self, x2: float) -> "NormalDist":
+        return NormalDist(self._mu + x2, self._sigma)
+
+    def __rsub__(self, x2: float) -> "NormalDist":
+        "Subtract a NormalDist from a constant."
+        return NormalDist(x2 - self._mu, self._sigma)
+
+    def __rmul__(self, x2: float) -> "NormalDist":
         return NormalDist(self._mu * x2, self._sigma * math.fabs(x2))
 
     def __truediv__(self, x2: float) -> "NormalDist":

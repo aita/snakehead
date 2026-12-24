@@ -2034,6 +2034,7 @@ type exp =
 | EIf of cnd * exp * exp
 | EFrom of cnd * range
 | ESay of range * exp
+| EMeet of range * exp
 and cnd =
 | CCmp of cmp * exp * exp
 | CAnd of cnd * cnd
@@ -2052,7 +2053,7 @@ type exit =
 type stm =
 | SSkip
 | SAssign of int * exp
-| SAug of int * iop * exp * range
+| SAug of int * iop * exp * range * range * range
 | SAny of int * range
 | SUse of cnd
 | SSeq of stm * stm
@@ -2129,6 +2130,8 @@ val opposite : cmp -> cmp
 val facts_of : cmp -> exp -> exp -> range -> range -> fact0 list
 
 val cut : fact0 list -> int -> range -> range
+
+val confine : range -> range -> range
 
 val rng : intsize -> (int -> range) -> fact0 list -> exp -> range option
 

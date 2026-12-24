@@ -1,0 +1,27 @@
+snakehead-interface 1
+module mimetypes (../../stdlib/mimetypes.py)
+imports io os os.path posixpath urllib urllib.parse
+class MimeTypes: heap
+  field encodings_map: dict[str, str]
+  field suffix_map: dict[str, str]
+  field types_map: list[dict[str, str]]
+  field types_map_inv: list[dict[str, list[str]]]
+  def __init__(filenames: list[str] | None, strict: bool) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+  def add_type(type: str, ext: str, strict: bool) -> None: may raise IndexError; may allocate; escapes type, ext
+  def guess_type(url: str, strict: bool) -> tuple[str | None, str | None]: may raise IndexError, ValueError, KeyError; may allocate; escapes url
+  def guess_file_type(path: str, strict: bool) -> tuple[str | None, str | None]: may raise KeyError, IndexError; may allocate; escapes path
+  def _guess_file_type(path: str, strict: bool, splitext: Callable[[str], tuple[str, str]]) -> tuple[str | None, str | None]: may raise KeyError, IndexError; may allocate; escapes path
+  def guess_all_extensions(type: str, strict: bool) -> list[str]: may raise IndexError; may allocate; escapes type
+  def guess_extension(type: str, strict: bool) -> str | None: may raise IndexError; may allocate; escapes type
+  def read(filename: str, strict: bool) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate; escapes filename
+  def readfp(fp: TextIOBase, strict: bool) -> None: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate
+def guess_type(url: str, strict: bool) -> tuple[str | None, str | None]: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError, AssertionError, KeyError; may allocate; escapes url
+def guess_file_type(path: str, strict: bool) -> tuple[str | None, str | None]: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError, AssertionError, KeyError; may allocate; escapes path
+def guess_all_extensions(type: str, strict: bool) -> list[str]: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError, AssertionError; may allocate; escapes type
+def guess_extension(type: str, strict: bool) -> str | None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError, AssertionError; may allocate; escapes type
+def add_type(type: str, ext: str, strict: bool) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError, AssertionError; may allocate; escapes type, ext
+def init(files: list[str] | None) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+def _database() -> MimeTypes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError, AssertionError; may allocate
+def read_mime_types(file: str) -> dict[str, str] | None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate; escapes file
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 929794b3467cb056b773edc76d9d2f87

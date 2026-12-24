@@ -6078,9 +6078,9 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
         if (tmp_11) {
             charjunk = ::snk::difflib::snk_u_Zudyndef_ZumdiffZd_charjunk;
         }
-        diff_lines_iterator = snakehead::dyn::from_iterator(::snk::difflib::ndiff(fromlines,
-                                                                                  tolines, linejunk,
-                                                                                  charjunk));
+        // L1593: diff_lines_iterator = ndiff(fromlines,tolines,linejunk,charjunk)
+        ndiff_1 = ::snk::difflib::ndiff(fromlines, tolines, linejunk, charjunk);
+        diff_lines_iterator = snakehead::dyn::from_iterator(ndiff_1);
         line_pair_iterator = snakehead::dyn::from_iterator(snakehead::make<::snk::difflib::_line_pair_iterator>(snakehead::dyn::from_iterator(snakehead::make<::snk::difflib::_line_iterator>(diff_lines_iterator))));
         if (context.is_none()) {
             // L1599: yield from line_pair_iterator
@@ -6367,6 +6367,7 @@ void _mdiff::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->tmp_9);
     snakehead::trace(t, this->tmp_10);
     snakehead::trace(t, this->tmp_11);
+    snakehead::trace(t, this->ndiff_1);
     snakehead::trace(t, this->tmp_13);
     snakehead::trace(t, this->tmp_15);
     snakehead::trace(t, this->tmp_14);
@@ -6915,15 +6916,19 @@ bool Differ_Zuplain_replace::snk_h_step(snakehead::Any& out)
             return snakehead::raised_out(this);
         }
         if (tmp_8) {
-            first = snakehead::dyn::from_iterator(self->_dump(snakehead::box(snakehead::str("+")),
-                                                              b, blo, bhi));
-            second = snakehead::dyn::from_iterator(self->_dump(snakehead::box(snakehead::str("-")),
-                                                               a, alo, ahi));
+            // L925: first  = self._dump('+', b, blo, bhi)
+            _dump_1 = self->_dump(snakehead::box(snakehead::str("+")), b, blo, bhi);
+            first = snakehead::dyn::from_iterator(_dump_1);
+            // L926: second = self._dump('-', a, alo, ahi)
+            _dump_2 = self->_dump(snakehead::box(snakehead::str("-")), a, alo, ahi);
+            second = snakehead::dyn::from_iterator(_dump_2);
         } else {
-            first = snakehead::dyn::from_iterator(self->_dump(snakehead::box(snakehead::str("-")),
-                                                              a, alo, ahi));
-            second = snakehead::dyn::from_iterator(self->_dump(snakehead::box(snakehead::str("+")),
-                                                               b, blo, bhi));
+            // L928: first  = self._dump('-', a, alo, ahi)
+            _dump_3 = self->_dump(snakehead::box(snakehead::str("-")), a, alo, ahi);
+            first = snakehead::dyn::from_iterator(_dump_3);
+            // L929: second = self._dump('+', b, blo, bhi)
+            _dump_4 = self->_dump(snakehead::box(snakehead::str("+")), b, blo, bhi);
+            second = snakehead::dyn::from_iterator(_dump_4);
         }
         _dyn_g_931_8_seq_1 = snakehead::list<snakehead::Any>{first, second};
         _dyn_g_931_8_it_1 = _dyn_g_931_8_seq_1.begin();
@@ -7003,6 +7008,10 @@ void Differ_Zuplain_replace::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->tmp_6);
     snakehead::trace(t, this->tmp_7);
     snakehead::trace(t, this->tmp_8);
+    snakehead::trace(t, this->_dump_3);
+    snakehead::trace(t, this->_dump_4);
+    snakehead::trace(t, this->_dump_1);
+    snakehead::trace(t, this->_dump_2);
     snakehead::trace(t, this->_dyn_g_931_8_seq_1);
     snakehead::trace(t, this->_dyn_g_931_8_it_1);
     snakehead::trace(t, this->tmp_9);
@@ -7106,10 +7115,13 @@ bool Differ_Zufancy_helper::snk_h_step(snakehead::Any& out)
                 return snakehead::raised_out(this);
             }
             if (tmp_3) {
-                g = snakehead::dyn::from_iterator(self->_plain_replace(a, alo, ahi, b, blo, bhi));
+                // L1030: g = self._plain_replace(a, alo, ahi, b, blo, bhi)
+                _plain_replace_1 = self->_plain_replace(a, alo, ahi, b, blo, bhi);
+                g = snakehead::dyn::from_iterator(_plain_replace_1);
             } else {
-                g = snakehead::dyn::from_iterator(self->_dump(snakehead::box(snakehead::str("-")),
-                                                              a, alo, ahi));
+                // L1032: g = self._dump('-', a, alo, ahi)
+                _dump_1 = self->_dump(snakehead::box(snakehead::str("-")), a, alo, ahi);
+                g = snakehead::dyn::from_iterator(_dump_1);
             }
         } else {
             // L1033: elif blo < bhi:
@@ -7121,8 +7133,9 @@ bool Differ_Zufancy_helper::snk_h_step(snakehead::Any& out)
                 return snakehead::raised_out(this);
             }
             if (tmp_4) {
-                g = snakehead::dyn::from_iterator(self->_dump(snakehead::box(snakehead::str("+")),
-                                                              b, blo, bhi));
+                // L1034: g = self._dump('+', b, blo, bhi)
+                _dump_2 = self->_dump(snakehead::box(snakehead::str("+")), b, blo, bhi);
+                g = snakehead::dyn::from_iterator(_dump_2);
             }
         }
         // L1036: yield from g
@@ -7186,7 +7199,10 @@ void Differ_Zufancy_helper::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->tmp_4);
+    snakehead::trace(t, this->_dump_2);
     snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->_dump_1);
+    snakehead::trace(t, this->_plain_replace_1);
     snakehead::trace(t, this->tmp_5);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
@@ -8824,7 +8840,9 @@ bool Differ_compare::body_1(snakehead::str& out)
                 return false;
             }
             if (tmp_10) {
-                g = snakehead::dyn::from_iterator(self->_fancy_replace(a, alo, ahi, b, blo, bhi));
+                // L903: g = self._fancy_replace(a, alo, ahi, b, blo, bhi)
+                _fancy_replace_1 = self->_fancy_replace(a, alo, ahi, b, blo, bhi);
+                g = snakehead::dyn::from_iterator(_fancy_replace_1);
             } else {
                 // L904: elif tag == 'delete':
                 //           g = self._dump('-', a, alo, ahi)
@@ -8841,8 +8859,9 @@ bool Differ_compare::body_1(snakehead::str& out)
                     return false;
                 }
                 if (tmp_11) {
-                    g = snakehead::dyn::from_iterator(self->_dump(snakehead::box(snakehead::str("-")),
-                                                                  a, alo, ahi));
+                    // L905: g = self._dump('-', a, alo, ahi)
+                    _dump_1 = self->_dump(snakehead::box(snakehead::str("-")), a, alo, ahi);
+                    g = snakehead::dyn::from_iterator(_dump_1);
                 } else {
                     // L906: elif tag == 'insert':
                     //           g = self._dump('+', b, blo, bhi)
@@ -8858,8 +8877,9 @@ bool Differ_compare::body_1(snakehead::str& out)
                         return false;
                     }
                     if (tmp_12) {
-                        g = snakehead::dyn::from_iterator(self->_dump(snakehead::box(snakehead::str("+")),
-                                                                      b, blo, bhi));
+                        // L907: g = self._dump('+', b, blo, bhi)
+                        _dump_2 = self->_dump(snakehead::box(snakehead::str("+")), b, blo, bhi);
+                        g = snakehead::dyn::from_iterator(_dump_2);
                     } else {
                         // L908: elif tag == 'equal':
                         //           g = self._dump(' ', a, alo, ahi)
@@ -8873,8 +8893,9 @@ bool Differ_compare::body_1(snakehead::str& out)
                             return false;
                         }
                         if (tmp_13) {
-                            g = snakehead::dyn::from_iterator(self->_dump(snakehead::box(snakehead::str(" ")),
-                                                                          a, alo, ahi));
+                            // L909: g = self._dump(' ', a, alo, ahi)
+                            _dump_3 = self->_dump(snakehead::box(snakehead::str(" ")), a, alo, ahi);
+                            g = snakehead::dyn::from_iterator(_dump_3);
                         } else {
                             // L911: raise ValueError('unknown tag %r' % (tag,))
                             tmp_14 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
@@ -9265,6 +9286,10 @@ void Differ_compare::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->tmp_12);
     snakehead::trace(t, this->tmp_13);
     snakehead::trace(t, this->tmp_14);
+    snakehead::trace(t, this->_dump_3);
+    snakehead::trace(t, this->_dump_2);
+    snakehead::trace(t, this->_dump_1);
+    snakehead::trace(t, this->_fancy_replace_1);
     snakehead::trace(t, this->tmp_15);
     snakehead::trace(t, this->tmp_16);
     snakehead::trace(t, this->generator_1);
@@ -12870,8 +12895,10 @@ snakehead::str HtmlDiff::make_table(snakehead::Any fromlines, snakehead::Any tol
                                                               {_wrapcolumn}));
     SNK_CHECK(2037);
     if (tmp_1) {
+        // L2038: diffs = self._line_wrapper(diffs)
+        snakehead::Iterator<snakehead::Any>* _line_wrapper_1 = _line_wrapper(diffs);
         snakehead::shadow::root<7>(snk_roots_,
-                                   diffs = snakehead::dyn::from_iterator(_line_wrapper(diffs)));
+                                   diffs = snakehead::dyn::from_iterator(_line_wrapper_1));
     }
     // L2041: fromlist,tolist,flaglist = self._collect_lines(diffs)
     snakehead::Any _collect_lines_1 = _collect_lines(diffs);

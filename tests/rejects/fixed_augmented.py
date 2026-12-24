@@ -1,5 +1,5 @@
 # error: 10:9: this would store a plain float in f32: assign f32(...) of the result
-from snakehead import f32
+from snakehead.types import f32
 
 
 class Unit:

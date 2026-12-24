@@ -7,7 +7,7 @@ a plain int's sum may be a big int, which allocates.
 from dataclasses import dataclass
 from typing import final, override
 
-from snakehead import noalloc, noraise
+from snakehead.pragma import noalloc, noraise
 
 
 @dataclass(frozen=True)

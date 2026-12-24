@@ -9,8 +9,8 @@ def cond(b: bool) -> float: may raise NameError, RecursionError; noalloc
 class Holder: heap dataclass
   field pi: float
   dataclass eq repr; init(pi: float = 0x1p+1)
-  def get() -> float: may raise RecursionError; noalloc
-def scale(pi: float) -> float: may raise RecursionError; noalloc
+  def get() -> float: noalloc
+def scale(pi: float) -> float: noalloc
 def $init() -> None: may raise ValueError, OverflowError, RecursionError, NameError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, OverflowError, RecursionError, NameError, KeyboardInterrupt; may allocate
 cpp-interface 5712f8b59db5219c536193cdf03c1aa5

@@ -5,61 +5,58 @@ file exit_arguments.cppm exit_arguments.py
 55 35 def numbers() -> Generator[int, None, None]:
 file exit_arguments.impl.cpp exit_arguments.py
 20 8 def __init__(self, name: str) -> None:
-25 9 self.name = name
-f 21 26 8 __init__
-29 11 def __enter__(self) -> "Manager":
-34 12 return self
-f 30 35 11 __enter__
-38 14 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-46 16 if exc_type is None:
-47 17 print(self.name, "clean:", exc is None, tb is None)
-49 18 return False
-51 20 shown = tb is not None or exc_type.__name__ == "GeneratorExit"
-54 21 print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
-76 22 return self.name == "swallow"
-f 40 77 14 __exit__
-92 26 def __enter__(self) -> "Quiet":
-97 27 return self
-f 93 98 26 __enter__
-101 29 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-107 31 if tb is not None:
-108 32 print("traceback")
-f 103 111 29 __exit__
-131 37 yield 1
-141 38 yield 2
-c 126 153 35 numbers
-169 36 with Manager("in generator"):
-c 157 200 35 numbers
-250 41 def main() -> None:
-257 42 with Manager("swallow"):
-266 43 raise KeyError("x")
-l 263 268
-269 42 with Manager("swallow"):
-272 44 with Manager("plain"):
-276 45 print("body")
-l 275 278
-279 44 with Manager("plain"):
-280 46 try:
-285 47 with Manager("keep"):
-291 48 raise ValueError("y")
-l 288 293
-294 47 with Manager("keep"):
-l 281 295
-297 50 print("outside", e)
-l 296 299
-300 46 try:
-301 51 with Quiet():
-305 52 print(1)
-l 304 307
-309 51 with Quiet():
-312 53 for n in numbers():
-321 54 print(n)
-l 315 327
-l 328 332
-334 53 for n in numbers():
-335 55 g = numbers()
-338 56 print(next(g))
-346 57 g.close()
-f 251 351 41 main
-354 60 main()
-f 355 362 1 <module>
+22 9 self.name = name
+26 11 def __enter__(self) -> "Manager":
+28 12 return self
+32 14 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+40 16 if exc_type is None:
+41 17 print(self.name, "clean:", exc is None, tb is None)
+43 18 return False
+45 20 shown = tb is not None or exc_type.__name__ == "GeneratorExit"
+48 21 print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
+70 22 return self.name == "swallow"
+f 34 71 14 __exit__
+86 26 def __enter__(self) -> "Quiet":
+88 27 return self
+92 29 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+98 31 if tb is not None:
+99 32 print("traceback")
+f 94 102 29 __exit__
+122 37 yield 1
+132 38 yield 2
+c 117 144 35 numbers
+160 36 with Manager("in generator"):
+c 148 178 35 numbers
+227 41 def main() -> None:
+236 42 with Manager("swallow"):
+242 43 raise KeyError("x")
+l 239 244
+246 42 with Manager("swallow"):
+247 44 with Manager("plain"):
+251 45 print("body")
+l 250 253
+255 44 with Manager("plain"):
+256 46 try:
+259 47 with Manager("keep"):
+265 48 raise ValueError("y")
+l 262 267
+269 47 with Manager("keep"):
+l 257 270
+272 50 print("outside", e)
+l 271 274
+275 46 try:
+276 51 with Quiet():
+280 52 print(1)
+l 279 282
+284 51 with Quiet():
+287 53 for n in numbers():
+296 54 print(n)
+l 290 302
+l 303 307
+309 53 for n in numbers():
+310 55 g = numbers()
+313 56 print(next(g))
+321 57 g.close()
+f 228 326 41 main
+329 60 main()
+f 330 337 1 <module>

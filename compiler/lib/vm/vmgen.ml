@@ -1252,6 +1252,23 @@ and into fc (x : expr) d =
      (* a host's eq(), called as a method is *)
      let eq = { x with e = Call (Method (Option.get (host_eq c)), [ a; b ], [ 0; 1 ]) } in
      into fc (if o = A.Eq then eq else { x with e = Not eq }) d
+   | Compare (((A.Lt | A.LtE | A.Gt | A.GtE) as o), a, b) when (match base_ty a.ty with TClass c -> not (ordered_by_fields c) | _ -> false) ->
+     (* two of a type parameter that stands for a class here: its method, the right one's mirrored first
+        where its class derives from the left's (Check.object_order_of) *)
+     let c = match base_ty a.ty with TClass c -> c | _ -> assert false in
+     let meth op = Option.get (find_method c (Semantic.Dunders.order op)) in
+     let held name (y : expr) = Semantic.Context.new_var (Semantic.Names.hidden (Printf.sprintf "%s%d_%d" name loc.line loc.col)) y.ty in
+     let read (v : var) = { e = Local v; ty = v.vty; loc } in
+     let va = held "ordered" a and vb = held "ordered_with" b in
+     let call op p q = { e = Call (Method (meth op), [ read p; read q ], [ 0; 1 ]); ty = TBool; loc } in
+     let asked = if (generic_of c).subclasses = [] then call o va vb
+       else { e = IfExp (Semantic.Builtin_facts.(call_rt (runtime ~allocates:nothing (CFunc Semantic.Dunders.reflected_first)) TBool loc [ read va; read vb ]),
+                         call (Semantic.Dunders.mirrored o) vb va, call o va vb); ty = TBool; loc } in
+     (* (registers of this operation: the function's locals had theirs before the code) *)
+     let place v y = let r = temp loc fc in into fc y r; Hashtbl.replace fc.vars v.vid r in
+     place va a;
+     place vb b;
+     into fc asked d
    | Compare (o, a, b) -> compare fc loc o a b d
    | Chain (xs, os) ->
      (* a < b < c: each operand evaluated once, the next only while the comparisons hold *)
@@ -1781,6 +1798,11 @@ and index fc loc (a : expr) (i : expr) d =
     let _, v = adict_kv a.ty in
     into fc (dyn_to loc v (Semantic.Builtin_facts.call (Dyn "getitem") TAny loc [ a; any_box i ])) d
   else
+  match a.e with
+  (* an item of an Any narrowed to a tuple: read there, as a tuple[Any, ...] of it is a copy *)
+  | Call (Builtin { bk = AnyGet (TTupleOf TAny); _ }, [ ({ e = Local _; _ } as x) ], _) ->
+    into fc (Semantic.Builtin_facts.call (Dyn "getitem") TAny loc [ x; any_box i ]) d
+  | _ ->
   match base_ty a.ty with
   | TList e -> let ra = expr fc a in let ri = expr fc i in abc fc (list_op "LGET" e) d ra ri
   | TTupleOf _ ->
@@ -2421,6 +2443,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     end;
     abc fc "PRINT" base n ((if to_err then 1 else 0) lor if sep_end then 2 else 0)
   | Len -> (
+    match (arg 0).e with
+    | Call (Builtin { bk = AnyGet (TTupleOf TAny); _ }, [ ({ e = Local _; _ } as x) ], _) -> dyn "len" TInt [ x ]
+    | _ ->
     match base_ty (arg 0).ty with
     | TList _ | TTupleOf _ -> one "LLEN"
     | TStr -> one "STRLEN"
@@ -2577,6 +2602,22 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         | CFunc "snakehead::list_min_less" -> "min_less"
         | CFunc "snakehead::list_max_less" -> "max_less"
         | _ -> "list.sort_less")
+  | Runtime when (match b.info.bcall with CFunc ("snakehead::log::emit" | "snakehead::log::emit_bound" | "snakehead::log::converted") -> true | _ -> false) ->
+    (* a record's values, each followed by its type's index *)
+    let what = match b.info.bcall with CFunc n -> String.sub n 16 (String.length n - 16) | _ -> "" in
+    let fixed = match what with "emit" -> 7 | "emit_bound" -> 8 | _ -> 1 in
+    let n = 2 * List.length args - fixed in
+    let base = temps loc fc n in
+    let next = ref base in
+    let put x = into fc x !next; incr next in
+    List.iteri (fun i (a : expr) ->
+        put a;
+        if i >= fixed then put { a with e = Int (Int64.of_int (type_index a.loc a.ty)); ty = TInt }) args;
+    abx fc "CALLN" base n;
+    word fc (native ("log." ^ what));
+    if base <> d then abc fc "MOV" d base 0
+  | Runtime when (match b.info.bcall with CFunc ("snakehead::log::same_function" | "snakehead::log::set_deliver") -> true | _ -> false) ->
+    native_call (match b.info.bcall with CFunc n -> "log." ^ String.sub n 16 (String.length n - 16) | _ -> "")
   | Runtime when b.info.bcall <> CFunc "snakehead::free_var" && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (
@@ -2704,6 +2745,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
                             (List.init (String.length sg) (String.get sg)) args) ->
       native_call ("math." ^ String.sub n 17 (String.length n - 17))
     | CFunc n when String.starts_with ~prefix:"snakehead::re::" n -> native_call ("re." ^ String.sub n 15 (String.length n - 15))
+    (* a standard module over a C library: its natives are in a shvm built with it ("zlib:crc32") *)
+    | CFunc n when Semantic.Stdmods.native_function n <> None ->
+      let m, f = Option.get (Semantic.Stdmods.native_function n) in
+      let base = window fc loc args order in
+      abx fc "CALLN" base (List.length args);
+      word fc (native (m ^ ":" ^ f));
+      if base <> d then abc fc "MOV" d base 0
     | CFunc n when String.starts_with ~prefix:Semantic.Array_check.prefix n -> (
       (* an array's operation: its native, a constructor's typecode first *)
       let k = String.length Semantic.Array_check.prefix in
@@ -2999,6 +3047,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | RandomSeed -> native_call "random.seed"
   | RandomRandom -> native_call "random.random"
   | ThirdPartyNotices -> native_call "third_party_notices"
+  | Hash (TVar _) when (match base_ty (arg 0).ty with TClass _ -> true | _ -> false) ->
+    (* a type parameter that stands for a class here: its __hash__, -1 made -2 *)
+    let c = match base_ty (arg 0).ty with TClass c -> c | _ -> assert false in
+    let h = { e = Call (Method (Option.get (find_method c "__hash__")), [ arg 0 ], [ 0 ]); ty = TInt; loc } in
+    into fc Semantic.Builtin_facts.(call_rt (runtime ~allocates:nothing (CFunc "snakehead::hash_result")) TInt loc [ h ]) d
   | Hash t -> hash_of fc loc (arg 0) t d
   | RoundDigits t when kind_of t = KF -> native_call "round_f_digits"
   | RoundDigits t when kind_of t = KI -> native_call "round_i_digits"
@@ -3877,6 +3930,14 @@ let shown_meth (m : meth) =
 (* the file of what is being compiled, for the instances it asks for *)
 let cur_file = ref ""
 (* each module's file (an instance's lines are its definition's) *)
+(* A module's file as a traceback names it; none for one of stdlib/, whose frames a traceback does not
+   show, as the C++ path's does not (SPEC.md 4.8): its path is one of the machine that compiles *)
+let shown_file (m : module_) =
+  if Semantic.Stdmods.is_std_module m.mod_name then ""
+  else if !Syntax.Place.moved && not (Filename.is_relative m.file) then
+    (* (a program built to be moved has no path of this machine) *)
+    Syntax.Place.name ~pyname:(Option.value (Hashtbl.find_opt mod_pynames m.mod_name) ~default:m.mod_name) m.file
+  else m.file
 let module_files : (string, string) Hashtbl.t = Hashtbl.create 8
 let file_of_module m = match Hashtbl.find_opt module_files m with Some f -> f | None -> !cur_file
 
@@ -4610,7 +4671,12 @@ let compile (p : program) : string =
   Queue.clear pending_instances;
   Hashtbl.reset requested_instances;
   register_closures p;
-  let file_of (m : module_) = if m == p.root then Filename.basename m.file else m.file in
+  (* the first module by its name alone; a package's __main__.py with the package's, as its other modules *)
+  let file_of (m : module_) =
+    let last = Filename.basename m.file in
+    if m != p.root then shown_file m
+    else if last = "__main__.py" && String.contains m.file '/' then Filename.basename (Filename.dirname m.file) ^ "/" ^ last
+    else last in
   Hashtbl.reset file_paths;
   Hashtbl.reset file_lines;
   Hashtbl.reset src_lines;

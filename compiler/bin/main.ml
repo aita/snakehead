@@ -17,7 +17,8 @@ let usage =
                      (-o DIR, default .)
   hir FILE           write FILE's checked program, the HIR, as JSON (docs/design/hir-json.md), for back
                      ends, passes and checkers in other languages (-o PATH, default the standard output)
-  build FILE         compile to an executable (in DIR/<toolchain>-<profile>/, -o DIR, default build)
+  build FILE         compile to an executable (in DIR/<toolchain>-<profile>/, -o DIR, default build),
+                     or with --kind to another form
   run FILE [-- ARGS] build, then run with ARGS
   symbolize PROG.js [REPORT]
                      an error report of a WebAssembly build (REPORT, default stdin) with each
@@ -42,11 +43,23 @@ options:
   --from-hir         cpp, vm, hir: FILE is a program's HIR as JSON (snakehead hir), not its source.
                      cpp and vm analyse it again and compile it; hir writes it as it read it, or with --analyse
                      after the analyses (what each function may raise, the claims...)
+  --kind=KIND        build, run: the form the program is built in: native (the default), an executable
+                     compiled from the C++; bytecode, an image for the register VM
+                     (DIR/bytecode/FILE.shbc); bundle, one file of the VM and the image
+                     (DIR/bundle-SYSTEM/); wasm, WebAssembly (as --cc wasm). build takes several: --kind=native,bytecode; also
+                     build(kind=...) in snakehead.build
+  --shvm PATH        build, run: the VM that --kind=bundle attaches the program to, which may be another
+                     system's (runtime/vm/build.py --ship makes one); the default: SNAKEHEAD_SHVM,
+                     or one built once and kept in the cache
+  --pack=PACK        build: what the executable of native or bundle is packed in: file (the default),
+                     the executable as it is; appimage, an .AppImage for Linux, which needs
+                     mksquashfs; app, an .app for macOS. Several with commas; also build(pack=...) in snakehead.build, whose
+                     application(...) gives the name, the version and the icon
   --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc;
                      --cc wasm (Emscripten, after emsdk_env.sh; run by node);
                      --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form)
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
-  --release          build, run: the release profile, optimised (-O2, /O2) with link-time
+  --release          build, run: the release profile, optimised (-O3, /O2) with link-time
                      optimisation (ThinLTO with clang and lld, /GL /LTCG with MSVC), without the
                      runtime's debug checks (--debug-checks keeps them); also
                      build(release=True) in snakehead.build. The default is the dev profile: no
@@ -63,9 +76,14 @@ options:
   --static-cxx       build, run: the C++ standard library is linked into the program (Linux:
                      libstdc++ and libgcc; MSVC: /MT), which then runs where it is not installed;
                      also build(static_cxx=True) in snakehead.build. macOS has no static one
-  --shipping         build, run: the shipping kind of a build under a host (build(main=...) or
+  --libs=auto|system|static|source
+                     build, run, vm --run: where the C library of a standard module (zlib) comes from: the
+                     system's where it is found, else sources of a pinned version that are fetched, checked
+                     and compiled (auto, the default); only the system's; the system's static one, else
+                     the sources; the sources. Also build(libs="...") in snakehead.build
+  --shipping         build, run: a shipping build, under a host (build(main=...) or
                      build(runner=...)): no interrupt checks, so the host cannot interrupt a
-                     running script (SPEC.md 4.6); the default, the development kind, has them,
+                     running script (SPEC.md 4.6); the default, a development build, has them,
                      as a stand-alone program always does
   --dump-cpp-tree FILE
                      cpp: also write the C++ trees of the program, before they are printed, to
@@ -108,7 +126,8 @@ options:
                      none (SPEC.md 3.3; docs/design/integers.md section 2), whether it is held in
                      64 bits, 128 bits or tagged, and the conversions to a plain int that may allocate
   --opts             check: print each rewrite of the program the compiler makes before it writes C++ or
-                     bytecode (docs/design/hir-opt.md), and each candidate it leaves, and why
+                     bytecode (docs/design/hir-opt.md), and each candidate it leaves, and why; of a program
+                     with threads, which module variables a started thread may come to
   --no-opt, --no-opt=NAME[,NAME]
                      check --opts, cpp, vm, build, run: none of those rewrites, or all but the named; also
                      SNAKEHEAD_NO_OPT=1 or =NAME,..., and build(opt=...) in snakehead.build
@@ -152,6 +171,11 @@ type opts = {
   mutable file : string option;
   mutable out : string option;
   mutable cc : string;
+  mutable cc_given : string option;  (** --cc, where it is given *)
+  mutable pack : string option;  (** --pack *)
+  mutable shvm : string option;  (** --shvm *)
+  mutable kind : string option;  (** --kind *)
+  mutable cpp_options : string list;  (** the options given that only a program compiled to C++ has *)
   mutable runtime : string option;
   mutable debug : bool;
   mutable debug_checks : bool;  (** --debug-checks: the runtime's debug checks in the release profile too *)
@@ -180,6 +204,7 @@ type opts = {
   mutable vm_uses : string option;  (** vm --uses PATH *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
+  mutable libs : string option;  (** --libs=...; the project's build(libs=...) otherwise *)
   mutable int_size : Syntax.Int_mode.size option;  (** --int, --no-bigint; the project's build(int=...) otherwise *)
   mutable from_hir : bool;  (** cpp, vm, hir --from-hir *)
   mutable analyse : bool;  (** hir --from-hir --analyse *)
@@ -207,15 +232,25 @@ let int_size s =
   | None -> prerr_endline ("--int takes big, native, 64 or 32, not " ^ s); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
-            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; int_size = None;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
+            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
             vm_run = false; vm_uses = None; device = None; typed_repl = false; from_hir = false; analyse = false } in
-  let rec go = function
+  let cpp_only x =
+    List.mem x [ "--release"; "--size"; "--cpu"; "--dev"; "--static-cxx"; "--debug-checks"; "--shipping"; "--gc"; "--no-debug"; "--modules"; "--no-modules"; "--assert-ranges"; "--no-eager-free"; "--timings"; "--explain" ]
+    || String.starts_with ~prefix:"--threads=" x || String.starts_with ~prefix:"--size=" x || String.starts_with ~prefix:"--cpu=" x in
+  let rec go args =
+    (match args with x :: _ when cpp_only x -> o.cpp_options <- o.cpp_options @ [ x ] | _ -> ());
+    match args with
     | [] -> ()
     | "--" :: rest -> o.args <- rest
     | "-o" :: d :: rest -> o.out <- Some d; go rest
     | "--project" :: p :: rest -> o.project <- Some p; go rest
-    | "--cc" :: c :: rest -> o.cc <- c; go rest
+    | "--cc" :: c :: rest -> o.cc <- c; o.cc_given <- Some c; go rest
+    | "--pack" :: p :: rest -> o.pack <- Some p; go rest
+    | x :: rest when String.starts_with ~prefix:"--pack=" x -> o.pack <- Some (String.sub x 7 (String.length x - 7)); go rest
+    | "--shvm" :: p :: rest -> o.shvm <- Some p; go rest
+    | "--kind" :: k :: rest -> o.kind <- Some k; go rest
+    | x :: rest when String.starts_with ~prefix:"--kind=" x -> o.kind <- Some (String.sub x 7 (String.length x - 7)); go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
     | "--debug-checks" :: rest -> o.debug_checks <- true; go rest
@@ -234,6 +269,10 @@ let parse_opts args =
     | "--threads=always" :: rest -> Syntax.Threads.always := true; go rest   (* (a test's: Syntax.Threads.always) *)
     | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
     | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
+    | x :: rest when String.starts_with ~prefix:"--libs=" x ->
+      let m = String.sub x 7 (String.length x - 7) in
+      if Driver.Native.mode_of m = None then (prerr_endline ("--libs= takes auto, system, static or source, not " ^ m); exit 2);
+      o.libs <- Some m; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
     | ("--size=small" | "--size=normal" as s) :: rest -> o.small <- Some (s = "--size=small"); go rest
@@ -443,6 +482,10 @@ let () =
     with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   let o = parse_opts rest in
+  (* (a VM image runs on any system) *)
+  if cmd <> "vm" then
+    Syntax.Implicit_import.target :=
+      (if o.cc = "wasm" || o.cc = "emscripten" then Some "WebAssembly" else if Sys.win32 then Some "Windows" else None);
   let file = match o.file with Some f -> f | None -> prerr_string usage; exit 2 in
   if !Syntax.Timing.enabled && cmd <> "build" && cmd <> "run" then begin
     prerr_endline ("snakehead " ^ cmd ^ ": --timings times a build: use it with build or run");
@@ -452,8 +495,20 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --dump-cpp-tree is for snakehead cpp");
     exit 2
   end;
+  if o.kind <> None && cmd <> "build" && cmd <> "run" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --kind is the form of a build: use it with build or run");
+    exit 2
+  end;
+  if o.pack <> None && cmd <> "build" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --pack is of a program to distribute: use it with build");
+    exit 2
+  end;
+  if o.shvm <> None && cmd <> "build" && cmd <> "run" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --shvm is the VM a bundle is made of: use it with build or run");
+    exit 2
+  end;
   if o.shipping && cmd <> "build" && cmd <> "run" then begin
-    prerr_endline ("snakehead " ^ cmd ^ ": --shipping is a kind of build: use it with build or run");
+    prerr_endline ("snakehead " ^ cmd ^ ": --shipping is an option of a build: use it with build or run");
     exit 2
   end;
   if o.from_hir && not (List.mem cmd [ "cpp"; "vm"; "hir" ]) then begin
@@ -486,6 +541,7 @@ let () =
       | None, None -> Syntax.Int_mode.set Syntax.Int_mode.Big
     end;
     Opt.configure ~command:o.no_opt ~project:project.opt;
+    let libs = Option.value (Option.bind (match o.libs with Some _ -> o.libs | None -> project.libs) Driver.Native.mode_of) ~default:Driver.Native.Auto in
     match cmd with
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
@@ -523,6 +579,7 @@ let () =
         print_string (String.concat "" (List.map (fun l -> l ^ "\n")
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));
       if o.opts then begin
+        List.iter print_endline (Semantic.Thread_vars.report ());
         (* after the other reports, which are of the program as written *)
         let met = Opt.run p in
         List.iter (fun (m : Hir.module_) ->
@@ -559,7 +616,7 @@ let () =
       print_endline (file ^ ": ok")
     | "vm" ->
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
-      Vm_cmd.vm ?program ~project ?runtime:o.runtime ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
+      Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
       let p = match program with
         | Some p -> p
@@ -576,21 +633,59 @@ let () =
       let g = try Driver.Build.generate ?program ~project ~modules file
         with Driver.Build.Runtime_header_host why ->
           failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
-      let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
+      let cppms, main_cpp, register_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
       (* (for a build of the C++ by other means, runtime/mcu/build.py: what the project file asks for) *)
       if Option.value o.small ~default:project.small then
         Option.iter (fun f -> Out_channel.with_open_gen [ Open_append; Open_binary ] 0o644 f (fun oc ->
             output_string oc "\n// size: small\n")) main_cpp;
-      List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
+      List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ Option.to_list register_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
-      let t = toolchain ~release:project.release ~small:project.small ~static_cxx:project.static_cxx ?cpu:project.cpu o ~build_dir in
+      let kinds = Kinds.of_options ~kind:o.kind ~cc:o.cc_given ~cpp_options:o.cpp_options project in
+      if cmd = "run" && List.length kinds > 1 then
+        failwith ("run takes one kind, not " ^ String.concat "," kinds ^ ": choose one with --kind");
+      let packs = if cmd = "run" then [ "file" ] else Kinds.packs_of_options ~pack:o.pack ~kinds project in
       let modules = Option.value o.modules ~default:project.modules in
-      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
-      if cmd = "build" then print_endline exe
-      else exit (match t.kind with
+      (* (what goes to another machine has its C libraries in it, unless --libs says otherwise) *)
+      let libs_to_ship = if o.libs = None && project.libs = None then Driver.Native.Static else libs in
+      (* a program built to be moved finds its files beside itself; one run here, or a dev build, by
+         the source's path (Syntax.Place) *)
+      let release = Option.value o.release ~default:project.release in
+      let place kind =
+        Syntax.Place.moved := cmd = "build" && (Kinds.on_vm kind || release || packs <> [ "file" ]) in
+      let laid out = if !Syntax.Place.moved then Driver.Build.lay_data ~project (Filename.dirname out); out in
+      let compiled kind =
+        place kind;
+        (* (an .AppImage is for systems whose C++ library is another, or missing) *)
+        let static_cxx = project.static_cxx || (kind = "native" && List.mem "appimage" packs) in
+        let t = toolchain ~release:project.release ~small:project.small ~static_cxx ?cpu:project.cpu (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
+        let exe = laid (Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ~libs:(if packs = [ "file" ] then libs else libs_to_ship) ?jobs:o.jobs ~build_dir file) in
+        (exe, fun () -> match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args
-          | _ -> Driver.Toolchain.run ~program:true exe o.args)
+          | _ -> Driver.Toolchain.run ~program:true exe o.args) in
+      if o.shvm <> None && not (List.mem "bundle" kinds) then
+        failwith ("--shvm is the VM a bundle is made of: --kind=" ^ String.concat "," kinds ^ " makes none");
+      if List.length kinds > 1 then Syntax.Diag.once_a_build ();
+      (* the image first, which is checked before any kind writes a file *)
+      let image = Option.map (fun kind -> place kind; Kinds.image ~kind ~project file) (List.find_opt Kinds.on_vm kinds) in
+      (* (of the program as the image has it: a compiled kind loads it again) *)
+      let needs = List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ()) in
+      let built = List.map (fun kind ->
+          match kind with
+          | "bytecode" ->
+            place kind;
+            let out = laid (Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir file (Option.get image)) in
+            (out, fun () -> Driver.Toolchain.run ~program:true (Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ()) (out :: o.args))
+          | "bundle" ->
+            let shvm = Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~libs:libs_to_ship ~project () in
+            place kind;
+            let out = laid (Kinds.write_bundle ?runtime:o.runtime ~needs ~project ~build_dir ~shvm file (Option.get image)) in
+            (out, fun () -> Driver.Toolchain.run ~program:true out o.args)
+          | _ -> compiled kind) kinds in
+      if cmd = "build" then
+        List.iter2 (fun kind (out, _) ->
+            List.iter print_endline (Kinds.packed ?runtime:o.runtime ~project ~build_dir ~packs ~kind file out)) kinds built
+      else exit ((snd (List.hd built)) ())
     | _ -> prerr_string usage; exit 2
   with
   | Syntax.Diag.Error (l, msg) ->

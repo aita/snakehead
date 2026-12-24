@@ -2,7 +2,7 @@
 """Displays of eight literals and more, which the C++ makes from constant tables: the order, equal keys,
 the types of a row, and what stays an ordinary display."""
 
-from snakehead import i32, u8, u64
+from snakehead.types import i32, u8, u64
 
 CODES = {
     "Aacute": 193,

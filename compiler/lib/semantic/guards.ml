@@ -136,14 +136,14 @@ let guarded (rs : read list) (x : expr) =
    guard, where it is copyable (guarded); otherwise its guard before the statement holding it (a
    call returning None, a value struct, a class named as a value). The object of a field store
    keeps its own place: its guard comes before the statement. Returns the statements and how
-   many reads were guarded. *)
-let guard_block ~(need : expr -> read list) (b : stmt list) : stmt list * int =
+   many reads were guarded. [change]: what each expression becomes first. *)
+let guard_block ?(change = fun (x : expr) -> x) ~(need : expr -> read list) (b : stmt list) : stmt list * int =
   let count = ref 0 in
   let rec block (b : stmt list) = List.concat_map stmt b
   and stmt (s : stmt) : stmt list =
     let before = ref [] in
     let rec ex ?(keep = false) (x : expr) : expr =
-      let x = map_children (fun y -> ex y) block x in
+      let x = change (map_children (fun y -> ex y) block x) in
       match need x with
       | [] -> x
       | rs ->

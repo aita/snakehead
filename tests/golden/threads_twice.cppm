@@ -115,9 +115,14 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, BOX);
     snakehead::trace(snk_h_tracer, RAW);
-    snakehead::trace(snk_h_tracer, LOCK);
     snakehead::trace(snk_h_tracer, SHARES);
     snakehead::trace(snk_h_tracer, HELD);
+}
+
+// Those that only the main thread touches.
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, LOCK);
 }
 
 // threads_twice.py's top, which the initialisation runs.

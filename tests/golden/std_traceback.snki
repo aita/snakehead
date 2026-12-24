@@ -12,7 +12,7 @@ def reraise() -> None: may raise RecursionError, BaseException; may allocate
 def raise_again(e: KeyError) -> None: may raise KeyError, RecursionError; noalloc; escapes e
 def no_paths(parts: list[str]) -> list[str]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 class Watch: heap
-  def __enter__() -> Watch: may raise RecursionError; noalloc; escapes self
+  def __enter__() -> Watch: noalloc; escapes self
   def __exit__(typ: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool: may raise KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, IndexError, BaseException, KeyError; may allocate
 def $init() -> None: may raise RecursionError; noalloc

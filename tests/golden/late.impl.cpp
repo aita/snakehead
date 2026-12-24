@@ -75,7 +75,6 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::sizes::snk_h_init();
-    SNK_CHECK(3);
     ::snk::late::WORDS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"one",
                                                                                                                    "two"});
 }

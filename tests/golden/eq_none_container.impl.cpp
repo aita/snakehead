@@ -20,9 +20,6 @@ namespace snk::eq_none_container {
 // L10: def __init__(self, v: int) -> None:
 SNK_SMALL void K::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_none_container.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -32,7 +29,7 @@ SNK_SMALL bool K::eq_(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_none_container.py", 13};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::print("  K.__eq__ of", v, "with None:", other.is_none());
     // L15: return other is None or (isinstance(other, K) and self.v == other.v)
     bool or_1 = other.is_none();
@@ -109,7 +106,6 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, h_obj_5);
     K* k = snakehead::init(snakehead::make<K>(), 1);
     snakehead::shadow::root<6>(snk_roots_, k);
-    SNK_CHECK(24);
     snakehead::list<K*> xs{k, nullptr};
     snakehead::shadow::root<7>(snk_roots_, xs);
     // L26: print(None in xs, xs.count(None), xs.index(None))
@@ -167,10 +163,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(eq_1, eq_2, eq_3);
     snakehead::shadow::safe_point();
-    // L31: zs: list[Optional[K]] = [K(2), None]
-    K* k_1 = snakehead::init(snakehead::make<K>(), 2);
-    SNK_CHECK(31);
-    snakehead::list<K*> zs{k_1, nullptr};
+    snakehead::list<K*> zs{snakehead::init(snakehead::make<K>(), 2), nullptr};
     snakehead::shadow::root<12>(snk_roots_, zs);
     snakehead::py_remove(zs, nullptr);
     snakehead::shadow::root<12>(snk_roots_, zs);

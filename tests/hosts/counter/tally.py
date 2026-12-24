@@ -1,7 +1,7 @@
 """A program against a host API from a C++ header (counter.hpp)."""
 from counter import add, label, scale, share, total
 
-from snakehead import f32
+from snakehead.types import f32
 
 
 def _square(i: int) -> int:

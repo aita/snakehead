@@ -33,9 +33,6 @@ const snakehead::Descriptor Codes::descriptor{"Codes", &snakehead::ValueError::d
 // L13: def __init__(self, name: str, swallow: bool) -> None:
 SNK_SMALL void Manager::init_(snakehead::str name, bool swallow)
 {
-    static constexpr snakehead::Function fn_{"__init__", "catch_builtin.py", 13};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->swallow = swallow;
 }
@@ -98,8 +95,6 @@ snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d, snakehe
 SNK_SMALL snakehead::Int element(snakehead::list<snakehead::Int> xs, snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"element", "catch_builtin.py", 34};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return xs[i];
 }
 
@@ -121,7 +116,10 @@ snakehead::Int nested(snakehead::list<snakehead::Int> xs, snakehead::Int i)
         snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = -2;
         })));
-    SNK_PASS
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, result);
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     return result;
 }
 
@@ -336,25 +334,23 @@ snakehead::Int managed(snakehead::list<snakehead::Int> xs, bool swallow)
     SNK_ENTER();
     snakehead::Int result = 0;
     bool returning = false;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, Manager*);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L106: with Manager("m", swallow):
-            //           print("inside")
-            //           return xs[7]
-            Manager* manager_1 = snakehead::init(snakehead::make<Manager>(), "m", swallow);
-            snakehead::shadow::root<2>(snk_roots_, manager_1);
-            SNK_CHECK(106);
-            if (snakehead::with_(snk_fn_, 106, manager_1, [&](Manager*) {
-                snakehead::print("inside");
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<1>(snk_roots_, result = xs[7]);
-                returning = true;
-            })) {
-                returning = false;
+            {
+                auto&& snk_held_1 = snakehead::init(snakehead::make<Manager>(), "m", swallow);
+                snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+                if (snakehead::with_(snk_fn_, 106, snk_held_1, [&](Manager*) {
+                    snakehead::print("inside");
+                    snakehead::shadow::safe_point();
+                    snakehead::shadow::root<1>(snk_roots_, result = xs[7]);
+                    returning = true;
+                })) {
+                    returning = false;
+                }
             }
             SNK_PASS
             if (returning)

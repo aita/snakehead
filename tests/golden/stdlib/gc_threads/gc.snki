@@ -1,0 +1,11 @@
+snakehead-interface 1
+module gc (../../stdlib/gc.py)
+imports 
+def _collect() -> None: may raise KeyboardInterrupt; noalloc
+def _hold(held: bool) -> None: noalloc
+def _held() -> bool: noalloc
+def enable() -> None: noalloc
+def disable() -> None: noalloc
+def isenabled() -> bool: noalloc
+def collect(generation: int) -> None: may raise ValueError, KeyboardInterrupt; noalloc
+cpp-interface 7f4ddbe1b23b07e06a17627d795a06ee

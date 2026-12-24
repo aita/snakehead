@@ -3,50 +3,48 @@ file unpack_same_name.cppm unpack_same_name.py
 21 5 class Noisy:
 file unpack_same_name.impl.cpp unpack_same_name.py
 22 6 def __init__(self, name: str) -> None:
-27 7 self.name = name
-f 23 28 6 __init__
-43 10 def three(n: int) -> tuple[int, str, float]:
-50 11 print("three", n)
-54 12 return n, str(n), n / 2
-f 44 61 10 three
-64 15 def ints() -> tuple[int, int, int]:
-69 16 return 1, 2, 3
-f 65 70 15 ints
-73 25 def locals_() -> None:
-78 26 a, b, a = ints()
-85 27 print(a, b)
-88 28 a, b, a = b, a, a + 10
-104 29 print(a, b)
-106 30 _, name, _ = three(4)
-110 31 print(name, _)
-112 32 q, q = 7, 8
-115 33 print(q)
-f 74 117 25 locals_
-120 36 def loops() -> None:
-125 37 total = 0
-129 38 for a, _, _ in [ints(), (4, 5, 6)]:
-172 39 total += a + _
-175 40 print(total)
-178 41 for i, (n, _, _) in enumerate([ints(), (4, 5, 6)]):
-213 42 print(i, n, _)
-220 43 print([m for _, m, _ in [ints(), (4, 5, 6)]])
-245 44 print({k: k for _, _, k in [ints(), (4, 5, 6)]})
-270 45 print(sum(m for _, m, _ in [ints()]))
-290 46 for w, w in {"a": "b", "c": "d"}.items():
-300 47 print(w)
-f 121 303 36 loops
-306 50 def nested() -> None:
-311 51 k, (k, m), k = 1, (2, 3), 4
-326 52 print(k, m)
-330 53 o, o = Noisy("one"), Noisy("two")
-337 54 print(o.name)
-f 307 339 50 nested
-342 19 _, x, _ = ints()
-362 20 print(x, _)
-365 21 first, first = "a", "b"
-369 22 print(first)
-371 57 locals_()
-373 58 loops()
-375 59 nested()
-f 343 377 1 <module>
-380 19 _, x, _ = ints()
+24 7 self.name = name
+40 10 def three(n: int) -> tuple[int, str, float]:
+47 11 print("three", n)
+51 12 return n, str(n), n / 2
+f 41 58 10 three
+61 15 def ints() -> tuple[int, int, int]:
+63 16 return 1, 2, 3
+67 25 def locals_() -> None:
+72 26 a, b, a = ints()
+78 27 print(a, b)
+81 28 a, b, a = b, a, a + 10
+97 29 print(a, b)
+99 30 _, name, _ = three(4)
+103 31 print(name, _)
+105 32 q, q = 7, 8
+108 33 print(q)
+f 68 110 25 locals_
+113 36 def loops() -> None:
+118 37 total = 0
+133 38 for a, _, _ in [ints(), (4, 5, 6)]:
+155 39 total += a + _
+158 40 print(total)
+161 41 for i, (n, _, _) in enumerate([ints(), (4, 5, 6)]):
+191 42 print(i, n, _)
+198 43 print([m for _, m, _ in [ints(), (4, 5, 6)]])
+219 44 print({k: k for _, _, k in [ints(), (4, 5, 6)]})
+240 45 print(sum(m for _, m, _ in [ints()]))
+256 46 for w, w in {"a": "b", "c": "d"}.items():
+266 47 print(w)
+f 114 269 36 loops
+272 50 def nested() -> None:
+277 51 k, (k, m), k = 1, (2, 3), 4
+292 52 print(k, m)
+295 53 o, o = Noisy("one"), Noisy("two")
+299 54 print(o.name)
+f 273 301 50 nested
+304 19 _, x, _ = ints()
+323 20 print(x, _)
+326 21 first, first = "a", "b"
+330 22 print(first)
+332 57 locals_()
+334 58 loops()
+336 59 nested()
+f 305 338 1 <module>
+341 19 _, x, _ = ints()

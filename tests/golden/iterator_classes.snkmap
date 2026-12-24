@@ -68,132 +68,128 @@ file iterator_classes.cppm iterator_classes.py
 214 56 def __next__(self) -> int:
 file iterator_classes.impl.cpp iterator_classes.py
 63 45 def __init__(self, n: int) -> None:
-68 46 self.n = n
-f 64 69 45 __init__
-72 48 def __iter__(self) -> Count:
-78 49 return Count(self.n)
-f 73 81 48 __iter__
-118 15 def __next__(self) -> int:
-l 125 137
-l 138 140
-223 23 def __next__(self) -> int:
-l 230 239
-l 240 242
-322 36 def __next__(self) -> str:
-l 329 340
-l 341 343
-425 56 def __next__(self) -> int:
-l 432 441
-l 442 444
-511 8 def __init__(self, stop: int) -> None:
-516 9 self.i = 0
-517 10 self.stop = stop
-f 512 518 8 __init__
-521 12 def __iter__(self) -> "Count":
-526 13 return self
-f 522 527 12 __iter__
-530 15 def __next__(self) -> int:
-535 16 if self.i >= self.stop:
-537 17 raise StopIteration
-539 18 self.i += 1
-540 19 return self.i
-f 531 541 15 __next__
-544 15 def __next__(self) -> int:
-f 545 550 15 _snk_iterate
+65 46 self.n = n
+69 48 def __iter__(self) -> Count:
+74 49 return Count(self.n)
+f 70 75 48 __iter__
+112 15 def __next__(self) -> int:
+l 119 131
+l 132 134
+217 23 def __next__(self) -> int:
+l 224 233
+l 234 236
+316 36 def __next__(self) -> str:
+l 323 334
+l 335 337
+419 56 def __next__(self) -> int:
+l 426 435
+l 436 438
+505 8 def __init__(self, stop: int) -> None:
+507 9 self.i = 0
+508 10 self.stop = stop
+512 12 def __iter__(self) -> "Count":
+514 13 return self
+518 15 def __next__(self) -> int:
+523 16 if self.i >= self.stop:
+525 17 raise StopIteration
+527 18 self.i += 1
+528 19 return self.i
+f 519 529 15 __next__
+532 15 def __next__(self) -> int:
+f 533 538 15 _snk_iterate
+541 23 def __next__(self) -> int:
+547 24 return 2 * super().__next__()
+f 542 550 23 __next__
 553 23 def __next__(self) -> int:
-559 24 return 2 * super().__next__()
-f 554 562 23 __next__
-565 23 def __next__(self) -> int:
-f 566 571 23 _snk_iterate
-574 30 def __init__(self, text: str) -> None:
-583 31 self.rest = text.split("\n")
-f 575 589 30 __init__
-592 33 def __iter__(self) -> Iterator[str]:
-599 34 return self
-f 593 604 33 __iter__
-607 36 def __next__(self) -> str:
-612 37 if not self.rest:
-614 38 raise StopIteration
-617 39 return self.rest.pop(0)
-f 608 620 36 __next__
-623 36 def __next__(self) -> str:
-f 624 629 36 _snk_iterate
-632 53 def __iter__(self) -> "Broken":
-637 54 return self
-f 633 638 53 __iter__
-641 56 def __next__(self) -> int:
-647 57 raise ValueError("broken")
-f 642 649 56 __next__
-652 56 def __next__(self) -> int:
-f 653 658 56 _snk_iterate
-661 60 def main() -> None:
-686 61 c = Count(6)
-690 62 print(next(c), next(c, None))
-715 63 for x in c:
-730 64 print(x)
-732 65 if x == 4:
-733 66 break
-l 724 737
-l 738 742
-744 63 for x in c:
-746 67 print([x * 10 for x in c], next(c, -1))
-l 760 769
-l 770 774
-788 68 try:
-791 69 next(c)
-l 789 793
-795 71 print("stop")
-l 794 797
-799 68 try:
-802 72 for x in Doubled(3):
-819 73 print("doubled", x)
-l 813 823
-l 824 828
-830 72 for x in Doubled(3):
-832 74 print(sum(Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
-l 848 857
-l 858 862
-l 882 898
-l 899 903
-l 928 937
-l 938 942
-l 963 972
-l 973 977
-989 75 lines = Lines("a\nb\nc")
-994 76 print(next(lines))
-1002 77 for line in lines:
-1014 78 print("line", line)
-l 1008 1018
-l 1019 1023
-1026 77 for line in lines:
-1027 79 bag = Bag(2)
-1032 80 print([(a, b) for a in bag for b in bag])
-l 1064 1074
-l 1075 1078
-l 1046 1083
-l 1084 1088
-1096 81 for i, x in enumerate(Count(2)):
-1125 82 print(i, x)
-l 1113 1129
-l 1130 1134
-1136 81 for i, x in enumerate(Count(2)):
-1138 83 print(list(itertools.islice(Count(100), 3)))
-l 1158 1167
-l 1168 1172
-1179 84 try:
-1184 85 for x in Broken():
-1192 86 print(x)
-1197 85 for x in Broken():
-l 1180 1198
-1200 88 print("caught", e)
-l 1199 1202
-1203 84 try:
-1204 89 shared: Count = Doubled(2)
-1207 90 print([x for x in shared])
-l 1221 1230
-l 1231 1235
-f 662 1242 60 main
-1245 3 import itertools
-1250 93 main()
-f 1246 1253 1 <module>
-1256 3 import itertools
+f 554 559 23 _snk_iterate
+562 30 def __init__(self, text: str) -> None:
+571 31 self.rest = text.split("\n")
+f 563 577 30 __init__
+580 33 def __iter__(self) -> Iterator[str]:
+587 34 return self
+f 581 592 33 __iter__
+595 36 def __next__(self) -> str:
+600 37 if not self.rest:
+602 38 raise StopIteration
+605 39 return self.rest.pop(0)
+f 596 608 36 __next__
+611 36 def __next__(self) -> str:
+f 612 617 36 _snk_iterate
+620 53 def __iter__(self) -> "Broken":
+622 54 return self
+626 56 def __next__(self) -> int:
+632 57 raise ValueError("broken")
+f 627 634 56 __next__
+637 56 def __next__(self) -> int:
+f 638 643 56 _snk_iterate
+646 60 def main() -> None:
+670 61 c = Count(6)
+673 62 print(next(c), next(c, None))
+698 63 for x in c:
+709 64 print(x)
+711 65 if x == 4:
+712 66 break
+l 703 716
+l 717 721
+723 63 for x in c:
+725 67 print([x * 10 for x in c], next(c, -1))
+l 735 744
+l 745 749
+763 68 try:
+766 69 next(c)
+l 764 768
+770 71 print("stop")
+l 769 772
+774 68 try:
+777 72 for x in Doubled(3):
+789 73 print("doubled", x)
+l 783 793
+l 794 798
+800 72 for x in Doubled(3):
+802 74 print(sum(Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
+l 813 822
+l 823 827
+l 842 858
+l 859 863
+l 883 892
+l 893 897
+l 913 922
+l 923 927
+939 75 lines = Lines("a\nb\nc")
+944 76 print(next(lines))
+952 77 for line in lines:
+964 78 print("line", line)
+l 958 968
+l 969 973
+976 77 for line in lines:
+977 79 bag = Bag(2)
+981 80 print([(a, b) for a in bag for b in bag])
+l 1013 1023
+l 1024 1027
+l 995 1032
+l 1033 1037
+1045 81 for i, x in enumerate(Count(2)):
+1069 82 print(i, x)
+l 1057 1073
+l 1074 1078
+1080 81 for i, x in enumerate(Count(2)):
+1082 83 print(list(itertools.islice(Count(100), 3)))
+l 1097 1106
+l 1107 1111
+1118 84 try:
+1121 85 for x in Broken():
+1127 86 print(x)
+1132 85 for x in Broken():
+l 1119 1133
+1135 88 print("caught", e)
+l 1134 1137
+1138 84 try:
+1139 89 shared: Count = Doubled(2)
+1142 90 print([x for x in shared])
+l 1153 1162
+l 1163 1167
+f 647 1174 60 main
+1177 3 import itertools
+1182 93 main()
+f 1178 1185 1 <module>
+1188 3 import itertools

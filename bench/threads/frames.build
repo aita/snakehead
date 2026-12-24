@@ -1,0 +1,2 @@
+"""A program with threads and its host."""
+build(main="frames_run.cpp")

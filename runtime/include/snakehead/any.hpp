@@ -301,7 +301,36 @@ inline bool any_is_list(const Any& a) { return a.kind() == Kind::List; }
 inline bool any_is_dict(const Any& a) { return a.kind() == Kind::Dict; }
 inline bool any_is_bytes(const Any& a) { return a.type() == &BytesObject::descriptor; }
 inline bool any_is_bytearray(const Any& a) { return a.type() == &ByteArrayObject::descriptor; }
-inline bool any_is_tuple(const Any& a) { return a.type() == &tuple_type; }
+// (a NamedTuple is a tuple too)
+inline bool any_is_tuple(const Any& a)
+{
+    return a.type() == &tuple_type || (a.object() != nullptr && a.type()->tuple_items != nullptr);
+}
+namespace detail {
+// Descriptor::tuple_items of the NamedTuple class T
+template <class T>
+Any namedtuple_items(const Object* o)
+{
+    const auto items = [&] {
+        if constexpr (BoxedValue<T>)
+            return as_tuple_(*boxed_value<T>(const_cast<Object*>(o)));
+        else
+            return as_tuple_(static_cast<const T*>(o));
+    }();
+    if constexpr (requires { box(items); })
+        return box(items);
+    else {
+        raise_kind(FaultKind::TypeError, "a NamedTuple with a field that an Any cannot hold, held as an object and read as a tuple, is not supported yet");
+        return Any::of_object(&tuple_type, tuple_of<Any>().object());
+    }
+}
+// The items of an Any that any_is_tuple: a tuple's own, a NamedTuple's fields in a new one
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> tuple_in(const Any& a)
+{
+    const Any t = a.type() == &tuple_type ? a : a.type()->tuple_items(a.object());
+    return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(t.object())));
+}
+}  // namespace detail
 template <class T>
 bool any_is_object(const Any& a)
 {
@@ -360,6 +389,11 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char*
 // A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
 // all strs (dynamic.cpp sets the hook when such a dict can be); false for another value
 extern std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook;
+// What snakehead.log looks into of dynamic code's: a dict of any keys, each pair given to [pair] ('d'; a key
+// that is no str is a TypeError), a set ('s'), or
+// another value (0). Set with the hook above.
+using DynPair = void (*)(void* data, const Any& key, const Any& value);
+extern std::atomic<char (*)(const Any& a, DynPair pair, void* data)> dyn_pairs_hook;
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
@@ -386,7 +420,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> unbox_tuple(const Any& a, const 
 {
     if (!any_is_tuple(a)) [[unlikely]]
         return detail::raise_unbox(a, "tuple", where), tuple_of<Any>{};
-    return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())));
+    return detail::tuple_in(a);
 }
 template <class T>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto unbox_object(const Any& a, const char* where = nullptr)
@@ -659,6 +693,7 @@ bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
 using DynamicReprFn = bool (*)(std::string& out, const Any& a);
 void set_dynamic_repr(DynamicReprFn f);
 std::string any_repr_alone(const Any& a);   // any_repr_text() without it
+std::string any_object_str(const Any& a);   // str() of an object of a class the compiler registered, else its repr()
 bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
 // The same of another class whose objects an exception's args may hold
 using ObjectTextFn = str (*)(Object*);
@@ -827,7 +862,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytearray narrow_any_bytearray(const Any& a)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> narrow_any_tuple(const Any& a)
 {
     if (any_is_tuple(a)) [[likely]]
-        return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())));
+        return detail::tuple_in(a);
     detail::narrow_any_failed("tuple", a);
     return tuple_of<Any>();
 }

@@ -6,85 +6,85 @@ file dynamic_free_unbound.cppm dynamic_free_unbound.py
 47 51 def rd():
 file dynamic_free_unbound.impl.cpp dynamic_free_unbound.py
 17 3 def rd():
-23 4 return e
-f 18 27 3 rd
-34 17 print(rd(), (lambda: e)())
-f 35 44 17 <lambda>
-52 2 def f(c):
-65 3 def rd():
-73 6 try:
-77 7 print(rd())
-l 74 85
-87 9 print(type(x).__name__, x)
-l 86 90
-91 6 try:
-94 10 if c:
-100 11 e = 5
-103 12 try:
-107 13 print(rd())
-l 104 115
-117 15 print(type(x).__name__, x)
-l 116 120
-121 12 try:
-122 16 e = 6
-125 17 print(rd(), (lambda: e)())
-f 53 141 2 f
-143 27 def up():
-150 29 e += 1
-163 30 return e
-f 144 164 27 up
-172 24 def g():
-183 25 e = 1
-191 27 def up():
-194 32 print(up())
-201 33 try:
-205 34 raise ValueError("a")
-l 202 207
-210 35 except ValueError as e:
-l 211 214
-l 215 227
-l 208 229
-230 33 try:
-231 37 try:
-235 38 print(up())
-l 232 243
-245 40 print(type(x).__name__, x)
-l 244 248
-249 37 try:
-250 41 try:
-254 42 print([e for _ in range(2)])
-l 251 268
-270 44 print(type(x).__name__, x)
-l 269 273
-278 41 try:
-f 173 280 24 g
-282 51 def rd():
-288 52 return e
-f 283 292 51 rd
-300 48 def h():
-310 49 e = 5
-318 51 def rd():
-321 54 print(rd())
-328 55 try:
-332 56 raise ValueError("x")
-l 329 334
-337 57 except ValueError as e:
-341 58 print(e)
-l 338 343
-348 57 except ValueError as e:
-l 344 356
-l 335 358
-362 55 try:
-363 59 try:
-367 60 print(rd())
-l 364 375
-377 62 print("NameError", x)
-l 376 379
-380 59 try:
-f 301 381 48 h
-384 20 f(1)
-392 21 f(0)
-395 47 g()
-397 65 h()
-f 385 399 1 <module>
-402 20 f(1)
+22 4 return e
+f 18 26 3 rd
+33 17 print(rd(), (lambda: e)())
+f 34 42 17 <lambda>
+50 2 def f(c):
+63 3 def rd():
+71 6 try:
+75 7 print(rd())
+l 72 83
+85 9 print(type(x).__name__, x)
+l 84 88
+89 6 try:
+92 10 if c:
+98 11 e = 5
+101 12 try:
+105 13 print(rd())
+l 102 113
+115 15 print(type(x).__name__, x)
+l 114 118
+119 12 try:
+120 16 e = 6
+123 17 print(rd(), (lambda: e)())
+f 51 139 2 f
+141 27 def up():
+148 29 e += 1
+161 30 return e
+f 142 162 27 up
+170 24 def g():
+181 25 e = 1
+189 27 def up():
+192 32 print(up())
+199 33 try:
+203 34 raise ValueError("a")
+l 200 205
+208 35 except ValueError as e:
+l 209 212
+l 213 225
+l 206 227
+228 33 try:
+229 37 try:
+233 38 print(up())
+l 230 241
+243 40 print(type(x).__name__, x)
+l 242 246
+247 37 try:
+248 41 try:
+252 42 print([e for _ in range(2)])
+l 249 266
+268 44 print(type(x).__name__, x)
+l 267 271
+276 41 try:
+f 171 278 24 g
+280 51 def rd():
+285 52 return e
+f 281 289 51 rd
+297 48 def h():
+307 49 e = 5
+315 51 def rd():
+318 54 print(rd())
+325 55 try:
+329 56 raise ValueError("x")
+l 326 331
+334 57 except ValueError as e:
+338 58 print(e)
+l 335 340
+345 57 except ValueError as e:
+l 341 353
+l 332 355
+359 55 try:
+360 59 try:
+364 60 print(rd())
+l 361 372
+374 62 print("NameError", x)
+l 373 376
+377 59 try:
+f 298 378 48 h
+381 20 f(1)
+389 21 f(0)
+392 47 g()
+394 65 h()
+f 382 396 1 <module>
+399 20 f(1)

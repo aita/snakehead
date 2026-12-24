@@ -165,11 +165,42 @@ let ffi_library_path dir l =
     String.map (fun c -> if c = Char.chr 92 then '/' else c) f
   end
 
+(* The forms a program is built in (docs/design/build-kinds.md) *)
+let kinds = [ "native"; "bytecode"; "bundle"; "wasm" ]
+
+(* The files an executable is packed in ([kinds] says what is in it) *)
+let packs = [ "file"; "appimage"; "app" ]
+
+(* application(...): what a packed program says of itself to the system it is installed on *)
+type application = {
+  name : string option;  (** as people read it: "Star Chart" *)
+  identifier : string option;  (** "org.example.starchart" *)
+  version : string option;
+  icon : string option;  (** a PNG file of 512 or 1024 pixels a side *)
+  terminal : bool;  (** it is used in a terminal *)
+  data : string list;
+      (** files and directories laid beside a program that is built to be moved, named from the
+          project file's directory, with / between their parts: where __file__ finds them *)
+}
+
+let no_application = { name = None; identifier = None; version = None; icon = None; terminal = false; data = [] }
+
+(* Letters, digits, - and . between: what every system takes as an identifier *)
+let is_identifier s =
+  let parts = String.split_on_char '.' s in
+  List.length parts > 1
+  && List.for_all (fun p -> p <> "" && String.for_all (fun c -> (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '-') p) parts
 (* Which rewrites of the HIR run (docs/design/hir-opt.md): all, none, or those named *)
 type opt = Opt_all | Opt_none | Opt_only of string list
 
+(* Which of the program's own modules a host finds by name (build(register=...); Register_cpp) *)
+type register = Reg_none | Reg_all | Reg_modules of string list
+
 type t = {
   pfile : string option;
+  pack : string list;  (** build(pack="appimage"), or a list: those of [packs] that snakehead build makes; none: file *)
+  application : application option;
+  kind : string list;  (** build(kind="bundle"), or a list: the kinds of [kinds] that snakehead build makes; none: native *)
   entry : string option;  (** the C++ function the generated main calls *)
   runner : string option;
       (** a host function the generated main hands the entry to, runner(entry, argc, argv,
@@ -196,6 +227,9 @@ type t = {
   host_threads : bool;
       (** build(host_threads=True) (--host-threads): threads of the host's run the program's code,
           so what is proven of an object holds only of one no other thread can reach (Relations) *)
+  register : register;
+      (** build(register=True), or a list of modules' Python names: a record of their public functions and
+          classes for a host (docs/hosts.md) *)
   opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): build(opt=...) *)
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
@@ -206,6 +240,9 @@ type t = {
           the one for every other system; an entry is an absolute path or a name the system's
           loader finds (ffi_library_path) *)
   cffi_modules : string list;  (** snakehead.ffi's build files, absolute: cffi_modules(...) *)
+  libs : string option;
+      (** where the C libraries of standard modules come from (Driver.Native): build(libs="auto" |
+          "system" | "static" | "source"); --libs overrides it *)
   files : bool option;
       (** build(files=True | False): whether the program has open() and the modules of the operating
           system ([has_files]) *)
@@ -217,12 +254,15 @@ type t = {
           NAME=VALUE of runtime/vm/profiles.py (image, quicken, caches, hot_sram, dispatch) *)
 }
 
-let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; cpu = None; int_size = None; host_threads = false; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; vm_profile = None; vm_options = [] }
+let empty = { pfile = None; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; cpu = None; int_size = None; host_threads = false; register = Reg_none; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* Whether the build's program has files: as build(files=) says; else one with a generated main
    does, and one that runs under a host has the host's (docs/design/files.md) *)
 let has_files (p : t) = Option.value p.files ~default:(p.main = None && p.runner = None)
+
+(* Whether C++ that is not Snakehead's is part of the program: it may have threads that run the program's code. *)
+let has_host p = p.entry <> None || p.runner <> None || p.main <> None || p.sources <> [] || p.stubs <> [] || p.libraries <> [] || p.cffi_modules <> []
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -242,6 +282,18 @@ let read path : t =
             | "main" -> p := { !p with main = Some (resolve dir (str loc "main" v)) }
             | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
+            | "kind" ->
+              let ks = strs loc "kind" v in
+              List.iter (fun k -> if not (List.mem k kinds) then
+                            error loc "kind= takes \"native\", \"bytecode\", \"bundle\" or \"wasm\", or a list of them, not %S" k) ks;
+              if ks = [] then error loc "kind= takes at least one kind";
+              p := { !p with kind = List.fold_left (fun acc k -> if List.mem k acc then acc else acc @ [ k ]) [] ks }
+            | "pack" ->
+              let ps = strs loc "pack" v in
+              List.iter (fun k -> if not (List.mem k packs) then
+                            error loc "pack= takes %s, or a list of them, not %S" (String.concat " or " (List.map (Printf.sprintf "%S") packs)) k) ps;
+              if ps = [] then error loc "pack= takes at least one packing";
+              p := { !p with pack = List.fold_left (fun acc k -> if List.mem k acc then acc else acc @ [ k ]) [] ps }
             | "release" -> p := { !p with release = bool_ loc "release" v }
             | "int" | "bigint" ->
               let size = match k, v with
@@ -260,8 +312,19 @@ let read path : t =
                   | s -> error loc "size= takes \"small\" or \"normal\", not %S" s) }
             | "cpu" -> p := { !p with cpu = Some (str loc "cpu" v) }
             | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
+            | "libs" ->
+              let m = str loc "libs" v in
+              if not (List.mem m [ "auto"; "system"; "static"; "source" ]) then
+                error loc "libs= takes \"auto\", \"system\", \"static\" or \"source\", not %S" m;
+              p := { !p with libs = Some m }
             | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
             | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }
+            | "register" ->
+              p := { !p with register = (match v with
+                  | VBool true -> Reg_all
+                  | VBool false -> Reg_none
+                  | VList (_ :: _) -> Reg_modules (strs loc "register" v)
+                  | _ -> error loc "register= takes True, False or a list of the names of modules") }
             | "opt" ->
               p := { !p with opt = (match v with
                   | VBool true -> Opt_all
@@ -302,6 +365,34 @@ let read path : t =
         if !p.entry <> None && !p.main <> None then error loc "build(...) takes entry= or main=, not both";
         if !p.runner <> None && !p.main <> None then error loc "build(...) takes runner= or main=, not both";
         if !p.source_path && !p.runner = None then error loc "build(...) takes source_path= only with runner="
+      | "application" ->
+        if !p.application <> None then error loc "application(...) may appear only once";
+        if args <> [] then error loc "application(...) takes keyword arguments";
+        let text k v =
+          let s = str loc k v in
+          if s = "" || String.exists (fun c -> Char.code c < 32) s then error loc "%s must be a line of text" k;
+          Some s in
+        p := { !p with application = Some (List.fold_left (fun a (k, v) ->
+            match k with
+            | "name" -> { a with name = text k v }
+            | "identifier" ->
+              let i = text k v in
+              if not (is_identifier (Option.get i)) then
+                error loc "identifier must be names with dots between, of letters, digits and -, as org.example.app";
+              { a with identifier = i }
+            | "version" -> { a with version = text k v }
+            | "icon" -> { a with icon = Some (resolve dir (str loc k v)) }
+            | "data" ->
+              { a with data = List.map (fun d ->
+                    let d = String.map (fun c -> if c = '\\' then '/' else c) d in
+                    let parts = List.filter (fun p -> p <> "" && p <> ".") (String.split_on_char '/' d) in
+                    if parts = [] || List.mem ".." parts || not (Filename.is_relative d) || String.contains d ':' then
+                      error loc "data= takes files and directories inside the project file's directory, not %S" d;
+                    let d = String.concat "/" parts in
+                    if not (Sys.file_exists (Filename.concat dir d)) then error loc "data= names %s, which does not exist" d;
+                    d) (strs loc k v) }
+            | "terminal" -> { a with terminal = bool_ loc k v }
+            | _ -> error loc "unknown application argument %s" k) no_application kws) }
       | "sources" ->
         if kws <> [] then error loc "sources(...) takes file names";
         p := { !p with sources = !p.sources @ List.map (fun v -> resolve dir (str loc "a source" v)) args }
@@ -337,7 +428,7 @@ let read path : t =
             let f = resolve dir f in
             if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f) args in
         p := { !p with cffi_modules = !p.cffi_modules @ files }
-      | _ -> error loc "unknown call %s (snakehead.build knows build, sources, stubgen_files, notices, ffi_library, cffi_modules)" f) (calls path);
+      | _ -> error loc "unknown call %s (snakehead.build knows build, application, sources, stubgen_files, notices, ffi_library, cffi_modules)" f) (calls path);
   (* one stub file per Python module *)
   let rec dups = function
     | [] -> ()

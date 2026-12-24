@@ -57,9 +57,6 @@ namespace snk::decolib {
 // L16: @twice def inc(x: int) -> int:
 SNK_SMALL snakehead::Int _decorated_inc(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"inc", "decolib.py", 16};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + 1;
 }
 

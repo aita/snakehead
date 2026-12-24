@@ -33,9 +33,6 @@ const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
 // L9: def __init__(self, x: int) -> None:
 void K::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dict_changed_in_eq.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -45,7 +42,7 @@ snakehead::str K::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dict_changed_in_eq.py", 12};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     return snakehead::format("K", x);
 }
@@ -56,7 +53,7 @@ bool K::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "dict_changed_in_eq.py", 15};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
@@ -73,10 +70,6 @@ bool K::eq_(K* other)
 // L21: def __hash__(self) -> int:
 snakehead::Int K::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "dict_changed_in_eq.py", 21};
-    SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -120,10 +113,9 @@ void add()
     SNK_ENTER_POLL();
     // L35: D[0][K(50 + len(D[0]))] = 0
     snakehead::dict<K*, snakehead::Int> snk_u = ::snk::dict_changed_in_eq::D[0];
-    K* k_1 = snakehead::init(snakehead::make<K>(),
-                             snakehead::small(50 + snakehead::len(::snk::dict_changed_in_eq::D.unchecked(0)).value()));
-    SNK_CHECK(35);
-    snk_u.set(k_1, 0);
+    K* snk_u_1 = snakehead::init(snakehead::make<K>(),
+                                 snakehead::small(50 + snakehead::len(::snk::dict_changed_in_eq::D.unchecked(0)).value()));
+    snk_u.set(snk_u_1, 0);
 }
 
 // L38: def pop_add() -> None:
@@ -211,8 +203,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<void()>,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::dict<K*, snakehead::Int>,
-              K*);
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::dict<K*, snakehead::Int>);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::fn<void()>>{::snk::dict_changed_in_eq::pop,
                                                                    ::snk::dict_changed_in_eq::pop_all,
@@ -233,16 +224,9 @@ void main()
                     snakehead::shadow::root<3>(snk_roots_, x);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(62);
-                    // L63: d = {K(1): 1, K(2): 2, K(3): 3}
-                    K* k_1 = snakehead::init(snakehead::make<K>(), 1);
-                    SNK_CHECK(63);
-                    K* k_2 = snakehead::init(snakehead::make<K>(), 2);
-                    SNK_CHECK(63);
-                    K* k_3 = snakehead::init(snakehead::make<K>(), 3);
-                    SNK_CHECK(63);
-                    snakehead::dict<K*, snakehead::Int> d = snakehead::dict<K*, snakehead::Int>{{k_1, 1},
-                                                                                                {k_2, 2},
-                                                                                                {k_3, 3}};
+                    snakehead::dict<K*, snakehead::Int> d = snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1},
+                                                                                                {snakehead::init(snakehead::make<K>(), 2), 2},
+                                                                                                {snakehead::init(snakehead::make<K>(), 3), 3}};
                     snakehead::shadow::root<4>(snk_roots_, d);
                     snakehead::print();
                     ::snk::dict_changed_in_eq::D.set_slice(nullptr, nullptr,
@@ -252,21 +236,13 @@ void main()
                     ::snk::dict_changed_in_eq::DO.set_slice(nullptr, nullptr,
                                                             snakehead::list<snakehead::fn<void()>>{act});
                     SNK_CHECK(66);
-                    // L67: print(d.get(K(x)), d)
-                    K* k_4 = snakehead::init(snakehead::make<K>(), x);
-                    snakehead::shadow::root<5>(snk_roots_, k_4);
-                    SNK_CHECK(67);
-                    snakehead::print(::snk::dict_changed_in_eq::union_text_(d.get_or_none(k_4)), d);
+                    snakehead::print(::snk::dict_changed_in_eq::union_text_(d.get_or_none(snakehead::init(snakehead::make<K>(), x))),
+                                     d);
                     snakehead::shadow::root<4>(snk_roots_, d);
-                    snakehead::shadow::root<5>(snk_roots_, k_4);
-                    snakehead::shadow::unroot<5>(snk_roots_);
                     ::snk::dict_changed_in_eq::DO.set_slice(nullptr, nullptr,
                                                             snakehead::list<snakehead::fn<void()>>{act});
                     SNK_CHECK(68);
-                    // L69: d[K(x)] = 7
-                    K* k_5 = snakehead::init(snakehead::make<K>(), x);
-                    SNK_CHECK(69);
-                    d.set(k_5, 7);
+                    d.set(snakehead::init(snakehead::make<K>(), x), 7);
                     snakehead::print(d);
                     snakehead::shadow::root<4>(snk_roots_, d);
                     snakehead::shadow::unroot<4>(snk_roots_);

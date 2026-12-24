@@ -24,10 +24,29 @@
 #include <cstdio>
 #include <cstring>
 
+/* A desktop: the collector finds the program's data and stack itself (scan_host_ranges). macOS's
+   parts are written, not tested. */
 #if defined(__linux__)
 #include <pthread.h>
+#include <sys/mman.h>
 #include <time.h>
-#define SNAKEHEAD_GC_MINI_LINUX 1
+#define SNAKEHEAD_GC_MINI_HOST 1
+#elif defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#define SNAKEHEAD_GC_MINI_HOST 1
+#elif defined(__APPLE__)
+#include <mach-o/getsect.h>
+#include <mach-o/ldsyms.h>
+#include <pthread.h>
+#include <sys/mman.h>
+#include <time.h>
+#define SNAKEHEAD_GC_MINI_HOST 1
 #endif
 
 /* Under AddressSanitizer (Clang) a free block is poisoned until it is allocated, in the arenas and
@@ -50,8 +69,12 @@ extern "C" const char *__asan_default_options() { return "detect_stack_use_after
 #define SNAKEHEAD_MINI_UNPOISON(p, n) ((void)0)
 #endif
 
-#if defined(SNAKEHEAD_GC_MINI_LINUX) && !defined(SNAKEHEAD_GC_MINI_NO_HOST_MALLOC)
+#if defined(SNAKEHEAD_GC_MINI_HOST) && !defined(SNAKEHEAD_GC_MINI_NO_HOST_MALLOC)
 #define SNAKEHEAD_GC_MINI_HOST_MALLOC 1
+/* (SNAKEHEAD_GC_MINI_OPERATOR_NEW: on Linux too as elsewhere, to test that way there) */
+#if !defined(__linux__) && !defined(SNAKEHEAD_GC_MINI_OPERATOR_NEW)
+#define SNAKEHEAD_GC_MINI_OPERATOR_NEW 1
+#endif
 #include "mini_host_malloc.inc"
 #endif
 
@@ -71,10 +94,10 @@ extern "C" const char *__asan_default_options() { return "detect_stack_use_after
 #define SNAKEHEAD_GC_MINI_LARGE 4096u
 #endif
 
-/* On a Linux host, more arenas come from malloc when an allocation finds no block even after
+/* On a desktop, more arenas come from the system when an allocation finds no block even after
    a compaction (mini::Port::more), unless SNAKEHEAD_GC_MINI_NO_GROW: a test that the program
    fits a board's RAM (tests/corpus_test.py --gc-mini) builds with it. */
-#if defined(SNAKEHEAD_GC_MINI_LINUX) && !defined(SNAKEHEAD_GC_MINI_NO_GROW)
+#if defined(SNAKEHEAD_GC_MINI_HOST) && !defined(SNAKEHEAD_GC_MINI_NO_GROW)
 #define SNAKEHEAD_GC_MINI_HOST_GROW 1
 #endif
 
@@ -299,12 +322,12 @@ alignas(16) std::uint8_t default_large_arena[SNAKEHEAD_GC_MINI_LARGE_ARENA];
 #if defined(SNAKEHEAD_GC_MINI_MEASURE)
 mini::Measure measured;
 #endif
-#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#if defined(SNAKEHEAD_GC_MINI_HOST)
 /* SNAKEHEAD_GC_MINI_STRESS=N (tests): a collection before every N-th allocation, so that an
    object reached only from where the scan does not look is freed while it is still used */
 std::uint64_t stress_every = 0, stress_count = 0;
 #endif
-#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#if defined(SNAKEHEAD_GC_MINI_HOST)
 /* SNAKEHEAD_GC_MINI_MOVE=1 (tests): every collection compacts, and what a block leaves is
    poisoned, so that a reference a compaction did not update reads garbage */
 bool move_stress = false;
@@ -333,7 +356,13 @@ std::uint64_t micros() noexcept
 {
     if (port.micros)
         return port.micros();
-#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#if defined(_WIN32)
+    LARGE_INTEGER now, frequency;
+    QueryPerformanceCounter(&now);
+    QueryPerformanceFrequency(&frequency);
+    const auto t = static_cast<std::uint64_t>(now.QuadPart), f = static_cast<std::uint64_t>(frequency.QuadPart);
+    return t / f * 1000000u + t % f * 1000000u / f;
+#elif defined(SNAKEHEAD_GC_MINI_HOST)
     timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return static_cast<std::uint64_t>(ts.tv_sec) * 1000000u + static_cast<std::uint64_t>(ts.tv_nsec) / 1000u;
@@ -465,7 +494,7 @@ std::size_t total_free() noexcept
     return f;
 }
 
-#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#if defined(SNAKEHEAD_GC_MINI_HOST)
 /* SNAKEHEAD_GC_MINI_REPORT set: the figures on stderr at exit (tests) */
 void report_at_exit() noexcept
 {
@@ -491,7 +520,7 @@ void ensure_arena() noexcept
 #if defined(SNAKEHEAD_GC_MINI_LARGE_ARENA)
     add_arena(default_large_arena, sizeof default_large_arena, true);
 #endif
-#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#if defined(SNAKEHEAD_GC_MINI_HOST)
     if (std::getenv("SNAKEHEAD_GC_MINI_REPORT") != nullptr)
         std::atexit([] { report_at_exit(); });
     if (const char *n = std::getenv("SNAKEHEAD_GC_MINI_STRESS"); n != nullptr)
@@ -595,11 +624,18 @@ std::size_t movable_free() noexcept
 }
 
 #if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
-/* A Linux host's mini::Port::more when the port gives none: malloc (a test program's C heap,
-   mini_host_malloc.inc, which the scan leaves an arena's region out of) */
+/* A desktop's mini::Port::more when the port gives none: pages of the system's, which it gives as they
+   are first written. Not the C heap's (mini_host_malloc.inc): its region has an end, and rounds a block up
+   to a power of two. */
 void *host_more(std::size_t at_least, bool, std::size_t *got) noexcept
 {
-    void *m = std::malloc(at_least);
+#if defined(_WIN32)
+    void *m = VirtualAlloc(nullptr, at_least, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+#else
+    void *m = mmap(nullptr, at_least, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (m == MAP_FAILED)
+        m = nullptr;
+#endif
     *got = m != nullptr ? at_least : 0;
     return m;
 }
@@ -607,7 +643,8 @@ void *host_more(std::size_t at_least, bool, std::size_t *got) noexcept
 
 /* Another arena for a block of n granules, from the port's `more`: false when it gives none.
    As large as the arenas of its kind so far (so that their room doubles, and 16 arenas go far;
-   a first large one, a quarter of the first arena), or as the block needs. */
+   a first large one, a quarter of the first arena), or as the block needs; half of that, and half
+   again, where the port has no more so much. */
 bool grow(std::uint32_t n, bool large) noexcept
 {
     auto more = port.more;
@@ -627,12 +664,36 @@ bool grow(std::uint32_t n, bool large) noexcept
         want = region_for(n);
     std::size_t got = 0;
     void *m = more(want, large, &got);
+    while (m == nullptr && want > region_for(n)) {
+        want /= 2;
+        if (want < region_for(n))
+            want = region_for(n);
+        m = more(want, large, &got);
+    }
     if (m == nullptr)
         return false;
     if (got < region_for(n) || !add_arena(m, got, large))
         return false;   /* (kept: the port gave it for good) */
     return true;
 }
+
+#if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
+/* On a desktop, after a collection: whether less than an eighth of the arenas for small objects is
+   free. Then another arena is due: the next collection is near and as long as this one, and a
+   compaction, which takes several times as long, would gain little. */
+bool crowded() noexcept
+{
+    if (port.more != nullptr)
+        return false;
+    std::size_t free = 0, all = 0;
+    for (std::uint32_t i = 0; i < narenas; i++)
+        if (!arenas[i].large) {
+            free += arenas[i].free_bytes;
+            all += static_cast<std::size_t>(arenas[i].region_hi - arenas[i].region_lo);
+        }
+    return free < all / 8;
+}
+#endif
 
 /* -- marking ----------------------------------------------------------------- */
 
@@ -821,7 +882,7 @@ void add_range(const void *lo, const void *hi) noexcept
         scan_range(lo, hi);
 }
 
-#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#if defined(__linux__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wreserved-identifier"   // (the linker's names)
 extern "C" char __data_start[];  // NOLINT (the linker's)
@@ -833,9 +894,14 @@ extern "C" char _end[];          // NOLINT
  * stack from here up. (On a microcontroller the port's add_ranges gives them.) */
 __attribute__((noinline)) void scan_host_ranges(const void *sp) noexcept
 {
-#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#if defined(__linux__)
     if (port.add_ranges == nullptr) {
-#if defined(SNAKEHEAD_GC_MINI_HOST_MALLOC)
+#if defined(SNAKEHEAD_GC_MINI_HOST_MALLOC) && !defined(SNAKEHEAD_GC_MINI_STATIC_REGION)
+        const void *mlo, *mhi, *mend;
+        hostmalloc::used(&mlo, &mhi, &mend);
+        add_range(__data_start, _end);
+        add_range(mlo, mhi);
+#elif defined(SNAKEHEAD_GC_MINI_HOST_MALLOC)
         /* the C heap's region only as far as it is used */
         const void *mlo, *mhi, *mend;
         hostmalloc::used(&mlo, &mhi, &mend);
@@ -854,6 +920,35 @@ __attribute__((noinline)) void scan_host_ranges(const void *sp) noexcept
         pthread_attr_destroy(&attr);
         add_range(sp, static_cast<std::uint8_t *>(base) + size);
     }
+#elif defined(SNAKEHEAD_GC_MINI_HOST)
+    if (port.add_ranges == nullptr) {
+#if defined(SNAKEHEAD_GC_MINI_HOST_MALLOC)
+        const void *mlo, *mhi, *mend;
+        hostmalloc::used(&mlo, &mhi, &mend);
+        add_range(mlo, mhi);
+#endif
+#if defined(_WIN32)
+        /* the executable's writable sections, from its header */
+        const auto *image = reinterpret_cast<const std::uint8_t *>(GetModuleHandleW(nullptr));
+        const auto *nt = reinterpret_cast<const IMAGE_NT_HEADERS *>(image + reinterpret_cast<const IMAGE_DOS_HEADER *>(image)->e_lfanew);
+        const IMAGE_SECTION_HEADER *s = IMAGE_FIRST_SECTION(nt);
+        for (unsigned i = 0; i < nt->FileHeader.NumberOfSections; i++)
+            if ((s[i].Characteristics & IMAGE_SCN_MEM_WRITE) != 0)
+                add_range(image + s[i].VirtualAddress, image + s[i].VirtualAddress + s[i].Misc.VirtualSize);
+#else
+        /* the executable's __DATA (its data and bss) */
+        unsigned long size = 0;
+        if (const std::uint8_t *data = getsegmentdata(&_mh_execute_header, "__DATA", &size); data != nullptr)
+            add_range(data, data + size);
+#endif
+    }
+#if defined(_WIN32)
+    ULONG_PTR low = 0, high = 0;
+    GetCurrentThreadStackLimits(&low, &high);
+    add_range(sp, reinterpret_cast<const void *>(high));
+#else
+    add_range(sp, pthread_get_stackaddr_np(pthread_self()));   /* (the stack's high end) */
+#endif
 #else
     (void)sp;
 #endif
@@ -1128,7 +1223,7 @@ void gap(std::uint32_t a, std::uint32_t b) noexcept
     clear_bits(a, b);
     if (b - a >= min_gran)
         bset(A->start, a);
-#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#if defined(SNAKEHEAD_GC_MINI_HOST)
     if (move_stress) {
         const std::uint32_t poison_end = b == A->ngran && A->dirty_end < b ? (A->dirty_end > a ? A->dirty_end : a) : b;
         std::memset(gptr(a), 0xdb, std::size_t{poison_end - a} * gran);
@@ -1170,7 +1265,7 @@ void move_blocks() noexcept
 
 std::uint64_t compactions = 0, longest_compacting_us = 0;
 
-/* Whether a block may move: not on a Linux host whose C heap is glibc's (built with
+/* Whether a block may move: not on a desktop whose C heap is the system's (built with
    SNAKEHEAD_GC_MINI_NO_HOST_MALLOC, and no port naming the ranges). Its heap is not scanned (part
    of it is mmap()ed, nowhere a range could name), so a reference only it holds would not be
    updated; the collection then only sweeps. An object that only that heap holds is not kept
@@ -1178,7 +1273,7 @@ std::uint64_t compactions = 0, longest_compacting_us = 0;
    the stacks and the arena itself. */
 bool may_move() noexcept
 {
-#if defined(SNAKEHEAD_GC_MINI_LINUX) && !defined(SNAKEHEAD_GC_MINI_HOST_MALLOC)
+#if defined(SNAKEHEAD_GC_MINI_HOST) && !defined(SNAKEHEAD_GC_MINI_HOST_MALLOC)
     return port.add_ranges != nullptr;
 #else
     return true;
@@ -1407,6 +1502,7 @@ void collect_locked(bool compacting = false) noexcept
     last_stats.live_bytes = fig.live_bytes;
     last_stats.live_objects = live_objects;
     since_mark = 0;
+    detail::current->state.mark_asked = false;
     plan_step();
     collecting = false;
 }
@@ -1498,11 +1594,14 @@ const char *status_text(Status s) noexcept
 
 namespace detail {
 
+/* (a block's granules are counted in 32 bits) */
+constexpr std::size_t max_block = std::size_t{1} << (UINTPTR_MAX > 0xffffffffu ? 35 : 31);
+
 Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
 {
     if (h.state.in_finalizer) [[unlikely]]
         return Status::in_finalizer;
-    if (bytes > (std::size_t{1} << 31)) [[unlikely]]
+    if (bytes > max_block) [[unlikely]]
         return Status::out_of_memory;
     std::uint32_t n = static_cast<std::uint32_t>((bytes + gran - 1) / gran);
     if (n < min_gran)
@@ -1510,13 +1609,21 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
     const bool large = bytes >= SNAKEHEAD_GC_MINI_LARGE;
     lock();
     ensure_arena();
-#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#if defined(SNAKEHEAD_GC_MINI_HOST)
     if (stress_every != 0 && ++stress_count % stress_every == 0 && !collecting)
         collect_locked();
 #endif
     std::uint8_t *p = take_any(n, large);
+    /* (collections held off: more memory first; one that is all taken is collected all the same, rather
+     * than have the program end for what it let go of) */
+    if (p == nullptr && detail::grow_first && grow(n, large))
+        p = take_any(n, large);
     if (p == nullptr) {
         collect_locked();
+#if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
+        if (!large && crowded())
+            grow(n, large);
+#endif
         p = take_any(n, large);
     }
     if (p == nullptr && movable_free() >= std::size_t{n} * gran) {
@@ -1546,7 +1653,7 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
     /* (take_any left A on the arena it took p from) */
     const std::uint32_t g = gidx(p);
     const std::uint32_t size = next_start(g + 1) - g;
-#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#if defined(SNAKEHEAD_GC_MINI_HOST)
     if (g + size > A->dirty_end)
         A->dirty_end = g + size;
 #endif
@@ -1593,6 +1700,8 @@ Status note_finalizable(Heap &, Object *o) noexcept
 }
 
 void finish_partial(Heap &) noexcept {}
+std::size_t partial_from(Heap &) noexcept { return trace_done; }
+void restart_partial(Heap &) noexcept {}
 void settle(const Object *) noexcept {}
 void log_slow(Heap &, const Object *) noexcept {}
 void fail_chunks(std::uint32_t) noexcept {}
@@ -1792,7 +1901,8 @@ Status collect_step() noexcept
     ensure_arena();
     if (test_mode && ++test_steps % test_period == 0)
         return collect();
-    if (since_mark >= step_at())
+    /* (request_mark(): memory outside the heap waits for the finalizers of what owns it) */
+    if (since_mark >= step_at() || detail::current->state.mark_asked)
         return collect();
     plan_step();
     return Status::ok;

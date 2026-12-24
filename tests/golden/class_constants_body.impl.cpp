@@ -18,8 +18,7 @@ namespace snk::class_constants_body {
 
 void A::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
-                                   &A::descriptor};
+const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::type_id("__main__", "A"),
                                           snakehead::Kind::Class, 0,
@@ -30,8 +29,8 @@ void B::trace_fields(snakehead::Tracer& t) const
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-                                   false, 0, &B::descriptor};
+const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
+                                   &B::descriptor};
 const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
                                           snakehead::type_id("__main__", "B"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<B>,
@@ -40,36 +39,24 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
 // L4: class A:
 snakehead::list<snakehead::Int> A::snk_h_get0_c()
 {
-    static constexpr snakehead::Function fn_{"$get0_c", "class_constants_body.py", 4};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER_LEAF();
     return ::snk::class_constants_body::snk_h_class_AZd_c;
 }
 
 // L4: class A:
 bool A::snk_h_get0_t()
 {
-    static constexpr snakehead::Function fn_{"$get0_t", "class_constants_body.py", 4};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return A::t;
 }
 
 // L18: class B(A):
 snakehead::list<snakehead::Int> B::snk_h_get0_c()
 {
-    static constexpr snakehead::Function fn_{"$get0_c", "class_constants_body.py", 18};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER_LEAF();
     return ::snk::class_constants_body::snk_h_class_BZd_c;
 }
 
 // L18: class B(A):
 bool B::snk_h_get0_t()
 {
-    static constexpr snakehead::Function fn_{"$get0_t", "class_constants_body.py", 18};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return B::t;
 }
 
@@ -119,9 +106,7 @@ void snk_h_top()
             ::snk::class_constants_body::snk_h_set_o = true;
             // L24: print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
             snakehead::list<snakehead::Int> snk_h_get0_c_1 = ::snk::class_constants_body::o->snk_h_get0_c();
-            SNK_CHECK(24);
             bool snk_h_get0_t_1 = ::snk::class_constants_body::o->snk_h_get0_t();
-            SNK_CHECK(24);
             snakehead::print(A::a, A::b, snk_h_get0_c_1,
                              ::snk::class_constants_body::snk_h_class_AZd_d,
                              ::snk::class_constants_body::snk_h_class_AZd_e,

@@ -32,9 +32,6 @@ HasF100::HasF100(snakehead::Int& f100, snakehead::SetBit f100_set) : f100(f100),
 // L17: def __init__(self, k: int) -> None:
 void Wide::init_(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_wide.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Wide::f000, &Wide::fields_set_, 0, &Wide::fields_order_,
                          0) = snakehead::stored<snakehead::Int>(this, k + 0);
     snakehead::set_field(this, &Wide::f001, &Wide::fields_set_, 1, &Wide::fields_order_,
@@ -449,7 +446,6 @@ SNK_SMALL void Lazy::init_(bool ready)
     snakehead::stamp_field(this->ready, this->fields_order_, 130) = ready;
     if (ready) {
         Wide::init_(1000);
-        SNK_CHECK(154);
     }
 }
 
@@ -479,20 +475,14 @@ SNK_SMALL void Base::init_()
 }
 
 // L162: def hook(self) -> None:
-void Base::hook()
-{
-    static constexpr snakehead::Function fn_{"hook", "super_init_skipped_wide.py", 162};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+void Base::hook() {}
 
 void Base::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->ok);
 }
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Base"),
                                              snakehead::Kind::Class,
@@ -801,9 +791,8 @@ void main()
     snakehead::str describe_2 = ::snk::super_init_skipped_wide::describe(b);
     snakehead::shadow::root<11>(snk_roots_, describe_2);
     SNK_CHECK(273);
-    Wide* wide_1 = snakehead::init(snakehead::make<Wide>(), 0);
-    SNK_CHECK(273);
-    snakehead::str describe_3 = ::snk::super_init_skipped_wide::describe(wide_1);
+    snakehead::str describe_3 = ::snk::super_init_skipped_wide::describe(snakehead::init(snakehead::make<Wide>(),
+                                                                                         0));
     SNK_CHECK(273);
     snakehead::print(f100_of_1, describe_1, describe_2, describe_3);
     snakehead::shadow::root<10>(snk_roots_, describe_1);

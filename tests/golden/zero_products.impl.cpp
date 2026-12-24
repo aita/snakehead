@@ -20,9 +20,6 @@ namespace snk::zero_products {
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Counter::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "zero_products.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -72,7 +69,6 @@ void main()
     std::int64_t n = 7;
     Counter* c = snakehead::init(counter_obj.make(), 9);
     snakehead::shadow::root<2>(snk_roots_, c);
-    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     // L21: print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
     snakehead::Int total_1 = ::snk::zero_products::total(xs);

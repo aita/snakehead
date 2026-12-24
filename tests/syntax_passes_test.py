@@ -78,7 +78,20 @@ THREADS = [f"{imports}\n{call}\n" for imports, name in (("from threading import 
                "T(target=f, name=n(), args=(g(),))", "T(target=f, name=n, args=(g(),))", "T(target=f, name=n(), args=(g,))", "T(target=f, args=(1, 2, 3, 4, 5, 6))", "T(target=f, args=(1, 2, 3, 4, 5, 6, 7))",
                "x = [T(target=f, args=(i,)) for i in y], T(target=T(target=f))", "def h():\n    from threading import Thread as U\n    from n import p as f\n    T(target=f)\n    U(target=f)\n    U(target=q, args=(1,))",
                "class C:\n    def m(self):\n        import threading\n        threading.Thread(target=self.m, args=(1,))\n        T(target=f)\nif x: T(target=f)\nelse: T(target=f, args=(1, 2))", "f(T(1), T(2))", "{T(1): T(2)}"))]
-CASES = [*CONTEXT_MANAGERS, *THREADS, *DECORATORS, *CACHES, *DYNAMIC] + [f"async def f(a, operand_2):\n    {s.replace('S', e)}\n" for s in STATEMENTS for e in SUSPENSIONS] + [
+# a decorator that sets variables or calls something before its wrapper, on a function (one, or two in a stack) or a method
+STATES = ["n = 0", "n: int = k", "kept: dict[str, R] = {}", "kept: dict[str, 'R'] = {}", "log(f.__name__, end='')", "log(f)", "n: int", "n = m = 0", "n = [x for x in y]", "n = lambda: 1", "f = 1", "args = 1",
+          "if k: n = 0", "n = 0\n        kept: dict[str, R] = {}"]
+CALLED = "return f(*args, **kwargs)"
+WRAPPERS = [[CALLED], ["nonlocal n", "n += 1", CALLED], ["nonlocal n, kept", CALLED], ["n = 1", CALLED], ["def g() -> None:", "    nonlocal n", "    n = 2", "g()", CALLED], ["def g(n: int) -> None: pass", CALLED],
+            ["try: " + CALLED, "except E as n: raise"], ["print(n, kept)", CALLED], ["nonlocal z", CALLED]]
+DECORATED = ["@d(1)\ndef h(x: int) -> str: return ''\n", "@d(1)\n@d(k=2)\ndef h(n: int) -> None: print(n)\n", "class C:\n    @d(1)\n    def m(self, x: int) -> list[int]: return []\n"]
+KEPT = [
+    "from collections.abc import Callable\nfrom functools import wraps\ndef d(k: int) -> Callable[[Callable[P, R]], Callable[P, R]]:\n    def a[**P, R](f: Callable[P, R]) -> Callable[P, R]:\n"
+    f"        {state}\n        @wraps(f)\n        def w(*args: P.args, **kwargs: P.kwargs) -> R:\n" + "".join(f"            {line}\n" for line in body) + f"        return w\n    return a\n{used}"
+    for state in STATES for body in WRAPPERS for used in DECORATED]
+KEPT += [k.replace("a[**P, R]", "a").replace("Callable[P, R]", "Callable[[int], int]").replace("*args: P.args, **kwargs: P.kwargs) -> R", "x: int) -> int").replace("*args, **kwargs", "x") for k in KEPT]
+
+CASES = [*CONTEXT_MANAGERS, *THREADS, *DECORATORS, *KEPT, *CACHES, *DYNAMIC] + [f"async def f(a, operand_2):\n    {s.replace('S', e)}\n" for s in STATEMENTS for e in SUSPENSIONS] + [
     # assignment expressions
     *(s.replace("W", "(n := 1)") for s in (
         "W", "[W for x in y]", "[x for x in W]", "[x for x in y if W]", "[n for n in y if W]", "[[W for n in z] for x in y]", "[[1 for x in W] for x in y]", "[x for x in y if W for n in z]", "{x: W for x in y}",

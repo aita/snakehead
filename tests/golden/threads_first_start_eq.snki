@@ -5,10 +5,10 @@ def grow() -> None: may raise IndexError, ValueError, KeyboardInterrupt, Recursi
 def start() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError; may allocate
 class W: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
   def __eq__(other: W) -> bool: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError; may allocate
 def work(ws: list[W], w: W) -> int: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError; may allocate; escapes ws, w
-def main() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate
-def $init() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate
-def $start() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate
+def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError; may allocate
+def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError; may allocate
+def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError; may allocate
 cpp-interface c1231f359ca831fb029fd376a7e9c056

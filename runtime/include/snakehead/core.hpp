@@ -105,6 +105,7 @@ constexpr std::uint64_t type_id(const char* module, const char* name)
     return type_id_step((type_id_step(0xcbf29ce484222325ull, module) ^ static_cast<unsigned char>('.')) * 0x100000001b3ull, name);
 }
 
+class Any;
 struct TypeTable;   // a type's members by name (reflection, step 1b: null until then)
 
 // What kind of value a type's values are: what isinstance(v, list) of an Any and
@@ -138,6 +139,25 @@ struct DescFlags {
 struct Object : snakehead::gc::Object {
     using snakehead::gc::Object::Object;
 };
+
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+// A container's object (a list, a dict, a set, a bytearray): with the word of its own lock right after its header,
+// where an operation finds it with no look at its page (snakehead::gc::Type::own_lock).
+struct ContainerObject : Object {
+    mutable std::atomic<detail::LockWord> lock_word{0};
+};
+namespace detail {
+// The container of a table, its first member (DictObject, SetObject): what a table's operations lock.
+template <class T>
+    requires requires { typename T::in_container; }
+SNAKEHEAD_INLINE const ContainerObject* container_of(const T* table) noexcept
+{
+    return reinterpret_cast<const ContainerObject*>(reinterpret_cast<const char*>(table) - sizeof(ContainerObject));
+}
+}  // namespace detail
+#else
+using ContainerObject = Object;
+#endif
 
 // The tracer a trace function marks with, and the functions a descriptor names: a trace
 // function, which the collector calls, and a finalizer.
@@ -178,6 +198,8 @@ struct Descriptor {
     // its ancestors, root first: display[i] is the one of depth i, for i < depth
     const Descriptor* const* display = nullptr;
     const TypeTable* members = nullptr;   // its members by name (step 1b; null: none yet)
+    // of a NamedTuple class: an object's fields as a tuple of Anys, boxed (any.hpp); null for any other
+    Any (*tuple_items)(const Object* o) = nullptr;
 };
 
 namespace detail {
@@ -295,6 +317,39 @@ constexpr Descriptor runtime_descriptor(const char* name, Kind kind = Kind::Clas
     return Descriptor{name, nullptr, &T::gc_type, nullptr, 0, kind, 0, object_offset_of<T>};
 }
 
+#if defined(SNAKEHEAD_GC_STRESS)
+// The stress mode's programs are compiled with -ftrivial-auto-var-init=pattern, which fills a local
+// declared without a value with one byte (clang 0xAA, GCC 0xFE), and an object's storage is filled with
+// it here: a reference made of it was never given a value, which the collector must not follow. (An
+// object's part may lie a few words into the object, hence the range.)
+#if defined(__clang__)
+inline constexpr unsigned char unset_byte = 0xAA;
+#else
+inline constexpr unsigned char unset_byte = 0xFE;
+#endif
+inline bool is_unset(const void* p) noexcept
+{
+    return reinterpret_cast<std::uintptr_t>(p) - ~std::uintptr_t{0} / 0xFF * unset_byte < 4096;
+}
+inline void fill_unset(void* p, std::size_t bytes) noexcept
+{
+    std::memset(p, unset_byte, bytes);
+    asm volatile("" : : "r"(p) : "memory");   // (GCC drops it otherwise: stack<T>::make)
+}
+[[noreturn]] void unset_member(const char* type) noexcept;   // core.cpp
+// The fields of an object just constructed: a member that is a reference must have a value by now.
+inline void refuse_unset_members(const Object* o, const snakehead::gc::Type& type, const char* name) noexcept
+{
+    if (type.trace == nullptr)
+        return;
+    Tracer t(+[](const gc::Object* x, void* data) noexcept {
+        if (is_unset(x))
+            unset_member(static_cast<const char*>(data));
+    }, const_cast<char*>(name));
+    type.trace(const_cast<Object*>(o), t);
+}
+#endif
+
 // A zeroed cell for a T with its type written in, before any constructor runs (5.2 A1): the
 // Object part T's construction will make.
 template <class T>
@@ -314,7 +369,7 @@ SNAKEHEAD_INLINE T* construct_typed(snakehead::gc::Heap& heap, void* p, Args&&..
 {
     const snakehead::gc::Type* outer = snakehead::gc::constructing(heap);
     snakehead::gc::set_constructing(heap, &T::gc_type);
-#if defined(SNAKEHEAD_POISON_FRAMES)
+#if defined(SNAKEHEAD_POISON_FRAMES) || defined(SNAKEHEAD_GC_STRESS)
     // (tests only, see stack<T>::make) default-initialised, not value-initialised, which would
     // zero what the frame's ones are there to show: GCC (-flifetime-dse) keeps no zeroing past
     // the constructor of a base class
@@ -409,9 +464,15 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 #endif
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
     void* p = allocate(heap, sizeof(T));
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::fill_unset(p, sizeof(T));
+#endif
     Object* base = detail::typed_cell<T>(p);
     detail::adopt(heap, p, base);
     T* o = detail::construct_typed<T>(heap, p, std::forward<Args>(args)...);
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::refuse_unset_members(o, T::gc_type, __PRETTY_FUNCTION__);
+#endif
     if (static_cast<Object*>(o) != base) [[unlikely]]
         object_layout_fatal();
     if constexpr (detail::has_init<T>)
@@ -619,7 +680,14 @@ constexpr GcType heap_type(bool rescan = false)
     snakehead::gc::TraceRangeFn range = nullptr;
     if constexpr (requires(const T& x, Tracer& t, std::size_t i, std::uint64_t m) { x.trace_from(t, i, m); })
         range = &trace_range_object<T>;
-    return GcType{sizeof(T), trace, finalize, rescan, 0, &T::descriptor, range};
+    GcType type{sizeof(T), trace, finalize, rescan, 0, &T::descriptor, range};
+    if constexpr (requires(const T& x) { x.lock_word; }) {
+        static_assert(sizeof(ContainerObject) == 2 * sizeof(Object) && detail::object_offset<T> == 0, "a container's lock is right after its header");
+        type.own_lock = true;
+    }
+    if constexpr (requires(T& x) { x.hide(); })
+        type.on_share = [](snakehead::gc::Object* o) noexcept { static_cast<T*>(o)->hide(); };
+    return type;
 }
 
 // Roots the host keeps: a Handle holds one value (an object pointer, a list...) for as long as
@@ -763,7 +831,10 @@ void add_root_tracer(RootTracerFn fn, void* data);
 void add_module_roots(RootTracerFn fn, void* data);
 // For a host, before a thread of its own first runs script code: on the thread that ran it until then, all
 // that the program's module variables reach becomes any thread's (threading's first start() does the same).
-inline void begin_sharing() { detail::begin_sharing(); }
+inline void begin_sharing() { detail::begin_sharing(true); }
+// The module variables that no code of a started thread touches (the compiler's Thread_vars): the main thread's
+// region's roots for as long as no host asks for begin_sharing().
+void add_own_roots(RootTracerFn fn, void* data);
 #endif
 
 // The write barrier (Dijkstra's insertion barrier): a reference stored into the heap while a
@@ -801,6 +872,20 @@ SNAKEHEAD_INLINE const T& shaded(const T& v)
 #endif
     return detail::only_shaded(v);
 }
+
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+namespace detail {
+// Whether the object holder points to, or into, may be shared.
+template <class H>
+SNAKEHEAD_INLINE bool holder_shared(const H* holder) noexcept
+{
+    if constexpr (requires { typename H::in_container; })
+        return snakehead::gc::shared_at(container_of(holder));
+    else
+        return snakehead::gc::shared_at(holder);
+}
+}  // namespace detail
+#endif
 
 // T7's store entry (SPEC.md 5.3), built with SNAKEHEAD_GC_STORE_ENTRY (otherwise the barrier alone): v,
 // stored into `holder` (the address of the holder object or of anything inside it: a field, a
@@ -855,8 +940,12 @@ SNAKEHEAD_INLINE bool published_before(const T& v)
 template <class T>
 SNAKEHEAD_INLINE void publish(const T& v)
 {
-    if (!published_before(v))
-        publish_all_of(v);
+    if (!published_before(v)) {
+        if constexpr (std::is_pointer_v<T> && std::is_base_of_v<snakehead::gc::Object, std::remove_pointer_t<T>>)
+            snakehead::gc::detail::publish_visit(v, nullptr);   // (not null: published_before)
+        else
+            publish_all_of(v);
+    }
 }
 }  // namespace detail
 template <class T, class H>
@@ -868,7 +957,7 @@ SNAKEHEAD_INLINE const T& stored(const H* holder, const T& v)
         if (v.is_small()) [[likely]]
             return v;
 #endif
-    if (snakehead::gc::shared_at(holder)) [[unlikely]]
+    if (detail::holder_shared(holder)) [[unlikely]]
         detail::publish(v);
     return detail::only_shaded(v);
 }
@@ -881,6 +970,27 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
         detail::publish(v);
     return detail::only_shaded(v);
 }
+#if defined(SNAKEHEAD_THREADS)
+namespace detail {
+SNAKEHEAD_COLD void not_the_main_thread();   // (core.cpp; the fatal error)
+SNAKEHEAD_INLINE void check_own() noexcept
+{
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+    if (const Context* const first = first_entered.load(std::memory_order_relaxed); first != nullptr && first != &ctx() && !all_shared.load(std::memory_order_relaxed)) [[unlikely]]
+        not_the_main_thread();
+#endif
+}
+}  // namespace detail
+// The same into a variable that no code of a started thread touches.
+template <class T>
+SNAKEHEAD_INLINE const T& stored_own_global(const T& v)
+{
+    detail::check_own();
+    if (detail::all_shared.load(std::memory_order_relaxed)) [[unlikely]]
+        detail::publish(v);
+    return detail::only_shaded(v);
+}
+#endif
 #else
 template <class T, class H>
 SNAKEHEAD_INLINE const T& stored(const H*, const T& v)
@@ -910,7 +1020,7 @@ template <class T, class H>
 SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const H* holder, const T& v)
 {
 #if defined(SNAKEHEAD_GC_STORE_ENTRY) && (defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS))
-    if (snakehead::gc::shared_at(holder)) [[unlikely]]
+    if (detail::holder_shared(holder)) [[unlikely]]
         detail::new_holder_shared();
 #endif
     return detail::only_shaded(v);
@@ -960,7 +1070,6 @@ SNAKEHEAD_INLINE T load_word(const T& f) noexcept
     std::memcpy(bytes, &w, sizeof(T));
     return *std::launder(reinterpret_cast<const T*>(bytes));
 }
-#if !defined(SNAKEHEAD_THREADS_RACY)
 // (marked by shade_overwritten: a value that goes out of a shared object)
 template <class T>
 SNAKEHEAD_NOINLINE void shade_dropped(const T& v) noexcept
@@ -978,7 +1087,6 @@ SNAKEHEAD_NOINLINE void store_marking(T& f, W w) noexcept
     std::memcpy(bytes, &old, sizeof(T));
     shade_dropped(*std::launder(reinterpret_cast<const T*>(bytes)));
 }
-#endif
 // the same, with acquire for a number too: the read of the count beside the lock comes after it
 template <class T>
 SNAKEHEAD_INLINE T load_word_after(const T& f) noexcept
@@ -996,14 +1104,12 @@ SNAKEHEAD_INLINE void store_word(T& f, const T& v) noexcept
     constexpr std::memory_order order = std::is_arithmetic_v<T> ? std::memory_order_relaxed : std::memory_order_release;
     W w;
     std::memcpy(&w, static_cast<const void*>(&v), sizeof(T));
-#if !defined(SNAKEHEAD_THREADS_RACY)
     if constexpr (!std::is_arithmetic_v<T> && !std::is_enum_v<T>) {
         if (snakehead::gc::shared_mark_under_way()) [[unlikely]] {
             store_marking(f, w);
             return;
         }
     }
-#endif
     word_ref(*reinterpret_cast<W*>(&f)).store(w, order);
 }
 #else
@@ -1019,26 +1125,22 @@ namespace detail {
 template <class T>
 SNAKEHEAD_INLINE void dropping([[maybe_unused]] const T& v) noexcept
 {
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+#if defined(SNAKEHEAD_THREADS)
     if constexpr (!std::is_arithmetic_v<T> && !std::is_enum_v<T> && !std::is_empty_v<T>)
         if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
             shade_dropped(v);
 #endif
 }
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
-void timed_shift(const void* p) noexcept;   // (threads.cpp: gc::before_shift, a pause where it is long)
-#endif
-// The elements of the array p points into are about to move (its lock held, if it is shared).
-SNAKEHEAD_INLINE void shifting([[maybe_unused]] const void* p) noexcept
-{
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
-    if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
-        timed_shift(p);
-#endif
 #if defined(SNAKEHEAD_THREADS)
-    // (the region's own mark may be partway through it as well)
-    if (snakehead::gc::detail::current->state.partial != nullptr) [[unlikely]]
-        snakehead::gc::detail::finish_partial(*snakehead::gc::detail::current);
+void timed_again(const void* p) noexcept;   // (threads.cpp: gc::shared_mark_again, a pause where it is long)
+#endif
+// The elements of the array p points into are about to change places, none added or taken out.
+SNAKEHEAD_INLINE void rearranging(const void* p) noexcept
+{
+    snakehead::gc::mark_again(p);
+#if defined(SNAKEHEAD_THREADS)
+    if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
+        timed_again(p);
 #endif
 }
 }  // namespace detail
@@ -1096,6 +1198,23 @@ SNAKEHEAD_NOINLINE void store_shared_member(snakehead::gc::Ref<T>& f, T* v) noex
 template <class H, class T>
 SNAKEHEAD_INLINE void store(const H* holder, T& f, std::type_identity_t<T> v) noexcept
 {
+#if SNAKEHEAD_BIGINT
+    // A small int over a small one: no object comes and none goes, so whether the holder is shared, or a cycle marks, is
+    // nothing to ask; one whole word is written. (Another thread may store a big one between the look and the store,
+    // which is lost then, as either of two stores may be. While a cycle marks its own store has shaded it.)
+    if constexpr (std::is_same_v<T, Int>) {
+        auto word = detail::word_ref(reinterpret_cast<std::int64_t&>(f));
+#if defined(SNAKEHEAD_THREADS_RACY)
+        const std::int64_t old = f.word();   // (a plain read: the collector alone is beside it, and reads)
+#else
+        const std::int64_t old = word.load(std::memory_order_relaxed);
+#endif
+        if (((old | v.word()) & 1) == 0) [[likely]] {
+            word.store(v.word(), std::memory_order_relaxed);
+            return;
+        }
+    }
+#endif
     if constexpr (detail::one_word<T>) {
         if (!snakehead::gc::shared_at(holder)) [[likely]] {
             f = v;
@@ -1137,6 +1256,14 @@ SNAKEHEAD_INLINE T load_global(const T& f) noexcept
 #endif
         return load(f);
 }
+#if defined(SNAKEHEAD_THREADS)
+template <class T>
+SNAKEHEAD_INLINE T load_own_global(const T& f) noexcept
+{
+    detail::check_own();
+    return load_global(f);
+}
+#endif
 template <class T>
 SNAKEHEAD_INLINE void store_global(T& f, std::type_identity_t<T> v) noexcept
 {
@@ -1343,24 +1470,59 @@ SNAKEHEAD_INLINE void write_whole(T& at, const T& v) noexcept
 #endif
 }
 
-template <class T>
+// Hides (a list's, in a program with threads): of a shared container size_ and capacity_ are 0 from its promotion on, so
+// that the tests every operation makes (an index's bound, a loop's end, room for one more) fail, and the way for
+// that asks whether the list is shared. An operation of a list that is not asks nothing. Its length is then
+// in behind_, 0 before, and its capacity in the block, so that size() and capacity() are right of both. Nobody
+// writes size_ and capacity_ after the promotion, which the list's one thread does before another can reach it.
+template <class T, bool Hides = false>
 class HeapVec {
     static_assert(std::is_trivially_destructible_v<T>, "a container element has no destructor");
 
 public:
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    static constexpr bool hides = Hides;
+#else
+    static constexpr bool hides = false;
+#endif
+
     HeapVec() = default;
     HeapVec(const HeapVec&) = delete;
     HeapVec& operator=(const HeapVec&) = delete;
 
     T* begin() { return data_; }
-    T* end() { return data_ + size_; }
+    T* end() { return data_ + size(); }
     const T* begin() const { return data_; }
-    const T* end() const { return data_ + size_; }
-    std::size_t size() const { return size_; }
-    bool empty() const { return size_ == 0; }
+    const T* end() const { return data_ + size(); }
+    std::size_t size() const
+    {
+        if constexpr (hides)
+            return size_ | behind_;   // (one of them is 0)
+        else
+            return size_;
+    }
+    bool empty() const { return size() == 0; }
+    // What an operation tests first: 0 of a shared list, whatever it holds.
+    SNAKEHEAD_INLINE std::size_t shown_size() const { return size_; }
+    SNAKEHEAD_INLINE bool shown_full() const { return size_ == capacity_; }
+    void hide() noexcept
+    {
+        if (data_ == nullptr || hidden())
+            return;
+        block_capacity() = capacity_;
+        behind_ = size_;
+        size_ = 0;
+        capacity_ = 0;
+    }
     // what it has room for; it never gives a block back, so a HeapVec that has ever held an
     // element keeps one (list.sort's test of a change: list.hpp)
-    std::size_t capacity() const { return capacity_; }
+    std::size_t capacity() const
+    {
+        if constexpr (hides)
+            if (hidden())
+                return block_capacity();
+        return capacity_;
+    }
     // An element, to read; with threads no way to store one that refers to something, as whoever does has
     // to publish it: in_place() is for one who did, or who changes what is no reference.
 #if defined(SNAKEHEAD_THREADS)
@@ -1370,23 +1532,39 @@ public:
 #endif
     const T& operator[](std::size_t i) const { return data_[i]; }
     T& in_place(std::size_t i) { return data_[i]; }
-    T& back() { return data_[size_ - 1]; }
+    T& back() { return data_[size() - 1]; }
 
     void reserve(std::size_t n)
     {
-        if (n > capacity_)
+        if (n > capacity())
             grow(n);
     }
     void push_back(const T& v)
     {
         const T copy = v;   // v may be an element: copied before a grow moves them
-        if (size_ == capacity_)
-            grow(size_ + 1);
+        if (size() == capacity())
+            grow(size() + 1);
         publish(&copy, &copy + 1);
-        write_item(data_ + size_, copy);
-        write_size(size_ + 1);
+        write_item(data_ + size(), copy);
+        write_size(size() + 1);
     }
-    void pop_back() { write_size(size_ - 1); }
+    // (of a container that no other thread reaches: nothing to publish, and nobody else reads)
+    void push_back_unshared(const T& v)
+    {
+        const T copy = v;
+        if (size_ == capacity_) [[unlikely]]
+            grow(size_ + 1);
+        ::new (static_cast<void*>(data_ + size_)) T(copy);
+        ++size_;
+    }
+    // (the same, where shown_full() said no)
+    SNAKEHEAD_INLINE void push_back_room(const T& v)
+    {
+        ::new (static_cast<void*>(data_ + size_)) T(v);
+        ++size_;
+    }
+    void pop_back_unshared() { --size_; }
+    void pop_back() { write_size(size() - 1); }
     void clear() { write_size(0); }
     T* insert(T* pos, const T& v)
     {
@@ -1407,40 +1585,56 @@ public:
         const auto n = static_cast<std::size_t>(std::distance(first, last));
         if (n == 0)
             return;
-        if (size_ + n > capacity_)
-            grow(size_ + n);
+        if (size() + n > capacity())
+            grow(size() + n);
         publish(first, last);
         if constexpr (by_bytes && std::is_pointer_v<It>) {
             if constexpr (std::is_same_v<std::remove_cv_t<std::remove_pointer_t<It>>, T>) {
-                move_items(data_ + at + n, data_ + at, size_ - at);
+                move_items(data_ + at + n, data_ + at, size() - at);
                 move_items(data_ + at, first, n);
-                write_size(size_ + n);
+                write_size(size() + n);
                 return;
             }
         }
         // from the top down: slots past the old end are made, the others assigned
-        for (std::size_t k = size_ + n; k-- > at;) {
+        for (std::size_t k = size() + n; k-- > at;) {
             const T& from = k >= at + n ? data_[k - n] : first[static_cast<std::ptrdiff_t>(k - at)];
             write_item(data_ + k, from);
         }
-        write_size(size_ + n);
+        write_size(size() + n);
     }
     T* erase(T* pos)
     {
         const auto at = static_cast<std::size_t>(pos - data_);
-        if constexpr (by_bytes)
-            move_items(data_ + at, data_ + at + 1, size_ - at - 1);
-        else
-            for (std::size_t k = at; k + 1 < size_; k++)
-                write_item(data_ + k, data_[k + 1]);
-        write_size(size_ - 1);
+        erase(at, 1);
         return data_ + at;
     }
+    void erase(std::size_t at, std::size_t n)
+    {
+        shift_down(data_ + at, data_ + at + n, size() - at - n);
+        write_size(size() - n);
+    }
+    // [first, first + n), of another HeapVec, over the elements from `at`
+    void overwrite(std::size_t at, const T* first, std::size_t n)
+    {
+        publish(first, first + n);
+        shift_down(data_ + at, first, n);
+    }
+    // whole elements, so that a read without the lock may look on
+    void reverse()
+    {
+        for (std::size_t a = 0, b = size(); a + 1 < b; ++a) {
+            const T other = data_[--b];
+            write_item(data_ + b, data_[a]);
+            write_item(data_ + a, other);
+        }
+    }
+    const Object* block() const { return the_block(); }
     template <class Pred>
     void erase_if(Pred dead)
     {
         std::size_t kept = 0;
-        for (std::size_t k = 0; k < size_; k++)
+        for (std::size_t k = 0; k < size(); k++)
             if (!dead(data_[k])) {
                 if (kept != k)
                     write_item(data_ + kept, data_[k]);
@@ -1489,6 +1683,11 @@ public:
     // still read where the block is now, through the old data_.
     void trace_buffer(Tracer& t) const
     {
+        if constexpr (hides) {
+            Object* b = the_block();
+            t.edge(b);
+            return;
+        }
         Object* const before = buffer_;
         t.edge(buffer_);
         if (buffer_ != before)
@@ -1496,19 +1695,27 @@ public:
     }
 
     // the block shaded, where another's storage was taken in (swap) while a mark is under way
-    void shade_buffer() const { snakehead::gc::shade(buffer_); }
+    void shade_buffer() const { snakehead::gc::shade(the_block()); }
 
     // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
     void swap(HeapVec& other) noexcept
     {
-        std::swap(buffer_, other.buffer_);
-        T* const data = data_;
-        write_data(other.data_);
-        other.write_data(data);
-        const std::size_t size = size_;
-        write_size(other.size_);
-        other.write_size(size);
-        std::swap(capacity_, other.capacity_);
+        if constexpr (hides) {
+            T* const data = data_;
+            T* const others = other.data_;
+            const std::size_t size = this->size(), room = capacity(), others_size = other.size(), others_room = other.capacity();
+            take_block(others, others_size, others_room);
+            other.take_block(data, size, room);
+        } else {
+            std::swap(buffer_, other.buffer_);
+            T* const data = data_;
+            write_data(other.data_);
+            other.write_data(data);
+            const std::size_t size = size_;
+            write_size(other.size_);
+            other.write_size(size);
+            std::swap(capacity_, other.capacity_);
+        }
         publish_all();
         other.publish_all();
     }
@@ -1517,7 +1724,13 @@ public:
     // What a read without the holder's lock loads (list::at_shared): each by itself; that they belong
     // together the count beside the lock says.
     const T* data_now() const { return reinterpret_cast<const T*>(word_ref(const_cast<std::uintptr_t&>(reinterpret_cast<const std::uintptr_t&>(data_))).load(std::memory_order_acquire)); }
-    std::size_t size_now() const { return word_ref(const_cast<std::size_t&>(size_)).load(std::memory_order_acquire); }
+    std::size_t size_now() const
+    {
+        if constexpr (hides)   // (of a shared one: size_ stays 0)
+            return word_ref(const_cast<std::size_t&>(behind_)).load(std::memory_order_acquire);
+        else
+            return word_ref(const_cast<std::size_t&>(size_)).load(std::memory_order_acquire);
+    }
 #endif
 
     // An element and the length written, for a read without the lock to see one value or the other
@@ -1537,6 +1750,13 @@ public:
     void write_size(std::size_t n)
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (hides) {
+            if (hidden())
+                word_ref(behind_).store(n, std::memory_order_release);
+            else if (data_ != nullptr)   // (without a block it is 0, and a shared one's size_ is not written)
+                size_ = n;
+            return;
+        }
         word_ref(size_).store(n, std::memory_order_release);
 #else
         size_ = n;
@@ -1544,6 +1764,35 @@ public:
     }
 
 private:
+    // hides: whether it is a shared container's that has a block
+    bool hidden() const { return capacity_ == 0 && data_ != nullptr; }
+    std::size_t& block_capacity() const { return *reinterpret_cast<std::size_t*>(reinterpret_cast<char*>(data_) - buffer_header + sizeof(Object)); }
+    Object* the_block() const
+    {
+        if constexpr (hides)
+            return data_ == nullptr ? nullptr : reinterpret_cast<Object*>(reinterpret_cast<char*>(data_) - buffer_header);
+        else
+            return buffer_;
+    }
+    // hides: another block, with n elements and room for so many
+    void take_block(T* data, std::size_t n, std::size_t room)
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        const bool shared = snakehead::gc::shared_at(this);
+        write_data(data);
+        if (data != nullptr)
+            block_capacity() = room;
+        if (shared) {   // (size_ and capacity_ are 0 and stay so)
+            word_ref(behind_).store(n, std::memory_order_release);
+        } else {
+            capacity_ = room;
+            size_ = n;
+            behind_ = 0;   // (one that a cycle gave back to its thread shows itself again)
+        }
+#else
+        (void)data, (void)n, (void)room;
+#endif
+    }
     void write_data(T* data)
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -1559,7 +1808,7 @@ private:
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (one_word<T> || whole_item)
-            if (to >= data_ && to < data_ + capacity_ && shared_now(this)) [[unlikely]] {   // (read without the lock)
+            if (to >= data_ && to < data_ + capacity() && shared_now(this)) [[unlikely]] {   // (read without the lock)
                 if (to <= from)
                     for (std::size_t k = 0; k < n; ++k)
                         write_item(to + k, from[k]);
@@ -1571,6 +1820,16 @@ private:
 #endif
         if (n != 0)
             std::memmove(static_cast<void*>(to), static_cast<const void*>(from), n * sizeof(T));
+    }
+
+    // n elements from `from` on, to `to`, which is no place after `from` in this block
+    void shift_down(T* to, const T* from, std::size_t n)
+    {
+        if constexpr (by_bytes)
+            move_items(to, from, n);
+        else
+            for (std::size_t k = 0; k < n; ++k)
+                write_item(to + k, from[k]);
     }
 
     // T7's store entry (stored()): when the holder is shared, the elements [first, last) about
@@ -1596,8 +1855,8 @@ private:
     }
     void publish_all()
     {
-        publish_block(buffer_);
-        publish(data_, data_ + size_);
+        publish_block(the_block());
+        publish(data_, data_ + size());
     }
 
     // a range of this one's own elements (they move as it grows or shifts)
@@ -1605,7 +1864,7 @@ private:
     bool overlaps(It first, It last) const
     {
         if constexpr (std::is_convertible_v<It, const T*>)
-            return first != last && static_cast<const T*>(first) < data_ + size_ && static_cast<const T*>(last) > data_;
+            return first != last && static_cast<const T*>(first) < data_ + size() && static_cast<const T*>(last) > data_;
         else
             return false;
     }
@@ -1613,25 +1872,33 @@ private:
     void grow(std::size_t need)
     {
         // (overflow-safe: past max_own_bytes the heap could never hold it, the fatal error)
-        const auto capacity = static_cast<std::size_t>(grown_capacity(capacity_, need, sizeof(T), max_own_bytes));
-        if (capacity == 0) [[unlikely]]
+        const auto room = static_cast<std::size_t>(grown_capacity(capacity(), need, sizeof(T), max_own_bytes));
+        if (room == 0) [[unlikely]]
             gc_failed(snakehead::gc::Status::out_of_memory);
-        auto* block = static_cast<char*>(new_buffer(capacity * sizeof(T)));
+        auto* block = static_cast<char*>(new_buffer(room * sizeof(T)));
         auto* data = reinterpret_cast<T*>(block + buffer_header);
         publish_block(reinterpret_cast<Object*>(block));  // (its elements are published already)
         if constexpr (by_bytes)
-            move_items(data, data_, size_);
+            move_items(data, data_, size());
         else
-            for (std::size_t k = 0; k < size_; k++)
+            for (std::size_t k = 0; k < size(); k++)
                 ::new (static_cast<void*>(data + k)) T(data_[k]);
-        buffer_ = reinterpret_cast<Object*>(block);
-        write_data(data);
-        capacity_ = capacity;
+        if constexpr (hides) {
+            take_block(data, size(), room);
+        } else {
+            buffer_ = reinterpret_cast<Object*>(block);
+            write_data(data);
+            capacity_ = room;
+        }
     }
     T* data_ = nullptr;
     std::size_t size_ = 0;
     std::size_t capacity_ = 0;
-    Object* buffer_ = nullptr;
+    // (hides: the block is where data_ is less its header, as nothing moves in a program with threads)
+    union {
+        Object* buffer_ = nullptr;
+        std::size_t behind_;
+    };
 };
 
 }  // namespace detail
@@ -1722,7 +1989,28 @@ Int shared_bytes();
 Int shared_collections();
 double last_pause();
 double longest_pause();
+// The program's own word on its collections (stdlib/gc.py). While they are held, no safe point takes a step
+// of the collector's; what is asked for still collects: collect(), collect_for(), a host's calls and
+// request_collection(). For all the threads of the program, not for its jobs, whose heaps are their own
+// (the compiler refuses these in a job).
+void hold(bool held) noexcept;
+bool held() noexcept;
+// A whole collection. Where a reference may be in no root (as collect_for()) it is made at the next safe
+// point where none may.
+SNAKEHEAD_RAISES void collect();
 }  // namespace heap
+namespace detail {
+// While one lives, the thread runs a job: held() is false there.
+class JobCollections {
+public:
+    JobCollections() noexcept;
+    ~JobCollections();
+    JobCollections(const JobCollections&) = delete;
+    JobCollections& operator=(const JobCollections&) = delete;
+private:
+    bool was_in_job_;
+};
+}  // namespace detail
 // limit 0 or fn null: no warning. fraction is kept in (0, 1]. Set it before script code or jobs
 // run (one setting for the process, not synchronised). The callback runs on the thread that
 // called collect_step(), collect() or check_low_memory(), for that thread's heap; a collection it
@@ -2163,6 +2451,64 @@ bool asked(const A& a, const B& b, F op)
     if (!asking.no())
         return second;
     return (static_cast<const Object*>(x) == static_cast<const Object*>(y)) != Ne;
+}
+
+// a < b and the others of two values of a type parameter T, which a class of the program may stand for
+// (snakehead.types.Ordered): an object's by its class's method, the right one's mirrored first where its class
+// derives from the left's, as CPython asks them; any other type's as C++ compares it.
+#define SNK_PARAM_ORDER(NAME, OP, OWN, USER, MIRRORED_USER)                       \
+    template <class T>                                                                      \
+    bool NAME(const T& a, const T& b)                                                       \
+    {                                                                                       \
+        if constexpr (std::is_pointer_v<T>) {                                               \
+            if constexpr (requires { a->USER(b); })   /* a method the program wrote */      \
+                return reflected_first(a, b) ? b->MIRRORED_USER(a) : a->USER(b);            \
+            else   /* @dataclass(order=True)'s, a NamedTuple's */                           \
+                return a->OWN(b);                                                           \
+        } else if constexpr (requires { a.USER(b); })   /* a value class's own */           \
+            return a.USER(b);                                                               \
+        else if constexpr (requires { a.OWN(b); })                                          \
+            return a.OWN(b);                                                                \
+        else                                                                                \
+            return a OP b;                                                                  \
+    }
+SNK_PARAM_ORDER(param_lt, <, lt_, snk_u_ZuZult_Zu, snk_u_ZuZugt_Zu)
+SNK_PARAM_ORDER(param_gt, >, gt_, snk_u_ZuZugt_Zu, snk_u_ZuZult_Zu)
+SNK_PARAM_ORDER(param_le, <=, le_, snk_u_ZuZule_Zu, snk_u_ZuZuge_Zu)
+SNK_PARAM_ORDER(param_ge, >=, ge_, snk_u_ZuZuge_Zu, snk_u_ZuZule_Zu)
+#undef SNK_PARAM_ORDER
+// == and != of them: by __eq__ (and __ne__, where the class has one), which one object beside itself is asked too
+template <class T>
+bool param_eq(const T& a, const T& b)
+{
+    if constexpr (std::is_pointer_v<T>) {
+        using C = std::remove_pointer_t<T>;
+        const auto eq = [](auto* x, auto* y) { return x->eq_(y); };
+        if constexpr (!requires { a->eq_(b); })
+            return a == b;
+        else if constexpr (requires { C::snk_eq_declines_; })
+            return asked<false>(a, b, eq);
+        else if constexpr (requires { C::snk_reflects_eq_; })
+            return reflected(a, b, eq);
+        else
+            return a->eq_(b);
+    } else if constexpr (requires { a.eq_(b); })
+        return a.eq_(b);
+    else
+        return a == b;
+}
+template <class T>
+bool param_ne(const T& a, const T& b)
+{
+    if constexpr (std::is_pointer_v<T>) {
+        if constexpr (requires { a->ne_(b); })
+            return reflected(a, b, [](auto* x, auto* y) { return x->ne_(y); });
+        else
+            return !param_eq<T>(a, b);
+    } else if constexpr (requires { a.eq_(b); })
+        return !a.eq_(b);
+    else
+        return a != b;
 }
 
 // -- runtime type information for host code (COMPILER.md, "Runtime type information") ---

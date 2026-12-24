@@ -3,26 +3,25 @@ file tcheck_shapes.cppm tcheck_shapes.py
 19 5 class Shape:
 file tcheck_shapes.impl.cpp tcheck_shapes.py
 19 6 def __init__(self, sides: int) -> None:
-24 7 self.sides = sides
-f 20 25 6 __init__
-28 9 def label(self) -> str:
-33 10 return str(self.sides) + " sides"
-f 29 34 9 label
-50 2 print("shapes top")
-f 51 56 1 <module>
+21 7 self.sides = sides
+25 9 def label(self) -> str:
+30 10 return str(self.sides) + " sides"
+f 26 31 9 label
+47 2 print("shapes top")
+f 48 53 1 <module>
 file tcheck_b.impl.cpp tcheck_b.py
 20 9 def __init__(self, n: int) -> None:
 25 10 super().__init__(n)
-27 11 self.n = n
-f 21 28 9 __init__
-31 13 def text(self) -> str:
-38 14 return tcheck_a.describe(self) + " " + str(self.n)
-f 32 43 13 text
-61 2 import tcheck_a
-68 3 from tcheck_shapes import Shape
-70 5 print("b top")
-f 62 71 1 <module>
-74 2 import tcheck_a
+26 11 self.n = n
+f 21 27 9 __init__
+30 13 def text(self) -> str:
+37 14 return tcheck_a.describe(self) + " " + str(self.n)
+f 31 42 13 text
+60 2 import tcheck_a
+67 3 from tcheck_shapes import Shape
+69 5 print("b top")
+f 61 70 1 <module>
+73 2 import tcheck_a
 file tcheck_a.impl.cpp tcheck_a.py
 22 13 def describe(s: Shape) -> str:
 30 14 return "a " + s.label()
@@ -38,17 +37,17 @@ file tcheck_main.impl.cpp tcheck_main.py
 0 17 main()
 23 10 def main() -> None:
 38 11 print(tcheck_a.describe(Shape(3)))
-48 12 print(tcheck_b.B(7).text())
-58 13 print(tcheck_a.named(tcheck_b.B(5)))
-f 24 67 10 main
-70 3 import tcheck_a
-77 4 import tcheck_b
-79 5 from tcheck_shapes import Shape
-81 7 print("main top")
-f 71 82 1 <module>
-85 3 import tcheck_a
-99 10 def main() -> None:
-104 17 main()
+47 12 print(tcheck_b.B(7).text())
+57 13 print(tcheck_a.named(tcheck_b.B(5)))
+f 24 66 10 main
+69 3 import tcheck_a
+76 4 import tcheck_b
+78 5 from tcheck_shapes import Shape
+80 7 print("main top")
+f 70 81 1 <module>
+84 3 import tcheck_a
+98 10 def main() -> None:
+103 17 main()
 file tcheck_b.cycle_.cppm tcheck_b.py
 24 8 class B(Shape):
 file tcheck_b.cycle_.cppm tcheck_a.py

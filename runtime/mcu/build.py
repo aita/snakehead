@@ -192,7 +192,7 @@ def newest_header() -> float:
     host APIs', the VM's opcode list and its dynamic operations (an object older than one is compiled again)."""
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
     files += list(HERE.rglob("*.hpp")) + list(HERE.rglob("*.h"))
-    files += [RUNTIME / "vm" / "vm.hpp", RUNTIME / "vm" / "opcodes.def", RUNTIME / "vm" / "dynamic.inc"]
+    files += [RUNTIME / "vm" / "vm.hpp", RUNTIME / "vm" / "vm_host.hpp", RUNTIME / "vm" / "opcodes.def", RUNTIME / "vm" / "dynamic.inc"]
     return max(f.stat().st_mtime for f in files if f.exists())
 
 
@@ -282,6 +282,11 @@ def main() -> int:
         if r.returncode != 0:
             sys.stderr.write(r.stderr)
             return 1
+        # (docs/design/native-libs.md: the C libraries are linked by snakehead build alone)
+        for made in gen.glob("*.cpp"):
+            if made.stem in profiles.NATIVE and f"snakehead::{made.stem}::" in made.read_text():
+                sys.stderr.write(f"{program}: the standard module {made.stem} is over a C library, which the board builds do not have\n")
+                return 1
     elif vm_program:
         # the program's image, as a constant the firmware links in (in flash): vm_main.cpp runs it
         program = pathlib.Path(a.program).resolve()
@@ -335,7 +340,9 @@ def main() -> int:
                 digest = hashlib.sha1(uses.read_bytes()).hexdigest()[:8]
                 vm_flags += ["-DSNAKEHEAD_VM_USES=\"vm_uses.hpp\"", f"-DSNAKEHEAD_VM_USES_ID=0x{digest}"]
             jobs.append((cxx, gen / "program_image.cpp", objdir / "program_image.gen.o"))
-        for src in (RUNTIME / "vm" / "vm.cpp", HERE / "vm_main.cpp"):
+        # (every board's port has snakehead_stack_left)
+        vm_flags.append("-DSNAKEHEAD_VM_LINKED_STACK_LEFT")
+        for src in (RUNTIME / "vm" / "vm.cpp", RUNTIME / "vm" / "linked.cpp", HERE / "vm_main.cpp"):
             jobs.append((vm_flags, src, objdir / (src.stem + ".vm.o")))
     # the program's C++ for speed, unless size comes first (the runtime is for size always)
     small = a.size == "small" or (a.size is None and not a.vm and any("\n// size: small" in f.read_text(encoding="utf-8") for f in gen.glob("*_main.cpp")))

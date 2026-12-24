@@ -27,17 +27,13 @@ void main()
     static constexpr snakehead::Function fn_{"main", "generic_partial_constrained.py", 52};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L53: print(twice(3, "a"), twice(1.5, 2))
-    snakehead::Int twice_1 = ::snk::generic_partial_constrained::twice<snakehead::Int, snakehead::str>(3,
-                                                                                                       "a");
-    SNK_CHECK(53);
-    double twice_2 = ::snk::generic_partial_constrained::twice<double, snakehead::Int>(1.5, 2);
-    SNK_CHECK(53);
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::list<double>, snakehead::list<snakehead::Int>,
               snakehead::fn<snakehead::Int(snakehead::Int, snakehead::str)>, snakehead::Int,
               snakehead::fn<snakehead::Int(snakehead::Int, snakehead::str)>, snakehead::Int);
-    snakehead::print(twice_1, twice_2);
+    snakehead::print(::snk::generic_partial_constrained::twice<snakehead::Int,
+                     snakehead::str>(3, "a"), ::snk::generic_partial_constrained::twice<double,
+                     snakehead::Int>(1.5, 2));
     snakehead::shadow::safe_point();
     // L54: print(total([1, 2, 3], "z"), total([0.5, 1.5], 9))
     snakehead::Int total_1 = ::snk::generic_partial_constrained::total<snakehead::Int, snakehead::str>(snakehead::list<snakehead::Int>{1, 2, 3},
@@ -93,7 +89,6 @@ void main()
     snakehead::list<snakehead::Int> out_;
     snakehead::shadow::root<2>(snk_roots_, out_);
     ::snk::generic_partial_constrained::append_twice<snakehead::Int, snakehead::str>(4, "w", out_);
-    SNK_CHECK(60);
     snakehead::print(out_);
     snakehead::shadow::root<2>(snk_roots_, out_);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -101,7 +96,6 @@ void main()
     snakehead::list<double> out2;
     snakehead::shadow::root<3>(snk_roots_, out2);
     ::snk::generic_partial_constrained::append_twice<double, snakehead::Int>(0.5, 9, out2);
-    SNK_CHECK(63);
     snakehead::print(out2);
     snakehead::shadow::root<3>(snk_roots_, out2);
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -118,14 +112,10 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, closed_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L66: print(keep(1, [2, 3]), keep(2.5, ("q",)))
-    snakehead::list<snakehead::Int> keep_1 = ::snk::generic_partial_constrained::keep<snakehead::Int, snakehead::list<snakehead::Int>>(1,
-                                                                                                                                       snakehead::list<snakehead::Int>{2, 3});
-    SNK_CHECK(66);
-    std::tuple<snakehead::str> keep_2 = ::snk::generic_partial_constrained::keep<double, std::tuple<snakehead::str>>(2.5,
-                                                                                                                     std::tuple<snakehead::str>{"q"});
-    SNK_CHECK(66);
-    snakehead::print(keep_1, keep_2);
+    snakehead::print(::snk::generic_partial_constrained::keep<snakehead::Int,
+                     snakehead::list<snakehead::Int>>(1, snakehead::list<snakehead::Int>{2, 3}),
+                     ::snk::generic_partial_constrained::keep<double,
+                     std::tuple<snakehead::str>>(2.5, std::tuple<snakehead::str>{"q"}));
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::Int,
                                  snakehead::str)> g = ::snk::generic_partial_constrained::countdown<snakehead::Int, snakehead::str>;

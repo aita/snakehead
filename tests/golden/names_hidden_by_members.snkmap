@@ -9,37 +9,34 @@ g 35
 g 41
 g 47
 67 26 def __init__(self) -> None:
-72 27 self.LIMIT = 7
-73 28 self.NAME = "field"
-74 29 self.RATE = 2.5
-75 30 self.repr_text = 1
-76 31 self.to_text = 2
-77 32 self.enum_name_ = 3
-78 33 self.enum_value_ = 4
-79 34 self.str_text = 5
-80 35 self.free = 6
-81 36 self.format = 7
-82 37 self.py_eq = 8
-83 38 self.fmod = 9
-84 39 self.floor = 10
-85 40 self.move = 11
-f 68 86 26 __init__
-89 42 def go(self, c: Color, v: V) -> str:
-100 43 fs = [c, Color.RED]
-103 44 return f"{LIMIT + self.LIMIT} {NAME + self.NAME} {RATE + self.RATE} {c!r} {c} {c.name} {c.value} {v} {v!r} {fs} {free(1)} {v == V(1)} {7.5 % 2.0} {7.5 // 2.0}"
-f 90 133 42 go
-136 46 def total(self) -> int:
-141 47 return (self.repr_text + self.to_text + self.enum_name_ + self.enum_value_ + self.str_text + self.free
-143 48 + self.format + self.py_eq + self.fmod + self.floor + self.move)
-f 137 144 46 total
-147 50 def lam(self) -> list[int]:
-153 51 return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
-f 148 161 50 lam
-f 190 195 51 <lambda>
-198 21 def free(n: int) -> int:
-203 22 return n + 1
-f 199 204 21 free
-207 54 print(A().go(Color.RED, V(1)))
-237 55 print(A().total(), A().lam())
-f 208 255 1 <module>
-258 54 print(A().go(Color.RED, V(1)))
+69 27 self.LIMIT = 7
+70 28 self.NAME = "field"
+71 29 self.RATE = 2.5
+72 30 self.repr_text = 1
+73 31 self.to_text = 2
+74 32 self.enum_name_ = 3
+75 33 self.enum_value_ = 4
+76 34 self.str_text = 5
+77 35 self.free = 6
+78 36 self.format = 7
+79 37 self.py_eq = 8
+80 38 self.fmod = 9
+81 39 self.floor = 10
+82 40 self.move = 11
+86 42 def go(self, c: Color, v: V) -> str:
+95 43 fs = [c, Color.RED]
+97 44 return f"{LIMIT + self.LIMIT} {NAME + self.NAME} {RATE + self.RATE} {c!r} {c} {c.name} {c.value} {v} {v!r} {fs} {free(1)} {v == V(1)} {7.5 % 2.0} {7.5 // 2.0}"
+f 87 105 42 go
+108 46 def total(self) -> int:
+110 47 return (self.repr_text + self.to_text + self.enum_name_ + self.enum_value_ + self.str_text + self.free
+112 48 + self.format + self.py_eq + self.fmod + self.floor + self.move)
+116 50 def lam(self) -> list[int]:
+122 51 return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
+f 117 130 50 lam
+f 159 164 51 <lambda>
+167 21 def free(n: int) -> int:
+169 22 return n + 1
+173 54 print(A().go(Color.RED, V(1)))
+199 55 print(A().total(), A().lam())
+f 174 211 1 <module>
+214 54 print(A().go(Color.RED, V(1)))

@@ -4,7 +4,7 @@
 the OverflowError f32(x) raises (3.3). CPython stores the float."""
 from typing import Any
 
-from snakehead import f32
+from snakehead.types import f32
 
 
 class Mixer:

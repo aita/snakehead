@@ -103,7 +103,7 @@ class is, and `m` alone is overridden: an override family shares `m`'s signature
 or not. `@property` and `@abstractmethod` stand above the decorators, as in CPython, and go to the
 wrapper. As a value, a decorator's result would be a class attribute that holds a function and
 binds; calling it through a method that forwards would show a frame CPython does not have. So a
-decorator that keeps something is an error on a method.
+decorator that does more than section 6's state is an error on a method.
 
 ## 4. Classes
 
@@ -127,16 +127,20 @@ supported). Measured, a decorator with one comparison around a function of one l
 the release profile: expanded 0.70 s, the two functions written as one by hand 0.70 s, as values
 0.73 s (clang 18; the function's modulo is most of it).
 
-Left, in the order they are to be built, for 0.3:
+**State** (built): a `ParamSpec` decorator, or any on a method, may set variables and call something before it
+defines its wrapper. Each application's statements are written after the function, at the module's top, with a
+module variable for each of the decorator's; the wrapper's `nonlocal` is a `global` of it. Elsewhere a
+decorator with state is a value, whose closure holds it.
 
-1. **`ParamSpec` decorators of another module.** The wrapper's names are that module's: the
-   expansion must be made there, or its names written as `module.name`, which the rule on another
-   module's private names forbids today.
-2. **State in a `ParamSpec` decorator** (a counter, a cache keyed by the arguments). The expansion can
-   give the decorator's variables a module variable each per decorated function. It is compile-time
-   only: what the program does stays CPython's.
-3. **On methods**: decorators that keep something, `@staticmethod` and `@classmethod` above a
-   decorator.
+Left, for 0.4:
+
+1. **`ParamSpec` decorators of another module.** The wrapper's names are that module's, and so are its
+   lines: written into the function's module, a traceback, a debugger and the source map would give the wrong file,
+   as each generated file has one Python file. It needs a file for each function in the map, and names
+   written as `module.name`, which the rule on another module's private names forbids today.
+2. **A cache keyed by the arguments** (`cache[args]`). What `args` and `kwargs` hold depends on how the call is
+   written (section 7), so it needs a lookup as `functools.cache`'s, which programs can use.
+3. **`@staticmethod` and `@classmethod`** above a decorator, and loops and branches before the wrapper.
 
 ## 7. `functools.cache` and `lru_cache` (built)
 

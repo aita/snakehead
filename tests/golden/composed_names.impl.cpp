@@ -22,8 +22,7 @@ namespace snk::composed_names {
 
 void Foo::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Foo::gc_type{sizeof(Foo), &snakehead::trace_object<Foo>, nullptr, false, 0,
-                                     &Foo::descriptor};
+const snakehead::GcType Foo::gc_type{sizeof(Foo), nullptr, nullptr, false, 0, &Foo::descriptor};
 const snakehead::Descriptor Foo::descriptor{"Foo", nullptr, &Foo::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Foo"),
                                             snakehead::Kind::Class, 0,

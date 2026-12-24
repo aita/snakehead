@@ -1,0 +1,2 @@
+"""The roster test: register= as a list, of the modules a host may use by name."""
+build(main="roster_run.cpp", register=["roster", "kit.tools"])

@@ -1,0 +1,52 @@
+[../../stdlib/collections.py]
+defaultdict.__init__: may raise ValueError; may allocate: line 376 allocates a dict
+defaultdict._dict: noraise; noalloc
+defaultdict._as_dict: noraise; noalloc
+defaultdict.__len__: noraise; noalloc
+defaultdict.__iter__: noraise; may allocate: line 393 allocates an iterator
+defaultdict.__reversed__: noraise; may allocate: line 396 allocates an iterator
+defaultdict.__contains__: may raise ValueError; noalloc
+defaultdict.__getitem__: may raise ValueError, KeyError; may allocate: line 405 calls a function value, which may do anything
+defaultdict.__setitem__: may raise ValueError; may allocate: line 410 stores into a dict, which can allocate
+defaultdict.__delitem__: may raise ValueError, IndexError, KeyError; noalloc
+defaultdict.__repr__: noraise; may allocate: line 418 allocates a str
+defaultdict.popitem: may raise KeyError; noalloc
+defaultdict.copy: may raise ValueError; may allocate: line 435 allocates a defaultdict object (it escapes: returned at line 435)
+defaultdict.__copy__: may raise ValueError; may allocate: line 439 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 435) (line 435)
+defaultdict.__eq__: noraise; noalloc
+defaultdict.__or__: may raise ValueError; may allocate: line 447 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 435) (line 435)
+defaultdict.__ior__: may raise ValueError; may allocate: line 452 can insert into a dict, which can allocate
+[type_as_function.py]
+Box.__init__: noraise; noalloc
+Box.of: may raise ValueError; may allocate: line 20 calls a function value, which may do anything
+read_all: may raise ValueError; may allocate: line 24 allocates a list
+best: may raise ValueError; may allocate: line 28 calls read_all, which allocates a list (line 24)
+convert: may raise ValueError, OverflowError; may allocate: line 32 allocates a list
+first: may raise IndexError, ValueError, OverflowError; may allocate: line 36 calls a function value, which may do anything
+make: noraise; may allocate: line 40 calls a function value, which may do anything
+maybe: may raise ValueError; may allocate: line 44 calls a function value, which may do anything
+$init: may raise ValueError, OverflowError, IndexError, KeyError; may allocate: line 48 makes a function value, which allocates
+$start: may raise ValueError, OverflowError, IndexError, KeyError; may allocate: line 3 calls $init, which makes a function value, which allocates (line 48)
+lambda (line 48): may raise ValueError; may allocate: line 48 makes an int that has no range (`int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+lambda (line 49): may raise ValueError; noalloc
+lambda (line 50): noraise; noalloc
+lambda (line 51): noraise; noalloc
+lambda (line 54): noraise; may allocate: line 54 allocates a Name object (it escapes: returned at line 54)
+lambda (line 55): may raise ValueError; may allocate: line 55 makes an int that has no range (`int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+lambda (line 56): noraise; noalloc
+lambda (line 57): may raise ValueError; noalloc
+lambda (line 60): may raise ValueError, OverflowError; may allocate: line 60 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+lambda (line 61): may raise ValueError; noalloc
+lambda (line 62): noraise; noalloc
+lambda (line 63): noraise; may allocate: line 63 allocates a str
+lambda (line 66): may raise ValueError; may allocate: line 66 makes an int that has no range (`int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+lambda (line 67): may raise OverflowError; noalloc
+lambda (line 68): noraise; may allocate: line 68 allocates a str
+lambda (line 69): noraise; noalloc
+lambda (line 70): noraise; noalloc
+lambda (line 71): noraise; noalloc
+lambda (line 73): may raise ValueError; may allocate: line 73 makes an int that has no range (`int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+lambda (line 73): may raise ValueError; noalloc
+lambda (line 73): may raise ValueError; may allocate: line 73 makes an int that has no range (`int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+lambda (line 74): noraise; noalloc
+lambda (line 78): may raise ValueError; may allocate: line 78 makes an int that has no range (`int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

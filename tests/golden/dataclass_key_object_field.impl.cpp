@@ -80,9 +80,6 @@ const snakehead::Descriptor G::descriptor{"G", nullptr, &G::gc_type, "__main__",
 // L10: def __init__(self, n: int) -> None:
 void K::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dataclass_key_object_field.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -92,7 +89,7 @@ bool K::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "dataclass_key_object_field.py", 13};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
@@ -107,7 +104,7 @@ snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dataclass_key_object_field.py", 17};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     ::snk::dataclass_key_object_field::LOG.append(snakehead::format("hash", n));
     snakehead::shadow::safe_point();
@@ -134,10 +131,8 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, g_obj_1);
     K* a = snakehead::init(snakehead::make<K>(), 1);
     snakehead::shadow::root<4>(snk_roots_, a);
-    SNK_CHECK(34);
     K* b = snakehead::init(snakehead::make<K>(), 2);
     snakehead::shadow::root<5>(snk_roots_, b);
-    SNK_CHECK(35);
     snakehead::set<F*> s = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), a),
                                               snakehead::init_rooted(snakehead::make<F>(), b)};
     snakehead::shadow::root<6>(snk_roots_, s);

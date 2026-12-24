@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The heap and its collector, as a program sees them: `from snakehead import heap_info, collect_for`
+// The heap and its collector, as a program sees them: `from snakehead.runtime import heap_info, collect_for`
 // (the compiler reads that import as one of this module; cpython-compat has the CPython side).
 module;
 

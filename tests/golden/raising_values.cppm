@@ -79,13 +79,11 @@ template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test
         snakehead::shadow::root<2>(snk_roots_, x);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(48);
-        // L49: if test(x):
-        //          return x
-        bool result_1 = test(x);
-        snakehead::shadow::root<2>(snk_roots_, x);
-        SNK_CHECK(49);
-        if (result_1) {
+        if (test(x)) {
+            snakehead::shadow::root<2>(snk_roots_, x);
             return x;
+        } else {
+            snakehead::shadow::root<2>(snk_roots_, x);
         }
     }
     // L51: raise Stop("none matched")

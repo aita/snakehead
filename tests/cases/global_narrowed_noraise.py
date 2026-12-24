@@ -1,6 +1,6 @@
 """A module variable read right after its test raises nothing: @noraise holds."""
 
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 class N:

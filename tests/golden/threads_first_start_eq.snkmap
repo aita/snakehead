@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 47 92 class Lock:
-86 414 class Thread:
-188 489 def run() -> None:
-200 490 function()
-211 488 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-213 489 def run() -> None:
-214 491 return run
+86 577 class Thread:
+188 652 def run() -> None:
+200 653 function()
+211 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+213 652 def run() -> None:
+214 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -21,32 +21,32 @@ file threading.impl.cpp ../../stdlib/threading.py
 80 120 return _lock_acquire(self, True, -1.0)
 86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
 89 123 _lock_release(self)
-112 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-116 430 self._target = target
-118 432 self.name = _newname(_target_name) if name is None or name == "" else name
-136 433 self._ident: int = 0  # set before the thread runs
-137 434 self._started: int = 0
-138 435 self._done: int = 0
-146 437 def start(self) -> None:
-151 443 _thread_start(self, self.name, self.run)
-162 445 def run(self) -> None:
-166 452 target = self._target
-169 453 if target is not None:
-170 454 target()
-182 456 def join(self, timeout: float | None = None) -> None:
-187 463 if self._started == 0:
-189 464 raise RuntimeError("cannot join thread before it is started")
-192 465 if self._ident == get_ident():
-194 466 raise RuntimeError("cannot join current thread")
-197 467 if timeout is None:
-198 468 _thread_join(self, -1.0)
-201 470 _check_range(timeout)
-203 471 _thread_join(self, max(timeout, 0.0))
-211 474 def ident(self) -> int | None:
-213 476 ident = self._ident
-214 477 return ident if ident != 0 else None
-220 479 def is_alive(self) -> bool:
-222 481 return self._started != 0 and not _thread_done(self)
+112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+116 593 self._target = target
+118 595 self.name = _newname(_target_name) if name is None or name == "" else name
+136 596 self._ident: int = 0  # set before the thread runs
+137 597 self._started: int = 0
+138 598 self._done: int = 0
+146 600 def start(self) -> None:
+151 606 _thread_start(self, self.name, self.run)
+162 608 def run(self) -> None:
+166 615 target = self._target
+169 616 if target is not None:
+170 617 target()
+182 619 def join(self, timeout: float | None = None) -> None:
+187 626 if self._started == 0:
+189 627 raise RuntimeError("cannot join thread before it is started")
+192 628 if self._ident == get_ident():
+194 629 raise RuntimeError("cannot join current thread")
+197 630 if timeout is None:
+198 631 _thread_join(self, -1.0)
+201 633 _check_range(timeout)
+203 634 _thread_join(self, max(timeout, 0.0))
+211 637 def ident(self) -> int | None:
+213 639 ident = self._ident
+214 640 return ident if ident != 0 else None
+220 642 def is_alive(self) -> bool:
+222 644 return self._started != 0 and not _thread_done(self)
 245 34 def get_ident() -> int:
 255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 265 49 def _lock_release(lock: Lock) -> None: ...
@@ -66,15 +66,15 @@ file threading.impl.cpp ../../stdlib/threading.py
 332 87 raise ValueError("can't specify a timeout for a non-blocking call")
 335 88 if timeout < 0 and timeout != -1.0:
 337 89 raise ValueError("timeout value must be a non-negative number")
-343 404 def _newname(target: str) -> str:
-350 406 with _counter_lock:
-354 407 _counter += 1
-356 408 n = _counter
+343 567 def _newname(target: str) -> str:
+350 569 with _counter_lock:
+354 570 _counter += 1
+356 571 n = _counter
 l 353 358
-360 406 with _counter_lock:
-361 409 if target != "":
-362 410 return f"Thread-{n} ({target})"
-365 411 return f"Thread-{n}"
+360 569 with _counter_lock:
+361 572 if target != "":
+362 573 return f"Thread-{n} ({target})"
+365 574 return f"Thread-{n}"
 373 30 TIMEOUT_MAX: float = 9223372036.0
 376 400 _counter_lock = Lock()
 378 401 _counter: int = 0
@@ -83,43 +83,42 @@ file threads_first_start_eq.cppm threads_first_start_eq.py
 24 26 class W:
 file threads_first_start_eq.impl.cpp threads_first_start_eq.py
 23 27 def __init__(self, n: int) -> None:
-28 28 self.n = n
-f 24 29 27 __init__
-32 30 def __eq__(self, other: object) -> bool:
-41 31 start()
-44 32 return isinstance(other, W) and self.n == other.n
-f 33 45 30 __eq__
-60 12 def grow() -> None:
-65 13 while not STOP[0]:
-68 14 TABLE.append(1)
-69 15 if len(TABLE) > 3000:
-70 16 del TABLE[8:]
-f 61 74 12 grow
-77 19 def start() -> None:
-83 20 if not STARTED:
-84 21 t = Thread(target=grow)
-92 22 STARTED.append(t)
-93 23 t.start()
-f 78 96 19 start
-99 35 def work(ws: list[W], w: W) -> int:
-104 36 xs = TABLE
-105 37 bad = 0
-110 38 for i in range(200000):
-116 39 if i == 1000 and w in ws:
-119 40 bad += 1
-124 41 xs[0] = i
-125 42 if xs[0] != i:
-126 43 bad += 1
-130 44 return bad
-f 100 131 35 work
-134 47 def main() -> None:
-139 48 w = W(1)
-142 49 print(work([W(2)], w))
+25 28 self.n = n
+29 30 def __eq__(self, other: object) -> bool:
+38 31 start()
+41 32 return isinstance(other, W) and self.n == other.n
+f 30 42 30 __eq__
+57 12 def grow() -> None:
+62 13 while not STOP[0]:
+65 14 TABLE.append(1)
+66 15 if len(TABLE) > 3000:
+67 16 del TABLE[8:]
+f 58 71 12 grow
+74 19 def start() -> None:
+80 20 if not STARTED:
+82 21 t = Thread(target=grow)
+94 22 STARTED.append(t)
+95 23 t.start()
+f 75 98 19 start
+101 35 def work(ws: list[W], w: W) -> int:
+106 36 xs = TABLE
+107 37 bad = 0
+112 38 for i in range(200000):
+118 39 if i == 1000 and w in ws:
+121 40 bad += 1
+126 41 xs[0] = i
+127 42 if xs[0] != i:
+128 43 bad += 1
+132 44 return bad
+f 102 133 35 work
+136 47 def main() -> None:
+141 48 w = W(1)
+146 49 print(work([W(2)], w))
 155 50 STOP[0] = True
 156 51 for t in STARTED:
 163 52 t.join()
 167 53 print(len(STARTED))
-f 135 169 47 main
+f 137 169 47 main
 172 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
 179 7 TABLE: list[int] = [0] * 8
 182 8 STOP: list[bool] = [False]

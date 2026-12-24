@@ -16,12 +16,10 @@ file protocol_prototype.impl.cpp protocol_prototype.py
 32 25 self.text = both(o, n)
 f 21 37 23 __init__
 53 29 def go(self, n: int) -> int:
-58 30 return n * 2
-f 54 59 29 go
-62 32 def label(self) -> str:
-67 33 return "car"
-f 63 68 32 label
-80 36 def main() -> None:
-93 37 t = Trip(Car(), Car())
-98 38 print(t.length, t.text)
-f 81 101 36 main
+55 30 return n * 2
+59 32 def label(self) -> str:
+61 33 return "car"
+73 36 def main() -> None:
+86 37 t = Trip(Car(), Car())
+91 38 print(t.length, t.text)
+f 74 94 36 main

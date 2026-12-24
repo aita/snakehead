@@ -20,9 +20,6 @@ namespace snk::generic_key_raises {
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Key::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_key_raises.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -32,7 +29,7 @@ snakehead::Int Key::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "generic_key_raises.py", 9};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (n == 4) {
         // L11: raise KeyError("four")
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("four"))),
@@ -47,7 +44,7 @@ bool Key::eq_(Key* o)
     static constexpr snakehead::Function fn_{"__eq__", "generic_key_raises.py", 14};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (n == 3) {
         // L16: raise OverflowError("three")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("three"))),
@@ -82,10 +79,9 @@ bool quiet(Key* k)
         [&] {
             SNK_FRAME(void);
             // L36: r = holds({Key(3): 1}, k)
-            Key* key_1 = snakehead::init(snakehead::make<Key>(), 3);
-            SNK_CHECK(36);
             bool holds_1 = ::snk::generic_key_raises::holds<Key*>(snakehead::dict<Key*,
-                                                                  snakehead::Int>{{key_1, 1}}, k);
+                                                                  snakehead::Int>{{snakehead::init(snakehead::make<Key>(), 3), 1}},
+                                                                  k);
             SNK_CHECK(36);
             r = holds_1;
         },
@@ -129,9 +125,8 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     // L46: print(quiet(Key(n)))
-                    Key* key_1 = snakehead::init(key_obj.make(), n);
-                    SNK_CHECK(46);
-                    bool quiet_1 = ::snk::generic_key_raises::quiet(key_1);
+                    bool quiet_1 = ::snk::generic_key_raises::quiet(snakehead::init(key_obj.make(),
+                                                                                    n));
                     SNK_CHECK(46);
                     snakehead::print(quiet_1);
                 },
@@ -141,17 +136,11 @@ void main()
             SNK_PASS
         }
     }
-    // L49: d = {Key(3): 1}
-    Key* key_2 = snakehead::init(snakehead::make<Key>(), 3);
-    SNK_CHECK(49);
-    snakehead::dict<Key*, snakehead::Int> d = snakehead::dict<Key*, snakehead::Int>{{key_2, 1}};
+    snakehead::dict<Key*, snakehead::Int> d = snakehead::dict<Key*, snakehead::Int>{{snakehead::init(snakehead::make<Key>(), 3),
+                                                                                     1}};
     snakehead::shadow::root<6>(snk_roots_, d);
-    // L50: s = {Key(1), Key(2)}
-    Key* key_3 = snakehead::init(snakehead::make<Key>(), 1);
-    SNK_CHECK(50);
-    Key* key_4 = snakehead::init(snakehead::make<Key>(), 2);
-    SNK_CHECK(50);
-    snakehead::set<Key*> s = snakehead::set<Key*>{key_3, key_4};
+    snakehead::set<Key*> s = snakehead::set<Key*>{snakehead::init(snakehead::make<Key>(), 1),
+                                                  snakehead::init(snakehead::make<Key>(), 2)};
     snakehead::shadow::root<7>(snk_roots_, s);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, 3, 4};
@@ -165,9 +154,8 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     // L53: print(holds(d, Key(n)))
-                    Key* key_5 = snakehead::init(key_obj_1.make(), n);
-                    SNK_CHECK(53);
-                    bool holds_1 = ::snk::generic_key_raises::holds<Key*>(d, key_5);
+                    bool holds_1 = ::snk::generic_key_raises::holds<Key*>(d,
+                                                                          snakehead::init(key_obj_1.make(), n));
                     SNK_CHECK(53);
                     snakehead::print(holds_1);
                 },
@@ -182,9 +170,8 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     // L59: print(member(s, Key(n)))
-                    Key* key_6 = snakehead::init(key_obj_2.make(), n);
-                    SNK_CHECK(59);
-                    bool member_1 = ::snk::generic_key_raises::member<Key*>(s, key_6);
+                    bool member_1 = ::snk::generic_key_raises::member<Key*>(s,
+                                                                            snakehead::init(key_obj_2.make(), n));
                     SNK_CHECK(59);
                     snakehead::print(member_1);
                 },

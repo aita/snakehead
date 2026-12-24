@@ -70,9 +70,6 @@ const snakehead::Descriptor NotFound::descriptor{"NotFound", &AppError::descript
 // L23: def __init__(self, name: str, swallow: bool = False) -> None:
 SNK_SMALL void Session::init_(snakehead::str name, bool swallow)
 {
-    static constexpr snakehead::Function fn_{"__init__", "features_exceptions_generators.py", 23};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->swallow = swallow;
 }
@@ -985,10 +982,12 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L129: print(catch(-1), catch(0), catch(1), catch(4))
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, Session*, Session*,
-              Session*, Session*, ::snk::contextlib::GeneratorContextManager_<snakehead::str>*,
-              snakehead::str, snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str>*,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Generator<snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str,
+              snakehead::shadow::ErasedWide, Session*, snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide,
+              ::snk::contextlib::GeneratorContextManager_<snakehead::str>*, snakehead::str,
+              snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str>*, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Generator<snakehead::Int,
               snakehead::NoneType, snakehead::NoneType>*, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::features_exceptions_generators::outer*, snakehead::Iterator<snakehead::Int>*,
@@ -1020,37 +1019,34 @@ void main()
     SNK_CHECK(130);
     ::snk::features_exceptions_generators::chain_none();
     SNK_CHECK(131);
-    // L133: with Session("s1") as s, Session("s2"):
-    //           print("body", s.name)
-    Session* session_1 = snakehead::init(snakehead::make<Session>(), "s1", false);
-    snakehead::shadow::root<3>(snk_roots_, session_1);
-    SNK_CHECK(133);
-    snakehead::with_(snk_fn_, 133, session_1, [&](Session* s) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<4>(snk_roots_, s);
-        // L133: with Session("s1") as s, Session("s2"):
-        //           print("body", s.name)
-        Session* session_2 = snakehead::init(snakehead::make<Session>(), "s2", false);
-        snakehead::shadow::root<5>(snk_roots_, session_2);
-        SNK_CHECK(133);
-        snakehead::with_(snk_fn_, 133, session_2, [&](Session*) {
-            snakehead::print("body", s->name);
-            snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_1 = snakehead::init(snakehead::make<Session>(), "s1", false);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_fn_, 133, snk_held_1, [&](Session* s) {
+            SNK_FRAME(void);
+            snakehead::shadow::root<4>(snk_roots_, s);
+            {
+                auto&& snk_held_2 = snakehead::init(snakehead::make<Session>(), "s2", false);
+                snakehead::shadow::root<5>(snk_roots_, snk_held_2);
+                snakehead::with_(snk_fn_, 133, snk_held_2, [&](Session*) {
+                    snakehead::print("body", s->name);
+                    snakehead::shadow::safe_point();
+                });
+            }
+            SNK_PASS
         });
-        SNK_PASS
-    });
+    }
     SNK_PASS
-    // L135: with Session("sup", True):
-    //           raise AppError("swallowed")
-    Session* session_3 = snakehead::init(snakehead::make<Session>(), "sup", true);
-    snakehead::shadow::root<6>(snk_roots_, session_3);
-    SNK_CHECK(135);
-    snakehead::with_(snk_fn_, 135, session_3, [&](Session*) {
-        SNK_FRAME(void);
-        // L136: raise AppError("swallowed")
-        SNK_RAISE(snakehead::exception_with<AppError>(snakehead::box(snakehead::str("swallowed"))),
-                  136);
-    });
+    {
+        auto&& snk_held_3 = snakehead::init(snakehead::make<Session>(), "sup", true);
+        snakehead::shadow::root<6>(snk_roots_, snk_held_3);
+        snakehead::with_(snk_fn_, 135, snk_held_3, [&](Session*) {
+            SNK_FRAME(void);
+            // L136: raise AppError("swallowed")
+            SNK_RAISE(snakehead::exception_with<AppError>(snakehead::box(snakehead::str("swallowed"))),
+                      136);
+        });
+    }
     SNK_PASS
     snakehead::print("after suppress");
     snakehead::shadow::safe_point();
