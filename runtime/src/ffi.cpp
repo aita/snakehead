@@ -424,7 +424,7 @@ CData* lend_bytes(const CType& type, Object* lent, unsigned char* data, std::siz
     }
     static unsigned char none[8];   // an empty one's: no byte to point to
     Lent* l = make<Lent>();
-    l->array = snakehead::shaded(lent);   // (l is new: no other thread has it)
+    l->array = snakehead::stored(l, lent);
     if (size == 0)
         data = none;
     l->data = data;

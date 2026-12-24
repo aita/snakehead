@@ -692,8 +692,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_pointers(CData* c, const list<CData
 // an array of integers or floats from a list of a fixed width: its items copied as they are where
 // they are the same C type, each checked where not
 template <class T, class F>
-SNAKEHEAD_RAISES CData* set_fixed(CData* c, const list<F>& xs)
+SNAKEHEAD_RAISES CData* set_fixed(CData* c, const list<F>& given)
 {
+    const list<F> xs = given.stable();   // (at one moment: another thread may change it, T7)
     const auto n = static_cast<std::size_t>(xs.size().value());
     if (static_cast<std::int64_t>(n) > c->length) [[unlikely]]
         return detail::raise_too_many("too many initializers for '", c->type, xs.size().value()), c;
@@ -735,8 +736,9 @@ SNAKEHEAD_RAISES CData* new_of_list(const list<python_t<E>>& xs)
     return c != nullptr ? set_list<E>(c, xs) : c;
 }
 template <const CType& T, class E, class F>
-SNAKEHEAD_RAISES CData* new_of_fixed(const list<F>& xs)
+SNAKEHEAD_RAISES CData* new_of_fixed(const list<F>& given)
 {
+    const list<F> xs = given.stable();
     CData* c = new_cdata(T, xs.size());
     return c != nullptr ? set_fixed<E>(c, xs) : c;
 }

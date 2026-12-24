@@ -130,7 +130,7 @@
   "error": "",
   "line": 0,
   "status": 0,
-  "stdout": "[1, 1, 1, 1] [1] [400, 400, 400, 400] 1024 True\nExisting exports of data: object cannot be re-sized\n9\n"
+  "stdout": "[1, 1, 1, 1] [1] [400, 400, 400, 400] 1024 True\nExisting exports of data: object cannot be re-sized\n9\n0 0\n"
  },
  "pointer_errors": {
   "error": "IndexError: index too large for cdata 'int[2]' (expected 2 < 2)",
