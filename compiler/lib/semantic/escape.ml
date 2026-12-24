@@ -115,6 +115,12 @@ type body_result = {
   sites : site list;
 }
 
+(* Whether a value of type [t] may be an object of a class. *)
+let rec may_be_object = function
+  | TClass _ | TOptional _ | TAny | TVar _ -> true
+  | TUnion ts -> List.exists may_be_object ts
+  | _ -> false
+
 (* The operands whose value [e] may give back as it is. *)
 let gives_back (e : expr) : expr list =
   match e.e with
@@ -123,6 +129,10 @@ let gives_back (e : expr) : expr list =
   | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> [ x ]
   (* an object boxed as Any, or read back from one, is the same object *)
   | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ x ], _) -> [ x ]
+  (* any other built-in that only reads its arguments, and gives an object: it may be one of them (an Any
+     of dynamic code read as a class, DynTo) *)
+  | Call (Builtin { info = { args_escape = ArgsPrinted; _ }; _ }, xs, _) when may_be_object e.ty ->
+    List.filter (fun (x : expr) -> may_be_object x.ty) xs
   | _ -> []
 
 let rec flows (e : expr) : value list =
