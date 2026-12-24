@@ -20,7 +20,7 @@ SNK_SMALL void V::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_asked.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

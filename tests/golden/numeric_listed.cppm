@@ -56,7 +56,7 @@ template <> inline snakehead::Int poly<snakehead::Int>(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"poly", "numeric_listed.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(x * x, snakehead::Int(1));
 }
 
@@ -64,7 +64,7 @@ template <> inline double poly<double>(double x)
 {
     static constexpr snakehead::Function fn_{"poly", "numeric_listed.py", 6};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * x + 1.0;
 }
 

@@ -37,7 +37,7 @@ SNK_SMALL void S::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "next_genexp_order.py", 59};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

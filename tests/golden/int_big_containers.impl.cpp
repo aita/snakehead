@@ -22,7 +22,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "int_big_containers.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -x;
 }
 
@@ -32,7 +32,7 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "int_big_containers.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x % 7;
 }
 

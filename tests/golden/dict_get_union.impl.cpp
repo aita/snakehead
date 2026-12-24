@@ -24,7 +24,7 @@ SNK_SMALL void P::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_get_union.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

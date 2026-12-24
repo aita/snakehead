@@ -24,7 +24,7 @@ SNK_SMALL void Greeter::init_(snakehead::str prefix)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_params_calls.py", 86};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->prefix = snakehead::stored<snakehead::str>(this, prefix);
 }
 
@@ -58,7 +58,7 @@ SNK_SMALL void Plain::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_params_calls.py", 95};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -67,7 +67,7 @@ SNK_SMALL snakehead::Int Plain::add(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"add", "features_params_calls.py", 98};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n + x;
 }
 
@@ -88,7 +88,7 @@ SNK_SMALL snakehead::Int bump(snakehead::Int step)
 {
     static constexpr snakehead::Function fn_{"bump", "features_params_calls.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::features_params_calls::COUNTER += step;
     ::snk::features_params_calls::COUNTER = snakehead::stored_global<snakehead::Int>(::snk::features_params_calls::COUNTER);
     return ::snk::features_params_calls::COUNTER;
@@ -99,7 +99,7 @@ SNK_SMALL snakehead::str set_label(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"set_label", "features_params_calls.py", 17};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::features_params_calls::LABEL = snakehead::stored_global<snakehead::str>(text);
     return ::snk::features_params_calls::LABEL;
 }
@@ -185,7 +185,7 @@ snakehead::Int step_closure_0::operator()(snakehead::Int by)
 {
     static constexpr snakehead::Function fn_{"step", "features_params_calls.py", 44};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     count->value += by;
     return count->value;
 }
@@ -211,7 +211,7 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "features_params_calls.py", 53};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + n;
 }
 
@@ -268,7 +268,7 @@ snakehead::Int inner_closure_3::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"inner", "features_params_calls.py", 63};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     acc->value += x * n;
     return acc->value;
 }
@@ -365,7 +365,7 @@ SNK_SMALL snakehead::Int defaults(snakehead::Int x, snakehead::Int scale, snakeh
 {
     static constexpr snakehead::Function fn_{"defaults", "features_params_calls.py", 81};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(x * scale, offset);
 }
 
@@ -409,7 +409,7 @@ snakehead::Int lambda_closure_5::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "features_params_calls.py", 127};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * x;
 }
 
@@ -419,7 +419,7 @@ snakehead::Int deep_closure_6::operator()(snakehead::Int y)
 {
     static constexpr snakehead::Function fn_{"deep", "features_params_calls.py", 133};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return y + x;
 }
 
@@ -451,7 +451,7 @@ snakehead::Int lambda_closure_8::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "features_params_calls.py", 138};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x - 1;
 }
 
@@ -461,7 +461,7 @@ snakehead::Int lambda_closure_9::operator()(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "features_params_calls.py", 139};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a * b;
 }
 

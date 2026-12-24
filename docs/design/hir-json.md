@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 12**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 13**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -61,6 +61,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 7: the parameter kind `var_keywords` (`**kwargs`, of dynamic code).
 - Version 8: `arith` and `to_float` have `overflows`.
 - Version 12: `ffi`; the type `array`.
+- Version 13: `int` may be `"wrap32"`.
 
 ## The document
 
@@ -70,10 +71,10 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `12` |
+| `version` | `13` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
-| `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
+| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
 | `root` | the index in `modules` of the first module, which runs as `__main__` |
 | `modules` | the modules, each after the ones it imports (but in an import cycle), the first module last |
 | `reflects` | whether the program reflects at all (then classes keep member tables) |
@@ -322,7 +323,7 @@ place needs.
 
 | Node | Keys | |
 |---|---|---|
-| `int` | `value`: int64 | |
+| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
 | `big_int` | `value`: decimal str | an int beyond 64 bits |
 | `float` | `bits`, `text` | |
 | `bool`, `str` | `value` | |
@@ -410,7 +411,7 @@ The operations, with their arguments in order where they are not Python's:
 | `range_last` | — | start, stop, step: the first value of `reversed(range(...))` |
 | `random_random`, `random_seed`, `third_party_notices` | — | |
 | `any_box` | — | a value as an Any |
-| `any_is`, `any_get`, `narrow` | `of`: type | isinstance of an Any; an Any narrowed, tested again; `snakehead.narrow` |
+| `any_is`, `any_get`, `narrow` | `of`: type | isinstance of an Any; an Any narrowed, tested again; `snakehead.types.narrow` |
 | `dynamic` | `name`: str | an operation of dynamic code on Anys: `add`, `lt`, `truth`, `call`, `getitem`..., or with the attribute after a colon, `getattr:NAME`, `callmethod:NAME` |
 | `dynamic_to` | `of`: type | an Any of dynamic code where this type is expected, or TypeError |
 | `class_object` | `class`: class | the class as the receiver of its static and class methods (`C.m()`): an object no `__init__` ran on |

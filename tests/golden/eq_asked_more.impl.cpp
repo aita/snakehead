@@ -21,7 +21,7 @@ SNK_SMALL void Num::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_asked_more.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -168,7 +168,7 @@ SNK_SMALL void Text::init_(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_asked_more.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->s = snakehead::stored<snakehead::str>(this, s);
 }
 
@@ -263,7 +263,7 @@ SNK_SMALL bool Never::eq_(Never* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_asked_more.py", 48};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -318,7 +318,7 @@ SNK_SMALL void Counts::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_asked_more.py", 112};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     asked = 0;
 }
 
@@ -328,7 +328,7 @@ SNK_SMALL bool Counts::eq_(Counts* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_asked_more.py", 115};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     asked = snakehead::stored<snakehead::Int>(this, asked + 1);
     return true;
 }
@@ -373,7 +373,7 @@ SNK_SMALL bool Always::eq_(Always* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_asked_more.py", 127};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -382,7 +382,7 @@ SNK_SMALL std::variant<bool, std::monostate> Always::snk_h_eq_object(snakehead::
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_asked_more.py", 127};
     SNK_FRAME(std::variant<bool, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return std::variant<bool, std::monostate>{std::in_place_index<0>, true};
 }
 

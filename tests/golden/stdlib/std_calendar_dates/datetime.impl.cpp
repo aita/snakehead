@@ -67,7 +67,7 @@ const snakehead::Descriptor timedelta::descriptor{"datetime.timedelta", nullptr,
                                                   snakehead::Kind::Class, 0,
                                                   snakehead::object_offset_of<timedelta>};
 
-// L856: def __repr__(self) -> str:
+// L906: def __repr__(self) -> str:
 SNK_SMALL snakehead::str IsoCalendarDate::repr_() const
 {
     snakehead::Unrooted unrooted_;
@@ -172,7 +172,7 @@ const snakehead::Descriptor datetime::descriptor{"datetime.datetime", nullptr, &
                                                  snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<datetime>};
 
-// L682: def __init__(self, days: int | float = 0, seconds: int | float = 0, microseconds: int | float = 0, milliseconds: int | float = 0, minutes: int | float = 0, hours: int | float = 0, weeks: int | float = 0) -> None:
+// L725: def __init__(self, days: int | float = 0, seconds: int | float = 0, microseconds: int | float = 0, milliseconds: int | float = 0, minutes: int | float = 0, hours: int | float = 0, weeks: int | float = 0) -> None:
 void timedelta::init_(std::variant<double, snakehead::Int> days, std::variant<double,
                       snakehead::Int> seconds, std::variant<double, snakehead::Int> microseconds,
                       std::variant<double, snakehead::Int> milliseconds, std::variant<double,
@@ -182,6 +182,7 @@ void timedelta::init_(std::variant<double, snakehead::Int> days, std::variant<do
     SNK_LIB_FRAME(void);
     snakehead::Int total = 0;
     double leftover = 0.0;
+    double about = 0.0;
     double frac;
     double whole;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(days), decltype(seconds),
@@ -199,7 +200,7 @@ void timedelta::init_(std::variant<double, snakehead::Int> days, std::variant<do
     snakehead::shadow::root<7>(snk_roots_, weeks);
     snakehead::shadow::root<8>(snk_roots_, total);
     {
-        auto&& snk_held_8 = snakehead::list<std::pair<std::variant<double, snakehead::Int>, snakehead::Int>>{std::pair<std::variant<double,
+        auto&& snk_held_7 = snakehead::list<std::pair<std::variant<double, snakehead::Int>, snakehead::Int>>{std::pair<std::variant<double,
                                                                                                              snakehead::Int>,
                                                                                                              snakehead::Int>{microseconds, 1},
                                                                                                              std::pair<std::variant<double,
@@ -220,39 +221,48 @@ void timedelta::init_(std::variant<double, snakehead::Int> days, std::variant<do
                                                                                                              std::pair<std::variant<double,
                                                                                                              snakehead::Int>,
                                                                                                              snakehead::Int>{weeks, 7 * DAY_SECONDS_ * US_}};
-        snakehead::shadow::root<9>(snk_roots_, snk_held_8);
-        for (auto snk_held_7 : snk_held_8) {
-            snakehead::shadow::root<10>(snk_roots_, snk_held_7);
-            auto& [value, factor] = snk_held_7;
+        snakehead::shadow::root<9>(snk_roots_, snk_held_7);
+        for (auto snk_held_6 : snk_held_7) {
+            snakehead::shadow::root<10>(snk_roots_, snk_held_6);
+            auto& [value, factor] = snk_held_6;
             if (value.index() == 0) {
                 ::snk::datetime::_check_finite(*std::get_if<0>(&value));
-                SNK_CHECK(694);
-                // L695: frac, whole = _math.modf(value)
+                SNK_CHECK(738);
+                // L739: frac, whole = _math.modf(value)
                 std::pair<double, double> values_1 = ::snk::math::modf(*std::get_if<0>(&value));
                 frac = values_1.first;
                 whole = values_1.second;
-                // L696: total += int(whole) * factor
+                // L740: total += int(whole) * factor
                 snakehead::Int tmp_1 = snakehead::to_int(whole);
-                SNK_CHECK(696);
+                SNK_CHECK(740);
                 snakehead::shadow::root<8>(snk_roots_, total += tmp_1 * factor);
+                about += *std::get_if<0>(&value) * snakehead::to_float(factor);
                 if (frac != 0.0) {
-                    // L698: frac, whole = _math.modf(float(factor) * frac)
+                    // L743: frac, whole = _math.modf(float(factor) * frac)
                     std::pair<double, double> values_2 = ::snk::math::modf(snakehead::to_float(factor) * frac);
                     frac = values_2.first;
                     whole = values_2.second;
-                    // L699: total += int(whole)
+                    // L744: total += int(whole)
                     snakehead::Int tmp_2 = snakehead::to_int(whole);
-                    SNK_CHECK(699);
+                    SNK_CHECK(744);
                     snakehead::shadow::root<8>(snk_roots_, total += tmp_2);
                     leftover += frac;
                 }
             } else {
                 snakehead::shadow::root<8>(snk_roots_, total += *std::get_if<1>(&value) * factor);
+                if (::snk::datetime::FIXED_) {
+                    about += snakehead::to_float(*std::get_if<1>(&value)) *
+                    snakehead::to_float(factor);
+                }
             }
         }
     }
+    if (::snk::datetime::FIXED_) {
+        ::snk::datetime::_check_span(about);
+        SNK_CHECK(751);
+    }
     if (leftover != 0.0) {
-        // L705: frac, whole = _math.modf(leftover)
+        // L754: frac, whole = _math.modf(leftover)
         std::pair<double, double> values_3 = ::snk::math::modf(leftover);
         frac = values_3.first;
         whole = values_3.second;
@@ -264,7 +274,7 @@ void timedelta::init_(std::variant<double, snakehead::Int> days, std::variant<do
         if (snakehead::math::fabs(whole - leftover) == 0.5) {
             std::int64_t odd = static_cast<std::int64_t>(total.low_bits() & 1ULL);
             double half = (leftover + static_cast<double>(odd)) * 0.5;
-            // L713: frac, whole = _math.modf(half)
+            // L762: frac, whole = _math.modf(half)
             std::pair<double, double> values_4 = ::snk::math::modf(half);
             frac = values_4.first;
             whole = values_4.second;
@@ -275,36 +285,36 @@ void timedelta::init_(std::variant<double, snakehead::Int> days, std::variant<do
             }
             whole = 2.0 * whole - static_cast<double>(odd);
         }
-        // L719: total += int(whole)
+        // L768: total += int(whole)
         snakehead::Int tmp_3 = snakehead::to_int(whole);
-        SNK_CHECK(719);
+        SNK_CHECK(768);
         snakehead::shadow::root<8>(snk_roots_, total += tmp_3);
     }
-    auto snk_held_9 = snakehead::divmod_int(total, US_);
-    snakehead::shadow::root<11>(snk_roots_, snk_held_9);
+    auto snk_held_8 = snakehead::divmod_int(total, US_);
+    snakehead::shadow::root<11>(snk_roots_, snk_held_8);
     snakehead::shadow::root<8>(snk_roots_, total);
-    auto& [q, us] = snk_held_9;
-    SNK_CHECK(721);
-    auto snk_held_10 = snakehead::divmod_int(q, DAY_SECONDS_);
-    snakehead::shadow::root<12>(snk_roots_, snk_held_10);
-    auto& [d, s] = snk_held_10;
-    SNK_CHECK(722);
+    auto& [q, us] = snk_held_8;
+    SNK_CHECK(770);
+    auto snk_held_9 = snakehead::divmod_int(q, DAY_SECONDS_);
+    snakehead::shadow::root<12>(snk_roots_, snk_held_9);
+    auto& [d, s] = snk_held_9;
+    SNK_CHECK(771);
     if (!(-999999999 <= d && d <= 999999999)) {
         if (!(-std::int64_t{2147483648} <= d && d <= 2147483647)) {
-            // L726: raise OverflowError("Python int too large to convert to C int")
+            // L775: raise OverflowError("Python int too large to convert to C int")
             SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("Python int too large to convert to C int"))),
-                      726);
+                      775);
         }
-        // L727: raise OverflowError(f"days={d}; must have magnitude <= 999999999")
+        // L776: raise OverflowError(f"days={d}; must have magnitude <= 999999999")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::format("days=", d, "; must have magnitude <= 999999999"))),
-                  727);
+                  776);
     }
     _days = snakehead::stored<snakehead::Int>(this, d);
     _seconds = snakehead::stored<snakehead::Int>(this, s);
     _microseconds = snakehead::stored<snakehead::Int>(this, us);
 }
 
-// L733: def __repr__(self) -> str:
+// L782: def __repr__(self) -> str:
 snakehead::str timedelta::repr_()
 {
     snakehead::Unrooted unrooted_;
@@ -328,7 +338,7 @@ snakehead::str timedelta::repr_()
                              "(", snakehead::str(", ").join(args), ")");
 }
 
-// L745: def __str__(self) -> str:
+// L794: def __str__(self) -> str:
 snakehead::str timedelta::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -336,17 +346,17 @@ snakehead::str timedelta::str_()
     snakehead::Unrooted unrooted_;
     std::uint64_t s_room = 0;
     SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str);
-    auto snk_held_11 = snakehead::divmod_int(_seconds, 60);
-    snakehead::shadow::root<0>(snk_roots_, snk_held_11);
-    auto& [mm, ss] = snk_held_11;
-    SNK_CHECK(746);
-    // L747: hh, mm = divmod(mm, 60)
+    auto snk_held_10 = snakehead::divmod_int(_seconds, 60);
+    snakehead::shadow::root<0>(snk_roots_, snk_held_10);
+    auto& [mm, ss] = snk_held_10;
+    SNK_CHECK(795);
+    // L796: hh, mm = divmod(mm, 60)
     std::pair<snakehead::Int, snakehead::Int> values_1 = snakehead::divmod_int(mm, 60);
-    SNK_CHECK(747);
+    SNK_CHECK(796);
     snakehead::Int hh = values_1.first;
     snakehead::shadow::root<1>(snk_roots_, hh);
     mm = values_1.second;
-    snakehead::shadow::root<0>(snk_roots_, snk_held_11);
+    snakehead::shadow::root<0>(snk_roots_, snk_held_10);
     s_room = 0;
     snakehead::str s = snakehead::format(snakehead::int_text(hh), ":",
                                          snakehead::format_int(mm, "02d"), ":",
@@ -369,7 +379,7 @@ snakehead::str timedelta::str_()
     return snakehead::own::share(s, s_room);
 }
 
-// L756: def __format__(self, fmt: str) -> str:
+// L805: def __format__(self, fmt: str) -> str:
 snakehead::str timedelta::format_(snakehead::str fmt)
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -378,56 +388,56 @@ snakehead::str timedelta::format_(snakehead::str fmt)
     SNK_ROOTS(snakehead::ctx(), decltype(fmt));
     snakehead::shadow::root<0>(snk_roots_, fmt);
     if (snakehead::len(fmt) != 0) {
-        // L758: raise TypeError("unsupported format string passed to datetime.timedelta.__format__")
+        // L807: raise TypeError("unsupported format string passed to datetime.timedelta.__format__")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("unsupported format string passed to datetime.timedelta.__format__"))),
-                  758);
+                  807);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L759: return str(self)
+    // L808: return str(self)
     snakehead::str _str_1 = str_();
-    SNK_CHECK(759);
+    SNK_CHECK(808);
     return _str_1;
 }
 
-// L761: def total_seconds(self) -> float:
+// L810: def total_seconds(self) -> float:
 // Total seconds in the duration.
 double timedelta::total_seconds()
 {
     SNK_LIB_FRAME(double);
-    // L763: return self._to_microseconds() / 10**6
+    // L812: return self._to_microseconds() / 10**6
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(_to_microseconds(), 1000000, truediv_1), 763);
+    SNK_REQUIRE(snakehead::truediv(_to_microseconds(), 1000000, truediv_1), 812);
     return truediv_1;
 }
 
-// L767: def days(self) -> int:
+// L816: def days(self) -> int:
 // Number of days.
 snakehead::Int timedelta::days()
 {
     return _days;
 }
 
-// L772: def seconds(self) -> int:
+// L821: def seconds(self) -> int:
 // Number of seconds (>= 0 and less than 1 day).
 snakehead::Int timedelta::seconds()
 {
     return _seconds;
 }
 
-// L777: def microseconds(self) -> int:
+// L826: def microseconds(self) -> int:
 // Number of microseconds (>= 0 and less than 1 second).
 snakehead::Int timedelta::microseconds()
 {
     return _microseconds;
 }
 
-// L784: def __add__(self, other: timedelta) -> timedelta:
+// L833: def __add__(self, other: timedelta) -> timedelta:
 timedelta* timedelta::operator+(timedelta* other)
 {
     SNK_LIB_FRAME(timedelta*);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L785: return timedelta(self._days + other._days, self._seconds + other._seconds,
+    // L834: return timedelta(self._days + other._days, self._seconds + other._seconds,
     //                        self._microseconds + other._microseconds)
     SNK_ROOTS(snakehead::ctx(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
@@ -435,17 +445,17 @@ timedelta* timedelta::operator+(timedelta* other)
                                                                                                                        _days + other->_days}, std::variant<double, snakehead::Int>{std::in_place_index<1>, _seconds + other->_seconds}, std::variant<double, snakehead::Int>{std::in_place_index<1>,
             _microseconds + other->_microseconds}, std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                                                         0}, std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}, std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}, std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(786);
+    SNK_CHECK(835);
     return timedelta_1;
 }
 
-// L788: def __sub__(self, other: timedelta) -> timedelta:
+// L837: def __sub__(self, other: timedelta) -> timedelta:
 timedelta* timedelta::operator-(timedelta* other)
 {
     SNK_LIB_FRAME(timedelta*);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L789: return timedelta(self._days - other._days, self._seconds - other._seconds,
+    // L838: return timedelta(self._days - other._days, self._seconds - other._seconds,
     //                        self._microseconds - other._microseconds)
     SNK_ROOTS(snakehead::ctx(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
@@ -453,15 +463,15 @@ timedelta* timedelta::operator-(timedelta* other)
                                                                                                                        _days - other->_days}, std::variant<double, snakehead::Int>{std::in_place_index<1>, _seconds - other->_seconds}, std::variant<double, snakehead::Int>{std::in_place_index<1>,
             _microseconds - other->_microseconds}, std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                                                         0}, std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}, std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}, std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(790);
+    SNK_CHECK(839);
     return timedelta_1;
 }
 
-// L792: def __neg__(self) -> timedelta:
+// L841: def __neg__(self) -> timedelta:
 timedelta* timedelta::snk_u_ZuZuneg_Zu()
 {
     SNK_LIB_FRAME(timedelta*);
-    // L793: return timedelta(-self._days, -self._seconds, -self._microseconds)
+    // L842: return timedelta(-self._days, -self._seconds, -self._microseconds)
     timedelta* timedelta_1 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, -_days},
@@ -477,57 +487,53 @@ timedelta* timedelta::snk_u_ZuZuneg_Zu()
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(793);
+    SNK_CHECK(842);
     return timedelta_1;
 }
 
-// L795: def __pos__(self) -> timedelta:
+// L844: def __pos__(self) -> timedelta:
 timedelta* timedelta::snk_u_ZuZupos_Zu()
 {
     return this;
 }
 
-// L798: def __abs__(self) -> timedelta:
+// L847: def __abs__(self) -> timedelta:
 timedelta* timedelta::snk_u_ZuZuabs_Zu()
 {
     SNK_LIB_FRAME(timedelta*);
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     if (_days < 0) {
-        // L801: return -self
+        // L850: return -self
         timedelta* _neg_1 = snk_u_ZuZuneg_Zu();
-        SNK_CHECK(801);
+        SNK_CHECK(850);
         return _neg_1;
     }
     return this;
 }
 
-// L804: def __mul__(self, other: int | float) -> timedelta:
+// L853: def __mul__(self, other: int | float) -> timedelta:
 timedelta* timedelta::operator*(std::variant<double, snakehead::Int> other)
 {
     SNK_LIB_FRAME(timedelta*);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, other);
     if (other.index() == 0) {
-        auto snk_held_12 = ::snk::datetime::_ratio(*std::get_if<0>(&other));
-        snakehead::shadow::root<1>(snk_roots_, snk_held_12);
+        // L855: return timedelta(0, 0, _scaled(self._to_microseconds(), other))
+        snakehead::Int _scaled_1 = ::snk::datetime::_scaled(_to_microseconds(),
+                                                            *std::get_if<0>(&other));
+        snakehead::shadow::root<1>(snk_roots_, _scaled_1);
         snakehead::shadow::root<0>(snk_roots_, other);
-        auto& [a, b] = snk_held_12;
-        SNK_CHECK(806);
-        // L807: return timedelta(0, 0, _divide_and_round(self._to_microseconds() * a, b))
-        snakehead::Int _divide_and_round_1 = ::snk::datetime::_divide_and_round(_to_microseconds() * a,
-                                                                                b);
-        snakehead::shadow::root<2>(snk_roots_, _divide_and_round_1);
-        SNK_CHECK(807);
+        SNK_CHECK(855);
         timedelta* timedelta_1 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                         std::variant<double,
                                                         snakehead::Int>{std::in_place_index<1>, 0},
                                                         std::variant<double,
                                                         snakehead::Int>{std::in_place_index<1>, 0},
                                                         std::variant<double,
-                                                        snakehead::Int>{std::in_place_index<1>, _divide_and_round_1},
+                                                        snakehead::Int>{std::in_place_index<1>, _scaled_1},
                                                         std::variant<double,
                                                         snakehead::Int>{std::in_place_index<1>, 0},
                                                         std::variant<double,
@@ -536,10 +542,15 @@ timedelta* timedelta::operator*(std::variant<double, snakehead::Int> other)
                                                         snakehead::Int>{std::in_place_index<1>, 0},
                                                         std::variant<double,
                                                         snakehead::Int>{std::in_place_index<1>, 0});
-        SNK_CHECK(807);
+        SNK_CHECK(855);
         return timedelta_1;
     }
-    // L808: return timedelta(self._days * other, self._seconds * other, self._microseconds * other)
+    if (::snk::datetime::FIXED_) {
+        ::snk::datetime::_check_span(snakehead::to_float(_to_microseconds()) * snakehead::to_float(*std::get_if<1>(&other)));
+        snakehead::shadow::root<0>(snk_roots_, other);
+        SNK_CHECK(857);
+    }
+    // L858: return timedelta(self._days * other, self._seconds * other, self._microseconds * other)
     timedelta* timedelta_2 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, _days * *std::get_if<1>(&other)},
@@ -556,24 +567,24 @@ timedelta* timedelta::operator*(std::variant<double, snakehead::Int> other)
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
     snakehead::shadow::root<0>(snk_roots_, other);
-    SNK_CHECK(808);
+    SNK_CHECK(858);
     return timedelta_2;
 }
 
-// L810: def _to_microseconds(self) -> int:
+// L860: def _to_microseconds(self) -> int:
 snakehead::Int timedelta::_to_microseconds()
 {
     return snakehead::own::add<1>(snakehead::own::mul<1>(snakehead::own::add<1>(_days * snakehead::Int(DAY_SECONDS_), _seconds), snakehead::Int(US_)),
                                   _microseconds);
 }
 
-// L813: def __floordiv__(self, other: int) -> timedelta:
+// L863: def __floordiv__(self, other: int) -> timedelta:
 timedelta* timedelta::snk_u_ZuZufloordiv_Zu(snakehead::Int other)
 {
     SNK_LIB_FRAME(timedelta*);
-    // L814: return timedelta(0, 0, self._to_microseconds() // other)
+    // L864: return timedelta(0, 0, self._to_microseconds() // other)
     snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(_to_microseconds(), other, floordiv_1), 814);
+    SNK_REQUIRE(snakehead::floordiv(_to_microseconds(), other, floordiv_1), 864);
     SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, floordiv_1);
     timedelta* timedelta_1 = snakehead::init_rooted(snakehead::make<timedelta>(),
@@ -591,28 +602,28 @@ timedelta* timedelta::snk_u_ZuZufloordiv_Zu(snakehead::Int other)
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(814);
+    SNK_CHECK(864);
     return timedelta_1;
 }
 
-// L816: def __truediv__(self, other: timedelta) -> float:
+// L866: def __truediv__(self, other: timedelta) -> float:
 double timedelta::operator/(timedelta* other)
 {
     SNK_LIB_FRAME(double);
     snakehead::runtime_called snk_onward_;
-    // L817: return self._to_microseconds() / other._to_microseconds()
+    // L867: return self._to_microseconds() / other._to_microseconds()
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(_to_microseconds(), other->_to_microseconds(), truediv_1), 817);
+    SNK_REQUIRE(snakehead::truediv(_to_microseconds(), other->_to_microseconds(), truediv_1), 867);
     return truediv_1;
 }
 
-// L819: def __mod__(self, other: timedelta) -> timedelta:
+// L869: def __mod__(self, other: timedelta) -> timedelta:
 timedelta* timedelta::snk_u_ZuZumod_Zu(timedelta* other)
 {
     SNK_LIB_FRAME(timedelta*);
-    // L820: return timedelta(0, 0, self._to_microseconds() % other._to_microseconds())
+    // L870: return timedelta(0, 0, self._to_microseconds() % other._to_microseconds())
     snakehead::Int mod_1{};
-    SNK_REQUIRE(snakehead::mod(_to_microseconds(), other->_to_microseconds(), mod_1), 820);
+    SNK_REQUIRE(snakehead::mod(_to_microseconds(), other->_to_microseconds(), mod_1), 870);
     SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, mod_1);
     timedelta* timedelta_1 = snakehead::init_rooted(snakehead::make<timedelta>(),
@@ -630,105 +641,105 @@ timedelta* timedelta::snk_u_ZuZumod_Zu(timedelta* other)
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(820);
+    SNK_CHECK(870);
     return timedelta_1;
 }
 
-// L824: def __eq__(self, other: object) -> bool:
+// L874: def __eq__(self, other: object) -> bool:
 bool timedelta::eq_(timedelta* other)
 {
     return _days == other->_days && _seconds == other->_seconds &&
             _microseconds == other->_microseconds;
 }
 
-// L830: def __lt__(self, other: timedelta) -> bool:
+// L880: def __lt__(self, other: timedelta) -> bool:
 bool timedelta::snk_u_ZuZult_Zu(timedelta* other)
 {
     return _to_microseconds() < other->_to_microseconds();
 }
 
-// L833: def __le__(self, other: timedelta) -> bool:
+// L883: def __le__(self, other: timedelta) -> bool:
 bool timedelta::snk_u_ZuZule_Zu(timedelta* other)
 {
     return _to_microseconds() <= other->_to_microseconds();
 }
 
-// L836: def __gt__(self, other: timedelta) -> bool:
+// L886: def __gt__(self, other: timedelta) -> bool:
 bool timedelta::snk_u_ZuZugt_Zu(timedelta* other)
 {
     return _to_microseconds() > other->_to_microseconds();
 }
 
-// L839: def __ge__(self, other: timedelta) -> bool:
+// L889: def __ge__(self, other: timedelta) -> bool:
 bool timedelta::snk_u_ZuZuge_Zu(timedelta* other)
 {
     return _to_microseconds() >= other->_to_microseconds();
 }
 
-// L842: def __hash__(self) -> int:
+// L892: def __hash__(self) -> int:
 snakehead::Int timedelta::hash_()
 {
     return snakehead::hash_tuple(std::tuple<snakehead::Int, snakehead::Int,
                                  snakehead::Int>{_days, _seconds, _microseconds});
 }
 
-// L845: def __bool__(self) -> bool:
+// L895: def __bool__(self) -> bool:
 bool timedelta::snk_u_ZuZubool_Zu()
 {
     return _days != 0 || _seconds != 0 || _microseconds != 0;
 }
 
-// L666: class timedelta:
+// L709: class timedelta:
 timedelta* timedelta::snk_h_get0_max()
 {
     return ::snk::datetime::snk_h_class_timedelta_max;
 }
 
-// L666: class timedelta:
+// L709: class timedelta:
 timedelta* timedelta::snk_h_get0_min()
 {
     return ::snk::datetime::snk_h_class_timedelta_min;
 }
 
-// L666: class timedelta:
+// L709: class timedelta:
 timedelta* timedelta::snk_h_get0_resolution()
 {
     return ::snk::datetime::snk_h_class_timedelta_resolution;
 }
 
-// L867: def __init__(self, year: int, month: int, day: int) -> None:
+// L917: def __init__(self, year: int, month: int, day: int) -> None:
 void snk_h_type_date::init_(snakehead::Int year, snakehead::Int month, snakehead::Int day)
 {
     SNK_LIB_FRAME(void);
     ::snk::datetime::_check_date_fields(year, month, day);
-    SNK_CHECK(868);
+    SNK_CHECK(918);
     _year = snakehead::stored<snakehead::Int>(this, year);
     _month = snakehead::stored<snakehead::Int>(this, month);
     _day = snakehead::stored<snakehead::Int>(this, day);
 }
 
-// L874: def year(self) -> int:
+// L924: def year(self) -> int:
 // year (1-9999)
 snakehead::Int snk_h_type_date::year()
 {
     return _year;
 }
 
-// L879: def month(self) -> int:
+// L929: def month(self) -> int:
 // month (1-12)
 snakehead::Int snk_h_type_date::month()
 {
     return _month;
 }
 
-// L884: def day(self) -> int:
+// L934: def day(self) -> int:
 // day (1-31)
 snakehead::Int snk_h_type_date::day()
 {
     return _day;
 }
 
-// L888: def toordinal(self) -> int:
+// L938: def toordinal(self) -> int:
 // Return proleptic Gregorian ordinal.
 //
 // January 1 of year 1 is day 1.  Only the year, month and day values
@@ -736,64 +747,64 @@ snakehead::Int snk_h_type_date::day()
 snakehead::Int snk_h_type_date::toordinal()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L894: return _ymd2ord(self._year, self._month, self._day)
+    // L944: return _ymd2ord(self._year, self._month, self._day)
     snakehead::Int _ymd2ord_1 = ::snk::datetime::_ymd2ord(_year, _month, _day);
-    SNK_CHECK(894);
+    SNK_CHECK(944);
     return _ymd2ord_1;
 }
 
-// L896: def weekday(self) -> int:
+// L946: def weekday(self) -> int:
 // Return the day of the week represented by the date.
 // Monday == 0 ... Sunday == 6
 snakehead::Int snk_h_type_date::weekday()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L900: return (self.toordinal() + 6) % 7
+    // L950: return (self.toordinal() + 6) % 7
     snakehead::Int toordinal_1 = toordinal();
-    SNK_CHECK(900);
+    SNK_CHECK(950);
     return snakehead::own::mod<1>(toordinal_1 + 6, snakehead::Int(7));
 }
 
-// L902: def isoweekday(self) -> int:
+// L952: def isoweekday(self) -> int:
 // Return the day of the week represented by the date.
 // Monday == 1 ... Sunday == 7
 snakehead::Int snk_h_type_date::isoweekday()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L906: return (self.toordinal() + 6) % 7 + 1
+    // L956: return (self.toordinal() + 6) % 7 + 1
     snakehead::Int toordinal_1 = toordinal();
-    SNK_CHECK(906);
+    SNK_CHECK(956);
     return snakehead::small(snakehead::own::mod<1>(toordinal_1 + 6, snakehead::Int(7)).value() + 1);
 }
 
-// L908: def isocalendar(self) -> IsoCalendarDate:
+// L958: def isocalendar(self) -> IsoCalendarDate:
 // Return a named tuple containing ISO year, week number, and weekday.
 IsoCalendarDate snk_h_type_date::isocalendar()
 {
     SNK_LIB_FRAME(IsoCalendarDate);
     snakehead::Int year = _year;
     snakehead::Int week1monday = ::snk::datetime::_isoweek1monday(year);
-    SNK_CHECK(911);
+    SNK_CHECK(961);
     snakehead::Int today = toordinal();
-    SNK_CHECK(912);
+    SNK_CHECK(962);
     auto [week, day] = snakehead::divmod_int(today - week1monday, 7);
-    SNK_CHECK(913);
+    SNK_CHECK(963);
     if (week < 0) {
         year -= 1;
         week1monday = ::snk::datetime::_isoweek1monday(year);
-        SNK_CHECK(916);
-        // L917: week, day = divmod(today - week1monday, 7)
+        SNK_CHECK(966);
+        // L967: week, day = divmod(today - week1monday, 7)
         std::pair<snakehead::Int, snakehead::Int> values_1 = snakehead::divmod_int(today - week1monday,
                                                                                    7);
-        SNK_CHECK(917);
+        SNK_CHECK(967);
         week = values_1.first;
         day = values_1.second;
     } else if (week >= 52) {
-        // L919: if today >= _isoweek1monday(year + 1):
+        // L969: if today >= _isoweek1monday(year + 1):
         //           year += 1
         //           week = 0
         snakehead::Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year + 1);
-        SNK_CHECK(919);
+        SNK_CHECK(969);
         if (today >= _isoweek1monday_1) {
             year += 1;
             week = 0;
@@ -802,61 +813,61 @@ IsoCalendarDate snk_h_type_date::isocalendar()
     return {year, week + 1, day + 1};
 }
 
-// L927: def fromtimestamp(cls, timestamp: int | float) -> date:
+// L977: def fromtimestamp(cls, timestamp: int | float) -> date:
 // Create a date from a POSIX timestamp.
 snk_h_type_date* snk_h_type_date::fromtimestamp(std::variant<double, snakehead::Int> timestamp)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
     snakehead::Int t = ::snk::datetime::_floor_seconds(timestamp);
-    SNK_CHECK(929);
-    // L930: ordinal = (t + _local_offset(t)) // _DAY_SECONDS + _EPOCH_ORDINAL
+    SNK_CHECK(979);
+    // L980: ordinal = (t + _local_offset(t)) // _DAY_SECONDS + _EPOCH_ORDINAL
     SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::Int tmp_1 = snakehead::time::local_offset(t);
     snakehead::shadow::root<0>(snk_roots_, t);
-    SNK_CHECK(930);
+    SNK_CHECK(980);
     snakehead::Int ordinal = snakehead::own::add<1>(snakehead::own::floordiv<1>(t + tmp_1, snakehead::Int(DAY_SECONDS_)),
                                                     snakehead::Int(EPOCH_ORDINAL_));
     ::snk::datetime::_check_ordinal(ordinal);
-    SNK_CHECK(931);
-    auto snk_held_14 = ::snk::datetime::_ord2ymd(ordinal);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_14);
-    auto& [y, m, d] = snk_held_14;
-    SNK_CHECK(932);
-    // L933: return date(y, m, d)
+    SNK_CHECK(981);
+    auto snk_held_12 = ::snk::datetime::_ord2ymd(ordinal);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_12);
+    auto& [y, m, d] = snk_held_12;
+    SNK_CHECK(982);
+    // L983: return date(y, m, d)
     snk_h_type_date* date_1 = snakehead::init(snakehead::make<snk_h_type_date>(), y, m, d);
-    SNK_CHECK(933);
+    SNK_CHECK(983);
     return date_1;
 }
 
-// L936: def today(cls) -> date:
+// L986: def today(cls) -> date:
 // Current date or datetime:  same as self.__class__.fromtimestamp(time.time()).
 snk_h_type_date* snk_h_type_date::today()
 {
     SNK_LIB_FRAME(snk_h_type_date*);
-    // L938: return date.fromtimestamp(_clock.time())
+    // L988: return date.fromtimestamp(_clock.time())
     snk_h_type_date* fromtimestamp_1 = snakehead::class_object<snk_h_type_date>()->fromtimestamp(std::variant<double,
                                                                                                  snakehead::Int>{std::in_place_index<0>, snakehead::time::time()});
-    SNK_CHECK(938);
+    SNK_CHECK(988);
     return fromtimestamp_1;
 }
 
-// L941: def fromordinal(cls, ordinal: int) -> date:
+// L991: def fromordinal(cls, ordinal: int) -> date:
 // int -> date corresponding to a proleptic Gregorian ordinal.
 snk_h_type_date* snk_h_type_date::fromordinal(snakehead::Int ordinal)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
     ::snk::datetime::_check_ordinal(ordinal);
-    SNK_CHECK(943);
+    SNK_CHECK(993);
     auto [y, m, d] = ::snk::datetime::_ord2ymd(ordinal);
-    SNK_CHECK(944);
-    // L945: return date(y, m, d)
+    SNK_CHECK(994);
+    // L995: return date(y, m, d)
     snk_h_type_date* date_1 = snakehead::init(snakehead::make<snk_h_type_date>(), y, m, d);
-    SNK_CHECK(945);
+    SNK_CHECK(995);
     return date_1;
 }
 
-// L948: def fromisoformat(cls, date_string: str) -> date:
+// L998: def fromisoformat(cls, date_string: str) -> date:
 // str -> Construct a date from a string in ISO 8601 format.
 snk_h_type_date* snk_h_type_date::fromisoformat(snakehead::str date_string)
 {
@@ -874,10 +885,10 @@ snk_h_type_date* snk_h_type_date::fromisoformat(snakehead::str date_string)
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
-                // L952: y, m, d = _parse_isoformat_date(date_string)
+                // L1002: y, m, d = _parse_isoformat_date(date_string)
                 std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 = ::snk::datetime::_parse_isoformat_date(date_string);
                 snakehead::shadow::root<4>(snk_roots_, values_1);
-                SNK_CHECK(952);
+                SNK_CHECK(1002);
                 snakehead::shadow::root<1>(snk_roots_, y = std::get<0>(values_1));
                 snakehead::shadow::root<4>(snk_roots_, values_1);
                 snakehead::shadow::root<2>(snk_roots_, m = std::get<1>(values_1));
@@ -888,22 +899,22 @@ snk_h_type_date* snk_h_type_date::fromisoformat(snakehead::str date_string)
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
                 SNK_LIB_FRAME(void);
-                // L954: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+                // L1004: raise ValueError(f"Invalid isoformat string: {date_string!r}")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid isoformat string: ", snakehead::repr(date_string)))),
-                          954);
+                          1004);
             }));
         SNK_PASS
-        // L955: return date(y, m, d)
+        // L1005: return date(y, m, d)
         snk_h_type_date* date_1 = snakehead::init(snakehead::make<snk_h_type_date>(), y, m, d);
-        SNK_CHECK(955);
+        SNK_CHECK(1005);
         return date_1;
     }
-    // L956: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+    // L1006: raise ValueError(f"Invalid isoformat string: {date_string!r}")
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid isoformat string: ", snakehead::repr(date_string)))),
-              956);
+              1006);
 }
 
-// L959: def fromisocalendar(cls, year: int, week: int, day: int) -> date:
+// L1009: def fromisocalendar(cls, year: int, week: int, day: int) -> date:
 // int, int, int -> Construct a date from the ISO year, week number and weekday.
 //
 // This is the inverse of the date.isocalendar() function
@@ -912,14 +923,14 @@ snk_h_type_date* snk_h_type_date::fromisocalendar(snakehead::Int year, snakehead
 {
     SNK_LIB_FRAME(snk_h_type_date*);
     auto [y, m, d] = ::snk::datetime::_isoweek_to_gregorian(year, week, day);
-    SNK_CHECK(964);
-    // L965: return date(y, m, d)
+    SNK_CHECK(1014);
+    // L1015: return date(y, m, d)
     snk_h_type_date* date_1 = snakehead::init(snakehead::make<snk_h_type_date>(), y, m, d);
-    SNK_CHECK(965);
+    SNK_CHECK(1015);
     return date_1;
 }
 
-// L969: def __repr__(self) -> str:
+// L1019: def __repr__(self) -> str:
 snakehead::str snk_h_type_date::repr_()
 {
     snakehead::Unrooted unrooted_;
@@ -929,32 +940,32 @@ snakehead::str snk_h_type_date::repr_()
                              "(", _year, ", ", _month, ", ", _day, ")");
 }
 
-// L972: def ctime(self) -> str:
+// L1022: def ctime(self) -> str:
 // Return ctime() style string.
 snakehead::str snk_h_type_date::ctime()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Int weekday = isoweekday();
-    SNK_CHECK(974);
+    SNK_CHECK(1024);
     SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, weekday);
     return snakehead::format(::snk::datetime::DAYNAMES_[weekday], " ", ::snk::datetime::MONTHNAMES_[_month], " ", snakehead::format_int(
             snakehead::line_arg(_day), "2d"), " 00:00:00 ", snakehead::format_int(_year, "04d"));
 }
 
-// L978: def strftime(self, format: str) -> str:
+// L1028: def strftime(self, format: str) -> str:
 // format -> strftime() style string.
 snakehead::str snk_h_type_date::strftime(snakehead::str format)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L980: return _wrap_strftime(format, self._year, self._month, self._day, 0, 0, 0, 0, None, "")
+    // L1030: return _wrap_strftime(format, self._year, self._month, self._day, 0, 0, 0, 0, None, "")
     snakehead::str _wrap_strftime_1 = ::snk::datetime::_wrap_strftime(format, _year, _month, _day,
                                                                       0, 0, 0, 0, nullptr, "");
-    SNK_CHECK(980);
+    SNK_CHECK(1030);
     return _wrap_strftime_1;
 }
 
-// L982: def __format__(self, fmt: str) -> str:
+// L1032: def __format__(self, fmt: str) -> str:
 snakehead::str snk_h_type_date::format_(snakehead::str fmt)
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -963,16 +974,16 @@ snakehead::str snk_h_type_date::format_(snakehead::str fmt)
     SNK_ROOTS(snakehead::ctx(), decltype(fmt));
     snakehead::shadow::root<0>(snk_roots_, fmt);
     if (snakehead::len(fmt) != 0) {
-        // L984: return self.strftime(fmt)
+        // L1034: return self.strftime(fmt)
         snakehead::str strftime_1 = strftime(fmt);
-        SNK_CHECK(984);
+        SNK_CHECK(1034);
         return strftime_1;
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     return str_();
 }
 
-// L987: def isoformat(self) -> str:
+// L1037: def isoformat(self) -> str:
 // Return string in ISO 8601 format, YYYY-MM-DD.
 snakehead::str snk_h_type_date::isoformat()
 {
@@ -981,23 +992,23 @@ snakehead::str snk_h_type_date::isoformat()
                              snakehead::format_int(_day, "02d"));
 }
 
-// L991: def __str__(self) -> str:
+// L1041: def __str__(self) -> str:
 snakehead::str snk_h_type_date::str_()
 {
     snakehead::Unrooted unrooted_;
     return isoformat();
 }
 
-// L994: def replace(self, year: int | None = None, month: int | None = None, day: int | None = None) -> date:
+// L1044: def replace(self, year: int | None = None, month: int | None = None, day: int | None = None) -> date:
 // Return date with new specified fields.
 snk_h_type_date* snk_h_type_date::replace(std::variant<snakehead::Int, std::monostate> year,
                                           std::variant<snakehead::Int, std::monostate> month,
                                           std::variant<snakehead::Int, std::monostate> day)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
-    // L997: return date(self._year if year is None else year,
-    //                   self._month if month is None else month,
-    //                   self._day if day is None else day)
+    // L1047: return date(self._year if year is None else year,
+    //                    self._month if month is None else month,
+    //                    self._day if day is None else day)
     SNK_ROOTS(snakehead::ctx(), decltype(year), decltype(month), decltype(day));
     snakehead::shadow::root<0>(snk_roots_, year);
     snakehead::shadow::root<1>(snk_roots_, month);
@@ -1008,41 +1019,41 @@ snk_h_type_date* snk_h_type_date::replace(std::variant<snakehead::Int, std::mono
     snakehead::shadow::root<0>(snk_roots_, year);
     snakehead::shadow::root<1>(snk_roots_, month);
     snakehead::shadow::root<2>(snk_roots_, day);
-    SNK_CHECK(999);
+    SNK_CHECK(1049);
     return date_1;
 }
 
-// L1003: def __eq__(self, other: object) -> bool:
+// L1053: def __eq__(self, other: object) -> bool:
 bool snk_h_type_date::eq_(snk_h_type_date* other)
 {
     return _cmp(other) == 0;
 }
 
-// L1008: def __le__(self, other: date) -> bool:
+// L1058: def __le__(self, other: date) -> bool:
 bool snk_h_type_date::snk_u_ZuZule_Zu(snk_h_type_date* other)
 {
     return _cmp(other) <= 0;
 }
 
-// L1011: def __lt__(self, other: date) -> bool:
+// L1061: def __lt__(self, other: date) -> bool:
 bool snk_h_type_date::snk_u_ZuZult_Zu(snk_h_type_date* other)
 {
     return _cmp(other) < 0;
 }
 
-// L1014: def __ge__(self, other: date) -> bool:
+// L1064: def __ge__(self, other: date) -> bool:
 bool snk_h_type_date::snk_u_ZuZuge_Zu(snk_h_type_date* other)
 {
     return _cmp(other) >= 0;
 }
 
-// L1017: def __gt__(self, other: date) -> bool:
+// L1067: def __gt__(self, other: date) -> bool:
 bool snk_h_type_date::snk_u_ZuZugt_Zu(snk_h_type_date* other)
 {
     return _cmp(other) > 0;
 }
 
-// L1020: def _cmp(self, other: date) -> int:
+// L1070: def _cmp(self, other: date) -> int:
 snakehead::Int snk_h_type_date::_cmp(snk_h_type_date* other)
 {
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> a = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{_year,
@@ -1055,48 +1066,48 @@ snakehead::Int snk_h_type_date::_cmp(snk_h_type_date* other)
                             b) ? snakehead::Int(0) : a > b ? snakehead::Int(1) : snakehead::Int(-1);
 }
 
-// L1025: def __hash__(self) -> int:
+// L1075: def __hash__(self) -> int:
 snakehead::Int snk_h_type_date::hash_()
 {
     return snakehead::hash_tuple(std::tuple<snakehead::Int, snakehead::Int,
                                  snakehead::Int>{_year, _month, _day});
 }
 
-// L1030: def __add__(self, other: timedelta) -> date:
+// L1080: def __add__(self, other: timedelta) -> date:
 snk_h_type_date* snk_h_type_date::operator+(timedelta* other)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L1031: o = self.toordinal() + other.days
+    // L1081: o = self.toordinal() + other.days
     snakehead::Int toordinal_1 = toordinal();
-    SNK_CHECK(1031);
+    SNK_CHECK(1081);
     snakehead::Int o = toordinal_1 + other->days();
     SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, o);
     if (0 < o && o <= MAXORDINAL_) {
-        // L1033: return date.fromordinal(o)
+        // L1083: return date.fromordinal(o)
         snk_h_type_date* fromordinal_1 = snakehead::class_object<snk_h_type_date>()->fromordinal(o);
-        SNK_CHECK(1033);
+        SNK_CHECK(1083);
         return fromordinal_1;
     }
-    // L1034: raise OverflowError("date value out of range")
+    // L1084: raise OverflowError("date value out of range")
     SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("date value out of range"))),
-              1034);
+              1084);
 }
 
-// L1038: def __sub__(self, other: date) -> timedelta:
+// L1088: def __sub__(self, other: date) -> timedelta:
 // Subtract two dates (d - delta is written d + -delta).
 timedelta* snk_h_type_date::operator-(snk_h_type_date* other)
 {
     SNK_LIB_FRAME(timedelta*);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L1040: return timedelta(self.toordinal() - other.toordinal())
+    // L1090: return timedelta(self.toordinal() - other.toordinal())
     snakehead::Int toordinal_1 = toordinal();
-    SNK_CHECK(1040);
+    SNK_CHECK(1090);
     snakehead::Int toordinal_2 = other->toordinal();
-    SNK_CHECK(1040);
+    SNK_CHECK(1090);
     SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, toordinal_1);
     snakehead::shadow::root<1>(snk_roots_, toordinal_2);
@@ -1115,29 +1126,29 @@ timedelta* snk_h_type_date::operator-(snk_h_type_date* other)
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(1040);
+    SNK_CHECK(1090);
     return timedelta_1;
 }
 
-// L860: class date:
+// L910: class date:
 snk_h_type_date* snk_h_type_date::snk_h_get0_max()
 {
     return ::snk::datetime::snk_h_class_date_max;
 }
 
-// L860: class date:
+// L910: class date:
 snk_h_type_date* snk_h_type_date::snk_h_get0_min()
 {
     return ::snk::datetime::snk_h_class_date_min;
 }
 
-// L860: class date:
+// L910: class date:
 timedelta* snk_h_type_date::snk_h_get0_resolution()
 {
     return ::snk::datetime::snk_h_class_date_resolution;
 }
 
-// L1070: def __repr__(self) -> str:
+// L1120: def __repr__(self) -> str:
 snakehead::str snk_h_type_tzinfo::repr_()
 {
     snakehead::Unrooted unrooted_;
@@ -1146,37 +1157,37 @@ snakehead::str snk_h_type_tzinfo::repr_()
     return snakehead::format("<", snakehead::type_attr_name(snakehead::type_of(this)), " object>");
 }
 
-// L1073: def tzname(self, dt: datetime | None, /) -> str | None:
+// L1123: def tzname(self, dt: datetime | None, /) -> str | None:
 // datetime -> string name of time zone.
 std::variant<snakehead::str, std::monostate> snk_h_type_tzinfo::tzname(datetime* dt)
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    // L1075: raise NotImplementedError("a tzinfo subclass must implement tzname()")
+    // L1125: raise NotImplementedError("a tzinfo subclass must implement tzname()")
     SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(snakehead::box(snakehead::str("a tzinfo subclass must implement tzname()"))),
-              1075);
+              1125);
 }
 
-// L1077: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
+// L1127: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
 // datetime -> timedelta showing offset from UTC, negative values indicating West of UTC
 timedelta* snk_h_type_tzinfo::utcoffset(datetime* dt)
 {
     SNK_LIB_FRAME(timedelta*);
-    // L1079: raise NotImplementedError("a tzinfo subclass must implement utcoffset()")
+    // L1129: raise NotImplementedError("a tzinfo subclass must implement utcoffset()")
     SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(snakehead::box(snakehead::str("a tzinfo subclass must implement utcoffset()"))),
-              1079);
+              1129);
 }
 
-// L1081: def dst(self, dt: datetime | None, /) -> timedelta | None:
+// L1131: def dst(self, dt: datetime | None, /) -> timedelta | None:
 // datetime -> DST offset as timedelta positive east of UTC.
 timedelta* snk_h_type_tzinfo::dst(datetime* dt)
 {
     SNK_LIB_FRAME(timedelta*);
-    // L1083: raise NotImplementedError("a tzinfo subclass must implement dst()")
+    // L1133: raise NotImplementedError("a tzinfo subclass must implement dst()")
     SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(snakehead::box(snakehead::str("a tzinfo subclass must implement dst()"))),
-              1083);
+              1133);
 }
 
-// L1085: def fromutc(self, dt: datetime, /) -> datetime:
+// L1135: def fromutc(self, dt: datetime, /) -> datetime:
 // datetime in UTC -> datetime in local time.
 datetime* snk_h_type_tzinfo::fromutc(datetime* dt)
 {
@@ -1185,71 +1196,71 @@ datetime* snk_h_type_tzinfo::fromutc(datetime* dt)
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, dt);
     if (!snakehead::same_object(dt->tzinfo(), this)) {
-        // L1088: raise ValueError("fromutc: dt.tzinfo is not self")
+        // L1138: raise ValueError("fromutc: dt.tzinfo is not self")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("fromutc: dt.tzinfo is not self"))),
-                  1088);
+                  1138);
     }
     timedelta* dtoff = dt->utcoffset();
     snakehead::shadow::root<2>(snk_roots_, dtoff);
-    SNK_CHECK(1089);
+    SNK_CHECK(1139);
     if (dtoff == nullptr) {
-        // L1091: raise ValueError("fromutc: non-None utcoffset() result required")
+        // L1141: raise ValueError("fromutc: non-None utcoffset() result required")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("fromutc: non-None utcoffset() result required"))),
-                  1091);
+                  1141);
     }
     timedelta* dtdst = dt->dst();
     snakehead::shadow::root<3>(snk_roots_, dtdst);
-    SNK_CHECK(1092);
+    SNK_CHECK(1142);
     if (dtdst == nullptr) {
-        // L1094: raise ValueError("fromutc: non-None dst() result required")
+        // L1144: raise ValueError("fromutc: non-None dst() result required")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("fromutc: non-None dst() result required"))),
-                  1094);
+                  1144);
     }
     timedelta* delta = dtoff->operator-(dtdst);
     snakehead::shadow::root<4>(snk_roots_, delta);
-    SNK_CHECK(1095);
+    SNK_CHECK(1145);
     if (delta->snk_u_ZuZubool_Zu()) {
         snakehead::shadow::root<1>(snk_roots_, dt = dt->operator+(delta));
-        SNK_CHECK(1097);
+        SNK_CHECK(1147);
         snakehead::shadow::root<3>(snk_roots_, dtdst = dt->dst());
-        SNK_CHECK(1098);
+        SNK_CHECK(1148);
         if (dtdst == nullptr) {
-            // L1100: raise ValueError("fromutc: tz.dst() gave inconsistent results; cannot convert")
+            // L1150: raise ValueError("fromutc: tz.dst() gave inconsistent results; cannot convert")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("fromutc: tz.dst() gave inconsistent results; cannot convert"))),
-                      1100);
+                      1150);
         }
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    // L1101: return dt + dtdst
+    // L1151: return dt + dtdst
     datetime* _add_1 = dt->operator+(dtdst);
-    SNK_CHECK(1101);
+    SNK_CHECK(1151);
     return _add_1;
 }
 
-// L1114: def __init__(self, offset: timedelta, name: str | None = None) -> None:
+// L1164: def __init__(self, offset: timedelta, name: str | None = None) -> None:
 void timezone::init_(timedelta* offset, std::variant<snakehead::str, std::monostate> name)
 {
     SNK_LIB_FRAME(void);
     ::snk::datetime::_check_utc_offset(offset);
-    SNK_CHECK(1115);
+    SNK_CHECK(1165);
     _offset = offset;
     _name = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, name);
 }
 
-// L1119: def __eq__(self, other: object) -> bool:
+// L1169: def __eq__(self, other: object) -> bool:
 bool timezone::eq_(timezone* other)
 {
     return _offset->eq_(other->_offset);
 }
 
-// L1124: def __hash__(self) -> int:
+// L1174: def __hash__(self) -> int:
 snakehead::Int timezone::hash_()
 {
     return snakehead::hash_result(_offset->hash_());
 }
 
-// L1127: def __repr__(self) -> str:
+// L1177: def __repr__(self) -> str:
 // Convert to formal string, for repr().
 //
 // >>> tz = timezone.utc
@@ -1272,26 +1283,26 @@ snakehead::str timezone::repr_()
         }
         return snakehead::format("datetime.timezone(", snakehead::str(repr_text(_offset)), ")");
     }
-    // L1142: return f"datetime.timezone({self._offset!r}, {name!r})"
+    // L1192: return f"datetime.timezone({self._offset!r}, {name!r})"
     snakehead::str tmp_1 = snakehead::str(repr_text(_offset));
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     return snakehead::format("datetime.timezone(", tmp_1, ", ",
                              snakehead::repr(*std::get_if<0>(&name)), ")");
 }
 
-// L1144: def __str__(self) -> str:
+// L1194: def __str__(self) -> str:
 snakehead::str timezone::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L1145: return self._tzname()
+    // L1195: return self._tzname()
     snakehead::str _tzname_1 = snk_u_Zutzname();
-    SNK_CHECK(1145);
+    SNK_CHECK(1195);
     return _tzname_1;
 }
 
-// L1147: def _tzname(self) -> str:
+// L1197: def _tzname(self) -> str:
 snakehead::str timezone::snk_u_Zutzname()
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -1302,38 +1313,38 @@ snakehead::str timezone::snk_u_Zutzname()
         if (!_offset->snk_u_ZuZubool_Zu()) {
             return "UTC";
         }
-        // L1152: return "UTC" + _format_offset(self._offset, ":")
+        // L1202: return "UTC" + _format_offset(self._offset, ":")
         snakehead::str _format_offset_1 = ::snk::datetime::_format_offset(_offset, ":");
         snakehead::shadow::root<1>(snk_roots_, _format_offset_1);
-        SNK_CHECK(1152);
+        SNK_CHECK(1202);
         return "UTC" + _format_offset_1;
     }
     return *std::get_if<0>(&name);
 }
 
-// L1155: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
+// L1205: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
 timedelta* timezone::utcoffset(datetime* dt)
 {
     return _offset;
 }
 
-// L1158: def tzname(self, dt: datetime | None, /) -> str | None:
+// L1208: def tzname(self, dt: datetime | None, /) -> str | None:
 std::variant<snakehead::str, std::monostate> timezone::tzname(datetime* dt)
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    // L1159: return self._tzname()
+    // L1209: return self._tzname()
     snakehead::str _tzname_1 = snk_u_Zutzname();
-    SNK_CHECK(1159);
+    SNK_CHECK(1209);
     return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _tzname_1};
 }
 
-// L1161: def dst(self, dt: datetime | None, /) -> timedelta | None:
+// L1211: def dst(self, dt: datetime | None, /) -> timedelta | None:
 timedelta* timezone::dst(datetime* dt)
 {
     return nullptr;
 }
 
-// L1164: def fromutc(self, dt: datetime, /) -> datetime:
+// L1214: def fromutc(self, dt: datetime, /) -> datetime:
 datetime* timezone::fromutc(datetime* dt)
 {
     SNK_LIB_FRAME(datetime*);
@@ -1341,42 +1352,42 @@ datetime* timezone::fromutc(datetime* dt)
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, dt);
     if (!snakehead::same_object(dt->tzinfo(), this)) {
-        // L1166: raise ValueError("fromutc: dt.tzinfo is not self")
+        // L1216: raise ValueError("fromutc: dt.tzinfo is not self")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("fromutc: dt.tzinfo is not self"))),
-                  1166);
+                  1216);
     }
-    // L1167: return dt + self._offset
+    // L1217: return dt + self._offset
     datetime* _add_1 = dt->operator+(_offset);
-    SNK_CHECK(1167);
+    SNK_CHECK(1217);
     return _add_1;
 }
 
-// L1104: class timezone(tzinfo):
+// L1154: class timezone(tzinfo):
 timezone* timezone::snk_h_get1_max()
 {
     return ::snk::datetime::snk_h_class_timezone_max;
 }
 
-// L1104: class timezone(tzinfo):
+// L1154: class timezone(tzinfo):
 timezone* timezone::snk_h_get1_min()
 {
     return ::snk::datetime::snk_h_class_timezone_min;
 }
 
-// L1104: class timezone(tzinfo):
+// L1154: class timezone(tzinfo):
 timezone* timezone::snk_h_get1_utc()
 {
     return ::snk::datetime::snk_h_class_timezone_utc;
 }
 
-// L1186: def __init__(self, hour: int = 0, minute: int = 0, second: int = 0, microsecond: int = 0, tzinfo: _TZInfo | None = None, *, fold: int = 0) -> None:
+// L1236: def __init__(self, hour: int = 0, minute: int = 0, second: int = 0, microsecond: int = 0, tzinfo: _TZInfo | None = None, *, fold: int = 0) -> None:
 void snk_h_type_time::init_(snakehead::Int hour, snakehead::Int minute, snakehead::Int second,
                             snakehead::Int microsecond, snk_h_type_tzinfo* tzinfo,
                             snakehead::Int fold)
 {
     SNK_LIB_FRAME(void);
     ::snk::datetime::_check_time_fields(hour, minute, second, microsecond, fold);
-    SNK_CHECK(1188);
+    SNK_CHECK(1238);
     _hour = snakehead::stored<snakehead::Int>(this, hour);
     _minute = snakehead::stored<snakehead::Int>(this, minute);
     _second = snakehead::stored<snakehead::Int>(this, second);
@@ -1385,48 +1396,48 @@ void snk_h_type_time::init_(snakehead::Int hour, snakehead::Int minute, snakehea
     _fold = snakehead::stored<snakehead::Int>(this, fold);
 }
 
-// L1198: def hour(self) -> int:
+// L1248: def hour(self) -> int:
 // hour (0-23)
 snakehead::Int snk_h_type_time::hour()
 {
     return _hour;
 }
 
-// L1203: def minute(self) -> int:
+// L1253: def minute(self) -> int:
 // minute (0-59)
 snakehead::Int snk_h_type_time::minute()
 {
     return _minute;
 }
 
-// L1208: def second(self) -> int:
+// L1258: def second(self) -> int:
 // second (0-59)
 snakehead::Int snk_h_type_time::second()
 {
     return _second;
 }
 
-// L1213: def microsecond(self) -> int:
+// L1263: def microsecond(self) -> int:
 // microsecond (0-999999)
 snakehead::Int snk_h_type_time::microsecond()
 {
     return _microsecond;
 }
 
-// L1218: def tzinfo(self) -> _TZInfo | None:
+// L1268: def tzinfo(self) -> _TZInfo | None:
 // timezone info object
 snk_h_type_tzinfo* snk_h_type_time::tzinfo()
 {
     return _tzinfo;
 }
 
-// L1223: def fold(self) -> int:
+// L1273: def fold(self) -> int:
 snakehead::Int snk_h_type_time::fold()
 {
     return _fold;
 }
 
-// L1227: def fromisoformat(cls, time_string: str) -> time:
+// L1277: def fromisoformat(cls, time_string: str) -> time:
 // str -> Construct a time from a string in ISO 8601 format.
 snk_h_type_time* snk_h_type_time::fromisoformat(snakehead::str time_string)
 {
@@ -1451,11 +1462,11 @@ snk_h_type_time* snk_h_type_time::fromisoformat(snakehead::str time_string)
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L1234: hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(text, True)
+            // L1284: hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(text, True)
             std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h_type_tzinfo*, bool> values_1 = ::snk::datetime::_parse_isoformat_time(text,
                                                                                                                                                                    true);
             snakehead::shadow::root<7>(snk_roots_, values_1);
-            SNK_CHECK(1234);
+            SNK_CHECK(1284);
             snakehead::shadow::root<2>(snk_roots_, hour = std::get<0>(values_1));
             snakehead::shadow::root<7>(snk_roots_, values_1);
             snakehead::shadow::root<3>(snk_roots_, minute = std::get<1>(values_1));
@@ -1472,75 +1483,75 @@ snk_h_type_time* snk_h_type_time::fromisoformat(snakehead::str time_string)
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_LIB_FRAME(void);
             if (snakehead::exception_own_str(e) == "Invalid isoformat string") {
-                // L1237: raise ValueError(f"Invalid isoformat string: {time_string!r}")
+                // L1287: raise ValueError(f"Invalid isoformat string: {time_string!r}")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid isoformat string: ", snakehead::repr(time_string)))),
-                          1237);
+                          1287);
             }
-            // L1238: raise
+            // L1288: raise
             snakehead::raise(e);
             SNK_PASS
         }));
     SNK_PASS
-    // L1239: return time(hour, minute, second, microsecond, tz)
+    // L1289: return time(hour, minute, second, microsecond, tz)
     snk_h_type_time* time_1 = snakehead::init(snakehead::make<snk_h_type_time>(), hour, minute,
                                               second, microsecond, tz, 0);
-    SNK_CHECK(1239);
+    SNK_CHECK(1289);
     return time_1;
 }
 
-// L1243: def __eq__(self, other: object) -> bool:
+// L1293: def __eq__(self, other: object) -> bool:
 bool snk_h_type_time::eq_(snk_h_type_time* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    // L1245: return self._cmp(other, True) == 0
+    // L1295: return self._cmp(other, True) == 0
     snakehead::Int _cmp_1 = _cmp(other, true);
-    SNK_CHECK(1245);
+    SNK_CHECK(1295);
     return _cmp_1 == 0;
 }
 
-// L1248: def __le__(self, other: time) -> bool:
+// L1298: def __le__(self, other: time) -> bool:
 bool snk_h_type_time::snk_u_ZuZule_Zu(snk_h_type_time* other)
 {
     SNK_LIB_FRAME(bool);
-    // L1249: return self._cmp(other, False) <= 0
+    // L1299: return self._cmp(other, False) <= 0
     snakehead::Int _cmp_1 = _cmp(other, false);
-    SNK_CHECK(1249);
+    SNK_CHECK(1299);
     return _cmp_1 <= 0;
 }
 
-// L1251: def __lt__(self, other: time) -> bool:
+// L1301: def __lt__(self, other: time) -> bool:
 bool snk_h_type_time::snk_u_ZuZult_Zu(snk_h_type_time* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    // L1252: return self._cmp(other, False) < 0
+    // L1302: return self._cmp(other, False) < 0
     snakehead::Int _cmp_1 = _cmp(other, false);
-    SNK_CHECK(1252);
+    SNK_CHECK(1302);
     return _cmp_1 < 0;
 }
 
-// L1254: def __ge__(self, other: time) -> bool:
+// L1304: def __ge__(self, other: time) -> bool:
 bool snk_h_type_time::snk_u_ZuZuge_Zu(snk_h_type_time* other)
 {
     SNK_LIB_FRAME(bool);
-    // L1255: return self._cmp(other, False) >= 0
+    // L1305: return self._cmp(other, False) >= 0
     snakehead::Int _cmp_1 = _cmp(other, false);
-    SNK_CHECK(1255);
+    SNK_CHECK(1305);
     return _cmp_1 >= 0;
 }
 
-// L1257: def __gt__(self, other: time) -> bool:
+// L1307: def __gt__(self, other: time) -> bool:
 bool snk_h_type_time::snk_u_ZuZugt_Zu(snk_h_type_time* other)
 {
     SNK_LIB_FRAME(bool);
-    // L1258: return self._cmp(other, False) > 0
+    // L1308: return self._cmp(other, False) > 0
     snakehead::Int _cmp_1 = _cmp(other, false);
-    SNK_CHECK(1258);
+    SNK_CHECK(1308);
     return _cmp_1 > 0;
 }
 
-// L1260: def _cmp(self, other: time, allow_mixed: bool) -> int:
+// L1310: def _cmp(self, other: time, allow_mixed: bool) -> int:
 snakehead::Int snk_h_type_time::_cmp(snk_h_type_time* other, bool allow_mixed)
 {
     SNK_LIB_FRAME(snakehead::Int);
@@ -1551,9 +1562,9 @@ snakehead::Int snk_h_type_time::_cmp(snk_h_type_time* other, bool allow_mixed)
     bool base_compare = snakehead::same_object(mytz, ottz);
     if (!base_compare) {
         myoff = utcoffset();
-        SNK_CHECK(1267);
+        SNK_CHECK(1317);
         otoff = other->utcoffset();
-        SNK_CHECK(1268);
+        SNK_CHECK(1318);
         base_compare = ::snk::datetime::_same_offset(myoff, otoff);
     }
     if (base_compare) {
@@ -1572,23 +1583,23 @@ snakehead::Int snk_h_type_time::_cmp(snk_h_type_time* other, bool allow_mixed)
         if (allow_mixed) {
             return 2;
         }
-        // L1277: raise TypeError("can't compare offset-naive and offset-aware times")
+        // L1327: raise TypeError("can't compare offset-naive and offset-aware times")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("can't compare offset-naive and offset-aware times"))),
-                  1277);
+                  1327);
     }
     snakehead::Int x = _day_microseconds() - myoff->_to_microseconds();
     snakehead::Int y = other->_day_microseconds() - otoff->_to_microseconds();
     return x == y ? snakehead::Int(0) : x > y ? snakehead::Int(1) : snakehead::Int(-1);
 }
 
-// L1282: def _day_microseconds(self) -> int:
+// L1332: def _day_microseconds(self) -> int:
 snakehead::Int snk_h_type_time::_day_microseconds()
 {
     return snakehead::own::add<1>(snakehead::own::mul<1>(snakehead::own::add<1>(snakehead::own::add<3>(_hour * 3600, _minute * 60), _second), snakehead::Int(US_)),
                                   _microsecond);
 }
 
-// L1285: def __hash__(self) -> int:
+// L1335: def __hash__(self) -> int:
 snakehead::Int snk_h_type_time::hash_()
 {
     SNK_LIB_FRAME(snakehead::Int);
@@ -1600,11 +1611,11 @@ snakehead::Int snk_h_type_time::hash_()
     if (_fold != 0) {
         snakehead::shadow::root<0>(snk_roots_,
                                    t = replace(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}));
-        SNK_CHECK(1288);
+        SNK_CHECK(1338);
     }
     timedelta* tzoff = t->utcoffset();
     snakehead::shadow::root<1>(snk_roots_, tzoff);
-    SNK_CHECK(1289);
+    SNK_CHECK(1339);
     if (tzoff == nullptr) {
         return snakehead::hash_tuple(std::pair<snakehead::Int,
                                      snakehead::Int>{t->_day_microseconds(), 0});
@@ -1613,20 +1624,20 @@ snakehead::Int snk_h_type_time::hash_()
                                  snakehead::Int>{t->_day_microseconds() - tzoff->_to_microseconds(), 1});
 }
 
-// L1296: def _tzstr(self) -> str:
+// L1346: def _tzstr(self) -> str:
 // Return formatted timezone offset (+xx:xx) or an empty string.
 snakehead::str snk_h_type_time::_tzstr()
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L1298: return _format_offset(self.utcoffset(), ":")
+    // L1348: return _format_offset(self.utcoffset(), ":")
     timedelta* utcoffset_1 = utcoffset();
-    SNK_CHECK(1298);
+    SNK_CHECK(1348);
     snakehead::str _format_offset_1 = ::snk::datetime::_format_offset(utcoffset_1, ":");
-    SNK_CHECK(1298);
+    SNK_CHECK(1348);
     return _format_offset_1;
 }
 
-// L1300: def __repr__(self) -> str:
+// L1350: def __repr__(self) -> str:
 snakehead::str snk_h_type_time::repr_()
 {
     snakehead::Unrooted unrooted_;
@@ -1648,7 +1659,7 @@ snakehead::str snk_h_type_time::repr_()
     snk_h_type_tzinfo* tz = _tzinfo;
     snakehead::shadow::root<2>(snk_roots_, tz);
     if (tz != nullptr) {
-        // L1310: s = s[:-1] + f", tzinfo={tz!r})"
+        // L1360: s = s[:-1] + f", tzinfo={tz!r})"
         snakehead::str tmp_1 = s.slice(0, -1);
         snakehead::shadow::root<3>(snk_roots_, tmp_1);
         snakehead::str tmp_2 = snakehead::str(repr_text(tz));
@@ -1665,7 +1676,7 @@ snakehead::str snk_h_type_time::repr_()
     return s;
 }
 
-// L1315: def isoformat(self, timespec: str = "auto") -> str:
+// L1365: def isoformat(self, timespec: str = "auto") -> str:
 // Return string in ISO 8601 format, [HH[:MM[:SS[.mmm[uuu]]]]][+HH:MM].
 //
 // The optional argument timespec specifies the number of additional
@@ -1679,10 +1690,10 @@ snakehead::str snk_h_type_time::isoformat(snakehead::str timespec)
     snakehead::str s = ::snk::datetime::_format_time(_hour, _minute, _second, _microsecond,
                                                      timespec);
     snakehead::shadow::root<0>(snk_roots_, s);
-    SNK_CHECK(1321);
+    SNK_CHECK(1371);
     snakehead::str tz = _tzstr();
     snakehead::shadow::root<1>(snk_roots_, tz);
-    SNK_CHECK(1322);
+    SNK_CHECK(1372);
     if (snakehead::len(tz) != 0) {
         snakehead::shadow::root<0>(snk_roots_, s = snakehead::own::append(s, s_room, tz));
         snakehead::shadow::root<0>(snk_roots_, s);
@@ -1691,24 +1702,24 @@ snakehead::str snk_h_type_time::isoformat(snakehead::str timespec)
     return snakehead::own::share(s, s_room);
 }
 
-// L1327: def __str__(self) -> str:
+// L1377: def __str__(self) -> str:
 snakehead::str snk_h_type_time::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L1328: return self.isoformat()
+    // L1378: return self.isoformat()
     snakehead::str isoformat_1 = isoformat("auto");
-    SNK_CHECK(1328);
+    SNK_CHECK(1378);
     return isoformat_1;
 }
 
-// L1330: def strftime(self, format: str) -> str:
+// L1380: def strftime(self, format: str) -> str:
 // format -> strftime() style string.
 snakehead::str snk_h_type_time::strftime(snakehead::str format)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L1332: return _wrap_strftime(format, 1900, 1, 1, self._hour, self._minute, self._second,
+    // L1382: return _wrap_strftime(format, 1900, 1, 1, self._hour, self._minute, self._second,
     //                              self._microsecond, self.utcoffset(), self._zone())
     snakehead::Int hour_1 = _hour;
     snakehead::Int minute_1 = _minute;
@@ -1716,7 +1727,7 @@ snakehead::str snk_h_type_time::strftime(snakehead::str format)
     snakehead::Int microsecond_1 =
             _microsecond;
     timedelta* utcoffset_1 = utcoffset();
-    SNK_CHECK(1333);
+    SNK_CHECK(1383);
     SNK_ROOTS(snakehead::ctx(), decltype(format), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, timedelta*);
     snakehead::shadow::root<0>(snk_roots_, format);
@@ -1726,27 +1737,27 @@ snakehead::str snk_h_type_time::strftime(snakehead::str format)
     snakehead::shadow::root<4>(snk_roots_, microsecond_1);
     snakehead::shadow::root<5>(snk_roots_, utcoffset_1);
     snakehead::str _zone_1 = _zone();
-    SNK_CHECK(1333);
+    SNK_CHECK(1383);
     snakehead::str _wrap_strftime_1 = ::snk::datetime::_wrap_strftime(format, 1900, 1, 1, hour_1,
                                                                       minute_1, second_1,
                                                                       microsecond_1, utcoffset_1,
                                                                       _zone_1);
-    SNK_CHECK(1333);
+    SNK_CHECK(1383);
     return _wrap_strftime_1;
 }
 
-// L1335: def _zone(self) -> str:
+// L1385: def _zone(self) -> str:
 snakehead::str snk_h_type_time::_zone()
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS(snakehead::ctx(), std::variant<snakehead::str, std::monostate>);
     std::variant<snakehead::str, std::monostate> name = tzname();
     snakehead::shadow::root<0>(snk_roots_, name);
-    SNK_CHECK(1336);
+    SNK_CHECK(1386);
     return name.index() == 1 ? "" : *std::get_if<0>(&name);
 }
 
-// L1339: def __format__(self, fmt: str) -> str:
+// L1389: def __format__(self, fmt: str) -> str:
 snakehead::str snk_h_type_time::format_(snakehead::str fmt)
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -1755,19 +1766,19 @@ snakehead::str snk_h_type_time::format_(snakehead::str fmt)
     SNK_ROOTS(snakehead::ctx(), decltype(fmt));
     snakehead::shadow::root<0>(snk_roots_, fmt);
     if (snakehead::len(fmt) != 0) {
-        // L1341: return self.strftime(fmt)
+        // L1391: return self.strftime(fmt)
         snakehead::str strftime_1 = strftime(fmt);
-        SNK_CHECK(1341);
+        SNK_CHECK(1391);
         return strftime_1;
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L1342: return str(self)
+    // L1392: return str(self)
     snakehead::str _str_1 = str_();
-    SNK_CHECK(1342);
+    SNK_CHECK(1392);
     return _str_1;
 }
 
-// L1346: def utcoffset(self) -> timedelta | None:
+// L1396: def utcoffset(self) -> timedelta | None:
 // Return self.tzinfo.utcoffset(self).
 timedelta* snk_h_type_time::utcoffset()
 {
@@ -1776,15 +1787,15 @@ timedelta* snk_h_type_time::utcoffset()
     if (tz == nullptr) {
         return nullptr;
     }
-    // L1351: return _check_utc_offset(tz.utcoffset(None))
+    // L1401: return _check_utc_offset(tz.utcoffset(None))
     timedelta* utcoffset_1 = tz->utcoffset(nullptr);
-    SNK_CHECK(1351);
+    SNK_CHECK(1401);
     timedelta* _check_utc_offset_1 = ::snk::datetime::_check_utc_offset(utcoffset_1);
-    SNK_CHECK(1351);
+    SNK_CHECK(1401);
     return _check_utc_offset_1;
 }
 
-// L1353: def tzname(self) -> str | None:
+// L1403: def tzname(self) -> str | None:
 // Return self.tzinfo.tzname(self).
 std::variant<snakehead::str, std::monostate> snk_h_type_time::tzname()
 {
@@ -1793,15 +1804,15 @@ std::variant<snakehead::str, std::monostate> snk_h_type_time::tzname()
     if (tz == nullptr) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     }
-    // L1358: return tz.tzname(None)
+    // L1408: return tz.tzname(None)
     SNK_ROOTS(snakehead::ctx(), snk_h_type_tzinfo*);
     snakehead::shadow::root<0>(snk_roots_, tz);
     std::variant<snakehead::str, std::monostate> tzname_1 = tz->tzname(nullptr);
-    SNK_CHECK(1358);
+    SNK_CHECK(1408);
     return tzname_1;
 }
 
-// L1360: def dst(self) -> timedelta | None:
+// L1410: def dst(self) -> timedelta | None:
 // Return self.tzinfo.dst(self).
 timedelta* snk_h_type_time::dst()
 {
@@ -1810,15 +1821,15 @@ timedelta* snk_h_type_time::dst()
     if (tz == nullptr) {
         return nullptr;
     }
-    // L1365: return _check_utc_offset(tz.dst(None))
+    // L1415: return _check_utc_offset(tz.dst(None))
     timedelta* dst_1 = tz->dst(nullptr);
-    SNK_CHECK(1365);
+    SNK_CHECK(1415);
     timedelta* _check_utc_offset_1 = ::snk::datetime::_check_utc_offset(dst_1);
-    SNK_CHECK(1365);
+    SNK_CHECK(1415);
     return _check_utc_offset_1;
 }
 
-// L1367: def replace(self, hour: int | None = None, minute: int | None = None, second: int | None = None, microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *, fold: int | None = None) -> time:
+// L1417: def replace(self, hour: int | None = None, minute: int | None = None, second: int | None = None, microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *, fold: int | None = None) -> time:
 // Return time with new specified fields.
 snk_h_type_time* snk_h_type_time::replace(std::variant<snakehead::Int, std::monostate> hour,
                                           std::variant<snakehead::Int, std::monostate> minute,
@@ -1829,7 +1840,7 @@ snk_h_type_time* snk_h_type_time::replace(std::variant<snakehead::Int, std::mono
                                           std::monostate> fold)
 {
     SNK_LIB_FRAME(snk_h_type_time*);
-    // L1371: return time(self._hour if hour is None else hour,
+    // L1421: return time(self._hour if hour is None else hour,
     //                    self._minute if minute is None else minute,
     //                    self._second if second is None else second,
     //                    self._microsecond if microsecond is None else microsecond,
@@ -1866,46 +1877,46 @@ snk_h_type_time* snk_h_type_time::replace(std::variant<snakehead::Int, std::mono
     snk_h_type_tzinfo* _replaced_tz_1 = ::snk::datetime::_replaced_tz(tzinfo, _tzinfo);
     snakehead::shadow::root<10>(snk_roots_, _replaced_tz_1);
     snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(1375);
+    SNK_CHECK(1425);
     snk_h_type_time* time_1 = snakehead::init(snakehead::make<snk_h_type_time>(), hour_1, minute_1, second_1, microsecond_1,
             snakehead::line_arg(_replaced_tz_1), fold.index() == 1 ?
             _fold : *std::get_if<0>(&fold));
     snakehead::shadow::root<5>(snk_roots_, fold);
-    SNK_CHECK(1376);
+    SNK_CHECK(1426);
     return time_1;
 }
 
-// L1175: class time:
+// L1225: class time:
 snk_h_type_time* snk_h_type_time::snk_h_get0_max()
 {
     return ::snk::datetime::snk_h_class_time_max;
 }
 
-// L1175: class time:
+// L1225: class time:
 snk_h_type_time* snk_h_type_time::snk_h_get0_min()
 {
     return ::snk::datetime::snk_h_class_time_min;
 }
 
-// L1175: class time:
+// L1225: class time:
 timedelta* snk_h_type_time::snk_h_get0_resolution()
 {
     return ::snk::datetime::snk_h_class_time_resolution;
 }
 
-// L1413: def __init__(self, year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0, microsecond: int = 0, tzinfo: _TZInfo | None = None, *, fold: int = 0) -> None:
+// L1463: def __init__(self, year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0, microsecond: int = 0, tzinfo: _TZInfo | None = None, *, fold: int = 0) -> None:
 void datetime::init_(snakehead::Int year, snakehead::Int month, snakehead::Int day,
                      snakehead::Int hour, snakehead::Int minute, snakehead::Int second,
                      snakehead::Int microsecond, snk_h_type_tzinfo* tzinfo, snakehead::Int fold)
 {
     SNK_LIB_FRAME(void);
     ::snk::datetime::_check_date_fields(year, month, day);
-    SNK_CHECK(1416);
+    SNK_CHECK(1466);
     _year = snakehead::stored<snakehead::Int>(this, year);
     _month = snakehead::stored<snakehead::Int>(this, month);
     _day = snakehead::stored<snakehead::Int>(this, day);
     ::snk::datetime::_check_time_fields(hour, minute, second, microsecond, fold);
-    SNK_CHECK(1420);
+    SNK_CHECK(1470);
     _hour = snakehead::stored<snakehead::Int>(this, hour);
     _minute = snakehead::stored<snakehead::Int>(this, minute);
     _second = snakehead::stored<snakehead::Int>(this, second);
@@ -1914,28 +1925,28 @@ void datetime::init_(snakehead::Int year, snakehead::Int month, snakehead::Int d
     _fold = snakehead::stored<snakehead::Int>(this, fold);
 }
 
-// L1429: def year(self) -> int:
+// L1479: def year(self) -> int:
 // year (1-9999)
 snakehead::Int datetime::year()
 {
     return _year;
 }
 
-// L1434: def month(self) -> int:
+// L1484: def month(self) -> int:
 // month (1-12)
 snakehead::Int datetime::month()
 {
     return _month;
 }
 
-// L1439: def day(self) -> int:
+// L1489: def day(self) -> int:
 // day (1-31)
 snakehead::Int datetime::day()
 {
     return _day;
 }
 
-// L1443: def toordinal(self) -> int:
+// L1493: def toordinal(self) -> int:
 // Return proleptic Gregorian ordinal.
 //
 // January 1 of year 1 is day 1.  Only the year, month and day values
@@ -1943,64 +1954,64 @@ snakehead::Int datetime::day()
 snakehead::Int datetime::toordinal()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L1449: return _ymd2ord(self._year, self._month, self._day)
+    // L1499: return _ymd2ord(self._year, self._month, self._day)
     snakehead::Int _ymd2ord_1 = ::snk::datetime::_ymd2ord(_year, _month, _day);
-    SNK_CHECK(1449);
+    SNK_CHECK(1499);
     return _ymd2ord_1;
 }
 
-// L1451: def weekday(self) -> int:
+// L1501: def weekday(self) -> int:
 // Return the day of the week represented by the date.
 // Monday == 0 ... Sunday == 6
 snakehead::Int datetime::weekday()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L1455: return (self.toordinal() + 6) % 7
+    // L1505: return (self.toordinal() + 6) % 7
     snakehead::Int toordinal_1 = toordinal();
-    SNK_CHECK(1455);
+    SNK_CHECK(1505);
     return snakehead::own::mod<1>(toordinal_1 + 6, snakehead::Int(7));
 }
 
-// L1457: def isoweekday(self) -> int:
+// L1507: def isoweekday(self) -> int:
 // Return the day of the week represented by the date.
 // Monday == 1 ... Sunday == 7
 snakehead::Int datetime::isoweekday()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L1461: return (self.toordinal() + 6) % 7 + 1
+    // L1511: return (self.toordinal() + 6) % 7 + 1
     snakehead::Int toordinal_1 = toordinal();
-    SNK_CHECK(1461);
+    SNK_CHECK(1511);
     return snakehead::small(snakehead::own::mod<1>(toordinal_1 + 6, snakehead::Int(7)).value() + 1);
 }
 
-// L1463: def isocalendar(self) -> IsoCalendarDate:
+// L1513: def isocalendar(self) -> IsoCalendarDate:
 // Return a named tuple containing ISO year, week number, and weekday.
 IsoCalendarDate datetime::isocalendar()
 {
     SNK_LIB_FRAME(IsoCalendarDate);
     snakehead::Int year = _year;
     snakehead::Int week1monday = ::snk::datetime::_isoweek1monday(year);
-    SNK_CHECK(1466);
+    SNK_CHECK(1516);
     snakehead::Int today = toordinal();
-    SNK_CHECK(1467);
+    SNK_CHECK(1517);
     auto [week, day] = snakehead::divmod_int(today - week1monday, 7);
-    SNK_CHECK(1468);
+    SNK_CHECK(1518);
     if (week < 0) {
         year -= 1;
         week1monday = ::snk::datetime::_isoweek1monday(year);
-        SNK_CHECK(1471);
-        // L1472: week, day = divmod(today - week1monday, 7)
+        SNK_CHECK(1521);
+        // L1522: week, day = divmod(today - week1monday, 7)
         std::pair<snakehead::Int, snakehead::Int> values_1 = snakehead::divmod_int(today - week1monday,
                                                                                    7);
-        SNK_CHECK(1472);
+        SNK_CHECK(1522);
         week = values_1.first;
         day = values_1.second;
     } else if (week >= 52) {
-        // L1474: if today >= _isoweek1monday(year + 1):
+        // L1524: if today >= _isoweek1monday(year + 1):
         //            year += 1
         //            week = 0
         snakehead::Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year + 1);
-        SNK_CHECK(1474);
+        SNK_CHECK(1524);
         if (today >= _isoweek1monday_1) {
             year += 1;
             week = 0;
@@ -2009,48 +2020,48 @@ IsoCalendarDate datetime::isocalendar()
     return {year, week + 1, day + 1};
 }
 
-// L1481: def hour(self) -> int:
+// L1531: def hour(self) -> int:
 // hour (0-23)
 snakehead::Int datetime::hour()
 {
     return _hour;
 }
 
-// L1486: def minute(self) -> int:
+// L1536: def minute(self) -> int:
 // minute (0-59)
 snakehead::Int datetime::minute()
 {
     return _minute;
 }
 
-// L1491: def second(self) -> int:
+// L1541: def second(self) -> int:
 // second (0-59)
 snakehead::Int datetime::second()
 {
     return _second;
 }
 
-// L1496: def microsecond(self) -> int:
+// L1546: def microsecond(self) -> int:
 // microsecond (0-999999)
 snakehead::Int datetime::microsecond()
 {
     return _microsecond;
 }
 
-// L1501: def tzinfo(self) -> _TZInfo | None:
+// L1551: def tzinfo(self) -> _TZInfo | None:
 // timezone info object
 snk_h_type_tzinfo* datetime::tzinfo()
 {
     return _tzinfo;
 }
 
-// L1506: def fold(self) -> int:
+// L1556: def fold(self) -> int:
 snakehead::Int datetime::fold()
 {
     return _fold;
 }
 
-// L1512: def fromtimestamp(cls, timestamp: int | float, tz: _TZInfo | None = None) -> datetime:
+// L1562: def fromtimestamp(cls, timestamp: int | float, tz: _TZInfo | None = None) -> datetime:
 // timestamp[, tz] -> tz's local time from POSIX timestamp.
 datetime* datetime::fromtimestamp(std::variant<double, snakehead::Int> timestamp,
                                   snk_h_type_tzinfo* tz)
@@ -2066,20 +2077,20 @@ datetime* datetime::fromtimestamp(std::variant<double, snakehead::Int> timestamp
     snakehead::shadow::root<2>(snk_roots_, t);
     snakehead::shadow::root<3>(snk_roots_, us);
     if (timestamp.index() == 0) {
-        auto snk_held_20 = ::snk::math::modf(*std::get_if<0>(&timestamp));
-        snakehead::shadow::root<4>(snk_roots_, snk_held_20);
+        auto snk_held_18 = ::snk::math::modf(*std::get_if<0>(&timestamp));
+        snakehead::shadow::root<4>(snk_roots_, snk_held_18);
         snakehead::shadow::root<0>(snk_roots_, timestamp);
-        auto& [frac, whole] = snk_held_20;
+        auto& [frac, whole] = snk_held_18;
         snakehead::shadow::root<2>(snk_roots_,
                                    t = ::snk::datetime::_floor_seconds(std::variant<double, snakehead::Int>{std::in_place_index<0>, whole}));
-        SNK_CHECK(1516);
+        SNK_CHECK(1566);
         snakehead::shadow::root<3>(snk_roots_, us = snakehead::round_float(frac * 1e6));
-        SNK_CHECK(1517);
+        SNK_CHECK(1567);
     } else {
         snakehead::shadow::root<2>(snk_roots_,
                                    t = ::snk::datetime::_floor_seconds(std::variant<double, snakehead::Int>{std::in_place_index<1>, *std::get_if<1>(&timestamp)}));
         snakehead::shadow::root<0>(snk_roots_, timestamp);
-        SNK_CHECK(1519);
+        SNK_CHECK(1569);
         snakehead::shadow::root<3>(snk_roots_, us = 0);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -2091,7 +2102,7 @@ datetime* datetime::fromtimestamp(std::variant<double, snakehead::Int> timestamp
         snakehead::shadow::root<3>(snk_roots_, us += US_);
     }
     bool utc = tz != nullptr;
-    // L1528: local = t if utc else t + _local_offset(t)
+    // L1578: local = t if utc else t + _local_offset(t)
     snakehead::Int value_1;
     snakehead::shadow::root<5>(snk_roots_, value_1);
     if (utc) {
@@ -2099,54 +2110,54 @@ datetime* datetime::fromtimestamp(std::variant<double, snakehead::Int> timestamp
     } else {
         snakehead::Int tmp_1 = snakehead::time::local_offset(t);
         snakehead::shadow::root<2>(snk_roots_, t);
-        SNK_CHECK(1528);
+        SNK_CHECK(1578);
         snakehead::shadow::root<5>(snk_roots_, value_1 = t + tmp_1);
     }
     snakehead::Int local = value_1;
     snakehead::shadow::root<6>(snk_roots_, local);
     datetime* result = ::snk::datetime::_from_seconds(local, us, tz, 0);
     snakehead::shadow::root<7>(snk_roots_, result);
-    SNK_CHECK(1529);
+    SNK_CHECK(1579);
     if (tz == nullptr) {
         std::int64_t max_fold_seconds = 24 * 3600;
         snakehead::Int probe = t - snakehead::small(max_fold_seconds);
         snakehead::shadow::root<8>(snk_roots_, probe);
-        // L1534: earlier = probe + _local_offset(probe)
+        // L1584: earlier = probe + _local_offset(probe)
         snakehead::Int tmp_2 = snakehead::time::local_offset(probe);
         snakehead::shadow::root<8>(snk_roots_, probe);
-        SNK_CHECK(1534);
+        SNK_CHECK(1584);
         snakehead::Int earlier = probe + tmp_2;
         snakehead::shadow::root<9>(snk_roots_, earlier);
         if (earlier < -EPOCH_ORDINAL_ * DAY_SECONDS_ + DAY_SECONDS_) {
-            // L1537: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not 0")
+            // L1587: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not 0")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("year must be in ", MINYEAR, "..", MAXYEAR, ", not 0"))),
-                      1537);
+                      1587);
         }
         snakehead::Int trans = snakehead::own::sub<1>(local - earlier,
                                                       snakehead::small(max_fold_seconds));
         snakehead::shadow::root<10>(snk_roots_, trans);
         if (trans < 0) {
             snakehead::shadow::root<8>(snk_roots_, probe = t + trans);
-            // L1541: if probe + _local_offset(probe) == local:
+            // L1591: if probe + _local_offset(probe) == local:
             //            result = _from_seconds(local, us, None, 1)
             snakehead::Int tmp_3 = snakehead::time::local_offset(probe);
             snakehead::shadow::root<11>(snk_roots_, tmp_3);
             snakehead::shadow::root<8>(snk_roots_, probe);
-            SNK_CHECK(1541);
+            SNK_CHECK(1591);
             if (probe + tmp_3 == local) {
                 snakehead::shadow::root<7>(snk_roots_,
                                            result = ::snk::datetime::_from_seconds(local, us, nullptr, 1));
-                SNK_CHECK(1542);
+                SNK_CHECK(1592);
             }
         }
     } else {
         snakehead::shadow::root<7>(snk_roots_, result = tz->fromutc(result));
-        SNK_CHECK(1544);
+        SNK_CHECK(1594);
     }
     return result;
 }
 
-// L1548: def now(cls, tz: _TZInfo | None = None) -> datetime:
+// L1598: def now(cls, tz: _TZInfo | None = None) -> datetime:
 // Returns new datetime object representing current time local to tz.
 //
 // If no tz is specified, uses local timezone.
@@ -2157,19 +2168,19 @@ datetime* datetime::now(snk_h_type_tzinfo* tz)
               datetime*);
     snakehead::shadow::root<0>(snk_roots_, tz);
     snakehead::Int ns = snakehead::time::time_ns();
-    auto snk_held_21 = snakehead::divmod_int(ns, 1000000000);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_21);
-    auto& [t, rest] = snk_held_21;
-    SNK_CHECK(1554);
+    auto snk_held_19 = snakehead::divmod_int(ns, 1000000000);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_19);
+    auto& [t, rest] = snk_held_19;
+    SNK_CHECK(1604);
     snakehead::Int us = snakehead::floordiv(rest, snakehead::Int(1000));
     snakehead::shadow::root<2>(snk_roots_, us);
     if (tz == nullptr) {
-        // L1557: return datetime.fromtimestamp(t).replace(microsecond=us)
+        // L1607: return datetime.fromtimestamp(t).replace(microsecond=us)
         datetime* fromtimestamp_1 = snakehead::class_object<datetime>()->fromtimestamp(std::variant<double,
                                                                                        snakehead::Int>{std::in_place_index<1>, t},
                                                                                        nullptr);
         snakehead::shadow::root<3>(snk_roots_, fromtimestamp_1);
-        SNK_CHECK(1557);
+        SNK_CHECK(1607);
         datetime* replace_1 = fromtimestamp_1->replace(std::variant<snakehead::Int,
                                                        std::monostate>{std::in_place_index<1>},
                                                        std::variant<snakehead::Int,
@@ -2189,65 +2200,65 @@ datetime* datetime::now(snk_h_type_tzinfo* tz)
                                                        std::variant<snakehead::Int,
                                                        std::monostate>{std::in_place_index<1>});
         snakehead::shadow::unroot<3>(snk_roots_);
-        SNK_CHECK(1557);
+        SNK_CHECK(1607);
         return replace_1;
     }
-    // L1558: return tz.fromutc(_from_seconds(t, us, tz, 0))
+    // L1608: return tz.fromutc(_from_seconds(t, us, tz, 0))
     datetime* _from_seconds_1 = ::snk::datetime::_from_seconds(t, us, tz, 0);
-    SNK_CHECK(1558);
+    SNK_CHECK(1608);
     datetime* fromutc_1 = tz->fromutc(_from_seconds_1);
-    SNK_CHECK(1558);
+    SNK_CHECK(1608);
     return fromutc_1;
 }
 
-// L1561: def today(cls) -> datetime:
+// L1611: def today(cls) -> datetime:
 // Current date or datetime:  same as self.__class__.fromtimestamp(time.time()).
 datetime* datetime::today()
 {
     SNK_LIB_FRAME(datetime*);
-    // L1563: return datetime.now()
+    // L1613: return datetime.now()
     datetime* now_1 = snakehead::class_object<datetime>()->now(nullptr);
-    SNK_CHECK(1563);
+    SNK_CHECK(1613);
     return now_1;
 }
 
-// L1566: def fromordinal(cls, ordinal: int) -> datetime:
+// L1616: def fromordinal(cls, ordinal: int) -> datetime:
 // int -> date corresponding to a proleptic Gregorian ordinal.
 datetime* datetime::fromordinal(snakehead::Int ordinal)
 {
     SNK_LIB_FRAME(datetime*);
     ::snk::datetime::_check_ordinal(ordinal);
-    SNK_CHECK(1568);
+    SNK_CHECK(1618);
     auto [y, m, d] = ::snk::datetime::_ord2ymd(ordinal);
-    SNK_CHECK(1569);
-    // L1570: return datetime(y, m, d)
+    SNK_CHECK(1619);
+    // L1620: return datetime(y, m, d)
     datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), y, m, d, 0, 0, 0, 0,
                                            nullptr, 0);
-    SNK_CHECK(1570);
+    SNK_CHECK(1620);
     return datetime_1;
 }
 
-// L1573: def fromisocalendar(cls, year: int, week: int, day: int) -> datetime:
+// L1623: def fromisocalendar(cls, year: int, week: int, day: int) -> datetime:
 // int, int, int -> Construct a datetime from the ISO year, week number and weekday.
 datetime* datetime::fromisocalendar(snakehead::Int year, snakehead::Int week, snakehead::Int day)
 {
     SNK_LIB_FRAME(datetime*);
     auto [y, m, d] = ::snk::datetime::_isoweek_to_gregorian(year, week, day);
-    SNK_CHECK(1575);
-    // L1576: return datetime(y, m, d)
+    SNK_CHECK(1625);
+    // L1626: return datetime(y, m, d)
     datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), y, m, d, 0, 0, 0, 0,
                                            nullptr, 0);
-    SNK_CHECK(1576);
+    SNK_CHECK(1626);
     return datetime_1;
 }
 
-// L1579: def combine(cls, date: _Date, time: _Time, tzinfo: _TZInfo | bool | None = True) -> datetime:
+// L1629: def combine(cls, date: _Date, time: _Time, tzinfo: _TZInfo | bool | None = True) -> datetime:
 // date, time -> datetime with same date and time fields
 datetime* datetime::combine(snk_h_type_date* date, snk_h_type_time* time, std::variant<bool,
                             snk_h_type_tzinfo*, std::monostate> tzinfo)
 {
     SNK_LIB_FRAME(datetime*);
-    // L1581: return datetime(date.year, date.month, date.day, time.hour, time.minute, time.second,
+    // L1631: return datetime(date.year, date.month, date.day, time.hour, time.minute, time.second,
     //                        time.microsecond, _replaced_tz(tzinfo, time.tzinfo), fold=time.fold)
     snakehead::Int year_1 = date->year();
     snakehead::Int month_1 = date->month();
@@ -2257,14 +2268,14 @@ datetime* datetime::combine(snk_h_type_date* date, snk_h_type_time* time, std::v
     snakehead::Int second_1 = time->second();
     snakehead::Int microsecond_1 = time->microsecond();
     snk_h_type_tzinfo* _replaced_tz_1 = ::snk::datetime::_replaced_tz(tzinfo, time->tzinfo());
-    SNK_CHECK(1582);
+    SNK_CHECK(1632);
     datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), year_1, month_1, day_1, hour_1, minute_1, second_1, microsecond_1,
             snakehead::line_arg(_replaced_tz_1), time->fold());
-    SNK_CHECK(1582);
+    SNK_CHECK(1632);
     return datetime_1;
 }
 
-// L1585: def fromisoformat(cls, date_string: str) -> datetime:
+// L1635: def fromisoformat(cls, date_string: str) -> datetime:
 // str -> Construct a datetime from a string in ISO 8601 format.
 datetime* datetime::fromisoformat(snakehead::str date_string)
 {
@@ -2277,9 +2288,9 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, date_string);
     if (snakehead::len(date_string) < 7) {
-        // L1588: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+        // L1638: raise ValueError(f"Invalid isoformat string: {date_string!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid isoformat string: ", snakehead::repr(date_string)))),
-                  1588);
+                  1638);
     }
     snakehead::Int separator_location;
     snakehead::shadow::root<1>(snk_roots_, separator_location);
@@ -2292,17 +2303,17 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L1590: separator_location = _find_isoformat_datetime_separator(date_string)
+            // L1640: separator_location = _find_isoformat_datetime_separator(date_string)
             snakehead::Int _find_isoformat_datetime_separator_1 = ::snk::datetime::_find_isoformat_datetime_separator(date_string);
-            SNK_CHECK(1590);
+            SNK_CHECK(1640);
             snakehead::shadow::root<1>(snk_roots_,
                                        separator_location = _find_isoformat_datetime_separator_1);
-            // L1591: y, m, d = _parse_isoformat_date(date_string[:separator_location])
+            // L1641: y, m, d = _parse_isoformat_date(date_string[:separator_location])
             std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 = ::snk::datetime::_parse_isoformat_date(date_string.slice(0,
                                                                                                                                            separator_location));
             snakehead::shadow::root<5>(snk_roots_, values_1);
             snakehead::shadow::root<1>(snk_roots_, separator_location);
-            SNK_CHECK(1591);
+            SNK_CHECK(1641);
             snakehead::shadow::root<2>(snk_roots_, y = std::get<0>(values_1));
             snakehead::shadow::root<5>(snk_roots_, values_1);
             snakehead::shadow::root<3>(snk_roots_, m = std::get<1>(values_1));
@@ -2313,23 +2324,23 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             SNK_LIB_FRAME(void);
-            // L1593: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+            // L1643: raise ValueError(f"Invalid isoformat string: {date_string!r}")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid isoformat string: ", snakehead::repr(date_string)))),
-                      1593);
+                      1643);
         }));
     SNK_PASS
     snakehead::str tstr = date_string.slice(separator_location + 1, snakehead::len(date_string));
     snakehead::shadow::root<6>(snk_roots_, tstr);
     if (snakehead::len(tstr) == 0) {
         if (snakehead::len(date_string) > separator_location) {
-            // L1597: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+            // L1647: raise ValueError(f"Invalid isoformat string: {date_string!r}")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid isoformat string: ", snakehead::repr(date_string)))),
-                      1597);
+                      1647);
         }
-        // L1598: return datetime(y, m, d)
+        // L1648: return datetime(y, m, d)
         datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), y, m, d, 0, 0, 0, 0,
                                                nullptr, 0);
-        SNK_CHECK(1598);
+        SNK_CHECK(1648);
         return datetime_1;
     }
     snakehead::Int hour;
@@ -2345,11 +2356,11 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L1600: hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(tstr, False)
+            // L1650: hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(tstr, False)
             std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h_type_tzinfo*, bool> values_2 = ::snk::datetime::_parse_isoformat_time(tstr,
                                                                                                                                                                    false);
             snakehead::shadow::root<12>(snk_roots_, values_2);
-            SNK_CHECK(1600);
+            SNK_CHECK(1650);
             snakehead::shadow::root<7>(snk_roots_, hour = std::get<0>(values_2));
             snakehead::shadow::root<12>(snk_roots_, values_2);
             snakehead::shadow::root<8>(snk_roots_, minute = std::get<1>(values_2));
@@ -2367,11 +2378,11 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_LIB_FRAME(void);
             if (snakehead::exception_own_str(e) == "Invalid isoformat string") {
-                // L1603: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+                // L1653: raise ValueError(f"Invalid isoformat string: {date_string!r}")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid isoformat string: ", snakehead::repr(date_string)))),
-                          1603);
+                          1653);
             }
-            // L1604: raise
+            // L1654: raise
             snakehead::raise(e);
             SNK_PASS
         }));
@@ -2379,12 +2390,12 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_PASS
     if ((next_day || hour == 24) && m <= 12) {
-        // L1608: dim = _days_in_month(y, m) if m else 0
+        // L1658: dim = _days_in_month(y, m) if m else 0
         snakehead::Int value_1;
         snakehead::shadow::root<13>(snk_roots_, value_1);
         if (m != 0) {
             snakehead::Int _days_in_month_1 = ::snk::datetime::_days_in_month(y, m);
-            SNK_CHECK(1608);
+            SNK_CHECK(1658);
             snakehead::shadow::root<13>(snk_roots_, value_1 = _days_in_month_1);
         } else {
             snakehead::shadow::root<13>(snk_roots_, value_1 = snakehead::Int(0));
@@ -2393,9 +2404,9 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
         snakehead::shadow::root<14>(snk_roots_, dim);
         if (d <= dim) {
             if (!next_day) {
-                // L1611: raise ValueError(_HOUR_24)
+                // L1661: raise ValueError(_HOUR_24)
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("minute, second, and microsecond must be 0 when hour is 24"))),
-                          1611);
+                          1661);
             }
             snakehead::shadow::root<4>(snk_roots_, d += 1);
             if (d > dim) {
@@ -2408,51 +2419,51 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
             }
         }
     }
-    // L1619: return datetime(y, m, d, hour, minute, second, microsecond, tz)
+    // L1669: return datetime(y, m, d, hour, minute, second, microsecond, tz)
     datetime* datetime_2 = snakehead::init(snakehead::make<datetime>(), y, m, d, hour, minute,
                                            second, microsecond, tz, 0);
-    SNK_CHECK(1619);
+    SNK_CHECK(1669);
     return datetime_2;
 }
 
-// L1623: def date(self) -> _Date:
+// L1673: def date(self) -> _Date:
 // Return date object with same year, month and day.
 snk_h_type_date* datetime::date()
 {
     SNK_LIB_FRAME(snk_h_type_date*);
-    // L1625: return date(self._year, self._month, self._day)
+    // L1675: return date(self._year, self._month, self._day)
     snk_h_type_date* date_1 = snakehead::init(snakehead::make<snk_h_type_date>(), _year, _month,
                                               _day);
-    SNK_CHECK(1625);
+    SNK_CHECK(1675);
     return date_1;
 }
 
-// L1627: def time(self) -> _Time:
+// L1677: def time(self) -> _Time:
 // Return time object with same time but with tzinfo=None.
 snk_h_type_time* datetime::time()
 {
     SNK_LIB_FRAME(snk_h_type_time*);
-    // L1629: return time(self._hour, self._minute, self._second, self._microsecond, fold=self._fold)
+    // L1679: return time(self._hour, self._minute, self._second, self._microsecond, fold=self._fold)
     snk_h_type_time* time_1 = snakehead::init(snakehead::make<snk_h_type_time>(), _hour, _minute,
                                               _second, _microsecond, nullptr, _fold);
-    SNK_CHECK(1629);
+    SNK_CHECK(1679);
     return time_1;
 }
 
-// L1631: def timetz(self) -> _Time:
+// L1681: def timetz(self) -> _Time:
 // Return time object with same time and tzinfo.
 snk_h_type_time* datetime::timetz()
 {
     SNK_LIB_FRAME(snk_h_type_time*);
-    // L1633: return time(self._hour, self._minute, self._second, self._microsecond, self._tzinfo,
+    // L1683: return time(self._hour, self._minute, self._second, self._microsecond, self._tzinfo,
     //                    fold=self._fold)
     snk_h_type_time* time_1 = snakehead::init(snakehead::make<snk_h_type_time>(), _hour, _minute, _second, _microsecond, _tzinfo,
             snakehead::line_arg(_fold));
-    SNK_CHECK(1634);
+    SNK_CHECK(1684);
     return time_1;
 }
 
-// L1636: def replace(self, year: int | None = None, month: int | None = None, day: int | None = None, hour: int | None = None, minute: int | None = None, second: int | None = None, microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *, fold: int | None = None) -> datetime:
+// L1686: def replace(self, year: int | None = None, month: int | None = None, day: int | None = None, hour: int | None = None, minute: int | None = None, second: int | None = None, microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *, fold: int | None = None) -> datetime:
 // Return datetime with new specified fields.
 datetime* datetime::replace(std::variant<snakehead::Int, std::monostate> year,
                             std::variant<snakehead::Int, std::monostate> month,
@@ -2465,7 +2476,7 @@ datetime* datetime::replace(std::variant<snakehead::Int, std::monostate> year,
                             std::variant<snakehead::Int, std::monostate> fold)
 {
     SNK_LIB_FRAME(datetime*);
-    // L1641: return datetime(self._year if year is None else year,
+    // L1691: return datetime(self._year if year is None else year,
     //                        self._month if month is None else month,
     //                        self._day if day is None else day,
     //                        self._hour if hour is None else hour,
@@ -2524,42 +2535,42 @@ datetime* datetime::replace(std::variant<snakehead::Int, std::monostate> year,
     snk_h_type_tzinfo* _replaced_tz_1 = ::snk::datetime::_replaced_tz(tzinfo, _tzinfo);
     snakehead::shadow::root<16>(snk_roots_, _replaced_tz_1);
     snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(1648);
+    SNK_CHECK(1698);
     datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), year_1, month_1, day_1, hour_1, minute_1, second_1, microsecond_1,
             snakehead::line_arg(_replaced_tz_1), fold.index() == 1 ?
             _fold : *std::get_if<0>(&fold));
     snakehead::shadow::root<8>(snk_roots_, fold);
-    SNK_CHECK(1649);
+    SNK_CHECK(1699);
     return datetime_1;
 }
 
-// L1651: def _local_timezone(self) -> timezone:
+// L1701: def _local_timezone(self) -> timezone:
 timezone* datetime::_local_timezone()
 {
     SNK_LIB_FRAME(timezone*);
     snakehead::Int ts;
     if (_tzinfo == nullptr) {
         ts = _mktime();
-        SNK_CHECK(1653);
+        SNK_CHECK(1703);
     } else {
-        // L1655: ts = self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS
+        // L1705: ts = self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS
         snakehead::Int _naive_seconds_1 = _naive_seconds();
-        SNK_CHECK(1655);
+        SNK_CHECK(1705);
         ts = _naive_seconds_1 - EPOCH_ORDINAL_ * DAY_SECONDS_;
         timedelta* off = utcoffset();
-        SNK_CHECK(1656);
+        SNK_CHECK(1706);
         if (off != nullptr) {
             ts -= snakehead::own::add<1>(off->days() * snakehead::Int(DAY_SECONDS_),
                                          off->seconds());
         }
     }
-    // L1659: return timezone(timedelta(seconds=_local_offset(ts)), _local_name(ts))
+    // L1709: return timezone(timedelta(seconds=_local_offset(ts)), _local_name(ts))
     SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, timedelta*);
     snakehead::shadow::root<0>(snk_roots_, ts);
     snakehead::Int tmp_1 = snakehead::time::local_offset(ts);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, ts);
-    SNK_CHECK(1659);
+    SNK_CHECK(1709);
     timedelta* timedelta_1 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0},
@@ -2576,16 +2587,16 @@ timezone* datetime::_local_timezone()
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
     snakehead::shadow::root<2>(snk_roots_, timedelta_1);
-    SNK_CHECK(1659);
+    SNK_CHECK(1709);
     timezone* timezone_1 = snakehead::init(snakehead::make<timezone>(), timedelta_1,
                                            std::variant<snakehead::str,
                                            std::monostate>{std::in_place_index<0>, snakehead::time::local_name_of(ts)});
     snakehead::shadow::root<0>(snk_roots_, ts);
-    SNK_CHECK(1659);
+    SNK_CHECK(1709);
     return timezone_1;
 }
 
-// L1661: def astimezone(self, tz: _TZInfo | None = None) -> datetime:
+// L1711: def astimezone(self, tz: _TZInfo | None = None) -> datetime:
 // tz -> convert to local time in new timezone tz
 datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
 {
@@ -2597,29 +2608,29 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
             return this;
         }
         myoffset = mytz->utcoffset(this);
-        SNK_CHECK(1668);
+        SNK_CHECK(1718);
     }
     SNK_ROOTS(snakehead::ctx(), decltype(tz), timedelta*, datetime*, datetime*, timezone*);
     snakehead::shadow::root<0>(snk_roots_, tz);
     snakehead::shadow::root<1>(snk_roots_, myoffset);
     datetime* utc;
     if (myoffset == nullptr) {
-        // L1673: utc = _from_seconds(self._mktime(), self._microsecond, None, 0)
+        // L1723: utc = _from_seconds(self._mktime(), self._microsecond, None, 0)
         snakehead::Int _mktime_1 = _mktime();
-        SNK_CHECK(1673);
+        SNK_CHECK(1723);
         snakehead::shadow::root<2>(snk_roots_,
                                    utc = ::snk::datetime::_from_seconds(_mktime_1, _microsecond, nullptr, 0));
-        SNK_CHECK(1673);
+        SNK_CHECK(1723);
     } else {
-        // L1675: utc = self + -myoffset
+        // L1725: utc = self + -myoffset
         timedelta* _neg_1 = myoffset->snk_u_ZuZuneg_Zu();
-        SNK_CHECK(1675);
+        SNK_CHECK(1725);
         snakehead::shadow::root<2>(snk_roots_, utc = operator+(_neg_1));
-        SNK_CHECK(1675);
+        SNK_CHECK(1725);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     if (tz == nullptr) {
-        // L1677: local = utc.replace(tzinfo=timezone.utc)._local_timezone()
+        // L1727: local = utc.replace(tzinfo=timezone.utc)._local_timezone()
         datetime* replace_1 = utc->replace(std::variant<snakehead::Int,
                                            std::monostate>{std::in_place_index<1>},
                                            std::variant<snakehead::Int,
@@ -2639,12 +2650,12 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
                                            std::variant<snakehead::Int,
                                            std::monostate>{std::in_place_index<1>});
         snakehead::shadow::root<3>(snk_roots_, replace_1);
-        SNK_CHECK(1677);
+        SNK_CHECK(1727);
         timezone* local = replace_1->_local_timezone();
         snakehead::shadow::root<4>(snk_roots_, local);
         snakehead::shadow::unroot<3>(snk_roots_);
-        SNK_CHECK(1677);
-        // L1678: return local.fromutc(utc.replace(tzinfo=local))
+        SNK_CHECK(1727);
+        // L1728: return local.fromutc(utc.replace(tzinfo=local))
         datetime* replace_2 = utc->replace(std::variant<snakehead::Int,
                                            std::monostate>{std::in_place_index<1>},
                                            std::variant<snakehead::Int,
@@ -2663,13 +2674,13 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
                                            std::monostate>{std::in_place_index<1>, local},
                                            std::variant<snakehead::Int,
                                            std::monostate>{std::in_place_index<1>});
-        SNK_CHECK(1678);
+        SNK_CHECK(1728);
         datetime* fromutc_1 = local->fromutc(replace_2);
         snakehead::shadow::unroot<4>(snk_roots_);
-        SNK_CHECK(1678);
+        SNK_CHECK(1728);
         return fromutc_1;
     }
-    // L1680: return tz.fromutc(utc.replace(tzinfo=tz))
+    // L1730: return tz.fromutc(utc.replace(tzinfo=tz))
     datetime* replace_3 = utc->replace(std::variant<snakehead::Int,
                                        std::monostate>{std::in_place_index<1>},
                                        std::variant<snakehead::Int,
@@ -2689,19 +2700,19 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
                                        std::variant<snakehead::Int,
                                        std::monostate>{std::in_place_index<1>});
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(1680);
+    SNK_CHECK(1730);
     datetime* fromutc_2 = tz->fromutc(replace_3);
-    SNK_CHECK(1680);
+    SNK_CHECK(1730);
     return fromutc_2;
 }
 
-// L1684: def ctime(self) -> str:
+// L1734: def ctime(self) -> str:
 // Return ctime() style string.
 snakehead::str datetime::ctime()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Int weekday = isoweekday();
-    SNK_CHECK(1686);
+    SNK_CHECK(1736);
     SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, weekday);
     return snakehead::format(::snk::datetime::DAYNAMES_[weekday], " ", ::snk::datetime::MONTHNAMES_[_month], " ", snakehead::format_int(_day,
@@ -2710,7 +2721,7 @@ snakehead::str datetime::ctime()
                                                                            "02d"), ":", snakehead::format_int(_second, "02d"), " ", snakehead::format_int(_year, "04d"));
 }
 
-// L1690: def isoformat(self, sep: str = "T", timespec: str = "auto") -> str:
+// L1740: def isoformat(self, sep: str = "T", timespec: str = "auto") -> str:
 // [sep] -> string in ISO 8601 format, YYYY-MM-DDT[HH[:MM[:SS[.mmm[uuu]]]]][+HH:MM].
 //
 // sep is used to separate the year from the time, and defaults to 'T'.
@@ -2724,12 +2735,12 @@ snakehead::str datetime::isoformat(snakehead::str sep, snakehead::str timespec)
     snakehead::shadow::root<1>(snk_roots_, sep);
     snakehead::shadow::root<2>(snk_roots_, timespec);
     if (snakehead::len(sep) != 1) {
-        // L1696: raise TypeError("isoformat() argument 1 must be a unicode character, not str")
+        // L1746: raise TypeError("isoformat() argument 1 must be a unicode character, not str")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("isoformat() argument 1 must be a unicode character, not str"))),
-                  1696);
+                  1746);
     }
     s_room = 0;
-    // L1697: s = f"{self._year:04d}-{self._month:02d}-{self._day:02d}{sep}" + _format_time(
+    // L1747: s = f"{self._year:04d}-{self._month:02d}-{self._day:02d}{sep}" + _format_time(
     //            self._hour, self._minute, self._second, self._microsecond, timespec)
     snakehead::str tmp_1 = snakehead::format_int(_year, "04d");
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
@@ -2740,7 +2751,7 @@ snakehead::str datetime::isoformat(snakehead::str sep, snakehead::str timespec)
     snakehead::str _format_time_1 = ::snk::datetime::_format_time(
             snakehead::line_arg(_hour), _minute, _second, _microsecond, timespec);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(1698);
+    SNK_CHECK(1748);
     snakehead::str s = snakehead::format(tmp_1, "-", tmp_2, "-", tmp_3, sep, _format_time_1);
     snakehead::shadow::root<6>(snk_roots_, s);
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
@@ -2751,12 +2762,12 @@ snakehead::str datetime::isoformat(snakehead::str sep, snakehead::str timespec)
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    // L1699: tz = _format_offset(self.utcoffset(), ":")
+    // L1749: tz = _format_offset(self.utcoffset(), ":")
     timedelta* utcoffset_1 = utcoffset();
-    SNK_CHECK(1699);
+    SNK_CHECK(1749);
     snakehead::str tz = ::snk::datetime::_format_offset(utcoffset_1, ":");
     snakehead::shadow::root<7>(snk_roots_, tz);
-    SNK_CHECK(1699);
+    SNK_CHECK(1749);
     if (snakehead::len(tz) != 0) {
         snakehead::shadow::root<6>(snk_roots_, s = snakehead::own::append(s, s_room, tz));
         snakehead::shadow::root<6>(snk_roots_, s);
@@ -2765,7 +2776,7 @@ snakehead::str datetime::isoformat(snakehead::str sep, snakehead::str timespec)
     return snakehead::own::share(s, s_room);
 }
 
-// L1704: def __repr__(self) -> str:
+// L1754: def __repr__(self) -> str:
 snakehead::str datetime::repr_()
 {
     snakehead::Unrooted unrooted_;
@@ -2794,19 +2805,19 @@ snakehead::str datetime::repr_()
                              "(", snakehead::str(", ").join(parts), ")");
 }
 
-// L1719: def __str__(self) -> str:
+// L1769: def __str__(self) -> str:
 snakehead::str datetime::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L1720: return self.isoformat(sep=" ")
+    // L1770: return self.isoformat(sep=" ")
     snakehead::str isoformat_1 = isoformat(" ", "auto");
-    SNK_CHECK(1720);
+    SNK_CHECK(1770);
     return isoformat_1;
 }
 
-// L1722: def strftime(self, format: str) -> str:
+// L1772: def strftime(self, format: str) -> str:
 // format -> strftime() style string.
 snakehead::str datetime::strftime(snakehead::str format)
 {
@@ -2817,8 +2828,8 @@ snakehead::str datetime::strftime(snakehead::str format)
     snakehead::shadow::root<0>(snk_roots_, format);
     std::variant<snakehead::str, std::monostate> name = tzname();
     snakehead::shadow::root<1>(snk_roots_, name);
-    SNK_CHECK(1724);
-    // L1725: return _wrap_strftime(format, self._year, self._month, self._day, self._hour, self._minute,
+    SNK_CHECK(1774);
+    // L1775: return _wrap_strftime(format, self._year, self._month, self._day, self._hour, self._minute,
     //                              self._second, self._microsecond, self.utcoffset(),
     //                              "" if name is None else name)
     snakehead::Int year_1 = _year;
@@ -2838,18 +2849,18 @@ snakehead::str datetime::strftime(snakehead::str format)
     snakehead::shadow::root<8>(snk_roots_, microsecond_1);
     timedelta* utcoffset_1 = utcoffset();
     snakehead::shadow::root<9>(snk_roots_, utcoffset_1);
-    SNK_CHECK(1726);
+    SNK_CHECK(1776);
     snakehead::str _wrap_strftime_1 = ::snk::datetime::_wrap_strftime(format, year_1, month_1,
                                                                       day_1, hour_1, minute_1,
                                                                       second_1, microsecond_1,
                                                                       utcoffset_1,
                                                                       name.index() == 1 ? "" : *std::get_if<0>(&name));
     snakehead::shadow::root<1>(snk_roots_, name);
-    SNK_CHECK(1726);
+    SNK_CHECK(1776);
     return _wrap_strftime_1;
 }
 
-// L1729: def __format__(self, fmt: str) -> str:
+// L1779: def __format__(self, fmt: str) -> str:
 snakehead::str datetime::format_(snakehead::str fmt)
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -2858,77 +2869,77 @@ snakehead::str datetime::format_(snakehead::str fmt)
     SNK_ROOTS(snakehead::ctx(), decltype(fmt));
     snakehead::shadow::root<0>(snk_roots_, fmt);
     if (snakehead::len(fmt) != 0) {
-        // L1731: return self.strftime(fmt)
+        // L1781: return self.strftime(fmt)
         snakehead::str strftime_1 = strftime(fmt);
-        SNK_CHECK(1731);
+        SNK_CHECK(1781);
         return strftime_1;
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L1732: return str(self)
+    // L1782: return str(self)
     snakehead::str _str_1 = str_();
-    SNK_CHECK(1732);
+    SNK_CHECK(1782);
     return _str_1;
 }
 
-// L1734: def timestamp(self) -> float:
+// L1784: def timestamp(self) -> float:
 // Return POSIX timestamp as float
 double datetime::timestamp()
 {
     SNK_LIB_FRAME(double);
     if (_tzinfo == nullptr) {
-        // L1737: return self._mktime() + self._microsecond / 1e6
+        // L1787: return self._mktime() + self._microsecond / 1e6
         snakehead::Int _mktime_1 = _mktime();
-        SNK_CHECK(1737);
+        SNK_CHECK(1787);
         return snakehead::to_float(_mktime_1) + snakehead::to_float(_microsecond) / 1e6;
     }
     timedelta* off = utcoffset();
-    SNK_CHECK(1738);
+    SNK_CHECK(1788);
     if (off == nullptr) {
-        // L1740: return self._mktime() + self._microsecond / 1e6
+        // L1790: return self._mktime() + self._microsecond / 1e6
         snakehead::Int _mktime_2 = _mktime();
-        SNK_CHECK(1740);
+        SNK_CHECK(1790);
         return snakehead::to_float(_mktime_2) + snakehead::to_float(_microsecond) / 1e6;
     }
-    // L1741: us = ((self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS) * _US + self._microsecond
+    // L1791: us = ((self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS) * _US + self._microsecond
     //              - off._to_microseconds())
     snakehead::Int _naive_seconds_1 = _naive_seconds();
-    SNK_CHECK(1741);
+    SNK_CHECK(1791);
     snakehead::Int us = snakehead::own::sub<1>(snakehead::own::add<1>(snakehead::own::mul<1>(_naive_seconds_1 - EPOCH_ORDINAL_ * DAY_SECONDS_, snakehead::Int(US_)), _microsecond),
                                                off->_to_microseconds());
-    // L1743: return us / 10**6
+    // L1793: return us / 10**6
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(us, 1000000, truediv_1), 1743);
+    SNK_REQUIRE(snakehead::truediv(us, 1000000, truediv_1), 1793);
     return truediv_1;
 }
 
-// L1745: def _naive_seconds(self) -> int:
+// L1795: def _naive_seconds(self) -> int:
 snakehead::Int datetime::_naive_seconds()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L1746: return (self.toordinal() * _DAY_SECONDS + self._hour * 3600 + self._minute * 60
+    // L1796: return (self.toordinal() * _DAY_SECONDS + self._hour * 3600 + self._minute * 60
     //                + self._second)
     snakehead::Int toordinal_1 = toordinal();
-    SNK_CHECK(1746);
+    SNK_CHECK(1796);
     return snakehead::own::add<1>(snakehead::own::add<3>(snakehead::own::add<3>(toordinal_1 * snakehead::Int(DAY_SECONDS_), _hour * 3600),
                                                          _minute * 60),
             snakehead::line_arg(_second));
 }
 
-// L1749: def _mktime(self) -> int:
+// L1799: def _mktime(self) -> int:
 // Return integer POSIX timestamp.
 snakehead::Int datetime::_mktime()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L1751: return _mktime(self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS, self._fold)
+    // L1801: return _mktime(self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS, self._fold)
     snakehead::Int _naive_seconds_1 = _naive_seconds();
-    SNK_CHECK(1751);
+    SNK_CHECK(1801);
     snakehead::Int _mktime_1 = ::snk::datetime::_mktime(_naive_seconds_1 - EPOCH_ORDINAL_ * DAY_SECONDS_,
                                                         _fold);
-    SNK_CHECK(1751);
+    SNK_CHECK(1801);
     return _mktime_1;
 }
 
-// L1755: def utcoffset(self) -> timedelta | None:
+// L1805: def utcoffset(self) -> timedelta | None:
 // Return self.tzinfo.utcoffset(self).
 timedelta* datetime::utcoffset()
 {
@@ -2937,15 +2948,15 @@ timedelta* datetime::utcoffset()
     if (tz == nullptr) {
         return nullptr;
     }
-    // L1760: return _check_utc_offset(tz.utcoffset(self))
+    // L1810: return _check_utc_offset(tz.utcoffset(self))
     timedelta* utcoffset_1 = tz->utcoffset(this);
-    SNK_CHECK(1760);
+    SNK_CHECK(1810);
     timedelta* _check_utc_offset_1 = ::snk::datetime::_check_utc_offset(utcoffset_1);
-    SNK_CHECK(1760);
+    SNK_CHECK(1810);
     return _check_utc_offset_1;
 }
 
-// L1762: def tzname(self) -> str | None:
+// L1812: def tzname(self) -> str | None:
 // Return self.tzinfo.tzname(self).
 std::variant<snakehead::str, std::monostate> datetime::tzname()
 {
@@ -2954,15 +2965,15 @@ std::variant<snakehead::str, std::monostate> datetime::tzname()
     if (tz == nullptr) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     }
-    // L1767: return tz.tzname(self)
+    // L1817: return tz.tzname(self)
     SNK_ROOTS(snakehead::ctx(), snk_h_type_tzinfo*);
     snakehead::shadow::root<0>(snk_roots_, tz);
     std::variant<snakehead::str, std::monostate> tzname_1 = tz->tzname(this);
-    SNK_CHECK(1767);
+    SNK_CHECK(1817);
     return tzname_1;
 }
 
-// L1769: def dst(self) -> timedelta | None:
+// L1819: def dst(self) -> timedelta | None:
 // Return self.tzinfo.dst(self).
 timedelta* datetime::dst()
 {
@@ -2971,69 +2982,69 @@ timedelta* datetime::dst()
     if (tz == nullptr) {
         return nullptr;
     }
-    // L1774: return _check_utc_offset(tz.dst(self))
+    // L1824: return _check_utc_offset(tz.dst(self))
     timedelta* dst_1 = tz->dst(this);
-    SNK_CHECK(1774);
+    SNK_CHECK(1824);
     timedelta* _check_utc_offset_1 = ::snk::datetime::_check_utc_offset(dst_1);
-    SNK_CHECK(1774);
+    SNK_CHECK(1824);
     return _check_utc_offset_1;
 }
 
-// L1778: def __eq__(self, other: object) -> bool:
+// L1828: def __eq__(self, other: object) -> bool:
 bool datetime::eq_(datetime* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L1780: return self._cmp(other, True) == 0
+    // L1830: return self._cmp(other, True) == 0
     snakehead::Int _cmp_1 = _cmp(other, true);
-    SNK_CHECK(1780);
+    SNK_CHECK(1830);
     return _cmp_1 == 0;
 }
 
-// L1783: def __le__(self, other: datetime) -> bool:
+// L1833: def __le__(self, other: datetime) -> bool:
 bool datetime::snk_u_ZuZule_Zu(datetime* other)
 {
     SNK_LIB_FRAME(bool);
-    // L1784: return self._cmp(other, False) <= 0
+    // L1834: return self._cmp(other, False) <= 0
     snakehead::Int _cmp_1 = _cmp(other, false);
-    SNK_CHECK(1784);
+    SNK_CHECK(1834);
     return _cmp_1 <= 0;
 }
 
-// L1786: def __lt__(self, other: datetime) -> bool:
+// L1836: def __lt__(self, other: datetime) -> bool:
 bool datetime::snk_u_ZuZult_Zu(datetime* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L1787: return self._cmp(other, False) < 0
+    // L1837: return self._cmp(other, False) < 0
     snakehead::Int _cmp_1 = _cmp(other, false);
-    SNK_CHECK(1787);
+    SNK_CHECK(1837);
     return _cmp_1 < 0;
 }
 
-// L1789: def __ge__(self, other: datetime) -> bool:
+// L1839: def __ge__(self, other: datetime) -> bool:
 bool datetime::snk_u_ZuZuge_Zu(datetime* other)
 {
     SNK_LIB_FRAME(bool);
-    // L1790: return self._cmp(other, False) >= 0
+    // L1840: return self._cmp(other, False) >= 0
     snakehead::Int _cmp_1 = _cmp(other, false);
-    SNK_CHECK(1790);
+    SNK_CHECK(1840);
     return _cmp_1 >= 0;
 }
 
-// L1792: def __gt__(self, other: datetime) -> bool:
+// L1842: def __gt__(self, other: datetime) -> bool:
 bool datetime::snk_u_ZuZugt_Zu(datetime* other)
 {
     SNK_LIB_FRAME(bool);
-    // L1793: return self._cmp(other, False) > 0
+    // L1843: return self._cmp(other, False) > 0
     snakehead::Int _cmp_1 = _cmp(other, false);
-    SNK_CHECK(1793);
+    SNK_CHECK(1843);
     return _cmp_1 > 0;
 }
 
-// L1795: def _cmp(self, other: datetime, allow_mixed: bool) -> int:
+// L1845: def _cmp(self, other: datetime, allow_mixed: bool) -> int:
 snakehead::Int datetime::_cmp(datetime* other, bool allow_mixed)
 {
     SNK_LIB_FRAME(snakehead::Int);
@@ -3051,11 +3062,11 @@ snakehead::Int datetime::_cmp(datetime* other, bool allow_mixed)
     snakehead::shadow::root<2>(snk_roots_, otoff);
     if (!base_compare) {
         snakehead::shadow::root<1>(snk_roots_, myoff = utcoffset());
-        SNK_CHECK(1802);
+        SNK_CHECK(1852);
         snakehead::shadow::root<2>(snk_roots_, otoff = other->utcoffset());
-        SNK_CHECK(1803);
+        SNK_CHECK(1853);
         if (allow_mixed) {
-            // L1806: if not _same_offset(myoff, self.replace(fold=1 - self._fold).utcoffset()):
+            // L1856: if not _same_offset(myoff, self.replace(fold=1 - self._fold).utcoffset()):
             //            return 2
             datetime* replace_1 = replace(std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<1>},
@@ -3075,13 +3086,13 @@ snakehead::Int datetime::_cmp(datetime* other, bool allow_mixed)
                                           std::monostate>{std::in_place_index<0>, true},
                                           std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<0>, 1 - _fold});
-            SNK_CHECK(1806);
+            SNK_CHECK(1856);
             timedelta* utcoffset_1 = replace_1->utcoffset();
-            SNK_CHECK(1806);
+            SNK_CHECK(1856);
             if (!::snk::datetime::_same_offset(myoff, utcoffset_1)) {
                 return 2;
             }
-            // L1808: if not _same_offset(otoff, other.replace(fold=1 - other._fold).utcoffset()):
+            // L1858: if not _same_offset(otoff, other.replace(fold=1 - other._fold).utcoffset()):
             //            return 2
             datetime* replace_2 = other->replace(std::variant<snakehead::Int,
                                                  std::monostate>{std::in_place_index<1>},
@@ -3101,9 +3112,9 @@ snakehead::Int datetime::_cmp(datetime* other, bool allow_mixed)
                                                  std::monostate>{std::in_place_index<0>, true},
                                                  std::variant<snakehead::Int,
                                                  std::monostate>{std::in_place_index<0>, 1 - other->_fold});
-            SNK_CHECK(1808);
+            SNK_CHECK(1858);
             timedelta* utcoffset_2 = replace_2->utcoffset();
-            SNK_CHECK(1808);
+            SNK_CHECK(1858);
             if (!::snk::datetime::_same_offset(otoff, utcoffset_2)) {
                 return 2;
             }
@@ -3111,18 +3122,18 @@ snakehead::Int datetime::_cmp(datetime* other, bool allow_mixed)
         base_compare = ::snk::datetime::_same_offset(myoff, otoff);
     }
     if (base_compare) {
-        // L1812: a = (self.toordinal(), self._hour, self._minute, self._second, self._microsecond)
+        // L1862: a = (self.toordinal(), self._hour, self._minute, self._second, self._microsecond)
         snakehead::Int toordinal_1 = toordinal();
-        SNK_CHECK(1812);
+        SNK_CHECK(1862);
         std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> a = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{toordinal_1,
                                                                                                                                                                                                   _hour,
                                                                                                                                                                                                   _minute,
                                                                                                                                                                                                   _second,
                                                                                                                                                                                                   _microsecond};
         snakehead::shadow::root<3>(snk_roots_, a);
-        // L1813: b = (other.toordinal(), other._hour, other._minute, other._second, other._microsecond)
+        // L1863: b = (other.toordinal(), other._hour, other._minute, other._second, other._microsecond)
         snakehead::Int toordinal_2 = other->toordinal();
-        SNK_CHECK(1813);
+        SNK_CHECK(1863);
         std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> b = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{toordinal_2,
                                                                                                                                                                                                   other->_hour,
                                                                                                                                                                                                   other->_minute,
@@ -3136,88 +3147,88 @@ snakehead::Int datetime::_cmp(datetime* other, bool allow_mixed)
         if (allow_mixed) {
             return 2;
         }
-        // L1818: raise TypeError("can't compare offset-naive and offset-aware datetimes")
+        // L1868: raise TypeError("can't compare offset-naive and offset-aware datetimes")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("can't compare offset-naive and offset-aware datetimes"))),
-                  1818);
+                  1868);
     }
-    // L1819: x = self._naive_seconds() * _US + self._microsecond - myoff._to_microseconds()
+    // L1869: x = self._naive_seconds() * _US + self._microsecond - myoff._to_microseconds()
     snakehead::Int _naive_seconds_1 = _naive_seconds();
-    SNK_CHECK(1819);
+    SNK_CHECK(1869);
     snakehead::Int x = snakehead::own::sub<1>(snakehead::own::add<1>(_naive_seconds_1 * snakehead::Int(US_), _microsecond),
                                               myoff->_to_microseconds());
-    // L1820: y = other._naive_seconds() * _US + other._microsecond - otoff._to_microseconds()
+    // L1870: y = other._naive_seconds() * _US + other._microsecond - otoff._to_microseconds()
     snakehead::Int _naive_seconds_2 = other->_naive_seconds();
-    SNK_CHECK(1820);
+    SNK_CHECK(1870);
     snakehead::Int y = snakehead::own::sub<1>(snakehead::own::add<1>(_naive_seconds_2 * snakehead::Int(US_), other->_microsecond),
                                               otoff->_to_microseconds());
     return x == y ? snakehead::Int(0) : x > y ? snakehead::Int(1) : snakehead::Int(-1);
 }
 
-// L1825: def __add__(self, other: timedelta) -> datetime:
+// L1875: def __add__(self, other: timedelta) -> datetime:
 // Add a datetime and a timedelta.
 datetime* datetime::operator+(timedelta* other)
 {
     SNK_LIB_FRAME(datetime*);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L1827: us = (self._naive_seconds() * _US + self._microsecond) + other._to_microseconds()
+    // L1877: us = (self._naive_seconds() * _US + self._microsecond) + other._to_microseconds()
     snakehead::Int _naive_seconds_1 = _naive_seconds();
-    SNK_CHECK(1827);
+    SNK_CHECK(1877);
     snakehead::Int us = snakehead::own::add<1>(snakehead::own::add<1>(_naive_seconds_1 * snakehead::Int(US_), _microsecond),
                                                other->_to_microseconds());
-    // L1828: seconds, us = divmod(us, _US)
+    // L1878: seconds, us = divmod(us, _US)
     SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, us);
     std::pair<snakehead::Int, snakehead::Int> values_1 = snakehead::divmod_int(us, US_);
     snakehead::shadow::root<0>(snk_roots_, us);
-    SNK_CHECK(1828);
+    SNK_CHECK(1878);
     snakehead::Int seconds = values_1.first;
     snakehead::shadow::root<0>(snk_roots_, us = values_1.second);
-    auto snk_held_22 = snakehead::divmod_int(seconds, DAY_SECONDS_);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_22);
-    auto& [ordinal, rem] = snk_held_22;
-    SNK_CHECK(1829);
+    auto snk_held_20 = snakehead::divmod_int(seconds, DAY_SECONDS_);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_20);
+    auto& [ordinal, rem] = snk_held_20;
+    SNK_CHECK(1879);
     if (0 < ordinal && ordinal <= MAXORDINAL_) {
-        auto snk_held_23 = ::snk::datetime::_ord2ymd(ordinal);
-        snakehead::shadow::root<2>(snk_roots_, snk_held_23);
-        auto& [y, m, d] = snk_held_23;
-        SNK_CHECK(1831);
-        // L1832: hour, rem = divmod(rem, 3600)
+        auto snk_held_21 = ::snk::datetime::_ord2ymd(ordinal);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_21);
+        auto& [y, m, d] = snk_held_21;
+        SNK_CHECK(1881);
+        // L1882: hour, rem = divmod(rem, 3600)
         std::pair<snakehead::Int, snakehead::Int> values_2 = snakehead::divmod_int(rem, 3600);
-        SNK_CHECK(1832);
+        SNK_CHECK(1882);
         snakehead::Int hour = values_2.first;
         snakehead::shadow::root<3>(snk_roots_, hour);
         rem = values_2.second;
-        snakehead::shadow::root<1>(snk_roots_, snk_held_22);
-        auto snk_held_24 = snakehead::divmod_int(rem, 60);
-        snakehead::shadow::root<4>(snk_roots_, snk_held_24);
-        auto& [minute, second] = snk_held_24;
-        SNK_CHECK(1833);
-        // L1834: return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
+        snakehead::shadow::root<1>(snk_roots_, snk_held_20);
+        auto snk_held_22 = snakehead::divmod_int(rem, 60);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_22);
+        auto& [minute, second] = snk_held_22;
+        SNK_CHECK(1883);
+        // L1884: return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
         datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), y, m, d, hour, minute,
                                                second, us, _tzinfo, 0);
-        SNK_CHECK(1834);
+        SNK_CHECK(1884);
         return datetime_1;
     }
-    // L1835: raise OverflowError("date value out of range")
+    // L1885: raise OverflowError("date value out of range")
     SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("date value out of range"))),
-              1835);
+              1885);
 }
 
-// L1839: def __sub__(self, other: datetime) -> timedelta:
+// L1889: def __sub__(self, other: datetime) -> timedelta:
 // Subtract two datetimes (d - delta is written d + -delta).
 timedelta* datetime::operator-(datetime* other)
 {
     SNK_LIB_FRAME(timedelta*);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L1841: base = (self._naive_seconds() - other._naive_seconds()) * _US + (
+    // L1891: base = (self._naive_seconds() - other._naive_seconds()) * _US + (
     //            self._microsecond - other._microsecond)
     snakehead::Int _naive_seconds_1 = _naive_seconds();
-    SNK_CHECK(1841);
+    SNK_CHECK(1891);
     snakehead::Int _naive_seconds_2 = other->_naive_seconds();
-    SNK_CHECK(1841);
+    SNK_CHECK(1891);
     snakehead::Int base = snakehead::own::add<3>(snakehead::own::mul<1>(_naive_seconds_1 - _naive_seconds_2,
                                                                         snakehead::Int(US_)),
             _microsecond - other->_microsecond);
@@ -3225,7 +3236,7 @@ timedelta* datetime::operator-(datetime* other)
     snakehead::shadow::root<0>(snk_roots_, other);
     snakehead::shadow::root<1>(snk_roots_, base);
     if (snakehead::same_object(_tzinfo, other->_tzinfo)) {
-        // L1844: return timedelta(microseconds=base)
+        // L1894: return timedelta(microseconds=base)
         timedelta* timedelta_1 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                         std::variant<double,
                                                         snakehead::Int>{std::in_place_index<1>, 0},
@@ -3241,18 +3252,18 @@ timedelta* datetime::operator-(datetime* other)
                                                         snakehead::Int>{std::in_place_index<1>, 0},
                                                         std::variant<double,
                                                         snakehead::Int>{std::in_place_index<1>, 0});
-        SNK_CHECK(1844);
+        SNK_CHECK(1894);
         return timedelta_1;
     }
     timedelta* myoff = utcoffset();
     snakehead::shadow::root<2>(snk_roots_, myoff);
-    SNK_CHECK(1845);
+    SNK_CHECK(1895);
     timedelta* otoff = other->utcoffset();
     snakehead::shadow::root<3>(snk_roots_, otoff);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(1846);
+    SNK_CHECK(1896);
     if (::snk::datetime::_same_offset(myoff, otoff)) {
-        // L1848: return timedelta(microseconds=base)
+        // L1898: return timedelta(microseconds=base)
         timedelta* timedelta_2 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                         std::variant<double,
                                                         snakehead::Int>{std::in_place_index<1>, 0},
@@ -3268,15 +3279,15 @@ timedelta* datetime::operator-(datetime* other)
                                                         snakehead::Int>{std::in_place_index<1>, 0},
                                                         std::variant<double,
                                                         snakehead::Int>{std::in_place_index<1>, 0});
-        SNK_CHECK(1848);
+        SNK_CHECK(1898);
         return timedelta_2;
     }
     if (myoff == nullptr || otoff == nullptr) {
-        // L1850: raise TypeError("can't subtract offset-naive and offset-aware datetimes")
+        // L1900: raise TypeError("can't subtract offset-naive and offset-aware datetimes")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("can't subtract offset-naive and offset-aware datetimes"))),
-                  1850);
+                  1900);
     }
-    // L1851: return timedelta(microseconds=base - myoff._to_microseconds() + otoff._to_microseconds())
+    // L1901: return timedelta(microseconds=base - myoff._to_microseconds() + otoff._to_microseconds())
     timedelta* timedelta_3 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0},
@@ -3292,11 +3303,11 @@ timedelta* datetime::operator-(datetime* other)
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(1851);
+    SNK_CHECK(1901);
     return timedelta_3;
 }
 
-// L1853: def __hash__(self) -> int:
+// L1903: def __hash__(self) -> int:
 snakehead::Int datetime::hash_()
 {
     SNK_LIB_FRAME(snakehead::Int);
@@ -3308,14 +3319,14 @@ snakehead::Int datetime::hash_()
     if (_fold != 0) {
         snakehead::shadow::root<0>(snk_roots_,
                                    t = replace(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}));
-        SNK_CHECK(1856);
+        SNK_CHECK(1906);
     }
     timedelta* tzoff = t->utcoffset();
     snakehead::shadow::root<1>(snk_roots_, tzoff);
-    SNK_CHECK(1857);
-    // L1858: us = t._naive_seconds() * _US + t._microsecond
+    SNK_CHECK(1907);
+    // L1908: us = t._naive_seconds() * _US + t._microsecond
     snakehead::Int _naive_seconds_1 = t->_naive_seconds();
-    SNK_CHECK(1858);
+    SNK_CHECK(1908);
     snakehead::Int us = snakehead::own::add<1>(_naive_seconds_1 * snakehead::Int(US_),
                                                t->_microsecond);
     snakehead::shadow::root<2>(snk_roots_, us);
@@ -3327,19 +3338,19 @@ snakehead::Int datetime::hash_()
                                  snakehead::Int>{us - tzoff->_to_microseconds(), 1});
 }
 
-// L1400: class datetime:
+// L1450: class datetime:
 datetime* datetime::snk_h_get0_max()
 {
     return ::snk::datetime::snk_h_class_datetime_max;
 }
 
-// L1400: class datetime:
+// L1450: class datetime:
 datetime* datetime::snk_h_get0_min()
 {
     return ::snk::datetime::snk_h_class_datetime_min;
 }
 
-// L1400: class datetime:
+// L1450: class datetime:
 timedelta* datetime::snk_h_get0_resolution()
 {
     return ::snk::datetime::snk_h_class_datetime_resolution;
@@ -3349,23 +3360,23 @@ timedelta* datetime::snk_h_get0_resolution()
 
 namespace snk::datetime {
 
-// L69: def _local_offset(t: int, /) -> int:
+// L73: def _local_offset(t: int, /) -> int:
 SNK_SMALL snakehead::Int _local_offset(snakehead::Int t)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L69: def _local_offset(t: int, /) -> int: ...
+    // L73: def _local_offset(t: int, /) -> int: ...
     snakehead::Int tmp_1 = snakehead::time::local_offset(t);
-    SNK_CHECK(69);
+    SNK_CHECK(73);
     return tmp_1;
 }
 
-// L73: def _local_name(t: int, /) -> str:
+// L77: def _local_name(t: int, /) -> str:
 SNK_SMALL snakehead::str _local_name(snakehead::Int t)
 {
     return snakehead::time::local_name_of(t);
 }
 
-// L76: def _is_leap(year: int) -> bool:
+// L80: def _is_leap(year: int) -> bool:
 // year -> 1 if leap year, else 0.
 SNK_SMALL bool _is_leap(snakehead::Int year)
 {
@@ -3373,7 +3384,7 @@ SNK_SMALL bool _is_leap(snakehead::Int year)
            (year % 100 != 0 || year % 400 == 0);
 }
 
-// L81: def _days_before_year(year: int) -> int:
+// L85: def _days_before_year(year: int) -> int:
 // year -> number of days before January 1st of year.
 SNK_SMALL snakehead::Int _days_before_year(snakehead::Int year)
 {
@@ -3382,7 +3393,7 @@ SNK_SMALL snakehead::Int _days_before_year(snakehead::Int year)
                                   snakehead::floordiv(y, snakehead::Int(400)));
 }
 
-// L87: def _days_in_month(year: int, month: int) -> int:
+// L91: def _days_in_month(year: int, month: int) -> int:
 // year, month -> number of days in that month in that year.
 SNK_SMALL snakehead::Int _days_in_month(snakehead::Int year, snakehead::Int month)
 {
@@ -3392,7 +3403,7 @@ SNK_SMALL snakehead::Int _days_in_month(snakehead::Int year, snakehead::Int mont
     return ::snk::datetime::DAYS_IN_MONTH_[month];
 }
 
-// L94: def _days_before_month(year: int, month: int) -> int:
+// L98: def _days_before_month(year: int, month: int) -> int:
 // year, month -> number of days in year preceding first day of month.
 SNK_SMALL snakehead::Int _days_before_month(snakehead::Int year, snakehead::Int month)
 {
@@ -3400,43 +3411,43 @@ SNK_SMALL snakehead::Int _days_before_month(snakehead::Int year, snakehead::Int 
            (month > 2 && ::snk::datetime::_is_leap(year) ? snakehead::Int(1) : snakehead::Int(0));
 }
 
-// L99: def _ymd2ord(year: int, month: int, day: int) -> int:
+// L103: def _ymd2ord(year: int, month: int, day: int) -> int:
 // year, month, day -> ordinal, considering 01-Jan-0001 as day 1.
 snakehead::Int _ymd2ord(snakehead::Int year, snakehead::Int month, snakehead::Int day)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L101: return _days_before_year(year) + _days_before_month(year, month) + day
+    // L105: return _days_before_year(year) + _days_before_month(year, month) + day
     snakehead::Int _days_before_year_1 = ::snk::datetime::_days_before_year(year);
     snakehead::Int _days_before_month_1 = ::snk::datetime::_days_before_month(year, month);
-    SNK_CHECK(101);
+    SNK_CHECK(105);
     return snakehead::own::add<1>(_days_before_year_1 + _days_before_month_1, day);
 }
 
-// L109: def _ord2ymd(n: int) -> tuple[int, int, int]:
+// L113: def _ord2ymd(n: int) -> tuple[int, int, int]:
 // ordinal -> (year, month, day), considering 01-Jan-0001 as day 1.
 std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _ord2ymd(snakehead::Int n)
 {
     SNK_LIB_FRAME(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>);
     n -= 1;
-    // L112: n400, n = divmod(n, _DI400Y)
+    // L116: n400, n = divmod(n, _DI400Y)
     std::pair<snakehead::Int, snakehead::Int> values_1 = snakehead::divmod_int(n, DI400Y_);
-    SNK_CHECK(112);
+    SNK_CHECK(116);
     snakehead::Int n400 = values_1.first;
     n = values_1.second;
     snakehead::Int year = snakehead::own::add<1>(n400 * 400, snakehead::Int(1));
-    // L114: n100, n = divmod(n, _DI100Y)
+    // L118: n100, n = divmod(n, _DI100Y)
     std::pair<snakehead::Int, snakehead::Int> values_2 = snakehead::divmod_int(n, DI100Y_);
-    SNK_CHECK(114);
+    SNK_CHECK(118);
     snakehead::Int n100 = values_2.first;
     n = values_2.second;
-    // L115: n4, n = divmod(n, _DI4Y)
+    // L119: n4, n = divmod(n, _DI4Y)
     std::pair<snakehead::Int, snakehead::Int> values_3 = snakehead::divmod_int(n, DI4Y_);
-    SNK_CHECK(115);
+    SNK_CHECK(119);
     snakehead::Int n4 = values_3.first;
     n = values_3.second;
-    // L116: n1, n = divmod(n, 365)
+    // L120: n1, n = divmod(n, 365)
     std::pair<snakehead::Int, snakehead::Int> values_4 = snakehead::divmod_int(n, 365);
-    SNK_CHECK(116);
+    SNK_CHECK(120);
     snakehead::Int n1 = values_4.first;
     n = values_4.second;
     year += snakehead::own::add<1>(snakehead::own::add<3>(n100 * 100, n4 * 4), n1);
@@ -3456,14 +3467,14 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _ord2ymd(snakehead::I
     return {year, month, n + 1};
 }
 
-// L130: def _isoweek1monday(year: int) -> int:
+// L134: def _isoweek1monday(year: int) -> int:
 // the ordinal of the Monday starting week 1 of year
 SNK_SMALL snakehead::Int _isoweek1monday(snakehead::Int year)
 {
     SNK_LIB_FRAME(snakehead::Int);
     std::int64_t thursday = 3;
     snakehead::Int firstday = ::snk::datetime::_ymd2ord(year, 1, 1);
-    SNK_CHECK(133);
+    SNK_CHECK(137);
     std::int64_t firstweekday = snakehead::own::mod<1>(firstday + 6, snakehead::Int(7)).value();
     snakehead::Int week1monday = firstday - snakehead::small(firstweekday);
     if (firstweekday > thursday) {
@@ -3472,127 +3483,127 @@ SNK_SMALL snakehead::Int _isoweek1monday(snakehead::Int year)
     return week1monday;
 }
 
-// L141: def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
+// L145: def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
 std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _isoweek_to_gregorian(snakehead::Int year,
                                                                                  snakehead::Int week,
                                                                                  snakehead::Int day)
 {
     SNK_LIB_FRAME(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>);
     if (!(MINYEAR <= year && year <= MAXYEAR)) {
-        // L143: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+        // L147: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("year must be in ", MINYEAR, "..", MAXYEAR, ", not ", year))),
-                  143);
+                  147);
     }
     if (!(0 < week && week < 53)) {
         bool out_of_range = true;
         if (week == 53) {
-            // L149: first_weekday = _ymd2ord(year, 1, 1) % 7
+            // L153: first_weekday = _ymd2ord(year, 1, 1) % 7
             snakehead::Int _ymd2ord_1 = ::snk::datetime::_ymd2ord(year, 1, 1);
-            SNK_CHECK(149);
+            SNK_CHECK(153);
             std::int64_t first_weekday = (_ymd2ord_1 % 7).value();
             if (first_weekday == 4 || first_weekday == 3 && ::snk::datetime::_is_leap(year)) {
                 out_of_range = false;
             }
         }
         if (out_of_range) {
-            // L153: raise ValueError(f"Invalid week: {week}")
+            // L157: raise ValueError(f"Invalid week: {week}")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid week: ", week))),
-                      153);
+                      157);
         }
     }
     if (!(0 < day && day < 8)) {
-        // L155: raise ValueError(f"Invalid weekday: {day} (range is [1, 7])")
+        // L159: raise ValueError(f"Invalid weekday: {day} (range is [1, 7])")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid weekday: ", day, " (range is [1, 7])"))),
-                  155);
+                  159);
     }
     snakehead::Int day_offset = snakehead::own::add<1>(snakehead::own::mul<1>(week - 1, snakehead::Int(7)),
                                                        snakehead::small(day.value() - 1));
-    // L157: ord_day = _isoweek1monday(year) + day_offset
+    // L161: ord_day = _isoweek1monday(year) + day_offset
     snakehead::Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year);
-    SNK_CHECK(157);
+    SNK_CHECK(161);
     snakehead::Int ord_day = _isoweek1monday_1 + day_offset;
-    // L158: return _ord2ymd(ord_day)
+    // L162: return _ord2ymd(ord_day)
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _ord2ymd_1 = ::snk::datetime::_ord2ymd(ord_day);
-    SNK_CHECK(158);
+    SNK_CHECK(162);
     return _ord2ymd_1;
 }
 
-// L161: def _check_ordinal(n: int) -> None:
+// L165: def _check_ordinal(n: int) -> None:
 void _check_ordinal(snakehead::Int n)
 {
     SNK_LIB_FRAME(void);
     if (n < 1) {
-        // L163: raise ValueError("ordinal must be >= 1")
+        // L167: raise ValueError("ordinal must be >= 1")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("ordinal must be >= 1"))),
-                  163);
+                  167);
     }
     if (n > MAXORDINAL_) {
-        // L165: year = _ord2ymd(n)[0]
+        // L169: year = _ord2ymd(n)[0]
         std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _ord2ymd_1 = ::snk::datetime::_ord2ymd(n);
-        SNK_CHECK(165);
+        SNK_CHECK(169);
         snakehead::Int year = std::get<0>(_ord2ymd_1);
-        // L166: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+        // L170: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("year must be in ", MINYEAR, "..", MAXYEAR, ", not ", year))),
-                  166);
+                  170);
     }
 }
 
-// L169: def _check_date_fields(year: int, month: int, day: int) -> None:
+// L173: def _check_date_fields(year: int, month: int, day: int) -> None:
 void _check_date_fields(snakehead::Int year, snakehead::Int month, snakehead::Int day)
 {
     SNK_LIB_FRAME(void);
     if (!(MINYEAR <= year && year <= MAXYEAR)) {
-        // L171: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+        // L175: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("year must be in ", MINYEAR, "..", MAXYEAR, ", not ", year))),
-                  171);
+                  175);
     }
     if (!(1 <= month && month <= 12)) {
-        // L173: raise ValueError(f"month must be in 1..12, not {month}")
+        // L177: raise ValueError(f"month must be in 1..12, not {month}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("month must be in 1..12, not ", month))),
-                  173);
+                  177);
     }
     snakehead::Int dim = ::snk::datetime::_days_in_month(year, month);
-    SNK_CHECK(174);
+    SNK_CHECK(178);
     if (!(1 <= day && day <= dim)) {
-        // L176: raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
+        // L180: raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("day ", day, " must be in range 1..", dim, " for month ", month, " in year ", year))),
-                  176);
+                  180);
     }
 }
 
-// L179: def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) -> None:
+// L183: def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) -> None:
 void _check_time_fields(snakehead::Int hour, snakehead::Int minute, snakehead::Int second,
                         snakehead::Int microsecond, snakehead::Int fold)
 {
     SNK_LIB_FRAME(void);
     if (!(0 <= hour && hour <= 23)) {
-        // L181: raise ValueError(f"hour must be in 0..23, not {hour}")
+        // L185: raise ValueError(f"hour must be in 0..23, not {hour}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("hour must be in 0..23, not ", hour))),
-                  181);
-    }
-    if (!(0 <= minute && minute <= 59)) {
-        // L183: raise ValueError(f"minute must be in 0..59, not {minute}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("minute must be in 0..59, not ", minute))),
-                  183);
-    }
-    if (!(0 <= second && second <= 59)) {
-        // L185: raise ValueError(f"second must be in 0..59, not {second}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("second must be in 0..59, not ", second))),
                   185);
     }
-    if (!(0 <= microsecond && microsecond <= 999999)) {
-        // L187: raise ValueError(f"microsecond must be in 0..999999, not {microsecond}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("microsecond must be in 0..999999, not ", microsecond))),
+    if (!(0 <= minute && minute <= 59)) {
+        // L187: raise ValueError(f"minute must be in 0..59, not {minute}")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("minute must be in 0..59, not ", minute))),
                   187);
     }
-    if (fold != 0 && fold != 1) {
-        // L189: raise ValueError(f"fold must be either 0 or 1, not {fold}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("fold must be either 0 or 1, not ", fold))),
+    if (!(0 <= second && second <= 59)) {
+        // L189: raise ValueError(f"second must be in 0..59, not {second}")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("second must be in 0..59, not ", second))),
                   189);
+    }
+    if (!(0 <= microsecond && microsecond <= 999999)) {
+        // L191: raise ValueError(f"microsecond must be in 0..999999, not {microsecond}")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("microsecond must be in 0..999999, not ", microsecond))),
+                  191);
+    }
+    if (fold != 0 && fold != 1) {
+        // L193: raise ValueError(f"fold must be either 0 or 1, not {fold}")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("fold must be either 0 or 1, not ", fold))),
+                  193);
     }
 }
 
-// L192: def _divide_and_round(a: int, b: int) -> int:
+// L196: def _divide_and_round(a: int, b: int) -> int:
 // divide a by b and round result to the nearest integer
 //
 // When the ratio is exactly half-way between two integers,
@@ -3601,7 +3612,7 @@ SNK_SMALL snakehead::Int _divide_and_round(snakehead::Int a, snakehead::Int b)
 {
     SNK_LIB_FRAME(snakehead::Int);
     auto [q, r] = snakehead::divmod_int(a, b);
-    SNK_CHECK(198);
+    SNK_CHECK(202);
     r *= 2;
     bool greater_than_half = b > 0 ? r > b : r < b;
     if (greater_than_half || r == b && static_cast<std::int64_t>(q.low_bits() & 1ULL) == 1) {
@@ -3610,7 +3621,7 @@ SNK_SMALL snakehead::Int _divide_and_round(snakehead::Int a, snakehead::Int b)
     return q;
 }
 
-// L206: def _ratio(x: float) -> tuple[int, int]:
+// L210: def _ratio(x: float) -> tuple[int, int]:
 // float.as_integer_ratio(), the denominator a power of two
 std::pair<snakehead::Int, snakehead::Int> _ratio(double x)
 {
@@ -3618,52 +3629,167 @@ std::pair<snakehead::Int, snakehead::Int> _ratio(double x)
     SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
               snakehead::Int);
     if (snakehead::math::isinf(x)) {
-        // L209: raise OverflowError("cannot convert Infinity to integer ratio")
+        // L213: raise OverflowError("cannot convert Infinity to integer ratio")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("cannot convert Infinity to integer ratio"))),
-                  209);
+                  213);
     }
     if (snakehead::math::isnan(x)) {
-        // L211: raise ValueError("cannot convert NaN to integer ratio")
+        // L215: raise ValueError("cannot convert NaN to integer ratio")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("cannot convert NaN to integer ratio"))),
-                  211);
+                  215);
     }
-    auto snk_held_25 = ::snk::math::frexp(x);
-    snakehead::shadow::root<0>(snk_roots_, snk_held_25);
-    auto& [m, e] = snk_held_25;
+    auto snk_held_23 = ::snk::math::frexp(x);
+    snakehead::shadow::root<0>(snk_roots_, snk_held_23);
+    auto& [m, e] = snk_held_23;
     for (std::int64_t i = 0; i < 300; i++) {
-        // L214: if m == _math.floor(m):
+        // L218: if m == _math.floor(m):
         //           break
         snakehead::Int floor_1 = ::snk::math::floor(std::variant<double,
                                                     snakehead::Int>{std::in_place_index<0>, m});
-        SNK_CHECK(214);
+        SNK_CHECK(218);
         if (m == floor_1) {
             break;
         }
         m *= 2.0;
-        snakehead::shadow::root<0>(snk_roots_, snk_held_25);
+        snakehead::shadow::root<0>(snk_roots_, snk_held_23);
         e -= 1;
-        snakehead::shadow::root<0>(snk_roots_, snk_held_25);
+        snakehead::shadow::root<0>(snk_roots_, snk_held_23);
     }
     snakehead::Int n = snakehead::to_int(m);
     snakehead::shadow::root<1>(snk_roots_, n);
-    SNK_CHECK(218);
+    SNK_CHECK(222);
     if (e > 0) {
-        // L220: return n * 2 ** e, 1
+        // L224: return n * 2 ** e, 1
         snakehead::Int ipow_1{};
         snakehead::shadow::root<2>(snk_roots_, ipow_1);
-        SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), e, ipow_1), 220);
+        SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), e, ipow_1), 224);
         snakehead::shadow::root<2>(snk_roots_, ipow_1);
         return {snakehead::own::mul<2>(n, ipow_1), 1};
     }
-    // L221: return n, 2 ** -e
+    // L225: return n, 2 ** -e
     snakehead::Int ipow_2{};
     snakehead::shadow::root<3>(snk_roots_, ipow_2);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), -e, ipow_2), 221);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), -e, ipow_2), 225);
     snakehead::shadow::root<3>(snk_roots_, ipow_2);
     return {n, ipow_2};
 }
 
-// L224: def _class_name(name: str) -> str:
+// L228: def _check_span(us: float) -> None:
+// An int of 64 bits holds a timedelta's microseconds up to 2**63: an error past that, not what wraps.
+void _check_span(double us)
+{
+    SNK_LIB_FRAME(void);
+    if (!(-9.2e18 < us && us < 9.2e18)) {
+        // L231: raise OverflowError("a timedelta of more than 2**63 microseconds does not fit (an int has 64 bits)")
+        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("a timedelta of more than 2**63 microseconds does not fit (an int has 64 bits)"))),
+                  231);
+    }
+}
+
+// L234: def _scaled(n: int, x: float) -> int:
+// n * x rounded to the nearest int, a half to even
+snakehead::Int _scaled(snakehead::Int n, double x)
+{
+    SNK_LIB_FRAME(snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    if (!::snk::datetime::FIXED_ || !snakehead::math::isfinite(x)) {
+        auto snk_held_24 = ::snk::datetime::_ratio(x);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_24);
+        auto& [a, b] = snk_held_24;
+        SNK_CHECK(237);
+        // L238: return _divide_and_round(n * a, b)
+        snakehead::Int _divide_and_round_1 = ::snk::datetime::_divide_and_round(n * a, b);
+        SNK_CHECK(238);
+        return _divide_and_round_1;
+    }
+    ::snk::datetime::_check_span(snakehead::to_float(n) * x);
+    SNK_CHECK(240);
+    auto snk_held_25 = ::snk::math::frexp(snakehead::math::fabs(x));
+    snakehead::shadow::root<2>(snk_roots_, snk_held_25);
+    auto& [m, e] = snk_held_25;
+    // L242: f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
+    std::int64_t tmp_1 = snakehead::trunc_bits(m * 9007199254740992.0);
+    SNK_CHECK(242);
+    auto snk_held_26 = std::pair<std::uint64_t, std::uint64_t>{static_cast<std::uint64_t>(tmp_1),
+                                                               static_cast<std::uint64_t>(static_cast<std::int64_t>(snakehead::abs_int(n).low_bits()))};
+    snakehead::shadow::root<3>(snk_roots_, snk_held_26);
+    auto& [f, g] = snk_held_26;
+    e -= 53;
+    snakehead::shadow::root<2>(snk_roots_, snk_held_25);
+    std::uint64_t low = snakehead::fixed_mul<std::uint64_t>(f, g);
+    std::uint64_t q;
+    if (e >= 0) {
+        // L246: q = low << e if low != 0 else u64(0)
+        std::uint64_t value_1;
+        if (snakehead::cmp_ne(low, 0)) {
+            std::uint64_t fixed_lshift_1{};
+            SNK_REQUIRE(snakehead::fixed_lshift<std::uint64_t>(low, e.clamped(), fixed_lshift_1),
+                        246);
+            value_1 = fixed_lshift_1;
+        } else {
+            value_1 = static_cast<std::uint64_t>(0);
+        }
+        q = value_1;
+    } else if (e <= -128) {
+        q = static_cast<std::uint64_t>(0);
+    } else {
+        auto snk_held_27 = std::tuple<std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t>{snakehead::fixed_and<std::uint64_t>(f, static_cast<std::uint64_t>(4294967295)),
+                                                                                                  snakehead::fixed_rshift<std::uint64_t>(f, 32),
+                                                                                                  snakehead::fixed_and<std::uint64_t>(g, static_cast<std::uint64_t>(4294967295)),
+                                                                                                  snakehead::fixed_rshift<std::uint64_t>(g, 32)};
+        snakehead::shadow::root<4>(snk_roots_, snk_held_27);
+        auto& [f0, f1, g0, g1] = snk_held_27;
+        std::uint64_t middle = snakehead::fixed_add<std::uint64_t>(snakehead::fixed_mul<std::uint64_t>(f1, g0),
+                                                                   snakehead::fixed_rshift<std::uint64_t>(snakehead::fixed_mul<std::uint64_t>(f0, g0), 32));
+        std::uint64_t high = snakehead::fixed_add<std::uint64_t>(snakehead::fixed_add<std::uint64_t>(snakehead::fixed_mul<std::uint64_t>(f1, g1), snakehead::fixed_rshift<std::uint64_t>(middle, 32)),
+                                                                 snakehead::fixed_rshift<std::uint64_t>(snakehead::fixed_add<std::uint64_t>(snakehead::fixed_and<std::uint64_t>(middle, static_cast<std::uint64_t>(4294967295)), snakehead::fixed_mul<std::uint64_t>(f0, g1)), 32));
+        std::int64_t k = -e.value();
+        std::uint64_t rest;
+        if (k > 64) {
+            std::uint64_t sticky = snakehead::cmp_ne(low,
+                                                     0) ? static_cast<std::uint64_t>(1) : static_cast<std::uint64_t>(0);
+            // L256: q, rest = high >> (k - 64), (high << (128 - k)) | sticky
+            std::uint64_t fixed_rshift_1{};
+            SNK_REQUIRE(snakehead::fixed_rshift<std::uint64_t>(high, k - 64, fixed_rshift_1), 256);
+            std::uint64_t fixed_lshift_2{};
+            SNK_REQUIRE(snakehead::fixed_lshift<std::uint64_t>(high, 128 - k, fixed_lshift_2), 256);
+            std::pair<std::uint64_t, std::uint64_t> values_1 = std::pair<std::uint64_t, std::uint64_t>{fixed_rshift_1,
+                                                                                                       snakehead::fixed_or<std::uint64_t>(fixed_lshift_2, sticky)};
+            q = values_1.first;
+            rest = values_1.second;
+        } else if (k == 64) {
+            // L258: q, rest = high, low
+            std::pair<std::uint64_t, std::uint64_t> values_2 = std::pair<std::uint64_t, std::uint64_t>{high,
+                                                                                                       low};
+            q = values_2.first;
+            rest = values_2.second;
+        } else {
+            // L260: q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
+            std::uint64_t fixed_lshift_3{};
+            SNK_REQUIRE(snakehead::fixed_lshift<std::uint64_t>(high, 64 - k, fixed_lshift_3), 260);
+            std::uint64_t fixed_rshift_2{};
+            SNK_REQUIRE(snakehead::fixed_rshift<std::uint64_t>(low, k, fixed_rshift_2), 260);
+            std::uint64_t fixed_lshift_4{};
+            SNK_REQUIRE(snakehead::fixed_lshift<std::uint64_t>(low, 64 - k, fixed_lshift_4), 260);
+            std::pair<std::uint64_t, std::uint64_t> values_3 = std::pair<std::uint64_t, std::uint64_t>{snakehead::fixed_or<std::uint64_t>(fixed_lshift_3, fixed_rshift_2),
+                                                                                                       fixed_lshift_4};
+            q = values_3.first;
+            rest = values_3.second;
+        }
+        std::uint64_t half = snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1),
+                                                                    63);
+        if (snakehead::cmp_gt(rest,
+                              half) || snakehead::cmp_eq(rest, half) && snakehead::cmp_eq(snakehead::fixed_and<std::uint64_t>(q, static_cast<std::uint64_t>(1)), 1)) {
+            q = snakehead::fixed_add<std::uint64_t>(q, static_cast<std::uint64_t>(1));
+        }
+    }
+    return n < 0 != x < 0.0 ? -snakehead::Int::from_u64(q) : snakehead::Int::from_u64(q);
+}
+
+// L267: def _class_name(name: str) -> str:
 // a class's name in repr(): with the module for this module's own
 SNK_SMALL snakehead::str _class_name(snakehead::str name)
 {
@@ -3675,7 +3801,7 @@ SNK_SMALL snakehead::str _class_name(snakehead::str name)
     return name;
 }
 
-// L233: def _pad(text: str, width: int, pad: str) -> str:
+// L276: def _pad(text: str, width: int, pad: str) -> str:
 snakehead::str _pad(snakehead::str text, snakehead::Int width, snakehead::str pad)
 {
     if (snakehead::len(text) >= width) {
@@ -3695,7 +3821,7 @@ snakehead::str _pad(snakehead::str text, snakehead::Int width, snakehead::str pa
     return fill + text;
 }
 
-// L242: def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
+// L285: def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
 // glibc's padding of a number: to at least digits, or the width given; - pads nothing but to
 // a width, with spaces
 snakehead::str _number(snakehead::Int value, snakehead::Int digits, snakehead::str fill,
@@ -3710,10 +3836,10 @@ snakehead::str _number(snakehead::Int value, snakehead::Int digits, snakehead::s
     snakehead::shadow::root<3>(snk_roots_, flag);
     snakehead::shadow::root<4>(snk_roots_, width);
     if (flag == "-") {
-        // L246: return _pad(str(value), width, " ")
+        // L289: return _pad(str(value), width, " ")
         snakehead::str _pad_1 = ::snk::datetime::_pad(snakehead::to_str(value), width, " ");
         snakehead::shadow::root<0>(snk_roots_, value);
-        SNK_CHECK(246);
+        SNK_CHECK(289);
         return _pad_1;
     }
     if (flag == "_") {
@@ -3722,15 +3848,15 @@ snakehead::str _number(snakehead::Int value, snakehead::Int digits, snakehead::s
         snakehead::shadow::root<2>(snk_roots_, fill = "0");
     }
     snakehead::shadow::unroot<3>(snk_roots_);
-    // L251: return _pad(str(value), width if width > digits else digits, fill)
+    // L294: return _pad(str(value), width if width > digits else digits, fill)
     snakehead::str _pad_2 = ::snk::datetime::_pad(snakehead::to_str(value),
                                                   width > digits ? width : digits, fill);
     snakehead::shadow::root<0>(snk_roots_, value);
-    SNK_CHECK(251);
+    SNK_CHECK(294);
     return _pad_2;
 }
 
-// L254: def _text(value: str, flag: str, width: int) -> str:
+// L297: def _text(value: str, flag: str, width: int) -> str:
 SNK_SMALL snakehead::str _text(snakehead::str value, snakehead::str flag, snakehead::Int width)
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -3739,19 +3865,19 @@ SNK_SMALL snakehead::str _text(snakehead::str value, snakehead::str flag, snakeh
     snakehead::shadow::root<1>(snk_roots_, flag);
     snakehead::shadow::root<2>(snk_roots_, width);
     if (flag == "0") {
-        // L256: return _pad(value, width, "0")
+        // L299: return _pad(value, width, "0")
         snakehead::str _pad_1 = ::snk::datetime::_pad(value, width, "0");
-        SNK_CHECK(256);
+        SNK_CHECK(299);
         return _pad_1;
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    // L257: return _pad(value, width, " ")
+    // L300: return _pad(value, width, " ")
     snakehead::str _pad_2 = ::snk::datetime::_pad(value, width, " ");
-    SNK_CHECK(257);
+    SNK_CHECK(300);
     return _pad_2;
 }
 
-// L260: def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second: int, microsecond: int, offset: timedelta | None, zone: str) -> str:
+// L303: def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second: int, microsecond: int, offset: timedelta | None, zone: str) -> str:
 // CPython's own pass over the format, two characters at a time: %f, %z, %:z and %Z, and a
 // plain %Y, %G, %C and %F of a year below 1000, which it pads; the rest goes to the C library's
 // strftime()
@@ -3791,56 +3917,56 @@ snakehead::str _wrap_strftime(snakehead::str format, snakehead::Int year, snakeh
         snakehead::shadow::root<12>(snk_roots_, ch = format[i]);
         snakehead::shadow::root<11>(snk_roots_, i += 1);
         if (ch == "f") {
-            // L277: new.append(_pad(str(microsecond), 6, "0"))
+            // L320: new.append(_pad(str(microsecond), 6, "0"))
             snakehead::str _pad_1 = ::snk::datetime::_pad(snakehead::to_str(microsecond), 6, "0");
             snakehead::shadow::root<7>(snk_roots_, microsecond);
-            SNK_CHECK(277);
+            SNK_CHECK(320);
             new_.append(_pad_1);
         } else if (ch == "z") {
-            // L279: new.append(_format_offset(offset, ""))
+            // L322: new.append(_format_offset(offset, ""))
             snakehead::str _format_offset_1 = ::snk::datetime::_format_offset(offset, "");
-            SNK_CHECK(279);
+            SNK_CHECK(322);
             new_.append(_format_offset_1);
         } else if (ch == ":" && i < snakehead::small(n) && format.code_at(i) == U'z') {
             snakehead::shadow::root<11>(snk_roots_, i += 1);
-            // L282: new.append(_format_offset(offset, ":"))
+            // L325: new.append(_format_offset(offset, ":"))
             snakehead::str _format_offset_2 = ::snk::datetime::_format_offset(offset, ":");
-            SNK_CHECK(282);
+            SNK_CHECK(325);
             new_.append(_format_offset_2);
         } else if (ch == "Z") {
             new_.append(zone.replace("%", "%%"));
         } else if (ch == "Y" && year < 1000) {
-            // L286: new.append(_pad(str(year), 4, "0"))
+            // L329: new.append(_pad(str(year), 4, "0"))
             snakehead::str _pad_2 = ::snk::datetime::_pad(snakehead::to_str(year), 4, "0");
             snakehead::shadow::root<1>(snk_roots_, year);
-            SNK_CHECK(286);
+            SNK_CHECK(329);
             new_.append(_pad_2);
         } else if (ch == "G" && year < 1000) {
-            // L288: new.append(_pad(str(_iso_week(_ymd2ord(year, month, day), year)[0]), 4, "0"))
+            // L331: new.append(_pad(str(_iso_week(_ymd2ord(year, month, day), year)[0]), 4, "0"))
             snakehead::Int _ymd2ord_1 = ::snk::datetime::_ymd2ord(year, month, day);
-            SNK_CHECK(288);
+            SNK_CHECK(331);
             std::pair<snakehead::Int, snakehead::Int> _iso_week_1 = ::snk::datetime::_iso_week(_ymd2ord_1,
                                                                                                year);
             snakehead::shadow::root<13>(snk_roots_, _iso_week_1);
-            SNK_CHECK(288);
+            SNK_CHECK(331);
             snakehead::str _pad_3 = ::snk::datetime::_pad(snakehead::to_str(std::get<0>(_iso_week_1)),
                                                           4, "0");
             snakehead::shadow::root<13>(snk_roots_, _iso_week_1);
             snakehead::shadow::unroot<13>(snk_roots_);
-            SNK_CHECK(288);
+            SNK_CHECK(331);
             new_.append(_pad_3);
         } else if (ch == "C" && year < 1000) {
-            // L290: new.append(_pad(str(year // 100), 2, "0"))
+            // L333: new.append(_pad(str(year // 100), 2, "0"))
             snakehead::str _pad_4 = ::snk::datetime::_pad(snakehead::to_str(snakehead::floordiv(year, snakehead::Int(100))),
                                                           2, "0");
-            SNK_CHECK(290);
+            SNK_CHECK(333);
             new_.append(_pad_4);
         } else if (ch == "F" && year < 1000) {
-            // L292: new.append(f"{_pad(str(year), 4, '0')}-{month:02d}-{day:02d}")
+            // L335: new.append(f"{_pad(str(year), 4, '0')}-{month:02d}-{day:02d}")
             snakehead::str _pad_5 = ::snk::datetime::_pad(snakehead::to_str(year), 4, "0");
             snakehead::shadow::root<14>(snk_roots_, _pad_5);
             snakehead::shadow::root<1>(snk_roots_, year);
-            SNK_CHECK(292);
+            SNK_CHECK(335);
             new_.append(snakehead::format(_pad_5, "-", snakehead::format_int(month, "02d"), "-",
                                           snakehead::format_int(day, "02d")));
             snakehead::shadow::root<14>(snk_roots_, _pad_5);
@@ -3856,39 +3982,39 @@ snakehead::str _wrap_strftime(snakehead::str format, snakehead::Int year, snakeh
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
-    // L295: return _strftime("".join(new), year, month, day, hour, minute, second)
+    // L338: return _strftime("".join(new), year, month, day, hour, minute, second)
     snakehead::str _strftime_1 = ::snk::datetime::_strftime(snakehead::str("").join(new_), year,
                                                             month, day, hour, minute, second);
     snakehead::shadow::root<10>(snk_roots_, new_);
-    SNK_CHECK(295);
+    SNK_CHECK(338);
     return _strftime_1;
 }
 
-// L298: def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
+// L341: def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
 // (ISO year, ISO week) of a day of the calendar year
 std::pair<snakehead::Int, snakehead::Int> _iso_week(snakehead::Int ordinal, snakehead::Int year)
 {
     SNK_LIB_FRAME(std::pair<snakehead::Int, snakehead::Int>);
-    // L300: week = (ordinal - _isoweek1monday(year)) // 7
+    // L343: week = (ordinal - _isoweek1monday(year)) // 7
     snakehead::Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year);
-    SNK_CHECK(300);
+    SNK_CHECK(343);
     snakehead::Int week = snakehead::own::floordiv<1>(ordinal - _isoweek1monday_1,
                                                       snakehead::Int(7));
     if (week < 0) {
         year -= 1;
-        // L303: week = (ordinal - _isoweek1monday(year)) // 7
+        // L346: week = (ordinal - _isoweek1monday(year)) // 7
         snakehead::Int _isoweek1monday_2 = ::snk::datetime::_isoweek1monday(year);
-        SNK_CHECK(303);
+        SNK_CHECK(346);
         snakehead::replace(week,
                            snakehead::own::floordiv<1>(ordinal - _isoweek1monday_2, snakehead::Int(7)));
     } else {
-        // L304: elif week >= 52 and ordinal >= _isoweek1monday(year + 1):
+        // L347: elif week >= 52 and ordinal >= _isoweek1monday(year + 1):
         //           year += 1
         //           week = 0
         bool and_1 = week >= 52;
         if (and_1) {
             snakehead::Int _isoweek1monday_3 = ::snk::datetime::_isoweek1monday(year + 1);
-            SNK_CHECK(304);
+            SNK_CHECK(347);
             and_1 = ordinal >= _isoweek1monday_3;
         }
         if (and_1) {
@@ -3899,7 +4025,7 @@ std::pair<snakehead::Int, snakehead::Int> _iso_week(snakehead::Int ordinal, snak
     return {year, week + 1};
 }
 
-// L310: def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second: int) -> str:
+// L353: def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second: int) -> str:
 // glibc's strftime() in the C locale, with no time zone
 snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::Int month,
                          snakehead::Int day, snakehead::Int hour, snakehead::Int minute,
@@ -3922,16 +4048,16 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
     snakehead::shadow::root<6>(snk_roots_, second);
     snakehead::Int ordinal = ::snk::datetime::_ymd2ord(year, month, day);
     snakehead::shadow::root<7>(snk_roots_, ordinal);
-    SNK_CHECK(313);
+    SNK_CHECK(356);
     snakehead::shadow::safe_point();
     std::int64_t weekday = snakehead::own::mod<1>(ordinal + 6, snakehead::Int(7)).value();
     snakehead::Int yday = ordinal - ::snk::datetime::_days_before_year(year);
     snakehead::shadow::root<8>(snk_roots_, yday);
     std::int64_t hour12 = snakehead::own::mod<1>(hour + 11, snakehead::Int(12)).value() + 1;
-    auto snk_held_26 = ::snk::datetime::_iso_week(ordinal, year);
-    snakehead::shadow::root<9>(snk_roots_, snk_held_26);
-    auto& [iso_year, week] = snk_held_26;
-    SNK_CHECK(317);
+    auto snk_held_28 = ::snk::datetime::_iso_week(ordinal, year);
+    snakehead::shadow::root<9>(snk_roots_, snk_held_28);
+    auto& [iso_year, week] = snk_held_28;
+    SNK_CHECK(360);
     snakehead::list<snakehead::str> out_;
     snakehead::shadow::root<10>(snk_roots_, out_);
     snakehead::Int i = 0;
@@ -3939,7 +4065,7 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
     std::int64_t n = snakehead::len(format).value();
     while (i < snakehead::small(n)) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(321);
+        SNK_SAFEPOINT(364);
         snakehead::str ch = format[i];
         snakehead::shadow::root<12>(snk_roots_, ch);
         snakehead::shadow::root<11>(snk_roots_, i += 1);
@@ -3958,7 +4084,7 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
         bool upper = false;
         while (i < snakehead::small(n) && snakehead::text_has("-_0^#", format.code_at(i))) {
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(334);
+            SNK_SAFEPOINT(377);
             if (format.code_at(i) == U'^') {
                 upper = true;
             } else if (format.code_at(i) != U'#') {
@@ -3971,13 +4097,13 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
         while (i < snakehead::small(n) && snakehead::text_has("0123456789",
                                                               format.code_at(i)) && width < 1000000) {
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(341);
-            // L342: width = width * 10 + ord(format[i]) - ord("0")
+            SNK_SAFEPOINT(384);
+            // L385: width = width * 10 + ord(format[i]) - ord("0")
             snakehead::Int tmp_1 = snakehead::ord(format[i]);
-            SNK_CHECK(342);
+            SNK_CHECK(385);
             snakehead::Int tmp_2 = snakehead::own::add<1>(width * 10, tmp_1);
             snakehead::Int tmp_3 = snakehead::ord("0");
-            SNK_CHECK(342);
+            SNK_CHECK(385);
             snakehead::shadow::root<15>(snk_roots_, width = snakehead::own::sub<1>(tmp_2, tmp_3));
             snakehead::shadow::root<11>(snk_roots_, i += 1);
         }
@@ -3988,11 +4114,11 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
             snakehead::shadow::root<11>(snk_roots_, i += 1);
         }
         if (i >= snakehead::small(n)) {
-            // L349: out.append(_text(format[start:], flag, width))
+            // L392: out.append(_text(format[start:], flag, width))
             snakehead::str _text_1 = ::snk::datetime::_text(format.slice(start, snakehead::len(format)),
                                                             flag, width);
             snakehead::shadow::root<13>(snk_roots_, start);
-            SNK_CHECK(349);
+            SNK_CHECK(392);
             out_.append(_text_1);
             break;
         }
@@ -4001,195 +4127,195 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
         std::int64_t done = snakehead::len(out_).value();
         if (modifier == "E" && !snakehead::text_has("cCnpPrRstTuxXyYzZ%",
                                                     ch) || modifier == "O" && !snakehead::text_has("bBCdegGhHIjklmMnpPrRsStTuUVwWyzZ%", ch)) {
-            // L356: out.append(_text(format[start:i], flag, width))
+            // L399: out.append(_text(format[start:i], flag, width))
             snakehead::str _text_2 = ::snk::datetime::_text(format.slice(start, i), flag, width);
             snakehead::shadow::root<13>(snk_roots_, start);
             snakehead::shadow::root<11>(snk_roots_, i);
-            SNK_CHECK(356);
+            SNK_CHECK(399);
             out_.append(_text_2);
         } else if (ch == "Y") {
-            // L358: out.append(_number(year, 1, "0", flag, width))
+            // L401: out.append(_number(year, 1, "0", flag, width))
             snakehead::str _number_1 = ::snk::datetime::_number(year, 1, "0", flag, width);
-            SNK_CHECK(358);
+            SNK_CHECK(401);
             out_.append(_number_1);
         } else if (ch == "m") {
-            // L360: out.append(_number(month, 2, "0", flag, width))
+            // L403: out.append(_number(month, 2, "0", flag, width))
             snakehead::str _number_2 = ::snk::datetime::_number(month, 2, "0", flag, width);
-            SNK_CHECK(360);
+            SNK_CHECK(403);
             out_.append(_number_2);
         } else if (ch == "d") {
-            // L362: out.append(_number(day, 2, "0", flag, width))
+            // L405: out.append(_number(day, 2, "0", flag, width))
             snakehead::str _number_3 = ::snk::datetime::_number(day, 2, "0", flag, width);
-            SNK_CHECK(362);
+            SNK_CHECK(405);
             out_.append(_number_3);
         } else if (ch == "H") {
-            // L364: out.append(_number(hour, 2, "0", flag, width))
+            // L407: out.append(_number(hour, 2, "0", flag, width))
             snakehead::str _number_4 = ::snk::datetime::_number(hour, 2, "0", flag, width);
-            SNK_CHECK(364);
+            SNK_CHECK(407);
             out_.append(_number_4);
         } else if (ch == "M") {
-            // L366: out.append(_number(minute, 2, "0", flag, width))
+            // L409: out.append(_number(minute, 2, "0", flag, width))
             snakehead::str _number_5 = ::snk::datetime::_number(minute, 2, "0", flag, width);
-            SNK_CHECK(366);
+            SNK_CHECK(409);
             out_.append(_number_5);
         } else if (ch == "S") {
-            // L368: out.append(_number(second, 2, "0", flag, width))
+            // L411: out.append(_number(second, 2, "0", flag, width))
             snakehead::str _number_6 = ::snk::datetime::_number(second, 2, "0", flag, width);
-            SNK_CHECK(368);
+            SNK_CHECK(411);
             out_.append(_number_6);
         } else if (ch == "y") {
-            // L370: out.append(_number(year % 100, 2, "0", flag, width))
+            // L413: out.append(_number(year % 100, 2, "0", flag, width))
             snakehead::str _number_7 = ::snk::datetime::_number(year % 100, 2, "0", flag, width);
-            SNK_CHECK(370);
+            SNK_CHECK(413);
             out_.append(_number_7);
         } else if (ch == "C") {
-            // L372: out.append(_number(year // 100, 1, "0", flag, width))
+            // L415: out.append(_number(year // 100, 1, "0", flag, width))
             snakehead::str _number_8 = ::snk::datetime::_number(snakehead::floordiv(year, snakehead::Int(100)),
                                                                 1, "0", flag, width);
-            SNK_CHECK(372);
+            SNK_CHECK(415);
             out_.append(_number_8);
         } else if (ch == "j") {
-            // L374: out.append(_number(yday, 3, "0", flag, width))
+            // L417: out.append(_number(yday, 3, "0", flag, width))
             snakehead::str _number_9 = ::snk::datetime::_number(yday, 3, "0", flag, width);
-            SNK_CHECK(374);
+            SNK_CHECK(417);
             out_.append(_number_9);
         } else if (ch == "e") {
-            // L376: out.append(_number(day, 2, " ", flag, width))
+            // L419: out.append(_number(day, 2, " ", flag, width))
             snakehead::str _number_10 = ::snk::datetime::_number(day, 2, " ", flag, width);
-            SNK_CHECK(376);
+            SNK_CHECK(419);
             out_.append(_number_10);
         } else if (ch == "k") {
-            // L378: out.append(_number(hour, 2, " ", flag, width))
+            // L421: out.append(_number(hour, 2, " ", flag, width))
             snakehead::str _number_11 = ::snk::datetime::_number(hour, 2, " ", flag, width);
-            SNK_CHECK(378);
+            SNK_CHECK(421);
             out_.append(_number_11);
         } else if (ch == "I") {
-            // L380: out.append(_number(hour12, 2, "0", flag, width))
+            // L423: out.append(_number(hour12, 2, "0", flag, width))
             snakehead::str _number_12 = ::snk::datetime::_number(snakehead::small(hour12), 2, "0",
                                                                  flag, width);
-            SNK_CHECK(380);
+            SNK_CHECK(423);
             out_.append(_number_12);
         } else if (ch == "l") {
-            // L382: out.append(_number(hour12, 2, " ", flag, width))
+            // L425: out.append(_number(hour12, 2, " ", flag, width))
             snakehead::str _number_13 = ::snk::datetime::_number(snakehead::small(hour12), 2, " ",
                                                                  flag, width);
-            SNK_CHECK(382);
+            SNK_CHECK(425);
             out_.append(_number_13);
         } else if (ch == "U") {
-            // L384: out.append(_number((yday + 6 - (weekday + 1) % 7) // 7, 2, "0", flag, width))
+            // L427: out.append(_number((yday + 6 - (weekday + 1) % 7) // 7, 2, "0", flag, width))
             snakehead::str _number_14 = ::snk::datetime::_number(snakehead::own::floordiv<1>(snakehead::own::sub<1>(yday + 6, snakehead::small(snakehead::mod64(weekday + 1, 7))), snakehead::Int(7)),
                                                                  2, "0", flag, width);
-            SNK_CHECK(384);
+            SNK_CHECK(427);
             out_.append(_number_14);
         } else if (ch == "W") {
-            // L386: out.append(_number((yday + 6 - weekday) // 7, 2, "0", flag, width))
+            // L429: out.append(_number((yday + 6 - weekday) // 7, 2, "0", flag, width))
             snakehead::str _number_15 = ::snk::datetime::_number(snakehead::own::floordiv<1>(snakehead::own::sub<1>(yday + 6, snakehead::small(weekday)), snakehead::Int(7)),
                                                                  2, "0", flag, width);
-            SNK_CHECK(386);
+            SNK_CHECK(429);
             out_.append(_number_15);
         } else if (ch == "V") {
-            // L388: out.append(_number(week, 2, "0", flag, width))
+            // L431: out.append(_number(week, 2, "0", flag, width))
             snakehead::str _number_16 = ::snk::datetime::_number(week, 2, "0", flag, width);
-            SNK_CHECK(388);
+            SNK_CHECK(431);
             out_.append(_number_16);
         } else if (ch == "G") {
-            // L390: out.append(_number(iso_year, 1, "0", flag, width))
+            // L433: out.append(_number(iso_year, 1, "0", flag, width))
             snakehead::str _number_17 = ::snk::datetime::_number(iso_year, 1, "0", flag, width);
-            SNK_CHECK(390);
+            SNK_CHECK(433);
             out_.append(_number_17);
         } else if (ch == "g") {
-            // L392: out.append(_number(iso_year % 100, 2, "0", flag, width))
+            // L435: out.append(_number(iso_year % 100, 2, "0", flag, width))
             snakehead::str _number_18 = ::snk::datetime::_number(iso_year % 100, 2, "0", flag,
                                                                  width);
-            SNK_CHECK(392);
+            SNK_CHECK(435);
             out_.append(_number_18);
         } else if (ch == "u") {
-            // L394: out.append(_number(weekday + 1, 1, "0", flag, width))
+            // L437: out.append(_number(weekday + 1, 1, "0", flag, width))
             snakehead::str _number_19 = ::snk::datetime::_number(snakehead::small(weekday + 1), 1,
                                                                  "0", flag, width);
-            SNK_CHECK(394);
+            SNK_CHECK(437);
             out_.append(_number_19);
         } else if (ch == "w") {
-            // L396: out.append(_number((weekday + 1) % 7, 1, "0", flag, width))
+            // L439: out.append(_number((weekday + 1) % 7, 1, "0", flag, width))
             snakehead::str _number_20 = ::snk::datetime::_number(snakehead::small(snakehead::mod64(weekday + 1, 7)),
                                                                  1, "0", flag, width);
-            SNK_CHECK(396);
+            SNK_CHECK(439);
             out_.append(_number_20);
         } else if (ch == "s") {
             snakehead::Int naive = snakehead::own::add<1>(snakehead::own::add<3>(snakehead::own::add<3>(snakehead::own::mul<1>(ordinal - EPOCH_ORDINAL_, snakehead::Int(DAY_SECONDS_)), hour * 3600), minute * 60),
                                                           second);
-            // L399: out.append(_number(_mktime(naive, 0), 1, " ", flag, width))
+            // L442: out.append(_number(_mktime(naive, 0), 1, " ", flag, width))
             snakehead::Int _mktime_1 = ::snk::datetime::_mktime(naive, 0);
-            SNK_CHECK(399);
+            SNK_CHECK(442);
             snakehead::str _number_21 = ::snk::datetime::_number(_mktime_1, 1, " ", flag, width);
-            SNK_CHECK(399);
+            SNK_CHECK(442);
             out_.append(_number_21);
         } else if (ch == "a") {
-            // L401: out.append(_text(_DAYNAMES[weekday + 1], flag, width))
+            // L444: out.append(_text(_DAYNAMES[weekday + 1], flag, width))
             snakehead::str _text_3 = ::snk::datetime::_text(::snk::datetime::DAYNAMES_[weekday + 1],
                                                             flag, width);
-            SNK_CHECK(401);
+            SNK_CHECK(444);
             out_.append(_text_3);
         } else if (ch == "A") {
-            // L403: out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
+            // L446: out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
             snakehead::str _text_4 = ::snk::datetime::_text(::snk::datetime::FULL_DAYNAMES_[weekday + 1],
                                                             flag, width);
-            SNK_CHECK(403);
+            SNK_CHECK(446);
             out_.append(_text_4);
         } else if (ch == "b" || ch == "h") {
-            // L405: out.append(_text(_MONTHNAMES[month], flag, width))
+            // L448: out.append(_text(_MONTHNAMES[month], flag, width))
             snakehead::str _text_5 = ::snk::datetime::_text(::snk::datetime::MONTHNAMES_[month],
                                                             flag, width);
-            SNK_CHECK(405);
+            SNK_CHECK(448);
             out_.append(_text_5);
         } else if (ch == "B") {
-            // L407: out.append(_text(_FULL_MONTHNAMES[month], flag, width))
+            // L450: out.append(_text(_FULL_MONTHNAMES[month], flag, width))
             snakehead::str _text_6 = ::snk::datetime::_text(::snk::datetime::FULL_MONTHNAMES_[month],
                                                             flag, width);
-            SNK_CHECK(407);
+            SNK_CHECK(450);
             out_.append(_text_6);
         } else if (ch == "p") {
-            // L409: out.append(_text("AM" if hour < 12 else "PM", flag, width))
+            // L452: out.append(_text("AM" if hour < 12 else "PM", flag, width))
             snakehead::str _text_7 = ::snk::datetime::_text(hour < 12 ? snakehead::str("AM") : snakehead::str("PM"),
                                                             flag, width);
-            SNK_CHECK(409);
+            SNK_CHECK(452);
             out_.append(_text_7);
         } else if (ch == "P") {
-            // L411: out.append(_text("am" if hour < 12 else "pm", flag, width))
+            // L454: out.append(_text("am" if hour < 12 else "pm", flag, width))
             snakehead::str _text_8 = ::snk::datetime::_text(hour < 12 ? snakehead::str("am") : snakehead::str("pm"),
                                                             flag, width);
-            SNK_CHECK(411);
+            SNK_CHECK(454);
             out_.append(_text_8);
             upper = false;
         } else if (ch == "n") {
-            // L414: out.append(_text("\n", flag, width))
+            // L457: out.append(_text("\n", flag, width))
             snakehead::str _text_9 = ::snk::datetime::_text("\n", flag, width);
-            SNK_CHECK(414);
+            SNK_CHECK(457);
             out_.append(_text_9);
         } else if (ch == "t") {
-            // L416: out.append(_text("\t", flag, width))
+            // L459: out.append(_text("\t", flag, width))
             snakehead::str _text_10 = ::snk::datetime::_text("\t", flag, width);
-            SNK_CHECK(416);
+            SNK_CHECK(459);
             out_.append(_text_10);
         } else if (ch == "%") {
-            // L418: out.append(_text("%", flag, width))
+            // L461: out.append(_text("%", flag, width))
             snakehead::str _text_11 = ::snk::datetime::_text("%", flag, width);
-            SNK_CHECK(418);
+            SNK_CHECK(461);
             out_.append(_text_11);
         } else if (ch == "z") {
             out_.append("");
         } else if (ch == "Z") {
-            // L423: out.append(_text("", "" if flag == "-" else flag, 0 if flag == "-" else width))
+            // L466: out.append(_text("", "" if flag == "-" else flag, 0 if flag == "-" else width))
             snakehead::str _text_12 = ::snk::datetime::_text("", flag == "-" ? "" : flag,
                                                              flag == "-" ? snakehead::Int(0) : width);
-            SNK_CHECK(423);
+            SNK_CHECK(466);
             out_.append(_text_12);
         } else if (ch == "F") {
             snakehead::str text = ::snk::datetime::_pad(snakehead::to_str(year), width - 6,
                                                         flag == "0" ? snakehead::str("0") : snakehead::str(" "));
             snakehead::shadow::root<17>(snk_roots_, text);
             snakehead::shadow::root<1>(snk_roots_, year);
-            SNK_CHECK(426);
+            SNK_CHECK(469);
             out_.append(snakehead::format(text, "-", snakehead::format_int(month, "02d"), "-",
                                           snakehead::format_int(day, "02d")));
             snakehead::shadow::root<3>(snk_roots_, day);
@@ -4211,21 +4337,21 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
                 snakehead::shadow::root<18>(snk_roots_, composite = "%a %b %e %H:%M:%S %-Y");
             }
             if (snakehead::len(composite) != 0) {
-                // L442: out.append(_text(_strftime(composite, year, month, day, hour, minute, second),
+                // L485: out.append(_text(_strftime(composite, year, month, day, hour, minute, second),
                 //                        flag, width))
                 snakehead::str _strftime_1 = ::snk::datetime::_strftime(composite, year, month, day,
                                                                         hour, minute, second);
-                SNK_CHECK(442);
+                SNK_CHECK(485);
                 snakehead::str _text_13 = ::snk::datetime::_text(_strftime_1, flag, width);
-                SNK_CHECK(442);
+                SNK_CHECK(485);
                 out_.append(_text_13);
             } else {
-                // L445: out.append(_text(format[start:i], flag, width))
+                // L488: out.append(_text(format[start:i], flag, width))
                 snakehead::str _text_14 = ::snk::datetime::_text(format.slice(start, i), flag,
                                                                  width);
                 snakehead::shadow::root<13>(snk_roots_, start);
                 snakehead::shadow::root<11>(snk_roots_, i);
-                SNK_CHECK(445);
+                SNK_CHECK(488);
                 out_.append(_text_14);
             }
             snakehead::shadow::unroot<18>(snk_roots_);
@@ -4234,7 +4360,7 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
         snakehead::shadow::unroot<14>(snk_roots_);
         snakehead::shadow::unroot<16>(snk_roots_);
         if (upper) {
-            // L447: for k in range(done, len(out)):
+            // L490: for k in range(done, len(out)):
             //           out[k] = out[k].upper()
             snakehead::Int k_from_1 = snakehead::Int(done);
             snakehead::shadow::root<19>(snk_roots_, k_from_1);
@@ -4258,13 +4384,13 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
                     snakehead::shadow::root<22>(snk_roots_, k_big_1);
                     snakehead::shadow::root<21>(snk_roots_, k_range_1);
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(447);
+                    SNK_SAFEPOINT(490);
                     out_.set(k_big_1, out_[k_big_1].upper());
                 }
             } else {
                 for (std::int64_t k = k_a_1; k < k_b_1; ) {
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(447);
+                    SNK_SAFEPOINT(490);
                     const std::int64_t k_end_1 = snakehead::range_block_end(k, k_b_1, 1);
                     for (; k < k_end_1; k++) {
                         snakehead::shadow::safe_point();
@@ -4284,7 +4410,7 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
     return snakehead::str("").join(out_);
 }
 
-// L452: def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
+// L495: def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
 snakehead::str _format_time(snakehead::Int hh, snakehead::Int mm, snakehead::Int ss,
                             snakehead::Int us, snakehead::str timespec)
 {
@@ -4328,12 +4454,12 @@ snakehead::str _format_time(snakehead::Int hh, snakehead::Int mm, snakehead::Int
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
-    // L466: raise ValueError("Unknown timespec value")
+    // L509: raise ValueError("Unknown timespec value")
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Unknown timespec value"))),
-              466);
+              509);
 }
 
-// L469: def _format_offset(off: timedelta | None, sep: str) -> str:
+// L512: def _format_offset(off: timedelta | None, sep: str) -> str:
 snakehead::str _format_offset(timedelta* off, snakehead::str sep)
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -4347,7 +4473,7 @@ snakehead::str _format_offset(timedelta* off, snakehead::str sep)
         sign = "-";
         us = -us;
     }
-    // L477: hh, us = divmod(us, 3600 * _US)
+    // L520: hh, us = divmod(us, 3600 * _US)
     SNK_ROOTS(snakehead::ctx(), decltype(sep), snakehead::Int, snakehead::str, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, sep);
@@ -4355,21 +4481,21 @@ snakehead::str _format_offset(timedelta* off, snakehead::str sep)
     snakehead::shadow::root<2>(snk_roots_, sign);
     std::pair<snakehead::Int, snakehead::Int> values_1 = snakehead::divmod_int(us, 3600 * US_);
     snakehead::shadow::root<1>(snk_roots_, us);
-    SNK_CHECK(477);
+    SNK_CHECK(520);
     snakehead::Int hh = values_1.first;
     snakehead::shadow::root<3>(snk_roots_, hh);
     snakehead::shadow::root<1>(snk_roots_, us = values_1.second);
-    // L478: mm, us = divmod(us, 60 * _US)
+    // L521: mm, us = divmod(us, 60 * _US)
     std::pair<snakehead::Int, snakehead::Int> values_2 = snakehead::divmod_int(us, 60 * US_);
     snakehead::shadow::root<1>(snk_roots_, us);
-    SNK_CHECK(478);
+    SNK_CHECK(521);
     snakehead::Int mm = values_2.first;
     snakehead::shadow::root<4>(snk_roots_, mm);
     snakehead::shadow::root<1>(snk_roots_, us = values_2.second);
-    // L479: ss, us = divmod(us, _US)
+    // L522: ss, us = divmod(us, _US)
     std::pair<snakehead::Int, snakehead::Int> values_3 = snakehead::divmod_int(us, US_);
     snakehead::shadow::root<1>(snk_roots_, us);
-    SNK_CHECK(479);
+    SNK_CHECK(522);
     snakehead::Int ss = values_3.first;
     snakehead::shadow::root<5>(snk_roots_, ss);
     snakehead::shadow::root<1>(snk_roots_, us = values_3.second);
@@ -4398,13 +4524,13 @@ snakehead::str _format_offset(timedelta* off, snakehead::str sep)
     return snakehead::own::share(s, s_room);
 }
 
-// L490: def _is_ascii_digit(c: str) -> bool:
+// L533: def _is_ascii_digit(c: str) -> bool:
 SNK_SMALL bool _is_ascii_digit(snakehead::str c)
 {
     return c != "" && snakehead::text_has("0123456789", c);
 }
 
-// L494: def _digits(s: str, pos: int, count: int) -> int:
+// L537: def _digits(s: str, pos: int, count: int) -> int:
 // the int of the count ASCII digits at pos (CPython's C parser takes nothing else)
 snakehead::Int _digits(snakehead::str s, snakehead::Int pos, snakehead::Int count)
 {
@@ -4415,9 +4541,9 @@ snakehead::Int _digits(snakehead::str s, snakehead::Int pos, snakehead::Int coun
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, count);
     if (pos + count > snakehead::len(s)) {
-        // L497: raise ValueError("Invalid isoformat string")
+        // L540: raise ValueError("Invalid isoformat string")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                  497);
+                  540);
     }
     snakehead::Int value = 0;
     snakehead::shadow::root<3>(snk_roots_, value);
@@ -4436,17 +4562,17 @@ snakehead::Int _digits(snakehead::str s, snakehead::Int pos, snakehead::Int coun
             snakehead::str c = s[i];
             snakehead::shadow::root<6>(snk_roots_, c);
             if (!snakehead::text_has("0123456789", c)) {
-                // L502: raise ValueError("Invalid isoformat string")
+                // L545: raise ValueError("Invalid isoformat string")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                          502);
+                          545);
             }
-            // L503: value = value * 10 + ord(c) - ord("0")
+            // L546: value = value * 10 + ord(c) - ord("0")
             snakehead::Int tmp_1 = snakehead::ord(c);
             snakehead::shadow::unroot<6>(snk_roots_);
-            SNK_CHECK(503);
+            SNK_CHECK(546);
             snakehead::Int tmp_2 = snakehead::own::add<1>(value * 10, tmp_1);
             snakehead::Int tmp_3 = snakehead::ord("0");
-            SNK_CHECK(503);
+            SNK_CHECK(546);
             snakehead::replace(value, snakehead::own::sub<1>(tmp_2, tmp_3));
             snakehead::shadow::root<3>(snk_roots_, value);
         }
@@ -4454,7 +4580,7 @@ snakehead::Int _digits(snakehead::str s, snakehead::Int pos, snakehead::Int coun
     return value;
 }
 
-// L507: def _find_isoformat_datetime_separator(dtstr: str) -> int:
+// L550: def _find_isoformat_datetime_separator(dtstr: str) -> int:
 snakehead::Int _find_isoformat_datetime_separator(snakehead::str dtstr)
 {
     SNK_LIB_FRAME(snakehead::Int);
@@ -4467,15 +4593,15 @@ snakehead::Int _find_isoformat_datetime_separator(snakehead::str dtstr)
     if (dtstr.code_at(4) == U'-') {
         if (dtstr.code_at(5) == U'W') {
             if (len_dtstr < 8) {
-                // L515: raise ValueError("Invalid isoformat string")
+                // L558: raise ValueError("Invalid isoformat string")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                          515);
+                          558);
             }
             if (len_dtstr > 8 && dtstr.code_at(8) == U'-') {
                 if (len_dtstr == 9) {
-                    // L518: raise ValueError("Invalid isoformat string")
+                    // L561: raise ValueError("Invalid isoformat string")
                     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                              518);
+                              561);
                 }
                 if (len_dtstr > 10 && ::snk::datetime::_is_ascii_digit(dtstr[10])) {
                     return 8;
@@ -4505,7 +4631,7 @@ snakehead::Int _find_isoformat_datetime_separator(snakehead::str dtstr)
     return 8;
 }
 
-// L542: def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
+// L585: def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
 std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _parse_isoformat_date(snakehead::str dtstr)
 {
     SNK_LIB_FRAME(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>);
@@ -4513,56 +4639,56 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _parse_isoformat_date
               snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, dtstr);
     if (snakehead::len(dtstr) != 7 && snakehead::len(dtstr) != 8 && snakehead::len(dtstr) != 10) {
-        // L544: raise ValueError("Invalid isoformat string")
+        // L587: raise ValueError("Invalid isoformat string")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                  544);
+                  587);
     }
     snakehead::Int year = ::snk::datetime::_digits(dtstr, 0, 4);
     snakehead::shadow::root<1>(snk_roots_, year);
-    SNK_CHECK(545);
+    SNK_CHECK(588);
     bool has_sep = dtstr.code_at(4) == U'-';
     std::int64_t pos = (has_sep ? snakehead::Int(5) : snakehead::Int(4)).value();
     if (dtstr.slice(pos, pos + 1) == "W") {
         pos += 1;
         snakehead::Int weekno = ::snk::datetime::_digits(dtstr, snakehead::small(pos), 2);
         snakehead::shadow::root<2>(snk_roots_, weekno);
-        SNK_CHECK(551);
+        SNK_CHECK(594);
         pos += 2;
         snakehead::Int dayno = 1;
         snakehead::shadow::root<3>(snk_roots_, dayno);
         if (snakehead::len(dtstr) > snakehead::small(pos)) {
             if (dtstr.slice(pos, pos + 1) == "-" != has_sep) {
-                // L556: raise ValueError("Invalid isoformat string")
+                // L599: raise ValueError("Invalid isoformat string")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                          556);
+                          599);
             }
             pos += (has_sep ? snakehead::Int(1) : snakehead::Int(0)).value();
             snakehead::shadow::root<3>(snk_roots_,
                                        dayno = ::snk::datetime::_digits(dtstr, snakehead::small(pos), 1));
-            SNK_CHECK(558);
+            SNK_CHECK(601);
         }
-        auto snk_held_27 = ::snk::datetime::_isoweek_to_gregorian(year, weekno, dayno);
-        snakehead::shadow::root<4>(snk_roots_, snk_held_27);
-        auto& [y, m, d] = snk_held_27;
-        SNK_CHECK(559);
+        auto snk_held_29 = ::snk::datetime::_isoweek_to_gregorian(year, weekno, dayno);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_29);
+        auto& [y, m, d] = snk_held_29;
+        SNK_CHECK(602);
         return {y, m, d};
     }
     snakehead::Int month = ::snk::datetime::_digits(dtstr, snakehead::small(pos), 2);
     snakehead::shadow::root<5>(snk_roots_, month);
-    SNK_CHECK(561);
+    SNK_CHECK(604);
     pos += 2;
     if (dtstr.slice(pos, pos + 1) == "-" != has_sep) {
-        // L564: raise ValueError("Invalid isoformat string")
+        // L607: raise ValueError("Invalid isoformat string")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                  564);
+                  607);
     }
     pos += (has_sep ? snakehead::Int(1) : snakehead::Int(0)).value();
     snakehead::Int day = ::snk::datetime::_digits(dtstr, snakehead::small(pos), 2);
-    SNK_CHECK(567);
+    SNK_CHECK(610);
     return {year, month, day};
 }
 
-// L571: def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
+// L614: def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
 // HH[:?MM[:?SS[{.,}fff[fff]]]] as CPython's C parser reads it: the four numbers, and whether
 // something is left over (an error, but for the time before a time zone)
 std::pair<snakehead::list<snakehead::Int>, bool> _parse_hh_mm_ss_ff(snakehead::str tstr)
@@ -4579,9 +4705,9 @@ std::pair<snakehead::list<snakehead::Int>, bool> _parse_hh_mm_ss_ff(snakehead::s
     snakehead::shadow::root<1>(snk_roots_, comps);
     snakehead::shadow::root<2>(snk_roots_, pos);
     for (std::int64_t comp = 0; comp < 3; comp++) {
-        // L579: comps[comp] = _digits(tstr, pos, 2)
+        // L622: comps[comp] = _digits(tstr, pos, 2)
         snakehead::Int _digits_1 = ::snk::datetime::_digits(tstr, pos, 2);
-        SNK_CHECK(579);
+        SNK_CHECK(622);
         comps.set(comp, _digits_1);
         snakehead::shadow::root<2>(snk_roots_, pos += 2);
         if (comp == 0) {
@@ -4602,17 +4728,17 @@ std::pair<snakehead::list<snakehead::Int>, bool> _parse_hh_mm_ss_ff(snakehead::s
         }
         if (c == "." || c == ",") {
             if (comp < 2) {
-                // L593: raise ValueError("Invalid isoformat string")
+                // L636: raise ValueError("Invalid isoformat string")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                          593);
+                          636);
             }
             break;
         }
         snakehead::shadow::unroot<3>(snk_roots_);
         if (has_sep) {
-            // L596: raise ValueError("Invalid isoformat string")
+            // L639: raise ValueError("Invalid isoformat string")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                      596);
+                      639);
         }
         snakehead::shadow::root<2>(snk_roots_, pos -= 1);
     }
@@ -4620,7 +4746,7 @@ std::pair<snakehead::list<snakehead::Int>, bool> _parse_hh_mm_ss_ff(snakehead::s
     snakehead::shadow::root<4>(snk_roots_, count);
     snakehead::Int value = ::snk::datetime::_digits(tstr, pos, count);
     snakehead::shadow::root<5>(snk_roots_, value);
-    SNK_CHECK(599);
+    SNK_CHECK(642);
     snakehead::shadow::root<2>(snk_roots_, pos += count);
     snakehead::Int k_from_1 = count;
     snakehead::Int k_to_1 = snakehead::Int(6);
@@ -4643,7 +4769,7 @@ std::pair<snakehead::list<snakehead::Int>, bool> _parse_hh_mm_ss_ff(snakehead::s
     return {comps, pos < snakehead::small(len_str)};
 }
 
-// L609: def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo | None, bool]:
+// L652: def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo | None, bool]:
 // (hour, minute, second, microsecond, tzinfo, the hour was 24); alone: a time with no date
 std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(snakehead::str tstr,
                                                                                                                            bool alone)
@@ -4656,9 +4782,9 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, tstr);
     if (len_str < 2) {
-        // L613: raise ValueError("Invalid isoformat string")
+        // L656: raise ValueError("Invalid isoformat string")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                  613);
+                  656);
     }
     snakehead::Int tz_pos = tstr.find("-") + 1;
     snakehead::shadow::root<1>(snk_roots_, tz_pos);
@@ -4669,26 +4795,26 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
         snakehead::shadow::root<1>(snk_roots_, tz_pos = tstr.find("Z") + 1);
     }
     snakehead::str timestr = tz_pos > 0 ? tstr.slice(0, tz_pos - 1) : tstr;
-    auto snk_held_28 = ::snk::datetime::_parse_hh_mm_ss_ff(timestr);
-    snakehead::shadow::root<2>(snk_roots_, snk_held_28);
-    auto& [comps, leftover] = snk_held_28;
-    SNK_CHECK(620);
+    auto snk_held_30 = ::snk::datetime::_parse_hh_mm_ss_ff(timestr);
+    snakehead::shadow::root<2>(snk_roots_, snk_held_30);
+    auto& [comps, leftover] = snk_held_30;
+    SNK_CHECK(663);
     if (leftover && tz_pos == 0) {
-        // L622: raise ValueError("Invalid isoformat string")
+        // L665: raise ValueError("Invalid isoformat string")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                  622);
+                  665);
     }
-    auto snk_held_29 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{comps[0],
+    auto snk_held_31 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{comps[0],
                                                                                                   comps[1],
                                                                                                   comps[2],
                                                                                                   comps[3]};
-    snakehead::shadow::root<3>(snk_roots_, snk_held_29);
-    auto& [hour, minute, second, microsecond] = snk_held_29;
+    snakehead::shadow::root<3>(snk_roots_, snk_held_31);
+    auto& [hour, minute, second, microsecond] = snk_held_31;
     bool next_day = false;
     if (hour == 24) {
         if (minute == 0 && second == 0 && microsecond == 0) {
             hour = 0;
-            snakehead::shadow::root<3>(snk_roots_, snk_held_29);
+            snakehead::shadow::root<3>(snk_roots_, snk_held_31);
             next_day = true;
         }
     }
@@ -4697,9 +4823,9 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
     snakehead::shadow::root<4>(snk_roots_, tzi);
     if (tz_pos == snakehead::small(len_str) && tstr.code_at(-1) == U'Z') {
         if (bad_hour) {
-            // L633: raise ValueError(_HOUR_24)
+            // L676: raise ValueError(_HOUR_24)
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("minute, second, and microsecond must be 0 when hour is 24"))),
-                      633);
+                      676);
         }
         snakehead::shadow::root<4>(snk_roots_, tzi = ::snk::datetime::snk_h_class_timezone_utc);
     } else if (tz_pos > 0) {
@@ -4707,34 +4833,34 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
         snakehead::shadow::root<5>(snk_roots_, tzstr);
         snakehead::shadow::root<1>(snk_roots_, tz_pos);
         if (snakehead::len(tzstr) == 0 || snakehead::len(tzstr) == 1 || snakehead::len(tzstr) == 3 || tstr.code_at(tz_pos - 1) == U'Z') {
-            // L638: raise ValueError("Invalid isoformat string")
+            // L681: raise ValueError("Invalid isoformat string")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                      638);
+                      681);
         }
-        // L639: offs, leftover = _parse_hh_mm_ss_ff(tzstr)
+        // L682: offs, leftover = _parse_hh_mm_ss_ff(tzstr)
         std::pair<snakehead::list<snakehead::Int>, bool> values_1 = ::snk::datetime::_parse_hh_mm_ss_ff(tzstr);
         snakehead::shadow::unroot<5>(snk_roots_);
-        SNK_CHECK(639);
+        SNK_CHECK(682);
         snakehead::list<snakehead::Int> offs = values_1.first;
         snakehead::shadow::root<6>(snk_roots_, offs);
         leftover = values_1.second;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_28);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_30);
         if (leftover) {
-            // L641: raise ValueError("Invalid isoformat string")
+            // L684: raise ValueError("Invalid isoformat string")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
-                      641);
+                      684);
         }
-        auto snk_held_30 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{offs[0],
+        auto snk_held_32 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{offs[0],
                                                                                                       offs[1],
                                                                                                       offs[2],
                                                                                                       offs[3]};
-        snakehead::shadow::root<7>(snk_roots_, snk_held_30);
+        snakehead::shadow::root<7>(snk_roots_, snk_held_32);
         snakehead::shadow::unroot<6>(snk_roots_);
-        auto& [th, tm, ts, tus] = snk_held_30;
+        auto& [th, tm, ts, tus] = snk_held_32;
         if (bad_hour) {
-            // L644: raise ValueError(_HOUR_24)
+            // L687: raise ValueError(_HOUR_24)
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("minute, second, and microsecond must be 0 when hour is 24"))),
-                      644);
+                      687);
         }
         if (th == 0 && tm == 0 && ts == 0) {
             snakehead::shadow::root<4>(snk_roots_, tzi = ::snk::datetime::snk_h_class_timezone_utc);
@@ -4743,7 +4869,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
             snakehead::Int total = snakehead::own::mul<2>(snakehead::small(sign),
                                                           snakehead::own::add<1>(snakehead::own::mul<1>(snakehead::own::add<1>(snakehead::own::add<3>(th * 3600, tm * 60), ts), snakehead::Int(US_)), tus));
             snakehead::shadow::root<8>(snk_roots_, total);
-            // L651: tzi = timezone(timedelta(microseconds=total))
+            // L694: tzi = timezone(timedelta(microseconds=total))
             timedelta* timedelta_1 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                             std::variant<double,
                                                             snakehead::Int>{std::in_place_index<1>, 0},
@@ -4759,67 +4885,67 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
                                                             snakehead::Int>{std::in_place_index<1>, 0},
                                                             std::variant<double,
                                                             snakehead::Int>{std::in_place_index<1>, 0});
-            SNK_CHECK(651);
+            SNK_CHECK(694);
             snakehead::shadow::root<4>(snk_roots_,
                                        tzi = snakehead::init(snakehead::make<timezone>(), timedelta_1, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
-            SNK_CHECK(651);
+            SNK_CHECK(694);
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     if (bad_hour) {
-        // L653: raise ValueError(_HOUR_24)
+        // L696: raise ValueError(_HOUR_24)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("minute, second, and microsecond must be 0 when hour is 24"))),
-                  653);
+                  696);
     }
     return {hour, minute, second, microsecond, tzi, next_day};
 }
 
-// L657: def _check_finite(x: float) -> None:
+// L700: def _check_finite(x: float) -> None:
 void _check_finite(double x)
 {
     SNK_LIB_FRAME(void);
     if (snakehead::math::isnan(x)) {
-        // L659: raise ValueError("cannot convert float NaN to integer")
+        // L702: raise ValueError("cannot convert float NaN to integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("cannot convert float NaN to integer"))),
-                  659);
+                  702);
     }
     if (snakehead::math::isinf(x)) {
-        // L661: raise OverflowError("cannot convert float infinity to integer")
+        // L704: raise OverflowError("cannot convert float infinity to integer")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("cannot convert float infinity to integer"))),
-                  661);
+                  704);
     }
 }
 
-// L1043: def _floor_seconds(timestamp: int | float) -> int:
+// L1093: def _floor_seconds(timestamp: int | float) -> int:
 snakehead::Int _floor_seconds(std::variant<double, snakehead::Int> timestamp)
 {
     SNK_LIB_FRAME(snakehead::Int);
     if (timestamp.index() == 0) {
         if (snakehead::math::isnan(*std::get_if<0>(&timestamp))) {
-            // L1046: raise ValueError("Invalid value NaN (not a number)")
+            // L1096: raise ValueError("Invalid value NaN (not a number)")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid value NaN (not a number)"))),
-                      1046);
+                      1096);
         }
         if (!(-1e17 < *std::get_if<0>(&timestamp) && *std::get_if<0>(&timestamp) < 1e17)) {
-            // L1048: raise OverflowError("timestamp out of range for platform time_t")
+            // L1098: raise OverflowError("timestamp out of range for platform time_t")
             SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("timestamp out of range for platform time_t"))),
-                      1048);
+                      1098);
         }
-        // L1049: return _math.floor(timestamp)
+        // L1099: return _math.floor(timestamp)
         snakehead::Int floor_1 = ::snk::math::floor(std::variant<double,
                                                     snakehead::Int>{std::in_place_index<0>, *std::get_if<0>(&timestamp)});
-        SNK_CHECK(1049);
+        SNK_CHECK(1099);
         return floor_1;
     }
     if (!(-std::int64_t{100000000000000000} < *std::get_if<1>(&timestamp) && *std::get_if<1>(&timestamp) < std::int64_t{100000000000000000})) {
-        // L1051: raise OverflowError("timestamp out of range for platform time_t")
+        // L1101: raise OverflowError("timestamp out of range for platform time_t")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("timestamp out of range for platform time_t"))),
-                  1051);
+                  1101);
     }
     return *std::get_if<1>(&timestamp);
 }
 
-// L1055: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
+// L1105: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
 timedelta* _check_utc_offset(timedelta* offset)
 {
     SNK_LIB_FRAME(timedelta*);
@@ -4828,15 +4954,15 @@ timedelta* _check_utc_offset(timedelta* offset)
     }
     snakehead::Int us = offset->_to_microseconds();
     if (!(-DAY_SECONDS_ * US_ < us && us < DAY_SECONDS_ * US_)) {
-        // L1060: raise ValueError("offset must be a timedelta strictly between "
+        // L1110: raise ValueError("offset must be a timedelta strictly between "
         //                         f"-timedelta(hours=24) and timedelta(hours=24), not {offset!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24), not ", snakehead::str(repr_text(offset))))),
-                  1060);
+                  1110);
     }
     return offset;
 }
 
-// L1379: def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
+// L1429: def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
 // replace()'s tzinfo argument: True (the default) keeps the old one
 snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::monostate> new_,
                                 snk_h_type_tzinfo* old)
@@ -4849,14 +4975,14 @@ snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::mono
         return *std::get_if<1>(&new_);
     }
     if (!*std::get_if<0>(&new_)) {
-        // L1386: raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'")
+        // L1436: raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'"))),
-                  1386);
+                  1436);
     }
     return old;
 }
 
-// L1390: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
+// L1440: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
 SNK_SMALL bool _same_offset(timedelta* a, timedelta* b)
 {
     if (a == nullptr || b == nullptr) {
@@ -4865,7 +4991,7 @@ SNK_SMALL bool _same_offset(timedelta* a, timedelta* b)
     return a->eq_(b);
 }
 
-// L1869: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
+// L1919: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
 // the datetime t seconds after 1970-01-01 00:00
 datetime* _from_seconds(snakehead::Int t, snakehead::Int us, snk_h_type_tzinfo* tz,
                         snakehead::Int fold)
@@ -4877,47 +5003,47 @@ datetime* _from_seconds(snakehead::Int t, snakehead::Int us, snk_h_type_tzinfo* 
     snakehead::shadow::root<0>(snk_roots_, us);
     snakehead::shadow::root<1>(snk_roots_, tz);
     snakehead::shadow::root<2>(snk_roots_, fold);
-    auto snk_held_31 = snakehead::divmod_int(t, DAY_SECONDS_);
-    snakehead::shadow::root<3>(snk_roots_, snk_held_31);
-    auto& [days, rem] = snk_held_31;
-    SNK_CHECK(1871);
+    auto snk_held_33 = snakehead::divmod_int(t, DAY_SECONDS_);
+    snakehead::shadow::root<3>(snk_roots_, snk_held_33);
+    auto& [days, rem] = snk_held_33;
+    SNK_CHECK(1921);
     snakehead::Int ordinal = days + EPOCH_ORDINAL_;
     ::snk::datetime::_check_ordinal(ordinal);
-    SNK_CHECK(1873);
-    auto snk_held_32 = ::snk::datetime::_ord2ymd(ordinal);
-    snakehead::shadow::root<4>(snk_roots_, snk_held_32);
-    auto& [y, m, d] = snk_held_32;
-    SNK_CHECK(1874);
-    // L1875: hh, rem = divmod(rem, 3600)
+    SNK_CHECK(1923);
+    auto snk_held_34 = ::snk::datetime::_ord2ymd(ordinal);
+    snakehead::shadow::root<4>(snk_roots_, snk_held_34);
+    auto& [y, m, d] = snk_held_34;
+    SNK_CHECK(1924);
+    // L1925: hh, rem = divmod(rem, 3600)
     std::pair<snakehead::Int, snakehead::Int> values_1 = snakehead::divmod_int(rem, 3600);
-    SNK_CHECK(1875);
+    SNK_CHECK(1925);
     snakehead::Int hh = values_1.first;
     snakehead::shadow::root<5>(snk_roots_, hh);
     rem = values_1.second;
-    snakehead::shadow::root<3>(snk_roots_, snk_held_31);
-    auto snk_held_33 = snakehead::divmod_int(rem, 60);
-    snakehead::shadow::root<6>(snk_roots_, snk_held_33);
-    auto& [mm, ss] = snk_held_33;
-    SNK_CHECK(1876);
-    // L1877: return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
+    snakehead::shadow::root<3>(snk_roots_, snk_held_33);
+    auto snk_held_35 = snakehead::divmod_int(rem, 60);
+    snakehead::shadow::root<6>(snk_roots_, snk_held_35);
+    auto& [mm, ss] = snk_held_35;
+    SNK_CHECK(1926);
+    // L1927: return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
     datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), y, m, d, hh, mm, ss, us, tz,
                                            fold);
-    SNK_CHECK(1877);
+    SNK_CHECK(1927);
     return datetime_1;
 }
 
-// L1880: def _mktime(t: int, fold: int) -> int:
+// L1930: def _mktime(t: int, fold: int) -> int:
 // the POSIX time of the local time t seconds after 1970-01-01 00:00
 snakehead::Int _mktime(snakehead::Int t, snakehead::Int fold)
 {
     SNK_LIB_FRAME(snakehead::Int);
     std::int64_t max_fold_seconds = 24 * 3600;
     snakehead::Int a = snakehead::time::local_offset(t);
-    SNK_CHECK(1884);
+    SNK_CHECK(1934);
     snakehead::Int u1 = t - a;
-    // L1886: t1 = u1 + _local_offset(u1)
+    // L1936: t1 = u1 + _local_offset(u1)
     snakehead::Int tmp_1 = snakehead::time::local_offset(u1);
-    SNK_CHECK(1886);
+    SNK_CHECK(1936);
     snakehead::Int t1 = u1 + tmp_1;
     snakehead::Int b = 0;
     snakehead::Int u2;
@@ -4925,7 +5051,7 @@ snakehead::Int _mktime(snakehead::Int t, snakehead::Int fold)
         u2 = u1 +
              (fold != 0 ? snakehead::Int(max_fold_seconds) : snakehead::Int(-max_fold_seconds));
         b = snakehead::time::local_offset(u2);
-        SNK_CHECK(1893);
+        SNK_CHECK(1943);
         if (a == b) {
             return u1;
         }
@@ -4933,9 +5059,9 @@ snakehead::Int _mktime(snakehead::Int t, snakehead::Int fold)
         b = t1 - u1;
     }
     u2 = t - b;
-    // L1899: t2 = u2 + _local_offset(u2)
+    // L1949: t2 = u2 + _local_offset(u2)
     snakehead::Int tmp_2 = snakehead::time::local_offset(u2);
-    SNK_CHECK(1899);
+    SNK_CHECK(1949);
     snakehead::Int t2 = u2 + tmp_2;
     if (t2 == t) {
         return u2;
@@ -4957,6 +5083,11 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
     ::snk::math::snk_h_init();
     SNK_CHECK(39);
+    ::snk::datetime::FIXED_ = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                                 3,
+                                                                                                 3,
+                                                                                                 {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()) < 0;
+    ::snk::datetime::MAX_DAYS_ = snakehead::stored_global<snakehead::Int>(::snk::datetime::FIXED_ ? snakehead::Int(106481480) : snakehead::Int(999999999));
     ::snk::datetime::DAYS_IN_MONTH_ = snakehead::stored_global<snakehead::list<snakehead::Int>>([] {
         static constexpr std::int32_t snk_rows_[] = {
             -1,
@@ -5055,10 +5186,10 @@ void snk_h_top()
         };
         return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
     }());
-    // L677: min: ClassVar[timedelta] = timedelta(-999999999)
+    // L720: min: ClassVar[timedelta] = timedelta(-_MAX_DAYS)
     timedelta* timedelta_1 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
-                                                    snakehead::Int>{std::in_place_index<1>, -999999999},
+                                                    snakehead::Int>{std::in_place_index<1>, -::snk::datetime::MAX_DAYS_},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
@@ -5071,14 +5202,14 @@ void snk_h_top()
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(677);
+    SNK_CHECK(720);
     ::snk::datetime::snk_h_class_timedelta_min = snakehead::stored_global<timedelta*>(timedelta_1);
-    SNK_CHECK(677);
-    // L678: max: ClassVar[timedelta] = timedelta(days=999999999, hours=23, minutes=59, seconds=59,
+    SNK_CHECK(720);
+    // L721: max: ClassVar[timedelta] = timedelta(days=_MAX_DAYS, hours=23, minutes=59, seconds=59,
     //                                            microseconds=999999)
     timedelta* timedelta_2 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
-                                                    snakehead::Int>{std::in_place_index<1>, 999999999},
+                                                    snakehead::Int>{std::in_place_index<1>, ::snk::datetime::MAX_DAYS_},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 59},
                                                     std::variant<double,
@@ -5091,10 +5222,10 @@ void snk_h_top()
                                                     snakehead::Int>{std::in_place_index<1>, 23},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(678);
+    SNK_CHECK(721);
     ::snk::datetime::snk_h_class_timedelta_max = snakehead::stored_global<timedelta*>(timedelta_2);
-    SNK_CHECK(678);
-    // L680: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+    SNK_CHECK(721);
+    // L723: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
     timedelta* timedelta_3 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0},
@@ -5110,20 +5241,20 @@ void snk_h_top()
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(680);
+    SNK_CHECK(723);
     ::snk::datetime::snk_h_class_timedelta_resolution = snakehead::stored_global<timedelta*>(timedelta_3);
-    SNK_CHECK(680);
-    // L863: min: ClassVar[date] = date(1, 1, 1)
+    SNK_CHECK(723);
+    // L913: min: ClassVar[date] = date(1, 1, 1)
     snk_h_type_date* date_1 = snakehead::init(snakehead::make<snk_h_type_date>(), 1, 1, 1);
-    SNK_CHECK(863);
+    SNK_CHECK(913);
     ::snk::datetime::snk_h_class_date_min = snakehead::stored_global<snk_h_type_date*>(date_1);
-    SNK_CHECK(863);
-    // L864: max: ClassVar[date] = date(9999, 12, 31)
+    SNK_CHECK(913);
+    // L914: max: ClassVar[date] = date(9999, 12, 31)
     snk_h_type_date* date_2 = snakehead::init(snakehead::make<snk_h_type_date>(), 9999, 12, 31);
-    SNK_CHECK(864);
+    SNK_CHECK(914);
     ::snk::datetime::snk_h_class_date_max = snakehead::stored_global<snk_h_type_date*>(date_2);
-    SNK_CHECK(864);
-    // L865: resolution: ClassVar[timedelta] = timedelta(days=1)
+    SNK_CHECK(914);
+    // L915: resolution: ClassVar[timedelta] = timedelta(days=1)
     timedelta* timedelta_4 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 1},
@@ -5139,10 +5270,10 @@ void snk_h_top()
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(865);
+    SNK_CHECK(915);
     ::snk::datetime::snk_h_class_date_resolution = snakehead::stored_global<timedelta*>(timedelta_4);
-    SNK_CHECK(865);
-    // L1107: utc: ClassVar[timezone] = timezone(timedelta(0))
+    SNK_CHECK(915);
+    // L1157: utc: ClassVar[timezone] = timezone(timedelta(0))
     timedelta* timedelta_5 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0},
@@ -5158,14 +5289,14 @@ void snk_h_top()
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(1107);
+    SNK_CHECK(1157);
     timezone* timezone_1 = snakehead::init(snakehead::make<timezone>(), timedelta_5,
                                            std::variant<snakehead::str,
                                            std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(1107);
+    SNK_CHECK(1157);
     ::snk::datetime::snk_h_class_timezone_utc = snakehead::stored_global<timezone*>(timezone_1);
-    SNK_CHECK(1107);
-    // L1111: min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
+    SNK_CHECK(1157);
+    // L1161: min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
     timedelta* timedelta_6 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0},
@@ -5181,14 +5312,14 @@ void snk_h_top()
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(1111);
+    SNK_CHECK(1161);
     timezone* timezone_2 = snakehead::init(snakehead::make<timezone>(), timedelta_6,
                                            std::variant<snakehead::str,
                                            std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(1111);
+    SNK_CHECK(1161);
     ::snk::datetime::snk_h_class_timezone_min = snakehead::stored_global<timezone*>(timezone_2);
-    SNK_CHECK(1111);
-    // L1112: max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
+    SNK_CHECK(1161);
+    // L1162: max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
     timedelta* timedelta_7 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0},
@@ -5204,27 +5335,27 @@ void snk_h_top()
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(1112);
+    SNK_CHECK(1162);
     timezone* timezone_3 = snakehead::init(snakehead::make<timezone>(), timedelta_7,
                                            std::variant<snakehead::str,
                                            std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(1112);
+    SNK_CHECK(1162);
     ::snk::datetime::snk_h_class_timezone_max = snakehead::stored_global<timezone*>(timezone_3);
-    SNK_CHECK(1112);
+    SNK_CHECK(1162);
     ::snk::datetime::UTC = snakehead::stored_global<timezone*>(::snk::datetime::snk_h_class_timezone_utc);
-    // L1182: min: ClassVar[time] = time(0, 0, 0)
+    // L1232: min: ClassVar[time] = time(0, 0, 0)
     snk_h_type_time* time_1 = snakehead::init(snakehead::make<snk_h_type_time>(), 0, 0, 0, 0,
                                               nullptr, 0);
-    SNK_CHECK(1182);
+    SNK_CHECK(1232);
     ::snk::datetime::snk_h_class_time_min = snakehead::stored_global<snk_h_type_time*>(time_1);
-    SNK_CHECK(1182);
-    // L1183: max: ClassVar[time] = time(23, 59, 59, 999999)
+    SNK_CHECK(1232);
+    // L1233: max: ClassVar[time] = time(23, 59, 59, 999999)
     snk_h_type_time* time_2 = snakehead::init(snakehead::make<snk_h_type_time>(), 23, 59, 59,
                                               999999, nullptr, 0);
-    SNK_CHECK(1183);
+    SNK_CHECK(1233);
     ::snk::datetime::snk_h_class_time_max = snakehead::stored_global<snk_h_type_time*>(time_2);
-    SNK_CHECK(1183);
-    // L1184: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+    SNK_CHECK(1233);
+    // L1234: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
     timedelta* timedelta_8 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0},
@@ -5240,22 +5371,22 @@ void snk_h_top()
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(1184);
+    SNK_CHECK(1234);
     ::snk::datetime::snk_h_class_time_resolution = snakehead::stored_global<timedelta*>(timedelta_8);
-    SNK_CHECK(1184);
-    // L1409: min: ClassVar[datetime] = datetime(1, 1, 1)
+    SNK_CHECK(1234);
+    // L1459: min: ClassVar[datetime] = datetime(1, 1, 1)
     datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), 1, 1, 1, 0, 0, 0, 0,
                                            nullptr, 0);
-    SNK_CHECK(1409);
+    SNK_CHECK(1459);
     ::snk::datetime::snk_h_class_datetime_min = snakehead::stored_global<datetime*>(datetime_1);
-    SNK_CHECK(1409);
-    // L1410: max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
+    SNK_CHECK(1459);
+    // L1460: max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
     datetime* datetime_2 = snakehead::init(snakehead::make<datetime>(), 9999, 12, 31, 23, 59, 59,
                                            999999, nullptr, 0);
-    SNK_CHECK(1410);
+    SNK_CHECK(1460);
     ::snk::datetime::snk_h_class_datetime_max = snakehead::stored_global<datetime*>(datetime_2);
-    SNK_CHECK(1410);
-    // L1411: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+    SNK_CHECK(1460);
+    // L1461: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
     timedelta* timedelta_9 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0},
@@ -5271,9 +5402,9 @@ void snk_h_top()
                                                     snakehead::Int>{std::in_place_index<1>, 0},
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
-    SNK_CHECK(1411);
+    SNK_CHECK(1461);
     ::snk::datetime::snk_h_class_datetime_resolution = snakehead::stored_global<timedelta*>(timedelta_9);
-    SNK_CHECK(1411);
+    SNK_CHECK(1461);
 }
 
 // The module's initialisation (../../stdlib/datetime.py's top): it runs once, at the first import of the module (again after one that raised).

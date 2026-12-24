@@ -19,7 +19,7 @@ SNK_SMALL void Task::init_(snakehead::fn<snakehead::Int()> work)
 {
     static constexpr snakehead::Function fn_{"__init__", "function_values_in_comprehension.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->work = snakehead::stored<snakehead::fn<snakehead::Int()>>(this, work);
 }
 
@@ -55,7 +55,7 @@ SNK_SMALL snakehead::Int index(snakehead::list<snakehead::Int> xs, snakehead::In
 {
     static constexpr snakehead::Function fn_{"index", "function_values_in_comprehension.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[n];
 }
 

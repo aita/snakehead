@@ -22,7 +22,7 @@ SNK_SMALL snakehead::str C::str_()
     static constexpr snakehead::Function fn_{"__str__", "loop_variable_comprehension.py", 5};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "c";
 }
 

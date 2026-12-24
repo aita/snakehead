@@ -18,7 +18,7 @@ SNK_SMALL snakehead::Int big(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"big", "format_spec_runtime.py", 5};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                               3, 3,
                                                                               {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) + k;

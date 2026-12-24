@@ -143,7 +143,7 @@ void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dataclass_hash_fields.py", 12};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -153,7 +153,7 @@ snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dataclass_hash_fields.py", 15};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     ::snk::dataclass_hash_fields::LOG.append(1000 + x);
     return snakehead::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));
@@ -165,7 +165,7 @@ bool K::eq_(K* o)
     static constexpr snakehead::Function fn_{"__eq__", "dataclass_hash_fields.py", 19};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     ::snk::dataclass_hash_fields::LOG.append(snakehead::own::add<1>(x * 100, o->x));
     return x == o->x;

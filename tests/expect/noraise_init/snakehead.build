@@ -1,0 +1,2 @@
+"""The check of a constructor claimed @noraise: its host's stub."""
+stubgen_files("marks.snkstub")

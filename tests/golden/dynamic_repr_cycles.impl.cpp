@@ -21,7 +21,7 @@ SNK_SMALL snakehead::str X::str_()
     static constexpr snakehead::Function fn_{"__str__", "dynamic_repr_cycles.py", 3};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "X!";
 }
 

@@ -24,7 +24,7 @@ SNK_SMALL void Animal::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "class_make_types.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     legs = 4;
 }
 
@@ -71,7 +71,7 @@ SNK_SMALL void Tag::init_(std::variant<snakehead::Int, snakehead::str, std::mono
 {
     static constexpr snakehead::Function fn_{"__init__", "class_make_types.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
                                                                                                   value);
     this->animal = animal;
@@ -655,7 +655,7 @@ SNK_SMALL Problem* Problem::of(snakehead::str text)
 Problem* Problem::snk_h_new_2_Problem_1(snakehead::Any snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Problem*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::exception_with<Problem>(snk_h_maker_arg0);
 }
 

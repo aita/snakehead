@@ -18,7 +18,7 @@ SNK_SMALL void Base::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "sorting_inherited.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -28,7 +28,7 @@ SNK_SMALL bool Base::snk_u_ZuZult_Zu(Base* other)
     static constexpr snakehead::Function fn_{"__lt__", "sorting_inherited.py", 7};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n < other->n;
 }
 

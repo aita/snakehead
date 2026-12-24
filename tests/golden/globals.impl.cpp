@@ -22,7 +22,7 @@ SNK_SMALL void double_()
 {
     static constexpr snakehead::Function fn_{"double", "globals.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::globals::LOCAL = snakehead::stored_global<snakehead::Int>(::snk::globals::LOCAL * 2);
 }
 

@@ -27,7 +27,7 @@ SNK_SMALL void Text::init_(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_bases.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     name = snakehead::stored<snakehead::str>(this, "text");
     this->text = snakehead::stored<snakehead::str>(this, text);
     pos = 0;
@@ -55,7 +55,7 @@ SNK_SMALL snakehead::Int Text::seek(snakehead::Int pos)
 {
     static constexpr snakehead::Function fn_{"seek", "protocol_bases.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->pos = snakehead::stored<snakehead::Int>(this, pos);
     return pos;
 }
@@ -65,7 +65,7 @@ SNK_SMALL snakehead::Int Text::tell()
 {
     static constexpr snakehead::Function fn_{"tell", "protocol_bases.py", 50};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return pos;
 }
 

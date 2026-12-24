@@ -271,7 +271,7 @@ template <class T> void Range<T>::init_(T lo, T hi)
 {
     static constexpr snakehead::Function fn_{"__init__", "ordered_objects.py", 125};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->lo = snakehead::stored<T>(this, lo);
     this->hi = snakehead::stored<T>(this, hi);
 }

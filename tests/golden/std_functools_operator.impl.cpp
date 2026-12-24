@@ -27,7 +27,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_functools_operator.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a > b ? a : b;
 }
 

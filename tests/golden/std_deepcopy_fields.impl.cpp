@@ -144,7 +144,7 @@ SNK_SMALL snakehead::Int hello()
 {
     static constexpr snakehead::Function fn_{"hello", "std_deepcopy_fields.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 5;
 }
 

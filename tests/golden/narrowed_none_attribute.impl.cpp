@@ -31,7 +31,7 @@ SNK_SMALL void Circle::init_(double r)
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowed_none_attribute.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->r = r;
 }
 
@@ -66,7 +66,7 @@ SNK_SMALL void Holder::clear()
 {
     static constexpr snakehead::Function fn_{"clear", "narrowed_none_attribute.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     item = nullptr;
 }
 

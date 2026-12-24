@@ -8,6 +8,7 @@
 // loop's, next() and a for loop as the callers, and an __exit__'s traceback.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module std_traceback_generators;
@@ -21,7 +22,7 @@ SNK_SMALL Guard* Guard::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "std_traceback_generators.py", 27};
     SNK_FRAME(Guard*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -71,7 +72,7 @@ SNK_SMALL bool BadEnter::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "std_traceback_generators.py", 38};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
     return false;
 }

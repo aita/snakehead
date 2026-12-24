@@ -807,7 +807,7 @@ SNK_SMALL snakehead::list<snakehead::Int> tail(snakehead::list<snakehead::Int> x
 {
     static constexpr snakehead::Function fn_{"tail", "read_params.py", 45};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::list<snakehead::Int> kept = xs;
     return kept;
 }
@@ -817,7 +817,7 @@ snakehead::tuple_of<snakehead::Int> snk_h_ov1_tail(snakehead::tuple_of<snakehead
 {
     static constexpr snakehead::Function fn_{"tail", "read_params.py", 45};
     SNK_FRAME(snakehead::tuple_of<snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::tuple_of<snakehead::Int> kept = xs;
     return kept;
 }
@@ -1037,7 +1037,7 @@ bool lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "read_params.py", 138};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n % 3 == 0;
 }
 
@@ -1047,7 +1047,7 @@ bool lambda_closure_1::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "read_params.py", 138};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n % 3 == 0;
 }
 

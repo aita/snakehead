@@ -31,7 +31,7 @@ SNK_SMALL bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseExcepti
 {
     static constexpr snakehead::Function fn_{"__exit__", "snakehead_types.py", 16};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return value != nullptr && tb != nullptr;
 }
 
@@ -49,7 +49,7 @@ SNK_SMALL std::int32_t same(std::int32_t x)
 {
     static constexpr snakehead::Function fn_{"same", "snakehead_types.py", 28};
     SNK_FRAME(std::int32_t);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -58,7 +58,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> pick(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"pick", "snakehead_types.py", 32};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n != 0 ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                                  "text"} : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 4};
 }

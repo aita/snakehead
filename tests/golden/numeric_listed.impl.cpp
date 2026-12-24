@@ -19,7 +19,7 @@ template <> void Vec<snakehead::Int>::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "numeric_listed.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -28,7 +28,7 @@ template <> void Vec<double>::init_(double x)
 {
     static constexpr snakehead::Function fn_{"__init__", "numeric_listed.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<double>(this, x);
 }
 
@@ -37,7 +37,7 @@ template <> snakehead::Int Vec<snakehead::Int>::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "numeric_listed.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2;
 }
 
@@ -46,7 +46,7 @@ template <> double Vec<double>::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "numeric_listed.py", 14};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2.0;
 }
 

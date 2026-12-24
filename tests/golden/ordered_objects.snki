@@ -47,4 +47,4 @@ class Range: heap
 def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, ValueError; may allocate
 def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, ValueError; may allocate
 def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, ValueError; may allocate
-cpp-interface da72dba3e74a5a91bfb0a8918bcbbab4
+cpp-interface 4153dcbaef949e695c6c6dec12cf5051

@@ -20,7 +20,7 @@ SNK_SMALL void Sums::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "numeric_bound.py", 43};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     calls = 0;
 }
 

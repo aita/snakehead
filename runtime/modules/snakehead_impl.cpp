@@ -40,10 +40,15 @@ module;
 #include <unordered_set>
 #include <variant>
 #include <vector>
-// int.hpp's mode macro (big integers on by default; -DSNAKEHEAD_BIGINT=0 for --no-bigint), which
-// the sources below test and which the module does not carry across
+// int.hpp's macros of the int's size, which the sources below test and which the module does not
+// carry across
+#if !defined(SNAKEHEAD_INT_BITS) && defined(SNAKEHEAD_BIGINT) && !SNAKEHEAD_BIGINT
+#define SNAKEHEAD_INT_BITS 64
+#elif !defined(SNAKEHEAD_INT_BITS)
+#define SNAKEHEAD_INT_BITS 0
+#endif
 #ifndef SNAKEHEAD_BIGINT
-#define SNAKEHEAD_BIGINT 1
+#define SNAKEHEAD_BIGINT (SNAKEHEAD_INT_BITS == 0)
 #endif
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>   // _ReturnAddress (macros and headers do not cross module boundaries)

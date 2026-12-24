@@ -77,7 +77,7 @@ snakehead::str lambda_closure_2::operator()(snakehead::str snk_h_shorter_arg0)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 50};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_h_shorter_arg0;
 }
 
@@ -87,7 +87,7 @@ bool lambda_closure_3::operator()(snakehead::str snk_h_shorter_arg0)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 51};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_shorter_arg0) != 0;
 }
 
@@ -97,7 +97,7 @@ Name* lambda_closure_4::operator()(snakehead::str snk_h_shorter_arg0)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 54};
     SNK_FRAME(Name*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(snk_h_shorter_arg0));
     snakehead::shadow::root<0>(snk_roots_, snk_h_shorter_arg0);
     return snakehead::init_rooted(snakehead::make<Name>(), snk_h_shorter_arg0);
@@ -122,7 +122,7 @@ snakehead::str lambda_closure_6::operator()(snakehead::str snk_h_shorter_arg0)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 56};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_h_shorter_arg0;
 }
 
@@ -171,7 +171,7 @@ bool lambda_closure_10::operator()(snakehead::Int snk_h_shorter_arg0)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 62};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_h_shorter_arg0 != 0;
 }
 
@@ -204,7 +204,7 @@ double lambda_closure_13::operator()(snakehead::Int snk_h_shorter_arg0)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 67};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::to_float(snk_h_shorter_arg0);
 }
 
@@ -224,7 +224,7 @@ snakehead::Int lambda_closure_15::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 69};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -234,7 +234,7 @@ double lambda_closure_16::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 70};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -244,7 +244,7 @@ snakehead::str lambda_closure_17::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 71};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "";
 }
 
@@ -293,7 +293,7 @@ snakehead::Int lambda_closure_21::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 74};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 

@@ -53,7 +53,7 @@ SNK_SMALL void Resource::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "contextlib_suppress.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     closed = false;
 }
@@ -87,7 +87,7 @@ SNK_SMALL void Only::init_(const snakehead::Descriptor* kind, const snakehead::D
 {
     static constexpr snakehead::Function fn_{"__init__", "contextlib_suppress.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->kind = kind;
     this->other = other;
 }
@@ -97,7 +97,7 @@ SNK_SMALL Only* Only::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "contextlib_suppress.py", 36};
     SNK_FRAME(Only*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 

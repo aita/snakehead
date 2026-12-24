@@ -34,6 +34,7 @@ Changes: written in the Snakehead subset.
 
 from __future__ import annotations
 
+import sys
 from typing import Final
 
 from snakehead.pragma import cpp
@@ -172,7 +173,7 @@ def _multiple(length: int, size: int) -> int:
 
 # -- the layout of a format ------------------------------------------------------------------
 
-_MAX: Final = 9223372036854775807
+_MAX: Final = sys.maxsize
 
 
 def _item_size(code: str, native: bool) -> int:
@@ -210,9 +211,10 @@ def calcsize(format: str, /) -> int:
         if c in "0123456789":
             count = ord(c) - ord("0")
             while i < n and format[i] in "0123456789":
-                count = count * 10 + ord(format[i]) - ord("0")
-                if count > _MAX:
+                digit = ord(format[i]) - ord("0")
+                if count > (_MAX - digit) // 10:
                     raise error("total struct size too long")
+                count = count * 10 + digit
                 i += 1
             if i >= n:
                 raise error("repeat count given without format specifier")
@@ -223,9 +225,9 @@ def calcsize(format: str, /) -> int:
             raise error("bad char in struct format")
         if native and item > 1:
             size = (size + item - 1) // item * item
-        size += count * item
-        if size > _MAX:
+        if count > (_MAX - size) // item:
             raise error("total struct size too long")
+        size += count * item
     return size
 
 

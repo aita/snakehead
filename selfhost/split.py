@@ -262,11 +262,64 @@ def split_specialization_struct(d: DStruct) -> Parts:
     return Parts([declared], moved)
 
 
+def out_of_class(d: Decl) -> Parts:
+    """d with its classes' member functions declared only (not a generic class's), and their definitions."""
+    match d:
+        case DStruct() if not is_template_struct(d.name):
+            return split_struct(d)
+        case DStruct() if d.name.startswith("template <> "):
+            return split_specialization_struct(d)
+        case DNamespace(name, exported, ds):
+            header: list[Decl] = []
+            moved: list[Decl] = []
+            for x in ds:
+                parts = out_of_class(x)
+                header.extend(parts.header)
+                moved.extend(parts.source)
+            return Parts([DNamespace(name, exported, header)], [DNamespace(name, exported, trim(moved))] if moved else [])
+        case _:
+            return Parts([d])
+
+
+def inline_decl(d: Decl) -> Decl:
+    match d:
+        case DFunc(f):
+            return DFunc(replace(f, prefix="inline " + f.prefix))
+        case _:
+            return d
+
+
+def inline_members(decls: list[Decl]) -> list[Decl]:
+    """A header whose classes' member functions stay in it (a release build without link-time
+    optimisation, which then still inlines a method into other modules): each one inline, but after the
+    last declaration and not in its class, since a body may make a generator or a closure whose struct
+    comes after the class. A generic class keeps them inside."""
+    out: list[Decl] = []
+    blocks: list[DNamespace] = []
+    for d in decls:
+        parts = out_of_class(d)
+        out.extend(parts.header)
+        for m in parts.source:
+            match m:
+                case DNamespace(name, exported, ds):
+                    if blocks and blocks[-1].name == name:
+                        last = blocks[-1]
+                        blocks[-1] = DNamespace(name, last.exported, last.decls + [DBlank()] + ds)
+                    else:
+                        blocks.append(m)
+                case _:
+                    pass
+    if blocks:
+        out.append(DBlank())
+    for b in blocks:
+        out.append(DNamespace(b.name, b.exported, [inline_decl(x) for x in b.decls]))
+    return out
+
+
 def split_decl(d: Decl, members: bool, templates: bool) -> Parts:
     """What a declaration leaves in the header, and what it puts in the source. With members False
-    a class keeps its member functions defined inside it (implicitly inline): a release build
-    without link-time optimisation then still inlines a method into other modules. templates: the
-    same for the generic classes."""
+    a class keeps its member functions (inline_members has moved them). templates: the same for the
+    generic classes."""
     match d:
         case DFunc(f):
             if copied(f):
@@ -334,7 +387,7 @@ def split(f: File, members: bool, header_name: str, imports: list[str], closure:
     file name; imports are the headers of the program's modules it imports, and closure those of its
     whole import closure, each after the ones it includes: the source includes them all before its
     own header, so that includes nest two deep, not as deep as the chain of imports."""
-    parts = join([split_decl(d, members, members) for d in f.decls])
+    parts = join([split_decl(d, members, members) for d in (f.decls if members else inline_members(f.decls))])
     header = replace(
         f,
         pragma_once=True,

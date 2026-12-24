@@ -152,7 +152,7 @@ SNK_SMALL void Node::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "functools_cache_methods.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
     runs = 0;
 }
@@ -163,7 +163,7 @@ SNK_SMALL snakehead::Int Node::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "functools_cache_methods.py", 36};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k;
 }
 
@@ -173,7 +173,7 @@ SNK_SMALL bool Node::eq_(Node* o)
     static constexpr snakehead::Function fn_{"__eq__", "functools_cache_methods.py", 39};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return o->k == k;
 }
 
@@ -182,7 +182,7 @@ SNK_SMALL snakehead::Int Node::_cached_functools_cache_methods_4_Node_total(snak
 {
     static constexpr snakehead::Function fn_{"total", "functools_cache_methods.py", 42};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     runs += 1;
     return k + n;
 }

@@ -476,12 +476,14 @@ str chr_unchecked(std::int64_t code);
 // ([[fill]align][sign][z][#][0][width][,|_][.precision][type]).
 str format_int(Int v, std::string_view spec);
 str format_u64(std::uint64_t v, std::string_view spec);   // a u64, its whole range
+str format_i64(std::int64_t v, std::string_view spec);    // an i64 (beside an int of 32 bits)
 str format_float(double v, std::string_view spec);
 str format_str(const str& s, std::string_view spec);
 str format_bool(bool v, std::string_view spec);   // as an int, as bool.__format__ does with a spec
 // a literal spec (no NUL): exact, so that a literal is not ambiguous with the str overload
 str format_int(Int v, const char* spec);
 str format_u64(std::uint64_t v, const char* spec);
+str format_i64(std::int64_t v, const char* spec);
 str format_float(double v, const char* spec);
 str format_str(const str& s, const char* spec);
 str format_bool(bool v, const char* spec);
@@ -510,6 +512,11 @@ SNAKEHEAD_INLINE str format_int(Int v, const str& spec)
 {
     check_spec('i', spec);
     return format_int(v, spec.view());
+}
+SNAKEHEAD_INLINE str format_i64(std::int64_t v, const str& spec)
+{
+    check_spec('i', spec);
+    return format_i64(v, spec.view());
 }
 SNAKEHEAD_INLINE str format_u64(std::uint64_t v, const str& spec)
 {
@@ -1055,6 +1062,8 @@ inline str to_str(Int v) { return str(to_text(v)); }
 inline str to_str(double v) { return str(to_text(v)); }
 inline str to_str(bool v) { return str(to_text(v)); }
 inline str to_str(std::uint64_t v) { return str(to_text(v)); }   // a u64: the whole range
+inline str to_str(std::int64_t v) { return str(to_text(v)); }    // an i64 or a u32 beside an int of 32 bits
+inline str to_str(std::uint32_t v) { return str(to_text(v)); }
 
 // f"{x:.3f}"
 std::string fixed(double v, int digits);
@@ -1192,7 +1201,7 @@ SNAKEHEAD_INLINE auto host_optional(const std::variant<T, std::monostate>& v)
 {
     if constexpr (std::is_same_v<T, Int>) {
         if (const Int* x = std::get_if<0>(&v))
-            return std::optional<std::int64_t>(x->value());
+            return std::optional<std::int64_t>(host_int(*x));
         return std::optional<std::int64_t>();
     } else if constexpr (std::is_same_v<T, str>) {
         if (const str* x = std::get_if<0>(&v))
@@ -1210,7 +1219,10 @@ SNAKEHEAD_INLINE V host_unoptional(const std::optional<O>& o)
     using T = std::variant_alternative_t<0, V>;
     if (!o)
         return V{std::in_place_index<1>};
-    return V{std::in_place_index<0>, T(*o)};
+    if constexpr (std::is_same_v<T, Int>)
+        return V{std::in_place_index<0>, Int::fit(static_cast<std::int64_t>(*o))};
+    else
+        return V{std::in_place_index<0>, T(*o)};
 }
 
 }  // namespace snakehead

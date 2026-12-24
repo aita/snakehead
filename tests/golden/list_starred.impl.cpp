@@ -179,7 +179,7 @@ SNK_SMALL snakehead::Int grow(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"grow", "list_starred.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     xs.append(99);
     return snakehead::len(xs);
 }

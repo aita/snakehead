@@ -116,7 +116,7 @@ SNK_SMALL void V::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "ordered_listed.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -126,7 +126,7 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(V* other)
     static constexpr snakehead::Function fn_{"__lt__", "ordered_listed.py", 18};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n < other->n;
 }
 
@@ -135,7 +135,7 @@ SNK_SMALL bool V::snk_u_ZuZule_Zu(V* other)
 {
     static constexpr snakehead::Function fn_{"__le__", "ordered_listed.py", 21};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n <= other->n;
 }
 
@@ -144,7 +144,7 @@ SNK_SMALL bool V::snk_u_ZuZugt_Zu(V* other)
 {
     static constexpr snakehead::Function fn_{"__gt__", "ordered_listed.py", 24};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n > other->n;
 }
 
@@ -153,7 +153,7 @@ SNK_SMALL bool V::snk_u_ZuZuge_Zu(V* other)
 {
     static constexpr snakehead::Function fn_{"__ge__", "ordered_listed.py", 27};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n >= other->n;
 }
 

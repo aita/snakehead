@@ -22,7 +22,7 @@ SNK_SMALL void P::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "default_values_computed.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -207,7 +207,7 @@ SNK_SMALL snakehead::Int f(snakehead::Int w, snakehead::Int h)
 {
     static constexpr snakehead::Function fn_{"f", "default_values_computed.py", 31};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(w * 100, h);
 }
 
@@ -216,7 +216,7 @@ SNK_SMALL snakehead::Int g(P* p, P* q, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "default_values_computed.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     p->n += 1;
     if (q != nullptr) {
         q->n += k;
@@ -286,7 +286,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "default_values_computed.py", 70};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v + ::snk::default_values_computed::W;
 }
 

@@ -47,7 +47,7 @@ SNK_SMALL snakehead::Int shifted(snakehead::Int math)
 {
     static constexpr snakehead::Function fn_{"shifted", "type_checking_annotations.py", 27};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return math + 1;
 }
 
@@ -100,7 +100,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "type_checking_annotations.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::type_checking_annotations::shown = snakehead::stored_global<::snk::string::Template*>(nullptr);
 }
 

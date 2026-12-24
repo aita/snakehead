@@ -83,7 +83,7 @@ SNK_SMALL snakehead::Int noted(snakehead::list<snakehead::str> calls, snakehead:
 {
     static constexpr snakehead::Function fn_{"noted", "assign_targets.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     calls.append(s);
     return v;
 }

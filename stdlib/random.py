@@ -41,7 +41,8 @@
 Snakehead: typed, over the runtime's Mersenne Twister (the same sequences as CPython's for the same
 int seed).  seed() takes an int of up to 64 bits or nothing; choice(), sample() and choices() take
 a list or a str (sample() a range's start and stop through randrange()); no getstate()/setstate(),
-SystemRandom; counts= of sample() is not there yet.
+SystemRandom; counts= of sample() is not there yet.  With an int of a fixed size (--int 64, 32)
+getrandbits(k) raises an OverflowError for more bits than an int holds without its sign.
 
 This is CPython 3.14's Lib/random.py, with getrandbits() and the Mersenne Twister of
 Modules/_randommodule.c.
@@ -54,10 +55,12 @@ Changes: typed; the module's functions call a hidden generator object; a generat
 from __future__ import annotations
 
 import math as _math
+import sys as _sys
 from collections.abc import Iterable
 from typing import Final
 
 from snakehead.pragma import cpp
+from snakehead.types import i64, u32, u64
 
 __all__ = ["Random", "betavariate", "binomialvariate", "choice", "choices", "expovariate", "gammavariate", "gauss",
            "getrandbits", "lognormvariate", "normalvariate", "paretovariate", "randbytes",
@@ -65,6 +68,8 @@ __all__ = ["Random", "betavariate", "binomialvariate", "choice", "choices", "exp
            "uniform", "vonmisesvariate", "weibullvariate"]
 
 _BPF: Final = 53  # Number of bits in a float
+_FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+_INT_BITS: Final = _sys.maxsize.bit_length()
 _RECIP_BPF: Final = 1.0 / 9007199254740992.0  # 2 ** -_BPF
 
 
@@ -92,7 +97,7 @@ class Random:
     """Random number generator base class used by bound module functions."""
 
     def __init__(self, x: int | None = None) -> None:
-        self._state: list[int] = []
+        self._state: list[u32] = []
         self._index = 625
         self._gauss_next: float | None = None
         self._start(x)
@@ -103,25 +108,25 @@ class Random:
     def seed(self, a: int | None = None) -> None:
         """Initialize internal state from a seed."""
         n = _entropy() if a is None else abs(a)
-        key: list[int] = []
+        key: list[u32] = []
         while True:
-            key.append(n & 0xFFFFFFFF)
+            key.append(u32(n))
             n >>= 32
-            if not n:
+            if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
                 break
         self._init_by_array(key)
         self._gauss_next = None
 
-    def _init_by_array(self, key: list[int]) -> None:
-        mt = [19650218]
+    def _init_by_array(self, key: list[u32]) -> None:
+        mt = [u32(19650218)]
         for i in range(1, 624):
             prev = mt[i - 1]
-            mt.append((1812433253 * (prev ^ (prev >> 30)) + i) & 0xFFFFFFFF)
+            mt.append((prev ^ (prev >> 30)) * 1812433253 + i)
         i = 1
         j = 0
         for k in range(max(624, len(key))):
             prev = mt[i - 1]
-            mt[i] = ((mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j) & 0xFFFFFFFF
+            mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
             i += 1
             j += 1
             if i >= 624:
@@ -131,52 +136,55 @@ class Random:
                 j = 0
         for k in range(623):
             prev = mt[i - 1]
-            mt[i] = ((mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i) & 0xFFFFFFFF
+            mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
             i += 1
             if i >= 624:
                 mt[0] = mt[623]
                 i = 1
-        mt[0] = 0x80000000
+        mt[0] = u32(0x80000000)
         self._state = mt
         self._index = 624
 
-    def _next(self) -> int:
+    def _next(self) -> u32:
         mt = self._state
         i = self._index  # (read once: another thread may draw from the same generator)
         if i >= 624:
             for k in range(624):
-                y = (mt[k] & 0x80000000) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
-                mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (0x9908B0DF if y & 1 else 0)
+                y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
+                mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
             i = 0
         y = mt[i]
         self._index = i + 1
         y ^= y >> 11
-        y ^= (y << 7) & 0x9D2C5680
-        y ^= (y << 15) & 0xEFC60000
+        y ^= (y << 7) & u32(0x9D2C5680)
+        y ^= (y << 15) & u32(0xEFC60000)
         y ^= y >> 18
         return y
 
     def random(self) -> float:
         """random() -> x in the interval [0, 1)."""
-        a = self._next() >> 5
-        b = self._next() >> 6
-        return (a * 67108864 + b) * _RECIP_BPF
+        a = float(self._next() >> 5)
+        b = float(self._next() >> 6)
+        return (a * 67108864.0 + b) * _RECIP_BPF
 
     def getrandbits(self, k: int) -> int:
         """getrandbits(k) -> x.  Generates an int with k random bits."""
+        # (an int of a fixed size: as many bits as it holds, whatever the draw)
+        if k > _INT_BITS and _FIXED:
+            raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
         if k < 0:
             raise ValueError("Cannot convert negative int")
         if k == 0:
             return 0
         if k <= 32:
-            return self._next() >> (32 - k)
+            return int(self._next() >> (32 - k))
         result = 0
         shift = 0
         while k > 0:
             r = self._next()
             if k < 32:
                 r >>= 32 - k
-            result |= r << shift
+            result |= int(r) << shift
             shift += 32
             k -= 32
         return result
@@ -185,12 +193,51 @@ class Random:
         """Generate n random bytes."""
         if n < 0:
             raise ValueError("negative argument not allowed")
+        if _FIXED:
+            return self._bytes_of_words(n)
         value = self.getrandbits(n * 8)
         out: list[int] = []
         for i in range(n):
             out.append(value & 255)
             value >>= 8
         return bytes(out)
+
+    def _bytes_of_words(self, n: int) -> bytes:
+        """What the bits of an int of 8 * n bits are, drawn a word at a time."""
+        out: list[int] = []
+        while n > 0:
+            r = self._next()
+            if n < 4:
+                r >>= 32 - 8 * n
+            for i in range(min(n, 4)):
+                out.append(int(r & 255))
+                r >>= 8
+            n -= 4
+        return bytes(out)
+
+    def _step_below(self, start: int, last: u64, step: u64) -> int:
+        """start + step * r, r a random int in the range [0, last]: _randbelow(last + 1), where last + 1 is
+        past an int of a fixed size.  The sum is taken modulo 2**64, and is in the range asked for."""
+        k = 0
+        n = last + 1
+        if n == 0:
+            k = 65
+        while n != 0:
+            n >>= 1
+            k += 1
+        while True:
+            r = u64(0)
+            fits = True
+            for i in range(0, k, 32):
+                w = u64(self._next())
+                if k - i < 32:
+                    w >>= 32 - (k - i)
+                if i < 64:
+                    r |= w << i
+                elif w != 0:
+                    fits = False
+            if fits and r <= last:
+                return int(i64(u64(start) + r * step))
 
     def _randbelow(self, n: int) -> int:
         """Return a random int in the range [0,n).  Defined for n > 0."""
@@ -211,6 +258,12 @@ class Random:
                 return self._randbelow(start)
             raise ValueError("empty range for randrange()")
         width = stop - start
+        if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
+            # (past an int of a fixed size)
+            if step > 0 and stop > start:
+                return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
+            if step < 0 and stop < start:
+                return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
         if step == 1:
             if width > 0:
                 return start + self._randbelow(width)
@@ -229,7 +282,10 @@ class Random:
         """Return random integer in range [a, b], including both end points."""
         if b < a:
             raise ValueError(f"empty range in randint({a}, {b})")
-        return a + self._randbelow(b - a + 1)
+        n = b - a + 1
+        if n <= 0:  # (past an int of a fixed size)
+            return self._step_below(a, u64(b) - u64(a), u64(1))
+        return a + self._randbelow(n)
 
     # -------------------- sequence methods  -------------------
 
@@ -542,8 +598,8 @@ class _Shared(Random):
         _seed(_entropy() if a is None else a)
         self._gauss_next = None
 
-    def _next(self) -> int:
-        return _word()
+    def _next(self) -> u32:
+        return u32(_word())
 
     def random(self) -> float:
         return random()

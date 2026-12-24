@@ -85,7 +85,7 @@ template <class T> void Box<T>::init_(snakehead::fn<T(snakehead::str)> make)
 {
     static constexpr snakehead::Function fn_{"__init__", "type_as_function.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->make = snakehead::stored<snakehead::fn<T(snakehead::str)>>(this, make);
 }
 

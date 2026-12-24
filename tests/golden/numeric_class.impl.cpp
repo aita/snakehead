@@ -47,7 +47,7 @@ template <> void Vec<snakehead::Int>::init_(snakehead::Int x, snakehead::Int y)
 {
     static constexpr snakehead::Function fn_{"__init__", "numeric_class.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
     this->y = snakehead::stored<snakehead::Int>(this, y);
 }
@@ -57,7 +57,7 @@ template <> void Vec<double>::init_(double x, double y)
 {
     static constexpr snakehead::Function fn_{"__init__", "numeric_class.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<double>(this, x);
     this->y = snakehead::stored<double>(this, y);
 }
@@ -67,7 +67,7 @@ template <> void Vec<std::int8_t>::init_(std::int8_t x, std::int8_t y)
 {
     static constexpr snakehead::Function fn_{"__init__", "numeric_class.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<std::int8_t>(this, x);
     this->y = snakehead::stored<std::int8_t>(this, y);
 }
@@ -77,7 +77,7 @@ template <> void Vec<std::int32_t>::init_(std::int32_t x, std::int32_t y)
 {
     static constexpr snakehead::Function fn_{"__init__", "numeric_class.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<std::int32_t>(this, x);
     this->y = snakehead::stored<std::int32_t>(this, y);
 }
@@ -87,7 +87,7 @@ template <> void Vec<std::uint8_t>::init_(std::uint8_t x, std::uint8_t y)
 {
     static constexpr snakehead::Function fn_{"__init__", "numeric_class.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<std::uint8_t>(this, x);
     this->y = snakehead::stored<std::uint8_t>(this, y);
 }
@@ -386,7 +386,7 @@ template <> snakehead::Int Vec<snakehead::Int>::dot(Vec<snakehead::Int>* other)
 {
     static constexpr snakehead::Function fn_{"dot", "numeric_class.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<3>(x * other->x, y * other->y);
 }
 
@@ -395,7 +395,7 @@ template <> double Vec<double>::dot(Vec<double>* other)
 {
     static constexpr snakehead::Function fn_{"dot", "numeric_class.py", 25};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * other->x + y * other->y;
 }
 
@@ -404,7 +404,7 @@ template <> std::int8_t Vec<std::int8_t>::dot(Vec<std::int8_t>* other)
 {
     static constexpr snakehead::Function fn_{"dot", "numeric_class.py", 25};
     SNK_FRAME(std::int8_t);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::fixed_add<std::int8_t>(snakehead::fixed_mul<std::int8_t>(x, other->x),
                                              snakehead::fixed_mul<std::int8_t>(y, other->y));
 }
@@ -414,7 +414,7 @@ template <> std::int32_t Vec<std::int32_t>::dot(Vec<std::int32_t>* other)
 {
     static constexpr snakehead::Function fn_{"dot", "numeric_class.py", 25};
     SNK_FRAME(std::int32_t);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(x, other->x),
                                               snakehead::fixed_mul<std::int32_t>(y, other->y));
 }
@@ -424,7 +424,7 @@ template <> std::uint8_t Vec<std::uint8_t>::dot(Vec<std::uint8_t>* other)
 {
     static constexpr snakehead::Function fn_{"dot", "numeric_class.py", 25};
     SNK_FRAME(std::uint8_t);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::fixed_add<std::uint8_t>(snakehead::fixed_mul<std::uint8_t>(x, other->x),
                                               snakehead::fixed_mul<std::uint8_t>(y, other->y));
 }
@@ -501,7 +501,7 @@ template <> void Vec<snakehead::Int>::move(Vec<snakehead::Int>* by)
 {
     static constexpr snakehead::Function fn_{"move", "numeric_class.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x += by->x;
     y += by->y;
 }
@@ -511,7 +511,7 @@ template <> void Vec<double>::move(Vec<double>* by)
 {
     static constexpr snakehead::Function fn_{"move", "numeric_class.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x += by->x;
     y += by->y;
 }
@@ -521,7 +521,7 @@ template <> void Vec<std::int8_t>::move(Vec<std::int8_t>* by)
 {
     static constexpr snakehead::Function fn_{"move", "numeric_class.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = snakehead::fixed_add<std::int8_t>(x, by->x);
     y = snakehead::fixed_add<std::int8_t>(y, by->y);
 }
@@ -531,7 +531,7 @@ template <> void Vec<std::int32_t>::move(Vec<std::int32_t>* by)
 {
     static constexpr snakehead::Function fn_{"move", "numeric_class.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = snakehead::fixed_add<std::int32_t>(x, by->x);
     y = snakehead::fixed_add<std::int32_t>(y, by->y);
 }
@@ -541,7 +541,7 @@ template <> void Vec<std::uint8_t>::move(Vec<std::uint8_t>* by)
 {
     static constexpr snakehead::Function fn_{"move", "numeric_class.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = snakehead::fixed_add<std::uint8_t>(x, by->x);
     y = snakehead::fixed_add<std::uint8_t>(y, by->y);
 }
@@ -622,7 +622,7 @@ template <> bool Vec<snakehead::Int>::eq_(Vec<snakehead::Int>* other)
     static constexpr snakehead::Function fn_{"__eq__", "numeric_class.py", 38};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return other != nullptr && x == other->x && y == other->y;
 }
 
@@ -632,7 +632,7 @@ template <> bool Vec<double>::eq_(Vec<double>* other)
     static constexpr snakehead::Function fn_{"__eq__", "numeric_class.py", 38};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return other != nullptr && x == other->x && y == other->y;
 }
 
@@ -642,7 +642,7 @@ template <> bool Vec<std::int8_t>::eq_(Vec<std::int8_t>* other)
     static constexpr snakehead::Function fn_{"__eq__", "numeric_class.py", 38};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return other != nullptr &&
            static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
     static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
@@ -654,7 +654,7 @@ template <> bool Vec<std::int32_t>::eq_(Vec<std::int32_t>* other)
     static constexpr snakehead::Function fn_{"__eq__", "numeric_class.py", 38};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return other != nullptr &&
            static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
     static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
@@ -666,7 +666,7 @@ template <> bool Vec<std::uint8_t>::eq_(Vec<std::uint8_t>* other)
     static constexpr snakehead::Function fn_{"__eq__", "numeric_class.py", 38};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return other != nullptr &&
            static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
     static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);

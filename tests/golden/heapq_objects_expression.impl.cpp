@@ -19,7 +19,7 @@ SNK_SMALL void V::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "heapq_objects_expression.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -29,7 +29,7 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(V* other)
     static constexpr snakehead::Function fn_{"__lt__", "heapq_objects_expression.py", 10};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n < other->n;
 }
 

@@ -19,7 +19,7 @@ SNK_SMALL void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "closures_assign_set_fields.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 

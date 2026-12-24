@@ -41,7 +41,7 @@ SNK_SMALL bool snk_h_type_V::eq_(snk_h_type_V* other)
     static constexpr snakehead::Function fn_{"__eq__", "hashable_bound.py", 28};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -51,7 +51,7 @@ SNK_SMALL snakehead::Int snk_h_type_V::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "hashable_bound.py", 31};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n - 1;
 }
 
@@ -61,7 +61,7 @@ SNK_SMALL bool snk_h_type_V::snk_u_ZuZult_Zu(snk_h_type_V* other)
     static constexpr snakehead::Function fn_{"__lt__", "hashable_bound.py", 34};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n < other->n;
 }
 
@@ -70,7 +70,7 @@ SNK_SMALL bool snk_h_type_V::snk_u_ZuZule_Zu(snk_h_type_V* other)
 {
     static constexpr snakehead::Function fn_{"__le__", "hashable_bound.py", 37};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n <= other->n;
 }
 
@@ -79,7 +79,7 @@ SNK_SMALL bool snk_h_type_V::snk_u_ZuZugt_Zu(snk_h_type_V* other)
 {
     static constexpr snakehead::Function fn_{"__gt__", "hashable_bound.py", 40};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n > other->n;
 }
 
@@ -88,7 +88,7 @@ SNK_SMALL bool snk_h_type_V::snk_u_ZuZuge_Zu(snk_h_type_V* other)
 {
     static constexpr snakehead::Function fn_{"__ge__", "hashable_bound.py", 43};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n >= other->n;
 }
 

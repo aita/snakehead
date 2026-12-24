@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: MIT
+# The programs that tests/corpus_test.py --int 64 (and --no-bigint) does not run, and why. "ints past 64 bits": of the program's own source.
+assignment_expr_shared: ints past 64 bits
+big_int_owners: ints past 64 bits
+bigint_exception_args: ints past 64 bits
+bigint_ranges_of_values: ints past 64 bits
+dict_pop_none: ints past 64 bits
+display_tables: ints past 64 bits
+dynamic_bytes_errors: indexes past 64 bits
+dynamic_hash_of_large: hash() of an int past 64 bits
+dynamic_int_or_float: ints past 64 bits
+enumerate_big_start: ints past 64 bits
+field_count_test: ints past 64 bits
+fixed_abs_int: ints past 64 bits
+fixed_from_big_int: a literal past 64 bits
+fixed_of_big: ints past 64 bits
+fixed_of_float: a fixed width of a float past 64 bits goes through an int, whose conversion fails
+format_spec_runtime: ints past 64 bits
+hash_of_large: hash() of an int past 64 bits
+hashes: hash() of an int past 64 bits
+int_big: a literal past 64 bits
+int_big_containers: ints past 64 bits
+int_big_conversions: ints past 64 bits
+int_bits: ints past 64 bits
+int_constants: a literal past 64 bits
+int_divide_big: ints past 64 bits
+int_eager: ints past 64 bits
+int_eager_jobs: ints past 64 bits
+int_float_overflow: ints past 64 bits
+int_huge_positions: indexes past 64 bits
+int_low_bits: a literal past 64 bits
+int_machine_ops: ints past 64 bits
+int_negate_constants: a literal past 64 bits
+int_range_edge: ints past 64 bits
+int_text_limit: an int of 5,000 digits
+int_text_noraise: an int() that may raise there
+int_text_order: an int of 5,000 digits
+int_text_pieces: an int of 5,000 digits
+int_to_bytes: ints past 64 bits
+intword: indexes past 64 bits
+key_collects: ints past 64 bits
+lines_of_operations: an int of 5,000 digits
+long_chain: ints past 64 bits
+math_log_bigint: ints past 64 bits
+neg_of_big_part: ints past 64 bits
+number_space: ints past 64 bits
+numeric_bound: ints past 64 bits
+numeric_class: ints past 64 bits
+opt_concat: ints past 64 bits
+opt_fuse: ints past 64 bits
+opt_len_conversions: an int of 5,000 digits
+opt_probe: ints past 64 bits
+opt_simplify: ints past 64 bits
+players: indexes past 64 bits
+presses: a host is given an int past 64 bits
+privateconst: ints past 64 bits
+raising_operand_order: ints past 64 bits
+raising_operations: ints past 64 bits
+range_computed_step: ints past 64 bits
+range_counter_division: ints past 64 bits
+range_nested_big: ints past 64 bits
+range_reversed_big: the bounds of its ranges wrap, and a list of 2**64 ints is made
+set_constants_shared: ints past 64 bits
+set_text: ints past 64 bits
+shadow_math: it imports statistics, which needs ints of any size
+shadow_quiet: ints past 64 bits
+shadow_roots: ints past 64 bits
+slice_big: indexes past 64 bits
+star_args_order: ints past 64 bits
+std_array: ints past 64 bits
+std_datetime: timedelta's limits pass 64 bits (an OverflowError)
+std_deepcopy_fields: ints past 64 bits
+std_ipaddress: ipaddress needs ints of any size
+std_json: a number past 64 bits is parsed
+std_random: getrandbits() of more bits than an int holds
+std_statistics: statistics needs ints of any size
+std_statistics_spread: statistics needs ints of any size
+storage_given_back: ints past 64 bits
+str_padding_huge: ints past 64 bits
+tally: a host is given an int past 64 bits
+threads_faults: its errors are those of an index past 64 bits
+threads_first_start: ints past 64 bits
+threads_top_targets: one of its module variables is an int past 64 bits
+value_aug_operator: a literal past 64 bits
+vm_dynamic_bigint: ints past 64 bits
+vm_dynamic_compare: ints past 64 bits
+vm_dynamic_compat_builtins: ints past 64 bits
+vm_dynamic_compat_compare: ints past 64 bits
+vm_dynamic_compat_errors: ints past 64 bits
+vm_dynamic_compat_sequences: ints past 64 bits
+vm_dynamic_huge_ints: ints past 64 bits
+vm_dynamic_numbers: a float's ratio past 64 bits
+vm_dynamic_range_ends: ints past 64 bits
+wrap_i64_big: ints past 64 bits

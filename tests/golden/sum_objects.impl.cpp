@@ -20,7 +20,7 @@ SNK_SMALL void V::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "sum_objects.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -76,7 +76,7 @@ SNK_SMALL void Num::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "sum_objects.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -148,7 +148,7 @@ SNK_SMALL P P::operator+(const P& other) const
     static constexpr snakehead::Function fn_{"__add__", "sum_objects.py", 37};
     SNK_FRAME(P);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x + other.x, y + other.y};
 }
 

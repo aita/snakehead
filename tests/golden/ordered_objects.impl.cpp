@@ -23,7 +23,7 @@ SNK_SMALL void Version::init_(snakehead::Int n, snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "ordered_objects.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
@@ -34,7 +34,7 @@ bool Version::snk_u_ZuZult_Zu(Version* other)
     static constexpr snakehead::Function fn_{"__lt__", "ordered_objects.py", 18};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n < other->n;
 }
 
@@ -43,7 +43,7 @@ SNK_SMALL bool Version::snk_u_ZuZule_Zu(Version* other)
 {
     static constexpr snakehead::Function fn_{"__le__", "ordered_objects.py", 21};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n <= other->n;
 }
 
@@ -52,7 +52,7 @@ bool Version::snk_u_ZuZugt_Zu(Version* other)
 {
     static constexpr snakehead::Function fn_{"__gt__", "ordered_objects.py", 24};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n > other->n;
 }
 
@@ -61,7 +61,7 @@ SNK_SMALL bool Version::snk_u_ZuZuge_Zu(Version* other)
 {
     static constexpr snakehead::Function fn_{"__ge__", "ordered_objects.py", 27};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n >= other->n;
 }
 
@@ -71,7 +71,7 @@ SNK_SMALL bool Version::eq_(Version* other)
     static constexpr snakehead::Function fn_{"__eq__", "ordered_objects.py", 30};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -127,7 +127,7 @@ SNK_SMALL void Strict::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "ordered_objects.py", 45};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

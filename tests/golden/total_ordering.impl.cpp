@@ -21,7 +21,7 @@ SNK_SMALL void ByLt::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "total_ordering.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -112,7 +112,7 @@ SNK_SMALL void ByLe::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "total_ordering.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -203,7 +203,7 @@ SNK_SMALL void ByGt::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "total_ordering.py", 41};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -294,7 +294,7 @@ SNK_SMALL void ByGe::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "total_ordering.py", 55};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -497,7 +497,7 @@ SNK_SMALL void Half::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "total_ordering.py", 84};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -507,7 +507,7 @@ SNK_SMALL bool Half::eq_(Half* other)
     static constexpr snakehead::Function fn_{"__eq__", "total_ordering.py", 87};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n == other->n;
 }
 

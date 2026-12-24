@@ -24,7 +24,7 @@ SNK_SMALL void P::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_reread.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     _v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -33,7 +33,7 @@ SNK_SMALL snakehead::Int P::v()
 {
     static constexpr snakehead::Function fn_{"v", "assignment_expr_reread.py", 40};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return _v;
 }
 
