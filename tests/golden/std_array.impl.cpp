@@ -772,7 +772,8 @@ void lambda_closure_5::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 130};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::array_append(u, std::int64_t{4294967296});
+    snakehead::array_append(u,
+                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()));
     SNK_CHECK(130);
     snakehead::shadow::safe_point();
 }
