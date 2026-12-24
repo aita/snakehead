@@ -169,6 +169,27 @@ inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
 }
+// A typed module's Enum that dynamic code uses (compiler/lib/semantic/enum_twins.ml), which has an
+// enum_twin_ giving the name its members are known by there: in an Any it is dynamic code's object for the
+// member. (dynamic.cpp; None before that code has given them)
+namespace dyn {
+int enum_twin(const char* name);   // the Enum's number here, for the program
+Any enum_member(int twin, int position);
+int enum_position(int twin, const Any& a);   // -1: a is no member of it
+template <class E>
+    requires (requires { enum_twin_(E{}); })
+inline int enum_number()
+{
+    static const int number = enum_twin(enum_twin_(E{}));
+    return number;
+}
+}  // namespace dyn
+template <class E>
+    requires (requires { enum_twin_(E{}); })
+inline Any box(E member)
+{
+    return dyn::enum_member(dyn::enum_number<E>(), static_cast<int>(member));
+}
 // a union's value, by the member it holds (an element of a tuple: zip_longest's)
 template <class... Ts>
     requires ((requires (const Ts& x) { box(x); }) && ...)

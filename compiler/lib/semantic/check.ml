@@ -279,7 +279,26 @@ and none_of_call ?expected (x : expr) =
   | (Call _ | CallValue _) when x.ty = TNone && expected <> Some TNone && dynamic_now () ->
     let res = new_var Hidden.genexpr TAny in
     mk (Comp ([ mk_stmt (ExprStmt x) x.loc; mk_stmt (Assign (res, to_any x.loc (mk None_ TNone x.loc))) x.loc ], res)) TAny x.loc
-  | _ -> x
+  | _ -> twinned ?expected x
+
+(* A typed module's Enum member that typed code gives dynamic code is its twin's there (Enum_twins),
+   whatever is done with it; and the twin's class, which a function of dynamic code may give, is the
+   Enum in typed code. *)
+and twinned ?expected (x : expr) =
+  match x.ty with
+  (* (a member that is an int or a str as well, where a hint names its class: its operators, its
+     methods and its comparisons are found when they run) *)
+  | TClass c when dynamic_now () && c.cmod <> Dynamic.enum_module && Hashtbl.mem Types.dynamic_mods c.cmod && Dynamic.is_value_enum c
+                  && (match expected with Some (TClass _ | TOptional _) -> false | _ -> true) -> to_any x.loc x
+  | _ ->
+  if Hashtbl.length Enum_twins.mods = 0 || Hashtbl.mem Enum_twins.mods !cur_mod then x
+  else match x.ty with
+    | TEnum en when dynamic_now () && Enum_twins.has_twin en && (match expected with Some (TEnum _) -> false | _ -> true) -> to_any x.loc x
+    | TClass _ when not (dynamic_now ()) -> (
+      match twin_enum x.ty with
+      | Some en -> dyn_to x.loc ~target:(TEnum en) (to_any x.loc x)
+      | None -> x)
+    | _ -> x
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
   let loc = e.loc in
@@ -339,6 +358,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     dyn (Option.get (Dynamic.inplace_op n)) TAny loc [ x; as_bound (check_expr fs b) ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.members_name || (n = "dir" && late_name () && builtin_name fs "dir") ->
     dyn (if n = "dir" then "builtin:dir" else "builtin:members") TAny loc [ to_any a.loc (check_expr fs a) ]
+  | A.Call ({ desc = A.Name n; _ }, args, []) when n = Enum_twins.twin_call ->
+    dyn "builtin:enum_twin" TNone loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
     dyn (if n = Dynamic.peek_name then "builtin:peek" else "builtin:answer") TAny loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.bound_name || (n = "vars" && late_name () && builtin_name fs "vars") ->
@@ -809,13 +830,13 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
     mk (Index (v, i')) t loc
   | TStr, _ ->
     let i = check_expr fs i in
-    let i = if dyn_any [ i ] then dyn_to i.loc ~target:TInt i else i in
+    let i = if dyn_any [ i ] || (match i.ty with TClass c -> Dynamic.is_value_enum c | _ -> false) then expect_ty i.loc ~target:TInt i else i in
     no_any i "indexing with it";
     if i.ty <> TInt then error i.loc "a str index must be an int";
     mk (Index (v, i)) TStr loc
   | (TList t | TTupleOf t), _ ->
     let i = check_expr fs i in
-    let i = if dyn_any [ i ] then dyn_to i.loc ~target:TInt i else i in
+    let i = if dyn_any [ i ] || (match i.ty with TClass c -> Dynamic.is_value_enum c | _ -> false) then expect_ty i.loc ~target:TInt i else i in
     no_any i "indexing with it";
     if i.ty <> TInt then error i.loc "a list index must be an int";
     mk (Index (v, i)) t loc
@@ -4721,6 +4742,9 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
           match unboxable (TClass c) with
           | Some why -> error t.A.loc "isinstance() of an Any with %s: %s" n why
           | None -> TClass c)
+        (* a member that dynamic code has given (Enum_twins) *)
+        | A.Name n when (match global_of fs n with Some (GEnum en) -> Enum_twins.has_twin en | _ -> false) ->
+          (match global_of fs n with Some (GEnum en) -> TEnum en | _ -> assert false)
         | A.Name (("tuple" | "object" | "range" | "type" | "set" | "frozenset" | "bytes" | "bytearray") as n) when dynamic_now () && builtin_name fs n -> TNone
         | _ -> error t.A.loc "isinstance() of an Any takes int, float, bool, str, list, dict or a class here" in
       match t.A.desc with

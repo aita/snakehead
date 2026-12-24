@@ -432,11 +432,17 @@ let has_genexp (m : A.module_) =
    (dynamic.inc, class_attr), so that a subclass's own value is read. *)
 let class_attr_global cls n = Printf.sprintf "_dyncls_%s__%s" cls n
 
+(* The kinds stdlib/_enum.py has *)
+let enum_kinds = [ "Enum"; "IntEnum"; "StrEnum" ]
+(* Those that are of dynamic code in the module being read: a standard module's IntEnum (calendar.Day) is
+   an int to typed code, which imports it more often *)
+let own_kinds = ref enum_kinds
+
 (* An Enum class whose members are values of the compiler's own (Hir.TEnum), which an Any does not
-   hold: the kinds that are also ints or strs, or whose values combine *)
+   hold: those whose values combine, and a standard module's IntEnums *)
 let is_enum (c : A.classdef) =
   List.exists (fun (b : A.expr) -> match b.desc with
-      | A.Name n | A.Attribute (_, n) -> List.mem n [ "Flag"; "IntFlag" ]
+      | A.Name n | A.Attribute (_, n) -> List.mem n [ "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ] && not (List.mem n !own_kinds)
       | _ -> false) c.bases
 
 (* An Enum of dynamic code is a class like any other, derived from stdlib/_enum.py's Enum, and its
@@ -456,12 +462,17 @@ let is_enum (c : A.classdef) =
 let member_call = "<member>"
 let members = "__members__"
 let enum_module = "_enum"
-let enum_kinds = [ "Enum"; "IntEnum"; "StrEnum" ]   (* the bases it has *)
 
 (* Whether [c] is an Enum of dynamic code *)
 let rec is_enum_class (c : Hir.cls) =
   match c.base with Some b -> is_enum_base b | None -> false
 and is_enum_base (b : Hir.cls) = (b.cname = "Enum" && b.cmod = enum_module) || is_enum_class b
+
+(* Whether [c] is one whose members are ints or strs too *)
+let rec is_value_enum (c : Hir.cls) =
+  match c.base with
+  | Some b -> (b.cmod = enum_module && (b.cname = "IntEnum" || b.cname = "StrEnum")) || is_value_enum b
+  | None -> false
 
 (* The names Enum has in a module, and the module with its imports of Enum made stdlib/_enum.py's;
    `import enum` and enum.Enum as well *)
@@ -470,7 +481,7 @@ let enum_imports (body : A.stmt list) =
   let body = List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.ImportFrom (Some "enum", aliases, 0) ->
-        let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname enum_kinds) aliases in
+        let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname !own_kinds) aliases in
         List.iter (fun (a : A.alias) -> names := Option.value a.asname ~default:a.aname :: !names) ours;
         (if rest = [] then [] else [ { s with s = A.ImportFrom (Some "enum", rest, 0) } ]) @ (if ours = [] then [] else [ { s with s = A.ImportFrom (Some enum_module, ours, 0) } ])
       | A.Import aliases when List.exists (fun (a : A.alias) -> a.aname = "enum") aliases ->
@@ -588,7 +599,7 @@ let enums (body : A.stmt list) =
     let base (b : A.expr) = match b.desc with
       | A.Name n when Hashtbl.mem known n -> Some (Hashtbl.find known n)
       | A.Name n when List.mem n names -> Some false
-      | A.Attribute ({ desc = A.Name m; _ }, k) when List.mem m modules && List.mem k enum_kinds -> Some false
+      | A.Attribute ({ desc = A.Name m; _ }, k) when List.mem m modules && List.mem k !own_kinds -> Some false
       | A.Attribute ({ desc = A.Name m; _ }, ("Flag" | "IntFlag" as k)) when List.mem m modules ->
         Syntax.Diag.error b.loc "%s.%s: write `from enum import %s`" m k k
       | _ -> None in

@@ -63,7 +63,7 @@ type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict o
            | DKind of int   (* isinstance's: any dict (0), set (1) or frozenset (2) *)
            | DType   (* a type object: its descriptor's address *)
            | DBytes of int   (* an Any word that holds a bytes (1) or a bytearray (2) *)
-           | DEnum of int * int * (int * int) list * int * int
+           | DEnum of int * int * (int * int) list * int * int * int   (* (.., what its members are known by to dynamic code + 1: Enum_twins) *)
                (* its name, kind, members' (name, value) consts, its own __str__'s and __repr__'s funcrefs + 1 (0 none) *)
 
 type img = {
@@ -506,6 +506,14 @@ let rec flag_of (t : ty) =
 (* an enum's own __str__ or __repr__ (a function taking the member): its funcref + 1, 0 for none *)
 let enum_dunder (f : func option) = match f with Some f -> funcref (func_link f) + 1 | None -> 0
 
+(* the modules the image is compiled from: a global of any other (sys.argv) is not in the VM *)
+let own_modules : (string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* What dynamic code's members of a typed module's Enum are known by in the runtime, as a constant's
+   index + 1; 0: it has no twin (Semantic.Enum_twins) *)
+let enum_twin (e : enum_) =
+  if Hashtbl.mem own_modules (Semantic.Enum_twins.twin_cname e.emod) then const_index (KStr (device_module e.emod ^ "." ^ e.ename)) + 1 else 0
+
 (* whether a value of type t holds words that only their type explains, where nothing says it: held
    as an Any (a union's member, a dict of dynamic code's value), a list or a dict keeps its elements
    as typed code has them, so an enum's member is an int there, a tuple's fields and a typed dict's
@@ -535,7 +543,7 @@ let rec type_index loc (t : ty) : int =
       let e = Option.get (flag_of raw) in
       DEnum (const_index (KStr e.ename), 32 lor (if e.ekind = EIntFlag then 64 else 0),
              List.map (fun (n, v) -> (const_index (KStr n), const_index (match v with EInt i -> KInt i | EStr s -> KStr s))) e.members,
-             enum_dunder e.estr, enum_dunder e.erepr)
+             enum_dunder e.estr, enum_dunder e.erepr, 0)
     | _ when enum_of raw <> None ->
       let e = Option.get (enum_of raw) in
       let strs = List.exists (fun (_, v) -> match v with EStr _ -> true | EInt _ -> false) e.members in
@@ -544,7 +552,7 @@ let rec type_index loc (t : ty) : int =
       let kind = (match e.ekind with EIntEnum -> 1 | EStrEnum -> 2 | _ -> 0) lor (if strs then 16 else 0) in
       DEnum (const_index (KStr e.ename), kind,
              List.map (fun (n, v) -> (const_index (KStr n), const_index (match v with EInt i -> KInt i | EStr s -> KStr s))) e.members,
-             enum_dunder e.estr, enum_dunder e.erepr)
+             enum_dunder e.estr, enum_dunder e.erepr, enum_twin e)
     | TInt -> DInt
     | TFloat -> DFloat
     | TBool -> DBool
@@ -579,7 +587,7 @@ let rec type_index loc (t : ty) : int =
     | DList (e, 0) -> Printf.sprintf "l%d" e
     | DList (e, k) -> Printf.sprintf "l%d/%d" e k
     | DTupleOf e -> Printf.sprintf "T%d" e
-    | DEnum (n, k, ms, sf, rf) -> Printf.sprintf "E%d,%d,%d,%d:%s" n k sf rf (String.concat "," (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) ms))
+    | DEnum (n, k, ms, sf, rf, tw) -> Printf.sprintf "E%d,%d,%d,%d,%d:%s" n k sf rf tw (String.concat "," (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) ms))
     | DDict (k, v) -> Printf.sprintf "d%d,%d" k v
     | DView (t, m) -> Printf.sprintf "v%d,%d" t m
     | DClass c -> Printf.sprintf "c%d" c
@@ -633,8 +641,6 @@ let items_type loc t =
   | TDict (k, v) -> tuple_type loc (TTuple [ k; v ])
   | t -> unsupported loc "the items of a %s in the VM" (ty_name t)
 
-(* the modules the image is compiled from: a global of any other (sys.argv) is not in the VM *)
-let own_modules : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 let global_index loc (v : var) =
   (match v.vglobal with
@@ -2297,6 +2303,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     (* (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed) *)
     | TList (TTuple _) when Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    (* a list of an Enum's members, positions there (Enum_twins) *)
+    | TList t when enum_of t <> None -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TNone -> abc fc "LOADNIL" d 0 0
     | TUnion _ when union_ok x.ty -> into fc x d
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
@@ -2318,6 +2326,10 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | Dyn "builtin:set_of" when List.length args > max_display -> long_set fc loc ty args d   (* (set_ofc's are 30 at most) *)
   | Dyn op ->
     (* a dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window *)
+    let args = match op, args with
+      | "builtin:enum_twin", ({ e = Call (f, [ ({ e = Str md; _ } as s) ], o); _ } as x) :: rest ->
+        { x with e = Call (f, [ { s with e = Str (device_module md) } ], o) } :: rest   (* (of a module loaded again: as [enum_twin]) *)
+      | _ -> args in
     let name, rest = match String.index_opt op ':' with
       | Some i -> (String.sub op 0 i, Some (String.sub op (i + 1) (String.length op - i - 1)))
       | None -> (op, None) in
@@ -4439,8 +4451,8 @@ let write_image ~entry =
       | DType -> Buffer.add_uint8 b 17
       | DKind k -> Buffer.add_uint8 b 19; Buffer.add_uint8 b k
       | DBytes k -> Buffer.add_uint8 b 20; Buffer.add_uint8 b k
-      | DEnum (n, k, ms, sf, rf) ->
-        Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf) types;
+      | DEnum (n, k, ms, sf, rf, tw) ->
+        Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf; u32 b tw) types;
   u32 b im.nfuncs;
   List.iter (fun (hd, rest) ->
       Buffer.add_buffer b hd;

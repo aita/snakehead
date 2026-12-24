@@ -149,7 +149,7 @@ is an error when it is typed, and nothing of that chunk runs:
 
 - `class` inside an `if` or another block is not supported.
 - An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
-  language, or what dynamic code can hold (an IntEnum's member in a variable, "Not yet" below).
+  language, or what dynamic code can hold (a Flag's value in a variable, "Not yet" below).
 - `import threading` is refused, and a module that imports it: the register VM runs one thread.
 - With `--typed` a function that uses a name not bound yet is refused: define that first.
 - A hint that is a number's type, `str`, `bool` or a class is checked: `f("a")` of `def f(x: int)` is a
@@ -246,13 +246,16 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
-- An `Enum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose members are objects:
-  they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in CPython. Not yet:
-  `IntEnum`, `StrEnum`, `Flag` and `IntFlag`, whose members dynamic code still does not hold in an
-  untyped name; `_missing_`, `__new__`, `_generate_next_value_` and `_ignore_`; another base class
-  beside `Enum`; a base `Enum` of another module; a member that is not written as a literal where the
-  Enum has an `__init__`. `C.__members__` is a dict, not a read-only view, and typed code that imports
-  such an Enum reads a member's `value` as an `Any`.
+- An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
+  members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
+  CPython, and so are those of a typed module that dynamic code imports. Not yet: `Flag` and `IntFlag`, and
+  the Enums of a standard module or of one in an import cycle with the dynamic one, whose members dynamic
+  code does not hold in an untyped name; `_missing_`, `__new__`, `_generate_next_value_` and `_ignore_`;
+  another base class beside `Enum`; a base `Enum` of another module; a member that is not written as a
+  literal where the Enum has an `__init__`. `C.__members__` is a dict, not a read-only view, and typed code
+  that imports such an Enum of a dynamic module reads a member's `value` as an `Any`. A `StrEnum`'s member is
+  taken where a str is by a str's methods, `ord()`, a str parameter and `%`, not by every built-in
+  (`print(sep=)`).
 - Dynamic code has `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
   `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap` and
   `zip_longest` for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
@@ -263,8 +266,6 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   for a `def` in a loop, a lambda, a parameter with a hint and a default that reads a name of the
   method's own class: there it must be a constant. A method may take other parameters than the one it
   overrides, but not a special method, nor one of another module's class (at the REPL's prompt it may).
-- An `Enum` of a typed module is used in dynamic code where it is written (`Color.RED`,
-  a parameter `c: Color`); its member in a name without a hint, a `for` loop's included, is refused.
 - In dynamic code and at the REPL's prompt these are refused as well: a `type P = ...` statement, `...` as a
   value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
   with an argument missing is an error of the checker, not a `TypeError`.

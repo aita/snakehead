@@ -24,6 +24,7 @@ module;
 #include <ctime>
 #include <bit>
 #include <cstring>
+#include <deque>
 #include <functional>
 #include <initializer_list>
 #include <limits>

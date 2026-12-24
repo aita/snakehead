@@ -513,6 +513,11 @@ struct TypeDesc {
     // an Any of any value (not one that only a bytes or a bytearray fits: a is 1 or 2)
     bool any_value() const { return tag == T_ANY && a == 0; }
     std::uint32_t str_fn = 0, repr_fn = 0;   // ENUM: its own __str__'s, __repr__'s funcref + 1 (0 none)
+    // ENUM: the name dynamic code's members of it are known by, a const + 1 (0: it has none), and once
+    // that code gave them the global that holds the list of them, by position (enum_twins)
+    std::uint32_t twin = 0;
+    mutable const Word* members = nullptr;
+    mutable std::int32_t place = -1;   // the field of theirs that keeps the position
 };
 
 struct VClass;
@@ -3525,6 +3530,18 @@ Word box_enum(const Image* im, std::uint32_t t, std::int64_t pos)
     e->pos = static_cast<std::uint32_t>(pos);
     return wp(e);
 }
+const VClass* script_class(Word w);
+// A typed module's Enum in dynamic code (compiler/lib/semantic/enum_twins.ml): the list of its members'
+// objects there, by position, or null (dynamic code has none of it, or its module has not run yet)
+Object* enum_twins(const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    if (d.twin == 0)
+        return nullptr;
+    if (d.members == nullptr)
+        d.members = find_named(linker.globals, "<enum>" + as_str_text(im->consts[d.twin - 1]));
+    return d.members == nullptr ? nullptr : d.members->p;
+}
 inline const EnumBox* enum_box(Word w)
 {
     return any_kind(w) == A_OBJ && w.p != nullptr && w.p->type == &enumbox_class.gctype ? static_cast<const EnumBox*>(w.p) : nullptr;
@@ -3538,6 +3555,31 @@ inline bool enum_box_value(const EnumBox* e, Word* out)
     const Word v = e->im->consts[d.items[2 * e->pos + 1]];
     *out = (d.b & 16) != 0 ? v : box_int(iv(v));
     return true;
+}
+// the position of w, a member of dynamic code's of Enum t; -1: it is none
+std::int64_t enum_twin_position(Word w, const Image* im, std::uint32_t t)
+{
+    Object* all = any_kind(w) == A_OBJ ? enum_twins(im, t) : nullptr;
+    if (all == nullptr)
+        return -1;
+    const VClass* c = script_class(w);
+    if (c == nullptr || c != script_class(list_get(all, 0)))
+        return -1;
+    const TypeDesc& d = im->types[t];
+    if (d.place < 0)
+        for (std::size_t i = 0; i < c->fields.size(); i++)
+            if (c->fields[i] == "_sort_order_")
+                d.place = static_cast<std::int32_t>(i);
+    const std::int64_t at = any_int(fields_of(w.p)[d.place]);   // (stdlib/_enum.py: its position)
+    return at < list_size(all) && list_get(all, at).p == w.p ? at : -1;
+}
+// a member boxed before dynamic code had its own, as that one
+Word enum_twin_of(Word w)
+{
+    if (const EnumBox* e = enum_box(w))
+        if (Object* all = enum_twins(e->im, e->t))
+            return list_get(all, e->pos);
+    return w;
 }
 inline std::string enum_box_name(const EnumBox* e) { return as_str_text(e->im->consts[e->im->types[e->t].a]); }
 
@@ -3794,6 +3836,10 @@ bool any_equal(Word a, Word b)
 {
     nested_check();
     // an enum's member: one of its type at its position; an IntEnum's or a StrEnum's as its value
+    if (enum_box(a) != nullptr || enum_box(b) != nullptr) {
+        a = enum_twin_of(a);
+        b = enum_twin_of(b);
+    }
     const EnumBox* ea = enum_box(a);
     const EnumBox* eb = enum_box(b);
     if (ea != nullptr && eb != nullptr && ea->im == eb->im && ea->t == eb->t)
@@ -3943,7 +3989,7 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_STR: { Word x; return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, &x)); }
     case T_LIST: return k == A_OBJ && is_list_object(w.p);
     case T_DICT: return k == A_OBJ && is_dict_object(w.p);
-    case T_ENUM: { const EnumBox* e = enum_box(w); return e != nullptr && e->im == im && e->t == what; }
+    case T_ENUM: { const EnumBox* e = enum_box(w); return (e != nullptr && e->im == im && e->t == what) || enum_twin_position(w, im, what) >= 0; }
     case T_TUPLE: case T_TUPOF: { Word x; return dyn_to(w, im, what, &x, true); }
     case T_KIND:
         return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p)
@@ -4021,6 +4067,9 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == what) {
                 ok = true;
                 *out = wI(std::int64_t{e->pos});
+            } else if (const std::int64_t at = enum_twin_position(w, im, what); at >= 0) {
+                ok = true;
+                *out = wI(at);
             }
             break;
         case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out, true); break;   // (a tuple of Anys: a typed copy)
@@ -4697,6 +4746,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 d.items.push_back(r.u32());
             d.str_fn = r.u32();
             d.repr_fn = r.u32();
+            d.twin = r.u32();
         } else if (d.tag == 20) {   // a bytes (a: 1) or a bytearray (2), held as an Any word
             d.tag = T_ANY;
             d.a = r.u8();

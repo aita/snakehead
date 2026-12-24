@@ -821,6 +821,7 @@ let rec unboxable (t : ty) =
   | TClass c | TOptional (TClass c) -> class_problem c
   | TType _ | TOptional (TType _) -> None   (* a type object (Any::of_type) *)
   | TUnion ts -> List.find_map unboxable ts
+  | TEnum en when Enum_twins.has_twin en -> None   (* the member of its twin *)
   | t -> Some (Printf.sprintf "a %s cannot be stored as Any yet (None, bool, int, float, str, list[Any], dict[str, Any] and objects of classes can)" (ty_name t))
 
 (* Whether an Any can be read back as a [t] with its tag checked (snakehead::unbox_int ...), as a narrowed
@@ -874,6 +875,8 @@ let to_any loc (e : expr) =
   (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
      stays a bool, an object keeps its own class) *)
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
+  (* a typed list of an Enum's members, positions there: a copy, each dynamic code's object (box_as) *)
+  | _, TList (TEnum en) when dynamic_now () && Enum_twins.has_twin en -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
   | _, TList t when dynamic_now () && t <> TAny && dyn_boxed t -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
   (* a typed list of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
@@ -924,6 +927,26 @@ let of_dynamic_class (x : expr) =
 let dyn_boxable (xs : expr list) =
   dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ | TTupleOf _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> dyn_boxed t) xs
 
+(* The class of dynamic code beside a typed module's Enum (Enum_twins), and the Enum of such a class *)
+let twin_class (en : enum_) : cls option =
+  if not (Enum_twins.has_twin en) then None
+  else Hashtbl.fold (fun twin md acc ->
+      if md <> en.emod then acc
+      else match Option.bind (Hashtbl.find_opt Context.pctx.module_globals twin) (fun g -> Hashtbl.find_opt g en.ename) with
+        | Some (Context.GClass c) -> Some c
+        | _ -> acc) Enum_twins.mods None
+
+let twin_enum (t : ty) : enum_ option =
+  match t with
+  | TClass c when Hashtbl.length Enum_twins.mods > 0 -> (
+    match Hashtbl.find_opt Enum_twins.mods c.cmod with
+    | Some md -> (
+      match Option.bind (Hashtbl.find_opt Context.pctx.module_globals md) (fun g -> Hashtbl.find_opt g c.cname) with
+      | Some (Context.GEnum en) -> Some en
+      | _ -> None)
+    | None -> None)
+  | _ -> None
+
 (* An Any of dynamic code where a [target] is expected: read as one, checked when it runs. *)
 let rec dyn_reads_as (t : ty) =
   match t with
@@ -934,7 +957,7 @@ let rec dyn_reads_as (t : ty) =
      its own types' values *)
   | TFunc (ps, r) -> List.for_all (fun p -> p = TAny) ps && (r = TAny || r = TNone)
   | TIter t | TGen (t, _, _) -> t = TAny
-  | TClass _ -> unboxable t = None
+  | TClass _ | TEnum _ -> unboxable t = None
   | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
   | TUnion ts -> List.for_all dyn_union_member ts
   | _ -> false
@@ -943,7 +966,7 @@ let rec dyn_reads_as (t : ty) =
 and dyn_union_member (t : ty) =
   match t with
   | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
-  | TClass _ -> unboxable t = None
+  | TClass _ | TEnum _ -> unboxable t = None
   | _ -> false
 
 (* Values that no copy tells apart: a deep copy leaves a field of them as it is *)
@@ -970,7 +993,7 @@ let dyn_to loc ~target (e : expr) =
   (* a union: the value checked to be of one of its members' types first *)
   let e = match target with
     | TUnion ts when dyn_reads_as target ->
-      let type_of t = mk (TypeRef (match t with TTupleOf _ -> TTuple [] | t -> t)) (TType t) loc in
+      let type_of t = mk (TypeRef (match t with TTupleOf _ -> TTuple [] | TEnum en -> TClass (Option.get (twin_class en)) | t -> t)) (TType t) loc in
       dyn "builtin:union" TAny loc (e :: mk (Str (ty_name target)) TStr loc :: List.map type_of ts)
     | _ -> e in
   if dyn_reads_as target then Builtin_facts.call (DynTo target) target loc [ e ]
@@ -1122,6 +1145,19 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
+  (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
+  | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->
+    dyn_to loc ~target (to_any loc e)
+  (* an Enum's member of typed code and of dynamic code (Enum_twins), where the other is expected *)
+  | TEnum _, _ when twin_enum e.ty <> None -> dyn_to loc ~target (to_any loc e)
+  | TUnion ts, _ when (match e.ty with TClass _ | TOptional (TClass _) -> true | _ -> false)
+                      && (match twin_enum (match e.ty with TOptional t -> t | t -> t) with Some en -> List.exists (equal_ty (TEnum en)) ts | None -> false) ->
+    dyn_to loc ~target (to_any loc e)
+  | (TClass _ | TOptional (TClass _)), _
+    when (match twin_enum (match target with TOptional t -> t | t -> t) with
+        | Some en -> (match e.ty with TEnum x -> x == en | TUnion ts -> List.for_all (function TEnum x -> x == en | TNone -> true | _ -> false) ts | _ -> false)
+        | None -> false) ->
+    dyn_to loc ~target (to_any loc e)
   | _ when e.ty = TAny ->
     error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
       (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)

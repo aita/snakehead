@@ -848,6 +848,7 @@ void run(snakehead::Any b)
     std::variant<snakehead::bytes, std::monostate> tmp_26 = snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(tmp_25,
                                                                                                                                      "bytes | None");
     snakehead::shadow::root<72>(snk_roots_, tmp_26);
+    snakehead::shadow::root<71>(snk_roots_, tmp_25);
     SNK_CHECK(127);
     snakehead::shadow::safe_point();
     snakehead::str opt_1 = ::snk::dynamic_bytes::opt(tmp_26);
@@ -865,6 +866,7 @@ void run(snakehead::Any b)
     std::variant<snakehead::bytes, snakehead::Int, snakehead::str> tmp_28 = snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::Int, snakehead::str>>(tmp_27,
                                                                                                                                                                      "bytes | int | str");
     snakehead::shadow::root<76>(snk_roots_, tmp_28);
+    snakehead::shadow::root<75>(snk_roots_, tmp_27);
     SNK_CHECK(127);
     snakehead::shadow::safe_point();
     snakehead::str either_1 = ::snk::dynamic_bytes::either(tmp_28);

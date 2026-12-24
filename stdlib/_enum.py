@@ -13,6 +13,7 @@ class Enum:
     def __init__(self, member_name_, member_value_):
         self._name_ = member_name_
         self._value_ = member_value_
+        self._sort_order_ = 0
 
     @property
     def name(self) -> str:
@@ -44,6 +45,9 @@ class Enum:
             if m._value_ == member._value_:
                 members[member._name_] = m
                 return m
+            member._sort_order_ = (
+                m._sort_order_ + 1
+            )  # (its place among the members, aliases left out)
         members[member._name_] = member
         return member
 

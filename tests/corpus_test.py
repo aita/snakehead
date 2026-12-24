@@ -199,6 +199,12 @@ PROGRAMS += [
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
+    # a typed module's Enums in dynamic code (Semantic.Enum_twins)
+    ("enum_dynamic", "tests/modules/enum_dynamic/enum_dynamic.py", "tests/modules/enum_dynamic/enum_dynamic.py", []),
+    ("enum_crossing", "tests/modules/enum_crossing/enum_crossing.py", "tests/modules/enum_crossing/enum_crossing.py", []),
+    # and a dynamic module's IntEnum and StrEnum in typed code
+    ("enum_kinds", "tests/modules/enum_kinds/enum_kinds.py", "tests/modules/enum_kinds/enum_kinds.py", []),
+    ("enum_imports", "tests/modules/enum_crossing/enum_imports.py", "tests/modules/enum_crossing/enum_imports.py", []),
     # ints past 64 bits where the runtime reads a machine integer (functions called from a list)
     ("intword", "tests/modules/intword/intword.py", "tests/modules/intword/intword.py", []),
     ("lazyimport", "tests/modules/lazyimport/lazyimport.py", "tests/modules/lazyimport/lazyimport.py", []),

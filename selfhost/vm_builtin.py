@@ -818,6 +818,8 @@ def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:
                     return
                 case TList() if is_tuple_list(t) and in_dynamic(g):
                     pass  # (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed)
+                case TList(e) if enum_of(g, e) is not None:
+                    pass  # (an Enum's members, positions there)
                 case TUnion() if not union_ok(g, x.ty):
                     raise Unsupported("this boxed as an Any in the VM", line)
                 case TOptional(e) if kind_of(e) != KR:

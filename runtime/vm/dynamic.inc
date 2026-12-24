@@ -118,7 +118,8 @@ Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
     case T_INT: return box_int(iv(v));
     case T_FLOAT: return box_float(v.f);
     case T_BOOL: return box_bool(v.i != 0);
-    case T_ENUM: return (d.b & 32) != 0 ? box_int(iv(v)) : box_enum(im, t, iv(v).value());   // (a Flag's value, as the C++ path's int)
+    case T_ENUM: return (d.b & 32) != 0 ? box_int(iv(v))   // (a Flag's value, as the C++ path's int)
+        : enum_twins(im, t) != nullptr ? list_get(enum_twins(im, t), iv(v).value()) : box_enum(im, t, iv(v).value());
     case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a, member);
     case T_TUPLE: {   // a typed tuple: a tuple of Anys, field by field
         const std::uint32_t n = static_cast<std::uint32_t>(d.items.size());
@@ -1342,6 +1343,10 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         }
         if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == t) {
             *out = wI(std::int64_t{e->pos});
+            return true;
+        }
+        if (const std::int64_t at = enum_twin_position(w, im, t); at >= 0) {
+            *out = wI(at);
             return true;
         }
         return false;
@@ -4673,6 +4678,16 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
             list_at<Word>(x[0].p).append(w);
         }
         return x[0];
+    }
+    if (name == "enum_twin") {   // (module, Enum, its members here by position): a typed module's (enum_twins)
+        const std::string key = "<enum>" + as_str_text(x[0]) + "." + as_str_text(x[1]);
+        Word* slot = find_named(linker.globals, key);
+        if (slot == nullptr) {
+            slot = new Word;
+            linker.globals.emplace_back(key, slot);
+        }
+        *slot = x[2];
+        return wp(nullptr);
     }
     if (name == "answer") {   // what the prompt asked, apart from what the program writes: "\x1e" "A", the text, "\x1e" "Z"
         std::fputs("\x1e" "A", stdout);

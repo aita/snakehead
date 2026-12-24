@@ -1415,6 +1415,7 @@ snakehead::Any JSONEncoder::_plain(snakehead::Any o)
     std::variant<snakehead::str, std::monostate> tmp_7 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_6,
                                                                                                                                 "str | None");
     snakehead::shadow::root<9>(snk_roots_, tmp_7);
+    snakehead::shadow::root<8>(snk_roots_, tmp_6);
     SNK_CHECK(151);
     snakehead::str tmp_8 = snakehead::dyn::to_str(item_separator);
     snakehead::shadow::root<10>(snk_roots_, tmp_8);

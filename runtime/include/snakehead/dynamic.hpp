@@ -252,6 +252,24 @@ struct AnyTo {   // an object of class T'
     static inline bool fits(const Any& a) { return any_is_object<C>(a); }
     static inline T get(const Any& a) { return static_cast<T>(a.object()); }
 };
+// ... and a member of an Enum that has a class of dynamic code beside it (any.hpp, enum_twin_)
+[[noreturn]] SNAKEHEAD_COLD void expected(const Any& a, const char* type);
+template <class E>
+inline bool is_enum(const Any& a) { return enum_position(enum_number<E>(), a) >= 0; }
+template <class E>
+E to_enum(const Any& a, const char* type)
+{
+    const int at = enum_position(enum_number<E>(), a);
+    if (at < 0)
+        expected(a, type);
+    return static_cast<E>(at);
+}
+template <class T>
+    requires (std::is_enum_v<T>)
+struct AnyTo<T> {
+    static inline bool fits(const Any& a) { return is_enum<T>(a); }
+    static inline T get(const Any& a) { return to_enum<T>(a, "an Enum's member"); }
+};
 #define SNK_ANY_TO(T, FITS, GET)                                                                                       \
     template <>                                                                                                        \
     struct AnyTo<T> {                                                                                                  \
@@ -750,6 +768,7 @@ bool instance_of(const Any& a, const Descriptor* t);
 bool collections_class(const Any& v, std::string_view base);
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);
+void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)
 extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
 // isinstance(a, int) and isinstance(a, str) in dynamic code, where such a member is one
 inline bool is_int(const Any& a)

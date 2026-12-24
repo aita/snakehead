@@ -1134,9 +1134,14 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
           match Hashtbl.fold (fun c (path, py) acc -> if path = f then Some (c, py) else acc) module_files None with
           | None -> None
           | Some (md, py) ->
-            let k = 1 + Option.value (Hashtbl.find_opt loads md) ~default:1 in
-            Hashtbl.replace loads md k;
-            Hashtbl.replace Vmgen.Chunk.device_modules md (Printf.sprintf "%s$%d" md k);
+            let renew md =
+              let k = 1 + Option.value (Hashtbl.find_opt loads md) ~default:1 in
+              Hashtbl.replace loads md k;
+              Hashtbl.replace Vmgen.Chunk.device_modules md (Printf.sprintf "%s$%d" md k) in
+            renew md;
+            (* (and what dynamic code has of its Enums) *)
+            let twin = Semantic.Enum_twins.twin_cname md in
+            if Hashtbl.mem module_files twin then renew twin;
             Some py) again in
       let first, last = add_text (Printf.sprintf "<stdin>-%d" !count) ("import " ^ m) in
       incr count;

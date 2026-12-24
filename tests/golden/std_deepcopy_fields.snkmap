@@ -203,14 +203,14 @@ f 144 149 15 hello
 170 49 r.kids.append(k)
 171 50 k.o = 4
 175 51 s = copy.deepcopy(r)
-184 52 k.name = "changed"
-185 53 r.ps[0].x = 9
-186 54 r.tp[0].x = 8
-189 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
-223 56 s2 = copy.copy(r)
-243 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
-f 153 249 46 main
-252 3 import copy
-258 60 main()
-f 253 261 1 <module>
-264 3 import copy
+186 52 k.name = "changed"
+187 53 r.ps[0].x = 9
+188 54 r.tp[0].x = 8
+191 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
+234 56 s2 = copy.copy(r)
+245 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
+f 153 251 46 main
+254 3 import copy
+260 60 main()
+f 255 263 1 <module>
+266 3 import copy

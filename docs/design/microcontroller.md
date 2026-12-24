@@ -1600,17 +1600,31 @@ members are objects held as class attributes, and its `__members__`, a dict of t
 both runtimes read where the class itself is iterated, indexed, called, asked for its length or tested
 with `in` (`enum_members`). What follows is about typed code's Enums, values of the compiler's own.
 
-How the two kinds meet. Typed code that imports an Enum of a dynamic module has the class itself, and its
-members are the same objects. The other way round there are two representations, a position in typed
-code and an object in dynamic code, and one member has to be one object there (`is`, a dict's key,
-`match` on `E.X`). A box made at each crossing is not that, nor is it the same type in two images of a
-REPL's session. The way chosen: a typed module's Enum that dynamic code uses gets a class of the
-dynamic kind beside it, made by the compiler with its members in order, their values and its name and
-module. In dynamic code the Enum's name is that class; a value that crosses is converted by its position,
-to the member object and back. isinstance, iteration, `E(value)`, `E["NAME"]`, aliases and auto() are then
-those of dynamic code's Enums, and neither the image nor the HIR changes. Not built: dynamic code uses
-such an Enum where it is written (`Color.RED is c` of a hinted `c`), and holding its member in an unhinted
-name is refused with an error. Pickling is left out.
+How the two kinds meet (`Semantic.Enum_twins`). Typed code that imports an Enum of a dynamic module has
+the class itself, and its members are the same objects. The other way round there are two
+representations, a position in typed code and an object in dynamic code, and one member has to be one
+object there (`is`, a dict's key, `match` on `E.X`, also after a way there and back, in another module and
+in another image of a REPL's session). So a typed module that dynamic code imports, or that a module it
+imports does, has a **twin** beside it: a module of dynamic code the compiler makes, with a class of the
+dynamic kind for each of its `Enum`s, `IntEnum`s and `StrEnum`s: the members in order with their values,
+and methods that call the typed ones. In dynamic code the name `shapes.Color` is the twin's class
+(`Syntax.Twins` rewrites the imports), so that isinstance, iteration, `E(value)`, `E["NAME"]`, aliases and
+auto() are those of dynamic code's Enums. The twin's top gives the runtime its members by position
+(`builtin:enum_twin`), and what makes an Any of a typed value or reads one as typed (an argument, a
+result, a field, an item of a list or a tuple, by the checker's conversions, a class table's or a function
+value's) turns a position into the object and back: `enum_twin_position` in the VM, `box()` and
+`to_enum` on the C++ path (an Enum with a twin has an `enum_twin_` with its name beside it). Where a value
+is known to be typed code's Enum in dynamic code, it becomes the object at once (`Check.twinned`).
+
+The HIR has nothing for it: the twin is a module like any other. The image's record of an Enum has one
+word more, the name its members are known by (image version 27). A crossing costs about 20 ns into typed
+code on both paths (the object's class and its `_sort_order_` are read) and nothing measurable out of it.
+An Enum has no twin where it is a Flag, of a standard module, or of a module still being imported (an
+import cycle): there an unhinted name does not hold its member, and an error says so. Pickling is left out.
+
+An `IntEnum`'s member of dynamic code is an object whose operators work on its value (`stdlib/_enum.py`),
+and which the runtimes take where an int is expected: isinstance(x, int), an int parameter, an index,
+`%d` (`enum_prim`); a `StrEnum`'s in the same way for a str.
 
 An enum's member held as an Any (a set of members, a union with an enum, a dict of dynamic
 code's values) is an object of its type and position, made where it is boxed: equal to a

@@ -20,7 +20,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* a typed list: a copy, as the VM's *)
-  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TTuple _ -> box_text e "" <> None | _ -> false) ->
+  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TTuple _ | TEnum _ -> box_text e "" <> None | _ -> false) ->
     Some ((if field then "snakehead::dyn::box_field_list(" else "snakehead::dyn::box_copy(") ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
@@ -28,6 +28,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   (* a generator: an iterator of dynamic code over its values *)
   | TIter _ when not field -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
+  | TEnum en when Semantic.Enum_twins.has_twin en -> Some ("snakehead::box(" ^ c ^ ")")
   | TUnion ts when Semantic.Types.dyn_reads_as t && not (field && List.exists (function TClass _ -> true | _ -> false) ts) ->
     Some ("snakehead::box(" ^ c ^ ")")
   | _ -> None
@@ -50,6 +51,7 @@ let rec to_text (t : ty) (v : string) =
   | TList TBool -> f "to_list_bool"
   | TList TStr -> f "to_list_str"
   | TDict (TStr, TAny) -> f "to_dict"
+  | TEnum en when Semantic.Enum_twins.has_twin en -> Some (Printf.sprintf "snakehead::dyn::to_enum<%s>(%s, %s)" (cty t) v (c_string en.ename))
   | TUnion _ when Semantic.Types.dyn_reads_as t ->
     Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name t)))
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && not (is_protocol k) ->

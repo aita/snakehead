@@ -720,6 +720,15 @@ def tuple_desc(g: Gen, ts: list[int]) -> int:
     return g.image.add_type("t" + commas(ts), [9, len(ts)] + ts)
 
 
+def twin_name(module: str) -> str:
+    """The module that has the Enums of this one for dynamic code (Enum_twins.twin_cname)."""
+    package, dot, last = module.rpartition(".")
+    name = f"{package}{dot}_dyn_enums_{last}"
+    while "__" in name:
+        name = name.replace("__", "_")
+    return name
+
+
 def enum_desc(g: Gen, e: Enum, line: int) -> int:
     im = g.image
     strs = any(isinstance(v, str) for _, v in e.members)
@@ -730,6 +739,10 @@ def enum_desc(g: Gen, e: Enum, line: int) -> int:
             raise Unsupported("an enum of int and str values in the VM", line)
         kind = (1 if e.kind == "int_enum" else 2 if e.kind == "str_enum" else 0) | (16 if strs else 0)
     # (in the OCaml's order of evaluation, from the last part to the first)
+    twin = 0
+    if not is_flag(e) and any(m.name == twin_name(e.module) for m in g.program.modules):
+        # what dynamic code's members of a typed module's Enum are known by (Enum_twins)
+        twin = im.str_const(f"{e.module}.{e.name}".encode("utf-8")) + 1
     own_repr = 0 if e.own_repr is None else im.funcrefs.intern(f"{e.own_repr.module}.{e.own_repr.name}") + 1
     own_str = 0 if e.own_str is None else im.funcrefs.intern(f"{e.own_str.module}.{e.own_str.name}") + 1
     members: list[int] = []
@@ -738,8 +751,8 @@ def enum_desc(g: Gen, e: Enum, line: int) -> int:
         members.append(im.str_const(name.encode("utf-8")))
         members.append(v)
     n = im.str_const(e.name.encode("utf-8"))
-    key = f"E{n},{kind},{own_str},{own_repr}:{commas(members)}"
-    return im.add_type(key, [15, n, kind, len(e.members)] + members + [own_str, own_repr])
+    key = f"E{n},{kind},{own_str},{own_repr},{twin}:{commas(members)}"
+    return im.add_type(key, [15, n, kind, len(e.members)] + members + [own_str, own_repr, twin])
 
 
 def type_index(g: Gen, t: Ty, line: int) -> int:

@@ -10553,6 +10553,7 @@ snakehead::list<Match*> SequenceMatcher::get_matching_blocks()
         SNK_CHECK(480);
         snakehead::list<Match*> tmp_3 = snakehead::dyn::to_list_by<Match*>(tmp_2, "list[Match]",
                                                                            [](const snakehead::Any& x) -> Match* { return snakehead::dyn::to_object<Match>(x, false); });
+        snakehead::shadow::root<21>(snk_roots_, tmp_2);
         snakehead::shadow::unroot<21>(snk_roots_);
         SNK_CHECK(480);
         return tmp_3;
@@ -10862,6 +10863,7 @@ snakehead::list<Match*> SequenceMatcher::get_matching_blocks()
     SNK_CHECK(529);
     snakehead::list<Match*> tmp_31 = snakehead::dyn::to_list_by<Match*>(tmp_30, "list[Match]",
                                                                         [](const snakehead::Any& x) -> Match* { return snakehead::dyn::to_object<Match>(x, false); });
+    snakehead::shadow::root<50>(snk_roots_, tmp_30);
     SNK_CHECK(529);
     return tmp_31;
 }
@@ -10910,6 +10912,7 @@ snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int, snake
                                                                                                                                                                                                                                                snakehead::Int,
                                                                                                                                                                                                                                                snakehead::Int,
                                                                                                                                                                                                                                                snakehead::Int> { return [](const snakehead::Any& t) { return std::tuple<snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{snakehead::dyn::to_str(snakehead::dyn::item(t, 0)), snakehead::dyn::to_int(snakehead::dyn::item(t, 1)), snakehead::dyn::to_int(snakehead::dyn::item(t, 2)), snakehead::dyn::to_int(snakehead::dyn::item(t, 3)), snakehead::dyn::to_int(snakehead::dyn::item(t, 4))}; }(snakehead::dyn::tuple_sized(x, 5, "tuple[str, int, int, int, int]")); });
+    snakehead::shadow::root<1>(snk_roots_, _opcodes_1);
     SNK_CHECK(560);
     return tmp_1;
 }

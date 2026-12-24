@@ -3,6 +3,8 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/dynamic.hpp"
 
+#include <deque>
+#include <mutex>
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -4665,6 +4667,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return x[0];
         return Any::of_object(&frozenset_desc, n == 0 ? new_set() : set_of(x[0]));
     }
+    if (name == "enum_twin") {   // (module, Enum, its members here by position): a typed module's (enum_member)
+        enum_members_given(enum_twin((str_of(x[0]).text() + "." + str_of(x[1]).text()).c_str()), x[2].object());
+        return Any();
+    }
     if (name == "__store__") {   // (y, name, value): setattr() of a copy's field, a frozen object's too
         if (!object_setattr(x[0], str_of(x[1]).view(), x[2], true))
             attribute_error(x[0], str_of(x[1]).view());
@@ -5332,6 +5338,55 @@ void trace_functions(Tracer& t, void*) noexcept
 }
 [[maybe_unused]] const bool functions_rooted = (snakehead::add_root_tracer(&trace_functions, nullptr), true);
 }  // namespace
+
+// The members dynamic code has for typed modules' Enums, by position (any.hpp, enum_twin_): the names'
+// numbers are given as they are met, the members as the module that has them runs its top
+namespace {
+struct EnumTwin {
+    std::string name;
+    Object* members = nullptr;   // a list[Any]
+};
+std::mutex enum_lock;
+std::deque<EnumTwin> enum_table;
+void trace_enums(Tracer& t, void*) noexcept
+{
+    for (const EnumTwin& e : enum_table)
+        if (e.members != nullptr)
+            t.edge(e.members);
+}
+[[maybe_unused]] const bool enums_rooted = (snakehead::add_root_tracer(&trace_enums, nullptr), true);
+}  // namespace
+
+int enum_twin(const char* name)
+{
+    const std::lock_guard<std::mutex> hold(enum_lock);
+    for (std::size_t i = 0; i < enum_table.size(); i++)
+        if (enum_table[i].name == name)
+            return static_cast<int>(i);
+    enum_table.push_back(EnumTwin{name});
+    return static_cast<int>(enum_table.size() - 1);
+}
+
+void enum_members_given(int twin, Object* members) { enum_table[static_cast<std::size_t>(twin)].members = members; }
+
+Any enum_member(int twin, int position)
+{
+    Object* o = enum_table[static_cast<std::size_t>(twin)].members;
+    return o == nullptr ? Any() : list<Any>::of_object(static_cast<ListObject<Any>*>(o))[Int(position)];
+}
+
+int enum_position(int twin, const Any& a)
+{
+    Object* o = enum_table[static_cast<std::size_t>(twin)].members;
+    if (o == nullptr || a.kind() != Kind::Class)
+        return -1;
+    const list<Any> all = list<Any>::of_object(static_cast<ListObject<Any>*>(o));
+    if (a.type() != all[Int(0)].type())
+        return -1;
+    const Field* place = find_field(a, "_sort_order_");   // (stdlib/_enum.py: its position)
+    const Int at = place == nullptr ? Int(-1) : int_val(place->get(a.object()));
+    return at >= Int(0) && at < all.size() && all[at].object() == a.object() ? static_cast<int>(at.value()) : -1;
+}
 
 // (no collection happens in it: `made` needs no root until the slot is listed)
 FuncObj* keep_function(FuncSlot& slot, FuncObj* made)

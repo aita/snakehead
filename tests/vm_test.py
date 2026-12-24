@@ -280,6 +280,10 @@ AFTER_FILES = {
     "typed.py": "add(P(1), P(5))\nitems\nLIMIT\nitems.append(P(9))\nitems\nP(3) == P(3)\nnorm((3.0, 4.0))\nmath.floor(2.5)\n"
                 "def twice(p): return add(p, p)\n\ntwice(items[0])\n",
     "raises.py": "x\nf(1)\n",
+    "enums.py": "c, c is Color.RED, seen[Color.RED]\nd = darker(c)\nd, d is Color.BLUE, d.other() is c\nlv = Level.HIGH\nlv + 1, lv == 5\n"
+                "import shades\nshades.Color.RED is c, isinstance(d, shades.Color), [x.name for x in Color]\n"
+                "def f(v):\n    match v:\n        case Color.RED: return 'r'\n        case Level.HIGH: return 'h'\n        case _: return '?'\n\n"
+                "f(c), f(lv), f(5), f(d), f(darker(d).other())\ndef g(v: Color): return v.other()\n\ng(c) is d\n",
     "exits.py": "x\n",
 }
 
@@ -323,6 +327,8 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
         {"m1.py": "k = 7\ndef f(n): return k\n"},
         ("import importlib\nimportlib.reload(m1)\nh(1), m1.k, m2.g(0)\n", ["(14, 7, 70)"]),
         ("%reload json\n", ["%reload: json is a standard module"]),
+        {"m3.py": "from enum import Enum\nclass E(Enum):\n    A = 1\ndef same(e: E) -> bool: return e == E.A\n"},
+        ("import m3\ne = m3.E.A\nm3.same(e), m3.E.A is e\n%reload m3\nm3.same(m3.E.A), m3.E.A is e, m3.E(1) is m3.E.A\n", ["(True, True)", "(True, False, True)"]),
     ]
     with tempfile.TemporaryDirectory() as d:
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=d, env=env)

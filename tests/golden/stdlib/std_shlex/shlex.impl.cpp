@@ -413,10 +413,9 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
               snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any,
               std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
               std::monostate>, std::variant<snakehead::str, std::monostate>,
-              std::pair<snakehead::Any, snakehead::Any>, snakehead::Any,
-              std::variant<snakehead::str, std::monostate>, snakehead::Any,
-              std::variant<snakehead::str, std::monostate>, snakehead::str, snakehead::Any,
-              std::variant<snakehead::str, std::monostate>);
+              std::pair<snakehead::Any, snakehead::Any>, std::variant<snakehead::str,
+              std::monostate>, std::variant<snakehead::str, std::monostate>, snakehead::str,
+              snakehead::Any, std::variant<snakehead::str, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any tok = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<1>(snk_roots_, tok);
@@ -472,6 +471,7 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
         std::variant<snakehead::str, std::monostate> tmp_4 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_3,
                                                                                                                                     "str | None");
         snakehead::shadow::root<8>(snk_roots_, tmp_4);
+        snakehead::shadow::root<7>(snk_roots_, tmp_3);
         snakehead::shadow::unroot<7>(snk_roots_);
         SNK_CHECK(150);
         snakehead::shadow::safe_point();
@@ -526,24 +526,22 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
                 // L159: self.push_source(newstream, newfile)
                 snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
                                                             {newfile, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-                snakehead::shadow::root<12>(snk_roots_, tmp_7);
+                snakehead::shadow::unroot<11>(snk_roots_);
                 SNK_CHECK(159);
                 std::variant<snakehead::str, std::monostate> tmp_8 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_7,
                                                                                                                                             "str | None");
-                snakehead::shadow::unroot<12>(snk_roots_);
-                snakehead::shadow::unroot<11>(snk_roots_);
                 SNK_CHECK(159);
                 push_source(newstream, tmp_8);
                 SNK_CHECK(159);
             }
             // L160: raw = self.get_token()
             std::variant<snakehead::str, std::monostate> get_token_1 = get_token();
-            snakehead::shadow::root<13>(snk_roots_, get_token_1);
+            snakehead::shadow::root<12>(snk_roots_, get_token_1);
             SNK_CHECK(160);
             snakehead::shadow::root<2>(snk_roots_,
                                        raw = std::visit([](const auto& v) { return snakehead::box(v); }, get_token_1));
-            snakehead::shadow::root<13>(snk_roots_, get_token_1);
-            snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::root<12>(snk_roots_, get_token_1);
+            snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
         }
     }
@@ -574,11 +572,9 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             // L164: return self.eof
             snakehead::Any tmp_11 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
                                                          {eof, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-            snakehead::shadow::root<14>(snk_roots_, tmp_11);
             SNK_CHECK(164);
             std::variant<snakehead::str, std::monostate> tmp_12 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_11,
                                                                                                                                          "str | None");
-            snakehead::shadow::unroot<14>(snk_roots_);
             SNK_CHECK(164);
             return tmp_12;
         } else {
@@ -586,12 +582,12 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             SNK_CHECK(166);
             // L167: raw = self.get_token()
             std::variant<snakehead::str, std::monostate> get_token_2 = get_token();
-            snakehead::shadow::root<15>(snk_roots_, get_token_2);
+            snakehead::shadow::root<13>(snk_roots_, get_token_2);
             SNK_CHECK(167);
             snakehead::shadow::root<2>(snk_roots_,
                                        raw = std::visit([](const auto& v) { return snakehead::box(v); }, get_token_2));
-            snakehead::shadow::root<15>(snk_roots_, get_token_2);
-            snakehead::shadow::unroot<15>(snk_roots_);
+            snakehead::shadow::root<13>(snk_roots_, get_token_2);
+            snakehead::shadow::unroot<13>(snk_roots_);
         }
     }
     if (debug >= 1) {
@@ -607,11 +603,11 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             // L171: print("shlex: token=" + repr(raw))
             snakehead::str tmp_14 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
                                                                                 "", {raw}));
-            snakehead::shadow::root<16>(snk_roots_, tmp_14);
+            snakehead::shadow::root<14>(snk_roots_, tmp_14);
             SNK_CHECK(171);
             snakehead::shadow::safe_point();
             snakehead::print("shlex: token=" + tmp_14);
-            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::shadow::unroot<14>(snk_roots_);
             snakehead::shadow::safe_point();
         } else {
             snakehead::print("shlex: token=EOF");
@@ -621,19 +617,20 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
     // L174: return raw
     snakehead::Any tmp_15 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
                                                  {raw, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<17>(snk_roots_, tmp_15);
-    SNK_CHECK(174);
-    snakehead::shadow::safe_point();
-    std::variant<snakehead::str, std::monostate> tmp_16 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_15,
-                                                                                                                                 "str | None");
-    snakehead::shadow::root<18>(snk_roots_, tmp_16);
+    snakehead::shadow::root<15>(snk_roots_, tmp_15);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(174);
+    snakehead::shadow::safe_point();
+    std::variant<snakehead::str, std::monostate> tmp_16 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_15,
+                                                                                                                                 "str | None");
+    snakehead::shadow::root<16>(snk_roots_, tmp_16);
+    snakehead::shadow::root<15>(snk_roots_, tmp_15);
+    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(174);
     snakehead::shadow::safe_point();
     return tmp_16;
@@ -648,7 +645,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
               snakehead::str, snakehead::str, snakehead::str, snakehead::Any, snakehead::Any,
               snakehead::str, snakehead::str, snakehead::Any, snakehead::Any, snakehead::str,
               snakehead::str, snakehead::Any, snakehead::str, snakehead::Any, snakehead::str,
-              snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any quoted = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<1>(snk_roots_, quoted);
@@ -2117,7 +2114,10 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
     // L320: return result
     snakehead::Any tmp_68 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
                                                  {result, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<27>(snk_roots_, tmp_68);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(320);
     std::variant<snakehead::str, std::monostate> tmp_69 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_68,
                                                                                                                                  "str | None");
@@ -2141,7 +2141,7 @@ snakehead::str shlex::error_leader(std::variant<snakehead::str, std::monostate> 
                                    std::variant<snakehead::Int, std::monostate> lineno)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(infile), decltype(lineno), snakehead::Any);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(infile), decltype(lineno));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, infile);
     snakehead::shadow::root<2>(snk_roots_, lineno);
@@ -2149,12 +2149,10 @@ snakehead::str shlex::error_leader(std::variant<snakehead::str, std::monostate> 
         // L329: infile = self.infile
         snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
                                                     {this->infile, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
         SNK_CHECK(329);
         snakehead::shadow::root<1>(snk_roots_,
                                    infile = snakehead::dyn::to_union<std::variant<snakehead::str,
                                    std::monostate>>(tmp_1, "str | None"));
-        snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(329);
     }
     if (lineno.index() == 1) {
