@@ -353,6 +353,46 @@ let settling uses f =
 let rec check_expr fs ?expected (e : A.expr) : expr =
   Crossing.ask fs (Expr (e, expected)) (fun () -> none_of_call ?expected (checked fs ?expected e))
 
+(* An object whose class has a __call__ where a Callable is expected (or a union of one and other types, none of
+   them the object's): its bound __call__, or where that takes other parameters (more, with defaults) the lambda
+   calling it. The object is read now. *)
+and callable_wanted fs ?expected (x : expr) =
+  match expected, x.ty with
+  | Some (TFunc (pts, r) | TOptional (TFunc (pts, r))), TClass c when not (dynamic_now ()) && find_method c "__call__" <> None -> as_callable fs x c pts r
+  | Some (TUnion ts), TClass c when not (dynamic_now ()) && find_method c "__call__" <> None && not (List.exists (fun t -> assignable ~target:t x.ty) ts) -> (
+    match List.find_opt (function TFunc _ -> true | _ -> false) ts with
+    | Some (TFunc (pts, r)) -> as_callable fs x c pts r
+    | _ -> x)
+  | _ -> x
+
+and as_callable fs (x : expr) (c : cls) pts r =
+  let loc = x.loc in
+  let m = Option.get (find_method c "__call__") in
+  let own = List.map (fun p -> member_ty c p.pty) m.msig.params and ret = member_ty c m.msig.ret in
+  (* (a type parameter that this argument is to give) *)
+  let rec open_ = function
+    | TVar n -> String.contains n '\''
+    | t -> has_type_var t && List.exists open_ (match t with
+        | TList t | TSet t | TOptional t | TMaybe t | TIter t -> [ t ]
+        | TDict (a, b) -> [ a; b ]
+        | TTuple ts | TUnion ts -> ts
+        | TFunc (ps, r) -> r :: ps
+        | _ -> []) in
+  let same = List.length own = List.length pts && List.for_all2 (fun o t -> open_ t || equal_ty o t) own pts && (open_ r || equal_ty r ret) in
+  let pts = if List.length own >= List.length pts then List.mapi (fun i t -> if open_ t then List.nth own i else t) pts else pts in
+  let r = if open_ r then ret else r in
+  if same && m.mast.type_params = [] && method_overloads c m = None && not (is_class_level m) && not (implicit_meth m)
+     && List.for_all (fun p -> p.pkind = Positional && p.pdefault = None) m.msig.params then
+    mk (BoundMethod (x, m)) (TFunc (own, ret)) loc
+  else
+    let recv = "__snakehead_self" in
+    let outer = check_lambda fs ~expected:(TFunc ([ x.ty ], TFunc (pts, r))) loc
+        { A.posonlyargs = []; args = [ { A.name = recv; annotation = None; aloc = loc } ]; vararg = None;
+          kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }
+        (* (the inner lambda one column on, as a host's method's: field_access) *)
+        (host_lambda_ast { loc with col = loc.col + 1 } (List.length pts) (fun args -> A.mk (A.Call (A.mk (A.Name recv) loc, args, [])) loc)) in
+    mk (CallValue (outer, [ x ], [ 0 ])) (TFunc (pts, r)) loc
+
 (* an expression that is a statement: a call of it may return nothing *)
 and check_statement fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) (fun () -> checked fs ?expected e)
 
@@ -361,6 +401,7 @@ and checked fs ?expected (e : A.expr) : expr =
   Types.scope := Some fs;
   let x = widen (check_expr_ fs ?expected e) in
   if outer <> None then Types.scope := outer;
+  let x = callable_wanted fs ?expected x in
   match !settles with
   | [] -> x
   | l ->
@@ -2286,7 +2327,7 @@ and field_access fs loc (b : expr) attr =
         self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, [ b ], [ 0 ])) t loc)
       | Some m ->
         (* a bound method as a value: the object is read now *)
-        if String.length attr > 4 && String.sub attr 0 2 = "__" then error loc "%s as a value is not supported" attr;
+        if String.length attr > 4 && String.sub attr 0 2 = "__" && attr <> "__call__" then error loc "%s as a value is not supported" attr;
         if m.mast.type_params <> [] then error loc "a generic method as a value is not supported yet";
         if method_overloads c m <> None then error loc "the overloaded method %s.%s as a value is not supported yet: call it" c.cname attr;
         plain_params loc attr m.msig.params;
@@ -4084,7 +4125,7 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
     (* a module variable holding a function *)
     call_value fs loc (check_expr fs f) args kws
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n)
-                 && (match global_of fs n with Some (GVar { vty = TAny; _ }) -> false | _ -> true) -> call_global fs ?expected loc n args kws
+                 && (match global_of fs n with Some (GVar { vty = TAny | TClass _ | TOptional (TClass _) | TUnion _; _ }) -> false | _ -> true) -> call_global fs ?expected loc n args kws
   | A.Attribute (base, attr) -> call_attribute fs loc f base attr args kws
   | _ -> (
     let c = settle (Raises "'NoneType' object is not callable") (check_expr fs f) in
@@ -5287,7 +5328,7 @@ and iter_fn fs which (elts : ty list) (f : A.expr) =
     | _ -> f in
   let x = match f'.desc with
     | A.Lambda _ -> check_expr fs ~expected:(TFunc (elts, TVar "R'")) f'
-    | _ -> check_expr fs f' in
+    | _ -> callable_wanted fs ~expected:(TFunc (elts, TVar "R'")) (check_expr fs f') in
   match x.ty with
   | TFunc (ps, r) when List.length ps = List.length elts && List.for_all2 equal_ty ps elts -> (x, r)
   | TVar n when !Implicit.active && Implicit.is_placeholder x.ty && Hashtbl.mem Implicit.placeholders n -> (
@@ -7078,7 +7119,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
 and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth option) attr args kws =
   match found with
   | Some m when implicit_meth m ->
-    if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__" ]) then
+    if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__"; "__call__" ]) then
       error loc "calling %s directly is not supported" attr;
     implicit_method_call fs loc b m args kws
   | Some m when method_overloads c m <> None && not (String.starts_with ~prefix:"__" attr) ->
@@ -7087,7 +7128,7 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
         mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)))
   | Some m when dynamic_now () && Decl.by_name m -> method_by_name fs loc (to_any loc b) attr args kws
   | Some m ->
-    if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__" ])
+    if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__"; "__call__" ])
        && not (match fctx.meth with Some t -> trampoline_of_name t.mname | None -> false) then   (* (the compiler's own call) *)
       error loc "calling %s directly is not supported" attr;
     (* a generic class's method on an instance: in its type arguments *)
@@ -7136,6 +7177,7 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
   | None -> (
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
+    | Some { fty = TClass k; _ } when find_method k "__call__" <> None -> object_method_call fs loc f (field_access fs f.loc b attr) k "__call__" args kws
     | Some { fty = TType (TClass k); _ } -> type_call fs loc (field_access fs f.loc b attr) k args kws   (* a field holding a class *)
     | Some { fty = TAny; _ } when dynamic_now () -> call_of_any fs loc (to_any f.loc (field_access fs f.loc b attr)) args kws   (* (narrowed by a test: not the field's own path) *)
     | None when const_owner c attr <> None -> constant_call fs loc (field_access fs f.loc b attr) c attr args kws
@@ -7891,7 +7933,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
         | A.Name n, `One when class_fn n pt <> None -> check_expr fs ?expected:(class_fn n pt) a
         | A.Name n, `One when generic_fn n && not (open_ pt) -> check_expr fs ~expected:pt a
         | _, `Spread -> check_expr fs a
-        | _ -> if open_ pt then check_expr fs a else check_expr fs ~expected:pt a in
+        | _ -> if open_ pt then callable_wanted fs ~expected:pt (check_expr fs a) else check_expr fs ~expected:pt a in
       (* a `T | Any` (Hir.TMaybe): that type for a type parameter that may be any; a T where the
          parameter's bound or constraints, or its form, have no place for None *)
       let x = match pt with
@@ -8381,7 +8423,7 @@ and key_fn fs (elt : ty) (k : A.expr) =
       let use = Raises "'<' not supported between instances of 'NoneType' and '%T'" in
       let uses = (body, use) :: (match body.desc with A.Tuple xs -> List.map (fun x -> (x, use)) xs | _ -> []) in
       settling uses (fun () -> check_expr fs ~expected:(TFunc ([ elt ], TVar "K'")) k)
-    | _ -> check_expr fs k in
+    | _ -> callable_wanted fs ~expected:(TFunc ([ elt ], TVar "K'")) (check_expr fs k) in
   match x.ty with
   | TFunc ([ p ], r) when equal_ty p elt ->
     if not (key_comparable r) then error k.loc "a key of type %s is not supported yet (ints, floats, strs, bools and tuples of those are)" (ty_name r);

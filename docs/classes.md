@@ -362,7 +362,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   - **Reflected operators**: `__radd__`, `__rtruediv__` and their like where the left operand is an
     int, a float, a bool or a str, which knows nothing of the class (`tests/cases/reflected_operators.py`).
   - Not yet: `in` through `__iter__` or `__getitem__`, slices, an in-place
-    operator returning NotImplemented, `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
+    operator returning NotImplemented, `__missing__`, and calling one by name (`o.__len__()`).
+  - **`__call__`**: `o(...)` is a call of the method, with its defaults and keywords, and so is
+    `o.__call__(...)`. Where a `Callable` is wanted (a parameter, an annotated name, `key=`, `map()`) the
+    object is its bound `__call__`, or the lambda calling it where the method takes more parameters than
+    the `Callable` (`Check.callable_wanted`; `tests/cases/callable_objects.py`).
   - Tests: `tests/cases/special_methods.py`, `special_methods_generic.py`,
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
