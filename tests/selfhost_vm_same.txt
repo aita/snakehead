@@ -863,6 +863,7 @@ vm_dynamic_keyerror
 vm_dynamic_library
 vm_dynamic_live
 vm_dynamic_long_displays
+vm_dynamic_made_names
 vm_dynamic_map_stop
 vm_dynamic_methods
 vm_dynamic_named_tuples

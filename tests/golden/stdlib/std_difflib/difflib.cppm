@@ -454,17 +454,17 @@ struct HtmlDiff : snakehead::Object {
 };
 
 inline snakehead::Any snk_u_ZuZuall_Zu{};
-inline snakehead::Any snk_u_Zudyndef_ZumdiffZdcharjunk{};
+inline snakehead::Any snk_u_Zudyndef_ZumdiffZd_charjunk{};
 inline snakehead::Any _file_template{};
 inline snakehead::Any _styles{};
 inline snakehead::Any _table_template{};
 inline snakehead::Any _legend{};
-inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZufile_template{};
-inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZustyles{};
-inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZutable_template{};
-inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZulegend{};
-inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix{};
-inline snakehead::Any snk_h_default_ndiff_charjunk{};
+inline snakehead::Any snk_u_Zudyncls_HtmlDiffZd_Zufile_template{};
+inline snakehead::Any snk_u_Zudyncls_HtmlDiffZd_Zustyles{};
+inline snakehead::Any snk_u_Zudyncls_HtmlDiffZd_Zutable_template{};
+inline snakehead::Any snk_u_Zudyncls_HtmlDiffZd_Zulegend{};
+inline snakehead::Any snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix{};
+inline snakehead::Any snk_h_default_ndiffZd_charjunk{};
 
 // L589: def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -1091,7 +1091,7 @@ struct _mdiff final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
 
     _mdiff(snakehead::Any fromlines, snakehead::Any tolines,
            snakehead::Any context = snakehead::Any(), snakehead::Any linejunk = snakehead::Any(),
-           snakehead::Any charjunk = snakehead::Any::of_type(&snakehead::dyn::not_implemented));
+           snakehead::Any charjunk = snakehead::Any::of_type(&snakehead::dyn::omitted));
 
     // L1572: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Any& out);
@@ -1797,17 +1797,17 @@ export namespace snk::difflib {
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, snk_u_ZuZuall_Zu);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyndef_ZumdiffZdcharjunk);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyndef_ZumdiffZd_charjunk);
     snakehead::trace(snk_h_tracer, _file_template);
     snakehead::trace(snk_h_tracer, _styles);
     snakehead::trace(snk_h_tracer, _table_template);
     snakehead::trace(snk_h_tracer, _legend);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZufile_template);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZustyles);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZutable_template);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZulegend);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix);
-    snakehead::trace(snk_h_tracer, snk_h_default_ndiff_charjunk);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiffZd_Zufile_template);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiffZd_Zustyles);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiffZd_Zutable_template);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiffZd_Zulegend);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix);
+    snakehead::trace(snk_h_tracer, snk_h_default_ndiffZd_charjunk);
 }
 
 // ../../stdlib/difflib.py's top, which the initialisation runs.
@@ -1918,11 +1918,11 @@ inline const snakehead::dyn::Method snk_dyn_HtmlDiff_methods_[] = {
     {"make_table", snk_dyn_HtmlDiff_params8_, 6, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<HtmlDiff*>(o)->make_table(a[0], a[1], (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(5) : snakehead::dyn::to_int(a[5])))); }},
 };
 inline const snakehead::dyn::Field snk_dyn_HtmlDiff_attrs_[] = {
-    {"_file_template", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZufile_template; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZufile_template = snakehead::stored_global<snakehead::Any>(v); }},
-    {"_styles", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZustyles; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZustyles = snakehead::stored_global<snakehead::Any>(v); }},
-    {"_table_template", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZutable_template; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZutable_template = snakehead::stored_global<snakehead::Any>(v); }},
-    {"_legend", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZulegend; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZulegend = snakehead::stored_global<snakehead::Any>(v); }},
-    {"_default_prefix", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_file_template", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_styles", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_table_template", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_legend", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_default_prefix", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_HtmlDiff_init_[] = {{"tabsize", 0, true}, {"wrapcolumn", 0, true}, {"linejunk", 0, true}, {"charjunk", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_HtmlDiff_{&HtmlDiff::descriptor, snk_dyn_HtmlDiff_fields_, 4, snk_dyn_HtmlDiff_methods_, 9, snk_dyn_HtmlDiff_attrs_, 5, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->dyn_attrs_; }, snk_dyn_HtmlDiff_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<HtmlDiff>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(8) : snakehead::dyn::to_int(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("IS_CHARACTER_JUNK"))) : a[3])))); }, "HtmlDiff.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<HtmlDiff>};

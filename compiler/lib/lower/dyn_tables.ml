@@ -9,7 +9,7 @@
    - methods: its own methods, each called with its arguments bound to its parameters by the
      runtime (an omitted one missing(): its default here), converted to their types, and its
      result boxed;
-   - class attributes (class C: x = 1): the module variables _dyncls_C__x (Semantic.Dynamic);
+   - class attributes (class C: x = 1): the module variables _dyncls_C$_x (Semantic.Dynamic);
    - what @dataclass generates (__repr__, __eq__, the order methods, __hash__): which it has, and the
      fields each takes, for the runtime to run (its own of the same name are among the methods);
    - extras: on the root of a chain of plain classes, the member dyn_attrs_ where an object keeps
@@ -93,14 +93,13 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
              Some (Printf.sprintf "snakehead::set_field(%s, &%s::%s, &%s::fields_set_, %d%s)" cast cn n cn bit order))
           | _ -> (None, None) in
         field_entry ?has ?written ~cn:c.cname ~self_of:"o" f.fname f.fty (cast ^ "->" ^ n)) c.fields in
-    let prefix = "_dyncls_" ^ c.cname ^ "__" in
     let attrs = List.filter_map (fun (v : var) ->
-        if String.starts_with ~prefix v.vname && String.length v.vname > String.length prefix then
-          let name = String.sub v.vname (String.length prefix) (String.length v.vname - String.length prefix) in
+        match Syntax.Made.parts v.vname with
+        | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->
           (* the object is not read: the lambdas name no parameter *)
           let e = field_entry ~cn:c.cname ~self_of:"" name v.vty (Lexpr.var_id v) in
           Some e
-        else None) mod_vars in
+        | _ -> None) mod_vars in
     (* a read-only @property: a class attribute whose get runs its getter on the object *)
     let props = List.filter_map (fun (me : meth) ->
         if not (Hir.is_user_property me) || me.mmono <> [] then None

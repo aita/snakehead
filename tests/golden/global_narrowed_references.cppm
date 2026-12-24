@@ -30,7 +30,7 @@ struct A : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::fn<snakehead::Int()> snk_h_class_A_f{};
+inline snakehead::fn<snakehead::Int()> snk_h_class_AZd_f{};
 inline snakehead::fn<snakehead::Int()> h{};
 inline snakehead::fn<snakehead::Int(A*)> t{};
 inline bool snk_h_set_t{};
@@ -53,7 +53,7 @@ SNK_SMALL snakehead::Int t3(A* a);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_A_f);
+    snakehead::trace(snk_h_tracer, snk_h_class_AZd_f);
     snakehead::trace(snk_h_tracer, h);
     snakehead::trace(snk_h_tracer, t);
 }

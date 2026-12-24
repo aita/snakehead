@@ -185,6 +185,10 @@ const char* type_name(const Any& a)
     case Kind::Bool: return "bool";
     case Kind::Int: return "int";
     case Kind::Float: return "float";
+    case Kind::Type:
+        if (a.type_value() == &not_implemented)
+            return "NotImplementedType";
+        [[fallthrough]];
     default: return type_short_name(a.type());
     }
 }
@@ -2079,7 +2083,7 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
             raise_onward();
         }
     if (!put && collections_class(v, "NamedTupleBase"))
-        fault(FaultKind::AttributeError, "can't set attribute");
+        namedtuple_set_error(type_name(v), name, find_field(v, name) != nullptr, find_member(v, name).method != nullptr);
     if (const Field* f = find_field(v, name)) {
         if (!put && namedtuple_table(v) != nullptr) {
             raise_text<AttributeError>("can't set attribute", 19);
@@ -4646,6 +4650,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             type_error(std::string(name) + "() takes " + (lo == hi ? std::to_string(lo) : "from " + std::to_string(lo) + " to " + std::to_string(hi))
                        + " positional argument" + (hi == 1 ? "" : "s") + " but " + std::to_string(npos) + (npos == 1 ? " was" : " were") + " given");
     };
+    if (name == "omitted")
+        return Any::of_type(&omitted);
     if (name == "notimplemented")
         return Any::of_type(&not_implemented);
     if (name == "declined") {   // `return NotImplemented` of a method whose result is a bool
@@ -5292,7 +5298,20 @@ bool has_builtin_method(std::string_view type, std::string_view name)
 const GcType PlainObject::gc_type = heap_type<PlainObject>();
 const Descriptor PlainObject::descriptor = detail::runtime_descriptor<PlainObject>("object");
 
-const Descriptor not_implemented{"NotImplementedType", nullptr, nullptr, "builtins", type_id("builtins", "NotImplementedType"), Kind::Class};
+// (its text is its name, as that of list[int])
+const Descriptor not_implemented{"NotImplemented", nullptr, nullptr, "builtins", type_id("builtins", "NotImplemented"), Kind::Class, DescFlags::type_form};
+const Descriptor not_implemented_type{"NotImplementedType", nullptr, nullptr, "builtins", type_id("builtins", "NotImplementedType"), Kind::Class};
+const Descriptor omitted{"<omitted>", nullptr, nullptr, "builtins", type_id("builtins", "<omitted>"), Kind::Class, DescFlags::type_form};
+
+void namedtuple_set_error(std::string_view cls, std::string_view name, bool field, bool method)
+{
+    const std::string c = "'" + std::string(cls) + "' object ", n = "'" + std::string(name) + "'";
+    fault_built(FaultKind::AttributeError, [&] {
+        return field ? "can't set attribute" : method ? c + "attribute " + n + " is read-only"
+               : c + "has no attribute " + n + " and no __dict__ for setting new attributes";
+    });
+}
+
 thread_local bool declined = false;
 
 Any pow_mod(const Any& b, const Any& e, const Any& m)
@@ -5416,7 +5435,7 @@ const Descriptor* builtin_type(std::string_view name)
 const Descriptor* type_of_value(const Any& a)
 {
     if (a.kind() == Kind::Type)
-        return &type_type;
+        return a.type_value() == &not_implemented ? &not_implemented_type : &type_type;
     const Descriptor* d = a.type();
     if (known(a) || d == nullptr || d->module == nullptr || std::string_view(d->module) == "builtins")
         if (const Descriptor* t = builtin_type(type_name(a)))

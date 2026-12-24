@@ -211,7 +211,7 @@ snakehead::str Base::show()
         snk_h_attribute_value_2 = snakehead::get_field(this, &Base::scale, &Base::fields_set_, 2,
                                                        "scale");
     } else {
-        snk_h_attribute_value_2 = ::snk::class_attribute_defaults::snk_h_class_Base_scale;
+        snk_h_attribute_value_2 = ::snk::class_attribute_defaults::snk_h_class_BaseZd_scale;
     }
     snakehead::Int snk_h_attribute_value_3;
     snakehead::shadow::root<5>(snk_roots_, snk_h_attribute_value_3);
@@ -236,7 +236,7 @@ snakehead::str Base::show()
                                    snk_h_attribute_value_4 = snakehead::get_field(this, &Base::owner, &Base::fields_set_, 3, "owner"));
     } else {
         snakehead::shadow::root<7>(snk_roots_,
-                                   snk_h_attribute_value_4 = ::snk::class_attribute_defaults::snk_h_class_Base_owner);
+                                   snk_h_attribute_value_4 = ::snk::class_attribute_defaults::snk_h_class_BaseZd_owner);
     }
     bool tmp_4 = snk_h_attribute_value_4 == nullptr;
     snakehead::shadow::unroot<7>(snk_roots_);
@@ -250,7 +250,7 @@ snakehead::Int Base::snk_h_get0_count()
     static constexpr snakehead::Function fn_{"$get0_count", "class_attribute_defaults.py", 5};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snk_h_class_Base_count;
+    return snk_h_class_BaseZd_count;
 }
 
 // L5: class Base:
@@ -268,7 +268,7 @@ snakehead::Int Base::snk_h_get0_sides()
     static constexpr snakehead::Function fn_{"$get0_sides", "class_attribute_defaults.py", 5};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snk_h_class_Base_sides;
+    return snk_h_class_BaseZd_sides;
 }
 
 // class_attribute_defaults.py's top, which the initialisation runs.
@@ -285,8 +285,8 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, low_obj);
     snakehead::stack<Quiet> quiet_obj;
     snakehead::shadow::root<1>(snk_roots_, quiet_obj);
-    ::snk::class_attribute_defaults::snk_h_class_Base_scale = 1.5;
-    ::snk::class_attribute_defaults::snk_h_class_Base_owner = snakehead::stored_global<Base*>(nullptr);
+    ::snk::class_attribute_defaults::snk_h_class_BaseZd_scale = 1.5;
+    ::snk::class_attribute_defaults::snk_h_class_BaseZd_owner = snakehead::stored_global<Base*>(nullptr);
     // L38: a, b, q = Base(), Low(), Quiet()
     Base* base_1 = snakehead::init_rooted(snakehead::make<Base>());
     snakehead::shadow::root<2>(snk_roots_, base_1);
@@ -348,7 +348,8 @@ void snk_h_top()
     SNK_CHECK(45);
     snakehead::str show_5 = ::snk::class_attribute_defaults::b->show();
     SNK_CHECK(45);
-    snakehead::print(show_4, show_5, snk_h_class_Base_count, Low::snk_h_value_count, "base", "low");
+    snakehead::print(show_4, show_5, snk_h_class_BaseZd_count, Low::snk_h_value_count, "base",
+                     "low");
     snakehead::shadow::root<8>(snk_roots_, show_4);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -374,7 +375,7 @@ void snk_h_top()
                                     snk_h_attribute_value_7 = snakehead::get_field(::snk::class_attribute_defaults::b, &Base::owner, &Base::fields_set_, 3, "owner"));
     } else {
         snakehead::shadow::root<10>(snk_roots_,
-                                    snk_h_attribute_value_7 = ::snk::class_attribute_defaults::snk_h_class_Base_owner);
+                                    snk_h_attribute_value_7 = ::snk::class_attribute_defaults::snk_h_class_BaseZd_owner);
     }
     SNK_REQUIRE(snakehead::not_none_ok(snk_h_attribute_value_7, nullptr, "Base"), 47);
     snakehead::shadow::root<10>(snk_roots_, snk_h_attribute_value_7);
@@ -412,7 +413,7 @@ void snk_h_top()
                                                        &Base::scale, &Base::fields_set_, 2,
                                                        "scale");
     } else {
-        snk_h_attribute_value_9 = ::snk::class_attribute_defaults::snk_h_class_Base_scale;
+        snk_h_attribute_value_9 = ::snk::class_attribute_defaults::snk_h_class_BaseZd_scale;
     }
     snakehead::str snk_h_attribute_value_10;
     snakehead::shadow::root<12>(snk_roots_, snk_h_attribute_value_10);
@@ -468,7 +469,7 @@ void snk_h_top()
         SNK_CHECK(56);
     }
     snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::print(snk_h_attribute_value_11, snk_h_class_Base_sides, snk_h_attribute_value_12);
+    snakehead::print(snk_h_attribute_value_11, snk_h_class_BaseZd_sides, snk_h_attribute_value_12);
     snakehead::shadow::root<13>(snk_roots_, snk_h_attribute_value_11);
     snakehead::shadow::root<15>(snk_roots_, snk_h_attribute_value_12);
     snakehead::shadow::safe_point();

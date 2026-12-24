@@ -2577,7 +2577,7 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
                                            std::variant<snakehead::Int,
                                            std::monostate>{std::in_place_index<1>},
                                            std::variant<bool, snk_h_type_tzinfo*,
-                                           std::monostate>{std::in_place_index<1>, ::snk::datetime::snk_h_class_timezone_utc},
+                                           std::monostate>{std::in_place_index<1>, ::snk::datetime::snk_h_class_timezoneZd_utc},
                                            std::variant<snakehead::Int,
                                            std::monostate>{std::in_place_index<1>});
         snakehead::shadow::root<3>(snk_roots_, replace_1);
@@ -4627,7 +4627,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("minute, second, and microsecond must be 0 when hour is 24"))),
                       633);
         }
-        snakehead::shadow::root<4>(snk_roots_, tzi = ::snk::datetime::snk_h_class_timezone_utc);
+        snakehead::shadow::root<4>(snk_roots_, tzi = ::snk::datetime::snk_h_class_timezoneZd_utc);
     } else if (tz_pos > 0) {
         snakehead::str tzstr = tstr.slice(tz_pos, snakehead::len(tstr));
         snakehead::shadow::root<5>(snk_roots_, tzstr);
@@ -4663,7 +4663,8 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
                       644);
         }
         if (th == 0 && tm == 0 && ts == 0) {
-            snakehead::shadow::root<4>(snk_roots_, tzi = ::snk::datetime::snk_h_class_timezone_utc);
+            snakehead::shadow::root<4>(snk_roots_,
+                                       tzi = ::snk::datetime::snk_h_class_timezoneZd_utc);
         } else {
             std::int64_t sign = (tstr.code_at(tz_pos - 1) == U'-' ? snakehead::Int(-1) : snakehead::Int(1)).value();
             snakehead::Int total = snakehead::own::mul<2>(snakehead::small(sign),
@@ -4998,7 +4999,7 @@ void snk_h_top()
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
     SNK_CHECK(677);
-    ::snk::datetime::snk_h_class_timedelta_min = snakehead::stored_global<timedelta*>(timedelta_1);
+    ::snk::datetime::snk_h_class_timedeltaZd_min = snakehead::stored_global<timedelta*>(timedelta_1);
     SNK_CHECK(677);
     // L678: max: ClassVar[timedelta] = timedelta(days=999999999, hours=23, minutes=59, seconds=59,
     //                                            microseconds=999999)
@@ -5018,7 +5019,7 @@ void snk_h_top()
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
     SNK_CHECK(678);
-    ::snk::datetime::snk_h_class_timedelta_max = snakehead::stored_global<timedelta*>(timedelta_2);
+    ::snk::datetime::snk_h_class_timedeltaZd_max = snakehead::stored_global<timedelta*>(timedelta_2);
     SNK_CHECK(678);
     // L680: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
     timedelta* timedelta_3 = snakehead::init_rooted(snakehead::make<timedelta>(),
@@ -5037,17 +5038,17 @@ void snk_h_top()
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
     SNK_CHECK(680);
-    ::snk::datetime::snk_h_class_timedelta_resolution = snakehead::stored_global<timedelta*>(timedelta_3);
+    ::snk::datetime::snk_h_class_timedeltaZd_resolution = snakehead::stored_global<timedelta*>(timedelta_3);
     SNK_CHECK(680);
     // L863: min: ClassVar[date] = date(1, 1, 1)
     snk_h_type_date* date_1 = snakehead::init(snakehead::make<snk_h_type_date>(), 1, 1, 1);
     SNK_CHECK(863);
-    ::snk::datetime::snk_h_class_date_min = snakehead::stored_global<snk_h_type_date*>(date_1);
+    ::snk::datetime::snk_h_class_dateZd_min = snakehead::stored_global<snk_h_type_date*>(date_1);
     SNK_CHECK(863);
     // L864: max: ClassVar[date] = date(9999, 12, 31)
     snk_h_type_date* date_2 = snakehead::init(snakehead::make<snk_h_type_date>(), 9999, 12, 31);
     SNK_CHECK(864);
-    ::snk::datetime::snk_h_class_date_max = snakehead::stored_global<snk_h_type_date*>(date_2);
+    ::snk::datetime::snk_h_class_dateZd_max = snakehead::stored_global<snk_h_type_date*>(date_2);
     SNK_CHECK(864);
     // L865: resolution: ClassVar[timedelta] = timedelta(days=1)
     timedelta* timedelta_4 = snakehead::init_rooted(snakehead::make<timedelta>(),
@@ -5066,7 +5067,7 @@ void snk_h_top()
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
     SNK_CHECK(865);
-    ::snk::datetime::snk_h_class_date_resolution = snakehead::stored_global<timedelta*>(timedelta_4);
+    ::snk::datetime::snk_h_class_dateZd_resolution = snakehead::stored_global<timedelta*>(timedelta_4);
     SNK_CHECK(865);
     // L1107: utc: ClassVar[timezone] = timezone(timedelta(0))
     timedelta* timedelta_5 = snakehead::init_rooted(snakehead::make<timedelta>(),
@@ -5089,7 +5090,7 @@ void snk_h_top()
                                            std::variant<snakehead::str,
                                            std::monostate>{std::in_place_index<1>});
     SNK_CHECK(1107);
-    ::snk::datetime::snk_h_class_timezone_utc = snakehead::stored_global<timezone*>(timezone_1);
+    ::snk::datetime::snk_h_class_timezoneZd_utc = snakehead::stored_global<timezone*>(timezone_1);
     SNK_CHECK(1107);
     // L1111: min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
     timedelta* timedelta_6 = snakehead::init_rooted(snakehead::make<timedelta>(),
@@ -5112,7 +5113,7 @@ void snk_h_top()
                                            std::variant<snakehead::str,
                                            std::monostate>{std::in_place_index<1>});
     SNK_CHECK(1111);
-    ::snk::datetime::snk_h_class_timezone_min = snakehead::stored_global<timezone*>(timezone_2);
+    ::snk::datetime::snk_h_class_timezoneZd_min = snakehead::stored_global<timezone*>(timezone_2);
     SNK_CHECK(1111);
     // L1112: max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
     timedelta* timedelta_7 = snakehead::init_rooted(snakehead::make<timedelta>(),
@@ -5135,20 +5136,20 @@ void snk_h_top()
                                            std::variant<snakehead::str,
                                            std::monostate>{std::in_place_index<1>});
     SNK_CHECK(1112);
-    ::snk::datetime::snk_h_class_timezone_max = snakehead::stored_global<timezone*>(timezone_3);
+    ::snk::datetime::snk_h_class_timezoneZd_max = snakehead::stored_global<timezone*>(timezone_3);
     SNK_CHECK(1112);
-    ::snk::datetime::UTC = snakehead::stored_global<timezone*>(::snk::datetime::snk_h_class_timezone_utc);
+    ::snk::datetime::UTC = snakehead::stored_global<timezone*>(::snk::datetime::snk_h_class_timezoneZd_utc);
     // L1182: min: ClassVar[time] = time(0, 0, 0)
     snk_h_type_time* time_1 = snakehead::init(snakehead::make<snk_h_type_time>(), 0, 0, 0, 0,
                                               nullptr, 0);
     SNK_CHECK(1182);
-    ::snk::datetime::snk_h_class_time_min = snakehead::stored_global<snk_h_type_time*>(time_1);
+    ::snk::datetime::snk_h_class_timeZd_min = snakehead::stored_global<snk_h_type_time*>(time_1);
     SNK_CHECK(1182);
     // L1183: max: ClassVar[time] = time(23, 59, 59, 999999)
     snk_h_type_time* time_2 = snakehead::init(snakehead::make<snk_h_type_time>(), 23, 59, 59,
                                               999999, nullptr, 0);
     SNK_CHECK(1183);
-    ::snk::datetime::snk_h_class_time_max = snakehead::stored_global<snk_h_type_time*>(time_2);
+    ::snk::datetime::snk_h_class_timeZd_max = snakehead::stored_global<snk_h_type_time*>(time_2);
     SNK_CHECK(1183);
     // L1184: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
     timedelta* timedelta_8 = snakehead::init_rooted(snakehead::make<timedelta>(),
@@ -5167,19 +5168,19 @@ void snk_h_top()
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
     SNK_CHECK(1184);
-    ::snk::datetime::snk_h_class_time_resolution = snakehead::stored_global<timedelta*>(timedelta_8);
+    ::snk::datetime::snk_h_class_timeZd_resolution = snakehead::stored_global<timedelta*>(timedelta_8);
     SNK_CHECK(1184);
     // L1409: min: ClassVar[datetime] = datetime(1, 1, 1)
     datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), 1, 1, 1, 0, 0, 0, 0,
                                            nullptr, 0);
     SNK_CHECK(1409);
-    ::snk::datetime::snk_h_class_datetime_min = snakehead::stored_global<datetime*>(datetime_1);
+    ::snk::datetime::snk_h_class_datetimeZd_min = snakehead::stored_global<datetime*>(datetime_1);
     SNK_CHECK(1409);
     // L1410: max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
     datetime* datetime_2 = snakehead::init(snakehead::make<datetime>(), 9999, 12, 31, 23, 59, 59,
                                            999999, nullptr, 0);
     SNK_CHECK(1410);
-    ::snk::datetime::snk_h_class_datetime_max = snakehead::stored_global<datetime*>(datetime_2);
+    ::snk::datetime::snk_h_class_datetimeZd_max = snakehead::stored_global<datetime*>(datetime_2);
     SNK_CHECK(1410);
     // L1411: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
     timedelta* timedelta_9 = snakehead::init_rooted(snakehead::make<timedelta>(),
@@ -5198,7 +5199,7 @@ void snk_h_top()
                                                     std::variant<double,
                                                     snakehead::Int>{std::in_place_index<1>, 0});
     SNK_CHECK(1411);
-    ::snk::datetime::snk_h_class_datetime_resolution = snakehead::stored_global<timedelta*>(timedelta_9);
+    ::snk::datetime::snk_h_class_datetimeZd_resolution = snakehead::stored_global<timedelta*>(timedelta_9);
     SNK_CHECK(1411);
 }
 

@@ -1236,97 +1236,97 @@ l 2309 2319
 4662 644 raise ValueError(_HOUR_24)
 4665 646 if th == 0 and tm == 0 and ts == 0:
 4666 647 tzi = timezone.utc
-4668 649 sign = -1 if tstr[tz_pos - 1] == "-" else 1
-4669 650 total = sign * ((th * 3600 + tm * 60 + ts) * _US + tus)
-4673 651 tzi = timezone(timedelta(microseconds=total))
-4695 652 if bad_hour:
-4697 653 raise ValueError(_HOUR_24)
-4700 654 return hour, minute, second, microsecond, tzi, next_day
-4704 657 def _check_finite(x: float) -> None:
-4707 658 if _math.isnan(x):
-4709 659 raise ValueError("cannot convert float NaN to integer")
-4712 660 if _math.isinf(x):
-4714 661 raise OverflowError("cannot convert float infinity to integer")
-4720 1043 def _floor_seconds(timestamp: int | float) -> int:
-4723 1044 if isinstance(timestamp, float):
-4724 1045 if _math.isnan(timestamp):
-4726 1046 raise ValueError("Invalid value NaN (not a number)")
-4729 1047 if not -1e17 < timestamp < 1e17:
-4731 1048 raise OverflowError("timestamp out of range for platform time_t")
-4735 1049 return _math.floor(timestamp)
-4740 1050 if not -100000000000000000 < timestamp < 100000000000000000:
-4742 1051 raise OverflowError("timestamp out of range for platform time_t")
-4745 1052 return timestamp
-4749 1055 def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
-4752 1056 if offset is None:
-4753 1057 return None
-4755 1058 us = offset._to_microseconds()
-4756 1059 if not -_DAY_SECONDS * _US < us < _DAY_SECONDS * _US:
-4759 1060 raise ValueError("offset must be a timedelta strictly between "
-4762 1062 return offset
-4767 1379 def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
-4771 1381 if new is None:
-4772 1382 return None
-4774 1383 if isinstance(new, tzinfo):
-4775 1384 return new
-4777 1385 if not new:
-4779 1386 raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'")
-4782 1387 return old
-4786 1390 def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
-4788 1391 if a is None or b is None:
-4789 1392 return a is None and b is None
-4791 1393 return a == b
-4796 1869 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
-4806 1871 days, rem = divmod(t, _DAY_SECONDS)
-4810 1872 ordinal = days + _EPOCH_ORDINAL
-4811 1873 _check_ordinal(ordinal)
-4813 1874 y, m, d = _ord2ymd(ordinal)
-4818 1875 hh, rem = divmod(rem, 3600)
-4824 1876 mm, ss = divmod(rem, 60)
-4829 1877 return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
-4837 1880 def _mktime(t: int, fold: int) -> int:
-4840 1882 max_fold_seconds = 24 * 3600
-4841 1884 a = _local_offset(t)
-4843 1885 u1 = t - a
-4845 1886 t1 = u1 + _local_offset(u1)
-4848 1887 b = 0
-4850 1888 if t1 == t:
-4851 1892 u2 = u1 + (max_fold_seconds if fold else -max_fold_seconds)
-4853 1893 b = _local_offset(u2)
-4855 1894 if a == b:
-4856 1895 return u1
-4859 1897 b = t1 - u1
-4861 1898 u2 = t - b
-4863 1899 t2 = u2 + _local_offset(u2)
-4866 1900 if t2 == t:
-4867 1901 return u2
-4869 1902 if t1 == t:
-4870 1903 return u1
-4872 1907 return min(u1, u2) if fold else max(u1, u2)
-4881 39 import math as _math
-4886 56 _DAYS_IN_MONTH: Final = [-1, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-4904 57 _DAYS_BEFORE_MONTH: Final = [-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
-4922 59 _MONTHNAMES: Final = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-4940 61 _DAYNAMES: Final = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-4953 62 _FULL_MONTHNAMES: Final = ["", "January", "February", "March", "April", "May", "June", "July",
-4971 64 _FULL_DAYNAMES: Final = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
-4985 677 min: ClassVar[timedelta] = timedelta(-999999999)
-5005 678 max: ClassVar[timedelta] = timedelta(days=999999999, hours=23, minutes=59, seconds=59,
-5024 680 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-5043 863 min: ClassVar[date] = date(1, 1, 1)
-5048 864 max: ClassVar[date] = date(9999, 12, 31)
-5053 865 resolution: ClassVar[timedelta] = timedelta(days=1)
-5072 1107 utc: ClassVar[timezone] = timezone(timedelta(0))
-5095 1111 min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
-5118 1112 max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
-5140 1170 UTC: timezone = timezone.utc
-5142 1182 min: ClassVar[time] = time(0, 0, 0)
-5148 1183 max: ClassVar[time] = time(23, 59, 59, 999999)
-5154 1184 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-5173 1409 min: ClassVar[datetime] = datetime(1, 1, 1)
-5179 1410 max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
-5185 1411 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-5206 39 import math as _math
+4669 649 sign = -1 if tstr[tz_pos - 1] == "-" else 1
+4670 650 total = sign * ((th * 3600 + tm * 60 + ts) * _US + tus)
+4674 651 tzi = timezone(timedelta(microseconds=total))
+4696 652 if bad_hour:
+4698 653 raise ValueError(_HOUR_24)
+4701 654 return hour, minute, second, microsecond, tzi, next_day
+4705 657 def _check_finite(x: float) -> None:
+4708 658 if _math.isnan(x):
+4710 659 raise ValueError("cannot convert float NaN to integer")
+4713 660 if _math.isinf(x):
+4715 661 raise OverflowError("cannot convert float infinity to integer")
+4721 1043 def _floor_seconds(timestamp: int | float) -> int:
+4724 1044 if isinstance(timestamp, float):
+4725 1045 if _math.isnan(timestamp):
+4727 1046 raise ValueError("Invalid value NaN (not a number)")
+4730 1047 if not -1e17 < timestamp < 1e17:
+4732 1048 raise OverflowError("timestamp out of range for platform time_t")
+4736 1049 return _math.floor(timestamp)
+4741 1050 if not -100000000000000000 < timestamp < 100000000000000000:
+4743 1051 raise OverflowError("timestamp out of range for platform time_t")
+4746 1052 return timestamp
+4750 1055 def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
+4753 1056 if offset is None:
+4754 1057 return None
+4756 1058 us = offset._to_microseconds()
+4757 1059 if not -_DAY_SECONDS * _US < us < _DAY_SECONDS * _US:
+4760 1060 raise ValueError("offset must be a timedelta strictly between "
+4763 1062 return offset
+4768 1379 def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
+4772 1381 if new is None:
+4773 1382 return None
+4775 1383 if isinstance(new, tzinfo):
+4776 1384 return new
+4778 1385 if not new:
+4780 1386 raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'")
+4783 1387 return old
+4787 1390 def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
+4789 1391 if a is None or b is None:
+4790 1392 return a is None and b is None
+4792 1393 return a == b
+4797 1869 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
+4807 1871 days, rem = divmod(t, _DAY_SECONDS)
+4811 1872 ordinal = days + _EPOCH_ORDINAL
+4812 1873 _check_ordinal(ordinal)
+4814 1874 y, m, d = _ord2ymd(ordinal)
+4819 1875 hh, rem = divmod(rem, 3600)
+4825 1876 mm, ss = divmod(rem, 60)
+4830 1877 return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
+4838 1880 def _mktime(t: int, fold: int) -> int:
+4841 1882 max_fold_seconds = 24 * 3600
+4842 1884 a = _local_offset(t)
+4844 1885 u1 = t - a
+4846 1886 t1 = u1 + _local_offset(u1)
+4849 1887 b = 0
+4851 1888 if t1 == t:
+4852 1892 u2 = u1 + (max_fold_seconds if fold else -max_fold_seconds)
+4854 1893 b = _local_offset(u2)
+4856 1894 if a == b:
+4857 1895 return u1
+4860 1897 b = t1 - u1
+4862 1898 u2 = t - b
+4864 1899 t2 = u2 + _local_offset(u2)
+4867 1900 if t2 == t:
+4868 1901 return u2
+4870 1902 if t1 == t:
+4871 1903 return u1
+4873 1907 return min(u1, u2) if fold else max(u1, u2)
+4882 39 import math as _math
+4887 56 _DAYS_IN_MONTH: Final = [-1, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+4905 57 _DAYS_BEFORE_MONTH: Final = [-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+4923 59 _MONTHNAMES: Final = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+4941 61 _DAYNAMES: Final = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+4954 62 _FULL_MONTHNAMES: Final = ["", "January", "February", "March", "April", "May", "June", "July",
+4972 64 _FULL_DAYNAMES: Final = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+4986 677 min: ClassVar[timedelta] = timedelta(-999999999)
+5006 678 max: ClassVar[timedelta] = timedelta(days=999999999, hours=23, minutes=59, seconds=59,
+5025 680 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+5044 863 min: ClassVar[date] = date(1, 1, 1)
+5049 864 max: ClassVar[date] = date(9999, 12, 31)
+5054 865 resolution: ClassVar[timedelta] = timedelta(days=1)
+5073 1107 utc: ClassVar[timezone] = timezone(timedelta(0))
+5096 1111 min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
+5119 1112 max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
+5141 1170 UTC: timezone = timezone.utc
+5143 1182 min: ClassVar[time] = time(0, 0, 0)
+5149 1183 max: ClassVar[time] = time(23, 59, 59, 999999)
+5155 1184 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+5174 1409 min: ClassVar[datetime] = datetime(1, 1, 1)
+5180 1410 max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
+5186 1411 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+5207 39 import math as _math
 file std_datetime.cppm std_datetime.py
 51 7 class Fixed(tzinfo):
 76 25 class Holiday(date):

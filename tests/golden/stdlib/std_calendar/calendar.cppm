@@ -412,13 +412,13 @@ inline snakehead::Any day_name{};
 inline snakehead::Any day_abbr{};
 inline snakehead::Any month_name{};
 inline snakehead::Any month_abbr{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendar_Zucssclasses{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendar_Zucssclasses_weekday_head{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendar_Zucssclass_noday{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendar_Zucssclass_month_head{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendar_Zucssclass_month{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendar_Zucssclass_year_head{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendar_Zucssclass_year{};
+inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclasses{};
+inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head{};
+inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday{};
+inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head{};
+inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_month{};
+inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head{};
+inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_year{};
 inline snakehead::Any c{};
 inline snakehead::Any EPOCH_ORD_{};
 inline snakehead::Int JANUARY{};
@@ -440,10 +440,10 @@ inline snakehead::Int THURSDAY{};
 inline snakehead::Int FRIDAY{};
 inline snakehead::Int SATURDAY{};
 inline snakehead::Int SUNDAY{};
-inline snakehead::Int snk_h_default_format_colwidth{};
-inline snakehead::Int snk_h_default_format_spacing{};
-inline snakehead::Int snk_h_default_formatstring_colwidth{};
-inline snakehead::Int snk_h_default_formatstring_spacing{};
+inline snakehead::Int snk_h_default_formatZd_colwidth{};
+inline snakehead::Int snk_h_default_formatZd_spacing{};
+inline snakehead::Int snk_h_default_formatstringZd_colwidth{};
+inline snakehead::Int snk_h_default_formatstringZd_spacing{};
 inline snakehead::Int EPOCH{};
 
 // L216: def iterweekdays(self) -> Iterator[int]:
@@ -924,13 +924,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, day_abbr);
     snakehead::trace(snk_h_tracer, month_name);
     snakehead::trace(snk_h_tracer, month_abbr);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendar_Zucssclasses);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendar_Zucssclasses_weekday_head);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendar_Zucssclass_noday);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendar_Zucssclass_month_head);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendar_Zucssclass_month);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendar_Zucssclass_year_head);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendar_Zucssclass_year);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclasses);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_month);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_year);
     snakehead::trace(snk_h_tracer, c);
     snakehead::trace(snk_h_tracer, EPOCH_ORD_);
     snakehead::trace(snk_h_tracer, JANUARY);
@@ -952,10 +952,10 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, FRIDAY);
     snakehead::trace(snk_h_tracer, SATURDAY);
     snakehead::trace(snk_h_tracer, SUNDAY);
-    snakehead::trace(snk_h_tracer, snk_h_default_format_colwidth);
-    snakehead::trace(snk_h_tracer, snk_h_default_format_spacing);
-    snakehead::trace(snk_h_tracer, snk_h_default_formatstring_colwidth);
-    snakehead::trace(snk_h_tracer, snk_h_default_formatstring_spacing);
+    snakehead::trace(snk_h_tracer, snk_h_default_formatZd_colwidth);
+    snakehead::trace(snk_h_tracer, snk_h_default_formatZd_spacing);
+    snakehead::trace(snk_h_tracer, snk_h_default_formatstringZd_colwidth);
+    snakehead::trace(snk_h_tracer, snk_h_default_formatstringZd_spacing);
     snakehead::trace(snk_h_tracer, EPOCH);
 }
 
@@ -1077,13 +1077,13 @@ inline const snakehead::dyn::Method snk_dyn_HTMLCalendar_methods_[] = {
     {"formatyearpage", snk_dyn_HTMLCalendar_params7_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<HTMLCalendar*>(o)->formatyearpage(snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(3) : snakehead::dyn::to_int(a[1])), (snakehead::dyn::missing(a[2]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "calendar.css"}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2], "str | None")), (snakehead::dyn::missing(a[3]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[3], "str | None")))); }},
 };
 inline const snakehead::dyn::Field snk_dyn_HTMLCalendar_attrs_[] = {
-    {"cssclasses", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclasses; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclasses = snakehead::stored_global<snakehead::Any>(v); }},
-    {"cssclasses_weekday_head", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclasses_weekday_head; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclasses_weekday_head = snakehead::stored_global<snakehead::Any>(v); }},
-    {"cssclass_noday", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_noday; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_noday = snakehead::stored_global<snakehead::Any>(v); }},
-    {"cssclass_month_head", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_month_head; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_month_head = snakehead::stored_global<snakehead::Any>(v); }},
-    {"cssclass_month", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_month; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_month = snakehead::stored_global<snakehead::Any>(v); }},
-    {"cssclass_year_head", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year_head; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year_head = snakehead::stored_global<snakehead::Any>(v); }},
-    {"cssclass_year", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year = snakehead::stored_global<snakehead::Any>(v); }},
+    {"cssclasses", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses = snakehead::stored_global<snakehead::Any>(v); }},
+    {"cssclasses_weekday_head", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head = snakehead::stored_global<snakehead::Any>(v); }},
+    {"cssclass_noday", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday = snakehead::stored_global<snakehead::Any>(v); }},
+    {"cssclass_month_head", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head = snakehead::stored_global<snakehead::Any>(v); }},
+    {"cssclass_month", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month = snakehead::stored_global<snakehead::Any>(v); }},
+    {"cssclass_year_head", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head = snakehead::stored_global<snakehead::Any>(v); }},
+    {"cssclass_year", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_HTMLCalendar_init_[] = {{"firstweekday", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_HTMLCalendar_{&HTMLCalendar::descriptor, nullptr, 0, snk_dyn_HTMLCalendar_methods_, 8, snk_dyn_HTMLCalendar_attrs_, 7, nullptr, snk_dyn_HTMLCalendar_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<HTMLCalendar>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[0]))))); }, "Calendar.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<HTMLCalendar>};

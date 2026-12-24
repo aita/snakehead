@@ -581,7 +581,7 @@ struct Func {
         std::string_view name;
         std::uint8_t kind = 0;   // 0 by position or keyword, 1 by position only, 2 by keyword only, 3 *args
         std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept,
-                                 // 8 NotImplemented, 9 a global that holds it, and its type
+                                 // 8 omitted (dyn::omitted), 9 a global that holds it, and its type
         const unsigned char* value = nullptr;   // an int's or a float's 8 bytes, a str's length and bytes
         std::int64_t i() const
         {
@@ -658,7 +658,7 @@ struct VClass {
     Descriptor desc{};
     Descriptor* descp = &desc;   // its descriptor: desc, or one the glue defines (host::Class::bound)
     std::string name, module, qualname;
-    std::string link;   // as the image names it ("mod.C"): its class attributes' globals are mod._dyncls_C__attr
+    std::string link;   // as the image names it ("mod.C"): its class attributes' globals are mod._dyncls_C$_attr
     std::vector<const Descriptor*> display;
     std::vector<std::string_view> fields;   // (where the image is, each with a NUL after it)
     std::vector<std::uint32_t> field_types;   // in the defining image's type table
@@ -3668,6 +3668,8 @@ const char* any_type_name(Word w)
             name = enum_box_name(e);
             return name.c_str();
         }
+        if (is_typebox(w) && snakehead::dyn::type_of_value(to_any(w)) != &snakehead::type_type)
+            return "NotImplementedType";
         return is_bound_method(w.p) ? "method" : type_short_name(descriptor_of(w.p));
     }
     return "?";

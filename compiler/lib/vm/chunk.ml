@@ -20,33 +20,17 @@ let device_module md = if Hashtbl.length device_modules = 0 then md else Option.
 
 let device_name md n =
   if md <> !chunk_mod || Hashtbl.length device_names = 0 then n
-  else match Hashtbl.find_opt device_names n with
-    | Some d -> d
-    | None ->
-      (* (a class attribute's variable has its class's name in it, by which the VM finds it) *)
-      let prefix = "_dyncls_" in
-      (* and so have the variables of a function's defaults and what its decorators are given, up to a "$"
-         that is not the number of an earlier definition: _dyndef_f$x, _decorated_f$1$_2 *)
-      let made = List.find_opt (fun p -> String.starts_with ~prefix:p n) [ "_dyndef_"; "_decorated_" ] in
-      if made <> None then begin
-        let p = String.length (Option.get made) and len = String.length n in
-        let digit i = i < len && n.[i] >= '0' && n.[i] <= '9' in
-        let stop = Option.value (String.index_from_opt n p '$') ~default:len in
-        let rec number i = if digit i then number (i + 1) else i in
-        let stop = if digit (stop + 1) then number (stop + 1) else stop in
-        match Hashtbl.find_opt device_names (String.sub n p (stop - p)) with
-        | Some d -> Option.get made ^ d ^ String.sub n stop (len - stop)
-        | None -> n
-      end
-      else if not (String.starts_with ~prefix n) then n
-      else
-        let of_class = Hashtbl.fold (fun c d acc ->
-            let p = prefix ^ c ^ "__" in
-            if String.starts_with ~prefix:p n && (match acc with Some (q, _) -> String.length q < String.length p | None -> true)
-            then Some (p, d) else acc) device_names None in
-        match of_class with
-        | Some (p, d) -> prefix ^ d ^ "__" ^ String.sub n (String.length p) (String.length n - String.length p)
-        | None -> n
+  else
+    let rec go n = match Hashtbl.find_opt device_names n with
+      | Some d -> d
+      | None ->
+        (* (what the compiler made of a definition has its number: what `def f(x=[])` keeps for x) *)
+        match Syntax.Made.parts n with
+        | Some (kind, owner :: rest) ->
+          let d = go owner in
+          if d = owner then n else Syntax.Made.name kind (d :: rest)
+        | _ -> n in
+    go n
 
 (* A type's name as part of a link (Box[P]): the classes in it by their device's names *)
 let link_ty t =

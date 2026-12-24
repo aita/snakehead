@@ -17,7 +17,8 @@ let show_names msg =
         if msg.[i] <> '$' then (Buffer.add_char b msg.[i]; go (i + 1))
         else begin
           let j = ref (i + 1) in
-          while !j < n && ident msg.[!j] do incr j done;
+          (* (a "$" within: Made) *)
+          while !j < n && (ident msg.[!j] || (msg.[!j] = '$' && !j + 1 < n && ident msg.[!j + 1])) do incr j done;
           let name = String.sub msg i (!j - i) in
           Buffer.add_string b (Option.value (Hashtbl.find_opt shown_names name) ~default:name);
           go !j
