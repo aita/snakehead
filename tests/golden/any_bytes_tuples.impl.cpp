@@ -29,11 +29,12 @@ SNK_SMALL snakehead::Int Box::size()
     static constexpr snakehead::Function fn_{"size", "any_bytes_tuples.py", 47};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Any>, snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::Any>, snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::any_is_tuple(v)) {
         // L49: return len(self.v)
         snakehead::list<snakehead::Any> tmp_1 = snakehead::unbox_tuple(v, "field 'v' of 'Box'");
-        snakehead::shadow::root<0>(snk_roots_, tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
         SNK_CHECK(49);
         snakehead::shadow::safe_point();
         return snakehead::len(tmp_1);
@@ -42,7 +43,7 @@ SNK_SMALL snakehead::Int Box::size()
     if (snakehead::any_is_bytes(v)) {
         // L51: return -len(self.v)
         snakehead::bytes tmp_2 = snakehead::unbox_bytes(v, "field 'v' of 'Box'");
-        snakehead::shadow::root<1>(snk_roots_, tmp_2);
+        snakehead::shadow::root<2>(snk_roots_, tmp_2);
         SNK_CHECK(51);
         snakehead::shadow::safe_point();
         return snakehead::small(-snakehead::len(tmp_2).value());

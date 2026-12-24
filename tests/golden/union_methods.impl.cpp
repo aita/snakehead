@@ -179,94 +179,95 @@ snakehead::Int Pair::step()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     std::variant<A*, B*> snk_h_part_union_object_115_8 = left;
-    SNK_ROOTS(depth_.context(), std::variant<A*, B*>, A*, B*, std::variant<A*, B*>, std::variant<A*,
-              B*>, snakehead::Int, std::variant<A*, B*>, snakehead::Int, std::variant<A*, B*>,
-              snakehead::Int, std::variant<A*, B*>, snakehead::Int, std::variant<A*, B*>,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_part_union_object_115_8);
+    SNK_ROOTS(depth_.context(), decltype(this), std::variant<A*, B*>, A*, B*, std::variant<A*, B*>,
+              std::variant<A*, B*>, snakehead::Int, std::variant<A*, B*>, snakehead::Int,
+              std::variant<A*, B*>, snakehead::Int, std::variant<A*, B*>, snakehead::Int,
+              std::variant<A*, B*>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_part_union_object_115_8);
     if (snk_h_part_union_object_115_8.index() == 0) {
         A* snk_h_part_union_member0_115_8 = *std::get_if<0>(&snk_h_part_union_object_115_8);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_part_union_member0_115_8);
-        snakehead::shadow::root<0>(snk_roots_, snk_h_part_union_object_115_8);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_part_union_member0_115_8);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_part_union_object_115_8);
         snakehead::shadow::safe_point();
         snk_h_part_union_member0_115_8->n += 1;
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
     } else {
         B* snk_h_part_union_member1_115_8 = *std::get_if<1>(&snk_h_part_union_object_115_8);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_part_union_member1_115_8);
-        snakehead::shadow::root<0>(snk_roots_, snk_h_part_union_object_115_8);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_part_union_member1_115_8);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_part_union_object_115_8);
         snakehead::shadow::safe_point();
         snk_h_part_union_member1_115_8->n += 1;
-        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L116: self.left.show(self.left.n)
     std::variant<A*, B*> snk_h_part_union_116_8 = left;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_union_116_8);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_part_union_116_8);
     // L116: self.left.show(self.left.n)
     if (snk_h_part_union_116_8.index() == 0) {
         // L116: self.left.show(self.left.n)
         std::variant<A*, B*> snk_h_part_union_116_23 = left;
-        snakehead::shadow::root<4>(snk_roots_, snk_h_part_union_116_23);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_part_union_116_23);
         snakehead::Int snk_h_part_union_result_116_23 = snk_h_part_union_116_23.index() == 0 ? (*std::get_if<0>(&snk_h_part_union_116_23))->n : (*std::get_if<1>(&snk_h_part_union_116_23))->n;
-        snakehead::shadow::root<5>(snk_roots_, snk_h_part_union_result_116_23);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_part_union_116_23);
-        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::root<6>(snk_roots_, snk_h_part_union_result_116_23);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_part_union_116_23);
+        snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::shadow::safe_point();
         (*std::get_if<0>(&snk_h_part_union_116_8))->show(snakehead::tuple_of<snakehead::Int>{snk_h_part_union_result_116_23},
                                                          "-");
-        snakehead::shadow::root<3>(snk_roots_, snk_h_part_union_116_8);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_part_union_116_8);
         SNK_CHECK(116);
         snakehead::shadow::safe_point();
     } else {
         // L116: self.left.show(self.left.n)
         std::variant<A*, B*> snk_h_part_union2_116_23 = left;
-        snakehead::shadow::root<6>(snk_roots_, snk_h_part_union2_116_23);
+        snakehead::shadow::root<7>(snk_roots_, snk_h_part_union2_116_23);
         snakehead::Int snk_h_part_union2_result_116_23 = snk_h_part_union2_116_23.index() == 0 ? (*std::get_if<0>(&snk_h_part_union2_116_23))->n : (*std::get_if<1>(&snk_h_part_union2_116_23))->n;
-        snakehead::shadow::root<7>(snk_roots_, snk_h_part_union2_result_116_23);
-        snakehead::shadow::root<6>(snk_roots_, snk_h_part_union2_116_23);
-        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::root<8>(snk_roots_, snk_h_part_union2_result_116_23);
+        snakehead::shadow::root<7>(snk_roots_, snk_h_part_union2_116_23);
+        snakehead::shadow::unroot<7>(snk_roots_);
         snakehead::shadow::safe_point();
         (*std::get_if<1>(&snk_h_part_union_116_8))->show(snakehead::tuple_of<snakehead::Int>{snk_h_part_union2_result_116_23},
                                                          "+");
-        snakehead::shadow::root<3>(snk_roots_, snk_h_part_union_116_8);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_part_union_116_8);
         SNK_CHECK(116);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::NoneType snk_h_part_union_none_116_8 = nullptr;
     snakehead::NoneType snk_h_part_union_result_116_8 = nullptr;
     // L117: return self.left.m(self.left.m(2))
     std::variant<A*, B*> snk_h_part_union_117_15 = left;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_part_union_117_15);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_part_union_117_15);
     // L117: self.left.m(self.left.m(2))
     snakehead::Int value_1;
-    snakehead::shadow::root<9>(snk_roots_, value_1);
+    snakehead::shadow::root<10>(snk_roots_, value_1);
     if (snk_h_part_union_117_15.index() == 0) {
         std::variant<A*, B*> snk_h_part_union_117_27 = left;
-        snakehead::shadow::root<10>(snk_roots_, snk_h_part_union_117_27);
+        snakehead::shadow::root<11>(snk_roots_, snk_h_part_union_117_27);
         snakehead::Int snk_h_part_union_result_117_27 = snk_h_part_union_117_27.index() == 0 ? (*std::get_if<0>(&snk_h_part_union_117_27))->m(2) : (*std::get_if<1>(&snk_h_part_union_117_27))->m(2,
                                                                                                                                                                                                   2);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_part_union_result_117_27);
-        snakehead::shadow::root<10>(snk_roots_, snk_h_part_union_117_27);
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::root<12>(snk_roots_, snk_h_part_union_result_117_27);
+        snakehead::shadow::root<11>(snk_roots_, snk_h_part_union_117_27);
+        snakehead::shadow::unroot<11>(snk_roots_);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<9>(snk_roots_,
-                                   value_1 = (*std::get_if<0>(&snk_h_part_union_117_15))->m(snk_h_part_union_result_117_27));
-        snakehead::shadow::root<8>(snk_roots_, snk_h_part_union_117_15);
+        snakehead::shadow::root<10>(snk_roots_,
+                                    value_1 = (*std::get_if<0>(&snk_h_part_union_117_15))->m(snk_h_part_union_result_117_27));
+        snakehead::shadow::root<9>(snk_roots_, snk_h_part_union_117_15);
         snakehead::shadow::safe_point();
     } else {
         std::variant<A*, B*> snk_h_part_union2_117_27 = left;
-        snakehead::shadow::root<12>(snk_roots_, snk_h_part_union2_117_27);
+        snakehead::shadow::root<13>(snk_roots_, snk_h_part_union2_117_27);
         snakehead::Int snk_h_part_union2_result_117_27 = snk_h_part_union2_117_27.index() == 0 ? (*std::get_if<0>(&snk_h_part_union2_117_27))->m(2) : (*std::get_if<1>(&snk_h_part_union2_117_27))->m(2,
                                                                                                                                                                                                       2);
-        snakehead::shadow::root<13>(snk_roots_, snk_h_part_union2_result_117_27);
-        snakehead::shadow::root<12>(snk_roots_, snk_h_part_union2_117_27);
-        snakehead::shadow::unroot<12>(snk_roots_);
+        snakehead::shadow::root<14>(snk_roots_, snk_h_part_union2_result_117_27);
+        snakehead::shadow::root<13>(snk_roots_, snk_h_part_union2_117_27);
+        snakehead::shadow::unroot<13>(snk_roots_);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<9>(snk_roots_,
-                                   value_1 = (*std::get_if<1>(&snk_h_part_union_117_15))->m(snk_h_part_union2_result_117_27, 2));
-        snakehead::shadow::root<8>(snk_roots_, snk_h_part_union_117_15);
+        snakehead::shadow::root<10>(snk_roots_,
+                                    value_1 = (*std::get_if<1>(&snk_h_part_union_117_15))->m(snk_h_part_union2_result_117_27, 2));
+        snakehead::shadow::root<9>(snk_roots_, snk_h_part_union_117_15);
         snakehead::shadow::safe_point();
     }
     snakehead::Int snk_h_part_union_result_117_15 = value_1;

@@ -50,9 +50,10 @@ SNK_SMALL snakehead::Any M::total()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L20: return self.x + self.y
-    SNK_ROOTS(depth_.context(), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any tmp_1 = snakehead::dyn::add(x, y);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     return tmp_1;

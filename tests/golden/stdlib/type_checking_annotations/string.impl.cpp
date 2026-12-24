@@ -45,24 +45,26 @@ SNK_SMALL void Template::init_(snakehead::str template_)
 void Template::_invalid(snakehead::Int i)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(i), snakehead::list<snakehead::str>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, i);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(i), snakehead::list<snakehead::str>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::list<snakehead::str> lines = template_.slice(0, i).splitlines(true);
-    snakehead::shadow::root<1>(snk_roots_, lines);
-    snakehead::shadow::root<0>(snk_roots_, i);
+    snakehead::shadow::root<2>(snk_roots_, lines);
+    snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::Int colno;
-    snakehead::shadow::root<2>(snk_roots_, colno);
+    snakehead::shadow::root<3>(snk_roots_, colno);
     std::int64_t lineno;
     if (snakehead::len(lines) == 0) {
-        snakehead::shadow::root<2>(snk_roots_, colno = 1);
+        snakehead::shadow::root<3>(snk_roots_, colno = 1);
         lineno = 1;
     } else {
-        snakehead::shadow::root<2>(snk_roots_,
+        snakehead::shadow::root<3>(snk_roots_,
                                    colno = i - snakehead::len(snakehead::str("").join(lines.slice(0, -1))));
         lineno = snakehead::len(lines).value();
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     // L89: raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid placeholder in string: line ", lineno, ", col ", colno))),
               89);
@@ -119,26 +121,27 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
     snakehead::list<snakehead::str> out_;
     snakehead::Int i = 0;
     std::int64_t n = snakehead::len(template_).value();
-    SNK_ROOTS(snakehead::ctx(), decltype(mapping), snakehead::list<snakehead::str>, snakehead::Int,
-              snakehead::Int, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, mapping);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::shadow::root<2>(snk_roots_, i);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(mapping), snakehead::list<snakehead::str>,
+              snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, mapping);
+    snakehead::shadow::root<2>(snk_roots_, out_);
+    snakehead::shadow::root<3>(snk_roots_, i);
     while (i < snakehead::small(n)) {
         snakehead::Int j = template_.find("$", i);
-        snakehead::shadow::root<3>(snk_roots_, j);
-        snakehead::shadow::root<2>(snk_roots_, i);
+        snakehead::shadow::root<4>(snk_roots_, j);
+        snakehead::shadow::root<3>(snk_roots_, i);
         if (j < 0) {
             out_.append(template_.slice(i,
                                         snakehead::int_constant<std::int64_t{9223372036854775807}>()));
-            snakehead::shadow::root<2>(snk_roots_, i);
+            snakehead::shadow::root<3>(snk_roots_, i);
             break;
         }
         out_.append(template_.slice(i, j));
-        snakehead::shadow::root<2>(snk_roots_, i);
-        snakehead::shadow::root<3>(snk_roots_, j);
+        snakehead::shadow::root<3>(snk_roots_, i);
+        snakehead::shadow::root<4>(snk_roots_, j);
         auto snk_held_1 = _match(snakehead::small(j.value() + 1));
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<5>(snk_roots_, snk_held_1);
         auto& [kind, name, k] = snk_held_1;
         SNK_CHECK(128);
         if (kind == "escaped") {
@@ -154,13 +157,13 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
             out_.append(mapping[name]);
         } else if (safe) {
             out_.append(template_.slice(j, k));
-            snakehead::shadow::root<3>(snk_roots_, j);
+            snakehead::shadow::root<4>(snk_roots_, j);
         } else {
             out_.append(mapping[name]);
         }
-        snakehead::shadow::root<2>(snk_roots_, i = k);
+        snakehead::shadow::root<3>(snk_roots_, i = k);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     return snakehead::str("").join(out_);
 }
 
@@ -171,8 +174,9 @@ SNK_SMALL snakehead::str Template::substitute(std::variant<snakehead::dict<snake
                                               snakehead::str>, std::monostate> mapping)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(mapping));
-    snakehead::shadow::root<0>(snk_roots_, mapping);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(mapping));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, mapping);
     if (mapping.index() == 1) {
         // L149: return self._substitute({}, False)
         snakehead::str _substitute_1 = _substitute(snakehead::dict<snakehead::str,
@@ -182,7 +186,7 @@ SNK_SMALL snakehead::str Template::substitute(std::variant<snakehead::dict<snake
     }
     // L150: return self._substitute(mapping, False)
     snakehead::str _substitute_2 = _substitute(*std::get_if<0>(&mapping), false);
-    snakehead::shadow::root<0>(snk_roots_, mapping);
+    snakehead::shadow::root<1>(snk_roots_, mapping);
     SNK_CHECK(150);
     return _substitute_2;
 }
@@ -193,8 +197,9 @@ SNK_SMALL snakehead::str Template::safe_substitute(std::variant<snakehead::dict<
                                                    snakehead::str>, std::monostate> mapping)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(mapping));
-    snakehead::shadow::root<0>(snk_roots_, mapping);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(mapping));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, mapping);
     if (mapping.index() == 1) {
         // L155: return self._substitute({}, True)
         snakehead::str _substitute_1 = _substitute(snakehead::dict<snakehead::str,
@@ -204,7 +209,7 @@ SNK_SMALL snakehead::str Template::safe_substitute(std::variant<snakehead::dict<
     }
     // L156: return self._substitute(mapping, True)
     snakehead::str _substitute_2 = _substitute(*std::get_if<0>(&mapping), true);
-    snakehead::shadow::root<0>(snk_roots_, mapping);
+    snakehead::shadow::root<1>(snk_roots_, mapping);
     SNK_CHECK(156);
     return _substitute_2;
 }
@@ -216,23 +221,25 @@ bool Template::is_valid()
     SNK_LIB_FRAME(bool);
     snakehead::Int i = 0;
     std::int64_t n = snakehead::len(template_).value();
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, i);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int, snakehead::Int,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, i);
     while (i < snakehead::small(n)) {
         snakehead::Int j = template_.find("$", i);
-        snakehead::shadow::root<1>(snk_roots_, j);
-        snakehead::shadow::root<0>(snk_roots_, i);
+        snakehead::shadow::root<2>(snk_roots_, j);
+        snakehead::shadow::root<1>(snk_roots_, i);
         if (j < 0) {
             return true;
         }
         auto snk_held_2 = _match(snakehead::small(j.value() + 1));
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_2);
         auto& [kind, _name, k] = snk_held_2;
         SNK_CHECK(166);
         if (kind == "invalid") {
             return false;
         }
-        snakehead::shadow::root<0>(snk_roots_, i = k);
+        snakehead::shadow::root<1>(snk_roots_, i = k);
     }
     return true;
 }
@@ -245,25 +252,26 @@ snakehead::list<snakehead::str> Template::get_identifiers()
     snakehead::list<snakehead::str> ids;
     snakehead::Int i = 0;
     std::int64_t n = snakehead::len(template_).value();
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
-              snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, ids);
-    snakehead::shadow::root<1>(snk_roots_, i);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<snakehead::str>, snakehead::Int,
+              snakehead::Int, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, ids);
+    snakehead::shadow::root<2>(snk_roots_, i);
     while (i < snakehead::small(n)) {
         snakehead::Int j = template_.find("$", i);
-        snakehead::shadow::root<2>(snk_roots_, j);
-        snakehead::shadow::root<1>(snk_roots_, i);
+        snakehead::shadow::root<3>(snk_roots_, j);
+        snakehead::shadow::root<2>(snk_roots_, i);
         if (j < 0) {
             break;
         }
         auto snk_held_3 = _match(snakehead::small(j.value() + 1));
-        snakehead::shadow::root<3>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_3);
         auto& [kind, name, k] = snk_held_3;
         SNK_CHECK(181);
         if ((kind == "named" || kind == "braced") && !ids.contains(name)) {
             ids.append(name);
         }
-        snakehead::shadow::root<1>(snk_roots_, i = k);
+        snakehead::shadow::root<2>(snk_roots_, i = k);
     }
     return ids;
 }

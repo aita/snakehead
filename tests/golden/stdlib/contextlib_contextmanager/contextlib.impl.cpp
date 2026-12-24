@@ -54,6 +54,8 @@ void GeneratorContextManagerNone_::enter_()
 {
     SNK_LIB_FRAME(void);
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
@@ -152,6 +154,8 @@ bool GeneratorContextManagerNone_::_finish()
     SNK_LIB_FRAME(bool);
     bool result = false;
     bool returning = false;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);

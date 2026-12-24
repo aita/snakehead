@@ -238,6 +238,8 @@ snakehead::Iterator<snakehead::Int>* Bag::snk_u_ZuZureversed_Zu()
     static constexpr snakehead::Function fn_{"__reversed__", "special_methods.py", 32};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::reversed_list(xs);
 }
 
@@ -266,7 +268,7 @@ Bag* Bag::snk_u_ZuZuand_Zu(Bag* other)
         bool _contains_1 = other->snk_u_ZuZucontains_Zu(snk_h_v_x_39_19);
         SNK_CHECK(39);
         if (_contains_1) {
-            snakehead::shadow::safe_point_with(other, snk_h_comp_39_19, snk_h_v_x_39_19);
+            snakehead::shadow::safe_point_with(this, other, snk_h_comp_39_19, snk_h_v_x_39_19);
             snk_h_comp_39_19.append(snk_h_v_x_39_19);
         }
     }

@@ -9,67 +9,67 @@ file dynamic_list_of_tuples.impl.cpp dynamic_list_of_tuples.py
 25 61 self.items = [(a, i) for i in range(2)]
 f 21 33 60 __init__
 36 63 def add(self, x):
-44 64 self.items.append((x, x))
-f 37 49 63 add
-65 5 def f(px, py):
-70 6 spots = [(px, py, a) for a in (0, 90)]
-85 7 return spots
-f 66 86 5 f
-89 10 def pairs(xs):
-94 11 return [(i, x) for i, x in enumerate(xs)]
-f 90 133 10 pairs
-136 14 def lit(a):
-142 15 v = [(a, 1), (2, a)]
-150 16 v.append((a, a, a))
-155 17 return v
-f 137 156 14 lit
-159 20 def nested(a):
-164 21 return [((a, 1), "x", [a]) for _ in range(2)]
-f 160 171 20 nested
-174 24 def lists(a):
-179 25 return [[a, i] for i in range(2)]
-f 175 186 24 lists
-189 28 def lol(a):
-194 29 return [[(a, i), (i, a)] for i in range(2)]
-f 190 201 28 lol
-204 32 def tup(a):
-209 33 return ([(a, 1)], a)
-f 205 211 32 tup
-214 36 def keyed(a):
-220 37 return {k: (k, a) for k in range(2)}
-f 215 238 36 keyed
-241 40 def dl(a):
-247 41 return {k: [(k, a)] for k in range(2)}
-f 242 265 40 dl
-268 44 def sets(a):
-274 45 return {(a, k) for k in range(1)}
-f 269 292 44 sets
-295 48 def default():
-300 49 return [("a b".split(), 1) for _ in range(1)]
-f 296 315 48 default
-318 52 def typed(n: int):
-323 53 xs = [i for i in range(n)]
-383 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
-433 55 zs = [(xs, n, None, 1.5, True)]
-439 56 return (ys, zs)
-f 319 441 52 typed
-444 79 def annotated(n: int):
-449 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
-503 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
-555 82 return [ys, n, fs, (ys, fs)]
-f 445 559 79 annotated
-562 0 
-588 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
-647 68 print(r)
-651 69 q = Q(3)
-658 70 q.add("s")
-663 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-694 72 s = f(1, 2)
-701 73 s[0] = (0, 0)
-705 74 s.append(None)
-710 75 for x in s:
-732 76 print(x)
-735 75 for x in s:
-737 85 print(annotated(2))
-f 563 741 1 <module>
-744 0 
+45 64 self.items.append((x, x))
+f 37 50 63 add
+66 5 def f(px, py):
+71 6 spots = [(px, py, a) for a in (0, 90)]
+86 7 return spots
+f 67 87 5 f
+90 10 def pairs(xs):
+95 11 return [(i, x) for i, x in enumerate(xs)]
+f 91 134 10 pairs
+137 14 def lit(a):
+143 15 v = [(a, 1), (2, a)]
+151 16 v.append((a, a, a))
+156 17 return v
+f 138 157 14 lit
+160 20 def nested(a):
+165 21 return [((a, 1), "x", [a]) for _ in range(2)]
+f 161 172 20 nested
+175 24 def lists(a):
+180 25 return [[a, i] for i in range(2)]
+f 176 187 24 lists
+190 28 def lol(a):
+195 29 return [[(a, i), (i, a)] for i in range(2)]
+f 191 202 28 lol
+205 32 def tup(a):
+210 33 return ([(a, 1)], a)
+f 206 212 32 tup
+215 36 def keyed(a):
+221 37 return {k: (k, a) for k in range(2)}
+f 216 239 36 keyed
+242 40 def dl(a):
+248 41 return {k: [(k, a)] for k in range(2)}
+f 243 266 40 dl
+269 44 def sets(a):
+275 45 return {(a, k) for k in range(1)}
+f 270 293 44 sets
+296 48 def default():
+301 49 return [("a b".split(), 1) for _ in range(1)]
+f 297 316 48 default
+319 52 def typed(n: int):
+324 53 xs = [i for i in range(n)]
+384 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
+434 55 zs = [(xs, n, None, 1.5, True)]
+440 56 return (ys, zs)
+f 320 442 52 typed
+445 79 def annotated(n: int):
+450 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
+504 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
+556 82 return [ys, n, fs, (ys, fs)]
+f 446 560 79 annotated
+563 0 
+589 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+648 68 print(r)
+652 69 q = Q(3)
+659 70 q.add("s")
+664 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
+695 72 s = f(1, 2)
+702 73 s[0] = (0, 0)
+706 74 s.append(None)
+711 75 for x in s:
+733 76 print(x)
+736 75 for x in s:
+738 85 print(annotated(2))
+f 564 742 1 <module>
+745 0 

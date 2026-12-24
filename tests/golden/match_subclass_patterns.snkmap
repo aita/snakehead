@@ -11,62 +11,62 @@ file match_subclass_patterns.impl.cpp match_subclass_patterns.py
 36 13 def __init__(self, k: int) -> None:
 38 14 self.k = k
 42 16 def name(self) -> str:
-47 17 return "B" + str(self.k)
-f 43 48 16 name
-122 30 def n(v: A | int) -> str:
-129 31 if isinstance(v, B):
-132 32 return "B " + str(v.k) + " " + v.name()
-154 33 if isinstance(v, A):
-156 34 return v.name()
-163 35 return "int " + str(v)
-f 123 164 30 n
-167 38 def m(v: A | int) -> str:
-175 40 case B(k=3):
-188 41 return "B3"
-189 42 case B():
-192 43 return "B " + str(v.k)
-200 44 case A():
-201 45 return "A"
-203 47 return "o"
-f 168 206 38 m
-209 50 def q(v: P | str) -> str:
-218 52 case Q(x, y):
-236 53 return f"Q{x},{y}"
-239 54 case P(x):
-243 55 return f"P{x}"
-245 57 return v
-f 210 248 50 q
-251 68 def m4(v: K | int) -> str:
-256 69 match v:
-257 70 case K(p, "s") | K(p, "t"):
-290 71 return f"K{p}"
-292 70 case K(p, "s") | K(p, "t"):
-293 73 return "o"
-295 69 match v:
-f 252 297 68 m4
-300 77 def m5(x: int | str) -> int:
-302 79 case int():
-303 80 return 1
-304 81 case "a":
-305 82 return 0
-307 83 case s:
-308 84 return len(s)
-313 87 def k(x: int | str | None) -> str:
-320 89 case None:
-321 90 return "none"
-322 91 case str():
-323 92 return "str"
-324 93 case 0:
-326 94 return "zero"
-329 95 case 1 | 2:
-331 96 return "small"
-334 97 case n:
-338 98 return str(n * 10)
-f 314 341 87 k
-344 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
-419 61 print(q(Q(1, 2)), q(P(5)), q("s"))
-439 74 print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
-465 101 print(m5(1), m5("a"), m5("hello"))
-470 102 print(k(None), k("q"), k(0), k(2), k(7))
-f 345 504 1 <module>
-507 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
+49 17 return "B" + str(self.k)
+f 43 50 16 name
+124 30 def n(v: A | int) -> str:
+131 31 if isinstance(v, B):
+134 32 return "B " + str(v.k) + " " + v.name()
+156 33 if isinstance(v, A):
+158 34 return v.name()
+165 35 return "int " + str(v)
+f 125 166 30 n
+169 38 def m(v: A | int) -> str:
+177 40 case B(k=3):
+190 41 return "B3"
+191 42 case B():
+194 43 return "B " + str(v.k)
+202 44 case A():
+203 45 return "A"
+205 47 return "o"
+f 170 208 38 m
+211 50 def q(v: P | str) -> str:
+220 52 case Q(x, y):
+238 53 return f"Q{x},{y}"
+241 54 case P(x):
+245 55 return f"P{x}"
+247 57 return v
+f 212 250 50 q
+253 68 def m4(v: K | int) -> str:
+258 69 match v:
+259 70 case K(p, "s") | K(p, "t"):
+292 71 return f"K{p}"
+294 70 case K(p, "s") | K(p, "t"):
+295 73 return "o"
+297 69 match v:
+f 254 299 68 m4
+302 77 def m5(x: int | str) -> int:
+304 79 case int():
+305 80 return 1
+306 81 case "a":
+307 82 return 0
+309 83 case s:
+310 84 return len(s)
+315 87 def k(x: int | str | None) -> str:
+322 89 case None:
+323 90 return "none"
+324 91 case str():
+325 92 return "str"
+326 93 case 0:
+328 94 return "zero"
+331 95 case 1 | 2:
+333 96 return "small"
+336 97 case n:
+340 98 return str(n * 10)
+f 316 343 87 k
+346 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
+421 61 print(q(Q(1, 2)), q(P(5)), q("s"))
+441 74 print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
+467 101 print(m5(1), m5("a"), m5("hello"))
+472 102 print(k(None), k("q"), k(0), k(2), k(7))
+f 347 506 1 <module>
+509 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))

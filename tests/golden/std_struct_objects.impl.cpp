@@ -127,6 +127,8 @@ SNK_SMALL snakehead::Int Grow::snk_u_ZuZuindex_Zu()
     //          self.b.extend(b"x" * 100)
     //      else:
     //          self.b.clear()
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool tmp_1 = snakehead::dyn::truth(grow);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();

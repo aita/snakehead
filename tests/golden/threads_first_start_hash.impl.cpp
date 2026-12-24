@@ -33,6 +33,8 @@ SNK_SMALL snakehead::Int W::hash_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::threads_first_start_hash::start();
     SNK_CHECK(31);
     snakehead::shadow::safe_point();

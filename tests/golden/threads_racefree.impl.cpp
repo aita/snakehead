@@ -103,14 +103,15 @@ void Account::note(snakehead::Int n)
     static constexpr snakehead::Function fn_{"note", "threads_racefree.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     {
         auto snk_held_6 = snakehead::load(lock);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_6);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_6);
         snakehead::with_(snk_fn_, 29, snk_held_6, [&](bool) {
             snakehead::load(log).add_or(n, 0, 1);
-            snakehead::shadow::root<0>(snk_roots_, n);
+            snakehead::shadow::root<1>(snk_roots_, n);
             snakehead::shadow::safe_point();
         });
         snakehead::shadow::safe_point();
@@ -157,11 +158,12 @@ void Channel::put(Node* node)
     static constexpr snakehead::Function fn_{"put", "threads_racefree.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(node), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, node);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(node), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, node);
     {
         auto snk_held_7 = snakehead::load(changed);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_7);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_7);
         snakehead::with_(snk_fn_, 41, snk_held_7, [&](bool) {
             SNK_FRAME(void);
             while (snakehead::len(snakehead::load(items)) >= snakehead::load(room)) {
@@ -188,18 +190,19 @@ Node* Channel::take()
     SNK_FRAME(Node*);
     SNK_ENTER();
     Node* result = nullptr;
-    SNK_ROOTS(depth_.context(), Node*, snakehead::shadow::ErasedWide, Node*);
-    snakehead::shadow::root<0>(snk_roots_, result);
+    SNK_ROOTS(depth_.context(), decltype(this), Node*, snakehead::shadow::ErasedWide, Node*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result);
     {
         auto snk_held_8 = snakehead::load(changed);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_8);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_8);
         snakehead::with_(snk_fn_, 48, snk_held_8, [&](bool) {
             SNK_FRAME(void);
             while (snakehead::len(snakehead::load(items)) == 0) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(49);
                 if (snakehead::load(closed)) {
-                    snakehead::shadow::root<0>(snk_roots_, result = nullptr);
+                    snakehead::shadow::root<1>(snk_roots_, result = nullptr);
                     return;
                 }
                 snakehead::load(changed)->wait(std::variant<double,
@@ -207,13 +210,13 @@ Node* Channel::take()
                 SNK_CHECK(52);
             }
             Node* node = snakehead::load(items).pop(0);
-            snakehead::shadow::root<2>(snk_roots_, node);
+            snakehead::shadow::root<3>(snk_roots_, node);
             SNK_CHECK(53);
             snakehead::shadow::safe_point();
             snakehead::load(changed)->notify_all();
             SNK_CHECK(54);
-            snakehead::shadow::root<0>(snk_roots_, result = node);
-            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::root<1>(snk_roots_, result = node);
+            snakehead::shadow::unroot<3>(snk_roots_);
         });
         snakehead::shadow::safe_point();
     }
@@ -227,10 +230,11 @@ void Channel::close()
     static constexpr snakehead::Function fn_{"close", "threads_racefree.py", 57};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_9 = snakehead::load(changed);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_9);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_9);
         snakehead::with_(snk_fn_, 58, snk_held_9, [&](bool) {
             SNK_FRAME(void);
             snakehead::store(closed, true);

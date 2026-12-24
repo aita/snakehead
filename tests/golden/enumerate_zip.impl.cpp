@@ -40,7 +40,7 @@ snakehead::Int Grid::total()
     snakehead::Int t = 0;
     std::int64_t snk_h_count21_22 = 0;
     for (snakehead::list<snakehead::Int> snk_h_counted21_22 : rows) {
-        snakehead::shadow::safe_point_with(t, snk_h_counted21_22);
+        snakehead::shadow::safe_point_with(this, t, snk_h_counted21_22);
         SNK_SAFEPOINT(21);
         auto snk_held_1 = std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{snk_h_count21_22,
                                                                                      snk_h_counted21_22};
@@ -48,7 +48,7 @@ snakehead::Int Grid::total()
         snk_h_count21_22 += 1;
         std::int64_t snk_h_count22_24 = 1;
         for (snakehead::Int snk_h_counted22_24 : row) {
-            snakehead::shadow::safe_point_with(t, snk_held_1, snk_h_counted22_24);
+            snakehead::shadow::safe_point_with(this, t, snk_held_1, snk_h_counted22_24);
             SNK_SAFEPOINT(22);
             auto snk_held_2 = std::pair<snakehead::Int, snakehead::Int>{snk_h_count22_24,
                                                                         snk_h_counted22_24};

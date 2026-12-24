@@ -83,6 +83,8 @@ SNK_SMALL void Text_::write(snakehead::Any text)
 {
     SNK_LIB_FRAME(void);
     static constinit const snakehead::dyn::Site site_append_1{"append"};
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dyn::callmethod(site_append_1, _parts, {text});
     SNK_CHECK(59);
 }
@@ -93,6 +95,8 @@ SNK_SMALL snakehead::Any Text_::getvalue()
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     // L62: return "".join(self._parts)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::callmethod(site_join_1,
                                                                              snakehead::box(snakehead::str("")),
                                                                              {_parts}));
@@ -827,33 +831,35 @@ void PrettyPrinter::_pprint_list(snakehead::Any object, snakehead::Any stream,
     SNK_ENTER_POLL();
     static constinit const snakehead::dyn::Site site_write_1{"write"};
     static constinit const snakehead::dyn::Site site_write_2{"write"};
-    SNK_ROOTS(depth_.context(), decltype(object), decltype(stream), decltype(indent),
-              decltype(allowance), decltype(context), decltype(level), snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, object);
-    snakehead::shadow::root<1>(snk_roots_, stream);
-    snakehead::shadow::root<2>(snk_roots_, indent);
-    snakehead::shadow::root<3>(snk_roots_, allowance);
-    snakehead::shadow::root<4>(snk_roots_, context);
-    snakehead::shadow::root<5>(snk_roots_, level);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(object), decltype(stream),
+              decltype(indent), decltype(allowance), decltype(context), decltype(level),
+              snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, object);
+    snakehead::shadow::root<2>(snk_roots_, stream);
+    snakehead::shadow::root<3>(snk_roots_, indent);
+    snakehead::shadow::root<4>(snk_roots_, allowance);
+    snakehead::shadow::root<5>(snk_roots_, context);
+    snakehead::shadow::root<6>(snk_roots_, level);
     snakehead::dyn::callmethod(site_write_1, stream, {snakehead::box(snakehead::str("["))});
     SNK_CHECK(245);
     snakehead::shadow::safe_point();
     // L246: self._format_items(object, stream, indent, allowance + 1,
     //                          context, level)
     snakehead::Any tmp_1 = snakehead::dyn::add(allowance, snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(246);
     snakehead::shadow::safe_point();
     _format_items(object, stream, indent, tmp_1, context, level);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(246);
     snakehead::dyn::callmethod(site_write_2, stream, {snakehead::box(snakehead::str("]"))});
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(248);
     snakehead::shadow::safe_point();
 }
@@ -1964,9 +1970,10 @@ snakehead::Any PrettyPrinter::format(snakehead::Any object, snakehead::Any conte
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ENTER_POLL();
     // L391: return self._safe_repr(object, context, maxlevels, level)
-    SNK_ROOTS(depth_.context(), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any _safe_repr_1 = _safe_repr(object, context, maxlevels, level);
-    snakehead::shadow::root<0>(snk_roots_, _safe_repr_1);
+    snakehead::shadow::root<1>(snk_roots_, _safe_repr_1);
     SNK_CHECK(391);
     snakehead::shadow::safe_point();
     return _safe_repr_1;

@@ -311,15 +311,16 @@ SNK_SMALL void shlex::push_token(snakehead::str tok)
 {
     SNK_LIB_FRAME(void);
     static constinit const snakehead::dyn::Site site_insert_1{"insert"};
-    SNK_ROOTS(snakehead::ctx(), decltype(tok));
-    snakehead::shadow::root<0>(snk_roots_, tok);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(tok));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, tok);
     if (debug >= 1) {
         snakehead::print("shlex: pushing token " + snakehead::repr(tok));
-        snakehead::shadow::root<0>(snk_roots_, tok);
+        snakehead::shadow::root<1>(snk_roots_, tok);
     }
     snakehead::dyn::callmethod(site_insert_1, pushback,
                                {snakehead::box(snakehead::Int(0)), snakehead::box(tok)});
-    snakehead::shadow::root<0>(snk_roots_, tok);
+    snakehead::shadow::root<1>(snk_roots_, tok);
     SNK_CHECK(119);
 }
 

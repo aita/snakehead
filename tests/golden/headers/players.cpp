@@ -186,9 +186,10 @@ SNK_SMALL void Room::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     // L75: self.pads = ports(3)
-    SNK_ROOTS(depth_.context(), pads::Pads*);
+    SNK_ROOTS(depth_.context(), decltype(this), pads::Pads*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     pads::Pads* ports_1 = ::snk::players::ports(3);
-    snakehead::shadow::root<0>(snk_roots_, ports_1);
+    snakehead::shadow::root<1>(snk_roots_, ports_1);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
     pads = ports_1;

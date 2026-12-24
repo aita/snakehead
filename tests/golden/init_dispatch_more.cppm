@@ -188,6 +188,8 @@ template <class T> snakehead::str GBox<T>::show()
     static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 68};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("gbox of ", snakehead::len(items));
 }
 

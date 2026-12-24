@@ -94,8 +94,9 @@ SNK_SMALL snakehead::Any Match::snk_u_ZuZugetitem_Zu(snakehead::Any i)
 {
     SNK_LIB_FRAME(snakehead::Any);
     // L66: return (self.a, self.b, self.size)[i]
-    SNK_ROOTS(snakehead::ctx(), decltype(i));
-    snakehead::shadow::root<0>(snk_roots_, i);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(i));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::Any tmp_1 = snakehead::dyn::getitem(snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{snakehead::box(a), snakehead::box(b), snakehead::box(size)}),
                                                    i);
     SNK_CHECK(66);
@@ -9592,8 +9593,9 @@ void SequenceMatcher::init_(snakehead::Any isjunk, snakehead::Any a, snakehead::
 void SequenceMatcher::set_seqs(snakehead::Any a, snakehead::Any b)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(b));
-    snakehead::shadow::root<0>(snk_roots_, b);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, b);
     set_seq1(a);
     SNK_CHECK(232);
     set_seq2(b);
@@ -11415,28 +11417,30 @@ double SequenceMatcher::real_quick_ratio()
     snakehead::Any lb = snakehead::dyn::unbound();
     SNK_CHECK(695);
     // L701: la, lb = len(self.a), len(self.b)
-    SNK_ROOTS(snakehead::ctx(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, la);
-    snakehead::shadow::root<1>(snk_roots_, lb);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, la);
+    snakehead::shadow::root<2>(snk_roots_, lb);
     snakehead::Int tmp_1 = snakehead::dyn::len(a);
     SNK_CHECK(701);
     snakehead::Any tmp_2 = snakehead::box(tmp_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::Int tmp_3 = snakehead::dyn::len(b);
     SNK_CHECK(701);
     snakehead::Any tmp_4 = snakehead::box(tmp_3);
     std::pair<snakehead::Any, snakehead::Any> values_1 = std::pair<snakehead::Any, snakehead::Any>{tmp_2,
                                                                                                    tmp_4};
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::root<0>(snk_roots_, la = values_1.first);
-    snakehead::shadow::root<1>(snk_roots_, lb = values_1.second);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, la = values_1.first);
+    snakehead::shadow::root<2>(snk_roots_, lb = values_1.second);
     // L704: return _calculate_ratio(min(la, lb), la + lb)
     snakehead::Any tmp_5 = snakehead::dyn::lesser(la, lb);
-    snakehead::shadow::root<3>(snk_roots_, tmp_5);
+    snakehead::shadow::root<4>(snk_roots_, tmp_5);
     SNK_CHECK(704);
     snakehead::Any tmp_6 = snakehead::dyn::add(la, lb);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(704);
     snakehead::Any _calculate_ratio_1 = ::snk::difflib::_calculate_ratio(tmp_5, tmp_6);
     SNK_CHECK(704);

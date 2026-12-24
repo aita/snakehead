@@ -112,6 +112,8 @@ SNK_SMALL void Strict::init_(snakehead::str name, snakehead::Int size, snakehead
     SNK_FRAME(void);
     SNK_ENTER();
     limit = 10;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     Part::init_(name, size, seen);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();

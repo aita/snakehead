@@ -149,6 +149,8 @@ SNK_SMALL std::tuple<bool, bool, snakehead::Int> Outer::state_()
     SNK_ENTER();
     bool before = r->closed();
     SNK_CHECK(68);
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     r->close();
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
@@ -226,8 +228,10 @@ snakehead::str Holder::change()
                          0) = snakehead::stored<snakehead::Int>(a, tmp_1);
     // L42: self.a.y = self.a.y + "u"
     SNK_REQUIRE(snakehead::field_set_ok(a, &Late::fields_set_, 2, "y"), 42);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_attribute_value_0);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_attribute_value_0);
     snakehead::set_field(a, &Late::y, &Late::fields_set_,
                          2) = snakehead::stored<snakehead::str>(a, snakehead::get_field(a, &Late::y, &Late::fields_set_, 2, "y") + "u");
     snakehead::shadow::safe_point();
@@ -242,19 +246,19 @@ snakehead::str Holder::change()
         SNK_REQUIRE(snakehead::not_none_attr_ok(b, "d"), 45);
         Late* snk_h_attribute_of_2 = snakehead::not_none(b);
         snakehead::Int snk_h_attribute_value_2;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_attribute_value_2);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_attribute_value_2);
         if (snakehead::field_is_set(snk_h_attribute_of_2, &Late::fields_set_, 0)) {
             // L45: self.b.d + 1
             SNK_REQUIRE(snakehead::field_set_ok(snk_h_attribute_of_2, &Late::fields_set_, 0, "d"),
                         45);
-            snakehead::shadow::root<1>(snk_roots_,
+            snakehead::shadow::root<2>(snk_roots_,
                                        snk_h_attribute_value_2 = snakehead::get_field(snk_h_attribute_of_2, &Late::d, &Late::fields_set_, 0, "d"));
         } else {
-            snakehead::shadow::root<1>(snk_roots_,
+            snakehead::shadow::root<2>(snk_roots_,
                                        snk_h_attribute_value_2 = ::snk::unset_field_of_field::snk_h_class_LateZd_d);
         }
         snakehead::Int tmp_2 = snk_h_attribute_value_2 + 1;
-        snakehead::shadow::root<2>(snk_roots_, tmp_2);
+        snakehead::shadow::root<3>(snk_roots_, tmp_2);
         SNK_REQUIRE(snakehead::not_none_ok(b, "field 'b' of 'Holder'", "Late"), 45);
         snakehead::shadow::safe_point();
         Late* tmp_3 = snakehead::not_none(b);
@@ -271,15 +275,15 @@ snakehead::str Holder::change()
         SNK_REQUIRE(snakehead::not_none_attr_ok(b, "d"), 46);
         Late* snk_h_attribute_of_4 = snakehead::not_none(b);
         snakehead::Int snk_h_attribute_value_4;
-        snakehead::shadow::root<3>(snk_roots_, snk_h_attribute_value_4);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_attribute_value_4);
         if (snakehead::field_is_set(snk_h_attribute_of_4, &Late::fields_set_, 0)) {
             // L46: self.b.d)
             SNK_REQUIRE(snakehead::field_set_ok(snk_h_attribute_of_4, &Late::fields_set_, 0, "d"),
                         46);
-            snakehead::shadow::root<3>(snk_roots_,
+            snakehead::shadow::root<4>(snk_roots_,
                                        snk_h_attribute_value_4 = snakehead::get_field(snk_h_attribute_of_4, &Late::d, &Late::fields_set_, 0, "d"));
         } else {
-            snakehead::shadow::root<3>(snk_roots_,
+            snakehead::shadow::root<4>(snk_roots_,
                                        snk_h_attribute_value_4 = ::snk::unset_field_of_field::snk_h_class_LateZd_d);
         }
         return snakehead::format(tmp_4, tmp_5, snk_h_attribute_value_4);

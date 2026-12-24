@@ -40,11 +40,12 @@ SNK_SMALL snakehead::Int Parser::number()
     static constexpr snakehead::Function fn_{"number", "typing_names.py", 24};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (text.isdigit_()) {
         // L26: return int(self.text)
         snakehead::Int tmp_1 = snakehead::parse_int(text);
-        snakehead::shadow::root<0>(snk_roots_, tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
         SNK_CHECK(26);
         snakehead::shadow::safe_point();
         return tmp_1;

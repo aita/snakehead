@@ -41,11 +41,12 @@ SNK_SMALL snakehead::str Node::describe()
     static constexpr snakehead::Function fn_{"describe", "union_features.py", 21};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (next != nullptr) {
         // L23: return self.name + "->" + self.next.name
         snakehead::str tmp_1 = name;
-        snakehead::shadow::root<0>(snk_roots_, tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
         SNK_REQUIRE(snakehead::not_none_attr_ok(next, "name"), 23);
         return snakehead::format(tmp_1, "->", snakehead::not_none(next)->name);
     }
@@ -58,6 +59,8 @@ SNK_SMALL snakehead::str Node::value_text()
     static constexpr snakehead::Function fn_{"value_text", "union_features.py", 26};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (value.index() == 0) {
         // L28: return "int " + str(self.value + 1)
         SNK_REQUIRE(snakehead::holds_member<0>(value, "field 'value' of 'Node'", "int", "int|str|NoneType"),

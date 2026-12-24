@@ -598,13 +598,16 @@ and check_display fs ?expected (e : A.expr) : expr =
     dyn_to loc ~target:(TList t) (dyn "builtin:list*1" TAny loc [ check_expr fs a ])
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.to_float_name || n = Dynamic.to_int_name ->
     dyn_to loc ~target:(if n = Dynamic.to_int_name then TInt else TFloat) (check_expr fs a)
+  | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, "__qualname__")
+    when dynamic_now () && builtin_name fs "type" && inner_classes () && (check_expr fs a).ty = TAny ->
+    dyn_to loc ~target:TStr (dyn "getattr:__qualname__" TAny loc [ dyn "builtin:type" TAny loc [ as_bound (check_any fs a) ] ])
   | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, ("__name__" | "__qualname__"))
     when dynamic_now () && builtin_name fs "type" && (check_expr fs a).ty = TAny ->
     dyn "builtin:typename" TStr loc [ as_bound (check_any fs a) ]
-  | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, ("__name__" | "__qualname__"))
-    when (not (dynamic_now ())) && builtin_name fs "type" && W.walrus_in a = []
+  | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, ("__name__" | "__qualname__" as attr))
+    when (not (dynamic_now ())) && builtin_name fs "type" && W.walrus_in a = [] && not (attr = "__qualname__" && inner_classes ())
          && (match (check_expr fs a).ty with TUnion _ -> true | TOptional t -> (match t with TClass _ -> false | _ -> true) | _ -> false) ->
-    union_type_name fs loc (as_bound (check_expr fs a))
+    union_type_name fs loc (as_bound (check_any fs a))
   | A.Attribute (base, attr) -> check_attribute fs loc base attr
   | A.Call ({ desc = A.Name "set"; _ }, [], []) when (match expected with Some (TSet _) -> builtin_name fs "set" | _ -> false) ->
     call_builtin_ SetLit (Option.get expected) loc [] []

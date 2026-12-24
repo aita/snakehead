@@ -50,127 +50,127 @@ f 60 66 24 close
 96 39 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
 103 41 if exc_type is None:
 104 42 return False
-106 43 caught = issubclass(exc_type, self.kind) or issubclass(exc_type, (self.other, KeyError))
-109 44 print("Only", exc_type.__name__, caught, issubclass(exc_type, AppError), issubclass(DiskError, self.kind))
-113 45 return caught
-f 98 114 39 __exit__
-138 51 yield [10, 20][i]
-c 132 150 48 lookups
-166 49 for i in range(4):
-173 50 with suppress(IndexError):
-188 52 yield -1
-c 154 201 48 lookups
-251 55 def main() -> None:
-318 56 with suppress(KeyError, IndexError):
-324 57 d: dict[str, int] = {}
-326 58 print(d["missing"])
-l 323 329
-331 56 with suppress(KeyError, IndexError):
-332 59 print("after KeyError")
-334 60 with suppress(LookupError):
-340 61 print([1][5])
-l 339 342
-344 60 with suppress(LookupError):
-345 62 print("after IndexError")
-347 63 with suppress(AppError):
-355 64 raise DiskError("full")
-l 352 357
-359 63 with suppress(AppError):
-360 65 print("after DiskError")
-362 66 try:
-365 67 with suppress(DiskError):
-373 68 raise AppError("base")
-l 370 375
-377 67 with suppress(DiskError):
-l 363 378
-380 70 print("passed", repr(e))
-l 379 382
-383 66 try:
-385 71 try:
-388 72 with suppress():
-396 73 raise ValueError("none suppressed")
-l 393 398
-400 72 with suppress():
-l 386 401
-403 75 print("passed", repr(e))
-l 402 405
-406 71 try:
-408 76 with suppress(ValueError):
-415 77 with suppress(KeyError):
-423 78 raise ValueError("outer")
-l 420 425
-427 77 with suppress(KeyError):
-428 79 print("not reached")
-l 413 430
-432 76 with suppress(ValueError):
-433 80 zero = len(sys.argv) - 1
-434 81 with suppress(ZeroDivisionError):
-442 82 print(1 // zero)
-l 439 446
-448 81 with suppress(ZeroDivisionError):
-449 83 with suppress(KeyError):
-455 84 print("nothing raised")
-l 454 457
-459 83 with suppress(KeyError):
-461 85 with suppress(BaseException):
-469 86 raise SystemExit(3)
-l 466 471
-473 85 with suppress(BaseException):
-475 87 print(list(lookups()))
-l 482 492
-l 493 497
-504 88 r = Resource("a")
-506 89 with closing(r) as same:
-512 90 print("using", same.name, same is r)
-l 510 514
-516 89 with closing(r) as same:
-517 91 print(r.closed)
-519 92 try:
-522 93 with closing(Resource("b")):
-530 94 raise KeyError("b")
-l 527 532
-534 93 with closing(Resource("b")):
-l 520 535
-537 96 print("after", repr(e))
-l 536 539
-540 92 try:
-541 97 with nullcontext():
-546 98 print("nothing")
-l 545 548
-550 97 with nullcontext():
-552 99 with nullcontext(7) as seven:
-558 100 print(seven + 1)
-l 556 560
-562 99 with nullcontext(7) as seven:
-564 101 with nullcontext("s") as s, suppress(KeyError):
-578 102 print(s)
-581 103 raise KeyError(s)
-l 576 583
-585 101 with nullcontext("s") as s, suppress(KeyError):
-l 568 586
-589 104 with Only(AppError, ValueError):
-596 105 raise DiskError("d")
-l 593 598
-600 104 with Only(AppError, ValueError):
-601 106 with Only(ValueError, TypeError):
-609 107 raise KeyError("k")
-l 606 611
-613 106 with Only(ValueError, TypeError):
-614 108 try:
-617 109 with Only(ValueError, TypeError):
-625 110 raise AppError("a")
-l 622 627
-629 109 with Only(ValueError, TypeError):
-l 615 630
-632 112 print("passed", repr(e))
-l 631 634
-635 108 try:
-636 113 with suppress(KeyError):
-644 114 raise IndexError("uncaught")
-l 641 646
-648 113 with suppress(KeyError):
-f 252 649 55 main
-652 1 """contextlib's suppress, closing and nullcontext (C7, SPEC.md 4.2): suppress of several
-657 117 main()
-f 653 660 1 <module>
-663 1 """contextlib's suppress, closing and nullcontext (C7, SPEC.md 4.2): suppress of several
+108 43 caught = issubclass(exc_type, self.kind) or issubclass(exc_type, (self.other, KeyError))
+111 44 print("Only", exc_type.__name__, caught, issubclass(exc_type, AppError), issubclass(DiskError, self.kind))
+115 45 return caught
+f 98 116 39 __exit__
+140 51 yield [10, 20][i]
+c 134 152 48 lookups
+168 49 for i in range(4):
+175 50 with suppress(IndexError):
+190 52 yield -1
+c 156 203 48 lookups
+253 55 def main() -> None:
+320 56 with suppress(KeyError, IndexError):
+326 57 d: dict[str, int] = {}
+328 58 print(d["missing"])
+l 325 331
+333 56 with suppress(KeyError, IndexError):
+334 59 print("after KeyError")
+336 60 with suppress(LookupError):
+342 61 print([1][5])
+l 341 344
+346 60 with suppress(LookupError):
+347 62 print("after IndexError")
+349 63 with suppress(AppError):
+357 64 raise DiskError("full")
+l 354 359
+361 63 with suppress(AppError):
+362 65 print("after DiskError")
+364 66 try:
+367 67 with suppress(DiskError):
+375 68 raise AppError("base")
+l 372 377
+379 67 with suppress(DiskError):
+l 365 380
+382 70 print("passed", repr(e))
+l 381 384
+385 66 try:
+387 71 try:
+390 72 with suppress():
+398 73 raise ValueError("none suppressed")
+l 395 400
+402 72 with suppress():
+l 388 403
+405 75 print("passed", repr(e))
+l 404 407
+408 71 try:
+410 76 with suppress(ValueError):
+417 77 with suppress(KeyError):
+425 78 raise ValueError("outer")
+l 422 427
+429 77 with suppress(KeyError):
+430 79 print("not reached")
+l 415 432
+434 76 with suppress(ValueError):
+435 80 zero = len(sys.argv) - 1
+436 81 with suppress(ZeroDivisionError):
+444 82 print(1 // zero)
+l 441 448
+450 81 with suppress(ZeroDivisionError):
+451 83 with suppress(KeyError):
+457 84 print("nothing raised")
+l 456 459
+461 83 with suppress(KeyError):
+463 85 with suppress(BaseException):
+471 86 raise SystemExit(3)
+l 468 473
+475 85 with suppress(BaseException):
+477 87 print(list(lookups()))
+l 484 494
+l 495 499
+506 88 r = Resource("a")
+508 89 with closing(r) as same:
+514 90 print("using", same.name, same is r)
+l 512 516
+518 89 with closing(r) as same:
+519 91 print(r.closed)
+521 92 try:
+524 93 with closing(Resource("b")):
+532 94 raise KeyError("b")
+l 529 534
+536 93 with closing(Resource("b")):
+l 522 537
+539 96 print("after", repr(e))
+l 538 541
+542 92 try:
+543 97 with nullcontext():
+548 98 print("nothing")
+l 547 550
+552 97 with nullcontext():
+554 99 with nullcontext(7) as seven:
+560 100 print(seven + 1)
+l 558 562
+564 99 with nullcontext(7) as seven:
+566 101 with nullcontext("s") as s, suppress(KeyError):
+580 102 print(s)
+583 103 raise KeyError(s)
+l 578 585
+587 101 with nullcontext("s") as s, suppress(KeyError):
+l 570 588
+591 104 with Only(AppError, ValueError):
+598 105 raise DiskError("d")
+l 595 600
+602 104 with Only(AppError, ValueError):
+603 106 with Only(ValueError, TypeError):
+611 107 raise KeyError("k")
+l 608 613
+615 106 with Only(ValueError, TypeError):
+616 108 try:
+619 109 with Only(ValueError, TypeError):
+627 110 raise AppError("a")
+l 624 629
+631 109 with Only(ValueError, TypeError):
+l 617 632
+634 112 print("passed", repr(e))
+l 633 636
+637 108 try:
+638 113 with suppress(KeyError):
+646 114 raise IndexError("uncaught")
+l 643 648
+650 113 with suppress(KeyError):
+f 254 651 55 main
+654 1 """contextlib's suppress, closing and nullcontext (C7, SPEC.md 4.2): suppress of several
+659 117 main()
+f 655 662 1 <module>
+665 1 """contextlib's suppress, closing and nullcontext (C7, SPEC.md 4.2): suppress of several

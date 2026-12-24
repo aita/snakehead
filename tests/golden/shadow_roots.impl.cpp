@@ -174,6 +174,8 @@ SNK_SMALL bool Named::exit_(snakehead::BaseException*)
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::print("exit " + name);
     snakehead::shadow::safe_point();
     return false;

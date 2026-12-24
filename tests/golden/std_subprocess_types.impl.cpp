@@ -33,10 +33,11 @@ void Tool::init_(snakehead::str name)
     SNK_FRAME(void);
     SNK_ENTER();
     // L12: self.child: Popen[str] = Popen([name], stdin=PIPE, stdout=PIPE, text=True)
-    SNK_ROOTS(depth_.context(), decltype(name),
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(name),
               std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
               ::snk::subprocess::_snk_class_Popen_str*>, ::snk::subprocess::_snk_class_Popen_str*);
-    snakehead::shadow::root<0>(snk_roots_, name);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, name);
     std::variant<::snk::subprocess::_snk_class_Popen_bytes*, ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_1 = ::snk::subprocess::_snk_new_Popen(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                                                                             snakehead::list<snakehead::str>,
                                                                                                                                                             snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{name}},
@@ -88,17 +89,17 @@ void Tool::init_(snakehead::str name)
                                                                                                                                                             -1,
                                                                                                                                                             std::variant<snakehead::Int,
                                                                                                                                                             std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<1>(snk_roots_, _snk_new_Popen_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, _snk_new_Popen_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     ::snk::subprocess::_snk_class_Popen_str* tmp_1 = snakehead::overload_member<1>(_snk_new_Popen_1,
                                                                                    "_snk_new_Popen",
                                                                                    "_snk_class_Popen_str",
                                                                                    "_snk_class_Popen_bytes|_snk_class_Popen_str");
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, _snk_new_Popen_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, _snk_new_Popen_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     child = tmp_1;
@@ -112,9 +113,10 @@ SNK_SMALL snakehead::str Tool::ask(snakehead::str text)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L16: return first(self.child, text)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str first_1 = ::snk::std_subprocess_types::first(child, text);
-    snakehead::shadow::root<0>(snk_roots_, first_1);
+    snakehead::shadow::root<1>(snk_roots_, first_1);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     return first_1;
@@ -126,7 +128,9 @@ snakehead::Int Tool::end()
     static constexpr snakehead::Function fn_{"end", "std_subprocess_types.py", 18};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::subprocess::_snk_class_Popen_bytes*, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), ::snk::subprocess::_snk_class_Popen_bytes*,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     child->communicate(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
                        std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(19);
@@ -188,15 +192,15 @@ snakehead::Int Tool::end()
                                                                                      "_snk_new_Popen",
                                                                                      "_snk_class_Popen_bytes",
                                                                                      "_snk_class_Popen_bytes|_snk_class_Popen_str");
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     raw = tmp_1;
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L21: return self.child.wait() + self.raw.wait()
     snakehead::Int wait_1 = child->wait(std::variant<double,
                                         std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<1>(snk_roots_, wait_1);
+    snakehead::shadow::root<2>(snk_roots_, wait_1);
     SNK_CHECK(21);
     SNK_REQUIRE(snakehead::not_none_attr_ok(raw, "wait"), 21);
     snakehead::Int wait_2 = snakehead::not_none(raw)->wait(std::variant<double,

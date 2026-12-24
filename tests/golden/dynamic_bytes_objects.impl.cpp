@@ -97,6 +97,8 @@ SNK_SMALL snakehead::Int Sh::snk_u_ZuZuindex_Zu()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_clear_1{"clear"};
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dyn::callmethod(site_clear_1, b, {});
     SNK_CHECK(36);
     snakehead::shadow::safe_point();

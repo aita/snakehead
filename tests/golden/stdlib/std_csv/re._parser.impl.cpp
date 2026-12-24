@@ -42,6 +42,8 @@ SNK_SMALL void Tokenizer::init_(snakehead::str string, bool istext)
     next = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
                                                                            std::variant<snakehead::str,
                                                                            std::monostate>{std::in_place_index<1>});
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     _advance();
     SNK_CHECK(371);
 }
@@ -101,8 +103,9 @@ void Tokenizer::_advance()
 SNK_SMALL bool Tokenizer::match(snakehead::str char_)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS(snakehead::ctx(), decltype(char_));
-    snakehead::shadow::root<0>(snk_roots_, char_);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(char_));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, char_);
     if (next == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, char_}) {
         _advance();
         SNK_CHECK(390);
@@ -125,8 +128,9 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> Tokenizer::get()
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     std::variant<snakehead::str, std::monostate> this_ = next;
-    SNK_ROOTS(snakehead::ctx(), std::variant<snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, this_);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), std::variant<snakehead::str, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, this_);
     _advance();
     SNK_CHECK(401);
     return this_;
@@ -138,8 +142,9 @@ SNK_SMALL snakehead::str Tokenizer::take()
 {
     SNK_LIB_FRAME(snakehead::str);
     std::variant<snakehead::str, std::monostate> this_ = next;
-    SNK_ROOTS(snakehead::ctx(), std::variant<snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, this_);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), std::variant<snakehead::str, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, this_);
     if (!(this_.index() != 1)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(407);
@@ -166,31 +171,32 @@ snakehead::str Tokenizer::getwhile(snakehead::Int n, snakehead::str charset)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(charset), snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, charset);
-    snakehead::shadow::root<1>(snk_roots_, result);
-    snakehead::shadow::root<2>(snk_roots_, _from_1);
-    snakehead::shadow::root<3>(snk_roots_, _to_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(charset), snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, charset);
+    snakehead::shadow::root<2>(snk_roots_, result);
+    snakehead::shadow::root<3>(snk_roots_, _from_1);
+    snakehead::shadow::root<4>(snk_roots_, _to_1);
     if (_cut_1) {
         snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, _range_1);
-        snakehead::shadow::root<2>(snk_roots_, _from_1);
-        snakehead::shadow::root<3>(snk_roots_, _to_1);
+        snakehead::shadow::root<5>(snk_roots_, _range_1);
+        snakehead::shadow::root<3>(snk_roots_, _from_1);
+        snakehead::shadow::root<4>(snk_roots_, _to_1);
         snakehead::Int _big_1;
-        snakehead::shadow::root<5>(snk_roots_, _big_1);
+        snakehead::shadow::root<6>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
+            snakehead::shadow::root<6>(snk_roots_, _big_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, _range_1);
             if (!next_in(charset)) {
                 break;
             }
             // L416: result += self.take()
             snakehead::str take_1 = take();
             SNK_CHECK(416);
-            snakehead::shadow::root<1>(snk_roots_,
+            snakehead::shadow::root<2>(snk_roots_,
                                        result = snakehead::own::append(result, result_room, take_1));
-            snakehead::shadow::root<1>(snk_roots_, result);
+            snakehead::shadow::root<2>(snk_roots_, result);
         }
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; _++) {
@@ -200,9 +206,9 @@ snakehead::str Tokenizer::getwhile(snakehead::Int n, snakehead::str charset)
             // L416: result += self.take()
             snakehead::str take_2 = take();
             SNK_CHECK(416);
-            snakehead::shadow::root<1>(snk_roots_,
+            snakehead::shadow::root<2>(snk_roots_,
                                        result = snakehead::own::append(result, result_room, take_2));
-            snakehead::shadow::root<1>(snk_roots_, result);
+            snakehead::shadow::root<2>(snk_roots_, result);
         }
     }
     return snakehead::own::share(result, result_room);
@@ -215,14 +221,15 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
     std::uint64_t result_room = 0;
     result_room = 0;
     snakehead::str result = "";
-    SNK_ROOTS(snakehead::ctx(), decltype(terminator), decltype(name), snakehead::str,
-              std::variant<snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, terminator);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::root<2>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(terminator), decltype(name),
+              snakehead::str, std::variant<snakehead::str, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, terminator);
+    snakehead::shadow::root<2>(snk_roots_, name);
+    snakehead::shadow::root<3>(snk_roots_, result);
     while (true) {
         std::variant<snakehead::str, std::monostate> c = next;
-        snakehead::shadow::root<3>(snk_roots_, c);
+        snakehead::shadow::root<4>(snk_roots_, c);
         _advance();
         SNK_CHECK(423);
         if (c.index() == 1) {
@@ -235,12 +242,12 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
             // L427: raise self.error(f"missing {terminator}, unterminated name", len(result))
             ::snk::re::_constants::PatternError* error_2 = error(snakehead::format("missing ", terminator, ", unterminated name"),
                                                                  snakehead::len(result));
-            snakehead::shadow::root<0>(snk_roots_, terminator);
+            snakehead::shadow::root<1>(snk_roots_, terminator);
             SNK_CHECK(427);
             SNK_RAISE(error_2, 427);
         }
         if (*std::get_if<0>(&c) == terminator) {
-            snakehead::shadow::root<3>(snk_roots_, c);
+            snakehead::shadow::root<4>(snk_roots_, c);
             if (snakehead::len(result) == 0) {
                 // L430: raise self.error("missing " + name, 1)
                 ::snk::re::_constants::PatternError* error_3 = error("missing " + name, 1);
@@ -249,13 +256,13 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
             }
             break;
         } else {
-            snakehead::shadow::root<3>(snk_roots_, c);
+            snakehead::shadow::root<4>(snk_roots_, c);
         }
-        snakehead::shadow::root<2>(snk_roots_,
+        snakehead::shadow::root<3>(snk_roots_,
                                    result = snakehead::own::append(result, result_room, *std::get_if<0>(&c)));
-        snakehead::shadow::root<3>(snk_roots_, c);
-        snakehead::shadow::root<2>(snk_roots_, result);
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, c);
+        snakehead::shadow::root<3>(snk_roots_, result);
+        snakehead::shadow::unroot<4>(snk_roots_);
     }
     return snakehead::own::share(result, result_room);
 }
@@ -272,6 +279,8 @@ SNK_SMALL void Tokenizer::seek(snakehead::Int index)
 {
     SNK_LIB_FRAME(void);
     this->index = snakehead::stored<snakehead::Int>(this, index);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     _advance();
     SNK_CHECK(441);
 }
@@ -280,16 +289,18 @@ SNK_SMALL void Tokenizer::seek(snakehead::Int index)
 ::snk::re::_constants::PatternError* Tokenizer::error(snakehead::str msg, snakehead::Int offset)
 {
     SNK_LIB_FRAME(::snk::re::_constants::PatternError*);
-    SNK_ROOTS(snakehead::ctx(), decltype(msg), decltype(offset), snakehead::str, snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, msg);
-    snakehead::shadow::root<1>(snk_roots_, offset);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(offset), snakehead::str,
+              snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
+    snakehead::shadow::root<2>(snk_roots_, offset);
     if (!istext) {
         // L445: return PatternError(_ascii(msg), self.string.encode("latin-1"), self.tell() - offset)
         snakehead::str _ascii_1 = ::snk::re::_parser::_ascii(msg);
-        snakehead::shadow::root<2>(snk_roots_, _ascii_1);
+        snakehead::shadow::root<3>(snk_roots_, _ascii_1);
         SNK_CHECK(445);
         snakehead::bytes tmp_1 = snakehead::encode_latin1(string);
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
+        snakehead::shadow::root<4>(snk_roots_, tmp_1);
         SNK_CHECK(445);
         return snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
                                       _ascii_1, std::variant<snakehead::bytes, snakehead::str,
@@ -308,18 +319,19 @@ SNK_SMALL void Tokenizer::seek(snakehead::Int index)
 void Tokenizer::checkgroupname(snakehead::str name, snakehead::Int offset)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(name), decltype(offset), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, name);
-    snakehead::shadow::root<1>(snk_roots_, offset);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name), decltype(offset), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::root<2>(snk_roots_, offset);
     if (!(istext || name.isascii_())) {
         // L450: raise self.error("bad character in group name " + _ascii(repr(name)), len(name) + offset)
         snakehead::str _ascii_1 = ::snk::re::_parser::_ascii(snakehead::repr(name));
-        snakehead::shadow::root<2>(snk_roots_, _ascii_1);
-        snakehead::shadow::root<0>(snk_roots_, name);
+        snakehead::shadow::root<3>(snk_roots_, _ascii_1);
+        snakehead::shadow::root<1>(snk_roots_, name);
         SNK_CHECK(450);
         ::snk::re::_constants::PatternError* error_1 = error("bad character in group name " + _ascii_1,
                                                              snakehead::len(name) + offset);
-        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(450);
         SNK_RAISE(error_1, 450);
     }
@@ -327,7 +339,7 @@ void Tokenizer::checkgroupname(snakehead::str name, snakehead::Int offset)
         // L452: raise self.error(f"bad character in group name {name!r}", len(name) + offset)
         ::snk::re::_constants::PatternError* error_2 = error(snakehead::format("bad character in group name ", snakehead::repr(name)),
                                                              snakehead::len(name) + offset);
-        snakehead::shadow::root<0>(snk_roots_, name);
+        snakehead::shadow::root<1>(snk_roots_, name);
         SNK_CHECK(452);
         SNK_RAISE(error_2, 452);
     }

@@ -1020,10 +1020,11 @@ template <class K, class V> bool odict_values<K, V>::snk_u_ZuZucontains_Zu(V val
 {
     SNK_LIB_FRAME(bool);
     // L531: return value in list(self._od._as_dict().values())
-    SNK_ROOTS(snakehead::ctx(), decltype(value), snakehead::dict<K, V>);
-    snakehead::shadow::root<0>(snk_roots_, value);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(value), snakehead::dict<K, V>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value);
     snakehead::dict<K, V> _as_dict_1 = _od->_as_dict();
-    snakehead::shadow::root<1>(snk_roots_, _as_dict_1);
+    snakehead::shadow::root<2>(snk_roots_, _as_dict_1);
     SNK_CHECK(531);
     return snakehead::py_contains(_as_dict_1.values_view().list(), value);
 }
@@ -1128,15 +1129,17 @@ template <class K, class V> snakehead::dict<K, V> OrderedDict<K, V>::_as_dict()
     ::snk::collections::_links<K, V>* _links_1 = snakehead::make<::snk::collections::_links<K, V>>(this,
                                                                                                    _first,
                                                                                                    _state);
-    SNK_ROOTS(snakehead::ctx(), snakehead::dict<K, V>, K, ::snk::collections::_links<K, V>*);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_576_15);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_576_15);
-    snakehead::shadow::root<2>(snk_roots_, _links_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::dict<K, V>, K,
+              ::snk::collections::_links<K, V>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_576_15);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_key_576_15);
+    snakehead::shadow::root<3>(snk_roots_, _links_1);
     while (_links_1->snk_h_next(snk_h_v_key_576_15)) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_576_15);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_key_576_15);
         snk_h_comp_576_15.set(snk_h_v_key_576_15, _d[snk_h_v_key_576_15]);
     }
-    snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_576_15);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_key_576_15);
     SNK_CHECK(576);
     return snk_h_comp_576_15;
 }
@@ -1207,16 +1210,17 @@ template <class K, class V> V OrderedDict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 // L617: def __setitem__(self, key: K, value: V, /) -> None:
 template <class K, class V> void OrderedDict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(value));
-    snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::shadow::root<1>(snk_roots_, value);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(value));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, value);
     if (!_d.contains(key)) {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
         Link_<K>* link = snakehead::init(snakehead::make<Link_<K>>(), key);
         _map.set(key, link);
         _append(link);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
     }
     _d.set(key, value);
 }
@@ -1299,46 +1303,47 @@ template <class K, class V> void OrderedDict<K, V>::update(snakehead::Iterator<s
     SNK_LIB_FRAME(void);
     K key = snakehead::unset<K>();
     V value = snakehead::unset<V>();
-    SNK_ROOTS(snakehead::ctx(), decltype(iterable), decltype(_mapping), K, V, std::pair<K, V>,
-              snakehead::Iterator<std::pair<K, V>>*, snakehead::shadow::ErasedWide, std::pair<K,
-              V>);
-    snakehead::shadow::root<0>(snk_roots_, iterable);
-    snakehead::shadow::root<1>(snk_roots_, _mapping);
-    snakehead::shadow::root<2>(snk_roots_, key);
-    snakehead::shadow::root<3>(snk_roots_, value);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(iterable), decltype(_mapping), K, V,
+              std::pair<K, V>, snakehead::Iterator<std::pair<K, V>>*, snakehead::shadow::ErasedWide,
+              std::pair<K, V>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, iterable);
+    snakehead::shadow::root<2>(snk_roots_, _mapping);
+    snakehead::shadow::root<3>(snk_roots_, key);
+    snakehead::shadow::root<4>(snk_roots_, value);
     if (iterable != nullptr) {
         std::pair<K, V> snk_h_item654_16 = snakehead::unset<std::pair<K, V>>();
-        snakehead::shadow::root<4>(snk_roots_, snk_h_item654_16);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_item654_16);
         // L654: for key, value in iterable:
         //           self[key] = value
         snakehead::Iterator<std::pair<K, V>>* generator_1 = iterable;
-        snakehead::shadow::root<5>(snk_roots_, generator_1);
+        snakehead::shadow::root<6>(snk_roots_, generator_1);
         while (generator_1->next(snk_h_item654_16)) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_item654_16);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_item654_16);
             // L654: for key, value in iterable:
             std::pair<K, V> values_1 = snk_h_item654_16;
-            snakehead::shadow::root<2>(snk_roots_, key = values_1.first);
-            snakehead::shadow::root<3>(snk_roots_, value = values_1.second);
+            snakehead::shadow::root<3>(snk_roots_, key = values_1.first);
+            snakehead::shadow::root<4>(snk_roots_, value = values_1.second);
             snk_u_ZuZusetitem_Zu(key, value);
             SNK_CHECK(655);
         }
-        snakehead::shadow::root<4>(snk_roots_, snk_h_item654_16);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_item654_16);
+        snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::unroot<5>(snk_roots_);
-        snakehead::shadow::unroot<4>(snk_roots_);
         SNK_CHECK(654);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     if (_mapping.index() != 1) {
         {
             auto&& snk_held_2 = (*std::get_if<0>(&_mapping)).items();
-            snakehead::shadow::root<6>(snk_roots_, snk_held_2);
-            snakehead::shadow::root<1>(snk_roots_, _mapping);
+            snakehead::shadow::root<7>(snk_roots_, snk_held_2);
+            snakehead::shadow::root<2>(snk_roots_, _mapping);
             for (std::pair<K, V> snk_h_item657_16 : snk_held_2) {
-                snakehead::shadow::root<7>(snk_roots_, snk_h_item657_16);
+                snakehead::shadow::root<8>(snk_roots_, snk_h_item657_16);
                 // L657: for key, value in _mapping.items():
                 std::pair<K, V> values_2 = snk_h_item657_16;
-                snakehead::shadow::root<2>(snk_roots_, key = values_2.first);
-                snakehead::shadow::root<3>(snk_roots_, value = values_2.second);
+                snakehead::shadow::root<3>(snk_roots_, key = values_2.first);
+                snakehead::shadow::root<4>(snk_roots_, value = values_2.second);
                 snk_u_ZuZusetitem_Zu(key, value);
                 SNK_CHECK(658);
             }
@@ -1381,21 +1386,22 @@ template <class K, class V> V OrderedDict<K, V>::pop(K key, snakehead::tuple_of<
 template <class K, class V> snakehead::dict<snakehead::Int, V> OrderedDict<K, V>::_taken(K key)
 {
     SNK_LIB_FRAME(snakehead::dict<snakehead::Int, V>);
-    SNK_ROOTS(snakehead::ctx(), decltype(key), V);
-    snakehead::shadow::root<0>(snk_roots_, key);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), V);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
     if (!_d.contains(key)) {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
         return snakehead::dict<snakehead::Int, V>();
     } else {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
     }
     V value = _d.pop(key);
-    snakehead::shadow::root<1>(snk_roots_, value);
-    snakehead::shadow::root<0>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, value);
+    snakehead::shadow::root<1>(snk_roots_, key);
     SNK_CHECK(685);
     // L686: self._unlink(self._map.pop(key))
     Link_<K>* tmp_1 = _map.pop(key);
-    snakehead::shadow::root<0>(snk_roots_, key);
+    snakehead::shadow::root<1>(snk_roots_, key);
     SNK_CHECK(686);
     _unlink(tmp_1);
     return snakehead::dict<snakehead::Int, V>{{0, value}};
@@ -1459,15 +1465,16 @@ template <class K, class V> void OrderedDict<K, V>::move_to_end(K key, bool last
 template <class K, class V> V OrderedDict<K, V>::setdefault(K key, V default_)
 {
     SNK_LIB_FRAME(V);
-    SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(default_));
-    snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::shadow::root<1>(snk_roots_, default_);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(default_));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, default_);
     if (!_d.contains(key)) {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
         snk_u_ZuZusetitem_Zu(key, default_);
         SNK_CHECK(729);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
     }
     return _d[key];
 }
@@ -1478,9 +1485,10 @@ template <class K, class V> OrderedDict<K, V>* OrderedDict<K, V>::copy()
 {
     SNK_LIB_FRAME(OrderedDict<K, V>*);
     // L734: return OrderedDict(_mapping=self._as_dict())
-    SNK_ROOTS(snakehead::ctx(), snakehead::dict<K, V>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::dict<K, V>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dict<K, V> _as_dict_1 = _as_dict();
-    snakehead::shadow::root<0>(snk_roots_, _as_dict_1);
+    snakehead::shadow::root<1>(snk_roots_, _as_dict_1);
     SNK_CHECK(734);
     OrderedDict<K, V>* ordereddict_1 = snakehead::init_rooted(snakehead::make<OrderedDict<K, V>>(),
                                                               nullptr,
@@ -1496,6 +1504,8 @@ template <class K, class V> OrderedDict<K, V>* OrderedDict<K, V>::snk_u_ZuZucopy
 {
     SNK_LIB_FRAME(OrderedDict<K, V>*);
     // L738: return self.copy()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     OrderedDict<K, V>* copy_1 = copy();
     SNK_CHECK(738);
     return copy_1;
@@ -1508,60 +1518,61 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L743: return self._d == other._d and list(self) == list(other)
-    SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::list<K>, K, snakehead::Iterator<K>*,
-              snakehead::list<K>, K, snakehead::Iterator<K>*);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::list<K>, K,
+              snakehead::Iterator<K>*, snakehead::list<K>, K, snakehead::Iterator<K>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     bool and_1 = snakehead::py_eq(_d, other->_d);
     if (and_1) {
         snakehead::list<K> snk_h_comp_743_44;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_743_44);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_comp_743_44);
         K snk_h_elt_743_44 = snakehead::unset<K>();
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_743_44);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_743_44);
         // L743: self) == list(other)
         snakehead::Iterator<K>* _iter_1 = snk_u_ZuZuiter_Zu();
         snakehead::Iterator<K>* generator_1 = _iter_1;
-        snakehead::shadow::root<3>(snk_roots_, generator_1);
+        snakehead::shadow::root<4>(snk_roots_, generator_1);
         snakehead::try_(
             [&] {
                 while (generator_1->next(snk_h_elt_743_44)) {
-                    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_743_44);
+                    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_743_44);
                     snk_h_comp_743_44.append(snk_h_elt_743_44);
                 }
-                snakehead::shadow::root<2>(snk_roots_, snk_h_elt_743_44);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_elt_743_44);
             },
             snakehead::finally([&] {
                 snakehead::close_generator(generator_1);
-                snakehead::shadow::root<3>(snk_roots_, generator_1);
+                snakehead::shadow::root<4>(snk_roots_, generator_1);
             }));
+        snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(743);
         snakehead::list<K> snk_h_comp_743_58;
-        snakehead::shadow::root<4>(snk_roots_, snk_h_comp_743_58);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_comp_743_58);
         K snk_h_elt_743_58 = snakehead::unset<K>();
-        snakehead::shadow::root<5>(snk_roots_, snk_h_elt_743_58);
+        snakehead::shadow::root<6>(snk_roots_, snk_h_elt_743_58);
         // L743: other)
         snakehead::Iterator<K>* _iter_2 = other->snk_u_ZuZuiter_Zu();
         snakehead::Iterator<K>* generator_2 = _iter_2;
-        snakehead::shadow::root<6>(snk_roots_, generator_2);
+        snakehead::shadow::root<7>(snk_roots_, generator_2);
         snakehead::try_(
             [&] {
                 while (generator_2->next(snk_h_elt_743_58)) {
-                    snakehead::shadow::root<5>(snk_roots_, snk_h_elt_743_58);
+                    snakehead::shadow::root<6>(snk_roots_, snk_h_elt_743_58);
                     snk_h_comp_743_58.append(snk_h_elt_743_58);
                 }
-                snakehead::shadow::root<5>(snk_roots_, snk_h_elt_743_58);
+                snakehead::shadow::root<6>(snk_roots_, snk_h_elt_743_58);
             },
             snakehead::finally([&] {
                 snakehead::close_generator(generator_2);
-                snakehead::shadow::root<6>(snk_roots_, generator_2);
+                snakehead::shadow::root<7>(snk_roots_, generator_2);
             }));
+        snakehead::shadow::unroot<7>(snk_roots_);
         snakehead::shadow::unroot<6>(snk_roots_);
-        snakehead::shadow::unroot<5>(snk_roots_);
         SNK_CHECK(743);
         and_1 = snakehead::py_eq(snk_h_comp_743_44, snk_h_comp_743_58);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_743_44);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_comp_743_58);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_comp_743_44);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_comp_743_58);
     }
     return and_1;
 }
@@ -1571,10 +1582,11 @@ template <class K, class V> OrderedDict<K, V>* OrderedDict<K, V>::snk_u_ZuZuor_Z
                                                                                   V> value)
 {
     SNK_LIB_FRAME(OrderedDict<K, V>*);
-    SNK_ROOTS(snakehead::ctx(), decltype(value), OrderedDict<K, V>*);
-    snakehead::shadow::root<0>(snk_roots_, value);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(value), OrderedDict<K, V>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value);
     OrderedDict<K, V>* d = copy();
-    snakehead::shadow::root<1>(snk_roots_, d);
+    snakehead::shadow::root<2>(snk_roots_, d);
     SNK_CHECK(746);
     d->update(nullptr, std::variant<snakehead::dict<K, V>,
               std::monostate>{std::in_place_index<0>, value});

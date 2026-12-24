@@ -424,6 +424,8 @@ void Connection::_check_thread()
 void Connection::_check_open()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (!_is_open) {
         // L809: raise ProgrammingError("Cannot operate on a closed database.")
         SNK_RAISE(snakehead::init_rooted(snakehead::make<ProgrammingError>(), "Cannot operate on a closed database."),
@@ -441,31 +443,32 @@ Statement_* Connection::_statement_of(snakehead::str sql)
     SNK_CHECK(812);
     snakehead::Any flags = snakehead::dyn::unbound();
     SNK_CHECK(812);
-    SNK_ROOTS(snakehead::ctx(), decltype(sql), snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Int, snakehead::Int, snakehead::Any, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, sql);
-    snakehead::shadow::root<1>(snk_roots_, kept);
-    snakehead::shadow::root<2>(snk_roots_, reply);
-    snakehead::shadow::root<3>(snk_roots_, flags);
-    snakehead::shadow::root<1>(snk_roots_, kept = _cache.pop(sql, snakehead::Any()));
-    snakehead::shadow::root<0>(snk_roots_, sql);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sql), snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Int, snakehead::Int, snakehead::Any, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sql);
+    snakehead::shadow::root<2>(snk_roots_, kept);
+    snakehead::shadow::root<3>(snk_roots_, reply);
+    snakehead::shadow::root<4>(snk_roots_, flags);
+    snakehead::shadow::root<2>(snk_roots_, kept = _cache.pop(sql, snakehead::Any()));
+    snakehead::shadow::root<1>(snk_roots_, sql);
     if (!kept.is_none()) {
         // L815: return kept
         Statement_* tmp_1 = snakehead::dyn::to_object<Statement_>(kept, false);
-        snakehead::shadow::root<1>(snk_roots_, kept);
+        snakehead::shadow::root<2>(snk_roots_, kept);
         SNK_CHECK(815);
         return tmp_1;
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     // L816: if len(sql.encode()) > _limit(self._handle, SQLITE_LIMIT_SQL_LENGTH, -1):
     //           raise DataError("query string is too large")
     snakehead::bytes tmp_2 = snakehead::encode_utf8(sql);
-    snakehead::shadow::root<0>(snk_roots_, sql);
+    snakehead::shadow::root<1>(snk_roots_, sql);
     SNK_CHECK(816);
     snakehead::Int tmp_3 = snakehead::len(tmp_2);
-    snakehead::shadow::root<4>(snk_roots_, tmp_3);
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
     snakehead::Int tmp_4 = snakehead::sqlite3::limit(_handle, SQLITE_LIMIT_SQL_LENGTH, -1);
-    snakehead::shadow::root<5>(snk_roots_, tmp_4);
+    snakehead::shadow::root<6>(snk_roots_, tmp_4);
     SNK_CHECK(816);
     if (tmp_3 > tmp_4) {
         // L817: raise DataError("query string is too large")
@@ -477,16 +480,16 @@ Statement_* Connection::_statement_of(snakehead::str sql)
         SNK_RAISE(snakehead::init_rooted(snakehead::make<ProgrammingError>(), "the query contains a null character"),
                   819);
     }
-    snakehead::shadow::root<2>(snk_roots_, reply = snakehead::sqlite3::prepare(_handle, sql));
-    snakehead::shadow::root<0>(snk_roots_, sql);
+    snakehead::shadow::root<3>(snk_roots_, reply = snakehead::sqlite3::prepare(_handle, sql));
+    snakehead::shadow::root<1>(snk_roots_, sql);
     SNK_CHECK(820);
     ::snk::sqlite3::_check(reply);
     SNK_CHECK(821);
     // L822: flags = _number(reply)
     snakehead::Int tmp_5 = snakehead::sqlite3::left(reply);
-    snakehead::shadow::root<2>(snk_roots_, reply);
+    snakehead::shadow::root<3>(snk_roots_, reply);
     SNK_CHECK(822);
-    snakehead::shadow::root<3>(snk_roots_, flags = snakehead::box(tmp_5));
+    snakehead::shadow::root<4>(snk_roots_, flags = snakehead::box(tmp_5));
     // L823: if flags < 0:
     //           raise ProgrammingError("You can only execute one statement at a time.")
     bool tmp_6 = snakehead::dyn::lt(flags, snakehead::box(snakehead::Int(0)));
@@ -498,13 +501,13 @@ Statement_* Connection::_statement_of(snakehead::str sql)
     }
     // L825: return _Statement(sql, _made(reply), flags)
     snakehead::Any tmp_7 = snakehead::sqlite3::made(reply);
-    snakehead::shadow::root<6>(snk_roots_, tmp_7);
-    snakehead::shadow::root<2>(snk_roots_, reply);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, tmp_7);
+    snakehead::shadow::root<3>(snk_roots_, reply);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(825);
     snakehead::Int tmp_8 = snakehead::dyn::to_int(flags);
-    snakehead::shadow::root<7>(snk_roots_, tmp_8);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, tmp_8);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(825);
     Statement_* _statement_1 = snakehead::init_rooted(snakehead::make<Statement_>(), sql, tmp_7,
                                                       tmp_8);
@@ -518,36 +521,37 @@ void Connection::_give_back(Statement_* statement)
     SNK_LIB_FRAME(void);
     snakehead::Any oldest = snakehead::dyn::unbound();
     SNK_CHECK(828);
-    SNK_ROOTS(snakehead::ctx(), decltype(statement), snakehead::Any, snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(statement), snakehead::Any, snakehead::str,
               snakehead::dict<snakehead::str, snakehead::Any>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, statement);
-    snakehead::shadow::root<1>(snk_roots_, oldest);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, statement);
+    snakehead::shadow::root<2>(snk_roots_, oldest);
     snakehead::sqlite3::reset(statement->handle);
     SNK_CHECK(830);
     if (_cache_size > 0 && _is_open) {
         _cache.pop(statement->sql, snakehead::Any());
         if (snakehead::len(_cache) >= _cache_size) {
             for (snakehead::str _dyn_oldest_834_16 : _cache) {
-                snakehead::shadow::root<2>(snk_roots_, _dyn_oldest_834_16);
-                snakehead::shadow::root<1>(snk_roots_, oldest = snakehead::box(_dyn_oldest_834_16));
-                snakehead::shadow::root<2>(snk_roots_, _dyn_oldest_834_16);
+                snakehead::shadow::root<3>(snk_roots_, _dyn_oldest_834_16);
+                snakehead::shadow::root<2>(snk_roots_, oldest = snakehead::box(_dyn_oldest_834_16));
+                snakehead::shadow::root<3>(snk_roots_, _dyn_oldest_834_16);
                 break;
             }
             // L836: self._cache.pop(oldest, None)
             snakehead::dict<snakehead::str, snakehead::Any> snk_u = _cache;
-            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::root<4>(snk_roots_, snk_u);
             snakehead::Any tmp_1 = snakehead::dyn::bound(oldest, "oldest");
             SNK_CHECK(836);
             snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);
-            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
             SNK_CHECK(836);
             snk_u.pop(tmp_2, snakehead::Any());
-            snakehead::shadow::root<4>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
             snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
         }
         _cache.set(statement->sql, snakehead::box(statement));
-        snakehead::shadow::root<0>(snk_roots_, statement);
+        snakehead::shadow::root<1>(snk_roots_, statement);
     }
 }
 
@@ -555,6 +559,8 @@ void Connection::_give_back(Statement_* statement)
 SNK_SMALL std::variant<snakehead::str, std::monostate> Connection::isolation_level()
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     _check_open();
     SNK_CHECK(841);
     return _level;
@@ -607,6 +613,8 @@ void Connection::snk_h_set_isolation_level(std::variant<snakehead::str, std::mon
 SNK_SMALL bool Connection::in_transaction()
 {
     SNK_LIB_FRAME(bool);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     _check_open();
     SNK_CHECK(856);
     // L857: return _figure(self._handle, _NO_TRANSACTION) == 0
@@ -619,6 +627,8 @@ SNK_SMALL bool Connection::in_transaction()
 SNK_SMALL snakehead::Int Connection::total_changes()
 {
     SNK_LIB_FRAME(snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     _check_open();
     SNK_CHECK(861);
     // L862: return _figure(self._handle, _TOTAL_CHANGES)
@@ -679,11 +689,12 @@ Cursor* Connection::execute(snakehead::str sql, snakehead::Any parameters)
 {
     SNK_LIB_FRAME(Cursor*);
     // L883: return self.cursor().execute(sql, parameters)
-    SNK_ROOTS(snakehead::ctx(), decltype(sql), decltype(parameters), Cursor*);
-    snakehead::shadow::root<0>(snk_roots_, sql);
-    snakehead::shadow::root<1>(snk_roots_, parameters);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sql), decltype(parameters), Cursor*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sql);
+    snakehead::shadow::root<2>(snk_roots_, parameters);
     Cursor* cursor_1 = cursor();
-    snakehead::shadow::root<2>(snk_roots_, cursor_1);
+    snakehead::shadow::root<3>(snk_roots_, cursor_1);
     SNK_CHECK(883);
     Cursor* execute_1 = cursor_1->execute(sql, parameters);
     SNK_CHECK(883);
@@ -696,11 +707,12 @@ Cursor* Connection::executemany(snakehead::str sql, snakehead::Any parameters)
 {
     SNK_LIB_FRAME(Cursor*);
     // L887: return self.cursor().executemany(sql, parameters)
-    SNK_ROOTS(snakehead::ctx(), decltype(sql), decltype(parameters), Cursor*);
-    snakehead::shadow::root<0>(snk_roots_, sql);
-    snakehead::shadow::root<1>(snk_roots_, parameters);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sql), decltype(parameters), Cursor*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sql);
+    snakehead::shadow::root<2>(snk_roots_, parameters);
     Cursor* cursor_1 = cursor();
-    snakehead::shadow::root<2>(snk_roots_, cursor_1);
+    snakehead::shadow::root<3>(snk_roots_, cursor_1);
     SNK_CHECK(887);
     Cursor* executemany_1 = cursor_1->executemany(sql, parameters);
     SNK_CHECK(887);
@@ -713,10 +725,11 @@ Cursor* Connection::executescript(snakehead::str sql_script)
 {
     SNK_LIB_FRAME(Cursor*);
     // L891: return self.cursor().executescript(sql_script)
-    SNK_ROOTS(snakehead::ctx(), decltype(sql_script), Cursor*);
-    snakehead::shadow::root<0>(snk_roots_, sql_script);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sql_script), Cursor*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sql_script);
     Cursor* cursor_1 = cursor();
-    snakehead::shadow::root<1>(snk_roots_, cursor_1);
+    snakehead::shadow::root<2>(snk_roots_, cursor_1);
     SNK_CHECK(891);
     Cursor* executescript_1 = cursor_1->executescript(sql_script);
     SNK_CHECK(891);
@@ -730,6 +743,8 @@ Cursor* Connection::executescript(snakehead::str sql_script)
 void Connection::commit()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     _check_thread();
     SNK_CHECK(898);
     // L899: if self.in_transaction:
@@ -749,6 +764,8 @@ void Connection::commit()
 void Connection::rollback()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     _check_thread();
     SNK_CHECK(907);
     // L908: if self.in_transaction:
@@ -791,6 +808,8 @@ SNK_SMALL void Connection::close()
 SNK_SMALL void Connection::interrupt()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     _check_open();
     SNK_CHECK(926);
     snakehead::sqlite3::interrupt(_handle);
@@ -806,6 +825,8 @@ SNK_SMALL snakehead::Int Connection::getlimit(snakehead::Int category)
 {
     SNK_LIB_FRAME(snakehead::Int);
     // L935: return self.setlimit(category, -1)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int setlimit_1 = setlimit(category, -1);
     SNK_CHECK(935);
     return setlimit_1;
@@ -817,44 +838,45 @@ snakehead::Int Connection::setlimit(snakehead::Int category, snakehead::Int limi
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::Any old = snakehead::dyn::unbound();
     SNK_CHECK(938);
-    SNK_ROOTS(snakehead::ctx(), decltype(category), decltype(limit), snakehead::Any, snakehead::Int,
-              snakehead::Any, snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, category);
-    snakehead::shadow::root<1>(snk_roots_, limit);
-    snakehead::shadow::root<2>(snk_roots_, old);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(category), decltype(limit), snakehead::Any,
+              snakehead::Int, snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, category);
+    snakehead::shadow::root<2>(snk_roots_, limit);
+    snakehead::shadow::root<3>(snk_roots_, old);
     _check_thread();
     SNK_CHECK(950);
     _check_open();
     SNK_CHECK(951);
     // L952: old = _limit(self._handle, category, max(-1, min(limit, 0x7FFFFFFF))) if 0 <= category <= 0xFFFF else -1
     snakehead::Int value_1;
-    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<4>(snk_roots_, value_1);
     if (0 <= category && category <= 65535) {
         snakehead::Any snk_u_1 = _handle;
-        snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<5>(snk_roots_, snk_u_1);
         snakehead::Any snk_u = snakehead::box(snakehead::Int(-1));
-        snakehead::shadow::root<5>(snk_roots_, snk_u);
+        snakehead::shadow::root<6>(snk_roots_, snk_u);
         snakehead::Any tmp_1 = snakehead::dyn::lesser(snakehead::box(limit),
                                                       snakehead::box(snakehead::Int(2147483647)));
-        snakehead::shadow::root<1>(snk_roots_, limit);
+        snakehead::shadow::root<2>(snk_roots_, limit);
         SNK_CHECK(952);
         snakehead::Any tmp_2 = snakehead::dyn::greater(snk_u, tmp_1);
-        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
         SNK_CHECK(952);
         snakehead::Int tmp_3 = snakehead::dyn::to_int(tmp_2);
         SNK_CHECK(952);
         snakehead::Int tmp_4 = snakehead::sqlite3::limit(snk_u_1, category, tmp_3);
-        snakehead::shadow::root<4>(snk_roots_, snk_u_1);
-        snakehead::shadow::root<0>(snk_roots_, category);
-        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<1>(snk_roots_, category);
+        snakehead::shadow::unroot<5>(snk_roots_);
         SNK_CHECK(952);
-        snakehead::shadow::root<3>(snk_roots_, value_1 = tmp_4);
+        snakehead::shadow::root<4>(snk_roots_, value_1 = tmp_4);
     } else {
-        snakehead::shadow::root<3>(snk_roots_, value_1 = snakehead::Int(-1));
+        snakehead::shadow::root<4>(snk_roots_, value_1 = snakehead::Int(-1));
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::root<2>(snk_roots_, old = snakehead::box(value_1));
-    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, old = snakehead::box(value_1));
+    snakehead::shadow::root<4>(snk_roots_, value_1);
     // L953: if old < 0:
     //           raise ProgrammingError("'category' is out of bounds")
     bool tmp_5 = snakehead::dyn::lt(old, snakehead::box(snakehead::Int(0)));
@@ -893,14 +915,15 @@ bool Connection::exit_(snakehead::Any exc_type, snakehead::Any exc_value, snakeh
 {
     SNK_LIB_FRAME(bool);
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(snakehead::ctx(), decltype(exc_type));
-    snakehead::shadow::root<0>(snk_roots_, exc_type);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(exc_type));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, exc_type);
     if (!exc_type.is_none()) {
         rollback();
         SNK_CHECK(971);
         return false;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
@@ -1212,6 +1235,8 @@ snakehead::Int Row::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(snakehead::Int);
     // L477: return len(self._data)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int tmp_1 = snakehead::dyn::len(_data);
     SNK_CHECK(477);
     return tmp_1;
@@ -1233,27 +1258,28 @@ snakehead::Any Row::snk_u_ZuZugetitem_Zu(snakehead::Any key)
     SNK_CHECK(484);
     snakehead::Any name = snakehead::dyn::unbound();
     SNK_CHECK(484);
-    SNK_ROOTS(snakehead::ctx(), decltype(key), snakehead::Any, snakehead::Any, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::Any, snakehead::str,
-              snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::shadow::root<1>(snk_roots_, i);
-    snakehead::shadow::root<2>(snk_roots_, name);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), snakehead::Any, snakehead::Any,
+              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::Any,
+              snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, i);
+    snakehead::shadow::root<3>(snk_roots_, name);
     if (snakehead::any_is_int(key)) {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
         // L485: if key >= len(self._data) or key < -len(self._data):
         //           raise IndexError("tuple index out of range")
         snakehead::Int tmp_1 = snakehead::unbox_int(key, nullptr);
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<4>(snk_roots_, tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, key);
         SNK_CHECK(485);
         snakehead::Int tmp_2 = snakehead::dyn::len(_data);
         SNK_CHECK(485);
         bool or_1 = tmp_1 >= tmp_2;
         if (!or_1) {
             snakehead::Int tmp_3 = snakehead::unbox_int(key, nullptr);
-            snakehead::shadow::root<4>(snk_roots_, tmp_3);
-            snakehead::shadow::root<0>(snk_roots_, key);
+            snakehead::shadow::root<5>(snk_roots_, tmp_3);
+            snakehead::shadow::root<1>(snk_roots_, key);
             SNK_CHECK(485);
             snakehead::Int tmp_4 = snakehead::dyn::len(_data);
             SNK_CHECK(485);
@@ -1269,15 +1295,15 @@ snakehead::Any Row::snk_u_ZuZugetitem_Zu(snakehead::Any key)
         SNK_CHECK(487);
         return tmp_5;
     } else {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
     }
     if (snakehead::any_is_str(key)) {
-        snakehead::shadow::root<0>(snk_roots_, key);
-        snakehead::shadow::root<1>(snk_roots_, i = snakehead::box(snakehead::Int(0)));
+        snakehead::shadow::root<1>(snk_roots_, key);
+        snakehead::shadow::root<2>(snk_roots_, i = snakehead::box(snakehead::Int(0)));
         for (snakehead::str _dyn_name_490_12 : _names) {
-            snakehead::shadow::root<5>(snk_roots_, _dyn_name_490_12);
-            snakehead::shadow::root<2>(snk_roots_, name = snakehead::box(_dyn_name_490_12));
-            snakehead::shadow::root<5>(snk_roots_, _dyn_name_490_12);
+            snakehead::shadow::root<6>(snk_roots_, _dyn_name_490_12);
+            snakehead::shadow::root<3>(snk_roots_, name = snakehead::box(_dyn_name_490_12));
+            snakehead::shadow::root<6>(snk_roots_, _dyn_name_490_12);
             // L491: if name == key or (name.isascii() and key.isascii() and name.lower() == key.lower()):
             //           return self._data[i]
             bool tmp_6 = snakehead::dyn::eq(name, key);
@@ -1291,23 +1317,23 @@ snakehead::Any Row::snk_u_ZuZugetitem_Zu(snakehead::Any key)
                 bool and_1 = tmp_8;
                 if (and_1) {
                     snakehead::str tmp_9 = snakehead::unbox_str(key, nullptr);
-                    snakehead::shadow::root<6>(snk_roots_, tmp_9);
-                    snakehead::shadow::root<0>(snk_roots_, key);
+                    snakehead::shadow::root<7>(snk_roots_, tmp_9);
+                    snakehead::shadow::root<1>(snk_roots_, key);
                     SNK_CHECK(491);
                     and_1 = tmp_9.isascii_();
-                    snakehead::shadow::unroot<6>(snk_roots_);
+                    snakehead::shadow::unroot<7>(snk_roots_);
                 }
                 if (and_1) {
                     snakehead::Any tmp_10 = snakehead::dyn::callmethod(site_lower_1, name, {});
-                    snakehead::shadow::root<7>(snk_roots_, tmp_10);
+                    snakehead::shadow::root<8>(snk_roots_, tmp_10);
                     SNK_CHECK(491);
                     snakehead::str tmp_11 = snakehead::unbox_str(key, nullptr);
-                    snakehead::shadow::root<8>(snk_roots_, tmp_11);
-                    snakehead::shadow::root<0>(snk_roots_, key);
+                    snakehead::shadow::root<9>(snk_roots_, tmp_11);
+                    snakehead::shadow::root<1>(snk_roots_, key);
                     SNK_CHECK(491);
                     bool tmp_12 = snakehead::dyn::eq(tmp_10, snakehead::box(tmp_11.lower()));
-                    snakehead::shadow::unroot<7>(snk_roots_);
                     snakehead::shadow::unroot<8>(snk_roots_);
+                    snakehead::shadow::unroot<9>(snk_roots_);
                     SNK_CHECK(491);
                     and_1 = tmp_12;
                 }
@@ -1319,32 +1345,32 @@ snakehead::Any Row::snk_u_ZuZugetitem_Zu(snakehead::Any key)
                 SNK_CHECK(492);
                 return tmp_13;
             }
-            snakehead::shadow::root<1>(snk_roots_,
+            snakehead::shadow::root<2>(snk_roots_,
                                        i = snakehead::dyn::iadd(i, snakehead::box(snakehead::Int(1))));
             SNK_CHECK(493);
         }
         // L494: raise IndexError("No item with that key" if self._names else f"No item with key {key!r}")
         snakehead::str value_1;
-        snakehead::shadow::root<9>(snk_roots_, value_1);
+        snakehead::shadow::root<10>(snk_roots_, value_1);
         if (snakehead::len(_names) != 0) {
-            snakehead::shadow::root<9>(snk_roots_, value_1 = "No item with that key");
+            snakehead::shadow::root<10>(snk_roots_, value_1 = "No item with that key");
         } else {
             snakehead::str tmp_14 = snakehead::unbox_str(key, nullptr);
-            snakehead::shadow::root<10>(snk_roots_, tmp_14);
-            snakehead::shadow::root<0>(snk_roots_, key);
+            snakehead::shadow::root<11>(snk_roots_, tmp_14);
+            snakehead::shadow::root<1>(snk_roots_, key);
             SNK_CHECK(494);
-            snakehead::shadow::root<9>(snk_roots_,
-                                       value_1 = snakehead::format("No item with key ", snakehead::repr(tmp_14)));
-            snakehead::shadow::root<10>(snk_roots_, tmp_14);
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::root<10>(snk_roots_,
+                                        value_1 = snakehead::format("No item with key ", snakehead::repr(tmp_14)));
+            snakehead::shadow::root<11>(snk_roots_, tmp_14);
+            snakehead::shadow::unroot<11>(snk_roots_);
         }
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(value_1)), 494);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     // L495: raise IndexError("Index must be int or string")
     SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("Index must be int or string"))),
               495);
@@ -1453,6 +1479,8 @@ void Cursor::init_(Connection* connection)
 void Cursor::_check()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (_closed) {
         // L523: raise ProgrammingError("Cannot operate on a closed cursor.")
         SNK_RAISE(snakehead::init_rooted(snakehead::make<ProgrammingError>(), "Cannot operate on a closed cursor."),
@@ -1481,11 +1509,12 @@ void Cursor::_drop()
         return;
     }
     handle = connection->_handle;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Any, snakehead::Any, Connection*);
-    snakehead::shadow::root<0>(snk_roots_, handle);
-    snakehead::shadow::root<1>(snk_roots_, statement);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, Connection*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, handle);
+    snakehead::shadow::root<2>(snk_roots_, statement);
     snakehead::sqlite3::hold(handle);
-    snakehead::shadow::root<0>(snk_roots_, handle);
+    snakehead::shadow::root<1>(snk_roots_, handle);
     SNK_CHECK(536);
     snakehead::try_(
         [&] {
@@ -1493,15 +1522,15 @@ void Cursor::_drop()
             // L538: statement = self._statement
             SNK_REQUIRE(snakehead::not_none_ok(_statement, "field '_statement' of 'Cursor'", "_Statement"),
                         538);
-            snakehead::shadow::root<1>(snk_roots_,
+            snakehead::shadow::root<2>(snk_roots_,
                                        statement = snakehead::box(snakehead::not_none(_statement)));
             if (!statement.is_none()) {
                 _statement = nullptr;
                 // L541: self.connection._give_back(statement)
                 Connection* self_1 = connection;
-                snakehead::shadow::root<2>(snk_roots_, self_1);
+                snakehead::shadow::root<3>(snk_roots_, self_1);
                 Statement_* tmp_1 = snakehead::dyn::to_object<Statement_>(statement, false);
-                snakehead::shadow::root<1>(snk_roots_, statement);
+                snakehead::shadow::root<2>(snk_roots_, statement);
                 SNK_CHECK(541);
                 self_1->_give_back(tmp_1);
                 SNK_CHECK(541);
@@ -1510,7 +1539,7 @@ void Cursor::_drop()
         snakehead::finally([&] {
             SNK_LIB_FRAME(void);
             snakehead::sqlite3::let_go(handle);
-            snakehead::shadow::root<0>(snk_roots_, handle);
+            snakehead::shadow::root<1>(snk_roots_, handle);
             SNK_CHECK(543);
         }));
     SNK_PASS
@@ -1525,22 +1554,23 @@ void Cursor::_lock()
     snakehead::Any locked = snakehead::dyn::unbound();
     SNK_CHECK(546);
     handle = connection->_handle;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Any, snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, handle);
-    snakehead::shadow::root<1>(snk_roots_, locked);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, handle);
+    snakehead::shadow::root<2>(snk_roots_, locked);
     snakehead::sqlite3::hold(handle);
-    snakehead::shadow::root<0>(snk_roots_, handle);
+    snakehead::shadow::root<1>(snk_roots_, handle);
     SNK_CHECK(548);
-    snakehead::shadow::root<1>(snk_roots_, locked = snakehead::box(_locked));
+    snakehead::shadow::root<2>(snk_roots_, locked = snakehead::box(_locked));
     _locked = true;
     snakehead::sqlite3::let_go(handle);
-    snakehead::shadow::root<0>(snk_roots_, handle);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, handle);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(551);
     // L552: if locked:
     //           raise ProgrammingError("Recursive use of cursors not allowed.")
     bool tmp_1 = snakehead::dyn::truth(locked);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(552);
     if (tmp_1) {
         // L553: raise ProgrammingError("Recursive use of cursors not allowed.")
@@ -1897,9 +1927,10 @@ void Cursor::_bind_all(Statement_* statement, snakehead::Any parameters)
 void Cursor::_run(snakehead::str sql, snakehead::Any sets, bool many)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(sql), decltype(sets));
-    snakehead::shadow::root<0>(snk_roots_, sql);
-    snakehead::shadow::root<1>(snk_roots_, sets);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sql), decltype(sets));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sql);
+    snakehead::shadow::root<2>(snk_roots_, sets);
     _check();
     SNK_CHECK(600);
     _lock();
@@ -2630,21 +2661,22 @@ snakehead::Any Cursor::_given(snakehead::tuple_of<snakehead::Any> row)
 snakehead::Any Cursor::fetchone()
 {
     SNK_LIB_FRAME(snakehead::Any);
-    SNK_ROOTS(snakehead::ctx(), std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>,
-              snakehead::Any);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), std::variant<snakehead::tuple_of<snakehead::Any>,
+              std::monostate>, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> row = _raw();
-    snakehead::shadow::root<0>(snk_roots_, row);
+    snakehead::shadow::root<1>(snk_roots_, row);
     SNK_CHECK(713);
     // L714: return None if row is None else self._given(row)
     snakehead::Any value_1;
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     if (row.index() == 1) {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::Any());
+        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::Any());
     } else {
         snakehead::Any _given_1 = _given(*std::get_if<0>(&row));
-        snakehead::shadow::root<0>(snk_roots_, row);
+        snakehead::shadow::root<1>(snk_roots_, row);
         SNK_CHECK(714);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = _given_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = _given_1);
     }
     return value_1;
 }
@@ -2655,14 +2687,16 @@ snakehead::list<snakehead::Any> Cursor::fetchmany(std::variant<snakehead::Int, s
     SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
     snakehead::Any left = snakehead::dyn::unbound();
     SNK_CHECK(717);
-    SNK_ROOTS(snakehead::ctx(), decltype(size), snakehead::Any, snakehead::list<snakehead::Any>,
-              std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, size);
-    snakehead::shadow::root<1>(snk_roots_, left);
-    snakehead::shadow::root<1>(snk_roots_,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(size), snakehead::Any,
+              snakehead::list<snakehead::Any>, std::variant<snakehead::tuple_of<snakehead::Any>,
+              std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, size);
+    snakehead::shadow::root<2>(snk_roots_, left);
+    snakehead::shadow::root<2>(snk_roots_,
                                left = snakehead::box(size.index() == 1 ? arraysize : *std::get_if<0>(&size)));
-    snakehead::shadow::root<0>(snk_roots_, size);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, size);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L723: if left < 0:
     //           raise ValueError("Cannot convert negative int")
     bool tmp_1 = snakehead::dyn::lt(left, snakehead::box(snakehead::Int(0)));
@@ -2682,7 +2716,7 @@ snakehead::list<snakehead::Any> Cursor::fetchmany(std::variant<snakehead::Int, s
                   726);
     }
     snakehead::list<snakehead::Any> rows;
-    snakehead::shadow::root<2>(snk_roots_, rows);
+    snakehead::shadow::root<3>(snk_roots_, rows);
     // L728: while left > 0:
     //           row: tuple[Any, ...] | None = self._raw()
     //           if row is None:
@@ -2695,18 +2729,18 @@ snakehead::list<snakehead::Any> Cursor::fetchmany(std::variant<snakehead::Int, s
         if (!tmp_3)
             break;
         std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> row = _raw();
-        snakehead::shadow::root<3>(snk_roots_, row);
+        snakehead::shadow::root<4>(snk_roots_, row);
         SNK_CHECK(729);
         if (row.index() == 1) {
             break;
         }
         // L732: rows.append(self._given(row))
         snakehead::Any _given_1 = _given(*std::get_if<0>(&row));
-        snakehead::shadow::root<3>(snk_roots_, row);
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, row);
+        snakehead::shadow::unroot<4>(snk_roots_);
         SNK_CHECK(732);
         rows.append(_given_1);
-        snakehead::shadow::root<1>(snk_roots_,
+        snakehead::shadow::root<2>(snk_roots_,
                                    left = snakehead::dyn::isub(left, snakehead::box(snakehead::Int(1))));
         SNK_CHECK(733);
     }
@@ -2719,24 +2753,25 @@ snakehead::list<snakehead::Any> Cursor::fetchall()
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
     snakehead::list<snakehead::Any> rows;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Any>,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<snakehead::Any>,
               std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, rows);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, rows);
     while (true) {
         std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> row = _raw();
-        snakehead::shadow::root<1>(snk_roots_, row);
+        snakehead::shadow::root<2>(snk_roots_, row);
         SNK_CHECK(740);
         if (row.index() == 1) {
             return rows;
         }
         // L743: rows.append(self._given(row))
         snakehead::Any _given_1 = _given(*std::get_if<0>(&row));
-        snakehead::shadow::root<1>(snk_roots_, row);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::root<2>(snk_roots_, row);
+        snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(743);
         rows.append(_given_1);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::unreachable();
 }
 
@@ -2750,9 +2785,11 @@ snakehead::Iterator<snakehead::Any>* Cursor::snk_u_ZuZuiter_Zu()
 snakehead::Any Cursor::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(snakehead::Any);
-    SNK_ROOTS(snakehead::ctx(), std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), std::variant<snakehead::tuple_of<snakehead::Any>,
+              std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> row = _raw();
-    snakehead::shadow::root<0>(snk_roots_, row);
+    snakehead::shadow::root<1>(snk_roots_, row);
     SNK_CHECK(753);
     if (row.index() == 1) {
         // L755: raise StopIteration
@@ -2760,7 +2797,7 @@ snakehead::Any Cursor::snk_u_ZuZunext_Zu()
     }
     // L756: return self._given(row)
     snakehead::Any _given_1 = _given(*std::get_if<0>(&row));
-    snakehead::shadow::root<0>(snk_roots_, row);
+    snakehead::shadow::root<1>(snk_roots_, row);
     SNK_CHECK(756);
     return _given_1;
 }
@@ -2770,6 +2807,8 @@ snakehead::Any Cursor::snk_u_ZuZunext_Zu()
 void Cursor::close()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (_locked) {
         // L761: raise ProgrammingError("Recursive use of cursors not allowed.")
         SNK_RAISE(snakehead::init_rooted(snakehead::make<ProgrammingError>(), "Recursive use of cursors not allowed."),

@@ -351,11 +351,12 @@ snakehead::Any Node::defaulted(snakehead::Any a, snakehead::Any b, snakehead::An
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_clear_1{"clear"};
     static constinit const snakehead::dyn::Site site_name_1{"name"};
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), decltype(c), snakehead::Any,
-              snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<2>(snk_roots_, c);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(a), decltype(b), decltype(c),
+              snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, a);
+    snakehead::shadow::root<2>(snk_roots_, b);
+    snakehead::shadow::root<3>(snk_roots_, c);
     snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_callee_keeps::box, {});
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
@@ -364,10 +365,10 @@ snakehead::Any Node::defaulted(snakehead::Any a, snakehead::Any b, snakehead::An
     snakehead::shadow::safe_point();
     // L47: return [self.name, a.name, b, c]
     snakehead::Any tmp_1 = name;
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::Any tmp_2 = snakehead::dyn::getattr(site_name_1, a);
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(47);
     return snakehead::box(snakehead::list<snakehead::Any>{tmp_1, tmp_2, b, c});
 }
@@ -380,8 +381,9 @@ snakehead::Any Node::snk_u_ZuZucall_Zu(snakehead::Any x)
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_clear_1{"clear"};
     static constinit const snakehead::dyn::Site site_name_1{"name"};
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(x), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_callee_keeps::box, {});
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
@@ -390,9 +392,9 @@ snakehead::Any Node::snk_u_ZuZucall_Zu(snakehead::Any x)
     snakehead::shadow::safe_point();
     // L52: return self.name + x.name
     snakehead::Any snk_u = name;
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::Any tmp_1 = snakehead::dyn::getattr(site_name_1, x);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(52);
     snakehead::Any tmp_2 = snakehead::dyn::add(snk_u, tmp_1);
     SNK_CHECK(52);

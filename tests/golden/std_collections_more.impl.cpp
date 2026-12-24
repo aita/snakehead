@@ -69,18 +69,19 @@ SNK_SMALL void M::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     // L16: self.q: deque[M] = deque(maxlen=2)
-    SNK_ROOTS(depth_.context(), ::snk::collections::deque<M*>*,
+    SNK_ROOTS(depth_.context(), decltype(this), ::snk::collections::deque<M*>*,
               ::snk::collections::defaultdict<snakehead::str, M*>*,
               ::snk::collections::OrderedDict<snakehead::str, M*>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::collections::deque<M*>* deque_1 = snakehead::init_rooted(snakehead::make<::snk::collections::deque<M*>>(),
                                                                     nullptr,
                                                                     std::variant<snakehead::Int,
                                                                     std::monostate>{std::in_place_index<0>, 2});
-    snakehead::shadow::root<0>(snk_roots_, deque_1);
+    snakehead::shadow::root<1>(snk_roots_, deque_1);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     q = deque_1;
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L17: self.d: defaultdict[str, M] = defaultdict(None)
     ::snk::collections::defaultdict<snakehead::str, M*>* defaultdict_1 = snakehead::init_rooted(snakehead::make<::snk::collections::defaultdict<snakehead::str,
                                                                                                 M*>>(),
@@ -90,11 +91,11 @@ SNK_SMALL void M::init_()
                                                                                                 M*>,
                                                                                                 std::monostate>{std::in_place_index<1>},
                                                                                                 "<function>");
-    snakehead::shadow::root<1>(snk_roots_, defaultdict_1);
+    snakehead::shadow::root<2>(snk_roots_, defaultdict_1);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     d = defaultdict_1;
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     // L18: self.o: OrderedDict[str, M] = OrderedDict()
     ::snk::collections::OrderedDict<snakehead::str, M*>* ordereddict_1 = snakehead::init_rooted(snakehead::make<::snk::collections::OrderedDict<snakehead::str,
                                                                                                 M*>>(),
@@ -102,7 +103,7 @@ SNK_SMALL void M::init_()
                                                                                                 std::variant<snakehead::dict<snakehead::str,
                                                                                                 M*>,
                                                                                                 std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<2>(snk_roots_, ordereddict_1);
+    snakehead::shadow::root<3>(snk_roots_, ordereddict_1);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     o = ordereddict_1;

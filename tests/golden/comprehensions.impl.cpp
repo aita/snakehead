@@ -66,7 +66,8 @@ snakehead::list<snakehead::Int> Box::big()
         for (snakehead::Int snk_h_v_x_39_15 : snk_held_1) {
             SNK_SAFEPOINT(39);
             if (snk_h_v_x_39_15 > snakehead::len(xs)) {
-                snakehead::shadow::safe_point_with(snk_h_comp_39_15, snk_held_1, snk_h_v_x_39_15);
+                snakehead::shadow::safe_point_with(this, snk_h_comp_39_15, snk_held_1,
+                                                   snk_h_v_x_39_15);
                 snk_h_comp_39_15.append(snk_h_v_x_39_15);
             }
         }

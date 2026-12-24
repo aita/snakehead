@@ -93,6 +93,8 @@ template <class T> snakehead::Iterator<T>* Bag<T>::snk_u_ZuZuiter_Zu()
     static constexpr snakehead::Function fn_{"__iter__", "generic_base_operators.py", 18};
     SNK_FRAME(snakehead::Iterator<T>*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::iter_list(xs);
 }
 

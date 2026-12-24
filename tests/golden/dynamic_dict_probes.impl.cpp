@@ -58,44 +58,46 @@ bool K::eq_(snakehead::Any o)
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     static constinit const snakehead::dyn::Site site_append_1{"append"};
-    SNK_ROOTS(depth_.context(), decltype(o), snakehead::Any, K*, snakehead::Any, K*);
-    snakehead::shadow::root<0>(snk_roots_, o);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(o), snakehead::Any, K*, snakehead::Any,
+              K*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, o);
     if (snakehead::any_is_object<K>(o)) {
-        snakehead::shadow::root<0>(snk_roots_, o);
+        snakehead::shadow::root<1>(snk_roots_, o);
         // L13: LOG.append(self.x * 100 + o.x)
         snakehead::Any tmp_1 = snakehead::dyn::mul(x, snakehead::box(snakehead::Int(100)));
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
         SNK_CHECK(13);
         snakehead::shadow::safe_point();
         K* tmp_2 = snakehead::unbox_object<K>(o, nullptr);
-        snakehead::shadow::root<2>(snk_roots_, tmp_2);
-        snakehead::shadow::root<0>(snk_roots_, o);
+        snakehead::shadow::root<3>(snk_roots_, tmp_2);
+        snakehead::shadow::root<1>(snk_roots_, o);
         SNK_CHECK(13);
         snakehead::shadow::safe_point();
         snakehead::Any tmp_3 = snakehead::dyn::add(tmp_1, tmp_2->x);
-        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(13);
         snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_dict_probes::LOG, {tmp_3});
         SNK_CHECK(13);
         // L14: return self.x == o.x
         snakehead::Any snk_u = x;
-        snakehead::shadow::root<3>(snk_roots_, snk_u);
+        snakehead::shadow::root<4>(snk_roots_, snk_u);
         K* tmp_4 = snakehead::unbox_object<K>(o, nullptr);
-        snakehead::shadow::root<4>(snk_roots_, tmp_4);
-        snakehead::shadow::root<0>(snk_roots_, o);
+        snakehead::shadow::root<5>(snk_roots_, tmp_4);
+        snakehead::shadow::root<1>(snk_roots_, o);
         SNK_CHECK(14);
         snakehead::shadow::safe_point();
         snakehead::Any snk_u_1 = tmp_4->x;
-        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::unroot<5>(snk_roots_);
         bool tmp_5 = snakehead::dyn::eq(snk_u, snk_u_1);
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
         SNK_CHECK(14);
         return tmp_5;
     } else {
-        snakehead::shadow::root<0>(snk_roots_, o);
+        snakehead::shadow::root<1>(snk_roots_, o);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return false;
 }

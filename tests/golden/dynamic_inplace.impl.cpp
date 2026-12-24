@@ -82,9 +82,10 @@ SNK_SMALL snakehead::Any V::snk_u_ZuZuor_Zu(snakehead::Any n)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L71: return V(self.x | n)
-    SNK_ROOTS(depth_.context(), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any tmp_1 = snakehead::dyn::bit_or(x, n);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
     return snakehead::box(snakehead::init(snakehead::make<V>(), tmp_1));

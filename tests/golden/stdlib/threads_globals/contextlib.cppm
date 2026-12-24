@@ -80,15 +80,16 @@ template <class T> T GeneratorContextManager_<T>::enter_()
 {
     SNK_LIB_FRAME(T);
     T result = {};
-    SNK_ROOTS(snakehead::ctx(), T);
-    snakehead::shadow::root<0>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), T);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             // L51: return next(self.gen)
             T tmp_1 = snakehead::next_or_stop(snakehead::load(gen));
             SNK_CHECK(51);
-            snakehead::shadow::root<0>(snk_roots_, result = tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, result = tmp_1);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             SNK_LIB_FRAME(void);
@@ -183,6 +184,8 @@ template <class T> bool GeneratorContextManager_<T>::_finish()
     SNK_LIB_FRAME(bool);
     bool result = false;
     bool returning = false;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);

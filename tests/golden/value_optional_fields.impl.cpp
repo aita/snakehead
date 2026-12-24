@@ -65,8 +65,9 @@ bool Mem::eq_(const Mem* snk_h_other) const
 // L20: def with_base(self, base: Reg | None) -> "Mem":
 SNK_SMALL Mem* Mem::with_base(std::variant<Reg, std::monostate> base)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(base));
-    snakehead::shadow::root<0>(snk_roots_, base);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(base));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, base);
     return snakehead::init_rooted(snakehead::make<Mem>(), base, disp);
 }
 

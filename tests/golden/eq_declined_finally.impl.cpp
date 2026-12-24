@@ -258,7 +258,8 @@ SNK_SMALL void Caught::init_(std::variant<snakehead::Int, std::monostate> n)
     static constexpr snakehead::Function fn_{"__init__", "eq_declined_finally.py", 63};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Raising*);
+    SNK_ROOTS(depth_.context(), decltype(this), Raising*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     K::init_(n);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
@@ -266,7 +267,7 @@ SNK_SMALL void Caught::init_(std::variant<snakehead::Int, std::monostate> n)
     Raising* raising_1 = snakehead::init_rooted(snakehead::make<Raising>(),
                                                 std::variant<snakehead::Int,
                                                 std::monostate>{std::in_place_index<0>, 1});
-    snakehead::shadow::root<0>(snk_roots_, raising_1);
+    snakehead::shadow::root<1>(snk_roots_, raising_1);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     inner = raising_1;
@@ -367,8 +368,9 @@ bool Late::eq_(K* other)
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     bool result = false;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::try_(
         [&] {
             result = snakehead::decline();

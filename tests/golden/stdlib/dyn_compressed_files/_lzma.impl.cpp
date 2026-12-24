@@ -158,17 +158,18 @@ SNK_SMALL snakehead::bytes LZMACompressor::compress(snakehead::bytes data)
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::Any reply = snakehead::dyn::unbound();
     SNK_CHECK(261);
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, reply);
-    snakehead::shadow::root<1>(snk_roots_, reply = snakehead::lzma::compress(_stream, data, false));
-    snakehead::shadow::root<0>(snk_roots_, data);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
+    snakehead::shadow::root<2>(snk_roots_, reply);
+    snakehead::shadow::root<2>(snk_roots_, reply = snakehead::lzma::compress(_stream, data, false));
+    snakehead::shadow::root<1>(snk_roots_, data);
     SNK_CHECK(268);
     ::snk::_lzma::snk_u_Zuraise(reply);
     SNK_CHECK(269);
     // L270: return _data(reply)
     snakehead::bytes tmp_1 = snakehead::lzma::data(reply);
-    snakehead::shadow::root<1>(snk_roots_, reply);
+    snakehead::shadow::root<2>(snk_roots_, reply);
     SNK_CHECK(270);
     return tmp_1;
 }
@@ -179,16 +180,17 @@ SNK_SMALL snakehead::bytes LZMACompressor::flush()
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::Any reply = snakehead::dyn::unbound();
     SNK_CHECK(273);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, reply);
-    snakehead::shadow::root<0>(snk_roots_,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, reply);
+    snakehead::shadow::root<1>(snk_roots_,
                                reply = snakehead::lzma::compress(_stream, snakehead::bytes_literal<"">(), true));
     SNK_CHECK(279);
     ::snk::_lzma::snk_u_Zuraise(reply);
     SNK_CHECK(280);
     // L281: return _data(reply)
     snakehead::bytes tmp_1 = snakehead::lzma::data(reply);
-    snakehead::shadow::root<0>(snk_roots_, reply);
+    snakehead::shadow::root<1>(snk_roots_, reply);
     SNK_CHECK(281);
     return tmp_1;
 }

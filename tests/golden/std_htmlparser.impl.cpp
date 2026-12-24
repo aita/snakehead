@@ -29,15 +29,16 @@ SNK_SMALL void P::handle_starttag(snakehead::str tag, snakehead::list<std::pair<
     static constexpr snakehead::Function fn_{"handle_starttag", "std_htmlparser.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(tag), decltype(attrs));
-    snakehead::shadow::root<0>(snk_roots_, tag);
-    snakehead::shadow::root<1>(snk_roots_, attrs);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(tag), decltype(attrs));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, tag);
+    snakehead::shadow::root<2>(snk_roots_, attrs);
     snakehead::print("start", tag, attrs, getpos(),
                      ::snk::std_htmlparser::union_text_(get_starttag_text()));
-    snakehead::shadow::root<1>(snk_roots_, attrs);
-    snakehead::shadow::root<0>(snk_roots_, tag);
+    snakehead::shadow::root<2>(snk_roots_, attrs);
+    snakehead::shadow::root<1>(snk_roots_, tag);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

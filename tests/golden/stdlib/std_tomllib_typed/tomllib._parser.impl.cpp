@@ -146,9 +146,10 @@ SNK_SMALL void Flags::init_()
 // L192: def add_pending(self, key, flag):
 SNK_SMALL void Flags::add_pending(snakehead::Any key, snakehead::Any flag)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(flag));
-    snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::shadow::root<1>(snk_roots_, flag);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(flag));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, flag);
     _pending_flags.append(snakehead::box(std::pair<snakehead::Any, snakehead::Any>{key, flag}));
 }
 
@@ -160,18 +161,19 @@ void Flags::finalize_pending()
     SNK_CHECK(196);
     snakehead::Any flag = snakehead::dyn::unbound();
     SNK_CHECK(196);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Any, snakehead::Any, snakehead::Any,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::shadow::root<1>(snk_roots_, flag);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, flag);
     for (snakehead::Any snk_h_item196_12 : _pending_flags) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_item196_12);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_item196_12);
         auto snk_held_83 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(snk_h_item196_12, 2));
-        snakehead::shadow::root<3>(snk_roots_, snk_held_83);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_83);
         auto& [_dyn_key_196_8, _dyn_flag_196_8] = snk_held_83;
         SNK_CHECK(196);
-        snakehead::shadow::root<0>(snk_roots_, key = _dyn_key_196_8);
-        snakehead::shadow::root<1>(snk_roots_, flag = _dyn_flag_196_8);
+        snakehead::shadow::root<1>(snk_roots_, key = _dyn_key_196_8);
+        snakehead::shadow::root<2>(snk_roots_, flag = _dyn_flag_196_8);
         set(key, flag, snakehead::box(false));
         SNK_CHECK(197);
     }

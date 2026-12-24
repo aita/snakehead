@@ -5,14 +5,14 @@ file jobs_generic.cppm jobs_generic.py
 37 9 def __init__(self, f: F[T]) -> None:
 39 10 self.f = f
 43 12 def get(self) -> T:
-50 13 return self.f.result()
-f 44 55 12 get
-74 16 def gather[T](fs: list[F[T]]) -> list[T]:
-79 17 return [f.result() for f in fs]
-f 75 93 16 gather
-96 20 def one[T](f: F[T]) -> T:
-104 21 return f.result()
-f 97 110 20 one
+51 13 return self.f.result()
+f 44 56 12 get
+75 16 def gather[T](fs: list[F[T]]) -> list[T]:
+80 17 return [f.result() for f in fs]
+f 76 94 16 gather
+97 20 def one[T](f: F[T]) -> T:
+105 21 return f.result()
+f 98 111 20 one
 file jobs_generic.impl.cpp jobs_generic.py
 0 43 main()
 22 24 def sq(n: int) -> int:

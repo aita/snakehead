@@ -64,8 +64,9 @@ SNK_SMALL void Segment::init_(snakehead::str part, bool fold, bool recursive)
     SNK_LIB_FRAME(void);
     many = recursive && part == "**";
     // L163: self.pattern = Pattern(part, fold)
-    SNK_ROOTS(snakehead::ctx(), decltype(part));
-    snakehead::shadow::root<0>(snk_roots_, part);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(part));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, part);
     Pattern* pattern_1 = snakehead::init_rooted(snakehead::make<Pattern>(), part, fold, "");
     SNK_CHECK(163);
     pattern = pattern_1;
@@ -197,10 +198,11 @@ void Pattern::init_(snakehead::str pattern, bool fold, snakehead::str sep)
 // L125: def matches(self, name: str) -> bool:
 bool Pattern::matches(snakehead::str name)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(name));
-    snakehead::shadow::root<0>(snk_roots_, name);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, name);
     if (_fold) {
-        snakehead::shadow::root<0>(snk_roots_, name = name.lower());
+        snakehead::shadow::root<1>(snk_roots_, name = name.lower());
     }
     snakehead::list<Piece*> pieces = _pieces;
     std::int64_t n = snakehead::len(name).value();

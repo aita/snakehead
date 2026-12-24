@@ -97,26 +97,27 @@ SNK_SMALL snakehead::Any Writer_::string(snakehead::Any s)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_ensure_ascii_1{"ensure_ascii"};
     // L197: return encode_basestring_ascii(s) if self.encoder.ensure_ascii else encode_basestring(s)
-    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(s), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::Any tmp_1 = snakehead::dyn::getattr(site_ensure_ascii_1, encoder);
     SNK_CHECK(197);
     bool tmp_2 = snakehead::dyn::truth(tmp_1);
     SNK_CHECK(197);
     snakehead::str value_1;
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     if (tmp_2) {
         snakehead::str tmp_3 = snakehead::dyn::to_str(s);
         SNK_CHECK(197);
         snakehead::str encode_basestring_ascii_1 = ::snk::json::_encode::encode_basestring_ascii(tmp_3);
         SNK_CHECK(197);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = encode_basestring_ascii_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = encode_basestring_ascii_1);
     } else {
         snakehead::str tmp_4 = snakehead::dyn::to_str(s);
         SNK_CHECK(197);
         snakehead::str encode_basestring_1 = ::snk::json::_encode::encode_basestring(tmp_4);
         SNK_CHECK(197);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = encode_basestring_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = encode_basestring_1);
     }
     return snakehead::box(value_1);
 }
@@ -127,8 +128,9 @@ SNK_SMALL snakehead::Any Writer_::floatstr(snakehead::Any o)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_allow_nan_1{"allow_nan"};
     // L200: return float_text(float(o), bool(self.encoder.allow_nan))
-    SNK_ROOTS(snakehead::ctx(), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, o);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, o);
     double tmp_1 = snakehead::dyn::number_of(o);
     SNK_CHECK(200);
     snakehead::Any tmp_2 = snakehead::dyn::getattr(site_allow_nan_1, encoder);
@@ -1258,6 +1260,8 @@ snakehead::Any JSONEncoder::default_(snakehead::Any o)
 snakehead::Any JSONEncoder::_indent_text()
 {
     SNK_LIB_FRAME(snakehead::Any);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (indent.is_none() || snakehead::any_is_str(indent)) {
         return indent;
     }
@@ -1358,24 +1362,26 @@ snakehead::str JSONEncoder::encode(snakehead::Any o)
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     snakehead::Any text = snakehead::dyn::unbound();
     SNK_CHECK(155);
-    SNK_ROOTS(snakehead::ctx(), decltype(o), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, o);
-    snakehead::shadow::root<1>(snk_roots_, text);
-    snakehead::shadow::root<1>(snk_roots_, text = _plain(o));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(o), snakehead::Any, snakehead::Any,
+              snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, o);
+    snakehead::shadow::root<2>(snk_roots_, text);
+    snakehead::shadow::root<2>(snk_roots_, text = _plain(o));
     SNK_CHECK(162);
     if (text.is_none()) {
         // L164: text = ''.join(self._chunks(o))
         snakehead::Any snk_u = snakehead::box(snakehead::str(""));
-        snakehead::shadow::root<2>(snk_roots_, snk_u);
+        snakehead::shadow::root<3>(snk_roots_, snk_u);
         snakehead::Any _chunks_1 = _chunks(o);
-        snakehead::shadow::root<3>(snk_roots_, _chunks_1);
+        snakehead::shadow::root<4>(snk_roots_, _chunks_1);
         SNK_CHECK(164);
         snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::callmethod(site_join_1, snk_u,
                                                                                  {_chunks_1}));
+        snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(164);
-        snakehead::shadow::root<1>(snk_roots_, text = snakehead::box(tmp_1));
+        snakehead::shadow::root<2>(snk_roots_, text = snakehead::box(tmp_1));
     }
     // L165: return text
     snakehead::str tmp_2 = snakehead::dyn::to_str(text);

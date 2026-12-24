@@ -80,6 +80,8 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> Loud::level()
     static constexpr snakehead::Function fn_{"level", "box.py", 31};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                         "loud " + snakehead::str(::snk::box::union_text_(_level))};
 }

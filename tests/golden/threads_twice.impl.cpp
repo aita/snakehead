@@ -117,12 +117,13 @@ bool Key::eq_(Key* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::dict<Key*, Value*>);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::dict<Key*, Value*>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     if (snakehead::len(snakehead::load_global(::snk::threads_twice::SHARES)) > 0) {
         // L29: HELD.append(SHARES.pop())
         snakehead::dict<Key*, Value*> tmp_1 = snakehead::load_global(::snk::threads_twice::SHARES).pop();
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
         SNK_CHECK(29);
         snakehead::shadow::safe_point();
         snakehead::load_global(::snk::threads_twice::HELD).append(tmp_1);

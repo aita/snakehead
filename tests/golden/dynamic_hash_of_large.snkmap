@@ -17,16 +17,16 @@ file dynamic_hash_of_large.impl.cpp dynamic_hash_of_large.py
 36 9 return hash((self.a, self.b))
 f 27 44 8 __hash__
 47 11 def __eq__(self, o):
-59 12 return isinstance(o, U) and self.a == o.a and self.b == o.b
-f 48 84 11 __eq__
-101 16 def __init__(self, h):
-103 17 self.h = h
-107 19 def __hash__(self):
-109 20 return self.h
-126 23 def main():
-134 24 print(hash(U(1, 2)), hash((U(1, 2), 3)))
-151 25 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
-167 26 print(hash(W(h)), hash((W(h), 1)))
-f 127 178 23 main
-181 29 main()
-f 182 189 1 <module>
+60 12 return isinstance(o, U) and self.a == o.a and self.b == o.b
+f 48 85 11 __eq__
+102 16 def __init__(self, h):
+104 17 self.h = h
+108 19 def __hash__(self):
+110 20 return self.h
+127 23 def main():
+135 24 print(hash(U(1, 2)), hash((U(1, 2), 3)))
+152 25 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
+168 26 print(hash(W(h)), hash((W(h), 1)))
+f 128 179 23 main
+182 29 main()
+f 183 190 1 <module>

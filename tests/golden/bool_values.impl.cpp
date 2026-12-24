@@ -63,12 +63,13 @@ SNK_SMALL snakehead::str Tree::text()
     static constexpr snakehead::Function fn_{"text", "bool_values.py", 37};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (leaf != nullptr) {
         // L39: return self.leaf.label()
         SNK_REQUIRE(snakehead::not_none_attr_ok(leaf, "label"), 39);
         snakehead::str label_1 = snakehead::not_none(leaf)->label();
-        snakehead::shadow::root<0>(snk_roots_, label_1);
+        snakehead::shadow::root<1>(snk_roots_, label_1);
         SNK_CHECK(39);
         snakehead::shadow::safe_point();
         return label_1;

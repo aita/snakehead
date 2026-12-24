@@ -101,8 +101,6 @@ snakehead::list<snakehead::str> job(snakehead::Int n)
 SNK_SMALL snakehead::str small(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"small", "threads_futures.py", 17};
-    SNK_ROOTS(snakehead::ctx(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     return snakehead::str("s") * n;
 }
 

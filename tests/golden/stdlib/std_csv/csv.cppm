@@ -382,72 +382,73 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead
                                                                        snakehead::str> rowdict)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(rowdict), snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rowdict), snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::list<bool>, snakehead::list<bool>,
               snakehead::str, snakehead::str, snakehead::str, SupportsWrite*);
-    snakehead::shadow::root<0>(snk_roots_, rowdict);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
         snakehead::list<snakehead::str> snk_h_comp_345_20;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_345_20);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_comp_345_20);
         for (snakehead::str snk_h_v_k_345_20 : rowdict) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             if (!fieldnames.contains(snk_h_v_k_345_20)) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
                 snk_h_comp_345_20.append(snakehead::repr(snk_h_v_k_345_20));
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             } else {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             }
         }
         snakehead::list<snakehead::str> wrong = snk_h_comp_345_20;
-        snakehead::shadow::root<3>(snk_roots_, wrong);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, wrong);
+        snakehead::shadow::unroot<2>(snk_roots_);
         if (snakehead::len(wrong) != 0) {
             // L347: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("dict contains fields not in fieldnames: " + snakehead::str(", ").join(wrong))),
                       347);
         }
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
     }
     // L348: how = self._dialect.quoting
     ::snk::csv::_core::Dialect* snk_h_attribute_of_3 = _dialect;
     snakehead::Int snk_h_attribute_value_3;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_attribute_value_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_attribute_value_3);
     if (snakehead::field_is_set(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::fields_set_,
                                 6)) {
         // L348: self._dialect.quoting
         SNK_REQUIRE(snakehead::field_set_ok(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::fields_set_, 6, "quoting"),
                     348);
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_attribute_value_3 = snakehead::get_field(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::quoting, &::snk::csv::_core::Dialect::fields_set_, 6, "quoting"));
     } else {
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_attribute_value_3 = snk_h_attribute_of_3->snk_h_get0_quoting());
     }
     snakehead::Int how = snk_h_attribute_value_3;
-    snakehead::shadow::root<5>(snk_roots_, how);
+    snakehead::shadow::root<6>(snk_roots_, how);
     snakehead::list<snakehead::str> fields;
-    snakehead::shadow::root<6>(snk_roots_, fields);
+    snakehead::shadow::root<7>(snk_roots_, fields);
     snakehead::list<bool> quoted;
-    snakehead::shadow::root<7>(snk_roots_, quoted);
+    snakehead::shadow::root<8>(snk_roots_, quoted);
     snakehead::list<bool> nulls;
-    snakehead::shadow::root<8>(snk_roots_, nulls);
+    snakehead::shadow::root<9>(snk_roots_, nulls);
     for (snakehead::str name : fieldnames) {
-        snakehead::shadow::root<9>(snk_roots_, name);
+        snakehead::shadow::root<10>(snk_roots_, name);
         bool is_str = true;
         snakehead::str text = restval;
-        snakehead::shadow::root<10>(snk_roots_, text);
+        snakehead::shadow::root<11>(snk_roots_, text);
         if (rowdict.contains(name)) {
-            snakehead::shadow::root<9>(snk_roots_, name);
+            snakehead::shadow::root<10>(snk_roots_, name);
             snakehead::str value = rowdict[name];
-            snakehead::shadow::root<11>(snk_roots_, value);
-            snakehead::shadow::root<10>(snk_roots_, text = value);
+            snakehead::shadow::root<12>(snk_roots_, value);
+            snakehead::shadow::root<11>(snk_roots_, text = value);
             is_str = ::snk::csv::_is_str(snakehead::box(value));
-            snakehead::shadow::root<11>(snk_roots_, value);
-            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::root<12>(snk_roots_, value);
+            snakehead::shadow::unroot<12>(snk_roots_);
         } else {
-            snakehead::shadow::root<9>(snk_roots_, name);
+            snakehead::shadow::root<10>(snk_roots_, name);
         }
         bool wrap;
         if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
@@ -459,18 +460,18 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead
             wrap = false;
         }
         fields.append(text);
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<11>(snk_roots_);
         quoted.append(wrap);
         nulls.append(false);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L368: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
-    snakehead::shadow::root<12>(snk_roots_, self_1);
+    snakehead::shadow::root<13>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(368);
     return self_1->write(join_row_1);
 }
@@ -479,72 +480,73 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead
                                                                        snakehead::Int> rowdict)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(rowdict), snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rowdict), snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::list<bool>, snakehead::list<bool>,
               snakehead::str, snakehead::str, snakehead::Int, SupportsWrite*);
-    snakehead::shadow::root<0>(snk_roots_, rowdict);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
         snakehead::list<snakehead::str> snk_h_comp_345_20;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_345_20);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_comp_345_20);
         for (snakehead::str snk_h_v_k_345_20 : rowdict) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             if (!fieldnames.contains(snk_h_v_k_345_20)) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
                 snk_h_comp_345_20.append(snakehead::repr(snk_h_v_k_345_20));
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             } else {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             }
         }
         snakehead::list<snakehead::str> wrong = snk_h_comp_345_20;
-        snakehead::shadow::root<3>(snk_roots_, wrong);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, wrong);
+        snakehead::shadow::unroot<2>(snk_roots_);
         if (snakehead::len(wrong) != 0) {
             // L347: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("dict contains fields not in fieldnames: " + snakehead::str(", ").join(wrong))),
                       347);
         }
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
     }
     // L348: how = self._dialect.quoting
     ::snk::csv::_core::Dialect* snk_h_attribute_of_3 = _dialect;
     snakehead::Int snk_h_attribute_value_3;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_attribute_value_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_attribute_value_3);
     if (snakehead::field_is_set(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::fields_set_,
                                 6)) {
         // L348: self._dialect.quoting
         SNK_REQUIRE(snakehead::field_set_ok(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::fields_set_, 6, "quoting"),
                     348);
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_attribute_value_3 = snakehead::get_field(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::quoting, &::snk::csv::_core::Dialect::fields_set_, 6, "quoting"));
     } else {
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_attribute_value_3 = snk_h_attribute_of_3->snk_h_get0_quoting());
     }
     snakehead::Int how = snk_h_attribute_value_3;
-    snakehead::shadow::root<5>(snk_roots_, how);
+    snakehead::shadow::root<6>(snk_roots_, how);
     snakehead::list<snakehead::str> fields;
-    snakehead::shadow::root<6>(snk_roots_, fields);
+    snakehead::shadow::root<7>(snk_roots_, fields);
     snakehead::list<bool> quoted;
-    snakehead::shadow::root<7>(snk_roots_, quoted);
+    snakehead::shadow::root<8>(snk_roots_, quoted);
     snakehead::list<bool> nulls;
-    snakehead::shadow::root<8>(snk_roots_, nulls);
+    snakehead::shadow::root<9>(snk_roots_, nulls);
     for (snakehead::str name : fieldnames) {
-        snakehead::shadow::root<9>(snk_roots_, name);
+        snakehead::shadow::root<10>(snk_roots_, name);
         bool is_str = true;
         snakehead::str text = restval;
-        snakehead::shadow::root<10>(snk_roots_, text);
+        snakehead::shadow::root<11>(snk_roots_, text);
         if (rowdict.contains(name)) {
-            snakehead::shadow::root<9>(snk_roots_, name);
+            snakehead::shadow::root<10>(snk_roots_, name);
             snakehead::Int value = rowdict[name];
-            snakehead::shadow::root<11>(snk_roots_, value);
-            snakehead::shadow::root<10>(snk_roots_, text = snakehead::to_str(value));
-            snakehead::shadow::root<11>(snk_roots_, value);
+            snakehead::shadow::root<12>(snk_roots_, value);
+            snakehead::shadow::root<11>(snk_roots_, text = snakehead::to_str(value));
+            snakehead::shadow::root<12>(snk_roots_, value);
             is_str = ::snk::csv::_is_str(snakehead::box(value));
-            snakehead::shadow::root<11>(snk_roots_, value);
+            snakehead::shadow::root<12>(snk_roots_, value);
         } else {
-            snakehead::shadow::root<9>(snk_roots_, name);
+            snakehead::shadow::root<10>(snk_roots_, name);
         }
         bool wrap;
         if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
@@ -556,18 +558,18 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead
             wrap = false;
         }
         fields.append(text);
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<11>(snk_roots_);
         quoted.append(wrap);
         nulls.append(false);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L368: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
-    snakehead::shadow::root<12>(snk_roots_, self_1);
+    snakehead::shadow::root<13>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(368);
     return self_1->write(join_row_1);
 }
@@ -576,69 +578,70 @@ template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<s
                                                                double> rowdict)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(rowdict), snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rowdict), snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::list<bool>, snakehead::list<bool>,
               snakehead::str, snakehead::str, SupportsWrite*);
-    snakehead::shadow::root<0>(snk_roots_, rowdict);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
         snakehead::list<snakehead::str> snk_h_comp_345_20;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_345_20);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_comp_345_20);
         for (snakehead::str snk_h_v_k_345_20 : rowdict) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             if (!fieldnames.contains(snk_h_v_k_345_20)) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
                 snk_h_comp_345_20.append(snakehead::repr(snk_h_v_k_345_20));
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             } else {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             }
         }
         snakehead::list<snakehead::str> wrong = snk_h_comp_345_20;
-        snakehead::shadow::root<3>(snk_roots_, wrong);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, wrong);
+        snakehead::shadow::unroot<2>(snk_roots_);
         if (snakehead::len(wrong) != 0) {
             // L347: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("dict contains fields not in fieldnames: " + snakehead::str(", ").join(wrong))),
                       347);
         }
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
     }
     // L348: how = self._dialect.quoting
     ::snk::csv::_core::Dialect* snk_h_attribute_of_3 = _dialect;
     snakehead::Int snk_h_attribute_value_3;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_attribute_value_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_attribute_value_3);
     if (snakehead::field_is_set(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::fields_set_,
                                 6)) {
         // L348: self._dialect.quoting
         SNK_REQUIRE(snakehead::field_set_ok(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::fields_set_, 6, "quoting"),
                     348);
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_attribute_value_3 = snakehead::get_field(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::quoting, &::snk::csv::_core::Dialect::fields_set_, 6, "quoting"));
     } else {
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_attribute_value_3 = snk_h_attribute_of_3->snk_h_get0_quoting());
     }
     snakehead::Int how = snk_h_attribute_value_3;
-    snakehead::shadow::root<5>(snk_roots_, how);
+    snakehead::shadow::root<6>(snk_roots_, how);
     snakehead::list<snakehead::str> fields;
-    snakehead::shadow::root<6>(snk_roots_, fields);
+    snakehead::shadow::root<7>(snk_roots_, fields);
     snakehead::list<bool> quoted;
-    snakehead::shadow::root<7>(snk_roots_, quoted);
+    snakehead::shadow::root<8>(snk_roots_, quoted);
     snakehead::list<bool> nulls;
-    snakehead::shadow::root<8>(snk_roots_, nulls);
+    snakehead::shadow::root<9>(snk_roots_, nulls);
     for (snakehead::str name : fieldnames) {
-        snakehead::shadow::root<9>(snk_roots_, name);
+        snakehead::shadow::root<10>(snk_roots_, name);
         bool is_str = true;
         snakehead::str text = restval;
-        snakehead::shadow::root<10>(snk_roots_, text);
+        snakehead::shadow::root<11>(snk_roots_, text);
         if (rowdict.contains(name)) {
-            snakehead::shadow::root<9>(snk_roots_, name);
+            snakehead::shadow::root<10>(snk_roots_, name);
             double value = rowdict[name];
-            snakehead::shadow::root<10>(snk_roots_, text = snakehead::to_str(value));
+            snakehead::shadow::root<11>(snk_roots_, text = snakehead::to_str(value));
             is_str = ::snk::csv::_is_str(snakehead::box(value));
         } else {
-            snakehead::shadow::root<9>(snk_roots_, name);
+            snakehead::shadow::root<10>(snk_roots_, name);
         }
         bool wrap;
         if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
@@ -650,18 +653,18 @@ template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<s
             wrap = false;
         }
         fields.append(text);
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<11>(snk_roots_);
         quoted.append(wrap);
         nulls.append(false);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L368: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
-    snakehead::shadow::root<11>(snk_roots_, self_1);
+    snakehead::shadow::root<12>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(368);
     return self_1->write(join_row_1);
 }
@@ -670,69 +673,70 @@ template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<sna
                                                              bool> rowdict)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(rowdict), snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rowdict), snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::list<bool>, snakehead::list<bool>,
               snakehead::str, snakehead::str, SupportsWrite*);
-    snakehead::shadow::root<0>(snk_roots_, rowdict);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
         snakehead::list<snakehead::str> snk_h_comp_345_20;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_345_20);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_comp_345_20);
         for (snakehead::str snk_h_v_k_345_20 : rowdict) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             if (!fieldnames.contains(snk_h_v_k_345_20)) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
                 snk_h_comp_345_20.append(snakehead::repr(snk_h_v_k_345_20));
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             } else {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_345_20);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_345_20);
             }
         }
         snakehead::list<snakehead::str> wrong = snk_h_comp_345_20;
-        snakehead::shadow::root<3>(snk_roots_, wrong);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, wrong);
+        snakehead::shadow::unroot<2>(snk_roots_);
         if (snakehead::len(wrong) != 0) {
             // L347: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("dict contains fields not in fieldnames: " + snakehead::str(", ").join(wrong))),
                       347);
         }
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
     }
     // L348: how = self._dialect.quoting
     ::snk::csv::_core::Dialect* snk_h_attribute_of_3 = _dialect;
     snakehead::Int snk_h_attribute_value_3;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_attribute_value_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_attribute_value_3);
     if (snakehead::field_is_set(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::fields_set_,
                                 6)) {
         // L348: self._dialect.quoting
         SNK_REQUIRE(snakehead::field_set_ok(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::fields_set_, 6, "quoting"),
                     348);
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_attribute_value_3 = snakehead::get_field(snk_h_attribute_of_3, &::snk::csv::_core::Dialect::quoting, &::snk::csv::_core::Dialect::fields_set_, 6, "quoting"));
     } else {
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_attribute_value_3 = snk_h_attribute_of_3->snk_h_get0_quoting());
     }
     snakehead::Int how = snk_h_attribute_value_3;
-    snakehead::shadow::root<5>(snk_roots_, how);
+    snakehead::shadow::root<6>(snk_roots_, how);
     snakehead::list<snakehead::str> fields;
-    snakehead::shadow::root<6>(snk_roots_, fields);
+    snakehead::shadow::root<7>(snk_roots_, fields);
     snakehead::list<bool> quoted;
-    snakehead::shadow::root<7>(snk_roots_, quoted);
+    snakehead::shadow::root<8>(snk_roots_, quoted);
     snakehead::list<bool> nulls;
-    snakehead::shadow::root<8>(snk_roots_, nulls);
+    snakehead::shadow::root<9>(snk_roots_, nulls);
     for (snakehead::str name : fieldnames) {
-        snakehead::shadow::root<9>(snk_roots_, name);
+        snakehead::shadow::root<10>(snk_roots_, name);
         bool is_str = true;
         snakehead::str text = restval;
-        snakehead::shadow::root<10>(snk_roots_, text);
+        snakehead::shadow::root<11>(snk_roots_, text);
         if (rowdict.contains(name)) {
-            snakehead::shadow::root<9>(snk_roots_, name);
+            snakehead::shadow::root<10>(snk_roots_, name);
             bool value = rowdict[name];
-            snakehead::shadow::root<10>(snk_roots_, text = snakehead::to_str(value));
+            snakehead::shadow::root<11>(snk_roots_, text = snakehead::to_str(value));
             is_str = ::snk::csv::_is_str(snakehead::box(value));
         } else {
-            snakehead::shadow::root<9>(snk_roots_, name);
+            snakehead::shadow::root<10>(snk_roots_, name);
         }
         bool wrap;
         if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
@@ -744,18 +748,18 @@ template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<sna
             wrap = false;
         }
         fields.append(text);
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<11>(snk_roots_);
         quoted.append(wrap);
         nulls.append(false);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L368: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
-    snakehead::shadow::root<11>(snk_roots_, self_1);
+    snakehead::shadow::root<12>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(368);
     return self_1->write(join_row_1);
 }

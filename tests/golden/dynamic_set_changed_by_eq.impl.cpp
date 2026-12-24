@@ -79,8 +79,9 @@ bool K::eq_(snakehead::Any other)
     static constinit const snakehead::dyn::Site site_x_1{"x"};
     // L15: if ACT:
     //          ACT.pop()()
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     bool tmp_1 = snakehead::dyn::truth(::snk::dynamic_set_changed_by_eq::ACT);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
@@ -95,9 +96,9 @@ bool K::eq_(snakehead::Any other)
     }
     // L17: return self.x == other.x
     snakehead::Any snk_u = x;
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::Any tmp_3 = snakehead::dyn::getattr(site_x_1, other);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(17);
     bool tmp_4 = snakehead::dyn::eq(snk_u, tmp_3);
     SNK_CHECK(17);

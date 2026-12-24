@@ -24,57 +24,57 @@ g 60
 72 20 print("Shape.__post_init__", self.name)
 f 68 73 19 __post_init__
 76 22 def describe(self) -> str:
-81 23 return self.name + " with " + str(self.sides) + " sides"
-f 77 82 22 describe
-g 109
-g 116
-g 150
-g 158
-166 37 def __post_init__(self, scale: float) -> None:
-171 38 print("Square.__post_init__", self.name, scale)
-172 39 self.size = self.size * scale
-173 40 self.sides = 4
-f 167 174 37 __post_init__
-g 202
-g 209
-g 241
-g 248
-271 57 def area(self) -> float:
-273 58 return self.size * self.size
-290 62 def __init__(self, name: str, depth: int) -> None:
-295 63 super().__init__(name, 5, "blue")
-296 64 self.depth = depth
-f 291 298 62 __init__
-301 66 def describe(self) -> str:
-303 67 return "custom " + self.name
-g 328
-g 334
-g 340
-g 368
-g 374
-g 404
-g 416
-g 443
-470 92 def show(s: Shape) -> None:
-478 93 print(s, s.describe())
-f 471 488 92 show
-491 96 def main() -> None:
-523 97 s = Shape("blob")
-527 98 p = Polygon("tri")
-531 99 q = Square("sq", 4, "green", 2.0, 3.0)
-535 100 t = Tagged("tag", 1, ["a"], hidden=5)
-540 101 lab = Labeled("lab", label="L")
-544 102 for x in [s, p, q, t, lab]:
-551 103 show(x)
-555 104 pl = Plain("plain", size=2.0)
-560 105 print(pl, pl.area(), pl.describe())
-567 106 c = Custom("cu", 7)
-573 107 print(c, c.depth, c.describe())
-583 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
-588 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
-601 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-625 111 print(Shape("a", 3) in shapes)
-635 112 root = Node(1)
-638 113 leaf = Leaf(2, root, 0.5)
-643 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 492 656 96 main
+83 23 return self.name + " with " + str(self.sides) + " sides"
+f 77 84 22 describe
+g 111
+g 118
+g 152
+g 160
+168 37 def __post_init__(self, scale: float) -> None:
+173 38 print("Square.__post_init__", self.name, scale)
+174 39 self.size = self.size * scale
+175 40 self.sides = 4
+f 169 176 37 __post_init__
+g 204
+g 211
+g 243
+g 250
+273 57 def area(self) -> float:
+275 58 return self.size * self.size
+292 62 def __init__(self, name: str, depth: int) -> None:
+297 63 super().__init__(name, 5, "blue")
+298 64 self.depth = depth
+f 293 300 62 __init__
+303 66 def describe(self) -> str:
+305 67 return "custom " + self.name
+g 330
+g 336
+g 342
+g 370
+g 376
+g 406
+g 418
+g 445
+472 92 def show(s: Shape) -> None:
+480 93 print(s, s.describe())
+f 473 490 92 show
+493 96 def main() -> None:
+525 97 s = Shape("blob")
+529 98 p = Polygon("tri")
+533 99 q = Square("sq", 4, "green", 2.0, 3.0)
+537 100 t = Tagged("tag", 1, ["a"], hidden=5)
+542 101 lab = Labeled("lab", label="L")
+546 102 for x in [s, p, q, t, lab]:
+553 103 show(x)
+557 104 pl = Plain("plain", size=2.0)
+562 105 print(pl, pl.area(), pl.describe())
+569 106 c = Custom("cu", 7)
+575 107 print(c, c.depth, c.describe())
+585 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
+590 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
+603 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
+627 111 print(Shape("a", 3) in shapes)
+637 112 root = Node(1)
+640 113 leaf = Leaf(2, root, 0.5)
+645 114 print(leaf, leaf.parent, Leaf(3, leaf))
+f 494 658 96 main

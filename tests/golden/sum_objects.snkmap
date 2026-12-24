@@ -8,58 +8,58 @@ file sum_objects.impl.cpp sum_objects.py
 19 7 def __init__(self, n: int) -> None:
 21 8 self.n = n
 25 10 def __add__(self, other: "V") -> "V":
-34 11 print(f"{self.n}+{other.n}", end=" ")
-36 12 return V(self.n + other.n)
-f 26 37 10 __add__
-40 14 def __radd__(self, other: int) -> "V":
-47 15 print(f"{other}+r{self.n}", end=" ")
-50 16 return V(self.n + other)
-f 41 51 14 __radd__
-66 20 def __init__(self, n: int) -> None:
-68 21 self.n = n
-72 23 def __add__(self, other: "Num | int") -> "Num":
-79 24 if isinstance(other, int):
-80 25 return Num(self.n + other)
-82 26 return Num(self.n + other.n)
-f 73 83 23 __add__
-86 28 def __radd__(self, other: "Num | int") -> "Num":
-93 29 return self + other
-f 87 98 28 __radd__
-g 113
-119 37 def __add__(self, other: "P") -> "P":
-121 38 return P(self.x + other.x, self.y + other.y)
-134 42 def __add__(self, other: "Strict") -> "Strict":
-141 43 raise ValueError("no sums")
-f 135 143 42 __add__
-155 67 def over(xs: list[V], first: V) -> int:
-160 68 n = 0
-166 69 for _ in range(2):
-173 70 n += sum(xs, first).n
-193 71 return n + sum([sum([v, v], v).n for v in xs])
-f 156 218 67 over
-221 46 vs = [V(1), V(2), V(3)]
-252 47 print(sum(vs, V(10)).n)
-270 48 total = sum(vs)
-297 49 print(total.n if isinstance(total, V) else total)
-300 50 none = sum(vs[:0])
-329 51 print("none", none.n if isinstance(none, V) else none, sum(vs[:0], V(7)).n)
-357 53 sum([Num(x) for x in range(4)], Num(0)).n,
-384 52 print(
-385 53 sum([Num(x) for x in range(4)], Num(0)).n,
-389 54 sum((V(x) for x in range(3)), start=V(0)).n,
-416 52 print(
-417 54 sum((V(x) for x in range(3)), start=V(0)).n,
+35 11 print(f"{self.n}+{other.n}", end=" ")
+37 12 return V(self.n + other.n)
+f 26 38 10 __add__
+41 14 def __radd__(self, other: int) -> "V":
+49 15 print(f"{other}+r{self.n}", end=" ")
+52 16 return V(self.n + other)
+f 42 53 14 __radd__
+68 20 def __init__(self, n: int) -> None:
+70 21 self.n = n
+74 23 def __add__(self, other: "Num | int") -> "Num":
+81 24 if isinstance(other, int):
+82 25 return Num(self.n + other)
+84 26 return Num(self.n + other.n)
+f 75 85 23 __add__
+88 28 def __radd__(self, other: "Num | int") -> "Num":
+96 29 return self + other
+f 89 101 28 __radd__
+g 116
+122 37 def __add__(self, other: "P") -> "P":
+124 38 return P(self.x + other.x, self.y + other.y)
+137 42 def __add__(self, other: "Strict") -> "Strict":
+144 43 raise ValueError("no sums")
+f 138 146 42 __add__
+158 67 def over(xs: list[V], first: V) -> int:
+163 68 n = 0
+169 69 for _ in range(2):
+176 70 n += sum(xs, first).n
+196 71 return n + sum([sum([v, v], v).n for v in xs])
+f 159 221 67 over
+224 46 vs = [V(1), V(2), V(3)]
+255 47 print(sum(vs, V(10)).n)
+273 48 total = sum(vs)
+300 49 print(total.n if isinstance(total, V) else total)
+303 50 none = sum(vs[:0])
+332 51 print("none", none.n if isinstance(none, V) else none, sum(vs[:0], V(7)).n)
+360 53 sum([Num(x) for x in range(4)], Num(0)).n,
+387 52 print(
+388 53 sum([Num(x) for x in range(4)], Num(0)).n,
+392 54 sum((V(x) for x in range(3)), start=V(0)).n,
 419 52 print(
-427 57 sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)),
-439 58 sum([[1], [2, 3]], []),
-452 59 sum([[0.5]], [1.5]),
-464 56 print(
-472 61 try:
-476 62 sum([Strict()], Strict())
-l 473 490
-492 64 print(e)
-l 491 494
-495 61 try:
-497 74 print(over(vs, V(0)))
-f 222 505 1 <module>
-508 46 vs = [V(1), V(2), V(3)]
+420 54 sum((V(x) for x in range(3)), start=V(0)).n,
+422 52 print(
+430 57 sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)),
+442 58 sum([[1], [2, 3]], []),
+455 59 sum([[0.5]], [1.5]),
+467 56 print(
+475 61 try:
+479 62 sum([Strict()], Strict())
+l 476 493
+495 64 print(e)
+l 494 497
+498 61 try:
+500 74 print(over(vs, V(0)))
+f 225 508 1 <module>
+511 46 vs = [V(1), V(2), V(3)]

@@ -127,8 +127,9 @@ bool P::eq_(const P* snk_h_other) const
 // L157: def add(self, o: "P") -> "P":
 SNK_SMALL P* P::add(P* o)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, o);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, o);
     return snakehead::init_rooted(snakehead::make<P>(), x + o->x, y + o->y);
 }
 

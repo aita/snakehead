@@ -82,18 +82,19 @@ SNK_SMALL snakehead::Any V::snk_u_ZuZuabs_Zu()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L22: return V(-self.x if self.x < 0 else self.x)
-    SNK_ROOTS(depth_.context(), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool tmp_1 = snakehead::dyn::lt(x, snakehead::box(snakehead::Int(0)));
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any value_1;
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (tmp_1) {
         snakehead::Any tmp_2 = snakehead::dyn::neg(x);
         SNK_CHECK(22);
-        snakehead::shadow::root<0>(snk_roots_, value_1 = tmp_2);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = tmp_2);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, value_1 = x);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = x);
     }
     return snakehead::box(snakehead::init(snakehead::make<V>(), value_1));
 }
@@ -124,9 +125,10 @@ SNK_SMALL snakehead::Any V::times(snakehead::Any n)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L28: return V(self.x * n)
-    SNK_ROOTS(depth_.context(), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any tmp_1 = snakehead::dyn::mul(x, n);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     return snakehead::box(snakehead::init(snakehead::make<V>(), tmp_1));

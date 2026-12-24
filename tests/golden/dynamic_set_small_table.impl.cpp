@@ -65,6 +65,8 @@ snakehead::Int K::hash_()
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     static constinit const snakehead::dyn::Site site_append_1{"append"};
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_set_small_table::LOG, {x});
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
@@ -85,17 +87,19 @@ bool K::eq_(snakehead::Any other)
     static constinit const snakehead::dyn::Site site_x_2{"x"};
     // L15: LOG.append((self.x, other.x))
     snakehead::Any tmp_1 = x;
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, other);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::Any, snakehead::Any,
+              snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::Any tmp_2 = snakehead::dyn::getattr(site_x_1, other);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_set_small_table::LOG,
                                {snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_1, tmp_2})});
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     // L16: if ACT:
@@ -112,9 +116,9 @@ bool K::eq_(snakehead::Any other)
     }
     // L18: return self.x == other.x
     snakehead::Any snk_u = x;
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::Any tmp_5 = snakehead::dyn::getattr(site_x_2, other);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(18);
     bool tmp_6 = snakehead::dyn::eq(snk_u, tmp_5);
     SNK_CHECK(18);

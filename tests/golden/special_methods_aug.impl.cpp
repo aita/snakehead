@@ -137,13 +137,14 @@ SNK_SMALL void Holder::init_()
     SNK_ENTER();
     v = snakehead::init(snakehead::make<V>(), 1);
     // L46: self.c = Counter("ab")
-    SNK_ROOTS(depth_.context(), ::snk::collections::Counter<snakehead::str>*);
+    SNK_ROOTS(depth_.context(), decltype(this), ::snk::collections::Counter<snakehead::str>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::collections::Counter<snakehead::str>* counter_1 = snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
                                                                                     snakehead::iter_list(snakehead::str("ab").chars()),
                                                                                     std::variant<snakehead::dict<snakehead::str,
                                                                                     snakehead::Int>,
                                                                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<0>(snk_roots_, counter_1);
+    snakehead::shadow::root<1>(snk_roots_, counter_1);
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
     c = counter_1;
@@ -193,9 +194,10 @@ SNK_SMALL void Outer::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     // L63: self.h = Holder()
-    SNK_ROOTS(depth_.context(), Holder*);
+    SNK_ROOTS(depth_.context(), decltype(this), Holder*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Holder* holder_1 = snakehead::init_rooted(snakehead::make<Holder>());
-    snakehead::shadow::root<0>(snk_roots_, holder_1);
+    snakehead::shadow::root<1>(snk_roots_, holder_1);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
     h = holder_1;

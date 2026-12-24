@@ -181,19 +181,21 @@ void MimeTypes::add_type(snakehead::str type_, snakehead::str ext, bool strict)
     }
     std::int64_t which = (strict ? snakehead::Int(1) : snakehead::Int(0)).value();
     types_map[which].set(ext, type_);
-    SNK_ROOTS(snakehead::ctx(), decltype(type_), decltype(ext), snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, type_);
-    snakehead::shadow::root<1>(snk_roots_, ext);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(type_), decltype(ext),
+              snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, type_);
+    snakehead::shadow::root<2>(snk_roots_, ext);
     snakehead::list<snakehead::str> exts = types_map_inv[which].setdefault(type_,
                                                                            snakehead::list<snakehead::str>());
-    snakehead::shadow::root<2>(snk_roots_, exts);
-    snakehead::shadow::root<0>(snk_roots_, type_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, exts);
+    snakehead::shadow::root<1>(snk_roots_, type_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     if (!exts.contains(ext)) {
-        snakehead::shadow::root<1>(snk_roots_, ext);
+        snakehead::shadow::root<2>(snk_roots_, ext);
         exts.append(ext);
     } else {
-        snakehead::shadow::root<1>(snk_roots_, ext);
+        snakehead::shadow::root<2>(snk_roots_, ext);
     }
 }
 
@@ -220,17 +222,18 @@ std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::
 {
     SNK_LIB_FRAME(std::pair<std::variant<snakehead::str, std::monostate>,
                   std::variant<snakehead::str, std::monostate>>);
-    SNK_ROOTS(snakehead::ctx(), decltype(url), ::snk::urllib::parse::ParseResult*, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, url);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(url), ::snk::urllib::parse::ParseResult*,
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, url);
     ::snk::urllib::parse::ParseResult* p = ::snk::urllib::parse::urlparse(url, "", true);
-    snakehead::shadow::root<1>(snk_roots_, p);
+    snakehead::shadow::root<2>(snk_roots_, p);
     SNK_CHECK(373);
     snakehead::str scheme;
-    snakehead::shadow::root<2>(snk_roots_, scheme);
+    snakehead::shadow::root<3>(snk_roots_, scheme);
     if (snakehead::len(p->scheme) != 0 && snakehead::len(p->scheme) > 1) {
-        snakehead::shadow::root<2>(snk_roots_, scheme = p->scheme);
-        snakehead::shadow::root<0>(snk_roots_, url = p->path);
+        snakehead::shadow::root<3>(snk_roots_, scheme = p->scheme);
+        snakehead::shadow::root<1>(snk_roots_, url = p->path);
     } else {
         // L378: return self.guess_file_type(url, strict=strict)
         std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_file_type_1 = guess_file_type(url,
@@ -238,33 +241,33 @@ std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::
         SNK_CHECK(378);
         return guess_file_type_1;
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     if (scheme == "data") {
         snakehead::Int comma = url.find(",");
-        snakehead::shadow::root<3>(snk_roots_, comma);
+        snakehead::shadow::root<4>(snk_roots_, comma);
         if (comma < 0) {
             return {std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
                     std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}};
         }
         snakehead::Int semi = url.find(";", 0, comma);
-        snakehead::shadow::root<4>(snk_roots_, semi);
-        snakehead::shadow::root<3>(snk_roots_, comma);
+        snakehead::shadow::root<5>(snk_roots_, semi);
+        snakehead::shadow::root<4>(snk_roots_, comma);
         snakehead::str type_;
-        snakehead::shadow::root<5>(snk_roots_, type_);
+        snakehead::shadow::root<6>(snk_roots_, type_);
         if (semi >= 0) {
-            snakehead::shadow::root<5>(snk_roots_, type_ = url.slice(0, semi));
-            snakehead::shadow::root<4>(snk_roots_, semi);
+            snakehead::shadow::root<6>(snk_roots_, type_ = url.slice(0, semi));
+            snakehead::shadow::root<5>(snk_roots_, semi);
         } else {
-            snakehead::shadow::root<5>(snk_roots_, type_ = url.slice(0, comma));
-            snakehead::shadow::root<3>(snk_roots_, comma);
+            snakehead::shadow::root<6>(snk_roots_, type_ = url.slice(0, comma));
+            snakehead::shadow::root<4>(snk_roots_, comma);
         }
         if (type_.contains("=") || !type_.contains("/")) {
-            snakehead::shadow::root<5>(snk_roots_, type_ = "text/plain");
+            snakehead::shadow::root<6>(snk_roots_, type_ = "text/plain");
         }
         return {std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, type_},
                 std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}};
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     // L399: return self._guess_file_type(url, strict, lambda p: posixpath.splitext(p))
     std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> _guess_file_type_1 = _guess_file_type(url,
                                                                                                                                                 strict,
@@ -282,9 +285,10 @@ std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::
 {
     SNK_LIB_FRAME(std::pair<std::variant<snakehead::str, std::monostate>,
                   std::variant<snakehead::str, std::monostate>>);
-    SNK_ROOTS(snakehead::ctx(), decltype(path));
-    snakehead::shadow::root<0>(snk_roots_, path);
-    snakehead::shadow::root<0>(snk_roots_,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(path));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, path);
+    snakehead::shadow::root<1>(snk_roots_,
                                path = std::get<1>(::snk::os::path::splitdrive(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, path})));
     // L407: return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
     std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> _guess_file_type_1 = _guess_file_type(path,
@@ -377,27 +381,28 @@ std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::
 // but non-standard types.
 snakehead::list<snakehead::str> MimeTypes::guess_all_extensions(snakehead::str type_, bool strict)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(type_), snakehead::list<snakehead::str>,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(type_), snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, type_);
-    snakehead::shadow::root<0>(snk_roots_, type_ = type_.lower());
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, type_);
+    snakehead::shadow::root<1>(snk_roots_, type_ = type_.lower());
     snakehead::list<snakehead::str> extensions = types_map_inv[1].get(type_,
                                                                       snakehead::list<snakehead::str>()).copy();
-    snakehead::shadow::root<1>(snk_roots_, extensions);
-    snakehead::shadow::root<0>(snk_roots_, type_);
+    snakehead::shadow::root<2>(snk_roots_, extensions);
+    snakehead::shadow::root<1>(snk_roots_, type_);
     if (!strict) {
         {
             auto&& snk_held_45 = types_map_inv.unchecked(0).get(type_,
                                                                 snakehead::list<snakehead::str>());
-            snakehead::shadow::root<2>(snk_roots_, snk_held_45);
-            snakehead::shadow::root<0>(snk_roots_, type_);
+            snakehead::shadow::root<3>(snk_roots_, snk_held_45);
+            snakehead::shadow::root<1>(snk_roots_, type_);
             for (snakehead::str ext : snk_held_45) {
-                snakehead::shadow::root<3>(snk_roots_, ext);
+                snakehead::shadow::root<4>(snk_roots_, ext);
                 if (!extensions.contains(ext)) {
-                    snakehead::shadow::root<3>(snk_roots_, ext);
+                    snakehead::shadow::root<4>(snk_roots_, ext);
                     extensions.append(ext);
                 } else {
-                    snakehead::shadow::root<3>(snk_roots_, ext);
+                    snakehead::shadow::root<4>(snk_roots_, ext);
                 }
             }
         }
@@ -421,6 +426,8 @@ std::variant<snakehead::str, std::monostate> MimeTypes::guess_extension(snakehea
                                                                         bool strict)
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::list<snakehead::str> extensions = guess_all_extensions(type_, strict);
     SNK_CHECK(463);
     if (snakehead::len(extensions) == 0) {
@@ -441,9 +448,10 @@ void MimeTypes::read(snakehead::str filename, bool strict)
     SNK_LIB_FRAME(void);
     // L476: with open(filename, encoding='utf-8') as fp:
     //           self.readfp(fp, strict)
-    SNK_ROOTS(snakehead::ctx(), decltype(filename), ::snk::io::TextIOWrapper*,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(filename), ::snk::io::TextIOWrapper*,
               ::snk::io::TextIOWrapper*);
-    snakehead::shadow::root<0>(snk_roots_, filename);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, filename);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                                                                                              snakehead::Int,
                                                                                                                                                                              snakehead::str>{std::in_place_index<2>, filename},
@@ -456,15 +464,15 @@ void MimeTypes::read(snakehead::str filename, bool strict)
                                                                                                                                                                              std::variant<snakehead::str,
                                                                                                                                                                              std::monostate>{std::in_place_index<1>},
                                                                                                                                                                              true);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(476);
     ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(476);
     snakehead::with_(snk_fn_, 476, tmp_1, [&](::snk::io::TextIOWrapper* fp) {
         SNK_LIB_FRAME(void);
-        snakehead::shadow::root<2>(snk_roots_, fp);
+        snakehead::shadow::root<3>(snk_roots_, fp);
         readfp(fp, strict);
         SNK_CHECK(477);
     });
@@ -492,45 +500,47 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
     //           type, suffixes = words[0], words[1:]
     //           for suff in suffixes:
     //               self.add_type(type, '.' + suff, strict)
-    SNK_ROOTS(snakehead::ctx(), decltype(fp), snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, fp);
-    snakehead::shadow::root<1>(snk_roots_, line);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(fp), snakehead::str,
+              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::shadow::ErasedWide,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, fp);
+    snakehead::shadow::root<2>(snk_roots_, line);
     while (true) {
-        snakehead::shadow::root<1>(snk_roots_, line = fp->readline(-1));
+        snakehead::shadow::root<2>(snk_roots_, line = fp->readline(-1));
         SNK_CHECK(487);
         if (!(snakehead::len(line) != 0))
             break;
         snakehead::list<snakehead::str> words = line.split();
-        snakehead::shadow::root<2>(snk_roots_, words);
+        snakehead::shadow::root<3>(snk_roots_, words);
         // L489: for i in range(len(words)):
         //           if words[i][0] == '#':
         //               del words[i:]
         //               break
         snakehead::Int i_from_1 = snakehead::Int(0);
-        snakehead::shadow::root<3>(snk_roots_, i_from_1);
+        snakehead::shadow::root<4>(snk_roots_, i_from_1);
         snakehead::Int i_to_1 = snakehead::len(words);
-        snakehead::shadow::root<4>(snk_roots_, i_to_1);
+        snakehead::shadow::root<5>(snk_roots_, i_to_1);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        snakehead::shadow::root<3>(snk_roots_, i_from_1);
-        snakehead::shadow::root<4>(snk_roots_, i_to_1);
+        snakehead::shadow::root<4>(snk_roots_, i_from_1);
+        snakehead::shadow::root<5>(snk_roots_, i_to_1);
         if (i_cut_1) {
             snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
-            snakehead::shadow::root<3>(snk_roots_, i_from_1);
-            snakehead::shadow::root<4>(snk_roots_, i_to_1);
+            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            snakehead::shadow::root<4>(snk_roots_, i_from_1);
+            snakehead::shadow::root<5>(snk_roots_, i_to_1);
             snakehead::Int i_big_1;
-            snakehead::shadow::root<6>(snk_roots_, i_big_1);
+            snakehead::shadow::root<7>(snk_roots_, i_big_1);
             for (; i_range_1.next(i_big_1); ) {
-                snakehead::shadow::root<6>(snk_roots_, i_big_1);
-                snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
+                snakehead::shadow::root<7>(snk_roots_, i_big_1);
+                snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
                 if (words.unchecked(i_big_1.value()).code_at(0) == U'#') {
                     words.erase_slice(i_big_1, nullptr);
-                    snakehead::shadow::root<6>(snk_roots_, i_big_1);
+                    snakehead::shadow::root<7>(snk_roots_, i_big_1);
                     SNK_CHECK(491);
                     break;
                 }
@@ -549,11 +559,11 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
         }
         auto snk_held_46 = std::pair<snakehead::str, snakehead::list<snakehead::str>>{words.unchecked(0),
                                                                                       words.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>())};
-        snakehead::shadow::root<7>(snk_roots_, snk_held_46);
-        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::root<8>(snk_roots_, snk_held_46);
+        snakehead::shadow::unroot<3>(snk_roots_);
         auto& [type_, suffixes] = snk_held_46;
         for (snakehead::str suff : suffixes) {
-            snakehead::shadow::root<8>(snk_roots_, suff);
+            snakehead::shadow::root<9>(snk_roots_, suff);
             add_type(type_, "." + suff, strict);
             SNK_CHECK(497);
         }

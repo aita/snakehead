@@ -149,9 +149,10 @@ SNK_SMALL snakehead::Any Q::snk_u_ZuZugetitem_Zu(snakehead::Any i)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L26: return self.items[i]
-    SNK_ROOTS(depth_.context(), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any tmp_1 = snakehead::dyn::getitem(items, i);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     return tmp_1;
@@ -164,9 +165,10 @@ SNK_SMALL snakehead::Int Q::snk_u_ZuZulen_Zu()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L29: return len(self.items)
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int tmp_1 = snakehead::dyn::len(items);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     return tmp_1;

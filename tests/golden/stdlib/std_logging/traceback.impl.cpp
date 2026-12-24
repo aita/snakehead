@@ -103,6 +103,8 @@ SNK_SMALL bool FrameSummary::eq_(FrameSummary* other)
 SNK_SMALL snakehead::str FrameSummary::repr_()
 {
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("<FrameSummary file ", filename, ", line ",
                              ::snk::traceback::union_text_(lineno), " in ", name, ">");
 }

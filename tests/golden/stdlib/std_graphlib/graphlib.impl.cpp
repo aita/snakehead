@@ -344,20 +344,21 @@ snakehead::Any TopologicalSorter::_get_nodeinfo(snakehead::Any node)
     SNK_CHECK(69);
     // L69: if (result := self._node2info.get(node)) is None:
     //          self._node2info[node] = result = _NodeInfo(node)
-    SNK_ROOTS(snakehead::ctx(), decltype(node), snakehead::Any, NodeInfo_*);
-    snakehead::shadow::root<0>(snk_roots_, node);
-    snakehead::shadow::root<1>(snk_roots_, result);
-    snakehead::shadow::root<1>(snk_roots_,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(node), snakehead::Any, NodeInfo_*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, node);
+    snakehead::shadow::root<2>(snk_roots_, result);
+    snakehead::shadow::root<2>(snk_roots_,
                                result = snakehead::dyn::callmethod(site_get_1, _node2info, {node}));
     SNK_CHECK(69);
     if (result.is_none()) {
         NodeInfo_* snk_h_chained70_12 = snakehead::init_rooted(snakehead::make<NodeInfo_>(), node);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_chained70_12);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_chained70_12);
         snakehead::dyn::setitem(_node2info, node, snakehead::box(snk_h_chained70_12));
-        snakehead::shadow::root<2>(snk_roots_, snk_h_chained70_12);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_chained70_12);
         SNK_CHECK(70);
-        snakehead::shadow::root<1>(snk_roots_, result = snakehead::box(snk_h_chained70_12));
-        snakehead::shadow::root<2>(snk_roots_, snk_h_chained70_12);
+        snakehead::shadow::root<2>(snk_roots_, result = snakehead::box(snk_h_chained70_12));
+        snakehead::shadow::root<3>(snk_roots_, snk_h_chained70_12);
     }
     return result;
 }
@@ -607,6 +608,8 @@ bool TopologicalSorter::snk_u_ZuZubool_Zu()
 {
     SNK_LIB_FRAME(bool);
     // L167: return self.is_active()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool is_active_1 = is_active();
     SNK_CHECK(167);
     return is_active_1;

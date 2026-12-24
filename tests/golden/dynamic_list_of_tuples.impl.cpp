@@ -39,11 +39,12 @@ SNK_SMALL void Q::add(snakehead::Any x)
     SNK_FRAME(void);
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_append_1{"append"};
-    SNK_ROOTS(depth_.context(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::dyn::callmethod(site_append_1, items,
                                {snakehead::box(std::pair<snakehead::Any, snakehead::Any>{x, x})});
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
 }

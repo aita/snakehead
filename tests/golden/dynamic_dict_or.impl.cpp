@@ -85,13 +85,14 @@ snakehead::Int K::hash_()
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     static constinit const snakehead::dyn::Site site_append_1{"append"};
-    SNK_ROOTS(depth_.context(), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_dict_or::LOG, {x});
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     // L21: return self.x % 4
     snakehead::Any tmp_1 = snakehead::dyn::mod(x, snakehead::box(snakehead::Int(4)));
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_2 = snakehead::dyn::to_int(tmp_1);
@@ -112,24 +113,26 @@ bool K::eq_(snakehead::Any other)
     static constinit const snakehead::dyn::Site site_x_2{"x"};
     // L24: LOG.append((self.x, other.x))
     snakehead::Any tmp_1 = x;
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, other);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::Any, snakehead::Any,
+              snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::Any tmp_2 = snakehead::dyn::getattr(site_x_1, other);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_dict_or::LOG,
                                {snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_1, tmp_2})});
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     // L25: return self.x == other.x
     snakehead::Any snk_u = x;
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::Any tmp_3 = snakehead::dyn::getattr(site_x_2, other);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(25);
     bool tmp_4 = snakehead::dyn::eq(snk_u, tmp_3);
     SNK_CHECK(25);

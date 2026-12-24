@@ -100,6 +100,8 @@ SNK_SMALL snakehead::str Words::join()
     static constexpr snakehead::Function fn_{"join", "generic_base.py", 114};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::str(" ").join(item);
 }
 
@@ -148,7 +150,7 @@ snakehead::Int ItemBox::weight()
     snakehead::Int tmp_1 = item->w;
     snakehead::Int snk_h_sum_of_comp_125_33 = 0;
     for (Item* snk_h_v_i_125_33 : log) {
-        snakehead::shadow::safe_point_with(tmp_1, snk_h_sum_of_comp_125_33, snk_h_v_i_125_33);
+        snakehead::shadow::safe_point_with(this, tmp_1, snk_h_sum_of_comp_125_33, snk_h_v_i_125_33);
         SNK_SAFEPOINT(125);
         snk_h_sum_of_comp_125_33 = snakehead::own::add<1>(snk_h_sum_of_comp_125_33,
                                                           snk_h_v_i_125_33->w);
@@ -197,10 +199,11 @@ snakehead::Int IntBox::double_()
     item += 1;
     // L59: return self.item + self.get()
     snakehead::Int tmp_1 = item;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::Int get_1 = get();
-    snakehead::shadow::root<1>(snk_roots_, get_1);
+    snakehead::shadow::root<2>(snk_roots_, get_1);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
     return tmp_1 + get_1;
@@ -212,10 +215,11 @@ void IntBox::put(snakehead::Int item)
     static constexpr snakehead::Function fn_{"put", "generic_base.py", 61};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(item));
-    snakehead::shadow::root<0>(snk_roots_, item);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(item));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, item);
     Box<snakehead::Int>::put(item + 100);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

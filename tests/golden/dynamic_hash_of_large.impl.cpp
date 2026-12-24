@@ -54,25 +54,26 @@ SNK_SMALL bool U::eq_(snakehead::Any o)
     static constinit const snakehead::dyn::Site site_a_1{"a"};
     static constinit const snakehead::dyn::Site site_b_1{"b"};
     // L12: return isinstance(o, U) and self.a == o.a and self.b == o.b
-    SNK_ROOTS(depth_.context(), decltype(o), snakehead::Any, snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, o);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(o), snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, o);
     bool and_1 = snakehead::any_is_object<U>(o);
-    snakehead::shadow::root<0>(snk_roots_, o);
+    snakehead::shadow::root<1>(snk_roots_, o);
     snakehead::shadow::safe_point();
     if (and_1) {
         snakehead::Any snk_u = snakehead::box(a);
-        snakehead::shadow::root<1>(snk_roots_, snk_u);
+        snakehead::shadow::root<2>(snk_roots_, snk_u);
         snakehead::shadow::safe_point();
         snakehead::Any tmp_1 = snakehead::dyn::getattr(site_a_1, o);
         SNK_CHECK(12);
         bool tmp_2 = snakehead::dyn::eq(snk_u, tmp_1);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(12);
         and_1 = tmp_2;
     }
     if (and_1) {
         snakehead::Any snk_u_1 = snakehead::box(b);
-        snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_u_1);
         snakehead::shadow::safe_point();
         snakehead::Any tmp_3 = snakehead::dyn::getattr(site_b_1, o);
         SNK_CHECK(12);

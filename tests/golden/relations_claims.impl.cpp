@@ -27,7 +27,7 @@ SNK_SMALL void Ring::init_(snakehead::Int size)
     SNK_ENTER();
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{0} * size);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this);
     at = 0;
 }
 
