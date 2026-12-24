@@ -351,6 +351,20 @@ SUITES: dict[str, Suite] = {
          r"def \1(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:"),
         (r"def (handle_endtag|handle_comment|handle_charref|handle_data|handle_decl|handle_entityref|handle_pi|unknown_decl)"
          r"\(self, (\w+)\):", r"def \1(self, \2: str) -> None:")]),
+    "tomllib": Suite(["test_tomllib/test_misc.py", "test_tomllib/test_error.py"], not_run={
+        "TestMiscellaneous.test_load": "the file's import of tempfile",
+        "TestMiscellaneous.test_incorrect_load": "the file's import of tempfile",
+        "TestMiscellaneous.test_deepcopy": "the file's import of datetime",
+        "TestMiscellaneous.test_inline_array_recursion_limit": "support.get_recursion_available",
+        "TestMiscellaneous.test_inline_table_recursion_limit": "support.get_recursion_available",
+        "TestMiscellaneous.test_key_recursion_limit": "a private module",
+        "TestMiscellaneous.test_types_import": "importlib",
+        "TestError.test_type_error": "passes bytes where a str is expected",
+        "TestError.test_module_name": "__module__ of a class",
+        "TestError.test_invalid_parse_float": "a bare dict annotation",
+        "TestError.test_deprecated_tomldecodeerror": "assertWarns",
+    }, changes=[
+        (r"(?m)^from \. import tomllib$", "import tomllib"), (r"  # type: ignore\S*", "")]),
     "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
         "ExplicitConstructionTest.test_explicit_from_tuples": "dynamic code's tuple is not taken for a union of tuple types",
         "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",
