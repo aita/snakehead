@@ -401,7 +401,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   TypeError, where CPython changes the field's list; assign the field (`o.xs = o.xs + [v]`) or
   change it in typed code. A list read before typed code changes it does not follow the change, and
   a list that a typed function or method returns is a copy whose changes stay its own. In dynamic
-  code a slice of an object with `__getitem__` is an error.
+  code a slice (`x[a:b]`, its assignment, its `del`) of a dict or of an object with `__getitem__`,
+  `__setitem__` or `__delitem__` is a TypeError that says so: there are no slice objects.
   `tests/mypy_test.py` leaves these modules out, as it does every module of dynamic code.
 - **CPython's own tests** of the modules ported run with
   `python tests/cpython_lib_test.py [MODULE...] [--cpp]`. It fetches the test files of the CPython

@@ -178,6 +178,7 @@ dict_unpack
 dict_views
 display_tables
 driven
+dyn_slice_texts
 dynamic_bytes
 dynamic_bytes_basics
 dynamic_bytes_errors

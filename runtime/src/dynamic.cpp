@@ -1136,6 +1136,16 @@ void property_set(Object*, const Any&) { fatal(Fatal::host_contract, "a property
 void not_callable(const Any& a) { type_error(quoted(a) + " object is not callable"); }
 void not_subscriptable(const Any& a) { type_error(quoted(a) + " object is not subscriptable"); }
 void no_item_assignment(const Any& a) { type_error(quoted(a) + " object does not support item assignment"); }
+void no_slice(const Any& a, SliceUse use, bool keys)
+{
+    if (keys)
+        type_error("a slice of a " + quoted(a) + " object is not supported in dynamic code yet");
+    if (use == SliceUse::Get)
+        not_subscriptable(a);
+    if (use == SliceUse::Set)
+        no_item_assignment(a);
+    type_error(quoted(a) + " object does not support item deletion");
+}
 void not_iterable(const Any& a) { type_error(quoted(a) + " object is not iterable"); }
 void not_container(const Any& a) { type_error("argument of type " + quoted(a) + " is not a container or iterable"); }
 
@@ -5678,9 +5688,9 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return tuple_any(list_of(x[0]).slice(lo, hi, step));
         if (is_range(x[0]))
             return range_slice(range_obj(x[0]), lo, hi, step);
-        if (known(x[0]) || is_dict(x[0]) || is_set(x[0]))
-            not_subscriptable(x[0]);
-        not_yet(std::string("a slice of a '") + type_name(x[0]) + "'");
+        if (!known(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !has_table(x[0]))
+            not_yet(std::string("a slice of a '") + type_name(x[0]) + "'");
+        no_slice(x[0], SliceUse::Get, is_dict(x[0]) || has_method(x[0], "__getitem__"));
     }
     case Op::SetSlice: {
         if (is_bytes_like(x[0])) {
@@ -5688,11 +5698,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             bytes_setslice(x[0], slice_bound(x[1]), slice_bound(x[2]), by, x[4], bytes_host);
             return Any();
         }
-        if (!is_list(x[0])) {
-            if (x[0].kind() == Kind::Str || is_tuple(x[0]))
-                no_item_assignment(x[0]);
-            type_error(quoted(x[0]) + " object does not support slice assignment");
-        }
+        if (!is_list(x[0]))
+            no_slice(x[0], SliceUse::Set, is_dict(x[0]) || has_method(x[0], "__setitem__"));
         if (is_field_list(x[0]))
             refuse_field_list("a slice's assignment");
         const Int step = slice_step(x[3]);
@@ -5707,7 +5714,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return Any();
         }
         if (!is_list(x[0]))
-            type_error(quoted(x[0]) + " object does not support item deletion");
+            no_slice(x[0], SliceUse::Del, is_dict(x[0]) || has_method(x[0], "__delitem__"));
         if (is_field_list(x[0]))
             refuse_field_list("del");
         const Int step = slice_step(x[3]);

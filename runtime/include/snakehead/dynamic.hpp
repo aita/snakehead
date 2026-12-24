@@ -874,6 +874,10 @@ void property_set(Object* self, const Any& v);
 [[noreturn]] SNAKEHEAD_COLD void not_callable(const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void not_subscriptable(const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void no_item_assignment(const Any& a);
+// a[i:j], a[i:j] = x and del a[i:j] of an a that takes none; keys: a takes other keys (a dict, an
+// object with the method), where CPython hands it a slice object, which dynamic code does not have
+enum class SliceUse { Get, Set, Del };
+[[noreturn]] SNAKEHEAD_COLD void no_slice(const Any& a, SliceUse use, bool keys);
 [[noreturn]] SNAKEHEAD_COLD void not_iterable(const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void not_container(const Any& a);
 

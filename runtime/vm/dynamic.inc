@@ -2336,6 +2336,12 @@ Int slice_step(Word w)
     return st;
 }
 
+// (whether v takes keys that are no index: a dict, an object with the method)
+bool takes_keys(Word v, const char* method)
+{
+    return is_dict_a(v) || (any_kind(v) == A_OBJ && is_dict_s(v.p)) || has_method(v, method);
+}
+
 Word dyn_getslice(Word v, Word lo, Word hi, Word st)
 {
     const Int step = slice_step(st);
@@ -2359,7 +2365,7 @@ Word dyn_getslice(Word v, Word lo, Word hi, Word st)
         out->step = at[2];
         return wp(out);
     }
-    snakehead::dyn::not_subscriptable(to_any(v));
+    snakehead::dyn::no_slice(to_any(v), snakehead::dyn::SliceUse::Get, takes_keys(v, "__getitem__"));
 }
 
 void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
@@ -2378,9 +2384,7 @@ void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
         snakehead::dyn::bytes_setslice(to_any(v), slice_bound(lo), slice_bound(hi), step, to_any(x), bytes_host);
         return;
     }
-    if (any_kind(v) == A_OBJ && v.p->type == &StrObject::gc_type)
-        snakehead::dyn::no_item_assignment(to_any(v));
-    throw_text<TypeError>(std::string("'") + any_type_name(v) + "' object does not support slice assignment");
+    snakehead::dyn::no_slice(to_any(v), snakehead::dyn::SliceUse::Set, takes_keys(v, "__setitem__"));
 }
 
 void dyn_delitem(Word v, Word key)
@@ -2432,7 +2436,7 @@ void dyn_delslice(Word v, Word lo, Word hi, Word st)
         snakehead::dyn::bytes_delslice(to_any(v), slice_bound(lo), slice_bound(hi), step);
         return;
     }
-    throw_text<TypeError>(std::string("'") + any_type_name(v) + "' object doesn't support item deletion");
+    snakehead::dyn::no_slice(to_any(v), snakehead::dyn::SliceUse::Del, takes_keys(v, "__delitem__"));
 }
 
 std::int64_t dyn_len(Word v)
