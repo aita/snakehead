@@ -222,7 +222,7 @@ bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace)
     }
     if (op == Op::Mul && (sa || sb) && known(sa ? b : a))
         type_error(std::string("can't multiply sequence by non-int of type '") + type_name(sa ? b : a) + "'");
-    if (sa && op == Op::Add)
+    if (sa && op == Op::Add && known(b))   // (an object may have an __radd__: binary_error has this text too)
         type_error(std::string("can only concatenate str (not \"") + type_name(b) + "\") to str");
     if (sa && op == Op::Mod) {
         if (!known(b))
@@ -519,7 +519,9 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
             out += '%';
             continue;
         }
-        const Any v = take();
+        Any v = take();
+        if (Any x; conv != 's' && conv != 'r' && conv != 'a' && enum_prim(v, conv == 'c', x))   // (an IntEnum's member)
+            v = x;
         const auto pad = [&](std::string s) {
             const std::int64_t len = str(std::string_view(s)).size().value();
             if (width > len) {
@@ -1025,6 +1027,12 @@ bool contains(const Any& a, const Any& x, bool& out)
 void binary_error(Op op, const Any& a, const Any& b, bool inplace)
 {
     const std::string symbol = inplace ? std::string(op == Op::Pow ? "**" : op_symbol(op)) + "=" : std::string(op_symbol(op));
+    if (op == Op::Add && a.kind() == Kind::Str)
+        type_error(std::string("can only concatenate str (not \"") + type_name(b) + "\") to str");
+    if (op == Op::Add && is_bytes_like(a))
+        type_error(std::string("can't concat ") + type_name(b) + " to " + type_name(a));
+    if (op == Op::Mul && (is_bytes_like(a) || is_bytes_like(b)))
+        type_error(std::string("can't multiply sequence by non-int of type '") + type_name(is_bytes_like(a) ? b : a) + "'");
     type_error("unsupported operand type(s) for " + symbol + ": " + quoted(a) + " and " + quoted(b));
 }
 
@@ -1852,7 +1860,7 @@ Any indexed(const Any& x)
 {
     Any r;
     if (!dunder(x, "__index__", nullptr, 0, r))
-        return x;
+        return enum_prim(x, true, r) ? r : x;   // (a StrEnum's member: the str a method of a str takes)
     if (raised())
         raise_onward();
     if (!is_intlike(r))
@@ -3797,7 +3805,8 @@ Any str_method(const Any& self, const Spec& s, const Any* x)
         const list<Any> items = values_of(it);
         if (raised())
             return Any();
-        for (const Any& v : items) {
+        for (const Any& given : items) {
+            const Any v = indexed(given);
             if (v.kind() != Kind::Str)
                 type_error("sequence item " + std::to_string(parts.size().value()) + ": expected str instance, " + type_name(v) + " found");
             parts.append(str_of(v));
@@ -5021,6 +5030,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     if (name == "ord") {
         only({});
         arity(1, 1);
+        if (Any text; enum_prim(x[0], true, text))
+            return builtin(s, &text, 1);
         if (is_bytes_like(x[0])) {
             const std::string_view b = byte_view(x[0]);
             if (b.size() != 1)
@@ -5256,8 +5267,31 @@ bool collections_class(const Any& v, std::string_view base)
     return false;
 }
 
+bool own_member_value(const Any& a, Any& out)
+{
+    const Field* f = find_field(a, "_value_");
+    if (f == nullptr)
+        return false;
+    out = f->get(a.object());
+    return true;
+}
+bool (*enum_member_value)(const Any& a, Any& out) = own_member_value;
+
+bool enum_prim(const Any& a, bool text, Any& out)
+{
+    if (a.object() == nullptr || known(a))
+        return false;
+    for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
+        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0)
+            if (type_short_name(d) == std::string_view(text ? "StrEnum" : "IntEnum"))
+                return enum_member_value(a, out);
+    return false;
+}
+
 bool instance_of(const Any& a, const Descriptor* t)
 {
+    if (Any x; (t == &int_type && enum_prim(a, false, x)) || (t == &StrObject::descriptor && enum_prim(a, true, x)))
+        return true;
     if (t == &PlainObject::descriptor)
         return true;
     const Descriptor* d = type_of_value(a);
@@ -5517,6 +5551,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::GetSlice: {
         if (Any values; has_table(x[0]) && collections_class(x[0], "NamedTupleBase") && dunder(x[0], "_values", nullptr, 0, values))
             return eval(Op::GetSlice, "", {values, x[1], x[2], x[3]});   // (a NamedTuple's is a tuple's)
+        if (Any text; enum_prim(x[0], true, text))
+            return eval(Op::GetSlice, "", {text, x[1], x[2], x[3]});   // (a StrEnum's member's is its str's)
         const Int step = slice_step(x[3]);
         const Bound lo = slice_bound(x[1]), hi = slice_bound(x[2]);
         if (x[0].kind() == Kind::Str)
@@ -5691,12 +5727,16 @@ Any item(const Any& a, std::int64_t i) { return list_of(a)[Int(i)]; }
 
 Int to_int(const Any& a)
 {
+    if (Any x; !is_intlike(a) && enum_prim(a, false, x))
+        return int_val(x);
     if (!is_intlike(a))
         expected(a, "int");
     return int_val(a);
 }
 double to_float(const Any& a)
 {
+    if (Any x; !is_num(a) && enum_prim(a, false, x))
+        return float_of(x);
     if (!is_num(a))
         expected(a, "float");
     return float_of(a);
@@ -5709,6 +5749,8 @@ bool to_bool(const Any& a)
 }
 str to_str(const Any& a)
 {
+    if (Any x; a.kind() != Kind::Str && enum_prim(a, true, x))
+        return str_of(x);
     if (a.kind() != Kind::Str)
         expected(a, "str");
     return str_of(a);

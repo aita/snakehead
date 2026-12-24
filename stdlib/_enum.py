@@ -56,3 +56,392 @@ class Enum:
                 raise TypeError("unable to sort non-numeric values")
             values.append(m._value_)
         return max(values) + 1 if values else 1
+
+
+def plain(v):
+    """An IntEnum's or a StrEnum's member as the int or the str it is, another value as it is."""
+    return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+
+
+def number(v) -> bool:
+    return isinstance(v, (int, float))
+
+
+class IntEnum(Enum):
+    """Its members are ints: what an int does is done with their values (and the runtime takes one
+    where an int is expected: enum_prim)."""
+
+    def __str__(self):
+        return str(self._value_)
+
+    def __format__(self, spec):
+        return format(self._value_, spec)
+
+    def __int__(self):
+        return self._value_
+
+    def __index__(self):
+        return self._value_
+
+    def __float__(self):
+        return float(self._value_)
+
+    def __bool__(self):
+        return self._value_ != 0
+
+    def __hash__(self):
+        return hash(self._value_)
+
+    def __neg__(self):
+        return -self._value_
+
+    def __pos__(self):
+        return self._value_
+
+    def __invert__(self):
+        return ~self._value_
+
+    def __abs__(self):
+        return abs(self._value_)
+
+    def __trunc__(self):
+        return self._value_
+
+    def __floor__(self):
+        return self._value_
+
+    def __ceil__(self):
+        return self._value_
+
+    def __round__(self, ndigits=None):
+        return round(self._value_, ndigits)
+
+    def __eq__(self, other):
+        return self._value_ == plain(other)
+
+    def __ne__(self, other):
+        return self._value_ != plain(other)
+
+    def __lt__(self, other):
+        return self._value_ < plain(other) if number(other) else NotImplemented
+
+    def __le__(self, other):
+        return self._value_ <= plain(other) if number(other) else NotImplemented
+
+    def __gt__(self, other):
+        return self._value_ > plain(other) if number(other) else NotImplemented
+
+    def __ge__(self, other):
+        return self._value_ >= plain(other) if number(other) else NotImplemented
+
+    def __add__(self, other):
+        return self._value_ + plain(other) if number(other) else NotImplemented
+
+    def __radd__(self, other):
+        return other + self._value_ if number(other) else NotImplemented
+
+    def __sub__(self, other):
+        return self._value_ - plain(other) if number(other) else NotImplemented
+
+    def __rsub__(self, other):
+        return other - self._value_ if number(other) else NotImplemented
+
+    def __mul__(self, other):
+        return self._value_ * plain(other)
+
+    def __rmul__(self, other):
+        return other * self._value_
+
+    def __truediv__(self, other):
+        return self._value_ / plain(other) if number(other) else NotImplemented
+
+    def __rtruediv__(self, other):
+        return other / self._value_ if number(other) else NotImplemented
+
+    def __floordiv__(self, other):
+        return self._value_ // plain(other) if number(other) else NotImplemented
+
+    def __rfloordiv__(self, other):
+        return other // self._value_ if number(other) else NotImplemented
+
+    def __mod__(self, other):
+        return self._value_ % plain(other) if number(other) else NotImplemented
+
+    def __rmod__(self, other):
+        return other % self._value_ if number(other) else NotImplemented
+
+    def __pow__(self, other):
+        return self._value_ ** plain(other) if number(other) else NotImplemented
+
+    def __rpow__(self, other):
+        return other**self._value_ if number(other) else NotImplemented
+
+    def __lshift__(self, other):
+        return self._value_ << plain(other) if number(other) else NotImplemented
+
+    def __rlshift__(self, other):
+        return other << self._value_ if number(other) else NotImplemented
+
+    def __rshift__(self, other):
+        return self._value_ >> plain(other) if number(other) else NotImplemented
+
+    def __rrshift__(self, other):
+        return other >> self._value_ if number(other) else NotImplemented
+
+    def __and__(self, other):
+        return self._value_ & plain(other) if number(other) else NotImplemented
+
+    def __rand__(self, other):
+        return other & self._value_ if number(other) else NotImplemented
+
+    def __or__(self, other):
+        return self._value_ | plain(other) if number(other) else NotImplemented
+
+    def __ror__(self, other):
+        return other | self._value_ if number(other) else NotImplemented
+
+    def __xor__(self, other):
+        return self._value_ ^ plain(other) if number(other) else NotImplemented
+
+    def __rxor__(self, other):
+        return other ^ self._value_ if number(other) else NotImplemented
+
+    def __divmod__(self, other):
+        return divmod(self._value_, plain(other))
+
+    def __rdivmod__(self, other):
+        return divmod(other, self._value_)
+
+    @property
+    def real(self):
+        return self._value_
+
+    @property
+    def imag(self):
+        return 0
+
+    @property
+    def numerator(self):
+        return self._value_
+
+    @property
+    def denominator(self):
+        return 1
+
+    def conjugate(self):
+        return self._value_.conjugate()
+
+    def is_integer(self):
+        return self._value_.is_integer()
+
+    def as_integer_ratio(self):
+        return self._value_.as_integer_ratio()
+
+    def bit_length(self):
+        return self._value_.bit_length()
+
+    def bit_count(self):
+        return self._value_.bit_count()
+
+    def to_bytes(self, *args, **kwds):
+        return self._value_.to_bytes(*args, **kwds)
+
+
+class StrEnum(Enum):
+    """Its members are strs, as an IntEnum's are ints."""
+
+    def __str__(self):
+        return self._value_
+
+    def __format__(self, spec):
+        return format(self._value_, spec)
+
+    def __hash__(self):
+        return hash(self._value_)
+
+    def __len__(self):
+        return len(self._value_)
+
+    def __iter__(self):
+        return iter(self._value_)
+
+    def __contains__(self, part):
+        return plain(part) in self._value_
+
+    def __getitem__(self, key):
+        return self._value_[key]
+
+    def __eq__(self, other):
+        return self._value_ == plain(other)
+
+    def __ne__(self, other):
+        return self._value_ != plain(other)
+
+    def __lt__(self, other):
+        return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
+
+    def __le__(self, other):
+        return (
+            self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
+        )
+
+    def __gt__(self, other):
+        return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
+
+    def __ge__(self, other):
+        return (
+            self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
+        )
+
+    def __add__(self, other):
+        return self._value_ + plain(other)
+
+    def __radd__(self, other):
+        return other + self._value_ if isinstance(other, str) else NotImplemented
+
+    def __mul__(self, n):
+        return self._value_ * n
+
+    def __rmul__(self, n):
+        return n * self._value_
+
+    def __mod__(self, args):
+        return self._value_ % args
+
+    def capitalize(self, *args, **kwds):
+        return self._value_.capitalize(*args, **kwds)
+
+    def casefold(self, *args, **kwds):
+        return self._value_.casefold(*args, **kwds)
+
+    def center(self, *args, **kwds):
+        return self._value_.center(*args, **kwds)
+
+    def count(self, *args, **kwds):
+        return self._value_.count(*args, **kwds)
+
+    def encode(self, *args, **kwds):
+        return self._value_.encode(*args, **kwds)
+
+    def endswith(self, *args, **kwds):
+        return self._value_.endswith(*args, **kwds)
+
+    def expandtabs(self, *args, **kwds):
+        return self._value_.expandtabs(*args, **kwds)
+
+    def find(self, *args, **kwds):
+        return self._value_.find(*args, **kwds)
+
+    def format(self, *args, **kwds):
+        return self._value_.format(*args, **kwds)
+
+    def format_map(self, *args, **kwds):
+        return self._value_.format_map(*args, **kwds)
+
+    def index(self, *args, **kwds):
+        return self._value_.index(*args, **kwds)
+
+    def isalnum(self, *args, **kwds):
+        return self._value_.isalnum(*args, **kwds)
+
+    def isalpha(self, *args, **kwds):
+        return self._value_.isalpha(*args, **kwds)
+
+    def isascii(self, *args, **kwds):
+        return self._value_.isascii(*args, **kwds)
+
+    def isdecimal(self, *args, **kwds):
+        return self._value_.isdecimal(*args, **kwds)
+
+    def isdigit(self, *args, **kwds):
+        return self._value_.isdigit(*args, **kwds)
+
+    def isidentifier(self, *args, **kwds):
+        return self._value_.isidentifier(*args, **kwds)
+
+    def islower(self, *args, **kwds):
+        return self._value_.islower(*args, **kwds)
+
+    def isnumeric(self, *args, **kwds):
+        return self._value_.isnumeric(*args, **kwds)
+
+    def isprintable(self, *args, **kwds):
+        return self._value_.isprintable(*args, **kwds)
+
+    def isspace(self, *args, **kwds):
+        return self._value_.isspace(*args, **kwds)
+
+    def istitle(self, *args, **kwds):
+        return self._value_.istitle(*args, **kwds)
+
+    def isupper(self, *args, **kwds):
+        return self._value_.isupper(*args, **kwds)
+
+    def join(self, *args, **kwds):
+        return self._value_.join(*args, **kwds)
+
+    def ljust(self, *args, **kwds):
+        return self._value_.ljust(*args, **kwds)
+
+    def lower(self, *args, **kwds):
+        return self._value_.lower(*args, **kwds)
+
+    def lstrip(self, *args, **kwds):
+        return self._value_.lstrip(*args, **kwds)
+
+    def partition(self, *args, **kwds):
+        return self._value_.partition(*args, **kwds)
+
+    def removeprefix(self, *args, **kwds):
+        return self._value_.removeprefix(*args, **kwds)
+
+    def removesuffix(self, *args, **kwds):
+        return self._value_.removesuffix(*args, **kwds)
+
+    def replace(self, *args, **kwds):
+        return self._value_.replace(*args, **kwds)
+
+    def rfind(self, *args, **kwds):
+        return self._value_.rfind(*args, **kwds)
+
+    def rindex(self, *args, **kwds):
+        return self._value_.rindex(*args, **kwds)
+
+    def rjust(self, *args, **kwds):
+        return self._value_.rjust(*args, **kwds)
+
+    def rpartition(self, *args, **kwds):
+        return self._value_.rpartition(*args, **kwds)
+
+    def rsplit(self, *args, **kwds):
+        return self._value_.rsplit(*args, **kwds)
+
+    def rstrip(self, *args, **kwds):
+        return self._value_.rstrip(*args, **kwds)
+
+    def split(self, *args, **kwds):
+        return self._value_.split(*args, **kwds)
+
+    def splitlines(self, *args, **kwds):
+        return self._value_.splitlines(*args, **kwds)
+
+    def startswith(self, *args, **kwds):
+        return self._value_.startswith(*args, **kwds)
+
+    def strip(self, *args, **kwds):
+        return self._value_.strip(*args, **kwds)
+
+    def swapcase(self, *args, **kwds):
+        return self._value_.swapcase(*args, **kwds)
+
+    def title(self, *args, **kwds):
+        return self._value_.title(*args, **kwds)
+
+    def translate(self, *args, **kwds):
+        return self._value_.translate(*args, **kwds)
+
+    def upper(self, *args, **kwds):
+        return self._value_.upper(*args, **kwds)
+
+    def zfill(self, *args, **kwds):
+        return self._value_.zfill(*args, **kwds)

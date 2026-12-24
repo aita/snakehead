@@ -3925,6 +3925,10 @@ inline bool fits_any(Word w, const TypeDesc& d)
     return d.a == 0 || (any_kind(w) == A_OBJ && w.p->type == (d.a == 1 ? &BytesObject::gc_type : &ByteArrayObject::gc_type));
 }
 
+// an IntEnum's member of dynamic code (text: a StrEnum's), and the int or the str it is (dynamic.inc)
+bool enum_prim(Word w, bool text, Word* out);
+bool enum_value_read(const snakehead::Any& a, snakehead::Any& out);
+
 // isinstance(w, what) of an Any: a type of the image's table, or (cls) a classref
 bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
 {
@@ -3932,11 +3936,11 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     if (cls)
         return k == A_OBJ && is_instance(w.p, im->classrefs[what].desc);
     switch (im->types[what].tag) {
-    case T_INT: return k == A_INT || k == A_BOOL;
+    case T_INT: { Word x; return k == A_INT || k == A_BOOL || (k == A_OBJ && enum_prim(w, false, &x)); }
     case T_FLOAT: return k == A_FLOAT;
     case T_BOOL: return k == A_BOOL;
     case T_NONE: return k == A_NONE;
-    case T_STR: return k == A_OBJ && w.p->type == &StrObject::gc_type;
+    case T_STR: { Word x; return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, &x)); }
     case T_LIST: return k == A_OBJ && is_list_object(w.p);
     case T_DICT: return k == A_OBJ && is_dict_object(w.p);
     case T_ENUM: { const EnumBox* e = enum_box(w); return e != nullptr && e->im == im && e->t == what; }
@@ -3979,6 +3983,8 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
         switch (im->types[what].tag) {
         case T_INT:
             ok = k == A_INT;
+            if (Word x; !ok && k == A_OBJ && enum_prim(w, false, &x))
+                ok = true, w = x;
             if (ok)
                 *out = wI(any_Int(w));
             break;
@@ -3991,7 +3997,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             ok = k == A_BOOL;
             *out = wi(w.u == anyw::true_ ? 1 : 0);
             break;
-        case T_STR: ok = k == A_OBJ && w.p->type == &StrObject::gc_type; *out = w; break;
+        case T_STR: *out = w; ok = k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, out)); break;
         case T_LIST: {
             // a typed list (a union's member: list[int] | None) as its elements' kind keeps them
             // (vmgen's list_kind: an Optional of an int, a float or a bool in words, of a reference
@@ -4637,6 +4643,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
+    snakehead::dyn::enum_member_value = enum_value_read;
     if (r.u16() != 27)
         return "an image of another version";
     r.u16();

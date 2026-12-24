@@ -1556,3 +1556,28 @@ it = iter([1])
 f(it), f(it, 5)
 f(it)
 f(it, 1, 2)
+
+=== an IntEnum and a StrEnum at the prompt
+from enum import IntEnum, StrEnum
+class K(IntEnum):
+    A = 1
+    B = 2
+
+class S(StrEnum):
+    X = "x"
+
+k = K.A
+k, k + 1, k == 1, [5, 6][k]
+isinstance(k, int), {1: 2}[k]
+s = S.X
+s, s + "y", s == "x", s.upper()
+sorted(K, reverse=True)
+def f(n: int): return n * 2
+
+f(K.B)
+import json
+json.dumps({"k": k, "s": s})
+class K(IntEnum):
+    A = 10
+
+k, K.A, k == K.A

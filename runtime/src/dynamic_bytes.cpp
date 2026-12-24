@@ -368,6 +368,8 @@ bool bytes_binary(Op op, const Any& a, const Any& b, Any& out)
 {
     using namespace byte_ops;
     if (op == Op::Add && is_bytes_like(a)) {
+        if (b.kind() == Kind::Class)
+            return false;   // (an object may have an __radd__)
         if (!is_bytes_like(b))
             bad_type(std::string("can't concat ") + type_name(b) + " to " + type_name(a));
         std::string raw(byte_view(a));

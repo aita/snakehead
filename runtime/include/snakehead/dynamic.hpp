@@ -748,6 +748,20 @@ bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
 bool collections_class(const Any& v, std::string_view base);
+// Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
+bool enum_prim(const Any& a, bool text, Any& out);
+extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
+// isinstance(a, int) and isinstance(a, str) in dynamic code, where such a member is one
+inline bool is_int(const Any& a)
+{
+    Any x;
+    return any_is_int(a) || (a.kind() == Kind::Class && enum_prim(a, false, x));
+}
+inline bool is_str(const Any& a)
+{
+    Any x;
+    return any_is_str(a) || (a.kind() == Kind::Class && enum_prim(a, true, x));
+}
 // object(): an object of its own, which a module compares with `is`
 struct PlainObject final : Object {
     static const GcType gc_type;

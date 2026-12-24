@@ -1271,18 +1271,20 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
     case T_INT:
         if (k == A_INT) { *out = wI(any_Int(w)); return true; }
         if (k == A_BOOL) { *out = wi(w.u == anyw::true_ ? 1 : 0); return true; }
+        if (Word x; k == A_OBJ && enum_prim(w, false, &x)) { *out = wI(any_Int(x)); return true; }
         return false;
     case T_FLOAT:
         if (k == A_FLOAT) { *out = wf(any_float(w)); return true; }
         if (k == A_INT) { *out = wf(to_float(any_Int(w))); return true; }
         if (k == A_BOOL) { *out = wf(w.u == anyw::true_ ? 1.0 : 0.0); return true; }
+        if (Word x; k == A_OBJ && enum_prim(w, false, &x)) { *out = wf(to_float(any_Int(x))); return true; }
         return false;
     case T_BOOL:
         if (k == A_BOOL) { *out = wi(w.u == anyw::true_ ? 1 : 0); return true; }
         return false;
     case T_NONE: return k == A_NONE;
     case T_OPT: return k == A_NONE || dyn_to(w, im, d.a, out, member);
-    case T_STR: return k == A_OBJ && w.p->type == &StrObject::gc_type;
+    case T_STR: return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, out));
     case T_LIST: {
         if (k != A_OBJ || !is_list_object(w.p))
             return false;
@@ -1699,7 +1701,7 @@ Word indexed(Word w)
 {
     Word out;
     if (!dunder(w, "__index__", nullptr, 0, &out))
-        return w;
+        return enum_prim(w, true, &out) ? out : w;   // (a StrEnum's member: the str a method of a str takes)
     if (any_kind(out) != A_INT && any_kind(out) != A_BOOL)
         throw_text<TypeError>(std::string("__index__ returned non-int (type ") + any_type_name(out) + ")");
     return out;
@@ -2254,6 +2256,8 @@ Word dyn_getslice(Word v, Word lo, Word hi, Word st)
 {
     if (Word values; script_class(v) != nullptr && snakehead::dyn::collections_class(to_any(v), "NamedTupleBase") && dunder(v, "_values", nullptr, 0, &values))
         return dyn_getslice(values, lo, hi, st);   // (a NamedTuple's is a tuple's)
+    if (Word text; enum_prim(v, true, &text))
+        return dyn_getslice(text, lo, hi, st);   // (a StrEnum's member's is its str's)
     const Int step = slice_step(st);
     const snakehead::Bound a = slice_bound(lo), b = slice_bound(hi);
     if (any_kind(v) == A_OBJ && v.p->type == &StrObject::gc_type)
@@ -2548,6 +2552,25 @@ bool try_getattr(Word v, std::string_view name, Word* out)
         return true;
     }
     return false;
+}
+
+// An Enum member's _value_, for the runtime (snakehead::dyn::enum_prim)
+bool enum_value_read(const snakehead::Any& a, snakehead::Any& out)
+{
+    Word v;
+    if (!try_getattr(from_any(a), "_value_", &v))
+        return false;
+    out = to_any(v);
+    return true;
+}
+
+bool enum_prim(Word w, bool text, Word* out)
+{
+    snakehead::Any x;
+    if (script_class(w) == nullptr || !snakehead::dyn::enum_prim(to_any(w), text, x))
+        return false;
+    *out = from_any(x);
+    return true;
 }
 
 // dir(v): v's attributes by name, sorted, as CPython's dir() has them (what the VM does not build
@@ -3135,7 +3158,7 @@ Word str_method(Word v, std::string_view name, const Word* x, std::uint32_t npos
         Object* items = dyn_aslist(it).p;
         list<str> parts;
         for (std::int64_t i = 0; i < list_size(items); i++) {
-            const Word p = any_of_element(items, i);
+            const Word p = indexed(any_of_element(items, i));
             if (any_kind(p) != A_OBJ || p.p->type != &StrObject::gc_type)
                 throw_text<TypeError>("sequence item " + std::to_string(i) + ": expected str instance, " + any_type_name(p) + " found");
             parts.append(as_str(p));
@@ -4510,6 +4533,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
     if (name == "ord") {
         only({});
         arity(1, 1);
+        if (Word text; enum_prim(x[0], true, &text))
+            x[0] = text;
         if (is_bytes_w(x[0])) {
             const std::string_view b = bview(x[0]).view();
             if (b.size() != 1)

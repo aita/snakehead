@@ -436,7 +436,7 @@ let class_attr_global cls n = Printf.sprintf "_dyncls_%s__%s" cls n
    hold: the kinds that are also ints or strs, or whose values combine *)
 let is_enum (c : A.classdef) =
   List.exists (fun (b : A.expr) -> match b.desc with
-      | A.Name n | A.Attribute (_, n) -> List.mem n [ "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ]
+      | A.Name n | A.Attribute (_, n) -> List.mem n [ "Flag"; "IntFlag" ]
       | _ -> false) c.bases
 
 (* An Enum of dynamic code is a class like any other, derived from stdlib/_enum.py's Enum, and its
@@ -456,6 +456,7 @@ let is_enum (c : A.classdef) =
 let member_call = "<member>"
 let members = "__members__"
 let enum_module = "_enum"
+let enum_kinds = [ "Enum"; "IntEnum"; "StrEnum" ]   (* the bases it has *)
 
 (* Whether [c] is an Enum of dynamic code *)
 let rec is_enum_class (c : Hir.cls) =
@@ -469,7 +470,7 @@ let enum_imports (body : A.stmt list) =
   let body = List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.ImportFrom (Some "enum", aliases, 0) ->
-        let ours, rest = List.partition (fun (a : A.alias) -> a.aname = "Enum") aliases in
+        let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname enum_kinds) aliases in
         List.iter (fun (a : A.alias) -> names := Option.value a.asname ~default:a.aname :: !names) ours;
         (if rest = [] then [] else [ { s with s = A.ImportFrom (Some "enum", rest, 0) } ]) @ (if ours = [] then [] else [ { s with s = A.ImportFrom (Some enum_module, ours, 0) } ])
       | A.Import aliases when List.exists (fun (a : A.alias) -> a.aname = "enum") aliases ->
@@ -587,8 +588,8 @@ let enums (body : A.stmt list) =
     let base (b : A.expr) = match b.desc with
       | A.Name n when Hashtbl.mem known n -> Some (Hashtbl.find known n)
       | A.Name n when List.mem n names -> Some false
-      | A.Attribute ({ desc = A.Name m; _ }, "Enum") when List.mem m modules -> Some false
-      | A.Attribute ({ desc = A.Name m; _ }, ("IntEnum" | "StrEnum" | "Flag" | "IntFlag" as k)) when List.mem m modules ->
+      | A.Attribute ({ desc = A.Name m; _ }, k) when List.mem m modules && List.mem k enum_kinds -> Some false
+      | A.Attribute ({ desc = A.Name m; _ }, ("Flag" | "IntFlag" as k)) when List.mem m modules ->
         Syntax.Diag.error b.loc "%s.%s: write `from enum import %s`" m k k
       | _ -> None in
     List.concat_map (fun (s : A.stmt) ->

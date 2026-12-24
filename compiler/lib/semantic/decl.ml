@@ -779,7 +779,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
        if reaches bc then error loc "%s cannot derive from itself" cls.cname;
        if bc.tparams <> [] then
          error loc "the generic class %s needs its type arguments here: %s[%s]" b b (String.concat ", " (List.map (fun (p : A.type_param) -> p.tname) bc.tparams));
-       if Hashtbl.mem Types.dynamic_mods cls.cmod && Dynamic.is_enum_base bc && not (Hashtbl.mem Dynamic.own_enums (!Syntax.Diag.file, cls.cname)) then
+       if Hashtbl.mem Types.dynamic_mods cls.cmod && cls.cmod <> Dynamic.enum_module && Dynamic.is_enum_base bc && not (Hashtbl.mem Dynamic.own_enums (!Syntax.Diag.file, cls.cname)) then
          error loc "an Enum derived from another module's (%s) is not supported in dynamic code yet: derive it from Enum" b;
        cls.base <- Some bc
      | _ -> error loc "unknown base class %s" b)
