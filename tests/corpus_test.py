@@ -201,6 +201,7 @@ PROGRAMS += [
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
     ("dynshared", "tests/modules/dynshared/dynshared.py", "tests/modules/dynshared/dynshared.py", []),
+    ("heldlists", "tests/modules/heldlists/heldlists.py", "tests/modules/heldlists/heldlists.py", []),
     # ints past 64 bits where the runtime reads a machine integer (functions called from a list)
     ("intword", "tests/modules/intword/intword.py", "tests/modules/intword/intword.py", []),
     ("lazyimport", "tests/modules/lazyimport/lazyimport.py", "tests/modules/lazyimport/lazyimport.py", []),

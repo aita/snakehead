@@ -171,6 +171,7 @@ struct ListKind {
     const Descriptor* type;   // ListObject<T>'s
     std::size_t (*size)(Object* of);
     bool (*read)(Object* of, std::size_t i, Any& out);   // item i as it is now; false past the end
+    Any (*slice)(Object* of, Bound lo, Bound hi, Int step);      // a list[Any] of its own
     // null where dynamic code cannot change it yet (a list of tuples)
     bool (*fits)(const Any& x);
     void (*set)(Object* of, std::size_t i, const Any& x);
@@ -179,8 +180,8 @@ struct ListKind {
 };
 // A typed list (list[int]) as an Any: the list itself, by reference. What dynamic code does with it
 // reads and changes that one, and storing a value of another type is a TypeError. `is`, id() and
-// copy.deepcopy tell it by `of`. The items of this one are the others' as Anys, for the operations that
-// take a whole list, written anew by each (dynamic.cpp's list_of).
+// copy.deepcopy tell it by `of`.
+// (Its own items stay empty: what takes a whole list has a copy of them, dynamic.cpp's list_of.)
 struct FieldList final : ListObject<Any> {
     static const GcType gc_type;
     static const Descriptor descriptor;

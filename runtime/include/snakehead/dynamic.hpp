@@ -357,6 +357,7 @@ struct ListOf {
             out = box(*v);
         return v.has_value();
     }
+    static Any slice(Object* of, Bound lo, Bound hi, Int step) { return box_copy(at(of).slice(lo, hi, step)); }
     static bool fits(const Any& x)
     {
         T v{};
@@ -377,9 +378,9 @@ constexpr ListKind kind_of_list()
 {
     using L = ListOf<OrNone, T>;
     if constexpr (ItemOfAny<T>)
-        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::fits, &L::set, &L::append, &L::assign};
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::fits, &L::set, &L::append, &L::assign};
     else
-        return {&ListObject<T>::descriptor, &L::size, &L::read, nullptr, nullptr, nullptr, nullptr};
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, nullptr, nullptr, nullptr, nullptr};
 }
 template <bool OrNone, class T>
 inline constexpr ListKind list_kind = kind_of_list<OrNone, T>();

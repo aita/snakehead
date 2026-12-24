@@ -109,7 +109,6 @@ std::int64_t typed_dict_in(const Image* im, std::uint32_t t)
 }
 
 // a typed register of type t (of image im) as an Any word
-Object* any_list_of(Object* o);
 std::string type_text(const Image* im, std::uint32_t t);
 Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
 {
@@ -206,14 +205,6 @@ Word typed_ref_item(Object* o, std::int64_t i)
     const auto* f = static_cast<const FieldListW*>(o);
     const std::uint32_t e = f->im->types[f->t].a;
     return typed_inside(f->im, e, false) ? box_as(list_get(f->of, i), f->im, e) : any_of_element(f->of, i);
-}
-void read_typed_ref(Object* o)
-{
-    list<Word> now;
-    const std::int64_t n = list_size(o);
-    for (std::int64_t i = 0; i < n; i++)
-        now.append(typed_ref_item(o, i));
-    list_at<Word>(o).set_slice(nullptr, nullptr, Int(1), now);
 }
 // x as an item of the typed list f, or the TypeError
 Word item_for(const FieldListW* f, Word x)
@@ -2293,6 +2284,11 @@ Word dyn_getslice(Word v, Word lo, Word hi, Word st)
         return of_str(as_str(v).slice(a, b, step));
     if (is_bytes_w(v))
         return from_any(snakehead::dyn::bytes_slice(to_any(v), a, b, step));
+    if (is_field_list(v)) {   // (its items as Anys, those of the slice alone)
+        const auto* f = static_cast<const FieldListW*>(v.p);
+        Object* const part = visit_list(f->of, [&](auto l) -> Object* { return l.slice(a, b, step).object(); });
+        return wp(any_list_of(box_field(wp(part), f->im, f->t).p));
+    }
     if (any_kind(v) == A_OBJ && is_list_object(v.p))
         return visit_list(v.p, [&](auto l) { return wp(l.slice(a, b, step).object()); });
     if (is_tuple_w(v))

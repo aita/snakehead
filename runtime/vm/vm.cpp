@@ -245,10 +245,10 @@ Word box_as(Word v, const Image* im, std::uint32_t t, bool member = false);
 Word box_dynamic(Word v, const Image* im, std::uint32_t t);
 Word box_field(Word v, const Image* im, std::uint32_t t);
 // A typed list held by an Any, by reference (dynamic.inc's box_field): the VM's snakehead::FieldList. Its
-// items are read one at a time from the list it is of; what takes a whole list (visit_list) reads them as a
-// list of Anys, written anew for it.
+// items are read one at a time from the list it is of; what takes a whole list (visit_list) has a list of
+// Anys made for it.
 bool is_typed_ref(const Object* o);
-void read_typed_ref(Object* o);
+Object* any_list_of(Object* o);
 Object* typed_ref_of(Object* o);
 Word typed_ref_item(Object* o, std::int64_t i);
 // w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
@@ -349,7 +349,7 @@ decltype(auto) visit_list(Object* o, F&& f)
         return f(list_at<float>(o));
 #endif
     if (is_typed_ref(o)) [[unlikely]]
-        read_typed_ref(o);
+        return f(list_at<Word>(any_list_of(o)));
     return f(list_at<Word>(o));
 }
 
@@ -2610,7 +2610,7 @@ inline void nested_check()
 // A list of Anys, a dict, a set, an object of a class of the program's: what the runtime does not print
 bool is_own_object(const Object* o)
 {
-    return o->type == &ListObject<Word>::gc_type || o->type == &VDictA::gc_type || is_dict_type_s(o->type) || is_dict_type_i(o->type)
+    return o->type == &ListObject<Word>::gc_type || is_typed_ref(o) || o->type == &VDictA::gc_type || is_dict_type_s(o->type) || is_dict_type_i(o->type)
         || is_tuple_object(o) || is_set_or_view(o)   // (dynamic code made them)
         || (o->type->trace == trace_vobj && !is_instance(o, &BaseException::descriptor));
 }
@@ -4008,6 +4008,8 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
                 : &ListObject<Object*>::gc_type;
             // (or, of a fixed-width type, at its width)
             const snakehead::gc::Type* narrow = im->types[what].b != 0 ? list_type_of(static_cast<int>(im->types[what].b)) : want;
+            if (k == A_OBJ && is_typed_ref(w.p))
+                w = wp(want == &ListObject<Word>::gc_type ? any_list_of(w.p) : typed_ref_of(w.p));
             ok = k == A_OBJ && (w.p->type == want || w.p->type == narrow || w.p->type == &ListObject<Word>::gc_type);   // (or a list of dynamic code)
             *out = w;
             break;

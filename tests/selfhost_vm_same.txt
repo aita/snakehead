@@ -214,6 +214,7 @@ dynamic_set_small_table
 dynamic_set_strs
 dynamic_sort_changed
 dynamic_type_values
+dynamic_typed_list_reads
 dynamic_typed_place_keeps
 dyneq
 dynexit
@@ -385,6 +386,7 @@ global_narrowed_silent
 global_set_by_call
 globals
 hash_of_large
+heldlists
 hidden_names
 hunt_accepts
 hunted

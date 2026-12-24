@@ -1458,10 +1458,15 @@ FieldList* field_list(const Any& a) { return static_cast<FieldList*>(a.object())
 // a list's or a tuple's items (a tuple's object is a list of Anys); of a typed list, those it has now
 list<Any> list_of(const Any& a)
 {
-    const auto l = list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
     if (is_field_list(a)) [[unlikely]]
-        l.set_slice(nullptr, nullptr, Int(1), field_list_items(a));
-    return l;
+        return field_list_items(a);
+    return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
+}
+std::int64_t seq_size(const Any& a)
+{
+    if (is_field_list(a))
+        return static_cast<std::int64_t>(field_list(a)->kind->size(field_list(a)->of));
+    return list_of(a).size().value();
 }
 // x as an item of the typed list a, or the TypeError
 const Any& item_for(const Any& a, const Any& x)
@@ -3338,7 +3343,7 @@ bool truth_value(const Any& a)
     if (unary(Op::Truth, a, r))
         return r.bool_value();
     if (is_seq(a))
-        return list_of(a).size() != 0;
+        return seq_size(a) != 0;
     if (is_dict(a))
         return dict_len(a) != 0;
     if (is_set(a))
@@ -3439,10 +3444,8 @@ bool contains_any(const Any& c, const Any& x)
 
 std::int64_t length(const Any& a)
 {
-    if (is_field_list(a))
-        return static_cast<std::int64_t>(field_list(a)->kind->size(field_list(a)->of));
     if (is_seq(a))
-        return list_of(a).size().value();
+        return seq_size(a);
     if (is_dict(a))
         return dict_len(a);
     if (is_set(a))
@@ -5465,8 +5468,12 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (getitem(x[0], x[0].kind() == Kind::Str || is_bytes_like(x[0]) ? indexed(x[1]) : x[1], r))
             return r;
         if (is_seq(x[0])) {
-            const list<Any> l = list_of(x[0]);
-            return l[Int(index_in(x[1], l.size().value(), type_name(x[0])))];
+            const std::int64_t i = index_in(x[1], seq_size(x[0]), type_name(x[0]));
+            if (!is_field_list(x[0]))
+                return list_of(x[0])[Int(i)];
+            if (const FieldList* const f = field_list(x[0]); !f->kind->read(f->of, static_cast<std::size_t>(i), r))
+                fault(FaultKind::IndexError, "list index out of range");
+            return r;
         }
         if (is_dict(x[0])) {
             const std::optional<Any> v = dict_find(x[0], x[1]);
@@ -5488,8 +5495,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         not_subscriptable(x[0]);
     case Op::SetItem:
         if (is_list(x[0])) {
-            list<Any> l = list_of(x[0]);
-            const std::int64_t size = l.size().value();
+            const std::int64_t size = seq_size(x[0]);
             const Any key = indexed(x[1]);
             if (!is_intlike(key))
                 type_error(std::string("list indices must be integers or slices, not ") + type_name(key));
@@ -5499,7 +5505,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             if (is_field_list(x[0]))
                 field_list(x[0])->kind->set(field_list(x[0])->of, static_cast<std::size_t>(i), item_for(x[0], x[2]));
             else
-                l.set(Int(i), x[2]);
+                list_of(x[0]).set(Int(i), x[2]);
             return Any();
         }
         if (is_dict(x[0])) {
@@ -5520,6 +5526,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return of_str(str_of(x[0]).slice(lo, hi, step));
         if (is_bytes_like(x[0]))
             return bytes_slice(x[0], lo, hi, step);
+        if (is_field_list(x[0]))
+            return field_list(x[0])->kind->slice(field_list(x[0])->of, lo, hi, step);
         if (is_list(x[0]))
             return list_any(list_of(x[0]).slice(lo, hi, step));
         if (is_tuple(x[0]))
@@ -5564,17 +5572,16 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     }
     case Op::DelItem:
         if (is_list(x[0])) {
-            list<Any> l = list_of(x[0]);
             const Any key = indexed(x[1]);
             if (!is_intlike(key))
                 type_error(std::string("list indices must be integers or slices, not ") + type_name(key));
-            const std::int64_t size = l.size().value();
+            const std::int64_t size = seq_size(x[0]);
             const std::int64_t at = index_sized(key, true), i = at < 0 ? at + size : at;
             if (i < 0 || i >= size)
                 fault(FaultKind::IndexError, "list assignment index out of range");
             if (is_field_list(x[0]))
                 return change_typed(x[0], [&](const Any& t) { return list_of(t).erase(Int(i)), Any(); });
-            l.erase(Int(i));
+            list_of(x[0]).erase(Int(i));
             return Any();
         }
         if (is_dict(x[0])) {
