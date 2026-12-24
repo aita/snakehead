@@ -52,7 +52,7 @@ struct BaseException : Object {
     Object* notes_ = nullptr;               // a ListObject<str>: __notes__, null until add_note()
     bool suppress_context = false;          // __suppress_context__, set by `raise ... from`
     bool was_raised = false;                // raise() had it: a host hands it on as it is (raise_from_host)
-    // The text a KeyError's key had when it was raised (a StrObject; raise_with_args): its repr, for
+    // The text a KeyError's key had when it was raised (a StrObject; raise_key_with_text): its repr, for
     // a key that args cannot hold as it was. Null for every other exception.
     Object* key_text_ = nullptr;
     // An OSError's errno, strerror, filename, filename2 and winerror, in this order: a

@@ -137,32 +137,6 @@ let dyn2_ops =
     "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot"; "getitem"; "setattr";
     "iadd"; "isub"; "imul"; "imatmul"; "itruediv"; "ifloordiv"; "imod"; "ipow"; "ilshift"; "irshift"; "iand"; "ior"; "ixor" ]
 
-(* The natives runtime/vm/vm.cpp has (its native_table; tests/vm_test.py checks the two lists
-   are the same): a call of another is refused here, not when the image is loaded. *)
-
-let natives_known =
-  [
-    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "dict.pop_t"; "dict.pop_none"; "dict.no_key"; "dict.popitem"; "list.clear"; "list.copy"; "list.erase"; "list.extend";
-    "list.insert"; "list.pop"; "list.repeat"; "list.reverse"; "list.sort_by_f"; "list.sort_by_i";
-    "list.sort_by_s"; "list.sort_f"; "list.sort_i"; "list.sort_s"; "max2_f"; "max2_i"; "max_by_f";
-    "max_by_i"; "max_by_s"; "max_f"; "max_i"; "min2_f"; "min2_i"; "min_by_f"; "min_by_i"; "min_by_s";
-    "min_f"; "min_i"; "ord"; "round"; "set.inplace"; "sorted_by_f"; "sorted_by_i"; "sorted_by_s"; "sorted_f";
-    "sorted_i"; "sorted_s"; "str.capitalize"; "str.center"; "str.chars"; "str.count"; "str.endswith";
-    "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
-    "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
-    "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "random.word"; "random.entropy"; "struct.read_uint"; "struct.read_int"; "struct.read_bool"; "struct.read_float"; "struct.read_bytes"; "struct.read_pascal"; "struct.write_int"; "struct.write_float"; "struct.write_bytes"; "struct.write_pascal"; "struct.native_long"; "struct.native_pointer"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.local_offset"; "time.local_name"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "math.hypot2"; "math.hypot3"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "len_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "reflect.get_list"; "reflect.get_dict"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code"; "type.form"; "ose.errno"; "ose.strerror"; "ose.filename"; "ose.filename2"; "ose.winerror"; "flush"; "decimal.thread_number";
-    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.own_str"; "exc.own_repr"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "module_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv"; "type.generic"; "sys.getrecursionlimit"; "sys.setrecursionlimit"; "int.to_bytes"; "arr.new"; "arr.of_list"; "arr.of_bytes"; "arr.of_array"; "arr.len"; "arr.get"; "arr.set"; "arr.append"; "arr.extend"; "arr.extend_array"; "arr.extend_ints"; "arr.insert"; "arr.pop"; "arr.remove"; "arr.index"; "arr.count"; "arr.contains"; "arr.reverse"; "arr.clear"; "arr.byteswap"; "arr.tolist"; "arr.tobytes"; "arr.frombytes"; "arr.typecode"; "arr.itemsize"; "arr.slice"; "arr.set_slice"; "arr.erase"; "arr.erase_slice"; "arr.add"; "arr.mul"; "arr.iadd"; "arr.imul"; "arr.eq"; "arr.ne"; "arr.lt"; "arr.le"; "arr.gt"; "arr.ge";
-     "int.from_bytes"; "struct.snapshot"; "struct.number"; "struct.byte_length";
-    "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
-    "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
-    "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "heap.live_bytes"; "heap.used_bytes"; "heap.collections"; "heap.shared_bytes"; "heap.shared_collections"; "heap.last_pause"; "heap.longest_pause"; "heap.collect_for"; "math.ceil"; "math.trunc";
-    "list.sort_t"; "sorted_t"; "min_t"; "max_t"; "sorted_by_t"; "list.sort_by_t"; "min_by_t"; "max_by_t";
-    "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "list.sort_less"; "sorted_less"; "min_less"; "max_less";
-    "enum.name_t"; "enum.value_t"; "enum.of_t"; "enum.named_t"; "enum.all_t"; "narrowed"; "object.format";
-    "math.exp"; "math.exp2"; "math.expm1"; "math.log"; "math.log2"; "math.log10"; "math.log1p"; "math.sin"; "math.cos"; "math.tan"; "math.asin"; "math.acos"; "math.atan"; "math.sinh"; "math.cosh"; "math.tanh"; "math.asinh"; "math.acosh"; "math.atanh"; "math.cbrt"; "math.gamma"; "math.lgamma"; "re.lower"; "re.iscased"; "re.text_of_str"; "re.text_of_bytes"; "re.str_start"; "re.bytes_start"; "re.load"; "re.code_at"; "re.after"; "re.before"; "re.flag"; "re.span"; "re.skip"; "re.find_byte"; "re.rfind_byte"; "re.has_at"; "re.find_part"; "re.same_bytes"; "re.in_category"; "re.lower_char"; "re.upper_char"; "re.offset_of_index"; "re.index_of_offset"; "re.part_of"; "re.str_size"; "re.poll"; "math.fmod"; "math.remainder"; "math.pow"; "str.isdecimal"; "str.isnumeric"; "str.isalnum"; "str.istitle"; "str.isprintable"; "str.isidentifier"; "str.isascii"; "str.casefold"
-  ]
-
 let funcref name = intern !img.funcrefs name (fun () -> name)
 
 (* A generic function's or method's instance for these type arguments: its link, the instance
@@ -1773,7 +1747,7 @@ and dict_iterator fc loc op (dct : expr) mode y d =
 and raw_native (t : ty) name = (match base_ty t with TArray _ -> "arr." | _ -> "b.") ^ name
 
 and bytes_native fc loc name (args : expr list) order d =
-  if not (List.mem name natives_known || String.starts_with ~prefix:"sys:" name) then unsupported loc "the built-in %s in the VM" name;
+  if not (Natives.known name) then unsupported loc "the built-in %s in the VM" name;
   let n = List.length args in
   let base = temps loc fc (n + 1) in
   let arr = Array.of_list args in
@@ -2234,7 +2208,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   (* (the element type of a native ending in _t: its type index the last argument) *)
   let ord_elt = ref None in
   let native_call name =
-    if not (List.mem name natives_known || String.starts_with ~prefix:"sys:" name) then unsupported loc "the built-in %s in the VM" name;
+    if not (Natives.known name) then unsupported loc "the built-in %s in the VM" name;
     match !ord_elt with
     | Some t when String.ends_with ~suffix:"_t" name ->
       let n = List.length args in
@@ -2714,36 +2688,22 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         if base <> d then abc fc "MOV" d base 0
       | TDict _, n -> native_call ("dict." ^ n)
       | t, n -> unsupported loc "the method %s of %s in the VM" n (ty_name t))
+    | CFunc _ when Semantic.Effects.exception_texts { e = Call (Builtin b, args, order); ty; loc } <> [] ->
+      native_call (match b.info.bcall with
+          | CFunc ("snakehead::exception_str" | "snakehead::exception_str_or_none") -> "exc.own_str"
+          | _ -> "exc.own_repr")
+    (* those that are a native whatever their arguments (natives.def) *)
+    | CFunc n when Natives.of_function n <> None -> native_call (Option.get (Natives.of_function n))
     | CFunc "snakehead::Int" -> into fc (arg 0) d
     | CFunc "snakehead::abs_int" -> one "ABSI"
     | CFunc n when String.starts_with ~prefix:"snakehead::math::" n
-                   && List.mem ("math." ^ String.sub n 17 (String.length n - 17)) natives_known
+                   && Natives.known ("math." ^ String.sub n 17 (String.length n - 17))
                    && (let sg = match List.assoc_opt (String.sub n 17 (String.length n - 17)) math_sigs with Some sg -> sg | None -> "" in
                        String.length sg = List.length args
                        && List.for_all2 (fun c (x : expr) -> (c = 'f' && base_ty x.ty = TFloat) || (c = 'i' && base_ty x.ty = TInt))
                             (List.init (String.length sg) (String.get sg)) args) ->
       native_call ("math." ^ String.sub n 17 (String.length n - 17))
     | CFunc n when String.starts_with ~prefix:"snakehead::re::" n -> native_call ("re." ^ String.sub n 15 (String.length n - 15))
-    | CFunc "snakehead::format_int" -> native_call "format_int"
-    | CFunc "snakehead::format_float" -> native_call "format_float"
-    | CFunc "snakehead::format_str" -> native_call "format_str"
-    | CFunc "snakehead::format_bool" -> native_call "format_bool"
-    | CFunc "snakehead::percent_spec" -> native_call "percent_spec"
-    | CFunc "snakehead::percent_chr" -> native_call "percent_chr"
-    | CFunc ("snakehead::time::perf_counter" | "snakehead::time::perf_counter_ns" | "snakehead::time::time" | "snakehead::time::time_ns") ->
-      native_call ("time." ^ String.sub (match b.info.bcall with CFunc n -> n | _ -> "") 17 (String.length (match b.info.bcall with CFunc n -> n | _ -> "") - 17))
-    | CFunc n when String.starts_with ~prefix:"snakehead::structs::" n -> native_call ("struct." ^ String.sub n 20 (String.length n - 20))
-    | CFunc "snakehead::random::seed" -> native_call "random.seed"
-    | CFunc "snakehead::random::random" -> native_call "random.random"
-    | CFunc "snakehead::random::word" -> native_call "random.word"
-    | CFunc "snakehead::random::entropy" -> native_call "random.entropy"
-    | CFunc "snakehead::decimal::thread_number" -> native_call "decimal.thread_number"
-    | CFunc "snakehead::time::local_offset" -> native_call "time.local_offset"
-    | CFunc n when String.starts_with ~prefix:"snakehead::heap::" n -> native_call ("heap." ^ String.sub n 17 (String.length n - 17))
-    | CFunc "snakehead::collect_for" -> native_call "heap.collect_for"
-    | CFunc "snakehead::time::local_name_of" -> native_call "time.local_name"
-    | CFunc "snakehead::time::sleep_float" -> native_call "time.sleep"
-    | CFunc "snakehead::flush_printed" -> native_call "flush"
     | CFunc n when String.starts_with ~prefix:Semantic.Array_check.prefix n -> (
       (* an array's operation: its native, a constructor's typecode first *)
       let k = String.length Semantic.Array_check.prefix in
@@ -2753,43 +2713,19 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | Some i ->
         let code = Char.code n.[String.index n '\'' + 1] in
         bytes_native fc loc ("arr." ^ String.sub n 0 i) ({ e = Int (Int64.of_int code); ty = TInt; loc } :: args) [] d)
-    | CFunc "snakehead::time::sleep" -> native_call "time.sleep_any"
-    | CFunc "snakehead::time::sleep_int" -> native_call "time.sleep_any"
-    | CFunc "snakehead::math::vector_norm" -> native_call "math.vector_norm"
-    | CFunc "snakehead::exception_notes" -> native_call "exc.notes"
-    | CFunc "snakehead::list_boxed" -> native_call "list.boxed_t"
     | CFunc n when String.starts_with ~prefix:"snakehead::unicode_error_" n -> native_call ("ue." ^ String.sub n 25 (String.length n - 25))
     | CFunc n when String.starts_with ~prefix:"snakehead::os_error_" n -> native_call ("ose." ^ String.sub n 20 (String.length n - 20))
     (* the operations of cdata that stdlib/ uses with its own C functions *)
-    | CFunc "snakehead::ffi::of_bytes" -> native_call "sys:$of_bytes"
-    | CFunc "snakehead::ffi::buffer" -> native_call "sys:$buffer"
-    | CFunc "snakehead::ffi::buffer_bytes" -> native_call "sys:$buffer_bytes"
-    | CFunc "snakehead::ffi::memmove" -> native_call "sys:$fill"
     | CFunc n when String.starts_with ~prefix:("snakehead::ffi::Destructor{&" ^ system_wrapper) n -> native_call "sys:$gc_file"
     | CFunc n when String.starts_with ~prefix:"snakehead::ffi::" n -> unsupported loc "snakehead.ffi in the VM"
-    | CFunc "snakehead::check_signals" -> native_call "sys:$check_signals"
-    | CFunc "snakehead::write_output" -> native_call "sys:$write_output"
-    | CFunc "snakehead::flush_output" -> native_call "sys:$flush_output"
     (* (the VM runs one thread) *)
     | CFunc ("snakehead::threading::claim" | "snakehead::threading::claim_now") -> abc fc "LOADB" d 1 0
     | CFunc ("snakehead::threading::unclaim" | "snakehead::threading::unclaim_now") -> ()
-    | CFunc "snakehead::sys_platform" -> native_call "sys:$platform"
-    | CFunc "snakehead::request_collection" -> native_call "vm.collect"
-    | CFunc "snakehead::bytes" -> native_call "bytes.new"
-    | CFunc "snakehead::bytearray" -> native_call "bytearray.new"
     | CFunc n when String.starts_with ~prefix:"snakehead::bytes::" n || String.starts_with ~prefix:"snakehead::bytearray::" n ->
       native_call (String.sub n 11 (String.length n - 11) |> String.split_on_char ':' |> List.filter (( <> ) "") |> String.concat ".")
-    | CFunc (("snakehead::encode_utf8" | "snakehead::encode_ascii" | "snakehead::encode_latin1" | "snakehead::encode_named") as n) ->
-      native_call (String.sub n 11 (String.length n - 11))
     | CFunc "snakehead::frozenset_isdisjoint" ->
       builtin fc loc ty { b with info = { b.info with bcall = CMethod "isdisjoint" } } args order d
     (* a TypedDict's keys (its "<keys>" list) *)
-    | CFunc "snakehead::has_key" -> native_call "td.has"
-    | CFunc "snakehead::key_count" -> native_call "td.count"
-    | CFunc "snakehead::key_add" -> native_call "td.add"
-    | CFunc "snakehead::key_check" -> native_call "td.check"
-    | CFunc "snakehead::del_key" -> native_call "td.del"
-    | CFunc "snakehead::exception_add_note" -> native_call "exc.add_note"
     (* ~ of a Flag (its members' bits; an IntFlag's up to its highest bit) and len() of one (its bits) *)
     | CFunc "enum_invert_" when List.length args = 1 ->
       let en = match (arg 0).ty with TEnum en -> en | t -> unsupported loc "~ of a %s in the VM" (ty_name t) in
@@ -2801,11 +2737,6 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       abx fc "CALLN" base 3;
       word fc (native "flag.invert");
       if base <> d then abc fc "MOV" d base 0
-    | CFunc "snakehead::int_to_bytes" -> native_call "int.to_bytes"
-    | CFunc "snakehead::int_from_bytes" -> native_call "int.from_bytes"
-    | CFunc "snakehead::int_bit_length" -> native_call "int.bit_length"
-    | CFunc "enum_bit_count_" -> native_call "bit_count"
-    | CFunc "enum_contains_" -> native_call "flag.contains"   (* (whole, part): part's bits all in whole *)
     | CFunc "enum_name_or_none_" -> ord_elt := Some (arg 0).ty; native_call "flag.name_t"
     | CFunc "enum_value_members_" ->
       (* the members of one bit a Flag value has, in definition order *)
@@ -2849,29 +2780,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       word fc (native "free_var");
       into fc (arg 0) d
     (* tracebacks (SPEC.md 4.2): the shared runtime's entries, which the VM adds as frames pass *)
-    | CFunc "snakehead::with_traceback" -> native_call "exc.with_tb"
-    | CFunc "snakehead::exception_traceback_read" -> native_call "exc.traceback"
-    | CFunc "snakehead::traceback_next" -> native_call "tb.next"
-    | CFunc "snakehead::traceback_lineno" -> native_call "tb.lineno"
-    | CFunc "snakehead::traceback_name" -> native_call "tb.name"
-    | CFunc "snakehead::traceback_filename" -> native_call "tb.filename"
-    | CFunc "snakehead::traceback_source" -> native_call "tb.source"
-    | CFunc "snakehead::exception_type_name" -> native_call "exc.type_name"
-    | CFunc "snakehead::exception_report_str" -> native_call "exc.report_str"
     | CFunc "snakehead::id_of" when List.length args = 1 && kind_of (arg 0).ty = KR -> native_call "id"
     | CFunc "snakehead::unreachable" -> ()
     | CFunc "snakehead::hash_u64" -> hash_of fc loc (arg 0) TInt d
-    | CFunc "snakehead::reflected_first" -> native_call "reflected_first"
-    | CFunc "snakehead::decline" -> native_call "decline"
-    | CFunc "snakehead::undeclined" -> native_call "undeclined"
-    | CFunc "snakehead::put_aside" -> native_call "put_aside"
-    | CFunc "snakehead::put_back" -> native_call "put_back"
-    | CFunc "snakehead::len_result" -> native_call "len_result"   (* a __len__'s, not negative *)
-    | CFunc "snakehead::hash_result" -> native_call "hash_result"   (* a __hash__'s -1 made -2 *)
     (* a u64 in a container's operations: an int, compared by its value *)
     | CFunc "snakehead::contains_u64" -> builtin fc loc ty { bk = Contains false; info = { b.info with bcall = CForm } } args order d
     | CFunc "snakehead::delitem_u64" -> builtin fc loc ty { bk = DelItem; info = { b.info with bcall = CForm } } args order d
-    | CFunc "snakehead::format_u64" -> native_call "format_int"
     | CFunc n when String.starts_with ~prefix:"snakehead::" n && String.ends_with ~suffix:"_u64" n
                    && List.mem (String.sub n 11 (String.length n - 15)) [ "remove"; "index"; "count"; "get"; "pop"; "discard" ] ->
       builtin fc loc ty { b with info = { b.info with bcall = CMethod (String.sub n 11 (String.length n - 15)) } } args order d
@@ -2884,7 +2798,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       (* min(a, b, c, ...): its arguments, then folded pairwise, left to right (the first extreme
          wins, as CPython's) *)
       let nm = (if n = "snakehead::min_of" then "min2" else "max2") ^ suffix ty in
-      if not (List.mem nm natives_known) then unsupported loc "min()/max() of these in the VM";
+      if not (Natives.known nm) then unsupported loc "min()/max() of these in the VM";
       (* (of lists or tuples: compared in order, by their type, the type index a third argument) *)
       let typed = String.ends_with ~suffix:"_t" nm in
       let k = List.length args in
@@ -2907,9 +2821,6 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       (match (arg 0).e with
        | TypeOf x -> abx fc "LOADK" d (const_index (KStr (py_name x.ty)))
        | _ -> assert false)
-    | CFunc "snakehead::type_attr_module" -> native_call "tdesc.module"
-    | CFunc "snakehead::type_repr" -> native_call "tdesc.repr"
-    | CFunc "snakehead::is_subtype" -> native_call "tdesc.sub"
     | CFunc "snakehead::type_attr_name" when (match (arg 0).e with TypeOf x -> (match base_ty x.ty with TClass _ | TOptional (TClass _) -> true | _ -> false) | _ -> false) ->
       (* type(x).__name__ of an object: its class's name *)
       (match (arg 0).e with
@@ -2925,13 +2836,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       let ra = expr fc (arg 0) in
       let rb = expr fc (arg 1) in
       abc fc "IS" d ra rb
-    | CFunc _ when Semantic.Effects.exception_texts { e = Call (Builtin b, args, order); ty; loc } <> [] ->
-      native_call (match b.info.bcall with
-          | CFunc ("snakehead::exception_str" | "snakehead::exception_str_or_none") -> "exc.own_str"
-          | _ -> "exc.own_repr")
     | CFunc "snakehead::exception_str" -> one "EXCSTR"
-    | CFunc "snakehead::exception_args" -> native_call "exc.args"
-    | CFunc "snakehead::to_tuple" -> native_call "list.copy"
     | CFunc "snakehead::py_contains" -> compare fc loc A.In (arg 1) (arg 0) d
     | CFunc ("snakehead::py_index" | "snakehead::py_count" | "snakehead::py_remove" as n) ->
       lfind fc loc (match n with "snakehead::py_index" -> 0 | "snakehead::py_count" -> 1 | _ -> 2) args order d
@@ -2952,12 +2857,6 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       let r = expr fc (arg 0) in
       abc fc "TGET" d r k
     (* exceptions' args, kept as the C++ path keeps them (a tuple of the shared runtime's Anys) *)
-    | CFunc "snakehead::set_exception_args" -> native_call "exc.setargs"
-    | CFunc "snakehead::system_exit" -> native_call "exc.system_exit"
-    | CFunc "snakehead::with_cause" -> native_call "exc.with_cause"
-    | CFunc "snakehead::exception_value" -> native_call "exc.value"
-    | CFunc "snakehead::type_form" -> native_call "type.form"
-    | CFunc "snakehead::exception_code" -> native_call "exc.code"
     | CFunc n when String.starts_with ~prefix:"snakehead::overload_member<" n && union_ok (arg 0).ty ->
       (* an overloaded function's result (its union) as the overload chosen gives it: UNBOX's check *)
       union_member fc loc (arg 0) ty d
@@ -2976,19 +2875,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         abc fc "NEWTUP" d base n;
         word fc (tuple_type loc ty)
       | t -> unsupported loc "as_tuple_ of a %s in the VM" (ty_name t))
-    | CFunc "snakehead::exception_cause" -> native_call "exc.cause"
-    | CFunc "snakehead::exception_context" -> native_call "exc.context"
-    | CFunc "snakehead::exception_suppress_context" -> native_call "exc.suppress_context"
-    | CFunc "snakehead::exception_repr" -> native_call "exc.repr"
-    | CFunc "snakehead::exception_repr_or_none" -> native_call "exc.repr_or_none"
-    | CFunc "snakehead::exception_str_or_none" -> native_call "exc.str_or_none"
-    | CFunc "snakehead::handling" -> native_call "exc.handling"
-    | CFunc "snakehead::sys::getrecursionlimit" -> native_call "sys.getrecursionlimit"
-    | CFunc "snakehead::sys::setrecursionlimit" -> native_call "sys.setrecursionlimit"
     | CFunc ("snakehead::sum" | "snakehead::sum_list" | "snakehead::list_sum" | "snakehead::list_fsum") -> native_call ("sum" ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
     | CFunc (("snakehead::min" | "snakehead::max" | "snakehead::list_min" | "snakehead::list_max") as n) when List.length args = 1 ->
       native_call ((if n = "snakehead::min" || n = "snakehead::list_min" then "min" else "max") ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
-    | CFunc "snakehead::list_as_floats" -> native_call "list.as_floats"
     | CFunc (("snakehead::list_min_or" | "snakehead::list_max_or") as n) when List.length args = 2 ->
       native_call ((if n = "snakehead::list_min_or" then "min_or" else "max_or") ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
     | CFunc (("snakehead::min" | "snakehead::max") as n) when List.length args = 2 ->

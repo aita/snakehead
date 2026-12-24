@@ -263,6 +263,7 @@ struct CData : Object {
     bool lent = false;               // its memory is a buffer lent: refused once that is released
     bool sliced = false;             // p[a:b]
     bool owns = false;               // ffi.new's own result (cffi: "owning"), indexed by 0 alone
+    bool guard = false;              // ffi.gc's own result: its owner is a CGuard
     std::uint64_t number = 0;        // a number's bits (a double's, a signed or unsigned integer's)
 
     inline void trace_fields(Tracer& t) const
@@ -419,6 +420,15 @@ SNAKEHEAD_INLINE void called_back()
     if (stopped() != Fatal::none) [[unlikely]]
         snakehead::detail::stop_again(stopped());
 }
+// Before one: the destructors that wait and may call the program too (snakehead::Cleanup), as the
+// compiler takes the program's code to run here
+SNAKEHEAD_INLINE void before_call()
+{
+    if (snakehead::detail::cleanups_wait(true)) [[unlikely]] {
+        snakehead::detail::run_cleanups(true);
+        called_back();
+    }
+}
 // A struct argument of a callback: a copy, as C's own ends with the call
 SNAKEHEAD_RAISES CData* copied_record(const CType& type, const void* from);
 // and a struct result, written where C takes it
@@ -469,10 +479,18 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool store(unsigned char* p, const python_t<T>
     return true;
 }
 
+// What an owner was made from: past the destructors (ffi.gc) over it
+const Object* made_from(const Object* owner);
 // Whether c's memory was a buffer lent (ffi.from_buffer) that ffi.release() has given back: c is one made
 // from the released cdata, a p[i], a p + n, a p[a:b], a member. Asked by all that reads or writes the memory.
-SNAKEHEAD_INLINE bool released(const CData* c) { return c->lent && static_cast<const Lent*>(c->owner)->array == nullptr; }
-SNAKEHEAD_INLINE bool released(const Buffer* b) { return b->lent && static_cast<const Lent*>(b->owner)->array == nullptr; }
+SNAKEHEAD_INLINE bool given_back(const Object* owner)
+{
+    if (owner->type != &Lent::gc_type) [[unlikely]]
+        owner = made_from(owner);   // (a cdata with a destructor, over the buffer)
+    return static_cast<const Lent*>(owner)->array == nullptr;
+}
+SNAKEHEAD_INLINE bool released(const CData* c) { return c->lent && given_back(c->owner); }
+SNAKEHEAD_INLINE bool released(const Buffer* b) { return b->lent && given_back(b->owner); }
 
 // An argument of a C function: false with a RuntimeError of the host's kind when its memory was given back
 SNAKEHEAD_COLD void refuse_released();
@@ -726,6 +744,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* from_buffer(const bytes& b)
     return lend_constant(T, b);
 }
 SNAKEHEAD_RAISES void release(CData* c);
+// `with c:`: c itself, where ffi.release(c) is allowed
+SNAKEHEAD_RAISES CData* entered(CData* c);
+// ffi.gc(c, None): the destructor taken away, uncalled
+SNAKEHEAD_RAISES void no_destructor(CData* c);
 
 // An array's items from a bytes (char, signed char, unsigned char: a NUL after it where there is
 // room), or from a list; IndexError past its length.
@@ -924,34 +946,39 @@ SNAKEHEAD_INLINE CData* of_literal()
 {
     return make_cdata(char_pointer_type, literal_bytes<S>.text, -1, nullptr);
 }
-// ffi.gc(c, lib.f), written Destructor{&f}(c): a cdata of its own over the same pointer, whose
-// finalizer calls the C function once the collector finds it unreachable (what c keeps alive lives
-// until then). f is the function's wrapper, which takes a cdata: one on the stack, as a finalizer
-// allocates nothing. It is a value, not a template argument: MSVC refuses the call of one in the
-// module form (C2102).
+// ffi.gc(c, lib.f, size), written Destructor{&f, runs}(c, size): a cdata of its own over the same
+// pointer, whose C function is called once: when the collector found it unreachable (not in the
+// collection: snakehead::Cleanup), by ffi.release() or the end of a `with`, or at the program's end; what c
+// keeps alive lives until it returned. f is the function's wrapper, which takes a cdata: one on the
+// stack. It is a value, not a template argument: MSVC refuses the call of one in the module form
+// (C2102).
 struct Destructor {
+    // what it runs: a function of the runtime's own C (io's files, which C's own exit closes), C alone,
+    // or C that may call the program (extern "Python")
+    enum class Runs : std::uint8_t { system, c, program };
     using Function = void (*)();
     void (*call)(Function, void*) noexcept = nullptr;   // calls `function`, as its own type, on the pointer
     Function function = nullptr;
+    Runs runs = Runs::system;
     inline Destructor() = default;
     template <class F>
-    inline explicit Destructor(F* f)
+    inline explicit Destructor(F* f, Runs what = Runs::system)
         : call([](Function g, void* p) noexcept {
               CData d;
               d.data = static_cast<unsigned char*>(p);
               static_cast<void>(reinterpret_cast<F*>(g)(&d));
           }),
-          function(reinterpret_cast<Function>(f))
+          function(reinterpret_cast<Function>(f)), runs(what)
     {
     }
-    CData* operator()(const CData* c) const;
+    CData* operator()(const CData* c, Int size = 0) const;
 };
+struct Guarded;   // (ffi.cpp) the pointer and its destructor, in C's memory: they outlive the cdata
 struct CGuard : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    void* data = nullptr;
-    Destructor destroy;
-    Object* owner = nullptr;
+    Guarded* record = nullptr;
+    Object* owner = nullptr;   // what the cdata was made from
     inline void trace_fields(Tracer& t) const { t.edge(owner); }
     static void finalize(Object* o) noexcept;
 };

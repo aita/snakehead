@@ -379,7 +379,6 @@ SUITES: dict[str, Suite] = {
         "TestNormalDist.test_slots": "vars() of an object",
         "TestNormalDist.test_alternative_constructor": "a class made in a method",
         "TestNormalDist.test_sample_generation": "a str as a seed",
-        "TestNormalDist.test_overlap": "a list passed to a typed Iterable[float] parameter (math.fsum)",
         "TestNormalDist.test_translation_and_scaling": "a number left of a NormalDist (typed classes have no __radd__ yet), or an int right of one in dynamic code",
         "TestNormalDist.test_equality": "NormalDist's __eq__ is given no other class that answers it",
         "TestNormalDist.test_copy": "copy of a typed object",
@@ -889,10 +888,10 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "path_realpath"
         ).split()},
         **{f"PosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "realpath_curdir realpath_pardir realpath_deep_recursion commonpath"
+            "realpath_curdir realpath_pardir realpath_deep_recursion"
         ).split()},
         **{f"PosixCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "commonprefix exists_fd"
+            "exists_fd"
         ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
@@ -921,7 +920,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "realpath_pardir_missing_ok commonpath isfile_anonymous_pipe"
         ).split()},
         **{f"NtCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "commonprefix exists_fd"
+            "exists_fd"
         ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
@@ -949,9 +948,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"GlobTests.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
             "glob_empty_pattern"
         ).split()},
-        **{f"GlobTests.test_{t}": "a form dynamic code does not have" for t in (
-            "glob_directory_with_trailing_slash glob_bytes_directory_with_trailing_slash glob_many_open_files"
-        ).split()},
         **{f"GlobTests.test_{t}": "does not run under CPython as cut here" for t in (
             "glob_magic_in_drive escape_windows"
         ).split()},
@@ -960,9 +956,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         **{f"GlobTests.test_{t}": "needs warnings" for t in (
             "glob0 glob1"
-        ).split()},
-        **{f"GlobTests.test_{t}": RE for t in (
-            "translate_matching"
         ).split()},
         **{f"GlobTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "translate_seps"

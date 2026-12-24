@@ -302,14 +302,15 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
     ok = {k: v for k, v in vars(vm_ops).items() if k.isupper()} == {k: i for i, k in enumerate(vm_image.opcodes())}
     if not ok:
         print("FAIL selfhost/vm_ops.py is not runtime/vm/opcodes.def")
-    # the tables copied from the OCaml: the natives of vmgen.ml and the dynamic operations of dynamic.ml
-    for what, table, file, start in (("NATIVES_KNOWN", set(vm_natives.NATIVES_KNOWN), "vm/vmgen.ml", r"let natives_known ="),
-                                     ("OPS", list(vm_natives.OPS), "semantic/dynamic.ml", r"let ops =\s*List\.mapi \(fun i n -> \(n, i\)\)")):
-        found = re.search(start + r"\s*\[(.*?)\]", (ROOT / "compiler" / "lib" / file).read_text(encoding="utf-8"), flags=re.S)
-        names = re.findall(r'"([^"]*)"', found.group(1)) if found else []
-        if not names or type(table)(names) != table:
-            ok = False
-            print(f"FAIL selfhost/vm_natives.py: the names of {what} are not those of compiler/lib/{file}")
+    # the natives' table, and the dynamic operations copied from the OCaml
+    r = run([sys.executable, str(ROOT / "tools" / "natives.py"), "--check"])
+    if r.returncode != 0:
+        ok = False
+        print(r.stdout + r.stderr[-1000:], end="")
+    found = re.search(r"let ops =\s*List\.mapi \(fun i n -> \(n, i\)\)\s*\[(.*?)\]", (ROOT / "compiler" / "lib" / "semantic" / "dynamic.ml").read_text(encoding="utf-8"), flags=re.S)
+    if not found or re.findall(r'"([^"]*)"', found.group(1)) != list(vm_natives.OPS):
+        ok = False
+        print("FAIL selfhost/vm_natives.py: OPS is not the list of compiler/lib/semantic/dynamic.ml")
     listed = set(SAME.read_text(encoding="utf-8").split())
     for what, port in ports.items():
         jobs = hir / f"images.{what}.list"

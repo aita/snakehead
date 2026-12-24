@@ -871,7 +871,7 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CFunc ("snakehead::set_constant" as f), SetLit ->
     let elt = match e.ty with TSet t -> cty t | _ -> assert false in
     C.Call (C.Id (f ^ "<" ^ elt ^ ">"), [ C.Braced (None, cargs) ])
-  | CFunc n, _ -> C.Call (C.Id n, cargs)
+  | CFunc n, _ -> C.Call (C.Id (Semantic.Ffi.destructor_runs n), cargs)
   | CMethod "pop", _ when asserted () && (match args with [ l ] -> Semantic.Relations.nonempty l | _ -> false) ->
     C.Call (C.Dot (proven_call "proven_filled" cargs e.loc, "pop"), [])
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)

@@ -86,7 +86,7 @@ def spell(s: str) -> str:
     out: list[str] = []
     last = "_"
     for c in s:
-        out.append("ZZ" if c == "Z" else "Zu" if c == "_" and last == "_" else c)
+        out.append("ZZ" if c == "Z" else "Zd" if c == "$" else "Zu" if c == "_" and last == "_" else c)
         last = c
     return "".join(out)
 

@@ -2317,6 +2317,7 @@ constexpr NativeEntry native_table[] = {
         if (us > Int(0)) {
             const snakehead::detail::PauseTimer pause;
             (void)snakehead::gc::collect_within((us < Int(1000000000) ? us.value() : 1000000000) * 1000);
+            snakehead::detail::run_cleanups(false);
         }
         *r = wi(snakehead::detail::collecting() ? 0 : 1); NE},
     {"time.local_offset", NV(x) *r = wI(snakehead::time::local_offset(iv(a[0]))); NE},
@@ -2847,7 +2848,7 @@ constexpr NativeEntry native_table[] = {
     {"exc.own_repr", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), false)))); NE},
     {"exc.str_or_none", NV(x) *r = of_str(exception_str_or_none(static_cast<BaseException*>(a[0].p))); NE},
     {"flush", NV(x) snakehead::flush_printed(a[0].u != 0); *r = wi(0); NE},   // print(flush=True)
-    {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
+    {"vm.collect", NV(x) (void)snakehead::gc::collect(); snakehead::detail::run_cleanups(false); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(snakehead::gc::mini::figures().live_bytes)); NE},
 };
 #undef NV
@@ -6732,6 +6733,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                         fr->ip = ip;
                         close_dropped_now();
                     }
+                    snakehead::detail::run_cleanups(false);   // (the files let go of, closed)
                 }
             } else if (mode == M_CLOSE || mode == M_DROP) {
                 R[ret].u = 0;
@@ -7682,6 +7684,7 @@ int run(Image* image, bool program)
             close_dropped_now();
         }
     }
+    snakehead::detail::run_cleanups(false);
     for (Word* w = regs; w < regs_used; w++)
         w->u = 0;
     regs_used = regs;
