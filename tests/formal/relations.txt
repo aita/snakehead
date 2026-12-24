@@ -1,9 +1,9 @@
-int ranges: 18 functions verified (5 locals with a range, 181 expressions)
+int ranges: 18 functions verified (8 locals with a range, 181 expressions)
 last: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
-bisect: accepted, raise set verified, frame placement verified, pure verified
+bisect: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
 wrapped: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, pure verified given the compiler's for opaque parts
 aliased: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts
-left_early: accepted, raise set verified, frame placement verified, pure verified
+left_early: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
 skipping: accepted, raise set verified, frame placement verified, pure verified
 after_an_error: accepted, raise set verified, frame placement verified
 split: accepted, raise set verified, frame placement verified, pure verified
