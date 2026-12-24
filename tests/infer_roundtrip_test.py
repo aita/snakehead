@@ -135,6 +135,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/star_args_derived.py::passed_on": STAR_ARGUMENT,
     "tests/cases/star_args_derived.py::Zoo.__init__": STAR_ARGUMENT,
     "tests/cases/dict_hash_once.py::main:log": PARTIAL_TYPES,
+    "tests/cases/int_constants.py::C.__init__": PLACEHOLDER_USE,
+    "tests/cases/int_constants.py::obj": NARROWED_UNIONS,
     "tests/cases/dict_hash_once.py::main:none": PARTIAL_TYPES,
     "tests/cases/star_args_order.py::join": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::ended": STAR_ARGUMENT,
