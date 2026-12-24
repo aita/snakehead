@@ -44,7 +44,7 @@ By one author, before the parts; small, and everything depends on it.
 
 ### What came of it
 
-The contract is there, and the replay holds: B, C and D can be ported apart.
+The contract is there, and the replay holds: B, C and D can be ported apart, once the questions between them that pass by the seven marked functions are marked too (below).
 
 | Piece | What |
 |---|---|
@@ -64,6 +64,15 @@ The contract is there, and the replay holds: B, C and D can be ported apart.
 - **What it does not see:** what an answer changes outside the body: the closures and generators it adds to the module, a class noted as printed, compared or hashed, a
   generic class's new instance, a test put off until every class is known, the numbers of generic calls, warnings. In 92 programs at most 3% of the expressions did. The part whose code writes one of them
   adds it to the state, and to the snapshot in `crossings.ml`, with its first function that does.
+- **Which functions are whose.** The knot is 389 functions by the names at the left margin, 9,560 lines without comments: C has 80 (2,100 lines: from `check_expr` to the attributes and the constants of
+  classes), D 173 (3,900: from `bind_args` to `TypedDict` and what makes an object), B 100 (3,000: statements, `match`, closures, bodies), F 36 (580: instances of generic and unhinted functions).
+- **What is not marked yet.** The parts also call 121 functions of one another directly (counted by the names in the source). 60 of them ask nothing themselves: they are leaves, ported once by the part that has them. 61 lead back into the knot
+  (`construct`, `check_attribute`, `desugar_comp`, `method_call`, `with_defaults`, ...): such a function is marked, as the seven are, when a part that calls it is begun, or its answer is asked for
+  by one of the seven where that is the same. `match` calls none of the 61.
+- **How many at once.** A, C, D, B and E's `cdef` wait for nothing of one another: five. D is the largest and falls in two by its functions (calls and methods; built-ins and
+  reflection), so six. F waits for B and D. `check_state.py`, `check_knot.py`, `crossing.ml` and `crossings.ml` are common: a change to them is a commit of its own.
+- **What it costs the compiler:** nothing that shows. With nothing listening a marked function tests one reference: `snakehead check` of `selfhost/vmgen.py` took 1.52 s before and 1.49 s after, of
+  `run_replay.py` 1.02 s and 1.00 s (the best of 12 runs, user time).
 - **Texts of errors:** each is written once, in the function of the rule. A part that needs a rule of another asks the knot or calls the leaf (`type_ops`), and so has no wording of it.
 
 ## The parts
