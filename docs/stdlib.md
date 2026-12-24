@@ -279,9 +279,12 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `binascii`'s `a2b_qp` and `b2a_qp`. `tests/cases/std_quopri.py`; 7 of the 11 tests of
     `test_quopri.py`.
   - `logging` (dynamic tier; CPython 3.14's behaviour, a part of it): loggers and their
-    hierarchy, levels, `StreamHandler`, `NullHandler`, `Formatter` with `%(name)s`,
-    `%(levelname)s`, `%(levelno)d`, `%(message)s`, `%(asctime)s`, `basicConfig`, `disable`, to
-    stderr by default. `tests/cases/std_logging.py`.
+    hierarchy, levels, filters, `LoggerAdapter`, `extra=`, `StreamHandler`, `NullHandler`,
+    `Formatter` with `%(name)s`, `%(levelname)s`, `%(levelno)d`, `%(msg)s`, `%(message)s`,
+    `%(msecs)03d`, `%(asctime)s` and the fields of `extra=`, `basicConfig`, `disable`, to stderr by
+    default. Threads asking for one name get one logger, and a record is one `write()`, so lines
+    do not mix. A typed `list[str]` or `dict[str, int]` as a message or its argument is a compile
+    error. `tests/cases/std_logging.py`, `threads_logging.py`.
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -537,7 +540,7 @@ module was the root.
 | `ipaddress` | `IPv4Address`, `IPv6Address`, `ip_address`, `AddressValueError` | no `int()` of an address and no `__format__`; a result of `ip_address` (a union) is narrowed with `isinstance` before `==`, `+`, sorting or keying a dict | `int()` of a class with `__int__`; `==`, operators and dict keys of a union of classes | `IPv4Network`, `IPv6Network`, the interfaces, `ip_network`, `summarize_address_range`, `collapse_addresses` |
 | `queue` | `Queue`, `LifoQueue`, `SimpleQueue`, `Empty`, `Full`, `ShutDown` (compiled programs; not the VM) | `LifoQueue` is no subclass of `Queue`; no class derives from one | a generic class bounded by a Protocol (below) | `PriorityQueue` (use `heapq` under a `Lock`) |
 | `quopri` | `encodestring`, `decodestring` | of bytes | | `encode` and `decode` of files |
-| `logging` | `getLogger`, the levels, `debug` to `critical`, `exception`, `log`, `basicConfig`, `StreamHandler`, `NullHandler`, `Formatter`, `disable`, `addLevelName`, `getLevelName` | a format with other fields (`%(lineno)d`, `%(funcName)s`) is a ValueError; `extra=`, `stack_info=`, `stacklevel=` and file arguments are NotImplementedError; a logger's attributes are Anys to a typed caller; the "--- Logging error ---" report has no traceback | a typed list or dict of other than Anys as a message argument (`str()` it); the caller's line for a record | `FileHandler` and the other handlers, filters, `LoggerAdapter`, `logging.config`, `logging.handlers` |
+| `logging` | `getLogger`, the levels, `debug` to `critical`, `exception`, `log`, `basicConfig`, `StreamHandler`, `NullHandler`, `Formatter`, `Filter` and `addFilter`, `LoggerAdapter`, `extra=`, `disable`, `addLevelName`, `getLevelName`; use from several threads | a format that asks for the caller or the thread (`%(lineno)d`, `%(funcName)s`, `%(threadName)s`) is a ValueError; `stack_info=`, `stacklevel=` and file arguments are NotImplementedError; a logger's attributes are Anys to a typed caller; the "--- Logging error ---" report has no traceback | a typed list or dict of other than Anys as a message or its argument, and a tuple argument (a compile error: `str()` it); the caller's line for a record | `FileHandler` and the other handlers, `logging.config`, `logging.handlers` |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |

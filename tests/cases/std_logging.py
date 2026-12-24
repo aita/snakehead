@@ -73,3 +73,42 @@ def through(one: logging.Logger) -> None:
 
 
 through(log)
+
+
+class OnlyShort:
+    def filter(self, record: logging.LogRecord) -> bool:
+        text = record.msg
+        return isinstance(text, str) and len(text) < 20
+
+
+logging.disable(logging.NOTSET)
+child = logging.getLogger("app.db.pool.x")
+own.setLevel(logging.NOTSET)
+app.addHandler(own)
+app.addFilter(logging.Filter("nothing"))  # a logger's filters are its own, not its children's
+child.error("child past a parent's filter")
+app.error("refused by app's own filter")
+short = OnlyShort()
+child.addFilter(short)
+child.error("kept")
+child.error("refused because it is long, much too long")
+child.removeFilter(short)
+own.addFilter(logging.Filter("app.db"))
+child.error("through the handler's filter")
+logging.getLogger("app.web").error("not through it")
+tagged = logging.StreamHandler(Out())
+tagged.setFormatter(logging.Formatter("%(user)s %(message)s"))
+child.addHandler(tagged)
+child.error("with extra %d", 1, extra={"user": "ann"})
+adapter = logging.LoggerAdapter(child, {"user": "bob"})
+adapter.warning("adapted %s", "yes")
+adapter.debug("not enabled")
+print(adapter.isEnabledFor(logging.ERROR), adapter.getEffectiveLevel(), adapter.hasHandlers())
+try:
+    child.error("clash", extra={"name": "x"})
+except KeyError as e:
+    print(e)
+early = logging.getLogger("late.a.b")
+middle = logging.getLogger("late.a")
+middle.setLevel(logging.CRITICAL)
+print(early.getEffectiveLevel(), logging.getLogger("late.a.b").isEnabledFor(logging.ERROR))

@@ -2,12 +2,14 @@
 # snakehead: dynamic
 """Logging package for Python.
 
-Snakehead: the loggers, levels, handlers that write to a stream and %-style formatters, to
-stderr by default. A record has name, levelno, levelname, msg, args, created, exc_text and
-message; a format asks for %(name)s, %(levelname)s, %(levelno)d, %(message)s and %(asctime)s
-only (another is a ValueError when the formatter is made: nothing knows the caller's line).
-extra=, stack_info= and stacklevel= are a NotImplementedError. No filters, no file handlers, no
-logging.config or logging.handlers. A message is formatted from what an Any holds: give a
+Snakehead: the loggers, levels, filters, adapters, handlers that write to a stream and %-style
+formatters, to stderr by default. A record has name, levelno, levelname, msg, args, created,
+msecs, exc_text, message and what extra= gives it; a format that asks for the caller's line or
+the thread (%(lineno)d, %(funcName)s, %(threadName)s and the others) is a ValueError when the
+formatter is made: nothing knows them. stack_info= and stacklevel= are a NotImplementedError.
+No file handlers, no logging.config or logging.handlers. A logger may be used by several
+threads; no lock is held while a record is written, so a stream of the program's own gets one
+write() a record. A message is formatted from what an Any holds: give a
 typed list or dict of other than Anys through str().
 
 Written to the behaviour of CPython 3.14's Lib/logging/__init__.py, with its docstrings.
@@ -21,7 +23,8 @@ import sys
 import traceback
 from typing import Any
 
-__all__ = ["CRITICAL", "DEBUG", "ERROR", "FATAL", "Formatter", "Handler", "INFO", "LogRecord", "Logger",
+__all__ = ["CRITICAL", "DEBUG", "ERROR", "FATAL", "Filter", "Formatter", "Handler", "INFO", "LogRecord", "Logger",
+           "LoggerAdapter",
            "NOTSET", "NullHandler", "StreamHandler", "WARN", "WARNING", "addLevelName", "basicConfig",
            "critical", "debug", "disable", "error", "exception", "getLevelName", "getLogger", "info", "log",
            "warn", "warning"]
@@ -94,7 +97,10 @@ class LogRecord:
         return msg
 
 
-_fields = ("name", "levelname", "levelno", "message", "asctime")
+_fields = ("name", "levelname", "levelno", "msg", "message", "asctime", "msecs")
+# what a record of CPython's has and one of this module has not: the caller, the thread, the process
+_unknown = ("pathname", "filename", "module", "lineno", "funcName", "created", "relativeCreated", "thread",
+            "threadName", "process", "processName", "taskName", "exc_info", "stack_info")
 
 
 class Formatter:
@@ -108,10 +114,13 @@ class Formatter:
         # every %(name) must be a field a record of this module has
         rest = self._fmt.replace("%%", "")
         parts = rest.split("%(")
+        self._extra: list[str] = []
         for part in parts[1:]:
             field = part.split(")")[0]
-            if field not in _fields:
+            if field in _unknown:
                 raise ValueError("logging: %(" + field + ") is not supported")
+            if field not in _fields:
+                self._extra.append(field)  # a record's, by extra=
 
     def formatTime(self, record: Any, datefmt: str | None = None) -> str:
         if datefmt is not None and datefmt:
@@ -124,8 +133,12 @@ class Formatter:
     def format(self, record: Any) -> str:
         """Format the specified record as text."""
         record.message = record.getMessage()
-        values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
-                  "message": record.message}
+        values: dict[str, Any] = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
+                                  "msg": record.msg, "message": record.message, "msecs": record.msecs}
+        for field in self._extra:
+            if not hasattr(record, field):
+                raise ValueError("Formatting field not found in record: '" + field + "'")
+            values[field] = getattr(record, field)
         if self.usesTime():
             values["asctime"] = self.formatTime(record, self.datefmt)
         s = self._fmt % values
@@ -139,10 +152,54 @@ class Formatter:
 _defaultFormatter = Formatter()
 
 
-class Handler:
+class Filter:
+    """A filter that lets through the records of a logger and of its descendants."""
+
+    def __init__(self, name: str = "") -> None:
+        self.name = name
+        self.nlen = len(name)
+
+    def filter(self, record: Any) -> Any:
+        if self.nlen == 0:
+            return True
+        elif self.name == record.name:
+            return True
+        elif record.name.find(self.name, 0, self.nlen) != 0:
+            return False
+        return record.name[self.nlen] == "."
+
+
+class Filterer:
+    """What Logger and Handler share: their filters."""
+
+    def __init__(self) -> None:
+        self.filters: list[Any] = []
+
+    def addFilter(self, filter: Any) -> None:
+        """Add the specified filter: an object with filter(record), or a function."""
+        if filter not in self.filters:
+            self.filters.append(filter)
+
+    def removeFilter(self, filter: Any) -> None:
+        if filter in self.filters:
+            self.filters.remove(filter)
+
+    def filter(self, record: Any) -> Any:
+        """the record to go on with, or False where a filter refuses it"""
+        for f in self.filters:
+            result = f.filter(record) if hasattr(f, "filter") else f(record)
+            if not result:
+                return False
+            if isinstance(result, LogRecord):
+                record = result
+        return record
+
+
+class Handler(Filterer):
     """Handler instances dispatch logging events to specific destinations."""
 
     def __init__(self, level: Any = NOTSET) -> None:
+        super().__init__()
         self.level = _checkLevel(level)
         self.formatter: Any = None
 
@@ -160,7 +217,9 @@ class Handler:
         raise NotImplementedError("emit must be implemented by Handler subclasses")
 
     def handle(self, record: Any) -> None:
-        self.emit(record)
+        found = self.filter(record)
+        if found:
+            self.emit(found)
 
     def handleError(self, record: Any, error: Exception) -> None:
         # CPython prints this with the traceback; the program goes on
@@ -180,7 +239,7 @@ class StreamHandler(Handler):
         try:
             msg = self.format(record)
             if self.stream is None:
-                print(msg, file=sys.stderr)
+                print(msg + "\n", end="", file=sys.stderr)  # one write, so lines do not mix
             else:
                 self.stream.write(msg + "\n")
         except Exception as e:
@@ -200,19 +259,41 @@ class NullHandler(Handler):
 _disable = [0]
 
 
-class Logger:
+class Logger(Filterer):
     """A logger. Make one with getLogger()."""
 
     def __init__(self, name: str, level: Any = NOTSET) -> None:
+        super().__init__()
         self.name = name
         self.level = _checkLevel(level)
-        self.parent: Any = None
+        # (how many loggers there were, the parent found then), put in one store for other threads
+        self._found: Any = (-1, None)
         self.propagate = True
         self.handlers: list[Any] = []
         self.disabled = False
 
     def setLevel(self, level: Any) -> None:
         self.level = _checkLevel(level)
+
+    @property
+    def parent(self) -> Any:
+        """The nearest ancestor there is; found again when a logger has been made since."""
+        if self.name == "root":
+            return None
+        count = len(_loggers)
+        found = self._found
+        if found[0] != count:
+            above: Any = root
+            i = self.name.rfind(".")
+            while i > 0:
+                prefix = self.name[:i]
+                if prefix in _loggers:
+                    above = _loggers[prefix]
+                    break
+                i = self.name.rfind(".", 0, i)
+            self._found = (count, above)
+            return above
+        return found[1]
 
     def getEffectiveLevel(self) -> int:
         logger: Any = self
@@ -252,21 +333,32 @@ class Logger:
 
     def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
         exc_text = ""
+        extra: Any = None
         for key in kwargs:
             if key == "exc_info":
                 if kwargs[key]:
                     exc_text = traceback.format_exc().rstrip("\n")
                     if exc_text == "NoneType: None":
                         exc_text = ""
-            elif key in ("extra", "stack_info", "stacklevel"):
+            elif key == "extra":
+                extra = kwargs[key]
+            elif key in ("stack_info", "stacklevel"):
                 raise NotImplementedError("logging: " + key + "= is not supported")
             else:
                 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
         record = LogRecord(self.name, level, msg, args, exc_text)
+        if extra is not None:
+            for key in extra:
+                if key in ("message", "asctime") or key in _unknown or hasattr(record, key):
+                    raise KeyError("Attempt to overwrite %r in LogRecord" % key)
+                setattr(record, key, extra[key])
         self.handle(record)
 
     def handle(self, record: Any) -> None:
         if self.disabled:
+            return
+        record = self.filter(record)
+        if not record:
             return
         c: Any = self
         found = 0
@@ -334,23 +426,70 @@ def getLogger(name: str | None = None) -> Logger:
         return root
     if name in _loggers:
         return _loggers[name]
-    logger = Logger(name)
-    _loggers[name] = logger
-    # the nearest ancestor there is, and the descendants that had a farther one
-    logger.parent = root
-    i = name.rfind(".")
-    while i > 0:
-        above = name[:i]
-        if above in _loggers:
-            logger.parent = _loggers[above]
-            break
-        i = name.rfind(".", 0, i)
-    prefix = name + "."
-    for other in _loggers:
-        child = _loggers[other]
-        if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
-            child.parent = logger
-    return logger
+    # (setdefault: two threads asking at once get one logger)
+    return _loggers.setdefault(name, Logger(name))
+
+
+class LoggerAdapter:
+    """An adapter for loggers which makes it easier to specify contextual information in
+    logging output."""
+
+    def __init__(self, logger: Any, extra: Any = None, merge_extra: bool = False) -> None:
+        self.logger = logger
+        self.extra = extra
+        self.merge_extra = merge_extra
+
+    def process(self, msg: Any, kwargs: Any) -> Any:
+        """The message and the keyword arguments to log with: the adapter's extra put in."""
+        if self.merge_extra and "extra" in kwargs:
+            merged: dict[str, Any] = {}
+            if self.extra is not None:
+                for key in self.extra:
+                    merged[key] = self.extra[key]
+            given = kwargs["extra"]
+            for key in given:
+                merged[key] = given[key]
+            kwargs["extra"] = merged
+        else:
+            kwargs["extra"] = self.extra
+        return msg, kwargs
+
+    def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+        if self.isEnabledFor(level):
+            msg, kwargs = self.process(msg, kwargs)
+            self.logger.log(level, msg, *args, **kwargs)
+
+    def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+        self.log(DEBUG, msg, *args, **kwargs)
+
+    def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+        self.log(INFO, msg, *args, **kwargs)
+
+    def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+        self.log(WARNING, msg, *args, **kwargs)
+
+    def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+        self.log(ERROR, msg, *args, **kwargs)
+
+    def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+        if "exc_info" not in kwargs:
+            kwargs["exc_info"] = True
+        self.log(ERROR, msg, *args, **kwargs)
+
+    def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+        self.log(CRITICAL, msg, *args, **kwargs)
+
+    def isEnabledFor(self, level: int) -> bool:
+        return self.logger.isEnabledFor(level)
+
+    def setLevel(self, level: Any) -> None:
+        self.logger.setLevel(level)
+
+    def getEffectiveLevel(self) -> int:
+        return self.logger.getEffectiveLevel()
+
+    def hasHandlers(self) -> bool:
+        return self.logger.hasHandlers()
 
 
 def disable(level: int = CRITICAL) -> None:

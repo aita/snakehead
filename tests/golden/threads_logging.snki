@@ -1,0 +1,13 @@
+snakehead-interface 1
+module threads_logging (threads_logging.py)
+imports threading logging
+class Out: heap
+  field parts: list[str]
+  field lock: Lock
+  def __init__() -> None: may raise RecursionError; may allocate
+  def write(s: str) -> int: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes s
+def work(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate; escapes k
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, Exception; may allocate
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, Exception; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, Exception; may allocate
+cpp-interface 6a1dff46cc49e9287824bb80998ddaf3
