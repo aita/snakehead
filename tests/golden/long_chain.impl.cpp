@@ -918,46 +918,34 @@ void main()
     // L1627: print(ints(1, 2), ints(2**62, -(2**70)), mixed(7), mixed(2**64))
     snakehead::Int ints_1 = ::snk::long_chain::ints(1, 2);
     SNK_CHECK(1627);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, ints_1);
-    snakehead::Int ints_2 = ::snk::long_chain::ints(std::int64_t{4611686018427387904},
+    snakehead::Int ints_2 = ::snk::long_chain::ints(snakehead::int_constant<std::int64_t{4611686018427387904}>(),
                                                     ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::root<1>(snk_roots_, ints_2);
     SNK_CHECK(1627);
-    snakehead::shadow::safe_point();
     snakehead::Int mixed_1 = ::snk::long_chain::mixed(7);
-    snakehead::shadow::root<2>(snk_roots_, mixed_1);
     SNK_CHECK(1627);
     snakehead::Int mixed_2 = ::snk::long_chain::mixed(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                                          3,
                                                                                                                          3,
                                                                                                                          {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::root<3>(snk_roots_, mixed_2);
     SNK_CHECK(1627);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::print(ints_1, ints_2, mixed_1, mixed_2);
-    snakehead::shadow::root<0>(snk_roots_, ints_1);
-    snakehead::shadow::root<1>(snk_roots_, ints_2);
-    snakehead::shadow::root<2>(snk_roots_, mixed_1);
-    snakehead::shadow::root<3>(snk_roots_, mixed_2);
     snakehead::shadow::safe_point();
     // L1628: print(floats(0.5), len(strs("ab")))
     double floats_1 = ::snk::long_chain::floats(0.5);
     SNK_CHECK(1628);
     snakehead::str strs_1 = ::snk::long_chain::strs("ab");
-    snakehead::shadow::root<4>(snk_roots_, strs_1);
+    snakehead::shadow::root<0>(snk_roots_, strs_1);
     SNK_CHECK(1628);
     snakehead::print(floats_1, snakehead::len(strs_1));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                             3, 3,
                                                                                             {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }());
-    snakehead::shadow::root<5>(snk_roots_, big);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::root<1>(snk_roots_, big);
     snakehead::Int total = 0;
-    snakehead::shadow::root<6>(snk_roots_, total);
+    snakehead::shadow::root<2>(snk_roots_, total);
     for (std::int64_t i = 0; i < 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(1631);
@@ -968,11 +956,11 @@ void main()
             snakehead::Int ints_3 = ::snk::long_chain::ints(big + snakehead::small(i),
                                                             snakehead::small(i));
             SNK_CHECK(1632);
-            snakehead::shadow::root<6>(snk_roots_, total += ints_3);
+            snakehead::shadow::root<2>(snk_roots_, total += ints_3);
         }
     }
     snakehead::print(total);
-    snakehead::shadow::root<6>(snk_roots_, total);
+    snakehead::shadow::root<2>(snk_roots_, total);
     snakehead::shadow::safe_point();
 }
 

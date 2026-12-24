@@ -93,7 +93,8 @@ template <class N> double sum_ratio(N total, snakehead::list<N> xs)
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::shadow::root<2>(snk_roots_, count);
     {
-        auto&& snk_held_1 = xs.slice(1, std::int64_t{9223372036854775807});
+        auto&& snk_held_1 = xs.slice(1,
+                                     snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<3>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (N _ : snk_held_1) {

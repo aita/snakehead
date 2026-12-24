@@ -215,9 +215,9 @@ let expand h loc name (l : layout) (args : expr list) =
     let writes out at = List.map2 (fun i (v, _) -> write h loc l out at i v) l.items held in
     (match into with
      | None ->
-       let out, make = hold "out" (call_rt (runtime ~fails:true ~allocates:"allocates a bytearray" (CFunc "snakehead::bytearray::of_count")) TByteArray loc [ int loc l.total ]) in
+       let out, make = hold "out" (call_rt (runtime ~fails:true ~allocates:(Some "allocates a bytearray") (CFunc "snakehead::bytearray::of_count")) TByteArray loc [ int loc l.total ]) in
        whole h loc (sets @ (make :: writes out (int loc 0)))
-         (call_rt (runtime ~allocates:"allocates a bytes" (CFunc "snakehead::bytes::of_view")) TBytes loc [ out ])
+         (call_rt (runtime ~allocates:(Some "allocates a bytes") (CFunc "snakehead::bytes::of_view")) TBytes loc [ out ])
      | Some (b, o, first) ->
        let at, start = hold "at" (h.call "_into_start" [ len loc b; o; int loc l.total ]) in
        let clear = mk_stmt (ExprStmt (h.call "_write_bytes" [ b; at; int loc l.total; mk (Bytes "") TBytes loc ])) loc in

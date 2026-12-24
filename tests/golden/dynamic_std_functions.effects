@@ -1,23 +1,34 @@
 [../../stdlib/math.py]
 sqrt: may raise ValueError, OverflowError; noalloc
-_floor: may raise ValueError, OverflowError; noalloc
-floor: may raise ValueError, OverflowError; noalloc
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
 fabs: noraise; noalloc
+ldexp: may raise ValueError, OverflowError; noalloc
+_frexp_mantissa: noraise; noalloc
+_frexp_exponent: noraise; noalloc
+frexp: noraise; noalloc
 isnan: noraise; noalloc
 isinf: noraise; noalloc
 isfinite: noraise; noalloc
 fsum: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 603 allocates a list
-_gcd2: noraise; noalloc
-gcd: noraise; noalloc
+_gcd2: noraise; may allocate: line 682 makes an int that has no range (`def _gcd2(a: int, b: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+gcd: noraise; may allocate: line 690 makes an int that has no range (`_gcd2(g, a)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 $init: may raise ValueError; noalloc
 [../../stdlib/statistics.py]
-fmean: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 157 allocates a list
+fmean: may raise ValueError, StatisticsError, ZeroDivisionError, TypeError, AttributeError, IndexError, KeyError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 158 calls _floats, which allocates a list (line 175)
+_floats: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 175 allocates a list
+_Sum.__init__: noraise; noalloc
+_Sum.add: may raise ValueError, OverflowError; may allocate: line 197 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+_Sum.add_product: may raise ValueError, OverflowError; may allocate: line 206 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+_Sum.add_scaled: may raise ValueError; may allocate: line 215 makes an int that has no range (`exponent` is a parameter of plain int), which may be a big int, which allocates
+_Sum.over: may raise ZeroDivisionError, OverflowError, ValueError; may allocate: line 224 calls _ratio, which makes an int that has no range (`numerator` is a parameter of plain int), which may be a big int, which allocates (line 230)
+_ratio: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 230 makes an int that has no range (`numerator` is a parameter of plain int), which may be a big int, which allocates
+_dot: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 238 calls _Sum.add_product, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 206)
 $init: may raise ValueError; noalloc
 [dynamic_std_functions.py]
 apply: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, TypeError, ValueError, StatisticsError; may allocate: line 12 runs a dynamic operation, which may do anything
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 18 runs a dynamic operation, which may do anything
 $called_fsum_of_math: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 18 runs a dynamic operation, which may do anything
-$called_fmean_of_statistics: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 18 runs a dynamic operation, which may do anything
 $called_floor_of_math: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 18 runs a dynamic operation, which may do anything
 _genexpr_22_17_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 22 is a generator, whose call allocates its frame
 $init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 31 calls main, which runs a dynamic operation, which may do anything (line 18)

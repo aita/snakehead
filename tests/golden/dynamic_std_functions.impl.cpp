@@ -6,6 +6,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_std_functions;
@@ -265,9 +266,9 @@ void main()
                                                                                                                                                                                                  [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_std_functions::snk_h_called_fmean_of_statistics>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_std_functions::snk_h_called_fmean_of_statistics,
-                                                                                                                                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"fmean", ps, 1}; return &info; }(),
-                                                                                                                                                                                                        [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
+    snakehead::Any tmp_2 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::statistics::fmean>, snakehead::fn<double(snakehead::Iterator<double>*,
+                                                                                                                                        std::variant<snakehead::list<double>,
+                                                                                                                                        std::monostate>)>>(::snk::statistics::fmean, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, false}, {"weights", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"fmean", ps, 2}; return &info; }(), nullptr);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_3 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_std_functions::snk_h_called_floor_of_math>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_std_functions::snk_h_called_floor_of_math,
@@ -468,9 +469,9 @@ void main()
                                                                {tmp_27, snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_std_functions::snk_h_called_fsum_of_math>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_std_functions::snk_h_called_fsum_of_math, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"seq", 1, false}}; static constexpr snakehead::dyn::FuncInfo info{"fsum", ps, 1}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); })}));
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
-    snakehead::Any snk_u = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_std_functions::snk_h_called_fmean_of_statistics>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_std_functions::snk_h_called_fmean_of_statistics,
-                                                                                                                                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"fmean", ps, 1}; return &info; }(),
-                                                                                                                                                                                                        [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
+    snakehead::Any snk_u = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::statistics::fmean>, snakehead::fn<double(snakehead::Iterator<double>*,
+                                                                                                                                        std::variant<snakehead::list<double>,
+                                                                                                                                        std::monostate>)>>(::snk::statistics::fmean, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, false}, {"weights", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"fmean", ps, 2}; return &info; }(), nullptr);
     snakehead::shadow::root<35>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_29 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of",
@@ -596,26 +597,6 @@ snakehead::Any snk_h_called_fsum_of_math(snakehead::Any seq)
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(18);
     return snakehead::box(fsum_1);
-}
-
-// L18: fmean
-snakehead::Any snk_h_called_fmean_of_statistics(snakehead::Any data)
-{
-    SNK_LIB_FRAME(snakehead::Any);
-    // L18: fmean, math.floor, math.gcd, math.sqrt]
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::list<double>);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1", {data});
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::list<double> tmp_2 = snakehead::dyn::to_list_float(tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    SNK_CHECK(18);
-    double fmean_1 = ::snk::statistics::fmean(snakehead::iter_list(tmp_2));
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(18);
-    return snakehead::box(fmean_1);
 }
 
 // L18: math.floor

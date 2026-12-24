@@ -4,32 +4,42 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// statistics (tier 2): median_low, median_high, mode, multimode and fmean.
+// statistics: averages, spread and relations between data.
 //
-// CPython 3.14's results and messages, with StatisticsError (a ValueError). The functions that
-// need CPython's exact sums of fractions (mean, variance, stdev, pvariance, pstdev), a result that
-// is an int or a float by the values (median), or a type chosen by the arguments (quantiles) wait
-// on the compiler: they are not here yet, nor are the functions of an int past 64 bits.
+// CPython 3.14's results and messages, with StatisticsError (a ValueError). mean, variance and the
+// others that CPython computes with exact fractions are computed exactly here too (with ints).
 //
-// Narrower than typeshed: mode and multimode take the values a dict may key on (ints, floats,
-// strs and bools), not every hashable value; fmean has no weights. The messages are CPython 3.14's
-// Lib/statistics.py's; the implementations are Snakehead's, following its algorithms.
+// Snakehead: the data are floats. Of ints, a result is a float where CPython may give an int
+// (mean, median, variance), and ints past 2**53 are rounded first; no Fraction or Decimal data.
+// mode and multimode take the values a dict may key on (ints, floats, strs and bools), not every
+// hashable value. Not there: NormalDist, median_grouped, kde and kde_random. The exact sums need
+// ints of any size (not the build with --no-bigint).
 //
 // The functions' docstrings are CPython 3.14's Lib/statistics.py.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
-// Changes: a note where Snakehead is narrower.
+// Changes: written for floats, the exact sums with ints; a note where Snakehead is narrower.
 module;
 
+#include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module statistics;
 
 import snakehead;
 
+namespace snk::statistics {
+
+snakehead::list<double> _floats(snakehead::Iterator<double>* data);
+double _ratio(snakehead::Int numerator, snakehead::Int exponent, snakehead::Int denominator);
+double _dot(snakehead::list<double> x, snakehead::list<double> y);
+
+}  // namespace snk::statistics
+
 export namespace snk::statistics {
 
-// L27: class StatisticsError(ValueError):
+// L30: class StatisticsError(ValueError):
 // A statistics function's error (CPython's, a ValueError).
 struct StatisticsError : snakehead::ValueError {
     static const snakehead::GcType gc_type;
@@ -38,7 +48,45 @@ struct StatisticsError : snakehead::ValueError {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L146: def fmean(data: Iterable[float]) -> float:
+}  // namespace snk::statistics
+
+namespace snk::statistics {
+
+// L181: class _Sum:
+// An exact sum of floats: total * 2**exponent, the nonfinite values apart (as CPython's
+// _sum, which answers with their float sum where there is one).
+struct Sum_ : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int total{};
+    snakehead::Int exponent{};
+    double special{};
+    bool nonfinite{};
+
+    // L185: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    // L191: def add(self, x: float) -> None:
+    void add(double x);
+
+    // L199: def add_product(self, x: float, y: float) -> None:
+    void add_product(double x, double y);
+
+    // L208: def add_scaled(self, value: int, exponent: int) -> None:
+    SNK_SMALL void add_scaled(snakehead::Int value, snakehead::Int exponent);
+
+    // L220: def over(self, count: int) -> float:
+    // the sum divided by count, correctly rounded
+    SNK_SMALL double over(snakehead::Int count);
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+}  // namespace snk::statistics
+
+export namespace snk::statistics {
+
+// L149: def fmean(data: Iterable[float], weights: list[float] | None = None) -> float:
 // Convert data to floats and compute the arithmetic mean.
 //
 // This runs faster than the mean() function and it always returns a float.
@@ -46,9 +94,29 @@ struct StatisticsError : snakehead::ValueError {
 //
 // >>> fmean([3.5, 4.0, 5.25])
 // 4.25
-//
-// Snakehead: no weights.
-double fmean(snakehead::Iterator<double>* data);
+double fmean(snakehead::Iterator<double>* data, std::variant<snakehead::list<double>,
+             std::monostate> weights = std::variant<snakehead::list<double>,
+             std::monostate>{std::in_place_index<1>});
+
+}  // namespace snk::statistics
+
+namespace snk::statistics {
+
+// L174: def _floats(data: Iterable[float]) -> list[float]:
+snakehead::list<double> _floats(snakehead::Iterator<double>* data);
+
+// L227: def _ratio(numerator: int, exponent: int, denominator: int) -> float:
+// numerator * 2**exponent / denominator, correctly rounded
+SNK_SMALL double _ratio(snakehead::Int numerator, snakehead::Int exponent,
+                        snakehead::Int denominator);
+
+// L234: def _dot(x: list[float], y: list[float]) -> float:
+// the sum of the products, rounded once
+double _dot(snakehead::list<double> x, snakehead::list<double> y);
+
+}  // namespace snk::statistics
+
+export namespace snk::statistics {
 
 // ../../stdlib/statistics.py's top, which the initialisation runs.
 void snk_h_top();
@@ -59,5 +127,25 @@ void snk_h_init();
 // the names of class StatisticsError for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::ClassTable snk_dyn_StatisticsError_{&StatisticsError::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<StatisticsError>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<StatisticsError>};
 inline const bool snk_dyn_StatisticsError_registered_ = snakehead::dyn::register_class(&snk_dyn_StatisticsError_);
+
+// the names of class _Sum for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_Sum_p_fields_[] = {
+    {"total", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Sum_*>(o)->total); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Sum_*>(o)->total = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"exponent", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Sum_*>(o)->exponent); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Sum_*>(o)->exponent = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"special", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Sum_*>(o)->special); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Sum_*>(o)->special = snakehead::dyn::to_float(v); }, true},
+    {"nonfinite", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Sum_*>(o)->nonfinite); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Sum_*>(o)->nonfinite = snakehead::dyn::to_bool(v); }, true},
+};
+inline const snakehead::dyn::Param snk_dyn_Sum_p_params0_[] = {{"x", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Sum_p_params1_[] = {{"x", 0, false}, {"y", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Sum_p_params2_[] = {{"value", 0, false}, {"exponent", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Sum_p_params3_[] = {{"count", 0, false}};
+inline const snakehead::dyn::Method snk_dyn_Sum_p_methods_[] = {
+    {"add", snk_dyn_Sum_p_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Sum_*>(o)->add(snakehead::dyn::to_float(a[0])); return snakehead::Any(); }},
+    {"add_product", snk_dyn_Sum_p_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Sum_*>(o)->add_product(snakehead::dyn::to_float(a[0]), snakehead::dyn::to_float(a[1])); return snakehead::Any(); }},
+    {"add_scaled", snk_dyn_Sum_p_params2_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Sum_*>(o)->add_scaled(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1])); return snakehead::Any(); }},
+    {"over", snk_dyn_Sum_p_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Sum_*>(o)->over(snakehead::dyn::to_int(a[0]))); }},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_Sum_p_{&Sum_::descriptor, snk_dyn_Sum_p_fields_, 4, snk_dyn_Sum_p_methods_, 4, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Sum_>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Sum_>};
+inline const bool snk_dyn_Sum_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Sum_p_);
 
 }  // namespace snk::statistics

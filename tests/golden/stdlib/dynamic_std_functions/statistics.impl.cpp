@@ -4,24 +4,26 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// statistics (tier 2): median_low, median_high, mode, multimode and fmean.
+// statistics: averages, spread and relations between data.
 //
-// CPython 3.14's results and messages, with StatisticsError (a ValueError). The functions that
-// need CPython's exact sums of fractions (mean, variance, stdev, pvariance, pstdev), a result that
-// is an int or a float by the values (median), or a type chosen by the arguments (quantiles) wait
-// on the compiler: they are not here yet, nor are the functions of an int past 64 bits.
+// CPython 3.14's results and messages, with StatisticsError (a ValueError). mean, variance and the
+// others that CPython computes with exact fractions are computed exactly here too (with ints).
 //
-// Narrower than typeshed: mode and multimode take the values a dict may key on (ints, floats,
-// strs and bools), not every hashable value; fmean has no weights. The messages are CPython 3.14's
-// Lib/statistics.py's; the implementations are Snakehead's, following its algorithms.
+// Snakehead: the data are floats. Of ints, a result is a float where CPython may give an int
+// (mean, median, variance), and ints past 2**53 are rounded first; no Fraction or Decimal data.
+// mode and multimode take the values a dict may key on (ints, floats, strs and bools), not every
+// hashable value. Not there: NormalDist, median_grouped, kde and kde_random. The exact sums need
+// ints of any size (not the build with --no-bigint).
 //
 // The functions' docstrings are CPython 3.14's Lib/statistics.py.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
-// Changes: a note where Snakehead is narrower.
+// Changes: written for floats, the exact sums with ints; a note where Snakehead is narrower.
 module;
 
 #include <cstdint>
+#include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module statistics;
@@ -47,7 +49,123 @@ const snakehead::Descriptor StatisticsError::descriptor{"statistics.StatisticsEr
                                                         snakehead::Exception,
                                                         snakehead::ValueError>};
 
-// L146: def fmean(data: Iterable[float]) -> float:
+}  // namespace snk::statistics
+
+namespace snk::statistics {
+
+// L185: def __init__(self) -> None:
+SNK_SMALL void Sum_::init_()
+{
+    total = 0;
+    exponent = 0;
+    special = 0.0;
+    nonfinite = false;
+}
+
+// L191: def add(self, x: float) -> None:
+void Sum_::add(double x)
+{
+    SNK_LIB_FRAME(void);
+    if (!snakehead::math::isfinite(x)) {
+        special += x;
+        nonfinite = true;
+        return;
+    }
+    auto [mantissa, exponent] = ::snk::math::frexp(x);
+    // L197: self.add_scaled(int(math.ldexp(mantissa, 53)), exponent - 53)
+    double tmp_1 = snakehead::math::ldexp(mantissa, 53);
+    SNK_CHECK(197);
+    snakehead::Int tmp_2 = snakehead::to_int(tmp_1);
+    SNK_CHECK(197);
+    add_scaled(tmp_2, exponent - 53);
+    SNK_CHECK(197);
+}
+
+// L199: def add_product(self, x: float, y: float) -> None:
+void Sum_::add_product(double x, double y)
+{
+    SNK_LIB_FRAME(void);
+    if (!snakehead::math::isfinite(x) || !snakehead::math::isfinite(y)) {
+        special += x * y;
+        nonfinite = true;
+        return;
+    }
+    auto [a, i] = ::snk::math::frexp(x);
+    auto [b, j] = ::snk::math::frexp(y);
+    // L206: self.add_scaled(int(math.ldexp(a, 53)) * int(math.ldexp(b, 53)), i + j - 106)
+    double tmp_1 = snakehead::math::ldexp(a, 53);
+    SNK_CHECK(206);
+    snakehead::Int tmp_2 = snakehead::to_int(tmp_1);
+    SNK_CHECK(206);
+    double tmp_3 = snakehead::math::ldexp(b, 53);
+    SNK_CHECK(206);
+    snakehead::Int tmp_4 = snakehead::to_int(tmp_3);
+    SNK_CHECK(206);
+    add_scaled(tmp_2 * tmp_4, snakehead::own::sub<1>(i + j, snakehead::Int(106)));
+    SNK_CHECK(206);
+}
+
+// L208: def add_scaled(self, value: int, exponent: int) -> None:
+SNK_SMALL void Sum_::add_scaled(snakehead::Int value, snakehead::Int exponent)
+{
+    SNK_LIB_FRAME(void);
+    if (!(value != 0)) {
+        return;
+    }
+    if (!(total != 0)) {
+        total = snakehead::stored<snakehead::Int>(this, value);
+        this->exponent = snakehead::stored<snakehead::Int>(this, exponent);
+    } else if (exponent >= this->exponent) {
+        // L215: self.total += value << (exponent - self.exponent)
+        snakehead::Int lshift_1{};
+        SNK_REQUIRE(snakehead::lshift(value, exponent - this->exponent, lshift_1), 215);
+        total += lshift_1;
+    } else {
+        // L217: self.total = (self.total << (self.exponent - exponent)) + value
+        snakehead::Int lshift_2{};
+        SNK_REQUIRE(snakehead::lshift(total, this->exponent - exponent, lshift_2), 217);
+        total = snakehead::stored<snakehead::Int>(this, snakehead::own::add<1>(lshift_2, value));
+        this->exponent = snakehead::stored<snakehead::Int>(this, exponent);
+    }
+}
+
+// L220: def over(self, count: int) -> float:
+// the sum divided by count, correctly rounded
+SNK_SMALL double Sum_::over(snakehead::Int count)
+{
+    SNK_LIB_FRAME(double);
+    if (nonfinite) {
+        // L223: return self.special / count
+        double div_1{};
+        SNK_REQUIRE(snakehead::div(special, snakehead::to_float(count), div_1), 223);
+        return div_1;
+    }
+    // L224: return _ratio(self.total, self.exponent, count)
+    double _ratio_1 = ::snk::statistics::_ratio(total, exponent, count);
+    SNK_CHECK(224);
+    return _ratio_1;
+}
+
+void Sum_::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->total);
+    snakehead::trace(t, this->exponent);
+    snakehead::trace(t, this->special);
+    snakehead::trace(t, this->nonfinite);
+}
+
+const snakehead::GcType Sum_::gc_type{sizeof(Sum_), &snakehead::trace_object<Sum_>, nullptr, false,
+                                      0, &Sum_::descriptor};
+const snakehead::Descriptor Sum_::descriptor{"statistics._Sum", nullptr, &Sum_::gc_type,
+                                             "statistics", snakehead::type_id("statistics", "_Sum"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Sum_>};
+
+}  // namespace snk::statistics
+
+namespace snk::statistics {
+
+// L149: def fmean(data: Iterable[float], weights: list[float] | None = None) -> float:
 // Convert data to floats and compute the arithmetic mean.
 //
 // This runs faster than the mean() function and it always returns a float.
@@ -55,41 +173,157 @@ const snakehead::Descriptor StatisticsError::descriptor{"statistics.StatisticsEr
 //
 // >>> fmean([3.5, 4.0, 5.25])
 // 4.25
-//
-// Snakehead: no weights.
-double fmean(snakehead::Iterator<double>* data)
+double fmean(snakehead::Iterator<double>* data, std::variant<snakehead::list<double>,
+             std::monostate> weights)
 {
     SNK_LIB_FRAME(double);
+    SNK_ROOTS(snakehead::ctx(), decltype(data), decltype(weights), snakehead::list<double>,
+              snakehead::list<double>);
+    snakehead::shadow::root<0>(snk_roots_, data);
+    snakehead::shadow::root<1>(snk_roots_, weights);
+    snakehead::list<double> values = ::snk::statistics::_floats(data);
+    snakehead::shadow::root<2>(snk_roots_, values);
+    SNK_CHECK(158);
+    std::int64_t n = snakehead::len(values).value();
+    if (weights.index() == 1) {
+        if (n == 0) {
+            // L162: raise StatisticsError("fmean requires at least one data point")
+            SNK_RAISE(snakehead::exception_with<StatisticsError>(snakehead::box(snakehead::str("fmean requires at least one data point"))),
+                      162);
+        }
+        // L163: return math.fsum(values) / n
+        double fsum_1 = ::snk::math::fsum(snakehead::iter_list(values));
+        snakehead::shadow::root<2>(snk_roots_, values);
+        SNK_CHECK(163);
+        double div_1{};
+        SNK_REQUIRE(snakehead::div(fsum_1, static_cast<double>(n), div_1), 163);
+        return div_1;
+    }
+    snakehead::list<double> ws = *std::get_if<0>(&weights);
+    snakehead::shadow::root<3>(snk_roots_, ws);
+    snakehead::shadow::root<1>(snk_roots_, weights);
+    if (snakehead::len(ws) != snakehead::small(n)) {
+        // L166: raise StatisticsError("data and weights must be the same length")
+        SNK_RAISE(snakehead::exception_with<StatisticsError>(snakehead::box(snakehead::str("data and weights must be the same length"))),
+                  166);
+    }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    double num = ::snk::statistics::_dot(values, ws);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(167);
+    double den = ::snk::math::fsum(snakehead::iter_list(ws));
+    snakehead::shadow::root<3>(snk_roots_, ws);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(168);
+    if (!(den != 0.0)) {
+        // L170: raise StatisticsError("sum of weights must be non-zero")
+        SNK_RAISE(snakehead::exception_with<StatisticsError>(snakehead::box(snakehead::str("sum of weights must be non-zero"))),
+                  170);
+    }
+    // L171: return num / den
+    double div_2{};
+    SNK_REQUIRE(snakehead::div(num, den, div_2), 171);
+    return div_2;
+}
+
+}  // namespace snk::statistics
+
+namespace snk::statistics {
+
+// L174: def _floats(data: Iterable[float]) -> list[float]:
+snakehead::list<double> _floats(snakehead::Iterator<double>* data)
+{
+    SNK_LIB_FRAME(snakehead::list<double>);
     snakehead::list<double> values;
     double x;
-    // L158: for x in data:
+    // L176: for x in data:
     //           values.append(x)
     snakehead::Iterator<double>* generator_1 = data;
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::list<double>,
-              snakehead::Iterator<double>*);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, values);
-    snakehead::shadow::root<2>(snk_roots_, generator_1);
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<double>, snakehead::Iterator<double>*);
+    snakehead::shadow::root<0>(snk_roots_, values);
+    snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
         values.append(x);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(158);
-    std::int64_t n = snakehead::len(values).value();
-    if (n == 0) {
-        // L162: raise StatisticsError("fmean requires at least one data point")
-        SNK_RAISE(snakehead::exception_with<StatisticsError>(snakehead::box(snakehead::str("fmean requires at least one data point"))),
-                  162);
-    }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    // L163: return math.fsum(values) / n
-    double fsum_1 = ::snk::math::fsum(snakehead::iter_list(values));
-    snakehead::shadow::root<1>(snk_roots_, values);
-    SNK_CHECK(163);
-    double div_1{};
-    SNK_REQUIRE(snakehead::div(fsum_1, static_cast<double>(n), div_1), 163);
-    return div_1;
+    SNK_CHECK(176);
+    return values;
 }
+
+// L227: def _ratio(numerator: int, exponent: int, denominator: int) -> float:
+// numerator * 2**exponent / denominator, correctly rounded
+SNK_SMALL double _ratio(snakehead::Int numerator, snakehead::Int exponent,
+                        snakehead::Int denominator)
+{
+    SNK_LIB_FRAME(double);
+    if (exponent >= 0) {
+        // L230: return (numerator << exponent) / denominator
+        snakehead::Int lshift_1{};
+        SNK_REQUIRE(snakehead::lshift(numerator, exponent, lshift_1), 230);
+        double truediv_1{};
+        SNK_REQUIRE(snakehead::truediv(lshift_1, denominator, truediv_1), 230);
+        return truediv_1;
+    }
+    // L231: return numerator / (denominator << -exponent)
+    snakehead::Int lshift_2{};
+    SNK_REQUIRE(snakehead::lshift(denominator, -exponent, lshift_2), 231);
+    double truediv_2{};
+    SNK_REQUIRE(snakehead::truediv(numerator, lshift_2, truediv_2), 231);
+    return truediv_2;
+}
+
+// L234: def _dot(x: list[float], y: list[float]) -> float:
+// the sum of the products, rounded once
+double _dot(snakehead::list<double> x, snakehead::list<double> y)
+{
+    SNK_LIB_FRAME(double);
+    SNK_ROOTS(snakehead::ctx(), decltype(x), decltype(y), snakehead::stack<Sum_>, Sum_*,
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, y);
+    snakehead::stack<Sum_> _sum_obj;
+    snakehead::shadow::root<2>(snk_roots_, _sum_obj);
+    Sum_* total = snakehead::init(_sum_obj.make());
+    snakehead::shadow::root<3>(snk_roots_, total);
+    // L237: for i in range(len(x)):
+    //           total.add_product(x[i], y[i])
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<4>(snk_roots_, i_from_1);
+    snakehead::Int i_to_1 = snakehead::len(x);
+    snakehead::shadow::root<5>(snk_roots_, i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    snakehead::shadow::root<4>(snk_roots_, i_from_1);
+    snakehead::shadow::root<5>(snk_roots_, i_to_1);
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::root<6>(snk_roots_, i_range_1);
+        snakehead::shadow::root<4>(snk_roots_, i_from_1);
+        snakehead::shadow::root<5>(snk_roots_, i_to_1);
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<7>(snk_roots_, i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+            snakehead::shadow::root<7>(snk_roots_, i_big_1);
+            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            total->add_product(x[i_big_1], y[i_big_1]);
+            SNK_CHECK(238);
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+            total->add_product(x[i], y[i]);
+            SNK_CHECK(238);
+        }
+    }
+    // L239: return total.over(1)
+    double over_1 = total->over(1);
+    SNK_CHECK(239);
+    return over_1;
+}
+
+}  // namespace snk::statistics
+
+namespace snk::statistics {
 
 // ../../stdlib/statistics.py's top, which the initialisation runs.
 void snk_h_top()

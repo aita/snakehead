@@ -48,10 +48,12 @@ void main()
     static constexpr snakehead::Function fn_{"main", "shift_constants.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::print(M, MASK32, HIGH, LOW, FLAGS);
-    snakehead::print(P, Q, 243, (-std::int64_t{9223372036854775807} - 1), -1, 1, 7);
-    snakehead::print(5 ^ -1, 5 ^ 3, 12 & 10, 12 | 3, -4, 0, -1, std::int64_t{6917529027641081856});
-    snakehead::print(0, 0, (-std::int64_t{9223372036854775807} - 1), -1);
+    snakehead::print(M, MASK32, HIGH, snakehead::int_constant<LOW>(), FLAGS);
+    snakehead::print(P, Q, 243, snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
+                     -1, 1, 7);
+    snakehead::print(5 ^ -1, 5 ^ 3, 12 & 10, 12 | 3, -4, 0, -1,
+                     snakehead::int_constant<std::int64_t{6917529027641081856}>());
+    snakehead::print(0, 0, snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>(), -1);
     // L33: print(hash32(0x12345678, 8), hash32(-1, 4), masked(-3), masked(1 << 50))
     snakehead::Int hash32_1 = ::snk::shift_constants::hash32(305419896, 8);
     SNK_CHECK(33);

@@ -942,7 +942,7 @@ let fmt_int_s sp (n : Z.t) =
   match sp.typ with
   | Some ('e' | 'E' | 'f' | 'F' | 'g' | 'G' | '%') -> if sp.prec = None && sp.typ = None then None else fmt_float_s sp (Z.to_float n)
   | _ when sp.prec <> None -> None
-  | Some 'c' -> if sp.sign <> '-' then None else Some (pad sp ~default_align:'<' ~sign:"" (utf_8 [ Z.to_int n ]))
+  | Some 'c' -> if sp.sign <> '-' || Z.sign n < 0 || Z.gt n (Z.of_int 0x10FFFF) then None else Some (pad sp ~default_align:'<' ~sign:"" (utf_8 [ Z.to_int n ]))
   | Some ('d' | 'n' | 'b' | 'o' | 'x' | 'X') | None ->
     let typ = Option.value sp.typ ~default:'d' in
     let neg = Z.sign n < 0 in

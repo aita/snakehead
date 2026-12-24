@@ -69,7 +69,7 @@ public:
     explicit str(std::string text);
     explicit str(std::string_view text);   // the host boundary: UTF-8 with a length
     // The str of a C string in an array of n + 1 chars. Where it fills the array (a literal does)
-    // and is short, the object is made once for the array's address, outside the heap, and found
+    // the object is made once for the array's address, outside the heap, and found
     // again by that address; its bytes are compared, so an array that changes is only slower.
     static str of_literal(const char* text, std::size_t n);
     std::string text() const;   // a copy (the bytes are view())
@@ -959,15 +959,21 @@ std::string to_text(const std::tuple<Ts...>& t)
 
 // print([1, 'a'])
 template <class T>
-std::string to_text(const list<T>& xs)
+std::string to_text(const list<T>& given)
 {
+    // (an element's own __repr__ may change the list, as CPython's repr sees)
+    constexpr bool runs = !std::is_arithmetic_v<T> && !std::is_same_v<T, Int> && !std::is_same_v<T, str>;
+    const list<T> xs = given.template walked<runs>();
+    const shadow::Kept<list<T>> kept(xs);
     std::string out = "[";
-    bool first = true;
-    for (const T& x : xs) {
-        if (!first)
+    for (std::int64_t i = 0;; ++i) {
+        const std::optional<T> x = xs.at_now(i);
+        if (!x)
+            break;
+        const shadow::Kept<T> kept_x(*x);
+        if (i > 0)
             out += ", ";
-        out += repr_text(x);
-        first = false;
+        out += repr_text(*x);
     }
     return out + "]";
 }

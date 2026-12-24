@@ -1,0 +1,21 @@
+[../../stdlib/math.py]
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+_ceil: may raise ValueError, OverflowError; may allocate: line 384 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+_trunc: may raise ValueError, OverflowError; may allocate: line 388 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+ceil: may raise ValueError, OverflowError; may allocate: line 420 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+trunc: may raise ValueError, OverflowError; may allocate: line 434 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+_nextafter: noraise; noalloc
+_nextafter_steps: may raise ValueError, OverflowError; noalloc
+nextafter: may raise ValueError, OverflowError; noalloc
+$init: may raise ValueError; noalloc
+[fixed_of_float.py]
+cell: may raise ZeroDivisionError, ValueError, OverflowError; noalloc
+signed: may raise ValueError, OverflowError; noalloc
+unsigned: may raise ValueError, OverflowError; noalloc
+wide: may raise ValueError, OverflowError; noalloc
+failing: noraise; may allocate: line 34 allocates a str
+values: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 47 allocates a list
+main: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 58 calls values, which allocates a list (line 47)
+$init: may raise ValueError; noalloc
+$start: may raise ValueError, ZeroDivisionError, OverflowError; may allocate: line 65 calls main, which calls values, which allocates a list (line 47)

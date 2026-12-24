@@ -2329,7 +2329,7 @@ and load_program_once ~again ~project source : program =
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
   (* a program that imports threading (T7): how its units are lowered and built *)
-  Syntax.Threads.on := Hashtbl.mem st.units "threading";
+  Syntax.Threads.on := !Syntax.Threads.always || Hashtbl.mem st.units "threading";
   if !Syntax.Threads.on then Hashtbl.iter (fun _ (u : unit_) -> u.ast <- Syntax.Memo.for_threads u.ast) st.units;
   (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
   if Class_consts.found_assigned () then load_program ~again:true ~project source else

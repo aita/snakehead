@@ -6,6 +6,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_std_functions;
@@ -16,7 +17,6 @@ namespace snk::dynamic_std_functions {
 
 snakehead::Any snk_h_called_floor_of_math(snakehead::Any x);
 snakehead::Any snk_h_called_fsum_of_math(snakehead::Any seq);
-snakehead::Any snk_h_called_fmean_of_statistics(snakehead::Any data);
 
 // L22: (x for x in [1, 2])
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -77,9 +77,6 @@ namespace snk::dynamic_std_functions {
 
 // L18: math.fsum
 snakehead::Any snk_h_called_fsum_of_math(snakehead::Any seq);
-
-// L18: fmean
-snakehead::Any snk_h_called_fmean_of_statistics(snakehead::Any data);
 
 // L18: math.floor
 snakehead::Any snk_h_called_floor_of_math(snakehead::Any x);

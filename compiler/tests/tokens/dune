@@ -1,0 +1,4 @@
+; the OCaml side of tests/lexer_test.py: prints the tokens of programs
+(executable
+ (name tokens)
+ (libraries syntax unix))

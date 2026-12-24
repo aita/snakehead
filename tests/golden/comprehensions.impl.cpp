@@ -354,7 +354,19 @@ void main()
               snakehead::list<snakehead::Int>);
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
-    snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5, 9, 2, 6};
+    snakehead::list<snakehead::Int> xs = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            3,
+            1,
+            4,
+            1,
+            5,
+            9,
+            2,
+            6,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
     snakehead::shadow::root<1>(snk_roots_, xs);
     // L47: print(len([x for x in xs if x > 2]), [x * 2 for x in xs][1:3])
     snakehead::list<snakehead::Int> snk_h_comp_47_14;

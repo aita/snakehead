@@ -1,10 +1,10 @@
 {
   "now": {
-    "lcg": 1080546,
-    "entities": 208683,
-    "tiles": 906103,
-    "churn": 617726,
-    "pool": 71690
+    "lcg": 1020599,
+    "entities": 198873,
+    "tiles": 892480,
+    "churn": 614679,
+    "pool": 71212
   },
   "release": {
     "lcg": 800446,

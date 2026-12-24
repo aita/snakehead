@@ -2,19 +2,19 @@ snakehead-interface 1
 module struct_ (../../stdlib/struct.py)
 imports 
 class error(Exception): heap
-def _snapshot(buffer: bytearray) -> bytearray: noalloc
-def _read_uint(buffer: bytes, at: int, size: int, little: bool) -> int: noalloc
-def _read_int(buffer: bytes, at: int, size: int, little: bool) -> int: noalloc
+def _snapshot(buffer: bytearray) -> bytearray: may allocate
+def _read_uint(buffer: bytes, at: int, size: int, little: bool) -> int: may allocate
+def _read_int(buffer: bytes, at: int, size: int, little: bool) -> int: may allocate
 def _read_bool(buffer: bytes, at: int) -> bool: noalloc
 def _read_float(buffer: bytes, at: int, size: int, little: bool) -> float: noalloc
-def _read_bytes(buffer: bytes, at: int, n: int) -> bytes: noalloc
-def _read_pascal(buffer: bytes, at: int, n: int) -> bytes: noalloc
+def _read_bytes(buffer: bytes, at: int, n: int) -> bytes: may allocate
+def _read_pascal(buffer: bytes, at: int, n: int) -> bytes: may allocate
 def _write_int(out: bytearray, at: int, size: int, little: bool, value: int) -> None: noalloc
 def _write_float(out: bytearray, at: int, size: int, little: bool, value: float) -> None: may raise Exception; noalloc
 def _write_bytes(out: bytearray, at: int, n: int, value: bytes) -> None: noalloc
 def _write_pascal(out: bytearray, at: int, n: int, value: bytes) -> None: noalloc
-def _native_long() -> int: noalloc
-def _native_pointer() -> int: noalloc
+def _native_long() -> int: may allocate
+def _native_pointer() -> int: may allocate
 def _int(value: int, code: str, size: int, signed: bool) -> int: may raise ValueError, struct.error; may allocate; escapes value
 def _char(value: bytes) -> bytes: may raise struct.error; noalloc; escapes value
 def _count(function: str, expected: int, got: int) -> None: may raise struct.error; noalloc
@@ -23,7 +23,7 @@ def _start(length: int, offset: int, size: int) -> int: may raise struct.error; 
 def _into_start(length: int, offset: int, size: int) -> int: may raise struct.error; may allocate; escapes length, offset
 def _multiple(length: int, size: int) -> int: may raise struct.error, ZeroDivisionError; may allocate
 const _MAX: int = 9223372036854775807
-def _item_size(code: str, native: bool) -> int: noalloc
+def _item_size(code: str, native: bool) -> int: may allocate
 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]: may raise IndexError, TypeError, struct.error, ZeroDivisionError; may allocate
 def _text(format: bytes | str) -> str: may raise UnicodeEncodeError, struct.error; may allocate; escapes format
 def _items(format: str, buffer: bytes, start: int) -> list[Any]: may raise IndexError, TypeError, struct.error, ZeroDivisionError; may allocate

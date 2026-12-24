@@ -601,7 +601,8 @@ void hand_over(Heap &heap) noexcept
             unlock_owner(w);
         }
         for (Object *o : r.walk)
-            (void)promote_from(o, true);  /* (a local object stays the region's, and goes with it) */
+            if (const Access a = promote_from(o, true); a != Access::ok && !is_local(o))
+                detail::publish_refused(a, o);  /* (a local object stays the region's, and goes with it) */
         r.walk.clear();
     }
     Shared &s = shared();

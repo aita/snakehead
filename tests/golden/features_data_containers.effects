@@ -1,6 +1,6 @@
 numbers: noraise; may allocate: line 8 is a generator, whose call allocates its frame
 lists: may raise ValueError, KeyError, IndexError, MemoryError; may allocate: line 14 allocates a list
-tuples: noraise; noalloc
+tuples: noraise; may allocate: line 36 makes the text it prints, which allocates
 dicts: may raise IndexError, KeyError, ValueError; may allocate: line 47 allocates a dict
 sets: may raise ValueError, KeyError; may allocate: line 65 allocates a set
 unpacking: noraise; may allocate: line 85 allocates a list

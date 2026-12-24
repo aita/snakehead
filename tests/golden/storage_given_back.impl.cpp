@@ -686,16 +686,15 @@ snakehead::Int moves(snakehead::Int n)
     static constexpr snakehead::Function fn_{"moves", "storage_given_back.py", 182};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int a = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                           3, 3,
                                                                                           {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) + n;
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::shadow::safe_point();
     snakehead::Int b = 0;
-    snakehead::shadow::root<2>(snk_roots_, b);
     snakehead::Int t = 0;
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, a);
+    snakehead::shadow::root<2>(snk_roots_, b);
     snakehead::shadow::root<3>(snk_roots_, t);
     while (n > 0) {
         snakehead::shadow::safe_point();
@@ -730,9 +729,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "storage_given_back.py", 201};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::shadow::ErasedWide, snakehead::Int, std::pair<snakehead::Int,
-              snakehead::Int>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
+              std::pair<snakehead::Int, snakehead::Int>, snakehead::Int);
     ::snk::storage_given_back::strs("", 1, 0);
     SNK_CHECK(202);
     snakehead::shadow::safe_point();
@@ -741,27 +739,23 @@ void main()
     // L204: print(loops(["a", "bé", "c", "漢", "de"], ""))
     snakehead::list<snakehead::str> loops_1 = ::snk::storage_given_back::loops(snakehead::list<snakehead::str>{"a", "bé", "c", "漢", "de"},
                                                                                "");
-    snakehead::shadow::root<0>(snk_roots_, loops_1);
     SNK_CHECK(204);
     snakehead::print(loops_1);
-    snakehead::shadow::root<0>(snk_roots_, loops_1);
     snakehead::shadow::safe_point();
     // L205: print(raising(["1", "x", "22", "y", "3"], ""))
     snakehead::str raising_1 = ::snk::storage_given_back::raising(snakehead::list<snakehead::str>{"1", "x", "22", "y", "3"},
                                                                   "");
-    snakehead::shadow::root<1>(snk_roots_, raising_1);
     SNK_CHECK(205);
     snakehead::print(raising_1);
-    snakehead::shadow::root<1>(snk_roots_, raising_1);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_3 = snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {5u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, -4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()),
-                                                            7, std::int64_t{4611686018427387904}};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_3);
-        snakehead::shadow::safe_point();
+                                                            7,
+                                                            snakehead::int_constant<std::int64_t{4611686018427387904}>()};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_3);
         for (snakehead::Int a : snk_held_3) {
-            snakehead::shadow::root<3>(snk_roots_, a);
+            snakehead::shadow::root<1>(snk_roots_, a);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(206);
             ::snk::storage_given_back::ints(a, 1, 0);
@@ -772,21 +766,22 @@ void main()
     }
     // L209: print(fibs(300), fibs(5))
     std::pair<snakehead::Int, snakehead::Int> fibs_1 = ::snk::storage_given_back::fibs(300);
-    snakehead::shadow::root<4>(snk_roots_, fibs_1);
+    snakehead::shadow::root<2>(snk_roots_, fibs_1);
     SNK_CHECK(209);
     std::pair<snakehead::Int, snakehead::Int> fibs_2 = ::snk::storage_given_back::fibs(5);
     SNK_CHECK(209);
     snakehead::print(fibs_1, fibs_2);
-    snakehead::shadow::root<4>(snk_roots_, fibs_1);
+    snakehead::shadow::root<2>(snk_roots_, fibs_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L210: print(moves(5), moves(100))
     snakehead::Int moves_1 = ::snk::storage_given_back::moves(5);
-    snakehead::shadow::root<5>(snk_roots_, moves_1);
+    snakehead::shadow::root<3>(snk_roots_, moves_1);
     SNK_CHECK(210);
     snakehead::Int moves_2 = ::snk::storage_given_back::moves(100);
     SNK_CHECK(210);
     snakehead::print(moves_1, moves_2);
-    snakehead::shadow::root<5>(snk_roots_, moves_1);
+    snakehead::shadow::root<3>(snk_roots_, moves_1);
     snakehead::shadow::safe_point();
 }
 

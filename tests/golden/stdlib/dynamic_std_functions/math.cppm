@@ -68,6 +68,33 @@ SNK_SMALL snakehead::Int floor(std::variant<double, snakehead::Int> x);
 // Return the absolute value of the float x.
 SNK_SMALL double fabs(double x);
 
+// L483: def ldexp(x: float, i: int, /) -> float:
+// Return x * (2**i).
+//
+// This is essentially the inverse of frexp().
+SNK_SMALL double ldexp(double x, snakehead::Int i);
+
+}  // namespace snk::math
+
+namespace snk::math {
+
+// L492: def _frexp_mantissa(x: float, /) -> float:
+SNK_SMALL double _frexp_mantissa(double x);
+
+// L496: def _frexp_exponent(x: float, /) -> int:
+SNK_SMALL snakehead::Int _frexp_exponent(double x);
+
+}  // namespace snk::math
+
+export namespace snk::math {
+
+// L499: def frexp(x: float, /) -> tuple[float, int]:
+// Return the mantissa and exponent of x, as pair (m, e).
+//
+// m is a float and e is an int, such that x = m * 2.**e.
+// If x is 0, m and e are both 0.  Else 0.5 <= abs(m) < 1.0.
+SNK_SMALL std::pair<double, snakehead::Int> frexp(double x);
+
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
 SNK_SMALL bool isnan(double x);

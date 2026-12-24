@@ -30,13 +30,13 @@ f 30 38 9 bad
 f 42 135 14 f
 138 1 log: list[str] = []
 146 34 for big in (3, 10**5000):
-157 35 for k in range(9):
-165 36 log.clear()
-166 37 try:
-170 38 print(k, f(k, big, 0), log)
-l 167 176
-178 40 print(k, type(e).__name__, str(e)[:20], log)
-l 177 182
-183 37 try:
-f 139 188 1 <module>
-191 1 log: list[str] = []
+156 35 for k in range(9):
+164 36 log.clear()
+165 37 try:
+169 38 print(k, f(k, big, 0), log)
+l 166 175
+177 40 print(k, type(e).__name__, str(e)[:20], log)
+l 176 181
+182 37 try:
+f 139 187 1 <module>
+190 1 log: list[str] = []

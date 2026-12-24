@@ -4005,7 +4005,7 @@ void t16()
             // L427: b = struct.pack('< I2Lq3Q', 8, 0, 0, 9223372036854775807, 1, 18446744073709551615, 1)
             snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
                                                            snakehead::str>{std::in_place_index<1>, "< I2Lq3Q"},
-                                                           snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(std::int64_t{9223372036854775807})), snakehead::box(snakehead::Int(1)), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }())), snakehead::box(snakehead::Int(1))});
+                                                           snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::int_constant<std::int64_t{9223372036854775807}>()), snakehead::box(snakehead::Int(1)), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }())), snakehead::box(snakehead::Int(1))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(427);
             snakehead::shadow::safe_point();
@@ -4096,7 +4096,7 @@ void t16()
             ::snk::struct_::pack_into(std::variant<snakehead::bytes,
                                       snakehead::str>{std::in_place_index<1>, "< I2Lq3Q"}, tmp_6,
                                       -1,
-                                      snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(std::int64_t{9223372036854775807})), snakehead::box(snakehead::Int(1)), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }())), snakehead::box(snakehead::Int(1))});
+                                      snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::int_constant<std::int64_t{9223372036854775807}>()), snakehead::box(snakehead::Int(1)), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }())), snakehead::box(snakehead::Int(1))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(436);
             snakehead::shadow::safe_point();

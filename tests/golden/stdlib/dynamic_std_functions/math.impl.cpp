@@ -95,6 +95,54 @@ SNK_SMALL double fabs(double x)
     return snakehead::math::fabs(x);
 }
 
+// L483: def ldexp(x: float, i: int, /) -> float:
+// Return x * (2**i).
+//
+// This is essentially the inverse of frexp().
+SNK_SMALL double ldexp(double x, snakehead::Int i)
+{
+    SNK_LIB_FRAME(double);
+    // L483: def ldexp(x: float, i: int, /) -> float:
+    //           """Return x * (2**i).
+    //
+    //           This is essentially the inverse of frexp().
+    //           """
+    //           ...
+    double tmp_1 = snakehead::math::ldexp(x, i);
+    SNK_CHECK(483);
+    return tmp_1;
+}
+
+}  // namespace snk::math
+
+namespace snk::math {
+
+// L492: def _frexp_mantissa(x: float, /) -> float:
+SNK_SMALL double _frexp_mantissa(double x)
+{
+    return snakehead::math::frexp_mantissa(x);
+}
+
+// L496: def _frexp_exponent(x: float, /) -> int:
+SNK_SMALL snakehead::Int _frexp_exponent(double x)
+{
+    return snakehead::math::frexp_exponent(x);
+}
+
+}  // namespace snk::math
+
+namespace snk::math {
+
+// L499: def frexp(x: float, /) -> tuple[float, int]:
+// Return the mantissa and exponent of x, as pair (m, e).
+//
+// m is a float and e is an int, such that x = m * 2.**e.
+// If x is 0, m and e are both 0.  Else 0.5 <= abs(m) < 1.0.
+SNK_SMALL std::pair<double, snakehead::Int> frexp(double x)
+{
+    return {snakehead::math::frexp_mantissa(x), snakehead::math::frexp_exponent(x)};
+}
+
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
 SNK_SMALL bool isnan(double x)
@@ -326,8 +374,14 @@ namespace snk::math {
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
 {
     snakehead::Int g = 0;
+    SNK_ROOTS(snakehead::ctx(), decltype(integers), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, integers);
+    snakehead::shadow::root<1>(snk_roots_, g);
     for (snakehead::Int a : integers) {
-        g = snakehead::math::gcd2(g, a);
+        snakehead::shadow::root<2>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, g = snakehead::math::gcd2(g, a));
+        snakehead::shadow::root<2>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, g);
     }
     return g;
 }

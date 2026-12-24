@@ -54,55 +54,55 @@ class error(Exception):
 
 # -- the reads and writes of one item (the runtime's; offsets checked before) ----------------
 
-@cpp("snakehead::structs::snapshot", raises=False)
+@cpp("snakehead::structs::snapshot", raises=False, allocates="allocates a bytearray")
 def _snapshot(buffer: bytearray, /) -> bytearray: ...
 
 
-@cpp("snakehead::structs::read_uint", raises=False)
+@cpp("snakehead::structs::read_uint", raises=False, allocates=None)
 def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
 
 
-@cpp("snakehead::structs::read_int", raises=False)
+@cpp("snakehead::structs::read_int", raises=False, allocates=None)
 def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
 
 
-@cpp("snakehead::structs::read_bool", raises=False)
+@cpp("snakehead::structs::read_bool", raises=False, allocates=None)
 def _read_bool(buffer: bytes, at: int, /) -> bool: ...
 
 
-@cpp("snakehead::structs::read_float", raises=False)
+@cpp("snakehead::structs::read_float", raises=False, allocates=None)
 def _read_float(buffer: bytes, at: int, size: int, little: bool, /) -> float: ...
 
 
-@cpp("snakehead::structs::read_bytes", raises=False)
+@cpp("snakehead::structs::read_bytes", raises=False, allocates="allocates a bytes")
 def _read_bytes(buffer: bytes, at: int, n: int, /) -> bytes: ...
 
 
-@cpp("snakehead::structs::read_pascal", raises=False)
+@cpp("snakehead::structs::read_pascal", raises=False, allocates="allocates a bytes")
 def _read_pascal(buffer: bytes, at: int, n: int, /) -> bytes: ...
 
 
-@cpp("snakehead::structs::write_int", raises=False)
+@cpp("snakehead::structs::write_int", raises=False, allocates=None)
 def _write_int(out: bytearray, at: int, size: int, little: bool, value: int, /) -> None: ...
 
 
-@cpp("snakehead::structs::write_float")
+@cpp("snakehead::structs::write_float", allocates=None)
 def _write_float(out: bytearray, at: int, size: int, little: bool, value: float, /) -> None: ...
 
 
-@cpp("snakehead::structs::write_bytes", raises=False)
+@cpp("snakehead::structs::write_bytes", raises=False, allocates=None)
 def _write_bytes(out: bytearray, at: int, n: int, value: bytes, /) -> None: ...
 
 
-@cpp("snakehead::structs::write_pascal", raises=False)
+@cpp("snakehead::structs::write_pascal", raises=False, allocates=None)
 def _write_pascal(out: bytearray, at: int, n: int, value: bytes, /) -> None: ...
 
 
-@cpp("snakehead::structs::native_long", raises=False, pure=True)
+@cpp("snakehead::structs::native_long", raises=False, pure=True, allocates=None)
 def _native_long() -> int: ...
 
 
-@cpp("snakehead::structs::native_pointer", raises=False, pure=True)
+@cpp("snakehead::structs::native_pointer", raises=False, pure=True, allocates=None)
 def _native_pointer() -> int: ...
 
 
