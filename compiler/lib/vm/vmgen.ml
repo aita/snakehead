@@ -3988,7 +3988,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
   let ends = ref [] in
   let calls = ref [] in
   (* where the program's code runs: an exception from it does not end the iterator, as CPython's
-     (a handler of class -2, vm.cpp's goes_on; image version 25) *)
+     (a handler of class -2, vm.cpp's goes_on; image version 29) *)
   let go_on call =
     let start = here fc in
     call ();
@@ -4411,7 +4411,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 25;
+  u16 b 29;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

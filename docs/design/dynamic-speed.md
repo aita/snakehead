@@ -281,4 +281,4 @@ it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython 
 
 At the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats every time; section 5 says what testing them gives.
 
-Checking it takes 1.8 s and 20 loads of the program, where a check of it with every name an `Any` takes 0.4 s.
+Checking it takes 1.8 s and 20 loads of the program, where a check of it with every name an `Any` takes 0.4 s (open: at most three times that).

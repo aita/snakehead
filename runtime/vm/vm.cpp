@@ -531,7 +531,7 @@ struct Handler {
     std::uint16_t pad_;
 };
 // Not a handler: an exception from the call it covers leaves the generator of an iterator built-in (map(),
-// zip()) without ending it: it goes on at the target (image version 25)
+// zip()) without ending it: it goes on at the target (image version 29)
 constexpr std::int32_t goes_on = -2;
 static_assert(sizeof(Handler) == 20 && alignof(Handler) == 4, "a handler as the image writes it");
 
@@ -4629,7 +4629,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 25)
+    if (r.u16() != 29)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
