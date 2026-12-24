@@ -8,6 +8,7 @@
 // loop's, next() and a for loop as the callers, and an __exit__'s traceback.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module std_traceback_generators;

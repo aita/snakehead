@@ -77,7 +77,7 @@ export namespace snk::random {
 struct Random : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> _state{};
+    snakehead::list<std::uint32_t> _state{};
     snakehead::Int _index{};
     std::variant<double, std::monostate> _gauss_next{};
 
@@ -94,11 +94,11 @@ struct Random : snakehead::Object {
     virtual void seed(std::variant<snakehead::Int, std::monostate> a = std::variant<snakehead::Int,
                       std::monostate>{std::in_place_index<1>});
 
-    // L115: def _init_by_array(self, key: list[int]) -> None:
-    void _init_by_array(snakehead::list<snakehead::Int> key);
+    // L115: def _init_by_array(self, key: list[u32]) -> None:
+    void _init_by_array(snakehead::list<std::uint32_t> key);
 
-    // L143: def _next(self) -> int:
-    virtual snakehead::Int _next();
+    // L143: def _next(self) -> u32:
+    virtual std::uint32_t _next();
 
     // L159: def random(self) -> float:
     // random() -> x in the interval [0, 1).
@@ -367,8 +367,8 @@ struct Shared_ : Random {
                         std::monostate> a = std::variant<snakehead::Int,
                         std::monostate>{std::in_place_index<1>}) override;
 
-    // L545: def _next(self) -> int:
-    SNK_SMALL snakehead::Int _next() override;
+    // L545: def _next(self) -> u32:
+    SNK_SMALL std::uint32_t _next() override;
 
     // L548: def random(self) -> float:
     SNK_SMALL double random() override;
