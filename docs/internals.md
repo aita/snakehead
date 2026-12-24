@@ -205,6 +205,7 @@ python tests/reuse_test.py                          # inference reusing instance
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found; the shapes of operators and spans
 python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
+python tests/build_kinds_test.py [--kind bytecode]  # snakehead build --kind: the same programs in each form against CPython; what a form refuses
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/lexer_test.py [--compiled] [--stdlib]  # selfhost/lexer.py: its tokens and errors against lexer.ml's

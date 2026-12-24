@@ -2,17 +2,18 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Proposed**; nothing of it is built. Two choices, one beside the other:
+A design note for Snakehead 0.3. **Built**: the option with `native`, `bytecode` and `wasm`, and shvm on Windows.
+`bundle` is decided and not built, packing (section 7) proposed. Two choices, one beside the other:
 **what is inside** (`--kind`, sections 1 to 6) and **how it is packed** (`--pack`: a plain file, `.AppImage`, `.app`; section 7).
 
 ## 1. The option
 
 `--kind=native|bytecode|bundle|wasm` for `build` and `run`, `build(kind=...)` in `snakehead.build`; `native` is the default.
-A list builds several from one check: `--kind=native,bundle`, `kind=["native", "bundle"]`.
+A list builds several: `--kind=native,bundle`, `kind=["native", "bundle"]`.
 
 - **The word.** Dart has subcommands (`dart compile exe`), Go `-buildmode`, Rust `--crate-type`. Subcommands make no list,
-  "target" means the system, and "form" is the header and module forms here. The documents' "shipping kind"
-  (`--shipping`) becomes "a shipping build".
+  "target" means the system, and "form" is the header and module forms here. `--shipping` makes
+  "a shipping build", no kind.
 - **`--cc`** is `native`'s compiler. `--cc wasm` stays and means `--kind=wasm`; with another kind it is an error, as are the
   C++ path's options (`--release`, `--gc`, ...) where no kind asked for compiles C++.
 - **Where**: `build/bytecode/app.shbc`; `build/bundle-linux-x86_64/app`, the system read from shvm's header.
@@ -31,16 +32,16 @@ A list builds several from one check: `--kind=native,bundle`, `kind=["native", "
 | Dynamic code | yes | yes | yes | yes |
 | Files (0.3) | yes | yes | yes | node's; a browser's in memory |
 | What the VM lacks | yes | **error** | **error** | yes |
-| A traceback's lines from | `.snkmap`, a symbolizer | the image | the image | `.snkmap`, a symbolizer |
+| A traceback's lines from | `.snkmap`, a symbolizer | the image; no `<module>` above `main()` | the same | `.snkmap`, a symbolizer |
 | Size | step 4 | 1 to 60 KB | that and shvm's 1.8 MB | step 4 |
 | Speed (one benchmark) | 0.06 s | 0.4 s, CPython's | the same | step 4 |
 
 An **error** is the build's, at the import or call, and fails the whole list: `app.py:1:1: error: import of threading: a
-bundle runs on the register VM, which has one thread: build it with --kind=native`. Start-up is measured in step 4.
+bundle runs on the register VM, which has one thread, build it with --kind=native`. Start-up is measured in step 4.
 
 ## 3. bytecode
 
-Today's `.shbc`, unchanged. A shvm takes exactly one image version (24 now), with no promise between versions. The refusal will name
+Today's `.shbc`, unchanged. A shvm takes exactly one image version (24 now, 25 with decorators), with no promise between versions. The refusal will name
 both numbers, and `shvm --version` print them. An image's origin is not checked: running one is trusting it.
 
 ## 4. bundle
@@ -63,8 +64,7 @@ with no tool of the target's system.
 **Which shvm**: `--shvm PATH`, else `SNAKEHEAD_SHVM`, else one shipped with the compiler (later), else one built, stripped and kept
 in the user's cache. One of another image version, or without a library the program needs, is an error of the build.
 
-**shvm is for Linux only today.** Elsewhere its collector finds neither the stack nor the globals (`scan_host_ranges` in
-`mini.cpp` is empty) and would free objects in use; `vm.cpp` uses weak symbols and `build.py` Linux's flags. That port is most of step 3.
+**shvm on Windows** is built with clang ([microcontroller.md](microcontroller.md), 9.15); macOS has its parts written, not compiled or tested.
 
 ## 5. A shvm for WebAssembly
 
@@ -144,9 +144,8 @@ editor of the executable's resource section. Proposed for later, not built.
 
 The order: the kinds, then `.AppImage`, which runs here, then `.app`.
 
-- **D1.** The words `kind` and `pack`, with lists; the slot instead of a trailer. *Recommended: yes.*
-- **D2.** The port to Windows (clang first) opens step 3; macOS is written, not tested. *Recommended: yes*, or bundles are Linux's.
-- **D3.** Bundles with a host: each needs a shvm compiled with it. *Recommended: an error first.*
+Decided: the word `kind`, with lists; the slot, not a trailer; shvm on Windows; an error first for a bundle with a host (D3).
+
 - **D4.** Data files by `__file__`, `importlib.resources` later. *Recommended: yes.*
 - **D5.** `mksquashfs` as a tool to install, rather than a writer of our own. *Recommended: yes.*
 - **D6.** A terminal program as `.app`: an error, rather than a script that opens Terminal. *Recommended: the error.*

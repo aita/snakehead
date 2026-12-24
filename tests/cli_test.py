@@ -20,11 +20,11 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = [
     (["check", "tests/no_such_program.py"], "snakehead: error: tests/no_such_program.py: No such file or directory"),
     (["build", "tests/corpus/aobench.py", "--cc", "no_such_toolchain"], "snakehead: error: unknown toolchain no_such_toolchain"),
-    # the shipping kind is a build under a host: a stand-alone program keeps its interrupt checks
+    # a shipping build is one under a host: a stand-alone program keeps its interrupt checks
     (["build", "tests/corpus/aobench.py", "--shipping"],
      "snakehead: error: --shipping builds a program under a host (build(main=...) or build(runner=...) "
      "in snakehead.build): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)"),
-    (["cpp", "tests/corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is a kind of build: use it with build or run"),
+    (["cpp", "tests/corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is an option of a build: use it with build or run"),
     # a program's HIR as JSON (docs/design/hir-json.md; tests/hir_json_test.py): compiled by cpp and vm
     (["build", "app.hir.json", "--from-hir"], "snakehead build: --from-hir reads a program for cpp, vm or hir"),
     # an image does not say its int's size: the VM refuses the one it does not have

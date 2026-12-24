@@ -55,7 +55,7 @@ let counts_meth (m : meth) =
 (* The loops that poll for an interrupt (SPEC.md 4.6, C8): every loop of a function or
    method that counts its depth (its back edge is a safe point, as the entry of such a function
    is), its comprehensions' included, by Hir statement id. Library code that counts nothing
-   polls nowhere. Such a loop may raise KeyboardInterrupt, whatever the kind of build: the
+   polls nowhere. Such a loop may raise KeyboardInterrupt, in a shipping build too: the
    analyses do not depend on it (4.6); a shipping build only compiles the polls away. Filled
    before the raise sets (mark_polling_loops); the lowering reads it (polls). *)
 let polling_loops : (int, unit) Hashtbl.t = Hashtbl.create 64

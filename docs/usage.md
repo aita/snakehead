@@ -15,6 +15,7 @@ snakehead cpp app.py -o out --modules         # the module form: app.cppm, app.i
 snakehead hir app.py -o app.hir.json          # the checked program as JSON, for other tools (docs/design/hir-json.md)
 snakehead cpp --from-hir app.hir.json -o out  # the C++ from that JSON
 snakehead build app.py --cc msvc              # build/msvc-dev/app.exe (clang++ by default)
+snakehead build app.py --kind=native,bytecode  # and build/bytecode/app.shbc, for the register VM (below)
 snakehead build app.py --release              # build/clang-18-release/app.exe: optimised (below)
 snakehead stubgen tests/hosts/reentry/host.snkstub         # host.pyi from host.cppm
 snakehead build tests/hosts/reentry/reentry.py              # as tests/hosts/reentry/snakehead.build says
@@ -86,6 +87,27 @@ reads the `.wasm` and `.snkmap` beside the `.js`. Without `emsymbolizer` beside 
 source map, a line is left as the runtime wrote it. Under
 node the runtime writes its output with `fs.writeSync`: Emscripten's own stdout would end a
 line at a NUL byte.
+
+### Kinds of build
+
+`snakehead build --kind=KIND` (and `run`), or `build(kind="KIND")` in `snakehead.build`, says what the program is
+built into; the command line replaces the project's. Why, and what is planned, is in
+[design/build-kinds.md](design/build-kinds.md).
+
+| kind | what it is | where |
+|---|---|---|
+| `native` (the default) | an executable compiled from the C++ | `build/<toolchain>-<profile>/` |
+| `bytecode` | an image for the register VM, run by `shvm app.shbc` of the same image version | `build/bytecode/app.shbc` |
+| `wasm` | WebAssembly compiled from the C++; the same as `--cc wasm` | `build/wasm-<profile>/` |
+
+`build` takes several at once, and prints a path for each: `--kind=native,bytecode`, or `kind=["native", "bytecode"]`.
+
+- **What the register VM does not have** (`threading`, `snakehead.ffi`, a host, a construct it does not support yet)
+  is an error of the build with `bytecode`, before any kind of the list writes a file:
+  `app.py:1:1: error: import of threading: bytecode runs on the register VM, which has one thread, build it with --kind=native`.
+- **`--cc`** names `native`'s compiler. It is an error where no `native` is built, and so are the options of compiled C++
+  (`--release`, `--gc`, `--threads=racy`...) where no kind compiles any; in the project file they are for the kinds they concern.
+- Every kind has `THIRD-PARTY-NOTICES.txt` beside it ([stdlib.md](stdlib.md)): keep it with the program.
 
 ### Build profiles
 

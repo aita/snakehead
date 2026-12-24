@@ -17,7 +17,8 @@ let usage =
                      (-o DIR, default .)
   hir FILE           write FILE's checked program, the HIR, as JSON (docs/design/hir-json.md), for back
                      ends, passes and checkers in other languages (-o PATH, default the standard output)
-  build FILE         compile to an executable (in DIR/<toolchain>-<profile>/, -o DIR, default build)
+  build FILE         compile to an executable (in DIR/<toolchain>-<profile>/, -o DIR, default build),
+                     or with --kind to another form
   run FILE [-- ARGS] build, then run with ARGS
   symbolize PROG.js [REPORT]
                      an error report of a WebAssembly build (REPORT, default stdin) with each
@@ -41,6 +42,11 @@ options:
   --from-hir         cpp, vm, hir: FILE is a program's HIR as JSON (snakehead hir), not its source.
                      cpp and vm analyse it again and compile it; hir writes it as it read it, or with --analyse
                      after the analyses (what each function may raise, the claims...)
+  --kind=KIND        build, run: the form the program is built in: native (the default), an executable
+                     compiled from the C++; bytecode, an image for the register VM
+                     (DIR/bytecode/FILE.shbc); bundle, one file of the VM and the image; wasm,
+                     WebAssembly (as --cc wasm). build takes several: --kind=native,bytecode; also
+                     build(kind=...) in snakehead.build
   --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc;
                      --cc wasm (Emscripten, after emsdk_env.sh; run by node);
                      --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form)
@@ -51,9 +57,9 @@ options:
                      optimisation (-O0, /Od), linked by lld where it is found (MSVC: link.exe
                      /INCREMENTAL). Each profile builds in its own directory
   --dev              build, run: the dev profile, when snakehead.build says release=True
-  --shipping         build, run: the shipping kind of a build under a host (build(main=...) or
+  --shipping         build, run: a shipping build, under a host (build(main=...) or
                      build(runner=...)): no interrupt checks, so the host cannot interrupt a
-                     running script (SPEC.md 4.6); the default, the development kind, has them,
+                     running script (SPEC.md 4.6); the default, a development build, has them,
                      as a stand-alone program always does
   --dump-cpp-tree FILE
                      cpp: also write the C++ trees of the program, before they are printed, to
@@ -114,6 +120,9 @@ type opts = {
   mutable file : string option;
   mutable out : string option;
   mutable cc : string;
+  mutable cc_given : string option;  (** --cc, where it is given *)
+  mutable kind : string option;  (** --kind *)
+  mutable cpp_options : string list;  (** the options given that only a program compiled to C++ has *)
   mutable runtime : string option;
   mutable debug : bool;
   mutable release : bool option;
@@ -150,15 +159,22 @@ let vm_without_bigint =
   "the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++"
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; kind = None; cpp_options = []; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
-  let rec go = function
+  let cpp_only x =
+    List.mem x [ "--release"; "--dev"; "--shipping"; "--gc"; "--no-debug"; "--modules"; "--no-modules"; "--assert-ranges"; "--no-eager-free"; "--timings"; "--explain" ]
+    || String.starts_with ~prefix:"--threads=" x in
+  let rec go args =
+    (match args with x :: _ when cpp_only x -> o.cpp_options <- o.cpp_options @ [ x ] | _ -> ());
+    match args with
     | [] -> ()
     | "--" :: rest -> o.args <- rest
     | "-o" :: d :: rest -> o.out <- Some d; go rest
     | "--project" :: p :: rest -> o.project <- Some p; go rest
-    | "--cc" :: c :: rest -> o.cc <- c; go rest
+    | "--cc" :: c :: rest -> o.cc <- c; o.cc_given <- Some c; go rest
+    | "--kind" :: k :: rest -> o.kind <- Some k; go rest
+    | x :: rest when String.starts_with ~prefix:"--kind=" x -> o.kind <- Some (String.sub x 7 (String.length x - 7)); go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
     | "--dump-cpp-tree" :: f :: rest -> Driver.Tree_dump.path := Some f; go rest
@@ -367,8 +383,12 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --dump-cpp-tree is for snakehead cpp");
     exit 2
   end;
+  if o.kind <> None && cmd <> "build" && cmd <> "run" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --kind is the form of a build: use it with build or run");
+    exit 2
+  end;
   if o.shipping && cmd <> "build" && cmd <> "run" then begin
-    prerr_endline ("snakehead " ^ cmd ^ ": --shipping is a kind of build: use it with build or run");
+    prerr_endline ("snakehead " ^ cmd ^ ": --shipping is an option of a build: use it with build or run");
     exit 2
   end;
   if o.from_hir && not (List.mem cmd [ "cpp"; "vm"; "hir" ]) then begin
@@ -468,13 +488,27 @@ let () =
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
-      let t = toolchain ~release:project.release o ~build_dir in
+      let kinds = Kinds.of_options ~kind:o.kind ~cc:o.cc_given ~cpp_options:o.cpp_options project in
+      if cmd = "run" && List.length kinds > 1 then
+        failwith ("run takes one kind, not " ^ String.concat "," kinds ^ ": choose one with --kind");
       let modules = Option.value o.modules ~default:project.modules in
-      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
-      if cmd = "build" then print_endline exe
-      else exit (match t.kind with
+      let compiled kind =
+        let t = toolchain ~release:project.release (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
+        let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
+        (exe, fun () -> match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args
-          | _ -> Driver.Toolchain.run ~program:true exe o.args)
+          | _ -> Driver.Toolchain.run ~program:true exe o.args) in
+      (* the image first, which is checked before any kind writes a file *)
+      let image = Option.map (fun kind -> Kinds.image ~kind ~project file) (List.find_opt Kinds.on_vm kinds) in
+      let built = List.map (fun kind ->
+          match kind with
+          | "bytecode" ->
+            let out = Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir file (Option.get image) in
+            (out, fun () -> Driver.Toolchain.run ~program:true (Vm_cmd.shvm ?runtime:o.runtime ~project ()) (out :: o.args))
+          | "bundle" -> failwith "--kind=bundle is not built yet (docs/design/build-kinds.md)"
+          | _ -> compiled kind) kinds in
+      if cmd = "build" then List.iter (fun (out, _) -> print_endline out) built
+      else exit ((snd (List.hd built)) ())
     | _ -> prerr_string usage; exit 2
   with
   | Syntax.Diag.Error (l, msg) ->

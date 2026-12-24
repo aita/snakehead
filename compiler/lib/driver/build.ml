@@ -868,7 +868,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   (* the runtime's newest file: a key of every object, and the runtime's own; it walks three
      trees, so one build reads it once *)
   let runtime_time = runtime_mtime runtime in
-  (* the shipping kind builds in a directory of its own, so that switching kinds throws neither cache away *)
+  (* a shipping build has a directory of its own, so that switching throws neither cache away *)
   let dir = Filename.concat build_dir (Toolchain.dir_name t ^ if shipping then "-shipping" else "") in
   (* snakehead.ffi: a WebAssembly build links the C functions, a desktop build may look them up *)
   Semantic.Ffi.web := (match t.kind with Toolchain.Emscripten _ -> true | Toolchain.Clang _ | Toolchain.Gcc _ | Toolchain.Msvc _ -> false);

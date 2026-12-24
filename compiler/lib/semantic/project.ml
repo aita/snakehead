@@ -165,8 +165,12 @@ let ffi_library_path dir l =
     String.map (fun c -> if c = Char.chr 92 then '/' else c) f
   end
 
+(* The forms a program is built in (docs/design/build-kinds.md) *)
+let kinds = [ "native"; "bytecode"; "bundle"; "wasm" ]
+
 type t = {
   pfile : string option;
+  kind : string list;  (** build(kind="bundle"), or a list: the kinds of [kinds] that snakehead build makes; none: native *)
   entry : string option;  (** the C++ function the generated main calls *)
   runner : string option;
       (** a host function the generated main hands the entry to, runner(entry, argc, argv,
@@ -203,7 +207,7 @@ type t = {
           NAME=VALUE of runtime/vm/profiles.py (image, quicken, caches, hot_sram, dispatch) *)
 }
 
-let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
+let empty = { pfile = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
           include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
 
 let read path : t =
@@ -224,6 +228,12 @@ let read path : t =
             | "main" -> p := { !p with main = Some (resolve dir (str loc "main" v)) }
             | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
+            | "kind" ->
+              let ks = strs loc "kind" v in
+              List.iter (fun k -> if not (List.mem k kinds) then
+                            error loc "kind= takes \"native\", \"bytecode\", \"bundle\" or \"wasm\", or a list of them, not %S" k) ks;
+              if ks = [] then error loc "kind= takes at least one kind";
+              p := { !p with kind = List.fold_left (fun acc k -> if List.mem k acc then acc else acc @ [ k ]) [] ks }
             | "release" -> p := { !p with release = bool_ loc "release" v }
             | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
             | "vm_profile" ->

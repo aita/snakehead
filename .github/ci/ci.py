@@ -143,6 +143,7 @@ JOBS = [
         py("tests/header_depth_test.py", "--layout", "gcc"),
         py("tests/vm_test.py"),
         py("tests/repl_tty_test.py"),
+        py("tests/build_kinds_test.py"),
     ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),

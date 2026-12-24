@@ -55,6 +55,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A dict whose value's (or key's) `__repr__` adds or removes a key of it while it is printed raises
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
+- On the register VM (`snakehead vm`, `--kind=bytecode`) a program that ends in `if __name__ == "__main__": main()` starts at
+  `main`, so an uncaught exception's report has no line of `<module>` above it (`tests/build_kinds_test.py`).
 - `str(e)` and `repr(e)` of an exception show an object in its args by its class's `__str__` or
   `__repr__`, except a generic class's, and a dataclass's generated `__repr__` where a field has no text
   or leads back to the dataclass, or where the object is in a list or a dict: these show the
