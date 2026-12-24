@@ -27,6 +27,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <cstring>
 #include <map>
@@ -454,7 +455,118 @@ bool detail::collecting() noexcept
 #endif
 }
 
+// -- the work finalizers leave (Cleanup) -----------------------------------------------------
+namespace {
+struct Cleanups {
+    Cleanup* plain = nullptr;
+    Cleanup* script = nullptr;
+    bool running = false;   // one is under way: what it leads to waits for its end
+    bool made = false;      // the thread made an object that leaves one (since finish_cleanups)
+};
+thread_local constinit Cleanups cleanups;
+// what threads left that have ended
+constinit std::atomic<Cleanup*> left_cleanups{nullptr};
+
+void take_left_cleanups() noexcept
+{
+    if (left_cleanups.load(std::memory_order_relaxed) == nullptr) [[likely]]
+        return;
+    // (each put in front: the last one left comes out last, as it was made by no order known)
+    for (Cleanup* c = left_cleanups.exchange(nullptr, std::memory_order_acquire); c != nullptr;) {
+        Cleanup* const next = c->next;
+        detail::defer_cleanup(c);
+        c = next;
+    }
+}
+}  // namespace
+
+constinit void (*detail::end_cleanups)() = nullptr;
+
+void detail::note_cleanup() noexcept { cleanups.made = true; }
+
+void detail::defer_cleanup(Cleanup* c) noexcept
+{
+    Cleanup*& list = c->calls_script ? cleanups.script : cleanups.plain;
+    c->next = list;
+    list = c;
+}
+
+bool detail::cleanups_wait(bool script) noexcept
+{
+    return (script ? cleanups.script : cleanups.plain) != nullptr || left_cleanups.load(std::memory_order_relaxed) != nullptr;
+}
+
+void detail::run_cleanups(bool script)
+{
+    if (cleanups.running)
+        return;
+    take_left_cleanups();
+    Cleanup*& list = script ? cleanups.script : cleanups.plain;
+    if (list == nullptr)
+        return;
+    cleanups.running = true;
+    while (list != nullptr) {
+        // (after a fatal error no script code runs: they stay for a host's restart())
+        if (script && stopped() != Fatal::none)
+            break;
+        Cleanup* const c = list;
+        list = c->next;
+        if (!script) {
+            c->run(c);
+            continue;
+        }
+        // (a fatal error stops here, and goes on from the caller)
+        auto work = [c] { c->run(c); };
+        (void)enter(work);
+    }
+    cleanups.running = false;
+}
+
+void detail::run_all_cleanups()
+{
+    run_cleanups(false);
+    run_cleanups(true);
+}
+
+void detail::finish_cleanups()
+{
+    run_all_cleanups();
+    if (!cleanups.made)
+        return;
+    cleanups.made = false;
+    // (bounded: a destructor may make another object that has one)
+    for (int round = 0; round < 8 && stopped() == Fatal::none; ++round) {
+        const snakehead::gc::Status status = snakehead::gc::collect();
+        if (status != snakehead::gc::Status::ok)
+            gc_failed(status);
+        if (cleanups.plain == nullptr && cleanups.script == nullptr)
+            break;
+        run_all_cleanups();
+    }
+}
+
+void detail::hand_over_cleanups() noexcept
+{
+    for (Cleanup** list : {&cleanups.plain, &cleanups.script})
+        while (Cleanup* const c = *list) {
+            *list = c->next;
+            c->next = left_cleanups.load(std::memory_order_relaxed);
+            while (!left_cleanups.compare_exchange_weak(c->next, c, std::memory_order_release, std::memory_order_relaxed)) {
+            }
+        }
+}
+
+static void collector_step();
+
 void shadow::step()
+{
+    collector_step();
+    // (where every frame is rooted: a destructor that waits lets another thread collect)
+    if (detail::cleanups_wait(false) && snakehead::gc::unrooted_frames() == ctx().rooted_depth) [[unlikely]]
+        detail::run_cleanups(false);
+}
+
+static void collector_step()
 {
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     const detail::Timed timed(detail::Pause::step);
@@ -674,7 +786,9 @@ std::size_t close_dropped_generators()
     if (snakehead::gc::unrooted_frames() != 0)
         return 0;
     std::size_t unbounded = ~std::size_t{0};
-    return close_handed_over(unbounded);
+    const std::size_t n = close_handed_over(unbounded);
+    detail::run_all_cleanups();
+    return n;
 }
 
 #if defined(SNAKEHEAD_GC_MINI)
@@ -710,10 +824,21 @@ void detail::close_unreached_generators()
 }
 #endif
 
+static void close_all_suspended();
+
 void close_suspended_generators()
 {
     if (snakehead::gc::unrooted_frames() != 0 || stopped() != Fatal::none)
         return;
+    close_all_suspended();
+    // (the generators first: their cleanups may use what a destructor would take away)
+    detail::run_all_cleanups();
+    if (detail::end_cleanups != nullptr)
+        detail::end_cleanups();
+}
+
+static void close_all_suspended()
+{
     // Bounded: at most twice as many closes as there are generators suspended in a cleanup now
     // (each one, and as many as their cleanups make), as CPython's finalization goes one level
     // past what is left (SPEC.md 8.1 item 1); one made beyond that is not closed.

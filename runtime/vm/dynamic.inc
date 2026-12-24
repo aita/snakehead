@@ -2897,13 +2897,8 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     snakehead::dyn::attribute_error(to_any(v), name);
 }
 
-Image::Native find_native(std::string_view qualified)
-{
-    for (const NativeEntry& e : native_table)
-        if (qualified == e.name)
-            return e.fn;
-    return nullptr;
-}
+// (own_natives, vm.cpp, names those asked for here: a VM for one program keeps them)
+Image::Native find_native(std::string_view qualified) { return native_named(std::string(qualified)); }
 
 // a bool as the int it is
 Word raw_int(Word w) { return any_kind(w) == A_BOOL ? box_int(w.u == anyw::true_ ? 1 : 0) : w; }

@@ -366,6 +366,19 @@ let defines_callbacks (m : cmod) = m.callbacks <> []
    calls: a pointer to it goes to a function of another generated module too. *)
 let may_call_back () = !read_called_by_c <> None || List.exists defines_callbacks (used ())
 let wrapper_calls_back cpp = is_wrapper_cpp cpp && may_call_back ()
+
+(* ffi.gc's destructor [f] (snakehead::ffi::Destructor): the runtime's own C, or a program's, which may
+   call the program where that has functions C calls. Which is known once every module is read:
+   [destructor_runs], where the C++ is written. *)
+let destructor_prefix = "snakehead::ffi::Destructor{"
+let runs_c = "snakehead::ffi::Destructor::Runs::c}"
+let destructor_cpp (m : cmod) (f : Cdef.fn) =
+  "Destructor{&" ^ wrapper_cpp m f ^ if !std_build_file m.mname = Some m.build_file then "}" else ", " ^ runs_c
+let programs_destructor cpp = String.starts_with ~prefix:destructor_prefix cpp && String.ends_with ~suffix:runs_c cpp
+let destructor_runs cpp =
+  if programs_destructor cpp && may_call_back () then
+    String.sub cpp 0 (String.length cpp - String.length runs_c) ^ "snakehead::ffi::Destructor::Runs::program}"
+  else cpp
 let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
 
 (* Whether the header defines [f]'s name as a macro (a constant of the C translation unit's): then a call

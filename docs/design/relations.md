@@ -296,10 +296,13 @@ What it does not cover: that the lowering writes `unchecked` only where the goal
 that where the program runs (`tests/corpus_test.py --assert-ranges`; `tests/runtime/proven_checks.cpp`: that a wrong
 proof stops there).
 
-**Until then the proofs do not cover the relations.** `snakehead-formal` does not read these certificates yet, so its
-checks take the program as it is analysed without relations: the raise sets and the ranges they verify are the wider ones, not those a build uses. An index, a division or a range that only relations prove is
-checked by `tests/certificates.py` and `tests/relations_test.py` alone, neither of which is proved. (`interp` and
-`build` run the program with relations.)
+**What is proved so far.** `snakehead-formal relations` does not read these certificates: a walk of its own, proved sound
+(`formal/theories/Relations.v`), follows each function's int locals and lengths and proves the answers of section 6 again,
+with proofs an unverified search finds. Which functions leave every length as it was it finds itself, as a table checked to be
+closed under calls, and does not read `Touches`. It knows nothing of fields and elements, and takes no program with threads; `formal/README.md` has how much it proves, `tests/formal/relations_left.txt` what it does not. The other checks of
+`snakehead-formal` take the program as it is analysed without relations: the raise sets and the ranges they verify are the wider
+ones, not those a build uses. An answer the walk does not prove is checked by `tests/certificates.py` and `tests/relations_test.py`
+alone, neither of which is proved. (`interp` and `build` run the program with relations.)
 
 ### The certificate's format
 

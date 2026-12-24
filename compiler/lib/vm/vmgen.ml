@@ -34,7 +34,11 @@ let ops =
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
-let op n = match Hashtbl.find_opt op_table n with Some i -> i | None -> failwith ("vmgen: no opcode " ^ n)
+(* the ones the image has, for a firmware with no others (uses) *)
+let used_ops : (string, unit) Hashtbl.t = Hashtbl.create 128
+let op n = match Hashtbl.find_opt op_table n with
+  | Some i -> Hashtbl.replace used_ops n (); i
+  | None -> failwith ("vmgen: no opcode " ^ n)
 
 (* -- the image's tables ---------------------------------------------------------------- *)
 
@@ -144,6 +148,16 @@ let request_closure : (A.loc -> func -> string) ref = ref (fun _ _ -> assert fal
    is: its operation, its arguments' types and what it yields; its link *)
 let request_iter : (A.loc -> string -> ty list -> bool list -> ty -> string) ref = ref (fun _ _ _ _ _ -> assert false)
 let native name = intern !img.natives name (fun () -> name)
+
+(* The instructions and the natives of the image just compiled, as the header a firmware for this
+   image alone is built with (vm.cpp, SNAKEHEAD_VM_USES). An array of none is no C++: "" is no name. *)
+let uses () =
+  let row kind names =
+    Printf.sprintf "inline constexpr std::string_view used_%s[] = {%s};\n" kind
+      (String.concat ", " (List.map (Printf.sprintf "%S") ("" :: names))) in
+  let used = List.filter (Hashtbl.mem used_ops) (Array.to_list ops) in
+  "// SPDX-License-Identifier: MIT\n// what the program's image uses (snakehead vm --uses)\n#include <string_view>\n"
+  ^ row "ops" used ^ row "natives" (List.sort compare (items !img.natives))
 
 (* The host functions, methods, constructors and fields the program uses (the glue's natives,
    Host_glue), in the order first met. *)

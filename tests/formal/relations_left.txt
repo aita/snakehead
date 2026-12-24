@@ -1,0 +1,1811 @@
+# indexes: 1872 of 2153; 1708 of 1999; 1142 of 1258
+# divisors: 92 of 93; 69 of 70; 53 of 53
+# shift counts: 194 of 196; 120 of 120; 41 of 44
+# pop()s: 73 of 84; 72 of 83; 56 of 60
+# bounds: 12443 of 12933; none claimed; none claimed
+# programs with threads, not checked: 60 of 1157; 60 of 1146; 55 of 1087
+tests/cases/alias_beside_module_var.py:
+tests/cases/any_bytes.py:
+tests/cases/any_bytes_tuples.py:
+tests/cases/any_features.py:
+tests/cases/any_structural.py:
+  main: index (x3)
+tests/cases/any_values.py:
+tests/cases/assert_narrowing.py:
+tests/cases/assert_nul_message.py:
+tests/cases/assign_reads_first.py:
+tests/cases/assign_reads_itself.py:
+tests/cases/assign_targets.py:
+tests/cases/assignment_expr_comprehensions.py:
+tests/cases/assignment_expr_constrained.py:
+tests/cases/assignment_expr_effects.py:
+tests/cases/assignment_expr_idioms.py:
+  Lexer.next: bound  to 281474976710655
+  Lexer.next: bound  to 281474976710656
+tests/cases/assignment_expr_narrowing.py:
+tests/cases/assignment_expr_order.py:
+tests/cases/assignment_expr_reread.py:
+tests/cases/assignment_expr_shared.py:
+tests/cases/assignment_expr_suspend.py:
+  g: index
+tests/cases/assignment_expr_top.py:
+tests/cases/assignment_expr_uses.py:
+tests/cases/attr_narrowing.py:
+tests/cases/aug_narrowed_container.py:
+tests/cases/aug_reflected.py:
+tests/cases/aug_stores_back.py:
+tests/cases/aug_target_first.py:
+tests/cases/big_displays.py:
+tests/cases/big_int_owners.py:
+tests/cases/bigint_exception_args.py:
+tests/cases/bigint_ranges_of_values.py:
+tests/cases/bool_arithmetic.py:
+  main: bound 4 to 4 (x3)
+tests/cases/bool_values.py:
+tests/cases/bound_method_of_field.py:
+  main: index (x2)
+tests/cases/builtins_more.py:
+tests/cases/bytearray_alias_grow.py:
+tests/cases/bytearray_loop_changes.py:
+  main: pop()
+tests/cases/bytearray_repr_quotes.py:
+tests/cases/bytes_basics.py:
+tests/cases/bytes_codec_handlers.py:
+tests/cases/bytes_codec_names.py:
+tests/cases/bytes_literals.py:
+tests/cases/bytes_methods.py:
+tests/cases/bytes_unions.py:
+tests/cases/c_macro_names.py:
+tests/cases/callable_module_function.py:
+tests/cases/callable_unions.py:
+tests/cases/catch_builtin.py:
+tests/cases/catch_fault_model.py:
+tests/cases/claims.py:
+tests/cases/claims_generic.py:
+tests/cases/class_attribute_defaults.py:
+tests/cases/class_attribute_narrowed.py:
+tests/cases/class_attribute_reset.py:
+tests/cases/class_attributes.py:
+tests/cases/class_constant_names.py:
+tests/cases/class_constants.py:
+tests/cases/class_constants_body.py:
+tests/cases/class_constants_unpacked.py:
+tests/cases/class_constants_values.py:
+tests/cases/class_features.py:
+tests/cases/class_level_final.py:
+tests/cases/class_level_methods.py:
+tests/cases/class_make_types.py:
+tests/cases/classes.py:
+  main: index
+tests/cases/cleanups.py:
+tests/cases/closure_cells.py:
+tests/cases/closure_default_captures.py:
+tests/cases/closure_defaults.py:
+tests/cases/closure_forward_reference.py:
+  outer5: index
+tests/cases/closure_shared_targets.py:
+tests/cases/closure_varargs.py:
+tests/cases/closures.py:
+tests/cases/closures_assign_set_fields.py:
+tests/cases/comp_nested.py:
+  main: bound 0 to 0 (x18)
+  main: bound 1 to 1
+tests/cases/composed_names.py:
+tests/cases/comprehension_enumerate.py:
+tests/cases/comprehension_in_closure.py:
+tests/cases/comprehension_key_first.py:
+tests/cases/comprehension_none.py:
+tests/cases/comprehensions.py:
+  main: index
+tests/cases/constant_divisions.py:
+tests/cases/constant_raises.py:
+tests/cases/constrained_default.py:
+tests/cases/container_rest.py:
+tests/cases/containers.py:
+tests/cases/containers_in_any_dict.py:
+tests/cases/contains_eq.py:
+tests/cases/contextlib_contextmanager.py:
+tests/cases/contextlib_suppress.py:
+tests/cases/control_bytes_in_source.py:
+tests/cases/counter_with_json.py:
+tests/cases/dataclass_compare.py:
+tests/cases/dataclass_eq_false_below.py:
+tests/cases/dataclass_eq_inherited.py:
+tests/cases/dataclass_exceptions.py:
+tests/cases/dataclass_fields.py:
+tests/cases/dataclass_hash_fields.py:
+tests/cases/dataclass_hash_no_union.py:
+tests/cases/dataclass_inheritance.py:
+tests/cases/dataclass_init_false.py:
+tests/cases/dataclass_init_false_unset.py:
+tests/cases/dataclass_key_no_repr.py:
+tests/cases/dataclass_key_object_field.py:
+tests/cases/dataclass_phases.py:
+tests/cases/dataclass_repr_inherited.py:
+tests/cases/dataclass_repr_own_str.py:
+tests/cases/dataclass_written_repr.py:
+tests/cases/decided.py:
+tests/cases/declared_types_kept.py:
+tests/cases/decorated_main.py:
+tests/cases/decorators_classes.py:
+tests/cases/decorators_closures.py:
+tests/cases/decorators_exit.py:
+tests/cases/decorators_expanded.py:
+tests/cases/decorators_methods.py:
+tests/cases/decorators_methods_classes.py:
+tests/cases/decorators_methods_overrides.py:
+tests/cases/decorators_none_result.py:
+tests/cases/decorators_raise.py:
+tests/cases/decorators_shadowing.py:
+tests/cases/decorators_state.py:
+tests/cases/decorators_traceback.py:
+tests/cases/decorators_values.py:
+tests/cases/decorators_wrappers.py:
+tests/cases/default_values_computed.py:
+tests/cases/dict_changed_in_eq.py:
+tests/cases/dict_changed_in_loop.py:
+tests/cases/dict_comp_order.py:
+tests/cases/dict_display_probes.py:
+tests/cases/dict_dunder_calls.py:
+  random_calls: bound 0 to 2047
+  random_calls: bound 0 to 2147483647 (x3)
+  random_calls: bound 0 to 32767
+tests/cases/dict_entries_move.py:
+tests/cases/dict_eval_order.py:
+tests/cases/dict_get_tuple.py:
+  main: index
+tests/cases/dict_get_union.py:
+tests/cases/dict_hash_once.py:
+tests/cases/dict_key_changes_table.py:
+tests/cases/dict_key_hashes.py:
+tests/cases/dict_keys_taken.py:
+tests/cases/dict_methods.py:
+tests/cases/dict_pop_none.py:
+tests/cases/dict_pop_none_calls.py:
+tests/cases/dict_popitem_in_eq.py:
+tests/cases/dict_reversed.py:
+tests/cases/dict_union_other_keys.py:
+  main: index
+tests/cases/dict_unpack.py:
+tests/cases/dict_views.py:
+tests/cases/display_tables.py:
+tests/cases/dyn_slice_texts.py:
+tests/cases/dynamic_bytes.py:
+tests/cases/dynamic_bytes_basics.py:
+tests/cases/dynamic_bytes_errors.py:
+tests/cases/dynamic_bytes_objects.py:
+tests/cases/dynamic_call_errors.py:
+tests/cases/dynamic_callee_keeps.py:
+tests/cases/dynamic_class_call_errors.py:
+tests/cases/dynamic_copy_frozen.py:
+tests/cases/dynamic_cpp.py:
+tests/cases/dynamic_cpp_classes.py:
+tests/cases/dynamic_cpp_containers.py:
+tests/cases/dynamic_cpp_functions.py:
+tests/cases/dynamic_dict_changed_in_loop.py:
+tests/cases/dynamic_dict_or.py:
+tests/cases/dynamic_dict_probes.py:
+tests/cases/dynamic_eq_declined.py:
+tests/cases/dynamic_equal_raises.py:
+tests/cases/dynamic_except_as.py:
+tests/cases/dynamic_except_as_closures.py:
+tests/cases/dynamic_except_as_global.py:
+tests/cases/dynamic_except_as_module.py:
+tests/cases/dynamic_except_as_nested.py:
+tests/cases/dynamic_exception_containers.py:
+tests/cases/dynamic_exception_in_args.py:
+tests/cases/dynamic_exit.py:
+tests/cases/dynamic_exit_any.py:
+tests/cases/dynamic_fall_off.py:
+tests/cases/dynamic_free_unbound.py:
+tests/cases/dynamic_genexp_reads.py:
+tests/cases/dynamic_genexp_stop.py:
+tests/cases/dynamic_hash_of_large.py:
+tests/cases/dynamic_init_again.py:
+tests/cases/dynamic_inplace.py:
+tests/cases/dynamic_int_or_float.py:
+tests/cases/dynamic_item_equality.py:
+tests/cases/dynamic_list_of_tuples.py:
+tests/cases/dynamic_map_function_stops.py:
+tests/cases/dynamic_math_floor.py:
+tests/cases/dynamic_math_log.py:
+tests/cases/dynamic_mul_errors.py:
+tests/cases/dynamic_namedtuple.py:
+tests/cases/dynamic_namedtuple_class.py:
+tests/cases/dynamic_namedtuple_eq.py:
+tests/cases/dynamic_namedtuple_values.py:
+tests/cases/dynamic_object_identity.py:
+tests/cases/dynamic_object_index.py:
+tests/cases/dynamic_operator_order.py:
+tests/cases/dynamic_properties.py:
+tests/cases/dynamic_property_called.py:
+tests/cases/dynamic_repr_cycles.py:
+tests/cases/dynamic_set_changed_by_eq.py:
+tests/cases/dynamic_set_small_table.py:
+tests/cases/dynamic_set_strs.py:
+tests/cases/dynamic_sort_changed.py:
+tests/cases/dynamic_special_results.py:
+tests/cases/dynamic_type_values.py:
+tests/cases/dynamic_typed_place_keeps.py:
+tests/cases/enum_as_iterable.py:
+  _combinations: index
+tests/cases/enum_features.py:
+tests/cases/enum_many_members.py:
+tests/cases/enumerate_big_start.py:
+tests/cases/enumerate_zip.py:
+tests/cases/enums.py:
+tests/cases/eq_any_dunder.py:
+tests/cases/eq_changes_container.py:
+tests/cases/eq_declined.py:
+tests/cases/eq_declined_dropped.py:
+tests/cases/eq_declined_finally.py:
+  main: index (x15)
+tests/cases/eq_declined_super.py:
+tests/cases/eq_none_container.py:
+tests/cases/eq_of_fields.py:
+tests/cases/eq_optional.py:
+tests/cases/eq_other_types.py:
+tests/cases/eq_override.py:
+tests/cases/eq_raises_checked.py:
+tests/cases/eq_reflected.py:
+tests/cases/eq_with_none.py:
+tests/cases/eq_with_none_fields.py:
+tests/cases/errors.py:
+tests/cases/escape_kept_by_runtime.py:
+tests/cases/escape_kept_operands.py:
+tests/cases/escaped_backslash.py:
+tests/cases/except_as_leaving.py:
+tests/cases/except_as_parameter.py:
+tests/cases/except_as_parameter_rebound.py:
+tests/cases/except_as_paths.py:
+tests/cases/except_name_closure.py:
+tests/cases/exception_args_objects.py:
+tests/cases/exception_args_outlive.py:
+tests/cases/exception_args_unboxed.py:
+tests/cases/exception_chaining.py:
+tests/cases/exception_context_narrowing.py:
+tests/cases/exception_in_args.py:
+tests/cases/exception_in_args_text.py:
+tests/cases/exception_objects.py:
+tests/cases/exception_reraise.py:
+tests/cases/exception_text_deep.py:
+tests/cases/exit_arguments.py:
+tests/cases/exit_literal.py:
+tests/cases/exit_object_parameters.py:
+tests/cases/exit_returns_int.py:
+tests/cases/exit_star_args.py:
+tests/cases/exit_super.py:
+tests/cases/expandtabs_overflow.py:
+tests/cases/factory_inherited.py:
+tests/cases/fault_class_method.py:
+tests/cases/fault_constrained_generic_line.py:
+tests/cases/fault_continuation_arg.py:
+tests/cases/fault_continuation_line.py:
+tests/cases/fault_generic_method_line.py:
+tests/cases/fault_order.py:
+tests/cases/fault_raise_end_of_if.py:
+tests/cases/features_classes_rtti.py:
+tests/cases/features_data_containers.py:
+tests/cases/features_exceptions_generators.py:
+tests/cases/features_generics_unions.py:
+tests/cases/features_match_aliases.py:
+tests/cases/features_operators.py:
+  arithmetic: bound 1 to 1 (x2)
+tests/cases/features_params_calls.py:
+tests/cases/features_structural.py:
+tests/cases/features_text_bytes.py:
+tests/cases/field_aug_stores.py:
+tests/cases/field_count_test.py:
+tests/cases/filter_none_generator.py:
+tests/cases/finally_bare_raise.py:
+tests/cases/finally_inner_loop.py:
+tests/cases/fixed_abs_int.py:
+tests/cases/fixed_from_big_int.py:
+tests/cases/fixed_of_big.py:
+tests/cases/fixed_of_float.py:
+tests/cases/fixed_u64.py:
+tests/cases/fixed_width.py:
+tests/cases/fixed_wrap.py:
+tests/cases/float_nan_branches.py:
+tests/cases/float_nan_conditions.py:
+tests/cases/float_percent_inf.py:
+tests/cases/for_concat.py:
+tests/cases/for_tuple_items.py:
+tests/cases/format_digits_limit.py:
+tests/cases/format_fraction_separators.py:
+tests/cases/format_spec_checks.py:
+tests/cases/format_spec_runtime.py:
+tests/cases/formatting.py:
+tests/cases/frame_objects_in_loops.py:
+tests/cases/frame_reuse_loop.py:
+tests/cases/frame_reuse_shapes.py:
+  in_while: bound  to 297
+  in_while: bound  to 99
+  in_while: bound 100 to
+tests/cases/frames.py:
+tests/cases/from_iterables.py:
+tests/cases/frozenset_keys.py:
+tests/cases/function_values_in_comprehension.py:
+tests/cases/functools_cache.py:
+tests/cases/functools_cache_calls.py:
+tests/cases/functools_cache_depth.py:
+tests/cases/functools_cache_full.py:
+tests/cases/functools_cache_methods.py:
+tests/cases/functools_cache_names.py:
+tests/cases/functools_cache_objects.py:
+tests/cases/functools_reduce_initial.py:
+tests/cases/future_annotations.py:
+tests/cases/generator_close_raises.py:
+tests/cases/generator_closures.py:
+tests/cases/generator_dropped.py:
+tests/cases/generator_dropped_exit.py:
+tests/cases/generator_dropped_fault.py:
+tests/cases/generator_dropped_uncaught.py:
+tests/cases/generator_errors.py:
+tests/cases/generator_except_as_twice.py:
+tests/cases/generator_expressions.py:
+tests/cases/generator_fault_inside.py:
+tests/cases/generator_fault_outside.py:
+  main: bound 0 to 0
+  main: bound 1 to 1
+tests/cases/generator_finally_suspends.py:
+  looping: bound -281474976710656 to 281474976710655
+tests/cases/generator_generic.py:
+tests/cases/generator_generic_close_raises.py:
+tests/cases/generator_handling.py:
+tests/cases/generator_in_method.py:
+tests/cases/generator_kinds.py:
+tests/cases/generator_local_rename_collision.py:
+tests/cases/generator_method_later.py:
+tests/cases/generator_nested.py:
+tests/cases/generator_over_enum.py:
+tests/cases/generator_regions.py:
+tests/cases/generator_scope_exit.py:
+tests/cases/generator_send_type.py:
+tests/cases/generator_sources.py:
+tests/cases/generator_stop_iteration.py:
+tests/cases/generator_throw_context.py:
+tests/cases/generator_value_loops.py:
+tests/cases/generator_values.py:
+tests/cases/generators.py:
+tests/cases/generators_mutual.py:
+tests/cases/generic_base.py:
+tests/cases/generic_base_match.py:
+tests/cases/generic_base_members.py:
+tests/cases/generic_base_operators.py:
+tests/cases/generic_class_bounds.py:
+tests/cases/generic_class_constrained.py:
+tests/cases/generic_class_more.py:
+tests/cases/generic_classes.py:
+tests/cases/generic_constrained_bool_int.py:
+tests/cases/generic_constrained_branches.py:
+tests/cases/generic_constrained_closure.py:
+tests/cases/generic_constrained_collected.py:
+tests/cases/generic_constrained_default.py:
+tests/cases/generic_constrained_generator.py:
+tests/cases/generic_constrained_methods.py:
+tests/cases/generic_constrained_mono.py:
+tests/cases/generic_constrained_ops.py:
+tests/cases/generic_constrained_shapes.py:
+tests/cases/generic_features.py:
+tests/cases/generic_hashed.py:
+tests/cases/generic_key_raises.py:
+tests/cases/generic_optional_param.py:
+tests/cases/generic_param_unions.py:
+tests/cases/generic_partial_constrained.py:
+tests/cases/generic_protocol_bound.py:
+tests/cases/generic_recursion.py:
+tests/cases/generic_union_none_param.py:
+  lst: index
+tests/cases/generics.py:
+tests/cases/genexp_stop_consumer.py:
+tests/cases/genexp_stop_iteration.py:
+tests/cases/get_type_hints.py:
+tests/cases/global_aug_order.py:
+  $init: bound 10 to 10
+  $init: index
+tests/cases/global_narrowed_again.py:
+tests/cases/global_narrowed_calls.py:
+tests/cases/global_narrowed_code.py:
+tests/cases/global_narrowed_dunders.py:
+tests/cases/global_narrowed_loops.py:
+  k: index
+tests/cases/global_narrowed_noraise.py:
+tests/cases/global_narrowed_others.py:
+tests/cases/global_narrowed_references.py:
+tests/cases/global_narrowed_silent.py:
+tests/cases/global_set_by_call.py:
+tests/cases/hash_of_large.py:
+tests/cases/hashes.py:
+tests/cases/heap_figures.py:
+tests/cases/heap_figures_threads.py:
+  a program with threads, not checked
+tests/cases/heapq_objects_expression.py:
+tests/cases/heapq_raising.py:
+tests/cases/hidden_names.py:
+tests/cases/hunt_accepts.py:
+tests/cases/hunted.py:
+tests/cases/id_identity.py:
+tests/cases/id_numbers.py:
+  main: index
+tests/cases/identity.py:
+  main: index
+tests/cases/identity_containers.py:
+tests/cases/identity_keys.py:
+tests/cases/identity_numbers.py:
+tests/cases/ifexp_none_union.py:
+tests/cases/index_proofs_broken.py:
+  Popper.cut: pop()
+  by: bound 0 to 140737488355327
+  by: bound 1 to 140737488355328
+  by: index
+  by: pop() (x2)
+tests/cases/inherited_field_top.py:
+tests/cases/init_dispatch.py:
+tests/cases/init_dispatch_more.py:
+tests/cases/init_dispatch_special.py:
+tests/cases/init_late_fields.py:
+tests/cases/init_names_later.py:
+tests/cases/init_raises_midway.py:
+tests/cases/init_self_link.py:
+tests/cases/inplace_stores_back.py:
+tests/cases/int_base.py:
+tests/cases/int_big.py:
+  comb: bound 3 to
+tests/cases/int_big_containers.py:
+tests/cases/int_big_conversions.py:
+tests/cases/int_bits.py:
+tests/cases/int_comparisons.py:
+tests/cases/int_constants.py:
+tests/cases/int_constants_long.py:
+tests/cases/int_eager.py:
+tests/cases/int_eager_jobs.py:
+tests/cases/int_float_overflow.py:
+tests/cases/int_from_bytes.py:
+tests/cases/int_huge_positions.py:
+tests/cases/int_low_bits.py:
+  Rng.below: bound 0 to 2147483647 (x2)
+  remainders: bound -7 to 0
+  remainders: bound 0 to 4294967295
+  shifted: bound 0 to 4294967295
+tests/cases/int_machine_ops.py:
+tests/cases/int_negate_constants.py:
+tests/cases/int_range_edge.py:
+tests/cases/int_text_limit.py:
+tests/cases/int_text_noraise.py:
+tests/cases/int_text_order.py:
+tests/cases/int_text_pieces.py:
+tests/cases/int_to_bytes.py:
+tests/cases/int_to_float.py:
+tests/cases/int_wide_products.py:
+tests/cases/ints.py:
+tests/cases/io_binary.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  BytesIO.read: bound 0 to
+  BytesIO.readline: bound  to 281474976710655
+  BytesIO.readline: bound 0 to
+  BytesIO.write: bound  to 281474976710655
+  BytesIO.write: bound  to 562949953421311
+  BytesIO.write: bound 1 to (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/io_dynamic.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/io_held.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/io_in_scope.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/io_large.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/io_mixed.py:
+  --int 64 Random._init_by_array: index
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+  crc32: bound 0 to 4294967295 (x2)
+tests/cases/io_mixed_text.py:
+  --int 64 Random._init_by_array: index
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+  crc32: bound 0 to 4294967295 (x2)
+tests/cases/io_pieces.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  BytesIO.read: bound 0 to
+  BytesIO.readline: bound  to 281474976710655
+  BytesIO.readline: bound 0 to
+  BytesIO.write: bound  to 281474976710655
+  BytesIO.write: bound  to 562949953421311
+  BytesIO.write: bound 1 to (x2)
+  StringIO.write: bound 1 to
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/io_text.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  BytesIO.read: bound 0 to
+  BytesIO.readline: bound  to 281474976710655
+  BytesIO.readline: bound 0 to
+  BytesIO.write: bound  to 281474976710655
+  BytesIO.write: bound  to 562949953421311
+  BytesIO.write: bound 1 to (x2)
+  StringIO.write: bound 1 to
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/io_unclosed.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/io_unnamed.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  Path.expanduser: index (x2)
+  PurePath.as_uri: index
+  PurePath.match: index (x2)
+  PurePath.name: index
+  ScandirIterator.__next__: bound  to 281474976710655
+  ScandirIterator.__next__: bound  to 281474976710656
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/isinstance_evaluated.py:
+tests/cases/isinstance_generic.py:
+tests/cases/isinstance_value_call.py:
+tests/cases/item_aug_values.py:
+  main: index
+tests/cases/items_contains.py:
+tests/cases/iterator_classes.py:
+tests/cases/jobs_basic.py:
+tests/cases/jobs_generic.py:
+tests/cases/jobs_many.py:
+tests/cases/jobs_ordered.py:
+tests/cases/jobs_snakehead_futures.py:
+tests/cases/json_scanstring.py:
+tests/cases/jump_cancelled.py:
+tests/cases/key_collects.py:
+tests/cases/key_error_text.py:
+tests/cases/key_raises.py:
+tests/cases/keyboard_interrupt.py:
+tests/cases/keyerror_class_key.py:
+tests/cases/keyerror_enum_key.py:
+tests/cases/keyerror_tuple_key.py:
+tests/cases/keys.py:
+tests/cases/large_tuple_list.py:
+tests/cases/layout_and_literals.py:
+tests/cases/lines_of_operations.py:
+tests/cases/list_display_add.py:
+tests/cases/list_display_compare.py:
+tests/cases/list_of_containers.py:
+tests/cases/list_of_containers_search.py:
+tests/cases/list_of_generator_method.py:
+tests/cases/list_order.py:
+tests/cases/list_starred.py:
+tests/cases/lists.py:
+tests/cases/literal_in_comprehension.py:
+tests/cases/literals.py:
+tests/cases/locals.py:
+tests/cases/long_chain.py:
+tests/cases/long_line_string_brackets.py:
+tests/cases/loop_else_print.py:
+tests/cases/loop_over_made_list.py:
+tests/cases/loop_variable_comprehension.py:
+tests/cases/many_locals.py:
+tests/cases/map_function_stops.py:
+tests/cases/map_stop_iteration.py:
+tests/cases/masked_shift.py:
+  main: bound 0 to 101130240
+  main: bound 0 to 4294967295 (x3)
+  masked: bound 0 to 4294967295
+tests/cases/match_classes.py:
+tests/cases/match_closures.py:
+tests/cases/match_flow.py:
+tests/cases/match_or_nested.py:
+tests/cases/match_or_tested.py:
+tests/cases/match_statements.py:
+tests/cases/match_subclass_patterns.py:
+tests/cases/match_subject_field.py:
+tests/cases/math_log_bigint.py:
+tests/cases/maybe_none.py:
+tests/cases/maybe_none_kinds.py:
+tests/cases/maybe_none_locals.py:
+  Match._expand: index
+  Pattern._state: pop()
+  Tokenizer._advance: bound -281474976710655 to 281474976710656
+  Tokenizer._advance: bound -281474976710656 to 281474976710655
+  Tokenizer._advance: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
+  _common_prefix: index (x2)
+  _escape: bound -1 to 562949953421311
+  _escape: bound 0 to 562949953421312
+  _get_charset_prefix: index (x2)
+  _marked: index (x6)
+  _match: bound -281474976710655 to 281474976710656
+  _match: bound -281474976710656 to 281474976710655
+  _optimize_charset: bound 0 to 253
+  _optimize_charset: bound 0 to 254
+  _optimize_charset: bound 2 to 256
+  _optimize_charset: bound 3 to 256
+  _optimize_charset: index
+  _parse_repeat: index (x2)
+  _parse_sub: index
+  _simple: index
+tests/cases/maybe_none_places.py:
+tests/cases/maybe_none_rewrites.py:
+  Match._expand: index
+  Pattern._state: pop()
+  Tokenizer._advance: bound -281474976710655 to 281474976710656
+  Tokenizer._advance: bound -281474976710656 to 281474976710655
+  Tokenizer._advance: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
+  _common_prefix: index (x2)
+  _escape: bound -1 to 562949953421311
+  _escape: bound 0 to 562949953421312
+  _get_charset_prefix: index (x2)
+  _marked: index (x6)
+  _match: bound -281474976710655 to 281474976710656
+  _match: bound -281474976710656 to 281474976710655
+  _optimize_charset: bound 0 to 253
+  _optimize_charset: bound 0 to 254
+  _optimize_charset: bound 2 to 256
+  _optimize_charset: bound 3 to 256
+  _optimize_charset: index
+  _parse_repeat: index (x2)
+  _parse_sub: index
+  _simple: index
+tests/cases/member_spellings.py:
+tests/cases/memory_sizes.py:
+tests/cases/min_max_empty.py:
+tests/cases/mixed.py:
+  --int 32 Random._step_below: shift count
+  --int 64 Random._init_by_array: index
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+  main: bound -3 to 0
+tests/cases/module_var_augmented_unassigned.py:
+tests/cases/module_var_paths.py:
+tests/cases/module_var_t.py:
+tests/cases/name_spellings.py:
+tests/cases/named_tuples.py:
+tests/cases/names_hidden_by_members.py:
+tests/cases/names_of_classes.py:
+tests/cases/nan_elements_dynamic.py:
+tests/cases/nan_sign_formats.py:
+tests/cases/nan_tuples_by_value.py:
+tests/cases/narrow_unions.py:
+tests/cases/narrowed_by_assignment.py:
+tests/cases/narrowed_by_assignment_asked.py:
+tests/cases/narrowed_by_assignment_shared.py:
+tests/cases/narrowed_by_assignment_tests.py:
+tests/cases/narrowed_lazily.py:
+tests/cases/narrowed_none_attribute.py:
+tests/cases/narrowing_after_calls.py:
+tests/cases/ne_default_virtual.py:
+tests/cases/neg_of_big_part.py:
+tests/cases/nested_element_search.py:
+tests/cases/next_default_order.py:
+tests/cases/next_genexp.py:
+tests/cases/next_genexp_order.py:
+tests/cases/none_again_attribute.py:
+tests/cases/none_in_displays.py:
+tests/cases/none_yielded.py:
+tests/cases/nonlocal_narrowed.py:
+tests/cases/nonlocal_narrowed_lazily.py:
+tests/cases/notices.py:
+tests/cases/number_methods.py:
+tests/cases/number_space.py:
+tests/cases/number_sweeps.py:
+tests/cases/number_text.py:
+tests/cases/number_text_space.py:
+tests/cases/numbers.py:
+tests/cases/object_annotation.py:
+tests/cases/object_part_after_vtable.py:
+  main: index (x3)
+tests/cases/objects.py:
+tests/cases/operator_raises.py:
+tests/cases/operators.py:
+  main: bound 0 to 252
+tests/cases/operators_dates.py:
+tests/cases/operators_reflected.py:
+tests/cases/opt_concat.py:
+tests/cases/opt_fuse.py:
+tests/cases/opt_len_conversions.py:
+tests/cases/opt_lines.py:
+tests/cases/opt_probe.py:
+tests/cases/opt_simplify.py:
+tests/cases/optional_equals_none.py:
+tests/cases/optional_scalar_repr.py:
+tests/cases/optional_subclass.py:
+tests/cases/optional_truth.py:
+tests/cases/or_and_values.py:
+tests/cases/or_nested.py:
+tests/cases/or_operand_read_once.py:
+tests/cases/order.py:
+tests/cases/order_reflected.py:
+tests/cases/os_errors.py:
+tests/cases/os_files.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  ScandirIterator.__next__: bound  to 281474976710655
+  ScandirIterator.__next__: bound  to 281474976710656
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/os_path.py:
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+  splitext: bound -1 to 281474976710656
+  splitext: bound 0 to 281474976710657
+tests/cases/os_realpath.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/overload_keyword_only.py:
+tests/cases/overload_methods.py:
+tests/cases/overload_shadowed.py:
+tests/cases/overloads.py:
+tests/cases/override_default_dropped.py:
+tests/cases/override_defaults.py:
+tests/cases/override_wider.py:
+tests/cases/parsing.py:
+tests/cases/print_argument_order.py:
+tests/cases/print_file_order.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/print_reassigned_order.py:
+tests/cases/print_surrogate_pieces.py:
+tests/cases/print_top_order.py:
+tests/cases/private_names.py:
+tests/cases/properties.py:
+  Counter.first: index
+tests/cases/property_setters.py:
+tests/cases/protocol_bound_method.py:
+tests/cases/protocol_called_early.py:
+tests/cases/protocol_in_union.py:
+tests/cases/protocol_isinstance.py:
+tests/cases/protocol_name_field.py:
+tests/cases/protocol_name_hidden.py:
+tests/cases/protocol_or_str.py:
+tests/cases/protocol_prototype.py:
+tests/cases/protocol_two_ways.py:
+tests/cases/protocols.py:
+tests/cases/raise_fault.py:
+tests/cases/raising_operand_order.py:
+tests/cases/raising_operations.py:
+  --int 64 comb: index
+  comb: bound 3 to
+tests/cases/raising_values.py:
+tests/cases/range_computed_step.py:
+tests/cases/range_counter_division.py:
+tests/cases/range_limits.py:
+tests/cases/range_nested_big.py:
+tests/cases/range_proofs.py:
+  Bag.aliased: index
+  Bag.backwards: index
+  Bag.neighbours: index (x2)
+  Bag.total: index
+  field_of_local: index
+tests/cases/range_reversed_big.py:
+tests/cases/recursion.py:
+tests/cases/recursion_caught.py:
+tests/cases/recursion_leaf.py:
+tests/cases/recursion_limit.py:
+tests/cases/recursion_limit_deep.py:
+tests/cases/recursion_values.py:
+tests/cases/reflect_containers.py:
+tests/cases/reflect_errors.py:
+tests/cases/reflect_fields.py:
+  main: index (x2)
+tests/cases/reflect_find_type.py:
+tests/cases/reflect_late_field_vars.py:
+tests/cases/reflect_method_values.py:
+tests/cases/reflect_methods.py:
+tests/cases/reflect_properties.py:
+tests/cases/reflected_operators.py:
+tests/cases/regressions.py:
+tests/cases/relations_claims.py:
+  Ring.push: bound 0 to 281474976710655
+  Ring.push: bound 1 to 281474976710656
+  Ring.push: divisor
+  Ring.push: index
+tests/cases/replace_of_expression.py:
+tests/cases/replace_rebinding.py:
+tests/cases/reraise_nothing.py:
+tests/cases/reraise_uncaught.py:
+tests/cases/round_default_overridden.py:
+tests/cases/rtti.py:
+  main: index (x3)
+tests/cases/runtime_called_raises.py:
+tests/cases/runtime_calls_order.py:
+tests/cases/runtime_calls_ordered.py:
+tests/cases/runtime_hunt.py:
+tests/cases/sequence_reflected_declined.py:
+tests/cases/sequences.py:
+tests/cases/set_aug_in_place.py:
+tests/cases/set_constant_long.py:
+tests/cases/set_constants_long.py:
+tests/cases/set_constants_shared.py:
+tests/cases/set_difference_sizes.py:
+tests/cases/set_dunder_calls.py:
+tests/cases/set_eq_changes_table.py:
+tests/cases/set_of_objects_hashes.py:
+tests/cases/set_order.py:
+  Rng.below: bound 0 to 2147483647 (x2)
+  Rng.below: bound 0 to 8388607
+  run: bound 0 to 2147483646
+  run: index
+tests/cases/set_text.py:
+tests/cases/shadow_quiet.py:
+tests/cases/shadow_roots.py:
+tests/cases/shadow_super_init.py:
+tests/cases/shift_constants.py:
+  hash32: bound 0 to 4294967295
+tests/cases/slice_big.py:
+tests/cases/sort_key_fault.py:
+tests/cases/sort_listsort.py:
+tests/cases/sort_modified_empty.py:
+tests/cases/sorted_set_kinds.py:
+tests/cases/sorting_inherited.py:
+tests/cases/sorting_objects.py:
+tests/cases/special_methods.py:
+tests/cases/special_methods_aug.py:
+  deque.__getitem__: index (x2)
+  deque.__setitem__: index (x2)
+  deque._fill_left: index
+  deque._fill_right: index
+  plain: index (x2)
+tests/cases/special_methods_generic.py:
+tests/cases/special_methods_truth.py:
+  deque.__getitem__: index (x2)
+  deque.__setitem__: index (x2)
+  deque._fill_left: index
+  deque._fill_right: index
+tests/cases/star_args_derived.py:
+tests/cases/star_args_order.py:
+tests/cases/star_targets.py:
+tests/cases/star_targets_module.py:
+tests/cases/std_abc.py:
+  main: index
+tests/cases/std_array.py:
+tests/cases/std_base64.py:
+  _b32decode: index
+  _b32encode: bound 0 to (x7)
+  b2a_base64: bound 0 to 281474976710654
+  b2a_base64: bound 1 to 281474976710655
+  b2a_base64: index (x3)
+tests/cases/std_binascii.py:
+  b2a_base64: bound 0 to 281474976710654
+  b2a_base64: bound 1 to 281474976710655
+  b2a_base64: index (x3)
+  crc32: bound 0 to 4294967295 (x2)
+tests/cases/std_bisect.py:
+tests/cases/std_calendar.py:
+tests/cases/std_calendar_dates.py:
+tests/cases/std_chainmap.py:
+  ChainMap.popitem: index
+tests/cases/std_collections.py:
+  deque.__getitem__: index (x2)
+  deque.__setitem__: index (x2)
+  deque._fill_left: index
+  deque._fill_right: index
+tests/cases/std_collections_more.py:
+  deque.__getitem__: index (x2)
+  deque.__setitem__: index (x2)
+  deque._fill_left: index
+  deque._fill_right: index
+  main: index
+tests/cases/std_colorsys.py:
+tests/cases/std_copy.py:
+tests/cases/std_counted_args.py:
+tests/cases/std_counter.py:
+tests/cases/std_csv.py:
+tests/cases/std_datetime.py:
+tests/cases/std_deepcopy_fields.py:
+  main: index
+tests/cases/std_defaultdict.py:
+  deque.__getitem__: index (x2)
+  deque.__setitem__: index (x2)
+  deque._fill_left: index
+  deque._fill_right: index
+tests/cases/std_deque.py:
+  deque.__getitem__: index (x2)
+  deque.__setitem__: index (x2)
+  deque._fill_left: index
+  deque._fill_right: index
+tests/cases/std_difflib.py:
+tests/cases/std_difflib_bytes.py:
+tests/cases/std_fnmatch.py:
+tests/cases/std_functools_operator.py:
+tests/cases/std_getopt.py:
+tests/cases/std_glob.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  ScandirIterator.__next__: bound  to 281474976710655
+  ScandirIterator.__next__: bound  to 281474976710656
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+  translate: bound 0 to 281474976710655
+  translate: bound 1 to 281474976710656
+  translate: index
+tests/cases/std_graphlib.py:
+tests/cases/std_heapq.py:
+tests/cases/std_heapq_max.py:
+tests/cases/std_heapq_objects.py:
+tests/cases/std_html.py:
+tests/cases/std_http.py:
+tests/cases/std_ipaddress.py:
+tests/cases/std_islice_stop_min.py:
+tests/cases/std_itertools.py:
+  --int 32 _permutations: index
+  --int 64 _permutations: index
+  _GroupBy_groups: index
+  _combinations: index
+  _combinations_with_replacement: index
+tests/cases/std_itertools_inline.py:
+  --int 32 _permutations: index
+  --int 64 _permutations: index
+  _combinations: index
+tests/cases/std_json.py:
+tests/cases/std_json_files.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  Path.expanduser: index (x2)
+  PurePath.as_uri: index
+  PurePath.match: index (x2)
+  PurePath.name: index
+  ScandirIterator.__next__: bound  to 281474976710655
+  ScandirIterator.__next__: bound  to 281474976710656
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/std_keyword.py:
+tests/cases/std_logging.py:
+  format_exception: index (x2)
+tests/cases/std_math.py:
+  --int 64 comb: index
+  comb: bound 3 to
+  perm: bound 0 to
+  perm: bound 1 to (x2)
+tests/cases/std_math_fma.py:
+tests/cases/std_method_floats.py:
+  --int 64 Random._init_by_array: index
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+tests/cases/std_ordered_dict.py:
+tests/cases/std_pathlib.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  Path.expanduser: index (x2)
+  PurePath.as_uri: index
+  PurePath.match: index (x2)
+  PurePath.name: index
+  ScandirIterator.__next__: bound  to 281474976710655
+  ScandirIterator.__next__: bound  to 281474976710656
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/std_posixpath.py:
+tests/cases/std_pprint.py:
+tests/cases/std_queue.py:
+  a program with threads, not checked
+tests/cases/std_quopri.py:
+tests/cases/std_random.py:
+  --int 32 Random._step_below: shift count
+  --int 64 Random._init_by_array: index
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+tests/cases/std_re.py:
+  Match._expand: index
+  Pattern._state: pop()
+  Tokenizer._advance: bound -281474976710655 to 281474976710656
+  Tokenizer._advance: bound -281474976710656 to 281474976710655
+  Tokenizer._advance: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
+  _common_prefix: index (x2)
+  _escape: bound -1 to 562949953421311
+  _escape: bound 0 to 562949953421312
+  _get_charset_prefix: index (x2)
+  _marked: index (x6)
+  _match: bound -281474976710655 to 281474976710656
+  _match: bound -281474976710656 to 281474976710655
+  _optimize_charset: bound 0 to 253
+  _optimize_charset: bound 0 to 254
+  _optimize_charset: bound 2 to 256
+  _optimize_charset: bound 3 to 256
+  _optimize_charset: index
+  _parse_repeat: index (x2)
+  _parse_sub: index
+  _simple: index
+tests/cases/std_re_assertions.py:
+  Match._expand: index
+  Pattern._state: pop()
+  Tokenizer._advance: bound -281474976710655 to 281474976710656
+  Tokenizer._advance: bound -281474976710656 to 281474976710655
+  Tokenizer._advance: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
+  _common_prefix: index (x2)
+  _escape: bound -1 to 562949953421311
+  _escape: bound 0 to 562949953421312
+  _get_charset_prefix: index (x2)
+  _marked: index (x6)
+  _match: bound -281474976710655 to 281474976710656
+  _match: bound -281474976710656 to 281474976710655
+  _optimize_charset: bound 0 to 253
+  _optimize_charset: bound 0 to 254
+  _optimize_charset: bound 2 to 256
+  _optimize_charset: bound 3 to 256
+  _optimize_charset: index
+  _parse_repeat: index (x2)
+  _parse_sub: index
+  _simple: index
+tests/cases/std_re_names.py:
+  Match._expand: index
+  Pattern._state: pop()
+  Tokenizer._advance: bound -281474976710655 to 281474976710656
+  Tokenizer._advance: bound -281474976710656 to 281474976710655
+  Tokenizer._advance: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
+  _common_prefix: index (x2)
+  _escape: bound -1 to 562949953421311
+  _escape: bound 0 to 562949953421312
+  _get_charset_prefix: index (x2)
+  _marked: index (x6)
+  _match: bound -281474976710655 to 281474976710656
+  _match: bound -281474976710656 to 281474976710655
+  _optimize_charset: bound 0 to 253
+  _optimize_charset: bound 0 to 254
+  _optimize_charset: bound 2 to 256
+  _optimize_charset: bound 3 to 256
+  _optimize_charset: index
+  _parse_repeat: index (x2)
+  _parse_sub: index
+  _simple: index
+tests/cases/std_re_threads.py:
+  a program with threads, not checked
+tests/cases/std_re_types.py:
+  Match._expand: index
+  Pattern._state: pop()
+  Tokenizer._advance: bound -281474976710655 to 281474976710656
+  Tokenizer._advance: bound -281474976710656 to 281474976710655
+  Tokenizer._advance: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
+  _common_prefix: index (x2)
+  _escape: bound -1 to 562949953421311
+  _escape: bound 0 to 562949953421312
+  _get_charset_prefix: index (x2)
+  _marked: index (x6)
+  _match: bound -281474976710655 to 281474976710656
+  _match: bound -281474976710656 to 281474976710655
+  _optimize_charset: bound 0 to 253
+  _optimize_charset: bound 0 to 254
+  _optimize_charset: bound 2 to 256
+  _optimize_charset: bound 3 to 256
+  _optimize_charset: index
+  _parse_repeat: index (x2)
+  _parse_sub: index
+  _simple: index
+tests/cases/std_re_walrus.py:
+  Match._expand: index
+  Pattern._state: pop()
+  Tokenizer._advance: bound -281474976710655 to 281474976710656
+  Tokenizer._advance: bound -281474976710656 to 281474976710655
+  Tokenizer._advance: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
+  _common_prefix: index (x2)
+  _escape: bound -1 to 562949953421311
+  _escape: bound 0 to 562949953421312
+  _get_charset_prefix: index (x2)
+  _marked: index (x6)
+  _match: bound -281474976710655 to 281474976710656
+  _match: bound -281474976710656 to 281474976710655
+  _optimize_charset: bound 0 to 253
+  _optimize_charset: bound 0 to 254
+  _optimize_charset: bound 2 to 256
+  _optimize_charset: bound 3 to 256
+  _optimize_charset: index
+  _parse_repeat: index (x2)
+  _parse_sub: index
+  _simple: index
+tests/cases/std_shlex.py:
+tests/cases/std_shutil.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  BytesIO.read: bound 0 to
+  BytesIO.readline: bound  to 281474976710655
+  BytesIO.readline: bound 0 to
+  BytesIO.write: bound  to 281474976710655
+  BytesIO.write: bound  to 562949953421311
+  BytesIO.write: bound 1 to (x2)
+  ScandirIterator.__next__: bound  to 281474976710655
+  ScandirIterator.__next__: bound  to 281474976710656
+  StringIO.write: bound 1 to
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/std_string.py:
+tests/cases/std_struct.py:
+tests/cases/std_struct_array.py:
+tests/cases/std_struct_bytes_format.py:
+tests/cases/std_struct_dynamic.py:
+tests/cases/std_struct_dynamic_formats.py:
+tests/cases/std_struct_formats.py:
+tests/cases/std_struct_layouts.py:
+tests/cases/std_struct_objects.py:
+tests/cases/std_sys.py:
+tests/cases/std_sys_maxsize.py:
+tests/cases/std_tempfile.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+tests/cases/std_textwrap.py:
+tests/cases/std_textwrap_wrap.py:
+  TextWrapper._wrap_chunks: bound -281474976710655 to
+  TextWrapper._wrap_chunks: bound 1 to
+tests/cases/std_time.py:
+tests/cases/std_traceback.py:
+  format_exception: index (x2)
+tests/cases/std_traceback_frames.py:
+tests/cases/std_traceback_generators.py:
+tests/cases/std_traceback_text.py:
+  format_exception: index (x2)
+tests/cases/std_urllib_parse.py:
+  _split: bound  to 281474976710656
+tests/cases/step_without_alloc.py:
+tests/cases/stop_iteration_value.py:
+tests/cases/storage_given_back.py:
+tests/cases/str_find_periodic.py:
+tests/cases/str_grow.py:
+  --int 64 wide: index (x4)
+  wide: bound -1 to 281474976710655 (x3)
+  wide: bound 0 to 281474976710655 (x4)
+  wide: bound 0 to 281474976710656 (x8)
+  wide: bound 0 to 562949953421312
+  wide: bound 1 to 281474976710656
+  wide: bound 1 to 281474976710657
+  wide: bound 1 to 562949953421313
+  wide: bound 3 to 281474976710659
+  wide: bound 65 to 281474976710721
+tests/cases/str_index_compare.py:
+  --int 64 grow: index
+  after: bound 0 to 281474976710656
+  grow: bound -1 to 562949953421311
+  grow: bound 0 to 562949953421312
+tests/cases/str_literal_nul.py:
+tests/cases/str_padding_huge.py:
+tests/cases/str_repr_family.py:
+tests/cases/str_sized.py:
+  main: bound 0 to (x2)
+  main: bound 0 to 2147483647 (x4)
+  main: bound 0 to 32767 (x2)
+tests/cases/str_tables.py:
+tests/cases/str_translate_fault.py:
+tests/cases/strings.py:
+tests/cases/super_calls.py:
+tests/cases/super_init_branches.py:
+tests/cases/super_init_late_nested.py:
+tests/cases/super_init_skipped.py:
+tests/cases/super_init_skipped_class_default.py:
+tests/cases/super_init_skipped_class_default_mro.py:
+tests/cases/super_init_skipped_dataclass.py:
+tests/cases/super_init_skipped_pattern.py:
+tests/cases/super_init_skipped_protocol.py:
+tests/cases/super_init_skipped_reads.py:
+tests/cases/super_init_skipped_vars.py:
+tests/cases/super_init_skipped_wide.py:
+tests/cases/super_init_skipped_word_edges.py:
+tests/cases/super_view_methods.py:
+tests/cases/system_exit.py:
+tests/cases/system_exit_alias.py:
+tests/cases/system_exit_message.py:
+tests/cases/system_exit_zero.py:
+tests/cases/taken_after_arguments.py:
+tests/cases/taken_source_first.py:
+tests/cases/text.py:
+tests/cases/text_changes_container.py:
+tests/cases/threads_array.py:
+  a program with threads, not checked
+tests/cases/threads_asked.py:
+  a program with threads, not checked
+tests/cases/threads_asked_operators.py:
+  a program with threads, not checked
+tests/cases/threads_asked_types.py:
+  a program with threads, not checked
+tests/cases/threads_basic.py:
+  a program with threads, not checked
+tests/cases/threads_cache.py:
+  a program with threads, not checked
+tests/cases/threads_dataclass.py:
+  a program with threads, not checked
+tests/cases/threads_dynamic.py:
+  a program with threads, not checked
+tests/cases/threads_dynamic_fields.py:
+  a program with threads, not checked
+tests/cases/threads_dynamic_shared.py:
+  a program with threads, not checked
+tests/cases/threads_errors.py:
+  a program with threads, not checked
+tests/cases/threads_faults.py:
+  a program with threads, not checked
+tests/cases/threads_files.py:
+  a program with threads, not checked
+tests/cases/threads_first_start.py:
+  a program with threads, not checked
+tests/cases/threads_first_start_eq.py:
+  a program with threads, not checked
+tests/cases/threads_first_start_hash.py:
+  a program with threads, not checked
+tests/cases/threads_first_start_repr.py:
+  a program with threads, not checked
+tests/cases/threads_futures.py:
+  a program with threads, not checked
+tests/cases/threads_generators.py:
+  a program with threads, not checked
+tests/cases/threads_globals.py:
+  a program with threads, not checked
+tests/cases/threads_identity.py:
+  a program with threads, not checked
+tests/cases/threads_key_errors.py:
+  a program with threads, not checked
+tests/cases/threads_loops.py:
+  a program with threads, not checked
+tests/cases/threads_match_field.py:
+  a program with threads, not checked
+tests/cases/threads_none.py:
+  a program with threads, not checked
+tests/cases/threads_objects.py:
+  a program with threads, not checked
+tests/cases/threads_opt.py:
+  a program with threads, not checked
+tests/cases/threads_or_operand.py:
+  a program with threads, not checked
+tests/cases/threads_pop_none.py:
+  a program with threads, not checked
+tests/cases/threads_publish.py:
+  a program with threads, not checked
+tests/cases/threads_racefree.py:
+  a program with threads, not checked
+tests/cases/threads_races.py:
+  a program with threads, not checked
+tests/cases/threads_random.py:
+  a program with threads, not checked
+tests/cases/threads_reading.py:
+  a program with threads, not checked
+tests/cases/threads_reads.py:
+  a program with threads, not checked
+tests/cases/threads_reads_dicts.py:
+  a program with threads, not checked
+tests/cases/threads_recursion_leaf.py:
+  a program with threads, not checked
+tests/cases/threads_recursion_limit.py:
+  a program with threads, not checked
+tests/cases/threads_repeat.py:
+  a program with threads, not checked
+tests/cases/threads_roots.py:
+  a program with threads, not checked
+tests/cases/threads_sets.py:
+  a program with threads, not checked
+tests/cases/threads_sort.py:
+  a program with threads, not checked
+tests/cases/threads_sorting_objects.py:
+  a program with threads, not checked
+tests/cases/threads_struct.py:
+  a program with threads, not checked
+tests/cases/threads_struct_array.py:
+  a program with threads, not checked
+tests/cases/threads_thread.py:
+  a program with threads, not checked
+tests/cases/threads_top_targets.py:
+  a program with threads, not checked
+tests/cases/threads_twice.py:
+  a program with threads, not checked
+tests/cases/threads_waits.py:
+  a program with threads, not checked
+tests/cases/threads_walks.py:
+  a program with threads, not checked
+tests/cases/threads_whole_reads.py:
+  a program with threads, not checked
+tests/cases/trace_pair_value_structs.py:
+  main: index
+tests/cases/tuple_concat.py:
+tests/cases/tuple_len_truth.py:
+tests/cases/tuple_of_ops.py:
+tests/cases/tuple_of_unions.py:
+tests/cases/tuple_values.py:
+tests/cases/two_phase.py:
+  Range.__post_init__: bound 1 to
+tests/cases/type_aliases.py:
+tests/cases/type_checking_annotations.py:
+tests/cases/type_checking_reads.py:
+tests/cases/type_name_union.py:
+tests/cases/type_values.py:
+tests/cases/typed_dicts.py:
+tests/cases/typing_cast.py:
+tests/cases/typing_self.py:
+tests/cases/typing_self_more.py:
+tests/cases/uncaught.py:
+tests/cases/uncaught_nul.py:
+tests/cases/unicode.py:
+tests/cases/unicode_error_attributes.py:
+tests/cases/union_bytes.py:
+tests/cases/union_classes.py:
+tests/cases/union_containers_equal.py:
+tests/cases/union_containers_narrowed.py:
+tests/cases/union_containers_typed.py:
+  $init: index
+tests/cases/union_family_equal.py:
+tests/cases/union_features.py:
+tests/cases/union_fields.py:
+  many: index
+tests/cases/union_many.py:
+tests/cases/union_nested_fields.py:
+tests/cases/union_operations.py:
+tests/cases/unions.py:
+  main: bound 0 to
+  main: bound 1 to
+  main: bound 11 to
+  main: bound 22 to
+tests/cases/unpack_changed_twice.py:
+  main: index (x2)
+tests/cases/unpack_counted.py:
+tests/cases/unpack_list.py:
+tests/cases/unpack_other_types.py:
+tests/cases/unpack_same_name.py:
+tests/cases/unpack_wide_loops.py:
+tests/cases/unpack_wide_values.py:
+tests/cases/unpacked_in_loops.py:
+  run: index (x2)
+tests/cases/unpacked_loop_roots.py:
+  enumerated: index
+  pairs: index
+tests/cases/value_aug_operator.py:
+tests/cases/value_operator_keeps.py:
+tests/cases/value_operators.py:
+tests/cases/value_optional_alias.py:
+tests/cases/value_optional_fields.py:
+tests/cases/varargs.py:
+tests/cases/varargs_builtins.py:
+tests/cases/vars_assignment_order.py:
+tests/cases/vars_assignment_order_mixed.py:
+tests/cases/visibility.py:
+tests/cases/while_true_assigns.py:
+tests/cases/with_field.py:
+tests/cases/with_narrowing_kept.py:
+tests/cases/with_reraising_manager.py:
+tests/cases/with_swallow_narrowing.py:
+tests/cases/with_target_after.py:
+tests/cases/wrap_i64_big.py:
+tests/cases/written_names.py:
+tests/cases/zero_products.py:
+tests/expect/allocating/allocating.py:
+tests/expect/allocating_method/allocating_method.py:
+tests/expect/any/bool_narrowed_to_int.py:
+tests/expect/any/field_changed.py:
+tests/expect/bytes/byte_range_append.py:
+tests/expect/bytes/byte_range_aug.py:
+tests/expect/bytes/byte_range_ctor.py:
+tests/expect/bytes/byte_range_store.py:
+tests/expect/bytes/count_too_long.py:
+tests/expect/bytes/decode_ascii.py:
+tests/expect/bytes/decode_nul_name.py:
+tests/expect/bytes/decode_utf8.py:
+tests/expect/bytes/decode_utf8_truncated.py:
+tests/expect/bytes/encode_ascii.py:
+tests/expect/bytes/encode_error_handler.py:
+tests/expect/bytes/encode_latin1.py:
+tests/expect/bytes/encode_surrogate.py:
+tests/expect/bytes/encode_unknown_name.py:
+tests/expect/bytes/error_handler_unsupported.py:
+tests/expect/bytes/extended_slice_size.py:
+tests/expect/bytes/fromhex_bad.py:
+tests/expect/bytes/fromhex_odd.py:
+tests/expect/bytes/index_bytearray_store.py:
+tests/expect/bytes/index_bytes.py:
+tests/expect/bytes/index_missing.py:
+tests/expect/bytes/negative_count.py:
+tests/expect/bytes/pop_empty.py:
+tests/expect/bytes/remove_missing.py:
+tests/expect/bytes/repeat_too_long.py:
+tests/expect/classes/cls_argument.py:
+tests/expect/crossing/crossing.py:
+tests/expect/cycles/atsh_a.py:
+tests/expect/cycles/atsh_b.py:
+tests/expect/cycles/attr_package.py:
+tests/expect/cycles/attr_shadow.py:
+tests/expect/cycles/base_late.py:
+tests/expect/cycles/bslt_a.py:
+tests/expect/cycles/bslt_b.py:
+tests/expect/cycles/flag_late.py:
+tests/expect/cycles/flgl_a.py:
+tests/expect/cycles/flgl_b.py:
+tests/expect/cycles/global_set.py:
+tests/expect/cycles/glst_a.py:
+tests/expect/cycles/glst_b.py:
+tests/expect/cycles/import_package.py:
+tests/expect/cycles/import_shadow.py:
+tests/expect/cycles/imsh_a.py:
+tests/expect/cycles/imsh_b.py:
+tests/expect/cycles/name_late.py:
+tests/expect/cycles/nmlt_a.py:
+tests/expect/cycles/nmlt_b.py:
+tests/expect/cycles/owfr_a.py:
+tests/expect/cycles/owfr_b.py:
+tests/expect/cycles/owim_a.py:
+tests/expect/cycles/owim_b.py:
+tests/expect/cycles/own_from.py:
+tests/expect/cycles/own_import.py:
+tests/expect/cycles/sllt_a.py:
+tests/expect/cycles/sllt_b.py:
+tests/expect/cycles/solo_late.py:
+tests/expect/exceptions/int_past_limit.py:
+tests/expect/exceptions/raise_of_exception.py:
+tests/expect/expressions/contains_eq_pops.py:
+tests/expect/expressions/frozen_nan_key.py:
+tests/expect/expressions/hash_nan.py:
+tests/expect/expressions/index_missing.py:
+tests/expect/expressions/masked_shift_negative.py:
+  main: bound 0 to 4294967295
+tests/expect/expressions/nan_key.py:
+tests/expect/expressions/negative_power.py:
+tests/expect/expressions/store_out_of_range.py:
+tests/expect/finalizer/greedy_drop.py:
+tests/expect/generators/close_by_hand_yields.py:
+tests/expect/generators/finally_yield_from_on_fault.py:
+tests/expect/generators/finally_yield_on_fault.py:
+tests/expect/generators/ignored_generator_exit.py:
+tests/expect/generators/send_unstarted.py:
+tests/expect/init/checked_order.py:
+tests/expect/init/checked_order_args.py:
+tests/expect/init/dataclass_eq_unset.py:
+tests/expect/init/dataclass_fstring_unset.py:
+tests/expect/init/dataclass_nested_eq_unset.py:
+tests/expect/init/dataclass_nested_repr_unset.py:
+tests/expect/init/dataclass_print_unset.py:
+tests/expect/init/dataclass_repr_unset.py:
+tests/expect/init/escaped_after_raise.py:
+tests/expect/init/override_reads_late_field.py:
+tests/expect/init/override_uses_late_list.py:
+tests/expect/init/protocol_unset_erased.py:
+tests/expect/init/protocol_unset_param.py:
+tests/expect/init/return_before_super.py:
+tests/expect/init/skipped_augmented.py:
+tests/expect/init/skipped_getattr_computed.py:
+tests/expect/interrupt/interrupt.py:
+tests/expect/long_message/long_message.py:
+tests/expect/memory/list_exhausted.py:
+tests/expect/memory/str_exhausted.py:
+tests/expect/memory/str_fatal_in_format_exc.py:
+  format_exception: index (x2)
+tests/expect/memory/str_fatal_uncaught.py:
+tests/expect/module_vars/unset_list.py:
+tests/expect/module_vars/unset_str.py:
+tests/expect/no_bigint/abs_not_negation.py:
+tests/expect/no_bigint/abs_wraps_index.py:
+tests/expect/no_bigint/int_overflow_stops.py:
+tests/expect/no_bigint/int_range_wraps.py:
+tests/expect/no_bigint/int_str_too_big.py:
+tests/expect/no_bigint/int_wraps.py:
+  comb: index
+tests/expect/no_bigint/job_overflow_threads_0.py:
+tests/expect/no_bigint/job_overflow_threads_2.py:
+tests/expect/no_bigint/round_beyond_int64.py:
+tests/expect/no_bigint/u64_above_int.py:
+tests/expect/noraise_host/noraise_host.py:
+tests/expect/noraise_init/noraise_init.py:
+tests/expect/raise/assignment_expr_call.py:
+tests/expect/raise/assignment_expr_index.py:
+tests/expect/raise/chr_range.py:
+tests/expect/raise/default_divide_zero.py:
+tests/expect/raise/during_handling.py:
+tests/expect/raise/final_divide_zero.py:
+tests/expect/raise/final_shift_negative.py:
+tests/expect/raise/gen_dict_grows.py:
+tests/expect/raise/gen_nan_read.py:
+tests/expect/raise/int_base_const.py:
+tests/expect/raise/int_of_nan.py:
+tests/expect/raise/key_error.py:
+tests/expect/raise/nan_key.py:
+tests/expect/raise/nan_store.py:
+tests/expect/raise/narrow_bool_to_int.py:
+tests/expect/raise/narrowed_union_field.py:
+tests/expect/raise/narrowed_union_members.py:
+tests/expect/raise/no_message.py:
+tests/expect/raise/none_again_passed.py:
+tests/expect/raise/nonlocal_union_changed.py:
+tests/expect/raise/overload_returns_none.py:
+tests/expect/raise/overload_returns_other.py:
+tests/expect/raise/sleep_overflow.py:
+tests/expect/raise/system_exit_code_bool.py:
+tests/expect/raise/type_checking_alias.py:
+tests/expect/raise/type_checking_base.py:
+tests/expect/raise/type_checking_default.py:
+tests/expect/raise/value_error.py:
+tests/expect/range_proofs/alias_reassigned.py:
+tests/expect/range_proofs/append_and_pop_before.py:
+tests/expect/range_proofs/aug_mul_field.py:
+tests/expect/range_proofs/aug_mul_in_for_list.py:
+tests/expect/range_proofs/aug_mul_in_loop.py:
+tests/expect/range_proofs/aug_mul_index.py:
+  f: index
+tests/expect/range_proofs/aug_mul_through_alias.py:
+tests/expect/range_proofs/aug_store_past_end.py:
+tests/expect/range_proofs/call_before.py:
+tests/expect/range_proofs/call_in_loop.py:
+tests/expect/range_proofs/clear_before.py:
+tests/expect/range_proofs/comprehension_pops.py:
+tests/expect/range_proofs/del_before.py:
+tests/expect/range_proofs/down_from_len.py:
+tests/expect/range_proofs/down_past_start.py:
+tests/expect/range_proofs/field_call_in_loop.py:
+tests/expect/range_proofs/field_other_receiver.py:
+tests/expect/range_proofs/field_receiver_reassigned.py:
+tests/expect/range_proofs/field_store_in_loop.py:
+tests/expect/range_proofs/field_subclass_store.py:
+tests/expect/range_proofs/format_repr_pops.py:
+tests/expect/range_proofs/function_value.py:
+tests/expect/range_proofs/inner_past_end.py:
+tests/expect/range_proofs/list_rebound_before.py:
+tests/expect/range_proofs/list_rebound_in_loop.py:
+tests/expect/range_proofs/method_in_loop.py:
+tests/expect/range_proofs/other_list.py:
+tests/expect/range_proofs/past_end.py:
+tests/expect/range_proofs/pop_before.py:
+tests/expect/range_proofs/pop_in_loop.py:
+tests/expect/range_proofs/print_repr_pops.py:
+tests/expect/range_proofs/reversed_past_end.py:
+tests/expect/range_proofs/slice_store_before.py:
+tests/expect/range_proofs/store_past_end.py:
+tests/expect/range_proofs/through_other_name.py:
+tests/expect/range_proofs/value_method_aug_mul.py:
+tests/expect/range_proofs/value_method_aug_mul_in_loop.py:
+tests/expect/range_proofs/while_shrinks.py:
+tests/expect/recursion/bound_method.py:
+tests/expect/recursion/closure.py:
+tests/expect/recursion/dataclass_base_eq.py:
+tests/expect/recursion/dataclass_base_repr.py:
+tests/expect/recursion/dataclass_eq.py:
+tests/expect/recursion/dataclass_repr.py:
+tests/expect/recursion/dict_key.py:
+tests/expect/recursion/empty_set_hash.py:
+tests/expect/recursion/eq_operator.py:
+tests/expect/recursion/format_str.py:
+tests/expect/recursion/function_value.py:
+tests/expect/recursion/generic_function_value.py:
+tests/expect/recursion/key_function.py:
+tests/expect/recursion/map_function.py:
+tests/expect/recursion/next_generator.py:
+tests/expect/recursion/override_transitive.py:
+tests/expect/recursion/print_repr.py:
+tests/expect/recursion/with_enter.py:
+tests/expect/recursion/with_exit.py:
+tests/expect/recursion_host/function_value.py:
+tests/expect/recursion_host/hop.py:
+tests/expect/reflect/absent_not_closed.py:
+tests/expect/reflect/dunder.py:
+tests/expect/reflect/get_unannotated.py:
+tests/expect/reflect/get_wrong_type.py:
+tests/expect/reflect/getattr_absent.py:
+tests/expect/reflect/getattr_default_not_closed.py:
+tests/expect/reflect/getattr_method.py:
+tests/expect/reflect/getattr_step2_kind.py:
+tests/expect/reflect/narrowing_ended.py:
+tests/expect/reflect/setattr_bool_into_int.py:
+tests/expect/reflect/setattr_classvar.py:
+tests/expect/reflect/setattr_f32_overflow.py:
+tests/expect/reflect/setattr_f32_rounds.py:
+tests/expect/reflect/setattr_frozen.py:
+tests/expect/reflect/setattr_int_into_float.py:
+tests/expect/reflect/setattr_method.py:
+tests/expect/reflect/setattr_unknown.py:
+tests/expect/reflect/vars_slots_subclass.py:
+tests/expect/reflect_host/engine_object.py:
+tests/expect/rtti/getattr_missing.py:
+tests/expect/rtti/narrowed_field_changed.py:
+tests/expect/setters/setter_value.py:
+tests/expect/stdlib/batched_strict.py:
+tests/expect/stdlib/bisect_negative_lo.py:
+tests/expect/stdlib/capwords_empty_sep.py:
+tests/expect/stdlib/csv_dictreader_long.py:
+tests/expect/stdlib/csv_dictreader_short.py:
+tests/expect/stdlib/csv_quote_nonnumeric.py:
+tests/expect/stdlib/datetime_strftime.py:
+tests/expect/stdlib/heappop_empty.py:
+tests/expect/stdlib/heappop_max_empty.py:
+tests/expect/stdlib/heapreplace_empty.py:
+tests/expect/stdlib/indexof_missing.py:
+tests/expect/stdlib/islice_negative.py:
+tests/expect/stdlib/logging_lineno.py:
+  format_exception: index (x2)
+tests/expect/stdlib/math_exp_overflow.py:
+tests/expect/stdlib/math_factorial_negative.py:
+tests/expect/stdlib/math_floor_nan.py:
+tests/expect/stdlib/math_fma_invalid.py:
+tests/expect/stdlib/math_fsum_inf.py:
+tests/expect/stdlib/math_gamma_pole.py:
+tests/expect/stdlib/math_log2_neg_inf.py:
+tests/expect/stdlib/math_log_base_zero.py:
+tests/expect/stdlib/math_log_base_zero_int.py:
+tests/expect/stdlib/math_log_int_zero.py:
+tests/expect/stdlib/math_log_zero.py:
+tests/expect/stdlib/math_perm_negative.py:
+  perm: bound 0 to
+  perm: bound 1 to (x2)
+tests/expect/stdlib/math_pow_domain.py:
+tests/expect/stdlib/math_sqrt_negative.py:
+tests/expect/stdlib/reduce_empty.py:
+tests/expect/stdlib/statistics_empty_fmean.py:
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+  _Sum.add_scaled: bound 0 to
+  _Sum.add_scaled: bound 1 to
+  _Sum.add_scaled: shift count (x2)
+  _dot: index
+tests/expect/stdlib/statistics_empty_median.py:
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+  median_low: bound 0 to 140737488355327 (x2)
+  median_low: bound 1 to 140737488355328
+  median_low: index
+tests/expect/stdlib/statistics_empty_mode.py:
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+tests/expect/stdlib/template_invalid.py:
+tests/expect/stdlib/template_invalid_line.py:
+tests/expect/stdlib/template_missing.py:
+tests/expect/stdlib/time_sleep_int_overflow.py:
+tests/expect/stdlib/time_sleep_neg_inf.py:
+tests/expect/stdlib/time_sleep_neg_int_overflow.py:
+tests/expect/stdlib/time_sleep_negative.py:
+tests/expect/stdlib/time_sleep_overflow.py:
+tests/expect/text/print_surrogate.py:
+tests/expect/threads/circle_a.py:
+tests/expect/threads/circle_b.py:
+tests/expect/threads/files_closed.py:
+  a program with threads, not checked
+tests/expect/threads/files_lines.py:
+  a program with threads, not checked
+tests/expect/threads/generator_elsewhere.py:
+  a program with threads, not checked
+tests/expect/threads/import_circle.py:
+  a program with threads, not checked
+tests/expect/threads/readinto_cleared.py:
+  a program with threads, not checked
+tests/expect/threads/start_once.py:
+  a program with threads, not checked
+tests/expect/unseen/unseen.py:
+tests/ranges/examples.py:
+  lcg: bound 0 to 2147483647 (x2)
+tests/ranges/facts.py:
+tests/ranges/lengths.py:
+tests/ranges/locals.py:
+tests/ranges/no_bigint/wraps.py:
+tests/ranges/ops.py:
+tests/infer/aliases.py:
+tests/infer/basics.py:
+tests/infer/class_methods.py:
+tests/infer/classes.py:
+tests/infer/closures.py:
+tests/infer/containers.py:
+tests/infer/forward.py:
+tests/infer/generic_calls.py:
+tests/infer/generic_constrained.py:
+tests/infer/joins.py:
+tests/infer/module_vars.py:
+tests/infer/optional.py:
+tests/infer/union_field.py:
+tests/corpus/aobench.py:
+  --int 32 Random._step_below: shift count
+  --int 64 Random._init_by_array: index
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+  main: index (x2)
+tests/corpus/mandel_jobs.py:
+  main: index (x3)
+tests/corpus/paths.py:
+tests/corpus/pixels.py:
+  main: index (x2)

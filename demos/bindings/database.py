@@ -39,14 +39,14 @@ class Database:
     def __init__(self, path: str) -> None:
         out = ffi.new("sqlite3 **")
         code = lib.sqlite3_open(path.encode(), out)
-        self.db = out[0]
+        self.db = ffi.gc(out[0], lib.sqlite3_close)
         self.check(code)
 
     def __enter__(self) -> "Database":
         return self
 
     def __exit__(self, *exc: object) -> None:
-        lib.sqlite3_close(self.db)
+        ffi.release(self.db)
 
     def check(self, code: int) -> None:
         if code not in (lib.SQLITE_OK, lib.SQLITE_ROW, lib.SQLITE_DONE):
@@ -62,9 +62,8 @@ class Database:
     def query(self, sql: str, *values: Value) -> list[list[Value]]:
         out = ffi.new("sqlite3_stmt **")
         self.check(lib.sqlite3_prepare_v2(self.db, sql.encode(), -1, out, ffi.NULL))
-        statement = out[0]
         rows: list[list[Value]] = []
-        try:
+        with ffi.gc(out[0], lib.sqlite3_finalize) as statement:
             for i, value in enumerate(values, 1):
                 self.check(bind(statement, i, value))
             while True:
@@ -73,8 +72,6 @@ class Database:
                 if code == lib.SQLITE_DONE:
                     return rows
                 rows.append([column(statement, i) for i in range(lib.sqlite3_column_count(statement))])
-        finally:
-            lib.sqlite3_finalize(statement)
 
 
 def bind(statement: Statement, i: int, value: Value) -> int:
