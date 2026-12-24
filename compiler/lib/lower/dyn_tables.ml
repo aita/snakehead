@@ -178,7 +178,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(%s)); }" made in
     let clone =
-      if c.ckind = CKPlain && not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None
+      if (c.ckind = CKPlain || is_namedtuple c) && not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None
       then Printf.sprintf "&snakehead::dyn::clone_object<%s>" cn else "nullptr" in
     let data = if c.dataclass then dc_fields c else [] in
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in

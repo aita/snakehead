@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-# A typed module's frozen dataclass: dynamic code cannot set its fields
+# A typed module's frozen dataclass: dynamic code cannot set its fields, and copies it
+import copy
+
 import fzm
 
 
@@ -16,6 +18,9 @@ def main():
     except AttributeError as e:
         print(type(e).__name__, e)
     print(n)
+    # (a copy's fields are set all the same)
+    c, d = copy.copy(n), copy.deepcopy([n, n])
+    print(c, c == n, c is n, d, d[0] is d[1], d[0] is n)
 
 
 main()

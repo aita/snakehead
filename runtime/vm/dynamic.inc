@@ -2609,13 +2609,14 @@ Word dyn_getattr(Word v, std::string_view name)
     snakehead::dyn::attribute_error(to_any(v), name);
 }
 
-void dyn_setattr(Word v, std::string_view name, Word x)
+// (put: of an object being made, as object.__setattr__: a frozen one's too)
+void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
 {
     if (const VClass* c = script_class(v)) {
         const int i = field_of(c, name);
-        if (i >= 0 && c->namedtuple)
+        if (i >= 0 && c->namedtuple && !put)
             throw_text<snakehead::AttributeError>("can't set attribute");
-        if (i >= 0 && c->frozen)
+        if (i >= 0 && c->frozen && !put)
             throw_text<snakehead::FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
         if (i >= 0) {
             const std::string where = "field '" + std::string(name) + "' of '" + c->name + "'";
@@ -4478,6 +4479,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         if (any_kind(x[0]) != A_OBJ || x[0].p->type != &StrObject::gc_type)
             throw_text<TypeError>(std::string("ord() expected string of length 1, but ") + any_type_name(x[0]) + " found");
         return box_int(snakehead::ord(as_str(x[0])).value());
+    }
+    if (name == "__put__") {   // (y, name, x): setattr() of a copy being made
+        dyn_setattr(x[0], as_str(x[1]).view(), x[2], true);
+        return wp(nullptr);
     }
     if (name == "getattr" || name == "hasattr" || name == "setattr") {
         only({});

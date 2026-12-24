@@ -2002,22 +2002,23 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
     return exception && exception_attr(v.object(), name, out);
 }
 
-// setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them)
+// setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them);
+// put: of an object being made, as object.__setattr__ (a frozen one's too)
 void raise_frozen(std::string_view name)
 {
     const std::string text = "cannot assign to field '" + std::string(name) + "'";
     raise_text<FrozenInstanceError>(text.data(), text.size());
 }
-bool object_setattr(const Any& v, std::string_view name, const Any& x)
+bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
 {
     if (!has_table(v))
         return false;
     if (const Field* f = find_field(v, name)) {
-        if (namedtuple_table(v) != nullptr) {
+        if (!put && namedtuple_table(v) != nullptr) {
             raise_text<AttributeError>("can't set attribute", 19);
             raise_onward();
         }
-        for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+        for (const Descriptor* d = put ? nullptr : v.type(); d != nullptr; d = d->base)
             if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_frozen) != 0) {
                 raise_frozen(name);
                 raise_onward();
@@ -4519,12 +4520,12 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             });
         attribute_error(x[0], attr);
     }
-    if (name == "setattr") {
+    if (name == "setattr" || name == "__put__") {
         only({});
         arity(3, 3);
         if (x[1].kind() != Kind::Str)
             type_error(std::string("attribute name must be string, not '") + type_name(x[1]) + "'");
-        if (object_setattr(x[0], str_of(x[1]).view(), x[2]))
+        if (object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__"))
             return Any();
         if (!has_table(x[0]))
             not_yet(std::string("setattr() of a '") + type_name(x[0]) + "'");

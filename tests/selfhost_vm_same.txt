@@ -175,6 +175,7 @@ dynamic_bytes
 dynamic_bytes_basics
 dynamic_bytes_errors
 dynamic_bytes_objects
+dynamic_copy_frozen
 dynamic_cpp
 dynamic_cpp_classes
 dynamic_cpp_containers
