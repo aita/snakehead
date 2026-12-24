@@ -67,6 +67,9 @@ module;
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
 #elif defined(__linux__)
+#include <fcntl.h>   // text.cpp: the outputs' writes
+#include <poll.h>
+#include <sys/stat.h>
 #include <dlfcn.h>
 #include <execinfo.h>
 #include <sys/resource.h>   // errors.cpp: the bounds of the native stack
@@ -74,12 +77,17 @@ module;
 #include <unistd.h>
 #include <unwind.h>
 #elif !defined(_WIN32)
+#include <fcntl.h>   // text.cpp: the outputs' writes
+#include <poll.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <dlfcn.h>   // snakehead.ffi's loader (ffi.cpp) on other systems
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <io.h>   // text.cpp: the outputs' handles
 #include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
 #include <malloc.h>
@@ -109,6 +117,7 @@ module;
 #include "snakehead/core/hash.hpp"
 #include "snakehead/core/message.hpp"
 #include "snakehead/core/number.hpp"
+#include "snakehead/core/output.hpp"
 #include "snakehead/core/text.hpp"
 #include "snakehead/core/unicode.hpp"
 #include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
@@ -131,6 +140,7 @@ extern "C++" {
 #include "../src/core_message.cpp"
 #include "../src/core_number.cpp"
 #include "../src/core_number_tables.cpp"
+#include "../src/core_output.cpp"
 #include "../src/core_text.cpp"
 #include "../src/core_unicode.cpp"
 #include "../src/dynamic.cpp"

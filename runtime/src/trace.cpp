@@ -134,9 +134,9 @@ Entry::~Entry()
 }
 
 // (text.cpp, errors.cpp) a line host code writes on stdout; a fatal error's report
-void host_line(std::FILE* stream, const std::string& line)
+void host_line(Stream stream, const std::string& line)
 {
-    if (stream == stdout && active() && in_host())
+    if (stream == Stream::out && active() && in_host())
         event("O\t" + escaped(line));
 }
 

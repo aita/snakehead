@@ -2756,6 +2756,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::check_signals" -> native_call "sys:$check_signals"
     | CFunc "snakehead::write_output" -> native_call "sys:$write_output"
     | CFunc "snakehead::flush_output" -> native_call "sys:$flush_output"
+    | CFunc "snakehead::output_lines" -> native_call "sys:$output_lines"
     (* (the VM runs one thread) *)
     | CFunc ("snakehead::threading::claim" | "snakehead::threading::claim_now") -> abc fc "LOADB" d 1 0
     | CFunc ("snakehead::threading::unclaim" | "snakehead::threading::unclaim_now") -> ()

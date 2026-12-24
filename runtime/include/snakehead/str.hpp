@@ -1122,7 +1122,11 @@ str format(const Parts&... parts)
     }
 }
 
-void write_line(std::FILE* stream, const std::string& line);
+// The program's two outputs (docs/design/output.md): the runtime writes them itself, with buffers of its own.
+enum class Stream : int { out = 1, err = 2 };
+
+// A line, and its newline after it.
+void write_line(Stream stream, const std::string& line);
 
 // Where print()'s lines go, from every thread of the process (a job's too): sink(stream, line,
 // data) receives each line (without its newline) instead of the stream; null, the stream. Each
@@ -1131,8 +1135,13 @@ void write_line(std::FILE* stream, const std::string& line);
 // be) and may print itself. A thread that read the sink just before it was changed may still
 // call the old one once: keep its data alive until running jobs have ended. Without a sink, each
 // write to the stream is made under the lock.
-using LineSink = void (*)(std::FILE* stream, const std::string& line, void* data);
-void set_line_sink(LineSink sink, void* data);
+using StreamSink = void (*)(Stream stream, const std::string& line, void* data);
+void set_stream_sink(StreamSink sink, void* data);
+namespace detail {
+// A host's sink of any type, and what calls it with the stream as that type has it.
+using AnySink = void (*)();
+void set_sink(void (*call)(AnySink sink, Stream stream, const std::string& line, void* data), AnySink sink, void* data);
+}  // namespace detail
 // Whether each "\x1e" a program writes to stdout goes out twice: the REPL's device marks the end of a
 // chunk with one, which the host tells from a program's own so (docs/design/repl.md, 2).
 void escape_marks(bool on) noexcept;
@@ -1140,7 +1149,7 @@ void escape_marks(bool on) noexcept;
 // One write of print() (an argument, a separator, the end) added to [text], as CPython's stream
 // encodes each: a lone surrogate on stdout raises UnicodeEncodeError (strict) after writing
 // [text], the earlier writes; on stderr it becomes \udxxx (backslashreplace).
-void print_piece(std::FILE* stream, std::string& text, const std::string& piece);
+void print_piece(Stream stream, std::string& text, const std::string& piece);
 
 // print(a, b, ...) with Python's separator and end.
 template <class... Args>
@@ -1148,8 +1157,8 @@ void print(const Args&... args)
 {
     std::string line;
     bool first = true;
-    ((first ? void() : void(line += ' '), print_piece(stdout, line, str_text(args)), first = false), ...);
-    write_line(stdout, line);
+    ((first ? void() : void(line += ' '), print_piece(Stream::out, line, str_text(args)), first = false), ...);
+    write_line(Stream::out, line);
 }
 
 // print(..., file=sys.stderr)
@@ -1158,22 +1167,33 @@ void print_stderr(const Args&... args)
 {
     std::string line;
     bool first = true;
-    ((first ? void() : void(line += ' '), print_piece(stderr, line, str_text(args)), first = false), ...);
-    write_line(stderr, line);
+    ((first ? void() : void(line += ' '), print_piece(Stream::err, line, str_text(args)), first = false), ...);
+    write_line(Stream::err, line);
 }
 
 // Text that may hold newlines and need not end with one (print's sep= and end=): written as it
-// is to the stream; a line sink (set_line_sink) gets each line once its newline is written,
+// is to the stream; a line sink (set_stream_sink) gets each line once its newline is written,
 // the start of a line written by an earlier call put before it.
-void write_text(std::FILE* stream, const std::string& text);
+void write_text(Stream stream, const std::string& text);
 // print(..., flush=True): what was printed to stdout (or stderr) handed on now
 void flush_printed(bool err);
 
 // sys.stdout.buffer's and sys.stderr's bytes (bytes.hpp, write_output): to the stream print() writes
-// to, after what it wrote, without the C library's translation of "\n" (Windows); a line sink gets
-// them as text.
-void write_raw(std::FILE* stream, std::string_view data);
-void flush_stream(std::FILE* stream);
+// to, after what it wrote, "\n" as it is on Windows too; a line sink gets them as text.
+void write_raw(Stream stream, std::string_view data);
+void flush_stream(Stream stream);
+// Whether the standard output goes out at the end of each line, from now on.
+void set_line_buffering(bool on);
+
+namespace detail {
+// What the runtime itself says on the errors' output: what was printed goes out first, then the text at once,
+// whatever sink is set. `last`: the process ends or has no memory left, so no lock is waited for.
+void write_report(std::string_view text, bool last = false);
+// Before the process ends without its exit functions (std::_Exit): both outputs, no lock waited for.
+void flush_last();
+// The VM's marks (docs/design/repl.md): bytes to the standard output that escape_marks() leaves alone.
+void write_mark(std::string_view bytes);
+}  // namespace detail
 
 // The start of a line this thread wrote with print(end=...) and never ended, given to the sink as
 // a line of its own (a job's thread calls it when the job ends).
@@ -1181,7 +1201,7 @@ void flush_partial_lines();
 
 // print(a, b, ..., sep=s, end=e)
 template <class S, class E, class... Args>
-void print_to(std::FILE* stream, const S& sep, const E& end, const Args&... args)
+void print_to(Stream stream, const S& sep, const E& end, const Args&... args)
 {
     const std::string between = str_text(sep);
     std::string text;
@@ -1193,12 +1213,12 @@ void print_to(std::FILE* stream, const S& sep, const E& end, const Args&... args
 template <class S, class E, class... Args>
 void print_with(const S& sep, const E& end, const Args&... args)
 {
-    print_to(stdout, sep, end, args...);
+    print_to(Stream::out, sep, end, args...);
 }
 template <class S, class E, class... Args>
 void print_stderr_with(const S& sep, const E& end, const Args&... args)
 {
-    print_to(stderr, sep, end, args...);
+    print_to(Stream::err, sep, end, args...);
 }
 
 // A host function's `X | None` of a value type X (int, float, bool, a fixed-width type, str) is
@@ -1235,3 +1255,5 @@ SNAKEHEAD_INLINE V host_unoptional(const std::optional<O>& o)
 }
 
 }  // namespace snakehead
+
+#include "stdio.hpp"

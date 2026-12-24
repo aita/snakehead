@@ -13,6 +13,10 @@ standard input, a signal, or few descriptors, compiled and on the register VM, a
 - broken_output.py: a standard output that cannot be written, and a pipe nobody reads: OSError where the
   program flushes or goes on, status 120 at its end (POSIX);
 - closed_output.py: started with an output closed, what is printed goes nowhere, never into another file;
+- output_order.py: print(), sys.stdout, its bytes and os.write(1), to a pipe and a file;
+- interrupted_print.py: a Ctrl+C ends a print() that waits for its reader (POSIX);
+- blocked_print.py: a thread whose print() waits for its reader holds up no other one (compiled, POSIX);
+- line_buffering.py: sys.stdout.reconfigure() is print()'s too (POSIX);
 - raises.py: a report that cannot be written: status 120 (POSIX);
 - long_path.py: a path past Windows' 260 characters;
 - many_files.py: a program that lets go of its files does not run out of descriptors (POSIX).
@@ -21,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import select
 import shutil
 import signal
 import subprocess
@@ -81,6 +86,52 @@ def interrupted_write(cmd: list[str]) -> tuple[bytes, int]:
             time.sleep(0.5)
             p.send_signal(signal.SIGINT)
     return b"".join(out), p.wait(60)
+
+
+def to_file(cmd: list[str]) -> tuple[bytes, int]:
+    """The output, to a file, and the exit status."""
+    with open(BUILD / "output.txt", "wb") as f:
+        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=f, cwd=BUILD, env=ENV, timeout=60)
+    return (BUILD / "output.txt").read_bytes().replace(b"\r\n", b"\n"), r.returncode
+
+
+def interrupted_print(cmd: list[str]) -> tuple[bytes, int]:
+    """What the program says on its errors' output while nobody reads the other one, SIGINT sent after its first
+    line; then whether what it prints after the interrupt arrives. (How much of the text before does is not compared.)"""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=BUILD, env=ENV)
+    assert p.stdout is not None and p.stderr is not None
+    said = p.stderr.readline()
+    time.sleep(0.5)
+    p.send_signal(signal.SIGINT)
+    if select.select([p.stderr], [], [], 10)[0]:
+        said += p.stderr.readline()
+    else:
+        said += b"(still waiting)"
+    out = p.stdout.read()
+    return said + out[:20] + out[-14:], p.wait(60)
+
+
+def errors_first(cmd: list[str]) -> tuple[bytes, int]:
+    """The errors' output, read before anything of the other one (or that nothing comes of it), and that one's end."""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=BUILD, env=ENV)
+    assert p.stdout is not None and p.stderr is not None
+    said = p.stderr.readline() if select.select([p.stderr], [], [], 20)[0] else b"(held up)"
+    return said + p.stdout.read()[-14:], p.wait(60)
+
+
+def arrived(cmd: list[str]) -> tuple[bytes, int]:
+    """What of the output is there after each line on the errors' output, the program waiting for its input."""
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=BUILD, env=ENV)
+    assert p.stdin is not None and p.stdout is not None and p.stderr is not None
+    found = []
+    for _ in range(2):
+        found.append(p.stderr.readline())
+        while select.select([p.stdout], [], [], 0.3)[0]:
+            found.append(os.read(p.stdout.fileno(), 1000))
+        p.stdin.write(b"\n")
+        p.stdin.flush()
+    found.append(b"(end)" + p.stdout.read())
+    return b"".join(found), p.wait(60)
 
 
 def interrupted_end(cmd: list[str]) -> tuple[bytes, int]:
@@ -167,10 +218,12 @@ def main() -> int:
         ways.append(("vm", ["vm"]))
     checks = [("standard_input, a pipe", "standard_input.py", lambda cmd: with_input(cmd, True)),
               ("standard_input, a file", "standard_input.py", lambda cmd: with_input(cmd, False)),
+              ("output_order, a pipe", "output_order.py", lambda cmd: with_input(cmd, True)), ("output_order, a file", "output_order.py", to_file),
               ("left_behind", "left_behind.py", leftovers), ("long_path", "long_path.py", lambda cmd: with_input(cmd, False))]
     if os.name != "nt":
         checks += [("interrupted", "interrupted.py", interrupted), ("interrupted_write", "interrupted_write.py", interrupted_write),
-                   ("interrupted_end", "interrupted_end.py", interrupted_end), ("unread", "broken_output.py", unread),
+                   ("interrupted_print", "interrupted_print.py", interrupted_print), ("interrupted_end", "interrupted_end.py", interrupted_end), ("unread", "broken_output.py", unread),
+                   ("blocked_print", "blocked_print.py", errors_first), ("line_buffering", "line_buffering.py", arrived),
                    ("closed", "closed_output.py", closed), ("many_files", "many_files.py", few_descriptors)]
     if os.path.exists("/dev/full"):
         checks += [("full", "broken_output.py", full), ("full errors", "raises.py", full_errors)]
@@ -178,7 +231,7 @@ def main() -> int:
     for way, command in ways:
         built: dict[str, list[str] | None] = {}
         for title, program, run in checks:
-            if way == "vm" and program.startswith("interrupted"):
+            if way == "vm" and program.startswith(("interrupted", "blocked")):
                 continue
             source = PROGRAMS / program
             if program not in built:

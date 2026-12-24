@@ -75,7 +75,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `seek()` first, as C's files do: without it CPython and Snakehead may write at another place.
 - After a `BufferedReader.read()` of more than its buffer, `read1()` and `peek()` may find another number of bytes.
 - After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
-- `sys.stdout.reconfigure(line_buffering=...)` changes what `sys.stdout.write()` does, not `print()`, which goes past the text layer.
+- What is written to `sys.stderr` goes out at once, also `print("...", end="", file=sys.stderr)`, whatever `reconfigure()` says; CPython
+  keeps a text without a newline until one comes, a flush or the program's end.
+- A Ctrl+C that ends a `print()` which waits for its reader is raised at the next safe point, as an error of the output is; what is
+  printed until there, and what waited, is not written.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
   call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.

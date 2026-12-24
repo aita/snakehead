@@ -966,15 +966,19 @@ bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
 Int write_output(Int which, const bytes& data)
 {
     const shadow::Kept<bytes> kept(data);
-    const threading::Blocked waiting;   // (a pipe's reader may be slow: threads.hpp)
-    write_raw(which.value() == 2 ? stderr : stdout, data.view());
+    write_raw(which.value() == 2 ? Stream::err : Stream::out, data.view());
     return -detail::take_output_error(static_cast<int>(which.value()));
 }
 Int flush_output(Int which)
 {
-    const threading::Blocked waiting;
-    flush_stream(which.value() == 2 ? stderr : stdout);
+    flush_stream(which.value() == 2 ? Stream::err : Stream::out);
     return -detail::take_output_error(static_cast<int>(which.value()));
+}
+
+void output_lines(Int which, bool on)
+{
+    if (which.value() == 1)
+        set_line_buffering(on);
 }
 
 Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)

@@ -81,6 +81,7 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
     {"sys:$write_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
         *r = to_word(write_output(int_of_word(a[0]), bytes::of_object(pointer_from_word<BytesObject*>(a[1])))); }},
     {"sys:$flush_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { *r = to_word(flush_output(int_of_word(a[0]))); }},
+    {"sys:$output_lines", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { output_lines(int_of_word(a[0]), a[1] != 0); *r = 0; }},
     {nullptr, nullptr},
 };
 """

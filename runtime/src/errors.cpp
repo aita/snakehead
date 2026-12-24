@@ -293,18 +293,15 @@ void report_fatal(Fatal kind, const char* text, const char* more)
 {
     ctx().stopped = kind;
     snakehead::gc::set_constructing(nullptr);
-    std::fflush(stdout);
     // the kind, the text, then the program's frames where the debug information names them
     // (SPEC.md 4.8), or the report of the fault that led to it
 #if defined(SNAKEHEAD_HOST_TRACE)
     host_trace::fatal_event(fatal_kind_name(kind), text);
 #endif
-    std::fprintf(stderr, "Fatal error: %s\n%s\n", fatal_kind_name(kind), text);
-    if (more != nullptr)
-        std::fputs(more, stderr);
-    else
-        std::fputs(fatal_frames().c_str(), stderr);
-    std::fflush(stderr);
+    // (piece by piece, as there may be no memory to put them together)
+    for (const char* part : {"Fatal error: ", fatal_kind_name(kind), "\n", text, "\n"})
+        detail::write_report(part, true);
+    detail::write_report(more != nullptr ? std::string_view(more) : std::string_view(fatal_frames()), true);
 }
 
 // The generators and coroutines a jump to r leaves (their next() under way): finished, as an
@@ -375,8 +372,7 @@ void detail::stop_again(Fatal kind)
 
 void fatal_exit(Fatal kind)
 {
-    std::fflush(stdout);
-    std::fflush(stderr);
+    detail::flush_last();
     (void)kind;   // every kind ends with status 1, as an uncaught exception
     std::_Exit(1);
 }
@@ -1195,9 +1191,7 @@ int system_exit_status(const BaseException* e)
     // str(code): str(e) from args, which is str(arg) for one and str(args) for several (a class's
     // own __str__ is not CPython's choice here either)
     const str text = exception_str(e);
-    const std::string_view v = text.view();
-    std::fwrite(v.data(), 1, v.size(), stderr);
-    std::fputc('\n', stderr);
+    detail::write_report(text.text() + "\n");
     return 1;
 }
 

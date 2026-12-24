@@ -1887,9 +1887,7 @@ void write_unraisable(const char* heading, const BaseException* e)
     text += ": ";
     text += exception_text(e);
     text += "\n";
-    std::fflush(stdout);
-    std::fwrite(text.data(), 1, text.size(), stderr);   // str(e) may hold a NUL
-    std::fflush(stderr);
+    detail::write_report(text);
 }
 
 }  // namespace
@@ -1905,16 +1903,14 @@ void close_ignored(const char* generator, BaseException* e)
         write_unraisable(heading.c_str(), e);
         return;
     }
-    std::fflush(stdout);
-    std::fprintf(stderr, "%sRuntimeError: generator ignored GeneratorExit\n", heading.c_str());
+    write_report(heading + "RuntimeError: generator ignored GeneratorExit\n");
 }
 
 void report_unraisable(const char* heading, BaseException* e)
 {
     if (e != nullptr)
         return write_unraisable(heading, e);
-    std::fflush(stdout);
-    std::fputs(heading, stderr);
+    write_report(heading);
 }
 
 // A dropped generator's close left by a fault (an operation's error in its cleanups, which the
@@ -1934,8 +1930,7 @@ void close_fault_ignored(const char* generator)
     const std::string none;
     const std::string text = one_report(c.fault.kind, std::string_view(c.fault.message, c.fault.message_size), c.fault.address, none, none);
 #endif
-    std::fflush(stdout);
-    std::fprintf(stderr, "%s%s", heading.c_str(), text.c_str());
+    write_report(heading + text);
 }
 
 }  // namespace detail
@@ -1947,10 +1942,7 @@ void detail::report_thread(const std::string& name)
 {
     if (ctx().fault.kind == FaultKind::Uncaught && ctx().fault_object != nullptr && is<SystemExit>(ctx().fault_object))
         return;
-    std::fflush(stdout);
-    const std::string text = "Exception in thread " + name + ":\n" + fault_report_text();
-    std::fwrite(text.data(), 1, text.size(), stderr);
-    std::fflush(stderr);
+    write_report("Exception in thread " + name + ":\n" + fault_report_text());
 }
 #endif
 
@@ -1960,7 +1952,7 @@ int run_host(void (*body)(), int argc, char** argv)
 {
     init_argv(argc, argv);
     body();
-    std::fflush(stdout);
+    flush_stream(Stream::out);
     return 0;
 }
 
@@ -1975,11 +1967,7 @@ int main_status(bool faulted)
         return system_exit_status(uncaught);
     if (faulted || raised()) {
         // CPython's report (4.8); stdout first, as CPython flushes it at exit
-        flush_stream(stdout);
-        const std::string text = faulted ? fault_report_text() : format_exception_text(ctx().raised);
-        // the bytes as they are: str(e) may hold a NUL
-        std::fwrite(text.data(), 1, text.size(), stderr);
-        std::fflush(stderr);
+        detail::write_report(faulted ? fault_report_text() : format_exception_text(ctx().raised));
         return 1;
     }
     return 0;
@@ -2005,7 +1993,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
 #endif
     auto run = [&] { body(); };
     const bool faulted = !detail::enter_as(RecoveryRole::main, run);
-    flush_stream(stdout);
+    flush_stream(Stream::out);
     // the main guard's frame, outermost (a <module> frame of the module's top inside it, when the
     // exception came from there, stands for it: traceback_frames)
     if (BaseException* e = faulted ? ctx().fault_object : ctx().raised; e != nullptr && top != nullptr) {
@@ -2029,9 +2017,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     if (!all_ended) {
         // Ctrl+C during that wait: CPython's note, and the program ends under the threads that run
         // yet (nothing of theirs, or that they may use, is closed or freed)
-        std::fflush(stdout);
-        std::fputs("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n", stderr);
-        std::fflush(stderr);
+        detail::write_report("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n");
         threading::cut_short();
         if (interrupted)
             status = detail::interrupted_exit();

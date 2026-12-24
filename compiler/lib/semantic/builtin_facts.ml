@@ -29,7 +29,7 @@ let str_or_list (ret : ty) =
    the type of its result and its arguments. *)
 let info_of (bk : bkind) (ret : ty) : info =
   match bk with
-  | Print _ -> fact ~allocates:nothing ~level:Ordered ~escape:ArgsPrinted CForm
+  | Print _ -> fact ~allocates:nothing ~waits:true ~level:Ordered ~escape:ArgsPrinted CForm
   | Len -> fact ~allocates:nothing ~escape:ArgsPrinted (CFunc "snakehead::len")
   | ParseInt -> fact ~allocates:nothing ~fails:true (CFunc "snakehead::parse_int")
   | ParseIntBase -> fact ~allocates:nothing ~fails:true (CFunc "snakehead::parse_int_base")

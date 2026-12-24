@@ -59,8 +59,120 @@ big* snk_rt_big_new(size_t digits)
 void snk_rt_big_release(big* b) { free(b); }
 bool snk_rt_big_owned(const big* b) { return b != NULL; }
 
+// The outputs' system: what was written, and an answer to each call: how many bytes it takes (less than 0: all)
+// before the error, and whether the rest is kept.
+typedef struct {
+    size_t size;
+    int32_t error;
+    bool kept;
+} written;
+int32_t snk_output_put(int32_t which, const char* t, size_t n);
+int32_t snk_output_end(int32_t which);
+int32_t snk_output_line(int32_t which, const char* t, size_t n);
+int32_t snk_output_flush(int32_t which);
+void snk_output_set_mode(int32_t which, int32_t mode);
+void snk_output_rescue(int32_t which);
+static char out[1 << 20];
+static size_t out_size;
+static int out_calls;
+static struct {
+    long takes;
+    int32_t error;
+    bool kept;
+} answer = {-1, 0, false};
+static bool rescued;   // (another thread's rescue while the write is under way)
+written snk_rt_output(int32_t which, const char* t, size_t n)
+{
+    const written w = {answer.takes < 0 || (size_t)answer.takes > n ? n : (size_t)answer.takes, answer.error, answer.kept};
+    memcpy(out + out_size, t, w.size);
+    out_size += w.size;
+    ++out_calls;
+    answer.takes = -1;
+    answer.error = 0;
+    if (rescued) {
+        rescued = false;
+        snk_output_rescue(which);
+    }
+    return w;
+}
+static void answers(long takes, int32_t error, bool kept)
+{
+    answer.takes = takes;
+    answer.error = error;
+    answer.kept = kept;
+}
+static bool wrote(const char* want, int calls)
+{
+    const bool ok = out_size == strlen(want) && memcmp(out, want, out_size) == 0 && out_calls == calls;
+    out_size = 0;
+    out_calls = 0;
+    return ok;
+}
+static int32_t text(int32_t which, const char* t)
+{
+    const int32_t a = snk_output_put(which, t, strlen(t)), b = snk_output_end(which);
+    return a != 0 ? a : b;
+}
+
+// the first check that fails, by its number; 0
+static int outputs(void)
+{
+    int at = 0;
+#define CHECK(c) do { ++at; if (!(c)) return at; } while (0)
+    // kept until it is asked for; the errors' at once, a text of two pieces in one write
+    CHECK(text(1, "a\n") == 0 && text(1, "b") == 0 && wrote("", 0) && snk_output_flush(1) == 0 && wrote("a\nb", 1) && snk_output_flush(1) == 0 && wrote("", 0));
+    CHECK(snk_output_put(2, "x", 1) == 0 && snk_output_put(2, "y", 1) == 0 && wrote("", 0) && snk_output_end(2) == 0 && wrote("xy", 1));
+    // by lines: at the end of a text with a "\n" or a "\r" in it, all of it
+    snk_output_set_mode(1, 1);
+    CHECK(text(1, "a") == 0 && wrote("", 0) && text(1, "b\nc") == 0 && wrote("ab\nc", 1) && text(1, "d\r") == 0 && wrote("d\r", 1) && text(1, "e") == 0 && wrote("", 0));
+    snk_output_set_mode(1, 0);
+    CHECK(snk_output_flush(1) == 0 && wrote("e", 1));
+    CHECK(snk_output_line(1, "l", 1) == 0 && wrote("", 0) && snk_output_flush(1) == 0 && wrote("l\n", 1) && snk_output_line(2, "l", 1) == 0 && wrote("l\n", 1));
+    // an error drops what is kept; one after which it may go out later leaves the rest, in its place
+    text(1, "abcdef");
+    answers(2, 28, false);
+    CHECK(snk_output_flush(1) == 28 && wrote("ab", 1) && snk_output_flush(1) == 0 && wrote("", 0));
+    text(1, "abcdef");
+    answers(2, 11, true);
+    CHECK(snk_output_flush(1) == 11 && text(1, "g") == 0 && wrote("ab", 1) && snk_output_flush(1) == 0 && wrote("cdefg", 1));
+    // what does not fit: what is kept goes out first, a large text by itself, not copied
+    static char big[100001], both[100004];
+    memset(big, 'z', 100000);
+    text(1, "one");
+    CHECK(text(1, big) == 0);
+    memcpy(both, "one", 3);
+    memcpy(both + 3, big, 100001);
+    CHECK(wrote(both, 2) && snk_output_flush(1) == 0 && wrote("", 0));
+    CHECK(snk_output_line(1, big, 100000) == 0 && snk_output_flush(1) == 0 && out_size == 100001 && out[100000] == '\n' && out_calls == 2);
+    out_size = 0;
+    out_calls = 0;
+    // ... with an error: the end of it that fits is kept, more is lost and the error says so
+    answers(99990, 11, true);
+    CHECK(text(1, big) == 11 && (out_size = 0, out_calls = 0, snk_output_flush(1) == 0) && wrote("zzzzzzzzzz", 1));
+    answers(10, 11, true);
+    CHECK(text(1, big) == 11 && wrote("zzzzzzzzzz", 1) && snk_output_flush(1) == 0 && wrote("", 0));
+    text(1, "one");
+    answers(1, 11, true);
+    CHECK(text(1, big) == 11 && wrote("o", 1) && snk_output_flush(1) == 0 && wrote("ne", 1));
+    // without the lock: once, not again what a write under way has taken
+    text(1, "saved");
+    snk_output_rescue(1);
+    snk_output_rescue(1);
+    CHECK(wrote("saved", 1) && text(1, "more") == 0 && snk_output_flush(1) == 0 && wrote("more", 1));
+    text(1, "under way");
+    rescued = true;
+    CHECK(snk_output_flush(1) == 0 && wrote("under way", 1) && text(1, "after") == 0 && snk_output_flush(1) == 0 && wrote("after", 1));
+#undef CHECK
+    return 0;
+}
+
 int main(void)
 {
+    const int failed = outputs();
+    if (failed != 0) {
+        printf("the outputs: check %d\n", failed);
+        return 1;
+    }
     // 3**9000 * 7**5000 // 7**5000: Karatsuba's product and the recursive division
     const int64_t a = snk_int_pow(snk_int_from_i64(3), snk_int_from_i64(9000));
     const int64_t b = snk_int_pow(snk_int_from_i64(7), snk_int_from_i64(5000));
