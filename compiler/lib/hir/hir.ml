@@ -585,8 +585,8 @@ type module_ = {
   host_imports : host_import list;
   private_names : string list;  (** not exported from the C++ module *)
   stmt_locs : (int, loc) Hashtbl.t;  (** node id -> Python location *)
-  closures : (func * func) list;  (** each closure and the module function it is in, inner ones first *)
-  method_closures : (func * cls) list;  (** closures in methods, with the class *)
+  mutable closures : (func * func) list;  (** each closure and the module function it is in, inner ones first *)
+  mutable method_closures : (func * cls) list;  (** closures in methods, with the class *)
   imports : string list;  (** the program's own modules it imports (C++ module names) *)
 }
 

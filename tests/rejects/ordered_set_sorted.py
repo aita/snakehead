@@ -1,4 +1,4 @@
-# error: 30:25: outer with objects of V is not supported yet: its body uses a sort of its T, which only the built-in types have here (compare two of them with < there)
+# error: 30:22: outer with objects of V is not supported yet: its body uses sorted() of its T, which only the built-in types have here (sort a list of a set's: sorted(list(xs)))
 from snakehead.types import Ordered
 
 
@@ -19,12 +19,12 @@ class V:
         return self.n >= other.n
 
 
-def middle[T: Ordered](xs: list[T]) -> T:
-    return sorted(xs)[len(xs) // 2]
+def middle[T: Ordered](xs: set[T]) -> T:
+    return sorted(xs)[0]
 
 
-def outer[T: Ordered](xs: list[T]) -> T:
+def outer[T: Ordered](xs: set[T]) -> T:
     return middle(xs)
 
 
-print(outer([1, 2, 3]), outer([V(1), V(2)]).n)
+print(outer({1, 2}), outer({V(1), V(2)}).n)

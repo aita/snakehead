@@ -2,8 +2,10 @@
 (* The classes of the program given for a type parameter bound by snakehead.types.Ordered.
 
    A body is checked once, with T as it is, and compares two T by a call that each instance resolves
-   (snakehead::param_lt, core.hpp). What it does otherwise with the order of T, or its text, is C++ of the
-   built-in types: sorted(), sort(), min(), max(), an order of lists of T, printing one. So is a standard
+   (snakehead::param_lt, core.hpp). A sort, min() and max() of T take that comparison as a function, which
+   goes again where the program gives T no class: they are the built-in types' own there. What a body does
+   otherwise with the order of T, or its text, is C++ of the built-in types: an order of lists of T,
+   printing one. So is a standard
    module's function but for those that only compare. Where such a body is given a class, in one step or
    through other generics, it is an error at the call that names the class; and the rules of an
    order of objects (Dunders.check_order) are asked of each class there. *)
@@ -57,6 +59,10 @@ let given (x : expr) =
    | Call (GenericMethod (m, tys), _, _) -> [ (OMeth m, tys) ]
    | _ -> []) @ classes
 
+(* and a class its base *)
+let above (c : cls) = match c.base with Some b when b.targs <> [] -> [ (OClass (generic_of b), b.targs) ] | _ -> []
+let given_above = function OClass c -> above c | OFunc _ | OMeth _ -> []
+
 let rec names n = function
   | TVar m -> m = n
   | TList t | TTupleOf t | TOptional t | TSet t | TFrozenSet t | TIter t -> names n t
@@ -72,6 +78,7 @@ let builtin_use n (x : expr) =
     let rec at i = i + n <= String.length s && (String.sub s i n = w || at (i + 1)) in
     at 0 in
   let of_name f =
+    if String.ends_with ~suffix:"_less" f then None else   (* (it takes the comparison) *)
     List.find_opt (contains f) [ "sort"; "list_min"; "list_max"; "min_of"; "max_of" ] in
   match x.e with
   | Call (Builtin { bk = Sorted; _ }, xs, _) when List.exists mine xs -> Some "sorted()"
@@ -82,6 +89,14 @@ let builtin_use n (x : expr) =
   | Compare ((Lt | LtE | Gt | GtE), a, _) when mine a && a.ty <> TVar n -> Some (Printf.sprintf "the order of a %s" (ty_name a.ty))
   | Chain (y :: _, _) when mine y -> Some "a chained comparison"
   | _ -> None
+
+(* What to write for it, which a class can have *)
+let instead what n = match what with
+  | "the text of one" -> Printf.sprintf "take the text as a function there: text: Callable[[%s], str]" n
+  | "sorted()" -> "sort a list of a set's: sorted(list(xs))"
+  | "a sort" | "min() or max()" -> "pass key= there"
+  | "a chained comparison" -> "write it there as two comparisons joined by and"
+  | _ -> "compare the items there, two of them with <"
 
 let uses : ((owner * string) * string option) list ref = ref []
 
@@ -96,28 +111,83 @@ let rec use_of (o : owner) n : string option =
      | OFunc f when Stdmods.is_std_module f.fmod && not (compares_only f) -> set (Some (name_of o ^ "()"))
      | OClass c when Stdmods.is_std_module c.cmod -> set (Some (name_of o))
      | _ ->
-       List.iter (iter_all (fun x ->
-           set (builtin_use n x);
-           List.iter (fun (q, tys) ->
-               List.iter (fun (i, m) -> match List.nth_opt tys i with
-                   | Some (TVar k) when k = n && not (same q o && m = n) -> set (use_of q m)
-                   | _ -> ()) (ordered_params q)) (given x))) (bodies o));
+       let from = List.iter (fun (q, tys) ->
+           List.iter (fun (i, m) -> match List.nth_opt tys i with
+               | Some (TVar k) when k = n && not (same q o && m = n) -> set (use_of q m)
+               | _ -> ()) (ordered_params q)) in
+       from (given_above o);
+       List.iter (iter_all (fun x -> set (builtin_use n x); from (given x))) (bodies o));
     uses := ((o, n), !found) :: List.filter (fun ((p, m), _) -> not (m = n && same p o)) !uses;
     !found
+
+(* The type parameters that a class may come to, given by the program or by another generic's *)
+let reached : (owner * string) list ref = ref []
+let is_reached o n = List.exists (fun (p, m) -> m = n && same p o) !reached
+let rec reach o n =
+  if not (is_reached o n) then begin
+    reached := (o, n) :: !reached;
+    let from = List.iter (fun (q, tys) ->
+        List.iter (fun (i, m) -> match List.nth_opt tys i with Some (TVar k) when k = n -> reach q m | _ -> ()) (ordered_params q)) in
+    from (given_above o);
+    List.iter (iter_all (fun x -> from (given x))) (bodies o)
+  end
+
+(* A sort, min() or max() of a type parameter no class comes to: the built-in types' *)
+let builtin_order (x : expr) =
+  let open Builtin_facts in
+  match x.e with
+  | Call (Builtin { info = { bcall = CFunc "snakehead::sorted_less"; _ }; _ }, [ xs; _; reverse ], _) ->
+    call_rt (runtime ~allocates:(Some "allocates a list") (CFunc "snakehead::sorted")) x.ty x.loc [ xs; reverse ]
+  | Call (Builtin { info = { bcall = CMethod "sort_less"; _ }; _ }, [ xs; _; reverse ], _) ->
+    call_rt (method_fact ~allocates:(Some "sorts a list, which can allocate (the merge area)") ~writes:true ~fails:false "sort") x.ty x.loc [ xs; reverse ]
+  | Call (Builtin { info = { bcall = CFunc ("snakehead::list_min_less" | "snakehead::list_max_less" as f); _ }; _ }, xs :: _ :: default, _) ->
+    let f = String.sub f 0 (String.length f - String.length "_less") in
+    (match default with
+     | [] -> call_rt (runtime ~allocates:nothing ~fails:true (CFunc f)) x.ty x.loc [ xs ]
+     | _ -> call_rt (runtime ~allocates:nothing (CFunc (f ^ "_or"))) x.ty x.loc (xs :: default))
+  | _ -> x
+
+(* The bodies with those, the comparisons they took no closures any more. [owners]: whose type parameters a body reads *)
+let take_builtin_orders (p : program) =
+  let gone : func list ref = ref [] in
+  let rewrite owners b =
+    let asks n = List.exists (fun o -> List.exists (fun (_, m) -> m = n) (ordered_params o) && is_reached o n) owners in
+    let rec change (x : expr) = match x.e with
+      | Call (Builtin { info = { bcall = CFunc ("snakehead::sorted_less" | "snakehead::list_min_less" | "snakehead::list_max_less") | CMethod "sort_less"; _ }; _ },
+              { ty = TList (TVar n); _ } :: { e = Closure less; _ } :: _, _) when not (asks n) ->
+        gone := less :: !gone;
+        builtin_order x
+      | Closure f -> f.body <- block f.body; x
+      | _ -> x
+    and block b = fst (Guards.guard_block ~change ~need:(fun _ -> []) b) in
+    block b in
+  List.iter (fun (m : module_) ->
+      enter_mod m.mod_name;
+      List.iter (function
+          | IFunc f when ordered_params (OFunc f) <> [] -> f.body <- rewrite [ OFunc f ] f.body
+          | IClass c -> List.iter (fun (me : meth) ->
+              if ordered_params (OMeth me) <> [] || ordered_params (OClass c) <> [] then
+                me.mbody <- rewrite [ OMeth me; OClass c ] me.mbody) c.methods
+          | IFunc _ | IConst _ | IEnum _ -> ()) m.items) p.modules;
+  if !gone <> [] then
+    List.iter (fun (m : module_) ->
+        m.closures <- List.filter (fun (f, _) -> not (List.memq f !gone)) m.closures;
+        m.method_closures <- List.filter (fun (f, _) -> not (List.memq f !gone)) m.method_closures) p.modules
 
 (* [order_check]: Check.order_check, of the fields of an ordered dataclass *)
 let program ~order_check (p : program) =
   uses := [];
+  reached := [];
   if Types.ordered_classes () <> [] then begin
     let class_given loc o n (c : cls) =
       (match use_of o n with
        | Some what ->
          if what = name_of o ^ "()" || what = name_of o then
-           error loc "%s with objects of %s is not supported yet: of a standard module's functions only bisect's and operator's take a class for a type parameter bound by Ordered"
+           error loc "%s with objects of %s is not supported yet: of a standard module's functions only bisect's and operator's take a class for a type parameter bound by Ordered (sort the list, or compare two of them with <)"
              (name_of o) c.cname
          else
-           error loc "%s with objects of %s is not supported yet: its body uses %s of its %s, which only the built-in types have here (compare two of them with < there)"
-             (name_of o) c.cname what n
+           error loc "%s with objects of %s is not supported yet: its body uses %s of its %s, which only the built-in types have here (%s)"
+             (name_of o) c.cname what n (instead what n)
        | None -> ());
       Type_args.compared := true;
       if is_namedtuple c then begin
@@ -127,17 +197,17 @@ let program ~order_check (p : program) =
       end
       else if c.dorder then order_check loc c
       else List.iter (fun op -> Dunders.check_order loc c (TClass c) op ~swapped:true) Syntax.Ast.[ Lt; LtE; Gt; GtE ] in
-    let body b =
-      iter_all (fun x ->
-          List.iter (fun (o, tys) ->
-              List.iter (fun (i, n) -> match List.nth_opt tys i with
-                  | Some (TClass c) -> class_given x.loc o n c
-                  | _ -> ()) (ordered_params o)) (given x)) b in
+    let from loc = List.iter (fun (o, tys) ->
+        List.iter (fun (i, n) -> match List.nth_opt tys i with
+            | Some (TClass c) -> class_given loc o n c; reach o n
+            | _ -> ()) (ordered_params o)) in
+    let body b = iter_all (fun x -> from x.loc (given x)) b in
     List.iter (fun (m : module_) ->
         enter_mod m.mod_name;
         List.iter (function
             | IFunc f -> body f.body
-            | IClass c -> List.iter (fun (me : meth) -> body me.mbody) c.methods
+            | IClass c -> from c.cloc (above c); List.iter (fun (me : meth) -> body me.mbody) c.methods
             | IConst _ | IEnum _ -> ()) m.items;
         Option.iter (fun (f : func) -> body f.body) m.main) p.modules
-  end
+  end;
+  take_builtin_orders p

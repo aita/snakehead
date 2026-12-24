@@ -465,11 +465,12 @@ What the modules needed of the language, generally available now:
   CPython and mypy it is a Protocol with `__lt__`, `__le__`, `__gt__`, `__ge__`. It admits classes of the
   program too: with those four methods, `@dataclass(order=True)`, a NamedTuple (`Types.ordered_class`).
   Two values are then compared by the class's method, the right one's first where its class derives from
-  the left's (`snakehead::param_lt`, core.hpp). A function whose body sorts its `T`s, takes their `min()`
-  or `max()` or prints one, itself or through another, does not take a class yet, nor do the standard
-  modules' functions but bisect's and operator's (`Ordered_args`); heapq has functions of its own for
+  the left's (`snakehead::param_lt`, core.hpp); `sorted()`, `sort()`, `min()` and `max()` of a `T` call it too, and
+  stay the built-in types' own in a function no class is given to (`Ordered_args`). Not for a class yet, each with an error that says
+  what to write instead: the text of a `T` (take a `text: Callable[[T], str]`), `sorted()` of a `set[T]`, an order of lists of `T`, and the
+  standard modules' functions but bisect's and operator's; heapq has functions of its own for
   objects. `f(1, "a")` is an error, which mypy accepts and CPython answers with TypeError. Tests:
-  `tests/cases/ordered_objects.py`, `tests/rejects/ordered_*.py`.
+  `tests/cases/ordered_objects.py`, `ordered_sorting.py`, `tests/rejects/ordered_*.py`.
 - A generic call reads its type parameters' bounds in the callee's module (a bound the caller
   does not import was an unknown type).
 - `X | None` parameters of generic functions may default to None (typed at each call); `T |

@@ -4904,6 +4904,11 @@ and object_order (t : ty) =
     c.dorder || List.exists (fun n -> Dunders.find t n <> None) [ "__lt__"; "__gt__" ]
   | _ -> false
 
+(* The same of a type parameter bound by Ordered, which may stand for such a class (Ordered_args
+   takes the function out again where the program gives it none) *)
+and sorted_by_method (t : ty) =
+  object_order t || (match t with TVar n -> bound_of n = Some TOrdered | _ -> false)
+
 and order_lambda (loc : A.loc) op =
   (* (one column on: a closure is named by its place) *)
   let at = { loc with col = loc.col + 1 } in
@@ -4927,7 +4932,7 @@ and sorted_of fs loc args kws =
   | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
     let key, reverse, order = sort_kws fs loc t kws in
     call_rt_ (runtime ~fails:true ~allocates:(Some "allocates a list") (CFunc "snakehead::sorted_by")) (TList t) loc [ x; Option.get key; reverse ] (0 :: order)
-  | [ ({ ty = TList t; _ } as x) ] when object_order t ->
+  | [ ({ ty = TList t; _ } as x) ] when sorted_by_method t ->
     let less = order_fn fs loc t A.Lt in
     call_rt (key_runtime "snakehead::sorted_less") (TList t) loc [ x; less; sort_reverse fs loc kws ]
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
@@ -4946,8 +4951,8 @@ and builtin_min_max fs loc which args =
     | _ -> List.map (fun a -> check_expr fs a) args in   (* each argument kept as it is: max(t, u) gives t or u *)
   List.iter (fun x -> no_any x (Printf.sprintf "passing it to %s()" which)) xs;
   match xs with
-  | [ ({ ty = TList t; _ } as x) ] when object_order t -> objects_min_max fs loc which t x []
-  | first :: _ :: _ when object_order first.ty && List.for_all (fun (x : expr) -> equal_ty x.ty first.ty) xs ->
+  | [ ({ ty = TList t; _ } as x) ] when sorted_by_method t -> objects_min_max fs loc which t x []
+  | first :: _ :: _ when sorted_by_method first.ty && List.for_all (fun (x : expr) -> equal_ty x.ty first.ty) xs ->
     (* min(a, b) as min([a, b]) *)
     objects_min_max fs loc which first.ty (mk (ListLit xs) (TList first.ty) loc) []
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
@@ -6144,7 +6149,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
       [ b; Option.get key; reverse ] (0 :: order)
   | TList t when attr = "sort" ->
     if args <> [] then error loc "sort() takes no positional arguments";
-    if object_order t then
+    if sorted_by_method t then
       let less = order_fn fs loc t A.Lt in
       call_rt (method_fact ~allocates:(Some "calls the __lt__ of its elements") ~writes:true ~fails:true "sort_less") TNone loc
         [ b; less; sort_reverse fs loc kws ]
@@ -7603,7 +7608,7 @@ and min_max_kws fs loc which (args : A.expr list) (kws : A.keyword list) =
     let pos name = match List.find_index (( = ) name) kw_order with Some i -> i | None -> 0 in
     match (key_x, default_x) with
     | None, None -> assert false
-    | None, Some d when object_order t && equal_ty ty t -> objects_min_max fs loc which t xs [ d ]
+    | None, Some d when sorted_by_method t && equal_ty ty t -> objects_min_max fs loc which t xs [ d ]
     | None, Some d ->
       if not (sortable t) then error a.loc "%s() of a list[%s] is not supported yet" which (ty_name t);
       call_rt (runtime ~allocates:nothing (CFunc ("snakehead::list_" ^ which ^ "_or"))) ty loc [ xs; d ]

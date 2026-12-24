@@ -1,4 +1,4 @@
-# error: 22:7: heapq.nsmallest with objects of V is not supported yet: of a standard module's functions only bisect's and operator's take a class for a type parameter bound by Ordered
+# error: 22:7: heapq.nsmallest with objects of V is not supported yet: of a standard module's functions only bisect's and operator's take a class for a type parameter bound by Ordered (sort the list, or compare two of them with <)
 import heapq
 
 
