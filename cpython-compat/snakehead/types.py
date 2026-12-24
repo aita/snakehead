@@ -15,7 +15,8 @@
   int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool; and classes with the
   four order methods, `@dataclass(order=True)` and NamedTuples.
 - `Numeric`: the bound of a type parameter that is a number (`def f[T: Numeric]`): `+ - *` and the orders with
-  its own type or an int, and unary `-`. Snakehead takes int, float, the fixed-width integers and `decimal.Decimal`.
+  its own type or an int, and unary `-`. Snakehead takes int, float, the fixed-width integers, `decimal.Decimal` and
+  `fractions.Fraction`.
 - `Closable` and `Seekable`: what has a `close()`, and a file's `seek()` and `tell()`: bounds, and types of parameters,
   fields and elements (`files: list[Closable]`). Files, `StringIO`, `BytesIO` and a program's classes meet them.
 - `narrow(T, x)` (specification 3.4): `x` as a `T`, or `TypeError("expected T, got U")` where

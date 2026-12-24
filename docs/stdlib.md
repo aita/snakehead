@@ -638,9 +638,9 @@ What the modules needed of the language, generally available now:
 - `snakehead.types.Numeric`, the bound of a type parameter of a function, a method or a class (`def poly[T: Numeric](x: T) -> T`,
   `class Vec[T: Numeric]`): int, float and `i8` ... `u64`. The body is checked once for each (`Check.monomorphise`), and the program keeps
   those its calls and its instances of the class ask for (`Numeric_args`); one whose body does not check is an error at the call, or where the
-  instance is named. `decimal.Decimal` is one of them in a program that loads `decimal`, which is then checked before every module that names
-  Numeric (`Front.numbers_first`). Not yet: a class with a type parameter that is no list of types beside it, `Fraction` (its arithmetic gives
-  an `Any`). Tests: `tests/cases/numeric_bound.py`, `numeric_class.py`, `tests/modules/numdecimal`, `numeric_decimal`, `tests/rejects/numeric_*.py`.
+  instance is named. `decimal.Decimal` and `fractions.Fraction` are of them in a program that loads their module, which is then checked before every
+  module that names Numeric (`Front.numbers_first`). Not yet: a class with a type parameter that is no list of types beside it. Tests:
+  `tests/cases/numeric_bound.py`, `numeric_class.py`, `tests/modules/numdecimal`, `numeric_decimal`, `numeric_fraction`, `tests/rejects/numeric_*.py`.
 - `snakehead.types.Closable` (`close()`) and `Seekable` (`seek(pos, whence=0)`, `tell()`), Protocols: bounds, and the types of parameters,
   fields and elements. The compiler reads their import as one of `stdlib/_snakehead_protocols.py`. Files, `StringIO`, `BytesIO` and a
   program's classes meet them. Tests: `tests/cases/types_closable.py`, `types_closable_files.py`.

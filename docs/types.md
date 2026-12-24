@@ -1250,7 +1250,7 @@ None's, in an annotation and in `isinstance()`, which takes a union too (`isinst
 `tests/cases/typing_names.py`.
 
 A parameter of `SupportsInt` or `SupportsFloat` is one of a type parameter `T: Numeric` (typed modules; not of `__init__` and
-other special methods, and without a default), so a call gives it an int, a float, a fixed-width number or a Decimal, and no
+other special methods, and without a default), so a call gives it an int, a float, a fixed-width number, a Decimal or a Fraction, and no
 object of a class with an `__int__` or a `__float__`. `SupportsIndex` is an int, `SupportsAbs[int]` an int and
 `SupportsAbs[float]` a float. Tests: `tests/cases/typing_forms.py`.
 
