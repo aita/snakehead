@@ -1,0 +1,22 @@
+snakehead-sourcemap 1
+file reflect_later_class.cppm reflect_later_class.py
+35 5 class A:
+48 11 class B:
+file reflect_later_class.impl.cpp reflect_later_class.py
+22 6 def __init__(self) -> None:
+27 7 self.n = 1
+28 8 self.b: B | None = None
+f 23 29 6 __init__
+38 12 def __init__(self, a: A) -> None:
+43 13 self.a = a
+f 39 44 12 __init__
+68 16 def main() -> None:
+73 17 a = A()
+76 18 a.b = B(a)
+87 19 for k in vars(a):
+97 20 print(k)
+103 21 for k, v in vars(a.b).items():
+122 22 print(k)
+f 69 126 16 main
+129 25 main()
+f 130 137 1 <module>

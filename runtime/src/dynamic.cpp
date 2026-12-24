@@ -4878,6 +4878,24 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
                 names.append(k);
         return list_any(names);
     }
+    if (name == "vars") {   // a loop's vars(x): a dict of x's attributes, a copy (CPython's is x's own)
+        if (!has_table(x[0]) || x[0].type() == &PlainObject::descriptor)
+            type_error("vars() argument must have __dict__ attribute");
+        const Any out = box_adict(ADict());
+        std::vector<const ClassTable*> chain;
+        for (const Descriptor* d = x[0].type(); d != nullptr; d = d->base)
+            if (const ClassTable* t = table_of(d))
+                chain.push_back(t);
+        Object* const o = x[0].object();
+        for (auto t = chain.rbegin(); t != chain.rend(); ++t)
+            for (std::uint16_t i = 0; i < (*t)->nfields; i++)
+                if (const Field& f = (*t)->fields[i]; f.has == nullptr || f.has(o))
+                    dict_set(out, of_str(str(f.name)), f.get(o));
+        if (const Any* extras = extras_of(x[0]); extras != nullptr && !extras->is_none())
+            for (const Any& k : dict_list(*extras, 0))
+                dict_set(out, k, *dict_find(*extras, k));
+        return out;
+    }
     if (name == "id") {
         only({});
         arity(1, 1);
