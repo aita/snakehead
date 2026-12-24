@@ -8176,7 +8176,7 @@ and get_type_hints fs loc (args : A.expr list) (kws : A.keyword list) =
         match Hashtbl.find_opt g n, n with
         | Some (GClass k), _ when k.tparams = [] && not (is_protocol k) && not (is_typeddict k) -> tref (TClass k)
         | Some (GEnum en), _ -> tref (TEnum en)
-        | Some (GTyping t), _ when fixed_of_name t <> None -> form ("<class 'snakehead." ^ t ^ "'>")
+        | Some (GTyping t), _ when fixed_of_name t <> None -> form ("<class 'snakehead.types." ^ t ^ "'>")
         | Some (GClass k), _ -> form ("<class '" ^ qual (py_module_of k) k.cname ^ "'>")
         | Some _, _ -> form (render g e)
         | None, "int" -> tref TInt

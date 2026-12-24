@@ -812,7 +812,7 @@ statement's annotations in its own module: a class, an Enum, `int`, `float`, `bo
 is that type object; any other annotation a form (`snakehead::type_form`, interned by its text,
 `DescFlags::type_form`) whose repr is CPython 3.14's: `list[int]`, `int | None` (Optional and
 Union too), `typing.Literal['a']`, `typing.ClassVar[int]`, `dataclasses.InitVar[int]`,
-`typing.Any`, `<class 'snakehead.i32'>`; `Annotated[X, ...]` is X. The result is a
+`typing.Any`, `<class 'snakehead.types.i32'>`; `Annotated[X, ...]` is X. The result is a
 `dict[str, type[Any]]`. Callable and other annotations are rejected for now.
 
 **Methods by name** (step 3, N1): `reflect.method(o, name, R, A1, ..., An)` (0 to 4 parameter
