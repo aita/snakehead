@@ -1318,6 +1318,45 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     }
 }
 
+// L391: def replace(src: StrPath, dst: StrPath) -> None:
+// Rename a file or directory, overwriting the destination.
+void replace(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
+             std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst)
+{
+    SNK_LIB_FRAME(void);
+    snakehead::str a = ::snk::snakehead_files::fspath(src);
+    snakehead::str b = ::snk::snakehead_files::fspath(dst);
+    // L395: r = lib.sys_rename(encode_path(a), encode_path(b), 1)
+    SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(dst), snakehead::str, snakehead::str,
+              snakehead::ffi::CData*, snakehead::ffi::CData*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, src);
+    snakehead::shadow::root<1>(snk_roots_, dst);
+    snakehead::shadow::root<2>(snk_roots_, a);
+    snakehead::shadow::root<3>(snk_roots_, b);
+    snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(a);
+    SNK_CHECK(395);
+    snakehead::ffi::CData* a0 = snakehead::ffi::of_bytes(encode_path_1);
+    snakehead::shadow::root<4>(snk_roots_, a0);
+    snakehead::bytes encode_path_2 = ::snk::snakehead_files::encode_path(b);
+    SNK_CHECK(395);
+    snakehead::ffi::CData* a1 = snakehead::ffi::of_bytes(encode_path_2);
+    snakehead::shadow::root<5>(snk_roots_, a1);
+    snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_rename_,
+                                                                       a0, a1, snakehead::Int(1)));
+    snakehead::shadow::root<6>(snk_roots_, r);
+    snakehead::shadow::root<4>(snk_roots_, a0);
+    snakehead::shadow::root<5>(snk_roots_, a1);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(395);
+    if (r < 0) {
+        // L397: raise two_path_error(r, a, b)
+        snakehead::OSError* two_path_error_1 = ::snk::snakehead_files::two_path_error(r, a, b);
+        SNK_CHECK(397);
+        SNK_RAISE(two_path_error_1, 397);
+    }
+}
+
 // L431: def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
 // Create a symbolic link pointing to src named dst.
 //
@@ -1389,6 +1428,26 @@ void symlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src
         SNK_CHECK(444);
         SNK_RAISE(two_path_error_1, 444);
     }
+}
+
+// L649: def strerror(code: int, /) -> str:
+// Translate an error code to a message string.
+SNK_SMALL snakehead::str strerror(snakehead::Int code)
+{
+    SNK_LIB_FRAME(snakehead::str);
+    // L651: return taken(lib.sys_strerror(-code)).decode("utf-8", "replace")
+    SNK_ROOTS(snakehead::ctx(), decltype(code), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, code);
+    snakehead::Int sys_strerror_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_strerror_,
+                                                                                    -code));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(651);
+    snakehead::bytes taken_1 = ::snk::snakehead_files::taken(sys_strerror_1);
+    snakehead::shadow::root<1>(snk_roots_, taken_1);
+    SNK_CHECK(651);
+    snakehead::str tmp_1 = taken_1.decode_named("utf-8", "replace");
+    SNK_CHECK(651);
+    return tmp_1;
 }
 
 // ../../stdlib/os/__init__.py's top, which the initialisation runs.

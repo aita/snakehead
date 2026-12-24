@@ -383,6 +383,11 @@ SNK_SMALL snakehead::list<snakehead::str> listdir(std::variant<::snk::snakehead_
 // Remove a file (same as remove()).
 void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
+// L391: def replace(src: StrPath, dst: StrPath) -> None:
+// Rename a file or directory, overwriting the destination.
+void replace(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
+             std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst);
+
 // L431: def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
 // Create a symbolic link pointing to src named dst.
 //
@@ -393,6 +398,10 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
 void symlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
              std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst,
              bool target_is_directory = false);
+
+// L649: def strerror(code: int, /) -> str:
+// Translate an error code to a message string.
+SNK_SMALL snakehead::str strerror(snakehead::Int code);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -2216,31 +2216,39 @@ l 1169 1187
 1304 372 r = lib.sys_unlink(encode_path(p))
 1313 373 if r < 0:
 1315 374 raise path_error(r, p)
-1328 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
-1333 439 a = fspath(src)
-1334 440 b = fspath(dst)
-1336 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
-1369 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
-1386 443 if r < 0:
-1388 444 raise two_path_error(r, a, b)
-1395 19 from io import open as fdopen
-1399 20 from os import path as path
-1401 32 from snakehead_osbase import environ as environ
-1403 53 name = "nt" if on_windows else "posix"
-1404 54 linesep = "\r\n" if on_windows else "\n"
-1406 66 O_RDONLY = lib.sys_open_flag(0)
-1412 67 O_WRONLY = lib.sys_open_flag(1)
-1418 68 O_RDWR = lib.sys_open_flag(2)
-1424 69 O_APPEND = lib.sys_open_flag(3)
-1430 70 O_CREAT = lib.sys_open_flag(4)
-1436 71 O_EXCL = lib.sys_open_flag(5)
-1442 72 O_TRUNC = lib.sys_open_flag(6)
-1448 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-1454 74 O_CLOEXEC = lib.sys_open_flag(8)
-1460 75 O_NOFOLLOW = lib.sys_open_flag(9)
-1466 76 O_DIRECTORY = lib.sys_open_flag(10)
-1472 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-1480 19 from io import open as fdopen
+1323 391 def replace(src: StrPath, dst: StrPath) -> None:
+1327 393 a = fspath(src)
+1328 394 b = fspath(dst)
+1336 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
+1352 396 if r < 0:
+1354 397 raise two_path_error(r, a, b)
+1367 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
+1372 439 a = fspath(src)
+1373 440 b = fspath(dst)
+1375 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
+1408 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
+1425 443 if r < 0:
+1427 444 raise two_path_error(r, a, b)
+1435 649 def strerror(code: int, /) -> str:
+1441 651 return taken(lib.sys_strerror(-code)).decode("utf-8", "replace")
+1454 19 from io import open as fdopen
+1458 20 from os import path as path
+1460 32 from snakehead_osbase import environ as environ
+1462 53 name = "nt" if on_windows else "posix"
+1463 54 linesep = "\r\n" if on_windows else "\n"
+1465 66 O_RDONLY = lib.sys_open_flag(0)
+1471 67 O_WRONLY = lib.sys_open_flag(1)
+1477 68 O_RDWR = lib.sys_open_flag(2)
+1483 69 O_APPEND = lib.sys_open_flag(3)
+1489 70 O_CREAT = lib.sys_open_flag(4)
+1495 71 O_EXCL = lib.sys_open_flag(5)
+1501 72 O_TRUNC = lib.sys_open_flag(6)
+1507 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+1513 74 O_CLOEXEC = lib.sys_open_flag(8)
+1519 75 O_NOFOLLOW = lib.sys_open_flag(9)
+1525 76 O_DIRECTORY = lib.sys_open_flag(10)
+1531 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+1539 19 from io import open as fdopen
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 26 14 ANY = 0       # ?
@@ -2311,38 +2319,38 @@ f 29 36 14 shown
 39 18 def main() -> None:
 44 19 if sys.platform == "win32":
 45 20 return
-53 21 shutil.rmtree(ROOT, ignore_errors=True)
-58 22 os.makedirs(ROOT + "/dir/deep")
-65 23 with open(ROOT + "/file", "w") as f:
-90 24 f.write("x")
-l 87 92
-93 23 with open(ROOT + "/file", "w") as f:
-94 25 for target, link in LINKS:
-102 26 os.symlink(target, ROOT + "/" + link)
-111 27 os.symlink(os.path.abspath(ROOT + "/dir"), ROOT + "/whole")
-124 28 base = os.path.realpath(ROOT)
-130 29 for p in PATHS + ["whole/deep"]:
-140 30 print(repr(p), shown(os.path.realpath(ROOT + "/" + p), base))
-154 31 try:
-158 32 print("  strict", shown(os.path.realpath(ROOT + "/" + p, strict=True), base))
-l 155 167
-171 34 print("  strict", type(e).__name__, shown(str(e), base))
-l 168 179
-180 31 try:
-181 35 try:
-185 36 print("  missing", shown(os.path.realpath(ROOT + "/" + p, strict=os.path.ALLOW_MISSING), base))
-l 182 194
-198 38 print("  missing", type(e).__name__, shown(str(e), base))
-l 195 206
-207 35 try:
-211 39 shutil.rmtree(ROOT)
-f 40 215 18 main
-218 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""
-226 3 import os
-228 4 import shutil
-230 7 ROOT = "build/os_realpath.tmp"
-231 8 LINKS = [("file", "to_file"), ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"), ("dir/../to_file", "around"),
-247 10 PATHS = ["", "to_file", "to_dir/deep", "to_dir/none", "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.", "file/..", "to_file/",
-273 42 main()
-f 219 275 1 <module>
-278 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""
+55 21 shutil.rmtree(ROOT, ignore_errors=True)
+60 22 os.makedirs(ROOT + "/dir/deep")
+67 23 with open(ROOT + "/file", "w") as f:
+92 24 f.write("x")
+l 89 94
+95 23 with open(ROOT + "/file", "w") as f:
+96 25 for target, link in LINKS:
+104 26 os.symlink(target, ROOT + "/" + link)
+113 27 os.symlink(os.path.abspath(ROOT + "/dir"), ROOT + "/whole")
+126 28 base = os.path.realpath(ROOT)
+132 29 for p in PATHS + ["whole/deep"]:
+142 30 print(repr(p), shown(os.path.realpath(ROOT + "/" + p), base))
+156 31 try:
+160 32 print("  strict", shown(os.path.realpath(ROOT + "/" + p, strict=True), base))
+l 157 169
+173 34 print("  strict", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
+l 170 195
+196 31 try:
+197 35 try:
+201 36 print("  missing", shown(os.path.realpath(ROOT + "/" + p, strict=os.path.ALLOW_MISSING), base))
+l 198 210
+214 38 print("  missing", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
+l 211 236
+237 35 try:
+241 39 shutil.rmtree(ROOT)
+f 40 245 18 main
+248 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""
+256 3 import os
+258 4 import shutil
+260 7 ROOT = "build/os_realpath.tmp"
+261 8 LINKS = [("file", "to_file"), ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"), ("dir/../to_file", "around"),
+277 10 PATHS = ["", "to_file", "to_dir/deep", "to_dir/none", "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.", "file/..", "to_file/",
+303 42 main()
+f 249 305 1 <module>
+308 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""

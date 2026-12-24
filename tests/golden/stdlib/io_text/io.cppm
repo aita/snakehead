@@ -1786,7 +1786,7 @@ SNK_SMALL void _request_collection();
 SNK_SMALL bool _claim(IOBase* file);
 
 // L74: def _leave(file: IOBase) -> None:
-SNK_SMALL void _leave(IOBase* file);
+SNK_SMALL void snk_u_Zuleave(IOBase* file);
 
 // L80: def _claim_now(file: IOBase) -> bool:
 SNK_SMALL bool _claim_now(IOBase* file);

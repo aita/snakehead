@@ -31,11 +31,11 @@ def main() -> None:
         try:
             print("  strict", shown(os.path.realpath(ROOT + "/" + p, strict=True), base))
         except OSError as e:
-            print("  strict", type(e).__name__, shown(str(e), base))
+            print("  strict", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
         try:
             print("  missing", shown(os.path.realpath(ROOT + "/" + p, strict=os.path.ALLOW_MISSING), base))
         except OSError as e:
-            print("  missing", type(e).__name__, shown(str(e), base))
+            print("  missing", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
     shutil.rmtree(ROOT)
 
 
