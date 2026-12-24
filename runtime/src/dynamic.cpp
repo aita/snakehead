@@ -4968,6 +4968,14 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         arity(1, 1);
         return chr_any(indexed(x[0]));
     }
+    if (name == "seq_index") {   // the index of a typed list, tuple or str: (x, "list", "tuple" or "string")
+        const Any a = indexed(x[0]);
+        if (!is_intlike(a)) {
+            const std::string what(str_of(x[1]).view());
+            type_error(what + (what == "string" ? " indices must be integers, not " + quoted(a) : std::string(" indices must be integers or slices, not ") + type_name(a)));
+        }
+        return Any::of_int(int_val(a));
+    }
     if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
         const Any a = need_intlike(x[0]);
         return a.kind() == Kind::Bool ? Any::of_int(int_val(a)) : a;

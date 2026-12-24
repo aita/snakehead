@@ -139,6 +139,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/union_family_equal.py::make": UNION_RESULTS,
     "tests/cases/union_family_equal.py::maybe": UNION_RESULTS,
     "tests/cases/int_from_bytes.py::order": BY_DESIGN_LITERAL,
+    "tests/cases/dynamic_object_index.py::main": DYNAMIC_MODULE,
     "tests/cases/dynamic_special_results.py::main": DYNAMIC_MODULE,
     "tests/cases/heapq_objects_expression.py::H.__init__:self.items": PARTIAL_TYPES,
     "tests/cases/round_default_overridden.py::A.__round__": OVERRIDE_DEFAULTS_UNHINTED,

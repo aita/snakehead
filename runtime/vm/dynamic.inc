@@ -4366,6 +4366,14 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
             return r;
         return from_any(snakehead::dyn::pow_mod_any(to_any(x[0]), to_any(x[1]), to_any(x[2])));
     }
+    if (name == "seq_index") {   // the index of a typed list, tuple or str: (x, "list", "tuple" or "string")
+        const Word a = indexed(x[0]);
+        if (any_kind(a) != A_INT && any_kind(a) != A_BOOL) {
+            const std::string what(as_str(x[1]).view()), type(any_type_name(a));
+            throw_text<TypeError>(what + (what == "string" ? " indices must be integers, not '" + type + "'" : " indices must be integers or slices, not " + type));
+        }
+        return any_kind(a) == A_BOOL ? box_int(index_of(a)) : a;
+    }
     if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
         const Word a = indexed(x[0]);
         if (any_kind(a) != A_INT && any_kind(a) != A_BOOL)
