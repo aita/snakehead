@@ -562,6 +562,9 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
 # V8's default JavaScript stack holds (4.3), so a program that prints the depth it reached
 # prints another number. Each side starts with its pinned text; the rest of the two is the same.
 KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
+    # l L n N and P are 4 bytes on a 32-bit machine (CPython's native sizes are its machine's)
+    "std_struct": ("'' [1, 1, 1, 1, 1, 2, 2, 4, 4, 4, 4, 8, 8, 2, 4, 8, 1, 1, 4, 4, 4]\n[2, 2, 2, 2, 2, 4, 4, 8, 8, 8, 8, 16, 16, 4, 8, 16, 2, 2, 8, 8, 8]\n[4, 4, 4, 4, 4, 8, 8, 16, 16, 16, 16, 32, 32, 8, 16, 32, 4, 4, 16, 16, 16]\n'@' [1, 1, 1, 1, 1, 2, 2, 4, 4, 4, 4, 8, 8, 2, 4, 8, 1, 1, 4, 4, 4]\n[2, 2, 2, 2, 2, 4, 4, 8, 8, 8, 8, 16, 16, 4, 8, 16, 2, 2, 8, 8, 8]\n[4, 4, 4, 4, 4, 8, 8, 16, 16, 16, 16, 32, 32, 8, 16, 32, 4, 4, 16, 16, 16]\n",
+                   "'' [1, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 8, 8, 2, 4, 8, 1, 1, 8, 8, 8]\n[2, 2, 2, 2, 2, 4, 4, 8, 8, 16, 16, 16, 16, 4, 8, 16, 2, 2, 16, 16, 16]\n[4, 4, 4, 4, 4, 8, 8, 16, 16, 32, 32, 32, 32, 8, 16, 32, 4, 4, 32, 32, 32]\n'@' [1, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 8, 8, 2, 4, 8, 1, 1, 8, 8, 8]\n[2, 2, 2, 2, 2, 4, 4, 8, 8, 16, 16, 16, 16, 4, 8, 16, 2, 2, 16, 16, 16]\n[4, 4, 4, 4, 4, 8, 8, 16, 16, 32, 32, 32, 32, 8, 16, 32, 4, 4, 32, 32, 32]\n"),
     "exception_text_deep": ("10 135 1\n235 225\n150 1815 1\n150 rec\n400 4815 1\n400 rec\n900 rec\n1300 rec\n",
                             "10 135 1\n235 225\n150 1815 1\n3315 3305\n400 4815 1\n8815 8805\n900 10815 1\n13215 13205\n1300 15615 1\n13215 13205\n"),
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),

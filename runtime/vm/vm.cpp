@@ -1836,6 +1836,7 @@ const NativeEntry native_table[] = {
     {"random.seed", NV(x) snakehead::random::seed(iv(a[0])); *r = wp(nullptr); NE},
     {"random.random", NV(x) *r = wf(snakehead::random::random()); NE},
     {"random.word", NV(x) *r = wI(snakehead::random::word()); NE},
+    {"random.entropy", NV(x) *r = wI(snakehead::random::entropy()); NE},
     {"third_party_notices", NV(x) *r = of_str(snakehead::third_party_notices()); NE},
     // tracebacks (SPEC.md 4.2): the shared runtime's entries, added as an exception passes a frame
     {"exc.with_tb", NV(x) snakehead::with_traceback(static_cast<BaseException*>(a[0].p), static_cast<Traceback*>(a[1].p)); *r = a[0]; NE},

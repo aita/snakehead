@@ -1,10 +1,11 @@
 snakehead-interface 1
 module random (../../stdlib/random.py)
-imports math time
+imports math
 const _RECIP_BPF: float
 def _seed(n: int) -> None: noalloc
 def random() -> float: noalloc
 def _word() -> int: noalloc
+def _entropy() -> int: noalloc
 class Random: heap
   field _state: list[int]
   field _index: int
@@ -46,4 +47,4 @@ class _Shared(Random): heap
   def random() -> float: noalloc
 def seed(a: int | None) -> None: noalloc
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface a176f3d6b85b23a3b4769f824787407e
+cpp-interface ed3dfed8035e983ac72c2770476c1a10

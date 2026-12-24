@@ -54,7 +54,6 @@ Changes: typed; the module's functions call a hidden generator object; a generat
 from __future__ import annotations
 
 import math as _math
-import time as _time
 from collections.abc import Iterable
 from typing import Final
 
@@ -83,6 +82,12 @@ def random() -> float:
 def _word() -> int: ...
 
 
+@cpp("snakehead::random::entropy", raises=False)
+def _entropy() -> int:
+    """a seed for seed() without one: no two calls give the same"""
+    ...
+
+
 class Random:
     """Random number generator base class used by bound module functions."""
 
@@ -97,7 +102,7 @@ class Random:
 
     def seed(self, a: int | None = None) -> None:
         """Initialize internal state from a seed."""
-        n = _time.time_ns() if a is None else abs(a)
+        n = _entropy() if a is None else abs(a)
         key: list[int] = []
         while True:
             key.append(n & 0xFFFFFFFF)
@@ -533,7 +538,7 @@ class _Shared(Random):
         pass
 
     def seed(self, a: int | None = None) -> None:
-        _seed(_time.time_ns() if a is None else a)
+        _seed(_entropy() if a is None else a)
         self._gauss_next = None
 
     def _next(self) -> int:

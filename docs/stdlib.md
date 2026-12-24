@@ -190,6 +190,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     - Not yet: `strptime()` (it needs `re`), `timetuple()` and `utctimetuple()` (there is no
       `struct_time`), pickling and `__replace__`; `utcnow()` and `utcfromtimestamp()`
       (deprecated) are left out.
+    strftime() works the same everywhere, glibc's specifiers and flags included (`%-d`, `%e`,
+    `%h`, `%D`); CPython on Windows raises ValueError for them, so they are not compared with it
+    (`tests/expect/stdlib/datetime_strftime.py`).
     Tests: `tests/cases/std_datetime.py`; 193 of the 507 tests of `datetimetester.py` that run
     (`tests/cpython_lib_test.py datetime`, the others named with their reasons).
   - `random` (CPython 3.14's `random.py`, typed): the module's functions use the runtime's
