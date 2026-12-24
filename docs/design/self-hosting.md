@@ -203,6 +203,28 @@ The port found a fault of the OCaml, copied at first: `x if"a"else y` was refuse
 
 **Speed**, over those programs: 5.3 s in OCaml, 2.5 s compiled (release), 23 s under CPython.
 
+## The passes over the syntax tree
+
+What `front.ml` runs on a module's tree right after the parse, before the checker. They need no parser to be ported: the OCaml's
+makes the trees, which a small text format hands over (`ast_text.py`).
+
+| Piece | What |
+|---|---|
+| `selfhost/pyast.py`, `ast_walk.py` | the tree's types (`ast.ml`), and the walkers the passes use |
+| `selfhost/cpython_warnings.py`, `walrus.py` | what CPython warns of and Snakehead rejects; where `:=` may stand |
+| `selfhost/suspend.py` | a `yield` or `await` inside a larger expression into statements |
+| `selfhost/mangle.py` | private names |
+| `selfhost/ctxmgr.py`, `threads.py`, `ast_map.py` | `@contextmanager` and `nullcontext()`; `Thread(target=..., args=...)`; the map over a tree both use |
+| not yet | `Decorate` with `Memo`, `Dynamic.module_` |
+
+**The same result.** `tests/syntax_passes_test.py` compares the tree after each pass, every place included, or the error and its
+place: 12,403 programs with `--stdlib --damaged 20000`, 918 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
+suspension into 38 statements, since few programs have one.
+
+One thing waits for the parser: `Suspend` makes names a function does not use, and a string that is an annotation uses names. The OCaml parses each string; the port
+takes the names among its tokens, so a string that is no expression can cost a temporary its number. And `Ctxmgr` says "not ported" where
+a `@contextmanager` function's annotation is a string.
+
 ## The gaps
 
 Found in the port ("met") or by small programs run for this note ("probed"). The counts are of the
