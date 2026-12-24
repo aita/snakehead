@@ -1103,6 +1103,12 @@ let no_hidden_member loc (ts : ty list) ?(known = []) (p : cls) =
 let widened_union loc ts us =
   List.iter (function TClass p when is_protocol p -> no_hidden_member loc ts ~known:us p | _ -> ()) us
 
+(* Whether items of type [u] can be spread into an *args of [t]: its own, or objects of a class below
+   it. The items are read, each into an array or a tuple of the call's, so a list[Derived] is no
+   list[Base] by it. *)
+let spreads_as t u =
+  equal_ty t u || (match (t, u) with TClass c, TClass d -> subclass d c | _ -> false)
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
   else
