@@ -1530,14 +1530,8 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"TestRmTree.test_{t}": "a form dynamic code does not have" for t in (
             "rmtree_deleted_race_condition"
         ).split()},
-        **{f"TestMisc.test_{t}": "reads what is private to CPython's module" for t in (
-            "disk_usage"
-        ).split()},
         **{f"TestWhich.test_{t}": "reads what is private to CPython's module" for t in (
             "win_path_needs_curdir"
-        ).split()},
-        **{f"TestWhich.test_{t}": "is skipped here" for t in (
-            "non_matching_mode"
         ).split()},
         **{f"TestWhich.test_{t}": "does not run under CPython as cut here" for t in (
             "pathext_checking pathext pathext_with_empty_str pathext_with_multidot_extension pathext_with_null_extension "
