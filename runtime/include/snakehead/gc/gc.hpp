@@ -290,6 +290,12 @@ struct Type {
      * called): an unreached one it answers true for is kept, with what it
      * reaches, and handed over (take_kept()). */
     KeepFn keep = nullptr;
+    /* T7's lock of an object of it (shared.hpp, LockWord) is a word of its own right after its header, not
+     * its cell's in the page's table: a container, whose every operation looks at it. */
+    bool own_lock = false;
+    /* Not null: called of an object of it once, by the thread that promotes it, before any other can reach it
+     * (T7's store entry). A list's hides its length there. */
+    void (*on_share)(Object *) noexcept = nullptr;
 };
 
 /* The heap's layout. */
@@ -584,6 +590,8 @@ Status note_shifted(Heap &h, void *cell, std::size_t offset) noexcept;
 Status note_rescan(Heap &h, Object *o) noexcept;
 Status note_finalizable(Heap &h, Object *o) noexcept;
 void finish_partial(Heap &h) noexcept;
+std::size_t partial_from(Heap &h) noexcept;
+void restart_partial(Heap &h) noexcept;
 void settle(const Object *o) noexcept;
 void log_slow(Heap &h, const Object *o) noexcept;
 /* Tests: the next n allocations of a chunk (of a log or a grey stack, of any
@@ -647,16 +655,18 @@ SNAKEHEAD_GC_INLINE void log_store(Heap &h, const Object *o) noexcept
 
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
 /* The header's word in a program with threads: the type, and in its lowest bit (a Type is aligned past it)
- * whether the object may be shared. The bit is set where the object is promoted, by its region's own thread and
- * before the store that lets another thread reach it, so a thread that has a reference to a shared object
+ * whether the object may be shared. The bit is set where the object is promoted, before the store that lets another
+ * thread reach it (after the page's bitmap says so, which nobody asks of an object that he cannot reach), so a thread that has a reference to a shared object
  * reads it set with no order of its own, and an object whose bit is clear is no other thread's to touch. It
  * stays set when a shared cycle gives the object back to its region: the page's bitmap says what is, the
  * bit only what cannot be. */
 class TypeWord {
 public:
     constexpr TypeWord(const Type *t) noexcept : word_(t) {}
-    /* a copy of an object is an object of its own, and what is assigned to one changes no type */
+    /* a copy of an object is an object of its own */
     TypeWord(const TypeWord &other) noexcept : word_(other.get()) {}
+    /* (one object's fields assigned to another whole, as copy.copy does it with a new object: that one's own type
+     * and its own bit stay) */
     TypeWord &operator=(const TypeWord &) noexcept { return *this; }
     ~TypeWord() = default;
 
@@ -667,7 +677,13 @@ public:
     SNAKEHEAD_GC_INLINE operator const Type *() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE const Type *operator->() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE bool may_be_shared() const noexcept { return (reinterpret_cast<std::uintptr_t>(word_) & 1) != 0; }
-    void set_shared() noexcept { word_ = reinterpret_cast<const Type *>(reinterpret_cast<std::uintptr_t>(word_) | 1); }
+    /* (by whoever promoted the object, one thread: its region's own at a store of Snakehead's. A load check of the
+     * other store entry may have another region's thread do it, beside readers: hence the atomic store.) */
+    void set_shared() noexcept
+    {
+        static_assert(sizeof(std::atomic<std::uintptr_t>) == sizeof word_);
+        reinterpret_cast<std::atomic<std::uintptr_t> *>(&word_)->store(reinterpret_cast<std::uintptr_t>(word_) | 1, std::memory_order_relaxed);
+    }
 
 private:
     const Type *word_;
@@ -1021,8 +1037,8 @@ inline void before_move(const Object *o) noexcept;
 
 /* The same for p, an address inside an object of the current heap (the table that is a dict's
  * member): the rest of that object's trace, if it is partway traced. Of before_move()'s other two
- * cares, the shading while a shared cycle marks is before_shift()'s (snakehead::detail::shifting, called
- * beside this under the object's lock); and no object is promoted and not walked, as promote_graph()
+ * cares, what a shared cycle under way needs is asked of shared_mark_reached() and shared_mark_again()
+ * (shared.hpp), under the object's lock; and no object is promoted and not walked, as promote_graph()
  * walks what it promotes at once. (The store entry of shared.hpp, store_shared(), and its load_check()
  * promote one object and leave the walk for later; Snakehead's code uses neither, only
  * publish_at().) */
@@ -1035,6 +1051,28 @@ inline void before_move_inside(const void *p) noexcept
     if (o != nullptr && reinterpret_cast<std::uintptr_t>(p) - reinterpret_cast<std::uintptr_t>(o) < o->type->size) [[unlikely]]
         detail::finish_partial(*detail::current);
 #endif
+}
+/* The same two for less than the rest of the trace, which of a million elements takes longer than any
+ * change of them. mark_goes_on_from(p): the element the heap's own mark goes on from in the object p points
+ * into, or trace_done when it is not partway through that: whoever moves elements down over that place
+ * shades those few alone. mark_again(p): before the elements change places with none added or
+ * taken out: a trace partway starts anew. (After a few times in one mark it is finished
+ * instead, or a program that sorts one list over and over would have no mark end.) */
+inline std::size_t mark_goes_on_from(const void *p) noexcept
+{
+#if !defined(SNAKEHEAD_GC_MINI)
+    const Object *o = detail::current->state.partial;
+    if (o != nullptr && reinterpret_cast<std::uintptr_t>(p) - reinterpret_cast<std::uintptr_t>(o) < o->type->size) [[unlikely]]
+        return detail::partial_from(*detail::current);
+#else
+    (void)p;
+#endif
+    return trace_done;
+}
+inline void mark_again(const void *p) noexcept
+{
+    if (mark_goes_on_from(p) != trace_done) [[unlikely]]
+        detail::restart_partial(*detail::current);
 }
 inline void before_move(const Object *o) noexcept
 {
@@ -1162,6 +1200,11 @@ inline void decline_step() noexcept
  * next call of the collector: it is not due for 16 KiB more, rather than asked for at each allocation (but
  * in test mode, where every safe point steps). */
 void postpone_step() noexcept;
+#if defined(SNAKEHEAD_GC_MINI)
+/* Collections are held off by the program: an allocation that finds no room takes more memory, where
+ * there is some, before it collects. */
+namespace detail { inline bool grow_first = false; }
+#endif
 
 /* Asks for a mark at the next steps, whatever was allocated: for objects that own
  * memory outside the heap, which paces nothing here (their finalizers free it). No

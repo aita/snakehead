@@ -193,9 +193,6 @@ const snakehead::Descriptor Loop::descriptor{"Loop", &vectors::Track::descriptor
 // L93: def __init__(self, a: float, d: float) -> None:
 SNK_SMALL void Matrix::init_(double a, double d)
 {
-    static constexpr snakehead::Function fn_{"__init__", "motion.py", 93};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->a = a;
     this->d = d;
 }
@@ -219,12 +216,9 @@ SNK_SMALL Matrix* Matrix::operator*(double k)
     static constexpr snakehead::Function fn_{"__mul__", "motion.py", 100};
     SNK_FRAME(Matrix*);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    // L101: return Matrix(self.a * k, self.d * k)
-    Matrix* matrix_1 = snakehead::init(snakehead::make<Matrix>(), a * k, d * k);
-    SNK_CHECK(101);
-    return matrix_1;
+    return snakehead::init(snakehead::make<Matrix>(), a * k, d * k);
 }
 
 // L103: def __rtruediv__(self, v: Vec) -> Vec:
@@ -251,8 +245,8 @@ void Matrix::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->d);
 }
 
-const snakehead::GcType Matrix::gc_type{sizeof(Matrix), &snakehead::trace_object<Matrix>, nullptr,
-                                        false, 0, &Matrix::descriptor};
+const snakehead::GcType Matrix::gc_type{sizeof(Matrix), nullptr, nullptr, false, 0,
+                                        &Matrix::descriptor};
 const snakehead::Descriptor Matrix::descriptor{"Matrix", nullptr, &Matrix::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Matrix"),
                                                snakehead::Kind::Class, 0,
@@ -635,7 +629,7 @@ void mixed()
               vectors::Vec*, vectors::Vec*, snakehead::str, Matrix*, vectors::Vec*, snakehead::str,
               vectors::Vec*, snakehead::str, vectors::Vec*, vectors::Vec*, vectors::Vec*,
               vectors::Vec*, vectors::Vec*, snakehead::str, vectors::Vec*, vectors::Vec*,
-              snakehead::str, vectors::Vec*, Matrix*, vectors::Vec*, snakehead::str, vectors::Vec*,
+              snakehead::str, vectors::Vec*, vectors::Vec*, snakehead::str, vectors::Vec*,
               vectors::Vec*, Matrix*);
     snakehead::stack<Matrix> matrix_obj;
     snakehead::shadow::root<0>(snk_roots_, matrix_obj);
@@ -643,7 +637,6 @@ void mixed()
     snakehead::shadow::root<1>(snk_roots_, matrix_obj_1);
     Matrix* m = snakehead::init(matrix_obj.make(), 2.0, 4.0);
     snakehead::shadow::root<2>(snk_roots_, m);
-    SNK_CHECK(108);
     snakehead::shadow::safe_point();
     vectors::Vec* v = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
                                                       1.0, 2.0);
@@ -723,23 +716,21 @@ void mixed()
     SNK_CHECK(111);
     double garbage_1 = ::snk::motion::garbage(3);
     SNK_CHECK(111);
-    Matrix* matrix_1 = snakehead::init(matrix_obj_1.make(), garbage_1, 1.0);
-    snakehead::shadow::root<21>(snk_roots_, matrix_1);
+    vectors::Vec* _rmul_6 = snakehead::init(matrix_obj_1.make(), garbage_1,
+                                            1.0)->snk_u_ZuZurmul_Zu(made_1);
+    snakehead::shadow::root<21>(snk_roots_, _rmul_6);
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
-    vectors::Vec* _rmul_6 = matrix_1->snk_u_ZuZurmul_Zu(made_1);
-    snakehead::shadow::root<22>(snk_roots_, _rmul_6);
-    SNK_CHECK(111);
     snakehead::str text_6 = ::snk::motion::text(_rmul_6);
-    snakehead::shadow::root<23>(snk_roots_, text_6);
+    snakehead::shadow::root<22>(snk_roots_, text_6);
     SNK_CHECK(111);
     vectors::Vec* _rmul_7 = m->snk_u_ZuZurmul_Zu(v);
-    snakehead::shadow::root<24>(snk_roots_, _rmul_7);
+    snakehead::shadow::root<23>(snk_roots_, _rmul_7);
     SNK_CHECK(111);
     vectors::Vec* _rsub_1 = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->rsub(a...); },
                                                             _rmul_7, 10.0);
-    snakehead::shadow::root<25>(snk_roots_, _rsub_1);
-    snakehead::shadow::root<24>(snk_roots_, _rmul_7);
+    snakehead::shadow::root<24>(snk_roots_, _rsub_1);
+    snakehead::shadow::root<23>(snk_roots_, _rmul_7);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
@@ -749,11 +740,10 @@ void mixed()
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
@@ -763,20 +753,20 @@ void mixed()
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
     snakehead::str text_7 = ::snk::motion::text(_rsub_1);
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     SNK_CHECK(111);
     snakehead::print(text_6, text_7);
-    snakehead::shadow::root<23>(snk_roots_, text_6);
-    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::root<22>(snk_roots_, text_6);
+    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<3>(snk_roots_, v = m->snk_u_ZuZurmul_Zu(v));
     SNK_CHECK(112);
     // L113: v /= m * 2.0
     Matrix* _mul_3 = m->operator*(2.0);
-    snakehead::shadow::root<26>(snk_roots_, _mul_3);
+    snakehead::shadow::root<25>(snk_roots_, _mul_3);
     SNK_CHECK(113);
     snakehead::shadow::root<3>(snk_roots_, v = _mul_3->snk_u_ZuZurtruediv_Zu(v));
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     SNK_CHECK(113);
     // L114: print(text(v))
     snakehead::str text_8 = ::snk::motion::text(v);

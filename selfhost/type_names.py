@@ -39,6 +39,9 @@ from hir import (
 )
 
 
+GIVEN_CLASS = "_snk_class_"
+
+
 def ty_name(p: Program, t: Ty) -> str:
     """A type as the compiler's messages write it (Hir.ty_name)."""
     match t:
@@ -87,6 +90,10 @@ def ty_name(p: Program, t: Ty) -> str:
             d = c.origin
             if c.is_self:
                 return "Self"
+            if c.name.startswith(GIVEN_CLASS):
+                # a class of stdlib/ that stands for an instance of a generic one: Popen[str] of _snk_class_Popen_str
+                name, _, arg = c.name.removeprefix(GIVEN_CLASS).rpartition("_")
+                return f"{name}[{arg}]"
             if d is not None:
                 return f"{d.name}[{ty_names(p, tuple(c.targs))}]"
             return c.name if len(c.tparams) == 0 else f"{c.name}[{', '.join(c.tparams)}]"

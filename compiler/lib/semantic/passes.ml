@@ -107,6 +107,24 @@ let hashed_type_args (p : program) =
       | TTuple ts | TUnion ts -> List.iter (key ~check scope loc) ts
       | TTupleOf t | TOptional t | TFrozenSet t -> key ~check scope loc t
       | _ -> () in
+  (* hash(x) of a type parameter's value: what it stands for is of a type whose hash is CPython's *)
+  let valued = Hashtbl.create 4 and value_work = Queue.create () in
+  let rec value scope loc t = match t with
+    | TVar n ->
+      (match List.find_opt (fun (_, ns) -> List.mem n ns) scope with
+       | Some (k, _) when not (Hashtbl.mem valued (k, n)) -> Hashtbl.replace valued (k, n) (); Queue.add (k, n) value_work
+       | _ -> ())
+    | TInt | TFloat | TBool | TStr | TBytes -> ()
+    | TTuple ts -> List.iter (value scope loc) ts
+    | TFrozenSet t -> value scope loc t
+    | TClass c when find_method c "__hash__" <> None && c.chost = None -> ()
+    | t -> Syntax.Diag.error loc "hash() of a %s, which a type parameter stands for here, is not supported yet" (ty_name t) in
+  let bounds scope (tps : Syntax.Ast.type_param list) =
+    match Hashtbl.find_opt Context.pctx.module_globals !cur_mod with
+    | Some g -> List.iter (fun (p : Syntax.Ast.type_param) -> match p.tbound with
+        | Some b when (Types.traits_of g b).hashed -> hash scope p.tname
+        | _ -> ()) tps
+    | None -> () in
   let seen = Hashtbl.create 64 in
   let rec ty scope loc t =
     match t with
@@ -130,7 +148,7 @@ let hashed_type_args (p : program) =
     match x.e with
     | Call (Generic (f, tys), _, _) | GenericRef (f, tys) -> give (fkey f) (names f.fast.type_params) tys scope x.loc
     | Call (GenericMethod (m, tys), _, _) -> give (mkey m) (names m.mast.type_params) tys scope x.loc
-    | Call (Builtin { bk = Hash _; _ }, [ y ], _) -> key ~check:false scope x.loc y.ty
+    | Call (Builtin { bk = Hash t; _ }, [ y ], _) -> key ~check:false scope x.loc y.ty; (match t with TVar _ -> value scope x.loc t | _ -> ())
     | _ -> () in
   let body scope (b : stmt list) =
     List.iter (iter_stmt (fun s -> List.iter (iter_expr (expr scope)) (stmt_exprs s))) b;
@@ -138,6 +156,7 @@ let hashed_type_args (p : program) =
   let sig_ scope loc (s : signature) = List.iter (fun p -> ty scope loc p.pty) s.params; ty scope loc s.ret in
   let func scope (f : func) =
     let scope = if f.fast.type_params = [] then scope else (fkey f, names f.fast.type_params) :: scope in
+    bounds scope f.fast.type_params;
     sig_ scope f.floc_ f.fsig; body scope f.body in
   let of_class (c : cls) = if c.tparams = [] then [] else [ (ckey c, names c.tparams) ] in
   List.iter (fun (m : module_) ->
@@ -146,10 +165,12 @@ let hashed_type_args (p : program) =
           | IFunc f -> func [] f
           | IClass c ->
             let scope = of_class c in
+            bounds scope c.tparams;
             Option.iter (fun b -> ty scope c.cloc (TClass b)) c.base;
             List.iter (fun (f : field) -> ty scope f.floc f.fty) c.fields;
             List.iter (fun (me : meth) ->
                 let scope = if me.mast.type_params = [] then scope else (mkey me, names me.mast.type_params) :: scope in
+                bounds scope me.mast.type_params;
                 sig_ scope me.mloc me.msig; body scope me.mbody) c.methods
           | IConst _ | IEnum _ -> ()) m.items;
       List.iter (fun ((f : func), (o : func)) -> sig_ [ (fkey o, names o.fast.type_params) ] f.floc_ f.fsig;
@@ -158,6 +179,10 @@ let hashed_type_args (p : program) =
   while not (Queue.is_empty work) do
     let k = Queue.pop work in
     List.iter (fun (t, scope, loc, md) -> enter_mod md; key scope loc t) (Hashtbl.find_all given k)
+  done;
+  while not (Queue.is_empty value_work) do
+    let k = Queue.pop value_work in
+    List.iter (fun (t, scope, loc, md) -> enter_mod md; value scope loc t) (Hashtbl.find_all given k)
   done
 
 (* A dataclass hashed by its fields (a dict key or set element) hashes them as CPython's tuple
@@ -193,7 +218,15 @@ let check_hashed (p : program) =
     | TTuple ts | TUnion ts -> List.iter parts ts
     | TTupleOf t | TOptional t | TMaybe t -> parts t
     | _ -> () in
-  List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
+  List.iter (fun (cls : cls) ->
+      if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)
+      else if cls.hashed && find_method cls "__hash__" <> None && Types.has_gen_eq cls then begin
+        enter_mod cls.cmod;
+        if not (Builtins.eq_comparable (TClass cls)) then
+          Syntax.Diag.error cls.cloc "%s is a dict key or set element, compared by its fields, but a field of it cannot be compared as CPython does yet: write an __eq__ on it" cls.cname;
+        Builtins.mark_compared (TClass cls);
+        (try Builtins.printable_check ~try_:true ~as_repr:true cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
+      end) (program_classes p)
 
 (* What generic code does with the classes its type parameters stand for (Type_args): the
    __eq__ and __repr__ dataclasses generate are written where it may run them, and an instance
@@ -393,8 +426,11 @@ let given : program option ref = ref None
 let analyse ?(trial = false) (p : program) =
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
+  Eq_object.program p;
+  Numeric_args.program p;
   hashed_type_args p;
   check_hashed p;
+  Ordered_args.program p ~order_check:Check.order_check;
   check_type_args p;
   definite_assignment p;
   if not trial then begin
@@ -407,6 +443,8 @@ let analyse ?(trial = false) (p : program) =
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
   Effects.claims_and_rules p;
   Effects.find_stops (program_funcs p) (program_meths p);
+  Thread_vars.program p;
+  Thread_vars.find_alone p;
   Small.reset ();
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);

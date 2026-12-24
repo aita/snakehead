@@ -34,8 +34,13 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, REC);
     snakehead::trace(snk_h_tracer, ROUNDS);
+}
+
+// Those that only the main thread touches.
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, REC);
 }
 
 // threads_struct.py's top, which the initialisation runs.

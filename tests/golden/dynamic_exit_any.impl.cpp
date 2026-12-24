@@ -19,9 +19,6 @@ namespace snk::dynamic_exit_any {
 // L6: def __enter__(self):
 SNK_SMALL V* V::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit_any.py", 6};
-    SNK_FRAME(V*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -98,9 +95,6 @@ const snakehead::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
 // L15: def __enter__(self):
 SNK_SMALL M* M::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit_any.py", 15};
-    SNK_FRAME(M*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -137,9 +131,6 @@ const snakehead::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
 // L24: def __enter__(self):
 SNK_SMALL T* T::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit_any.py", 24};
-    SNK_FRAME(T*);
-    SNK_ENTER_LEAF();
     return this;
 }
 

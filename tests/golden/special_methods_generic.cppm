@@ -191,7 +191,7 @@ template <class K, class V> snakehead::str Table<K, V>::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "special_methods_generic.py", 70};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -230,7 +230,7 @@ struct Box_ZuZuiter_Zu final : snakehead::Generator<T, snakehead::NoneType, snak
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     Box<T>* self = nullptr;
-    T x;
+    T x{};
     snakehead::list<T> x_seq_1;
     snakehead::iterator_of<snakehead::list<T>> x_it_1;
 
@@ -340,18 +340,12 @@ template <class T> const snakehead::Descriptor Box_ZuZuiter_Zu<T>::descriptor{"B
 // L25: def __init__(self, xs: list[T]) -> None:
 template <class T> void Box<T>::init_(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"__init__", "special_methods_generic.py", 25};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<T>>(this, xs);
 }
 
 // L28: def __len__(self) -> int:
 template <class T> snakehead::Int Box<T>::snk_u_ZuZulen_Zu()
 {
-    static constexpr snakehead::Function fn_{"__len__", "special_methods_generic.py", 28};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 
@@ -359,8 +353,6 @@ template <class T> snakehead::Int Box<T>::snk_u_ZuZulen_Zu()
 template <class T> T Box<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "special_methods_generic.py", 31};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return xs[i];
 }
 
@@ -368,8 +360,6 @@ template <class T> T Box<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 template <class T> void Box<T>::snk_u_ZuZusetitem_Zu(snakehead::Int i, T x)
 {
     static constexpr snakehead::Function fn_{"__setitem__", "special_methods_generic.py", 34};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     xs.set(i, x);
 }
 
@@ -397,7 +387,7 @@ template <class T> snakehead::str Box<T>::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "special_methods_generic.py", 44};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -442,7 +432,7 @@ template <class T> T first(Box<T>* b)
     SNK_ENTER();
     T result = {};
     bool returning = false;
-    T x;
+    T x{};
     // L75: for x in b:
     //          return x
     SNK_ROOTS(depth_.context(), decltype(b), T, T, snakehead::Iterator<T>*,

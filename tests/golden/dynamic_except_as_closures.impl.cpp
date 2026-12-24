@@ -18,7 +18,6 @@ snakehead::Any rd_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"rd", "dynamic_except_as_closures.py", 5};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     // L6: return s
     snakehead::Any tmp_1 = snakehead::dyn::free(s->value, "s");
     SNK_CHECK(6);
@@ -112,7 +111,9 @@ void f()
             snakehead::print(snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
-    SNK_PASS
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
 }
 
 void up_closure_1::operator()()

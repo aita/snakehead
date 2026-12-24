@@ -33,9 +33,6 @@ struct Pattern : snakehead::Object {
 // L6: def __init__(self, text: S) -> None:
 template <class S> void Pattern<S>::init_(S text)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_param_unions.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->text = snakehead::stored<S>(this, text);
 }
 
@@ -67,19 +64,12 @@ template <class S> Pattern<S>* compiled(std::variant<Pattern<S>*, S> p)
     static constexpr snakehead::Function fn_{"compiled", "generic_param_unions.py", 15};
     SNK_FRAME(Pattern<S>*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(p), Pattern<S>*);
+    SNK_ROOTS(depth_.context(), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, p);
     if (p.index() == 0) {
         return *std::get_if<0>(&p);
     }
-    // L18: return Pattern(p)
-    Pattern<S>* pattern_1 = snakehead::init(snakehead::make<Pattern<S>>(), *std::get_if<1>(&p));
-    snakehead::shadow::root<1>(snk_roots_, pattern_1);
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    return pattern_1;
+    return snakehead::init(snakehead::make<Pattern<S>>(), *std::get_if<1>(&p));
 }
 
 template <class S> snakehead::Int size(std::variant<Pattern<S>*, S> p, S s);

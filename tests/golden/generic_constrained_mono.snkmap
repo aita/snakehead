@@ -2,67 +2,63 @@ snakehead-sourcemap 1
 file generic_constrained_mono.cppm generic_constrained_mono.py
 0 53 main()
 21 7 def double[T: (int, float)](x: T) -> T:
-26 8 return x * 2
-f 22 27 7 double
-29 7 def double[T: (int, float)](x: T) -> T:
-34 8 return x * 2
-f 30 35 7 double
-39 11 def halve[T: (int, float)](x: T) -> float:
-45 12 return x / 2
-f 40 48 11 halve
-50 11 def halve[T: (int, float)](x: T) -> float:
-55 12 return x / 2
-f 51 56 11 halve
-60 15 def shout[S: (str, int)](x: S) -> str:
-67 16 return str(x) + "!"
-f 61 68 15 shout
-70 15 def shout[S: (str, int)](x: S) -> str:
-75 16 return str(x) + "!"
-f 71 76 15 shout
-79 19 def total[T: (int, float)](xs: list[T]) -> T:
-86 20 t = xs[0] - xs[0]
-89 21 for x in xs:
-93 22 t = t + x
-95 23 return t
-f 80 96 19 total
-100 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-105 27 return x * k * 1.0
-f 101 106 26 scaled
-108 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-113 27 return x * k * 1.0
-f 109 114 26 scaled
-116 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-121 27 return x * k * 1.0
-f 117 122 26 scaled
-124 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-129 27 return x * k * 1.0
-f 125 130 26 scaled
-134 30 def rem3[T: (int, float)](x: T) -> T:
-139 31 return x % 3
-f 135 140 30 rem3
-142 30 def rem3[T: (int, float)](x: T) -> T:
-147 31 return x % 3
-f 143 148 30 rem3
-152 34 def countdown[T: (int, float)](x: T) -> int:
-157 35 if x <= 0:
-158 36 return 0
-163 37 return 1 + countdown(x - 1)
-f 153 169 34 countdown
-171 34 def countdown[T: (int, float)](x: T) -> int:
-176 35 if x <= 0:
-177 36 return 0
-181 37 return 1 + countdown(x - 1)
-f 172 186 34 countdown
+23 8 return x * 2
+26 7 def double[T: (int, float)](x: T) -> T:
+28 8 return x * 2
+33 11 def halve[T: (int, float)](x: T) -> float:
+38 12 return x / 2
+f 34 41 11 halve
+43 11 def halve[T: (int, float)](x: T) -> float:
+46 12 return x / 2
+f 44 47 11 halve
+51 15 def shout[S: (str, int)](x: S) -> str:
+58 16 return str(x) + "!"
+f 52 59 15 shout
+61 15 def shout[S: (str, int)](x: S) -> str:
+66 16 return str(x) + "!"
+f 62 67 15 shout
+70 19 def total[T: (int, float)](xs: list[T]) -> T:
+77 20 t = xs[0] - xs[0]
+80 21 for x in xs:
+84 22 t = t + x
+86 23 return t
+f 71 87 19 total
+91 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+94 27 return x * k * 1.0
+f 92 95 26 scaled
+97 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+100 27 return x * k * 1.0
+f 98 101 26 scaled
+103 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+106 27 return x * k * 1.0
+f 104 107 26 scaled
+109 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+112 27 return x * k * 1.0
+f 110 113 26 scaled
+117 30 def rem3[T: (int, float)](x: T) -> T:
+119 31 return x % 3
+122 30 def rem3[T: (int, float)](x: T) -> T:
+124 31 return x % 3
+129 34 def countdown[T: (int, float)](x: T) -> int:
+134 35 if x <= 0:
+135 36 return 0
+140 37 return 1 + countdown(x - 1)
+f 130 146 34 countdown
+148 34 def countdown[T: (int, float)](x: T) -> int:
+153 35 if x <= 0:
+154 36 return 0
+158 37 return 1 + countdown(x - 1)
+f 149 163 34 countdown
 file generic_constrained_mono.impl.cpp generic_constrained_mono.py
 0 53 main()
 20 40 def main() -> None:
-26 41 print(double(21), double(1.25))
-35 42 print(halve(7), halve(7.0))
-42 43 print(shout("hi"), shout(3))
-52 44 print(total([1, 2, 3]), total([0.5, 0.25]))
-64 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
-75 46 print(countdown(3), countdown(2.5))
-84 47 print(rem3(10), rem3(-7.5))
-90 48 g: Callable[[int], int] = double
-93 49 print(g(4))
-f 21 101 40 main
+27 41 print(double(21), double(1.25))
+31 42 print(halve(7), halve(7.0))
+38 43 print(shout("hi"), shout(3))
+48 44 print(total([1, 2, 3]), total([0.5, 0.25]))
+60 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
+71 46 print(countdown(3), countdown(2.5))
+79 47 print(rem3(10), rem3(-7.5))
+82 48 g: Callable[[int], int] = double
+84 49 print(g(4))
+f 21 87 40 main

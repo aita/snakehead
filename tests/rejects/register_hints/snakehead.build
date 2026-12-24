@@ -1,0 +1,2 @@
+"""What a host calls has no caller in the program to infer its types from."""
+build(main="host.cpp", register=True)

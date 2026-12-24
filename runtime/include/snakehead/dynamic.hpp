@@ -647,9 +647,11 @@ struct Field {
     Object* (*list_held)(Object* self, Object* set, bool fill) = nullptr;
     // whether an object has it, of a field that may not be set yet; null: each has
     bool (*has)(Object* self) = nullptr;
+    // of a property (`set` is property_set): its setter, or null
+    void (*put)(Object* self, const Any& v) = nullptr;
     Any* (*slot)(Object* self) = nullptr;   // a field that is an Any: where it is (get and set are then null)
 };
-constexpr Field any_field(const char* name, Any* (*slot)(Object* self)) { return {name, nullptr, nullptr, false, nullptr, nullptr, slot}; }
+constexpr Field any_field(const char* name, Any* (*slot)(Object* self)) { return {name, nullptr, nullptr, false, nullptr, nullptr, nullptr, slot}; }
 template <class T>
 Object* field_list(Object* self, snakehead::list<T>& f, Object* set, bool fill)
 {

@@ -3,14 +3,14 @@ module dynamic_math_floor (dynamic_math_floor.py)
 imports math
 class Half: heap
   field v: float
-  def __init__(v: float) -> None: may raise RecursionError; noalloc; escapes v
-  def __float__() -> float: may raise RecursionError; noalloc
+  def __init__(v: float) -> None: noalloc; escapes v
+  def __float__() -> float: noalloc
 class Index: heap
-  def __index__() -> int: may raise RecursionError; noalloc
+  def __index__() -> int: noalloc
 class Own: heap
-  def __floor__() -> str: may raise RecursionError; noalloc
-  def __ceil__() -> str: may raise RecursionError; noalloc
-  def __trunc__() -> str: may raise RecursionError; noalloc
+  def __floor__() -> str: noalloc
+  def __ceil__() -> str: noalloc
+  def __trunc__() -> str: noalloc
 class Plain: heap
 def show(f: Any, v: Any) -> None: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f, v
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate

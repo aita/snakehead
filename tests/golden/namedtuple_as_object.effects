@@ -1,0 +1,5 @@
+n: may raise TypeError, AttributeError, IndexError; may allocate: line 31 makes a NamedTuple's tuple of an object
+main: may raise TypeError, AttributeError, IndexError; may allocate: line 45 allocates a P object (it escapes: passed to Deep(), which keeps it at line 46)
+first: noraise; noalloc
+$init: may raise TypeError, AttributeError, IndexError; may allocate: line 63 calls main, which allocates a P object (it escapes: passed to Deep(), which keeps it at line 46) (line 45)
+$start: may raise TypeError, AttributeError, IndexError; may allocate: line 63 calls $init, which calls main, which allocates a P object (it escapes: passed to Deep(), which keeps it at line 46) (line 45)

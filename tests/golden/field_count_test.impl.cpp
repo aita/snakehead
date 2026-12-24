@@ -47,9 +47,6 @@ const snakehead::Descriptor Timer::descriptor{"Timer", nullptr, &Timer::gc_type,
 // L16: def __init__(self, t: Timer) -> None:
 SNK_SMALL void Holder::init_(Timer* t)
 {
-    static constexpr snakehead::Function fn_{"__init__", "field_count_test.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->t = t;
 }
 
@@ -68,9 +65,6 @@ const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_ty
 // L84: def __init__(self) -> None:
 SNK_SMALL void Clock::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "field_count_test.py", 84};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ticks = 3;
     rung = 0;
 }
@@ -78,9 +72,6 @@ SNK_SMALL void Clock::init_()
 // L88: def tick(self) -> bool:
 SNK_SMALL bool Clock::tick()
 {
-    static constexpr snakehead::Function fn_{"tick", "field_count_test.py", 88};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     ticks -= 1;
     if (ticks == 0) {
         ticks = 3;
@@ -184,20 +175,16 @@ const snakehead::Descriptor drip::descriptor{"drip", nullptr, &drip::gc_type, nu
 // L23: def tests(t: Timer) -> str:
 snakehead::str tests(Timer* t)
 {
-    static constexpr snakehead::Function fn_{"tests", "field_count_test.py", 23};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
     t->left -= 1;
-    SNK_ROOTS(depth_.context(), decltype(t), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(t), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::root<1>(snk_roots_, out_);
     if (t->left < 5) {
         snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::own::append(out_, out_room, "a"));
         snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::safe_point();
     }
     const bool snk_test_1 = snakehead::shadow::update_test<false, snakehead::shadow::Cmp::Le, false>(t->left,
                                                                                                      1,
@@ -205,7 +192,6 @@ snakehead::str tests(Timer* t)
     if (snk_test_1) {
         snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::own::append(out_, out_room, "b"));
         snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::safe_point();
     }
     const bool snk_test_2 = snakehead::shadow::update_test<true, snakehead::shadow::Cmp::Gt, false>(t->left,
                                                                                                     3,
@@ -213,7 +199,6 @@ snakehead::str tests(Timer* t)
     if (snk_test_2 && t->left != 9) {
         snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::own::append(out_, out_room, "c"));
         snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::safe_point();
     }
     const bool snk_test_3 = snakehead::shadow::update_test<false, snakehead::shadow::Cmp::Ge, false>(t->left,
                                                                                                      3,
@@ -221,7 +206,6 @@ snakehead::str tests(Timer* t)
     if (snk_test_3 || t->left == -7) {
         snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::own::append(out_, out_room, "d"));
         snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::safe_point();
     }
     const bool snk_test_4 = snakehead::shadow::update_test<true, snakehead::shadow::Cmp::Eq, false>(t->left,
                                                                                                     2,
@@ -229,7 +213,6 @@ snakehead::str tests(Timer* t)
     if (snk_test_4) {
         snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::own::append(out_, out_room, "e"));
         snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::safe_point();
     }
     const bool snk_test_5 = snakehead::shadow::update_test<false, snakehead::shadow::Cmp::Ne, false>(t->left,
                                                                                                      2,
@@ -237,11 +220,9 @@ snakehead::str tests(Timer* t)
     if (snk_test_5) {
         snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::own::append(out_, out_room, "f"));
         snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::own::append(out_, out_room, "g"));
         snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::safe_point();
     }
     return snakehead::own::share(out_, out_room);
 }
@@ -525,7 +506,6 @@ void main()
             SNK_CHECK(107);
             // L108: print(v, tests(t), t.left)
             snakehead::str tests_1 = ::snk::field_count_test::tests(t);
-            SNK_CHECK(108);
             snakehead::print(v, tests_1, t->left);
             snakehead::shadow::root<11>(snk_roots_, v);
             snakehead::shadow::unroot<12>(snk_roots_);
@@ -539,7 +519,6 @@ void main()
     Holder* h = snakehead::init(holder_obj.make(), timer_1);
     snakehead::shadow::root<14>(snk_roots_, h);
     snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     // L110: print(nested(h, 50), h.t.left, h.t.log)
     snakehead::Int nested_1 = ::snk::field_count_test::nested(h, 50);
@@ -556,7 +535,6 @@ void main()
     Holder* big = snakehead::init(holder_obj_1.make(), timer_2);
     snakehead::shadow::root<16>(snk_roots_, big);
     snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(111);
     snakehead::shadow::safe_point();
     // L112: print(nested(big, 50), big.t.left)
     snakehead::Int nested_2 = ::snk::field_count_test::nested(big, 50);
@@ -629,7 +607,6 @@ void main()
     snakehead::shadow::safe_point();
     Clock* c = snakehead::init(clock_obj.make());
     snakehead::shadow::root<25>(snk_roots_, c);
-    SNK_CHECK(117);
     snakehead::shadow::safe_point();
     // L118: print([c.tick() for _ in range(8)], c.rung)
     snakehead::list<bool> snk_h_comp_118_10;
@@ -643,7 +620,6 @@ void main()
             snakehead::shadow::safe_point();
             // L118: [c.tick() for _ in range(8)], c.rung)
             bool tick_1 = c->tick();
-            SNK_CHECK(118);
             snk_h_comp_118_10.append(tick_1);
         }
     }
@@ -683,9 +659,6 @@ void main()
 // field_count_test.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "field_count_test.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::field_count_test::EDGE = snakehead::stored_global<snakehead::Int>(snakehead::int_constant<std::int64_t{4611686018427387904}>());
 }
 
@@ -713,7 +686,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::field_count_test::snk_h_init();
-    SNK_CHECK(105);
     ::snk::field_count_test::main();
     SNK_CHECK(123);
 }

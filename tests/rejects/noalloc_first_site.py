@@ -1,5 +1,5 @@
 # error: 7:5: step is claimed @noalloc (line 5), but this calls grow, which appends to a list, which can allocate (line 12)
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 @noalloc

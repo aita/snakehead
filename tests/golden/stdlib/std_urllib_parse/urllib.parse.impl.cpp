@@ -65,7 +65,9 @@ const snakehead::Descriptor DefragResult::descriptor{"urllib.parse.DefragResult"
                                                      &DefragResult::gc_type, "urllib.parse",
                                                      snakehead::type_id("urllib.parse", "DefragResult"),
                                                      snakehead::Kind::Class, 0,
-                                                     snakehead::object_offset_of<DefragResult>};
+                                                     snakehead::object_offset_of<DefragResult>, 0,
+                                                     nullptr, nullptr,
+                                                     &snakehead::detail::namedtuple_items<DefragResult>};
 
 // (the __init__ @dataclass generates)
 void SplitResult::init_(snakehead::str scheme, snakehead::str netloc, snakehead::str path,
@@ -148,7 +150,9 @@ const snakehead::Descriptor SplitResult::descriptor{"urllib.parse.SplitResult", 
                                                     &SplitResult::gc_type, "urllib.parse",
                                                     snakehead::type_id("urllib.parse", "SplitResult"),
                                                     snakehead::Kind::Class, 0,
-                                                    snakehead::object_offset_of<SplitResult>};
+                                                    snakehead::object_offset_of<SplitResult>, 0,
+                                                    nullptr, nullptr,
+                                                    &snakehead::detail::namedtuple_items<SplitResult>};
 
 // (the __init__ @dataclass generates)
 void ParseResult::init_(snakehead::str scheme, snakehead::str netloc, snakehead::str path,
@@ -234,7 +238,9 @@ const snakehead::Descriptor ParseResult::descriptor{"urllib.parse.ParseResult", 
                                                     &ParseResult::gc_type, "urllib.parse",
                                                     snakehead::type_id("urllib.parse", "ParseResult"),
                                                     snakehead::Kind::Class, 0,
-                                                    snakehead::object_offset_of<ParseResult>};
+                                                    snakehead::object_offset_of<ParseResult>, 0,
+                                                    nullptr, nullptr,
+                                                    &snakehead::detail::namedtuple_items<ParseResult>};
 
 }  // namespace snk::urllib::parse
 

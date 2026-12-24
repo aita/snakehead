@@ -21,9 +21,6 @@ namespace snk::assignment_expr_idioms {
 // L6: def __init__(self, v: int, nxt: "P | None" = None) -> None:
 SNK_SMALL void P::init_(snakehead::Int v, P* nxt)
 {
-    static constexpr snakehead::Function fn_{"__init__", "assignment_expr_idioms.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
     this->nxt = nxt;
 }
@@ -44,9 +41,6 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 // L36: def __init__(self, s: str) -> None:
 SNK_SMALL void Lexer::init_(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"__init__", "assignment_expr_idioms.py", 36};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->s = snakehead::stored<snakehead::str>(this, s);
     i = 0;
     cur = nullptr;
@@ -56,8 +50,6 @@ SNK_SMALL void Lexer::init_(snakehead::str s)
 SNK_SMALL snakehead::str Lexer::next()
 {
     static constexpr snakehead::Function fn_{"next", "assignment_expr_idioms.py", 41};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     if (i >= snakehead::len(s)) {
         return "";
     }
@@ -113,7 +105,6 @@ snakehead::Int Lexer::load(snakehead::Int k)
     cur = this->cur;
     if (cur == nullptr) {
         P* snk_h_chained57_12 = snakehead::init(snakehead::make<P>(), k, nullptr);
-        SNK_CHECK(57);
         this->cur = snk_h_chained57_12;
         cur = snk_h_chained57_12;
     }
@@ -140,18 +131,8 @@ SNK_SMALL P* mk(snakehead::Int k)
     static constexpr snakehead::Function fn_{"mk", "assignment_expr_idioms.py", 11};
     SNK_FRAME(P*);
     SNK_ENTER();
-    // L12: return P(k, P(k + 1)) if k > 1 else None
-    P* value_1;
-    if (k > 1) {
-        P* p_1 = snakehead::init(snakehead::make<P>(), k + 1, nullptr);
-        SNK_CHECK(12);
-        P* p_2 = snakehead::init(snakehead::make<P>(), k, p_1);
-        SNK_CHECK(12);
-        value_1 = p_2;
-    } else {
-        value_1 = nullptr;
-    }
-    return value_1;
+    return k > 1 ? snakehead::init(snakehead::make<P>(), k,
+                                   snakehead::init(snakehead::make<P>(), k + 1, nullptr)) : nullptr;
 }
 
 // L15: def early(k: int) -> int:
@@ -243,7 +224,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<P>, snakehead::stack<Lexer>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, P*,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, P*, snakehead::dict<snakehead::Int, snakehead::Int>,
               Lexer*, snakehead::list<snakehead::str>, snakehead::Int, P*,
               snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>, snakehead::str,
@@ -287,16 +268,15 @@ void main()
     snakehead::Int attr_2 = ::snk::assignment_expr_idioms::attr(mk_1);
     snakehead::shadow::root<6>(snk_roots_, attr_2);
     SNK_CHECK(64);
-    P* p_1 = snakehead::init(p_obj.make(), 1, nullptr);
-    snakehead::shadow::root<7>(snk_roots_, p_1);
+    snakehead::Int attr_3 = ::snk::assignment_expr_idioms::attr(snakehead::init(p_obj.make(), 1,
+                                                                                nullptr));
+    snakehead::shadow::root<7>(snk_roots_, attr_3);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
-    snakehead::Int attr_3 = ::snk::assignment_expr_idioms::attr(p_1);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(64);
     snakehead::print(attr_1, attr_2, attr_3);
     snakehead::shadow::root<5>(snk_roots_, attr_1);
     snakehead::shadow::root<6>(snk_roots_, attr_2);
+    snakehead::shadow::root<7>(snk_roots_, attr_3);
     snakehead::shadow::safe_point();
     // L65: print([z.v for x in range(5) if (z := mk(x)) is not None])
     snakehead::list<snakehead::Int> snk_h_comp_65_10;
@@ -347,7 +327,6 @@ void main()
     snakehead::shadow::safe_point();
     Lexer* lx = snakehead::init(lexer_obj.make(), "abcdab");
     snakehead::shadow::root<11>(snk_roots_, lx);
-    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     // L68: print(lx.all(), lx.load(4), lx.load(5))
     snakehead::list<snakehead::str> all_1 = lx->all();

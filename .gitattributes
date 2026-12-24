@@ -3,3 +3,7 @@
 compiler/lib/formal/extracted/*.ml linguist-generated
 compiler/lib/formal/extracted/*.mli linguist-generated
 compiler/lib/formal/unicode_tables.ml linguist-generated
+# lists of one entry a line: a merge keeps the lines of both sides (then run tools/natives.py)
+compiler/lib/vm/natives.def merge=union
+selfhost/vm_native_table.py merge=union linguist-generated
+tests/selfhost_vm_same.txt merge=union

@@ -9,8 +9,8 @@ and CPython, on programs that print the same output in every implementation.
 What it builds and runs (see bench/README.md):
 
 - CPython: the `.py` file as it is (the same file Snakehead compiles).
-- C++: the hand-written programs in tools/bench_drafts/langs/cpp, `clang++ -std=c++20 -O2
-  -ffp-contract=off`.
+- C++: the hand-written programs in tools/bench_drafts/langs/cpp, `clang++ -std=c++20
+  -ffp-contract=off` at -O2 and at -O3, the level of the release profile.
 - Snakehead: `snakehead build --release --no-debug` with clang (the release profile, ThinLTO
   where lld is found).
 
@@ -39,6 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent          # snakehead/
 LANGS = ROOT / "tools" / "bench_drafts" / "langs"
 BENCH = ROOT / "bench"
+CPP = {"C++ -O2": "-O2", "C++ -O3": "-O3"}   # the release profile is -O3; -O2 is what older figures are against
 EXE = ".exe" if os.name == "nt" else ""
 TIME_RE = re.compile(r"^(?:render|step|time): ([\d.]+) (s|ms per frame)$", re.M)
 
@@ -92,10 +93,11 @@ def build_all(build: Path, clangxx: str) -> None:
     (build / "cpp").mkdir(parents=True, exist_ok=True)
     for p in PROGRAMS:
         if p.cpp is not None:
-            exe = build / "cpp" / (p.cpp.stem + EXE)
-            if not exe.exists() or exe.stat().st_mtime < p.cpp.stat().st_mtime:
-                must([clangxx, "-std=c++20", "-O2", "-ffp-contract=off", str(p.cpp), "-o", str(exe)])
-            p.exes["C++"] = exe
+            for impl, level in CPP.items():
+                exe = build / "cpp" / (p.cpp.stem + level + EXE)
+                if not exe.exists() or exe.stat().st_mtime < p.cpp.stat().st_mtime:
+                    must([clangxx, "-std=c++20", level, "-ffp-contract=off", str(p.cpp), "-o", str(exe)])
+                p.exes[impl] = exe
         out = build / "snakehead" / p.name.replace(", ", "_")
         cmd = [str(snk), "build", str(p.snakehead_src or p.py), "--cc", "clang", "--release", "--no-debug",
                "-o", str(out)]
@@ -179,24 +181,24 @@ def main() -> None:
     notes: list[str] = []
     for size, rule in sizes:
         with_py = size == "small"
-        head = "| program | size | " + ("CPython | " if with_py else "") + "C++ | Snakehead | Snakehead / C++ |"
+        head = "| program | size | " + ("CPython | " if with_py else "") + "C++ -O2 | C++ -O3 | Snakehead | / C++ -O2 | / C++ -O3 |"
         lines += [f"### {size.capitalize()} size ({rule})", "", head,
-                  "|---|---|" + ("---|" if with_py else "") + "---|---|---|"]
+                  "|---|---|" + ("---|" if with_py else "") + "---|---|---|---|---|"]
         for p in PROGRAMS:
             args = p.small if size == "small" else p.large
             cells: dict[str, Cell] = {}
             outs: dict[str, str] = {}
             if with_py:
                 cells["CPython"], outs["CPython"] = measure([py, str(p.py), *args], p.cwd, 1 if size == "small" else a.runs)
-            for impl in ("C++", "Snakehead"):
+            for impl in (*CPP, "Snakehead"):
                 cells[impl], outs[impl] = measure([str(p.exes[impl]), *args], None, a.runs)
-            want = outs["CPython"] if with_py else outs["C++"]
+            want = outs["CPython"] if with_py else outs["C++ -O3"]
             for impl, o in outs.items():
                 if o != want:
                     sys.exit(f"{p.name} {' '.join(args)}: {impl}'s output differs")
-            ratio = cells["Snakehead"].median / cells["C++"].median
+            ratios = [f"{cells['Snakehead'].median / cells[impl].median:.2f}" for impl in CPP]
             row = f"| {p.name} | {' '.join(args)} | " + (f"{fmt(cells['CPython'])} | " if with_py else "")
-            lines.append(row + f"{fmt(cells['C++'])} | {fmt(cells['Snakehead'])} | {ratio:.2f} |")
+            lines.append(row + " | ".join([*(fmt(cells[impl]) for impl in (*CPP, "Snakehead")), *ratios]) + " |")
             if cells["Snakehead"].note:
                 notes.append(f"- {p.name} {' '.join(args)}, collector: {cells['Snakehead'].note}")
         lines.append("")

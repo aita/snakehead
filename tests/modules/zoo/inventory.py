@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from enum import Enum, IntEnum
 from typing import Final
 
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 LIMIT: Final = 5
 

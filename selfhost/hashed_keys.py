@@ -96,6 +96,8 @@ def has_var(t: Ty) -> bool:
     match t:
         case TVar():
             return True
+        case TOptional(_, True) | TUnion(_, True):  # a `T | Any`, asked for whole
+            return False
         case TTuple(ts) | TUnion(ts):
             return any(has_var(u) for u in ts)
         case TTupleOf(u) | TOptional(u) | TFrozenSet(u):

@@ -19,7 +19,7 @@ SNK_SMALL snakehead::Any A::operator+(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__add__", "dynamic_operator_order.py", 6};
     SNK_FRAME(snakehead::Any);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -51,7 +51,7 @@ SNK_SMALL snakehead::Any A::operator-(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__sub__", "dynamic_operator_order.py", 14};
     SNK_FRAME(snakehead::Any);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     return snakehead::box(snakehead::str("A.sub"));
 }
 

@@ -4,6 +4,32 @@ file pprint.cppm ../../stdlib/pprint.py
 73 52 class _Text:
 98 105 class _safe_key:
 118 145 class PrettyPrinter:
+g 295
+296 145 class PrettyPrinter:
+g 306
+g 307
+g 308
+309 145 class PrettyPrinter:
+g 320
+g 321
+322 145 class PrettyPrinter:
+g 356
+g 357
+g 358
+g 359
+g 360
+g 361
+g 362
+g 363
+g 364
+g 365
+g 366
+g 367
+g 368
+g 369
+g 370
+g 371
+372 145 class PrettyPrinter:
 file pprint.impl.cpp ../../stdlib/pprint.py
 55 48 def write(self, text):
 57 49 print(text, end="")
@@ -68,8 +94,18 @@ l 149 200
 546 217 if len(rep) > max_width:
 554 218 typ = type(object)
 561 219 p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
+g 574
+575 219 p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
+g 590
+591 219 p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
 593 220 self._pprint_tuple if typ is tuple else self._pprint_str if typ is str else
+g 607
+608 220 self._pprint_tuple if typ is tuple else self._pprint_str if typ is str else
+g 619
+620 220 self._pprint_tuple if typ is tuple else self._pprint_str if typ is str else
 622 221 self._pprint_set if typ is set or typ is frozenset else None)
+g 651
+652 221 self._pprint_set if typ is set or typ is frozenset else None)
 666 219 p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
 667 222 if p is not None:
 668 223 context[objid] = 1
@@ -86,6 +122,8 @@ l 149 200
 773 235 if length:
 780 236 if self._sort_dicts:
 784 237 items = sorted(object.items(), key=_safe_tuple)
+g 788
+789 237 items = sorted(object.items(), key=_safe_tuple)
 793 239 items = object.items()
 799 240 self._format_dict_items(items, stream, indent, allowance + 1,
 815 242 write('}')
@@ -253,6 +291,8 @@ l 1804 1815
 2230 415 level += 1
 2238 416 if self._sort_dicts:
 2242 417 items = sorted(object.items(), key=_safe_tuple)
+g 2246
+2247 417 items = sorted(object.items(), key=_safe_tuple)
 2251 419 items = object.items()
 2266 420 for k, v in items:
 2287 421 krepr, kreadable, krecur = self.format(

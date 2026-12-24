@@ -37,8 +37,7 @@ snakehead::str M::snk_u_ZuZuradd_Zu(snakehead::str other)
 
 void M::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType M::gc_type{sizeof(M), &snakehead::trace_object<M>, nullptr, false, 0,
-                                   &M::descriptor};
+const snakehead::GcType M::gc_type{sizeof(M), nullptr, nullptr, false, 0, &M::descriptor};
 const snakehead::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
                                           snakehead::type_id("__main__", "M"),
                                           snakehead::Kind::Class, 0,
@@ -68,8 +67,7 @@ snakehead::Int Tail::snk_u_ZuZuradd_Zu(snakehead::list<snakehead::Int> other)
 
 void Tail::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Tail::gc_type{sizeof(Tail), &snakehead::trace_object<Tail>, nullptr, false,
-                                      0, &Tail::descriptor};
+const snakehead::GcType Tail::gc_type{sizeof(Tail), nullptr, nullptr, false, 0, &Tail::descriptor};
 const snakehead::Descriptor Tail::descriptor{"Tail", nullptr, &Tail::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Tail"),
                                              snakehead::Kind::Class, 0,
@@ -120,8 +118,7 @@ snakehead::Int Num::snk_u_ZuZurmul_Zu(snakehead::str other)
 
 void Num::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Num::gc_type{sizeof(Num), &snakehead::trace_object<Num>, nullptr, false, 0,
-                                     &Num::descriptor};
+const snakehead::GcType Num::gc_type{sizeof(Num), nullptr, nullptr, false, 0, &Num::descriptor};
 const snakehead::Descriptor Num::descriptor{"Num", nullptr, &Num::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Num"),
                                             snakehead::Kind::Class, 0,

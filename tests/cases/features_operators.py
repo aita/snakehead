@@ -2,7 +2,7 @@
 comparisons; and/or/not and conditional expressions; augmented assignment; slices, slice
 assignment and del; the numeric builtins (divmod, pow, round, abs, hex/bin/oct/format, hash,
 min/max/sorted, percent and str.format); and fixed-width ints, which wrap (u8, u64, i8)."""
-from snakehead import i8, u8, u64
+from snakehead.types import i8, u8, u64
 
 
 def noisy(x: int) -> int:

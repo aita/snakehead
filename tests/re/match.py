@@ -10,7 +10,7 @@ import sys
 from re._compiler import make_code
 from re._engine import Program, State, bytes_start, index_of_offset, offset_of_index, str_size, str_start, text_of_bytes, text_of_str
 from re._parser import parse
-from snakehead import i64
+from snakehead.types import i64
 
 
 def text_of(numbers: str) -> str:

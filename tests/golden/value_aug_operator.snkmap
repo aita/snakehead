@@ -7,35 +7,31 @@ file value_aug_operator.impl.cpp value_aug_operator.py
 0 51 main()
 g 21
 27 13 def __add__(self, o: "Vec") -> "Vec":
-33 14 return Vec(self.x + o.x, self.y + o.y)
-f 28 34 13 __add__
-37 16 def __sub__(self, o: "Vec") -> "Vec":
-43 17 return Vec(self.x - o.x, self.y - o.y)
-f 38 44 16 __sub__
-47 19 def __mul__(self, k: float) -> "Vec":
-53 20 return Vec(self.x * k, self.y * k)
-f 48 54 19 __mul__
-66 24 def __init__(self) -> None:
-71 25 self.pos = Vec(0.0, 1.0)
-72 26 self.vel = Vec(0.5, -0.25)
-f 67 73 24 __init__
-76 28 def step(self) -> None:
-81 29 self.pos += self.vel * 2.0
-84 30 self.vel *= 0.5
-f 77 87 28 step
-103 33 def main() -> None:
-111 34 a = Vec(1.0, 2.0)
-113 35 same = a
-115 36 a += Vec(3.0, 4.0)
-117 37 a -= Vec(0.5, 0.5)
-119 38 a *= 2.0
-121 39 print(a, same)
-127 40 b = Body()
-131 41 for _ in range(3):
-135 42 b.step()
-139 43 print(b.pos, b.vel)
-142 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
-144 45 vs[1] += vs[0]
-151 46 print(vs)
-155 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
-f 104 160 33 main
+29 14 return Vec(self.x + o.x, self.y + o.y)
+33 16 def __sub__(self, o: "Vec") -> "Vec":
+35 17 return Vec(self.x - o.x, self.y - o.y)
+39 19 def __mul__(self, k: float) -> "Vec":
+41 20 return Vec(self.x * k, self.y * k)
+54 24 def __init__(self) -> None:
+56 25 self.pos = Vec(0.0, 1.0)
+57 26 self.vel = Vec(0.5, -0.25)
+61 28 def step(self) -> None:
+66 29 self.pos += self.vel * 2.0
+69 30 self.vel *= 0.5
+f 62 72 28 step
+87 33 def main() -> None:
+95 34 a = Vec(1.0, 2.0)
+97 35 same = a
+99 36 a += Vec(3.0, 4.0)
+101 37 a -= Vec(0.5, 0.5)
+103 38 a *= 2.0
+105 39 print(a, same)
+111 40 b = Body()
+114 41 for _ in range(3):
+118 42 b.step()
+122 43 print(b.pos, b.vel)
+125 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
+127 45 vs[1] += vs[0]
+134 46 print(vs)
+138 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
+f 88 143 33 main

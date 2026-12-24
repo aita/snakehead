@@ -44,9 +44,6 @@ SNK_SMALL void Packed::post_init_(double scale)
 // L21: def bump(self) -> None:
 SNK_SMALL void Packed::bump()
 {
-    static constexpr snakehead::Function fn_{"bump", "reflect_errors.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     n += 1;
 }
 
@@ -76,9 +73,6 @@ void Plain::init_(snakehead::Int n, snakehead::str tag, std::variant<snakehead::
 SNK_SMALL void Plain::post_init_(snakehead::str tag, std::variant<snakehead::Int,
                                  std::monostate> count, snakehead::Int raw)
 {
-    static constexpr snakehead::Function fn_{"__post_init__", "reflect_errors.py", 32};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     n += raw;
 }
 
@@ -106,9 +100,6 @@ void Label::init_(snakehead::str name, snakehead::Int size)
 // L41: def show(self) -> str:
 SNK_SMALL snakehead::str Label::show()
 {
-    static constexpr snakehead::Function fn_{"show", "reflect_errors.py", 41};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return name;
 }
 
@@ -263,7 +254,6 @@ void main()
                                        std::variant<snakehead::Int,
                                        std::monostate>{std::in_place_index<1>}, 0);
     snakehead::shadow::root<3>(snk_roots_, pl);
-    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     snakehead::str n;
     snakehead::shadow::root<4>(snk_roots_, n);

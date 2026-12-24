@@ -140,6 +140,11 @@ let warning_view : (warning -> warning option) ref = ref (fun w -> Some w)
    so that its warnings are printed again. *)
 let warned = ref false
 
+(* A build of several kinds checks the program once for each: a warning printed for one is not
+   printed for the next. The texts printed so far, when it is to be so. *)
+let printed : (string, unit) Hashtbl.t option ref = ref None
+let once_a_build () = printed := Some (Hashtbl.create 16)
+
 let flush_warnings ~default =
   let ws = List.map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings in
   (* a copy's (Ast.copied) once, at the place in the file *)
@@ -162,7 +167,10 @@ let flush_warnings ~default =
         | _ -> None) ws in
   warned := ws <> [];
   let errors = List.filter (fun w -> mode_of w.wtag = As_error) ws in
-  List.iter (fun w -> if mode_of w.wtag = Warn then prerr_endline (format_warning ~severity:"warning" w)) ws;
+  let print text = match !printed with
+    | Some seen when Hashtbl.mem seen text -> ()
+    | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text in
+  List.iter (fun w -> if mode_of w.wtag = Warn then print (format_warning ~severity:"warning" w)) ws;
   match List.rev errors with
   | [] -> ()
   | first :: earlier ->

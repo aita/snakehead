@@ -51,9 +51,6 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 // L35: def __init__(self, xs: list[int]) -> None:
 SNK_SMALL void Box::init_(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"__init__", "comprehensions.py", 35};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
 }
 
@@ -879,7 +876,6 @@ void main()
     snakehead::shadow::safe_point();
     Box* b = snakehead::init(box_obj.make(), ws);
     snakehead::shadow::root<59>(snk_roots_, b);
-    SNK_CHECK(81);
     snakehead::shadow::safe_point();
     // L82: print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
     snakehead::list<snakehead::Int> big_1 = b->big();

@@ -30,7 +30,6 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, tally_obj);
     ::snk::totals::Tally* t = snakehead::init(tally_obj.make(), "report");
     snakehead::shadow::root<1>(snk_roots_, t);
-    SNK_CHECK(7);
     snakehead::shadow::safe_point();
     // L8: print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
     snakehead::Int add_all_1 = t->add_all(snakehead::list<snakehead::Int>{1, 2, 3});

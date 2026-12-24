@@ -23,9 +23,9 @@ release build), and CPython 3.13 or later. Builds go to `build/bench/`.
 | bintrees | `tools/bench_drafts/langs/snakehead/bintrees.py` | `.../cpp/bintrees.cpp` | allocation; a stand-alone program, so the collector never runs and nothing is freed |
 | bintrees, collector | `bench/bintrees_gc/` (`bintrees.py`, the driver `bintrees_run.cpp`, its CPython twin `run.py`) | `.../cpp/bintrees.cpp` | the same work driven by a host that takes `snakehead::collect_step()` after every tree, at script depth 0, as an engine does between frames |
 
-- **C++:** `clang++ -std=c++20 -O2 -ffp-contract=off`. The C and Rust versions in
+- **C++:** `clang++ -std=c++20 -ffp-contract=off` at `-O2` and at `-O3`, the level of the release profile. The C and Rust versions in
   `tools/bench_drafts/langs` are not run here.
-- **Snakehead:** `snakehead build --cc clang --release --no-debug` (the release profile: `-O2`,
+- **Snakehead:** `snakehead build --cc clang --release --no-debug` (the release profile: `-O3`,
   ThinLTO with lld).
 - **CPython:** the same `.py` file.
 - **Times** are the program's own, printed on its stderr (the work, not process start).
@@ -58,6 +58,8 @@ has the figures).
 (`measure.py`), and Snakehead 0.2 against 0.1 on the same programs (`versus.py`).
 
 ## Results (one run of the script)
+
+(Measured with the C++ and the release profile at `-O2`: the C++ column is the script's `-O2` one.)
 
 Windows 11, Ryzen 9 8945HS (16 logical CPUs), clang 18.1.7, CPython 3.14.4. Five runs per cell:
 median (fastest). Seconds.

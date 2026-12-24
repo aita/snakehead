@@ -4,24 +4,21 @@ file dataclass_key_no_repr.cppm dataclass_key_no_repr.py
 40 17 class P:
 file dataclass_key_no_repr.impl.cpp dataclass_key_no_repr.py
 19 6 def __init__(self, x: int) -> None:
-24 7 self.x = x
-f 20 25 6 __init__
-28 9 def __hash__(self) -> int:
-34 10 return self.x
-f 29 35 9 __hash__
-38 12 def __eq__(self, o: object) -> bool:
-44 13 return isinstance(o, K) and self.x == o.x
-f 39 45 12 __eq__
-g 67
-86 22 def main() -> None:
-92 23 d = {P(K(1), 1): 1}
-101 24 try:
-105 25 print(d[P(K(2), 1)])
-l 102 111
-113 27 print("KeyError")
-l 112 115
-116 24 try:
-118 28 print(d[P(K(1), 1)])
-f 87 125 22 main
-128 31 main()
-f 129 136 1 <module>
+21 7 self.x = x
+25 9 def __hash__(self) -> int:
+27 10 return self.x
+31 12 def __eq__(self, o: object) -> bool:
+33 13 return isinstance(o, K) and self.x == o.x
+g 56
+75 22 def main() -> None:
+81 23 d = {P(K(1), 1): 1}
+85 24 try:
+87 25 print(d[P(K(2), 1)])
+l 86 91
+93 27 print("KeyError")
+l 92 95
+96 24 try:
+98 28 print(d[P(K(1), 1)])
+f 76 102 22 main
+105 31 main()
+f 106 113 1 <module>

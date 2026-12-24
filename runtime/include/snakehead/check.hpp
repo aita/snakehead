@@ -39,10 +39,11 @@
 #endif
 
 // On a small function (compiler/lib/lower/small.ml), which an optimised build inlines although its
-// slow paths count against it. Not in a build with no optimisation, whose stack frames a debugger
-// shows as written, nor on WebAssembly, where a fault's traceback is read from the engine's stack of
-// functions: in a release build it lost the callers inlined. clang only, as SNK_ALWAYS_INLINE.
-#if defined(__clang__) && defined(__OPTIMIZE__) && !defined(__wasm__)
+// slow paths count against it. Not in a build for size (--size=small); nor in one with no
+// optimisation, whose stack frames a debugger shows as written; nor on WebAssembly, where a fault's
+// traceback is read from the engine's stack of functions: in a release build it lost the callers
+// inlined. clang only, as SNK_ALWAYS_INLINE.
+#if defined(__clang__) && defined(__OPTIMIZE__) && !defined(__OPTIMIZE_SIZE__) && !defined(__wasm__)
 #define SNK_SMALL __attribute__((always_inline))
 #else
 #define SNK_SMALL
@@ -77,11 +78,13 @@
         return snk_ret_();                                                                         \
     snakehead::activation depth_
 
-// Instead of SNK_ENTER in a function that calls nothing of the program's (Effects.leaf_func).
-#define SNK_ENTER_LEAF()                                                                           \
-    if (!snakehead::enter_leaf()) [[unlikely]]                                                     \
+// The same in a method the runtime calls, under its `snakehead::runtime_called snk_onward_`.
+#define SNK_ENTER_CALLED()                                                                         \
+    if (!snakehead::enter()) [[unlikely]] {                                                        \
+        snk_onward_.refuse();                                                                      \
         return snk_ret_();                                                                         \
-    [[maybe_unused]] snakehead::leaf_activation depth_
+    }                                                                                              \
+    snakehead::activation depth_
 
 // The safe points of 4.6 (interrupt.hpp): the entry of a function on a cycle of calls
 // (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_SAFEPOINT). A shipping build
@@ -91,11 +94,18 @@
 // generated code is the same in every kind of build.
 #if defined(SNAKEHEAD_NO_INTERRUPT_CHECKS)
 #define SNK_ENTER_POLL() SNK_ENTER()
+#define SNK_ENTER_POLL_CALLED() SNK_ENTER_CALLED()
 #define SNK_POLL() true
 #else
 #define SNK_ENTER_POLL()                                                                           \
     if (!snakehead::enter_and_poll()) [[unlikely]]                                                 \
         return snk_ret_();                                                                         \
+    snakehead::activation depth_
+#define SNK_ENTER_POLL_CALLED()                                                                    \
+    if (!snakehead::enter_and_poll()) [[unlikely]] {                                               \
+        snk_onward_.refuse();                                                                      \
+        return snk_ret_();                                                                         \
+    }                                                                                              \
     snakehead::activation depth_
 #define SNK_POLL() snakehead::safepoint()
 #endif

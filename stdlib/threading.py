@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # mypy: disable-error-code="empty-body"
-"""threading (SPEC.md 5.3): Thread, Lock, RLock, Condition and Event, on real threads.
+"""threading (SPEC.md 5.3): Thread, Lock, RLock, Condition, Event and Barrier, on real threads.
 
 A program that imports this module runs its threads in parallel: there is no GIL. Each operation of
 a list, dict, set or bytearray, and each read or store of a field, is atomic, as in CPython (T7);
@@ -9,10 +9,10 @@ an operation of several steps (`n += 1`) is not, there as here: hold a Lock.
 Thread(target=f, args=(a, b)) is a call the compiler knows (Syntax.Threads): the arguments are
 bound to f by _call0 to _call6 below, which is what gives them their types. args= is a tuple
 written at the call; every argument of Thread is passed by keyword. Not yet: group=, daemon=, kwargs=, current_thread(), enumerate(), local, Semaphore,
-Barrier, Timer, excepthook and the trace functions; Lock is a class (CPython's is a type of
+Timer, excepthook and the trace functions; Lock is a class (CPython's is a type of
 _thread's). Not on WebAssembly.
 
-Thread's checks and messages, RLock, Condition and Event, with their docstrings, are adapted from
+Thread's checks and messages, RLock, Condition, Event and Barrier, with their docstrings, are adapted from
 CPython 3.14's Lib/threading.py; Lock's messages from Modules/_threadmodule.c. Copyright (c) 2001
 Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest
 of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
@@ -22,9 +22,9 @@ condition's waiters a list; no weak references, daemons, hooks or names of the n
 
 from collections.abc import Callable
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
-__all__ = ["Condition", "Event", "Lock", "RLock", "TIMEOUT_MAX", "Thread", "get_ident",
+__all__ = ["Barrier", "BrokenBarrierError", "Condition", "Event", "Lock", "RLock", "TIMEOUT_MAX", "Thread", "get_ident",
            "_call0", "_call1", "_call2", "_call3", "_call4", "_call5", "_call6"]
 
 TIMEOUT_MAX: float = 9223372036.0
@@ -399,6 +399,169 @@ class Event:
 
 _counter_lock = Lock()
 _counter: int = 0
+
+
+class BrokenBarrierError(RuntimeError):
+    pass
+
+
+class Barrier:
+    """Implements a Barrier.
+
+    Useful for synchronizing a fixed number of threads at known synchronization
+    points.  Threads block on 'wait()' and are simultaneously awoken once they
+    have all made that call.
+    """
+
+    def __init__(self, parties: int, action: Callable[[], None] | None = None, timeout: float | None = None) -> None:
+        """Create a barrier, initialised to 'parties' threads.
+
+        'action' is a callable which, when supplied, will be called by one of
+        the threads after they have all entered the barrier and just prior to
+        releasing them all. If a 'timeout' is provided, it is used as the
+        default for all subsequent 'wait()' calls.
+        """
+        if parties < 1:
+            raise ValueError("parties must be >= 1")
+        self._cond = Condition(Lock())
+        self._action = action
+        self._timeout = timeout
+        self._parties = parties
+        self._state = 0  # 0 filling, 1 draining, -1 resetting, -2 broken
+        self._count = 0
+
+    def __repr__(self) -> str:
+        cls = type(self)
+        if self.broken:
+            return f"<{cls.__module__}.{cls.__qualname__} at {id(self):#x}: broken>"
+        return (f"<{cls.__module__}.{cls.__qualname__} at {id(self):#x}:"
+                f" waiters={self.n_waiting}/{self.parties}>")
+
+    def wait(self, timeout: float | None = None) -> int:
+        """Wait for the barrier.
+
+        When the specified number of threads have started waiting, they are all
+        simultaneously awoken. If an 'action' was provided for the barrier, one
+        of the threads will have executed that callback prior to returning.
+        Returns an individual index number from 0 to 'parties-1'.
+        """
+        if timeout is None:
+            timeout = self._timeout
+        with self._cond:
+            self._enter()  # Block while the barrier drains.
+            index = self._count
+            self._count += 1
+            try:
+                if index + 1 == self._parties:
+                    # We release the barrier
+                    self._release()
+                else:
+                    # We wait until someone releases us
+                    self._wait(timeout)
+                return index
+            finally:
+                self._count -= 1
+                # Wake up any threads waiting for barrier to drain.
+                self._exit()
+
+    # Block until the barrier is ready for us, or raise an exception
+    # if it is broken.
+    def _enter(self) -> None:
+        while self._state in (-1, 1):
+            # It is draining or resetting, wait until done
+            self._cond.wait()
+        # see if the barrier is in a broken state
+        if self._state < 0:
+            raise BrokenBarrierError
+        assert self._state == 0
+
+    # Optionally run the 'action' and release the threads waiting
+    # in the barrier.
+    def _release(self) -> None:
+        try:
+            action = self._action
+            if action is not None:
+                action()
+            # enter draining state
+            self._state = 1
+            self._cond.notify_all()
+        except:
+            # an exception during the _action handler.  Break and reraise
+            self._break()
+            raise
+
+    # Wait in the barrier until we are released.  Raise an exception
+    # if the barrier is reset or broken.
+    def _wait(self, timeout: float | None) -> None:
+        if not self._cond.wait_for(lambda: self._state != 0, timeout):
+            # timed out.  Break the barrier
+            self._break()
+            raise BrokenBarrierError
+        if self._state < 0:
+            raise BrokenBarrierError
+        assert self._state == 1
+
+    # If we are the last thread to exit the barrier, signal any threads
+    # waiting for the barrier to drain.
+    def _exit(self) -> None:
+        if self._count == 0:
+            if self._state in (-1, 1):
+                # resetting or draining
+                self._state = 0
+                self._cond.notify_all()
+
+    def reset(self) -> None:
+        """Reset the barrier to the initial state.
+
+        Any threads currently waiting will get the BrokenBarrier exception
+        raised.
+        """
+        with self._cond:
+            if self._count > 0:
+                if self._state == 0:
+                    # reset the barrier, waking up threads
+                    self._state = -1
+                elif self._state == -2:
+                    # was broken, set it to reset state
+                    # which clears when the last thread exits
+                    self._state = -1
+            else:
+                self._state = 0
+            self._cond.notify_all()
+
+    def abort(self) -> None:
+        """Place the barrier into a 'broken' state.
+
+        Useful in case of error.  Any currently waiting threads and threads
+        attempting to 'wait()' will have BrokenBarrierError raised.
+        """
+        with self._cond:
+            self._break()
+
+    def _break(self) -> None:
+        # An internal error was detected.  The barrier is set to
+        # a broken state all parties awakened.
+        self._state = -2
+        self._cond.notify_all()
+
+    @property
+    def parties(self) -> int:
+        """Return the number of threads required to trip the barrier."""
+        return self._parties
+
+    @property
+    def n_waiting(self) -> int:
+        """Return the number of threads currently waiting at the barrier."""
+        # We don't need synchronization here since this is an ephemeral result
+        # anyway.  It returns the correct value in the steady state.
+        if self._state == 0:
+            return self._count
+        return 0
+
+    @property
+    def broken(self) -> bool:
+        """Return True if the barrier is in a broken state."""
+        return self._state == -2
 
 
 def _newname(target: str) -> str:

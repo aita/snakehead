@@ -47,6 +47,8 @@ NO_OBJECT = {
     "yield_from": "a generator", "await": "a coroutine", "unpack": "a tuple or a list",
 }
 
+# taken alone, but not beside the others, whose subclasses of N have an == of their own
+ALONE = {"value_equal"}
 # Forms of dynamic code left out of what --build builds and compares
 NOT_BUILT = {
     "function_protocol": "a Protocol's table of attributes makes an object of an abstract class: the C++ does not compile",
@@ -205,7 +207,7 @@ def main() -> int:
             a, b = set(was.splitlines()), set(got.splitlines())
             print("FAIL where the forms' objects live is not tests/escape_forms.txt's (--update writes it)\n" + "\n".join([f"- {x}" for x in sorted(a - b)] + [f"+ {x}" for x in sorted(b - a)]))
             failed += 1
-        kept = [[f for f, (p, _, _) in zip(forms, rs) if ": not taken: " not in p and not (rs is untyped and f[0] in NOT_BUILT)] for rs in (typed, untyped)]
+        kept = [[f for f, (p, _, _) in zip(forms, rs) if ": not taken: " not in p and f[0] not in (NOT_BUILT if rs is untyped else ALONE)] for rs in (typed, untyped)]
         print(f"{len(FORMS)} forms: {len(kept[0])} programs, and {len(kept[1])} of dynamic code; {got.count(': not taken: ')} not taken by the compiler; "
               f"{got.count(': frame')} sites in the frame, {got.count(': heap')} on the heap")
         wholes = [Path(tmp) / "escape_all.py", Path(tmp) / "escape_dynamic.py"]

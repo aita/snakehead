@@ -5,74 +5,74 @@ file dynamic_except_as_closures.cppm dynamic_except_as_closures.py
 39 43 def rd():
 file dynamic_except_as_closures.impl.cpp dynamic_except_as_closures.py
 17 5 def rd():
-23 6 return s
-f 18 26 5 rd
-34 2 def f():
-41 3 s = 5
-50 5 def rd():
-52 8 try:
-56 9 raise ValueError("s")
-l 53 58
-61 10 except ValueError as s:
-68 11 print(s, rd())
-l 62 84
-89 10 except ValueError as s:
-l 85 93
-l 59 95
-97 8 try:
-98 12 try:
-102 13 print(rd())
-l 99 110
-112 15 print(e)
-l 111 114
+22 6 return s
+f 18 25 5 rd
+33 2 def f():
+40 3 s = 5
+49 5 def rd():
+51 8 try:
+55 9 raise ValueError("s")
+l 52 57
+60 10 except ValueError as s:
+67 11 print(s, rd())
+l 61 83
+88 10 except ValueError as s:
+l 84 92
+l 58 94
+96 8 try:
+97 12 try:
+101 13 print(rd())
+l 98 109
+111 15 print(e)
+l 110 113
 115 12 try:
-f 35 116 2 f
-118 21 def up():
-123 23 s = 7
-f 119 124 21 up
-132 18 def k():
-139 19 s = 1
-147 21 def up():
-149 25 try:
-153 26 raise ValueError("s")
-l 150 155
-158 27 except ValueError as s:
-163 28 up()
-166 29 print(s)
-l 159 168
-174 27 except ValueError as s:
-l 169 178
-l 156 180
-182 25 try:
-183 30 try:
-187 31 print(s)
-l 184 191
-193 33 print(x)
-l 192 195
-197 30 try:
-f 133 199 18 k
-201 43 def rd():
-207 44 return repr(s)
-f 202 218 43 rd
-226 40 def m():
-233 41 s = 0
-241 43 def rd():
-243 46 for i in range(2):
-249 47 s = 10 + i
-251 48 print(rd())
-254 49 try:
-258 50 raise ValueError(i)
-l 255 260
-263 51 except ValueError as s:
-269 52 print(rd())
-l 264 272
-277 51 except ValueError as s:
-l 273 281
-l 261 283
-284 49 try:
-f 227 287 40 m
-290 36 f()
-298 37 k()
-300 55 m()
-f 291 302 1 <module>
-305 36 f()
+f 34 117 2 f
+119 21 def up():
+124 23 s = 7
+f 120 125 21 up
+133 18 def k():
+140 19 s = 1
+148 21 def up():
+150 25 try:
+154 26 raise ValueError("s")
+l 151 156
+159 27 except ValueError as s:
+164 28 up()
+167 29 print(s)
+l 160 169
+175 27 except ValueError as s:
+l 170 179
+l 157 181
+183 25 try:
+184 30 try:
+188 31 print(s)
+l 185 192
+194 33 print(x)
+l 193 196
+198 30 try:
+f 134 200 18 k
+202 43 def rd():
+208 44 return repr(s)
+f 203 219 43 rd
+227 40 def m():
+234 41 s = 0
+242 43 def rd():
+244 46 for i in range(2):
+250 47 s = 10 + i
+252 48 print(rd())
+255 49 try:
+259 50 raise ValueError(i)
+l 256 261
+264 51 except ValueError as s:
+270 52 print(rd())
+l 265 273
+278 51 except ValueError as s:
+l 274 282
+l 262 284
+285 49 try:
+f 228 288 40 m
+291 36 f()
+299 37 k()
+301 55 m()
+f 292 303 1 <module>
+306 36 f()

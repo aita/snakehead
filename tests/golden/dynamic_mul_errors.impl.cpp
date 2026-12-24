@@ -19,9 +19,6 @@ namespace snk::dynamic_mul_errors {
 // L7: def __rmul__(self, o):
 SNK_SMALL std::pair<snakehead::str, snakehead::Any> R::snk_u_ZuZurmul_Zu(snakehead::Any o)
 {
-    static constexpr snakehead::Function fn_{"__rmul__", "dynamic_mul_errors.py", 7};
-    SNK_FRAME(std::pair<snakehead::str, snakehead::Any>);
-    SNK_ENTER_LEAF();
     return {"r", o};
 }
 
@@ -40,10 +37,6 @@ const snakehead::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
 // L12: def __mul__(self, o):
 SNK_SMALL std::pair<snakehead::str, snakehead::Any> M::operator*(snakehead::Any o)
 {
-    static constexpr snakehead::Function fn_{"__mul__", "dynamic_mul_errors.py", 12};
-    SNK_FRAME(std::pair<snakehead::str, snakehead::Any>);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return {"m", o};
 }
 
@@ -74,9 +67,6 @@ const snakehead::Descriptor S::descriptor{"S", nullptr, &S::gc_type, "__main__",
 // L21: def __index__(self):
 SNK_SMALL snakehead::Int Three::snk_u_ZuZuindex_Zu()
 {
-    static constexpr snakehead::Function fn_{"__index__", "dynamic_mul_errors.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 3;
 }
 

@@ -4,22 +4,20 @@ file eq_with_none.cppm eq_with_none.py
 33 9 class P:
 file eq_with_none.impl.cpp eq_with_none.py
 g 24
-51 13 def get(k: int) -> A | None:
-58 14 return A(1) if k else None
-f 52 59 13 get
-62 17 def getp(k: int) -> P | None:
-67 18 return P() if k else None
-f 63 68 17 getp
-71 21 def main() -> None:
-80 22 a = A(1)
-83 23 p = P()
-86 24 for k in range(2):
-92 25 o = get(k)
-95 26 q = getp(k)
-98 27 print(a == o, o == a, o == None, o != None, None == o, a != o, o == o)
-103 28 print(p == q, q == p, q == None, None != q)
-107 29 xs: list[A | None] = [o, None]
-111 30 print(None in xs, xs.count(None), a in xs, xs.index(None))
-f 72 127 21 main
-130 33 main()
-f 131 138 1 <module>
+50 13 def get(k: int) -> A | None:
+54 14 return A(1) if k else None
+58 17 def getp(k: int) -> P | None:
+60 18 return P() if k else None
+64 21 def main() -> None:
+73 22 a = A(1)
+76 23 p = P()
+79 24 for k in range(2):
+85 25 o = get(k)
+87 26 q = getp(k)
+89 27 print(a == o, o == a, o == None, o != None, None == o, a != o, o == o)
+94 28 print(p == q, q == p, q == None, None != q)
+98 29 xs: list[A | None] = [o, None]
+102 30 print(None in xs, xs.count(None), a in xs, xs.index(None))
+f 65 118 21 main
+121 33 main()
+f 122 129 1 <module>

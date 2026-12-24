@@ -47,9 +47,6 @@ struct Text : snakehead::Object {
 // L7: def __init__(self, s: S) -> None:
 template <class S> void Text<S>::init_(S s)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_branches.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->s = snakehead::stored<S>(this, s);
 }
 
@@ -176,7 +173,7 @@ template <> inline snakehead::str decoded<snakehead::str>(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"decoded", "generic_constrained_branches.py", 31};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     return s;
 }
 
@@ -196,7 +193,7 @@ template <> inline snakehead::str encoded<snakehead::str>(snakehead::str like, s
 {
     static constexpr snakehead::Function fn_{"encoded", "generic_constrained_branches.py", 37};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     return s;
 }
 
@@ -241,7 +238,7 @@ template <> inline snakehead::str kind<snakehead::Int>(snakehead::Int s)
 {
     static constexpr snakehead::Function fn_{"kind", "generic_constrained_branches.py", 44};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     return "int";
 }
 

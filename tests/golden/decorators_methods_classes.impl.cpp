@@ -28,9 +28,6 @@ void P2::init_(snakehead::Int x)
 // L48: @swap def dist(self, o: "P2") -> int:
 SNK_SMALL snakehead::Int P2::_decorated_decorators_methods_classes_2_P2_dist(P2* o)
 {
-    static constexpr snakehead::Function fn_{"dist", "decorators_methods_classes.py", 48};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return o->x - x;
 }
 
@@ -41,24 +38,15 @@ SNK_SMALL snakehead::Int P2::dist(P2* b)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     if (x > b->x) {
-        // L38: return f(b, a)
-        snakehead::Int _decorated_decorators_methods_classes_2_P2_dist_1 = b->_decorated_decorators_methods_classes_2_P2_dist(this);
-        SNK_CHECK(38);
-        return _decorated_decorators_methods_classes_2_P2_dist_1;
+        return b->_decorated_decorators_methods_classes_2_P2_dist(this);
     }
-    // L39: return f(a, b)
-    snakehead::Int _decorated_decorators_methods_classes_2_P2_dist_2 = _decorated_decorators_methods_classes_2_P2_dist(b);
-    SNK_CHECK(39);
-    return _decorated_decorators_methods_classes_2_P2_dist_2;
+    return _decorated_decorators_methods_classes_2_P2_dist(b);
 }
 
 // L52: @chk def plus(self, o: "P2") -> "P2":
 SNK_SMALL P2* P2::_decorated_decorators_methods_classes_2_P2_plus(P2* o)
 {
-    static constexpr snakehead::Function fn_{"plus", "decorators_methods_classes.py", 52};
-    SNK_FRAME(P2*);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(o));
+    SNK_ROOTS(snakehead::ctx(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::init_rooted(snakehead::make<P2>(), x + o->x);
 }
@@ -73,10 +61,7 @@ SNK_SMALL P2* P2::plus(P2* o)
     snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::print("plus");
     snakehead::shadow::safe_point();
-    // L12: return f(*args, **kwargs)
-    P2* _decorated_decorators_methods_classes_2_P2_plus_1 = _decorated_decorators_methods_classes_2_P2_plus(o);
-    SNK_CHECK(12);
-    return _decorated_decorators_methods_classes_2_P2_plus_1;
+    return _decorated_decorators_methods_classes_2_P2_plus(o);
 }
 
 // L56: @chk def __eq__(self, o: object) -> bool:
@@ -101,7 +86,7 @@ bool P2::eq_(P2* o)
     static constexpr snakehead::Function fn_{"wrapper", "decorators_methods_classes.py", 56};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER_POLL_CALLED();
     snakehead::print("__eq__");
     // L12: return f(*args, **kwargs)
     bool _decorated_decorators_methods_classes_2_P2_eq_1 = snk_u_Zudecorated_decorators_methods_classes_2_P2_ZuZueq_Zu(snakehead::box(o));
@@ -112,9 +97,6 @@ bool P2::eq_(P2* o)
 // L60: @chk def size(self) -> int:
 SNK_SMALL snakehead::Int P2::_decorated_decorators_methods_classes_2_P2_size()
 {
-    static constexpr snakehead::Function fn_{"size", "decorators_methods_classes.py", 60};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -125,10 +107,7 @@ SNK_SMALL snakehead::Int P2::size()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("size");
-    // L12: return f(*args, **kwargs)
-    snakehead::Int _decorated_decorators_methods_classes_2_P2_size_1 = _decorated_decorators_methods_classes_2_P2_size();
-    SNK_CHECK(12);
-    return _decorated_decorators_methods_classes_2_P2_size_1;
+    return _decorated_decorators_methods_classes_2_P2_size();
 }
 
 void P2::trace_fields(snakehead::Tracer& t) const
@@ -146,9 +125,6 @@ const snakehead::Descriptor P2::descriptor{"P2", nullptr, &P2::gc_type, "__main_
 // L79: @chk def go(self, x: int) -> int:
 SNK_SMALL snakehead::Int Base::_decorated_decorators_methods_classes_4_Base_go(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"go", "decorators_methods_classes.py", 79};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -159,10 +135,7 @@ snakehead::Int Base::go(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("go");
-    // L12: return f(*args, **kwargs)
-    snakehead::Int _decorated_decorators_methods_classes_4_Base_go_1 = _decorated_decorators_methods_classes_4_Base_go(x);
-    SNK_CHECK(12);
-    return _decorated_decorators_methods_classes_4_Base_go_1;
+    return _decorated_decorators_methods_classes_4_Base_go(x);
 }
 
 // L83: def run(self) -> int:
@@ -179,8 +152,7 @@ SNK_SMALL snakehead::Int Base::run()
 
 void Base::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Base"),
                                              snakehead::Kind::Class, 0,
@@ -203,8 +175,8 @@ void Kid::trace_fields(snakehead::Tracer& t) const
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Kid::gc_type{sizeof(Kid), &snakehead::trace_object<Kid>,
-                                     Base::gc_type.finalize, false, 0, &Kid::descriptor};
+const snakehead::GcType Kid::gc_type{sizeof(Kid), nullptr, Base::gc_type.finalize, false, 0,
+                                     &Kid::descriptor};
 const snakehead::Descriptor Kid::descriptor{"Kid", &Base::descriptor, &Kid::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Kid"),
                                             snakehead::Kind::Class, 0,
@@ -266,8 +238,8 @@ void Grand::trace_fields(snakehead::Tracer& t) const
     Kid::trace_fields(t);
 }
 
-const snakehead::GcType Grand::gc_type{sizeof(Grand), &snakehead::trace_object<Grand>,
-                                       Kid::gc_type.finalize, false, 0, &Grand::descriptor};
+const snakehead::GcType Grand::gc_type{sizeof(Grand), nullptr, Kid::gc_type.finalize, false, 0,
+                                       &Grand::descriptor};
 const snakehead::Descriptor Grand::descriptor{"Grand", &Kid::descriptor, &Grand::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Grand"),
                                               snakehead::Kind::Class, 0,
@@ -328,7 +300,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Box<snakehead::Int>>,
               snakehead::stack<Box<snakehead::str>>, snakehead::stack<HasDist_of<P2*>>,
               snakehead::stack<Grand>, Box<snakehead::Int>*, snakehead::Int, snakehead::Int,
-              Box<snakehead::str>*, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::str, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
               snakehead::Int, HasDist*, snakehead::shadow::ErasedWide, Base*,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int,
@@ -343,7 +315,6 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, grand_obj);
     Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
     snakehead::shadow::root<4>(snk_roots_, b);
-    SNK_CHECK(103);
     snakehead::shadow::safe_point();
     b->put(4);
     SNK_CHECK(104);
@@ -355,16 +326,15 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, val_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(105);
-    Box<snakehead::str>* box_1 = snakehead::init(box_obj_1.make(), "s");
-    snakehead::shadow::root<7>(snk_roots_, box_1);
+    snakehead::str get_2 = snakehead::init(box_obj_1.make(), "s")->get();
+    snakehead::shadow::root<7>(snk_roots_, get_2);
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
-    snakehead::str get_2 = box_1->get();
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(105);
     snakehead::print(get_1, val_1, get_2);
     snakehead::shadow::root<5>(snk_roots_, get_1);
+    snakehead::shadow::root<7>(snk_roots_, get_2);
     snakehead::shadow::root<6>(snk_roots_, val_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     auto snk_held_1 = std::pair<P2*, P2*>{snakehead::init_rooted(snakehead::make<P2>(), 1),
                                           snakehead::init_rooted(snakehead::make<P2>(), 5)};
@@ -485,10 +455,7 @@ snakehead::Int lambda_closure_0::operator()(P2* a0, P2* a1)
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_methods_classes.py", 48};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L48: swap
-    snakehead::Int _decorated_decorators_methods_classes_2_P2_dist_1 = a0->_decorated_decorators_methods_classes_2_P2_dist(a1);
-    SNK_CHECK(48);
-    return _decorated_decorators_methods_classes_2_P2_dist_1;
+    return a0->_decorated_decorators_methods_classes_2_P2_dist(a1);
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}

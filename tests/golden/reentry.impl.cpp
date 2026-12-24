@@ -64,8 +64,6 @@ void Mover::update(double dt)
 SNK_SMALL void Mover::on_bounce()
 {
     static constexpr snakehead::Function fn_{"on_bounce", "reentry.py", 30};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     hits += 1;
     // L32: self.slots[self.hits] += 1
     snakehead::list<snakehead::Int> target_1 = slots;

@@ -36,7 +36,49 @@ type st = {
   mutable temps : int list;  (** the numbers that are no local of the program's (Unpack) *)
   mutable said : F.range list;  (** the marked expressions' ranges, last first *)
   mutable says : bool;  (** mark the expressions *)
+  mutable given : int;  (** the bounds taken from relations between values that the walk does not prove (given) *)
 }
+
+(* What rests on relations between values (Semantic.Relations): the bound of an expression, or of what an augmented assignment
+   finds in its target or gives it; an operation that cannot raise, by its container, divisor or count. *)
+type bounded = Of_expr of expr | Of_aug of int * [ `Old | `New ] | Of_place of expr
+
+(* Whether the verified walk proves it (Relations_bridge, which sets this); without it none is.
+   Lifetime: a program (Relations_bridge.check) *)
+let proven : (bounded -> bool) ref = ref (fun _ -> false)
+
+(* A copy of an expression (a generic function's in an instance's body, Bridge.sub_expr): the compiler's answers about the
+   operation it is an operand of, and the walk's, are those of the one it was made of *)
+let copies : expr Relations.Phys.t = Relations.Phys.create 64
+let copied ~(from : expr) (x : expr) =
+  let open Relations in
+  let carry : 'a. 'a Phys.t -> unit = fun t -> Option.iter (Phys.replace t x) (Phys.find_opt t from) in
+  if List.exists Fun.id [ Phys.mem indexes from; Phys.mem nonzeros from; Phys.mem counts from; Phys.mem filled from ] then begin
+    carry indexes; carry nonzeros; carry counts; carry filled;
+    Phys.replace copies x (Option.value (Phys.find_opt copies from) ~default:from)
+  end
+
+(* whether they keep any operation of the program from raising *)
+let any_place () =
+  let open Relations in
+  let some (t : bool Phys.t) = Phys.fold (fun _ b found -> found || b) t false in
+  Phys.fold (fun _ v found -> found || match v with Inside | Safe -> true | Kept _ -> false) indexes false || some nonzeros || some counts || some filled
+
+let place_proven (x : expr) = !proven (Of_place (Option.value (Relations.Phys.find_opt copies x) ~default:x))
+
+(* Such a bound, where the compiler's range rests on it: known besides the rules (F.EMeet), proven or given *)
+let besides st (b : bounded) : F.range option =
+  let found = match b with
+    | Of_place _ -> None
+    | Of_expr x -> if Relations.Phys.mem Relations.narrowed x then Relations.Phys.find_opt Relations.expr_bounds x else None
+    | Of_aug (id, which) ->
+      if not (Hashtbl.mem Relations.narrowed_aug (id, which)) then None
+      else Option.map (fun (old, made) -> match which with `Old -> old | `New -> made) (Hashtbl.find_opt Relations.aug_bounds id) in
+  Option.map (fun (lo, hi) ->
+      if st.says && not (!proven b) then st.given <- st.given + 1;
+      { F.lo = (match lo with Some n -> F.Fin0 (Z.of_int n) | None -> F.NegInf); hi = (match hi with Some n -> F.Fin0 (Z.of_int n) | None -> F.PosInf) }) found
+
+let meet r e = match r with Some r -> F.EMeet (r, e) | None -> e
 
 (* the program's own locals' ranges, by number; a temporary's as if it had none *)
 let locals st = List.mapi (fun i r -> if List.mem i st.temps then none else r) (List.rev st.ranges)
@@ -101,7 +143,7 @@ let ruled (x : expr) =
 [@@warning "-4"]   (* any other expression: no rule *)
 
 let rec exp st (x : expr) : F.exp =
-  let e = exp_ st x in
+  let e = meet (if is_int x then besides st (Of_expr x) else None) (exp_ st x) in
   if st.says && is_int x then F.ESay (say st (Ranges.of_expr st.found x), e) else e
 
 and exp_ st (x : expr) : F.exp =
@@ -244,7 +286,7 @@ let rec stmt st (s : stmt) : F.stm =
   let aug op (e : expr) =
     match (Ranges.aug st.found s, iop op) with
     | Some r, Some o when st.says && is_int e ->
-      F.SUse (F.CUse (F.ESay (say st r, F.EOp (o, F.EVal none, exp st e))))
+      F.SUse (F.CUse (F.ESay (say st r, meet (besides st (Of_aug (s.id, `New))) (F.EOp (o, meet (besides st (Of_aug (s.id, `Old))) (F.EVal none), exp st e)))))
     | _ -> used e in
   let anys vs = List.map (fun v -> given st v none) vs in
   match s.s with
@@ -252,13 +294,15 @@ let rec stmt st (s : stmt) : F.stm =
   | Assign (v, e) -> seq (comps [ e ] @ [ used e; given st v (of_type e.ty) ])
   | AugLocal (v, op, e) when followed v ->
     let i = id st v in
+    let told which = besides st (Of_aug (s.id, which)) in
     let value = match iop op with
       | Some o when is_int e ->
         let says = match Ranges.aug st.found s with Some r when st.says -> say st r | _ -> none in
-        F.SAug (i, o, exp st e, says)
+        let known which = Option.value (told which) ~default:none in
+        F.SAug (i, o, exp st e, known `Old, known `New, says)
       | _ -> (
         match (op, Ranges.const_exponent e) with
-        | A.Pow, Some n when Int64.compare n 0L >= 0 -> F.SAssign (i, F.EUn (F.UPow (Z.of_int64 n), F.EVar i))
+        | A.Pow, Some n when Int64.compare n 0L >= 0 -> F.SAssign (i, meet (told `New) (F.EUn (F.UPow (Z.of_int64 n), meet (told `Old) (F.EVar i))))
         | _ -> F.SAssign (i, F.EFrom (use st e, none))) in
     seq (comps [ e ] @ [ value ])
   | AugLocal (_, op, e) -> seq (comps [ e ] @ [ aug op e ])
@@ -325,13 +369,13 @@ let assigns_inside body =
   !found
 
 type verdict =
-  | Verified of int * int  (** its int locals with a range, its int expressions *)
+  | Verified of int * int * int  (** its int locals with a range, its int expressions; the bounds given (besides) *)
   | Narrower  (** the locals' ranges hold; an expression's is narrower than the rules give *)
   | Not_verified
   | Assigns_inside  (** not checked: it has a `:=` *)
 
 let run found body says =
-  let st = { found; ids = Hashtbl.create 16; ranges = []; temps = []; marked = 0; said = []; says } in
+  let st = { found; ids = Hashtbl.create 16; ranges = []; temps = []; marked = 0; said = []; says; given = 0 } in
   let s = block st body in
   (st, F.ranges_ok (size ()) (List.rev st.ranges) s)
 
@@ -341,24 +385,27 @@ let func ~(params : param list) (body : stmt list) =
   if assigns_inside body then Some Assigns_inside else
   let go = run (analysed ~params body) body in
   match go true with
-  | st, true -> if st.marked = 0 then None else Some (Verified (List.length (List.filter (fun (r : F.range) -> r <> none) (locals st)), st.marked))
+  | st, true -> if st.marked = 0 then None else Some (Verified (List.length (List.filter (fun (r : F.range) -> r <> none) (locals st)), st.marked, st.given))
   | _ -> Some (if snd (go false) then Narrower else Not_verified)
 
 (* Every function and method of the program with an int in it *)
-let each (f : params:param list -> stmt list -> 'a option) (p : program) : (string * 'a) list =
-  let go name params body = Option.map (fun v -> (name, v)) (f ~params body) in
+let bodies (p : program) : (string * string * param list * stmt list) list =
   List.concat_map (fun (f : func) ->
       if f.extern <> None then []
-      else List.filter_map (fun (g : func) -> go g.name g.fsig.params g.body) (f :: List.map snd f.mono)) (program_funcs p)
-  @ List.filter_map (fun (m : meth) -> if m.mhost <> None then None else go (m.mcls.cname ^ "." ^ m.mname) m.msig.params m.mbody) (program_meths p)
+      else List.map (fun (g : func) -> (func_key f, g.name, g.fsig.params, g.body)) (f :: List.map snd f.mono)) (program_funcs p)
+  @ List.filter_map (fun (m : meth) -> if m.mhost <> None then None else Some (meth_key m, m.mcls.cname ^ "." ^ m.mname, m.msig.params, m.mbody)) (program_meths p)
+
+let each (f : params:param list -> stmt list -> 'a option) (p : program) : (string * 'a) list =
+  List.filter_map (fun (_, name, params, body) -> Option.map (fun v -> (name, v)) (f ~params body)) (bodies p)
 
 let check : program -> (string * verdict) list = each func
 
 let report p : string list * bool =
   let vs = check p in
   let funcs, locals, exprs = List.fold_left (fun (f, l, e) (_, v) -> match v with
-      | Verified (l', e') -> (f + 1, l + l', e + e')
+      | Verified (l', e', _) -> (f + 1, l + l', e + e')
       | Narrower | Not_verified | Assigns_inside -> (f, l, e)) (0, 0, 0) vs in
+  let resting, given = List.fold_left (fun (f, n) (_, v) -> match v with Verified (_, _, k) when k > 0 -> (f + 1, n + k) | Verified _ | Narrower | Not_verified | Assigns_inside -> (f, n)) (0, 0) vs in
   let inside = List.length (List.filter (fun (_, v) -> v = Assigns_inside) vs) in
   let failed = List.filter_map (fun (n, v) -> match v with
       | Verified _ | Assigns_inside -> None
@@ -367,6 +414,7 @@ let report p : string list * bool =
   let s n = if n = 1 then "" else "s" in
   ((if vs = [] then []
     else [ Printf.sprintf "int ranges: %d function%s verified (%d local%s with a range, %d expression%s)" funcs (s funcs) locals (s locals) exprs (s exprs) ])
+   @ (if given = 0 then [] else [ Printf.sprintf "int ranges: %d of them given %d bound%s by relations between values, not proven" resting given (s given) ])
    @ (if inside = 0 then [] else [ Printf.sprintf "int ranges: %d function%s with an assignment expression not checked" inside (s inside) ])
    @ failed, failed = [])
 

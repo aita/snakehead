@@ -84,6 +84,31 @@ void snakehead_heap_info(struct snakehead_heap_info* out);
 // the one its threads share.
 int snakehead_collect_within(long long ns);
 
+// snakehead.log's records in the host's own log (snakehead::log::set_host_sink(); docs/hosts.md): `fn` takes the
+// place of stderr. A record's texts are not ended by a NUL, and valid during the call only, in which fn must
+// not run script code or enter the runtime. fn null: stderr again.
+struct snakehead_log_text {
+    const char* data;
+    size_t size;
+};
+struct snakehead_log_record {
+    long long time_ns;   // since 1970, UTC
+    int level;           // 10 debug, 20 info, 30 warning, 40 error, 50 critical
+    int line;
+    long long thread;
+    struct snakehead_log_text logger, msg, file, func, span, trace_id, span_id;
+    const void* record;  // for the two below, which write its values too
+};
+typedef void (*snakehead_log_fn)(const struct snakehead_log_record* r, void* data);
+void snakehead_log_set_sink(snakehead_log_fn fn, void* data);
+// The level of the loggers under a prefix ("app.db"; "" for all), and all of it in SNAKEHEAD_LOG's syntax
+// ("info,app.db=debug"), which wins over what the program configures.
+void snakehead_log_set_level(const char* prefix, int level);
+void snakehead_log_apply(const char* spec);
+// The record as a line of JSON or of text, its newline included, into out (size bytes at most); its length.
+size_t snakehead_log_json(const struct snakehead_log_record* r, char* out, size_t size);
+size_t snakehead_log_line(const struct snakehead_log_record* r, char* out, size_t size);
+
 #ifdef __cplusplus
 }
 #endif

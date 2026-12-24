@@ -5,7 +5,7 @@ class C: heap
   field x: float
   field log: list[str]
   def __init__() -> None: may raise RecursionError; may allocate
-  def __enter__() -> C: may raise RecursionError; noalloc; escapes self
+  def __enter__() -> C: noalloc; escapes self
   def __exit__(a: Any, b: Any, c: Any) -> None: may raise RecursionError; may allocate
 def fin(n: int, k: int) -> float: may raise OverflowError, ValueError, RecursionError; noalloc
 def withs(c: C, n: int) -> None: may raise OverflowError, RecursionError; may allocate; escapes c
@@ -16,7 +16,7 @@ def outer(n: int, d: int) -> str: may raise OverflowError, RecursionError; may a
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError; may allocate
 def f(n: int) -> float: may raise OverflowError, RecursionError; noalloc
 def g(n: int) -> float: may raise OverflowError, RecursionError; noalloc
-def h(n: int, ys: list[float]) -> float: may raise OverflowError, RecursionError; may allocate
+def h(n: int, ys: list[float]) -> float: may raise OverflowError; may allocate
 def k(n: int) -> None: may raise RecursionError; noalloc
 def more() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError; may allocate

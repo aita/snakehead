@@ -16,9 +16,6 @@ namespace snk::dynamic_except_as_module {
 // L5: def rd():
 SNK_SMALL snakehead::Any rd()
 {
-    static constexpr snakehead::Function fn_{"rd", "dynamic_except_as_module.py", 5};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return snakehead::module_var(::snk::dynamic_except_as_module::s,
                                  ::snk::dynamic_except_as_module::snk_h_set_s,
                                  snakehead::FaultKind::NameError, "name 's' is not defined");
@@ -30,7 +27,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_except_as_module.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Any, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
     ::snk::dynamic_except_as_module::s = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
     ::snk::dynamic_except_as_module::snk_h_set_s = true;
@@ -56,20 +53,17 @@ void snk_h_top()
                     snakehead::str snk_u = snakehead::exception_repr(snk_h_v_s_11_0);
                     snakehead::shadow::root<0>(snk_roots_, snk_u);
                     snakehead::shadow::safe_point();
-                    snakehead::Any rd_1 = ::snk::dynamic_except_as_module::rd();
-                    snakehead::shadow::root<1>(snk_roots_, rd_1);
-                    SNK_CHECK(12);
                     snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
-                                                                                      "", {rd_1}));
-                    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-                    snakehead::shadow::unroot<1>(snk_roots_);
+                                                                                      "",
+                                                                                      {::snk::dynamic_except_as_module::rd()}));
+                    snakehead::shadow::root<1>(snk_roots_, tmp_1);
                     SNK_CHECK(12);
                     snakehead::shadow::safe_point();
                     snakehead::print(snk_u, tmp_1);
                     snakehead::shadow::root<0>(snk_roots_, snk_u);
-                    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                    snakehead::shadow::root<1>(snk_roots_, tmp_1);
                     snakehead::shadow::unroot<0>(snk_roots_);
-                    snakehead::shadow::unroot<2>(snk_roots_);
+                    snakehead::shadow::unroot<1>(snk_roots_);
                     snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
@@ -80,18 +74,15 @@ void snk_h_top()
     SNK_PASS
     snakehead::try_(
         [&] {
-            SNK_FRAME(void);
-            // L14: print(rd())
-            snakehead::Any rd_2 = ::snk::dynamic_except_as_module::rd();
-            SNK_CHECK(14);
-            snakehead::print(rd_2);
+            snakehead::print(::snk::dynamic_except_as_module::rd());
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* x) {
             snakehead::print(snakehead::exception_str(x));
             snakehead::shadow::safe_point();
         }));
-    SNK_PASS
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (dynamic_except_as_module.py's top): it runs once, at the first import of the module (again after one that raised).

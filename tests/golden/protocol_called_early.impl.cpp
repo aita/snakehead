@@ -27,8 +27,8 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 
 void Before::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Before::gc_type{sizeof(Before), &snakehead::trace_object<Before>, nullptr,
-                                        false, 0, &Before::descriptor};
+const snakehead::GcType Before::gc_type{sizeof(Before), nullptr, nullptr, false, 0,
+                                        &Before::descriptor};
 const snakehead::Descriptor Before::descriptor{"Before", nullptr, &Before::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Before"),
                                                snakehead::Kind::Class, 0,
@@ -42,16 +42,15 @@ SNK_SMALL snakehead::Int After::go()
     static constexpr snakehead::Function fn_{"go", "protocol_called_early.py", 35};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, Bag*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, snakehead::Int);
     snakehead::stack<Bag> bag_obj;
     snakehead::shadow::root<0>(snk_roots_, bag_obj);
     // L36: return measure(Bag([1]))
-    Bag* bag_1 = snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{1});
-    snakehead::shadow::root<1>(snk_roots_, bag_1);
+    snakehead::Int measure_1 = ::snk::protocol_called_early::measure<Bag*>(snakehead::init(bag_obj.make(),
+                                                                                           snakehead::list<snakehead::Int>{1}));
+    snakehead::shadow::root<1>(snk_roots_, measure_1);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    snakehead::Int measure_1 = ::snk::protocol_called_early::measure<Bag*>(bag_1);
-    SNK_CHECK(36);
     return measure_1;
 }
 
@@ -75,8 +74,8 @@ snakehead::Int After::held()
 
 void After::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType After::gc_type{sizeof(After), &snakehead::trace_object<After>, nullptr,
-                                       false, 0, &After::descriptor};
+const snakehead::GcType After::gc_type{sizeof(After), nullptr, nullptr, false, 0,
+                                       &After::descriptor};
 const snakehead::Descriptor After::descriptor{"After", nullptr, &After::gc_type, "__main__",
                                               snakehead::type_id("__main__", "After"),
                                               snakehead::Kind::Class, 0,
@@ -85,18 +84,12 @@ const snakehead::Descriptor After::descriptor{"After", nullptr, &After::gc_type,
 // L8: def __init__(self, items: list[int]) -> None:
 void Bag::init_(snakehead::list<snakehead::Int> items)
 {
-    static constexpr snakehead::Function fn_{"__init__", "protocol_called_early.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
 }
 
 // L11: def size(self) -> int:
 snakehead::Int Bag::size()
 {
-    static constexpr snakehead::Function fn_{"size", "protocol_called_early.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(items);
 }
 
@@ -115,9 +108,6 @@ snakehead::Int Bag::twice()
 // L17: def name(self) -> str:
 snakehead::str Bag::name()
 {
-    static constexpr snakehead::Function fn_{"name", "protocol_called_early.py", 17};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "bag";
 }
 
@@ -127,22 +117,17 @@ snakehead::str Before::go()
     static constexpr snakehead::Function fn_{"go", "protocol_called_early.py", 26};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, snakehead::stack<Bag>, Bag*, Bag*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, snakehead::stack<Bag>, snakehead::str);
     snakehead::stack<Bag> bag_obj;
     snakehead::shadow::root<0>(snk_roots_, bag_obj);
     snakehead::stack<Bag> bag_obj_1;
     snakehead::shadow::root<1>(snk_roots_, bag_obj_1);
     // L27: return both(Bag([1, 2]), Bag([3]))
-    Bag* bag_1 = snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{1, 2});
-    snakehead::shadow::root<2>(snk_roots_, bag_1);
+    snakehead::str both_1 = ::snk::protocol_called_early::both<Bag*, Bag*>(snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{1, 2}),
+                                                                           snakehead::init(bag_obj_1.make(), snakehead::list<snakehead::Int>{3}));
+    snakehead::shadow::root<2>(snk_roots_, both_1);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
-    Bag* bag_2 = snakehead::init(bag_obj_1.make(), snakehead::list<snakehead::Int>{3});
-    snakehead::shadow::root<3>(snk_roots_, bag_2);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::str both_1 = ::snk::protocol_called_early::both<Bag*, Bag*>(bag_1, bag_2);
-    SNK_CHECK(27);
     return both_1;
 }
 
@@ -152,16 +137,15 @@ snakehead::Int lambda_closure_0::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "protocol_called_early.py", 40};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, Bag*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, snakehead::Int);
     snakehead::stack<Bag> bag_obj;
     snakehead::shadow::root<0>(snk_roots_, bag_obj);
     // L40: measure(Bag([1, 2, 3]))
-    Bag* bag_1 = snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{1, 2, 3});
-    snakehead::shadow::root<1>(snk_roots_, bag_1);
+    snakehead::Int measure_1 = ::snk::protocol_called_early::measure<Bag*>(snakehead::init(bag_obj.make(),
+                                                                                           snakehead::list<snakehead::Int>{1, 2, 3}));
+    snakehead::shadow::root<1>(snk_roots_, measure_1);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
-    snakehead::Int measure_1 = ::snk::protocol_called_early::measure<Bag*>(bag_1);
-    SNK_CHECK(40);
     return measure_1;
 }
 
@@ -171,22 +155,17 @@ SNK_SMALL snakehead::str early()
     static constexpr snakehead::Function fn_{"early", "protocol_called_early.py", 44};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, snakehead::stack<Bag>, Bag*, Bag*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, snakehead::stack<Bag>, snakehead::str);
     snakehead::stack<Bag> bag_obj;
     snakehead::shadow::root<0>(snk_roots_, bag_obj);
     snakehead::stack<Bag> bag_obj_1;
     snakehead::shadow::root<1>(snk_roots_, bag_obj_1);
     // L45: return both(Bag([]), Bag([7, 7]))
-    Bag* bag_1 = snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>());
-    snakehead::shadow::root<2>(snk_roots_, bag_1);
+    snakehead::str both_1 = ::snk::protocol_called_early::both<Bag*, Bag*>(snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>()),
+                                                                           snakehead::init(bag_obj_1.make(), snakehead::list<snakehead::Int>{7, 7}));
+    snakehead::shadow::root<2>(snk_roots_, both_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
-    Bag* bag_2 = snakehead::init(bag_obj_1.make(), snakehead::list<snakehead::Int>{7, 7});
-    snakehead::shadow::root<3>(snk_roots_, bag_2);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
-    snakehead::str both_1 = ::snk::protocol_called_early::both<Bag*, Bag*>(bag_1, bag_2);
-    SNK_CHECK(45);
     return both_1;
 }
 
@@ -197,7 +176,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<After>, snakehead::stack<After>,
-              snakehead::stack<Bag>, snakehead::stack<Before>, snakehead::Int, snakehead::Int, Bag*,
+              snakehead::stack<Bag>, snakehead::stack<Before>, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::str);
     snakehead::stack<After> after_obj;
     snakehead::shadow::root<0>(snk_roots_, after_obj);
@@ -216,26 +195,23 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, held_1);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
-    Bag* bag_1 = snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{1, 2});
-    snakehead::shadow::root<6>(snk_roots_, bag_1);
+    snakehead::Int twice_1 = snakehead::init(bag_obj.make(),
+                                             snakehead::list<snakehead::Int>{1, 2})->twice();
+    snakehead::shadow::root<6>(snk_roots_, twice_1);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
-    snakehead::Int twice_1 = bag_1->twice();
-    snakehead::shadow::root<7>(snk_roots_, twice_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(56);
     snakehead::str go_2 = before_obj.make()->go();
-    snakehead::shadow::root<8>(snk_roots_, go_2);
+    snakehead::shadow::root<7>(snk_roots_, go_2);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::str early_1 = ::snk::protocol_called_early::early();
     SNK_CHECK(56);
     snakehead::print(go_1, held_1, twice_1, go_2, early_1);
     snakehead::shadow::root<4>(snk_roots_, go_1);
-    snakehead::shadow::root<8>(snk_roots_, go_2);
+    snakehead::shadow::root<7>(snk_roots_, go_2);
     snakehead::shadow::root<5>(snk_roots_, held_1);
-    snakehead::shadow::root<7>(snk_roots_, twice_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, twice_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

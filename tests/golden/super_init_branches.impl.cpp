@@ -98,9 +98,6 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L29: def __init__(self, on: bool) -> None:
 SNK_SMALL void Half::init_(bool on)
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 29};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->on = on;
     if (on) {
         snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 5;
@@ -113,9 +110,6 @@ SNK_SMALL void Half::init_(bool on)
 // L36: def describe(self) -> str:
 SNK_SMALL snakehead::str Half::describe()
 {
-    static constexpr snakehead::Function fn_{"describe", "super_init_branches.py", 36};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "half";
 }
 
@@ -217,25 +211,19 @@ const snakehead::Descriptor Tried::descriptor{"Tried", &Base::descriptor, &Tried
 // L63: def __enter__(self) -> "Quiet":
 SNK_SMALL Quiet* Quiet::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "super_init_branches.py", 63};
-    SNK_FRAME(Quiet*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
 // L66: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "super_init_branches.py", 66};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return false;
 }
 
 void Quiet::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>, nullptr,
-                                       false, 0, &Quiet::descriptor};
+const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
+                                       &Quiet::descriptor};
 const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Quiet"),
                                               snakehead::Kind::Class, 0,
@@ -280,9 +268,6 @@ const snakehead::Descriptor Within::descriptor{"Within", &Base::descriptor, &Wit
 // L86: def __init__(self) -> None:
 SNK_SMALL void A::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 86};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &A::a, &A::fields_set_, 0) = 1;
 }
 
@@ -319,7 +304,6 @@ SNK_SMALL void C::init_(bool go)
     c = 3;
     if (go) {
         A::init_();
-        SNK_CHECK(98);
     } else {
         snakehead::set_field(this, &A::a, &A::fields_set_, 0) = 10;
     }
@@ -695,7 +679,6 @@ void main()
     snakehead::shadow::root<17>(snk_roots_, half_obj_2);
     Half* h = snakehead::init(half_obj.make(), true);
     snakehead::shadow::root<18>(snk_roots_, h);
-    SNK_CHECK(162);
     snakehead::shadow::safe_point();
     // L163: print(h.n, h.on)
     SNK_REQUIRE(snakehead::field_set_ok(h, &Base::fields_set_, 0, "n"), 163);
@@ -708,16 +691,15 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, show_1);
     snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(165);
-    Half* half_1 = snakehead::init(half_obj_1.make(), false);
-    snakehead::shadow::root<20>(snk_roots_, half_1);
-    SNK_CHECK(165);
-    SNK_REQUIRE(snakehead::field_set_ok(half_1, &Base::fields_set_, 1, "label"), 165);
+    Half* value_1 = snakehead::init(half_obj_1.make(), false);
+    snakehead::shadow::root<20>(snk_roots_, value_1);
+    SNK_REQUIRE(snakehead::field_set_ok(value_1, &Base::fields_set_, 1, "label"), 165);
     snakehead::shadow::safe_point();
     snakehead::print(show_1,
-                     snakehead::get_field(half_1, &Base::label, &Base::fields_set_, 1, "label"));
+                     snakehead::get_field(value_1, &Base::label, &Base::fields_set_, 1, "label"));
     snakehead::shadow::root<19>(snk_roots_, show_1);
-    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::safe_point();
     // L166: print(show(Matched("one")), Matched("two").n)
     Matched* matched_1 = snakehead::init_rooted(matched_obj.make(), "one");
@@ -842,13 +824,12 @@ void main()
     snakehead::Int snk_u_8 = d_1->d;
     snakehead::shadow::root<43>(snk_roots_, snk_u_8);
     snakehead::shadow::unroot<42>(snk_roots_);
-    B* b_1 = snakehead::init(b_obj.make());
-    snakehead::shadow::root<44>(snk_roots_, b_1);
-    SNK_CHECK(170);
-    SNK_REQUIRE(snakehead::field_set_ok(b_1, &A::fields_set_, 0, "a"), 170);
+    B* value_2 = snakehead::init(b_obj.make());
+    snakehead::shadow::root<44>(snk_roots_, value_2);
+    SNK_REQUIRE(snakehead::field_set_ok(value_2, &A::fields_set_, 0, "a"), 170);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_6, snk_u_7, snk_u_8,
-                     snakehead::get_field(b_1, &A::a, &A::fields_set_, 0, "a"));
+                     snakehead::get_field(value_2, &A::a, &A::fields_set_, 0, "a"));
     snakehead::shadow::root<39>(snk_roots_, snk_u_6);
     snakehead::shadow::root<41>(snk_roots_, snk_u_7);
     snakehead::shadow::root<43>(snk_roots_, snk_u_8);
@@ -857,12 +838,11 @@ void main()
     ::snk::super_init_branches::churn(30000);
     SNK_CHECK(171);
     // L172: print(Half(True).label)
-    Half* half_2 = snakehead::init(half_obj_2.make(), true);
-    snakehead::shadow::root<45>(snk_roots_, half_2);
-    SNK_CHECK(172);
-    SNK_REQUIRE(snakehead::field_set_ok(half_2, &Base::fields_set_, 1, "label"), 172);
+    Half* value_3 = snakehead::init(half_obj_2.make(), true);
+    snakehead::shadow::root<45>(snk_roots_, value_3);
+    SNK_REQUIRE(snakehead::field_set_ok(value_3, &Base::fields_set_, 1, "label"), 172);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::get_field(half_2, &Base::label, &Base::fields_set_, 1, "label"));
+    snakehead::print(snakehead::get_field(value_3, &Base::label, &Base::fields_set_, 1, "label"));
     snakehead::shadow::unroot<45>(snk_roots_);
     snakehead::shadow::safe_point();
 }

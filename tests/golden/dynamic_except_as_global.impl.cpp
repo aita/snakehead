@@ -18,9 +18,6 @@ namespace snk::dynamic_except_as_global {
 // L7: def set_e(x):
 SNK_SMALL void set_e(snakehead::Any x)
 {
-    static constexpr snakehead::Function fn_{"set_e", "dynamic_except_as_global.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::dynamic_except_as_global::e = snakehead::stored_global<snakehead::Any>(x);
     ::snk::dynamic_except_as_global::snk_h_set_e = true;
 }
@@ -84,7 +81,6 @@ void snk_h_top()
                     snakehead::shadow::root<0>(snk_roots_, tmp_1);
                     snakehead::shadow::safe_point();
                     ::snk::dynamic_except_as_global::set_e(snakehead::box(snakehead::str("w")));
-                    SNK_CHECK(16);
                     snakehead::shadow::safe_point();
                     // L17: print(repr(e))
                     snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
@@ -99,7 +95,6 @@ void snk_h_top()
                     snakehead::shadow::unroot<1>(snk_roots_);
                     snakehead::shadow::safe_point();
                     ::snk::dynamic_except_as_global::set_e(snakehead::box(snakehead::list<snakehead::Any>{::snk::dynamic_except_as_global::e}));
-                    SNK_CHECK(18);
                     snakehead::shadow::safe_point();
                     snakehead::print(::snk::dynamic_except_as_global::e);
                     snakehead::shadow::safe_point();
@@ -113,7 +108,6 @@ void snk_h_top()
     ::snk::dynamic_except_as_global::show();
     SNK_CHECK(29);
     ::snk::dynamic_except_as_global::set_e(snakehead::box(snakehead::Int(3)));
-    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     ::snk::dynamic_except_as_global::show();
     SNK_CHECK(31);

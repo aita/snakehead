@@ -41,11 +41,8 @@ struct Node : snakehead::Object {
         static constexpr snakehead::Function fn_{"of", "generic_recursion.py", 71};
         SNK_FRAME(Node<std::pair<T, U>>*);
         SNK_ENTER();
-        // L72: return Node((self.x, y), None)
-        Node<std::pair<T, U>>* node_1 = snakehead::init(snakehead::make<Node<std::pair<T, U>>>(),
-                                                        std::pair<T, U>{x, y}, nullptr);
-        SNK_CHECK(72);
-        return node_1;
+        return snakehead::init(snakehead::make<Node<std::pair<T, U>>>(), std::pair<T, U>{x, y},
+                               nullptr);
     }
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -54,9 +51,6 @@ struct Node : snakehead::Object {
 // L59: def __init__(self, x: T, next: "Node[T] | None") -> None:
 template <class T> void Node<T>::init_(T x, Node<T>* next)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_recursion.py", 59};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
     this->next = next;
 }
@@ -86,11 +80,8 @@ template <class T> Node<snakehead::list<T>>* Node<T>::wrap()
     static constexpr snakehead::Function fn_{"wrap", "generic_recursion.py", 68};
     SNK_FRAME(Node<snakehead::list<T>>*);
     SNK_ENTER();
-    // L69: return Node([self.x], None)
-    Node<snakehead::list<T>>* node_1 = snakehead::init(snakehead::make<Node<snakehead::list<T>>>(),
-                                                       snakehead::list<T>{x}, nullptr);
-    SNK_CHECK(69);
-    return node_1;
+    return snakehead::init(snakehead::make<Node<snakehead::list<T>>>(), snakehead::list<T>{x},
+                           nullptr);
 }
 
 template <class T> void Node<T>::trace_fields(snakehead::Tracer& t) const
@@ -294,19 +285,18 @@ template <class T> T again_closure_0<T>::operator()(T y, snakehead::Int k)
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::fn<T(T, snakehead::Int)>, T, T);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    T result_1 = f(y);
-    snakehead::shadow::root<2>(snk_roots_, result_1);
-    SNK_CHECK(53);
+    T tmp_2 = f(y);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
-    T result_2 = tmp_1(result_1, k - 1);
-    snakehead::shadow::root<3>(snk_roots_, result_2);
-    snakehead::shadow::root<2>(snk_roots_, result_1);
+    T result_1 = tmp_1(tmp_2, k - 1);
+    snakehead::shadow::root<3>(snk_roots_, result_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
-    return result_2;
+    return result_1;
 }
 
 template <class T> void again_closure_0<T>::trace_fields(snakehead::Tracer& t) const

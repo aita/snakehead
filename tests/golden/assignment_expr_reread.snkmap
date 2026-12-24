@@ -4,106 +4,104 @@ file assignment_expr_reread.cppm assignment_expr_reread.py
 40 65 class Holder:
 file assignment_expr_reread.impl.cpp assignment_expr_reread.py
 23 36 def __init__(self, v: int) -> None:
-28 37 self._v = v
-f 24 29 36 __init__
-32 40 def v(self) -> int:
-37 41 return self._v
-f 33 38 40 v
-41 44 def v(self, z: int) -> None:
-46 45 print("set", self._v, z)
-47 46 self._v = z
-f 42 48 44 v
-63 68 def __init__(self, n: int) -> None:
-68 69 self.n = n
-69 70 self.items = [n, n + 1, n + 2]
-72 71 self.box = P(n)
-f 64 75 68 __init__
-92 6 def g(x: int) -> str:
-97 7 match x:
-100 8 case _ if (x := x + 5) > 9:
-105 9 return f"big {x}"
-106 10 case 1:
-107 11 return f"one {x}"
-109 12 case k if (k := k + 1) == 3:
-115 13 return f"three {k} {x}"
-117 12 case k if (k := k + 1) == 3:
-118 15 return f"other {x}"
-122 7 match x:
-f 93 124 6 g
-127 18 def t(x: int) -> str:
-137 19 match (x, (x := 2)):
-152 20 case (1, z):
-154 21 return f"a {z} {x}"
-156 22 case (z, w):
-158 23 return f"b {z} {w} {x}"
-f 128 160 18 t
-163 26 def comps(xs: list[int]) -> None:
-168 27 x, n = 0, 0
-171 28 print([(n := v) + n for v in xs], n)
-195 29 print([x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
-218 30 print([v for v in xs if (xs := [9]) or v], xs)
-240 31 print([[(x := x + a) for a in xs] + [x] for _ in range(2)], x)
-270 32 print({(n := v): (x := n) + n for v in xs}, x + (x := 1) + n)
-f 164 291 26 comps
-294 49 def make(k: int) -> P:
-301 50 print("make", k)
-305 51 return P(k)
-f 295 308 49 make
-311 54 def num(k: int) -> int:
-316 55 print("num", k)
-317 56 return k
-f 312 318 54 num
-321 74 def texts() -> None:
-326 75 x = 1
-333 77 "{} {}".format(x, (x := 4)),
-352 78 "{0} {k} {0}".format(x, k=(x := 5)),
-363 79 "{:{}}|".format(x, (x := 6)),
-383 76 print(
-391 81 w = 6
-394 82 print("%*d|" % (w, (w := 5)), "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
-450 83 s = "abcdef"
-453 84 print(s[len(s := "ab") :], s)
-462 85 print(s[(x := 1) :] + s[x - 1 : x], s[x], s.replace(s, (s := "z") + s) + s)
-496 86 b = b"abcd"
-500 87 print(b[len(b := b"xy") :], b)
-510 88 xs = [1, 2, 3]
-513 89 print(xs[len(xs := [7]) :], xs[:] + (xs := []) + xs)
-f 322 544 74 texts
-547 92 def stores() -> None:
-569 93 a = P(1)
-573 94 old = a
-576 95 a.v = (a := P(2)).v
-584 96 print(old.v, a.v)
-592 97 a.v += (a := P(7)).v
-608 98 print(a.v)
-613 99 h = Holder(1)
-617 100 first = h
-620 101 h.n += (h := Holder(3)).n + 5
-631 102 print(first.n, h.n)
-635 103 h.box.v = (h := Holder(4)).n
-642 104 print(h.box.v)
-646 105 i = 0
-647 106 xs = [10, 20, 30]
-648 107 xs[i] += (i := 2)
-657 108 xs[i] = (i := 1)
-661 109 xs[i], xs[i - 1] = i, (i := 2)
-668 110 print(xs, i)
-670 111 h.items[i] += (i := 0) + len(h.items)
-678 112 print(h.items, i)
-681 113 d = {1: 1, 2: 2}
-684 114 d[i + 1] += (i := 1)
-693 115 d[i] = (i := 2)
-697 116 print(d, d.setdefault(i, (i := 3)), d.get(i, i))
-707 117 n = 0
-709 118 for v in range(i, (i := 5)):
-719 119 n += v
-724 120 print(n, i)
-f 548 727 92 stores
-730 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
-765 60 comps([1, 2, 3])
-767 61 make(1).v = num(2)
-775 62 make(3).v += num(4)
-784 123 texts()
-786 124 stores()
-f 731 788 1 <module>
-791 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+25 37 self._v = v
+29 40 def v(self) -> int:
+31 41 return self._v
+35 44 def v(self, z: int) -> None:
+40 45 print("set", self._v, z)
+41 46 self._v = z
+f 36 42 44 v
+57 68 def __init__(self, n: int) -> None:
+62 69 self.n = n
+63 70 self.items = [n, n + 1, n + 2]
+65 71 self.box = P(n)
+f 58 66 68 __init__
+83 6 def g(x: int) -> str:
+88 7 match x:
+91 8 case _ if (x := x + 5) > 9:
+96 9 return f"big {x}"
+97 10 case 1:
+98 11 return f"one {x}"
+100 12 case k if (k := k + 1) == 3:
+106 13 return f"three {k} {x}"
+108 12 case k if (k := k + 1) == 3:
+109 15 return f"other {x}"
+113 7 match x:
+f 84 115 6 g
+118 18 def t(x: int) -> str:
+128 19 match (x, (x := 2)):
+143 20 case (1, z):
+145 21 return f"a {z} {x}"
+147 22 case (z, w):
+149 23 return f"b {z} {w} {x}"
+f 119 151 18 t
+154 26 def comps(xs: list[int]) -> None:
+159 27 x, n = 0, 0
+162 28 print([(n := v) + n for v in xs], n)
+186 29 print([x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
+209 30 print([v for v in xs if (xs := [9]) or v], xs)
+231 31 print([[(x := x + a) for a in xs] + [x] for _ in range(2)], x)
+261 32 print({(n := v): (x := n) + n for v in xs}, x + (x := 1) + n)
+f 155 282 26 comps
+285 49 def make(k: int) -> P:
+292 50 print("make", k)
+295 51 return P(k)
+f 286 296 49 make
+299 54 def num(k: int) -> int:
+304 55 print("num", k)
+305 56 return k
+f 300 306 54 num
+309 74 def texts() -> None:
+314 75 x = 1
+321 77 "{} {}".format(x, (x := 4)),
+340 78 "{0} {k} {0}".format(x, k=(x := 5)),
+351 79 "{:{}}|".format(x, (x := 6)),
+371 76 print(
+379 81 w = 6
+382 82 print("%*d|" % (w, (w := 5)), "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
+438 83 s = "abcdef"
+441 84 print(s[len(s := "ab") :], s)
+450 85 print(s[(x := 1) :] + s[x - 1 : x], s[x], s.replace(s, (s := "z") + s) + s)
+484 86 b = b"abcd"
+488 87 print(b[len(b := b"xy") :], b)
+498 88 xs = [1, 2, 3]
+501 89 print(xs[len(xs := [7]) :], xs[:] + (xs := []) + xs)
+f 310 532 74 texts
+535 92 def stores() -> None:
+557 93 a = P(1)
+560 94 old = a
+563 95 a.v = (a := P(2)).v
+568 96 print(old.v, a.v)
+572 97 a.v += (a := P(7)).v
+584 98 print(a.v)
+587 99 h = Holder(1)
+591 100 first = h
+594 101 h.n += (h := Holder(3)).n + 5
+605 102 print(first.n, h.n)
+609 103 h.box.v = (h := Holder(4)).n
+615 104 print(h.box.v)
+617 105 i = 0
+618 106 xs = [10, 20, 30]
+619 107 xs[i] += (i := 2)
+628 108 xs[i] = (i := 1)
+632 109 xs[i], xs[i - 1] = i, (i := 2)
+639 110 print(xs, i)
+641 111 h.items[i] += (i := 0) + len(h.items)
+649 112 print(h.items, i)
+652 113 d = {1: 1, 2: 2}
+655 114 d[i + 1] += (i := 1)
+664 115 d[i] = (i := 2)
+668 116 print(d, d.setdefault(i, (i := 3)), d.get(i, i))
+678 117 n = 0
+680 118 for v in range(i, (i := 5)):
+690 119 n += v
+695 120 print(n, i)
+f 536 698 92 stores
+701 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+736 60 comps([1, 2, 3])
+738 61 make(1).v = num(2)
+746 62 make(3).v += num(4)
+754 123 texts()
+756 124 stores()
+f 702 758 1 <module>
+761 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))

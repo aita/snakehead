@@ -17,9 +17,6 @@ namespace snk::dynamic_init_again {
 // L5: def __init__(self, x, y=2):
 SNK_SMALL void A::init_(snakehead::Any x, snakehead::Any y)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_init_again.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Any>(this, x);
     this->y = snakehead::stored<snakehead::Any>(this, y);
 }
@@ -86,11 +83,9 @@ void main()
             if (snk_h_tcall_type_16_12 == &B::descriptor) {
                 snakehead::shadow::root<3>(snk_roots_,
                                            snk_h_tcall_value_16_12 = snakehead::init(snakehead::make<B>(), snakehead::box(snakehead::Int(snk_h_tcall_arg0_16_12)), snakehead::box(snakehead::Int(2))));
-                SNK_CHECK(16);
             } else if (snk_h_tcall_type_16_12 == &A::descriptor) {
                 snakehead::shadow::root<3>(snk_roots_,
                                            snk_h_tcall_value_16_12 = snakehead::init(snakehead::make<A>(), snakehead::box(snakehead::Int(snk_h_tcall_arg0_16_12)), snakehead::box(snakehead::Int(2))));
-                SNK_CHECK(16);
             } else {
                 // L16: [c][0](1)
                 SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from A that this call does not know (calling a type[A] makes the program's classes known where it is checked)"))),

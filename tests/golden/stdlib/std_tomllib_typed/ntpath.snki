@@ -1,0 +1,7 @@
+snakehead-interface 1
+module ntpath (../../stdlib/ntpath.py)
+imports errno_ snakehead_files snakehead_osbase
+def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
+def split(p: PathLike | str) -> tuple[str, str]: may allocate; escapes p
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 12674e464c0c9fa17bc42b2fc5fae636

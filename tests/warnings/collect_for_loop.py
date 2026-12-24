@@ -1,5 +1,5 @@
 """A while loop until collect_for() is True: it never ends under a host that drives the program."""
-from snakehead import collect_for
+from snakehead.runtime import collect_for
 
 
 def drain() -> None:

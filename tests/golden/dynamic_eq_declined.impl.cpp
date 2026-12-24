@@ -19,7 +19,7 @@ bool A::eq_(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_eq_declined.py", 4};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -53,7 +53,7 @@ SNK_SMALL bool B::eq_(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_eq_declined.py", 10};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -87,7 +87,7 @@ SNK_SMALL bool C::eq_(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_eq_declined.py", 16};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, this);

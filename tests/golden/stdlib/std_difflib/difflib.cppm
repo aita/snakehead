@@ -1162,6 +1162,7 @@ struct _mdiff final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
     snakehead::Any tmp_9;
     snakehead::Any tmp_10;
     bool tmp_11;
+    snakehead::Iterator<snakehead::str>* ndiff_1 = nullptr;
     snakehead::Any tmp_13;
     snakehead::Any tmp_15;
     snakehead::Any tmp_14;
@@ -1337,6 +1338,10 @@ struct Differ_Zuplain_replace final : snakehead::Generator<snakehead::Any, snake
     snakehead::Any tmp_6;
     snakehead::Any tmp_7;
     bool tmp_8;
+    snakehead::Iterator<snakehead::Any>* _dump_3 = nullptr;
+    snakehead::Iterator<snakehead::Any>* _dump_4 = nullptr;
+    snakehead::Iterator<snakehead::Any>* _dump_1 = nullptr;
+    snakehead::Iterator<snakehead::Any>* _dump_2 = nullptr;
     snakehead::list<snakehead::Any> _dyn_g_931_8_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Any>> _dyn_g_931_8_it_1;
     snakehead::Iterator<snakehead::Any>* tmp_9 = nullptr;
@@ -1385,7 +1390,10 @@ struct Differ_Zufancy_helper final : snakehead::Generator<snakehead::Any, snakeh
     snakehead::Any tmp_1;
     bool tmp_2;
     bool tmp_4;
+    snakehead::Iterator<snakehead::Any>* _dump_2 = nullptr;
     bool tmp_3;
+    snakehead::Iterator<snakehead::Any>* _dump_1 = nullptr;
+    snakehead::Iterator<snakehead::Any>* _plain_replace_1 = nullptr;
     snakehead::Iterator<snakehead::Any>* tmp_5 = nullptr;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -1674,6 +1682,10 @@ struct Differ_compare final : snakehead::Generator<snakehead::str, snakehead::No
     bool tmp_12;
     bool tmp_13;
     snakehead::Any tmp_14;
+    snakehead::Iterator<snakehead::Any>* _dump_3 = nullptr;
+    snakehead::Iterator<snakehead::Any>* _dump_2 = nullptr;
+    snakehead::Iterator<snakehead::Any>* _dump_1 = nullptr;
+    snakehead::Iterator<snakehead::Any>* _fancy_replace_1 = nullptr;
     snakehead::Iterator<snakehead::Any>* tmp_15 = nullptr;
     snakehead::str tmp_16;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;

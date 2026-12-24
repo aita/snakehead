@@ -24,9 +24,6 @@ namespace snk::std_counted_args {
 // L11: def add(a: int, b: int) -> int:
 SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"add", "std_counted_args.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return a + b;
 }
 

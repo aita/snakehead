@@ -64,8 +64,11 @@ let rewrite_body ~owner ~params active (body : stmt list) =
 let most_registers = 200
 
 let registers (params : param list) (body : stmt list) =
+  (* (a comprehension's block at the comprehension alone: asked of each expression around it as well, nested ones never end) *)
   let rec held (x : expr) =
-    List.fold_left max 1 (List.mapi (fun i y -> i + held y) (children x) @ List.map block (comp_blocks x))
+    match x.e with
+    | Comp (b, _) -> max 1 (block b)
+    | _ -> List.fold_left max 1 (List.mapi (fun i y -> i + held y) (children x))
   and block b = List.fold_left max 0 (List.map held (own_exprs b)) in
   let vars = List.fold_left (fun acc (p : param) -> if List.memq p.pvar acc then acc else p.pvar :: acc)
       (Semantic.Cpp_shape.collect_vars [] body) params in

@@ -21,9 +21,6 @@ namespace snk::jobs_snakehead_futures {
 // L11: def __init__(self, name: str, total: int) -> None:
 SNK_SMALL void Tally::init_(snakehead::str name, snakehead::Int total)
 {
-    static constexpr snakehead::Function fn_{"__init__", "jobs_snakehead_futures.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->total = snakehead::stored<snakehead::Int>(this, total);
 }
@@ -116,9 +113,7 @@ Tally* tally(snakehead::str name, snakehead::Int n)
             }
         }
     }
-    Tally* tally_1 = snakehead::init(snakehead::make<Tally>(), name, snk_h_sum_of_comp_23_27);
-    SNK_CHECK(23);
-    return tally_1;
+    return snakehead::init(snakehead::make<Tally>(), name, snk_h_sum_of_comp_23_27);
 }
 
 // L26: def show(f: Future[Tally]) -> None:

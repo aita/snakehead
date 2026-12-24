@@ -3,91 +3,78 @@ file isinstance_generic.cppm isinstance_generic.py
 21 7 class A:
 32 12 class Box[T](A):
 48 13 def __init__(self, v: T) -> None:
-53 14 self.v = v
-f 49 54 13 __init__
-57 16 def name(self) -> str:
-62 17 return "Box"
-f 58 63 16 name
-83 20 class Num[T: (int, float)](A):
-99 21 def __init__(self, v: T) -> None:
-104 22 self.v: T = v
-f 100 105 21 __init__
-108 24 def __eq__(self, other: object) -> bool:
-114 25 return isinstance(other, Num) and bool(self.v == other.v)
-f 109 115 24 __eq__
-135 28 class Other(A):
-143 32 class Pair[K, V]:
-157 33 def __init__(self, k: K, v: V) -> None:
-162 34 self.k = k
-163 35 self.v = v
-f 158 164 33 __init__
-187 77 class Leaf[T]:
-222 82 class Node[T]:
+50 14 self.v = v
+54 16 def name(self) -> str:
+56 17 return "Box"
+77 20 class Num[T: (int, float)](A):
+93 21 def __init__(self, v: T) -> None:
+95 22 self.v: T = v
+99 24 def __eq__(self, other: object) -> bool:
+105 25 return isinstance(other, Num) and bool(self.v == other.v)
+f 100 106 24 __eq__
+126 28 class Other(A):
+134 32 class Pair[K, V]:
+148 33 def __init__(self, k: K, v: V) -> None:
+150 34 self.k = k
+151 35 self.v = v
+175 77 class Leaf[T]:
+210 82 class Node[T]:
 file isinstance_generic.impl.cpp isinstance_generic.py
 21 8 def name(self) -> str:
-26 9 return "A"
-f 22 27 8 name
-52 38 def kind(a: A) -> str:
-59 39 if isinstance(a, Box):
-62 40 return "box " + a.name()
-70 41 if isinstance(a, (Num, Other)):
-73 42 return "num or other"
-79 43 return "plain"
-f 53 80 38 kind
-83 46 def opt(b: Box[int] | None) -> int:
-88 47 if isinstance(b, Box):
-89 48 return b.v
-91 49 return -1
-f 84 92 46 opt
-95 52 def member(x: Box[int] | str) -> str:
-102 53 if isinstance(x, Box):
-103 54 return f"box of {x.v + 1}"
-105 55 return x.upper()
-f 96 106 52 member
-109 58 def either(x: Pair[int, str] | Pair[str, int] | None) -> str:
-115 59 if isinstance(x, Pair):
-116 60 return "pair"
-118 61 return "none"
-f 111 119 58 either
-122 64 def three(x: Pair[int, str] | Pair[str, int] | int) -> str:
-130 65 if isinstance(x, int):
-131 66 return str(x + 1)
-133 67 if isinstance(x, Pair):
-134 68 return "pair"
-136 69 return "never"
-f 124 137 64 three
-140 72 def not_box(a: A | None) -> bool:
-145 73 return not isinstance(a, Box)
-f 141 146 72 not_box
-149 87 def total(t: Leaf[int] | Node[int]) -> int:
-156 88 if isinstance(t, Leaf):
-157 89 return t.v
-160 90 return total(t.left) + total(t.right)
-f 150 172 87 total
-175 93 def main() -> None:
-223 94 things: list[A] = [A(), Box(1), Box("s"), Num(1), Num(2.5), Other()]
-240 95 print([kind(a) for a in things], [isinstance(a, Num) for a in things])
-274 96 print(opt(None), opt(Box(4)), member(Box(5)), member("s"))
-310 98 either(Pair(1, "a")),
-322 99 either(Pair("a", 1)),
-334 100 either(None),
-341 101 three(3),
-347 102 three(Pair("a", 1)),
-358 97 print(
-359 98 either(Pair(1, "a")),
-360 99 either(Pair("a", 1)),
-361 100 either(None),
-362 101 three(3),
-363 102 three(Pair("a", 1)),
-371 104 print(not_box(None), not_box(Box(2.5)), not_box(Other()))
-385 105 b = Box(1)
-390 106 print(isinstance(b, Box), isinstance(b, A), Num(1) == Num(1), Num(1.5) == Num(2.5))
-419 107 l1: Leaf[int] | Node[int] = Leaf(1)
-423 108 l2: Leaf[int] | Node[int] = Leaf(2)
-427 109 n: Leaf[int] | Node[int] = Node(l1, l2)
-435 111 total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
-438 110 print(
-448 111 total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
-f 176 453 93 main
-456 115 main()
-f 457 464 1 <module>
+23 9 return "A"
+48 38 def kind(a: A) -> str:
+55 39 if isinstance(a, Box):
+58 40 return "box " + a.name()
+65 41 if isinstance(a, (Num, Other)):
+68 42 return "num or other"
+74 43 return "plain"
+f 49 75 38 kind
+78 46 def opt(b: Box[int] | None) -> int:
+80 47 if isinstance(b, Box):
+81 48 return b.v
+83 49 return -1
+87 52 def member(x: Box[int] | str) -> str:
+94 53 if isinstance(x, Box):
+95 54 return f"box of {x.v + 1}"
+97 55 return x.upper()
+f 88 98 52 member
+101 58 def either(x: Pair[int, str] | Pair[str, int] | None) -> str:
+104 59 if isinstance(x, Pair):
+105 60 return "pair"
+107 61 return "none"
+111 64 def three(x: Pair[int, str] | Pair[str, int] | int) -> str:
+119 65 if isinstance(x, int):
+120 66 return str(x + 1)
+122 67 if isinstance(x, Pair):
+123 68 return "pair"
+125 69 return "never"
+f 113 126 64 three
+129 72 def not_box(a: A | None) -> bool:
+131 73 return not isinstance(a, Box)
+135 87 def total(t: Leaf[int] | Node[int]) -> int:
+142 88 if isinstance(t, Leaf):
+143 89 return t.v
+146 90 return total(t.left) + total(t.right)
+f 136 158 87 total
+161 93 def main() -> None:
+204 94 things: list[A] = [A(), Box(1), Box("s"), Num(1), Num(2.5), Other()]
+212 95 print([kind(a) for a in things], [isinstance(a, Num) for a in things])
+241 96 print(opt(None), opt(Box(4)), member(Box(5)), member("s"))
+267 97 print(
+287 101 three(3),
+293 102 three(Pair("a", 1)),
+300 97 print(
+301 101 three(3),
+302 102 three(Pair("a", 1)),
+312 104 print(not_box(None), not_box(Box(2.5)), not_box(Other()))
+316 105 b = Box(1)
+320 106 print(isinstance(b, Box), isinstance(b, A), Num(1) == Num(1), Num(1.5) == Num(2.5))
+329 107 l1: Leaf[int] | Node[int] = Leaf(1)
+333 108 l2: Leaf[int] | Node[int] = Leaf(2)
+337 109 n: Leaf[int] | Node[int] = Node(l1, l2)
+345 111 total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
+348 110 print(
+358 111 total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
+f 162 363 93 main
+366 115 main()
+f 367 374 1 <module>

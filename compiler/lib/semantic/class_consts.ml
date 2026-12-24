@@ -261,7 +261,7 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
   let cbody = List.map (fun (st : A.stmt) ->
       match st.s with
       | A.Assign ([ { desc = A.Name n; loc } ], v) when not (String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n) -> constant st n loc ~final:false None v
-      | A.AnnAssign ({ desc = A.Name n; loc }, ann, Some v, _) -> (
+      | A.AnnAssign ({ desc = A.Name n; loc }, ann, Some v, _) when n <> "__slots__" -> (
         match wrapped ann with
         | Some ("ClassVar", None) -> Hashtbl.replace class_only (md, c.cname, n) (); constant st n loc ~final:false None v
         | Some ("ClassVar", Some t) -> (

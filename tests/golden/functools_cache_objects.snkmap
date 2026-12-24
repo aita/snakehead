@@ -10,59 +10,57 @@ file functools_cache_objects.impl.cpp functools_cache_objects.py
 g 31
 g 37
 56 14 def __init__(self, k: int) -> None:
-61 15 self.k = k
-f 57 62 14 __init__
-65 17 def __hash__(self) -> int:
-71 18 return hash(self.k)
-f 66 72 17 __hash__
-75 20 def __eq__(self, o: object) -> bool:
-81 21 return isinstance(o, Q) and o.k == self.k
-f 76 82 20 __eq__
-85 23 def twice(self) -> int:
-92 24 return double(self, self.k)
-f 86 99 23 twice
-118 27 @functools.cache
-126 29 print("show", p, n)
-130 30 return p.y * n
-f 119 131 27 show
-138 27 @functools.cache
-f 177 188 27 show
-214 33 @functools.lru_cache(maxsize=3, typed=False)
-219 35 print("double", q.k)
-220 36 return q.k + k
-f 215 221 33 double
-228 33 @functools.lru_cache(maxsize=3, typed=False)
-f 286 298 33 double
-324 39 @functools.cache
-329 41 return [n]
-f 325 330 39 edges
-337 39 @functools.cache
-f 374 386 39 edges
-412 44 @functools.cache
-418 46 print("words")
-419 47 return len(xs[0]) + xs[1] + len(fs)
-f 414 421 44 words
-428 44 @functools.cache
-f 471 483 44 words
-505 1 """Cached functions whose arguments are objects, or that a method calls."""
-515 27 @functools.cache
-522 33 @functools.lru_cache(maxsize=3, typed=False)
-529 39 @functools.cache
-535 44 @functools.cache
-550 51 show(P(1, "a")),
-556 52 show(P(1, "a")),
-562 53 show(P(1, "a"), 2),
-568 54 show(n=2, p=P(1, "a")),
-574 55 show(p=P(1, "a"), n=2),
-580 50 print(
-581 51 show(P(1, "a")),
-582 52 show(P(1, "a")),
-583 53 show(P(1, "a"), 2),
-584 54 show(n=2, p=P(1, "a")),
-585 55 show(p=P(1, "a"), n=2),
-593 57 print(Q(3).twice(), Q(3).twice(), double(Q(3), 3), double.cache_info())
-622 58 edges(1).append(5)
-627 59 print(edges(1), edges(2))
-639 60 print(words(("a", 1), frozenset([1, 2])), words(("a", 1), frozenset([2, 1])))
-f 506 670 1 <module>
-673 1 """Cached functions whose arguments are objects, or that a method calls."""
+58 15 self.k = k
+62 17 def __hash__(self) -> int:
+68 18 return hash(self.k)
+f 63 69 17 __hash__
+72 20 def __eq__(self, o: object) -> bool:
+74 21 return isinstance(o, Q) and o.k == self.k
+78 23 def twice(self) -> int:
+85 24 return double(self, self.k)
+f 79 92 23 twice
+111 27 @functools.cache
+119 29 print("show", p, n)
+123 30 return p.y * n
+f 112 124 27 show
+131 27 @functools.cache
+f 170 181 27 show
+207 33 @functools.lru_cache(maxsize=3, typed=False)
+212 35 print("double", q.k)
+213 36 return q.k + k
+f 208 214 33 double
+221 33 @functools.lru_cache(maxsize=3, typed=False)
+f 279 291 33 double
+317 39 @functools.cache
+322 41 return [n]
+f 318 323 39 edges
+330 39 @functools.cache
+f 367 379 39 edges
+405 44 @functools.cache
+411 46 print("words")
+412 47 return len(xs[0]) + xs[1] + len(fs)
+f 407 414 44 words
+421 44 @functools.cache
+f 464 476 44 words
+498 1 """Cached functions whose arguments are objects, or that a method calls."""
+508 27 @functools.cache
+515 33 @functools.lru_cache(maxsize=3, typed=False)
+522 39 @functools.cache
+528 44 @functools.cache
+543 51 show(P(1, "a")),
+549 52 show(P(1, "a")),
+555 53 show(P(1, "a"), 2),
+561 54 show(n=2, p=P(1, "a")),
+567 55 show(p=P(1, "a"), n=2),
+573 50 print(
+574 51 show(P(1, "a")),
+575 52 show(P(1, "a")),
+576 53 show(P(1, "a"), 2),
+577 54 show(n=2, p=P(1, "a")),
+578 55 show(p=P(1, "a"), n=2),
+586 57 print(Q(3).twice(), Q(3).twice(), double(Q(3), 3), double.cache_info())
+605 58 edges(1).append(5)
+610 59 print(edges(1), edges(2))
+622 60 print(words(("a", 1), frozenset([1, 2])), words(("a", 1), frozenset([2, 1])))
+f 499 653 1 <module>
+656 1 """Cached functions whose arguments are objects, or that a method calls."""

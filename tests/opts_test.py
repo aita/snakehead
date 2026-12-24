@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # sum() of a comprehension allocates a list where it is written, whether it is rewritten or not
-CLAIM = """from snakehead import noalloc
+CLAIM = """from snakehead.pragma import noalloc
 
 
 @noalloc

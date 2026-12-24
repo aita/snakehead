@@ -25,6 +25,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import shard
+
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden"
 
@@ -34,7 +36,7 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
                "tests/modules/zoo/zoo.py", "tests/modules/arcade/arcade", "tests/modules/kinds/kinds.py", "tests/modules/finder/finder.py", "tests/modules/decorated/decorated.py", "tests/modules/decorplaces/decorplaces.py", "tests/modules/methmain/methmain.py", "tests/modules/cachemain/cachemain.py",
                "tests/modules/shelf/shelf.py", "tests/modules/skipped/skipped.py",
                "tests/modules/cycles/cycles.py", "tests/modules/tables/tables.py", "tests/modules/initorder/initorder.py",
-               "tests/modules/reservednames/reservednames.py", "tests/modules/macromod/macromod.py", "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py", "tests/modules/tryimport/tryimport.py", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dynoverride/dynoverride.py",
+               "tests/modules/reservednames/reservednames.py", "tests/modules/macromod/macromod.py", "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py", "tests/modules/tryimport/tryimport.py", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dynprop/dynprop.py", "tests/modules/dynoverride/dynoverride.py",
                "tests/modules/typechecking/tcheck_main.py", "tests/modules/constrained/constrained.py",
                "tests/modules/mainpkg/launch", "tests/cycles/plain/plain.py", "tests/cycles/cyclepkg/cyclepkg",
                # the checks of reads of a module still initialising, and a variable copied by
@@ -81,10 +83,16 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--update", action="store_true")
+    ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names by their paths, one a line (tests/affected.py)")
     args = ap.parse_args()
     failed = 0
     runs = [(source, ["--modules"], GOLDEN, True) for source in PROGRAMS]
     runs += [(source, [], GOLDEN / "headers", False) for source in HEADER_PROGRAMS]
+    if args.programs:
+        names = set(shard.named(args.programs))
+        if unknown := names - {r[0] for r in runs}:
+            ap.error(f"--programs: no golden program is {', '.join(sorted(unknown))}")
+        runs = [r for r in runs if r[0] in names]
     for source, form, golden_dir, effects in runs:
         with tempfile.TemporaryDirectory() as tmp:
             program = Path(source).stem

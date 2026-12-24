@@ -15,16 +15,16 @@ Lock.release: may raise RuntimeError; noalloc
 Lock.locked: noraise; noalloc
 Lock.__enter__: noraise; noalloc
 Lock.__exit__: may raise RuntimeError; noalloc
-_newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
-Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
-Thread.start: may raise error, ValueError, RuntimeError; may allocate: line 443 makes a function value, which allocates
-Thread.run: may raise error, ValueError; may allocate: line 454 calls a function value, which may do anything
-Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_newname: may raise RuntimeError; may allocate: line 570 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 595 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 570)
+Thread.start: may raise error, ValueError, RuntimeError; may allocate: line 606 makes a function value, which allocates
+Thread.run: may raise error, ValueError; may allocate: line 617 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 628 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Thread.ident: noraise; noalloc
 Thread.is_alive: noraise; noalloc
-_call1: noraise; may allocate: line 495 makes a function value, which allocates
+_call1: noraise; may allocate: line 658 makes a function value, which allocates
 $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
-run (line 495): may raise error, ValueError; may allocate: line 496 calls a function value, which may do anything
+run (line 658): may raise error, ValueError; may allocate: line 659 calls a function value, which may do anything
 [../../stdlib/struct.py]
 _snapshot: noraise; may allocate: line 59 allocates a bytearray
 _read_uint: noraise; may allocate: line 63 makes an int that has no range (`def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

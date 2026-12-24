@@ -11,112 +11,102 @@ g 33
 g 39
 g 58
 73 32 def __init__(self, n: int = 9223372036854775804) -> None:
-78 33 self.n = n
-f 74 79 32 __init__
-82 29 class C:
-f 83 88 29 $get0_k
-117 102 for _ in range(n):
-128 103 yield TOP
-140 104 yield LOW
-c 106 153 101 gen
-196 36 def ret() -> int:
-201 37 return 9223372036854775807
-f 197 202 36 ret
-205 40 def ret_const() -> int:
-210 41 return MID
-f 206 211 40 ret_const
-214 44 def opt(b: bool) -> int | None:
-219 45 return TOP if b else None
-f 215 221 44 opt
-224 48 def either(b: bool, n: int) -> int:
-229 49 x = TOP if b else n
-230 50 return x
-f 225 231 48 either
-234 53 def default(n: int = LOW) -> int:
-239 54 return n
-f 235 240 53 default
-243 57 def aug(n: int) -> int:
-248 58 n += 9223372036854775807
-249 59 n -= LOW
-250 60 n *= MID
-251 61 n |= TOP
-252 62 n ^= 9223372036854775801
-253 63 n //= 6000000000000000000
-255 64 return n
-f 244 256 57 aug
-259 67 def local(n: int) -> int:
-264 68 m = TOP
-269 69 for i in range(n):
-292 70 m = m * 3 % 9000000000000000000
-294 71 if i == 7:
-295 72 m = LOW
-302 69 for i in range(n):
-306 70 m = m * 3 % 9000000000000000000
-308 71 if i == 7:
-309 72 m = LOW
-314 73 return m
-f 260 315 67 local
-318 76 def shows(n: int) -> str:
-323 77 xs = [TOP, n, LOW]
-331 78 ys = [9223372036854775807] * 2
-334 79 t = (TOP, 1)
-337 80 d = {TOP: 1, 2: LOW}
-340 81 d[MID] = TOP
-341 82 s = {TOP, n}
-345 83 zs = [TOP for _ in range(2)]
-354 84 xs[1] = 9223372036854775803
-355 85 xs.insert(0, MID)
-357 86 xs[0:1] = [TOP, TOP]
-361 87 return f"{xs} {ys} {t} {d} {sorted(s)} {zs} {TOP} {MID:x}"
-f 319 367 76 shows
-370 90 def fns(n: int) -> list[int]:
-377 91 return [max(n, TOP), min(n, LOW), abs(LOW), -LOW, ~TOP, divmod(TOP, n)[0], pow(MID, 2), sum([n], TOP), hash(TOP),
-404 92 n + TOP, TOP - n, TOP, int(str(TOP)), (n * TOP) >> 3, n & TOP]
-408 91 return [max(n, TOP), min(n, LOW), abs(LOW), -LOW, ~TOP, divmod(TOP, n)[0], pow(MID, 2), sum([n], TOP), hash(TOP),
-412 92 n + TOP, TOP - n, TOP, int(str(TOP)), (n * TOP) >> 3, n & TOP]
-f 371 414 90 fns
-416 96 f: Callable[[int], int] = lambda a: a + TOP
-f 417 422 96 <lambda>
-426 97 h: Callable[[], int] = lambda: LOW
-f 427 432 97 <lambda>
-437 95 def lam(n: int) -> int:
-442 96 f: Callable[[int], int] = lambda a: a + TOP
-443 97 h: Callable[[], int] = lambda: LOW
-449 98 return f(n) - h()
-f 438 460 95 lam
-463 107 def cmps(n: int, xs: list[int], d: dict[int, int]) -> list[bool]:
-473 108 return [n < TOP, TOP > n, n == LOW, LOW <= n <= TOP, TOP in xs, TOP in d, n in (1, 2), n != MID, xs[0] == TOP]
-f 465 477 107 cmps
-480 111 def getters(d: dict[int, int]) -> int:
-488 112 return d.get(TOP, LOW) + d.setdefault(LOW, TOP) + d.pop(MID, TOP)
-f 481 497 111 getters
-500 115 def obj() -> object:
-505 116 return TOP
-f 501 506 115 obj
-510 120 def held(c: C, xs: list[int]) -> bool:
-515 121 c.n = 9223372036854775807
-517 122 xs[0] = 2**100
-519 123 xs[1] = -MID - 1
-520 124 return c.n < TOP or xs[1] < LOW
-f 511 521 120 held
-524 127 def main() -> None:
-552 129 print(P(), P(TOP), N(TOP), C().n, C().k, C(TOP).n, ret(), ret_const(), opt(True), opt(False), either(True, 1), default())
-639 130 print(aug(5), aug(TOP), local(3), local(12), shows(4))
-660 131 print(fns(3), lam(4), list(gen(2)), cmps(5, [TOP], {TOP: 1}), cmps(TOP, [3], {}))
-706 132 print(getters({TOP: 4}), getters({}), isinstance(obj(), int), g)
-724 133 g = TOP
-725 134 print(g)
-727 136 case 9223372036854775807:
-728 137 print("top")
-731 139 print("other")
-734 140 c = C()
-739 141 xs = [0, 0]
-741 142 print(held(c, xs), c.n, xs)
-746 143 a, b = TOP, LOW
-751 144 a, b = b, a
-757 145 print(a, b)
-f 525 759 127 main
-762 15 g = 9223372036854775806
-768 148 main()
-f 763 771 1 <module>
-774 15 g = 9223372036854775806
+75 33 self.n = n
+79 29 class C:
+111 102 for _ in range(n):
+122 103 yield TOP
+134 104 yield LOW
+c 100 147 101 gen
+190 36 def ret() -> int:
+192 37 return 9223372036854775807
+196 40 def ret_const() -> int:
+198 41 return MID
+202 44 def opt(b: bool) -> int | None:
+204 45 return TOP if b else None
+209 48 def either(b: bool, n: int) -> int:
+211 49 x = TOP if b else n
+212 50 return x
+216 53 def default(n: int = LOW) -> int:
+218 54 return n
+222 57 def aug(n: int) -> int:
+224 58 n += 9223372036854775807
+225 59 n -= LOW
+226 60 n *= MID
+227 61 n |= TOP
+228 62 n ^= 9223372036854775801
+229 63 n //= 6000000000000000000
+231 64 return n
+235 67 def local(n: int) -> int:
+240 68 m = TOP
+245 69 for i in range(n):
+268 70 m = m * 3 % 9000000000000000000
+270 71 if i == 7:
+271 72 m = LOW
+278 69 for i in range(n):
+282 70 m = m * 3 % 9000000000000000000
+284 71 if i == 7:
+285 72 m = LOW
+290 73 return m
+f 236 291 67 local
+294 76 def shows(n: int) -> str:
+299 77 xs = [TOP, n, LOW]
+307 78 ys = [9223372036854775807] * 2
+310 79 t = (TOP, 1)
+313 80 d = {TOP: 1, 2: LOW}
+316 81 d[MID] = TOP
+317 82 s = {TOP, n}
+321 83 zs = [TOP for _ in range(2)]
+330 84 xs[1] = 9223372036854775803
+331 85 xs.insert(0, MID)
+333 86 xs[0:1] = [TOP, TOP]
+337 87 return f"{xs} {ys} {t} {d} {sorted(s)} {zs} {TOP} {MID:x}"
+f 295 343 76 shows
+346 90 def fns(n: int) -> list[int]:
+353 91 return [max(n, TOP), min(n, LOW), abs(LOW), -LOW, ~TOP, divmod(TOP, n)[0], pow(MID, 2), sum([n], TOP), hash(TOP),
+380 92 n + TOP, TOP - n, TOP, int(str(TOP)), (n * TOP) >> 3, n & TOP]
+384 91 return [max(n, TOP), min(n, LOW), abs(LOW), -LOW, ~TOP, divmod(TOP, n)[0], pow(MID, 2), sum([n], TOP), hash(TOP),
+388 92 n + TOP, TOP - n, TOP, int(str(TOP)), (n * TOP) >> 3, n & TOP]
+f 347 390 90 fns
+392 96 f: Callable[[int], int] = lambda a: a + TOP
+399 97 h: Callable[[], int] = lambda: LOW
+407 95 def lam(n: int) -> int:
+412 96 f: Callable[[int], int] = lambda a: a + TOP
+413 97 h: Callable[[], int] = lambda: LOW
+419 98 return f(n) - h()
+f 408 428 95 lam
+431 107 def cmps(n: int, xs: list[int], d: dict[int, int]) -> list[bool]:
+441 108 return [n < TOP, TOP > n, n == LOW, LOW <= n <= TOP, TOP in xs, TOP in d, n in (1, 2), n != MID, xs[0] == TOP]
+f 433 445 107 cmps
+448 111 def getters(d: dict[int, int]) -> int:
+456 112 return d.get(TOP, LOW) + d.setdefault(LOW, TOP) + d.pop(MID, TOP)
+f 449 465 111 getters
+468 115 def obj() -> object:
+473 116 return TOP
+f 469 474 115 obj
+478 120 def held(c: C, xs: list[int]) -> bool:
+481 121 c.n = 9223372036854775807
+483 122 xs[0] = 2**100
+485 123 xs[1] = -MID - 1
+486 124 return c.n < TOP or xs[1] < LOW
+f 479 487 120 held
+490 127 def main() -> None:
+518 129 print(P(), P(TOP), N(TOP), C().n, C().k, C(TOP).n, ret(), ret_const(), opt(True), opt(False), either(True, 1), default())
+584 130 print(aug(5), aug(TOP), local(3), local(12), shows(4))
+603 131 print(fns(3), lam(4), list(gen(2)), cmps(5, [TOP], {TOP: 1}), cmps(TOP, [3], {}))
+649 132 print(getters({TOP: 4}), getters({}), isinstance(obj(), int), g)
+667 133 g = TOP
+668 134 print(g)
+670 136 case 9223372036854775807:
+671 137 print("top")
+674 139 print("other")
+677 140 c = C()
+681 141 xs = [0, 0]
+683 142 print(held(c, xs), c.n, xs)
+688 143 a, b = TOP, LOW
+693 144 a, b = b, a
+699 145 print(a, b)
+f 491 701 127 main
+704 15 g = 9223372036854775806
+710 148 main()
+f 705 713 1 <module>
+716 15 g = 9223372036854775806

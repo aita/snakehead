@@ -51,4 +51,4 @@ def seed(a: int | None) -> None: may allocate
 def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate; escapes start, stop, step
 def choice[T](seq: list[T]) -> T: may raise IndexError, OverflowError, ValueError; may allocate
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface 66baf0e5eec4e0f0e7fd6ea6979f50e1
+cpp-interface a466b05f555ac409ce1232e442177e20

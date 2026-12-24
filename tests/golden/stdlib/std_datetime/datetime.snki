@@ -70,7 +70,7 @@ class timedelta: heap
   def __le__(other: timedelta) -> bool: may allocate
   def __gt__(other: timedelta) -> bool: may allocate
   def __ge__(other: timedelta) -> bool: may allocate
-  def __hash__() -> int: noalloc
+  def __hash__() -> int: may allocate
   def __bool__() -> bool: noalloc
 class IsoCalendarDate: value dataclass frozen
   field year: int
@@ -108,7 +108,7 @@ class date: heap
   def __ge__(other: date) -> bool: noalloc
   def __gt__(other: date) -> bool: noalloc
   def _cmp(other: date) -> int: noalloc
-  def __hash__() -> int: noalloc
+  def __hash__() -> int: may allocate
   def __add__(other: timedelta) -> date: may raise IndexError, ValueError, ZeroDivisionError, OverflowError; may allocate
   def __sub__(other: date) -> timedelta: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
 def _floor_seconds(timestamp: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes timestamp
@@ -118,13 +118,13 @@ class tzinfo: heap
   def tzname(dt: datetime | None) -> str | None: virtual; may raise NotImplementedError; noalloc; overridden in datetime.timezone, std_datetime.Fixed
   def utcoffset(dt: datetime | None) -> timedelta | None: virtual; may raise NotImplementedError; noalloc; overridden in datetime.timezone, std_datetime.Fixed
   def dst(dt: datetime | None) -> timedelta | None: virtual; may raise NotImplementedError; noalloc; overridden in datetime.timezone, std_datetime.Fixed
-  def fromutc(dt: datetime) -> datetime: virtual; may raise ValueError, NotImplementedError, RecursionError, ZeroDivisionError, TypeError, OverflowError, IndexError; may allocate; overridden in datetime.timezone
+  def fromutc(dt: datetime) -> datetime: virtual; may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError, OverflowError, RecursionError, IndexError; may allocate; overridden in datetime.timezone
 class timezone(tzinfo): heap
   field _offset: timedelta
   field _name: str | None
   def __init__(offset: timedelta, name: str | None) -> None: may raise ZeroDivisionError, TypeError, ValueError; may allocate; escapes offset, name
   def __eq__(other: timezone) -> bool: noalloc
-  def __hash__() -> int: noalloc
+  def __hash__() -> int: may allocate
   def __repr__() -> str: may raise ZeroDivisionError, TypeError; may allocate
   def __str__() -> str: may raise ZeroDivisionError; may allocate
   def _tzname() -> str: may raise ZeroDivisionError; may allocate
@@ -147,23 +147,23 @@ class time: heap
   def tzinfo() -> tzinfo | None: noalloc
   def fold() -> int: noalloc
   def fromisoformat(time_string: str) -> time: may raise IndexError, TypeError, OverflowError, ZeroDivisionError, ValueError; may allocate; escapes time_string
-  def __eq__(other: time) -> bool: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError; may allocate
-  def __le__(other: time) -> bool: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError; may allocate
-  def __lt__(other: time) -> bool: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError; may allocate
-  def __ge__(other: time) -> bool: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError; may allocate
-  def __gt__(other: time) -> bool: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError; may allocate
-  def _cmp(other: time, allow_mixed: bool) -> int: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError; may allocate
+  def __eq__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
+  def __le__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
+  def __lt__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
+  def __ge__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
+  def __gt__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
+  def _cmp(other: time, allow_mixed: bool) -> int: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
   def _day_microseconds() -> int: may allocate
-  def __hash__() -> int: may raise TypeError, ValueError, NotImplementedError, RecursionError, ZeroDivisionError; may allocate
-  def _tzstr() -> str: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError; may allocate
+  def __hash__() -> int: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate
+  def _tzstr() -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
   def __repr__() -> str: may raise ZeroDivisionError, TypeError, RecursionError; may allocate
-  def isoformat(timespec: str) -> str: may raise ValueError, NotImplementedError, RecursionError, ZeroDivisionError, TypeError; may allocate
-  def __str__() -> str: may raise ValueError, NotImplementedError, RecursionError, ZeroDivisionError, TypeError; may allocate
-  def strftime(format: str) -> str: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception; may allocate
-  def _zone() -> str: may raise NotImplementedError, ZeroDivisionError, RecursionError; may allocate
-  def __format__(fmt: str) -> str: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception; may allocate
-  def utcoffset() -> timedelta | None: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError; may allocate
-  def tzname() -> str | None: may raise NotImplementedError, ZeroDivisionError, RecursionError; may allocate
+  def isoformat(timespec: str) -> str: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError; may allocate
+  def __str__() -> str: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError; may allocate
+  def strftime(format: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception, RecursionError; may allocate
+  def _zone() -> str: may raise NotImplementedError, ZeroDivisionError; may allocate
+  def __format__(fmt: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception, RecursionError; may allocate
+  def utcoffset() -> timedelta | None: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
+  def tzname() -> str | None: may raise NotImplementedError, ZeroDivisionError; may allocate
   def dst() -> timedelta | None: may raise NotImplementedError, ValueError, OverflowError, ZeroDivisionError, RecursionError, TypeError; may allocate
   def replace(hour: int | None, minute: int | None, second: int | None, microsecond: int | None, tzinfo: bool | tzinfo | None, fold: int | None) -> time: may raise TypeError, ValueError; may allocate; escapes hour, minute, second, microsecond, tzinfo, fold
 def _replaced_tz(new: bool | tzinfo | None, old: tzinfo | None) -> tzinfo | None: may raise TypeError; noalloc; escapes new, old
@@ -192,9 +192,9 @@ class datetime: heap
   def microsecond() -> int: noalloc
   def tzinfo() -> tzinfo | None: noalloc
   def fold() -> int: noalloc
-  def fromtimestamp(timestamp: float | int, tz: tzinfo | None) -> datetime: may raise ValueError, OverflowError, Exception, ZeroDivisionError, IndexError, NotImplementedError, RecursionError, TypeError; may allocate; escapes timestamp, tz
-  def now(tz: tzinfo | None) -> datetime: may raise ZeroDivisionError, ValueError, OverflowError, Exception, IndexError, NotImplementedError, RecursionError, TypeError; may allocate; escapes tz
-  def today() -> datetime: may raise ZeroDivisionError, ValueError, OverflowError, Exception, IndexError, NotImplementedError, RecursionError, TypeError; may allocate
+  def fromtimestamp(timestamp: float | int, tz: tzinfo | None) -> datetime: may raise ValueError, OverflowError, Exception, ZeroDivisionError, IndexError, NotImplementedError, TypeError, RecursionError; may allocate; escapes timestamp, tz
+  def now(tz: tzinfo | None) -> datetime: may raise ZeroDivisionError, ValueError, OverflowError, Exception, IndexError, NotImplementedError, TypeError, RecursionError; may allocate; escapes tz
+  def today() -> datetime: may raise ZeroDivisionError, ValueError, OverflowError, Exception, IndexError, NotImplementedError, TypeError, RecursionError; may allocate
   def fromordinal(ordinal: int) -> datetime: may raise ValueError, ZeroDivisionError, IndexError; may allocate; escapes ordinal
   def fromisocalendar(year: int, week: int, day: int) -> datetime: may raise ValueError, IndexError, ZeroDivisionError; may allocate
   def combine(date: date, time: time, tzinfo: bool | tzinfo | None) -> datetime: may raise TypeError, ValueError, IndexError; may allocate; escapes tzinfo
@@ -203,29 +203,29 @@ class datetime: heap
   def time() -> time: may raise ValueError; may allocate
   def timetz() -> time: may raise ValueError; may allocate
   def replace(year: int | None, month: int | None, day: int | None, hour: int | None, minute: int | None, second: int | None, microsecond: int | None, tzinfo: bool | tzinfo | None, fold: int | None) -> datetime: may raise TypeError, ValueError, IndexError; may allocate; escapes year, month, day, hour, minute, second, microsecond, tzinfo, fold
-  def _local_timezone() -> timezone: may raise IndexError, Exception, NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError, OverflowError; may allocate
-  def astimezone(tz: tzinfo | None) -> datetime: may raise NotImplementedError, RecursionError, IndexError, Exception, ZeroDivisionError, ValueError, OverflowError, TypeError; may allocate; escapes self, tz
+  def _local_timezone() -> timezone: may raise IndexError, Exception, NotImplementedError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate
+  def astimezone(tz: tzinfo | None) -> datetime: may raise NotImplementedError, IndexError, Exception, ZeroDivisionError, ValueError, OverflowError, TypeError, RecursionError; may allocate; escapes self, tz
   def ctime() -> str: may raise IndexError; may allocate
-  def isoformat(sep: str, timespec: str) -> str: may raise TypeError, ValueError, NotImplementedError, RecursionError, ZeroDivisionError; may allocate
+  def isoformat(sep: str, timespec: str) -> str: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate
   def __repr__() -> str: may raise ZeroDivisionError, TypeError, RecursionError; may allocate
-  def __str__() -> str: may raise TypeError, ValueError, NotImplementedError, RecursionError, ZeroDivisionError; may allocate
-  def strftime(format: str) -> str: may raise NotImplementedError, ZeroDivisionError, RecursionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception; may allocate
-  def __format__(fmt: str) -> str: may raise NotImplementedError, ZeroDivisionError, RecursionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception; may allocate
-  def timestamp() -> float: may raise OverflowError, IndexError, Exception, NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError; may allocate
+  def __str__() -> str: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate
+  def strftime(format: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception, RecursionError; may allocate
+  def __format__(fmt: str) -> str: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception, RecursionError; may allocate
+  def timestamp() -> float: may raise OverflowError, IndexError, Exception, NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
   def _naive_seconds() -> int: may raise IndexError; may allocate
   def _mktime() -> int: may raise IndexError, Exception; may allocate
-  def utcoffset() -> timedelta | None: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError; may allocate
-  def tzname() -> str | None: may raise NotImplementedError, ZeroDivisionError, RecursionError; may allocate
+  def utcoffset() -> timedelta | None: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
+  def tzname() -> str | None: may raise NotImplementedError, ZeroDivisionError; may allocate
   def dst() -> timedelta | None: may raise NotImplementedError, ValueError, OverflowError, ZeroDivisionError, RecursionError, TypeError; may allocate
-  def __eq__(other: datetime) -> bool: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
-  def __le__(other: datetime) -> bool: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
-  def __lt__(other: datetime) -> bool: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
-  def __ge__(other: datetime) -> bool: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
-  def __gt__(other: datetime) -> bool: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
-  def _cmp(other: datetime, allow_mixed: bool) -> int: may raise NotImplementedError, RecursionError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
+  def __eq__(other: datetime) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
+  def __le__(other: datetime) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
+  def __lt__(other: datetime) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
+  def __ge__(other: datetime) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
+  def __gt__(other: datetime) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
+  def _cmp(other: datetime, allow_mixed: bool) -> int: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
   def __add__(other: timedelta) -> datetime: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate
-  def __sub__(other: datetime) -> timedelta: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, NotImplementedError, RecursionError, TypeError; may allocate
-  def __hash__() -> int: may raise TypeError, ValueError, IndexError, NotImplementedError, RecursionError, ZeroDivisionError; may allocate
+  def __sub__(other: datetime) -> timedelta: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, NotImplementedError, TypeError; may allocate
+  def __hash__() -> int: may raise TypeError, ValueError, IndexError, NotImplementedError, ZeroDivisionError; may allocate
 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime: may raise ZeroDivisionError, ValueError, IndexError; may allocate; escapes t, us, tz, fold
 def _mktime(t: int, fold: int) -> int: may raise Exception; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate

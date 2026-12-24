@@ -48,7 +48,6 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    N* n_1 = nullptr;
 
     gen();
 

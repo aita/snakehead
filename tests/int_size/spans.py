@@ -5,7 +5,7 @@ import random
 import json
 from fractions import Fraction
 from collections.abc import Iterator
-from snakehead import i64, u32
+from snakehead.types import i64, u32
 
 
 def turns(a: int, b: int, k: int) -> list[int]:

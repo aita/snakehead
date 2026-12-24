@@ -1,0 +1,2 @@
+"""How the host's log test is built: the driver takes the program's records into a log of its own."""
+build(main="journal_run.cpp")

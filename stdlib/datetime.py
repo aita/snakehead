@@ -41,7 +41,8 @@ import sys as _sys
 import time as _clock
 from typing import ClassVar, Final, NamedTuple
 
-from snakehead import cpp, u64
+from snakehead.pragma import cpp
+from snakehead.types import u64
 
 __all__ = ["date", "datetime", "time", "timedelta", "timezone", "tzinfo", "MINYEAR", "MAXYEAR",
            "UTC", "IsoCalendarDate"]

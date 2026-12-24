@@ -12,23 +12,22 @@ file init_names_later.impl.cpp init_names_later.py
 46 18 self.count = 0
 f 35 47 16 __init__
 63 27 def __init__(self, name: str) -> None:
-68 28 self.name = name
-f 64 69 27 __init__
-98 22 for i in range(n):
-109 23 yield i * step
-c 87 123 21 numbers
-167 7 def __init__(self, n: int, step: int = 10) -> None:
-172 8 self.items = numbers(n, step)
-175 9 self.tag = Tag("bag")
-f 168 178 7 __init__
-181 11 def take(self) -> int:
-188 12 return next(self.items)
-f 182 193 11 take
-196 31 def main() -> None:
-205 32 b = Bag(3)
-210 33 print(b.take(), b.take(), b.tag.name)
-219 34 c = Bag(2, step=7)
-224 35 print(c.take(), c.take())
-233 36 s = Shelf()
-238 37 print(s.bag.take(), s.count)
-f 197 243 31 main
+65 28 self.name = name
+95 22 for i in range(n):
+106 23 yield i * step
+c 84 120 21 numbers
+164 7 def __init__(self, n: int, step: int = 10) -> None:
+169 8 self.items = numbers(n, step)
+171 9 self.tag = Tag("bag")
+f 165 172 7 __init__
+175 11 def take(self) -> int:
+182 12 return next(self.items)
+f 176 187 11 take
+190 31 def main() -> None:
+199 32 b = Bag(3)
+204 33 print(b.take(), b.take(), b.tag.name)
+213 34 c = Bag(2, step=7)
+218 35 print(c.take(), c.take())
+227 36 s = Shelf()
+232 37 print(s.bag.take(), s.count)
+f 191 237 31 main

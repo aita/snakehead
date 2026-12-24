@@ -1,0 +1,5 @@
+snakehead-interface 1
+module compression._streams (../../stdlib/compression/_streams.py)
+imports io snakehead_files
+def $init() -> None: noalloc
+cpp-interface 35253a38e3fe1e14c974c3d49998710a

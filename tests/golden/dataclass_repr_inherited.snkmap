@@ -14,12 +14,11 @@ g 35
 g 81
 g 134
 140 29 def __repr__(self) -> str:
-146 30 return "V!"
-f 141 147 29 __repr__
-182 38 def show(p: P) -> None:
-190 39 print(p, repr(p), [p], f"{p}")
-f 183 214 38 show
-217 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:
-239 43 show(q)
-f 218 243 1 <module>
-246 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:
+142 30 return "V!"
+178 38 def show(p: P) -> None:
+186 39 print(p, repr(p), [p], f"{p}")
+f 179 206 38 show
+209 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:
+231 43 show(q)
+f 210 235 1 <module>
+238 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:

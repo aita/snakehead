@@ -16,20 +16,12 @@ namespace snk::exception_in_args {
 // L2: def __str__(self) -> str:
 SNK_SMALL snakehead::str A::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "exception_in_args.py", 2};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "sA";
 }
 
 // L5: def __repr__(self) -> str:
 SNK_SMALL snakehead::str A::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "exception_in_args.py", 5};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "<A>";
 }
 

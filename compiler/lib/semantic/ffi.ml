@@ -349,9 +349,10 @@ let wrapper_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_fn_%s_%s_" (mangl
 (* The functions of the system that may wait (for a pipe's other end, a terminal, a disk, another thread's
    use of the same file): in a program with threads the other threads' collections go on meanwhile, and what the
    call reads is in a frame (Lower.Ffi_cpp, Effects.find_stops) *)
-let waiting = [ "sys_open"; "sys_open_as"; "sys_close"; "sys_read"; "sys_read_to"; "sys_write_fd"; "sys_fsync"; "sys_truncate";
+let waiting = [ "sys_open"; "sys_open_as"; "sys_close"; "sys_read"; "sys_read_to"; "sys_read_on"; "sys_write_fd"; "sys_fsync"; "sys_truncate";
                 "sys_listdir"; "sys_copy"; "sys_rmtree"; "file_write"; "file_put"; "file_flush"; "file_close"; "file_pending";
-                "random_fill"; "random_settle"; "random_seek"; "random_put" ]
+                "random_fill"; "random_settle"; "random_seek"; "random_put";
+                "child_start"; "child_sleep"; "child_ready" ]
 let system_waits = lazy (List.map (fun n -> "ffi_fn_snakehead_system_" ^ n ^ "_") waiting)
 let waits cpp = List.mem cpp (Lazy.force system_waits)
 
@@ -366,6 +367,19 @@ let defines_callbacks (m : cmod) = m.callbacks <> []
    calls: a pointer to it goes to a function of another generated module too. *)
 let may_call_back () = !read_called_by_c <> None || List.exists defines_callbacks (used ())
 let wrapper_calls_back cpp = is_wrapper_cpp cpp && may_call_back ()
+
+(* ffi.gc's destructor [f] (snakehead::ffi::Destructor): the runtime's own C, or a program's, which may
+   call the program where that has functions C calls. Which is known once every module is read:
+   [destructor_runs], where the C++ is written. *)
+let destructor_prefix = "snakehead::ffi::Destructor{"
+let runs_c = "snakehead::ffi::Destructor::Runs::c}"
+let destructor_cpp (m : cmod) (f : Cdef.fn) =
+  "Destructor{&" ^ wrapper_cpp m f ^ if !std_build_file m.mname = Some m.build_file then "}" else ", " ^ runs_c
+let programs_destructor cpp = String.starts_with ~prefix:destructor_prefix cpp && String.ends_with ~suffix:runs_c cpp
+let destructor_runs cpp =
+  if programs_destructor cpp && may_call_back () then
+    String.sub cpp 0 (String.length cpp - String.length runs_c) ^ "snakehead::ffi::Destructor::Runs::program}"
+  else cpp
 let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
 
 (* Whether the header defines [f]'s name as a macro (a constant of the C translation unit's): then a call

@@ -3,7 +3,7 @@
 import heapq
 from typing import Protocol
 
-from snakehead import Ordered
+from snakehead.types import Ordered
 
 
 class Sized(Protocol):

@@ -5,8 +5,8 @@ class Selfish(threading.Thread): heap
   field said: list[str]
   def __init__() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
   def run() -> None: may raise KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
-def nothing() -> None: may raise RecursionError; noalloc
-def one(x: str) -> None: may raise RecursionError; noalloc
+def nothing() -> None: noalloc
+def one(x: str) -> None: noalloc
 def said(e: BaseException) -> str: may raise RecursionError; may allocate
 def main() -> None: may raise RecursionError, AssertionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, IndexError, TypeError, KeyError; may allocate
 def $init() -> None: may raise RecursionError; may allocate

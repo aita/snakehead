@@ -18,8 +18,7 @@ namespace snk::overload_keyword_only {
 
 void A::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
-                                   &A::descriptor};
+const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::type_id("__main__", "A"),
                                           snakehead::Kind::Class, 0,
@@ -27,8 +26,7 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 
 void B::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, nullptr, false, 0,
-                                   &B::descriptor};
+const snakehead::GcType B::gc_type{sizeof(B), nullptr, nullptr, false, 0, &B::descriptor};
 const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
                                           snakehead::type_id("__main__", "B"),
                                           snakehead::Kind::Class, 0,
@@ -38,9 +36,6 @@ const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
 SNK_SMALL std::variant<A*, B*> op(snakehead::str p, snakehead::str mode,
                                   std::variant<snakehead::str, std::monostate> enc)
 {
-    static constexpr snakehead::Function fn_{"op", "overload_keyword_only.py", 18};
-    SNK_FRAME(std::variant<A*, B*>);
-    SNK_ENTER_LEAF();
     if (mode == "rb") {
         return std::variant<A*, B*>{std::in_place_index<1>, snakehead::make<B>()};
     }
@@ -51,9 +46,6 @@ SNK_SMALL std::variant<A*, B*> op(snakehead::str p, snakehead::str mode,
 SNK_SMALL std::variant<snakehead::Int, snakehead::str> must(std::variant<snakehead::Int,
                                                             snakehead::str> n, snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"must", "overload_keyword_only.py", 28};
-    SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER_LEAF();
     return n.index() == 1 ? n : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                                              *std::get_if<0>(&n) + k};
 }
@@ -64,99 +56,72 @@ void main()
     static constexpr snakehead::Function fn_{"main", "overload_keyword_only.py", 32};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L33: a = op("x", enc="utf-8")
-    SNK_ROOTS(depth_.context(), std::variant<A*, B*>, A*, B*, snakehead::str, snakehead::str, A*,
-              snakehead::str, A*, snakehead::Int, snakehead::str, snakehead::str);
-    std::variant<A*, B*> op_1 = ::snk::overload_keyword_only::op("x", "r",
-                                                                 std::variant<snakehead::str,
-                                                                 std::monostate>{std::in_place_index<0>, "utf-8"});
-    snakehead::shadow::root<0>(snk_roots_, op_1);
+    SNK_ROOTS(depth_.context(), A*, B*, snakehead::str, snakehead::str, A*, snakehead::str, A*,
+              snakehead::Int, snakehead::str, snakehead::str);
+    A* a = snakehead::overload_member<0>(::snk::overload_keyword_only::op("x", "r", std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "utf-8"}),
+                                         "op", "A", "A|B");
+    snakehead::shadow::root<0>(snk_roots_, a);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
-    A* a = snakehead::overload_member<0>(op_1, "op", "A", "A|B");
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::shadow::root<0>(snk_roots_, op_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    // L34: b: B = op("x", "rb")
-    std::variant<A*, B*> op_2 = ::snk::overload_keyword_only::op("x", "rb",
-                                                                 std::variant<snakehead::str,
-                                                                 std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(34);
-    B* b = snakehead::overload_member<1>(op_2, "op", "B", "A|B");
-    snakehead::shadow::root<2>(snk_roots_, b);
+    B* b = snakehead::overload_member<1>(::snk::overload_keyword_only::op("x", "rb", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+                                         "op", "B", "A|B");
+    snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     // L35: print(type(a).__name__, type(b).__name__, type(op("y")).__name__, type(op("y", "w", enc=None)).__name__)
     snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(a));
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(b));
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
-    std::variant<A*, B*> op_3 = ::snk::overload_keyword_only::op("y", "r",
-                                                                 std::variant<snakehead::str,
-                                                                 std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(35);
-    A* tmp_1 = snakehead::overload_member<0>(op_3, "op", "A", "A|B");
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    A* tmp_1 = snakehead::overload_member<0>(::snk::overload_keyword_only::op("y", "r", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+                                             "op", "A", "A|B");
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1));
-    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
-    std::variant<A*, B*> op_4 = ::snk::overload_keyword_only::op("y", "w",
-                                                                 std::variant<snakehead::str,
-                                                                 std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(35);
-    A* tmp_2 = snakehead::overload_member<0>(op_4, "op", "A", "A|B");
-    snakehead::shadow::root<7>(snk_roots_, tmp_2);
+    A* tmp_2 = snakehead::overload_member<0>(::snk::overload_keyword_only::op("y", "w", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+                                             "op", "A", "A|B");
+    snakehead::shadow::root<6>(snk_roots_, tmp_2);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1, snk_u_2, snakehead::type_attr_name(snakehead::type_of(tmp_2)));
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     // L36: print(must(1, k=2), must("s"), must("s", k=4))
-    std::variant<snakehead::Int, snakehead::str> must_1 = ::snk::overload_keyword_only::must(std::variant<snakehead::Int,
-                                                                                             snakehead::str>{std::in_place_index<0>, 1},
-                                                                                             2);
-    SNK_CHECK(36);
-    snakehead::Int tmp_3 = snakehead::overload_member<0>(must_1, "must", "int", "int|str");
-    snakehead::shadow::root<8>(snk_roots_, tmp_3);
+    snakehead::Int tmp_3 = snakehead::overload_member<0>(::snk::overload_keyword_only::must(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, 2),
+                                                         "must", "int", "int|str");
+    snakehead::shadow::root<7>(snk_roots_, tmp_3);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    std::variant<snakehead::Int, snakehead::str> must_2 = ::snk::overload_keyword_only::must(std::variant<snakehead::Int,
-                                                                                             snakehead::str>{std::in_place_index<1>, "s"},
-                                                                                             1);
-    SNK_CHECK(36);
-    snakehead::str tmp_4 = snakehead::overload_member<1>(must_2, "must", "str", "int|str");
-    snakehead::shadow::root<9>(snk_roots_, tmp_4);
+    snakehead::str tmp_4 = snakehead::overload_member<1>(::snk::overload_keyword_only::must(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "s"}, 1),
+                                                         "must", "str", "int|str");
+    snakehead::shadow::root<8>(snk_roots_, tmp_4);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    std::variant<snakehead::Int, snakehead::str> must_3 = ::snk::overload_keyword_only::must(std::variant<snakehead::Int,
-                                                                                             snakehead::str>{std::in_place_index<1>, "s"},
-                                                                                             4);
-    SNK_CHECK(36);
-    snakehead::str tmp_5 = snakehead::overload_member<1>(must_3, "must", "str", "int|str");
-    snakehead::shadow::root<10>(snk_roots_, tmp_5);
+    snakehead::str tmp_5 = snakehead::overload_member<1>(::snk::overload_keyword_only::must(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "s"}, 4),
+                                                         "must", "str", "int|str");
+    snakehead::shadow::root<9>(snk_roots_, tmp_5);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_3, tmp_4, tmp_5);
-    snakehead::shadow::root<8>(snk_roots_, tmp_3);
-    snakehead::shadow::root<9>(snk_roots_, tmp_4);
-    snakehead::shadow::root<10>(snk_roots_, tmp_5);
+    snakehead::shadow::root<7>(snk_roots_, tmp_3);
+    snakehead::shadow::root<8>(snk_roots_, tmp_4);
+    snakehead::shadow::root<9>(snk_roots_, tmp_5);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

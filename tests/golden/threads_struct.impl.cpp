@@ -284,10 +284,11 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::bytearray, snakehead::list<snakehead::Int>,
               ::snk::threading::Lock*, snakehead::list<::snk::threading::Thread*>,
-              snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
-              ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*,
-              snakehead::Int, snakehead::bytearray, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int);
+              snakehead::fn<void()>, snakehead::list<::snk::threading::Thread*>,
+              snakehead::fn<void()>, ::snk::threading::Thread*, ::snk::threading::Thread*,
+              ::snk::threading::Thread*, ::snk::threading::Thread*, snakehead::Int,
+              snakehead::bytearray, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
     snakehead::bytearray buf = snakehead::bytearray::of_view(snakehead::bytes_literal<"\007">() * 64);
     snakehead::shadow::root<0>(snk_roots_, buf);
     snakehead::shadow::safe_point();
@@ -305,85 +306,93 @@ void main()
         for (; snk_h_v_ZuZu32_9 < snk_h_v_ZuZu32_9_end_1; snk_h_v_ZuZu32_9++) {
             snakehead::shadow::safe_point();
             // L32: [threading.Thread(target=reader, args=(buf, bad, lock)) for _ in range(3)]
+            snakehead::fn<void()> _call3_1 = ::snk::threading::_call3<snakehead::bytearray, snakehead::list<snakehead::Int>, ::snk::threading::Lock*>(::snk::threads_struct::reader,
+                                                                                                                                                      buf,
+                                                                                                                                                      bad,
+                                                                                                                                                      lock);
+            snakehead::shadow::root<4>(snk_roots_, _call3_1);
             ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call3<snakehead::bytearray,
-                                                                        snakehead::list<snakehead::Int>,
-                                                                        ::snk::threading::Lock*>(::snk::threads_struct::reader, buf, bad, lock),
+                                                                        _call3_1,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "reader");
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(32);
             snk_h_comp_32_9.append(thread_1);
         }
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_32_9;
-    snakehead::shadow::root<4>(snk_roots_, ts);
+    snakehead::shadow::root<5>(snk_roots_, ts);
     snakehead::shadow::unroot<3>(snk_roots_);
     // L33: ts.append(threading.Thread(target=resizer, args=(buf,)))
+    snakehead::fn<void()> _call1_1 = ::snk::threading::_call1<snakehead::bytearray>(::snk::threads_struct::resizer,
+                                                                                    buf);
+    snakehead::shadow::root<6>(snk_roots_, _call1_1);
     ::snk::threading::Thread* thread_2 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                ::snk::threading::_call1<snakehead::bytearray>(::snk::threads_struct::resizer, buf),
+                                                                _call1_1,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "resizer");
-    snakehead::shadow::root<5>(snk_roots_, thread_2);
+    snakehead::shadow::root<7>(snk_roots_, thread_2);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     ts.append(thread_2);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {
-        snakehead::shadow::root<7>(snk_roots_, t_item_1);
+        snakehead::shadow::root<9>(snk_roots_, t_item_1);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<6>(snk_roots_, t = t_item_1);
+        snakehead::shadow::root<8>(snk_roots_, t = t_item_1);
         SNK_SAFEPOINT(34);
         t->start();
         SNK_CHECK(35);
     }
     for (::snk::threading::Thread* t_item_2 : ts) {
-        snakehead::shadow::root<8>(snk_roots_, t_item_2);
+        snakehead::shadow::root<10>(snk_roots_, t_item_2);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<6>(snk_roots_, t = t_item_2);
+        snakehead::shadow::root<8>(snk_roots_, t = t_item_2);
         SNK_SAFEPOINT(36);
         t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
         SNK_CHECK(37);
     }
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     // L38: print(len(buf), bad, REC.unpack_from(buf))
     snakehead::Int snk_u = snakehead::len(buf);
-    snakehead::shadow::root<9>(snk_roots_, snk_u);
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
     snakehead::bytearray snk_h_part_struct_buffer_38_25 = snakehead::structs::snapshot(buf);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_part_struct_buffer_38_25);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_38_25);
     snakehead::shadow::root<0>(snk_roots_, buf);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_part_struct_at_38_25 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_38_25),
                                                                        0, 8);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_part_struct_at_38_25);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_part_struct_at_38_25);
     SNK_CHECK(38);
     // L38: REC.unpack_from(buf))
     snakehead::Int tmp_1 = snakehead::structs::read_uint(snk_h_part_struct_buffer_38_25,
                                                          snk_h_part_struct_at_38_25, 2, true);
-    snakehead::shadow::root<12>(snk_roots_, tmp_1);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_part_struct_buffer_38_25);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_part_struct_at_38_25);
+    snakehead::shadow::root<14>(snk_roots_, tmp_1);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_38_25);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_part_struct_at_38_25);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_2 = snakehead::structs::read_uint(snk_h_part_struct_buffer_38_25,
                                                          snk_h_part_struct_at_38_25 + 2, 2, true);
-    snakehead::shadow::root<13>(snk_roots_, tmp_2);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_part_struct_buffer_38_25);
+    snakehead::shadow::root<15>(snk_roots_, tmp_2);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_38_25);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_3 = snakehead::structs::read_uint(snk_h_part_struct_buffer_38_25,
                                                          snk_h_part_struct_at_38_25 + 4, 2, true);
-    snakehead::shadow::root<14>(snk_roots_, tmp_3);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_part_struct_buffer_38_25);
+    snakehead::shadow::root<16>(snk_roots_, tmp_3);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_38_25);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_4 = snakehead::structs::read_uint(snk_h_part_struct_buffer_38_25,
                                                          snk_h_part_struct_at_38_25 + 6, 2, true);
-    snakehead::shadow::root<15>(snk_roots_, tmp_4);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_part_struct_buffer_38_25);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, tmp_4);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_38_25);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_struct_struct_38_25 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{tmp_1,
                                                                                                                                                                                            tmp_2,
@@ -391,7 +400,7 @@ void main()
                                                                                                                                                                                            tmp_4};
     snakehead::print(snk_u, bad, snk_h_part_struct_struct_38_25);
     snakehead::shadow::root<1>(snk_roots_, bad);
-    snakehead::shadow::root<9>(snk_roots_, snk_u);
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
@@ -414,7 +423,7 @@ void snk_h_top()
     SNK_CHECK(7);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_struct::REC,
-                            snakehead::stored_global<::snk::struct_::Struct*>(struct_1));
+                            snakehead::stored_own_global<::snk::struct_::Struct*>(struct_1));
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(7);
     snakehead::store_global(::snk::threads_struct::ROUNDS, 3000);
@@ -433,6 +442,7 @@ void snk_h_init()
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
+        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

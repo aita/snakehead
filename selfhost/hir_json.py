@@ -895,6 +895,8 @@ class Reader:
             self.enums,
             doc.integer("root"),
             doc.flag("reflects"),
+            32 if doc.text("int") == "wrap32" else 64,
+            doc.text("int") == "big",
         )
 
 

@@ -46,9 +46,6 @@ void h_closure_4::trace_fields(snakehead::Tracer& t) const
 // L5: def __init__(self) -> None:
 SNK_SMALL void Base::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "closure_default_captures.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     k = 1;
     name = snakehead::stored<snakehead::str>(this, "b");
 }
@@ -62,22 +59,15 @@ snakehead::Int Base::go()
     snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> num = num_closure_0{this};
     // L13: return num(12) + num(1, 2) + num(1, yellow=3)
     SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, num);
-    snakehead::Int result_1 = num(snakehead::Int(12), snakehead::Int(0));
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    SNK_CHECK(13);
+    snakehead::Int tmp_1 = num(snakehead::Int(12), snakehead::Int(0));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
-    snakehead::Int result_2 = num(snakehead::Int(1), snakehead::Int(2));
-    snakehead::shadow::root<2>(snk_roots_, result_2);
-    SNK_CHECK(13);
+    snakehead::Int tmp_2 = num(snakehead::Int(1), snakehead::Int(2));
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
-    snakehead::Int result_3 = num(snakehead::Int(1), snakehead::Int(3));
-    snakehead::shadow::root<3>(snk_roots_, result_3);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    return snakehead::own::add<1>(result_1 + result_2, result_3);
+    return snakehead::own::add<1>(tmp_1 + tmp_2, num(snakehead::Int(1), snakehead::Int(3)));
 }
 
 // L15: def texts(self, extra: str) -> str:
@@ -175,9 +165,6 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L10: def num(n: int, yellow: int = 0) -> int:
 snakehead::Int num_closure_0::operator()(snakehead::Int n, snakehead::Int yellow)
 {
-    static constexpr snakehead::Function fn_{"num", "closure_default_captures.py", 10};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(n + yellow, self_->k);
 }
 
@@ -201,9 +188,6 @@ snakehead::str show_closure_1::operator()(snakehead::Int n, snakehead::str sep, 
 // L24: def inner(b: int = 3) -> int:
 snakehead::Int inner_closure_2::operator()(snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"inner", "closure_default_captures.py", 24};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(a * b, self_->k);
 }
 
@@ -233,9 +217,6 @@ snakehead::Int outer_closure_3::operator()(snakehead::Int a)
 // L33: def h(z: int = 4) -> int:
 snakehead::Int h_closure_4::operator()(snakehead::Int z)
 {
-    static constexpr snakehead::Function fn_{"h", "closure_default_captures.py", 33};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return z + q;
 }
 
@@ -245,14 +226,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "closure_default_captures.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L50: b = Base()
-    Base* base_1 = snakehead::init(snakehead::make<Base>());
-    SNK_CHECK(50);
-    ::snk::closure_default_captures::b = snakehead::stored_global<Base*>(base_1);
-    SNK_CHECK(50);
+    ::snk::closure_default_captures::b = snakehead::stored_global<Base*>(snakehead::init(snakehead::make<Base>()));
     // L51: print(b.go(), b.texts("x"), b.made(), Base.cm(1))
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
-              Box<snakehead::str>*, snakehead::list<snakehead::str>, Box<snakehead::Int>*);
+              snakehead::list<snakehead::str>);
     snakehead::Int go_1 = ::snk::closure_default_captures::b->go();
     snakehead::shadow::root<0>(snk_roots_, go_1);
     SNK_CHECK(51);
@@ -275,22 +252,16 @@ void snk_h_top()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L52: print(Box("a").get(1), Box(3).get(0))
-    Box<snakehead::str>* box_1 = snakehead::init(snakehead::make<Box<snakehead::str>>(), "a");
-    snakehead::shadow::root<4>(snk_roots_, box_1);
+    snakehead::list<snakehead::str> get_1 = snakehead::init(snakehead::make<Box<snakehead::str>>(),
+                                                            "a")->get(1);
+    snakehead::shadow::root<4>(snk_roots_, get_1);
     SNK_CHECK(52);
-    snakehead::list<snakehead::str> get_1 = box_1->get(1);
-    snakehead::shadow::root<5>(snk_roots_, get_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(52);
-    Box<snakehead::Int>* box_2 = snakehead::init(snakehead::make<Box<snakehead::Int>>(), 3);
-    snakehead::shadow::root<6>(snk_roots_, box_2);
-    SNK_CHECK(52);
-    snakehead::list<snakehead::Int> get_2 = box_2->get(0);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::list<snakehead::Int> get_2 = snakehead::init(snakehead::make<Box<snakehead::Int>>(),
+                                                            3)->get(0);
     SNK_CHECK(52);
     snakehead::print(get_1, get_2);
-    snakehead::shadow::root<5>(snk_roots_, get_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, get_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

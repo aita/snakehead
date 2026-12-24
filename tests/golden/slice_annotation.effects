@@ -1,0 +1,15 @@
+[../../stdlib/snakehead_slice.py]
+slice.__init__: may raise TypeError; noalloc
+slice.start: noraise; noalloc
+slice.stop: noraise; noalloc
+slice.step: noraise; noalloc
+slice.__repr__: noraise; may allocate: line 33 allocates a str
+slice.__eq__: noraise; noalloc
+slice.indices: may raise TypeError, ValueError; may allocate: line 48 makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates
+slice._snk_bounds: may raise TypeError, ValueError; may allocate: line 67 calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+[slice_annotation.py]
+Row.__init__: noraise; noalloc
+Row.__getitem__: may raise TypeError, ValueError; may allocate: line 9 calls slice._snk_bounds, which calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+main: may raise TypeError, ValueError, ZeroDivisionError; may allocate: line 13 allocates a list
+$init: may raise TypeError, ValueError, ZeroDivisionError; may allocate: line 21 calls main, which allocates a list (line 13)
+$start: may raise TypeError, ValueError, ZeroDivisionError; may allocate: line 1 calls $init, which calls main, which allocates a list (line 13)

@@ -30,7 +30,7 @@ loops.
 from collections.abc import Callable, Iterable, Iterator
 from typing import Final
 
-from snakehead import Ordered
+from snakehead.types import Ordered
 
 __all__ = [
     "count", "cycle", "repeat", "chain", "islice", "accumulate", "pairwise", "batched",

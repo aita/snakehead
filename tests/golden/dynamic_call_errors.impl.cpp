@@ -16,28 +16,13 @@ import snakehead;
 namespace snk::dynamic_call_errors {
 
 // L30: def m(self, a, *, k=1):
-SNK_SMALL void A::m(snakehead::Any a, snakehead::Any k)
-{
-    static constexpr snakehead::Function fn_{"m", "dynamic_call_errors.py", 30};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void A::m(snakehead::Any a, snakehead::Any k) {}
 
 // L33: def n(self):
-SNK_SMALL void A::n()
-{
-    static constexpr snakehead::Function fn_{"n", "dynamic_call_errors.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void A::n() {}
 
 // L37: def c(cls, a, b=1):
-SNK_SMALL void A::c(snakehead::Any a, snakehead::Any b)
-{
-    static constexpr snakehead::Function fn_{"c", "dynamic_call_errors.py", 37};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void A::c(snakehead::Any a, snakehead::Any b) {}
 
 void A::trace_fields(snakehead::Tracer& t) const
 {
@@ -52,20 +37,10 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::object_offset_of<A>};
 
 // L5: def f0():
-SNK_SMALL void f0()
-{
-    static constexpr snakehead::Function fn_{"f0", "dynamic_call_errors.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void f0() {}
 
 // L9: def f1(a, /, b, *, c, d=1):
-SNK_SMALL void f1(snakehead::Any a, snakehead::Any b, snakehead::Any c, snakehead::Any d)
-{
-    static constexpr snakehead::Function fn_{"f1", "dynamic_call_errors.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void f1(snakehead::Any a, snakehead::Any b, snakehead::Any c, snakehead::Any d) {}
 
 // L13: def f2(a=1, *r, k, **kw):
 SNK_SMALL void f2(snakehead::Any a, snakehead::tuple_of<snakehead::Any> _dyn_r, snakehead::Any k,
@@ -79,44 +54,23 @@ SNK_SMALL void f2(snakehead::Any a, snakehead::tuple_of<snakehead::Any> _dyn_r, 
 }
 
 // L17: def f3(a=1):
-SNK_SMALL void f3(snakehead::Any a)
-{
-    static constexpr snakehead::Function fn_{"f3", "dynamic_call_errors.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void f3(snakehead::Any a) {}
 
 // L21: def f4(*, k=1, j=2):
-SNK_SMALL void f4(snakehead::Any k, snakehead::Any j)
-{
-    static constexpr snakehead::Function fn_{"f4", "dynamic_call_errors.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void f4(snakehead::Any k, snakehead::Any j) {}
 
 // L25: def f5(count, name_of, /, data, verbose=False):
 SNK_SMALL void f5(snakehead::Any count, snakehead::Any name_of, snakehead::Any data,
                   snakehead::Any verbose)
 {
-    static constexpr snakehead::Function fn_{"f5", "dynamic_call_errors.py", 25};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
 }
 
-void inner_closure_0::operator()(snakehead::Any q, snakehead::Any w)
-{
-    static constexpr snakehead::Function fn_{"inner", "dynamic_call_errors.py", 42};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+void inner_closure_0::operator()(snakehead::Any q, snakehead::Any w) {}
 
 void inner_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_1::operator()(snakehead::Any z)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_call_errors.py", 46};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return z;
 }
 

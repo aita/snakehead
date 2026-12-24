@@ -25,9 +25,6 @@ namespace snk::generator_finally_suspends {
 // L15: def __init__(self, name: str) -> None:
 SNK_SMALL void Scope::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_finally_suspends.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -735,14 +732,7 @@ bool with_error::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         // L72: with Scope("w"):
-        scope_1 = snakehead::init(snakehead::make<Scope>(), "w");
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 72);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        with_1 = scope_1;
+        with_1 = snakehead::init(snakehead::make<Scope>(), "w");
         with_1->enter_();
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
@@ -803,7 +793,6 @@ void with_error::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
-    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

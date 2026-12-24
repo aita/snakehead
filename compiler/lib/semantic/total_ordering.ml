@@ -1,0 +1,140 @@
+(* SPDX-License-Identifier: MIT *)
+(* functools.total_ordering, on a class of a module's top: the orders the class lacks are methods written
+   from one it has, as Lib/functools.py makes them (the first it has of __lt__, __le__, __gt__, __ge__).
+
+   [take] reads the decorator off a module's classes before their names are resolved; [expand] adds the
+   methods to a class's body once its base is known, since an order the base has is not made again. *)
+
+open Hir
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+let error = Syntax.Diag.error
+
+(* The classes that have it, by module and name, and the decorator's place *)
+let marked : (string * string, A.loc) Hashtbl.t = Hashtbl.create 8
+
+let take ~md (m : A.module_) : A.module_ =
+  Hashtbl.filter_map_inplace (fun (md', _) loc -> if md' = md then None else Some loc) marked;   (* (a program compiled before) *)
+  let names = Hashtbl.create 2 in
+  let import (s : A.stmt) = match s.s with
+    | A.ImportFrom (Some "functools", als, 0) ->
+      List.iter (fun (a : A.alias) -> if a.aname = "total_ordering" then Hashtbl.replace names (Option.value a.asname ~default:a.aname) ()) als
+    | A.Import als ->
+      List.iter (fun (a : A.alias) -> if a.aname = "functools" then Hashtbl.replace names (Option.value a.asname ~default:"functools" ^ ".total_ordering") ()) als
+    | _ -> () in
+  List.iter import m.body;
+  Hashtbl.filter_map_inplace (fun n () -> if W.binding_sites m.body n > 0 then None else Some ()) names;
+  if Hashtbl.length names = 0 then m
+  else begin
+    let ours (e : A.expr) = match e.desc with
+      | A.Name n -> Hashtbl.mem names n
+      | A.Attribute ({ desc = A.Name m; _ }, n) -> Hashtbl.mem names (m ^ "." ^ n)
+      | _ -> false in
+    let class_ (s : A.stmt) = match s.s with
+      | A.ClassDef c when List.exists ours c.cdecorators ->
+        Hashtbl.replace marked (md, c.cname) (List.find ours c.cdecorators).loc;
+        { s with s = A.ClassDef { c with cdecorators = List.filter (fun d -> not (ours d)) c.cdecorators } }
+      | A.ImportFrom (Some "functools", als, 0) ->
+        (match List.filter (fun (a : A.alias) -> a.aname <> "total_ordering" || not (Hashtbl.mem names (Option.value a.asname ~default:a.aname))) als with
+         | [] -> { s with s = A.Pass }
+         | kept -> { s with s = A.ImportFrom (Some "functools", kept, 0) })
+      | _ -> s in
+    let body = List.map class_ m.body in
+    let left (e : A.expr) =
+      if ours e then error e.loc "functools.total_ordering is supported only as a decorator of a class at the module's top";
+      e in
+    { A.body = List.map (Syntax.Ctxmgr.map_stmt left) body }
+  end
+
+(* -- the methods ---------------------------------------------------------------------- *)
+
+let orders = [ "__lt__"; "__le__"; "__gt__"; "__ge__" ]   (* (as CPython prefers them) *)
+
+(* The class statements of the classes being declared: their methods are not declared yet *)
+let written : (string * string, A.classdef) Hashtbl.t = Hashtbl.create 32
+let key (c : cls) = (c.cmod, c.cname)
+
+let own (c : A.classdef) =
+  List.filter_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f when List.mem f.fname orders -> Some (f.fname, f) | _ -> None) c.cbody
+
+let rec has (c : cls) name =
+  Hashtbl.mem marked (key c)
+  || (match Hashtbl.find_opt written (key c) with
+      | Some d -> List.mem_assoc name (own d)
+      | None -> List.exists (fun (m : meth) -> m.mname = name) c.methods)
+  || c.dorder
+  || (match c.base with Some b -> has (generic_of b) name | None -> false)
+
+let rec has_eq (c : cls) =
+  (c.dataclass && c.deq)
+  || (match Hashtbl.find_opt written (key c) with
+      | Some d -> List.exists (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> f.fname = "__eq__" | _ -> false) d.cbody
+      | None -> List.exists (fun (m : meth) -> m.mname = "__eq__") c.methods)
+  || (match c.base with Some b -> has_eq (generic_of b) | None -> false)
+
+(* The parameter the other operand is, as the class or one above it writes it *)
+let rec operand (c : cls) name : A.arguments option =
+  match Hashtbl.find_opt written (key c) with
+  | Some d when List.mem_assoc name (own d) -> Some (List.assoc name (own d)).fargs
+  | _ ->
+    match List.find_opt (fun (m : meth) -> m.mname = name) c.methods with
+    | Some m -> Some m.mast.fargs
+    | None -> Option.bind c.base (fun b -> operand (generic_of b) name)
+
+(* What [name] answers by [root], from their texts in Lib/functools.py *)
+let answer loc root name (me : string) (other : string) : A.expr =
+  let mk d = A.mk d loc in
+  let read n = mk (A.Name n) in
+  let asked = mk (A.Call (mk (A.Attribute (read me, root)), [ read other ], [])) in
+  let not_ x = mk (A.UnaryOp (A.Not, x)) in
+  let equal op = mk (A.Compare (read me, [ op ], [ read other ])) in
+  let both a b = mk (A.BoolOp (A.And, [ a; b ])) and either a b = mk (A.BoolOp (A.Or, [ a; b ])) in
+  match root, name with
+  | "__lt__", "__gt__" | "__gt__", "__lt__" -> both (not_ asked) (equal A.NotEq)
+  | "__lt__", "__le__" | "__gt__", "__ge__" -> either asked (equal A.Eq)
+  | "__le__", "__ge__" | "__ge__", "__le__" -> either (not_ asked) (equal A.Eq)
+  | "__le__", "__lt__" | "__ge__", "__gt__" -> both asked (equal A.NotEq)
+  | _ -> not_ asked
+
+(* Whether [m] is one of the methods made here (the call of the order it is made from is the compiler's) *)
+let makes (m : meth) = Hashtbl.find_opt marked (key m.mcls) = Some m.mloc
+
+(* The order the class has, which those made here ask *)
+let roots : (string * string, string) Hashtbl.t = Hashtbl.create 8
+let () = Dunders.order_root := fun m ->
+    if makes m then Option.bind (Hashtbl.find_opt roots (key m.mcls)) (find_method m.mcls) else None
+
+(* The classes of a module, before their members are declared *)
+let note classes = List.iter (fun ((cls : cls), (c : A.classdef), (_ : A.stmt)) -> Hashtbl.replace written (key cls) c) classes
+
+let expand ~md (ordered : A.stmt list) classes =
+  List.iter (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c -> (match Hashtbl.find_opt marked (md, c.cname) with
+          | Some loc when not (List.exists (fun ((k : cls), _, _) -> k.cname = c.cname && k.ckind = CKPlain) classes) ->
+            error loc "functools.total_ordering of an Enum, a NamedTuple, a TypedDict or a Protocol is not supported"
+          | _ -> ())
+      | _ -> ()) ordered;
+  List.map (fun ((cls : cls), (c : A.classdef), s) ->
+      match Hashtbl.find_opt marked (key cls) with
+      | None -> (cls, c, s)
+      | Some loc ->
+        if cls.dorder then error loc "functools.total_ordering of a @dataclass(order=True), which has all four orders: leave one of them out";
+        let have n = List.mem_assoc n (own c) || (match cls.base with Some b -> has (generic_of b) n | None -> false) in
+        match List.find_opt have orders with
+        | None -> error loc "%s must define at least one ordering operation: < > <= >= (CPython raises ValueError)" cls.cname
+        | Some root ->
+          Hashtbl.replace roots (key cls) root;
+          if not (has_eq cls) then
+            error loc "functools.total_ordering of %s, which has no __eq__, is not supported yet: the orders it adds compare with ==, so write one" cls.cname;
+          match operand cls root with
+          | Some ({ posonlyargs; args; _ } as fargs) when List.length (posonlyargs @ args) = 2 ->
+            let names = List.map (fun (a : A.arg) -> a.name) (posonlyargs @ args) in
+            let made = List.filter_map (fun n ->
+                if have n then None
+                else
+                  let body = [ { A.s = A.Return (Some (answer loc root n (List.nth names 0) (List.nth names 1))); sloc = loc } ] in
+                  Some { A.s = A.FunctionDef { fname = n; fargs; body; decorators = []; returns = Some (A.mk (A.Name "bool") loc); type_params = []; is_async = false };
+                         sloc = loc }) orders in
+            (cls, { c with cbody = c.cbody @ made }, s)
+          | _ -> error loc "functools.total_ordering by %s's %s is not supported yet: it needs the parameters (self, other)" cls.cname root) classes

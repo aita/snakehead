@@ -1,0 +1,15 @@
+K.go: noraise; may allocate: line 7 calls K.go2, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 10)
+K.go2: noraise; may allocate: line 10 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+K.lo: noraise; may allocate: line 13 calls K.lo2, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 16)
+K.lo2: noraise; may allocate: line 16 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+K.plain: may raise OverflowError; may allocate: line 20 calls K.go, which makes an int that has no range (`self.go2(x)` is a call's result of plain int), which may be a big int, which allocates (line 7)
+K.after: noraise; noalloc
+Later.go3: noraise; may allocate: line 28 calls Later.go4, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 31)
+Later.go4: noraise; may allocate: line 31 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+V.__init__: noraise; noalloc
+V.a: noraise; may allocate: line 42 calls V.b, which makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates (line 45)
+V.b: noraise; may allocate: line 45 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+f: noraise; may allocate: line 49 calls g, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 53)
+g: noraise; may allocate: line 53 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+$init: may raise OverflowError; may allocate: line 34 allocates a Later object (it escapes: stored in a module variable at line 34)
+$start: may raise OverflowError; may allocate: line 34 calls $init, which allocates a Later object (it escapes: stored in a module variable at line 34) (line 34)

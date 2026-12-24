@@ -40,9 +40,6 @@ const snakehead::Descriptor Reg::descriptor{"Reg", nullptr, nullptr, "__main__",
 // L15: def __init__(self) -> None:
 SNK_SMALL void Move::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "trace_pair_value_structs.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
                                                                                 std::variant<std::pair<Reg,
                                                                                 Reg>,
@@ -121,7 +118,6 @@ void main()
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, m = snakehead::init(snakehead::make<Move>()));
-            SNK_CHECK(32);
             if (snakehead::mod64(i, 2) == 0) {
                 m->assign(Reg{1, snakehead::small(i)}, Reg{2, snakehead::small(i + 1)});
                 SNK_CHECK(34);

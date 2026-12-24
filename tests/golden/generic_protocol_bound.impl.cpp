@@ -21,9 +21,6 @@ namespace snk::generic_protocol_bound {
 // L15: def __init__(self, name: str) -> None:
 SNK_SMALL void Resource_::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_protocol_bound.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     closed = false;
 }
@@ -31,9 +28,6 @@ SNK_SMALL void Resource_::init_(snakehead::str name)
 // L19: def close(self) -> None:
 SNK_SMALL void Resource_::close()
 {
-    static constexpr snakehead::Function fn_{"close", "generic_protocol_bound.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     closed = true;
 }
 
@@ -62,35 +56,28 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<closing<Resource_*>>, Resource_*,
-              closing<Resource_*>*, Resource_*, Resource_*);
+              snakehead::shadow::ErasedWide, Resource_*, Resource_*);
     snakehead::stack<closing<Resource_*>> closing_obj;
     snakehead::shadow::root<0>(snk_roots_, closing_obj);
     Resource_* r = snakehead::init(snakehead::make<Resource_>(), "a");
     snakehead::shadow::root<1>(snk_roots_, r);
-    SNK_CHECK(40);
-    // L41: with closing(r) as same:
-    //          print(same.name, same is r)
-    closing<Resource_*>* closing_1 = snakehead::init(closing_obj.make(), r);
-    snakehead::shadow::root<2>(snk_roots_, closing_1);
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 41, closing_1, [&](Resource_* same) {
-        snakehead::shadow::root<3>(snk_roots_, same);
-        snakehead::print(same->name, snakehead::same_object(same, r));
+    {
+        auto&& snk_held_1 = snakehead::init(closing_obj.make(), r);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
-    });
+        snakehead::with_(snk_fn_, 41, snk_held_1, [&](Resource_* same) {
+            snakehead::shadow::root<3>(snk_roots_, same);
+            snakehead::print(same->name, snakehead::same_object(same, r));
+            snakehead::shadow::safe_point();
+        });
+    }
     SNK_PASS
     snakehead::print(r->closed);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L44: k = keep(_Resource("b"))
-    Resource_* _resource_1 = snakehead::init(snakehead::make<Resource_>(), "b");
-    SNK_CHECK(44);
-    Resource_* k = ::snk::generic_protocol_bound::keep<Resource_*>(_resource_1);
+    Resource_* k = ::snk::generic_protocol_bound::keep<Resource_*>(snakehead::init(snakehead::make<Resource_>(),
+                                                                                   "b"));
     snakehead::shadow::root<4>(snk_roots_, k);
-    SNK_CHECK(44);
     k->close();
-    SNK_CHECK(45);
     snakehead::print(k->name, k->closed);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();

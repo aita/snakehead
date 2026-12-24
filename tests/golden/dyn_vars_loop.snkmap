@@ -1,0 +1,65 @@
+snakehead-sourcemap 1
+file dyn_vars_loop.cppm dyn_vars_loop.py
+18 6 class N:
+30 12 class M:
+44 20 class K(M):
+60 30 class P:
+g 116
+117 30 class P:
+g 128
+129 30 class P:
+g 141
+g 142
+143 30 class P:
+file dyn_vars_loop.impl.cpp dyn_vars_loop.py
+18 7 def __init__(self, **kw):
+32 8 for k in kw:
+53 9 setattr(self, k, kw[k])
+64 8 for k in kw:
+f 19 65 7 __init__
+80 15 def __init__(self):
+87 16 self.a = 1
+89 17 self.xs = [1, 2]
+f 81 92 15 __init__
+109 21 def __init__(self):
+116 22 super().__init__()
+119 23 self.late = None
+f 110 121 21 __init__
+124 25 def shown(self):
+130 26 return [f"{k}={v!r}" for k, v in vars(self).items()]
+f 125 188 25 shown
+224 35 def pairs(o):
+231 36 out = []
+251 37 for k, v in vars(o).items():
+280 38 out.append((k, v))
+285 37 for k, v in vars(o).items():
+286 39 return out
+f 225 287 35 pairs
+290 0 
+320 13 z = 1
+323 42 n = N(a=1, b="x")
+331 43 n.c = 3
+335 44 print(pairs(n), pairs(N()))
+353 45 m = M()
+360 46 m.q = 2
+363 47 setattr(m, "r", [3])
+367 48 m.a = "changed"
+372 49 print(pairs(m), pairs(M()))
+389 50 k = K()
+396 51 k.extra = (1, 2)
+401 52 print(k.shown(), pairs(P(1)))
+416 53 for name in vars(n):
+434 54 print(name)
+436 53 for name in vars(n):
+439 55 for v in vars(k).values():
+477 56 print(v)
+480 55 for v in vars(k).values():
+481 57 for bad in (3, "s", [1], None):
+495 58 try:
+498 59 pairs(bad)
+l 496 500
+502 61 print(e)
+l 501 503
+504 58 try:
+f 291 507 1 <module>
+510 0 

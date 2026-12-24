@@ -385,7 +385,7 @@ void main()
     static constinit const snakehead::dyn::Site site_start_1{"start"};
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     SNK_ROOTS(depth_.context(), Node*, snakehead::list<snakehead::Any>,
-              snakehead::list<snakehead::Any>, ::snk::threading::Thread*,
+              snakehead::list<snakehead::Any>, snakehead::fn<void()>, ::snk::threading::Thread*,
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Int, snakehead::str);
     Node* o = snakehead::init_rooted(snakehead::make<Node>(), snakehead::box(snakehead::Int(0)));
@@ -403,64 +403,68 @@ void main()
         for (; snk_h_v_k_55_9 < snk_h_v_k_55_9_end_1; snk_h_v_k_55_9++) {
             snakehead::shadow::safe_point();
             // L55: [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
+            snakehead::fn<void()> _call3_1 = ::snk::threading::_call3<snakehead::Any, snakehead::Any, snakehead::Any>(::snk::threads_dynamic_fields::work,
+                                                                                                                      snakehead::box(snakehead::list<Node*>{o}[0]),
+                                                                                                                      snakehead::box(snakehead::Int(snk_h_v_k_55_9)),
+                                                                                                                      snakehead::box(bad));
+            snakehead::shadow::root<3>(snk_roots_, _call3_1);
+            snakehead::shadow::root<1>(snk_roots_, bad);
             ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call3<snakehead::Any,
-                                                                        snakehead::Any,
-                                                                        snakehead::Any>(::snk::threads_dynamic_fields::work, snakehead::box(snakehead::list<Node*>{o}[0]), snakehead::box(snakehead::Int(snk_h_v_k_55_9)), snakehead::box(bad)),
+                                                                        _call3_1,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "work");
-            snakehead::shadow::root<3>(snk_roots_, thread_1);
-            snakehead::shadow::root<1>(snk_roots_, bad);
+            snakehead::shadow::root<4>(snk_roots_, thread_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(55);
             snk_h_comp_55_9.append(snakehead::box(thread_1));
-            snakehead::shadow::root<3>(snk_roots_, thread_1);
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::root<4>(snk_roots_, thread_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
     snakehead::list<snakehead::Any> ts = snk_h_comp_55_9;
-    snakehead::shadow::root<4>(snk_roots_, ts);
+    snakehead::shadow::root<5>(snk_roots_, ts);
     snakehead::Any t;
-    snakehead::shadow::root<5>(snk_roots_, t);
+    snakehead::shadow::root<6>(snk_roots_, t);
     for (snakehead::Any t_item_1 : ts) {
-        snakehead::shadow::root<6>(snk_roots_, t_item_1);
+        snakehead::shadow::root<7>(snk_roots_, t_item_1);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<5>(snk_roots_, t = t_item_1);
+        snakehead::shadow::root<6>(snk_roots_, t = t_item_1);
         SNK_SAFEPOINT(56);
         snakehead::dyn::callmethod(site_start_1, t, {});
         SNK_CHECK(57);
     }
     for (snakehead::Any t_item_2 : ts) {
-        snakehead::shadow::root<7>(snk_roots_, t_item_2);
+        snakehead::shadow::root<8>(snk_roots_, t_item_2);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<5>(snk_roots_, t = t_item_2);
+        snakehead::shadow::root<6>(snk_roots_, t = t_item_2);
         SNK_SAFEPOINT(58);
         snakehead::dyn::callmethod(site_join_1, t, {});
         SNK_CHECK(59);
     }
     // L60: print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
     snakehead::Any snk_u = snakehead::box(bad.slice(0, 5));
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
+    snakehead::shadow::root<9>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::len(bad);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
     snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                       "typename",
                                                                       {snakehead::load(o->next)}));
-    snakehead::shadow::root<10>(snk_roots_, tmp_1);
+    snakehead::shadow::root<11>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1, tmp_1, snakehead::len(snakehead::load(o->s)));
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<10>(snk_roots_, tmp_1);
+    snakehead::shadow::root<9>(snk_roots_, snk_u);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<11>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

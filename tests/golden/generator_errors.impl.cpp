@@ -25,9 +25,6 @@ namespace snk::generator_errors {
 // L10: def __init__(self, x: int) -> None:
 SNK_SMALL void Point::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_errors.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -46,9 +43,6 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 // L46: def __init__(self) -> None:
 SNK_SMALL void Holder::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_errors.py", 46};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     g = snakehead::stored<snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>*>(this,
                                                                                                       nullptr);
 }
@@ -854,9 +848,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, tmp_6);
     snakehead::shadow::safe_point();
     // L114: print(p.send(Point(4)))
-    Point* point_1 = snakehead::init(snakehead::make<Point>(), 4);
-    SNK_CHECK(114);
-    snakehead::Int tmp_7 = snakehead::send(p, point_1);
+    snakehead::Int tmp_7 = snakehead::send(p, snakehead::init(snakehead::make<Point>(), 4));
     snakehead::shadow::root<10>(snk_roots_, tmp_7);
     snakehead::shadow::root<8>(snk_roots_, p);
     SNK_CHECK(114);
@@ -867,10 +859,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L116: p.send(Point(5))
-            Point* point_2 = snakehead::init(snakehead::make<Point>(), 5);
-            SNK_CHECK(116);
-            snakehead::send(p, point_2);
+            snakehead::send(p, snakehead::init(snakehead::make<Point>(), 5));
             snakehead::shadow::root<8>(snk_roots_, p);
             SNK_CHECK(116);
             snakehead::shadow::safe_point();
@@ -1037,11 +1026,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "generator_errors.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L50: holder = Holder()
-    Holder* holder_1 = snakehead::init(snakehead::make<Holder>());
-    SNK_CHECK(50);
-    ::snk::generator_errors::holder = snakehead::stored_global<Holder*>(holder_1);
-    SNK_CHECK(50);
+    ::snk::generator_errors::holder = snakehead::stored_global<Holder*>(snakehead::init(snakehead::make<Holder>()));
 }
 
 // The module's initialisation (generator_errors.py's top): it runs once, at the first import of the module (again after one that raised).

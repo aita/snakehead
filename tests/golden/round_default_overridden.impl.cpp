@@ -17,9 +17,6 @@ namespace snk::round_default_overridden {
 // L4: def __round__(self, ndigits: int = 1) -> int:
 snakehead::Int A::snk_u_ZuZuround_Zu(snakehead::Int ndigits)
 {
-    static constexpr snakehead::Function fn_{"__round__", "round_default_overridden.py", 4};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return ndigits;
 }
 
@@ -40,8 +37,7 @@ snakehead::Int A::snk_h_dflt_ZuZuround_Zu(snakehead::Int snk_h_mask, snakehead::
 
 void A::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
-                                   &A::descriptor};
+const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::type_id("__main__", "A"),
                                           snakehead::Kind::Class, 0,
@@ -50,9 +46,6 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // L9: def __round__(self, ndigits: int = 7) -> int:
 snakehead::Int B::snk_u_ZuZuround_Zu(snakehead::Int ndigits)
 {
-    static constexpr snakehead::Function fn_{"__round__", "round_default_overridden.py", 9};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return ndigits * 10;
 }
 
@@ -76,8 +69,8 @@ void B::trace_fields(snakehead::Tracer& t) const
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-                                   false, 0, &B::descriptor};
+const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
+                                   &B::descriptor};
 const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
                                           snakehead::type_id("__main__", "B"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<B>,
@@ -88,8 +81,8 @@ void C::trace_fields(snakehead::Tracer& t) const
     B::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, B::gc_type.finalize,
-                                   false, 0, &C::descriptor};
+const snakehead::GcType C::gc_type{sizeof(C), nullptr, B::gc_type.finalize, false, 0,
+                                   &C::descriptor};
 const snakehead::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
                                           snakehead::type_id("__main__", "C"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<C>,
@@ -101,10 +94,7 @@ SNK_SMALL snakehead::Int D::snk_u_ZuZuround_Zu(snakehead::Int ndigits)
     static constexpr snakehead::Function fn_{"__round__", "round_default_overridden.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L23: return super().__round__(ndigits)
-    snakehead::Int _round_1 = B::snk_u_ZuZuround_Zu(ndigits);
-    SNK_CHECK(23);
-    return _round_1;
+    return B::snk_u_ZuZuround_Zu(ndigits);
 }
 
 // L22: def __round__(self, ndigits: int = 2) -> int:
@@ -128,8 +118,8 @@ void D::trace_fields(snakehead::Tracer& t) const
     B::trace_fields(t);
 }
 
-const snakehead::GcType D::gc_type{sizeof(D), &snakehead::trace_object<D>, B::gc_type.finalize,
-                                   false, 0, &D::descriptor};
+const snakehead::GcType D::gc_type{sizeof(D), nullptr, B::gc_type.finalize, false, 0,
+                                   &D::descriptor};
 const snakehead::Descriptor D::descriptor{"D", &B::descriptor, &D::gc_type, "__main__",
                                           snakehead::type_id("__main__", "D"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<D>,

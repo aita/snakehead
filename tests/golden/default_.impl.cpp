@@ -16,9 +16,6 @@ namespace snk::default_ {
 // L1: def pick() -> str:
 SNK_SMALL snakehead::str pick()
 {
-    static constexpr snakehead::Function fn_{"pick", "default.py", 1};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "default";
 }
 

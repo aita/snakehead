@@ -602,9 +602,8 @@ void Writer_::object(snakehead::Any dct, snakehead::Any level)
                     } else if (snakehead::any_is_int(key)) {
                         snakehead::shadow::root<9>(snk_roots_, key);
                         // L271: key = str(int(key))
-                        snakehead::Int tmp_10 = snakehead::unbox_int(key, nullptr);
+                        snakehead::Int tmp_10 = snakehead::dyn::whole_of(key);
                         snakehead::shadow::root<20>(snk_roots_, tmp_10);
-                        snakehead::shadow::root<9>(snk_roots_, key);
                         SNK_CHECK(271);
                         snakehead::shadow::root<9>(snk_roots_,
                                                    key = snakehead::box(snakehead::to_str(tmp_10)));
@@ -756,7 +755,7 @@ void Writer_::value(snakehead::Any o, snakehead::Any level)
     SNK_CHECK(296);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(o), decltype(level), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
-              snakehead::Any, snakehead::Any, snakehead::str);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, o);
     snakehead::shadow::root<2>(snk_roots_, level);
@@ -862,28 +861,28 @@ void Writer_::value(snakehead::Any o, snakehead::Any level)
                         // L308: self.out.append(str(int(o)))
                         snakehead::Any snk_u_1 = out_;
                         snakehead::shadow::root<7>(snk_roots_, snk_u_1);
-                        snakehead::Int tmp_3 = snakehead::unbox_int(o, nullptr);
+                        snakehead::Int tmp_3 = snakehead::dyn::whole_of(o);
                         snakehead::shadow::root<8>(snk_roots_, tmp_3);
-                        snakehead::shadow::root<1>(snk_roots_, o);
                         SNK_CHECK(308);
-                        snakehead::shadow::safe_point();
-                        snakehead::dyn::callmethod(site_append_5, snk_u_1,
-                                                   {snakehead::box(snakehead::to_str(tmp_3))});
+                        snakehead::Any snk_u_2 = snakehead::box(snakehead::to_str(tmp_3));
+                        snakehead::shadow::root<9>(snk_roots_, snk_u_2);
                         snakehead::shadow::root<8>(snk_roots_, tmp_3);
+                        snakehead::shadow::safe_point();
+                        snakehead::dyn::callmethod(site_append_5, snk_u_1, {snk_u_2});
                         snakehead::shadow::unroot<7>(snk_roots_);
+                        snakehead::shadow::unroot<9>(snk_roots_);
                         SNK_CHECK(308);
-                        snakehead::shadow::safe_point();
                     } else {
                         snakehead::shadow::root<1>(snk_roots_, o);
                         if (snakehead::any_is_float(o)) {
                             snakehead::shadow::root<1>(snk_roots_, o);
                             // L311: self.out.append(self.floatstr(o))
-                            snakehead::Any snk_u_2 = out_;
-                            snakehead::shadow::root<9>(snk_roots_, snk_u_2);
+                            snakehead::Any snk_u_3 = out_;
+                            snakehead::shadow::root<10>(snk_roots_, snk_u_3);
                             snakehead::Any floatstr_1 = floatstr(o);
                             SNK_CHECK(311);
-                            snakehead::dyn::callmethod(site_append_6, snk_u_2, {floatstr_1});
-                            snakehead::shadow::unroot<9>(snk_roots_);
+                            snakehead::dyn::callmethod(site_append_6, snk_u_3, {floatstr_1});
+                            snakehead::shadow::unroot<10>(snk_roots_);
                             SNK_CHECK(311);
                         } else {
                             snakehead::shadow::root<1>(snk_roots_, o);
@@ -955,7 +954,7 @@ void Writer_::value(snakehead::Any o, snakehead::Any level)
                                     //           newobj = self.encoder.default(o)
                                     snakehead::Any tmp_6 = snakehead::dyn::getattr(site_default_1,
                                                                                    encoder);
-                                    snakehead::shadow::root<10>(snk_roots_, tmp_6);
+                                    snakehead::shadow::root<11>(snk_roots_, tmp_6);
                                     SNK_CHECK(318);
                                     if (!tmp_6.is_none()) {
                                         snakehead::shadow::root<4>(snk_roots_,
@@ -979,20 +978,20 @@ void Writer_::value(snakehead::Any o, snakehead::Any level)
                                             snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                                                               "typename",
                                                                                                               {o}));
-                                            snakehead::shadow::root<11>(snk_roots_, tmp_7);
+                                            snakehead::shadow::root<12>(snk_roots_, tmp_7);
                                             SNK_CHECK(325);
                                             snakehead::shadow::safe_point();
                                             snakehead::exception_add_note(exc,
                                                                           snakehead::format("when serializing ", tmp_7, " object"));
-                                            snakehead::shadow::root<11>(snk_roots_, tmp_7);
-                                            snakehead::shadow::unroot<11>(snk_roots_);
+                                            snakehead::shadow::root<12>(snk_roots_, tmp_7);
+                                            snakehead::shadow::unroot<12>(snk_roots_);
                                             snakehead::shadow::safe_point();
                                             // L326: raise
                                             snakehead::raise(exc);
                                             SNK_PASS
                                             snakehead::shadow::safe_point();
                                         }));
-                                    snakehead::shadow::unroot<10>(snk_roots_);
+                                    snakehead::shadow::unroot<11>(snk_roots_);
                                     SNK_PASS
                                     unmark(markerid);
                                     SNK_CHECK(327);

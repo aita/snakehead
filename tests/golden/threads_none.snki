@@ -3,8 +3,8 @@ module threads_none (threads_none.py)
 imports threading
 class Node: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def twice() -> int: may raise RecursionError; may allocate
+  def __init__(n: int) -> None: noalloc; escapes n
+  def twice() -> int: may allocate
 def flips(rounds: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def reads(kinds: set[str], wrong: list[int]) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate

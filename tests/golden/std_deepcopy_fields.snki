@@ -2,7 +2,7 @@ snakehead-interface 1
 module std_deepcopy_fields (std_deepcopy_fields.py)
 imports copy
 enum Color(Enum): RED = 1, BLUE = 2
-def hello() -> int: may raise RecursionError; noalloc
+def hello() -> int: noalloc
 class P: heap dataclass
   field x: int
   dataclass eq repr; init(x: int = 1)

@@ -69,7 +69,7 @@ lambda (line 74): noraise; noalloc
 _genexpr_81_8 (line 81): noraise; may allocate: line 81 creates a generator, which allocates its frame
 lambda (line 81): noraise; noalloc
 _genexpr_87_8 (line 87): noraise; may allocate: line 87 creates a generator, which allocates its frame
-lambda (line 87): noraise; noalloc
+lambda (line 87): may raise NameError; noalloc
 _genexpr_94_8 (line 94): noraise; may allocate: line 94 creates a generator, which allocates its frame
 lambda (line 94): noraise; noalloc
 lambda (line 94): noraise; noalloc

@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file hashable_listed.cppm hashable_listed.py
+21 2 class Box[T]:
+40 3 def __init__(self, x: T) -> None:
+42 4 self.x = x
+46 6 def __hash__(self) -> int:
+53 7 return hash(self.x)
+f 47 56 6 __hash__
+59 9 def code(self) -> int:
+65 10 return hash(self.x)
+f 60 68 9 code
+87 13 class Two[A: (str, bytes)]:
+104 14 def __init__(self, x: A) -> None:
+106 15 self.x: A = x
+file hashable_listed.impl.cpp hashable_listed.py
+21 17 def __hash__(self) -> int:
+27 18 return hash(self.x) ^ 1
+f 22 28 17 __hash__
+31 17 def __hash__(self) -> int:
+37 18 return hash(self.x) ^ 1
+f 32 38 17 __hash__
+41 20 def code(self) -> int:
+46 21 return hash(self.x)
+f 42 47 20 code
+50 20 def code(self) -> int:
+55 21 return hash(self.x)
+f 51 56 20 code
+59 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
+85 25 print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
+93 26 print(hash(Two(b"a")) == hash(b"a") ^ 1)
+f 60 97 1 <module>
+100 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
