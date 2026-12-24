@@ -141,7 +141,6 @@ SNK_SMALL snakehead::str V::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_repr_inherited.py", 29};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return "V!";
 }
@@ -190,6 +189,7 @@ void show(P* p)
     snakehead::str snk_h_print_arg1_39_4 = snakehead::str(repr_text(p));
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_39_4);
     snakehead::shadow::root<0>(snk_roots_, p);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::list<P*> snk_h_print_arg2_39_4{p};
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_39_4);
@@ -210,6 +210,7 @@ void show(P* p)
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
 }
 
@@ -236,7 +237,9 @@ void snk_h_top()
             ::snk::dataclass_repr_inherited::q = q_item_1;
             SNK_SAFEPOINT(42);
             ::snk::dataclass_repr_inherited::snk_h_set_q = true;
-            ::snk::dataclass_repr_inherited::show(::snk::dataclass_repr_inherited::q);
+            // L43: show(q)
+            P* q_1 = ::snk::dataclass_repr_inherited::q;
+            ::snk::dataclass_repr_inherited::show(q_1);
             SNK_CHECK(43);
         }
     }

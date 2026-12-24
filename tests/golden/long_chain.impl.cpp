@@ -915,6 +915,7 @@ void main()
     SNK_CHECK(1627);
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::print(ints_1, ints_2, mixed_1, mixed_2);
+    SNK_CHECK(1627);
     snakehead::shadow::safe_point();
     // L1628: print(floats(0.5), len(strs("ab")))
     double floats_1 = ::snk::long_chain::floats(0.5);
@@ -946,6 +947,7 @@ void main()
     }
     snakehead::print(total);
     snakehead::shadow::root<2>(snk_roots_, total);
+    SNK_CHECK(1633);
     snakehead::shadow::safe_point();
 }
 

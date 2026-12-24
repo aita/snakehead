@@ -125,6 +125,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
     // L36: print(must(1, k=2), must("s"), must("s", k=4))
     std::variant<snakehead::Int, snakehead::str> must_1 = ::snk::overload_keyword_only::must(std::variant<snakehead::Int,
@@ -157,6 +158,7 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
 }
 

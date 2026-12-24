@@ -62,9 +62,6 @@ struct index_through_finally final : snakehead::Generator<snakehead::Int, snakeh
     // L32: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L32: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -97,9 +94,6 @@ struct raise_through_finally final : snakehead::Generator<snakehead::Int, snakeh
 
     // L42: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L42: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
@@ -140,14 +134,8 @@ struct nested final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     // L51: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L51: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-    void finally_1();
-
     // L52: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
-
-    // L52: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-    void finally_2();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
@@ -253,9 +241,6 @@ struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     // L78: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L78: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -356,9 +341,6 @@ struct delegating_finally final : snakehead::Generator<snakehead::Int, snakehead
 
     // L101: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L101: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);

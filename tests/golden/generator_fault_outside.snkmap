@@ -3,7 +3,7 @@ file generator_fault_outside.cppm generator_fault_outside.py
 0 51 main()
 21 8 class Scope:
 40 21 def leaf() -> Iterator[int]:
-76 29 def stack() -> Iterator[int]:
+73 29 def stack() -> Iterator[int]:
 file generator_fault_outside.impl.cpp generator_fault_outside.py
 0 51 main()
 22 9 def __init__(self, name: str) -> None:
@@ -11,40 +11,40 @@ file generator_fault_outside.impl.cpp generator_fault_outside.py
 f 23 28 9 __init__
 31 12 def __enter__(self) -> "Scope":
 36 13 print("enter", self.name)
-37 14 return self
-f 32 38 12 __enter__
-41 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-46 18 print("exit", self.name, exc is not None)
-f 42 48 16 __exit__
-72 23 yield 1
-82 24 yield 2
-c 66 94 21 leaf
-101 26 print("leaf finally")
-c 98 102 21 leaf
-120 22 try:
-c 106 142 21 leaf
-204 31 try:
-212 36 print("stack sees it")
-214 37 raise e
-219 31 try:
-c 197 226 29 stack
-233 39 print("stack finally")
-c 230 234 29 stack
-244 32 for v in leaf():
-c 238 259 29 stack
-274 33 with Scope("stack"):
-c 263 306 29 stack
-316 34 yield v
-c 310 328 29 stack
-346 30 try:
-c 332 368 29 stack
-436 42 def main() -> None:
-441 43 xs = [10]
-442 44 k = 0
-444 45 for s in stack():
-458 46 print("got", s, xs[k])
-462 47 k += 1
-l 451 467
-l 468 472
-473 45 for s in stack():
-f 437 474 42 main
+38 14 return self
+f 32 39 12 __enter__
+42 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+47 18 print("exit", self.name, exc is not None)
+f 43 50 16 __exit__
+74 23 yield 1
+84 24 yield 2
+c 68 96 21 leaf
+114 22 try:
+124 26 print("leaf finally")
+126 22 try:
+c 100 136 21 leaf
+198 31 try:
+206 36 print("stack sees it")
+208 37 raise e
+213 31 try:
+c 191 220 29 stack
+230 32 for v in leaf():
+c 224 244 29 stack
+259 33 with Scope("stack"):
+c 248 290 29 stack
+300 34 yield v
+c 294 312 29 stack
+330 30 try:
+340 39 print("stack finally")
+342 30 try:
+c 316 352 29 stack
+420 42 def main() -> None:
+425 43 xs = [10]
+426 44 k = 0
+428 45 for s in stack():
+442 46 print("got", s, xs[k])
+447 47 k += 1
+l 435 452
+l 453 457
+458 45 for s in stack():
+f 421 459 42 main

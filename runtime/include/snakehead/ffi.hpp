@@ -44,7 +44,7 @@ void* open(const char* name, const char* key, bool beside);
 void* symbol(void* library, const char* name);
 
 // A call of a function no library of the generated module [mod] has: an AttributeError,
-// reported as a host function reports a fault (snakehead_host_fault), so that the caller raises
+// reported as a host function reports an exception (snakehead_host_fault), so that the caller raises
 // it at the line of the call (a weak symbol; with cffi on CPython the extension does not build).
 void missing(const char* mod, const char* name);
 
@@ -1053,7 +1053,7 @@ template <const CType& T, class N>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* cast_int(Int v)
 {
     if constexpr (std::is_floating_point_v<N>) {
-        const double x = to_float_pending(v);
+        const double x = to_float(v);
         if (raised()) [[unlikely]]
             return nullptr;
         const double d = static_cast<double>(static_cast<N>(x));

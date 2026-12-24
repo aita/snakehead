@@ -59,29 +59,29 @@ f 126 133 37 by
 196 77 case 13:
 197 78 by(b, 0, 255)
 201 80 print(b"a"[xs[1]])
-f 139 212 43 one
-215 83 def main() -> None:
-220 84 xs = [1, 2, 3]
-221 85 big = 10**30
-225 86 print(get(xs, -1))
-235 87 aug(xs, 1, 5)
-237 88 put(xs, 0, 9)
-239 89 print(xs)
-242 90 d = {"a": 1}
-245 91 daug(d, "a")
-248 92 print(d, text("xa", 1))
-253 93 e = {"k": [0]}
-256 94 daug2(e, "k")
-258 95 print(e)
-261 96 b = bytearray(b"abc")
-265 97 print(by(b, 0, 7))
-269 98 for n in range(1, 15):
-275 99 try:
-278 100 one(n, xs, big, d, e, b)
-l 276 280
-283 102 print(n, type(x).__name__, x, repr(x))
-l 281 294
-295 99 try:
-f 216 298 83 main
-301 105 main()
-f 302 309 1 <module>
+f 139 213 43 one
+216 83 def main() -> None:
+221 84 xs = [1, 2, 3]
+222 85 big = 10**30
+226 86 print(get(xs, -1))
+237 87 aug(xs, 1, 5)
+239 88 put(xs, 0, 9)
+241 89 print(xs)
+245 90 d = {"a": 1}
+248 91 daug(d, "a")
+251 92 print(d, text("xa", 1))
+257 93 e = {"k": [0]}
+260 94 daug2(e, "k")
+262 95 print(e)
+266 96 b = bytearray(b"abc")
+270 97 print(by(b, 0, 7))
+275 98 for n in range(1, 15):
+281 99 try:
+284 100 one(n, xs, big, d, e, b)
+l 282 286
+290 102 print(n, type(x).__name__, x, repr(x))
+l 287 302
+303 99 try:
+f 217 306 83 main
+309 105 main()
+f 310 317 1 <module>

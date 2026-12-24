@@ -52,6 +52,7 @@ void main()
                 SNK_SAFEPOINT(22);
                 snakehead::print(n);
                 snakehead::shadow::root<0>(snk_roots_, n);
+                SNK_CHECK(23);
                 break;
             }
             snakehead::shadow::root<0>(snk_roots_, n);
@@ -78,6 +79,7 @@ void main()
                 SNK_SAFEPOINT(25);
                 snakehead::print(s);
                 snakehead::shadow::root<2>(snk_roots_, s);
+                SNK_CHECK(26);
                 break;
             }
             snakehead::shadow::root<2>(snk_roots_, s);

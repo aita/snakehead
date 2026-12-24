@@ -50,51 +50,51 @@ f 194 244 60 inner
 258 15 return f(f(x))
 f 252 265 59 wrapper
 272 65 @log
-284 67 return f"{w * h + sum(more)}{unit}"
-f 275 285 65 area
-292 65 @log
-304 36 print("call", f.__name__)
-306 37 r: R = f(*args, **kwargs)
-313 38 print("done")
-315 39 return r
-f 294 316 65 wrapper
-323 70 @log
-330 73 return "hi " + name
-f 324 331 70 greet
-334 71 @shout("!")
-341 47 return f(*args, **kwargs).upper() + mark
-f 335 346 71 wrapper
-353 70 @log
-360 36 print("call", f.__name__)
-362 37 r: R = f(*args, **kwargs)
-366 38 print("done")
-368 39 return r
-f 354 369 70 wrapper
-376 76 @log
-381 78 print("nothing")
-f 377 382 76 nothing
+286 67 return f"{w * h + sum(more)}{unit}"
+f 275 298 65 area
+305 65 @log
+317 36 print("call", f.__name__)
+319 37 r: R = f(*args, **kwargs)
+326 38 print("done")
+328 39 return r
+f 307 329 65 wrapper
+336 70 @log
+343 73 return "hi " + name
+f 337 344 70 greet
+347 71 @shout("!")
+354 47 return f(*args, **kwargs).upper() + mark
+f 348 359 71 wrapper
+366 70 @log
+373 36 print("call", f.__name__)
+375 37 r: R = f(*args, **kwargs)
+379 38 print("done")
+381 39 return r
+f 367 382 70 wrapper
 389 76 @log
-394 36 print("call", f.__name__)
-395 37 r: R = f(*args, **kwargs)
-398 38 print("done")
-f 390 400 76 wrapper
-407 81 @twice
-413 83 return 0 if n <= 0 else down(n - 1)
-f 408 427 81 down
-434 81 @twice
-441 15 return f(f(x))
-f 435 448 81 wrapper
-451 86 def main() -> None:
-457 87 print(inc(1), dec(5), down(3))
-475 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
-501 89 print(greet("bob"), greet(name="al"))
-510 90 nothing()
-512 91 g = inc
-515 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
-f 452 555 86 main
-558 5 import functools
-563 60 @add(10, m=2)
-565 71 @shout("!")
-566 95 main()
-f 559 569 1 <module>
-572 5 import functools
+394 78 print("nothing")
+f 390 395 76 nothing
+402 76 @log
+407 36 print("call", f.__name__)
+408 37 r: R = f(*args, **kwargs)
+411 38 print("done")
+f 403 413 76 wrapper
+420 81 @twice
+426 83 return 0 if n <= 0 else down(n - 1)
+f 421 440 81 down
+447 81 @twice
+454 15 return f(f(x))
+f 448 461 81 wrapper
+464 86 def main() -> None:
+470 87 print(inc(1), dec(5), down(3))
+489 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
+516 89 print(greet("bob"), greet(name="al"))
+526 90 nothing()
+528 91 g = inc
+531 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
+f 465 576 86 main
+579 5 import functools
+584 60 @add(10, m=2)
+586 71 @shout("!")
+587 95 main()
+f 580 590 1 <module>
+593 5 import functools

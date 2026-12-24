@@ -57,6 +57,7 @@ void main()
                         SNK_SAFEPOINT(11);
                         snakehead::print(x);
                         snakehead::shadow::root<1>(snk_roots_, x);
+                        SNK_CHECK(12);
                     }
                     snakehead::shadow::root<1>(snk_roots_, x);
                 },
@@ -68,7 +69,9 @@ void main()
             SNK_CHECK(11);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("ValueError", snakehead::exception_str(e));
+            SNK_CHECK(14);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

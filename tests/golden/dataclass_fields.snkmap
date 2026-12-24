@@ -35,58 +35,58 @@ g 228
 g 234
 240 74 def __post_init__(self, rate: float, bonus: int) -> None:
 246 75 self.cents = self.cents + int(self.cents * rate) + bonus
-f 241 250 74 __post_init__
-g 275
-g 281
-287 85 def scaled(self) -> float:
-292 86 return self.w * self.SCALE
-f 288 293 85 scaled
-g 310
-g 316
-g 340
-g 346
-375 21 def starter_items() -> list[Item]:
-380 22 print("starter_items runs")
-382 23 return [Item("knife"), Item("bread", Kind.FOOD, 0.5)]
-f 376 384 21 starter_items
-387 109 def main() -> None:
-441 110 a = Inventory("ann")
-463 111 b = Inventory("bob")
-484 112 a.add(Item("rope"))
-488 113 a.items[0].weight = 2.5
-491 114 a.slots[0] = 5
-492 115 a.tags.add("red")
-494 116 a.counts["rope"] = 1
-495 118 print(a.items, b.items, a.slots, b.slots, sorted(a.tags), sorted(b.tags), a.counts, b.counts)
-498 119 for name in ["axe", "saw", "pin"]:
-505 120 a.add(Item(name))
-509 121 print(len(a.items), a.log, a.version, b.version)
-511 122 print(a)
-513 123 print(a == Inventory("ann", a.items, a.tags, {}, a.starters, [0, 0, 0]))
-520 124 c = Inventory("cy", [Item("cup", Kind.FOOD)], {"blue"}, {"x": 1})
-543 125 print(c.owner, c.items, sorted(c.tags), c.counts, len(c.starters), c.slots)
-547 126 print(Inventory.LIMIT, c.LIMIT)
-549 128 o = Options(title="main")
-553 129 print(o, Options(height=10, title="t", width=5))
-562 130 w = Window("w", x=3, visible=False)
-566 131 print(w, Window("v", y=7))
-574 133 acc = Account("ann", 1000, "pw", 0.5, 7)
-579 134 print(acc, acc.cents)
-584 135 print(Account("bob", 200), Account("bob", 200, bonus=1))
-601 136 print(acc == Account("ann", 1507, "other"))
-609 138 s = Size(3, 4)
-613 139 print(s.scaled(), Size.SCALE, s)
-617 140 t = replace(s, h=10)
-621 141 print(t, s, replace(t, unit="em", w=1))
-631 142 acc2 = replace(acc, cents=5, bonus=2)
-638 143 print(acc2, acc2.secret)
-643 145 p = Point(1, 2, 9)
-645 146 q = replace(p, y=5)
-647 147 print(p, q, p == Point(1, 2), astuple(p), astuple(q))
-653 148 seg = Seg(p, q)
-657 149 print(astuple(seg), astuple(s), astuple(w))
-667 150 rgb = Rgb(10, 20, 30)
-670 151 d = asdict(rgb)
-673 152 d["g"] = 0
-675 153 print(d, rgb, asdict(rgb))
-f 388 683 109 main
+f 241 252 74 __post_init__
+g 277
+g 283
+289 85 def scaled(self) -> float:
+295 86 return self.w * self.SCALE
+f 290 298 85 scaled
+g 315
+g 321
+g 345
+g 351
+380 21 def starter_items() -> list[Item]:
+385 22 print("starter_items runs")
+387 23 return [Item("knife"), Item("bread", Kind.FOOD, 0.5)]
+f 381 389 21 starter_items
+392 109 def main() -> None:
+446 110 a = Inventory("ann")
+468 111 b = Inventory("bob")
+489 112 a.add(Item("rope"))
+493 113 a.items[0].weight = 2.5
+496 114 a.slots[0] = 5
+497 115 a.tags.add("red")
+499 116 a.counts["rope"] = 1
+500 118 print(a.items, b.items, a.slots, b.slots, sorted(a.tags), sorted(b.tags), a.counts, b.counts)
+504 119 for name in ["axe", "saw", "pin"]:
+511 120 a.add(Item(name))
+515 121 print(len(a.items), a.log, a.version, b.version)
+518 122 print(a)
+521 123 print(a == Inventory("ann", a.items, a.tags, {}, a.starters, [0, 0, 0]))
+528 124 c = Inventory("cy", [Item("cup", Kind.FOOD)], {"blue"}, {"x": 1})
+551 125 print(c.owner, c.items, sorted(c.tags), c.counts, len(c.starters), c.slots)
+556 126 print(Inventory.LIMIT, c.LIMIT)
+558 128 o = Options(title="main")
+562 129 print(o, Options(height=10, title="t", width=5))
+572 130 w = Window("w", x=3, visible=False)
+576 131 print(w, Window("v", y=7))
+585 133 acc = Account("ann", 1000, "pw", 0.5, 7)
+590 134 print(acc, acc.cents)
+596 135 print(Account("bob", 200), Account("bob", 200, bonus=1))
+614 136 print(acc == Account("ann", 1507, "other"))
+622 138 s = Size(3, 4)
+626 139 print(s.scaled(), Size.SCALE, s)
+631 140 t = replace(s, h=10)
+635 141 print(t, s, replace(t, unit="em", w=1))
+646 142 acc2 = replace(acc, cents=5, bonus=2)
+653 143 print(acc2, acc2.secret)
+659 145 p = Point(1, 2, 9)
+661 146 q = replace(p, y=5)
+663 147 print(p, q, p == Point(1, 2), astuple(p), astuple(q))
+670 148 seg = Seg(p, q)
+674 149 print(astuple(seg), astuple(s), astuple(w))
+685 150 rgb = Rgb(10, 20, 30)
+688 151 d = asdict(rgb)
+691 152 d["g"] = 0
+693 153 print(d, rgb, asdict(rgb))
+f 393 702 109 main

@@ -10,30 +10,30 @@ file identity.impl.cpp identity.py
 27 9 self.parent: Node | None = None
 f 22 28 7 __init__
 31 11 def __eq__(self, other: object) -> bool:
-37 12 print("eq called")
-38 13 return isinstance(other, Node) and other.name == self.name
-f 32 39 11 __eq__
-68 20 def root_of(n: Node) -> Node:
-73 21 while n.parent is not None:
-76 22 n = n.parent
-79 23 return n
-f 69 80 20 root_of
-83 26 def main() -> None:
-94 27 a = Node("a")
-97 28 b = Node("a")
-100 29 leaf = Leaf("x")
-103 30 leaf.parent = a
-105 31 print(a is b, a is not b, a == b)
-116 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
-125 33 base: Node = leaf
-127 34 print(base is leaf, leaf is base, leaf is not a)
-133 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
-141 36 seen: list[Node] = [a, b]
-144 37 print([n.name for n in seen if n is b])
-159 38 same = seen[0] is a
-162 39 print(same)
-164 41 p = Node("p")
-168 42 q = p
-170 43 r = Leaf("r")
-175 44 print(p is q, p is r, r is not q)
-f 84 183 26 main
+36 12 print("eq called")
+37 13 return isinstance(other, Node) and other.name == self.name
+f 32 38 11 __eq__
+67 20 def root_of(n: Node) -> Node:
+72 21 while n.parent is not None:
+75 22 n = n.parent
+78 23 return n
+f 68 79 20 root_of
+82 26 def main() -> None:
+93 27 a = Node("a")
+96 28 b = Node("a")
+99 29 leaf = Leaf("x")
+102 30 leaf.parent = a
+104 31 print(a is b, a is not b, a == b)
+117 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
+129 33 base: Node = leaf
+131 34 print(base is leaf, leaf is base, leaf is not a)
+140 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
+151 36 seen: list[Node] = [a, b]
+154 37 print([n.name for n in seen if n is b])
+173 38 same = seen[0] is a
+177 39 print(same)
+179 41 p = Node("p")
+183 42 q = p
+185 43 r = Leaf("r")
+190 44 print(p is q, p is r, r is not q)
+f 83 201 26 main

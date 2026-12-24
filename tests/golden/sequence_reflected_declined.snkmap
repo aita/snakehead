@@ -25,30 +25,30 @@ f 80 98 33 __radd__
 118 41 return 6
 f 102 119 38 __rmul__
 131 11 print("a" + M())
-160 12 try:
-164 13 print("s" + M())
-l 161 172
-174 15 print(e)
-l 173 176
-177 12 try:
-179 25 print([1, 2] + Tail())
-187 26 try:
-191 27 print([1] + Tail())
-l 188 198
-200 29 print(e)
-l 199 202
-203 26 try:
-204 44 try:
-208 45 print(1 + Num())
-l 205 215
-217 47 print(e)
-l 216 219
-220 44 try:
-221 48 try:
-225 49 print("x" * Num())
-l 222 232
-234 51 print(e)
-l 233 236
-237 48 try:
-f 132 238 1 <module>
-241 11 print("a" + M())
+161 12 try:
+165 13 print("s" + M())
+l 162 174
+177 15 print(e)
+l 175 180
+181 12 try:
+183 25 print([1, 2] + Tail())
+192 26 try:
+196 27 print([1] + Tail())
+l 193 204
+207 29 print(e)
+l 205 210
+211 26 try:
+212 44 try:
+216 45 print(1 + Num())
+l 213 224
+227 47 print(e)
+l 225 230
+231 44 try:
+232 48 try:
+236 49 print("x" * Num())
+l 233 244
+247 51 print(e)
+l 245 250
+251 48 try:
+f 132 252 1 <module>
+255 11 print("a" + M())

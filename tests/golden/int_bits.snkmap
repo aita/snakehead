@@ -30,13 +30,13 @@ f 24 29 9 bits
 32 13 def main() -> None:
 39 14 for x in [0, 1, -1, 7, 8, -8, 255, 256, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1, 2**63 - 1, -(2**63), 2**63, 2**64, -(2**64), 10**40, -(10**40)]:
 59 15 print(x, bits(x), x.bit_length())
-67 16 print(True.bit_length(), False.bit_length(), (5).bit_length())
-71 17 big = 3**5000
-77 18 print(big.bit_length(), math.isqrt(big) % 1000003, math.isqrt(big * big) == big, math.isqrt(2**64 - 1))
-93 19 print(HUGE, HUGE // 7, HUGE % 7, -HUGE, HUGE.bit_length(), -(2**100) + 1, [-(2**65), -(10**30)])
-f 33 100 13 main
-103 4 import math
-110 6 HUGE = -(2**70)
-114 22 main()
-f 104 117 1 <module>
-120 4 import math
+68 16 print(True.bit_length(), False.bit_length(), (5).bit_length())
+73 17 big = 3**5000
+79 18 print(big.bit_length(), math.isqrt(big) % 1000003, math.isqrt(big * big) == big, math.isqrt(2**64 - 1))
+96 19 print(HUGE, HUGE // 7, HUGE % 7, -HUGE, HUGE.bit_length(), -(2**100) + 1, [-(2**65), -(10**30)])
+f 33 104 13 main
+107 4 import math
+114 6 HUGE = -(2**70)
+118 22 main()
+f 108 121 1 <module>
+124 4 import math

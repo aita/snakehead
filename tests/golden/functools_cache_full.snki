@@ -8,6 +8,6 @@ def f(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError
 def $info_f() -> CacheInfo: may allocate
 def $clear_f() -> None: noalloc
 def queue() -> None: may raise KeyboardInterrupt, IndexError, KeyError, ValueError, RecursionError; may allocate
-def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise NameError, IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise NameError, IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
 cpp-interface 043288e85b12961538cbb30cfcedb764

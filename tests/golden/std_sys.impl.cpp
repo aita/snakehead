@@ -44,19 +44,26 @@ void main()
     snakehead::print(::snk::snakehead_sys::_sys_platform == "linux" || ::snk::snakehead_sys::_sys_platform == "darwin" || ::snk::snakehead_sys::_sys_platform == "win32" || ::snk::snakehead_sys::_sys_platform == "emscripten",
                      ::snk::snakehead_sys::_sys_byteorder, ::snk::snakehead_sys::_sys_maxunicode,
                      ::snk::snakehead_sys::_sys_getdefaultencoding());
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::snakehead_sys::_sys_float_info->epsilon,
                      ::snk::snakehead_sys::_sys_float_info->max,
                      ::snk::snakehead_sys::_sys_float_info->min,
                      ::snk::snakehead_sys::_sys_float_info->dig,
                      ::snk::snakehead_sys::_sys_float_info->mant_dig);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::snakehead_sys::_sys_float_info->str_());
+    // L14: print(sys.float_info)
+    snakehead::str _str_1 = ::snk::snakehead_sys::_sys_float_info->str_();
+    SNK_CHECK(14);
+    snakehead::print(_str_1);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::print("new", 3, 14, false);
     snakehead::shadow::safe_point();
     if (::snk::snakehead_sys::_sys_platform == "win32") {
         snakehead::print_with(" ", "", snakehead::str("windows").slice(0, 0));
+        SNK_CHECK(18);
         snakehead::shadow::safe_point();
     }
     snakehead::try_(
@@ -74,6 +81,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print("exit", ::snk::std_sys::union_text_(tmp_1));
             snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(22);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

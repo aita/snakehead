@@ -29,7 +29,6 @@ SNK_SMALL snakehead::str Sq::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "any_bytes.py", 66};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return "Sq";
 }
@@ -206,6 +205,7 @@ void main()
     snakehead::print(tmp_1, tmp_2, tmp_3.hex());
     snakehead::shadow::root<7>(snk_roots_, tmp_1);
     snakehead::shadow::root<10>(snk_roots_, tmp_2);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::Any v = snakehead::box(snakehead::bytes_literal<"q">());
     snakehead::shadow::root<14>(snk_roots_, v);
@@ -277,11 +277,12 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(45);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     // L46: u: bytes | None = narrow(bytes, d["k"]) if "k" in d else None
     std::variant<snakehead::bytes, std::monostate> value_1;
     snakehead::shadow::root<21>(snk_roots_, value_1);
@@ -347,6 +348,7 @@ void main()
                      u.index() == 1 ? snakehead::Int(0) : snakehead::len(*std::get_if<0>(&u)));
     snakehead::shadow::root<23>(snk_roots_, u);
     snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     std::variant<snakehead::bytes, snakehead::Int> m = std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>,
                                                                                                       snakehead::bytes_literal<"m">()};
@@ -429,6 +431,7 @@ void more(snakehead::Int n)
     snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     for (std::variant<snakehead::Int, std::monostate> x : a) {
         snakehead::shadow::root<8>(snk_roots_, x);

@@ -75,8 +75,10 @@ void main()
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 41, closing_1, [&](Resource_* same) {
+        SNK_FRAME(void);
         snakehead::shadow::root<3>(snk_roots_, same);
         snakehead::print(same->name, snakehead::same_object(same, r));
+        SNK_CHECK(42);
         snakehead::shadow::safe_point();
     });
     SNK_PASS
@@ -93,6 +95,7 @@ void main()
     SNK_CHECK(45);
     snakehead::print(k->name, k->closed);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

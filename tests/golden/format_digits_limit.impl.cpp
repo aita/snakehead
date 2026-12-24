@@ -37,15 +37,16 @@ void show(double v, snakehead::str spec)
             snakehead::print(snakehead::format(tmp_1));
             snakehead::shadow::root<1>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(8);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("ValueError", snakehead::exception_str(e));
+            SNK_CHECK(10);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // L13: def main() -> None:
@@ -65,16 +66,19 @@ void main()
     SNK_CHECK(17);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::print(snakehead::format(snakehead::format_float(2.5,
                                                                        ".9000000000000000000f")));
+            SNK_CHECK(19);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("ValueError", snakehead::exception_str(e));
+            SNK_CHECK(21);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // format_digits_limit.py's top, which the initialisation runs.

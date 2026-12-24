@@ -27,7 +27,7 @@ deque.copy: may raise ValueError, RuntimeError, IndexError, KeyError; may alloca
 deque.__copy__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 234 calls deque.copy, which calls deque._items, which allocates a list (line 146)
 deque.reverse: noraise; noalloc
 deque.rotate: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 245 makes an int that has no range (`len(self)` is a call's result of plain int), which may be a big int, which allocates
-deque.insert: may raise ValueError, RuntimeError, IndexError; may allocate: line 270 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.insert: may raise ValueError, RuntimeError, IndexError, OverflowError; may allocate: line 270 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
 deque.count: may raise ValueError, IndexError, RuntimeError; may allocate: line 284 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
 deque.index: may raise ValueError, IndexError, RuntimeError; may allocate: line 298 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
 deque.remove: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 316 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
@@ -147,6 +147,6 @@ bfs: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: lin
 total: may raise RuntimeError, IndexError, ValueError, KeyError; may allocate: line 33 allocates a list
 drain: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 38 calls deque.popleft, which calls deque._fill_left, which appends to a list, which can allocate (line 93)
 remember: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 46 calls deque.append, which appends to a list, which can allocate (line 105)
-$init: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 42 allocates a deque object (it escapes: stored in a module variable at line 42)
-$start: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 4 calls $init, which allocates a deque object (it escapes: stored in a module variable at line 42) (line 42)
+$init: may raise ValueError, NameError, IndexError, KeyError, RuntimeError; may allocate: line 42 allocates a deque object (it escapes: stored in a module variable at line 42)
+$start: may raise ValueError, NameError, IndexError, KeyError, RuntimeError; may allocate: line 4 calls $init, which allocates a deque object (it escapes: stored in a module variable at line 42) (line 42)
 lambda (line 66): may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 66 allocates a deque object (it escapes: returned at line 66)

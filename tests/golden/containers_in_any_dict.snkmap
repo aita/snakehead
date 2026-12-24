@@ -19,41 +19,42 @@ f 44 60 16 f
 85 31 ys, k = p
 90 32 ys.append(3)
 92 33 print(xs, p)
-97 34 d: dict[E, list[E]] = {E.A: [E.B]}
-101 35 print(d, d == {E.A: [E.B]}, d[E.A], list(d.values()), list(d.items()))
-114 36 e: dict[tuple[int, int], list[tuple[int, str]]] = {(1, 2): [(3, "x")]}
-119 37 print(e, e == {(1, 2): [(3, "x")]}, e.get((1, 2)))
-125 38 f: dict[E, dict[str, E]] = {E.A: {"k": E.B}}
-130 39 print(f, f == {E.A: {"k": E.B}}, f[E.A])
-140 40 g: dict[float, tuple[E, bool]] = {1.5: (E.A, True)}
-144 41 print(g, g[1.5], [g], {"a": g})
-150 42 s = {(E.A, 1), (E.B, 2)}
-156 43 print(len(s), (E.A, 1) in s, frozenset([E.A]) == frozenset([E.A]))
-174 44 i: dict[E, list[int]] = {E.A: [1]}
-177 45 i[E.A].append(2)
-180 46 print(i)
-f 64 182 26 values
-185 49 def tuples() -> None:
-190 50 d: dict[E, tuple[dict[str, int], list[E], int]] = {E.A: ({"k": 1}, [E.B], 2)}
-196 51 x = d[E.A]
-217 52 x[0]["j"] = 3
-220 53 x[1].append(E.A)
-223 54 print(d, x)
-228 55 for k, v in d.items():
-237 56 v[1].append(E.B)
-238 57 print(k, v)
-242 58 print(d[E.A][1], d == {E.A: ({"k": 1, "j": 3}, [E.B, E.A, E.B], 2)})
-251 59 ys = [E.A]
-253 60 m = {1: E.B}
-255 61 r = f(2, ys, m)
-260 62 if isinstance(r, tuple):
-261 63 r[0].append(E.B)
-264 64 r[1][2] = E.A
-271 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
-276 65 print(
-300 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
-f 186 313 49 tuples
-316 70 values()
-324 71 tuples()
-f 317 326 1 <module>
-329 70 values()
+98 34 d: dict[E, list[E]] = {E.A: [E.B]}
+102 35 print(d, d == {E.A: [E.B]}, d[E.A], list(d.values()), list(d.items()))
+116 36 e: dict[tuple[int, int], list[tuple[int, str]]] = {(1, 2): [(3, "x")]}
+121 37 print(e, e == {(1, 2): [(3, "x")]}, e.get((1, 2)))
+128 38 f: dict[E, dict[str, E]] = {E.A: {"k": E.B}}
+133 39 print(f, f == {E.A: {"k": E.B}}, f[E.A])
+144 40 g: dict[float, tuple[E, bool]] = {1.5: (E.A, True)}
+149 41 print(g, g[1.5], [g], {"a": g})
+156 42 s = {(E.A, 1), (E.B, 2)}
+162 43 print(len(s), (E.A, 1) in s, frozenset([E.A]) == frozenset([E.A]))
+180 44 i: dict[E, list[int]] = {E.A: [1]}
+183 45 i[E.A].append(2)
+186 46 print(i)
+f 64 189 26 values
+192 49 def tuples() -> None:
+197 50 d: dict[E, tuple[dict[str, int], list[E], int]] = {E.A: ({"k": 1}, [E.B], 2)}
+203 51 x = d[E.A]
+224 52 x[0]["j"] = 3
+227 53 x[1].append(E.A)
+230 54 print(d, x)
+236 55 for k, v in d.items():
+245 56 v[1].append(E.B)
+246 57 print(k, v)
+251 58 print(d[E.A][1], d == {E.A: ({"k": 1, "j": 3}, [E.B, E.A, E.B], 2)})
+261 59 ys = [E.A]
+263 60 m = {1: E.B}
+265 61 r = f(2, ys, m)
+270 62 if isinstance(r, tuple):
+271 63 r[0].append(E.B)
+274 64 r[1][2] = E.A
+281 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
+286 65 print(
+310 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
+322 65 print(
+f 193 324 49 tuples
+327 70 values()
+335 71 tuples()
+f 328 337 1 <module>
+340 70 values()

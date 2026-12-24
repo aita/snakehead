@@ -9,112 +9,112 @@ file maybe_none_kinds.cppm maybe_none_kinds.py
 file maybe_none_kinds.impl.cpp maybe_none_kinds.py
 0 132 main()
 g 33
-g 39
-g 45
-g 64
-79 27 def color(k: int) -> Color | Any:
-84 28 return Color.RED if k else None
-f 80 86 27 color
-89 31 def val(k: int) -> V | Any:
-94 32 return V(k, 1.5) if k else None
-f 90 96 31 val
-99 35 def pair(k: int) -> tuple[int, str] | Any:
-104 36 return (k, "p") if k else None
-f 100 107 35 pair
-110 39 def fl(k: int) -> float | Any:
-115 40 return 1.5 if k else None
-f 111 117 39 fl
-120 43 def boolean(k: int) -> bool | Any:
-125 44 return True if k else None
-f 121 127 43 boolean
-129 48 return (lambda x: x + k) if k else None
-f 130 135 48 <lambda>
-143 47 def fn(k: int) -> Callable[[int], int] | Any:
-150 48 return (lambda x: x + k) if k else None
-f 144 151 47 fn
-154 51 def text(k: int) -> str | Any:
-159 52 return "t" if k else None
-f 155 161 51 text
-164 55 def kind(k: int) -> str:
-169 56 match text(k):
-173 57 case None:
-174 58 return "none"
-176 59 case str() as s:
-180 60 return "str " + s
-182 61 return "other"
-f 165 183 55 kind
-186 64 def many(*xs: str | Any) -> int:
-192 65 return sum(1 for x in xs if x is None)
-f 187 200 64 many
-203 68 def kwargs(a: str | Any = None, b: int | Any = 3) -> str:
-212 69 return f"{a} {b}"
-f 205 214 68 kwargs
-216 100 def inner() -> str:
-222 101 return t if t is not None else "inner none"
-f 217 230 100 inner
-237 105 g: Callable[[int], str | Any] = lambda q: text(q)
-f 238 246 105 <lambda>
-251 72 def run(k: int) -> None:
-284 73 try:
-288 74 print(color(k), color(k) == Color.RED, color(k) is None)
-304 75 print(color(k).name, color(k).value)
-l 285 321
-323 77 print(e)
-l 322 325
-326 73 try:
-327 78 try:
-331 79 print(val(k), val(k).a, val(k).b)
-l 328 349
-351 81 print(e)
-l 350 353
-354 78 try:
-355 82 try:
-359 83 a, b = pair(k)
-371 84 print(a, b, pair(k)[1])
-l 356 381
-383 86 print(e)
-l 382 385
-386 82 try:
-387 87 try:
-391 88 print(fl(k) * 2, fl(k) + 1, int(fl(k)))
-l 388 421
-423 90 print(e)
-l 422 425
-426 87 try:
-427 91 try:
-430 92 f = fn(k)
-435 93 print(f(3))
-l 428 446
-448 95 print(e)
-l 447 450
+g 42
+g 48
+g 67
+82 27 def color(k: int) -> Color | Any:
+87 28 return Color.RED if k else None
+f 83 89 27 color
+92 31 def val(k: int) -> V | Any:
+97 32 return V(k, 1.5) if k else None
+f 93 99 31 val
+102 35 def pair(k: int) -> tuple[int, str] | Any:
+107 36 return (k, "p") if k else None
+f 103 110 35 pair
+113 39 def fl(k: int) -> float | Any:
+118 40 return 1.5 if k else None
+f 114 120 39 fl
+123 43 def boolean(k: int) -> bool | Any:
+128 44 return True if k else None
+f 124 130 43 boolean
+132 48 return (lambda x: x + k) if k else None
+f 133 138 48 <lambda>
+146 47 def fn(k: int) -> Callable[[int], int] | Any:
+153 48 return (lambda x: x + k) if k else None
+f 147 154 47 fn
+157 51 def text(k: int) -> str | Any:
+162 52 return "t" if k else None
+f 158 164 51 text
+167 55 def kind(k: int) -> str:
+172 56 match text(k):
+176 57 case None:
+177 58 return "none"
+179 59 case str() as s:
+183 60 return "str " + s
+185 61 return "other"
+f 168 186 55 kind
+189 64 def many(*xs: str | Any) -> int:
+195 65 return sum(1 for x in xs if x is None)
+f 190 203 64 many
+206 68 def kwargs(a: str | Any = None, b: int | Any = 3) -> str:
+216 69 return f"{a} {b}"
+f 208 224 68 kwargs
+226 100 def inner() -> str:
+232 101 return t if t is not None else "inner none"
+f 227 240 100 inner
+247 105 g: Callable[[int], str | Any] = lambda q: text(q)
+f 248 256 105 <lambda>
+261 72 def run(k: int) -> None:
+295 73 try:
+299 74 print(color(k), color(k) == Color.RED, color(k) is None)
+316 75 print(color(k).name, color(k).value)
+l 296 334
+337 77 print(e)
+l 335 340
+341 73 try:
+342 78 try:
+346 79 print(val(k), val(k).a, val(k).b)
+l 343 365
+368 81 print(e)
+l 366 371
+372 78 try:
+373 82 try:
+377 83 a, b = pair(k)
+389 84 print(a, b, pair(k)[1])
+l 374 400
+403 86 print(e)
+l 401 406
+407 82 try:
+408 87 try:
+412 88 print(fl(k) * 2, fl(k) + 1, int(fl(k)))
+l 409 443
+446 90 print(e)
+l 444 449
+450 87 try:
 451 91 try:
-455 96 if boolean(k):
-465 97 print("true")
-469 98 t = text(k)
-473 100 def inner() -> str:
-476 103 print(inner(), kind(k), many(t, "a", t), kwargs(), kwargs(t, None), kwargs(b=k))
-515 104 print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
-541 105 g: Callable[[int], str | Any] = lambda q: text(q)
-544 106 print(g(k), [y for y in map(text, [0, 1, k])])
-576 107 while t:
-586 108 t = None
-590 109 print(t)
-592 110 xs: list[str | Any] = []
-594 111 xs.append(t)
-595 112 xs.append("z")
-596 113 xs[0] = "y"
-598 114 print(xs, xs[1].upper(), "z" in xs, None in xs, xs.index("z"))
-623 115 tup = (t, 1)
-627 116 print(tup, tup[0] is None)
-632 117 s = {text(k), "u"}
-639 118 print(len(s))
-642 119 q = [text(i) for i in (0, 1)]
-660 120 for item in q:
-664 121 if item is None:
-665 122 continue
-667 123 print(item.upper())
-f 252 670 72 run
-673 126 def main() -> None:
-678 127 run(1)
-681 128 run(0)
-f 674 683 126 main
+454 92 f = fn(k)
+459 93 print(f(3))
+l 452 471
+474 95 print(e)
+l 472 477
+478 91 try:
+482 96 if boolean(k):
+492 97 print("true")
+496 98 t = text(k)
+500 100 def inner() -> str:
+503 103 print(inner(), kind(k), many(t, "a", t), kwargs(), kwargs(t, None), kwargs(b=k))
+543 104 print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
+570 105 g: Callable[[int], str | Any] = lambda q: text(q)
+573 106 print(g(k), [y for y in map(text, [0, 1, k])])
+610 107 while t:
+620 108 t = None
+624 109 print(t)
+627 110 xs: list[str | Any] = []
+629 111 xs.append(t)
+630 112 xs.append("z")
+631 113 xs[0] = "y"
+633 114 print(xs, xs[1].upper(), "z" in xs, None in xs, xs.index("z"))
+659 115 tup = (t, 1)
+663 116 print(tup, tup[0] is None)
+669 117 s = {text(k), "u"}
+676 118 print(len(s))
+679 119 q = [text(i) for i in (0, 1)]
+697 120 for item in q:
+701 121 if item is None:
+702 122 continue
+704 123 print(item.upper())
+f 262 708 72 run
+711 126 def main() -> None:
+716 127 run(1)
+719 128 run(0)
+f 712 721 126 main

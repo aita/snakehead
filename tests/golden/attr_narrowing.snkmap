@@ -151,32 +151,32 @@ f 547 558 179 one_constant
 561 185 def leaving_branch_runs_code(t: Top) -> str:
 568 187 if t.mode == "swim":
 570 188 print("swimming", t.leaf_value())
-574 189 return "s"
-577 190 return land_name(t.mode)
-f 562 583 185 leaving_branch_runs_code
-586 193 def elif_after_call(t: Top) -> int:
-591 195 if t.mode == "swim":
-592 196 t.mid.leaf = None
-594 197 return t.leaf_value()
-597 198 elif t.mode == "run":
-598 199 return 8
-601 201 return walk_speed(t.mode)
-f 587 605 193 elif_after_call
-608 204 def show(t: Top) -> None:
-614 205 print(t.leaf_value(), t.leaf_or_zero(), t.radius(), t.tag_length())
-628 206 print(t.speed(), t.deep_speed(), t.gear_name(), t.not_swimming(), early(t), chained(t))
-652 207 if t.mid.leaf is not None:
-654 208 print("leaf", t.mid.leaf.v + 1)
-658 209 t.cfg.gear = Gear.LOW
-660 210 print(t.gear_name(), through_union(t.mid), through_union(5))
-f 609 671 204 show
-674 213 def more(t: Top) -> None:
-680 214 print(leaf_else(t), survives_plain_code(t, [1, 2]), one_constant(t))
-699 215 print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
-f 675 713 213 more
-716 218 def main() -> None:
-728 219 for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
-755 220 show(t)
-757 221 more(t)
-762 222 print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
-f 717 779 218 main
+575 189 return "s"
+578 190 return land_name(t.mode)
+f 562 584 185 leaving_branch_runs_code
+587 193 def elif_after_call(t: Top) -> int:
+592 195 if t.mode == "swim":
+593 196 t.mid.leaf = None
+595 197 return t.leaf_value()
+598 198 elif t.mode == "run":
+599 199 return 8
+602 201 return walk_speed(t.mode)
+f 588 606 193 elif_after_call
+609 204 def show(t: Top) -> None:
+615 205 print(t.leaf_value(), t.leaf_or_zero(), t.radius(), t.tag_length())
+630 206 print(t.speed(), t.deep_speed(), t.gear_name(), t.not_swimming(), early(t), chained(t))
+655 207 if t.mid.leaf is not None:
+657 208 print("leaf", t.mid.leaf.v + 1)
+662 209 t.cfg.gear = Gear.LOW
+664 210 print(t.gear_name(), through_union(t.mid), through_union(5))
+f 610 676 204 show
+679 213 def more(t: Top) -> None:
+685 214 print(leaf_else(t), survives_plain_code(t, [1, 2]), one_constant(t))
+705 215 print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
+f 680 720 213 more
+723 218 def main() -> None:
+735 219 for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
+762 220 show(t)
+764 221 more(t)
+769 222 print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
+f 724 787 218 main

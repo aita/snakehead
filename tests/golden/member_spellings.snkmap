@@ -16,38 +16,38 @@ g 23
 37 15 self.descriptor = 7
 f 30 38 11 __init__
 41 17 def __repr__(self) -> str:
-47 18 return "W()"
-f 42 48 17 __repr__
-51 20 def repr_(self) -> str:
-56 21 return "own repr_"
-f 52 57 20 repr_
-60 23 def str_(self) -> str:
-65 24 return "own str_"
-f 61 66 23 str_
-90 28 def __init__(self) -> None:
-95 29 self.n = 3
-f 91 96 28 __init__
-99 31 def make(self) -> Callable[[], int]:
-104 32 self_ = 10
-105 34 def f() -> int:
-106 36 return f
-f 100 107 31 make
-122 40 def init_(self) -> str:
-127 41 return "own init_"
-f 123 128 40 init_
-g 148
-g 155
-163 50 def format_(self) -> str:
-168 51 return "own format_"
-f 164 169 50 format_
-186 34 def f() -> int:
-191 35 return self.n + self_
-f 187 192 34 f
-195 54 def run() -> None:
-211 55 w = W()
-215 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
+46 18 return "W()"
+f 42 47 17 __repr__
+50 20 def repr_(self) -> str:
+55 21 return "own repr_"
+f 51 56 20 repr_
+59 23 def str_(self) -> str:
+64 24 return "own str_"
+f 60 65 23 str_
+89 28 def __init__(self) -> None:
+94 29 self.n = 3
+f 90 95 28 __init__
+98 31 def make(self) -> Callable[[], int]:
+103 32 self_ = 10
+104 34 def f() -> int:
+105 36 return f
+f 99 106 31 make
+121 40 def init_(self) -> str:
+126 41 return "own init_"
+f 122 127 40 init_
+g 147
+g 154
+162 50 def format_(self) -> str:
+167 51 return "own format_"
+f 163 168 50 format_
+185 34 def f() -> int:
+190 35 return self.n + self_
+f 186 191 34 f
+194 54 def run() -> None:
+210 55 w = W()
+214 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
 218 57 print(repr(w), str(w), w.repr_(), w.str_())
-234 58 print(NoInit().init_(), K().make()())
-255 59 p = P(1, 2)
-259 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
-f 196 269 54 run
+236 58 print(NoInit().init_(), K().make()())
+258 59 p = P(1, 2)
+262 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
+f 195 273 54 run

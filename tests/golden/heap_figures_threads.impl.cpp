@@ -161,7 +161,7 @@ SNK_SMALL snakehead::str late(snakehead::Int n)
     static constexpr snakehead::Function fn_{"late", "heap_figures_threads.py", 35};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Node>, Node*);
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Node>, Node*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::stack<Node> node_obj;
     snakehead::shadow::root<1>(snk_roots_, node_obj);
@@ -176,7 +176,12 @@ SNK_SMALL snakehead::str late(snakehead::Int n)
                                                                               std::variant<snakehead::Int,
                                                                               std::monostate>{std::in_place_index<1>});
     SNK_CHECK(39);
-    return snakehead::format(bisect_left_1, " ", snakehead::load(kept->xs));
+    snakehead::str value_1 = snakehead::format(bisect_left_1, " ", snakehead::load(kept->xs));
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(39);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void lambda_closure_0::operator()()
@@ -327,12 +332,14 @@ void main()
                      snakehead::len(snakehead::load_global(::snk::heap_figures_threads::LONG)),
                      snakehead::list_sum(snakehead::load_global(::snk::heap_figures_threads::LONG).slice(20, 30)));
     snakehead::shadow::root<9>(snk_roots_, snk_u);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::print(texts, h.shared_collections >= 0, h.shared_bytes >= 0,
                      h.longest_pause_us >= h.last_pause_us);
     snakehead::shadow::root<1>(snk_roots_, texts);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
 }
 

@@ -18,7 +18,6 @@ bool A::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_eq_declined.py", 4};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
@@ -52,7 +51,6 @@ SNK_SMALL bool B::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_eq_declined.py", 10};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
@@ -86,7 +84,6 @@ SNK_SMALL bool C::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_eq_declined.py", 16};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
@@ -224,18 +221,23 @@ void main()
     // L42: xs = [A(), B(), C(), D(), E(), 1, "s", None]
     snakehead::Any tmp_1 = snakehead::box(snakehead::make<A>());
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::box(snakehead::make<B>());
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_3 = snakehead::box(snakehead::make<C>());
     snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_4 = snakehead::box(snakehead::make<D>());
     snakehead::shadow::root<6>(snk_roots_, tmp_4);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_5 = snakehead::box(snakehead::make<E>());
     snakehead::shadow::root<7>(snk_roots_, tmp_5);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_,
                                xs = snakehead::box(snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("s")), snakehead::Any()}));

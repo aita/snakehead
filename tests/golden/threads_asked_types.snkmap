@@ -73,12 +73,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 406 with _counter_lock:
 361 409 if target != "":
-362 410 return f"Thread-{n} ({target})"
-365 411 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 410 return f"Thread-{n} ({target})"
+371 411 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 35 78 def sleep(secs: int | float, /) -> None:
@@ -267,25 +267,25 @@ f 852 878 148 drain
 881 156 def main() -> None:
 886 157 items = [Item(i) for i in range(50)]
 909 158 print(picks(items), grid([items, items, []]))
-924 159 for round_ in range(3):
-930 160 for which in range(4):
-936 161 turn = round_ * 4 + which + 1
-937 162 t = Thread(target=drain, args=(which, turn))
-945 163 t.start()
-947 164 own = [Item(i) for i in range(2000)]
-967 165 bag = SmallBag(own)
-972 166 if which == 0:
-973 167 good = by_subclass(own, bag, turn)
-976 168 elif which == 1:
-977 169 good = by_base(own, bag, turn)
-980 170 elif which == 2:
-982 171 good = deeper(own, Link(None, Link(bag, None)), turn)
-992 173 good = by_object(own, bag, turn)
-997 174 t.join()
-1000 175 print(round_, which, good, len(own))
-f 882 1007 156 main
-1010 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
-1019 55 WORLD = World()
-1027 178 main()
-f 1011 1029 1 <module>
-1032 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
+925 159 for round_ in range(3):
+931 160 for which in range(4):
+937 161 turn = round_ * 4 + which + 1
+938 162 t = Thread(target=drain, args=(which, turn))
+946 163 t.start()
+948 164 own = [Item(i) for i in range(2000)]
+968 165 bag = SmallBag(own)
+973 166 if which == 0:
+974 167 good = by_subclass(own, bag, turn)
+977 168 elif which == 1:
+978 169 good = by_base(own, bag, turn)
+981 170 elif which == 2:
+983 171 good = deeper(own, Link(None, Link(bag, None)), turn)
+993 173 good = by_object(own, bag, turn)
+998 174 t.join()
+1001 175 print(round_, which, good, len(own))
+f 882 1009 156 main
+1012 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
+1021 55 WORLD = World()
+1029 178 main()
+f 1013 1031 1 <module>
+1034 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an

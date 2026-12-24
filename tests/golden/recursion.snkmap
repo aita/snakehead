@@ -46,5 +46,5 @@ f 148 163 42 is_odd
 f 167 172 48 square
 175 52 def main() -> None:
 182 53 print(fib(20), is_even(10), is_odd(7), square(9))
-196 54 print(build(6).size())
-f 176 204 52 main
+197 54 print(build(6).size())
+f 176 206 52 main

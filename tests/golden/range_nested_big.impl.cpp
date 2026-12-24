@@ -319,6 +319,7 @@ void main()
                 snakehead::shadow::root<4>(snk_roots_, snk_u);
                 snakehead::shadow::root<6>(snk_roots_, snk_u_1);
                 snakehead::shadow::unroot<6>(snk_roots_);
+                SNK_CHECK(32);
             }
         }
     }

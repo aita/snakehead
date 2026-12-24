@@ -156,6 +156,7 @@ void main()
             snakehead::print(x, kind_1, steps_1);
             snakehead::shadow::root<2>(snk_roots_, kind_1);
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(54);
             Box* b = snakehead::init(box_obj.make(), x);
             snakehead::shadow::root<3>(snk_roots_, b);
             SNK_CHECK(55);
@@ -170,8 +171,10 @@ void main()
                     SNK_CHECK(59);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                                      snakehead::exception_str(e));
+                    SNK_CHECK(61);
                 }));
             SNK_PASS
             {

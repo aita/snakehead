@@ -35,13 +35,13 @@ f 148 153 38 __init__
 188 43 for inner in (Inner(2), Quiet(2)):
 204 44 around = Around(Outer(inner))
 212 45 print(around.outer.count([1, 3, 4, 3]))
-216 46 ask = around.outer.inner.ask
-220 48 around.outer.inner = Inner(100)
-224 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
-240 50 inners = [Inner(0), Quiet(0)]
-253 51 named = {"a": Inner(1)}
-262 52 of_item, of_value = inners[1].ask, named["a"].ask
-279 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
-f 169 305 42 main
-308 56 main()
-f 309 316 1 <module>
+217 46 ask = around.outer.inner.ask
+221 48 around.outer.inner = Inner(100)
+225 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
+241 50 inners = [Inner(0), Quiet(0)]
+254 51 named = {"a": Inner(1)}
+263 52 of_item, of_value = inners[1].ask, named["a"].ask
+280 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
+f 169 310 42 main
+313 56 main()
+f 314 321 1 <module>

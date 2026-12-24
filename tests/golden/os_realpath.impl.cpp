@@ -153,6 +153,7 @@ void main()
             snakehead::print(snk_u, shown_1);
             snakehead::shadow::root<9>(snk_roots_, snk_u);
             snakehead::shadow::unroot<9>(snk_roots_);
+            SNK_CHECK(30);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -166,6 +167,7 @@ void main()
                     snakehead::str shown_2 = ::snk::os_realpath::shown(realpath_2, base);
                     SNK_CHECK(32);
                     snakehead::print("  strict", shown_2);
+                    SNK_CHECK(32);
                 },
                 snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
                     SNK_FRAME(void);
@@ -192,6 +194,7 @@ void main()
                     snakehead::print("  strict", snk_u_1, shown_3);
                     snakehead::shadow::root<10>(snk_roots_, snk_u_1);
                     snakehead::shadow::unroot<10>(snk_roots_);
+                    SNK_CHECK(34);
                 }));
             SNK_PASS
             snakehead::try_(
@@ -207,6 +210,7 @@ void main()
                     snakehead::str shown_4 = ::snk::os_realpath::shown(realpath_3, base);
                     SNK_CHECK(36);
                     snakehead::print("  missing", shown_4);
+                    SNK_CHECK(36);
                 },
                 snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
                     SNK_FRAME(void);
@@ -233,6 +237,7 @@ void main()
                     snakehead::print("  missing", snk_u_3, shown_5);
                     snakehead::shadow::root<14>(snk_roots_, snk_u_3);
                     snakehead::shadow::unroot<14>(snk_roots_);
+                    SNK_CHECK(38);
                 }));
             SNK_PASS
         }

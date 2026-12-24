@@ -41,7 +41,6 @@ Money* Money::operator+(Money* other)
 {
     static constexpr snakehead::Function fn_{"__add__", "operator_raises.py", 13};
     SNK_FRAME(Money*);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
@@ -62,7 +61,6 @@ Money* Money::operator-(Money* other)
 {
     static constexpr snakehead::Function fn_{"__sub__", "operator_raises.py", 18};
     SNK_FRAME(Money*);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
@@ -83,7 +81,6 @@ snakehead::Int Money::operator*(Money* other)
 {
     static constexpr snakehead::Function fn_{"__mul__", "operator_raises.py", 23};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (unit != "") {
         // L25: raise Mismatch("*")
@@ -110,7 +107,6 @@ Money* Tagged::operator+(Money* other)
 {
     static constexpr snakehead::Function fn_{"__add__", "operator_raises.py", 30};
     SNK_FRAME(Money*);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
@@ -198,10 +194,13 @@ void show(snakehead::list<Money*> parts)
             snakehead::shadow::root<2>(snk_roots_, snk_u);
             snakehead::shadow::root<3>(snk_roots_, snk_u_1);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(46);
             snakehead::shadow::safe_point();
         },
         snakehead::except<Mismatch>([&](Mismatch* e) {
+            SNK_FRAME(void);
             snakehead::print("mismatch:", snakehead::exception_str(e));
+            SNK_CHECK(48);
             snakehead::shadow::safe_point();
         }),
         snakehead::finally([&] {
@@ -277,10 +276,13 @@ void snk_h_top()
             snakehead::Int _mul_1 = ::snk::operator_raises::yen->operator*(::snk::operator_raises::yen);
             SNK_CHECK(59);
             snakehead::print(_mul_1);
+            SNK_CHECK(59);
             snakehead::shadow::safe_point();
         },
         snakehead::except<Mismatch>([&](Mismatch* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(61);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

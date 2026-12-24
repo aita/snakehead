@@ -19,63 +19,63 @@ f 94 111 41 grid
 f 115 152 54 fixed
 155 68 def noisy(n: int) -> int:
 160 69 print("noisy", n)
-161 70 return n
-f 156 162 68 noisy
-165 73 def total(xs: list[int], start: int) -> int:
-170 74 return sum(xs) + start
-f 166 171 73 total
-174 77 def rows_of_words() -> list[list[str]]:
-179 78 return [
-f 175 205 77 rows_of_words
-208 85 def main() -> None:
-220 86 print(CODES, len(CODES))
-222 87 print(WIDE, BIG)
-225 88 print(RATIOS, [x / 2 for x in MIXED], FLAGS)
-240 89 print(LIMITS)
-243 90 print([len(s) for s in NUL])
-260 91 print(points())
-265 92 print(grid(), list(grid())[0])
-283 93 print(fixed())
-288 94 a, b = Table(), Table()
-301 95 a.primes.append(23)
-302 96 a.names["x"] = 0
-304 97 print(a.primes, b.primes, a.names["x"], b.names["x"])
-312 99 seen: list[list[int]] = []
-314 100 for i in range(3):
-316 101 row = [1, 2, 3, 4, 5, 6, 7, 8]
-329 102 row[i] = 0
-330 103 seen.append(row)
-332 104 print(seen)
-337 106 print(total([1, 2, 3, 4, 5, 6, 7, 8], noisy(5)), [noisy(1), 2, 3, 4, 5, 6, 7, 8])
-359 107 print(
-386 111 print(
-414 114 for n, name in [
-434 124 if n % 3 == 0:
-435 125 print(n, name)
-440 126 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
-457 127 print(rows_of_words())
-461 128 try:
-465 129 raise ValueError([1, 2, 3, 4, 5, 6, 7, 8])
-l 462 467
-469 131 print(e)
-l 468 471
-472 128 try:
-474 132 try:
-478 133 print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
-l 475 497
-499 135 print(e)
-l 498 501
-502 132 try:
-f 209 503 85 main
-506 7 CODES = {
-514 19 WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**63)]
-524 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
-534 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
-547 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
-555 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
-568 24 FLAGS = [True, False, True, True, False, False, True, False]
-581 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
-f 507 590 1 <module>
-593 7 CODES = {
-612 85 def main() -> None:
-617 139 main()
+162 70 return n
+f 156 163 68 noisy
+166 73 def total(xs: list[int], start: int) -> int:
+171 74 return sum(xs) + start
+f 167 172 73 total
+175 77 def rows_of_words() -> list[list[str]]:
+180 78 return [
+f 176 206 77 rows_of_words
+209 85 def main() -> None:
+221 86 print(CODES, len(CODES))
+224 87 print(WIDE, BIG)
+228 88 print(RATIOS, [x / 2 for x in MIXED], FLAGS)
+243 89 print(LIMITS)
+246 90 print([len(s) for s in NUL])
+264 91 print(points())
+270 92 print(grid(), list(grid())[0])
+289 93 print(fixed())
+295 94 a, b = Table(), Table()
+308 95 a.primes.append(23)
+309 96 a.names["x"] = 0
+311 97 print(a.primes, b.primes, a.names["x"], b.names["x"])
+320 99 seen: list[list[int]] = []
+322 100 for i in range(3):
+324 101 row = [1, 2, 3, 4, 5, 6, 7, 8]
+337 102 row[i] = 0
+338 103 seen.append(row)
+340 104 print(seen)
+346 106 print(total([1, 2, 3, 4, 5, 6, 7, 8], noisy(5)), [noisy(1), 2, 3, 4, 5, 6, 7, 8])
+369 107 print(
+397 111 print(
+426 114 for n, name in [
+446 124 if n % 3 == 0:
+447 125 print(n, name)
+453 126 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
+471 127 print(rows_of_words())
+476 128 try:
+480 129 raise ValueError([1, 2, 3, 4, 5, 6, 7, 8])
+l 477 482
+485 131 print(e)
+l 483 488
+489 128 try:
+490 132 try:
+494 133 print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
+l 491 514
+517 135 print(e)
+l 515 520
+521 132 try:
+f 210 522 85 main
+525 7 CODES = {
+533 19 WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**63)]
+543 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
+553 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
+566 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
+574 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
+587 24 FLAGS = [True, False, True, True, False, False, True, False]
+600 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
+f 526 609 1 <module>
+612 7 CODES = {
+631 85 def main() -> None:
+636 139 main()

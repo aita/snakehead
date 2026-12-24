@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, core: the descriptors of the built-in types, the heap's entry points, int division, slices.
-// (The faults are errors.cpp's, their report report.cpp's.)
+// (The exceptions are errors.cpp's, their report report.cpp's.)
 // slice_range is adapted from CPython 3.14's Objects/sliceobject.c (PySlice_Unpack and
 // PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase), and neumaier's last step (the
 // compensation added only when it is non-zero and finite) from Python/bltinmodule.c
@@ -632,13 +632,7 @@ void close_dropped(snakehead::gc::Object* o)
         return;
     }
     auto close = [g] { g->close_dropped(); };
-    const Outcome out = enter(close);
-    // An exception its cleanups raise close_generator reports as ignored; one the runtime raises
-    // by a jump (an operation's error in a finally: IndexError, ZeroDivisionError, ...) lands in
-    // the entry instead, and is reported the same way here. After a fatal error nothing more (its
-    // report was written).
-    if (!out && out.stopped == Fatal::none)
-        detail::close_fault_ignored(descriptor_of(g)->name);
+    (void)enter(close);   // (close_generator reports what its cleanups raise as ignored)
     g->state = -1;
 }
 

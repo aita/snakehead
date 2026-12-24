@@ -45,7 +45,6 @@ SNK_SMALL snakehead::Any M::operator*(snakehead::Any o)
 {
     static constexpr snakehead::Function fn_{"__mul__", "dynamic_mul_errors.py", 12};
     SNK_FRAME(snakehead::Any);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(o));
@@ -227,10 +226,12 @@ void main()
                                                                 []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                 [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
                 snakehead::shadow::root<11>(snk_roots_, tmp_4);
+                SNK_CHECK(29);
                 snakehead::Any tmp_5 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_1{s, x}),
                                                                 []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                 [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
                 snakehead::shadow::root<12>(snk_roots_, tmp_5);
+                SNK_CHECK(29);
                 {
                     auto&& snk_held_2 = snakehead::list<snakehead::Any>{tmp_4, tmp_5};
                     snakehead::shadow::root<13>(snk_roots_, snk_held_2);
@@ -247,9 +248,12 @@ void main()
                                                                             "", {f});
                                 SNK_CHECK(31);
                                 snakehead::print(tmp_6);
+                                SNK_CHECK(31);
                             },
                             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+                                SNK_FRAME(void);
                                 snakehead::print(snakehead::exception_str(e));
+                                SNK_CHECK(33);
                             }));
                         SNK_PASS
                     }

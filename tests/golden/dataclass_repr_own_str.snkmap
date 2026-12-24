@@ -6,20 +6,20 @@ file dataclass_repr_own_str.cppm dataclass_repr_own_str.py
 file dataclass_repr_own_str.impl.cpp dataclass_repr_own_str.py
 g 23
 29 10 def __str__(self) -> str:
-35 11 return "A!"
-f 30 36 10 __str__
-g 57
-63 18 def __str__(self) -> str:
-69 19 return "B!"
-f 64 70 18 __str__
-g 91
-97 26 def __str__(self) -> str:
-103 27 return "C!"
-f 98 104 26 __str__
-119 30 def main() -> None:
-134 31 print(repr(A(1)))
-136 32 print(f"{B(1)!r}")
-140 33 print("%r" % C(1), C(2))
-f 120 154 30 main
-157 36 main()
-f 158 165 1 <module>
+34 11 return "A!"
+f 30 35 10 __str__
+g 56
+62 18 def __str__(self) -> str:
+67 19 return "B!"
+f 63 68 18 __str__
+g 89
+95 26 def __str__(self) -> str:
+100 27 return "C!"
+f 96 101 26 __str__
+116 30 def main() -> None:
+133 31 print(repr(A(1)))
+143 32 print(f"{B(1)!r}")
+153 33 print("%r" % C(1), C(2))
+f 117 173 30 main
+176 36 main()
+f 177 184 1 <module>

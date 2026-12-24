@@ -13,18 +13,18 @@ file bigint_ranges_of_values.impl.cpp bigint_ranges_of_values.py
 61 12 b[0] = big
 63 13 elif what == 3:
 65 14 print(int("12", big))
-73 15 elif what == 4:
-75 16 print(int("12", -big))
-82 17 elif what == 5:
-84 18 print(big in b"ab")
-91 20 b = bytearray()
-93 21 b.append(big)
-l 32 97
-99 23 print(what, e)
-l 98 102
-103 5 try:
-f 20 104 3 show
-107 26 for i in range(7):
-120 27 show(i)
-f 108 124 1 <module>
-127 26 for i in range(7):
+74 15 elif what == 4:
+76 16 print(int("12", -big))
+84 17 elif what == 5:
+86 18 print(big in b"ab")
+93 20 b = bytearray()
+95 21 b.append(big)
+l 32 99
+102 23 print(what, e)
+l 100 106
+107 5 try:
+f 20 108 3 show
+111 26 for i in range(7):
+125 27 show(i)
+f 112 130 1 <module>
+133 26 for i in range(7):

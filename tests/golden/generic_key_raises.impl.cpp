@@ -31,7 +31,6 @@ snakehead::Int Key::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "generic_key_raises.py", 9};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (n == 4) {
         // L11: raise KeyError("four")
@@ -46,7 +45,6 @@ bool Key::eq_(Key* o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "generic_key_raises.py", 14};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (n == 3) {
         // L16: raise OverflowError("three")
@@ -84,15 +82,17 @@ bool quiet(Key* k)
             // L36: r = holds({Key(3): 1}, k)
             Key* key_1 = snakehead::init(snakehead::make<Key>(), 3);
             SNK_CHECK(36);
-            bool holds_1 = ::snk::generic_key_raises::holds<Key*>(snakehead::dict<Key*,
-                                                                  snakehead::Int>{{key_1, 1}}, k);
+            snakehead::dict<Key*, snakehead::Int> tmp_1 = snakehead::dict<Key*, snakehead::Int>{{key_1,
+                                                                                                 1}};
+            SNK_CHECK(36);
+            bool holds_1 = ::snk::generic_key_raises::holds<Key*>(tmp_1, k);
             SNK_CHECK(36);
             r = holds_1;
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("value");
             snakehead::shadow::safe_point();
-        })));
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     snakehead::print("done");
@@ -136,7 +136,9 @@ void main()
                     snakehead::print(quiet_1);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::KeyError>([&](snakehead::Exception* e) {
+                    SNK_FRAME(void);
                     snakehead::print("passed on", snakehead::exception_str(e));
+                    SNK_CHECK(48);
                 }));
             SNK_PASS
         }
@@ -146,6 +148,7 @@ void main()
     SNK_CHECK(49);
     snakehead::dict<Key*, snakehead::Int> d = snakehead::dict<Key*, snakehead::Int>{{key_2, 1}};
     snakehead::shadow::root<6>(snk_roots_, d);
+    SNK_CHECK(49);
     // L50: s = {Key(1), Key(2)}
     Key* key_3 = snakehead::init(snakehead::make<Key>(), 1);
     SNK_CHECK(50);
@@ -153,6 +156,7 @@ void main()
     SNK_CHECK(50);
     snakehead::set<Key*> s = snakehead::set<Key*>{key_3, key_4};
     snakehead::shadow::root<7>(snk_roots_, s);
+    SNK_CHECK(50);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, 3, 4};
         snakehead::shadow::root<8>(snk_roots_, snk_held_2);
@@ -172,10 +176,14 @@ void main()
                     snakehead::print(holds_1);
                 },
                 snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
+                    SNK_FRAME(void);
                     snakehead::print("overflow", snakehead::exception_str(e));
+                    SNK_CHECK(55);
                 }),
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
+                    SNK_FRAME(void);
                     snakehead::print("key", snakehead::exception_str(e));
+                    SNK_CHECK(57);
                 }));
             SNK_PASS
             snakehead::try_(
@@ -189,10 +197,14 @@ void main()
                     snakehead::print(member_1);
                 },
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
+                    SNK_FRAME(void);
                     snakehead::print("key", snakehead::exception_str(e));
+                    SNK_CHECK(61);
                 }),
                 snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
+                    SNK_FRAME(void);
                     snakehead::print("overflow", snakehead::exception_str(e));
+                    SNK_CHECK(63);
                 }));
             SNK_PASS
         }

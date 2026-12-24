@@ -1079,17 +1079,20 @@ namespace snk::re::_engine {
 void State::init_(Program* program, snakehead::Any text, std::int64_t begin, std::int64_t start,
                   std::int64_t end)
 {
+    SNK_LIB_FRAME(void);
     snakehead::store(this, this->program, program);
     snakehead::store(this, this->text, snakehead::stored<snakehead::Any>(this, text));
     snakehead::store(this->begin, begin);
     snakehead::store(this->start, start);
     snakehead::store(this->end, end);
     snakehead::store(ptr, start);
+    // L841: self.marks: list[i64] = [i64(-1)] * (program.groups * 2)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(program));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, program);
-    snakehead::store(this, marks,
-                     snakehead::stored<snakehead::list<std::int64_t>>(this, snakehead::list<std::int64_t>{static_cast<std::int64_t>(-1)} * (snakehead::load(program->groups) * 2)));
+    snakehead::list<std::int64_t> value_1 = snakehead::list<std::int64_t>{static_cast<std::int64_t>(-1)} * (snakehead::load(program->groups) * 2);
+    SNK_CHECK(841);
+    snakehead::store(this, marks, snakehead::stored<snakehead::list<std::int64_t>>(this, value_1));
     snakehead::store(lastmark, static_cast<std::int64_t>(-1));
     snakehead::store(lastindex, static_cast<std::int64_t>(-1));
     snakehead::store(must_advance, false);

@@ -33,56 +33,56 @@ f 114 121 64 greet
 135 101 return s
 f 125 136 96 next_state
 139 104 def describe(s: State, m: Mode = Mode.SAFE) -> str:
-144 105 return f"{s.name}={s.value} in {m.value} mode"
-f 140 146 104 describe
-149 108 def main() -> None:
-167 109 for s in State:
-176 110 print(s, repr(s), s.name, s.value)
-181 111 print(len(State), len(Mode), State.DEAD.value)
-184 112 print(next_state(State.IDLE), next_state(State.WALKING), next_state(State.DEAD))
-193 113 print(describe(State.WALKING), describe(State.DEAD, Mode.FAST))
-202 114 u = Unit("orc")
-206 115 for _ in range(4):
-212 116 u.hit()
-214 117 print(u.name, u.state, u.hp)
-218 118 counts: dict[State, int] = {}
-220 119 for s in [State.IDLE, State.DEAD, State.IDLE, State.WALKING]:
-229 120 counts[s] = counts.get(s, 0) + 1
-234 121 print(counts)
-238 122 seen = {Mode.FAST}
-240 123 print(Mode.FAST in seen, Mode.SAFE in seen, len(seen))
-243 124 print([Mode.SAFE, Mode.FAST], f"{Mode.FAST!r} {Mode.SAFE}")
-246 125 o = Order(7, Mode.FAST)
-250 126 print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
-256 127 t = Tile(2, Mode.SAFE)
-258 128 print(t.x, t.kind, t.kind is Mode.SAFE)
-262 129 print(str(State.WALKING), State(10), Mode("safe"))
-288 130 print(Level.MID, repr(Level.MID), Level.HIGH + 1, Level.LOW == len("a"), Level.MID < Level.HIGH, weight(Level.HIGH))
-311 131 print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID), f"{Level.HIGH}-{Level.MID:03d}")
-323 132 print(Color.RED, repr(Color.GREEN), Color.RED.value, Color.GREEN == "G".lower(), Color.RED + "dish", greet(Color.GREEN))
-353 133 print(Color.RED.shout(), Color.GREEN.upper(), len(Color.RED), f"[{Color.RED}]")
-362 134 d = Dir.WEST
-365 135 print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
-392 136 name = "SOUTH" if len(sys.argv) > 0 else "NORTH"
-396 137 print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
-433 138 print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
-439 139 print(State(len(sys.argv) + 2))
-f 150 453 108 main
-456 29 def doubled(self) -> int:
-461 30 return self * 2
-f 457 462 29 Level_doubled
-465 32 def above(self, other: "Level") -> bool:
-470 33 return self > other
-f 466 471 32 Level_above
-474 40 def shout(self) -> str:
-479 41 return self.upper() + "!"
-f 475 480 40 Color_shout
-483 50 def turned(self) -> "Dir":
-489 51 return Dir((self.value + 1) % 4)
-f 484 496 50 Dir_turned
-499 53 def opposite(self) -> "Dir":
-505 54 return self.turned().turned()
-f 500 510 53 Dir_opposite
-513 56 def label(self, prefix: str = "to") -> str:
-520 57 return f"{prefix} {self.name.lower()}"
-f 514 521 56 Dir_label
+146 105 return f"{s.name}={s.value} in {m.value} mode"
+f 140 152 104 describe
+155 108 def main() -> None:
+173 109 for s in State:
+182 110 print(s, repr(s), s.name, s.value)
+188 111 print(len(State), len(Mode), State.DEAD.value)
+192 112 print(next_state(State.IDLE), next_state(State.WALKING), next_state(State.DEAD))
+201 113 print(describe(State.WALKING), describe(State.DEAD, Mode.FAST))
+211 114 u = Unit("orc")
+215 115 for _ in range(4):
+221 116 u.hit()
+223 117 print(u.name, u.state, u.hp)
+228 118 counts: dict[State, int] = {}
+230 119 for s in [State.IDLE, State.DEAD, State.IDLE, State.WALKING]:
+239 120 counts[s] = counts.get(s, 0) + 1
+244 121 print(counts)
+249 122 seen = {Mode.FAST}
+251 123 print(Mode.FAST in seen, Mode.SAFE in seen, len(seen))
+254 124 print([Mode.SAFE, Mode.FAST], f"{Mode.FAST!r} {Mode.SAFE}")
+258 125 o = Order(7, Mode.FAST)
+262 126 print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
+269 127 t = Tile(2, Mode.SAFE)
+271 128 print(t.x, t.kind, t.kind is Mode.SAFE)
+276 129 print(str(State.WALKING), State(10), Mode("safe"))
+302 130 print(Level.MID, repr(Level.MID), Level.HIGH + 1, Level.LOW == len("a"), Level.MID < Level.HIGH, weight(Level.HIGH))
+326 131 print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID), f"{Level.HIGH}-{Level.MID:03d}")
+349 132 print(Color.RED, repr(Color.GREEN), Color.RED.value, Color.GREEN == "G".lower(), Color.RED + "dish", greet(Color.GREEN))
+380 133 print(Color.RED.shout(), Color.GREEN.upper(), len(Color.RED), f"[{Color.RED}]")
+390 134 d = Dir.WEST
+393 135 print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
+421 136 name = "SOUTH" if len(sys.argv) > 0 else "NORTH"
+425 137 print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
+463 138 print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
+470 139 print(State(len(sys.argv) + 2))
+f 156 484 108 main
+487 29 def doubled(self) -> int:
+492 30 return self * 2
+f 488 493 29 Level_doubled
+496 32 def above(self, other: "Level") -> bool:
+501 33 return self > other
+f 497 502 32 Level_above
+505 40 def shout(self) -> str:
+510 41 return self.upper() + "!"
+f 506 511 40 Color_shout
+514 50 def turned(self) -> "Dir":
+520 51 return Dir((self.value + 1) % 4)
+f 515 527 50 Dir_turned
+530 53 def opposite(self) -> "Dir":
+536 54 return self.turned().turned()
+f 531 541 53 Dir_opposite
+544 56 def label(self, prefix: str = "to") -> str:
+551 57 return f"{prefix} {self.name.lower()}"
+f 545 552 56 Dir_label

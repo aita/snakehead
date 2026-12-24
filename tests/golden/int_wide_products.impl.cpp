@@ -44,6 +44,7 @@ void main()
     snakehead::Int mix_2 = ::snk::int_wide_products::mix(12345);
     SNK_CHECK(20);
     snakehead::print(mix_1, mix_2);
+    SNK_CHECK(20);
     for (std::int64_t i = std::int64_t{3000000000}; i < std::int64_t{3000000002}; i++) {
         snakehead::print(i * x, x * i, 3 * i, i * 3);
     }

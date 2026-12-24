@@ -3,6 +3,6 @@ module std_method_floats (std_method_floats.py)
 imports random collections datetime
 class R(random.Random): heap
   def twice() -> float: may raise IndexError, RecursionError; may allocate
-def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
-def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, RuntimeError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, RuntimeError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
 cpp-interface ad4177399a3aaed8d272ac32fbb8aa4a

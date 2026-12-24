@@ -163,6 +163,7 @@ void show(Base* o)
     snakehead::shadow::root<1>(snk_roots_, names);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
 }
 

@@ -12,14 +12,14 @@ f 69 74 18 $get0_t
 77 7 c = [a, b]
 84 8 d = {"k": c}
 86 9 e = len(c) + a
-89 10 f = f"{a}{c}"
-92 11 h = -a if a > 0 else a
-93 14 u = s * 2
-95 15 v = [x + 1 for x in c]
-109 19 c = A.c + [9]
-111 23 for o in [A(), B()]:
-121 24 print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
-134 25 A.c.append(5)
-136 26 print(A.d["k"], B.c, B.d)
-f 78 141 1 <module>
-144 7 c = [a, b]
+90 10 f = f"{a}{c}"
+97 11 h = -a if a > 0 else a
+98 14 u = s * 2
+100 15 v = [x + 1 for x in c]
+114 19 c = A.c + [9]
+116 23 for o in [A(), B()]:
+126 24 print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
+142 25 A.c.append(5)
+144 26 print(A.d["k"], B.c, B.d)
+f 78 150 1 <module>
+153 7 c = [a, b]

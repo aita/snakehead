@@ -45,9 +45,9 @@ l 203 213
 l 214 216
 217 39 try:
 218 43 print(repr(spec))
-220 44 for line in out:
-224 45 print("   ", repr(line))
-230 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
-f 29 234 9 main
-237 49 main()
-f 238 245 1 <module>
+221 44 for line in out:
+225 45 print("   ", repr(line))
+232 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
+f 29 237 9 main
+240 49 main()
+f 241 248 1 <module>

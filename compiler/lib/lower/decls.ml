@@ -227,7 +227,7 @@ let rec any_test (b : C.stmt list) =
       | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) | C.Block a | C.Switch (_, a) -> any_test a
       | C.WithGuard (_, _, _, a, after, l) -> l > 0 || any_test a || any_test after
       | C.TryGuard (a, hs, o, f) ->
-        any_test a || List.exists (fun (_, _, _, h) -> any_test h) hs || any_test (Option.value o ~default:[])
+        any_test a || List.exists (fun (_, _, h) -> any_test h) hs || any_test (Option.value o ~default:[])
         || any_test (Option.value f ~default:[])
       | _ -> false) b
 
@@ -241,7 +241,7 @@ let rec frame_lambdas ~lib (b : C.stmt list) : C.stmt list =
   let lam a = let a = sub a in if direct_test a then frame_line ~lib "void" :: a else a in
   List.map (fun (x : C.stmt) ->
       let st = match x.st with
-        | C.TryGuard (a, hs, o, f) -> C.TryGuard (lam a, List.map (fun (t, v, q, h) -> (t, v, q, lam h)) hs, Option.map lam o, Option.map lam f)
+        | C.TryGuard (a, hs, o, f) -> C.TryGuard (lam a, List.map (fun (t, v, h) -> (t, v, lam h)) hs, Option.map lam o, Option.map lam f)
         | C.WithGuard (m, t, v, a, after, l) -> C.WithGuard (m, t, v, lam a, sub after, l)
         | C.If (c, a, d) -> C.If (c, sub a, sub d)
         | C.While (c, a) -> C.While (c, sub a)
@@ -261,11 +261,8 @@ let uses_tests = Lctx.uses_tests
 (* [enter]: the function counts its depth (Semantic.Effects.counts_func), so it has a frame and
    SNK_ENTER() under it, tests or none; SNK_ENTER_POLL() where [poll], an entry that is a safe
    point (SPEC.md 4.6, Semantic.Effects.polls_at_entry_func); SNK_ENTER_LEAF() where [leaf], one
-   that begins no other activation (Semantic.Effects.leaf_func). [onward]: one the runtime calls without a test after it
-   until Q1 (runtime_called below): an exception pending where it returns goes on as a fault
-   (snakehead::runtime_called, declared before SNK_ENTER so that the entry's RecursionError goes
-   on too). *)
-let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(leaf = false) ?(onward = false) (m : module_) ~name ~line ~ret (body : C.stmt list) =
+   that begins no other activation (Semantic.Effects.leaf_func). *)
+let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(leaf = false) (m : module_) ~name ~line ~ret (body : C.stmt list) =
   if not (enter || any_test body) then body
   else
     let () = uses_tests := true in
@@ -278,11 +275,10 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(leaf = false
     let fn = if lib then []
       else [ C.s (C.Decl ("static constexpr snakehead::Function", "fn_",
                           C.Brace [ C.Id (c_string name); C.Id (c_string m.file); C.Line line ])) ] in
-    let onward = if onward then [ C.s (C.Decl ("snakehead::runtime_called", "snk_onward_", C.NoInit)) ] else [] in
     let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id (if poll then "SNK_ENTER_POLL" else if leaf then "SNK_ENTER_LEAF" else "SNK_ENTER"), []))) ] else [] in
-    fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ onward @ enter @ body
+    fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ enter @ body
 
-(* The methods the runtime calls by their C++ names without a test after them, until Q1:
+(* The methods the runtime calls by their C++ names:
    __eq__ and __hash__ (dict keys, set elements, == of containers), the text methods (print,
    str(), f-strings), __lt__, and a value struct's operators. *)
 let runtime_called (me : meth) =
@@ -788,7 +784,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let body =
     if Shadow.enabled () && Semantic.Effects.meth_steps me && (runtime_called me || is_exit || (me.mname = "__enter__" && not !Syntax.Threads.on))
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
-  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~leaf:(Semantic.Effects.leaf_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.hidden_frame me) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
+  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~leaf:(Semantic.Effects.leaf_meth me) ~hidden:(Semantic.Decl.hidden_frame me) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
   let body = trace_entry (m.mod_name ^ ":" ^ c.cname ^ "." ^ me.mname) (Some (if c.value then "nullptr" else "this")) (if is_exit then [] else me.msig.params) @ body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = method_qual c me; inits = []; body;
@@ -964,7 +960,8 @@ let require_set (c : cls) obj (f : field) =
 (* The tests of the fields [fs] of [obj] that may be unset, in order, as statements: before a
    generated method reads them all at once, so the first unset one CPython reads is the one the
    error names. *)
-let require_all (c : cls) obj fs = List.filter_map (fun f -> Option.map (fun t -> C.s (C.ExprS t)) (require_set c obj f)) fs
+let require_all (c : cls) obj failed fs =
+  List.filter_map (fun f -> Option.map (fun t -> Lctx.when_ (C.Un ("!", t)) [ C.s (C.Return (Some failed)) ]) (require_set c obj f)) fs
 
 (* The __init__ a dataclass generates, as init_ (made in two phases, as every class with an
    __init__ is): every member set (its bases' too), then __post_init__. *)
@@ -996,11 +993,12 @@ let dc_init_method (c : cls) =
     params = dc_params c; qual = ""; inits = []; body = order @ List.concat_map set (chain_members c) @ post_init_call c; fsrc = None; prefix = "" }
 
 (* A method a dataclass generates, on a cycle of the recursion test (a dataclass nested through
-   its fields, item 1): it counts its depth (a fault past the limit, as runtime code; the
-   program's functions count theirs with SNK_ENTER). *)
-let generated_guard (c : cls) name body =
+   its fields, item 1): it counts its depth, as the program's functions do with SNK_ENTER, and
+   returns [failed] with the RecursionError pending past the limit. *)
+let generated_guard (c : cls) name failed body =
   if Semantic.Effects.is_recursive_generated c name
-  then C.s (C.Decl ("snakehead::recursion_guard", "recursion_depth_", C.NoInit)) :: body
+  then C.s (C.Decl ("snakehead::recursion_guard", "recursion_depth_", C.NoInit))
+       :: Lctx.when_ (C.Un ("!", C.Id "recursion_depth_")) [ C.s (C.Return (Some failed)) ] :: body
   else body
 
 (* Whether [c] generates its repr_, and whether a class above it does (its repr_ overrides it).
@@ -1031,6 +1029,12 @@ let repr_method (c : cls) : C.member =
   let fields = List.filter (fun (f : field) -> f.fopts.frepr) (dc_fields c) in
   (* the object's own class's name, as CPython's __qualname__, where a subclass may inherit it *)
   let named = (generic_of c).subclasses <> [] in
+  (* a field's text that may run the program's code: made before, and nothing more after one that raised *)
+  let before = ref [] in
+  let first (f : field) c =
+    let t = hidden_cpp ("text_" ^ f.fname) in
+    before := Lctx.when_ Lctx.raised [ C.s (C.Return (Some (C.Id "snakehead::str()"))) ] :: C.s (C.Decl ("const auto", t, C.Eq c)) :: !before;
+    C.Id t in
   let parts = List.concat (List.mapi (fun i (f : field) ->
       let v = C.Id (Semantic.Names.cpp f.fname) in
       let label = (if i = 0 then "(" else ", ") ^ f.fname ^ "=" in
@@ -1040,13 +1044,13 @@ let repr_method (c : cls) : C.member =
          | TEnum _ -> C.Call (C.Id "repr_text", [ v ])   (* <Color.RED: 1>, next to the enum *)
          (* an object field: its repr_ called here (inside a member, the runtime's to_text
             for objects is not chosen with modules) *)
-         | TClass k when k.value -> C.Call (C.Dot (v, "repr_"), [])
-         | TClass _ -> C.Call (C.Arrow (v, "repr_"), [])
-         | TOptional (TClass _) -> C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), C.Call (C.Id "snakehead::str", [ C.Id "\"None\"" ]))
+         | TClass k when k.value -> first f (C.Call (C.Dot (v, "repr_"), []))
+         | TClass _ -> first f (C.Call (C.Arrow (v, "repr_"), []))
+         | TOptional (TClass _) -> first f (C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), C.Call (C.Id "snakehead::str", [ C.Id "\"None\"" ])))
          (* a union's (a value struct or None): the repr of the member it holds *)
-         | TUnion _ -> union_text "union_repr_" v
+         | TUnion _ -> first f (union_text "union_repr_" v)
          (* a type parameter's: whatever the instance's type is (an Enum's next to it) *)
-         | TVar _ -> C.Call (C.Id "repr_text", [ v ])
+         | TVar _ -> first f (C.Call (C.Id "repr_text", [ v ]))
          | TFixed U64 -> v   (* to_text(std::uint64_t): the whole range *)
          | TFixed U32 -> C.Call (C.Id "static_cast<std::int64_t>", [ v ])
          | _ -> v) ]) fields) in
@@ -1061,7 +1065,7 @@ let repr_method (c : cls) : C.member =
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];
-            body = generated_guard c "__repr__" (repr_running c @ using @ require_all c "this" fields @ load_fields c fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
+            body = generated_guard c "__repr__" (C.Id "snakehead::str()") (repr_running c @ using @ require_all c "this" (C.Id "snakehead::str()") fields @ load_fields c fields @ List.rev !before @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
             fsrc = None; prefix }
 
 (* A __repr__ written below a dataclass that generates its own: the generated repr_ is const and
@@ -1172,11 +1176,11 @@ let eq_method (c : cls) : C.member =
     let cast = Printf.sprintf "const %s* %s = static_cast<const %s*>(%s)" (cls_cpp c) other (cls_cpp c) other_ in
     C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
               params = [ "const " ^ cls_cpp root ^ "* " ^ other_ ]; qual = " const override"; inits = [];
-              body = generated_guard c "__eq__" [ C.s (C.ExprS (C.Id cast)); C.s (C.Return (Some body)) ]; fsrc = None; prefix = "" }
+              body = generated_guard c "__eq__" (C.Id "false") [ C.s (C.ExprS (C.Id cast)); C.s (C.Return (Some body)) ]; fsrc = None; prefix = "" }
   else
     let overridden = List.exists (fun (d : cls) -> d != c && Semantic.Types.gen_eq d) (Semantic.Types.subtree c) in
     C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
-              params = [ other_param c ]; qual = " const"; inits = []; body = generated_guard c "__eq__" [ C.s (C.Return (Some body)) ]; fsrc = None;
+              params = [ other_param c ]; qual = " const"; inits = []; body = generated_guard c "__eq__" (C.Id "false") [ C.s (C.Return (Some body)) ]; fsrc = None;
               prefix = (if overridden then "virtual " else "") }
 
 (* < <= > >= of @dataclass(order=True): the fields compared as tuples, the first that differs
@@ -1411,12 +1415,12 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       [ C.DText "// (the __hash__ @dataclass generates)";
         C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { %s%sreturn snakehead::hash_fields(%s); }" head t
                    (if not c.value then "if (o == nullptr) return snakehead::hash_key(std::monostate{}); " else "")
-                   (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; " else "")
+                   (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; " else "")
                    (String.concat ", " args));
         (* CPython's value: the table of the sets and dicts such an object is kept in probes by it *)
         C.DText (Printf.sprintf "%sinline std::int64_t tuple_hash(%s o) { %s%sreturn snakehead::detail::hash_of_fields(%s); }" head t
                    (if not c.value then "if (o == nullptr) return snakehead::detail::hash_of_none; " else "")
-                   (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; " else "")
+                   (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; " else "")
                    (String.concat ", " args));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in

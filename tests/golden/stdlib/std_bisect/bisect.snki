@@ -3,8 +3,8 @@ module bisect (../../stdlib/bisect.py)
 imports 
 def bisect_right[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; may allocate; escapes lo
 def bisect_left[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; may allocate; escapes lo
-def insort_right[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
-def insort_left[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
+def insort_right[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise OverflowError, ValueError, IndexError; may allocate; escapes x, lo
+def insort_left[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise OverflowError, ValueError, IndexError; may allocate; escapes x, lo
 def bisect[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; may allocate; escapes lo
-def insort[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
-cpp-interface 94159ec0a95166c9b49dba944438b48b
+def insort[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise OverflowError, ValueError, IndexError; may allocate; escapes x, lo
+cpp-interface 503ac57584cf776c49743739ced126b4

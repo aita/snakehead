@@ -113,6 +113,7 @@ void snk_h_top()
     snakehead::Int result_4 = ::snk::decorators_raise::f(snakehead::Int(1));
     SNK_CHECK(22);
     snakehead::print(result_4);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
 }
 

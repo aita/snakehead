@@ -153,6 +153,7 @@ void main()
     SNK_CHECK(35);
     snakehead::str snk_h_print_text0_35_4 = t->str_();
     snakehead::print(snk_h_print_text0_35_4, snk_h_print_arg1_35_4);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
     // L36: print(t == Temp(100.0), t == Temp(0.0))
     Temp* temp_1 = snakehead::init(temp_obj_1.make(), 100.0);
@@ -180,6 +181,7 @@ void main()
     SNK_CHECK(38);
     snakehead::str snk_h_print_text0_38_4 = r->str_();
     snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -189,7 +191,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("caught", snakehead::exception_str(e));
+            SNK_CHECK(42);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -213,6 +217,7 @@ void main()
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::print(snk_h_print_text0_46_4, snk_h_print_text1_46_4, snk_h_print_arg2_46_4,
                      snk_h_print_arg3_46_4);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

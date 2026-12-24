@@ -5,31 +5,31 @@ file assignment_expr_suspend.impl.cpp assignment_expr_suspend.py
 35 9 x = 1
 37 10 x = x + (x := 2) + (yield x) + x
 59 11 print("a", x)
-62 12 print((y := (yield 5)) + y, y)
-83 13 print(x, (x := 7), (yield x), x)
-108 14 if (z := (yield 6)) > 3 and z < 9:
-129 15 print("z", z)
-132 16 while (w := (yield 8)) < 3:
-159 17 print("w", w)
-161 18 print(w)
-163 19 print(x, (x := 3), (yield x), x, max(x, (x := 4) + (yield x)))
-211 20 x += (x := 5) + (yield x)
-235 21 xs = [1, 2, 3]
-236 22 i = 0
-237 23 xs[i] += (i := (yield i))
-261 24 print(xs, i, x)
-264 25 xs[i] = (i := (yield i))
-290 26 print(xs, i)
-c 24 295 8 g
-363 29 it = g()
-371 30 print(next(it))
-378 31 for v in (10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1):
-403 32 print(it.send(v))
-409 33 try:
-412 34 it.send(9)
-l 410 415
-417 36 print("end")
-l 416 419
-420 33 try:
-f 364 421 1 <module>
-424 29 it = g()
+68 12 print((y := (yield 5)) + y, y)
+95 13 print(x, (x := 7), (yield x), x)
+126 14 if (z := (yield 6)) > 3 and z < 9:
+147 15 print("z", z)
+156 16 while (w := (yield 8)) < 3:
+183 17 print("w", w)
+190 18 print(w)
+198 19 print(x, (x := 3), (yield x), x, max(x, (x := 4) + (yield x)))
+252 20 x += (x := 5) + (yield x)
+276 21 xs = [1, 2, 3]
+277 22 i = 0
+278 23 xs[i] += (i := (yield i))
+302 24 print(xs, i, x)
+311 25 xs[i] = (i := (yield i))
+337 26 print(xs, i)
+c 24 348 8 g
+416 29 it = g()
+424 30 print(next(it))
+432 31 for v in (10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1):
+457 32 print(it.send(v))
+464 33 try:
+467 34 it.send(9)
+l 465 470
+472 36 print("end")
+l 471 474
+475 33 try:
+f 417 476 1 <module>
+479 29 it = g()

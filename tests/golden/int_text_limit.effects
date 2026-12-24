@@ -7,6 +7,6 @@ order: noraise; may allocate: line 43 calls note, which appends to a list, which
 joined: noraise; may allocate: line 47 allocates a list
 gen: noraise; may allocate: line 50 is a generator, whose call allocates its frame
 run: may raise ValueError; may allocate: line 63 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-$init: may raise ValueError; may allocate: line 5 allocates a list
-$start: may raise ValueError; may allocate: line 4 calls $init, which allocates a list (line 5)
+$init: may raise NameError, ValueError; may allocate: line 5 allocates a list
+$start: may raise NameError, ValueError; may allocate: line 4 calls $init, which allocates a list (line 5)
 lambda (line 90): noraise; noalloc

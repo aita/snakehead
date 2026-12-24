@@ -13,15 +13,15 @@ f 18 24 5 __init__
 86 17 o.z = 5
 89 18 o.__init__(7, y=8)
 93 19 print(o.x, o.y, o.z)
-106 20 f = o.__init__
-109 21 f(3)
-113 22 print(o.x, o.y)
-122 23 try:
-125 24 o.__init__()
-l 123 127
-129 26 print(e)
-l 128 130
-136 23 try:
-f 54 139 14 main
-142 29 main()
-f 143 150 1 <module>
+107 20 f = o.__init__
+110 21 f(3)
+114 22 print(o.x, o.y)
+124 23 try:
+127 24 o.__init__()
+l 125 129
+132 26 print(e)
+l 130 134
+140 23 try:
+f 54 143 14 main
+146 29 main()
+f 147 154 1 <module>

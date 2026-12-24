@@ -182,10 +182,12 @@ void main()
             auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(53);
             snakehead::print(k, snakehead::type_repr(v));
+            SNK_CHECK(54);
         }
     }
     snakehead::print(snakehead::dict<snakehead::str,
                      const snakehead::Descriptor*>{{"a", &snakehead::int_type}, {"b", &snakehead::StrObject::descriptor}, {"c", &snakehead::float_type}});
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(get_type_hints(Shape)["name"] is str)
     const snakehead::Descriptor* item_1 = nullptr;
@@ -206,6 +208,7 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(57);
         snakehead::print(f->name, f->cls);
+        SNK_CHECK(58);
     }
 }
 

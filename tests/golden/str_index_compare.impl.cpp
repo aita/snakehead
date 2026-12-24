@@ -511,13 +511,12 @@ snakehead::str after(snakehead::Int n)
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(100);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     return snakehead::own::share(out_, out_room);
 }
 
@@ -531,9 +530,10 @@ void main()
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::str,
               snakehead::str, char32_t, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str,
-              snakehead::Int, char32_t, char32_t, snakehead::shadow::ErasedWide, snakehead::Int,
-              char32_t, std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>,
-              std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::Int, char32_t, char32_t,
+              snakehead::shadow::ErasedWide, snakehead::Int, char32_t, std::tuple<snakehead::Int,
+              snakehead::Int, snakehead::Int>, std::tuple<snakehead::Int, snakehead::Int,
+              snakehead::Int>, snakehead::str);
     snakehead::str text = snakehead::str(std::string_view("([ )]\t\n　éñ漢😀'\\\"xyzw\000",
                                                           29));
     snakehead::shadow::root<0>(snk_roots_, text);
@@ -593,6 +593,7 @@ void main()
     }
     snakehead::print(snk_h_comp_106_10);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_106_10);
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     // L107: print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
     snakehead::str kind_3 = ::snk::str_index_compare::kind(text, -1);
@@ -613,6 +614,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, item_1);
     snakehead::shadow::root<6>(snk_roots_, kind_3);
     snakehead::shadow::root<7>(snk_roots_, kind_4);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_3 = [] {
@@ -659,25 +661,36 @@ void main()
                     snakehead::shadow::root<13>(snk_roots_, n);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(118);
-                    snakehead::str s = (unit * n).slice(0, n);
-                    snakehead::shadow::root<14>(snk_roots_, s);
+                    // L119: s = (unit * n)[:n]
+                    snakehead::str value_1 = unit * n;
+                    snakehead::shadow::root<14>(snk_roots_, value_1);
+                    SNK_CHECK(119);
+                    snakehead::str s = value_1.slice(0, n);
+                    snakehead::shadow::root<15>(snk_roots_, s);
                     snakehead::shadow::root<13>(snk_roots_, n);
+                    snakehead::shadow::unroot<14>(snk_roots_);
                     // L120: if not same(s) or not same("a" * (n % 70) + s + "z"):
                     //           print("differs", len(unit), n)
                     bool same_1 = ::snk::str_index_compare::same(s);
                     SNK_CHECK(120);
                     bool or_1 = !same_1;
                     if (!or_1) {
-                        bool same_2 = ::snk::str_index_compare::same(snakehead::format(snakehead::str("a") * (n % 70),
-                                                                                       s, "z"));
-                        snakehead::shadow::root<14>(snk_roots_, s);
+                        snakehead::str value_2 = snakehead::str("a") * (n % 70);
+                        snakehead::shadow::root<16>(snk_roots_, value_2);
+                        SNK_CHECK(120);
+                        bool same_2 = ::snk::str_index_compare::same(snakehead::format(value_2, s,
+                                                                                       "z"));
+                        snakehead::shadow::root<16>(snk_roots_, value_2);
+                        snakehead::shadow::root<15>(snk_roots_, s);
+                        snakehead::shadow::unroot<16>(snk_roots_);
                         SNK_CHECK(120);
                         or_1 = !same_2;
                     }
-                    snakehead::shadow::unroot<14>(snk_roots_);
+                    snakehead::shadow::unroot<15>(snk_roots_);
                     if (or_1) {
                         snakehead::print("differs", snakehead::len(unit), n);
                         snakehead::shadow::root<13>(snk_roots_, n);
+                        SNK_CHECK(121);
                     }
                 }
             }
@@ -689,7 +702,7 @@ void main()
     //           ("a" * 127 + "é")[127] == "é",
     //       )
     snakehead::Int brackets_1 = ::snk::str_index_compare::brackets(snakehead::str("(é(") * 500 + snakehead::str(")") * 1000);
-    snakehead::shadow::root<15>(snk_roots_, brackets_1);
+    snakehead::shadow::root<17>(snk_roots_, brackets_1);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -699,24 +712,25 @@ void main()
     SNK_CHECK(123);
     snakehead::shadow::safe_point();
     char32_t code_2{};
-    snakehead::shadow::root<16>(snk_roots_, code_2);
+    snakehead::shadow::root<18>(snk_roots_, code_2);
     SNK_REQUIRE((snakehead::str("é") * 200).code(199, code_2), 124);
     snakehead::shadow::safe_point();
     bool snk_u_1 = code_2 == U'é';
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     char32_t code_3{};
-    snakehead::shadow::root<17>(snk_roots_, code_3);
+    snakehead::shadow::root<19>(snk_roots_, code_3);
     SNK_REQUIRE((snakehead::str("a") * 127 + "é").code(127, code_3), 125);
     snakehead::shadow::safe_point();
     snakehead::print(
             snakehead::line_arg(brackets_1), snk_u_1, code_3 == U'é');
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(125);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_5 = snakehead::list<snakehead::Int>{200, -201};
-        snakehead::shadow::root<18>(snk_roots_, snk_held_5);
+        snakehead::shadow::root<20>(snk_roots_, snk_held_5);
         for (snakehead::Int bad : snk_held_5) {
-            snakehead::shadow::root<19>(snk_roots_, bad);
+            snakehead::shadow::root<21>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(127);
             snakehead::try_(
@@ -724,44 +738,48 @@ void main()
                     SNK_FRAME(void);
                     // L129: print(("é" * 200)[bad] == "é")
                     char32_t code_4{};
-                    snakehead::shadow::root<20>(snk_roots_, code_4);
+                    snakehead::shadow::root<22>(snk_roots_, code_4);
                     SNK_REQUIRE((snakehead::str("é") * 200).code(bad, code_4), 129);
                     snakehead::print(code_4 == U'é');
-                    snakehead::shadow::unroot<20>(snk_roots_);
+                    snakehead::shadow::unroot<22>(snk_roots_);
                 },
                 snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
+                    SNK_FRAME(void);
                     snakehead::print("IndexError", snakehead::exception_str(e));
+                    SNK_CHECK(131);
                 }));
-            snakehead::onward_if_raised();
+            SNK_PASS
         }
     }
     // L133: print(grow("a", 300), grow("aé", 300), grow("€b", 300))
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow_1 = ::snk::str_index_compare::grow("a",
                                                                                                        300);
-    snakehead::shadow::root<21>(snk_roots_, grow_1);
+    snakehead::shadow::root<23>(snk_roots_, grow_1);
     SNK_CHECK(133);
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow_2 = ::snk::str_index_compare::grow("aé",
                                                                                                        300);
-    snakehead::shadow::root<22>(snk_roots_, grow_2);
+    snakehead::shadow::root<24>(snk_roots_, grow_2);
     SNK_CHECK(133);
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow_3 = ::snk::str_index_compare::grow("€b",
                                                                                                        300);
     SNK_CHECK(133);
     snakehead::print(grow_1, grow_2, grow_3);
-    snakehead::shadow::root<21>(snk_roots_, grow_1);
-    snakehead::shadow::root<22>(snk_roots_, grow_2);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::root<23>(snk_roots_, grow_1);
+    snakehead::shadow::root<24>(snk_roots_, grow_2);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
+    SNK_CHECK(133);
     snakehead::shadow::safe_point();
     // L134: print(after(400), after(10))
     snakehead::str after_1 = ::snk::str_index_compare::after(400);
-    snakehead::shadow::root<23>(snk_roots_, after_1);
+    snakehead::shadow::root<25>(snk_roots_, after_1);
     SNK_CHECK(134);
     snakehead::str after_2 = ::snk::str_index_compare::after(10);
     SNK_CHECK(134);
     snakehead::print(after_1, after_2);
-    snakehead::shadow::root<23>(snk_roots_, after_1);
-    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::root<25>(snk_roots_, after_1);
+    snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(134);
     snakehead::shadow::safe_point();
 }
 

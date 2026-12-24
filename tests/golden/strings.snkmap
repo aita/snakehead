@@ -8,25 +8,25 @@ g 29
 g 35
 g 41
 60 12 def main() -> None:
-73 13 s = "héllo, world"
-76 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
-92 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
-95 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
-98 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
-102 18 parts = "a,b,,c".split(",")
-106 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
-112 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
-142 21 print(f"{s!r} {s!s} {Named('box', 3)}")
-147 22 t = ""
-149 23 if not t:
-150 24 print("empty")
-154 25 acc = ""
-157 26 for part in ["a", "b", "c"]:
-164 27 acc += part
-170 28 acc *= 2
-172 29 tags = {"k": "x"}
-175 30 tags["k"] += "y"
-177 31 print(acc, tags)
-182 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
-189 33 print("x".split(""))
-f 61 197 12 main
+74 13 s = "héllo, world"
+77 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
+94 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
+98 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
+102 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
+107 18 parts = "a,b,,c".split(",")
+111 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
+118 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
+149 21 print(f"{s!r} {s!s} {Named('box', 3)}")
+155 22 t = ""
+157 23 if not t:
+158 24 print("empty")
+162 25 acc = ""
+165 26 for part in ["a", "b", "c"]:
+172 27 acc += part
+178 28 acc *= 2
+185 29 tags = {"k": "x"}
+188 30 tags["k"] += "y"
+190 31 print(acc, tags)
+197 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
+230 33 print("x".split(""))
+f 61 239 12 main

@@ -7,16 +7,16 @@ file dataclass_exceptions.impl.cpp dataclass_exceptions.py
 g 25
 g 66
 74 19 def __repr__(self) -> str:
-81 20 return f"<{self.code} {self.text}>"
-f 75 82 19 __repr__
-102 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))
-113 24 print(
-119 27 print(repr(More(3)))
-128 28 try:
-132 29 raise Below(7)
-l 129 134
-136 31 print(e.code, str(e), e == Below(7), e == Below(8))
-l 135 140
-141 28 try:
-f 103 143 1 <module>
-146 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))
+82 20 return f"<{self.code} {self.text}>"
+f 75 87 19 __repr__
+107 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))
+119 24 print(
+125 27 print(repr(More(3)))
+135 28 try:
+139 29 raise Below(7)
+l 136 141
+144 31 print(e.code, str(e), e == Below(7), e == Below(8))
+l 142 149
+150 28 try:
+f 108 151 1 <module>
+154 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))

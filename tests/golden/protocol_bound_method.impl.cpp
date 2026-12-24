@@ -66,6 +66,7 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     snakehead::print(result_1);
     snakehead::shadow::root<1>(snk_roots_, result_1);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
 }
 
@@ -88,6 +89,7 @@ void snk_h_top()
     SNK_CHECK(29);
     snakehead::print(area_of_1);
     snakehead::shadow::root<1>(snk_roots_, area_of_1);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     // L30: one: Shape = Sq(5)
     Sq* sq_2 = snakehead::init(snakehead::make<Sq>(), 5);
@@ -103,6 +105,7 @@ void snk_h_top()
     snakehead::Int result_1 = ::snk::protocol_bound_method::g();
     SNK_CHECK(32);
     snakehead::print(result_1);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
 }
 

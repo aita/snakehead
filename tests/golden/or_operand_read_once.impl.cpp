@@ -121,6 +121,7 @@ void main()
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snk_h_part_chosen_29_11->name);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     // L30: holder.t = T("field", False)
     T* t_1 = snakehead::init(snakehead::make<T>(), "field", false);
@@ -137,6 +138,7 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(snk_h_part_chosen_31_11->name);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     // L32: current = T("global", True)
     T* t_2 = snakehead::init(snakehead::make<T>(), "global", true);
@@ -154,6 +156,7 @@ void main()
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::print(snk_h_part_chosen_33_11->name);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
     // L34: current = T("global", False)
     T* t_3 = snakehead::init(snakehead::make<T>(), "global", false);
@@ -171,6 +174,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::print(snk_h_part_chosen_35_11->name);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
     // L36: local = T("local", True)
     T* t_4 = snakehead::init(snakehead::make<T>(), "local", true);
@@ -206,6 +210,7 @@ void main()
     snakehead::print(snk_u, result_1, snk_u_1);
     snakehead::shadow::root<13>(snk_roots_, snk_u);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
 }
 
@@ -257,6 +262,7 @@ void snk_h_top()
     snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
 }
 

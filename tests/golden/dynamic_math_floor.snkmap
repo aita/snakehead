@@ -47,31 +47,31 @@ f 104 109 27 __trunc__
 136 35 def show(f, v):
 144 36 try:
 148 37 print(f(v))
-l 145 156
-158 39 print(type(e).__name__, e)
-l 157 161
-162 36 try:
-f 137 163 35 show
-165 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-f 166 179 43 <lambda>
-f 184 197 43 <lambda>
-f 202 215 43 <lambda>
-220 42 def main():
-234 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-284 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-334 45 float("inf"), float("nan"), Own(), Plain()):
-337 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-338 45 float("inf"), float("nan"), Own(), Plain()):
-341 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-362 46 for f in fs:
-373 47 show(f, v)
-379 46 for f in fs:
-385 48 for v in (Half(2.5), Index()):
-402 49 for f in (fs[0], fs[1], fs[3], fs[4]):
-426 50 show(f, v)
-f 221 432 42 main
-439 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-479 4 import math
-486 53 main()
-f 480 489 1 <module>
-492 4 import math
+l 145 157
+160 39 print(type(e).__name__, e)
+l 158 164
+165 36 try:
+f 137 166 35 show
+168 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+f 169 182 43 <lambda>
+f 187 200 43 <lambda>
+f 205 218 43 <lambda>
+223 42 def main():
+237 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+293 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+343 45 float("inf"), float("nan"), Own(), Plain()):
+346 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+347 45 float("inf"), float("nan"), Own(), Plain()):
+350 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+371 46 for f in fs:
+382 47 show(f, v)
+388 46 for f in fs:
+394 48 for v in (Half(2.5), Index()):
+411 49 for f in (fs[0], fs[1], fs[3], fs[4]):
+435 50 show(f, v)
+f 224 441 42 main
+448 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+488 4 import math
+495 53 main()
+f 489 498 1 <module>
+501 4 import math

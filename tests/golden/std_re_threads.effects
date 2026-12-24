@@ -124,11 +124,11 @@ _compile_info: may raise AssertionError, ZeroDivisionError, IndexError, ValueErr
 make_code: may raise AssertionError, ZeroDivisionError, IndexError, ValueError, MemoryError, KeyError, OverflowError, TypeError, PatternError; may allocate: line 662 makes an int that has no range (`p.state.flags` is a field of plain int), which may be a big int, which allocates
 _hex_code: noraise; may allocate: line 677 allocates a list
 _Dis.__init__: noraise; may allocate: line 685 allocates a set
-_Dis.line: may raise MemoryError, OverflowError; may allocate: line 691 adds to a set, which can allocate
+_Dis.line: may raise OverflowError, MemoryError; may allocate: line 691 adds to a set, which can allocate
 _Dis.more: may raise MemoryError, OverflowError; may allocate: line 697 makes an int that has no range (`self.level` is a field of plain int), which may be a big int, which allocates
-_Dis.dis: may raise IndexError, MemoryError, OverflowError, ValueError; may allocate: line 701 calls opnames, which allocates a list (line 157)
+_Dis.dis: may raise IndexError, OverflowError, MemoryError, ValueError; may allocate: line 701 calls opnames, which allocates a list (line 157)
 _count: noraise; may allocate: line 820 allocates a str
-dis: may raise IndexError, MemoryError, OverflowError, ValueError; may allocate: line 824 calls _Dis.__init__, which allocates a set (line 685)
+dis: may raise IndexError, OverflowError, MemoryError, ValueError; may allocate: line 824 calls _Dis.__init__, which allocates a set (line 685)
 $init: noraise; may allocate: line 23 calls $init, which allocates the tuple of *args (line 16)
 [../../stdlib/re/_engine.py]
 text_of_str: noraise; noalloc

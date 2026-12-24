@@ -4,32 +4,32 @@ file any_bytes.cppm any_bytes.py
 27 65 class Sq(Shape):
 file any_bytes.impl.cpp any_bytes.py
 28 66 def __repr__(self) -> str:
-34 67 return "Sq"
-f 29 35 66 __repr__
-51 8 def row(n: int) -> tuple[Any, ...]:
-58 9 return (n, "s", b"\x00\xff", None, 1.5)
-f 52 62 8 row
-65 12 def execute(sql: str, params: list[Any]) -> list[tuple[Any, ...]]:
-71 13 out: list[tuple[Any, ...]] = []
-77 14 for p in params:
-81 15 if isinstance(p, bytes):
-84 16 out.append((len(p), p))
-93 17 elif isinstance(p, bytearray):
-96 18 p[0] = 65
-101 19 out.append((bytes(p),))
-110 20 elif isinstance(p, (int, str)):
-112 21 out.append((p,))
-116 23 out.append(row(2))
-123 24 return out
-f 67 124 12 execute
-127 27 def main() -> None:
-144 28 r = row(1)
-149 29 b = narrow(bytes, r[2])
-157 30 print(b, len(b), b + b"z")
-160 31 ba = bytearray(b"xyz")
-163 32 rows = execute("q", [b"abc", ba, 7, None])
-169 33 print(ba, len(rows))
-173 34 print(narrow(bytes, rows[0][1]), narrow(bytes, rows[1][0]), narrow(bytes, rows[3][2]).hex())
+33 67 return "Sq"
+f 29 34 66 __repr__
+50 8 def row(n: int) -> tuple[Any, ...]:
+57 9 return (n, "s", b"\x00\xff", None, 1.5)
+f 51 61 8 row
+64 12 def execute(sql: str, params: list[Any]) -> list[tuple[Any, ...]]:
+70 13 out: list[tuple[Any, ...]] = []
+76 14 for p in params:
+80 15 if isinstance(p, bytes):
+83 16 out.append((len(p), p))
+92 17 elif isinstance(p, bytearray):
+95 18 p[0] = 65
+100 19 out.append((bytes(p),))
+109 20 elif isinstance(p, (int, str)):
+111 21 out.append((p,))
+115 23 out.append(row(2))
+122 24 return out
+f 66 123 12 execute
+126 27 def main() -> None:
+143 28 r = row(1)
+148 29 b = narrow(bytes, r[2])
+156 30 print(b, len(b), b + b"z")
+159 31 ba = bytearray(b"xyz")
+162 32 rows = execute("q", [b"abc", ba, 7, None])
+168 33 print(ba, len(rows))
+172 34 print(narrow(bytes, rows[0][1]), narrow(bytes, rows[1][0]), narrow(bytes, rows[3][2]).hex())
 210 35 v: Any = b"q"
 214 36 print(isinstance(v, bytes), isinstance(v, (str, bytearray)), isinstance(v, bytes) and v == b"q")
 235 37 d: dict[str, Any] = {"k": b"v", "a": ba}
@@ -40,34 +40,34 @@ f 67 124 12 execute
 272 42 try:
 275 43 narrow(bytes, r[1])
 l 273 278
-280 45 print(e)
-l 279 282
-283 42 try:
-286 46 u: bytes | None = narrow(bytes, d["k"]) if "k" in d else None
-305 47 x: Any = u
-328 48 print(x is None, [y is None for y in r], len(row(3)))
-346 49 print(narrow(bytes, b"plain"), 0 if u is None else len(u))
-351 50 m: bytes | int = b"m"
-355 51 if len(rows) > 9:
-356 52 m = 3
-359 53 rows.append((1, None))
-363 54 print(rows[-1][1] is None)
-370 55 print(m == b"m")
-f 128 375 27 main
-378 70 def more(n: int) -> None:
-383 71 a: tuple[int | None, ...] = (1, None, n)
-389 72 b: tuple[int | str, ...] = ("x", n)
-393 73 c: tuple[Shape, ...] = (Sq(), Shape())
-404 74 d: list[tuple[Any, ...]] = [(None,), (), (None, b"z")] if n < 0 else [(None,), (n, None)]
-412 75 print(a, b, len(c), [len(x) for x in d], a[2] == 5)
-433 76 for x in a:
-437 77 print(x is None)
-f 379 439 70 more
-442 83 def f(b: bytes) -> None:
-447 84 print(narrow(bytes, b))
-f 443 449 83 f
-452 58 main()
-460 80 more(5)
-462 87 f(b"2")
-f 453 465 1 <module>
-468 58 main()
+281 45 print(e)
+l 279 284
+285 42 try:
+287 46 u: bytes | None = narrow(bytes, d["k"]) if "k" in d else None
+306 47 x: Any = u
+329 48 print(x is None, [y is None for y in r], len(row(3)))
+347 49 print(narrow(bytes, b"plain"), 0 if u is None else len(u))
+353 50 m: bytes | int = b"m"
+357 51 if len(rows) > 9:
+358 52 m = 3
+361 53 rows.append((1, None))
+365 54 print(rows[-1][1] is None)
+372 55 print(m == b"m")
+f 127 377 27 main
+380 70 def more(n: int) -> None:
+385 71 a: tuple[int | None, ...] = (1, None, n)
+391 72 b: tuple[int | str, ...] = ("x", n)
+395 73 c: tuple[Shape, ...] = (Sq(), Shape())
+406 74 d: list[tuple[Any, ...]] = [(None,), (), (None, b"z")] if n < 0 else [(None,), (n, None)]
+414 75 print(a, b, len(c), [len(x) for x in d], a[2] == 5)
+436 76 for x in a:
+440 77 print(x is None)
+f 381 442 70 more
+445 83 def f(b: bytes) -> None:
+450 84 print(narrow(bytes, b))
+f 446 452 83 f
+455 58 main()
+463 80 more(5)
+465 87 f(b"2")
+f 456 468 1 <module>
+471 58 main()

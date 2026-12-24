@@ -10,26 +10,26 @@ f 31 39 23 <lambda>
 44 10 def main() -> None:
 49 11 y, k, j, t, ln = 0, 0, 0, 0, 0
 56 12 print([y for x in range(6) if (y := f(x)) % 2 == 0], y)
-87 13 total = 0
-90 14 print([total := total + v for v in [1, 2, 3]], total)
-109 15 last = -1
-112 16 print(any((last := v) > 2 for v in [1, 2, 3, 4]), last)
-132 17 print(all((last := v) < 3 for v in [1, 2, 3, 4]), last)
-152 18 print({(k := v): k + 1 for v in range(3)}, k)
-172 19 print([[(j := a * b) for a in range(3)] for b in range(3)], j)
-205 20 print(sum((t := t0) for t0 in [1, 2, 3]), t)
-225 21 ys = [z := 5, z**2]
-227 22 print(ys, z)
-230 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
-240 24 n = 0
-244 25 while n < 3 and (n := n + 1) != 2:
-254 26 print("n", n)
-257 27 print(n)
-260 28 words = ["a", "bb", "ccc"]
-263 29 print([w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
-f 45 281 10 main
-284 32 y = 100
-290 34 y = 0
-291 35 main()
-f 285 294 1 <module>
-297 32 y = 100
+88 13 total = 0
+91 14 print([total := total + v for v in [1, 2, 3]], total)
+111 15 last = -1
+114 16 print(any((last := v) > 2 for v in [1, 2, 3, 4]), last)
+135 17 print(all((last := v) < 3 for v in [1, 2, 3, 4]), last)
+156 18 print({(k := v): k + 1 for v in range(3)}, k)
+177 19 print([[(j := a * b) for a in range(3)] for b in range(3)], j)
+211 20 print(sum((t := t0) for t0 in [1, 2, 3]), t)
+232 21 ys = [z := 5, z**2]
+234 22 print(ys, z)
+238 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
+249 24 n = 0
+253 25 while n < 3 and (n := n + 1) != 2:
+263 26 print("n", n)
+267 27 print(n)
+271 28 words = ["a", "bb", "ccc"]
+274 29 print([w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
+f 45 293 10 main
+296 32 y = 100
+302 34 y = 0
+303 35 main()
+f 297 306 1 <module>
+309 32 y = 100

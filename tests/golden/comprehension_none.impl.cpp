@@ -163,6 +163,7 @@ void main()
     SNK_CHECK(38);
     snakehead::print(slots, count_1);
     snakehead::shadow::root<0>(snk_roots_, slots);
+    SNK_CHECK(38);
     SNK_REQUIRE(slots.put(1, snakehead::init_rooted(snakehead::make<Node>(), 5)), 39);
     snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
@@ -172,6 +173,7 @@ void main()
     snakehead::print(slots, count_2);
     snakehead::shadow::root<0>(snk_roots_, slots);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::list<Node*>> snk_h_comp_42_36;
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_42_36);
@@ -200,6 +202,7 @@ void main()
     snakehead::print(grid);
     snakehead::shadow::root<3>(snk_roots_, grid);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, Node*> snk_h_comp_46_38;
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_46_38);
@@ -221,6 +224,7 @@ void main()
     snakehead::print(by_name);
     snakehead::shadow::root<7>(snk_roots_, by_name);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     snakehead::list<Sized*> snk_h_comp_50_32;
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_50_32);
@@ -254,6 +258,7 @@ void main()
     snakehead::print(snk_h_comp_52_10);
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_52_10);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> snk_h_comp_54_47;
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_54_47);
@@ -281,6 +286,7 @@ void main()
         }
         snakehead::print(value_2);
         snakehead::shadow::root<15>(snk_roots_, value_2);
+        SNK_CHECK(57);
     }
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::list<Node*> snk_h_comp_59_31;
@@ -299,6 +305,7 @@ void main()
     snakehead::list<Node*> mixed = snk_h_comp_59_31;
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::print(mixed);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     // L61: print(count([None for _ in range(4)]))
     snakehead::list<Node*> snk_h_comp_61_16;
@@ -311,6 +318,7 @@ void main()
     snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(61);
     snakehead::print(count_3);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
 }
 

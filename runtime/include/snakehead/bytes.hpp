@@ -65,7 +65,7 @@ SNAKEHEAD_INLINE void lend(O* o)
     count_lent(o, 1);
     o->lent = true;
 }
-[[noreturn]] SNAKEHEAD_COLD void fault_lent(const ByteArrayObject* o);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_lent();   // BufferError
 }  // namespace detail
 
 // The bytes of a bytes or a bytearray, read for one call (a bytes-like argument).
@@ -81,15 +81,8 @@ struct ByteView {
 namespace detail {
 SNAKEHEAD_INLINE bool is_byte(Int v) { return v.is_small() && static_cast<std::uint64_t>(v.value()) <= 255; }
 
-// CPython's ValueError for an int that is no byte (a bytearray's store, append, `in`), raised
-// inline so that it is reported at the program's line; bytes(xs) defers its own message.
-SNAKEHEAD_INLINE std::uint8_t byte_of(Int v)
-{
-    if (!is_byte(v)) [[unlikely]]
-        fault(FaultKind::ValueError, "byte must be in range(0, 256)");   // at the caller's line
-    return static_cast<std::uint8_t>(v.value());
-}
-// ... false with the ValueError pending
+// The byte an int is (a bytearray's store, append, `in`); false for one that is none, CPython's ValueError
+// pending. bytes(xs) has a message of its own.
 SNAKEHEAD_INLINE bool byte_fits(Int v, std::uint8_t& byte)
 {
     if (!is_byte(v)) [[unlikely]] {
@@ -98,20 +91,6 @@ SNAKEHEAD_INLINE bool byte_fits(Int v, std::uint8_t& byte)
     }
     byte = static_cast<std::uint8_t>(v.value());
     return true;
-}
-
-
-// A fault found by an out-of-line part (a decoding error, an int in a list that is no byte):
-// the part stages its message and kind (defer_fault) and returns; the inline function that
-// called it raises it (raise_deferred), so that the fault is reported at the program's line,
-// as a check inlined there is.
-void defer_fault(FaultKind kind, const char* text, std::size_t size);
-bool take_deferred(FaultKind& kind);
-SNAKEHEAD_INLINE void raise_deferred()
-{
-    FaultKind kind{};
-    if (take_deferred(kind)) [[unlikely]]
-        fault_staged(kind);
 }
 
 // The methods' work, over the bytes (in bytes.cpp). Positions are adjusted as CPython's
@@ -139,10 +118,12 @@ str decode_latin1(std::string_view s);
 // applied; any other name is LookupError then), ValueError for an embedded NUL in either
 str decode_named(std::string_view s, const str& encoding, const str& errors);
 std::int64_t compare_bytes(std::string_view a, std::string_view b);
-SNAKEHEAD_INLINE void check_separator(std::string_view separator)
+SNAKEHEAD_INLINE bool separator_ok(std::string_view separator)
 {
-    if (separator.empty()) [[unlikely]]
-        fault(FaultKind::ValueError, "empty separator");
+    if (!separator.empty()) [[likely]]
+        return true;
+    raise_kind(FaultKind::ValueError, "empty separator");
+    return false;
 }
 }  // namespace detail
 
@@ -154,8 +135,8 @@ public:
     // x in b: an int (ValueError if it is no byte) or a sequence of bytes
     SNAKEHEAD_INLINE bool contains(Int value) const
     {
-        const std::uint8_t b = detail::byte_of(value);
-        return self().view().find(static_cast<char>(b)) != std::string_view::npos;
+        std::uint8_t b;
+        return detail::byte_fits(value, b) && self().view().find(static_cast<char>(b)) != std::string_view::npos;
     }
     bool contains(ByteView part) const { return detail::bytes_find(self().view(), part.view(), nullptr, nullptr) >= 0; }
 
@@ -165,19 +146,29 @@ public:
     }
     SNAKEHEAD_INLINE Int find(Int value, Bound start = nullptr, Bound end = nullptr) const
     {
-        const char b = static_cast<char>(detail::byte_of(value));
-        return detail::bytes_find(self().view(), std::string_view(&b, 1), start, end);
+        std::uint8_t b;
+        if (!detail::byte_fits(value, b)) [[unlikely]]
+            return 0;
+        const char c = static_cast<char>(b);
+        return detail::bytes_find(self().view(), std::string_view(&c, 1), start, end);
     }
     SNAKEHEAD_INLINE Int index(ByteView part, Bound start = nullptr, Bound end = nullptr) const { return found(find(part, start, end)); }
-    SNAKEHEAD_INLINE Int index(Int value, Bound start = nullptr, Bound end = nullptr) const { return found(find(value, start, end)); }
+    SNAKEHEAD_INLINE Int index(Int value, Bound start = nullptr, Bound end = nullptr) const
+    {
+        std::uint8_t b;
+        return detail::byte_fits(value, b) ? found(find(value, start, end)) : Int(0);
+    }
     Int count(ByteView part, Bound start = nullptr, Bound end = nullptr) const
     {
         return detail::bytes_count(self().view(), part.view(), start, end);
     }
     SNAKEHEAD_INLINE Int count(Int value, Bound start = nullptr, Bound end = nullptr) const
     {
-        const char b = static_cast<char>(detail::byte_of(value));
-        return detail::bytes_count(self().view(), std::string_view(&b, 1), start, end);
+        std::uint8_t b;
+        if (!detail::byte_fits(value, b)) [[unlikely]]
+            return 0;
+        const char c = static_cast<char>(b);
+        return detail::bytes_count(self().view(), std::string_view(&c, 1), start, end);
     }
     bool startswith(ByteView part, Bound start = nullptr, Bound end = nullptr) const
     {
@@ -190,7 +181,10 @@ public:
 
     Self replace(ByteView old, ByteView replacement, Int count = -1) const
     {
-        return Self::from(detail::bytes_replace(self().view(), old.view(), replacement.view(), count.value()));
+        std::int64_t most;
+        if (!detail::value_fits(count, most)) [[unlikely]]
+            return unfilled<Self>();
+        return Self::from(detail::bytes_replace(self().view(), old.view(), replacement.view(), most));
     }
     Self strip() const { return Self::from(detail::bytes_strip(self().view(), true, true)); }
     Self lstrip() const { return Self::from(detail::bytes_strip(self().view(), true, false)); }
@@ -206,10 +200,18 @@ public:
     list<Self> split() const { return parts(detail::bytes_split_whitespace(self().view(), -1)); }
     SNAKEHEAD_INLINE list<Self> split(ByteView separator, Int maxsplit = -1) const
     {
-        detail::check_separator(separator.view());
-        return parts(detail::bytes_split(self().view(), separator.view(), maxsplit.value()));
+        std::int64_t most;
+        if (!detail::separator_ok(separator.view()) || !detail::value_fits(maxsplit, most)) [[unlikely]]
+            return unfilled<list<Self>>();
+        return parts(detail::bytes_split(self().view(), separator.view(), most));
     }
-    list<Self> split_whitespace(Int maxsplit) const { return parts(detail::bytes_split_whitespace(self().view(), maxsplit.value())); }
+    list<Self> split_whitespace(Int maxsplit) const
+    {
+        std::int64_t most;
+        if (!detail::value_fits(maxsplit, most)) [[unlikely]]
+            return unfilled<list<Self>>();
+        return parts(detail::bytes_split_whitespace(self().view(), most));
+    }
 
     // sep.join(parts) of bytes or bytearrays
     template <class P>
@@ -231,22 +233,16 @@ public:
     str hex() const { return str(detail::bytes_hex(self().view())); }
     SNAKEHEAD_INLINE str decode_utf8() const
     {
-        str r = detail::decode_utf8(self().view());
-        detail::raise_deferred();
-        return r;
+        return detail::decode_utf8(self().view());
     }
     SNAKEHEAD_INLINE str decode_ascii() const
     {
-        str r = detail::decode_ascii(self().view());
-        detail::raise_deferred();
-        return r;
+        return detail::decode_ascii(self().view());
     }
     str decode_latin1() const { return detail::decode_latin1(self().view()); }
     SNAKEHEAD_INLINE str decode_named(const str& encoding, const str& errors) const
     {
-        str r = detail::decode_named(self().view(), encoding, errors);
-        detail::raise_deferred();
-        return r;
+        return detail::decode_named(self().view(), encoding, errors);
     }
 
     // b[start:stop] (bounds clamped as CPython does) and b[start:stop:step]
@@ -264,8 +260,7 @@ public:
     }
     SNAKEHEAD_INLINE Self slice(Bound start, Bound stop, Int step) const
     {
-        check_step(step);
-        return slice_stepped(start, stop, step);
+        return step_ok(step) ? slice_stepped(start, stop, step) : unfilled<Self>();
     }
     Self slice_stepped(Bound start, Bound stop, Int step) const
     {
@@ -291,7 +286,7 @@ private:
     SNAKEHEAD_INLINE static Int found(Int i)
     {
         if (i.value() < 0) [[unlikely]]
-            fault(FaultKind::ValueError, "subsection not found");
+            raise_kind(FaultKind::ValueError, "subsection not found");
         return i;
     }
     static list<Self> parts(const std::vector<std::string_view>& pieces)
@@ -313,22 +308,16 @@ public:
     // bytes(n), bytes(xs) of ints (CPython's ValueError for one that is no byte), bytes(b)
     SNAKEHEAD_INLINE static bytes of_count(Int n)
     {
-        bytes r = make_count(n);
-        detail::raise_deferred();
-        return r;
+        return make_count(n);
     }
     SNAKEHEAD_INLINE static bytes of_ints(const list<Int>& xs)
     {
-        bytes r = make_ints(xs);
-        detail::raise_deferred();
-        return r;
+        return make_ints(xs);
     }
     inline static bytes of_view(ByteView b) { return bytes(b); }
     SNAKEHEAD_INLINE static bytes fromhex(const str& text)
     {
-        std::string raw = detail::bytes_fromhex(text.view());
-        detail::raise_deferred();
-        return bytes(raw);
+        return bytes(detail::bytes_fromhex(text.view()));
     }
 
     inline std::string_view view() const
@@ -344,13 +333,9 @@ public:
     // b[i]: an int; negative indexes; IndexError past either end
     SNAKEHEAD_INLINE Int operator[](Int index) const
     {
-        const std::int64_t n = size().value();
-        std::int64_t i = index.index();
-        if (i < 0)
-            i += n;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault(FaultKind::IndexError, "index out of range");
-        return unchecked(i);
+        Int out;
+        (void)item(index, out);
+        return out;
     }
     template <class I>
     SNAKEHEAD_INLINE bool item(I index, Int& out) const   // (as list's)
@@ -402,7 +387,6 @@ public:
     }
 
 private:
-    // of_count and of_ints's work: a fault is deferred (detail::defer_fault)
     static bytes make_count(Int n);
     static bytes make_ints(const list<Int>& xs);
     BytesObject* o_;
@@ -463,22 +447,16 @@ public:
 
     SNAKEHEAD_INLINE static bytearray of_count(Int n)
     {
-        bytearray r = make_count(n);
-        detail::raise_deferred();
-        return r;
+        return make_count(n);
     }
     SNAKEHEAD_INLINE static bytearray of_ints(const list<Int>& xs)
     {
-        bytearray r = make_ints(xs);
-        detail::raise_deferred();
-        return r;
+        return make_ints(xs);
     }
     inline static bytearray of_view(ByteView b) { return bytearray(b.view()); }
     SNAKEHEAD_INLINE static bytearray fromhex(const str& text)
     {
-        std::string raw = detail::bytes_fromhex(text.view());
-        detail::raise_deferred();
-        return bytearray(raw);
+        return bytearray(detail::bytes_fromhex(text.view()));
     }
 
     // Each operation holds the bytearray's lock while it reads or changes it, as a list's does
@@ -515,14 +493,9 @@ public:
 
     SNAKEHEAD_INLINE Int operator[](Int index) const
     {
-        const std::int64_t given = index.index();   // (before the lock: a fault past 64 bits)
-        {
-            const Locked hold(o_);
-            const std::int64_t i = position(given);
-            if (i >= 0) [[likely]]
-                return o_->items[static_cast<std::size_t>(i)];
-        }
-        fault(FaultKind::IndexError, "bytearray index out of range");
+        Int out;
+        (void)item(index, out);
+        return out;
     }
     inline Int unchecked(std::int64_t i) const { return o_->items[static_cast<std::size_t>(i)]; }
     template <class I>
@@ -570,27 +543,14 @@ public:
     // b[i] = v: the index checked, then the byte (ValueError outside 0..255)
     SNAKEHEAD_INLINE void set(Int index, Int value) const
     {
-        const std::int64_t given = index.index();
-        bool in_range = false;
-        {
-            const Locked hold(o_);
-            in_range = position(given) >= 0;
-        }
-        if (in_range) [[likely]] {
-            const std::uint8_t b = detail::byte_of(value);
-            const LockedWrite hold(o_);
-            const std::int64_t i = position(given);
-            in_range = i >= 0;
-            if (in_range) [[likely]]
-                o_->items[static_cast<std::size_t>(i)] = b;
-        }
-        if (!in_range) [[unlikely]]
-            fault(FaultKind::IndexError, "bytearray index out of range");
+        (void)put(index, value);
     }
 
     SNAKEHEAD_INLINE void append(Int value) const
     {
-        const std::uint8_t b = detail::byte_of(value);
+        std::uint8_t b;
+        if (!detail::byte_fits(value, b)) [[unlikely]]
+            return;
         {
             const LockedWrite hold(o_);
             if (!detail::held_fast(o_)) [[likely]] {
@@ -598,7 +558,7 @@ public:
                 return;
             }
         }
-        detail::fault_lent(o_);
+        detail::raise_lent();
     }
     SNAKEHEAD_INLINE void extend(ByteView b) const
     {
@@ -609,9 +569,14 @@ public:
                 return;
             }
         }
-        detail::fault_lent(o_);
+        detail::raise_lent();
     }   // safe when b is this one
-    SNAKEHEAD_INLINE void extend(const list<Int>& xs) const { *this += bytearray::of_ints(xs); }
+    SNAKEHEAD_INLINE void extend(const list<Int>& xs) const
+    {
+        const bytearray more = bytearray::of_ints(xs);
+        if (!raised()) [[likely]]
+            extend(more);
+    }
     SNAKEHEAD_INLINE Int pop() const
     {
         bool lent = false;
@@ -624,12 +589,16 @@ public:
             }
         }
         if (lent)
-            detail::fault_lent(o_);
-        fault(FaultKind::IndexError, "pop from empty bytearray");
+            detail::raise_lent();
+        else
+            raise_kind(FaultKind::IndexError, "pop from empty bytearray");
+        return 0;
     }
     SNAKEHEAD_INLINE Int pop(Int index) const
     {
-        const std::int64_t given = index.value();
+        std::int64_t given;
+        if (!detail::value_fits(index, given)) [[unlikely]]
+            return 0;
         bool empty, lent = false;
         {
             const LockedWrite hold(o_);
@@ -642,14 +611,18 @@ public:
             }
         }
         if (lent)
-            detail::fault_lent(o_);
-        fault(FaultKind::IndexError, empty ? "pop from empty bytearray" : "pop index out of range");
+            detail::raise_lent();
+        else
+            raise_kind(FaultKind::IndexError, empty ? "pop from empty bytearray" : "pop index out of range");
+        return 0;
     }
     // ba.insert(i, x): the index clamped, as CPython does
     SNAKEHEAD_INLINE void insert(Int index, Int value) const
     {
-        std::int64_t i = index.value();
-        const std::uint8_t b = detail::byte_of(value);
+        std::int64_t i;
+        std::uint8_t b;
+        if (!detail::value_fits(index, i) || !detail::byte_fits(value, b)) [[unlikely]]
+            return;
         {
             const LockedWrite hold(o_);
             if (!detail::held_fast(o_)) [[likely]] {
@@ -661,11 +634,13 @@ public:
                 return;
             }
         }
-        detail::fault_lent(o_);
+        detail::raise_lent();
     }
     SNAKEHEAD_INLINE void remove(Int value) const
     {
-        const std::uint8_t b = detail::byte_of(value);
+        std::uint8_t b;
+        if (!detail::byte_fits(value, b)) [[unlikely]]
+            return;
         bool lent = false;
         {
             const LockedWrite hold(o_);
@@ -679,8 +654,9 @@ public:
                 }
         }
         if (lent)
-            detail::fault_lent(o_);
-        fault(FaultKind::ValueError, "value not found in bytearray");
+            detail::raise_lent();
+        else
+            raise_kind(FaultKind::ValueError, "value not found in bytearray");
     }
     SNAKEHEAD_INLINE void clear() const
     {
@@ -691,7 +667,7 @@ public:
                 return;
             }
         }
-        detail::fault_lent(o_);
+        detail::raise_lent();
     }
     // a buffer lent (snakehead.ffi): data() stays valid until unlend(), as the length stays
     inline void lend() const { detail::lend(o_); }
@@ -713,7 +689,9 @@ public:
     // del ba[i], del ba[a:b], del ba[a:b:c]
     SNAKEHEAD_INLINE void erase(Int index) const
     {
-        const std::int64_t given = index.index();
+        std::int64_t given;
+        if (!detail::index_fits(index, given)) [[unlikely]]
+            return;
         bool lent = false;
         {
             const LockedWrite hold(o_);
@@ -724,19 +702,19 @@ public:
             }
         }
         if (lent)
-            detail::fault_lent(o_);
-        fault(FaultKind::IndexError, "bytearray index out of range");
+            detail::raise_lent();
+        else
+            raise_kind(FaultKind::IndexError, "bytearray index out of range");
     }
     SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop) const
     {
         if (!erase_stepped(start, stop, 1)) [[unlikely]]
-            detail::fault_lent(o_);
+            detail::raise_lent();
     }
     SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop, Int step) const
     {
-        check_step(step);
-        if (!erase_stepped(start, stop, step)) [[unlikely]]
-            detail::fault_lent(o_);
+        if (step_ok(step) && !erase_stepped(start, stop, step)) [[unlikely]]
+            detail::raise_lent();
     }
     // (false where a buffer lent holds the length; so does replace_slice)
     bool erase_stepped(Bound start, Bound stop, Int step) const;
@@ -745,11 +723,12 @@ public:
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, ByteView values) const
     {
         if (!replace_slice(start, stop, 1, std::string(values.view()))) [[unlikely]]
-            detail::fault_lent(o_);
+            detail::raise_lent();
     }
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, ByteView values) const
     {
-        check_step(step);
+        if (!step_ok(step)) [[unlikely]]
+            return;
         if (step != Int(1)) {
             if (values.size == 0) {   // CPython deletes the positions (a list raises instead)
                 erase_slice(start, stop, step);
@@ -757,10 +736,10 @@ public:
             }
             const std::int64_t count = slice_range(start, stop, step, size().value()).count;
             if (static_cast<std::int64_t>(values.size) != count) [[unlikely]]
-                fault_built(FaultKind::ValueError, [&] { return extended_slice_message(static_cast<std::int64_t>(values.size), count); });
+                return raise_built(FaultKind::ValueError, [&] { return extended_slice_message(static_cast<std::int64_t>(values.size), count); });
         }
         if (!replace_slice(start, stop, step, std::string(values.view()))) [[unlikely]]
-            detail::fault_lent(o_);
+            detail::raise_lent();
     }
 
     // ba += b and ba *= n change the bytearray itself (other names for it see the change)
@@ -772,11 +751,12 @@ public:
     friend SNAKEHEAD_INLINE const bytearray& operator*=(const bytearray& a, Int n)
     {
         // SPEC.md 4.3: a MemoryError above 2**60 bytes (CPython's for a bytearray past 2**63 - 1 too)
-        const std::int64_t times = n.repeat_count();   // (before the lock: a fault past 64 bits)
+        std::int64_t times;
+        if (!detail::count_fits(n, times)) [[unlikely]]
+            return a;
         std::uint64_t count = request_bytes(static_cast<std::size_t>(a.size().value()), times > 0 ? static_cast<std::uint64_t>(times) : 0);
-        check_request(count, count);
-        if (!a.repeat(times, count)) [[unlikely]]
-            detail::fault_lent(a.o_);
+        if (check_request(count, count) && !a.repeat(times, count)) [[unlikely]]
+            detail::raise_lent();
         return a;
     }
     inline bool repeat(std::int64_t times, std::uint64_t count) const
@@ -901,16 +881,14 @@ A operator+(const A& a, const B& b)
     return A::from(out);
 }
 namespace detail {
-// b * n (of_bytes) and ba * n: SPEC.md 4.3's memory rule, the fault deferred
+// b * n (of_bytes) and ba * n: SPEC.md 4.3's memory rule, its error left pending
 std::string repeat_bytes(std::string_view s, Int times, bool of_bytes);
 }
 template <class A>
     requires is_byte_seq<A>
 SNAKEHEAD_INLINE A operator*(const A& a, Int times)
 {
-    std::string raw = detail::repeat_bytes(a.view(), times, std::is_same_v<A, bytes>);
-    detail::raise_deferred();
-    return A::from(raw);
+    return A::from(detail::repeat_bytes(a.view(), times, std::is_same_v<A, bytes>));
 }
 template <class A>
     requires is_byte_seq<A>
@@ -941,21 +919,15 @@ bytes encode_latin1(const str& s);
 }
 SNAKEHEAD_INLINE bytes encode_utf8(const str& s)
 {
-    bytes r = detail::encode_utf8(s);
-    detail::raise_deferred();
-    return r;
+    return detail::encode_utf8(s);
 }
 SNAKEHEAD_INLINE bytes encode_ascii(const str& s)
 {
-    bytes r = detail::encode_ascii(s);
-    detail::raise_deferred();
-    return r;
+    return detail::encode_ascii(s);
 }
 SNAKEHEAD_INLINE bytes encode_latin1(const str& s)
 {
-    bytes r = detail::encode_latin1(s);
-    detail::raise_deferred();
-    return r;
+    return detail::encode_latin1(s);
 }
 // s.encode(encoding, errors), bytes(s, encoding, errors), bytearray(...) with a codec named when
 // the program runs, as decode_named looks it up
@@ -964,9 +936,7 @@ bytes encode_named(const str& s, const str& encoding, const str& errors);
 }
 SNAKEHEAD_INLINE bytes encode_named(const str& s, const str& encoding, const str& errors)
 {
-    bytes r = detail::encode_named(s, encoding, errors);
-    detail::raise_deferred();
-    return r;
+    return detail::encode_named(s, encoding, errors);
 }
 
 // repr(b): b'...' and bytearray(b'...'), as CPython writes them; print shows the same

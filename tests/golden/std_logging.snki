@@ -2,14 +2,14 @@ snakehead-interface 1
 module std_logging (std_logging.py)
 imports logging
 class Out: heap
-  def write(s: str) -> int: may raise RecursionError; noalloc
+  def write(s: str) -> int: may raise UnicodeEncodeError, RecursionError; noalloc
   def flush() -> None: may raise RecursionError; noalloc
 class Point: heap
   field x: int
   def __init__(x: int) -> None: may raise RecursionError; noalloc; escapes x
-  def __str__() -> str: may raise RecursionError; may allocate
+  def __str__() -> str: may raise ValueError, RecursionError; may allocate
 def use(n: int, name: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes n, name
 def through(one: Logger) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes one
-def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate
-def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate
-cpp-interface d76f04a6415bf95ca90a0e9ae0cfa0c9
+def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface daf5983d3caeae79fd23719f5e4149cb

@@ -157,9 +157,10 @@ snakehead::Int churn(snakehead::Int n)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(13);
             // L14: kept.append(Node("n" + str(i), None))
-            Node* node_1 = snakehead::init(snakehead::make<Node>(), snakehead::format("n", i_big_1),
-                                           nullptr);
+            snakehead::str value_1 = snakehead::format("n", i_big_1);
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            SNK_CHECK(14);
+            Node* node_1 = snakehead::init(snakehead::make<Node>(), value_1, nullptr);
             SNK_CHECK(14);
             kept.append(node_1);
         }
@@ -204,6 +205,7 @@ SNK_SMALL void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(43);
     snakehead::print(length_1);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: print(Joiner(b"-").length(b"abc", 12))
     Joiner<snakehead::bytes>* joiner_2 = snakehead::init(joiner_obj_1.make(),
@@ -218,6 +220,7 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     snakehead::print(length_2);
     snakehead::shadow::root<4>(snk_roots_, length_2);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
 }
 

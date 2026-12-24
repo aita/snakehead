@@ -16,33 +16,35 @@ file dynamic_object_identity.impl.cpp dynamic_object_identity.py
 140 12 a in [b, a],
 141 16 [b, a].index(a),
 142 17 [a, b, a].count(a),
-154 20 {a: 1}.get(b),
-163 21 {a: 1}[a],
-172 22 a in {b: 1},
-181 23 len({a, b, a}),
-190 24 {a} == {b},
-202 25 a in {b},
-210 26 {a: 1} == {b: 1},
-224 27 {1: a} == {1: b},
-238 19 print(
-239 20 {a: 1}.get(b),
-240 21 {a: 1}[a],
-241 22 a in {b: 1},
-242 23 len({a, b, a}),
-243 24 {a} == {b},
-244 25 a in {b},
-245 26 {a: 1} == {b: 1},
-246 27 {1: a} == {1: b},
-248 29 d = {a: "a", b: "b"}
-252 30 d[a] = "A"
-256 31 print(d[a], d[b], len(d))
-274 32 s = {a}
-278 33 s.discard(b)
-282 34 print(len(s), len(s | {b}), len(s & {b}))
-321 35 print(
-324 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
-369 35 print(
-370 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
-f 21 372 5 f
-375 40 f()
-f 376 383 1 <module>
+143 10 print(
+155 20 {a: 1}.get(b),
+164 21 {a: 1}[a],
+173 22 a in {b: 1},
+182 23 len({a, b, a}),
+191 24 {a} == {b},
+203 25 a in {b},
+211 26 {a: 1} == {b: 1},
+225 27 {1: a} == {1: b},
+239 19 print(
+240 20 {a: 1}.get(b),
+241 21 {a: 1}[a],
+242 22 a in {b: 1},
+243 23 len({a, b, a}),
+244 24 {a} == {b},
+245 25 a in {b},
+246 26 {a: 1} == {b: 1},
+247 27 {1: a} == {1: b},
+248 19 print(
+250 29 d = {a: "a", b: "b"}
+254 30 d[a] = "A"
+258 31 print(d[a], d[b], len(d))
+277 32 s = {a}
+281 33 s.discard(b)
+285 34 print(len(s), len(s | {b}), len(s & {b}))
+325 35 print(
+328 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
+373 35 print(
+374 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
+f 21 376 5 f
+379 40 f()
+f 380 387 1 <module>

@@ -11,89 +11,89 @@ f 22 27 5 __init__
 f 31 40 8 below
 55 13 def digest(s: set[int]) -> int:
 60 14 h = 7
-63 15 for c in str(s):
-73 16 h = (h * 31 + ord(c)) % 1000000007
-78 17 return h
-f 56 79 13 digest
-82 20 def run(seed: int, span: int, steps: int) -> None:
-105 21 r = Rng(seed)
-109 22 sets: list[set[int]] = [set(), set(), set(), set()]
-115 23 trace = 0
-151 24 for step in range(steps):
-177 25 i, j = r.below(4), r.below(4)
-185 26 a, b = sets[i], sets[j]
-193 27 op = r.below(16)
-197 28 v = r.below(span) * (1 if r.below(3) else -4099)
-203 29 if op < 5:
-204 30 a.add(v)
-206 31 elif op < 7:
-207 32 a.discard(v)
-211 33 elif op == 7:
-214 34 for k in range(r.below(40)):
-241 35 a.add(r.below(span))
-246 36 elif op == 8:
-249 37 for k in range(r.below(60)):
-276 38 a.discard(r.below(span))
-281 39 elif op == 9:
-282 40 sets[i] = a | b
-283 41 elif op == 10:
-285 42 sets[i] = a & b if r.below(4) == 0 else a - b
-289 43 elif op == 11:
-290 44 sets[i] = a ^ b
-291 45 elif op == 12:
-292 46 a |= b
-294 47 elif op == 13:
-299 48 if r.below(3) == 0:
-303 49 a &= b
-306 51 a ^= b
-309 52 elif op == 14:
-310 53 a -= b
-314 55 sets[i] = set(b) if r.below(2) else set(sorted(b))
-333 56 trace = (trace * 1000003 + digest(sets[i])) % 2147483647
-337 57 if step % 97 == 0:
-338 58 print(step, sets[i])
-346 24 for step in range(steps):
-351 25 i, j = r.below(4), r.below(4)
-359 26 a, b = sets[i], sets[j]
-367 27 op = r.below(16)
-371 28 v = r.below(span) * (1 if r.below(3) else -4099)
-378 29 if op < 5:
-379 30 a.add(v)
-381 31 elif op < 7:
-382 32 a.discard(v)
-386 33 elif op == 7:
-389 34 for k in range(r.below(40)):
-417 35 a.add(r.below(span))
-424 34 for k in range(r.below(40)):
-430 35 a.add(r.below(span))
-436 36 elif op == 8:
-439 37 for k in range(r.below(60)):
-467 38 a.discard(r.below(span))
-474 37 for k in range(r.below(60)):
-480 38 a.discard(r.below(span))
-486 39 elif op == 9:
-487 40 sets[i] = a | b
-488 41 elif op == 10:
-490 42 sets[i] = a & b if r.below(4) == 0 else a - b
-494 43 elif op == 11:
-495 44 sets[i] = a ^ b
-496 45 elif op == 12:
-497 46 a |= b
-499 47 elif op == 13:
-504 48 if r.below(3) == 0:
-508 49 a &= b
-511 51 a ^= b
-514 52 elif op == 14:
-515 53 a -= b
-519 55 sets[i] = set(b) if r.below(2) else set(sorted(b))
-538 56 trace = (trace * 1000003 + digest(sets[i])) % 2147483647
-542 57 if step % 97 == 0:
-543 58 print(step, sets[i])
-551 59 print(seed, trace, [len(s) for s in sets])
-f 83 566 20 run
-569 62 def main() -> None:
-574 63 for seed in range(1, 5):
-580 64 run(seed, [12, 40, 300, 5000][seed % 4], 600)
-f 570 586 62 main
-589 67 main()
-f 590 597 1 <module>
+66 15 for c in str(s):
+81 16 h = (h * 31 + ord(c)) % 1000000007
+86 17 return h
+f 56 87 13 digest
+90 20 def run(seed: int, span: int, steps: int) -> None:
+113 21 r = Rng(seed)
+117 22 sets: list[set[int]] = [set(), set(), set(), set()]
+123 23 trace = 0
+159 24 for step in range(steps):
+185 25 i, j = r.below(4), r.below(4)
+193 26 a, b = sets[i], sets[j]
+201 27 op = r.below(16)
+205 28 v = r.below(span) * (1 if r.below(3) else -4099)
+211 29 if op < 5:
+212 30 a.add(v)
+214 31 elif op < 7:
+215 32 a.discard(v)
+219 33 elif op == 7:
+222 34 for k in range(r.below(40)):
+249 35 a.add(r.below(span))
+254 36 elif op == 8:
+257 37 for k in range(r.below(60)):
+284 38 a.discard(r.below(span))
+289 39 elif op == 9:
+290 40 sets[i] = a | b
+291 41 elif op == 10:
+293 42 sets[i] = a & b if r.below(4) == 0 else a - b
+297 43 elif op == 11:
+298 44 sets[i] = a ^ b
+299 45 elif op == 12:
+300 46 a |= b
+302 47 elif op == 13:
+307 48 if r.below(3) == 0:
+311 49 a &= b
+314 51 a ^= b
+317 52 elif op == 14:
+318 53 a -= b
+322 55 sets[i] = set(b) if r.below(2) else set(sorted(b))
+341 56 trace = (trace * 1000003 + digest(sets[i])) % 2147483647
+345 57 if step % 97 == 0:
+346 58 print(step, sets[i])
+355 24 for step in range(steps):
+360 25 i, j = r.below(4), r.below(4)
+368 26 a, b = sets[i], sets[j]
+376 27 op = r.below(16)
+380 28 v = r.below(span) * (1 if r.below(3) else -4099)
+387 29 if op < 5:
+388 30 a.add(v)
+390 31 elif op < 7:
+391 32 a.discard(v)
+395 33 elif op == 7:
+398 34 for k in range(r.below(40)):
+426 35 a.add(r.below(span))
+433 34 for k in range(r.below(40)):
+439 35 a.add(r.below(span))
+445 36 elif op == 8:
+448 37 for k in range(r.below(60)):
+476 38 a.discard(r.below(span))
+483 37 for k in range(r.below(60)):
+489 38 a.discard(r.below(span))
+495 39 elif op == 9:
+496 40 sets[i] = a | b
+497 41 elif op == 10:
+499 42 sets[i] = a & b if r.below(4) == 0 else a - b
+503 43 elif op == 11:
+504 44 sets[i] = a ^ b
+505 45 elif op == 12:
+506 46 a |= b
+508 47 elif op == 13:
+513 48 if r.below(3) == 0:
+517 49 a &= b
+520 51 a ^= b
+523 52 elif op == 14:
+524 53 a -= b
+528 55 sets[i] = set(b) if r.below(2) else set(sorted(b))
+547 56 trace = (trace * 1000003 + digest(sets[i])) % 2147483647
+551 57 if step % 97 == 0:
+552 58 print(step, sets[i])
+561 59 print(seed, trace, [len(s) for s in sets])
+f 91 577 20 run
+580 62 def main() -> None:
+585 63 for seed in range(1, 5):
+591 64 run(seed, [12, 40, 300, 5000][seed % 4], 600)
+f 581 597 62 main
+600 67 main()
+f 601 608 1 <module>

@@ -342,7 +342,10 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     snakehead::list<snakehead::Int> factors = snk_h_comp_756_14;
     snakehead::shadow::root<7>(snk_roots_, factors);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
+    // L757: composite = [False] * (k + 1)
+    snakehead::list<bool> value_1 = snakehead::list<bool>{false} * (k + 1);
+    SNK_CHECK(757);
+    snakehead::list<bool> composite = value_1;
     snakehead::shadow::root<8>(snk_roots_, composite);
     snakehead::Int first = snakehead::own::add<1>(n - k, snakehead::Int(1));
     snakehead::shadow::root<9>(snk_roots_, first);

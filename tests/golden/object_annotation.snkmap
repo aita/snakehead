@@ -10,21 +10,21 @@ f 30 35 10 __exit__
 47 14 def f(x: object) -> str:
 54 15 if isinstance(x, int):
 57 16 return "int " + str(x + 1)
-67 17 if isinstance(x, str):
-70 18 return "str " + x
-81 19 return "other"
-f 48 82 14 f
-85 22 def g(xs: list[object]) -> int:
-90 23 return len(xs)
-f 86 91 22 g
-94 26 def h(a: Any) -> object:
-99 27 return a
-f 95 100 26 h
-103 30 y: object = 3
-115 31 with N() as n:
-122 32 print(n)
-l 119 124
-126 31 with N() as n:
-128 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
-f 104 166 1 <module>
-169 30 y: object = 3
+71 17 if isinstance(x, str):
+74 18 return "str " + x
+85 19 return "other"
+f 48 86 14 f
+89 22 def g(xs: list[object]) -> int:
+94 23 return len(xs)
+f 90 95 22 g
+98 26 def h(a: Any) -> object:
+103 27 return a
+f 99 104 26 h
+107 30 y: object = 3
+119 31 with N() as n:
+127 32 print(n)
+l 123 130
+132 31 with N() as n:
+134 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
+f 108 173 1 <module>
+176 30 y: object = 3

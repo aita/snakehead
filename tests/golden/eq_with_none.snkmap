@@ -20,6 +20,6 @@ f 63 68 17 getp
 103 28 print(p == q, q == p, q == None, None != q)
 107 29 xs: list[A | None] = [o, None]
 111 30 print(None in xs, xs.count(None), a in xs, xs.index(None))
-f 72 127 21 main
-130 33 main()
-f 131 138 1 <module>
+f 72 128 21 main
+131 33 main()
+f 132 139 1 <module>

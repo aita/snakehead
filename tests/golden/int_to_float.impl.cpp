@@ -109,7 +109,10 @@ SNK_SMALL std::variant<double, std::monostate> maybe(snakehead::Int n)
     if (n < 0) {
         return std::variant<double, std::monostate>{std::in_place_index<1>};
     }
-    return std::variant<double, std::monostate>{std::in_place_index<0>, snakehead::to_float(n)};
+    // L35: return n
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 35);
+    return std::variant<double, std::monostate>{std::in_place_index<0>, value_1};
 }
 
 // L38: def main() -> None:
@@ -195,6 +198,7 @@ void main()
     snakehead::print(::snk::int_to_float::union_text_(maybe_1), maybe_2.index() == 1);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};
     snakehead::shadow::root<7>(snk_roots_, t);

@@ -13,8 +13,8 @@ combinations: may raise ValueError, IndexError, MemoryError, OverflowError; may 
 _combinations: may raise IndexError; may allocate: line 525 is a generator, whose call allocates its frame
 [enum_as_iterable.py]
 pair: may raise MemoryError, OverflowError; may allocate: line 33 allocates a str
-$init: may raise ValueError, IndexError, Exception, StopIteration, KeyError, MemoryError, OverflowError, TypeError; may allocate: line 36 allocates a list
-$start: may raise ValueError, IndexError, Exception, StopIteration, KeyError, MemoryError, OverflowError, TypeError; may allocate: line 2 calls $init, which allocates a list (line 36)
+$init: may raise ValueError, IndexError, NameError, Exception, StopIteration, KeyError, MemoryError, OverflowError, TypeError; may allocate: line 36 allocates a list
+$start: may raise ValueError, IndexError, NameError, Exception, StopIteration, KeyError, MemoryError, OverflowError, TypeError; may allocate: line 2 calls $init, which allocates a list (line 36)
 lambda (line 40): noraise; noalloc
 lambda (line 40): noraise; may allocate: line 40 makes an int that has no range (`v` is the value of an IntEnum, not of a member named), which may be a big int, which allocates
 lambda (line 46): noraise; may allocate: line 46 allocates a str

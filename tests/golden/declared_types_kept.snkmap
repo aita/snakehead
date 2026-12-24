@@ -15,42 +15,42 @@ f 22 90 5 __init__
 93 13 def reset(self, n: int) -> None:
 98 14 self.rows = [[] for _ in range(n)]
 157 15 self.by = {str(i): [] for i in range(n)}
-208 16 self.fs = [i * 0.5 for i in range(n)]
-255 17 self.opt = [i for i in range(n)]
-304 18 self.sets = [set() for _ in range(n)]
-f 94 353 13 reset
-382 26 def area(self) -> int:
-387 27 return 4
-f 383 388 26 area
-404 30 def loops(v: str | None, x: int | str, s: Shape) -> None:
-417 31 for v in ["a", "b"]:
-426 32 if v == "a":
-428 33 continue
-432 34 print(v.upper())
-436 35 print(v)
-438 36 for x in [1, 2]:
-447 37 print(x + 1)
-449 38 if x == 2:
-451 39 break
-457 40 print(x)
-459 41 for s in [Sq(), Sq()]:
-467 42 print(isinstance(s, Sq))
-471 43 for v in {"k": 1}:
-480 44 for v in ["in"]:
-489 45 v = None
-493 46 print(v)
-497 47 for x in range(2):
-501 48 x = str(x)
-504 49 print(x + "!")
-f 406 507 30 loops
-510 52 g = Grid(1, 2)
-527 53 g.rows[0].append(5)
-530 54 print(g.rows)
-532 55 g.reset(3)
-535 56 g.rows[1].append(6)
-539 57 g.by["2"].append(7)
-543 58 g.sets[0].add(1)
-549 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
-554 60 loops(None, 5, Shape())
-f 511 560 1 <module>
-563 52 g = Grid(1, 2)
+212 16 self.fs = [i * 0.5 for i in range(n)]
+262 17 self.opt = [i for i in range(n)]
+311 18 self.sets = [set() for _ in range(n)]
+f 94 360 13 reset
+389 26 def area(self) -> int:
+394 27 return 4
+f 390 395 26 area
+411 30 def loops(v: str | None, x: int | str, s: Shape) -> None:
+424 31 for v in ["a", "b"]:
+433 32 if v == "a":
+435 33 continue
+439 34 print(v.upper())
+444 35 print(v)
+447 36 for x in [1, 2]:
+456 37 print(x + 1)
+459 38 if x == 2:
+461 39 break
+467 40 print(x)
+470 41 for s in [Sq(), Sq()]:
+478 42 print(isinstance(s, Sq))
+482 43 for v in {"k": 1}:
+491 44 for v in ["in"]:
+500 45 v = None
+504 46 print(v)
+509 47 for x in range(2):
+514 48 x = str(x)
+519 49 print(x + "!")
+f 413 523 30 loops
+526 52 g = Grid(1, 2)
+543 53 g.rows[0].append(5)
+546 54 print(g.rows)
+549 55 g.reset(3)
+552 56 g.rows[1].append(6)
+556 57 g.by["2"].append(7)
+560 58 g.sets[0].add(1)
+566 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
+572 60 loops(None, 5, Shape())
+f 527 578 1 <module>
+581 52 g = Grid(1, 2)

@@ -180,6 +180,7 @@ void snk_h_top()
     snakehead::print(lazy_1, lazy_2, lazy_g_1);
     snakehead::shadow::root<1>(snk_roots_, lazy_1);
     snakehead::shadow::root<2>(snk_roots_, lazy_2);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     if (::snk::narrowed_lazily::g == nullptr) {
         // L32: g = N(8)
@@ -190,6 +191,7 @@ void snk_h_top()
     }
     if (::snk::narrowed_lazily::g != nullptr) {
         snakehead::print(::snk::narrowed_lazily::g->k);
+        SNK_CHECK(34);
         snakehead::shadow::safe_point();
     }
     ::snk::narrowed_lazily::snk_h_class_CZd_cur = snakehead::stored_global<N*>(nullptr);
@@ -203,6 +205,7 @@ void snk_h_top()
     // L38: print(C.cur.k)
     SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::narrowed_lazily::snk_h_class_CZd_cur, "k"), 38);
     snakehead::print(snakehead::not_none(::snk::narrowed_lazily::snk_h_class_CZd_cur)->k);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     // L62: print(loc(None), H().f())
     snakehead::Int loc_1 = ::snk::narrowed_lazily::loc(nullptr);
@@ -217,6 +220,7 @@ void snk_h_top()
     SNK_CHECK(62);
     snakehead::print(loc_1, f_1);
     snakehead::shadow::root<3>(snk_roots_, loc_1);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
 }
 

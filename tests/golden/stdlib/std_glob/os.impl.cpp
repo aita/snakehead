@@ -1553,9 +1553,9 @@ bool ScandirIterator_Zusnk_iterate::snk_h_step(DirEntry*& out)
                         _snk_value = _next_1;
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
                     returning = true;
-                })));
+                }));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -1771,8 +1771,8 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                                     snakehead::str>{std::in_place_index<1>, head}, 511, exist_ok);
                 SNK_CHECK(114);
             },
-            snakehead::quiet(snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
-            })));
+            snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
+            }));
         SNK_PASS
         if (tail == ::snk::os::path::curdir) {
             return;
@@ -1905,9 +1905,9 @@ snakehead::Int _kind_of(snakehead::str p)
             snakehead::shadow::root<1>(snk_roots_,
                                        result = snakehead::small(static_cast<std::int64_t>(lstat_1->st_mode.low_bits() & 61440ULL)));
         },
-        snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+        snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             snakehead::shadow::root<1>(snk_roots_, result = 0);
-        })));
+        }));
     SNK_PASS
     return result;
 }

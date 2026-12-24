@@ -62,7 +62,7 @@ f 135 162 36 kept_over
 200 56 break
 203 57 after = heap_info()
 206 58 print(sound(after), after.collections > before.collections, total(keep))
-215 59 print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
-234 61 ended = collect_for(0)
-237 62 print(type(ended).__name__, type(after).__name__, after.collections == after.collections)
-f 166 242 43 main
+216 59 print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
+236 61 ended = collect_for(0)
+239 62 print(type(ended).__name__, type(after).__name__, after.collections == after.collections)
+f 166 245 43 main

@@ -27,6 +27,6 @@ file generic_constrained_ops.impl.cpp generic_constrained_ops.py
 22 31 def main() -> None:
 28 32 print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
 37 33 print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
-50 34 print(negated(3), negated(-2.5))
-57 35 print(mean([1, 2, 4]), mean([0.5, 1.5]))
-f 23 65 31 main
+51 34 print(negated(3), negated(-2.5))
+59 35 print(mean([1, 2, 4]), mean([0.5, 1.5]))
+f 23 67 31 main

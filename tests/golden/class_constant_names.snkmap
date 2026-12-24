@@ -30,11 +30,11 @@ f 143 151 55 __init__
 f 155 162 59 next_id
 165 31 b = B()
 189 33 print(b.x, B.x, b.get(), IB(4).v, IB.v, IB(3).get())
-213 34 b.x = 5
-214 36 print(b.x, B.x)
-216 49 print(Low(1, 9).b, Low.b)
-218 53 made = 0
-220 64 print(Tag().id, Tag().id)
-236 71 print(Own.Own)
-f 166 238 1 <module>
-241 31 b = B()
+214 34 b.x = 5
+215 36 print(b.x, B.x)
+218 49 print(Low(1, 9).b, Low.b)
+221 53 made = 0
+223 64 print(Tag().id, Tag().id)
+240 71 print(Own.Own)
+f 166 242 1 <module>
+245 31 b = B()

@@ -22,11 +22,11 @@ f 94 101 6 made
 123 20 L = M = made()
 131 21 U = V = N + X
 134 36 print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
-147 37 print(E.A, E().B, E.X, E().both())
-162 38 C.L.append(2)
-163 39 print(C.M, E.L)
-166 40 C.X = 1
-167 41 print(C.X, C.Y, E.X)
-171 42 print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
-f 105 188 1 <module>
-191 11 W = 4
+148 37 print(E.A, E().B, E.X, E().both())
+164 38 C.L.append(2)
+165 39 print(C.M, E.L)
+169 40 C.X = 1
+170 41 print(C.X, C.Y, E.X)
+175 42 print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
+f 105 193 1 <module>
+196 11 W = 4

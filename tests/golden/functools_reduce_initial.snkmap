@@ -31,21 +31,21 @@ f 25 30 10 add
 38 15 xs: list[int] = [1, 2]
 39 16 ys: list[int] = []
 46 17 print(reduce(add, xs))
-57 18 print(reduce(add, xs, 0))
-68 19 print(reduce(add, ys, 0))
-79 20 print(reduce(add, xs, initial=10))
-90 21 print(reduce(add, ys, initial=0))
-100 22 try:
-104 23 print(reduce(add, ys))
-l 101 114
-116 25 print("TypeError", e)
-l 115 118
-120 22 try:
-121 26 try:
-124 27 extra: list[int] = [0, 5]
-127 28 print(reduce(add, xs, *extra))
-l 122 139
-141 30 print("TypeError", e)
-l 140 143
-144 26 try:
-f 34 145 14 main
+58 18 print(reduce(add, xs, 0))
+70 19 print(reduce(add, ys, 0))
+82 20 print(reduce(add, xs, initial=10))
+94 21 print(reduce(add, ys, initial=0))
+105 22 try:
+109 23 print(reduce(add, ys))
+l 106 120
+123 25 print("TypeError", e)
+l 121 126
+128 22 try:
+129 26 try:
+132 27 extra: list[int] = [0, 5]
+135 28 print(reduce(add, xs, *extra))
+l 130 148
+151 30 print("TypeError", e)
+l 149 154
+155 26 try:
+f 34 156 14 main

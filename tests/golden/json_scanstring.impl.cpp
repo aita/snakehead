@@ -46,12 +46,15 @@ void at(snakehead::Any s, snakehead::Any n)
             snakehead::print(n, r);
             snakehead::shadow::root<1>(snk_roots_, n);
             snakehead::shadow::root<2>(snk_roots_, r);
+            SNK_CHECK(11);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(n, snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
             snakehead::shadow::root<1>(snk_roots_, n);
+            SNK_CHECK(13);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -152,11 +155,14 @@ void main()
                     snakehead::shadow::root<0>(snk_roots_, n);
                     snakehead::shadow::root<8>(snk_roots_, raw_decode_1);
                     snakehead::shadow::unroot<8>(snk_roots_);
+                    SNK_CHECK(23);
                 },
                 snakehead::except_as<snakehead::ValueError, ::snk::json::decoder::JSONDecodeError, snakehead::ValueError>([&](snakehead::ValueError* e) {
+                    SNK_FRAME(void);
                     snakehead::print(n, snakehead::type_attr_name(snakehead::type_of(e)),
                                      snakehead::exception_str(e));
                     snakehead::shadow::root<0>(snk_roots_, n);
+                    SNK_CHECK(25);
                 }));
             SNK_PASS
         }

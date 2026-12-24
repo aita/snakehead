@@ -78,12 +78,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 406 with _counter_lock:
 361 409 if target != "":
-362 410 return f"Thread-{n} ({target})"
-365 411 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 410 return f"Thread-{n} ({target})"
+371 411 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 35 78 def sleep(secs: int | float, /) -> None:
@@ -138,27 +138,27 @@ f 49 156 22 work
 159 35 def late(n: int) -> str:
 168 37 kept = Node(n)
 174 39 return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
-f 160 180 35 late
-182 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
-f 183 194 45 <lambda>
-202 42 def main() -> None:
-208 43 LONG.extend([i for i in range(20000)])
-233 44 texts: list[str] = []
-236 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
-280 46 for t in ts:
-285 47 t.start()
-288 48 time.sleep(0.02)
-291 49 for t in ts:
-296 50 t.join()
-301 51 h = heap_info()
-304 52 print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
-331 53 print(texts, h.shared_collections >= 0, h.shared_bytes >= 0, h.longest_pause_us >= h.last_pause_us)
-f 203 337 42 main
-340 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
-347 17 LONG: list[int] = []
-350 18 SHARED: list[Node] = []
-353 19 OK: list[bool] = []
-f 341 356 1 <module>
-359 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
-375 42 def main() -> None:
-380 57 main()
+f 160 185 35 late
+187 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+f 188 199 45 <lambda>
+207 42 def main() -> None:
+213 43 LONG.extend([i for i in range(20000)])
+238 44 texts: list[str] = []
+241 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+285 46 for t in ts:
+290 47 t.start()
+293 48 time.sleep(0.02)
+296 49 for t in ts:
+301 50 t.join()
+306 51 h = heap_info()
+309 52 print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
+337 53 print(texts, h.shared_collections >= 0, h.shared_bytes >= 0, h.longest_pause_us >= h.last_pause_us)
+f 208 344 42 main
+347 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
+354 17 LONG: list[int] = []
+357 18 SHARED: list[Node] = []
+360 19 OK: list[bool] = []
+f 348 363 1 <module>
+366 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
+382 42 def main() -> None:
+387 57 main()

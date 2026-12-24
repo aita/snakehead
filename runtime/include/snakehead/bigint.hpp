@@ -180,9 +180,8 @@ int compare(word a, word b);
 int compare_double(word a, double x);
 // hash(a): CPython's, modulo 2**61 - 1 with the sign of a, -1 made -2
 std::int64_t hash(word a);
-// float(a): the nearest float, ties to even; OverflowError "int too large to convert to float"
-double to_double(word a);
-bool fits_double(word a, double& out);   // the same, false past a float's range
+// float(a): the nearest float, ties to even; false past a float's range
+bool fits_double(word a, double& out);
 // a / b, correctly rounded: ZeroDivisionError "division by zero", OverflowError "integer
 // division result too large for a float"
 double truediv(word a, word b);

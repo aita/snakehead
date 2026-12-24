@@ -31,22 +31,22 @@ f 95 187 12 find
 200 19 try:
 204 20 return int(s)
 l 201 213
-216 22 print("not a number:", s)
-l 214 219
-221 19 try:
-f 191 226 18 tried
-228 35 def inner(m):
-237 36 if m:
-242 37 return n
-244 36 if m:
-f 229 245 35 inner
-253 34 def outer(n):
-258 35 def inner(m):
-263 39 return [inner(0), inner(1)]
-f 254 273 34 outer
-276 42 print(sign(2), sign(-1), sign(0))
-310 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
-327 44 print(tried("12"), tried("x"))
-342 45 print(Box(5).get(1), Box(5).get(0), outer(3))
-f 277 372 1 <module>
-375 42 print(sign(2), sign(-1), sign(0))
+217 22 print("not a number:", s)
+l 214 221
+223 19 try:
+f 191 228 18 tried
+230 35 def inner(m):
+239 36 if m:
+244 37 return n
+246 36 if m:
+f 231 247 35 inner
+255 34 def outer(n):
+260 35 def inner(m):
+265 39 return [inner(0), inner(1)]
+f 256 275 34 outer
+278 42 print(sign(2), sign(-1), sign(0))
+313 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
+331 44 print(tried("12"), tried("x"))
+347 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 279 378 1 <module>
+381 42 print(sign(2), sign(-1), sign(0))

@@ -25,13 +25,14 @@ SNK_SMALL void Square::init_(snakehead::Int side)
     SNK_FRAME(void);
     SNK_ENTER();
     this->side = snakehead::stored<snakehead::Int>(this, side);
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(side));
+    // L20: self.name = f"square {side}"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, side);
-    name = snakehead::stored<snakehead::str>(this, snakehead::format("square ", side));
-    snakehead::shadow::root<1>(snk_roots_, side);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::str value_1 = snakehead::format("square ", side);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
+    name = snakehead::stored<snakehead::str>(this, value_1);
 }
 
 // L22: def area(self) -> int:
@@ -124,6 +125,7 @@ SNK_SMALL snakehead::str Box::kind()
     static constexpr snakehead::Function fn_{"kind", "protocol_isinstance.py", 44};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     if (snakehead::is<Tile>(snakehead::proto_object(item))) {
         return "tile";
     }
@@ -133,8 +135,12 @@ SNK_SMALL snakehead::str Box::kind()
         SNK_REQUIRE((snakehead::narrowed_ok<Square, snakehead::Object>(snakehead::proto_object(item), "field 'item' of 'Box'", "side", false)),
                     48);
         snakehead::shadow::safe_point();
-        return snakehead::format("side ", snakehead::narrowed_cast<Square,
-                                 snakehead::Object>(snakehead::proto_object(item))->side);
+        snakehead::str value_1 = snakehead::format("side ", snakehead::narrowed_cast<Square,
+                                                   snakehead::Object>(snakehead::proto_object(item))->side);
+        snakehead::shadow::root<0>(snk_roots_, value_1);
+        SNK_CHECK(48);
+        snakehead::shadow::safe_point();
+        return value_1;
     }
     snakehead::shadow::safe_point();
     return "no square";
@@ -218,7 +224,7 @@ SNK_SMALL snakehead::str pattern(HasArea* s)
     static constexpr snakehead::Function fn_{"pattern", "protocol_isinstance.py", 68};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     if (snakehead::is<Tile>(snakehead::proto_object(s))) {
         snakehead::shadow::root<0>(snk_roots_, s);
@@ -231,7 +237,13 @@ SNK_SMALL snakehead::str pattern(HasArea* s)
             snakehead::shadow::root<1>(snk_roots_, n);
             snakehead::shadow::root<0>(snk_roots_, s);
             snakehead::shadow::safe_point();
-            return snakehead::format("Square ", n);
+            // L73: return f"Square {n}"
+            snakehead::str value_1 = snakehead::format("Square ", n);
+            snakehead::shadow::root<2>(snk_roots_, value_1);
+            snakehead::shadow::root<1>(snk_roots_, n);
+            SNK_CHECK(73);
+            snakehead::shadow::safe_point();
+            return value_1;
         } else {
             snakehead::shadow::root<0>(snk_roots_, s);
             return "other";
@@ -364,6 +376,7 @@ void main()
     snakehead::shadow::root<16>(snk_roots_, side_1);
     snakehead::shadow::root<18>(snk_roots_, side_2);
     snakehead::shadow::root<20>(snk_roots_, side_3);
+    SNK_CHECK(98);
     snakehead::shadow::safe_point();
     // L99: print(many(sq, Dot(), Tile(7)), pattern(sq), pattern(Tile(1)), pattern(Dot()))
     HasArea* hasarea_of_1 = snakehead::make<HasArea_of<Square*>>(sq);
@@ -417,6 +430,7 @@ void main()
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<29>(snk_roots_);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
     // L100: print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
     snakehead::list<snakehead::str> snk_h_comp_100_10;
@@ -464,6 +478,7 @@ void main()
     snakehead::print(snk_h_comp_100_10, kind_2);
     snakehead::shadow::root<30>(snk_roots_, snk_h_comp_100_10);
     snakehead::shadow::unroot<30>(snk_roots_);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
     // L101: box = Box(Dot(), sq)
     Dot* dot_5 = snakehead::init(snakehead::make<Dot>());
@@ -493,6 +508,7 @@ void main()
     snakehead::print(spare_side_1, snk_u, spare_side_2);
     snakehead::shadow::root<41>(snk_roots_, snk_u);
     snakehead::shadow::root<40>(snk_roots_, spare_side_1);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     // L103: print(again(sq), again(Dot()), same(sq, sq), same(Square(4), sq))
     snakehead::Int again_1 = ::snk::protocol_isinstance::again<Square*>(sq);
@@ -519,6 +535,7 @@ void main()
     snakehead::print(again_1, again_2, same_1, same_2);
     snakehead::shadow::root<43>(snk_roots_, again_1);
     snakehead::shadow::root<44>(snk_roots_, again_2);
+    SNK_CHECK(103);
     snakehead::shadow::safe_point();
     // L104: print(both(sq), both(Dot()), both(Tile(2)))
     snakehead::str both_1 = ::snk::protocol_isinstance::both(hasarea_of_obj_8.make(sq));
@@ -552,6 +569,7 @@ void main()
     snakehead::shadow::unroot<46>(snk_roots_);
     snakehead::shadow::unroot<48>(snk_roots_);
     snakehead::shadow::unroot<50>(snk_roots_);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
     // L105: held: list[HasArea] = [sq, Dot(), Tile(8)]
     HasArea* hasarea_of_3 = snakehead::make<HasArea_of<Square*>>(sq);
@@ -579,6 +597,7 @@ void main()
             snakehead::shadow::root<55>(snk_roots_, h);
             snakehead::print(static_cast<Square*>(snakehead::proto_object(h))->name);
             snakehead::shadow::root<55>(snk_roots_, h);
+            SNK_CHECK(108);
         } else {
             snakehead::shadow::root<55>(snk_roots_, h);
         }

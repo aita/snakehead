@@ -70,6 +70,7 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
 }
 

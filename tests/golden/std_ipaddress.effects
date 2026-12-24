@@ -68,5 +68,5 @@ ip_address: may raise NotImplementedError, ValueError, IndexError; may allocate:
 $init: noraise; may allocate: line 26 allocates a list
 [std_ipaddress.py]
 flags: may raise ValueError, NotImplementedError, AddressValueError; may allocate: line 12 calls IPv4Address.is_private, which calls _inside, which makes an int that has no range (`bits` is a parameter of plain int), which may be a big int, which allocates (line 95)
-$init: may raise NotImplementedError, AddressValueError, ValueError, OverflowError, MemoryError, TypeError, IndexError, KeyError; may allocate: line 2 calls $init, which allocates a list (line 26)
-$start: may raise NotImplementedError, AddressValueError, ValueError, OverflowError, MemoryError, TypeError, IndexError, KeyError; may allocate: line 2 calls $init, which calls $init, which allocates a list (line 26)
+$init: may raise NameError, NotImplementedError, AddressValueError, ValueError, OverflowError, MemoryError, TypeError, IndexError, KeyError; may allocate: line 2 calls $init, which allocates a list (line 26)
+$start: may raise NameError, NotImplementedError, AddressValueError, ValueError, OverflowError, MemoryError, TypeError, IndexError, KeyError; may allocate: line 2 calls $init, which calls $init, which allocates a list (line 26)

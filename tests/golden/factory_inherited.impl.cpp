@@ -162,6 +162,7 @@ void snk_h_top()
     snakehead::print(snk_h_print_text0_29_0, snk_h_print_text1_29_0, snk_h_print_arg2_29_0,
                      snk_h_print_text3_29_0, snk_h_print_arg4_29_0);
     snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg2_29_0);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
 }
 

@@ -30,7 +30,10 @@ void K::init_(snakehead::Int a, std::variant<snakehead::str, std::monostate> t)
 // (the __repr__ @dataclass generates)
 snakehead::str K::repr_() const
 {
-    return snakehead::format("K(a=", a, ", t=", ::snk::maybe_none_places::union_repr_(t), ")");
+    const auto snk_h_text_t = ::snk::maybe_none_places::union_repr_(t);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("K(a=", a, ", t=", snk_h_text_t, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -62,7 +65,10 @@ void N::init_(snakehead::Int a, std::variant<snakehead::str, std::monostate> t)
 // (the __repr__ @dataclass generates)
 snakehead::str N::repr_() const
 {
-    return snakehead::format("N(a=", a, ", t=", ::snk::maybe_none_places::union_repr_(t), ")");
+    const auto snk_h_text_t = ::snk::maybe_none_places::union_repr_(t);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("N(a=", a, ", t=", snk_h_text_t, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -217,6 +223,7 @@ void main()
                      snakehead::init_rooted(snakehead::make<K>(), 1, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
     snakehead::shadow::root<3>(snk_roots_, item_1);
     snakehead::shadow::root<4>(snk_roots_, item_2);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     N* n = snakehead::init_rooted(snakehead::make<N>(), 1, std::variant<snakehead::str,
                                   std::monostate>{std::in_place_index<1>});
@@ -239,6 +246,7 @@ void main()
     snakehead::print(n, ::snk::maybe_none_places::union_text_(snk_u), snk_u_1,
                      snakehead::not_none(value_1).upper());
     snakehead::shadow::root<5>(snk_roots_, n);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     D* t = snakehead::make<D>(snakehead::KeyOrder<2>{0, 1}, std::variant<snakehead::str,
                               std::monostate>{std::in_place_index<1>}, 1);
@@ -246,6 +254,7 @@ void main()
     snakehead::print(t, t->t.index() == 1,
                      t->eq_(snakehead::make<D>(snakehead::KeyOrder<2>{0, 1}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, 1)));
     snakehead::shadow::root<8>(snk_roots_, t);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
     snakehead::str give_1 = ::snk::maybe_none_places::give<snakehead::str>(std::variant<snakehead::str,
@@ -271,8 +280,10 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, give_1);
     snakehead::shadow::root<10>(snk_roots_, give_2);
     snakehead::shadow::root<11>(snk_roots_, give_3);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::maybe_none_places::union_text_(::snk::maybe_none_places::NAME));
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     ::snk::maybe_none_places::setname("x");
     SNK_CHECK(54);
@@ -286,6 +297,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_2, snakehead::len(snakehead::not_none(::snk::maybe_none_places::NAME)));
     snakehead::shadow::root<12>(snk_roots_, snk_u_2);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     Base* b = sub_obj.make();
     snakehead::shadow::root<13>(snk_roots_, b);
@@ -296,6 +308,7 @@ void main()
     SNK_CHECK(57);
     SNK_REQUIRE(snakehead::not_none_attr_ok(get_1, "upper"), 57);
     snakehead::print(snakehead::not_none(get_1).upper());
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -308,10 +321,13 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::not_none(get_2).upper());
             snakehead::shadow::unroot<15>(snk_roots_);
+            SNK_CHECK(59);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(61);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -321,6 +337,7 @@ void main()
                     63);
         snakehead::shadow::safe_point();
         snakehead::print(snakehead::not_none(::snk::maybe_none_places::NAME) + "!");
+        SNK_CHECK(63);
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<13>(snk_roots_);
@@ -347,6 +364,7 @@ void main()
     snakehead::print((*std::get_if<0>(&x)).upper());
     snakehead::shadow::root<16>(snk_roots_, x);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
 }
 

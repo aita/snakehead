@@ -7,16 +7,16 @@ def $value_fib(n: int) -> int: may raise KeyError, RecursionError, KeyboardInter
 def fib(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
 def $info_fib() -> CacheInfo: may allocate
 def $clear_fib() -> None: noalloc
-def _decorated_small(x: int, y: str, z: float) -> str: may raise RecursionError; may allocate
+def _decorated_small(x: int, y: str, z: float) -> str: may raise ValueError, RecursionError; may allocate
 def $cached_small($how: int, x: int, y: str, z: float) -> str: may raise RecursionError, ValueError, IndexError, KeyError; may allocate; escapes $how, x, y, z
 def $value_small(x: int, y: str, z: float) -> str: may raise RecursionError, ValueError, IndexError, KeyError; may allocate; escapes x, y, z
 def small(x: int, y: str, z: float) -> str: may raise RecursionError, ValueError, IndexError, KeyError; may allocate; escapes x, y, z
 def $info_small() -> CacheInfo: may allocate
 def $clear_small() -> None: noalloc
-def _decorated_say(s: str) -> None: may raise RecursionError; noalloc
-def $cached_say($how: int, s: str) -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes $how, s
-def $value_say(s: str) -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes s
-def say(s: str) -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes s
+def _decorated_say(s: str) -> None: may raise UnicodeEncodeError, RecursionError; noalloc
+def $cached_say($how: int, s: str) -> None: may raise IndexError, KeyError, ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes $how, s
+def $value_say(s: str) -> None: may raise IndexError, KeyError, ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes s
+def say(s: str) -> None: may raise IndexError, KeyError, ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes s
 def $info_say() -> CacheInfo: may allocate
 def $clear_say() -> None: noalloc
 def _decorated_zero(x: int) -> int: may raise RecursionError; noalloc; escapes x
@@ -31,6 +31,6 @@ def $value_bad(x: float) -> float: may raise ValueError, RecursionError, KeyErro
 def bad(x: float) -> float: may raise ValueError, RecursionError, KeyError; may allocate; escapes x
 def $info_bad() -> CacheInfo: may allocate
 def $clear_bad() -> None: noalloc
-def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, ValueError, IndexError; may allocate
-def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, ValueError, IndexError; may allocate
+def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, IndexError, NameError; may allocate
+def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, IndexError, NameError; may allocate
 cpp-interface 894164615d46cadf9c7aee5825834542

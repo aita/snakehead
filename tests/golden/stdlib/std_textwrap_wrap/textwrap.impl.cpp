@@ -213,24 +213,26 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     snakehead::list<snakehead::str> lines;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(chunks), snakehead::list<snakehead::str>,
-              std::variant<snakehead::Int, std::monostate>, snakehead::str,
+              snakehead::str, std::variant<snakehead::Int, std::monostate>, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, chunks);
     snakehead::shadow::root<2>(snk_roots_, lines);
     if (this->width <= 0) {
         // L220: raise ValueError(f"invalid width {self.width!r} (must be > 0)")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("invalid width ", this->width, " (must be > 0)"))),
-                  220);
+        snakehead::str value_1 = snakehead::format("invalid width ", this->width, " (must be > 0)");
+        snakehead::shadow::root<3>(snk_roots_, value_1);
+        SNK_CHECK(220);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 220);
     }
     std::variant<snakehead::Int, std::monostate> max_lines = this->max_lines;
-    snakehead::shadow::root<3>(snk_roots_, max_lines);
+    snakehead::shadow::root<4>(snk_roots_, max_lines);
     snakehead::str indent;
-    snakehead::shadow::root<4>(snk_roots_, indent);
+    snakehead::shadow::root<5>(snk_roots_, indent);
     if (max_lines.index() != 1) {
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    indent = *std::get_if<0>(&max_lines) > 1 ? subsequent_indent : initial_indent);
-        snakehead::shadow::root<3>(snk_roots_, max_lines);
+        snakehead::shadow::root<4>(snk_roots_, max_lines);
         if (snakehead::small(snakehead::len(indent).value() + snakehead::len(placeholder.lstrip()).value()) > this->width) {
             // L225: raise ValueError("placeholder too large for max width")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("placeholder too large for max width"))),
@@ -240,13 +242,13 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
     chunks.reverse();
     while (snakehead::len(chunks) != 0) {
         snakehead::list<snakehead::str> cur_line;
-        snakehead::shadow::root<5>(snk_roots_, cur_line);
+        snakehead::shadow::root<6>(snk_roots_, cur_line);
         snakehead::Int cur_len = 0;
-        snakehead::shadow::root<6>(snk_roots_, cur_len);
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<7>(snk_roots_, cur_len);
+        snakehead::shadow::root<5>(snk_roots_,
                                    indent = snakehead::len(lines) != 0 ? subsequent_indent : initial_indent);
         snakehead::Int width = this->width - snakehead::len(indent);
-        snakehead::shadow::root<7>(snk_roots_, width);
+        snakehead::shadow::root<8>(snk_roots_, width);
         if (drop_whitespace && chunks[-1].strip() == "" && snakehead::len(lines) != 0) {
             chunks.pop();
         }
@@ -254,7 +256,7 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
             std::int64_t size = snakehead::len(chunks[-1]).value();
             if (cur_len + snakehead::small(size) <= width) {
                 cur_line.append(chunks.pop());
-                snakehead::shadow::root<6>(snk_roots_, cur_len += size);
+                snakehead::shadow::root<7>(snk_roots_, cur_len += size);
             } else {
                 break;
             }
@@ -267,45 +269,45 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
             for (snakehead::str snk_h_v_c_247_30 : cur_line) {
                 snk_h_sum_of_comp_247_30 += snakehead::len(snk_h_v_c_247_30);
             }
-            snakehead::shadow::root<6>(snk_roots_, cur_len = snk_h_sum_of_comp_247_30);
+            snakehead::shadow::root<7>(snk_roots_, cur_len = snk_h_sum_of_comp_247_30);
         }
         if (drop_whitespace && snakehead::len(cur_line) != 0 && cur_line[-1].strip() == "") {
-            snakehead::shadow::root<6>(snk_roots_, cur_len -= snakehead::len(cur_line[-1]));
+            snakehead::shadow::root<7>(snk_roots_, cur_len -= snakehead::len(cur_line[-1]));
             cur_line.pop();
         }
         if (snakehead::len(cur_line) != 0) {
             if (max_lines.index() == 1 || snakehead::small(snakehead::len(lines).value() + 1) < *std::get_if<0>(&max_lines) || (snakehead::len(chunks) == 0 ||
                     drop_whitespace && snakehead::len(chunks) == 1 &&
                     snakehead::len(chunks.unchecked(0).strip()) == 0) && cur_len <= width) {
-                snakehead::shadow::root<3>(snk_roots_, max_lines);
+                snakehead::shadow::root<4>(snk_roots_, max_lines);
                 lines.append(indent + snakehead::str("").join(cur_line));
-                snakehead::shadow::root<5>(snk_roots_, cur_line);
+                snakehead::shadow::root<6>(snk_roots_, cur_line);
             } else {
-                snakehead::shadow::root<3>(snk_roots_, max_lines);
+                snakehead::shadow::root<4>(snk_roots_, max_lines);
                 while (snakehead::len(cur_line) != 0) {
                     if (snakehead::len(cur_line[-1].strip()) != 0 && cur_len + snakehead::len(placeholder) <= width) {
                         cur_line.append(placeholder);
                         lines.append(indent + snakehead::str("").join(cur_line));
-                        snakehead::shadow::root<5>(snk_roots_, cur_line);
+                        snakehead::shadow::root<6>(snk_roots_, cur_line);
                         return lines;
                     }
-                    snakehead::shadow::root<6>(snk_roots_, cur_len -= snakehead::len(cur_line[-1]));
+                    snakehead::shadow::root<7>(snk_roots_, cur_len -= snakehead::len(cur_line[-1]));
                     cur_line.pop();
                 }
                 if (snakehead::len(lines) != 0) {
                     snakehead::str prev_line = lines[-1].rstrip();
-                    snakehead::shadow::root<8>(snk_roots_, prev_line);
+                    snakehead::shadow::root<9>(snk_roots_, prev_line);
                     if (snakehead::small(snakehead::len(prev_line).value() + snakehead::len(placeholder).value()) <= this->width) {
                         lines.set(-1, prev_line + placeholder);
                         return lines;
                     }
-                    snakehead::shadow::unroot<8>(snk_roots_);
+                    snakehead::shadow::unroot<9>(snk_roots_);
                 }
                 lines.append(indent + placeholder.lstrip());
                 return lines;
             }
         }
-        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
     }
     return lines;
 }

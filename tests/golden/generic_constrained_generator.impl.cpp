@@ -1134,6 +1134,7 @@ void main()
         SNK_SAFEPOINT(38);
         snakehead::print(a);
         snakehead::shadow::root<0>(snk_roots_, a);
+        SNK_CHECK(39);
     }
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -1160,6 +1161,7 @@ void main()
         SNK_SAFEPOINT(42);
         snakehead::print(c);
         snakehead::shadow::root<3>(snk_roots_, c);
+        SNK_CHECK(43);
     }
     snakehead::shadow::root<3>(snk_roots_, c);
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -1185,6 +1187,7 @@ void main()
         SNK_SAFEPOINT(46);
         snakehead::print(e);
         snakehead::shadow::root<6>(snk_roots_, e);
+        SNK_CHECK(47);
     }
     snakehead::shadow::root<6>(snk_roots_, e);
     snakehead::shadow::unroot<7>(snk_roots_);
@@ -1218,6 +1221,7 @@ void main()
                 SNK_SAFEPOINT(51);
                 snakehead::print(g);
                 snakehead::shadow::root<10>(snk_roots_, g);
+                SNK_CHECK(52);
             }
             snakehead::shadow::root<10>(snk_roots_, g);
         },
@@ -1263,6 +1267,7 @@ void main()
         SNK_SAFEPOINT(55);
         snakehead::print(i);
         snakehead::shadow::root<13>(snk_roots_, i);
+        SNK_CHECK(56);
     }
     snakehead::shadow::root<13>(snk_roots_, i);
     snakehead::shadow::unroot<13>(snk_roots_);

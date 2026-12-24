@@ -103,6 +103,7 @@ void main()
             snakehead::shadow::root<5>(snk_roots_, tmp_1);
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             snakehead::shadow::root<7>(snk_roots_, tmp_3);
+            SNK_CHECK(19);
             snakehead::shadow::root<2>(snk_roots_,
                                        f = snakehead::dyn::eval(snakehead::dyn::Op(34), "__init__", {o}));
             SNK_CHECK(20);
@@ -119,6 +120,7 @@ void main()
             snakehead::print(tmp_4, tmp_5);
             snakehead::shadow::root<8>(snk_roots_, tmp_4);
             snakehead::shadow::root<9>(snk_roots_, tmp_5);
+            SNK_CHECK(22);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -126,7 +128,9 @@ void main()
                     SNK_CHECK(24);
                 },
                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::exception_str(e));
+                    SNK_CHECK(26);
                 }));
             snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::unroot<6>(snk_roots_);

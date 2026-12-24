@@ -35,7 +35,7 @@ class deque: heap
   def __copy__() -> deque[T]: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate
   def reverse() -> None: noalloc
   def rotate(n: int) -> None: may raise ValueError, IndexError, KeyError; may allocate; escapes n
-  def insert(i: int, x: T) -> None: may raise IndexError; may allocate; escapes x
+  def insert(i: int, x: T) -> None: may raise IndexError, OverflowError; may allocate; escapes x
   def count(x: T) -> int: may raise IndexError, RuntimeError; may allocate; escapes x
   def index(x: T, start: int, stop: int | None) -> int: may raise IndexError, RuntimeError, ValueError; may allocate; escapes x, stop
   def remove(value: T) -> None: may raise IndexError, KeyError, ValueError; may allocate; escapes value
@@ -82,4 +82,4 @@ class Counter: heap
   def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
   def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
 def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; noalloc; escapes self
-cpp-interface 5c50128a0740d6978e1f117dd784b6d1
+cpp-interface 8b5a16402e5f0e4bd1c692b135eb8d9a

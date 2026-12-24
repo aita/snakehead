@@ -223,6 +223,7 @@ void main()
         snakehead::str describe_1 = s->describe();
         SNK_CHECK(56);
         snakehead::print(describe_1);
+        SNK_CHECK(56);
     }
     // L57: print(Tag().label())
     snakehead::str label_1 = tag_obj.make()->label();
@@ -232,6 +233,7 @@ void main()
     snakehead::print(label_1);
     snakehead::shadow::root<4>(snk_roots_, label_1);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     snakehead::print(shapes.unchecked(0) != nullptr);
     snakehead::shadow::unroot<2>(snk_roots_);

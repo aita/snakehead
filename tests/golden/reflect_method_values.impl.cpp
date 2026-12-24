@@ -103,6 +103,7 @@ void run(Counter* c, snakehead::list<snakehead::str> ops)
         SNK_CHECK(19);
         snakehead::print(op, result_1);
         snakehead::shadow::root<2>(snk_roots_, op);
+        SNK_CHECK(19);
     }
 }
 
@@ -127,7 +128,9 @@ void main()
             SNK_CHECK(26);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(28);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -162,6 +165,7 @@ void main()
     snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>> handlers = snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>>{{"n",
                                                                                                                                                   snk_h_rmeth_value_29_54}};
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(29);
     // L30: print(handlers["n"]())
     snakehead::fn<snakehead::str()> item_1{};
     SNK_REQUIRE(handlers.item("n", item_1), 30);
@@ -174,6 +178,7 @@ void main()
     snakehead::print(result_1);
     snakehead::shadow::root<5>(snk_roots_, result_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
 }
 

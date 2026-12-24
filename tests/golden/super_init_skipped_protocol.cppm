@@ -266,7 +266,7 @@ template <Labelled_protocol Labelled_x> snakehead::str both(Labelled_x x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L66: return x.name + " " + str(x.size)
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     SNK_REQUIRE(snakehead::proto_ready(Labelled_name_(x), "name"), 66);
     snakehead::shadow::root<0>(snk_roots_, x);
@@ -278,7 +278,16 @@ template <Labelled_protocol Labelled_x> snakehead::str both(Labelled_x x)
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
-    return snakehead::format(tmp_1, " ", snakehead::proto_get(Labelled_size_(x), "size"));
+    snakehead::str value_1 = snakehead::format(tmp_1, " ",
+                                               snakehead::proto_get(Labelled_size_(x), "size"));
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(66);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L69: def keep(x: Labelled) -> Named:

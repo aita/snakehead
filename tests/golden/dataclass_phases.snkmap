@@ -24,40 +24,40 @@ f 71 85 21 __post_init__
 g 112
 g 144
 151 36 def __post_init__(self) -> None:
-156 37 self.history.append(float(self.ticks))
-f 152 157 36 __post_init__
-174 41 def __init__(self, name: str, value: float) -> None:
-182 42 self.label = name.upper()
-184 43 super().__init__(name, value, "A")
-f 175 188 41 __init__
-g 205
-g 211
-g 227
-g 233
-249 61 def make(name: str, value: float) -> None:
-258 62 try:
-261 63 g = Gauge(name, value)
-266 64 print(g, g.history)
-l 259 271
-273 66 print("error:", e.what)
-l 272 275
-276 62 try:
-f 250 277 61 make
-280 69 def main() -> None:
-293 70 make("v", 1.5)
-296 71 make("w", -1.0)
-298 72 d = Dial("d", -5.0, 3)
-303 73 print(d, d.history)
-308 74 try:
-311 75 p = Panel("p", 2.0)
-316 76 print(p, p.label, p.history)
-322 77 Panel("q", -2.0)
-l 309 325
-327 79 print("error:", e.what)
-l 326 329
-330 74 try:
-331 80 b = Box(2, h=3)
-333 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
-337 82 s = Spot(1, 2)
-339 83 print(s, s.z, s == Spot(1, 2))
-f 281 343 69 main
+157 37 self.history.append(float(self.ticks))
+f 152 161 36 __post_init__
+178 41 def __init__(self, name: str, value: float) -> None:
+186 42 self.label = name.upper()
+188 43 super().__init__(name, value, "A")
+f 179 192 41 __init__
+g 209
+g 215
+g 231
+g 237
+253 61 def make(name: str, value: float) -> None:
+262 62 try:
+265 63 g = Gauge(name, value)
+270 64 print(g, g.history)
+l 263 276
+279 66 print("error:", e.what)
+l 277 282
+283 62 try:
+f 254 284 61 make
+287 69 def main() -> None:
+300 70 make("v", 1.5)
+303 71 make("w", -1.0)
+305 72 d = Dial("d", -5.0, 3)
+310 73 print(d, d.history)
+316 74 try:
+319 75 p = Panel("p", 2.0)
+324 76 print(p, p.label, p.history)
+331 77 Panel("q", -2.0)
+l 317 334
+337 79 print("error:", e.what)
+l 335 340
+341 74 try:
+342 80 b = Box(2, h=3)
+344 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+349 82 s = Spot(1, 2)
+351 83 print(s, s.z, s == Spot(1, 2))
+f 288 356 69 main

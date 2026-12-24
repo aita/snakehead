@@ -152,7 +152,7 @@ void snk_h_start();
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
-    {"a", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<P*>(o)->a); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->a = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"a", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<P*>(o)->a); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<P*>(o)->a = snakehead::stored<snakehead::Int>(o, x); }, true},
     {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
@@ -168,12 +168,12 @@ inline const snakehead::dyn::DataField snk_dyn_P_data_[] = {
     {"a", 7},
     {"b", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1])))); }, "P.__new__", 51, snk_dyn_P_data_, 2, &snakehead::dyn::clone_object<P>};
+inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), a0_, a1_))); }, "P.__new__", 51, snk_dyn_P_data_, 2, &snakehead::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = snakehead::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Q_fields_[] = {
-    {"k", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Q*>(o)->k); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Q*>(o)->k = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"k", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Q*>(o)->k); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Q*>(o)->k = snakehead::stored<snakehead::Int>(o, x); }, true},
     {"items", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Q*>(o)->items; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Q*>(o)->items = snakehead::stored<snakehead::Any>(o, v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Q_params0_[] = {{"o", 0, false}};
@@ -190,7 +190,7 @@ inline const snakehead::dyn::DataField snk_dyn_Q_data_[] = {
     {"k", 7},
     {"items", 1},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2, snk_dyn_Q_methods_, 4, nullptr, 0, nullptr, snk_dyn_Q_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Q>(), snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>())) : a[1])))); }, "Q.__init__", 11, snk_dyn_Q_data_, 2, &snakehead::dyn::clone_object<Q>};
+inline const snakehead::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2, snk_dyn_Q_methods_, 4, nullptr, 0, nullptr, snk_dyn_Q_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>())) : a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Q>(), a0_, a1_))); }, "Q.__init__", 11, snk_dyn_Q_data_, 2, &snakehead::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = snakehead::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_namedtuple_values

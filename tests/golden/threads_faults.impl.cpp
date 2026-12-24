@@ -33,6 +33,7 @@ void refuse(snakehead::Int k)
     if (k == 0) {
         snakehead::load_global(::snk::threads_faults::LIST).insert(big, 1);
         snakehead::shadow::root<1>(snk_roots_, big);
+        SNK_CHECK(12);
         snakehead::shadow::safe_point();
     } else if (k == 1) {
         snakehead::load_global(::snk::threads_faults::LIST).pop(big);
@@ -46,6 +47,7 @@ void refuse(snakehead::Int k)
         snakehead::Int item_1{};
         SNK_REQUIRE(snakehead::load_global(::snk::threads_faults::LIST).item(-big, item_1), 18);
         snakehead::print(item_1);
+        SNK_CHECK(18);
         snakehead::shadow::safe_point();
     } else if (k == 4) {
         snakehead::load_global(::snk::threads_faults::LIST).erase(big);
@@ -63,6 +65,7 @@ void refuse(snakehead::Int k)
         snakehead::print(tmp_1);
         snakehead::shadow::root<2>(snk_roots_, tmp_1);
         snakehead::shadow::unroot<2>(snk_roots_);
+        SNK_CHECK(22);
         snakehead::shadow::safe_point();
     } else if (k == 6) {
         snakehead::load_global(::snk::threads_faults::BYTES).insert(big, 1);
@@ -80,6 +83,7 @@ void refuse(snakehead::Int k)
         snakehead::Int item_2{};
         SNK_REQUIRE(snakehead::load_global(::snk::threads_faults::BYTES).item(big, item_2), 30);
         snakehead::print(item_2);
+        SNK_CHECK(30);
         snakehead::shadow::safe_point();
     } else if (k == 10) {
         snakehead::load_global(::snk::threads_faults::BYTES).erase(big);
@@ -129,9 +133,9 @@ void work(snakehead::list<snakehead::str> out_)
                     SNK_CHECK(47);
                     out_.append(snakehead::format(k, " went on"));
                 },
-                snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::IndexError, snakehead::ValueError>([&](snakehead::Exception*) {
+                snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::IndexError, snakehead::ValueError>([&](snakehead::Exception*) {
                     out_.append(snakehead::format(k, " refused"));
-                })));
+                }));
             SNK_PASS
             snakehead::load_global(::snk::threads_faults::LIST).append(snakehead::small(k));
             snakehead::load_global(::snk::threads_faults::BYTES).append(snakehead::small(k));
@@ -212,6 +216,7 @@ void main()
     snakehead::list<snakehead::str> item_1 = snakehead::unfilled<snakehead::list<snakehead::str>>();
     SNK_REQUIRE(outs.item(0, item_1), 64);
     snakehead::print(item_1);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     // L65: print(
     //          " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),

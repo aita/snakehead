@@ -214,9 +214,11 @@ void snk_h_top()
             SNK_SAFEPOINT(48);
             ::snk::class_constants_values::snk_h_set_v = true;
             // L49: print(v.RATIO, v.half, v.rem, v.n, v.neg, v.shifted, v.both, v.whole, v.mod, v.inv, v.mix)
-            double snk_h_get0_RATIO_1 = ::snk::class_constants_values::v->snk_h_get0_RATIO();
+            Values* v_1 = ::snk::class_constants_values::v;
+            double snk_h_get0_RATIO_1 = v_1->snk_h_get0_RATIO();
             SNK_CHECK(49);
-            snakehead::Int snk_h_get0_n_1 = ::snk::class_constants_values::v->snk_h_get0_n();
+            Values* v_2 = ::snk::class_constants_values::v;
+            snakehead::Int snk_h_get0_n_1 = v_2->snk_h_get0_n();
             SNK_CHECK(49);
             snakehead::print(snk_h_get0_RATIO_1,
                              ::snk::class_constants_values::snk_h_class_ValuesZd_half,
@@ -225,6 +227,7 @@ void snk_h_top()
                              ::snk::class_constants_values::snk_h_class_ValuesZd_neg,
                              ::snk::class_constants_values::snk_h_class_ValuesZd_shifted,
                              Values::both, Values::whole, Values::mod, Values::inv, Values::mix);
+            SNK_CHECK(49);
             snakehead::print(::snk::class_constants_values::snk_h_class_ValuesZd_double,
                              ::snk::class_constants_values::snk_h_class_ValuesZd_legs, Values::size,
                              ::snk::class_constants_values::snk_h_class_ValuesZd_data,
@@ -232,6 +235,7 @@ void snk_h_top()
                              ::snk::class_constants_values::snk_h_class_ValuesZd_b,
                              ::snk::class_constants_values::snk_h_class_ValuesZd_c,
                              ::snk::class_constants_values::snk_h_class_ValuesZd_d);
+            SNK_CHECK(50);
         }
     }
     ::snk::class_constants_values::snk_h_class_CallsZd_key = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(lambda_closure_0{});
@@ -262,6 +266,7 @@ void snk_h_top()
     snakehead::shadow::root<6>(snk_roots_, result_3);
     snakehead::shadow::root<7>(snk_roots_, result_4);
     snakehead::shadow::root<8>(snk_roots_, through_1);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     Dog* snk_h_tcall_value_70_22;
     // L70: print(Calls().make(), Calls.kind(5).n)
@@ -286,6 +291,7 @@ void snk_h_top()
     snakehead::print(make_1, snk_h_tcall_value_70_22->n);
     snakehead::shadow::root<10>(snk_roots_, make_1);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
 }
 

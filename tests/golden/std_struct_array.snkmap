@@ -47,337 +47,337 @@ file struct_.impl.cpp ../../stdlib/struct.py
 417 132 return value if value >= 0 else value + (1 << bits)
 427 133 if not low <= value <= high:
 429 134 raise error(f"'{code}' format requires {low} <= number <= {high}")
-432 135 return value
-436 138 def _char(value: bytes) -> bytes:
-439 139 if len(value) != 1:
-441 140 raise error("char format requires a bytes object of length 1")
-444 141 return value
-448 144 def _count(function: str, expected: int, got: int) -> None:
-451 145 if got != expected:
-453 146 raise error(f"{function} expected {expected} items for packing (got {got})")
-460 149 def _exact(length: int, size: int) -> int:
-463 151 if length != size:
-465 152 raise error(f"unpack requires a buffer of {size} bytes")
-468 153 return 0
-476 156 def _name(value: Any) -> str:
-480 157 name = _number(value, _TYPE_NAME)
-484 158 return name if isinstance(name, str) else "object"
-500 161 def _index(offset: Any) -> int:
-505 162 value = _number(offset, _AS_INT)
-509 163 if isinstance(value, bool):
-512 164 return 1 if value else 0
-519 165 if isinstance(value, int):
-522 166 return value
-531 167 raise TypeError(f"'{_name(offset)}' object cannot be interpreted as an integer")
-545 170 def _start(length: int, offset: int, size: int) -> int:
-548 172 if offset < 0:
-549 173 if offset + size > 0:
-551 174 raise error(f"not enough data to unpack {size} bytes at offset {offset}")
-554 175 if offset + length < 0:
-556 176 raise error(f"offset {offset} out of range for {length}-byte buffer")
-559 177 offset += length
-561 178 if length - offset < size:
-564 179 raise error(f"unpack_from requires a buffer of at least {size + offset} bytes for unpacking "
-567 181 return offset
-572 184 def _into_start(length: int, offset: int, size: int) -> int:
-575 186 if offset < 0:
-576 187 if offset + size > 0:
-578 188 raise error(f"no space to pack {size} bytes at offset {offset}")
-581 189 if offset + length < 0:
-583 190 raise error(f"offset {offset} out of range for {length}-byte buffer")
-586 191 offset += length
-588 192 if length - offset < size:
-591 193 raise error(f"pack_into requires a buffer of at least {size + offset} bytes for packing "
-594 195 return offset
-599 198 def _multiple(length: int, size: int) -> int:
-602 200 if size == 0:
-604 201 raise error("cannot iteratively unpack with a struct of length 0")
-609 202 if length % size != 0:
-613 203 raise error(f"iterative unpacking requires a buffer of a multiple of {size} bytes")
-617 204 return length // size
-628 212 def _item_size(code: str, native: bool) -> int:
-630 214 if code in "xcbB?sp":
-631 215 return 1
-633 216 if code in "hHe":
-634 217 return 2
-636 218 if code in "iIf":
-637 219 return 4
-639 220 if code in "qQd":
-640 221 return 8
-642 222 if code in "lL":
-643 223 return _native_long() if native else 4
-645 224 if native and code in "nNP":
-646 225 return _native_pointer()
-648 226 return 0
-653 229 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-657 231 groups: list[tuple[str, int, int, int]] = []
-658 232 native = True
-659 233 i = 0
-660 234 n = len(format)
-661 235 if n and format[0] in "@=<>!":
-662 236 native = format[0] == "@"
-663 237 i = 1
-665 238 size = 0
-672 239 while i < n:
-673 240 c = format[i]
-675 241 i += 1
-676 242 if c in " \t\n\r\f\v":
-677 243 continue
-679 244 count = 1
-681 245 if c in "0123456789":
-683 246 count = ord(c) - ord("0")
-689 247 while i < n and format[i] in "0123456789":
-691 248 digit = ord(format[i]) - ord("0")
-696 249 if count > (_MAX - digit) // 10:
-699 250 raise error("total struct size too long")
-702 251 count = count * 10 + digit
-704 252 i += 1
-706 253 if i >= n:
-708 254 raise error("repeat count given without format specifier")
-711 255 c = format[i]
-712 256 i += 1
-714 257 item = _item_size(c, native)
-716 258 if item == 0:
-718 259 raise error("bad char in struct format")
-721 260 if native and item > 1:
-722 261 size = (size + item - 1) // item * item
-728 262 if count > (_MAX - size) // item:
-734 263 raise error("total struct size too long")
-737 264 groups.append((c, count, size, item))
-740 265 size += count * item
-742 266 return groups, size
-747 269 def _text(format: str | bytes) -> str:
-754 271 if isinstance(format, bytes):
-755 272 text = format.decode("latin-1")
-758 274 format.encode("ascii")
-761 275 text = format
-765 276 if "\0" in text:
-767 277 raise error("embedded null character")
-770 278 return text
-774 289 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
-786 290 little = not format.startswith((">", "!"))
-787 291 out: list[Any] = []
-807 292 for code, count, offset, size in _groups(format)[0]:
-818 293 at = start + offset
-820 294 if code == "s":
-821 295 out.append(_read_bytes(buffer, at, count))
-824 296 elif code == "p":
-825 297 out.append(_read_pascal(buffer, at, count))
-828 298 elif code != "x":
-840 299 for k in range(count):
-861 300 if code == "c":
-862 301 out.append(_read_bytes(buffer, at + k, 1))
-866 302 elif code == "?":
-867 303 out.append(_read_bool(buffer, at + k))
-870 304 elif code in "efd":
-871 305 out.append(_read_float(buffer, at + k * size, size, little))
-876 306 elif code in "bhilqn":
-877 307 out.append(_read_int(buffer, at + k * size, size, little))
-882 309 out.append(_read_uint(buffer, at + k * size, size, little))
-891 300 if code == "c":
-892 301 out.append(_read_bytes(buffer, at + k, 1))
-895 302 elif code == "?":
-896 303 out.append(_read_bool(buffer, at + k))
-899 304 elif code in "efd":
-900 305 out.append(_read_float(buffer, at + k * size, size, little))
-905 306 elif code in "bhilqn":
-906 307 out.append(_read_int(buffer, at + k * size, size, little))
-911 309 out.append(_read_uint(buffer, at + k * size, size, little))
-922 310 return out
-926 313 def _as_int(value: Any) -> int:
-931 314 if isinstance(value, bool):
-934 315 return 1 if value else 0
-941 316 if isinstance(value, int):
-944 317 return value
-951 318 made = _number(value, _AS_INT)
-956 319 if isinstance(made, int):
-959 320 return made
-968 321 raise error("required argument is not an integer")
-973 324 def _as_float(value: Any) -> float:
-980 325 if isinstance(value, float):
-983 326 return value
-990 327 if isinstance(value, bool):
-993 328 return 1.0 if value else 0.0
-1000 330 try:
-1003 331 made = _number(value, _AS_FLOAT)
-1007 332 if isinstance(made, float):
-1010 333 return made
-1019 334 if isinstance(made, int):
-1022 335 return float(made)
-l 1001 1032
-l 1033 1035
-1037 330 try:
-1041 338 raise error("required argument is not a float")
-1046 341 def _as_bytes(value: Any, code: str) -> bytes:
-1052 342 if isinstance(value, bytes):
-1055 343 return value
-1062 344 if isinstance(value, bytearray) and code != "c":
-1065 345 return bytes(value)
-1073 346 if code == "c":
-1075 347 raise error("char format requires a bytes object of length 1")
-1079 348 raise error(f"argument for '{code}' must be a bytes object")
-1084 351 def _truth(value: Any) -> bool:
-1089 352 if isinstance(value, bool):
-1092 353 return value
-1099 354 if isinstance(value, int):
-1102 355 return value != 0
-1109 356 if isinstance(value, float):
-1112 357 return value != 0.0
-1119 358 if isinstance(value, str):
-1122 359 return len(value) > 0
-1129 360 if isinstance(value, bytes):
-1132 361 return len(value) > 0
-1139 362 if isinstance(value, bytearray):
-1142 363 return len(value) > 0
-1149 364 if isinstance(value, list):
-1152 365 return len(value) > 0
-1159 366 if isinstance(value, dict):
-1162 367 return len(value) > 0
-1170 368 if value is None:
-1171 369 return False
-1173 370 made = _number(value, _AS_BOOL)
-1178 371 if isinstance(made, bool):
-1181 372 return made
-1190 373 raise error("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here")
-1196 376 def _unchanged(out: bytearray, length: int) -> None:
-1199 378 if len(out) != length:
-1201 379 raise BufferError("Existing exports of data: object cannot be re-sized")
-1207 382 def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
-1221 383 little = not format.startswith((">", "!"))
-1222 384 length = len(out)
-1223 385 i = 0
-1250 386 for code, count, offset, size in _groups(format)[0]:
-1261 387 at = start + offset
-1263 388 if code == "s":
-1265 389 _write_bytes(out, at, count, _as_bytes(values[i], code))
-1272 390 i += 1
-1273 391 elif code == "p":
-1275 392 _write_pascal(out, at, count, _as_bytes(values[i], code))
-1282 393 i += 1
-1283 394 elif code != "x":
-1301 395 for k in range(count):
-1323 396 value = values[i]
-1327 397 i += 1
-1328 398 if code == "c":
-1330 399 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-1336 400 elif code == "?":
-1338 401 bit = 1 if _truth(value) else 0
-1341 402 _unchanged(out, length)
-1343 403 _write_int(out, at + k, 1, little, bit)
-1345 404 elif code in "efd":
-1346 405 real = _as_float(value)
-1348 406 _unchanged(out, length)
-1350 407 _write_float(out, at + k * size, size, little, real)
-1357 409 whole = _int(_as_int(value), code, size, code in "bhilqn")
-1363 410 _unchanged(out, length)
-1365 411 _write_int(out, at + k * size, size, little, whole)
-1376 396 value = values[i]
-1380 397 i += 1
-1381 398 if code == "c":
-1383 399 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-1393 400 elif code == "?":
-1395 401 bit = 1 if _truth(value) else 0
-1398 402 _unchanged(out, length)
-1400 403 _write_int(out, at + k, 1, little, bit)
-1403 404 elif code in "efd":
-1404 405 real = _as_float(value)
-1406 406 _unchanged(out, length)
-1408 407 _write_float(out, at + k * size, size, little, real)
-1415 409 whole = _int(_as_int(value), code, size, code in "bhilqn")
-1421 410 _unchanged(out, length)
-1423 411 _write_int(out, at + k * size, size, little, whole)
-1439 414 def _expected(format: str) -> int:
-1442 416 n = 0
-1452 417 for code, count, _offset, _size in _groups(format)[0]:
-1462 418 if code in "sp":
-1463 419 n += 1
-1465 420 elif code != "x":
-1466 421 n += count
-1470 422 return n
-1474 425 def _held(buffer: bytes | bytearray) -> bytes:
-1478 426 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
-1487 429 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
-1494 431 text = _text(format)
-1498 432 size = _groups(text)[1]
-1502 433 b = _held(buffer)
-1505 434 return tuple(_items(text, b, _exact(len(b), size)))
-1515 437 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
-1527 439 text = _text(format)
-1531 440 size = _groups(text)[1]
-1537 441 at = _index(offset)
-1540 442 if not -(1 << 63) <= at < 1 << 63:
-1545 443 raise OverflowError("Python int too large to convert to C ssize_t")
-1551 444 b = _held(buffer)
-1554 445 return tuple(_items(text, b, _start(len(b), at, size)))
-1564 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
-1572 455 text = _text(format)
-1576 456 size = _groups(text)[1]
-1580 457 b = _held(buffer)
-1582 458 return _records(text, b, _multiple(len(b), size), size)
-1589 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
-1597 463 text = _text(format)
-1601 464 out = bytearray(_groups(text)[1])
-1610 465 _count("pack", _expected(text), len(values))
-1614 466 _fill(text, out, 0, values)
-1618 467 return bytes(out)
-1623 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-1635 472 text = _text(format)
-1639 473 size = _groups(text)[1]
-1646 474 _count("pack_into", _expected(text), len(values))
-1651 475 index = _index(offset)
-1654 476 if not -(1 << 63) <= index < 1 << 63:
-1659 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-1668 478 at = _into_start(len(buffer), index, size)
-1671 479 _write_bytes(buffer, at, size, b"")
-1675 480 _fill(text, buffer, at, values)
-1680 115 _AS_INT = 0  # its __index__()
-1683 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-1684 117 _AS_BOOL = 2  # bool() of it, and of any value
-1685 118 _TYPE_NAME = 3  # the name of any value's type
-1689 115 _AS_INT = 0  # its __index__()
+434 135 return value
+438 138 def _char(value: bytes) -> bytes:
+441 139 if len(value) != 1:
+443 140 raise error("char format requires a bytes object of length 1")
+446 141 return value
+450 144 def _count(function: str, expected: int, got: int) -> None:
+453 145 if got != expected:
+455 146 raise error(f"{function} expected {expected} items for packing (got {got})")
+464 149 def _exact(length: int, size: int) -> int:
+467 151 if length != size:
+469 152 raise error(f"unpack requires a buffer of {size} bytes")
+473 153 return 0
+481 156 def _name(value: Any) -> str:
+485 157 name = _number(value, _TYPE_NAME)
+489 158 return name if isinstance(name, str) else "object"
+505 161 def _index(offset: Any) -> int:
+510 162 value = _number(offset, _AS_INT)
+514 163 if isinstance(value, bool):
+517 164 return 1 if value else 0
+524 165 if isinstance(value, int):
+527 166 return value
+536 167 raise TypeError(f"'{_name(offset)}' object cannot be interpreted as an integer")
+550 170 def _start(length: int, offset: int, size: int) -> int:
+553 172 if offset < 0:
+554 173 if offset + size > 0:
+556 174 raise error(f"not enough data to unpack {size} bytes at offset {offset}")
+561 175 if offset + length < 0:
+563 176 raise error(f"offset {offset} out of range for {length}-byte buffer")
+568 177 offset += length
+570 178 if length - offset < size:
+573 179 raise error(f"unpack_from requires a buffer of at least {size + offset} bytes for unpacking "
+580 181 return offset
+585 184 def _into_start(length: int, offset: int, size: int) -> int:
+588 186 if offset < 0:
+589 187 if offset + size > 0:
+591 188 raise error(f"no space to pack {size} bytes at offset {offset}")
+596 189 if offset + length < 0:
+598 190 raise error(f"offset {offset} out of range for {length}-byte buffer")
+603 191 offset += length
+605 192 if length - offset < size:
+608 193 raise error(f"pack_into requires a buffer of at least {size + offset} bytes for packing "
+615 195 return offset
+620 198 def _multiple(length: int, size: int) -> int:
+623 200 if size == 0:
+625 201 raise error("cannot iteratively unpack with a struct of length 0")
+630 202 if length % size != 0:
+634 203 raise error(f"iterative unpacking requires a buffer of a multiple of {size} bytes")
+640 204 return length // size
+651 212 def _item_size(code: str, native: bool) -> int:
+653 214 if code in "xcbB?sp":
+654 215 return 1
+656 216 if code in "hHe":
+657 217 return 2
+659 218 if code in "iIf":
+660 219 return 4
+662 220 if code in "qQd":
+663 221 return 8
+665 222 if code in "lL":
+666 223 return _native_long() if native else 4
+668 224 if native and code in "nNP":
+669 225 return _native_pointer()
+671 226 return 0
+676 229 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+680 231 groups: list[tuple[str, int, int, int]] = []
+681 232 native = True
+682 233 i = 0
+683 234 n = len(format)
+684 235 if n and format[0] in "@=<>!":
+685 236 native = format[0] == "@"
+686 237 i = 1
+688 238 size = 0
+695 239 while i < n:
+696 240 c = format[i]
+698 241 i += 1
+699 242 if c in " \t\n\r\f\v":
+700 243 continue
+702 244 count = 1
+704 245 if c in "0123456789":
+706 246 count = ord(c) - ord("0")
+712 247 while i < n and format[i] in "0123456789":
+714 248 digit = ord(format[i]) - ord("0")
+719 249 if count > (_MAX - digit) // 10:
+722 250 raise error("total struct size too long")
+725 251 count = count * 10 + digit
+727 252 i += 1
+729 253 if i >= n:
+731 254 raise error("repeat count given without format specifier")
+734 255 c = format[i]
+735 256 i += 1
+737 257 item = _item_size(c, native)
+739 258 if item == 0:
+741 259 raise error("bad char in struct format")
+744 260 if native and item > 1:
+745 261 size = (size + item - 1) // item * item
+751 262 if count > (_MAX - size) // item:
+757 263 raise error("total struct size too long")
+760 264 groups.append((c, count, size, item))
+763 265 size += count * item
+765 266 return groups, size
+770 269 def _text(format: str | bytes) -> str:
+777 271 if isinstance(format, bytes):
+778 272 text = format.decode("latin-1")
+781 274 format.encode("ascii")
+784 275 text = format
+788 276 if "\0" in text:
+790 277 raise error("embedded null character")
+793 278 return text
+797 289 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+809 290 little = not format.startswith((">", "!"))
+810 291 out: list[Any] = []
+830 292 for code, count, offset, size in _groups(format)[0]:
+841 293 at = start + offset
+843 294 if code == "s":
+844 295 out.append(_read_bytes(buffer, at, count))
+847 296 elif code == "p":
+848 297 out.append(_read_pascal(buffer, at, count))
+851 298 elif code != "x":
+863 299 for k in range(count):
+884 300 if code == "c":
+885 301 out.append(_read_bytes(buffer, at + k, 1))
+889 302 elif code == "?":
+890 303 out.append(_read_bool(buffer, at + k))
+893 304 elif code in "efd":
+894 305 out.append(_read_float(buffer, at + k * size, size, little))
+899 306 elif code in "bhilqn":
+900 307 out.append(_read_int(buffer, at + k * size, size, little))
+905 309 out.append(_read_uint(buffer, at + k * size, size, little))
+914 300 if code == "c":
+915 301 out.append(_read_bytes(buffer, at + k, 1))
+918 302 elif code == "?":
+919 303 out.append(_read_bool(buffer, at + k))
+922 304 elif code in "efd":
+923 305 out.append(_read_float(buffer, at + k * size, size, little))
+928 306 elif code in "bhilqn":
+929 307 out.append(_read_int(buffer, at + k * size, size, little))
+934 309 out.append(_read_uint(buffer, at + k * size, size, little))
+945 310 return out
+949 313 def _as_int(value: Any) -> int:
+954 314 if isinstance(value, bool):
+957 315 return 1 if value else 0
+964 316 if isinstance(value, int):
+967 317 return value
+974 318 made = _number(value, _AS_INT)
+979 319 if isinstance(made, int):
+982 320 return made
+991 321 raise error("required argument is not an integer")
+996 324 def _as_float(value: Any) -> float:
+1003 325 if isinstance(value, float):
+1006 326 return value
+1013 327 if isinstance(value, bool):
+1016 328 return 1.0 if value else 0.0
+1023 330 try:
+1026 331 made = _number(value, _AS_FLOAT)
+1030 332 if isinstance(made, float):
+1033 333 return made
+1042 334 if isinstance(made, int):
+1045 335 return float(made)
+l 1024 1057
+l 1058 1060
+1062 330 try:
+1066 338 raise error("required argument is not a float")
+1071 341 def _as_bytes(value: Any, code: str) -> bytes:
+1077 342 if isinstance(value, bytes):
+1080 343 return value
+1087 344 if isinstance(value, bytearray) and code != "c":
+1090 345 return bytes(value)
+1098 346 if code == "c":
+1100 347 raise error("char format requires a bytes object of length 1")
+1104 348 raise error(f"argument for '{code}' must be a bytes object")
+1109 351 def _truth(value: Any) -> bool:
+1114 352 if isinstance(value, bool):
+1117 353 return value
+1124 354 if isinstance(value, int):
+1127 355 return value != 0
+1134 356 if isinstance(value, float):
+1137 357 return value != 0.0
+1144 358 if isinstance(value, str):
+1147 359 return len(value) > 0
+1154 360 if isinstance(value, bytes):
+1157 361 return len(value) > 0
+1164 362 if isinstance(value, bytearray):
+1167 363 return len(value) > 0
+1174 364 if isinstance(value, list):
+1177 365 return len(value) > 0
+1184 366 if isinstance(value, dict):
+1187 367 return len(value) > 0
+1195 368 if value is None:
+1196 369 return False
+1198 370 made = _number(value, _AS_BOOL)
+1203 371 if isinstance(made, bool):
+1206 372 return made
+1215 373 raise error("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here")
+1221 376 def _unchanged(out: bytearray, length: int) -> None:
+1224 378 if len(out) != length:
+1226 379 raise BufferError("Existing exports of data: object cannot be re-sized")
+1232 382 def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
+1246 383 little = not format.startswith((">", "!"))
+1247 384 length = len(out)
+1248 385 i = 0
+1275 386 for code, count, offset, size in _groups(format)[0]:
+1286 387 at = start + offset
+1288 388 if code == "s":
+1290 389 _write_bytes(out, at, count, _as_bytes(values[i], code))
+1297 390 i += 1
+1298 391 elif code == "p":
+1300 392 _write_pascal(out, at, count, _as_bytes(values[i], code))
+1307 393 i += 1
+1308 394 elif code != "x":
+1326 395 for k in range(count):
+1348 396 value = values[i]
+1352 397 i += 1
+1353 398 if code == "c":
+1355 399 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+1361 400 elif code == "?":
+1363 401 bit = 1 if _truth(value) else 0
+1366 402 _unchanged(out, length)
+1368 403 _write_int(out, at + k, 1, little, bit)
+1370 404 elif code in "efd":
+1371 405 real = _as_float(value)
+1373 406 _unchanged(out, length)
+1375 407 _write_float(out, at + k * size, size, little, real)
+1382 409 whole = _int(_as_int(value), code, size, code in "bhilqn")
+1388 410 _unchanged(out, length)
+1390 411 _write_int(out, at + k * size, size, little, whole)
+1401 396 value = values[i]
+1405 397 i += 1
+1406 398 if code == "c":
+1408 399 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+1418 400 elif code == "?":
+1420 401 bit = 1 if _truth(value) else 0
+1423 402 _unchanged(out, length)
+1425 403 _write_int(out, at + k, 1, little, bit)
+1428 404 elif code in "efd":
+1429 405 real = _as_float(value)
+1431 406 _unchanged(out, length)
+1433 407 _write_float(out, at + k * size, size, little, real)
+1440 409 whole = _int(_as_int(value), code, size, code in "bhilqn")
+1446 410 _unchanged(out, length)
+1448 411 _write_int(out, at + k * size, size, little, whole)
+1464 414 def _expected(format: str) -> int:
+1467 416 n = 0
+1477 417 for code, count, _offset, _size in _groups(format)[0]:
+1487 418 if code in "sp":
+1488 419 n += 1
+1490 420 elif code != "x":
+1491 421 n += count
+1495 422 return n
+1499 425 def _held(buffer: bytes | bytearray) -> bytes:
+1503 426 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+1512 429 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+1519 431 text = _text(format)
+1523 432 size = _groups(text)[1]
+1527 433 b = _held(buffer)
+1530 434 return tuple(_items(text, b, _exact(len(b), size)))
+1540 437 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+1552 439 text = _text(format)
+1556 440 size = _groups(text)[1]
+1562 441 at = _index(offset)
+1565 442 if not -(1 << 63) <= at < 1 << 63:
+1570 443 raise OverflowError("Python int too large to convert to C ssize_t")
+1576 444 b = _held(buffer)
+1579 445 return tuple(_items(text, b, _start(len(b), at, size)))
+1589 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+1597 455 text = _text(format)
+1601 456 size = _groups(text)[1]
+1605 457 b = _held(buffer)
+1607 458 return _records(text, b, _multiple(len(b), size), size)
+1614 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
+1622 463 text = _text(format)
+1626 464 out = bytearray(_groups(text)[1])
+1635 465 _count("pack", _expected(text), len(values))
+1639 466 _fill(text, out, 0, values)
+1643 467 return bytes(out)
+1648 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+1660 472 text = _text(format)
+1664 473 size = _groups(text)[1]
+1671 474 _count("pack_into", _expected(text), len(values))
+1676 475 index = _index(offset)
+1679 476 if not -(1 << 63) <= index < 1 << 63:
+1684 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+1693 478 at = _into_start(len(buffer), index, size)
+1696 479 _write_bytes(buffer, at, size, b"")
+1700 480 _fill(text, buffer, at, values)
+1705 115 _AS_INT = 0  # its __index__()
+1708 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+1709 117 _AS_BOOL = 2  # bool() of it, and of any value
+1710 118 _TYPE_NAME = 3  # the name of any value's type
+1714 115 _AS_INT = 0  # its __index__()
 file std_struct_array.cppm std_struct_array.py
 file std_struct_array.impl.cpp std_struct_array.py
 23 9 def main() -> None:
 29 10 a = array("B", range(16))
 69 11 print(struct.unpack_from("<HI", a, 3), struct.unpack_from(">HI", a, -7), HEADER.unpack_from(a, 2))
-166 12 h = array("h", [1, -2, 300, 400])
-174 13 print(struct.unpack("<4h", h), struct.unpack_from("<i", h, 4), len(h))
-240 14 d = array("d", [1.5, 2.5])
-246 15 print(struct.unpack("<2d", d), struct.unpack_from("<d", d, 8))
-298 16 struct.pack_into("<d", d, 8, -0.25)
-323 17 struct.pack_into("<Hb", h, 1, 0xABCD, -1)
-358 18 struct.pack_into("5s", a, 2, b"xy")
-381 19 struct.pack_into("4p", a, -5, b"pqrst")
-404 20 struct.pack_into("<?ef", a, 8, True, 0.5, 1e10)
-436 21 print(a, h, d)
-442 22 empty = array("i")
-445 23 for f in (0, 1, 2, 3, 4, 5):
-452 24 try:
-455 25 if f == 0:
-457 26 print(struct.unpack("<i", empty))
-473 27 elif f == 1:
-475 28 struct.pack_into("<i", empty, 0, 1)
-498 29 elif f == 2:
-500 30 print(struct.unpack_from("<q", h, 1))
-518 31 elif f == 3:
-520 32 struct.pack_into("<q", h, -7, 1)
-543 33 elif f == 4:
-545 34 struct.pack_into("<H", a, 0, 70000)
-570 36 print(struct.unpack("<3h", h))
-l 453 600
-602 38 print(e)
-l 601 603
-604 24 try:
-611 39 pixels = array("I", [0]) * 4
-619 40 for i in range(4):
-626 41 struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
-676 42 print(pixels, struct.unpack("<16B", pixels))
-789 43 b = bytearray(6)
-794 44 struct.pack_into(">3sH", b, 1, b"abcdef", 513)
-821 45 print(b)
-f 24 825 9 main
-828 3 import struct
-836 6 HEADER = struct.Struct("<4sHI")
-845 48 main()
-f 829 847 1 <module>
-850 3 import struct
+167 12 h = array("h", [1, -2, 300, 400])
+175 13 print(struct.unpack("<4h", h), struct.unpack_from("<i", h, 4), len(h))
+242 14 d = array("d", [1.5, 2.5])
+248 15 print(struct.unpack("<2d", d), struct.unpack_from("<d", d, 8))
+300 16 struct.pack_into("<d", d, 8, -0.25)
+325 17 struct.pack_into("<Hb", h, 1, 0xABCD, -1)
+360 18 struct.pack_into("5s", a, 2, b"xy")
+383 19 struct.pack_into("4p", a, -5, b"pqrst")
+406 20 struct.pack_into("<?ef", a, 8, True, 0.5, 1e10)
+438 21 print(a, h, d)
+445 22 empty = array("i")
+448 23 for f in (0, 1, 2, 3, 4, 5):
+455 24 try:
+458 25 if f == 0:
+460 26 print(struct.unpack("<i", empty))
+477 27 elif f == 1:
+479 28 struct.pack_into("<i", empty, 0, 1)
+502 29 elif f == 2:
+504 30 print(struct.unpack_from("<q", h, 1))
+523 31 elif f == 3:
+525 32 struct.pack_into("<q", h, -7, 1)
+548 33 elif f == 4:
+550 34 struct.pack_into("<H", a, 0, 70000)
+575 36 print(struct.unpack("<3h", h))
+l 456 606
+609 38 print(e)
+l 607 611
+612 24 try:
+619 39 pixels = array("I", [0]) * 4
+631 40 for i in range(4):
+638 41 struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
+688 42 print(pixels, struct.unpack("<16B", pixels))
+802 43 b = bytearray(6)
+807 44 struct.pack_into(">3sH", b, 1, b"abcdef", 513)
+834 45 print(b)
+f 24 838 9 main
+841 3 import struct
+849 6 HEADER = struct.Struct("<4sHI")
+858 48 main()
+f 842 860 1 <module>
+863 3 import struct

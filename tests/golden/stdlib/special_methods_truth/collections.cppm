@@ -291,6 +291,7 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
             snakehead::shadow::root<5>(snk_roots_, snk_held_1);
             auto& [k, v] = snk_held_1;
             _d.set(k, v);
+            SNK_CHECK(379);
         }
         snakehead::shadow::root<3>(snk_roots_, snk_h_item378_16);
         snakehead::shadow::unroot<4>(snk_roots_);
@@ -301,6 +302,7 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
     if (_mapping.index() != 1) {
         _d.update(*std::get_if<0>(&_mapping));
         snakehead::shadow::root<2>(snk_roots_, _mapping);
+        SNK_CHECK(381);
     }
 }
 
@@ -337,7 +339,11 @@ template <class K, class V> snakehead::Iterator<K>* defaultdict<K, V>::snk_u_ZuZ
 // L398: def __contains__(self, key: K, /) -> bool:
 template <class K, class V> bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
-    return _d.contains(key);
+    SNK_LIB_FRAME(bool);
+    // L399: return key in self._d
+    bool tmp_1 = _d.contains(key);
+    SNK_CHECK(399);
+    return tmp_1;
 }
 
 // L401: def __getitem__(self, key: K, /) -> V:
@@ -345,30 +351,35 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
     SNK_LIB_FRAME(V);
     snakehead::fn<V()> factory = default_factory;
+    // L403: if key in self._d or factory is None:
+    //           return self._d[key]
     SNK_ROOTS(snakehead::ctx(), decltype(key), snakehead::fn<V()>);
     snakehead::shadow::root<0>(snk_roots_, key);
     snakehead::shadow::root<1>(snk_roots_, factory);
-    if (_d.contains(key) || factory == nullptr) {
-        snakehead::shadow::root<0>(snk_roots_, key);
+    bool tmp_1 = _d.contains(key);
+    snakehead::shadow::root<0>(snk_roots_, key);
+    SNK_CHECK(403);
+    if (tmp_1 || factory == nullptr) {
         // L404: return self._d[key]
         V item_1 = snakehead::unfilled<V>();
         SNK_REQUIRE(_d.item(key, item_1), 404);
         return item_1;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, key);
     }
     // L405: value = factory()
     V result_1 = factory();
     SNK_CHECK(405);
     V value = result_1;
     _d.set(key, value);
+    SNK_CHECK(406);
     return value;
 }
 
 // L409: def __setitem__(self, key: K, value: V, /) -> None:
 template <class K, class V> void defaultdict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
 {
+    SNK_LIB_FRAME(void);
     _d.set(key, value);
+    SNK_CHECK(410);
 }
 
 // L412: def __delitem__(self, key: K, /) -> None:
@@ -382,6 +393,7 @@ template <class K, class V> void defaultdict<K, V>::snk_u_ZuZudelitem_Zu(K key)
 // L415: def __repr__(self) -> str:
 template <class K, class V> snakehead::str defaultdict<K, V>::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
     snakehead::str result = {};
     snakehead::str shown = default_factory == nullptr ? "None" : _shown;
@@ -395,15 +407,17 @@ template <class K, class V> snakehead::str defaultdict<K, V>::repr_()
     _in_repr = true;
     snakehead::try_(
         [&] {
-            snakehead::shadow::root<1>(snk_roots_,
-                                       result = snakehead::format("defaultdict(", shown, ", ", _d, ")"));
+            SNK_LIB_FRAME(void);
+            // L421: return f"defaultdict({shown}, {self._d!r})"
+            snakehead::str value_1 = snakehead::format("defaultdict(", shown, ", ", _d, ")");
             snakehead::shadow::root<2>(snk_roots_, shown);
+            SNK_CHECK(421);
+            snakehead::shadow::root<1>(snk_roots_, result = value_1);
         },
         snakehead::finally([&] {
             _in_repr = false;
         }));
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::onward_if_raised();
+    SNK_PASS
     return result;
 }
 
@@ -465,6 +479,7 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Z
     SNK_CHECK(447);
     d->_d.update(value);
     snakehead::shadow::root<0>(snk_roots_, value);
+    SNK_CHECK(448);
     return d;
 }
 
@@ -472,9 +487,11 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Z
 template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuior_Zu(snakehead::dict<K,
                                                                                    V> value)
 {
+    SNK_LIB_FRAME(defaultdict<K, V>*);
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     _d.update(value);
+    SNK_CHECK(452);
     return this;
 }
 
@@ -1208,16 +1225,17 @@ template <class T> snakehead::Iterator<T>* deque<T>::_iter_of(deque<T>* other)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
     // L159: return iter(self._items()) if other is self else iter(other)
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::Iterator<T>*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
+    bool tmp_1 = snakehead::same_object(other, this);
+    SNK_CHECK(159);
+    SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, other);
     snakehead::Iterator<T>* value_1;
-    if (snakehead::same_object(other, this)) {
+    if (tmp_1) {
         snakehead::list<T> _items_1 = _items();
         SNK_CHECK(159);
-        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::iter_list(_items_1));
+        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::iter_list(_items_1));
     } else {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = other->snk_u_ZuZuiter_Zu());
+        snakehead::shadow::root<1>(snk_roots_, value_1 = other->snk_u_ZuZuiter_Zu());
     }
     return value_1;
 }
@@ -1365,7 +1383,6 @@ template <class T> bool deque<T>::snk_u_ZuZucontains_Zu(T x)
 template <class T> snakehead::str deque<T>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     snakehead::str result = {};
     if (_in_repr) {
@@ -1384,19 +1401,22 @@ template <class T> snakehead::str deque<T>::repr_()
                 snakehead::list<T> _items_1 = _items();
                 snakehead::shadow::root<2>(snk_roots_, _items_1);
                 SNK_CHECK(215);
-                snakehead::shadow::root<1>(snk_roots_,
-                                           result = snakehead::format("deque(", _items_1, ")"));
+                snakehead::str value_1 = snakehead::format("deque(", _items_1, ")");
                 snakehead::shadow::root<2>(snk_roots_, _items_1);
                 snakehead::shadow::unroot<2>(snk_roots_);
+                SNK_CHECK(215);
+                snakehead::shadow::root<1>(snk_roots_, result = value_1);
                 return;
             }
             // L216: return f"deque({self._items()!r}, maxlen={self._limit})"
             snakehead::list<T> _items_2 = _items();
             snakehead::shadow::root<3>(snk_roots_, _items_2);
             SNK_CHECK(216);
-            snakehead::shadow::root<1>(snk_roots_,
-                                       result = snakehead::format("deque(", _items_2, ", maxlen=", _limit, ")"));
+            snakehead::str value_2 = snakehead::format("deque(", _items_2, ", maxlen=", _limit,
+                                                       ")");
             snakehead::shadow::root<3>(snk_roots_, _items_2);
+            SNK_CHECK(216);
+            snakehead::shadow::root<1>(snk_roots_, result = value_2);
         },
         snakehead::finally([&] {
             _in_repr = false;
@@ -1521,9 +1541,11 @@ template <class T> void deque<T>::insert(snakehead::Int i, T x)
     if (i <= snakehead::small(n)) {
         _left.insert(n - i.value(), x);
         snakehead::shadow::root<1>(snk_roots_, x);
+        SNK_CHECK(274);
     } else {
         _right.insert(i - snakehead::small(n), x);
         snakehead::shadow::root<1>(snk_roots_, x);
+        SNK_CHECK(276);
     }
     _state += 1;
 }
@@ -1769,7 +1791,6 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuiadd_Zu(snakehead::Iterator<T>*
 template <class T> deque<T>* deque<T>::operator+(deque<T>* value)
 {
     SNK_LIB_FRAME(deque<T>*);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(value), deque<T>*, snakehead::list<T>, T);
     snakehead::shadow::root<0>(snk_roots_, value);
@@ -1794,7 +1815,6 @@ template <class T> deque<T>* deque<T>::operator+(deque<T>* value)
 template <class T> deque<T>* deque<T>::operator*(snakehead::Int value)
 {
     SNK_LIB_FRAME(deque<T>*);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(value), deque<T>*);
     snakehead::shadow::root<0>(snk_roots_, value);
@@ -1867,7 +1887,6 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuimul_Zu(snakehead::Int value)
 template <class T> bool deque<T>::eq_(deque<T>* other)
 {
     SNK_LIB_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L353: return self._items() == other._items()
     SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::list<T>);
@@ -1933,20 +1952,30 @@ template <class K> snakehead::Iterator<K>* Counter<K>::snk_u_ZuZureversed_Zu()
 // L786: def __contains__(self, key: K, /) -> bool:
 template <class K> bool Counter<K>::snk_u_ZuZucontains_Zu(K key)
 {
-    return _d.contains(key);
+    SNK_LIB_FRAME(bool);
+    // L787: return key in self._d
+    bool tmp_1 = _d.contains(key);
+    SNK_CHECK(787);
+    return tmp_1;
 }
 
 // L789: def __getitem__(self, key: K, /) -> int:
 // The count of elements not in the Counter is zero.
 template <class K> snakehead::Int Counter<K>::snk_u_ZuZugetitem_Zu(K key)
 {
-    return _d.get(key, 0);
+    SNK_LIB_FRAME(snakehead::Int);
+    // L791: return self._d.get(key, 0)
+    snakehead::Int tmp_1 = _d.get(key, 0);
+    SNK_CHECK(791);
+    return tmp_1;
 }
 
 // L793: def __setitem__(self, key: K, value: int, /) -> None:
 template <class K> void Counter<K>::snk_u_ZuZusetitem_Zu(K key, snakehead::Int value)
 {
+    SNK_LIB_FRAME(void);
     _d.set(key, value);
+    SNK_CHECK(794);
 }
 
 // L796: def __delitem__(self, elem: K, /) -> None:
@@ -1954,7 +1983,11 @@ template <class K> void Counter<K>::snk_u_ZuZusetitem_Zu(K key, snakehead::Int v
 template <class K> void Counter<K>::snk_u_ZuZudelitem_Zu(K elem)
 {
     SNK_LIB_FRAME(void);
-    if (_d.contains(elem)) {
+    // L798: if elem in self._d:
+    //           del self._d[elem]
+    bool tmp_1 = _d.contains(elem);
+    SNK_CHECK(798);
+    if (tmp_1) {
         _d.erase(elem);
         SNK_CHECK(799);
     }
@@ -2018,8 +2051,12 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
         snakehead::shadow::root<3>(snk_roots_, generator_1);
         while (generator_1->next(elem)) {
             snakehead::shadow::root<2>(snk_roots_, elem);
-            _d.set(elem, _d.get(elem, 0) + 1);
+            // L827: self._d[elem] = self._d.get(elem, 0) + 1
+            snakehead::Int tmp_1 = _d.get(elem, 0);
             snakehead::shadow::root<2>(snk_roots_, elem);
+            SNK_CHECK(827);
+            _d.set(elem, tmp_1 + 1);
+            SNK_CHECK(827);
         }
         snakehead::shadow::root<2>(snk_roots_, elem);
         snakehead::shadow::unroot<3>(snk_roots_);
@@ -2031,15 +2068,19 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
             auto&& snk_held_27 = (*std::get_if<0>(&_mapping)).items();
             snakehead::shadow::root<4>(snk_roots_, snk_held_27);
             snakehead::shadow::root<1>(snk_roots_, _mapping);
-            for (std::pair<K, snakehead::Int> snk_h_item829_16 : snakehead::raising(snk_held_27)) {
+            for (std::pair<K, snakehead::Int> snk_h_item829_16 : snk_held_27) {
                 snakehead::shadow::root<5>(snk_roots_, snk_h_item829_16);
                 // L829: for elem, count in _mapping.items():
                 std::pair<K, snakehead::Int> values_1 = snk_h_item829_16;
                 snakehead::shadow::root<2>(snk_roots_, elem = values_1.first);
                 snakehead::Int count = values_1.second;
                 snakehead::shadow::root<6>(snk_roots_, count);
-                _d.set(elem, count + _d.get(elem, 0));
+                // L830: self._d[elem] = count + self._d.get(elem, 0)
+                snakehead::Int tmp_2 = _d.get(elem, 0);
                 snakehead::shadow::root<2>(snk_roots_, elem);
+                SNK_CHECK(830);
+                _d.set(elem, count + tmp_2);
+                SNK_CHECK(830);
             }
         }
         SNK_CHECK(829);
@@ -2070,8 +2111,12 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
         snakehead::shadow::root<3>(snk_roots_, generator_1);
         while (generator_1->next(elem)) {
             snakehead::shadow::root<2>(snk_roots_, elem);
-            _d.set(elem, _d.get(elem, 0) - 1);
+            // L841: self._d[elem] = self._d.get(elem, 0) - 1
+            snakehead::Int tmp_1 = _d.get(elem, 0);
             snakehead::shadow::root<2>(snk_roots_, elem);
+            SNK_CHECK(841);
+            _d.set(elem, tmp_1 - 1);
+            SNK_CHECK(841);
         }
         snakehead::shadow::root<2>(snk_roots_, elem);
         snakehead::shadow::unroot<3>(snk_roots_);
@@ -2083,15 +2128,19 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
             auto&& snk_held_28 = (*std::get_if<0>(&_mapping)).items();
             snakehead::shadow::root<4>(snk_roots_, snk_held_28);
             snakehead::shadow::root<1>(snk_roots_, _mapping);
-            for (std::pair<K, snakehead::Int> snk_h_item843_16 : snakehead::raising(snk_held_28)) {
+            for (std::pair<K, snakehead::Int> snk_h_item843_16 : snk_held_28) {
                 snakehead::shadow::root<5>(snk_roots_, snk_h_item843_16);
                 // L843: for elem, count in _mapping.items():
                 std::pair<K, snakehead::Int> values_1 = snk_h_item843_16;
                 snakehead::shadow::root<2>(snk_roots_, elem = values_1.first);
                 snakehead::Int count = values_1.second;
                 snakehead::shadow::root<6>(snk_roots_, count);
-                _d.set(elem, _d.get(elem, 0) - count);
+                // L844: self._d[elem] = self._d.get(elem, 0) - count
+                snakehead::Int tmp_2 = _d.get(elem, 0);
                 snakehead::shadow::root<2>(snk_roots_, elem);
+                SNK_CHECK(844);
+                _d.set(elem, tmp_2 - count);
+                SNK_CHECK(844);
             }
         }
         SNK_CHECK(843);
@@ -2140,7 +2189,6 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZucopy_Zu()
 template <class K> snakehead::str Counter<K>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::dict<K, snakehead::Int>,
               snakehead::list<std::pair<K, snakehead::Int>>, snakehead::shadow::ErasedWide,
@@ -2160,10 +2208,15 @@ template <class K> snakehead::str Counter<K>::repr_()
         snakehead::shadow::root<3>(snk_roots_, snk_held_29);
         auto& [snk_h_v_elem_865_16, snk_h_v_count_865_16] = snk_held_29;
         snk_h_comp_865_16.set(snk_h_v_elem_865_16, snk_h_v_count_865_16);
+        SNK_CHECK(865);
     }
     snakehead::dict<K, snakehead::Int> shown = snk_h_comp_865_16;
     snakehead::shadow::root<4>(snk_roots_, shown);
-    return snakehead::format("Counter(", shown, ")");
+    // L866: return f"Counter({shown!r})"
+    snakehead::str value_1 = snakehead::format("Counter(", shown, ")");
+    snakehead::shadow::root<4>(snk_roots_, shown);
+    SNK_CHECK(866);
+    return value_1;
 }
 
 // L868: def __eq__(self, other: object) -> bool:
@@ -2171,7 +2224,6 @@ template <class K> snakehead::str Counter<K>::repr_()
 template <class K> bool Counter<K>::eq_(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     // L872: return self <= other and other <= self
     bool _le_1 = snk_u_ZuZule_Zu(other);
     SNK_CHECK(872);
@@ -2190,7 +2242,7 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
     K elem;
-    for (K elem_item_1 : snakehead::raising(_d)) {
+    for (K elem_item_1 : _d) {
         elem = elem_item_1;
         // L877: if self[elem] > other[elem]:
         //           return False
@@ -2203,7 +2255,7 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
         }
     }
     SNK_CHECK(876);
-    for (K elem_item_2 : snakehead::raising(other->_d)) {
+    for (K elem_item_2 : other->_d) {
         elem = elem_item_2;
         // L880: if self[elem] > other[elem]:
         //           return False
@@ -2224,7 +2276,6 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
 template <class K> bool Counter<K>::snk_u_ZuZult_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     // L886: return self <= other and self != other
     bool _le_1 = snk_u_ZuZule_Zu(other);
     SNK_CHECK(886);
@@ -2270,7 +2321,6 @@ template <class K> bool Counter<K>::snk_u_ZuZugt_Zu(Counter<K>* other)
 template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(other), Counter<K>*, K, snakehead::Int,
               snakehead::shadow::ErasedWide, std::pair<K, snakehead::Int>, snakehead::Int,
@@ -2288,7 +2338,7 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
     {
         auto&& snk_held_30 = _d.items();
         snakehead::shadow::root<4>(snk_roots_, snk_held_30);
-        for (std::pair<K, snakehead::Int> snk_h_item899_12 : snakehead::raising(snk_held_30)) {
+        for (std::pair<K, snakehead::Int> snk_h_item899_12 : snk_held_30) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_item899_12);
             // L899: for elem, count in self._d.items():
             std::pair<K, snakehead::Int> values_1 = snk_h_item899_12;
@@ -2309,18 +2359,20 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
     {
         auto&& snk_held_31 = other->_d.items();
         snakehead::shadow::root<7>(snk_roots_, snk_held_31);
-        for (std::pair<K, snakehead::Int> snk_h_item903_12 : snakehead::raising(snk_held_31)) {
+        for (std::pair<K, snakehead::Int> snk_h_item903_12 : snk_held_31) {
             snakehead::shadow::root<8>(snk_roots_, snk_h_item903_12);
             // L903: for elem, count in other._d.items():
             std::pair<K, snakehead::Int> values_2 = snk_h_item903_12;
             snakehead::shadow::root<2>(snk_roots_, elem = values_2.first);
             snakehead::shadow::root<3>(snk_roots_, count = values_2.second);
-            if (!_d.contains(elem) && count > 0) {
-                snakehead::shadow::root<2>(snk_roots_, elem);
+            // L904: if elem not in self._d and count > 0:
+            //           result[elem] = count
+            bool tmp_1 = !_d.contains(elem);
+            snakehead::shadow::root<2>(snk_roots_, elem);
+            SNK_CHECK(904);
+            if (tmp_1 && count > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, count);
                 SNK_CHECK(905);
-            } else {
-                snakehead::shadow::root<2>(snk_roots_, elem);
             }
         }
     }
@@ -2333,7 +2385,6 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
 template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(other), Counter<K>*, K, snakehead::Int,
               snakehead::shadow::ErasedWide, std::pair<K, snakehead::Int>, snakehead::Int,
@@ -2351,7 +2402,7 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
     {
         auto&& snk_held_32 = _d.items();
         snakehead::shadow::root<4>(snk_roots_, snk_held_32);
-        for (std::pair<K, snakehead::Int> snk_h_item911_12 : snakehead::raising(snk_held_32)) {
+        for (std::pair<K, snakehead::Int> snk_h_item911_12 : snk_held_32) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_item911_12);
             // L911: for elem, count in self._d.items():
             std::pair<K, snakehead::Int> values_1 = snk_h_item911_12;
@@ -2372,18 +2423,20 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
     {
         auto&& snk_held_33 = other->_d.items();
         snakehead::shadow::root<7>(snk_roots_, snk_held_33);
-        for (std::pair<K, snakehead::Int> snk_h_item915_12 : snakehead::raising(snk_held_33)) {
+        for (std::pair<K, snakehead::Int> snk_h_item915_12 : snk_held_33) {
             snakehead::shadow::root<8>(snk_roots_, snk_h_item915_12);
             // L915: for elem, count in other._d.items():
             std::pair<K, snakehead::Int> values_2 = snk_h_item915_12;
             snakehead::shadow::root<2>(snk_roots_, elem = values_2.first);
             snakehead::shadow::root<3>(snk_roots_, count = values_2.second);
-            if (!_d.contains(elem) && count < 0) {
-                snakehead::shadow::root<2>(snk_roots_, elem);
+            // L916: if elem not in self._d and count < 0:
+            //           result[elem] = 0 - count
+            bool tmp_1 = !_d.contains(elem);
+            snakehead::shadow::root<2>(snk_roots_, elem);
+            SNK_CHECK(916);
+            if (tmp_1 && count < 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, 0 - count);
                 SNK_CHECK(917);
-            } else {
-                snakehead::shadow::root<2>(snk_roots_, elem);
             }
         }
     }
@@ -2412,7 +2465,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
     {
         auto&& snk_held_34 = _d.items();
         snakehead::shadow::root<4>(snk_roots_, snk_held_34);
-        for (std::pair<K, snakehead::Int> snk_h_item923_12 : snakehead::raising(snk_held_34)) {
+        for (std::pair<K, snakehead::Int> snk_h_item923_12 : snk_held_34) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_item923_12);
             // L923: for elem, count in self._d.items():
             std::pair<K, snakehead::Int> values_1 = snk_h_item923_12;
@@ -2433,18 +2486,20 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
     {
         auto&& snk_held_35 = other->_d.items();
         snakehead::shadow::root<7>(snk_roots_, snk_held_35);
-        for (std::pair<K, snakehead::Int> snk_h_item927_12 : snakehead::raising(snk_held_35)) {
+        for (std::pair<K, snakehead::Int> snk_h_item927_12 : snk_held_35) {
             snakehead::shadow::root<8>(snk_roots_, snk_h_item927_12);
             // L927: for elem, count in other._d.items():
             std::pair<K, snakehead::Int> values_2 = snk_h_item927_12;
             snakehead::shadow::root<2>(snk_roots_, elem = values_2.first);
             snakehead::shadow::root<3>(snk_roots_, count = values_2.second);
-            if (!_d.contains(elem) && count > 0) {
-                snakehead::shadow::root<2>(snk_roots_, elem);
+            // L928: if elem not in self._d and count > 0:
+            //           result[elem] = count
+            bool tmp_1 = !_d.contains(elem);
+            snakehead::shadow::root<2>(snk_roots_, elem);
+            SNK_CHECK(928);
+            if (tmp_1 && count > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, count);
                 SNK_CHECK(929);
-            } else {
-                snakehead::shadow::root<2>(snk_roots_, elem);
             }
         }
     }
@@ -2468,7 +2523,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
     {
         auto&& snk_held_37 = _d.items();
         snakehead::shadow::root<2>(snk_roots_, snk_held_37);
-        for (auto snk_held_36 : snakehead::raising(snk_held_37)) {
+        for (auto snk_held_36 : snk_held_37) {
             snakehead::shadow::root<3>(snk_roots_, snk_held_36);
             auto& [elem, count] = snk_held_36;
             // L936: newcount = min(count, other[elem])
@@ -2501,7 +2556,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZupos_Zu()
     {
         auto&& snk_held_39 = _d.items();
         snakehead::shadow::root<1>(snk_roots_, snk_held_39);
-        for (auto snk_held_38 : snakehead::raising(snk_held_39)) {
+        for (auto snk_held_38 : snk_held_39) {
             snakehead::shadow::root<2>(snk_roots_, snk_held_38);
             auto& [elem, count] = snk_held_38;
             if (count > 0) {
@@ -2530,7 +2585,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuneg_Zu()
     {
         auto&& snk_held_41 = _d.items();
         snakehead::shadow::root<1>(snk_roots_, snk_held_41);
-        for (auto snk_held_40 : snakehead::raising(snk_held_41)) {
+        for (auto snk_held_40 : snk_held_41) {
             snakehead::shadow::root<2>(snk_roots_, snk_held_40);
             auto& [elem, count] = snk_held_40;
             if (count < 0) {
@@ -2586,7 +2641,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiadd_Zu(Counter<K>* other)
     {
         auto&& snk_held_45 = other->_d.items();
         snakehead::shadow::root<1>(snk_roots_, snk_held_45);
-        for (auto snk_held_44 : snakehead::raising(snk_held_45)) {
+        for (auto snk_held_44 : snk_held_45) {
             snakehead::shadow::root<2>(snk_roots_, snk_held_44);
             auto& [elem, count] = snk_held_44;
             snakehead::Int snk_h_aug_item968_12 = snk_u_ZuZugetitem_Zu(elem);
@@ -2614,7 +2669,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuisub_Zu(Counter<K>* other)
     {
         auto&& snk_held_47 = other->_d.items();
         snakehead::shadow::root<1>(snk_roots_, snk_held_47);
-        for (auto snk_held_46 : snakehead::raising(snk_held_47)) {
+        for (auto snk_held_46 : snk_held_47) {
             snakehead::shadow::root<2>(snk_roots_, snk_held_46);
             auto& [elem, count] = snk_held_46;
             snakehead::Int snk_h_aug_item974_12 = snk_u_ZuZugetitem_Zu(elem);
@@ -2642,7 +2697,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuior_Zu(Counter<K>* other)
     {
         auto&& snk_held_49 = other->_d.items();
         snakehead::shadow::root<1>(snk_roots_, snk_held_49);
-        for (auto snk_held_48 : snakehead::raising(snk_held_49)) {
+        for (auto snk_held_48 : snk_held_49) {
             snakehead::shadow::root<2>(snk_roots_, snk_held_48);
             auto& [elem, other_count] = snk_held_48;
             // L980: if other_count > self[elem]:
@@ -2674,7 +2729,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiand_Zu(Counter<K>* other)
     {
         auto&& snk_held_51 = _d.items();
         snakehead::shadow::root<1>(snk_roots_, snk_held_51);
-        for (auto snk_held_50 : snakehead::raising(snk_held_51)) {
+        for (auto snk_held_50 : snk_held_51) {
             snakehead::shadow::root<2>(snk_roots_, snk_held_50);
             auto& [elem, count] = snk_held_50;
             // L987: if other[elem] < count:

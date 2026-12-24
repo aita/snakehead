@@ -45,19 +45,19 @@ f 97 111 43 steps
 123 52 nan = float("nan")
 137 53 for x in [0.0, -1e30, 1e30, float("inf"), nan, -nan, float("-inf"), BIG]:
 151 54 print(x, kind(x), steps(x))
-159 55 b = Box(x)
-162 56 if b.x != b.x:
-163 57 print("a nan field")
-166 58 try:
-169 59 raises(x)
-l 167 171
-173 61 print(type(e).__name__, e)
-l 172 175
-176 58 try:
-177 62 for y in [0.0, nan]:
-184 63 print(answers(x, y))
-f 115 191 51 main
-194 4 BIG = 9223372036.0
-f 195 200 1 <module>
-217 51 def main() -> None:
-222 67 main()
+160 55 b = Box(x)
+163 56 if b.x != b.x:
+164 57 print("a nan field")
+167 58 try:
+170 59 raises(x)
+l 168 172
+175 61 print(type(e).__name__, e)
+l 173 178
+179 58 try:
+180 62 for y in [0.0, nan]:
+187 63 print(answers(x, y))
+f 115 194 51 main
+197 4 BIG = 9223372036.0
+f 198 203 1 <module>
+220 51 def main() -> None:
+225 67 main()

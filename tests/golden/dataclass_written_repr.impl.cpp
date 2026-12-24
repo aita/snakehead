@@ -56,10 +56,15 @@ snakehead::str R::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_written_repr.py", 11};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return snakehead::format("R", x, "!");
+    // L12: return f"R{self.x}!"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("R", x, "!");
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(12);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void R::trace_fields(snakehead::Tracer& t) const
@@ -79,7 +84,6 @@ SNK_SMALL snakehead::str S::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_written_repr.py", 16};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L17: return "S" + super().__repr__()
@@ -114,7 +118,6 @@ SNK_SMALL snakehead::str Told::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_written_repr.py", 21};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return "Told";
 }
@@ -124,7 +127,6 @@ SNK_SMALL snakehead::str Told::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "dataclass_written_repr.py", 24};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return "told";
 }
@@ -162,12 +164,19 @@ void show(P* p)
     SNK_ENTER();
     // L33: print(p, [p], f"{p!r}", str(p))
     snakehead::list<P*> snk_h_print_arg1_33_4{p};
-    SNK_ROOTS(depth_.context(), decltype(p), snakehead::list<P*>, snakehead::str);
+    // L33: print(p, [p], f"{p!r}", str(p))
+    SNK_ROOTS(depth_.context(), decltype(p), snakehead::list<P*>, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_33_4);
-    snakehead::str snk_h_print_arg2_33_4 = snakehead::format(snakehead::str(repr_text(p)));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_33_4);
+    snakehead::str tmp_1 = snakehead::str(repr_text(p));
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, p);
+    SNK_CHECK(33);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_print_arg2_33_4 = snakehead::format(tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_33_4);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_arg3_33_4 = p->str_();
     SNK_CHECK(33);
@@ -177,9 +186,10 @@ void show(P* p)
     snakehead::print(snk_h_print_text0_33_4, snk_h_print_arg1_33_4, snk_h_print_arg2_33_4,
                      snk_h_print_arg3_33_4);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_33_4);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_33_4);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_33_4);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 
@@ -213,6 +223,7 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_42_0);
     snakehead::str snk_h_print_arg1_42_0 = snakehead::str(repr_text(::snk::dataclass_written_repr::r));
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_42_0);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_42_0 = snk_h_print_arg0_42_0->str_();
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -220,6 +231,7 @@ void snk_h_top()
     snakehead::print(snk_h_print_text0_42_0, snk_h_print_arg1_42_0);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_42_0);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }
 

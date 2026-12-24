@@ -51,14 +51,17 @@ let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) (name : s
   let loaded = if atomic then Printf.sprintf "snakehead::load%s(%s)" global read else read in
   let get = match box_text ~field:true t loaded with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
-    | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
+    | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
   let set = match to_text t "v" with
-    | Some x ->
+    | Some given ->
+      (* (converted, and tested, before the store: a conversion leaves its TypeError pending) *)
+      let x = if t = TAny then given else "x" in
+      let held = if t = TAny then "" else Printf.sprintf "const auto x = %s; if (snakehead::raised()) return; " given in
       (* (through the write barrier, as the program's own stores: Lexpr.store_into) *)
       let x = if is_member_field t || not (holds_references t) then x
         else if self_of = "" then Printf.sprintf "snakehead::stored_global<%s>(%s)" (cty t) x
         else Printf.sprintf "snakehead::stored<%s>(%s, %s)" (cty t) self_of x in
-      let set fmt = Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s; }" self_of fmt in
+      let set fmt = Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s%s; }" self_of held fmt in
       (match written with
        | Some at when atomic -> set (Printf.sprintf "snakehead::store_set_field(%s, %s)" x at)
        | Some at -> set (Printf.sprintf "snakehead::set_field(%s) = %s" at x)
@@ -117,7 +120,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
           let call = Printf.sprintf "%s->%s()" cast (cpp_name me) in
           let get = match (if me.msig.ret = TNone then Some (call ^ ", snakehead::Any()") else box_text me.msig.ret call) with
             | Some b -> Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any { return %s; }" b
-            | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }"
+            | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }"
                         (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
           Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
     let attrs = props @ attrs in
@@ -147,7 +150,8 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
               match p.pdefault with
               | None -> Some x
               | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of p.pdefault)) ps in
-      let call = Printf.sprintf "%s->%s(%s)" cast (cpp_name me) (String.concat ", " (List.filter_map Fun.id args)) in
+      let held, given = Dyn_conv.held_args (List.filter_map Fun.id args) in
+      let call = Printf.sprintf "%s->%s(%s)" cast (cpp_name me) given in
       let body =
         if pointers then
           (* called with its class and traceback taken from the exception, as a with calls it *)
@@ -155,8 +159,8 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
           if me.msig.ret = TNone then Some (run ^ "; return snakehead::Any();")
           else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret run)
         else if List.mem None args || not (plain_method me) then None
-        else if me.msig.ret = TNone then Some (call ^ "; return snakehead::Any();")
-        else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret call) in
+        else if me.msig.ret = TNone then Some (held ^ call ^ "; return snakehead::Any();")
+        else Option.map (fun b -> held ^ "return " ^ b ^ ";") (box_text me.msig.ret call) in
       (* a typed __eq__, whose `other: object` is the class (SPEC.md 8.1 item 28): not asked about another value *)
       let body = match (me.mname, ps) with
         | "__eq__", [ { pty = TClass k; _ } ] ->
@@ -198,16 +202,16 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
     let make =
       if not makes then "nullptr"
       else
-        let xs = String.concat ", " (List.filter_map Fun.id cargs) in
+        let held, xs = Dyn_conv.held_args (List.filter_map Fun.id cargs) in
         let made =
           if c.value then
             (* (its members by name: __init__ may take them in another order, or leave some out) *)
-            let given = List.combine (List.map (fun (p : param) -> p.pname) cparams) (List.filter_map Fun.id cargs) in
+            let given = List.combine (List.map (fun (p : param) -> p.pname) cparams) (List.mapi (fun i (x : string) -> if String.starts_with ~prefix:"a[" x then x else Printf.sprintf "a%d_" i) (List.filter_map Fun.id cargs)) in
             Printf.sprintf "%s{%s}" cn (String.concat ", " (List.filter_map (fun (f : field) ->
                 Option.map (fun x -> Printf.sprintf ".%s = %s" (Semantic.Names.cpp f.fname) x) (List.assoc_opt f.fname given)) c.fields))
           else if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
-        Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(%s); }" (if c.value then made else "static_cast<const snakehead::Object*>(" ^ made ^ ")") in
+        Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %sreturn snakehead::box(%s); }" held (if c.value then made else "static_cast<const snakehead::Object*>(" ^ made ^ ")") in
     let clone =
       if (c.ckind = CKPlain || is_namedtuple c) && (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None
       then Printf.sprintf "&snakehead::dyn::clone_object<%s>" cn else "nullptr" in

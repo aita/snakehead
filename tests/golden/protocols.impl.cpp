@@ -265,6 +265,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     Scene* scene = snakehead::init_rooted(scene_obj.make(), snakehead::make<Shape_of<Square*>>(sq));
     snakehead::shadow::root<7>(snk_roots_, scene);
@@ -285,6 +286,7 @@ void main()
     snakehead::str describe_3 = ::snk::protocols::describe<Shape*>(scene->main);
     SNK_CHECK(111);
     snakehead::print(total_1, describe_3);
+    SNK_CHECK(111);
     snakehead::shadow::safe_point();
     Shape* g = ::snk::protocols::grow<Circle*>(c);
     SNK_CHECK(112);
@@ -296,6 +298,7 @@ void main()
     double area_1 = g->area();
     SNK_CHECK(113);
     snakehead::print(snk_u, snk_u_1, snk_u_2, area_1);
+    SNK_CHECK(113);
     snakehead::shadow::safe_point();
     // L114: first: Shape = scene.all[0]
     Shape* item_1 = nullptr;
@@ -313,6 +316,7 @@ void main()
     snakehead::print(label_3, describe_4);
     snakehead::shadow::root<10>(snk_roots_, label_3);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(115);
     snakehead::shadow::safe_point();
     // L116: print(safe_area(Fragile()), safe_area(sq))
     Fragile* fragile_1 = snakehead::init(fragile_obj.make());

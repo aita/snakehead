@@ -571,7 +571,7 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
     else C.Call (C.Id via, C.Id x.cpp :: cargs) in
   if ffi_int_result f x then C.Call (C.Id "snakehead::ffi::int_result", [ call ])
   (* 64 bits into an int of 32: OverflowError where it does not hold the value *)
-  else if f.fsig.ret = TInt && Syntax.Int_mode.narrow () then C.Call (C.Id "snakehead::Int::fit", [ call ])
+  else if f.fsig.ret = TInt && Syntax.Int_mode.narrow () then C.Call (C.Id "snakehead::host_int_result", [ call ])
   else if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
   else if host_optional_value f.fsig.ret && not x.reenters then
     C.Call (C.Id ("snakehead::host_unoptional<" ^ cty f.fsig.ret ^ ">"), [ call ])
@@ -586,9 +586,12 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
    the host reported. (Not a pointer to the member: clang 18 crashes on one of a class of
    another module.) A method the stub claims @noraise (B5) is wrapped in snakehead::host_noraise:
    the caller does not test for the host's own exception, so one is the fatal error. *)
-(* a host method's int, 64 bits, into an int of 32: OverflowError where it does not hold the value *)
+(* a host method's int, 64 bits, into an int of 32: OverflowError where it does not hold the value (one
+   claimed @noraise, after which nothing tests: a fatal error) *)
 let fit_result (m : meth) call =
-  if m.msig.ret = TInt && Syntax.Int_mode.narrow () then C.Call (C.Id "snakehead::Int::fit", [ call ]) else call
+  if m.msig.ret = TInt && Syntax.Int_mode.narrow () then
+    C.Call (C.Id (if m.mraises = [] then "snakehead::Int::fit" else "snakehead::host_int_result"), [ call ])
+  else call
 
 let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   (* super().m(...) of a host method: the host's own, named with its class (no override takes
@@ -1047,7 +1050,7 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
     | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x || Syntax.Int_mode.narrow () then KInt else KRaw
     | Method m when is_host_special m && m.mname = "__len__" && not (Syntax.Int_mode.narrow ()) -> KRaw   (* a std::int64_t len() *)
     | _ -> int_k e in
-  let raises = An.callee_raises callee <> [] && (match e.e with Call (_, xs, _) -> not (Semantic.Effects.call_cannot_raise callee xs) | _ -> true) in
+  let raises = match e.e with Call _ -> Semantic.Effects.call_raises e <> [] | _ -> An.callee_raises callee <> [] in
   if (not top) && raises && e.ty <> TNone then begin
     let t = fresh_temp fx (callee_name callee) in
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq ce)); check_stmt fx sx ], C.Id t, k)
@@ -1059,6 +1062,19 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
    always fully qualified (::m::x), in its own module too, since a member of the class whose
    method reads it (a field or a method of the same name) would win C++'s lookup. *)
 let var_id (v : var) = match v.vglobal with Some md -> module_var_cpp md v.cname_ | None -> v.cname_
+
+(* The test that a module variable the top may leave unassigned is set (Check.flag_var); none for another, nor in the
+   top itself *)
+let assigned_test fx (v : var) =
+  match v with
+  | { vmaybe = true; vglobal = Some md; _ } when !init_of <> Some md ->
+    let flag = module_var_cpp md (Semantic.Names.cpp (Semantic.Check.flag_name v)) in
+    let kind, message =
+      if md = fx.m.mod_name then ("NameError", Printf.sprintf "name '%s' is not defined" v.vname)
+      else ("AttributeError", Printf.sprintf "module '%s' has no attribute '%s'"
+                                (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
+    Some (C.Call (C.Id "snakehead::var_is_set", [ loaded_global (C.Id flag); C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ]))
+  | _ -> None
 
 (* An expression inside another: the statements that must run first, its C++ and its int kind.
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
@@ -1132,6 +1148,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (pre @ [ C.s (C.Decl (cty x.ty, t, C.Eq c)) ], C.Id t, KNone)
   | Arith _ when (not raw) && Semantic.Effects.arith_tested e -> tested_arith fx sx e (lexpr_shape fx sx ~text ~raw:true e)
   | _ when (not raw) && Semantic.Effects.op_tested e -> tested_read fx sx e
+  | ToFloat ({ e = Widen { ty = TFixed k; _ }; _ }) when past_int k -> lexpr_shape_ fx sx ~text e
+  | _ when (not raw) && Semantic.Effects.result_tested e -> tested_result fx sx ~text e
+  | _ -> lexpr_shape_ fx sx ~text ~raw e
+and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * C.expr * ik =
+  match e.e with
   | Arith _ when (not raw) && Semantic.Cpp_shape.chain_cut e && not (Semantic.Types.int_folded e) ->
     let pre, c, k = lexpr_shape fx sx ~text ~raw:true e in
     let t = fresh_temp fx "part" in
@@ -1181,17 +1202,6 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       else if v.vglobal <> None then loaded_global (C.Id (var_id v)) else C.Id (var_id v) in
     ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ object_of v.vty c ]), KNone)
   | Local v when v.boxed -> ([], loaded (C.Arrow (C.Id v.cname_, "value")), int_k e)   (* in its cell *)
-  | Local v when Semantic.Effects.optional_global e ->
-    ([], C.Call (C.Id "snakehead::still_object", [ loaded_global (C.Id (var_id v)); C.Id (c_string v.vname) ]), KNone)
-  | Local ({ vmaybe = true; vglobal = Some md; _ } as v) when !init_of <> Some md ->
-    (* a module variable the top may leave unassigned: its flag tested (Check.flag_var) *)
-    let flag = module_var_cpp md (Semantic.Names.cpp (Semantic.Check.flag_name v)) in
-    let kind, message =
-      if md = fx.m.mod_name then ("NameError", Printf.sprintf "name '%s' is not defined" v.vname)
-      else ("AttributeError", Printf.sprintf "module '%s' has no attribute '%s'"
-                                (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
-    ([], loaded_global (C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); loaded_global (C.Id flag); C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ])),
-     if v.raw then KRaw else int_k e)
   | Local v when v.vglobal <> None -> ([], loaded_global (C.Id (var_id v)), if v.raw then KRaw else int_k e)
   | Local v when Eager.room v <> None && not (Eager.lends v e) ->
     (* a str that grows in place (Eager), read where its object may be kept *)
@@ -1976,6 +1986,17 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (* a field that may be unset: CPython's AttributeError *)
     let pre, o = operand obj in
     (test pre (field_test o obj f), field_read fx o obj f, int_k e)
+  | Local v ->
+    (* a module variable the top may leave unassigned, its flag tested; and one another thread may have made
+       None since, held in a temporary *)
+    let pre, c, k = lexpr_shape_ fx sx e in
+    let set = match assigned_test fx v with Some ok -> [ require_stmt fx sx ok ] | None -> [] in
+    if set <> [] && not (Semantic.Effects.optional_global e) then (set @ pre, c, k)
+    else
+      let t = fresh_temp fx v.vname in
+      (set @ pre @ C.s (C.Decl (temp_ty e k, t, C.Eq c))
+       :: (if Semantic.Effects.optional_global e then [ require_stmt fx sx (C.Call (C.Id "snakehead::still_object", [ C.Id t; C.Id (c_string v.vname) ])) ] else []),
+       C.Id t, k)
   | Index (l, i) ->
     (* the element read into a temporary, or, where it is only compared with a character, its code
        point *)
@@ -1990,6 +2011,20 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let read = if coded then C.Call (C.Dot (as_str_object l cl, "code"), [ ci; C.Id t ]) else item_at fx l (as_str_object l cl) ci ki ~u64:(key <> None) (C.Id t) in
     (pre @ [ (if coded then C.s (C.Decl ("char32_t", t, C.Brace [])) else unfilled elem t); require_stmt fx sx read ], C.Id t, if coded then KNone else int_k { e with ty = elem })
   | _ -> internal "line %d: a tested read of no such operation" e.loc.line
+
+(* An operation that leaves its exception pending (Effects.result_tested): its value in a temporary, tested at once
+   (SNK_CHECK). float(n) by the form that says whether a float holds n. *)
+and tested_result fx sx ~text (e : expr) : C.stmt list * C.expr * ik =
+  let t = fresh_temp fx "value" in
+  match e.e with
+  | ToFloat x -> (
+    let pre, c, k = lexpr_k fx sx x in
+    if k = KInt then
+      (pre @ [ C.s (C.Decl ("double", t, C.Brace [])); require_stmt fx sx (C.Call (C.Id "snakehead::to_float", [ c; C.Id t ])) ], C.Id t, KNone)
+    else (pre @ [ C.s (C.Decl ("double", t, C.Eq (C.Call (C.Id "static_cast<double>", [ c ])))) ], C.Id t, KNone))
+  | _ ->
+    let pre, c, k = lexpr_shape_ fx sx ~text ~raw:true e in
+    (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq c)); check_stmt fx sx ], C.Id t, k)
 
 (* An operation that may raise (Effects.arith_tested), as lowered plainly ([c], an operator or
    a runtime function of two values): the runtime function that takes the result's place as its

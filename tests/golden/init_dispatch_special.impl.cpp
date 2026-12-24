@@ -191,6 +191,7 @@ SNK_SMALL void main()
     snakehead::print(snk_u, snk_u_1, snk_u_2);
     snakehead::shadow::root<7>(snk_roots_, snk_u);
     snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     // L35: print(Seq().n, Other().n, Longer().n)
     Seq* seq_2 = snakehead::init_rooted(seq_obj_1.make());
@@ -216,6 +217,7 @@ SNK_SMALL void main()
     snakehead::print(snk_u_3, snk_u_4, snk_u_5);
     snakehead::shadow::root<12>(snk_roots_, snk_u_3);
     snakehead::shadow::root<14>(snk_roots_, snk_u_4);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
 }
 

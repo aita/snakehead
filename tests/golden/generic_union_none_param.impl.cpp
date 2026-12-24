@@ -107,9 +107,15 @@ SNK_SMALL snakehead::str node_text(Node* n)
     if (n == nullptr) {
         return "none";
     }
-    SNK_ROOTS(depth_.context(), decltype(n));
+    // L64: return "node " + str(n.v)
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
-    return snakehead::format("node ", n->v);
+    snakehead::str value_1 = snakehead::format("node ", n->v);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(64);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L67: def main() -> None:
@@ -149,6 +155,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, opt_1);
     snakehead::print(opt_1);
     snakehead::shadow::root<0>(snk_roots_, opt_1);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     // L69: print(opt(None, "z"))
     snakehead::str opt_2 = ::snk::generic_union_none_param::opt<snakehead::str>(std::variant<snakehead::str,
@@ -158,6 +165,7 @@ void main()
     SNK_CHECK(69);
     snakehead::print(opt_2);
     snakehead::shadow::root<1>(snk_roots_, opt_2);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     // L70: print(opt("a", "b"))
     snakehead::str opt_3 = ::snk::generic_union_none_param::opt<snakehead::str>(std::variant<snakehead::str,
@@ -167,6 +175,7 @@ void main()
     SNK_CHECK(70);
     snakehead::print(opt_3);
     snakehead::shadow::root<2>(snk_roots_, opt_3);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
     // L71: print(opt(maybe(5), 7), opt(maybe(1), 7))
     std::variant<snakehead::Int, std::monostate> maybe_1 = ::snk::generic_union_none_param::maybe(5);
@@ -184,6 +193,7 @@ void main()
     snakehead::print(opt_4, opt_5);
     snakehead::shadow::root<4>(snk_roots_, opt_4);
     snakehead::shadow::root<6>(snk_roots_, opt_5);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     // L72: print(lst([5], 0))
     snakehead::Int lst_1 = ::snk::generic_union_none_param::lst<snakehead::Int>(std::variant<snakehead::list<snakehead::Int>,
@@ -193,6 +203,7 @@ void main()
     SNK_CHECK(72);
     snakehead::print(lst_1);
     snakehead::shadow::root<7>(snk_roots_, lst_1);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     // L73: print(lst(None, 1.5))
     double lst_2 = ::snk::generic_union_none_param::lst<double>(std::variant<snakehead::list<double>,
@@ -211,6 +222,7 @@ void main()
     SNK_CHECK(75);
     snakehead::print(lst_3);
     snakehead::shadow::root<9>(snk_roots_, lst_3);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     std::variant<snakehead::list<snakehead::str>, std::monostate> words = std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
                                                                                                                                         snakehead::list<snakehead::str>{"x", "y"}};
@@ -221,6 +233,7 @@ void main()
     SNK_CHECK(77);
     snakehead::print(lst_4);
     snakehead::shadow::root<11>(snk_roots_, lst_4);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     // L78: print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
     std::variant<snakehead::Int, snakehead::str> is_or_s_1 = ::snk::generic_union_none_param::is_or_s(2);
@@ -263,6 +276,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(::snk::generic_union_none_param::union_text_(opt_6),
                      ::snk::generic_union_none_param::union_text_(opt_7));
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     // L79: print(first(is_or_s(2)), first(is_or_s(0)))
     std::variant<snakehead::Int, snakehead::str> is_or_s_5 = ::snk::generic_union_none_param::is_or_s(2);
@@ -305,6 +319,7 @@ void main()
                      ::snk::generic_union_none_param::union_text_(first_2));
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     // L80: print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
     std::variant<snakehead::Int, std::monostate> maybe_3 = ::snk::generic_union_none_param::maybe(1);
@@ -343,6 +358,7 @@ void main()
                      ::snk::generic_union_none_param::union_text_(later_2));
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::unroot<29>(snk_roots_);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     // L81: print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
     Node* maybe_node_1 = ::snk::generic_union_none_param::maybe_node(1);
@@ -385,6 +401,7 @@ void main()
     snakehead::print(node_text_1, node_text_2);
     snakehead::shadow::root<33>(snk_roots_, node_text_1);
     snakehead::shadow::unroot<33>(snk_roots_);
+    SNK_CHECK(81);
     snakehead::shadow::safe_point();
     // L82: print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
     Node* maybe_node_5 = ::snk::generic_union_none_param::maybe_node(3);
@@ -417,6 +434,7 @@ void main()
     snakehead::print(node_text_3, node_text_4);
     snakehead::shadow::root<39>(snk_roots_, node_text_3);
     snakehead::shadow::unroot<39>(snk_roots_);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     // L83: print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
     std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none_1 = ::snk::generic_union_none_param::is_s_or_none(3);
@@ -464,6 +482,7 @@ void main()
     snakehead::shadow::unroot<47>(snk_roots_);
     snakehead::shadow::unroot<43>(snk_roots_);
     snakehead::shadow::unroot<45>(snk_roots_);
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
 }
 

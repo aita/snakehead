@@ -38,20 +38,20 @@ f 115 233 29 f
 f 237 261 47 g
 264 52 def show(a: object) -> str:
 271 53 if isinstance(a, K): return f"K{a.n}"
-284 54 if isinstance(a, list): return "list"
-291 55 if isinstance(a, dict): return "dict"
-299 56 return "other"
-f 265 300 52 show
-303 59 def main() -> None:
-310 60 for how in range(11):
-316 61 for i in range(2):
-322 62 try:
-325 63 f(i, how)
-l 323 328
-331 65 s = g(30)
-335 66 print(how, s, [show(a) for a in e.args])
-l 329 354
-355 62 try:
-f 304 360 59 main
-363 69 main()
-f 364 371 1 <module>
+289 54 if isinstance(a, list): return "list"
+296 55 if isinstance(a, dict): return "dict"
+304 56 return "other"
+f 265 305 52 show
+308 59 def main() -> None:
+315 60 for how in range(11):
+321 61 for i in range(2):
+327 62 try:
+330 63 f(i, how)
+l 328 333
+336 65 s = g(30)
+340 66 print(how, s, [show(a) for a in e.args])
+l 334 360
+361 62 try:
+f 309 366 59 main
+369 69 main()
+f 370 377 1 <module>

@@ -63,7 +63,13 @@ SNK_SMALL snakehead::str Level::text(snakehead::Int value)
     static constexpr snakehead::Function fn_{"text", "fault_class_method.py", 21};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("level ", value);
+    // L22: return "level " + str(value)
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("level ", value);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(22);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L25: def parse(cls, s: str) -> "Level":
@@ -158,6 +164,7 @@ void main()
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(34);
     snakehead::print(n_1);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -167,7 +174,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(38);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -180,6 +189,7 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(39);
     snakehead::print(n_2);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
 }
 

@@ -29,7 +29,6 @@ SNK_SMALL snakehead::Int K::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "dataclass_key_no_repr.py", 9};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return x;
 }
@@ -39,7 +38,6 @@ SNK_SMALL bool K::eq_(K* o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dataclass_key_no_repr.py", 12};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return x == o->x;
 }
@@ -98,6 +96,7 @@ void main()
                                                                                  1}};
     snakehead::shadow::root<1>(snk_roots_, d);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -113,6 +112,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(item_1);
             snakehead::shadow::root<3>(snk_roots_, item_1);
+            SNK_CHECK(25);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
@@ -132,6 +132,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(item_2);
     snakehead::shadow::root<5>(snk_roots_, item_2);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
 }
 

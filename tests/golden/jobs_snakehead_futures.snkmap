@@ -18,23 +18,23 @@ f 58 122 20 tally
 132 27 try:
 135 28 t = f.result()
 139 29 print(t.name, t.total)
-l 133 142
-144 31 print("refused", e)
-l 143 146
-147 27 try:
-f 126 148 26 show
-151 34 def main() -> None:
-160 35 with InterpreterPoolExecutor(2) as ex:
-169 36 jobs = [ex.submit(tally, f"n{k}", k * 100) for k in range(-1, 3)]
-186 37 for f in jobs:
-190 38 show(f)
-l 165 194
-196 35 with InterpreterPoolExecutor(2) as ex:
-l 195 197
-199 39 with Pool() as pool:
-208 40 g: StandardFuture[Tally] = pool.submit(tally, "last", 7)
-216 41 show(g)
-l 204 218
-220 39 with Pool() as pool:
-l 219 221
-f 152 223 34 main
+l 133 143
+146 31 print("refused", e)
+l 144 149
+150 27 try:
+f 126 151 26 show
+154 34 def main() -> None:
+163 35 with InterpreterPoolExecutor(2) as ex:
+172 36 jobs = [ex.submit(tally, f"n{k}", k * 100) for k in range(-1, 3)]
+189 37 for f in jobs:
+193 38 show(f)
+l 168 197
+199 35 with InterpreterPoolExecutor(2) as ex:
+l 198 200
+202 39 with Pool() as pool:
+211 40 g: StandardFuture[Tally] = pool.submit(tally, "last", 7)
+219 41 show(g)
+l 207 221
+223 39 with Pool() as pool:
+l 222 224
+f 155 226 34 main

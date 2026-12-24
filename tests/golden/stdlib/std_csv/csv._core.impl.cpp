@@ -343,8 +343,15 @@ SNK_SMALL snakehead::str join_strs(snakehead::list<snakehead::str> row, Dialect*
                 how == QUOTE_NOTNULL;
     std::int64_t n = snakehead::len(row).value();
     // L146: return join_row(row, [wrap] * n, [False] * n, d)
-    snakehead::str join_row_1 = ::snk::csv::_core::join_row(row, snakehead::list<bool>{wrap} * n,
-                                                            snakehead::list<bool>{false} * n, d);
+    SNK_ROOTS(snakehead::ctx(), decltype(row), decltype(d), snakehead::list<bool>);
+    snakehead::shadow::root<0>(snk_roots_, row);
+    snakehead::shadow::root<1>(snk_roots_, d);
+    snakehead::list<bool> value_1 = snakehead::list<bool>{wrap} * n;
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    SNK_CHECK(146);
+    snakehead::list<bool> value_2 = snakehead::list<bool>{false} * n;
+    SNK_CHECK(146);
+    snakehead::str join_row_1 = ::snk::csv::_core::join_row(row, value_1, value_2, d);
     SNK_CHECK(146);
     return join_row_1;
 }

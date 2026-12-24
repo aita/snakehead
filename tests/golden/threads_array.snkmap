@@ -246,12 +246,12 @@ l 625 635
 l 913 918
 920 406 with _counter_lock:
 921 409 if target != "":
-922 410 return f"Thread-{n} ({target})"
-925 411 return f"Thread-{n}"
-933 30 TIMEOUT_MAX: float = 9223372036.0
-936 400 _counter_lock = Lock()
-938 401 _counter: int = 0
+923 410 return f"Thread-{n} ({target})"
+931 411 return f"Thread-{n}"
 942 30 TIMEOUT_MAX: float = 9223372036.0
+945 400 _counter_lock = Lock()
+947 401 _counter: int = 0
+951 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_array.cppm threads_array.py
 0 64 main()
 file threads_array.impl.cpp threads_array.py
@@ -312,20 +312,20 @@ f 201 231 31 take
 297 50 t.join()
 301 51 rest = shared.tolist() + out
 306 52 print(len(rest), [rest.count(k) for k in range(4)], floats)
-322 53 del shared[:]
-326 54 t = Thread(target=shuffle, args=(300,))
-330 55 u = Thread(target=shuffle, args=(300,))
-338 56 t.start()
-340 57 u.start()
-342 58 t.join()
-345 59 u.join()
-349 60 print(len(shared), min(shared))
-f 235 359 42 main
-362 1 from array import array
-370 4 shared = array("I")
-374 5 floats = array("d", [0.0] * 8)
-382 6 ready = Event()
-f 363 385 1 <module>
-388 1 from array import array
-404 42 def main() -> None:
-409 64 main()
+323 53 del shared[:]
+327 54 t = Thread(target=shuffle, args=(300,))
+331 55 u = Thread(target=shuffle, args=(300,))
+339 56 t.start()
+341 57 u.start()
+343 58 t.join()
+346 59 u.join()
+350 60 print(len(shared), min(shared))
+f 235 361 42 main
+364 1 from array import array
+372 4 shared = array("I")
+376 5 floats = array("d", [0.0] * 8)
+384 6 ready = Event()
+f 365 387 1 <module>
+390 1 from array import array
+406 42 def main() -> None:
+411 64 main()

@@ -258,6 +258,7 @@ void snk_h_top()
     snakehead::shadow::root<9>(snk_roots_, snk_u);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     // L67: print(A().hi(), P(2), P().x)
     snakehead::str snk_h_print_arg0_67_0 = a_obj_1.make()->hi();
@@ -276,6 +277,7 @@ void snk_h_top()
     snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg0_67_0);
     snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg2_67_0);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
 }
 

@@ -13,39 +13,39 @@ g 21
 f 28 33 7 __init__
 36 10 def __repr__(self) -> str:
 45 11 return f"Node({self.n})"
-f 37 46 10 __repr__
-76 15 yield None
-87 16 yield Node(1)
-104 17 last: Node | None = None
-106 18 yield last
-c 64 119 14 nodes
-174 22 got = yield None
-186 23 print("got", got)
-189 24 got = yield Node(2)
-208 25 print("got", got)
-211 26 return None
-c 162 217 21 sent
-272 30 print("first")
-275 31 yield
-285 32 print("second")
-288 33 yield None
-c 261 301 29 beats
-354 49 got = yield n
-367 50 return n if got is None else got
-c 342 374 47 returned
-431 54 r = yield from returned(3)
-449 55 yield r + 1
-c 419 462 53 outer
-502 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
-558 37 g = sent()
-560 38 print(next(g), g.send(Node(5)))
-576 39 count = 0
-577 40 for _ in beats():
-583 41 count += 1
-587 40 for _ in beats():
-589 42 print(count, [1 for _ in beats()], sum(2 for _ in beats()), any(True for _ in beats()))
-643 43 h = beats()
-644 44 next(h, None)
-648 58 print(list(outer()))
-f 503 667 1 <module>
-670 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
+f 37 50 10 __repr__
+80 15 yield None
+91 16 yield Node(1)
+108 17 last: Node | None = None
+110 18 yield last
+c 68 123 14 nodes
+178 22 got = yield None
+190 23 print("got", got)
+199 24 got = yield Node(2)
+218 25 print("got", got)
+227 26 return None
+c 166 233 21 sent
+288 30 print("first")
+291 31 yield
+301 32 print("second")
+304 33 yield None
+c 277 317 29 beats
+370 49 got = yield n
+383 50 return n if got is None else got
+c 358 390 47 returned
+447 54 r = yield from returned(3)
+465 55 yield r + 1
+c 435 478 53 outer
+518 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
+575 37 g = sent()
+577 38 print(next(g), g.send(Node(5)))
+594 39 count = 0
+595 40 for _ in beats():
+601 41 count += 1
+605 40 for _ in beats():
+607 42 print(count, [1 for _ in beats()], sum(2 for _ in beats()), any(True for _ in beats()))
+662 43 h = beats()
+663 44 next(h, None)
+667 58 print(list(outer()))
+f 519 687 1 <module>
+690 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)

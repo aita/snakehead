@@ -205,7 +205,6 @@ snakehead::str Named::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "init_dispatch.py", 60};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return "named";
 }
@@ -227,7 +226,6 @@ SNK_SMALL snakehead::str Special::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "init_dispatch.py", 65};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return "special";
 }
@@ -650,6 +648,7 @@ void main()
     snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::root<14>(snk_roots_, snk_u);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(143);
     snakehead::shadow::safe_point();
     BigWidget* big = snakehead::init_rooted(snakehead::make<BigWidget>(), 3);
     snakehead::shadow::root<16>(snk_roots_, big);
@@ -662,6 +661,7 @@ void main()
     snakehead::print(big->label, big->size, plain->label, plain->size);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(146);
     snakehead::shadow::safe_point();
     // L147: print(Special().text, Named().text)
     Special* special_1 = snakehead::init_rooted(special_obj.make());
@@ -680,6 +680,7 @@ void main()
     snakehead::print(snk_u_2, snk_u_3);
     snakehead::shadow::root<19>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(147);
     snakehead::shadow::safe_point();
     // L148: print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
     Square* square_1 = snakehead::init_rooted(square_obj.make(), "sq", 0.0, 3.0);
@@ -728,6 +729,7 @@ void main()
     snakehead::shadow::root<27>(snk_roots_, snk_u_8);
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(149);
     snakehead::shadow::safe_point();
     // L150: print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
     Box* box_1 = snakehead::init_rooted(box_obj.make(), snakehead::list<snakehead::Int>{1, 2});
@@ -755,6 +757,7 @@ void main()
     snakehead::print(snk_u_10, snk_u_11, snk_u_12);
     snakehead::shadow::root<30>(snk_roots_, snk_u_10);
     snakehead::shadow::root<32>(snk_roots_, snk_u_11);
+    SNK_CHECK(150);
     snakehead::shadow::safe_point();
 }
 

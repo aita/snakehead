@@ -27,6 +27,8 @@ void Node::init_(snakehead::Int v, Node* next)
 bool Node::eq_(const Node* snk_h_other) const
 {
     snakehead::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return false;
     return this == snk_h_other || v == snk_h_other->v && snakehead::py_eq(next, snk_h_other->next);
 }
 
@@ -110,9 +112,9 @@ bool Own::eq_(Own* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_of_fields.py", 27};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::print("eq", k);
+    SNK_CHECK(28);
     return other->k == k;
 }
 
@@ -134,9 +136,9 @@ SNK_SMALL bool Sub::eq_(Own* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_of_fields.py", 33};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::print("sub", k);
+    SNK_CHECK(34);
     // L35: return super().__eq__(other)
     bool _eq_1 = Own::eq_(other);
     SNK_CHECK(35);
@@ -199,18 +201,35 @@ snakehead::str L::has(Node* n)
     snakehead::shadow::root<0>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    bool tmp_1 = !snakehead::py_eq(head, n);
+    bool value_1 = !snakehead::py_eq(head, n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
     bool ne_1 = !snakehead::py_eq(n, head);
     snakehead::shadow::root<0>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    return snakehead::format(eq_1, " ", tmp_1, " ", ne_1, " ", head == nullptr, " ",
-                             head == nullptr, " ", snakehead::py_eq(head, head), " ",
-                             snakehead::py_contains(items, n), " ",
-                             !snakehead::py_contains(items, n), " ",
-                             snakehead::py_contains(snakehead::list<Node*>{head}, n));
+    bool value_2 = head == nullptr;
+    SNK_CHECK(50);
+    bool tmp_1 = head == nullptr;
+    bool value_3 = snakehead::py_eq(head, head);
+    SNK_CHECK(50);
+    snakehead::shadow::safe_point();
+    bool tmp_2 = snakehead::py_contains(items, n);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(50);
+    snakehead::shadow::safe_point();
+    bool tmp_3 = snakehead::py_contains(items, n);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(50);
+    snakehead::shadow::safe_point();
+    bool tmp_4 = snakehead::py_contains(snakehead::list<Node*>{head}, n);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(50);
+    snakehead::shadow::safe_point();
+    return snakehead::format(eq_1, " ", value_1, " ", ne_1, " ", value_2, " ", tmp_1, " ", value_3,
+                             " ", tmp_2, " ", !tmp_3, " ", tmp_4);
 }
 
 void L::trace_fields(snakehead::Tracer& t) const
@@ -302,6 +321,7 @@ void snk_h_top()
     snakehead::str has_1 = ::snk::eq_of_fields::l->has(::snk::eq_of_fields::n);
     SNK_CHECK(73);
     snakehead::print(has_1);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     ::snk::eq_of_fields::l->head = snakehead::init_rooted(snakehead::make<Node>(), 1,
                                                           snakehead::init_rooted(snakehead::make<Node>(), 2, snakehead::init_rooted(snakehead::make<Node>(), 1, nullptr)));
@@ -320,6 +340,7 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, has_3);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     ::snk::eq_of_fields::nn = snakehead::stored_global<Node*>(::snk::eq_of_fields::n->next);
     if (!(::snk::eq_of_fields::nn != nullptr)) {
@@ -331,14 +352,18 @@ void snk_h_top()
     bool eq_1 = snakehead::py_eq(::snk::eq_of_fields::n, ::snk::eq_of_fields::nn->next);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
-    bool snk_u = snakehead::py_eq(::snk::eq_of_fields::nn->next, ::snk::eq_of_fields::n);
+    bool value_1 = snakehead::py_eq(::snk::eq_of_fields::nn->next, ::snk::eq_of_fields::n);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
-    bool snk_u_1 = snakehead::py_eq(::snk::eq_of_fields::nn->next, ::snk::eq_of_fields::n->next);
+    bool value_2 = snakehead::py_eq(::snk::eq_of_fields::nn->next, ::snk::eq_of_fields::n->next);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     bool eq_2 = snakehead::py_eq(::snk::eq_of_fields::n, ::snk::eq_of_fields::n->next);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
-    snakehead::print(eq_1, snk_u, snk_u_1, eq_2, ::snk::eq_of_fields::n->next != nullptr);
+    bool value_3 = ::snk::eq_of_fields::n->next != nullptr;
+    SNK_CHECK(78);
+    snakehead::print(eq_1, value_1, value_2, eq_2, value_3);
     snakehead::shadow::safe_point();
     ::snk::eq_of_fields::go(::snk::eq_of_fields::l, snakehead::init_rooted(p_obj.make(), 1),
                             nullptr);
@@ -359,23 +384,31 @@ void snk_h_top()
     SNK_REQUIRE(snakehead::not_none_ok(
             snakehead::line_arg(::snk::eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 83);
     snakehead::shadow::safe_point();
-    bool snk_u_2 = snakehead::py_eq(::snk::eq_of_fields::t, std::pair<Node*, P*>{snakehead::not_none(
+    bool value_4 = snakehead::py_eq(::snk::eq_of_fields::t, std::pair<Node*, P*>{snakehead::not_none(
             snakehead::line_arg(::snk::eq_of_fields::l->head)), ::snk::eq_of_fields::l->p});
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
-    bool snk_u_3 = snakehead::py_eq(std::pair<P*, snakehead::Int>{
+    bool snk_u = snakehead::py_eq(std::pair<P*, snakehead::Int>{
             ::snk::eq_of_fields::l->p, 1}, std::pair<P*, snakehead::Int>{snakehead::init_rooted(snakehead::make<P>(), 1),
                                                                          1});
     snakehead::shadow::safe_point();
-    bool snk_u_4 = snakehead::py_eq(snakehead::list<P*>{
+    bool snk_u_1 = snakehead::py_eq(snakehead::list<P*>{
             ::snk::eq_of_fields::l->p}, snakehead::list<P*>{snakehead::init_rooted(snakehead::make<P>(),
                                                                                    1)});
     SNK_REQUIRE(snakehead::not_none_ok(
             snakehead::line_arg(::snk::eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 86);
     snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_2, snk_u_3, snk_u_4, snakehead::py_eq(snakehead::dict<snakehead::str, Node*>{{"a", snakehead::not_none(
-            snakehead::line_arg(::snk::eq_of_fields::l->head))}}, snakehead::dict<snakehead::str, Node*>{{"a",
-                                                                                                          ::snk::eq_of_fields::n}}));
+    snakehead::dict<snakehead::str, Node*> tmp_1 = snakehead::dict<snakehead::str, Node*>{{"a", snakehead::not_none(
+            snakehead::line_arg(::snk::eq_of_fields::l->head))}};
+    SNK_CHECK(86);
+    snakehead::dict<snakehead::str, Node*> tmp_2 = snakehead::dict<snakehead::str, Node*>{{"a",
+                                                                                           ::snk::eq_of_fields::n}};
+    SNK_CHECK(86);
+    bool value_5 = snakehead::py_eq(tmp_1, tmp_2);
+    SNK_CHECK(86);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_4, snk_u, snk_u_1, value_5);
     snakehead::shadow::safe_point();
 }
 

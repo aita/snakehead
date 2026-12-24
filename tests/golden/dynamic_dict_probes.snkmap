@@ -7,29 +7,29 @@ file dynamic_dict_probes.impl.cpp dynamic_dict_probes.py
 39 6 self.h = h
 f 34 40 4 __init__
 43 8 def __hash__(self):
-50 9 return self.h
-f 44 53 8 __hash__
-56 11 def __eq__(self, o):
-67 12 if isinstance(o, K):
-70 13 LOG.append(self.x * 100 + o.x)
-89 14 return self.x == o.x
-114 15 return False
-f 57 115 11 __eq__
-118 21 def main():
-131 22 d = {(K(1, 1), 1): 1, (K(2, 1), 1): 1, (K(3, 1), 1): 1, (K(4, 1), 1): 1, (K(5, 1), 1): 1, (K(6, 1), 1): 1, (K(7, 1), 1): 1}
-253 23 print(LOG)
-255 24 LOG.clear()
-259 25 d[(K(11, 1), 1)] = 3
-278 26 print(LOG)
-280 27 LOG.clear()
-284 28 d.update({(K(1, 1), 1): 1, (K(2, 1), 1): 1})
-321 29 print(LOG)
-323 30 LOG.clear()
-327 31 d2 = {(K(i, 1), 1): i for i in range(9)}
-398 32 print(LOG)
-f 119 400 21 main
-403 0 
-410 18 LOG = []
-412 35 main()
-f 404 414 1 <module>
-417 0 
+49 9 return self.h
+f 44 52 8 __hash__
+55 11 def __eq__(self, o):
+65 12 if isinstance(o, K):
+68 13 LOG.append(self.x * 100 + o.x)
+87 14 return self.x == o.x
+112 15 return False
+f 56 113 11 __eq__
+116 21 def main():
+129 22 d = {(K(1, 1), 1): 1, (K(2, 1), 1): 1, (K(3, 1), 1): 1, (K(4, 1), 1): 1, (K(5, 1), 1): 1, (K(6, 1), 1): 1, (K(7, 1), 1): 1}
+258 23 print(LOG)
+261 24 LOG.clear()
+265 25 d[(K(11, 1), 1)] = 3
+285 26 print(LOG)
+288 27 LOG.clear()
+292 28 d.update({(K(1, 1), 1): 1, (K(2, 1), 1): 1})
+331 29 print(LOG)
+334 30 LOG.clear()
+338 31 d2 = {(K(i, 1), 1): i for i in range(9)}
+410 32 print(LOG)
+f 117 413 21 main
+416 0 
+423 18 LOG = []
+425 35 main()
+f 417 427 1 <module>
+430 0 

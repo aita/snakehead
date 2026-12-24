@@ -93,7 +93,7 @@ snakehead::str A::go(Color c, V* v)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(v), snakehead::stack<V>, snakehead::list<Color>,
               snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::str, snakehead::str, snakehead::Int);
+              snakehead::str, snakehead::str, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::stack<V> v_obj;
     snakehead::shadow::root<1>(snk_roots_, v_obj);
@@ -102,6 +102,7 @@ snakehead::str A::go(Color c, V* v)
     // L44: return f"{LIMIT + self.LIMIT} {NAME + self.NAME} {RATE + self.RATE} {c!r} {c} {c.name} {c.value} {v} {v!r} {fs} {free(1)} {v == V(1)} {7.5 % 2.0} {7.5 // 2.0}"
     snakehead::Int tmp_1 = snakehead::int_text(::snk::names_hidden_by_members::LIMIT + LIMIT);
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     snakehead::str tmp_2 = "mod" + NAME;
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
@@ -121,15 +122,40 @@ snakehead::str A::go(Color c, V* v)
     snakehead::str tmp_7 = snakehead::str(repr_text(v));
     snakehead::shadow::root<9>(snk_roots_, tmp_7);
     snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     snakehead::Int free_1 = ::snk::names_hidden_by_members::free(1);
-    snakehead::shadow::root<10>(snk_roots_, free_1);
     SNK_CHECK(44);
-    return snakehead::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4, " ", c, " ", tmp_5, " ",
-                             tmp_6, " ", _format_1, " ", tmp_7, " ", fs, " ",
-                             snakehead::int_text(free_1), " ",
-                             v->eq_(snakehead::init_rooted(v_obj.make(), 1)), " ",
-                             snakehead::mod(7.5, 2.0), " ", snakehead::floordiv(7.5, 2.0));
+    snakehead::Int tmp_8 = snakehead::int_text(free_1);
+    snakehead::shadow::root<10>(snk_roots_, tmp_8);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
+    snakehead::str value_1 = snakehead::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4, " ", c,
+                                               " ", tmp_5, " ", tmp_6, " ", _format_1, " ", tmp_7,
+                                               " ", fs, " ", tmp_8, " ",
+                                               v->eq_(snakehead::init_rooted(v_obj.make(), 1)), " ",
+                                               snakehead::mod(7.5, 2.0), " ",
+                                               snakehead::floordiv(7.5, 2.0));
+    snakehead::shadow::root<11>(snk_roots_, value_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::root<5>(snk_roots_, tmp_4);
+    snakehead::shadow::root<6>(snk_roots_, tmp_5);
+    snakehead::shadow::root<7>(snk_roots_, tmp_6);
+    snakehead::shadow::root<8>(snk_roots_, _format_1);
+    snakehead::shadow::root<9>(snk_roots_, tmp_7);
+    snakehead::shadow::root<2>(snk_roots_, fs);
+    snakehead::shadow::root<10>(snk_roots_, tmp_8);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L46: def total(self) -> int:
@@ -232,6 +258,7 @@ void snk_h_top()
     snakehead::print(go_1);
     snakehead::shadow::root<5>(snk_roots_, go_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L55: print(A().total(), A().lam())
     A* a_2 = snakehead::init(a_obj_1.make());
@@ -251,6 +278,7 @@ void snk_h_top()
     SNK_CHECK(55);
     snakehead::print(total_1, lam_1);
     snakehead::shadow::root<7>(snk_roots_, total_1);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
 }
 

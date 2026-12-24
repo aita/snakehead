@@ -251,12 +251,12 @@ l 625 635
 l 913 918
 920 406 with _counter_lock:
 921 409 if target != "":
-922 410 return f"Thread-{n} ({target})"
-925 411 return f"Thread-{n}"
-933 30 TIMEOUT_MAX: float = 9223372036.0
-936 400 _counter_lock = Lock()
-938 401 _counter: int = 0
+923 410 return f"Thread-{n} ({target})"
+931 411 return f"Thread-{n}"
 942 30 TIMEOUT_MAX: float = 9223372036.0
+945 400 _counter_lock = Lock()
+947 401 _counter: int = 0
+951 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_asked.cppm threads_asked.py
 0 297 main()
 28 10 class Cell:
@@ -580,47 +580,47 @@ f 1247 1266 239 drain_when
 f 1270 1314 246 with_drain
 1317 256 def main() -> None:
 1329 257 print(total([1, 2, 3, 4]), total([]))
-1343 258 print(nested([Cell(i) for i in range(20)]))
-1364 259 SHARED.xs = [7] * 60
-1367 260 shared = SHARED.xs
-1369 261 t = Thread(target=shorten, args=(SHARED,))
-1377 262 t.start()
-1379 263 SHARED.began.wait()
-1383 264 print(tolerant(shared, 60))
-1388 265 SHARED.stop = True
-1389 266 t.join()
-1392 267 print(SHARED.count > 0, set(shared))
-1403 268 print(total(shared) > 0, nested(CELLS))
-1411 269 d: dict[int, int] = {}
-1413 270 names: dict[str, int] = {}
-1416 271 cells = {1: Cell(1), 4: Cell(4)}
-1424 272 print(tables(d, names, cells, [], 700), len(d), names)
-1434 273 SHARED.table = {}
-1438 274 SHARED.cells = cells
-1441 275 SHARED.xs = []
-1444 276 t = Thread(target=fill, args=(SHARED, 3000))
-1448 277 t.start()
-1451 278 print(tables(SHARED.table, names, cells, SHARED.xs, 700) > 0)
-1461 279 t.join()
-1463 280 print(len(SHARED.table), len(SHARED.xs))
-1466 281 for _ in range(3):
-1472 282 go = Event()
-1474 283 t = Thread(target=take_out, args=(go,))
-1477 284 t.start()
-1480 285 print(shares_a_dict({}, go))
-1485 286 t.join()
-1487 287 go = Event()
-1489 288 t = Thread(target=grow, args=(go,))
-1492 289 t.start()
-1494 290 shares_and_grows([], go)
-1497 291 t.join()
-1499 292 print(len(SHARED.xs))
-1501 293 print(with_drain(0), with_drain(1), shares_by_start([7] * 1500), shares_by_closure([7] * 1500))
-f 1318 1518 256 main
-1521 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
-1530 25 SHARED = Box()
-1537 26 CELLS: list[Cell] = [Cell(0)]
-f 1522 1541 1 <module>
-1544 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
-1560 256 def main() -> None:
-1565 297 main()
+1344 258 print(nested([Cell(i) for i in range(20)]))
+1366 259 SHARED.xs = [7] * 60
+1369 260 shared = SHARED.xs
+1371 261 t = Thread(target=shorten, args=(SHARED,))
+1379 262 t.start()
+1381 263 SHARED.began.wait()
+1385 264 print(tolerant(shared, 60))
+1391 265 SHARED.stop = True
+1392 266 t.join()
+1395 267 print(SHARED.count > 0, set(shared))
+1407 268 print(total(shared) > 0, nested(CELLS))
+1416 269 d: dict[int, int] = {}
+1418 270 names: dict[str, int] = {}
+1421 271 cells = {1: Cell(1), 4: Cell(4)}
+1429 272 print(tables(d, names, cells, [], 700), len(d), names)
+1440 273 SHARED.table = {}
+1444 274 SHARED.cells = cells
+1447 275 SHARED.xs = []
+1450 276 t = Thread(target=fill, args=(SHARED, 3000))
+1454 277 t.start()
+1457 278 print(tables(SHARED.table, names, cells, SHARED.xs, 700) > 0)
+1467 279 t.join()
+1469 280 print(len(SHARED.table), len(SHARED.xs))
+1472 281 for _ in range(3):
+1478 282 go = Event()
+1480 283 t = Thread(target=take_out, args=(go,))
+1483 284 t.start()
+1486 285 print(shares_a_dict({}, go))
+1492 286 t.join()
+1494 287 go = Event()
+1496 288 t = Thread(target=grow, args=(go,))
+1499 289 t.start()
+1501 290 shares_and_grows([], go)
+1504 291 t.join()
+1506 292 print(len(SHARED.xs))
+1508 293 print(with_drain(0), with_drain(1), shares_by_start([7] * 1500), shares_by_closure([7] * 1500))
+f 1318 1526 256 main
+1529 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
+1538 25 SHARED = Box()
+1545 26 CELLS: list[Cell] = [Cell(0)]
+f 1530 1549 1 <module>
+1552 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
+1568 256 def main() -> None:
+1573 297 main()

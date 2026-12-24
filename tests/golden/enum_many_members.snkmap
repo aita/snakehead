@@ -21,30 +21,30 @@ c 131 236 103 texts
 627 120 a = ps
 629 121 yield a[39].n
 640 122 print(len(ps), ps[3].n)
-c 283 645 117 wide
-725 110 def objs() -> int:
-730 111 k = 0
-733 112 for p in (P(0), P(1), P(2), P(3), P(4), P(5), P(6), P(7), P(8), P(9), P(10), P(11), P(12), P(13), P(14), P(15), P(16), P(17), P(18), P(19), P(20), P(21), P(22), P(23), P(24), P(25), P(26), P(27), P(28), P(29), P(30), P(31), P(32), P(33), P(34), P(35), P(36), P(37), P(38), P(39)):
-868 113 k += p.n
-871 114 return k
-f 726 872 110 objs
-875 125 def many() -> tuple[str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str]:
-888 126 q = (str("t0"), str("t1"), str("t2"), str("t3"), str("t4"), str("t5"), str("t6"), str("t7"), str("t8"), str("t9"), str("t10"), str("t11"), str("t12"), str("t13"), str("t14"), str("t15"), str("t16"), str("t17"), str("t18"), str("t19"), str("t20"), str("t21"), str("t22"), str("t23"), str("t24"), str("t25"), str("t26"), str("t27"), str("t28"), str("t29"), str("t30"), str("t31"), str("t32"), str("t33"), str("t34"), str("t35"), str("t36"), str("t37"), str("t38"), str("t39"))
-928 127 return q
-f 876 929 125 many
-932 130 for e in E:
-959 131 print(e.value, end=" ")
-962 132 print()
-964 133 for i, s in enumerate(S):
-981 134 print(i, s.name, s, end=" ")
-987 135 print([e for e in E if e % 7 == 0], [s.value for s in S][:3], {s: s.value for s in S}[S.B4])
-1046 136 print(len(E), len(S))
-1049 137 print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
-1114 138 m = many()
-1118 139 print(m[0], m[-1], len(m), "t3" in m)
-1124 140 for x in reversed([e for e in E]):
-1146 141 print(int(x), end=",")
+c 283 651 117 wide
+731 110 def objs() -> int:
+736 111 k = 0
+739 112 for p in (P(0), P(1), P(2), P(3), P(4), P(5), P(6), P(7), P(8), P(9), P(10), P(11), P(12), P(13), P(14), P(15), P(16), P(17), P(18), P(19), P(20), P(21), P(22), P(23), P(24), P(25), P(26), P(27), P(28), P(29), P(30), P(31), P(32), P(33), P(34), P(35), P(36), P(37), P(38), P(39)):
+874 113 k += p.n
+877 114 return k
+f 732 878 110 objs
+881 125 def many() -> tuple[str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str]:
+894 126 q = (str("t0"), str("t1"), str("t2"), str("t3"), str("t4"), str("t5"), str("t6"), str("t7"), str("t8"), str("t9"), str("t10"), str("t11"), str("t12"), str("t13"), str("t14"), str("t15"), str("t16"), str("t17"), str("t18"), str("t19"), str("t20"), str("t21"), str("t22"), str("t23"), str("t24"), str("t25"), str("t26"), str("t27"), str("t28"), str("t29"), str("t30"), str("t31"), str("t32"), str("t33"), str("t34"), str("t35"), str("t36"), str("t37"), str("t38"), str("t39"))
+934 127 return q
+f 882 935 125 many
+938 130 for e in E:
+967 131 print(e.value, end=" ")
+975 132 print()
+977 133 for i, s in enumerate(S):
+995 134 print(i, s.name, s, end=" ")
+1009 135 print([e for e in E if e % 7 == 0], [s.value for s in S][:3], {s: s.value for s in S}[S.B4])
+1069 136 print(len(E), len(S))
+1072 137 print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
+1138 138 m = many()
+1142 139 print(m[0], m[-1], len(m), "t3" in m)
 1149 140 for x in reversed([e for e in E]):
-1151 142 print(any(e > 39 for e in E), [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
-f 933 1233 1 <module>
-1236 130 for e in E:
+1172 141 print(int(x), end=",")
+1180 140 for x in reversed([e for e in E]):
+1182 142 print(any(e > 39 for e in E), [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
+f 939 1265 1 <module>
+1268 130 for e in E:

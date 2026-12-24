@@ -34,7 +34,6 @@ snakehead::Int H::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "genexp_stop_consumer.py", 33};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (how == "hash") {
         // L35: raise StopIteration
@@ -48,7 +47,6 @@ bool H::eq_(H* o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "genexp_stop_consumer.py", 38};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (how == "eq") {
         // L40: raise StopIteration
@@ -140,7 +138,7 @@ bool _contextmanager_swallow::snk_h_step(snakehead::Int& out)
     case 0:
         // L10: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -254,7 +252,7 @@ bool gen::snk_h_step(snakehead::Int& out)
     case 0:
         // L21: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -360,8 +358,8 @@ snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs, snakehead::dict<H*
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(k), decltype(hs), decltype(d), snakehead::set<H*>, H*,
-              snakehead::set<H*>, H*, snakehead::Int, H*, snakehead::Int, H*, snakehead::Int, H*,
-              snakehead::set<H*>, H*);
+              snakehead::set<H*>, H*, snakehead::Int, H*, snakehead::str, snakehead::Int, H*,
+              snakehead::Int, snakehead::str, H*, snakehead::str, snakehead::set<H*>, H*);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, hs);
     snakehead::shadow::root<2>(snk_roots_, d);
@@ -381,6 +379,7 @@ snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs, snakehead::dict<H*
                     H* snk_h_part_element_57_31 = snk_h_v_h_57_27;
                     snk_h_part_running_57_27 = false;
                     snk_h_comp_57_27.add(snk_h_part_element_57_31);
+                    SNK_CHECK(57);
                     snk_h_part_running_57_27 = true;
                 }
             },
@@ -397,7 +396,10 @@ snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs, snakehead::dict<H*
                           57);
             }));
         SNK_PASS
-        return snakehead::to_str(snakehead::len(snk_h_comp_57_27));
+        snakehead::Int tmp_1 = snakehead::len(snk_h_comp_57_27);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        SNK_CHECK(57);
+        return snakehead::to_str(tmp_1);
     } else if (k == 1) {
         // L59: return str(len(set(h.check() for h in hs)))
         snakehead::set<H*> snk_h_comp_59_27;
@@ -415,6 +417,7 @@ snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs, snakehead::dict<H*
                     SNK_CHECK(59);
                     snk_h_part_running_59_27 = false;
                     snk_h_comp_59_27.add(snk_h_part_element_59_31);
+                    SNK_CHECK(59);
                     snk_h_part_running_59_27 = true;
                 }
             },
@@ -431,7 +434,10 @@ snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs, snakehead::dict<H*
                           59);
             }));
         SNK_PASS
-        return snakehead::to_str(snakehead::len(snk_h_comp_59_27));
+        snakehead::Int tmp_2 = snakehead::len(snk_h_comp_59_27);
+        snakehead::shadow::unroot<5>(snk_roots_);
+        SNK_CHECK(59);
+        return snakehead::to_str(tmp_2);
     } else if (k == 2) {
         // L61: return str(any(h for h in hs))
         bool snk_h_comp_61_23 = false;
@@ -576,23 +582,28 @@ snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs, snakehead::dict<H*
                           67);
             }));
         SNK_PASS
-        return snakehead::to_str(snk_h_sum_of_comp_67_26);
+        snakehead::str tmp_3 = snakehead::to_str(snk_h_sum_of_comp_67_26);
+        snakehead::shadow::root<9>(snk_roots_, tmp_3);
+        snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_67_26);
+        SNK_CHECK(67);
+        snakehead::shadow::safe_point();
+        return tmp_3;
     } else if (k == 6) {
         // L69: return str(sum(d[h] for h in hs))
         snakehead::Int snk_h_sum_of_comp_69_26 = 0;
-        snakehead::shadow::root<9>(snk_roots_, snk_h_sum_of_comp_69_26);
+        snakehead::shadow::root<10>(snk_roots_, snk_h_sum_of_comp_69_26);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 for (H* snk_h_v_h_69_26 : hs) {
-                    snakehead::shadow::root<10>(snk_roots_, snk_h_v_h_69_26);
+                    snakehead::shadow::root<11>(snk_roots_, snk_h_v_h_69_26);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(69);
                     // L69: d[h] for h in hs))
                     snakehead::Int item_1{};
                     SNK_REQUIRE(d.item(snk_h_v_h_69_26, item_1), 69);
-                    snakehead::shadow::root<11>(snk_roots_, item_1);
-                    snakehead::shadow::root<9>(snk_roots_, snk_h_sum_of_comp_69_26 += item_1);
+                    snakehead::shadow::root<12>(snk_roots_, item_1);
+                    snakehead::shadow::root<10>(snk_roots_, snk_h_sum_of_comp_69_26 += item_1);
                 }
             },
             snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_69_26) {
@@ -602,7 +613,12 @@ snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs, snakehead::dict<H*
                           69);
             }));
         SNK_PASS
-        return snakehead::to_str(snk_h_sum_of_comp_69_26);
+        snakehead::str tmp_4 = snakehead::to_str(snk_h_sum_of_comp_69_26);
+        snakehead::shadow::root<13>(snk_roots_, tmp_4);
+        snakehead::shadow::root<10>(snk_roots_, snk_h_sum_of_comp_69_26);
+        SNK_CHECK(69);
+        snakehead::shadow::safe_point();
+        return tmp_4;
     } else if (k == 7) {
         // L71: return str(sum(1 for h in hs if h in hs[1:]))
         std::int64_t snk_h_sum_of_comp_71_26 = 0;
@@ -610,15 +626,18 @@ snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs, snakehead::dict<H*
             [&] {
                 SNK_FRAME(void);
                 for (H* snk_h_v_h_71_26 : hs) {
-                    snakehead::shadow::root<12>(snk_roots_, snk_h_v_h_71_26);
+                    snakehead::shadow::root<14>(snk_roots_, snk_h_v_h_71_26);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(71);
-                    if (snakehead::py_contains(hs.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                                               snk_h_v_h_71_26)) {
-                        snakehead::shadow::root<12>(snk_roots_, snk_h_v_h_71_26);
+                    // L71: (1 for h in hs if h in hs[1:]))
+                    snakehead::list<H*> tmp_5 = hs.slice(1,
+                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());
+                    SNK_CHECK(71);
+                    bool tmp_6 = snakehead::py_contains(tmp_5, snk_h_v_h_71_26);
+                    snakehead::shadow::root<14>(snk_roots_, snk_h_v_h_71_26);
+                    SNK_CHECK(71);
+                    if (tmp_6) {
                         snk_h_sum_of_comp_71_26 += 1;
-                    } else {
-                        snakehead::shadow::root<12>(snk_roots_, snk_h_v_h_71_26);
                     }
                 }
             },
@@ -629,19 +648,27 @@ snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs, snakehead::dict<H*
                           71);
             }));
         SNK_PASS
-        return snakehead::to_str(snakehead::Int(snk_h_sum_of_comp_71_26));
+        snakehead::str tmp_7 = snakehead::to_str(snakehead::Int(snk_h_sum_of_comp_71_26));
+        snakehead::shadow::root<15>(snk_roots_, tmp_7);
+        SNK_CHECK(71);
+        snakehead::shadow::safe_point();
+        return tmp_7;
     } else if (k == 8) {
         // L73: return str(len({h for h in hs}))
         snakehead::set<H*> snk_h_comp_73_27;
-        snakehead::shadow::root<13>(snk_roots_, snk_h_comp_73_27);
+        snakehead::shadow::root<16>(snk_roots_, snk_h_comp_73_27);
         for (H* snk_h_v_h_73_27 : hs) {
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_h_73_27);
+            snakehead::shadow::root<17>(snk_roots_, snk_h_v_h_73_27);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(73);
             snk_h_comp_73_27.add(snk_h_v_h_73_27);
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_h_73_27);
+            snakehead::shadow::root<17>(snk_roots_, snk_h_v_h_73_27);
+            SNK_CHECK(73);
         }
-        return snakehead::to_str(snakehead::len(snk_h_comp_73_27));
+        snakehead::Int tmp_8 = snakehead::len(snk_h_comp_73_27);
+        snakehead::shadow::unroot<16>(snk_roots_);
+        SNK_CHECK(73);
+        return snakehead::to_str(tmp_8);
     } else {
         return "end";
     }
@@ -658,8 +685,8 @@ void main()
     SNK_ROOTS(depth_.context(), ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*,
               snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*,
               snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::list<H*>, H*, snakehead::list<double>, snakehead::shadow::ErasedWide,
-              std::variant<double, std::monostate>);
+              snakehead::list<H*>, snakehead::dict<H*, snakehead::Int>, snakehead::list<double>,
+              snakehead::shadow::ErasedWide, std::variant<double, std::monostate>);
     ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* swallow_1 = ::snk::genexp_stop_consumer::swallow();
     snakehead::shadow::root<0>(snk_roots_, swallow_1);
     SNK_CHECK(79);
@@ -688,6 +715,7 @@ void main()
     snakehead::print(tmp_1, tmp_2);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::str>{"none", "hash", "eq", "bool", "check"};
@@ -716,29 +744,37 @@ void main()
                             SNK_FRAME(void);
                             // L87: print(how, k, runs(k, hs, {H(0, "none"): 1}))
                             H* h_4 = snakehead::init(snakehead::make<H>(), 0, "none");
-                            snakehead::shadow::root<7>(snk_roots_, h_4);
+                            SNK_CHECK(87);
+                            snakehead::dict<H*, snakehead::Int> tmp_3 = snakehead::dict<H*, snakehead::Int>{{h_4,
+                                                                                                             1}};
+                            snakehead::shadow::root<7>(snk_roots_, tmp_3);
                             SNK_CHECK(87);
                             snakehead::str runs_1 = ::snk::genexp_stop_consumer::runs(snakehead::small(k),
-                                                                                      hs,
-                                                                                      snakehead::dict<H*,
-                                                                                      snakehead::Int>{{h_4, 1}});
+                                                                                      hs, tmp_3);
                             snakehead::shadow::unroot<7>(snk_roots_);
                             SNK_CHECK(87);
                             snakehead::print(how, k, runs_1);
                             snakehead::shadow::root<5>(snk_roots_, how);
+                            SNK_CHECK(87);
                         },
-                        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                            SNK_FRAME(void);
                             snakehead::print(how, k, "stop");
                             snakehead::shadow::root<5>(snk_roots_, how);
-                        })),
+                            SNK_CHECK(89);
+                        }),
                         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
+                            SNK_FRAME(void);
                             snakehead::print(how, k, "runtime", snakehead::exception_str(e));
                             snakehead::shadow::root<5>(snk_roots_, how);
+                            SNK_CHECK(91);
                         }),
-                        snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+                        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+                            SNK_FRAME(void);
                             snakehead::print(how, k, "key");
                             snakehead::shadow::root<5>(snk_roots_, how);
-                        })));
+                            SNK_CHECK(93);
+                        }));
                     snakehead::shadow::unroot<6>(snk_roots_);
                     SNK_PASS
                 }

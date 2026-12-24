@@ -69,6 +69,7 @@ void show(snakehead::Int what)
                     snakehead::shadow::safe_point();
                     snakehead::print(tmp_3);
                     snakehead::shadow::root<5>(snk_roots_, tmp_3);
+                    SNK_CHECK(14);
                     snakehead::shadow::safe_point();
                 } else if (what == 4) {
                     // L16: print(int("12", -big))
@@ -78,6 +79,7 @@ void show(snakehead::Int what)
                     snakehead::shadow::safe_point();
                     snakehead::print(tmp_4);
                     snakehead::shadow::root<6>(snk_roots_, tmp_4);
+                    SNK_CHECK(16);
                     snakehead::shadow::safe_point();
                 } else if (what == 5) {
                     // L18: print(big in b"ab")
@@ -96,8 +98,10 @@ void show(snakehead::Int what)
             }
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(what, snakehead::exception_str(e));
             snakehead::shadow::root<0>(snk_roots_, what);
+            SNK_CHECK(23);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -117,7 +121,9 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             ::snk::bigint_ranges_of_values::i = i_i_1;
             ::snk::bigint_ranges_of_values::snk_h_set_i = true;
-            ::snk::bigint_ranges_of_values::show(::snk::bigint_ranges_of_values::i);
+            // L27: show(i)
+            snakehead::Int i_1 = ::snk::bigint_ranges_of_values::i;
+            ::snk::bigint_ranges_of_values::show(i_1);
             SNK_CHECK(27);
         }
     }

@@ -72,6 +72,7 @@ SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int v)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("eval", label);
+    SNK_CHECK(26);
     return v;
 }
 
@@ -115,6 +116,7 @@ void main()
     snakehead::Int pair_1 = ::snk::order::pair(trace_1, trace_2);
     SNK_CHECK(41);
     snakehead::print(pair_1);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print(pair(second=trace("c", 3), first=trace("d", 4)))
     snakehead::Int trace_3 = ::snk::order::trace("c", 3);
@@ -124,6 +126,7 @@ void main()
     snakehead::Int pair_2 = ::snk::order::pair(trace_4, trace_3);
     SNK_CHECK(42);
     snakehead::print(pair_2);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     // L43: print(trace("e", 5) - trace("f", 6) * trace("g", 7))
     snakehead::Int trace_5 = ::snk::order::trace("e", 5);
@@ -136,6 +139,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, trace_7);
     SNK_CHECK(43);
     snakehead::print(snakehead::own::sub<2>(trace_5, trace_6 * trace_7));
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     Counter* c = snakehead::init(counter_obj.make());
     snakehead::shadow::root<4>(snk_roots_, c);
@@ -147,6 +151,7 @@ void main()
     SNK_CHECK(45);
     c->n = old_1 + bump_1;
     snakehead::print("counter", c->n);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     // L47: print(0 < c.bump(1) < 20, c.n)
     bool chain_1 = false;
@@ -159,6 +164,7 @@ void main()
     }
     snakehead::print(chain_1, c->n);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -178,10 +184,10 @@ void main()
             snakehead::print("ok", ok);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<Empty>([&](Empty*) {
+        snakehead::except<Empty>([&](Empty*) {
             snakehead::print("empty");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
 }
 

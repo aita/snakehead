@@ -147,9 +147,11 @@ void write(Box* b, snakehead::Int who)
         SNK_REQUIRE(snakehead::load(b->items).put(snakehead::mod64(i, 4), v), 31);
         snakehead::load(b->table).set(snakehead::format("k", snakehead::mod64(i, 10)), v);
         snakehead::shadow::unroot<2>(snk_roots_);
-        snakehead::store(b, b->name,
-                         snakehead::stored<snakehead::str>(b, snakehead::format("n", who)));
+        // L33: setattr(b, "name", f"n{who}")
+        snakehead::str value_1 = snakehead::format("n", who);
         snakehead::shadow::root<1>(snk_roots_, who);
+        SNK_CHECK(33);
+        snakehead::store(b, b->name, snakehead::stored<snakehead::str>(b, value_1));
     }
 }
 
@@ -288,6 +290,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, bad);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
 }
 

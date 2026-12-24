@@ -610,14 +610,12 @@ class Clause:
     tail: str
 
 
-def except_clause(classes: list[str], name: str | None, quiet: bool, body: list[Stmt]) -> Clause:
+def except_clause(classes: list[str], name: str | None, body: list[Stmt]) -> Clause:
     if not classes:
         raise ValueError("Emit: an except clause of no class")
     kind = "except" if len(classes) == 1 else "except_as"
     var = " " + name if name is not None else ""
     head = f"snakehead::{kind}<{', '.join(classes)}>([&]({classes[0]}*{var}) {{"
-    if quiet:
-        return Clause("snakehead::quiet(" + head, body, "}))")
     return Clause(head, body, "})")
 
 
@@ -704,7 +702,7 @@ def stmt(o: Out, ind: int, x: Stmt) -> None:
 
 def try_guard(o: Out, ind: int, g: TryGuard) -> None:
     o.put_line(ind, "snakehead::try_(")
-    clauses = [except_clause(c.classes, c.name, c.quiet, c.body) for c in g.excepts]
+    clauses = [except_clause(c.classes, c.name, c.body) for c in g.excepts]
     if g.otherwise is not None:
         clauses.append(Clause("snakehead::otherwise([&] {", g.otherwise, "})"))
     if g.finally_ is not None:

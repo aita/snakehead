@@ -52,41 +52,41 @@ file heapq.cppm ../../stdlib/heapq.py
 498 167 ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
 521 168 rank = [float("nan") for _ in values]
 534 169 for r in range(len(ranked)):
-554 170 rank[ranked[r]] = float(r)
-563 171 entries = [e for e in h]
-570 172 entries.sort(key=lambda e: rank[e], reverse=reverse)
-572 173 return [values[e] for e in entries]
-583 352 def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
-588 353 x = b if reverse else a
-589 354 y = a if reverse else b
-592 355 if values[x] == values[y]:
-598 356 return orders[x] < orders[y]
-605 357 return values[x] < values[y]
-613 360 def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int],
-619 362 newitem = h[pos]
-622 363 while pos > startpos:
-623 364 parentpos = (pos - 1) >> 1
-625 365 parent = h[parentpos]
-632 366 if _merge_before(values, orders, newitem, parent, reverse):
-636 367 h[pos] = parent
-637 368 pos = parentpos
-638 369 continue
-640 370 break
-642 371 h[pos] = newitem
-646 374 def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
-651 375 endpos = len(h)
-652 376 startpos = pos
-654 377 newitem = h[pos]
-657 378 childpos = 2 * pos + 1
-658 379 while childpos < endpos:
-659 380 rightpos = childpos + 1
-662 381 if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
-674 382 childpos = rightpos
-677 383 h[pos] = h[childpos]
-680 384 pos = childpos
-681 385 childpos = 2 * pos + 1
-683 386 h[pos] = newitem
-684 387 _merge_siftdown(h, startpos, pos, values, orders, reverse)
+555 170 rank[ranked[r]] = float(r)
+565 171 entries = [e for e in h]
+572 172 entries.sort(key=lambda e: rank[e], reverse=reverse)
+574 173 return [values[e] for e in entries]
+585 352 def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
+590 353 x = b if reverse else a
+591 354 y = a if reverse else b
+594 355 if values[x] == values[y]:
+600 356 return orders[x] < orders[y]
+607 357 return values[x] < values[y]
+615 360 def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int],
+621 362 newitem = h[pos]
+624 363 while pos > startpos:
+625 364 parentpos = (pos - 1) >> 1
+627 365 parent = h[parentpos]
+634 366 if _merge_before(values, orders, newitem, parent, reverse):
+638 367 h[pos] = parent
+639 368 pos = parentpos
+640 369 continue
+642 370 break
+644 371 h[pos] = newitem
+648 374 def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
+653 375 endpos = len(h)
+654 376 startpos = pos
+656 377 newitem = h[pos]
+659 378 childpos = 2 * pos + 1
+660 379 while childpos < endpos:
+661 380 rightpos = childpos + 1
+664 381 if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
+676 382 childpos = rightpos
+679 383 h[pos] = h[childpos]
+682 384 pos = childpos
+683 385 childpos = 2 * pos + 1
+685 386 h[pos] = newitem
+686 387 _merge_siftdown(h, startpos, pos, values, orders, reverse)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file sort_listsort.cppm sort_listsort.py
 0 154 main()
@@ -132,121 +132,121 @@ f 90 105 33 index_signature
 174 48 elif kind == "dups":
 175 49 out.append(float(r % 8))
 176 50 elif kind == "sorted":
-177 51 out.append(float(i))
-178 52 elif kind == "reversed":
-179 53 out.append(float(n - i))
-180 54 elif kind == "sawtooth":
-181 55 out.append(float(i % 23))
-182 56 elif kind == "nan":
-183 57 out.append(nan if r % 9 == 0 else float(r % 1000))
-185 59 out.append(nan if r % 3 == 0 else float(r % 4))
-192 44 for i in range(n):
-196 45 r = rng.next()
-198 46 if kind == "random":
-199 47 out.append(float(r % 100000))
-200 48 elif kind == "dups":
-201 49 out.append(float(r % 8))
-202 50 elif kind == "sorted":
-203 51 out.append(float(i))
-204 52 elif kind == "reversed":
-205 53 out.append(float(n - i))
-206 54 elif kind == "sawtooth":
-207 55 out.append(float(i % 23))
-208 56 elif kind == "nan":
-209 57 out.append(nan if r % 9 == 0 else float(r % 1000))
-211 59 out.append(nan if r % 3 == 0 else float(r % 4))
-216 60 return out
-f 109 217 40 make
-219 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
-f 220 230 85 <lambda>
-238 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
-f 239 249 86 <lambda>
-257 88 idx.sort(key=lambda i: keys[i])
-f 258 266 88 <lambda>
-273 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
-f 274 279 92 <lambda>
-f 284 289 92 <lambda>
-293 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
-f 294 299 94 <lambda>
-303 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
-f 304 309 99 <lambda>
-f 314 319 99 <lambda>
-324 63 def small_cases() -> None:
-337 64 nan = float("nan")
-340 65 inf = float("inf")
-343 67 cases: list[list[float]] = [
-356 71 for xs in cases:
-361 72 print(sorted(xs), sorted(xs, reverse=True))
-363 73 ys = list(xs)
-365 74 ys.sort()
-366 75 zs = list(xs)
-367 76 zs.sort(reverse=True)
-368 77 print(ys, zs)
-374 79 zs = [0.0, -0.0, inf, -inf, 1.0, -1.0, -0.0, 0.0, nan, -inf]
-376 80 print(sorted(zs), sorted(zs, reverse=True))
-380 81 print(sorted([-0.0, 0.0, -0.0]), sorted([0.0, -0.0, 0.0], reverse=True))
-383 83 names = ["a", "b", "c", "d", "e", "f"]
-385 84 keys = [2.0, nan, 1.0, nan, 0.0, 1.0]
-388 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
-400 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
-412 87 idx = [i for i in range(6)]
-421 88 idx.sort(key=lambda i: keys[i])
-425 89 print(idx)
-429 91 words = ["pear", "fig", "apple", "kiwi", "plum", "date", "lime", "banana"]
-444 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
-461 93 pairs = [(1, "x"), (0, "y"), (1, "z"), (0, "w"), (2, "v"), (1, "u")]
-474 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
-484 95 print(sorted([True, False, True, False], reverse=True), sorted([3, 1, 2, 1, 3], reverse=True))
-487 97 scans: list[list[float]] = [[nan, 1.0, 2.0], [1.0, nan, 2.0], [2.0, 1.0, nan], [nan, nan], [1.0, 2.0, 1.0]]
-493 98 for xs in scans:
-499 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
-515 100 print(min(nan, 1.0), min(1.0, nan), max(nan, 1.0), max(1.0, nan), min(2.0, nan, 1.0), max(1.0, nan, 2.0))
-f 325 520 63 small_cases
-522 113 idx.sort(key=lambda i: xs[i])
-f 523 531 113 <lambda>
-538 116 idx.sort(key=lambda i: xs[i], reverse=True)
-f 539 547 116 <lambda>
-555 103 def big_cases() -> None:
-561 104 sizes = [0, 1, 2, 3, 5, 10, 31, 32, 33, 63, 64, 65, 100, 127, 128, 129, 255, 256, 257, 500,
-597 106 for kind in ["random", "dups", "sorted", "reversed", "sawtooth", "nan", "nan_dups"]:
-605 107 row: list[int] = []
-607 108 for n in sizes:
-612 109 xs = make(kind, n, 7 * n + len(kind))
-618 110 row.append(signature(sorted(xs)))
-623 111 row.append(signature(sorted(xs, reverse=True)))
-627 112 idx = [i for i in range(n)]
-674 113 idx.sort(key=lambda i: xs[i])
-677 114 row.append(index_signature(idx))
-680 115 idx = [i for i in range(n)]
-726 116 idx.sort(key=lambda i: xs[i], reverse=True)
-729 117 row.append(index_signature(idx))
-733 118 ys = list(xs)
-735 119 ys.sort()
-737 120 row.append(signature(ys))
-742 121 print(kind, row)
-f 556 748 103 big_cases
-751 124 def heapq_cases() -> None:
-764 125 nan = float("nan")
-767 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
-770 127 print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
-805 128 print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
-831 131 ys = [3.0, float("nan"), 1.0, 2.0]
-837 132 print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
-863 133 g = Lcg(11)
-867 134 total = 0
-868 135 for _ in range(2000):
-877 136 size = 2 + g.next() % 90
-880 137 zs: list[float] = []
-882 138 for _ in range(size):
-890 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
-907 140 n = 2 + g.next() % size
-911 141 small = signature(heapq.nsmallest(n, zs))
-919 142 large = signature(heapq.nlargest(n, zs))
-926 143 total = (total * 31 + small * 7 + large) % 1000000007
-931 144 print("heap paths", total)
-f 752 933 124 heapq_cases
-936 147 def main() -> None:
-941 148 small_cases()
-944 149 heapq_cases()
-946 150 big_cases()
-f 937 948 147 main
+178 51 out.append(float(i))
+181 52 elif kind == "reversed":
+183 53 out.append(float(n - i))
+186 54 elif kind == "sawtooth":
+187 55 out.append(float(i % 23))
+188 56 elif kind == "nan":
+189 57 out.append(nan if r % 9 == 0 else float(r % 1000))
+191 59 out.append(nan if r % 3 == 0 else float(r % 4))
+198 44 for i in range(n):
+202 45 r = rng.next()
+204 46 if kind == "random":
+205 47 out.append(float(r % 100000))
+206 48 elif kind == "dups":
+207 49 out.append(float(r % 8))
+208 50 elif kind == "sorted":
+209 51 out.append(float(i))
+210 52 elif kind == "reversed":
+212 53 out.append(float(n - i))
+215 54 elif kind == "sawtooth":
+216 55 out.append(float(i % 23))
+217 56 elif kind == "nan":
+218 57 out.append(nan if r % 9 == 0 else float(r % 1000))
+220 59 out.append(nan if r % 3 == 0 else float(r % 4))
+225 60 return out
+f 109 226 40 make
+228 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
+f 229 239 85 <lambda>
+247 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
+f 248 258 86 <lambda>
+266 88 idx.sort(key=lambda i: keys[i])
+f 267 275 88 <lambda>
+282 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
+f 283 288 92 <lambda>
+f 293 298 92 <lambda>
+302 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
+f 303 308 94 <lambda>
+312 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
+f 313 318 99 <lambda>
+f 323 328 99 <lambda>
+333 63 def small_cases() -> None:
+346 64 nan = float("nan")
+349 65 inf = float("inf")
+352 67 cases: list[list[float]] = [
+365 71 for xs in cases:
+370 72 print(sorted(xs), sorted(xs, reverse=True))
+372 73 ys = list(xs)
+374 74 ys.sort()
+375 75 zs = list(xs)
+376 76 zs.sort(reverse=True)
+377 77 print(ys, zs)
+383 79 zs = [0.0, -0.0, inf, -inf, 1.0, -1.0, -0.0, 0.0, nan, -inf]
+385 80 print(sorted(zs), sorted(zs, reverse=True))
+389 81 print(sorted([-0.0, 0.0, -0.0]), sorted([0.0, -0.0, 0.0], reverse=True))
+392 83 names = ["a", "b", "c", "d", "e", "f"]
+394 84 keys = [2.0, nan, 1.0, nan, 0.0, 1.0]
+397 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
+410 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
+423 87 idx = [i for i in range(6)]
+432 88 idx.sort(key=lambda i: keys[i])
+436 89 print(idx)
+441 91 words = ["pear", "fig", "apple", "kiwi", "plum", "date", "lime", "banana"]
+456 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
+474 93 pairs = [(1, "x"), (0, "y"), (1, "z"), (0, "w"), (2, "v"), (1, "u")]
+487 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
+498 95 print(sorted([True, False, True, False], reverse=True), sorted([3, 1, 2, 1, 3], reverse=True))
+502 97 scans: list[list[float]] = [[nan, 1.0, 2.0], [1.0, nan, 2.0], [2.0, 1.0, nan], [nan, nan], [1.0, 2.0, 1.0]]
+508 98 for xs in scans:
+514 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
+530 100 print(min(nan, 1.0), min(1.0, nan), max(nan, 1.0), max(1.0, nan), min(2.0, nan, 1.0), max(1.0, nan, 2.0))
+f 334 535 63 small_cases
+537 113 idx.sort(key=lambda i: xs[i])
+f 538 546 113 <lambda>
+553 116 idx.sort(key=lambda i: xs[i], reverse=True)
+f 554 562 116 <lambda>
+570 103 def big_cases() -> None:
+576 104 sizes = [0, 1, 2, 3, 5, 10, 31, 32, 33, 63, 64, 65, 100, 127, 128, 129, 255, 256, 257, 500,
+612 106 for kind in ["random", "dups", "sorted", "reversed", "sawtooth", "nan", "nan_dups"]:
+620 107 row: list[int] = []
+622 108 for n in sizes:
+627 109 xs = make(kind, n, 7 * n + len(kind))
+633 110 row.append(signature(sorted(xs)))
+638 111 row.append(signature(sorted(xs, reverse=True)))
+642 112 idx = [i for i in range(n)]
+689 113 idx.sort(key=lambda i: xs[i])
+692 114 row.append(index_signature(idx))
+695 115 idx = [i for i in range(n)]
+741 116 idx.sort(key=lambda i: xs[i], reverse=True)
+744 117 row.append(index_signature(idx))
+748 118 ys = list(xs)
+750 119 ys.sort()
+752 120 row.append(signature(ys))
+757 121 print(kind, row)
+f 571 764 103 big_cases
+767 124 def heapq_cases() -> None:
+780 125 nan = float("nan")
+783 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
+786 127 print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
+821 128 print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
+847 131 ys = [3.0, float("nan"), 1.0, 2.0]
+853 132 print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
+880 133 g = Lcg(11)
+884 134 total = 0
+885 135 for _ in range(2000):
+894 136 size = 2 + g.next() % 90
+897 137 zs: list[float] = []
+899 138 for _ in range(size):
+907 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
+924 140 n = 2 + g.next() % size
+928 141 small = signature(heapq.nsmallest(n, zs))
+936 142 large = signature(heapq.nlargest(n, zs))
+943 143 total = (total * 31 + small * 7 + large) % 1000000007
+948 144 print("heap paths", total)
+f 768 950 124 heapq_cases
+953 147 def main() -> None:
+958 148 small_cases()
+961 149 heapq_cases()
+963 150 big_cases()
+f 954 965 147 main

@@ -115,6 +115,7 @@ void reads(bool r, snakehead::Int n, std::variant<snakehead::Int, std::monostate
     snakehead::shadow::root<0>(snk_roots_, n = value_2);
     snakehead::print(n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     r = 0 < n && n < 5 || r;
     snakehead::print(r);
@@ -140,6 +141,7 @@ void reads(bool r, snakehead::Int n, std::variant<snakehead::Int, std::monostate
     snakehead::print(*std::get_if<0>(&x));
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
     // L36: t = (no() or r, r)
     bool no_11 = ::snk::assign_reads_itself::no();
@@ -171,7 +173,9 @@ void raises()
             r = or_1;
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(r, snakehead::exception_str(e));
+            SNK_CHECK(45);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -191,7 +195,9 @@ void raises()
             s = and_1;
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(s, snakehead::exception_str(e));
+            SNK_CHECK(50);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -210,7 +216,9 @@ void raises()
             s = chain_1;
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(s, snakehead::exception_str(e));
+            SNK_CHECK(55);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -247,11 +255,13 @@ void nested(bool r, bool s, snakehead::Int n)
     snakehead::shadow::root<1>(snk_roots_, m = snakehead::Int(no_3 || m > 3));
     snakehead::print(m);
     snakehead::shadow::root<1>(snk_roots_, m);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, n = snakehead::Int(0 < n && n < 5 && 5 < n + 3));
     snakehead::print(n);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     double f = 2.5;
     // L71: f = float(no() or f > 3.0)
@@ -270,6 +280,7 @@ void nested(bool r, bool s, snakehead::Int n)
     snakehead::print(t);
     snakehead::shadow::root<2>(snk_roots_, t);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
 }
 
@@ -294,8 +305,10 @@ void raised(bool r, snakehead::Int n)
             snakehead::shadow::root<0>(snk_roots_, n = snakehead::Int(or_1));
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(n, snakehead::exception_str(e));
             snakehead::shadow::root<0>(snk_roots_, n);
+            SNK_CHECK(82);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -318,7 +331,9 @@ void raised(bool r, snakehead::Int n)
             r = and_1;
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(r, snakehead::exception_str(e));
+            SNK_CHECK(86);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -341,8 +356,10 @@ void raised(bool r, snakehead::Int n)
             snakehead::shadow::root<1>(snk_roots_, x = value_1);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(::snk::assign_reads_itself::union_text_(x),
                              snakehead::exception_str(e));
+            SNK_CHECK(91);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

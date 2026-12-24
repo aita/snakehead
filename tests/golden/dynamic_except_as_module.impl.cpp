@@ -19,9 +19,10 @@ SNK_SMALL snakehead::Any rd()
     static constexpr snakehead::Function fn_{"rd", "dynamic_except_as_module.py", 5};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER_LEAF();
-    return snakehead::module_var(::snk::dynamic_except_as_module::s,
-                                 ::snk::dynamic_except_as_module::snk_h_set_s,
-                                 snakehead::FaultKind::NameError, "name 's' is not defined");
+    // L6: return s
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_except_as_module::snk_h_set_s, snakehead::FaultKind::NameError, "name 's' is not defined"),
+                6);
+    return ::snk::dynamic_except_as_module::s;
 }
 
 // dynamic_except_as_module.py's top, which the initialisation runs.
@@ -70,6 +71,7 @@ void snk_h_top()
                     snakehead::shadow::root<2>(snk_roots_, tmp_1);
                     snakehead::shadow::unroot<0>(snk_roots_);
                     snakehead::shadow::unroot<2>(snk_roots_);
+                    SNK_CHECK(12);
                     snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
@@ -85,10 +87,13 @@ void snk_h_top()
             snakehead::Any rd_2 = ::snk::dynamic_except_as_module::rd();
             SNK_CHECK(14);
             snakehead::print(rd_2);
+            SNK_CHECK(14);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* x) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(x));
+            SNK_CHECK(16);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

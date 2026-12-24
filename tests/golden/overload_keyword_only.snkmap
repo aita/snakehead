@@ -15,7 +15,7 @@ f 53 59 28 must
 70 33 a = op("x", enc="utf-8")
 83 34 b: B = op("x", "rb")
 92 35 print(type(a).__name__, type(b).__name__, type(op("y")).__name__, type(op("y", "w", enc=None)).__name__)
-130 36 print(must(1, k=2), must("s"), must("s", k=4))
-f 63 161 32 main
-164 39 main()
-f 165 172 1 <module>
+131 36 print(must(1, k=2), must("s"), must("s", k=4))
+f 63 163 32 main
+166 39 main()
+f 167 174 1 <module>

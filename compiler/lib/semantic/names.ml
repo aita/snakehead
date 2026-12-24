@@ -54,7 +54,7 @@ let reserved name =
 
 (* The prefixes of the names the compiler makes (hidden_prefix) and of the escaped Python names
    (escape_prefix), the only C++ names that begin with "snk_" but the runtime's own (snk_ret_,
-   snk_fn_, snk_named_ and snk_onward_ of snakehead/check.hpp's macros, none beginning with these two). *)
+   snk_fn_ and snk_named_ of snakehead/check.hpp's macros, none beginning with these two). *)
 let hidden_prefix = "snk_h_"
 let escape_prefix = "snk_u_"
 
@@ -133,9 +133,8 @@ let keyword_name stem = is_cpp_keyword stem && not (List.mem stem python_keyword
 let member_stems =
   [ "init"; "repr"; "str"; "format"; "eq"; "ne"; "hash"; "lt"; "le"; "gt"; "ge"; "enter"; "exit";
     "post_init"; "keys"; "self";
-    (* the locals a frame of the test macros declares: fn_, snk_ret_, snk_fn_, depth_, and
-       snk_onward_ (a method the runtime calls) *)
-    "fn"; "snk_ret"; "snk_fn"; "depth"; "snk_onward";
+    (* the locals a frame of the test macros declares: fn_, snk_ret_, snk_fn_, depth_ *)
+    "fn"; "snk_ret"; "snk_fn"; "depth";
     (* a generator's members of the runtime's base (generators.hpp): exc_, caller_exc_ *)
     "exc"; "caller_exc";
     (* the locals a generated dunder declares (Decls.generated_guard, repr_running):

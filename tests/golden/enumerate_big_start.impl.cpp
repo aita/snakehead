@@ -35,7 +35,7 @@ snakehead::Int churn(snakehead::Int n)
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, total);
     snakehead::shadow::root<1>(snk_roots_, i_from_1);
     snakehead::shadow::root<2>(snk_roots_, i_to_1);
@@ -52,9 +52,16 @@ snakehead::Int churn(snakehead::Int n)
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(7);
-            snakehead::shadow::root<0>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, snakehead::len(snakehead::list<snakehead::str>{snakehead::to_str(i_big_1), snakehead::to_str(i_big_1 + 1)})));
+            // L8: total += len([str(i), str(i + 1)])
+            snakehead::str tmp_1 = snakehead::to_str(i_big_1);
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
+            SNK_CHECK(8);
+            snakehead::str tmp_2 = snakehead::to_str(i_big_1 + 1);
+            SNK_CHECK(8);
+            snakehead::shadow::root<0>(snk_roots_,
+                                       total = snakehead::own::add<1>(total, snakehead::len(snakehead::list<snakehead::str>{tmp_1, tmp_2})));
+            snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::root<0>(snk_roots_,
                                        total = snakehead::own::add<3>(total, snakehead::own::mod<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) + i_big_1, snakehead::Int(7))));
         }
@@ -106,6 +113,7 @@ void main()
             SNK_CHECK(18);
             snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, churn_1));
             snakehead::print(n, x);
+            SNK_CHECK(19);
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);

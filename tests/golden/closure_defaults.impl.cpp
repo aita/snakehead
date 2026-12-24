@@ -24,6 +24,7 @@ SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("  eval", label);
+    SNK_CHECK(8);
     return n;
 }
 
@@ -215,11 +216,13 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(computed_defaults_1);
     snakehead::shadow::root<0>(snk_roots_, computed_defaults_1);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(defaults_per_def())
     snakehead::list<snakehead::Int> defaults_per_def_1 = ::snk::closure_defaults::defaults_per_def();
     SNK_CHECK(52);
     snakehead::print(defaults_per_def_1);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: print(default_read_in_closure(7)())
     snakehead::fn<snakehead::Int()> default_read_in_closure_1 = ::snk::closure_defaults::default_read_in_closure(7);
@@ -232,11 +235,13 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(result_1);
     snakehead::shadow::root<2>(snk_roots_, result_1);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     // L54: print(keywords_in_order_written())
     snakehead::Int keywords_in_order_written_1 = ::snk::closure_defaults::keywords_in_order_written();
     SNK_CHECK(54);
     snakehead::print(keywords_in_order_written_1);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
 }
 

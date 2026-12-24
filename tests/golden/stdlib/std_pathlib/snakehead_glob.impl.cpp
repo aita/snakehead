@@ -784,10 +784,10 @@ snakehead::list<::snk::os::DirEntry*> _entries(snakehead::str path)
             SNK_CHECK(97);
             snakehead::shadow::root<1>(snk_roots_, result = snk_h_comp_97_20);
         },
-        snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+        snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             snakehead::shadow::root<1>(snk_roots_,
                                        result = snakehead::list<::snk::os::DirEntry*>());
-        })));
+        }));
     SNK_PASS
     return result;
 }

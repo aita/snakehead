@@ -3,15 +3,15 @@ file generator_finally_suspends.cppm generator_finally_suspends.py
 0 164 main()
 26 14 class Scope:
 46 31 def index_through_finally(xs: list[int]) -> Iterator[int]:
-85 41 def raise_through_finally() -> Iterator[int]:
-121 50 def nested(xs: list[int]) -> Iterator[int]:
-169 62 def caught(xs: list[int]) -> Iterator[int]:
-204 71 def with_error(xs: list[int]) -> Iterator[int]:
-240 77 def leaf() -> Iterator[int]:
-276 85 def looping(xs: list[int]) -> Iterator[int]:
-317 94 def inner(n: int) -> Generator[int, None, int]:
-340 100 def delegating_finally(xs: list[int]) -> Iterator[int]:
-380 108 def finished_after(xs: list[int]) -> Generator[int, None, None]:
+82 41 def raise_through_finally() -> Iterator[int]:
+115 50 def nested(xs: list[int]) -> Iterator[int]:
+157 62 def caught(xs: list[int]) -> Iterator[int]:
+192 71 def with_error(xs: list[int]) -> Iterator[int]:
+228 77 def leaf() -> Iterator[int]:
+261 85 def looping(xs: list[int]) -> Iterator[int]:
+302 94 def inner(n: int) -> Generator[int, None, int]:
+325 100 def delegating_finally(xs: list[int]) -> Iterator[int]:
+362 108 def finished_after(xs: list[int]) -> Generator[int, None, None]:
 file generator_finally_suspends.impl.cpp generator_finally_suspends.py
 0 164 main()
 26 15 def __init__(self, name: str) -> None:
@@ -19,171 +19,158 @@ file generator_finally_suspends.impl.cpp generator_finally_suspends.py
 f 27 32 15 __init__
 35 18 def __enter__(self) -> "Scope":
 40 19 print("enter", self.name)
-41 20 return self
-f 36 42 18 __enter__
-45 22 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-52 24 if exc_type is None:
-53 25 print("exit", self.name)
-56 27 print("exit", self.name, exc_type.__name__, repr(exc))
-60 28 return False
-f 47 61 22 __exit__
-85 33 yield xs[0]
-101 34 yield xs[5]
-c 79 119 31 index_through_finally
-126 36 print("finally sees", repr(sys.exception()))
-129 38 print("finally after its yield sees", repr(sys.exception()))
-c 123 131 31 index_through_finally
-149 32 try:
-160 36 print("finally sees", repr(sys.exception()))
-163 37 yield 99
-173 38 print("finally after its yield sees", repr(sys.exception()))
-176 32 try:
-c 135 186 31 index_through_finally
-254 43 yield 1
-264 44 raise KeyError("k")
-c 248 271 41 raise_through_finally
-280 47 print("after the finally's yield")
-c 275 281 41 raise_through_finally
-299 42 try:
-311 46 yield 2
-321 47 print("after the finally's yield")
-323 42 try:
-c 285 333 41 raise_through_finally
-399 52 try:
-407 55 print("inner finally")
-409 56 yield -1
-418 52 try:
-c 392 426 50 nested
-433 58 print("outer finally")
-436 59 yield -2
-c 430 437 50 nested
-447 53 yield xs[3]
-c 441 465 50 nested
-472 55 print("inner finally")
-475 56 yield -1
-c 469 476 50 nested
-494 51 try:
-505 58 print("outer finally")
-508 59 yield -2
-518 51 try:
-c 480 528 50 nested
-598 65 yield xs[i]
-c 592 616 62 caught
-632 63 for i in range(3):
-636 64 try:
-645 67 print("caught in the generator:", e)
-647 68 yield -i
-657 64 try:
-c 620 665 62 caught
-727 73 yield xs[0]
-743 74 yield xs[9]
-c 721 761 71 with_error
-778 72 with Scope("w"):
-c 765 809 71 with_error
-872 79 yield 1
-882 80 yield 2
-c 866 894 77 leaf
-901 82 print("leaf closed")
-c 898 902 77 leaf
-920 78 try:
-c 906 942 77 leaf
-1003 87 for v in leaf():
-c 997 1018 85 looping
-1033 88 yield v + xs[v]
-c 1022 1057 85 looping
-1075 86 try:
-1084 90 print("looping caught it")
-1087 91 yield 0
-1099 86 try:
-c 1061 1106 85 looping
-1179 95 yield n
-1190 96 yield n + 1
-1201 97 return n * 10
-c 1166 1207 94 inner
-1255 102 yield xs[4]
-c 1249 1273 100 delegating_finally
-1282 104 r = yield from inner(len(xs))
-c 1277 1284 100 delegating_finally
-1302 101 try:
-1314 104 r = yield from inner(len(xs))
-1331 105 print("the finally's yield from gave", r, "with", repr(sys.exception()))
-1334 101 try:
-c 1288 1344 100 delegating_finally
-1420 109 yield xs[0]
-1438 110 yield xs[1]
-c 1407 1458 108 finished_after
-1501 113 def main() -> None:
-1518 114 try:
-1521 115 for v in index_through_finally([7]):
-1530 116 print("got", v)
-l 1524 1536
-l 1537 1541
-1543 115 for v in index_through_finally([7]):
-l 1519 1544
-1546 118 print("IndexError:", e)
-l 1545 1548
-1549 114 try:
-1550 120 try:
-1553 121 for v in raise_through_finally():
-1562 122 print("got", v)
-l 1556 1568
-l 1569 1573
-1575 121 for v in raise_through_finally():
-l 1551 1576
-1578 124 print("KeyError:", e)
-l 1577 1580
-1581 120 try:
-1582 126 try:
-1585 127 for v in nested([1]):
-1594 128 print("got", v)
-l 1588 1600
-l 1601 1605
-1607 127 for v in nested([1]):
-l 1583 1608
-1610 130 print("nested IndexError:", e)
-l 1609 1612
-1613 126 try:
-1614 132 for v in caught([10, 20]):
-1621 133 print("got", v)
-1626 132 for v in caught([10, 20]):
-1628 135 try:
-1631 136 for v in with_error([4]):
-1640 137 print("got", v)
-l 1634 1645
-l 1646 1650
-1652 136 for v in with_error([4]):
-l 1629 1653
-1655 139 print("with IndexError:", e)
-l 1654 1657
-1658 135 try:
-1659 141 for v in looping([0, 5]):
-1669 142 print("got", v)
-l 1663 1674
-l 1675 1679
-1681 141 for v in looping([0, 5]):
-1682 144 try:
-1685 145 for v in delegating_finally([1, 2]):
-1695 146 print("got", v)
-l 1689 1700
-l 1701 1705
-1707 145 for v in delegating_finally([1, 2]):
-l 1683 1708
-1710 148 print("delegating IndexError:", e)
-l 1709 1712
-1713 144 try:
-1714 150 g = finished_after([3])
-1717 151 print(next(g))
-1725 152 try:
-1728 153 next(g)
-l 1726 1732
-1734 155 print("IndexError:", e)
-l 1733 1736
-1737 152 try:
-1738 156 try:
-1741 157 next(g)
-l 1739 1745
-1747 159 print("finished after the error")
-l 1746 1749
-1750 156 try:
-1751 160 g.close()
-f 1502 1756 113 main
+42 20 return self
+f 36 43 18 __enter__
+46 22 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+53 24 if exc_type is None:
+54 25 print("exit", self.name)
+58 27 print("exit", self.name, exc_type.__name__, repr(exc))
+63 28 return False
+f 48 64 22 __exit__
+88 33 yield xs[0]
+104 34 yield xs[5]
+c 82 122 31 index_through_finally
+140 32 try:
+150 36 print("finally sees", repr(sys.exception()))
+159 37 yield 99
+169 38 print("finally after its yield sees", repr(sys.exception()))
+178 32 try:
+c 126 188 31 index_through_finally
+256 43 yield 1
+266 44 raise KeyError("k")
+c 250 273 41 raise_through_finally
+291 42 try:
+302 46 yield 2
+312 47 print("after the finally's yield")
+314 42 try:
+c 277 324 41 raise_through_finally
+390 52 try:
+397 55 print("inner finally")
+399 56 yield -1
+408 52 try:
+c 383 416 50 nested
+426 53 yield xs[3]
+c 420 444 50 nested
+462 51 try:
+472 58 print("outer finally")
+475 59 yield -2
+485 51 try:
+c 448 495 50 nested
+565 65 yield xs[i]
+c 559 583 62 caught
+599 63 for i in range(3):
+603 64 try:
+611 67 print("caught in the generator:", e)
+618 68 yield -i
+628 64 try:
+c 587 636 62 caught
+698 73 yield xs[0]
+714 74 yield xs[9]
+c 692 732 71 with_error
+749 72 with Scope("w"):
+c 736 779 71 with_error
+842 79 yield 1
+852 80 yield 2
+c 836 864 77 leaf
+882 78 try:
+892 82 print("leaf closed")
+894 78 try:
+c 868 904 77 leaf
+965 87 for v in leaf():
+c 959 979 85 looping
+994 88 yield v + xs[v]
+c 983 1018 85 looping
+1036 86 try:
+1045 90 print("looping caught it")
+1048 91 yield 0
+1060 86 try:
+c 1022 1067 85 looping
+1140 95 yield n
+1151 96 yield n + 1
+1162 97 return n * 10
+c 1127 1168 94 inner
+1216 102 yield xs[4]
+c 1210 1234 100 delegating_finally
+1252 101 try:
+1263 104 r = yield from inner(len(xs))
+1280 105 print("the finally's yield from gave", r, "with", repr(sys.exception()))
+1289 101 try:
+c 1238 1299 100 delegating_finally
+1375 109 yield xs[0]
+1393 110 yield xs[1]
+c 1362 1413 108 finished_after
+1456 113 def main() -> None:
+1473 114 try:
+1476 115 for v in index_through_finally([7]):
+1485 116 print("got", v)
+l 1479 1492
+l 1493 1497
+1499 115 for v in index_through_finally([7]):
+l 1474 1500
+1503 118 print("IndexError:", e)
+l 1501 1506
+1507 114 try:
+1508 120 try:
+1511 121 for v in raise_through_finally():
+1520 122 print("got", v)
+l 1514 1527
+l 1528 1532
+1534 121 for v in raise_through_finally():
+l 1509 1535
+1538 124 print("KeyError:", e)
+l 1536 1541
+1542 120 try:
+1543 126 try:
+1546 127 for v in nested([1]):
+1555 128 print("got", v)
+l 1549 1562
+l 1563 1567
+1569 127 for v in nested([1]):
+l 1544 1570
+1573 130 print("nested IndexError:", e)
+l 1571 1576
+1577 126 try:
+1578 132 for v in caught([10, 20]):
+1585 133 print("got", v)
+1591 132 for v in caught([10, 20]):
+1593 135 try:
+1596 136 for v in with_error([4]):
+1605 137 print("got", v)
+l 1599 1611
+l 1612 1616
+1618 136 for v in with_error([4]):
+l 1594 1619
+1622 139 print("with IndexError:", e)
+l 1620 1625
+1626 135 try:
+1627 141 for v in looping([0, 5]):
+1637 142 print("got", v)
+l 1631 1643
+l 1644 1648
+1650 141 for v in looping([0, 5]):
+1651 144 try:
+1654 145 for v in delegating_finally([1, 2]):
+1664 146 print("got", v)
+l 1658 1670
+l 1671 1675
+1677 145 for v in delegating_finally([1, 2]):
+l 1652 1678
+1681 148 print("delegating IndexError:", e)
+l 1679 1684
+1685 144 try:
+1686 150 g = finished_after([3])
+1689 151 print(next(g))
+1698 152 try:
+1701 153 next(g)
+l 1699 1705
+1708 155 print("IndexError:", e)
+l 1706 1711
+1712 152 try:
+1713 156 try:
+1716 157 next(g)
+l 1714 1720
+1722 159 print("finished after the error")
+l 1721 1724
+1725 156 try:
+1726 160 g.close()
+f 1457 1731 113 main

@@ -135,6 +135,7 @@ void snk_h_top()
     snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_depth::snk_h_cached_deep(2, 900);
     SNK_CHECK(16);
     snakehead::print(snk_h_cached_deep_1);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
 }
 

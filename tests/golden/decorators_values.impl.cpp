@@ -142,6 +142,7 @@ snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakeh
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("repeat", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> deco = deco_closure_2{n};
     return deco;
@@ -238,7 +239,18 @@ SNK_SMALL snakehead::str _decorated_s(snakehead::Int x)
     static constexpr snakehead::Function fn_{"s", "decorators_values.py", 61};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::to_str(x) * 2;
+    // L63: return str(x) * 2
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    snakehead::str tmp_1 = snakehead::to_str(x);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(63);
+    snakehead::shadow::safe_point();
+    snakehead::str value_1 = tmp_1 * 2;
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(63);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 }  // namespace snk::decorators_values
@@ -265,6 +277,7 @@ SNK_SMALL void main()
     snakehead::print(result_1, result_2, result_3);
     snakehead::shadow::root<0>(snk_roots_, result_1);
     snakehead::shadow::root<1>(snk_roots_, result_2);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
 }
 

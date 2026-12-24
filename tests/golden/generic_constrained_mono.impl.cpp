@@ -30,6 +30,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
     snakehead::print(double_1, double_2);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print(halve(7), halve(7.0))
     double halve_1 = ::snk::generic_constrained_mono::halve<snakehead::Int>(7);
@@ -47,6 +48,7 @@ void main()
     snakehead::print(shout_1, shout_2);
     snakehead::shadow::root<0>(snk_roots_, shout_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: print(total([1, 2, 3]), total([0.5, 0.25]))
     snakehead::Int total_1 = ::snk::generic_constrained_mono::total<snakehead::Int>(snakehead::list<snakehead::Int>{1,
@@ -59,6 +61,7 @@ void main()
     SNK_CHECK(44);
     snakehead::print(total_1, total_2);
     snakehead::shadow::root<1>(snk_roots_, total_1);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L45: print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
     double scaled_1 = ::snk::generic_constrained_mono::scaled<snakehead::Int, snakehead::Int>(2, 3);
@@ -79,6 +82,7 @@ void main()
     SNK_CHECK(46);
     snakehead::print(countdown_1, countdown_2);
     snakehead::shadow::root<2>(snk_roots_, countdown_1);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     // L47: print(rem3(10), rem3(-7.5))
     snakehead::Int rem3_1 = ::snk::generic_constrained_mono::rem3<snakehead::Int>(10);
@@ -86,6 +90,7 @@ void main()
     double rem3_2 = ::snk::generic_constrained_mono::rem3<double>(-7.5);
     SNK_CHECK(47);
     snakehead::print(rem3_1, rem3_2);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::Int)> g = ::snk::generic_constrained_mono::double_<snakehead::Int>;
     snakehead::shadow::root<3>(snk_roots_, g);
@@ -97,6 +102,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(result_1);
     snakehead::shadow::root<4>(snk_roots_, result_1);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
 }
 

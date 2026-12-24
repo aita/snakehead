@@ -234,6 +234,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: s2 = copy.copy(r)
     snakehead::Any copy_1 = ::snk::copy::copy(snakehead::box(r));
@@ -262,6 +263,7 @@ void main()
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
 }
 

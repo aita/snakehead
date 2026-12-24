@@ -3,22 +3,22 @@ file generator_local_rename_collision.cppm generator_local_rename_collision.py
 23 8 def steps(words: list[str]) -> Iterator[str]:
 file generator_local_rename_collision.impl.cpp generator_local_rename_collision.py
 32 11 yield str(int(w))
-c 25 50 8 steps
-61 15 yield str({"a": 1}[w])
-c 54 79 8 steps
-96 9 for w in words:
-109 10 try:
-119 13 yield "value " + str(e)
-130 10 try:
-136 14 try:
-145 17 e_1 = KeyError("mine")
-147 18 yield "key " + str(e) + " " + str(e_1)
-158 14 try:
-c 83 167 8 steps
-230 21 def main() -> None:
-236 22 for s in steps(["1", "a", "b"]):
-246 23 print(s)
-252 22 for s in steps(["1", "a", "b"]):
-f 231 254 21 main
-257 26 main()
-f 258 265 1 <module>
+c 25 56 8 steps
+67 15 yield str({"a": 1}[w])
+c 60 91 8 steps
+108 9 for w in words:
+121 10 try:
+130 13 yield "value " + str(e)
+141 10 try:
+147 14 try:
+155 17 e_1 = KeyError("mine")
+157 18 yield "key " + str(e) + " " + str(e_1)
+168 14 try:
+c 95 177 8 steps
+242 21 def main() -> None:
+248 22 for s in steps(["1", "a", "b"]):
+258 23 print(s)
+265 22 for s in steps(["1", "a", "b"]):
+f 243 267 21 main
+270 26 main()
+f 271 278 1 <module>

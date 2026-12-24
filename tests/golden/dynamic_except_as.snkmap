@@ -7,80 +7,80 @@ file dynamic_except_as.impl.cpp dynamic_except_as.py
 37 9 raise ValueError("b")
 l 34 39
 42 10 except ValueError as e:
-46 11 print("caught", e)
-l 43 48
-53 10 except ValueError as e:
-l 49 60
-l 40 62
-63 8 try:
-64 12 try:
-68 13 print(e)
-l 65 77
-79 15 print("unbound:", x)
-l 78 81
-83 12 try:
-f 22 85 6 after_clause
-88 18 def in_loop():
-94 19 e = 1
-104 20 for i in range(3):
-109 21 try:
-113 22 print(i, e)
-l 110 118
-120 24 print("unbound:", x)
-l 119 121
-122 21 try:
-123 25 try:
-128 26 if i == 1:
-133 27 continue
-137 28 raise ValueError(str(i))
-l 124 143
-147 29 except ValueError as e:
-153 30 if i == 2:
-158 31 break
-l 148 161
-167 29 except ValueError as e:
-l 162 171
-l 144 175
-176 25 try:
-183 32 return i
-f 89 191 18 in_loop
-194 35 def left_by_raise():
-200 36 e = 1
-206 37 try:
-209 38 try:
-213 39 raise ValueError("b")
-l 210 215
-218 40 except ValueError as e:
-225 41 raise KeyError("k")
-l 219 227
-232 40 except ValueError as e:
-l 228 238
-l 216 240
-241 38 try:
-l 207 242
-244 43 try:
-248 44 print(e)
-l 245 257
-259 46 print("unbound:", x)
-l 258 261
-262 43 try:
-l 243 264
-265 37 try:
-f 195 266 35 left_by_raise
-269 49 def not_run():
-275 50 e = 1
-281 51 try:
-l 282 283
-286 53 except ValueError as e:
-l 287 290
-l 291 302
-l 284 304
-305 51 try:
-307 55 return e
-f 270 314 49 not_run
-317 58 after_clause()
-326 59 print(in_loop())
-330 60 left_by_raise()
-333 61 print(not_run())
-f 318 337 1 <module>
-340 58 after_clause()
+47 11 print("caught", e)
+l 43 50
+55 10 except ValueError as e:
+l 51 62
+l 40 64
+65 8 try:
+66 12 try:
+70 13 print(e)
+l 67 80
+83 15 print("unbound:", x)
+l 81 86
+87 12 try:
+f 22 88 6 after_clause
+91 18 def in_loop():
+97 19 e = 1
+107 20 for i in range(3):
+112 21 try:
+116 22 print(i, e)
+l 113 122
+125 24 print("unbound:", x)
+l 123 127
+128 21 try:
+129 25 try:
+134 26 if i == 1:
+139 27 continue
+143 28 raise ValueError(str(i))
+l 130 149
+153 29 except ValueError as e:
+159 30 if i == 2:
+164 31 break
+l 154 167
+173 29 except ValueError as e:
+l 168 177
+l 150 181
+182 25 try:
+189 32 return i
+f 92 197 18 in_loop
+200 35 def left_by_raise():
+206 36 e = 1
+212 37 try:
+215 38 try:
+219 39 raise ValueError("b")
+l 216 221
+224 40 except ValueError as e:
+231 41 raise KeyError("k")
+l 225 233
+238 40 except ValueError as e:
+l 234 244
+l 222 246
+247 38 try:
+l 213 248
+251 43 try:
+255 44 print(e)
+l 252 265
+268 46 print("unbound:", x)
+l 266 271
+272 43 try:
+l 249 273
+274 37 try:
+f 201 275 35 left_by_raise
+278 49 def not_run():
+284 50 e = 1
+290 51 try:
+l 291 292
+295 53 except ValueError as e:
+l 296 299
+l 300 311
+l 293 313
+314 51 try:
+316 55 return e
+f 279 323 49 not_run
+326 58 after_clause()
+335 59 print(in_loop())
+340 60 left_by_raise()
+343 61 print(not_run())
+f 327 348 1 <module>
+351 58 after_clause()

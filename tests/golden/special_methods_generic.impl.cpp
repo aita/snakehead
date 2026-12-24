@@ -31,7 +31,6 @@ SNK_SMALL bool P::eq_(P* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "special_methods_generic.py", 12};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return n == other->n;
 }
@@ -135,7 +134,13 @@ snakehead::str lambda_closure_5::operator()(snakehead::Int snk_h_shorter_arg0)
     static constexpr snakehead::Function fn_{"<lambda>", "special_methods_generic.py", 99};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::to_str(snk_h_shorter_arg0);
+    // L99: str
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str tmp_1 = snakehead::to_str(snk_h_shorter_arg0);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(99);
+    snakehead::shadow::safe_point();
+    return tmp_1;
 }
 
 void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
@@ -228,6 +233,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, index_1);
     snakehead::shadow::root<11>(snk_roots_, snk_u);
     snakehead::shadow::root<10>(snk_roots_, tmp_1);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     Box<D*>* ds = snakehead::init(snakehead::make<Box<D*>>(),
                                   snakehead::list<D*>{snakehead::init_rooted(snakehead::make<D>(), 1, "a"), snakehead::init_rooted(snakehead::make<D>(), 2, "b")});
@@ -289,6 +295,7 @@ void main()
     snakehead::print(snk_h_print_text0_84_4, snk_h_print_arg1_84_4, snk_h_print_arg2_84_4,
                      snk_h_print_arg3_84_4, snk_h_print_arg4_84_4);
     snakehead::shadow::root<13>(snk_roots_, snk_h_print_arg2_84_4);
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
     // L85: print(Box(["x", "y"]), Box([Box([1]), Box([2, 3])]), Box([(1, 2.5)]))
     Box<snakehead::str>* snk_h_print_arg0_85_4 = snakehead::init(box_obj_1.make(),
@@ -328,6 +335,7 @@ void main()
     snakehead::shadow::unroot<22>(snk_roots_);
     SNK_CHECK(85);
     snakehead::print(snk_h_print_text0_85_4, snk_h_print_text1_85_4, snk_h_print_text2_85_4);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
     Box<snakehead::Int>* ns = snakehead::init(snakehead::make<Box<snakehead::Int>>(),
                                               snakehead::list<snakehead::Int>{1, 2});
@@ -404,6 +412,7 @@ void main()
     SNK_CHECK(88);
     snakehead::print(snk_h_print_text0_88_4, snk_h_print_arg1_88_4, snk_h_print_arg2_88_4);
     snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg1_88_4);
+    SNK_CHECK(88);
     snakehead::shadow::safe_point();
     Table<snakehead::str, snakehead::fn<snakehead::Int(snakehead::Int)>>* fs = snakehead::init_rooted(table_obj.make(),
                                                                                                       lambda_closure_1{});
@@ -422,6 +431,7 @@ void main()
     snakehead::print(result_1, snakehead::len(fs->d));
     snakehead::shadow::root<33>(snk_roots_, result_1);
     snakehead::shadow::unroot<31>(snk_roots_);
+    SNK_CHECK(90);
     snakehead::shadow::safe_point();
     Table<snakehead::str, snakehead::Int>* counts = snakehead::init_rooted(table_obj_1.make(),
                                                                            lambda_closure_2{});
@@ -464,6 +474,7 @@ void main()
     snakehead::print(snk_h_print_text0_97_4, snk_h_print_text1_97_4, alias);
     snakehead::shadow::root<36>(snk_roots_, alias);
     snakehead::shadow::unroot<36>(snk_roots_);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::str()> make = lambda_closure_4{};
     snakehead::shadow::root<38>(snk_roots_, make);
@@ -490,6 +501,7 @@ void main()
     snakehead::shadow::root<41>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<42>(snk_roots_);
     snakehead::shadow::unroot<41>(snk_roots_);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
 }
 

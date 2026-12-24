@@ -47,10 +47,13 @@ void each(snakehead::Any x)
             snakehead::print(tmp_1);
             snakehead::shadow::root<1>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(9);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print("read:", snakehead::exception_str(e));
+            SNK_CHECK(11);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -63,7 +66,9 @@ void each(snakehead::Any x)
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print("store:", snakehead::exception_str(e));
+            SNK_CHECK(15);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -76,7 +81,9 @@ void each(snakehead::Any x)
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print("del:", snakehead::exception_str(e));
+            SNK_CHECK(19);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -152,7 +159,9 @@ void snk_h_top()
             ::snk::dyn_slice_texts::_dyn_v_22_0 = _dyn_v_22_0_item_1;
             SNK_SAFEPOINT(22);
             ::snk::dyn_slice_texts::snk_h_set_Zudyn_v_22_0 = true;
-            ::snk::dyn_slice_texts::v = snakehead::stored_global<snakehead::Any>(::snk::dyn_slice_texts::_dyn_v_22_0);
+            // L22: v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+            snakehead::Any _dyn_v_22_0_1 = ::snk::dyn_slice_texts::_dyn_v_22_0;
+            ::snk::dyn_slice_texts::v = snakehead::stored_global<snakehead::Any>(_dyn_v_22_0_1);
             ::snk::dyn_slice_texts::each(::snk::dyn_slice_texts::v);
             SNK_CHECK(23);
         }

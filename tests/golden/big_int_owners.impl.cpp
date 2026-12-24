@@ -196,6 +196,7 @@ void rotated(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::root<2>(snk_roots_, c);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }
 

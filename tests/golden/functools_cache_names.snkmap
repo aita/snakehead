@@ -34,7 +34,7 @@ f 267 297 25 local
 310 7 @lru_cache(maxsize=2)
 317 12 @cache
 324 36 print(f(1), f(2), f(3), f(1), f.cache_info(), h("abc"), h("abc"))
-354 37 print(g({1: 5}, 1), C(4).cache, local())
-371 38 print(f.cache_info().currsize)
-f 301 373 1 <module>
-376 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
+355 37 print(g({1: 5}, 1), C(4).cache, local())
+373 38 print(f.cache_info().currsize)
+f 301 376 1 <module>
+379 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""

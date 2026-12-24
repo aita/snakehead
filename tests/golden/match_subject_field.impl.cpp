@@ -113,6 +113,7 @@ snakehead::Int Y::go()
         // L94: print(self.x.e.s)
         SNK_REQUIRE(snakehead::holds_member<1>(x->e, "field 'e' of 'X'", "B", "A|B"), 94);
         snakehead::print((*std::get_if<1>(&x->e))->s);
+        SNK_CHECK(94);
         snakehead::shadow::safe_point();
         x = snakehead::init_rooted(snakehead::make<X>(), std::variant<A*,
                                    B*>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<A>(), 1)},
@@ -230,6 +231,7 @@ snakehead::Int r(X* x, bool c)
             // L61: print(x.e.s)
             SNK_REQUIRE(snakehead::holds_member<1>(x->e, "field 'e' of 'X'", "B", "A|B"), 61);
             snakehead::print((*std::get_if<1>(&x->e))->s);
+            SNK_CHECK(61);
         }
     }
     return 9;
@@ -311,6 +313,7 @@ void snk_h_top()
     snakehead::Int r_3 = ::snk::match_subject_field::r(::snk::match_subject_field::b, true);
     SNK_CHECK(67);
     snakehead::print(f_1, f_2, g_1, g_2, k_1, k_2, r_1, r_2, r_3);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     // L99: print(pair(a, a), pair(a, b), pair(b, a))
     snakehead::Int pair_1 = ::snk::match_subject_field::pair(::snk::match_subject_field::a,
@@ -323,6 +326,7 @@ void snk_h_top()
                                                              ::snk::match_subject_field::a);
     SNK_CHECK(99);
     snakehead::print(pair_1, pair_2, pair_3);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
     // L100: print(Y(a).go(), Y(b).go())
     Y* y_1 = snakehead::init(y_obj.make(), ::snk::match_subject_field::a);
@@ -342,6 +346,7 @@ void snk_h_top()
     SNK_CHECK(100);
     snakehead::print(go_1, go_2);
     snakehead::shadow::root<3>(snk_roots_, go_1);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
 }
 

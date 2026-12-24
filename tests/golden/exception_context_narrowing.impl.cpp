@@ -77,6 +77,7 @@ void chain()
                 snakehead::shadow::root<1>(snk_roots_, snk_u);
                 snakehead::shadow::unroot<1>(snk_roots_);
                 snakehead::shadow::unroot<2>(snk_roots_);
+                SNK_CHECK(14);
                 snakehead::shadow::safe_point();
             }
             snakehead::shadow::safe_point();
@@ -99,6 +100,7 @@ void chain()
             snakehead::print(value_3);
             snakehead::shadow::root<3>(snk_roots_, value_3);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(15);
             snakehead::shadow::safe_point();
             snakehead::BaseException* c = snakehead::exception_cause(e);
             snakehead::shadow::root<5>(snk_roots_, c);
@@ -108,6 +110,7 @@ void chain()
                 SNK_SAFEPOINT(17);
                 snakehead::print("cause chain", snakehead::exception_repr(c));
                 snakehead::shadow::root<5>(snk_roots_, c);
+                SNK_CHECK(18);
                 snakehead::shadow::root<5>(snk_roots_, c = snakehead::exception_context(c));
                 snakehead::shadow::root<5>(snk_roots_, c);
             }
@@ -132,6 +135,7 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         snakehead::print(snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_1))));
         snakehead::shadow::unroot<0>(snk_roots_);
+        SNK_CHECK(24);
         snakehead::shadow::safe_point();
     } else {
         snakehead::print("no context");

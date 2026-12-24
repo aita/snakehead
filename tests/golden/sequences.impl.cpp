@@ -49,6 +49,7 @@ SNK_SMALL snakehead::Int score(Unit* u)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("score", u->name);
+    SNK_CHECK(17);
     return u->hp * 2;
 }
 
@@ -289,6 +290,7 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     std::int64_t n = -2;
     // L29: print(xs[::n], xs[2:8:n], xs[8:2:n])
@@ -311,6 +313,7 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::str s = "héllo wörld";
     snakehead::shadow::root<11>(snk_roots_, s);
@@ -353,6 +356,7 @@ void main()
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> ys = xs.copy();
     snakehead::shadow::root<18>(snk_roots_, ys);
@@ -363,18 +367,21 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(ys);
     snakehead::shadow::root<18>(snk_roots_, ys);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     ys.set_slice(nullptr, nullptr, 3, snakehead::list<snakehead::Int>{-1, -2, -3});
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     snakehead::print(ys);
     snakehead::shadow::root<18>(snk_roots_, ys);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     ys.set_slice(1, 1, snakehead::list<snakehead::Int>{7, 7, 7});
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::print(ys);
     snakehead::shadow::root<18>(snk_roots_, ys);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     ys.set_slice(nullptr, nullptr, ys);
     snakehead::shadow::root<18>(snk_roots_, ys);
@@ -385,12 +392,14 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(ys);
     snakehead::shadow::root<18>(snk_roots_, ys);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     ys.erase_slice(nullptr, nullptr, 2);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::print(ys);
     snakehead::shadow::root<18>(snk_roots_, ys);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     ys.erase_slice(1, 3);
     SNK_CHECK(44);
@@ -401,6 +410,7 @@ void main()
     snakehead::print(ys);
     snakehead::shadow::root<18>(snk_roots_, ys);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words{"pear", "fig", "banana", "kiwi", "apple"};
     snakehead::shadow::root<19>(snk_roots_, words);
@@ -409,12 +419,14 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(words);
     snakehead::shadow::root<19>(snk_roots_, words);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     words.sort_by(lambda_closure_1{}, true);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     snakehead::print(words);
     snakehead::shadow::root<19>(snk_roots_, words);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
     snakehead::list<snakehead::str> tmp_17 = snakehead::sorted_by(words, ::snk::sequences::by_len,
@@ -434,6 +446,7 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, words);
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::list<Unit*> units{snakehead::init_rooted(snakehead::make<Unit>(), "a", 5, 1.5),
                                  snakehead::init_rooted(snakehead::make<Unit>(), "b", 3, 2.5),
@@ -460,6 +473,7 @@ void main()
     snakehead::print(snk_h_comp_54_10);
     snakehead::shadow::root<23>(snk_roots_, snk_h_comp_54_10);
     snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L55: print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
     snakehead::list<snakehead::str> snk_h_comp_55_10;
@@ -480,6 +494,7 @@ void main()
     snakehead::print(snk_h_comp_55_10);
     snakehead::shadow::root<26>(snk_roots_, snk_h_comp_55_10);
     snakehead::shadow::unroot<26>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
     Unit* tmp_21 = snakehead::list_max_by(units, ::snk::sequences::score);
@@ -500,6 +515,7 @@ void main()
     snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::root<30>(snk_roots_, snk_u);
     snakehead::shadow::unroot<30>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
     Unit* tmp_23 = snakehead::list_max_by(units, lambda_closure_6{});
@@ -520,6 +536,7 @@ void main()
     snakehead::print(snk_u_2, snk_u_3);
     snakehead::shadow::root<33>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<33>(snk_roots_);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     snakehead::list<Unit*> empty;
     snakehead::shadow::root<35>(snk_roots_, empty);
@@ -543,6 +560,7 @@ void main()
     snakehead::print(best == nullptr, tmp_25->name);
     snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::unroot<38>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     // L62: print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
     snakehead::Int snk_u_4 = snakehead::list_min_or(snakehead::list<snakehead::Int>{3, 1, 2}, 0);
@@ -570,6 +588,7 @@ void main()
     snakehead::shadow::root<42>(snk_roots_, tmp_27);
     snakehead::shadow::unroot<41>(snk_roots_);
     snakehead::shadow::unroot<42>(snk_roots_);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
     snakehead::Int tmp_28 = snakehead::max_by(lambda_closure_11{}, 3, 1, 2);
@@ -581,6 +600,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_28, tmp_29);
     snakehead::shadow::root<43>(snk_roots_, tmp_28);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     snakehead::list<double> fs = snakehead::list<double>{0.1} * 10;
     snakehead::shadow::root<44>(snk_roots_, fs);
@@ -628,6 +648,7 @@ void main()
     }
     snakehead::print(snk_u_6, snk_u_7, snk_h_sum_of_comp_66_91,
                      snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2}, 10));
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     // L67: print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
     double snk_u_8 = snakehead::list_fsum(snakehead::list<double>{1e308, 1e308, -1e308}, 0.0);
@@ -671,6 +692,7 @@ void main()
     snakehead::shadow::root<47>(snk_roots_, ipow_3);
     snakehead::shadow::root<48>(snk_roots_, ipow_4);
     snakehead::shadow::root<49>(snk_roots_, ipow_5);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     for (std::int64_t i = -1; i < 2; i++) {
         if (i >= 0) {
@@ -681,6 +703,7 @@ void main()
             snakehead::shadow::root<50>(snk_roots_, ipow_6);
             snakehead::print(ipow_6);
             snakehead::shadow::root<50>(snk_roots_, ipow_6);
+            SNK_CHECK(72);
         }
     }
     snakehead::list<snakehead::Int> zs{5, 3};
@@ -690,6 +713,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(zs);
     snakehead::shadow::root<51>(snk_roots_, zs);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     if (snakehead::len(snakehead::sys::argv) > 0) {
         zs.set_slice(nullptr, nullptr, 2, snakehead::list<snakehead::Int>{1, 2});

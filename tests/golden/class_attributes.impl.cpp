@@ -78,7 +78,10 @@ void Counter::init_(snakehead::Int n)
     this->n = snakehead::stored<snakehead::Int>(this, n);
     ::snk::class_attributes::snk_h_class_CounterZd_made += 1;
     ::snk::class_attributes::snk_h_class_CounterZd_made = snakehead::stored_global<snakehead::Int>(::snk::class_attributes::snk_h_class_CounterZd_made);
-    ::snk::class_attributes::snk_h_class_CounterZd_total += snakehead::to_float(n);
+    // L18: Counter.total += n
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 18);
+    ::snk::class_attributes::snk_h_class_CounterZd_total += value_1;
     ::snk::class_attributes::snk_h_class_CounterZd_last = snakehead::stored_global<Counter*>(this);
 }
 
@@ -188,7 +191,7 @@ snakehead::str kept()
     ::snk::class_attributes::snk_h_class_CounterZd_last = snakehead::stored_global<Counter*>(counter_1);
     SNK_CHECK(83);
     snakehead::str text = "none";
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     if (::snk::class_attributes::snk_h_class_CounterZd_last != nullptr) {
         ::snk::class_attributes::clear();
@@ -199,16 +202,17 @@ snakehead::str kept()
                 // L88: text = str(Counter.last.n)
                 SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::class_attributes::snk_h_class_CounterZd_last, "n"),
                             88);
-                snakehead::shadow::root<0>(snk_roots_,
-                                           text = snakehead::to_str(snakehead::not_none(::snk::class_attributes::snk_h_class_CounterZd_last)->n));
+                snakehead::str tmp_1 = snakehead::to_str(snakehead::not_none(::snk::class_attributes::snk_h_class_CounterZd_last)->n);
+                snakehead::shadow::root<1>(snk_roots_, tmp_1);
+                SNK_CHECK(88);
                 snakehead::shadow::safe_point();
+                snakehead::shadow::root<0>(snk_roots_, text = tmp_1);
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::shadow::root<0>(snk_roots_, text = snakehead::exception_str(e));
                 snakehead::shadow::safe_point();
             }));
-        snakehead::onward_if_raised();
-        snakehead::shadow::safe_point();
+        SNK_PASS
     }
     return text;
 }
@@ -238,6 +242,7 @@ void snk_h_top()
     ::snk::class_attributes::snk_h_class_OwnZd_made = 100;
     snakehead::print(::snk::class_attributes::snk_h_class_CounterZd_made,
                      ::snk::class_attributes::snk_h_class_CounterZd_big);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L45: c = Counter(4)
     Counter* counter_1 = snakehead::init(snakehead::make<Counter>(), 4);
@@ -277,6 +282,7 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, snk_h_get0_made_2);
     snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     // L50: o = Own()
     Own* own_1 = snakehead::init(snakehead::make<Own>());
@@ -298,9 +304,11 @@ void snk_h_top()
     snakehead::shadow::root<10>(snk_roots_, count_3);
     snakehead::shadow::root<9>(snk_roots_, snk_h_get0_made_3);
     snakehead::shadow::root<8>(snk_roots_, snk_u_2);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     if (::snk::class_attributes::snk_h_class_CounterZd_last != nullptr) {
         snakehead::print(::snk::class_attributes::snk_h_class_CounterZd_last->n);
+        SNK_CHECK(53);
         snakehead::shadow::safe_point();
     }
     Counter::reset();
@@ -313,17 +321,21 @@ void snk_h_top()
     snakehead::str snk_h_get0_label_1 = ::snk::class_attributes::o->snk_h_get0_label();
     SNK_CHECK(55);
     snakehead::print(snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_h_get0_label_1);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     ::snk::class_attributes::snk_h_class_CounterZd_names.append("q");
     for (std::int64_t i_i_1 = 0; i_i_1 < 3; i_i_1++) {
         ::snk::class_attributes::i = i_i_1;
         ::snk::class_attributes::snk_h_set_i = true;
-        ::snk::class_attributes::snk_h_class_CounterZd_made += ::snk::class_attributes::i;
+        // L58: Counter.made += i
+        snakehead::Int i_1 = ::snk::class_attributes::i;
+        ::snk::class_attributes::snk_h_class_CounterZd_made += i_1;
         snakehead::shadow::safe_point_big(::snk::class_attributes::snk_h_class_CounterZd_made);
         ::snk::class_attributes::snk_h_class_CounterZd_made = snakehead::stored_global<snakehead::Int>(::snk::class_attributes::snk_h_class_CounterZd_made);
     }
     snakehead::print(::snk::class_attributes::snk_h_class_CounterZd_names,
                      ::snk::class_attributes::snk_h_class_CounterZd_made);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     ::snk::class_attributes::snk_h_class_CellZd_made = 0;
     ::snk::class_attributes::snk_h_class_LowZd_label = snakehead::stored_global<snakehead::str>("low");
@@ -334,6 +346,7 @@ void snk_h_top()
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::class_attributes::snk_h_class_CellZd_made);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
     // L97: low = Low(1)
     Low* low_1 = snakehead::init(snakehead::make<Low>(), 1);
@@ -366,11 +379,13 @@ void snk_h_top()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(98);
     snakehead::shadow::safe_point();
     ::snk::class_attributes::snk_h_class_CounterZd_made = 3;
     ::snk::class_attributes::snk_h_class_CounterZd_total = 3.0;
     snakehead::print(::snk::class_attributes::snk_h_class_CounterZd_made,
                      ::snk::class_attributes::snk_h_class_CounterZd_total > 2.5);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
     auto snk_held_1 = std::pair<snakehead::str, snakehead::str>{"f", "g"};
     snakehead::shadow::root<16>(snk_roots_, snk_held_1);
@@ -379,6 +394,7 @@ void snk_h_top()
     ::snk::class_attributes::snk_h_class_CounterZd_label = snakehead::stored_global<snakehead::str>(snk_h_unpacked101_7_1);
     snakehead::print(::snk::class_attributes::first,
                      ::snk::class_attributes::snk_h_class_CounterZd_label);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
 }
 

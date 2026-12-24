@@ -56,51 +56,51 @@ f 516 527 20 helper
 547 61 try:
 550 62 for x in through_a_call():
 556 63 print(x)
-561 62 for x in through_a_call():
-l 548 563
-567 65 print("RuntimeError:", e, "| cause", type(e.__cause__).__name__, "| context",
-l 564 586
-587 61 try:
-588 68 try:
-591 69 for x in explicit():
-597 70 print(x)
-602 69 for x in explicit():
-l 589 604
-607 72 print("RuntimeError:", e, "| cause", repr(e.__cause__))
-l 605 620
-621 68 try:
-622 74 t = thrown()
-625 75 print(next(t))
-633 76 try:
-636 77 t.throw(StopIteration("in"))
-l 634 641
-644 79 print("RuntimeError:", e, "| cause", repr(e.__cause__))
-l 642 657
-658 76 try:
-659 80 try:
-662 81 next(t)
-l 660 666
-668 83 print("thrown is finished")
-l 667 670
-672 80 try:
-673 85 for x in kept():
-679 86 print(x)
-684 85 for x in kept():
-685 88 c = Counter(2)
-690 89 print(c.step(), c.step())
-696 90 try:
-699 91 c.step()
-l 697 701
-703 93 print("the counter is done")
-l 702 705
+562 62 for x in through_a_call():
+l 548 564
+569 65 print("RuntimeError:", e, "| cause", type(e.__cause__).__name__, "| context",
+l 565 589
+590 61 try:
+591 68 try:
+594 69 for x in explicit():
+600 70 print(x)
+606 69 for x in explicit():
+l 592 608
+612 72 print("RuntimeError:", e, "| cause", repr(e.__cause__))
+l 609 626
+627 68 try:
+628 74 t = thrown()
+631 75 print(next(t))
+640 76 try:
+643 77 t.throw(StopIteration("in"))
+l 641 648
+652 79 print("RuntimeError:", e, "| cause", repr(e.__cause__))
+l 649 666
+667 76 try:
+668 80 try:
+671 81 next(t)
+l 669 675
+677 83 print("thrown is finished")
+l 676 679
+681 80 try:
+682 85 for x in kept():
+688 86 print(x)
+694 85 for x in kept():
+695 88 c = Counter(2)
+700 89 print(c.step(), c.step())
 707 90 try:
-709 94 print(list(counting(Counter(3))))
-731 96 it = iter([1])
-734 97 next(it)
-738 98 try:
-741 99 next(it)
-l 739 745
-747 101 print("StopIteration", repr(s))
-l 746 749
+710 91 c.step()
+l 708 712
+714 93 print("the counter is done")
+l 713 716
+718 90 try:
+720 94 print(list(counting(Counter(3))))
+743 96 it = iter([1])
+746 97 next(it)
 750 98 try:
-f 531 751 60 main
+753 99 next(it)
+l 751 757
+760 101 print("StopIteration", repr(s))
+l 758 763
+764 98 try:
+f 531 765 60 main

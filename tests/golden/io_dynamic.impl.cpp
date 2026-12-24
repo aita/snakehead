@@ -218,6 +218,7 @@ void snk_h_top()
     snakehead::shadow::root<3>(snk_roots_, getsize_1);
     snakehead::shadow::root<1>(snk_roots_, read_1);
     snakehead::shadow::root<0>(snk_roots_, write_1);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L26: print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
     snakehead::list<snakehead::Any> snk_h_comp_26_6;
@@ -245,6 +246,7 @@ void snk_h_top()
     }
     snakehead::print(snakehead::box(snk_h_comp_26_6));
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_26_6);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     // L27: print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
     snakehead::Any attempt_2 = ::snk::io_dynamic::attempt(snakehead::box(::snk::os::path::devnull),
@@ -287,6 +289,7 @@ void snk_h_top()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     // L28: os.remove(place)
     snakehead::str tmp_4 = snakehead::dyn::to_str(::snk::io_dynamic::place);

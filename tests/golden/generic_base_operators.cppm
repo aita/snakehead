@@ -128,7 +128,6 @@ template <class T> Bag<T>* Bag<T>::operator+(Bag<T>* o)
 {
     static constexpr snakehead::Function fn_{"__add__", "generic_base_operators.py", 27};
     SNK_FRAME(Bag<T>*);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L28: return Bag(self.xs + o.xs)

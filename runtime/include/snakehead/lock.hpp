@@ -10,9 +10,8 @@
 // program, and under --threads=racy (SNAKEHEAD_THREADS_RACY, T2), Locked is empty and a field is
 // read as it is.
 //
-// The rule of a lock: while a Locked lives, no user code runs, nothing is raised and nothing
-// faults (a jump would leave the lock taken), no safe point is passed, and no other lock is
-// taken but the second of a LockedPair. A fault all the same (no memory for a list that grows) lets
+// The rule of a lock: while a Locked lives, no user code runs, nothing is raised, no safe point is passed, and no other lock is
+// taken but the second of a LockedPair. A fatal error (no memory for a list that grows) lets
 // go of what its thread holds (held_locks), so that the object stays usable by the others.
 #pragma once
 
@@ -36,7 +35,7 @@ SNAKEHEAD_COLD void lock_wait(std::atomic<LockWord>& b) noexcept;   // threads.c
 SNAKEHEAD_COLD void read_again_after(int tries) noexcept;
 SNAKEHEAD_COLD void lock_wake(std::atomic<LockWord>& b) noexcept;
 // A lock this thread holds, in the frame of the operation that took it, and the one it took before:
-// what a fault that jumps out of the operation lets go (drop_held_locks).
+// what a fatal error inside the operation (the heap ran out) lets go (drop_held_locks).
 struct HeldLock {
     std::atomic<LockWord>* b;
     HeldLock* before;
@@ -109,7 +108,7 @@ SNAKEHEAD_INLINE void read_went_well(const std::atomic<LockWord>* b) noexcept
     if (f.of == b && --f.failed <= 0) [[unlikely]]
         f = {};
 }
-// On a fault's way out, before the jump: no Locked that it leaves is destroyed.
+// Before a fatal error's jump to the host entry: no Locked that it leaves is destroyed.
 inline void drop_held_locks() noexcept
 {
     while (held_locks != nullptr)

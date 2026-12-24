@@ -49,37 +49,37 @@ f 172 183 63 <lambda>
 200 60 for i in range(3):
 206 61 def get(i: int = i) -> int:
 209 63 fs.append(get)
-215 64 return fs
-f 193 216 58 makers
-218 70 late.append(lambda: n * 10)
-f 219 225 70 <lambda>
-229 80 g: Callable[[], int] = scaled
-f 230 241 80 <lambda>
-248 81 h: Callable[[int], int] = add
-f 249 263 81 <lambda>
-271 68 late: list[Callable[[], int]] = []
-283 69 for n in range(3):
-287 70 late.append(lambda: n * 10)
-289 72 shapes = [Square(), Circle(), Square()]
-293 73 print([s.area() for s in shapes])
-311 74 maybe = [Square(), None, Circle()]
-314 75 print(len(maybe), maybe[1] is None)
-317 76 none_first = [None, Square()]
-319 77 print(len(none_first), none_first[0] is None)
-322 78 mixed = [1, 2.5, 3]
-325 79 print(sum(mixed, 0.0), mixed[1])
-329 80 g: Callable[[], int] = scaled
-333 81 h: Callable[[int], int] = add
-339 82 print(g(), h(1), [f() for f in makers()])
-368 83 print([f() for f in late])
-387 84 print(" ".join("abc"), "-".join("xyz"[1:]))
-390 85 c = len(sys.argv) > 5
-391 86 x = 1.5 if c else 2
-392 87 y = 2 if not c else 1.5
-393 88 print(x + 0.5, y + 0.5)
-396 89 bump(None)
-403 90 print(bump(3))
-414 91 print(parse("3"), parse("x"))
-422 92 print(Color.RED == Color.RED, Color.GREEN is Color.GREEN, Color.RED != Color.RED)
-f 272 424 1 <module>
-427 68 late: list[Callable[[], int]] = []
+216 64 return fs
+f 193 217 58 makers
+219 70 late.append(lambda: n * 10)
+f 220 228 70 <lambda>
+232 80 g: Callable[[], int] = scaled
+f 233 244 80 <lambda>
+251 81 h: Callable[[int], int] = add
+f 252 266 81 <lambda>
+274 68 late: list[Callable[[], int]] = []
+286 69 for n in range(3):
+290 70 late.append(lambda: n * 10)
+293 72 shapes = [Square(), Circle(), Square()]
+297 73 print([s.area() for s in shapes])
+315 74 maybe = [Square(), None, Circle()]
+318 75 print(len(maybe), maybe[1] is None)
+321 76 none_first = [None, Square()]
+323 77 print(len(none_first), none_first[0] is None)
+326 78 mixed = [1, 2.5, 3]
+329 79 print(sum(mixed, 0.0), mixed[1])
+333 80 g: Callable[[], int] = scaled
+337 81 h: Callable[[int], int] = add
+343 82 print(g(), h(1), [f() for f in makers()])
+373 83 print([f() for f in late])
+393 84 print(" ".join("abc"), "-".join("xyz"[1:]))
+397 85 c = len(sys.argv) > 5
+398 86 x = 1.5 if c else 2
+399 87 y = 2 if not c else 1.5
+400 88 print(x + 0.5, y + 0.5)
+403 89 bump(None)
+410 90 print(bump(3))
+422 91 print(parse("3"), parse("x"))
+431 92 print(Color.RED == Color.RED, Color.GREEN is Color.GREEN, Color.RED != Color.RED)
+f 275 433 1 <module>
+436 68 late: list[Callable[[], int]] = []

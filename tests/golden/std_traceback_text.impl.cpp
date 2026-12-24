@@ -192,6 +192,7 @@ void chained()
             snakehead::Int item_1{};
             SNK_REQUIRE(e0.item("x", item_1), 55);
             snakehead::print(item_1);
+            SNK_CHECK(55);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
@@ -235,6 +236,7 @@ void main()
             snakehead::print(lines_1);
             snakehead::shadow::root<1>(snk_roots_, lines_1);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(64);
             snakehead::shadow::safe_point();
             // L65: print(strip(traceback.format_tb(e.__traceback__)))
             snakehead::list<snakehead::str> format_tb_1 = ::snk::traceback::format_tb(snakehead::exception_traceback_read(e),
@@ -247,6 +249,7 @@ void main()
             snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(65);
             snakehead::print(strip_1);
+            SNK_CHECK(65);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -274,6 +277,7 @@ void main()
             snakehead::print(lines_2);
             snakehead::shadow::root<4>(snk_roots_, lines_2);
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(70);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -299,6 +303,7 @@ void main()
             snakehead::list<snakehead::Int> xs = snk_h_comp_72_13;
             snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::print(xs);
+            SNK_CHECK(73);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
@@ -311,6 +316,7 @@ void main()
             snakehead::print(lines_3);
             snakehead::shadow::root<8>(snk_roots_, lines_3);
             snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_CHECK(75);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -331,6 +337,7 @@ void main()
             snakehead::print(lines_4);
             snakehead::shadow::root<9>(snk_roots_, lines_4);
             snakehead::shadow::unroot<9>(snk_roots_);
+            SNK_CHECK(79);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -351,6 +358,7 @@ void main()
             snakehead::print(lines_5);
             snakehead::shadow::root<10>(snk_roots_, lines_5);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(83);
             snakehead::shadow::safe_point();
             // L84: print(strip(traceback.format_exception(e)))
             snakehead::list<snakehead::str> format_exception_1 = ::snk::traceback::format_exception(e,
@@ -361,6 +369,7 @@ void main()
             snakehead::list<snakehead::str> strip_2 = ::snk::std_traceback_text::strip(format_exception_1);
             SNK_CHECK(84);
             snakehead::print(strip_2);
+            SNK_CHECK(84);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -383,6 +392,7 @@ void main()
             snakehead::print(lines_6);
             snakehead::shadow::root<11>(snk_roots_, lines_6);
             snakehead::shadow::unroot<11>(snk_roots_);
+            SNK_CHECK(88);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -405,6 +415,7 @@ void main()
             snakehead::print(lines_7);
             snakehead::shadow::root<13>(snk_roots_, lines_7);
             snakehead::shadow::unroot<13>(snk_roots_);
+            SNK_CHECK(93);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -428,6 +439,7 @@ void main()
             snakehead::shadow::unroot<14>(snk_roots_);
             SNK_CHECK(97);
             snakehead::print(strip_3);
+            SNK_CHECK(97);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

@@ -7,21 +7,21 @@ file dataclass_key_no_repr.impl.cpp dataclass_key_no_repr.py
 24 7 self.x = x
 f 20 25 6 __init__
 28 9 def __hash__(self) -> int:
-34 10 return self.x
-f 29 35 9 __hash__
-38 12 def __eq__(self, o: object) -> bool:
-44 13 return isinstance(o, K) and self.x == o.x
-f 39 45 12 __eq__
-g 67
-86 22 def main() -> None:
-92 23 d = {P(K(1), 1): 1}
-102 24 try:
-106 25 print(d[P(K(2), 1)])
-l 103 117
+33 10 return self.x
+f 29 34 9 __hash__
+37 12 def __eq__(self, o: object) -> bool:
+42 13 return isinstance(o, K) and self.x == o.x
+f 38 43 12 __eq__
+g 65
+84 22 def main() -> None:
+90 23 d = {P(K(1), 1): 1}
+101 24 try:
+105 25 print(d[P(K(2), 1)])
+l 102 117
 119 27 print("KeyError")
 l 118 121
 122 24 try:
 124 28 print(d[P(K(1), 1)])
-f 87 136 22 main
-139 31 main()
-f 140 147 1 <module>
+f 85 137 22 main
+140 31 main()
+f 141 148 1 <module>

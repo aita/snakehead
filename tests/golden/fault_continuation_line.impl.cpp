@@ -48,18 +48,21 @@ void main()
     snakehead::print("start",
             snakehead::line_arg(xs.unchecked(2)),
             snakehead::line_arg(snakehead::floordiv64(a, b)));
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     // L19: print(pick(xs,
     //                 2))
     snakehead::Int pick_1 = ::snk::fault_continuation_line::pick(xs, 2);
     SNK_CHECK(19);
     snakehead::print(pick_1);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L21: print(pick(xs, 7))
     snakehead::Int pick_2 = ::snk::fault_continuation_line::pick(xs, 7);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(21);
     snakehead::print(pick_2);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
 }
 

@@ -566,9 +566,9 @@ snakehead::list<snakehead::str> _names(snakehead::str dirname, bool dironly)
             SNK_CHECK(130);
             snakehead::shadow::root<1>(snk_roots_, result = snk_h_comp_130_15);
         },
-        snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+        snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             snakehead::shadow::root<1>(snk_roots_, result = snakehead::list<snakehead::str>());
-        })));
+        }));
     SNK_PASS
     return result;
 }

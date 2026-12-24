@@ -62,10 +62,10 @@ void lowered(snakehead::Int n)
             SNK_CHECK(16);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("20 is below the depth in use");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
 }
 
@@ -78,6 +78,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
               snakehead::Int);
     snakehead::print(snakehead::sys::getrecursionlimit());
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, -5, std::int64_t{2147483648},
@@ -95,8 +96,10 @@ void main()
                     SNK_CHECK(25);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                                      snakehead::exception_str(e));
+                    SNK_CHECK(27);
                 }));
             SNK_PASS
         }
@@ -114,6 +117,7 @@ void main()
     SNK_CHECK(30);
     snakehead::print(snk_u, down_1);
     snakehead::shadow::root<2>(snk_roots_, snk_u);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -122,10 +126,13 @@ void main()
             snakehead::Int down_2 = ::snk::recursion_limit::down(110);
             SNK_CHECK(32);
             snakehead::print(down_2);
+            SNK_CHECK(32);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
+            SNK_FRAME(void);
             snakehead::print("RecursionError", snakehead::exception_str(e));
+            SNK_CHECK(34);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -140,6 +147,7 @@ void main()
     SNK_CHECK(36);
     snakehead::print(snk_u_1, down_3);
     snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
 }
 

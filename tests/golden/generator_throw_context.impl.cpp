@@ -52,7 +52,7 @@ bool in_except::snk_h_step(snakehead::Int& out)
     case 0:
         // L8: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -148,15 +148,6 @@ bool in_finally::body_1(snakehead::Int& out)
     return false;
 }
 
-// L15: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-void in_finally::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"in_finally",
-                                                              "generator_throw_context.py", 14};
-    // L18: yield 2
-    // (a fault is unwinding: not suspended here)
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool in_finally::snk_h_step(snakehead::Int& out)
 {
@@ -173,8 +164,7 @@ bool in_finally::snk_h_step(snakehead::Int& out)
     case 0:
         // L15: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -359,7 +349,7 @@ bool outer::snk_h_step(snakehead::Int& out)
     case 0:
         // L26: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -529,6 +519,7 @@ void show(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::N
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -540,6 +531,7 @@ void show(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::N
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* x) {
+            SNK_FRAME(void);
             // L41: print(type(x).__name__, x, "| context", repr(x.__context__), "| cause", repr(x.__cause__))
             snakehead::str snk_h_print_arg0_41_8 = snakehead::type_attr_name(snakehead::type_of(x));
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg0_41_8);
@@ -563,6 +555,7 @@ void show(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::N
             snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(41);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -669,8 +662,10 @@ void main()
                     snakehead::shadow::safe_point();
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* x) {
+                    SNK_FRAME(void);
                     snakehead::print("unstarted | context",
                                      snakehead::exception_repr_or_none(snakehead::exception_context(x)));
+                    SNK_CHECK(58);
                     snakehead::shadow::safe_point();
                 }));
             snakehead::shadow::unroot<12>(snk_roots_);
@@ -689,6 +684,7 @@ void main()
                 SNK_SAFEPOINT(60);
                 snakehead::print(v);
                 snakehead::shadow::root<14>(snk_roots_, v);
+                SNK_CHECK(61);
             }
             snakehead::shadow::root<14>(snk_roots_, v);
             snakehead::shadow::unroot<15>(snk_roots_);
@@ -703,8 +699,10 @@ void main()
                     snakehead::shadow::safe_point();
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* x) {
+                    SNK_FRAME(void);
                     snakehead::print("finished | context",
                                      snakehead::exception_repr_or_none(snakehead::exception_context(x)));
+                    SNK_CHECK(65);
                     snakehead::shadow::safe_point();
                 }));
             snakehead::shadow::unroot<13>(snk_roots_);
@@ -735,7 +733,7 @@ void main()
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* made) {
             snakehead::shadow::root<16>(snk_roots_, pre = made);
         }));
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     ::snk::generator_throw_context::show(snakehead::make<::snk::generator_throw_context::plain>(),
                                          pre);
@@ -754,6 +752,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<19>(snk_roots_, tmp_1);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -765,6 +764,7 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* x) {
+            SNK_FRAME(void);
             // L81: print("KeyError", x, "| context", repr(x.__context__))
             snakehead::str snk_h_print_arg3_81_8 = snakehead::exception_repr_or_none(snakehead::exception_context(x));
             snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg3_81_8);
@@ -778,6 +778,7 @@ void main()
             snakehead::shadow::root<21>(snk_roots_, snk_h_print_text1_81_8);
             snakehead::shadow::unroot<20>(snk_roots_);
             snakehead::shadow::unroot<21>(snk_roots_);
+            SNK_CHECK(81);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

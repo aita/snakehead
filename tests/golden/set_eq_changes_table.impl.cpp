@@ -42,7 +42,6 @@ snakehead::Int K::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "set_eq_changes_table.py", 8};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return 7;
 }
@@ -52,7 +51,6 @@ bool K::eq_(K* o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "set_eq_changes_table.py", 11};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
     ::snk::set_eq_changes_table::LOG.append(n);
@@ -62,22 +60,26 @@ bool K::eq_(K* o)
     if (act == 1) {
         act = 0;
         ::snk::set_eq_changes_table::S.clear();
+        SNK_CHECK(17);
         snakehead::shadow::safe_point();
         // L18: S.add(K(9, 0))
         K* k_1 = snakehead::init(snakehead::make<K>(), 9, 0);
         SNK_CHECK(18);
         ::snk::set_eq_changes_table::S.add(k_1);
+        SNK_CHECK(18);
         snakehead::shadow::safe_point();
         return true;
     }
     if (act == 2) {
         act = 0;
         ::snk::set_eq_changes_table::S.discard(this);
+        SNK_CHECK(22);
         snakehead::shadow::safe_point();
         // L23: S.add(K(8, 0))
         K* k_2 = snakehead::init(snakehead::make<K>(), 8, 0);
         SNK_CHECK(23);
         ::snk::set_eq_changes_table::S.add(k_2);
+        SNK_CHECK(23);
         snakehead::shadow::safe_point();
         return true;
     }
@@ -90,7 +92,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "set_eq_changes_table.py", 32};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str, K*);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str);
     for (std::int64_t act = 0; act < 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(33);
@@ -111,40 +113,46 @@ void main()
                         for (; how < how_end_1; how++) {
                             snakehead::shadow::safe_point();
                             ::snk::set_eq_changes_table::S.clear();
+                            SNK_CHECK(36);
                             // L37: S.add(K(1, act))
                             K* k_1 = snakehead::init(snakehead::make<K>(), 1,
                                                      snakehead::small(act));
                             SNK_CHECK(37);
                             ::snk::set_eq_changes_table::S.add(k_1);
+                            SNK_CHECK(37);
                             ::snk::set_eq_changes_table::LOG.clear();
                             snakehead::str r = "-";
                             snakehead::shadow::root<2>(snk_roots_, r);
                             if (how == 0) {
                                 // L41: r = str(K(wanted, 0) in S)
                                 K* k_2 = snakehead::init(snakehead::make<K>(), wanted, 0);
-                                snakehead::shadow::root<3>(snk_roots_, k_2);
+                                SNK_CHECK(41);
+                                bool tmp_1 = ::snk::set_eq_changes_table::S.contains(k_2);
                                 SNK_CHECK(41);
                                 snakehead::shadow::root<2>(snk_roots_,
-                                                           r = snakehead::to_str(::snk::set_eq_changes_table::S.contains(k_2)));
-                                snakehead::shadow::root<3>(snk_roots_, k_2);
-                                snakehead::shadow::unroot<3>(snk_roots_);
+                                                           r = snakehead::to_str(tmp_1));
                             } else if (how == 1) {
                                 // L43: S.add(K(wanted, 0))
                                 K* k_3 = snakehead::init(snakehead::make<K>(), wanted, 0);
                                 SNK_CHECK(43);
                                 ::snk::set_eq_changes_table::S.add(k_3);
+                                SNK_CHECK(43);
                             } else {
                                 // L45: S.discard(K(wanted, 0))
                                 K* k_4 = snakehead::init(snakehead::make<K>(), wanted, 0);
                                 SNK_CHECK(45);
                                 ::snk::set_eq_changes_table::S.discard(k_4);
+                                SNK_CHECK(45);
                             }
-                            snakehead::print(act, wanted, how, r,
-                                             snakehead::len(::snk::set_eq_changes_table::S),
+                            // L46: print(act, wanted, how, r, len(S), LOG)
+                            snakehead::Int tmp_2 = snakehead::len(::snk::set_eq_changes_table::S);
+                            SNK_CHECK(46);
+                            snakehead::print(act, wanted, how, r, tmp_2,
                                              ::snk::set_eq_changes_table::LOG);
                             snakehead::shadow::root<2>(snk_roots_, r);
                             snakehead::shadow::root<1>(snk_roots_, wanted);
                             snakehead::shadow::unroot<2>(snk_roots_);
+                            SNK_CHECK(46);
                         }
                     }
                 }

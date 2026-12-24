@@ -207,6 +207,7 @@ void one(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::Int bi
         SNK_REQUIRE(tmp_2.item(item_1, item_2), 80);
         snakehead::shadow::unroot<7>(snk_roots_);
         snakehead::print(item_2);
+        SNK_CHECK(80);
         snakehead::shadow::safe_point();
     }
 }
@@ -231,6 +232,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, big);
     snakehead::print(get_1);
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
     ::snk::element_errors::aug(xs, 1, 5);
     SNK_CHECK(87);
@@ -238,6 +240,7 @@ void main()
     SNK_CHECK(88);
     snakehead::print(xs);
     snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_CHECK(89);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"a",
                                                                                                          1}};
@@ -249,6 +252,7 @@ void main()
     SNK_CHECK(92);
     snakehead::print(d, text_1);
     snakehead::shadow::root<2>(snk_roots_, d);
+    SNK_CHECK(92);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> e = snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{{"k",
                                                                                                                                            snakehead::list<snakehead::Int>{0}}};
@@ -257,6 +261,7 @@ void main()
     SNK_CHECK(94);
     snakehead::print(e);
     snakehead::shadow::root<3>(snk_roots_, e);
+    SNK_CHECK(95);
     snakehead::shadow::safe_point();
     snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<4>(snk_roots_, b);
@@ -265,6 +270,7 @@ void main()
     snakehead::Int by_1 = ::snk::element_errors::by(b, 0, 7);
     SNK_CHECK(97);
     snakehead::print(by_1);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
     for (std::int64_t n = 1; n < 15; ) {
         snakehead::shadow::safe_point();
@@ -279,6 +285,7 @@ void main()
                     SNK_CHECK(100);
                 },
                 snakehead::except<snakehead::Exception>([&](snakehead::Exception* x) {
+                    SNK_FRAME(void);
                     // L102: print(n, type(x).__name__, x, repr(x))
                     snakehead::str snk_h_print_arg1_102_12 = snakehead::type_attr_name(snakehead::type_of(x));
                     snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg1_102_12);
@@ -291,8 +298,9 @@ void main()
                     snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg3_102_12);
                     snakehead::shadow::unroot<5>(snk_roots_);
                     snakehead::shadow::unroot<6>(snk_roots_);
+                    SNK_CHECK(102);
                 }));
-            snakehead::onward_if_raised();
+            SNK_PASS
         }
     }
 }

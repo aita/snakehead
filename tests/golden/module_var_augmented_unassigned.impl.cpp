@@ -20,10 +20,8 @@ SNK_SMALL void f()
     SNK_FRAME(void);
     SNK_ENTER_LEAF();
     // L11: s += "b"
-    static_cast<void>(snakehead::module_var(::snk::module_var_augmented_unassigned::s,
-                                            ::snk::module_var_augmented_unassigned::snk_h_set_s,
-                                            snakehead::FaultKind::NameError,
-                                            "name 's' is not defined"));
+    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_s, snakehead::FaultKind::NameError, "name 's' is not defined"),
+                11);
     snakehead::shadow::safe_point();
     ::snk::module_var_augmented_unassigned::s += "b";
     ::snk::module_var_augmented_unassigned::s = snakehead::stored_global<snakehead::str>(::snk::module_var_augmented_unassigned::s);
@@ -36,10 +34,8 @@ SNK_SMALL void g()
     SNK_FRAME(void);
     SNK_ENTER_LEAF();
     // L16: n += 1
-    static_cast<void>(snakehead::module_var(::snk::module_var_augmented_unassigned::n,
-                                            ::snk::module_var_augmented_unassigned::snk_h_set_n,
-                                            snakehead::FaultKind::NameError,
-                                            "name 'n' is not defined"));
+    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_n, snakehead::FaultKind::NameError, "name 'n' is not defined"),
+                16);
     ::snk::module_var_augmented_unassigned::n += 1;
     ::snk::module_var_augmented_unassigned::n = snakehead::stored_global<snakehead::Int>(::snk::module_var_augmented_unassigned::n);
 }
@@ -51,10 +47,8 @@ SNK_SMALL void h()
     SNK_FRAME(void);
     SNK_ENTER();
     // L21: xs += [2]
-    static_cast<void>(snakehead::module_var(::snk::module_var_augmented_unassigned::xs,
-                                            ::snk::module_var_augmented_unassigned::snk_h_set_xs,
-                                            snakehead::FaultKind::NameError,
-                                            "name 'xs' is not defined"));
+    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_xs, snakehead::FaultKind::NameError, "name 'xs' is not defined"),
+                21);
     snakehead::shadow::safe_point();
     ::snk::module_var_augmented_unassigned::xs += snakehead::list<snakehead::Int>{2};
     snakehead::shadow::safe_point();
@@ -69,35 +63,35 @@ void inner()
     SNK_ENTER();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L34: n *= 2
-            static_cast<void>(snakehead::module_var(::snk::module_var_augmented_unassigned::n,
-                                                    ::snk::module_var_augmented_unassigned::snk_h_set_n,
-                                                    snakehead::FaultKind::NameError,
-                                                    "name 'n' is not defined"));
+            SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_n, snakehead::FaultKind::NameError, "name 'n' is not defined"),
+                        34);
             snakehead::shadow::safe_point();
             ::snk::module_var_augmented_unassigned::n *= 2;
             ::snk::module_var_augmented_unassigned::n = snakehead::stored_global<snakehead::Int>(::snk::module_var_augmented_unassigned::n);
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
+            SNK_FRAME(void);
             snakehead::print("inner", snakehead::exception_str(e));
+            SNK_CHECK(36);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     ::snk::module_var_augmented_unassigned::n = 5;
     ::snk::module_var_augmented_unassigned::snk_h_set_n = true;
     // L38: n -= 1
-    static_cast<void>(snakehead::module_var(::snk::module_var_augmented_unassigned::n,
-                                            ::snk::module_var_augmented_unassigned::snk_h_set_n,
-                                            snakehead::FaultKind::NameError,
-                                            "name 'n' is not defined"));
+    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_n, snakehead::FaultKind::NameError, "name 'n' is not defined"),
+                38);
     snakehead::shadow::safe_point();
     ::snk::module_var_augmented_unassigned::n -= 1;
     ::snk::module_var_augmented_unassigned::n = snakehead::stored_global<snakehead::Int>(::snk::module_var_augmented_unassigned::n);
-    snakehead::print(snakehead::module_var(::snk::module_var_augmented_unassigned::n,
-                                           ::snk::module_var_augmented_unassigned::snk_h_set_n,
-                                           snakehead::FaultKind::NameError,
-                                           "name 'n' is not defined"));
+    // L39: print(n)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_n, snakehead::FaultKind::NameError, "name 'n' is not defined"),
+                39);
+    snakehead::shadow::safe_point();
+    snakehead::print(::snk::module_var_augmented_unassigned::n);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
 }
 
@@ -115,7 +109,8 @@ void snk_h_top()
         ::snk::module_var_augmented_unassigned::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1});
         ::snk::module_var_augmented_unassigned::snk_h_set_xs = true;
     }
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<void()>);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<void()>,
+              snakehead::fn<void()>);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::fn<void()>>{::snk::module_var_augmented_unassigned::f,
                                                                    ::snk::module_var_augmented_unassigned::g,
@@ -130,11 +125,17 @@ void snk_h_top()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    ::snk::module_var_augmented_unassigned::k();
+                    // L26: k()
+                    snakehead::fn<void()> k_1 = ::snk::module_var_augmented_unassigned::k;
+                    snakehead::shadow::root<2>(snk_roots_, k_1);
+                    k_1();
+                    snakehead::shadow::unroot<2>(snk_roots_);
                     SNK_CHECK(26);
                 },
                 snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::exception_str(e));
+                    SNK_CHECK(28);
                 }));
             SNK_PASS
         }

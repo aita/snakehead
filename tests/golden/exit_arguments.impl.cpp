@@ -45,6 +45,7 @@ bool Manager::exit_(const snakehead::Descriptor* exc_type, snakehead::BaseExcept
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     if (exc_type == nullptr) {
         snakehead::print(name, "clean:", exc == nullptr, tb == nullptr);
+        SNK_CHECK(17);
         snakehead::shadow::safe_point();
         return false;
     }
@@ -72,6 +73,7 @@ bool Manager::exit_(const snakehead::Descriptor* exc_type, snakehead::BaseExcept
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     return name == "swallow";
 }
@@ -183,8 +185,7 @@ bool numbers::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { with_1->exit_(nullptr, nullptr, nullptr); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -294,7 +295,9 @@ void main()
             SNK_PASS
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("outside", snakehead::exception_str(e));
+            SNK_CHECK(50);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -320,6 +323,7 @@ void main()
                 SNK_SAFEPOINT(53);
                 snakehead::print(n);
                 snakehead::shadow::root<4>(snk_roots_, n);
+                SNK_CHECK(54);
             }
             snakehead::shadow::root<4>(snk_roots_, n);
             SNK_CHECK(53);
@@ -342,6 +346,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<7>(snk_roots_, tmp_1);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::close_by_hand(g);
     snakehead::shadow::root<6>(snk_roots_, g);

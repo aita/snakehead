@@ -21,7 +21,6 @@ SNK_SMALL snakehead::str C::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "loop_variable_comprehension.py", 5};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return "c";
 }
@@ -54,9 +53,13 @@ void snk_h_top()
             SNK_SAFEPOINT(9);
             ::snk::loop_variable_comprehension::snk_h_set_c = true;
             // L10: print(c, str(c), [str(c) for _ in range(2)])
-            C* snk_h_print_arg0_10_4 = ::snk::loop_variable_comprehension::c;
+            // L10: print(c, str(c), [str(c) for _ in range(2)])
+            C* c_1 = ::snk::loop_variable_comprehension::c;
+            C* snk_h_print_arg0_10_4 = c_1;
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg0_10_4);
-            snakehead::str snk_h_print_arg1_10_4 = ::snk::loop_variable_comprehension::c->str_();
+            // L10: print(c, str(c), [str(c) for _ in range(2)])
+            C* c_2 = ::snk::loop_variable_comprehension::c;
+            snakehead::str snk_h_print_arg1_10_4 = c_2->str_();
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_10_4);
             SNK_CHECK(10);
             // L10: print(c, str(c), [str(c) for _ in range(2)])
@@ -70,7 +73,8 @@ void snk_h_top()
                 for (; snk_h_v_ZuZu10_21 < snk_h_v_ZuZu10_21_end_1; snk_h_v_ZuZu10_21++) {
                     snakehead::shadow::safe_point();
                     // L10: [str(c) for _ in range(2)])
-                    snakehead::str _str_1 = ::snk::loop_variable_comprehension::c->str_();
+                    C* c_3 = ::snk::loop_variable_comprehension::c;
+                    snakehead::str _str_1 = c_3->str_();
                     SNK_CHECK(10);
                     snk_h_comp_10_21.append(_str_1);
                 }
@@ -83,6 +87,7 @@ void snk_h_top()
             snakehead::print(snk_h_print_text0_10_4, snk_h_print_arg1_10_4, snk_h_print_arg2_10_4);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_10_4);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(10);
         }
     }
     for (std::int64_t i_i_1 = 0; i_i_1 < 2; ) {
@@ -107,20 +112,27 @@ void snk_h_top()
                     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_13_14);
                     for (std::int64_t snk_h_v_k_13_14 = 0; snk_h_v_k_13_14 < 2; snk_h_v_k_13_14++) {
                         snakehead::shadow::safe_point();
-                        snk_h_comp_13_14.append(snakehead::own::add<1>(::snk::loop_variable_comprehension::i + ::snk::loop_variable_comprehension::j,
+                        // L13: [i + j + k for k in range(2)], sum(i * j for _ in range(3)))
+                        snakehead::Int i_1 = ::snk::loop_variable_comprehension::i;
+                        snakehead::Int j_1 = ::snk::loop_variable_comprehension::j;
+                        snk_h_comp_13_14.append(snakehead::own::add<1>(i_1 + j_1,
                                                                        snakehead::small(snk_h_v_k_13_14)));
                     }
                     snakehead::Int snk_h_sum_of_comp_13_48 = 0;
                     snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_13_48);
                     for (std::int64_t snk_h_v_ZuZu13_48 = 0; snk_h_v_ZuZu13_48 < 3; snk_h_v_ZuZu13_48++) {
                         snakehead::shadow::safe_point();
+                        // L13: i * j for _ in range(3)))
+                        snakehead::Int i_2 = ::snk::loop_variable_comprehension::i;
+                        snakehead::Int j_2 = ::snk::loop_variable_comprehension::j;
                         snakehead::shadow::root<8>(snk_roots_,
-                                                   snk_h_sum_of_comp_13_48 += ::snk::loop_variable_comprehension::i * ::snk::loop_variable_comprehension::j);
+                                                   snk_h_sum_of_comp_13_48 += i_2 * j_2);
                     }
                     snakehead::print(snk_h_comp_13_14, snk_h_sum_of_comp_13_48);
                     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_13_14);
                     snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_13_48);
                     snakehead::shadow::unroot<7>(snk_roots_);
+                    SNK_CHECK(13);
                 }
             }
         }

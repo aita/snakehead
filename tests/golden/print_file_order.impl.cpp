@@ -27,6 +27,7 @@ SNK_SMALL void W::init_(snakehead::str name)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("make", name);
+    SNK_CHECK(8);
 }
 
 // L10: def write(self, s: str) -> int:
@@ -59,6 +60,7 @@ SNK_SMALL snakehead::str v(snakehead::str s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::print("value", s);
+    SNK_CHECK(16);
     return s;
 }
 
@@ -183,6 +185,7 @@ void snk_h_top()
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(25);
     snakehead::print(_snk_then_close_read_2);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L26: print(v("a"), v("b"), sep="-", file=W("w"))
     snakehead::str v_1 = ::snk::print_file_order::v("a");

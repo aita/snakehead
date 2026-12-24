@@ -40,9 +40,15 @@ SNK_SMALL snakehead::str More::snk_u_ZuZurmul_Zu(snakehead::str o)
     static constexpr snakehead::Function fn_{"__rmul__", "aug_reflected.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(o));
+    // L15: return o * self.n
+    SNK_ROOTS(depth_.context(), decltype(o), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, o);
-    return o * n;
+    snakehead::str value_1 = o * n;
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void More::trace_fields(snakehead::Tracer& t) const
@@ -334,6 +340,7 @@ SNK_SMALL Holder* noisy(snakehead::str name, Holder* h)
     SNK_FRAME(Holder*);
     SNK_ENTER();
     snakehead::print(name);
+    SNK_CHECK(53);
     return h;
 }
 
@@ -386,6 +393,7 @@ void main()
     snakehead::print(s);
     snakehead::shadow::root<10>(snk_roots_, s);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     Holder* h = snakehead::init_rooted(snakehead::make<Holder>());
     snakehead::shadow::root<12>(snk_roots_, h);
@@ -447,6 +455,7 @@ void main()
     snakehead::print(h->n, h->xs, kept);
     snakehead::shadow::root<19>(snk_roots_, kept);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> ys{1};
     snakehead::shadow::root<22>(snk_roots_, ys);
@@ -464,6 +473,7 @@ void main()
     snakehead::shadow::root<22>(snk_roots_, ys);
     snakehead::shadow::root<23>(snk_roots_, zs);
     snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     Plain* p = snakehead::init(plain_obj.make(), 1);
     snakehead::shadow::root<25>(snk_roots_, p);
@@ -483,6 +493,7 @@ void main()
     snakehead::print(p->n, h->p->n);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> grid = snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{{"a", snakehead::list<snakehead::Int>{1}},
                                                                                                                                              {"b", snakehead::list<snakehead::Int>{2}}};
@@ -506,6 +517,7 @@ void main()
     snakehead::print(grid);
     snakehead::shadow::root<27>(snk_roots_, grid);
     snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     for (std::int64_t i = 0; i < 2; ) {
         snakehead::shadow::safe_point();
@@ -546,6 +558,7 @@ void main()
     snakehead::print(ys);
     snakehead::shadow::root<22>(snk_roots_, ys);
     snakehead::shadow::unroot<22>(snk_roots_);
+    SNK_CHECK(87);
     snakehead::shadow::safe_point();
 }
 
@@ -570,6 +583,7 @@ void snk_h_top()
     ::snk::aug_reflected::k = snakehead::stored_global<snakehead::Int>(_radd_1);
     SNK_CHECK(58);
     snakehead::print(::snk::aug_reflected::k);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     ::snk::aug_reflected::main();
     SNK_CHECK(90);

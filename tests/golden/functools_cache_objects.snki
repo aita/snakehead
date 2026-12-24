@@ -11,13 +11,13 @@ class Q: heap
   def __hash__() -> int: may raise RecursionError; noalloc
   def __eq__(o: Q) -> bool: may raise RecursionError; noalloc
   def twice() -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes self
-def _decorated_show(p: P, n: int) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate
-def $cached_show($how: int, p: P, n: int) -> str: may raise KeyError, MemoryError, OverflowError, RecursionError; may allocate; escapes $how, p, n
-def $value_show(p: P, n: int) -> str: may raise KeyError, MemoryError, OverflowError, RecursionError; may allocate; escapes p, n
-def show(p: P, n: int) -> str: may raise KeyError, MemoryError, OverflowError, RecursionError; may allocate; escapes p, n
+def _decorated_show(p: P, n: int) -> str: may raise ValueError, MemoryError, OverflowError, RecursionError; may allocate
+def $cached_show($how: int, p: P, n: int) -> str: may raise KeyError, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes $how, p, n
+def $value_show(p: P, n: int) -> str: may raise KeyError, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes p, n
+def show(p: P, n: int) -> str: may raise KeyError, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes p, n
 def $info_show() -> CacheInfo: may allocate
 def $clear_show() -> None: noalloc
-def _decorated_double(q: Q, k: int) -> int: may raise RecursionError; may allocate
+def _decorated_double(q: Q, k: int) -> int: may raise ValueError, RecursionError; may allocate
 def $cached_double($how: int, q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes $how, q, k
 def $value_double(q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes q, k
 def double(q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes q, k
@@ -35,6 +35,6 @@ def $value_words(xs: tuple[str, int], fs: frozenset[int]) -> int: may raise KeyE
 def words(xs: tuple[str, int], fs: frozenset[int]) -> int: may raise KeyError, RecursionError; may allocate; escapes xs, fs
 def $info_words() -> CacheInfo: may allocate
 def $clear_words() -> None: noalloc
-def $init() -> None: may raise KeyError, MemoryError, OverflowError, RecursionError, IndexError, ValueError; may allocate
-def $start() -> None: may raise KeyError, MemoryError, OverflowError, RecursionError, IndexError, ValueError; may allocate
+def $init() -> None: may raise UnicodeEncodeError, KeyError, MemoryError, OverflowError, RecursionError, IndexError, ValueError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, KeyError, MemoryError, OverflowError, RecursionError, IndexError, ValueError; may allocate
 cpp-interface c0226a88c8628143fc1de99b84b2b614

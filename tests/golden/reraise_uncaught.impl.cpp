@@ -53,6 +53,7 @@ void main()
     snakehead::Int check_1 = ::snk::reraise_uncaught::check(1);
     SNK_CHECK(16);
     snakehead::print(check_1);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -64,6 +65,7 @@ void main()
             SNK_FRAME(void);
             snakehead::print("seen", snakehead::exception_repr(e),
                              snakehead::exception_repr_or_none(snakehead::exception_cause(e)));
+            SNK_CHECK(20);
             snakehead::shadow::safe_point();
             ::snk::reraise_uncaught::rethrow();
             SNK_CHECK(21);

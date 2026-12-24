@@ -316,10 +316,10 @@ snakehead::Int by_subclass(snakehead::list<Item*> items, Bag* bag, snakehead::In
                     SNK_REQUIRE(items.item(i_big_1, item_1), 77);
                     good += (snakehead::load(item_1->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -343,10 +343,10 @@ snakehead::Int by_subclass(snakehead::list<Item*> items, Bag* bag, snakehead::In
                         SNK_REQUIRE(items.item(i, item_2), 77);
                         good += (snakehead::load(item_2->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -408,10 +408,10 @@ snakehead::Int by_base(snakehead::list<Item*> items, SmallBag* bag, snakehead::I
                     SNK_REQUIRE(items.item(i_big_1, item_1), 90);
                     good += (snakehead::load(item_1->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -435,10 +435,10 @@ snakehead::Int by_base(snakehead::list<Item*> items, SmallBag* bag, snakehead::I
                         SNK_REQUIRE(items.item(i, item_2), 90);
                         good += (snakehead::load(item_2->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -500,10 +500,10 @@ snakehead::Int deeper(snakehead::list<Item*> items, Link* link, snakehead::Int t
                     SNK_REQUIRE(items.item(i_big_1, item_1), 103);
                     good += (snakehead::load(item_1->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -527,10 +527,10 @@ snakehead::Int deeper(snakehead::list<Item*> items, Link* link, snakehead::Int t
                         SNK_REQUIRE(items.item(i, item_2), 103);
                         good += (snakehead::load(item_2->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -593,10 +593,10 @@ snakehead::Int by_object(snakehead::list<Item*> items, Bag* bag, snakehead::Int 
                     SNK_REQUIRE(items.item(i_big_1, item_1), 116);
                     good += (snakehead::load(item_1->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -621,10 +621,10 @@ snakehead::Int by_object(snakehead::list<Item*> items, Bag* bag, snakehead::Int 
                         SNK_REQUIRE(items.item(i, item_2), 116);
                         good += (snakehead::load(item_2->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -920,6 +920,7 @@ void main()
     snakehead::print(picks_1, grid_1);
     snakehead::shadow::root<3>(snk_roots_, grid_1);
     snakehead::shadow::root<2>(snk_roots_, picks_1);
+    SNK_CHECK(158);
     snakehead::shadow::safe_point();
     for (std::int64_t round_ = 0; round_ < 3; ) {
         snakehead::shadow::safe_point();
@@ -1000,6 +1001,7 @@ void main()
                     snakehead::print(round_, which, good, snakehead::len(own));
                     snakehead::shadow::root<8>(snk_roots_, good);
                     snakehead::shadow::unroot<6>(snk_roots_);
+                    SNK_CHECK(175);
                 }
             }
         }

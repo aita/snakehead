@@ -1551,6 +1551,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(552);
     snakehead::shadow::safe_point();
     // L553: print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
     LazyW64* lazyw64_1 = snakehead::init(snakehead::make<LazyW64>(), true);
@@ -1603,6 +1604,7 @@ void main()
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(553);
     snakehead::shadow::safe_point();
     Late65* e = snakehead::init(snakehead::make<Late65>());
     snakehead::shadow::root<14>(snk_roots_, e);
@@ -1621,6 +1623,7 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, count_9);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(555);
     snakehead::shadow::safe_point();
 }
 

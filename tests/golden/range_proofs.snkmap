@@ -196,17 +196,17 @@ f 1049 1057 232 first
 1060 236 def main() -> None:
 1078 237 print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
 1088 238 print(steps([1, 4, 9, 16]), steps([]), steps([7]))
-1103 239 print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
-1127 240 print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
-1145 241 ys = [1, 2, 3]
-1147 242 smooth(ys)
-1150 243 print(ys, rounds([1, 2, 3]), rounds([]))
-1164 244 print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
-1181 245 print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
-1200 246 print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
-1210 247 bag = Bag([3, 1, 4, 1, 5])
-1215 248 print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
-1242 249 print(field_of_local(Bag([2, 7, 1])))
-1252 250 print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
-1268 251 print(wide_counter([1, 2, 3, 4, 5]))
-f 1061 1276 236 main
+1104 239 print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
+1129 240 print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
+1148 241 ys = [1, 2, 3]
+1150 242 smooth(ys)
+1153 243 print(ys, rounds([1, 2, 3]), rounds([]))
+1168 244 print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
+1186 245 print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
+1206 246 print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
+1217 247 bag = Bag([3, 1, 4, 1, 5])
+1222 248 print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
+1250 249 print(field_of_local(Bag([2, 7, 1])))
+1261 250 print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
+1278 251 print(wide_counter([1, 2, 3, 4, 5]))
+f 1061 1287 236 main

@@ -66,11 +66,11 @@ file std_islice_stop_min.impl.cpp std_islice_stop_min.py
 34 10 try:
 41 11 for x in islice(xs, 0, stop):
 58 12 print(x)
-l 52 62
-l 63 67
-68 11 for x in islice(xs, 0, stop):
-l 35 69
-71 14 print("ValueError", e)
-l 70 73
-74 10 try:
-f 24 75 7 main
+l 52 63
+l 64 68
+69 11 for x in islice(xs, 0, stop):
+l 35 70
+73 14 print("ValueError", e)
+l 71 76
+77 10 try:
+f 24 78 7 main

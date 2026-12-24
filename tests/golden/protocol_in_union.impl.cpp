@@ -118,19 +118,23 @@ void snk_h_top()
             SNK_SAFEPOINT(43);
             ::snk::protocol_in_union::snk_h_set_p = true;
             // L44: print(f(p), g(p), h(p))
+            Named* p_1 = ::snk::protocol_in_union::p;
             snakehead::str f_1 = ::snk::protocol_in_union::f(std::variant<Named*, Plain*,
                                                              snakehead::Int,
-                                                             std::monostate>{std::in_place_index<0>, ::snk::protocol_in_union::p});
+                                                             std::monostate>{std::in_place_index<0>, p_1});
             snakehead::shadow::root<3>(snk_roots_, f_1);
             SNK_CHECK(44);
-            snakehead::str g_1 = ::snk::protocol_in_union::g<Named*>(::snk::protocol_in_union::p);
+            Named* p_2 = ::snk::protocol_in_union::p;
+            snakehead::str g_1 = ::snk::protocol_in_union::g<Named*>(p_2);
             SNK_CHECK(44);
+            Named* p_3 = ::snk::protocol_in_union::p;
             snakehead::str h_1 = ::snk::protocol_in_union::h(std::variant<Named*,
-                                                             snakehead::Int>{std::in_place_index<0>, ::snk::protocol_in_union::p});
+                                                             snakehead::Int>{std::in_place_index<0>, p_3});
             SNK_CHECK(44);
             snakehead::print(f_1, g_1, h_1);
             snakehead::shadow::root<3>(snk_roots_, f_1);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(44);
         }
     }
     // L45: print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
@@ -162,6 +166,7 @@ void snk_h_top()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
 }
 

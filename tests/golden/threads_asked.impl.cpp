@@ -315,9 +315,9 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                         }
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     snakehead::shadow::root<1>(snk_roots_, good += 1);
-                })));
+                }));
             SNK_PASS
             snakehead::try_(
                 [&] {
@@ -332,9 +332,9 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                         }
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     snakehead::shadow::root<1>(snk_roots_, good += 1);
-                })));
+                }));
             SNK_PASS
             for (snakehead::Int x : xs.each_asked(xs_own_1)) {
                 snakehead::shadow::root<8>(snk_roots_, x);
@@ -380,9 +380,9 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                             }
                         }
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         snakehead::shadow::root<1>(snk_roots_, good += 1);
-                    })));
+                    }));
                 SNK_PASS
                 snakehead::try_(
                     [&] {
@@ -397,9 +397,9 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                             }
                         }
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         snakehead::shadow::root<1>(snk_roots_, good += 1);
-                    })));
+                    }));
                 SNK_PASS
                 for (snakehead::Int x : xs.each_asked(xs_own_1)) {
                     snakehead::shadow::root<8>(snk_roots_, x);
@@ -529,10 +529,10 @@ snakehead::Int shares_by_field(snakehead::list<snakehead::Int> own, ::snk::threa
                         good += 1;
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -559,10 +559,10 @@ snakehead::Int shares_by_field(snakehead::list<snakehead::Int> own, ::snk::threa
                             good += 1;
                         }
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -627,10 +627,10 @@ snakehead::Int shares_by_call(snakehead::list<snakehead::Int> own, ::snk::thread
                         good += 1;
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -657,10 +657,10 @@ snakehead::Int shares_by_call(snakehead::list<snakehead::Int> own, ::snk::thread
                             good += 1;
                         }
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -733,10 +733,10 @@ snakehead::Int shares_by_start(snakehead::list<snakehead::Int> own)
                         good += 1;
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -765,10 +765,10 @@ snakehead::Int shares_by_start(snakehead::list<snakehead::Int> own)
                             good += 1;
                         }
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -887,10 +887,10 @@ snakehead::Int shares_by_closure(snakehead::list<snakehead::Int> own)
                         good += 1;
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -915,10 +915,10 @@ snakehead::Int shares_by_closure(snakehead::list<snakehead::Int> own)
                             good += 1;
                         }
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -1338,6 +1338,7 @@ void main()
     snakehead::print(total_1, total_2);
     snakehead::shadow::root<0>(snk_roots_, total_1);
     snakehead::shadow::root<1>(snk_roots_, total_2);
+    SNK_CHECK(257);
     snakehead::shadow::safe_point();
     // L258: print(nested([Cell(i) for i in range(20)]))
     snakehead::list<Cell*> snk_h_comp_258_17;
@@ -1360,6 +1361,7 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(258);
     snakehead::print(nested_1);
+    SNK_CHECK(258);
     snakehead::shadow::safe_point();
     snakehead::store(snakehead::load_global(::snk::threads_asked::SHARED)->xs,
                      snakehead::stored<snakehead::list<snakehead::Int>>(snakehead::load_global(::snk::threads_asked::SHARED), snakehead::list<snakehead::Int>{7} * 60));
@@ -1384,6 +1386,7 @@ void main()
                                                                                           60);
     SNK_CHECK(264);
     snakehead::print(tolerant_1);
+    SNK_CHECK(264);
     snakehead::shadow::safe_point();
     snakehead::store(snakehead::load_global(::snk::threads_asked::SHARED)->stop, true);
     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
@@ -1398,6 +1401,7 @@ void main()
     snakehead::print(snk_u, tmp_1);
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(267);
     snakehead::shadow::safe_point();
     // L268: print(total(shared) > 0, nested(CELLS))
     snakehead::Int total_3 = ::snk::threads_asked::total(shared);
@@ -1407,6 +1411,7 @@ void main()
     snakehead::Int nested_2 = ::snk::threads_asked::nested(snakehead::load_global(::snk::threads_asked::CELLS));
     SNK_CHECK(268);
     snakehead::print(total_3 > 0, nested_2);
+    SNK_CHECK(268);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> d;
     snakehead::shadow::root<7>(snk_roots_, d);
@@ -1430,6 +1435,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, names);
     snakehead::shadow::root<10>(snk_roots_, tables_1);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(272);
     snakehead::shadow::safe_point();
     snakehead::store(snakehead::load_global(::snk::threads_asked::SHARED)->table,
                      snakehead::stored<snakehead::dict<snakehead::Int,
@@ -1482,6 +1488,7 @@ void main()
                                                                                  go);
             SNK_CHECK(285);
             snakehead::print(shares_a_dict_1);
+            SNK_CHECK(285);
             t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
             SNK_CHECK(286);
             snakehead::shadow::root<12>(snk_roots_,
@@ -1513,6 +1520,7 @@ void main()
             snakehead::shadow::root<15>(snk_roots_, shares_by_start_1);
             snakehead::shadow::root<13>(snk_roots_, with_drain_1);
             snakehead::shadow::root<14>(snk_roots_, with_drain_2);
+            SNK_CHECK(293);
         }
     }
 }

@@ -215,9 +215,12 @@ void main()
                     SNK_CHECK(53);
                     snakehead::shadow::root<1>(snk_roots_, p = build_1);
                     snakehead::print("made", p->name, p->size, p->parts);
+                    SNK_CHECK(54);
                 },
                 snakehead::except<Refused>([&](Refused* e) {
+                    SNK_FRAME(void);
                     snakehead::print("refused", e->why);
+                    SNK_CHECK(56);
                 }));
             SNK_PASS
         }
@@ -228,6 +231,7 @@ void main()
         snakehead::shadow::root<1>(snk_roots_, p = p_item_1);
         SNK_SAFEPOINT(57);
         snakehead::print(p->name, p->size, p->parts);
+        SNK_CHECK(58);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::list<Strict*> snk_h_comp_59_13;
@@ -256,6 +260,7 @@ void main()
     snakehead::print(snk_h_comp_60_10);
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_60_10);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     seen.clear();
     snakehead::shadow::safe_point();
@@ -274,9 +279,9 @@ void main()
                                                      seen);
                     SNK_CHECK(65);
                 },
-                snakehead::quiet(snakehead::except<Refused>([&](Refused*) {
+                snakehead::except<Refused>([&](Refused*) {
                     refused += 1;
-                })));
+                }));
             SNK_PASS
             if (snakehead::mod64(i, 100) != 0) {
                 seen.pop();
@@ -311,6 +316,7 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, snk_h_sum_of_comp_70_33);
     snakehead::shadow::root<13>(snk_roots_, snk_h_sum_of_comp_70_60);
     snakehead::shadow::root<10>(snk_roots_, snk_u);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
 }
 

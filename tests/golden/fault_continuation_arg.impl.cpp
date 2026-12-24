@@ -75,10 +75,13 @@ void main()
                     snakehead::line_arg(item_1));
             SNK_CHECK(23);
             snakehead::print(total_1);
+            SNK_CHECK(23);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
+            SNK_FRAME(void);
             snakehead::print("caught", snakehead::exception_str(e));
+            SNK_CHECK(25);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -92,12 +95,14 @@ void main()
     snakehead::print(pick_1);
     snakehead::shadow::root<0>(snk_roots_, pick_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     // L28: print(pick(["a", "b"], 7))
     snakehead::str pick_2 = ::snk::fault_continuation_arg::pick(snakehead::list<snakehead::str>{"a", "b"},
                                                                 7);
     SNK_CHECK(28);
     snakehead::print(pick_2);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
 }
 

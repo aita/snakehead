@@ -9,43 +9,43 @@ file recursion_limit_deep.impl.cpp recursion_limit_deep.py
 g 25
 g 31
 g 52
-g 64
-100 37 if n > 0:
-102 38 yield n
-113 39 yield from count(n - 1)
-c 88 133 36 count
-173 21 def total(e: Leaf | Sum) -> int:
-181 23 case Leaf(value=v):
-186 24 return v
-188 25 case Sum(left=a, right=b):
-197 26 return total(a) + total(b)
-f 174 206 21 total
-209 29 def nested(n: int) -> Leaf | Sum:
-214 30 e: Leaf | Sum = Leaf(0)
-217 31 for i in range(n):
-241 32 e = Sum(e, Leaf(i))
-248 31 for i in range(n):
-252 32 e = Sum(e, Leaf(i))
-257 33 return e
-f 210 258 29 nested
-261 42 def deep() -> None:
-269 43 e = nested(1050)
-274 44 print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
-301 45 print(len(repr(e)))
-305 46 print(sum(count(1050)))
-f 262 323 42 deep
-326 49 def main() -> None:
-332 50 try:
-336 51 print(total(nested(1050)))
-l 333 345
-347 53 print("past the default")
-l 346 349
-350 50 try:
-351 54 sys.setrecursionlimit(10000)
-354 55 try:
-357 56 deep()
-l 355 359
-361 58 print("past what this target holds")
-l 360 363
-364 55 try:
-f 327 365 49 main
+g 71
+109 37 if n > 0:
+111 38 yield n
+122 39 yield from count(n - 1)
+c 97 142 36 count
+182 21 def total(e: Leaf | Sum) -> int:
+190 23 case Leaf(value=v):
+195 24 return v
+197 25 case Sum(left=a, right=b):
+206 26 return total(a) + total(b)
+f 183 215 21 total
+218 29 def nested(n: int) -> Leaf | Sum:
+223 30 e: Leaf | Sum = Leaf(0)
+226 31 for i in range(n):
+250 32 e = Sum(e, Leaf(i))
+257 31 for i in range(n):
+261 32 e = Sum(e, Leaf(i))
+266 33 return e
+f 219 267 29 nested
+270 42 def deep() -> None:
+278 43 e = nested(1050)
+283 44 print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
+315 45 print(len(repr(e)))
+324 46 print(sum(count(1050)))
+f 271 343 42 deep
+346 49 def main() -> None:
+352 50 try:
+356 51 print(total(nested(1050)))
+l 353 366
+368 53 print("past the default")
+l 367 370
+371 50 try:
+372 54 sys.setrecursionlimit(10000)
+375 55 try:
+378 56 deep()
+l 376 380
+382 58 print("past what this target holds")
+l 381 384
+385 55 try:
+f 347 386 49 main

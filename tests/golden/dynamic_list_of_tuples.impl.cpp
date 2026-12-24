@@ -676,8 +676,11 @@ void snk_h_top()
             ::snk::dynamic_list_of_tuples::_dyn_r_67_0 = _dyn_r_67_0_item_1;
             SNK_SAFEPOINT(67);
             ::snk::dynamic_list_of_tuples::snk_h_set_Zudyn_r_67_0 = true;
-            ::snk::dynamic_list_of_tuples::r = snakehead::stored_global<snakehead::Any>(::snk::dynamic_list_of_tuples::_dyn_r_67_0);
+            // L67: r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+            snakehead::Any _dyn_r_67_0_1 = ::snk::dynamic_list_of_tuples::_dyn_r_67_0;
+            ::snk::dynamic_list_of_tuples::r = snakehead::stored_global<snakehead::Any>(_dyn_r_67_0_1);
             snakehead::print(::snk::dynamic_list_of_tuples::r);
+            SNK_CHECK(68);
         }
     }
     // L69: q = Q(3)
@@ -728,6 +731,7 @@ void snk_h_top()
     snakehead::print(tmp_1, tmp_4, tmp_6);
     snakehead::shadow::root<15>(snk_roots_, tmp_1);
     snakehead::shadow::root<18>(snk_roots_, tmp_4);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     // L72: s = f(1, 2)
     snakehead::Any f_2 = ::snk::dynamic_list_of_tuples::f(snakehead::box(snakehead::Int(1)),
@@ -768,8 +772,11 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(75);
         ::snk::dynamic_list_of_tuples::snk_h_set_Zudyn_x_75_0 = true;
-        ::snk::dynamic_list_of_tuples::x = snakehead::stored_global<snakehead::Any>(::snk::dynamic_list_of_tuples::_dyn_x_75_0);
+        // L75: x in s:
+        snakehead::Any _dyn_x_75_0_1 = ::snk::dynamic_list_of_tuples::_dyn_x_75_0;
+        ::snk::dynamic_list_of_tuples::x = snakehead::stored_global<snakehead::Any>(_dyn_x_75_0_1);
         snakehead::print(::snk::dynamic_list_of_tuples::x);
+        SNK_CHECK(76);
     }
     snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(75);
@@ -777,6 +784,7 @@ void snk_h_top()
     snakehead::Any annotated_1 = ::snk::dynamic_list_of_tuples::annotated(2);
     SNK_CHECK(85);
     snakehead::print(annotated_1);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
 }
 

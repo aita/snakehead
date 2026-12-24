@@ -15,22 +15,22 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 96 116 def __eq__(self, other: object) -> bool:
 98 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
 102 123 def __repr__(self) -> str:
-105 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-132 49 def _tb_name(tb: TracebackType, /) -> str:
-139 55 def _tb_filename(tb: TracebackType, /) -> str:
-146 61 def _tb_source(tb: TracebackType, /) -> str:
-168 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-172 143 frames: list[FrameSummary] = []
-179 144 while tb is not None:
-181 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-203 146 tb = tb.tb_next
-207 147 if limit is not None:
-208 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-212 149 return frames
-216 45 _RECURSIVE_CUTOFF = 3
-219 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-220 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-224 45 _RECURSIVE_CUTOFF = 3
+107 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+137 49 def _tb_name(tb: TracebackType, /) -> str:
+144 55 def _tb_filename(tb: TracebackType, /) -> str:
+151 61 def _tb_source(tb: TracebackType, /) -> str:
+173 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+177 143 frames: list[FrameSummary] = []
+184 144 while tb is not None:
+186 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+208 146 tb = tb.tb_next
+212 147 if limit is not None:
+213 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+217 149 return frames
+221 45 _RECURSIVE_CUTOFF = 3
+224 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+225 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+229 45 _RECURSIVE_CUTOFF = 3
 file opt_lines.cppm opt_lines.py
 file opt_lines.impl.cpp opt_lines.py
 25 7 def bad(x: int) -> int:
@@ -43,32 +43,32 @@ f 26 36 7 bad
 54 15 print(sum([
 60 16 bad(x)
 66 15 print(sum([
-69 19 elif k == 1:
-74 20 print(min([
-79 21 bad(x)
-90 20 print(min([
-99 24 elif k == 2:
-104 25 print(len([
-107 26 bad(x)
-111 25 print(len([
-113 29 elif k == 3:
-119 30 print(sum([
-127 32 bad(x)
-129 31 0 +
+70 19 elif k == 1:
+75 20 print(min([
+80 21 bad(x)
+91 20 print(min([
+101 24 elif k == 2:
+106 25 print(len([
+109 26 bad(x)
+113 25 print(len([
+116 29 elif k == 3:
+122 30 print(sum([
 130 32 bad(x)
-132 30 print(sum([
-134 35 elif k == 4:
-139 36 print(sorted([
-146 37 bad(x)
-150 36 print(sorted([
-f 40 157 13 one
-160 4 import traceback
-167 42 for k in range(5):
-175 43 try:
-178 44 one(k, [1, 2])
-l 176 181
-185 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
-l 182 195
-196 43 try:
-f 161 199 1 <module>
-202 4 import traceback
+132 31 0 +
+133 32 bad(x)
+135 30 print(sum([
+138 35 elif k == 4:
+143 36 print(sorted([
+150 37 bad(x)
+154 36 print(sorted([
+f 40 162 13 one
+165 4 import traceback
+172 42 for k in range(5):
+180 43 try:
+184 44 one(k, [1, 2])
+l 181 187
+191 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
+l 188 204
+205 43 try:
+f 166 208 1 <module>
+211 4 import traceback

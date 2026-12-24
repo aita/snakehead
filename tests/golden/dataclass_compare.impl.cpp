@@ -68,7 +68,13 @@ const snakehead::Descriptor Cell::descriptor{"Cell", nullptr, nullptr, "__main__
 // (the __repr__ @dataclass generates)
 snakehead::str Move::repr_() const
 {
-    return snakehead::format("Move(start=", start.repr_(), ", end=", end.repr_(), ")");
+    const auto snk_h_text_start = start.repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_end = end.repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Move(start=", snk_h_text_start, ", end=", snk_h_text_end, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -389,6 +395,8 @@ void Group::init_(snakehead::set<snakehead::str> members, std::variant<snakehead
 bool Group::eq_(const Group* snk_h_other) const
 {
     snakehead::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return false;
     return this == snk_h_other || snakehead::py_eq(members,
                                                    snk_h_other->members) && snakehead::py_eq(owner, snk_h_other->owner) && snakehead::py_eq(parent, snk_h_other->parent);
 }
@@ -468,6 +476,7 @@ void main()
     snakehead::shadow::root<13>(snk_roots_, snk_u);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::dict<Move, snakehead::Int> moves = snakehead::dict<Move, snakehead::Int>{{Move{Cell{0, 0, 0}, Cell{0, 1, 0}},
                                                                                          1}};
@@ -477,6 +486,7 @@ void main()
     snakehead::print(moves, moves.contains(Move{Cell{1, 1, 0}, Cell{0, 0, 0}}));
     snakehead::shadow::root<15>(snk_roots_, moves);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::set<Tag*> tags = snakehead::set<Tag*>{snakehead::init_rooted(snakehead::make<Tag>(), "a", "red", 0),
                                                      snakehead::init_rooted(snakehead::make<Tag>(), "a", "blue", 0),
@@ -508,6 +518,7 @@ void main()
     snakehead::print(by_tag);
     snakehead::shadow::root<17>(snk_roots_, by_tag);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
     Version* v1 = snakehead::init_rooted(snakehead::make<Version>(), 1, 2, "beta");
     snakehead::shadow::root<20>(snk_roots_, v1);

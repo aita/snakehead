@@ -126,7 +126,11 @@ template <class K, class V> V get_or(snakehead::dict<K, V> d, K k, V default_)
     static constexpr snakehead::Function fn_{"get_or", "generics.py", 44};
     SNK_FRAME(V);
     SNK_ENTER();
-    if (d.contains(k)) {
+    // L45: if k in d:
+    //          return d[k]
+    bool tmp_1 = d.contains(k);
+    SNK_CHECK(45);
+    if (tmp_1) {
         // L46: return d[k]
         V item_1 = snakehead::unfilled<V>();
         SNK_REQUIRE(d.item(k, item_1), 46);

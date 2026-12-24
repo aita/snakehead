@@ -1,20 +1,13 @@
 // SPDX-License-Identifier: MIT
-// Snakehead runtime, errors: faults, fatal errors, the recovery stack and the context's error
-// state, the depth count, the guards that hide setjmp (try_finally, try_, with_) and the host
-// entries (enter, enter_each, guarded_call, guarded_loop, run_main, run_host). Included by
-// core.hpp (before int.hpp, which faults), not on its own: the macros and the standard headers
-// are its. The exception classes are exceptions.hpp's.
+// Snakehead runtime, errors: fatal errors, the kinds of the runtime's own exceptions, the context's
+// error state, the depth count, the guards (try_finally, try_, with_) and the host entries (enter,
+// enter_each, guarded_call, guarded_loop, run_main, run_host). Included by core.hpp (before int.hpp,
+// which raises), not on its own: the macros and the standard headers are its. The exception classes
+// are exceptions.hpp's.
 //
-// Where leaves it (COMPILER.md "Exceptions (planned)", step 2 of question 1, C1): every
-// error of a runtime operation is an exception object of CPython's class. fault() and its
-// family still jump (longjmp) to the innermost recovery record, after making that object; a
-// try_'s record and a cleanup record (try_finally, with_) make it the pending exception there,
-// which the except clauses, the finally and __exit__ see as any other, and the generated code
-// tests after the guard; a host entry ends the jump and hands the object to the host (Outcome).
-// A generator's region (region_step, generators.hpp) makes it pending too (C3), so a
-// finally with a yield suspends with it held. A fault with no object (one raised while its object was being made) goes on
-// outward everywhere. A fatal error
-// (4.4) is apart: fatal() runs no cleanup.
+// An operation that fails makes the exception object of CPython's class, leaves it pending and
+// returns; its caller tests (docs/design/exceptions.md). Nothing jumps but a fatal error (4.4), to
+// the innermost host entry, past every guard: no cleanup runs.
 #pragma once
 
 SNAKEHEAD_EXPORT namespace snakehead {
@@ -54,17 +47,9 @@ enum class Fatal : std::uint8_t {
 // fatal error cannot be handed to a host (a job's thread, for now).
 [[noreturn]] SNAKEHEAD_COLD void fatal_exit(Fatal kind);
 
-// -- faults ------------------------------------------------------------------------------
+// -- the runtime's own exceptions ------------------------------------------------------------
 //
-// A fault is reported where it happened by the return address of the fault
-// function: the checks are inlined into the generated function, so that
-// address is inside it, and debug information (and later the compiler's source
-// map) turns it into a C++ and a Python line. No location is passed at the
-// check, which keeps `a + b` and `xs[i]` plain.
-//
-// Each fault makes the exception object of its kind's class first (fault_class: IndexError's for
-// FaultKind::IndexError, ...), with args = (message,), and a KeyError's args = (key,) (dict.hpp's
-// fault_key); the report still prints the kind and the message (until E3).
+// The classes the runtime's operations raise, by a number each (raise_kind, fault_class).
 
 enum class FaultKind : std::uint8_t {
     IndexError,
@@ -84,87 +69,35 @@ enum class FaultKind : std::uint8_t {
     UnicodeEncodeError,  // str.encode() of a character the codec cannot take
     LookupError,    // a codec named when the program runs that is unknown, or an unknown error handler
     BufferError,    // the length of a bytearray or an array changed while its buffer is lent
-    Uncaught,       // a user exception that reached a host entry (fault_name: its type)
 };
 
-[[noreturn]] SNAKEHEAD_COLD void fault(FaultKind kind, const char* message);
-// A fault whose message is made at the fault (a KeyError's key); the text is copied.
-[[noreturn]] SNAKEHEAD_COLD void fault_message(FaultKind kind, const char* text, std::size_t size);
-// fault_built's two steps: the message is copied into the runtime (any length), then raised.
-void fault_stage(const char* text, std::size_t size);
-[[noreturn]] SNAKEHEAD_COLD void fault_staged(FaultKind kind);
-// The same with the exception's args made by the caller (a ListObject<Any>, the tuple): the staged
-// text is still the report's message. dict.hpp's fault_key passes (key,).
-[[noreturn]] SNAKEHEAD_COLD void fault_staged_args(FaultKind kind, Object* args);
-// ... left pending: an exception of the kind with these args, whose text is kept as text
-SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_with_args(FaultKind kind, const char* text, std::size_t size, Object* args);
+// KeyError with these args (the tuple of the key), pending; the key's text is kept with it (dict.hpp).
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_key_with_text(const char* text, std::size_t size, Object* args);
 // A TypedDict's key it does not have (core.hpp's key_check, del_key): KeyError(key), as CPython's,
 // raised (pending).
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_missing_key(const char* key);
-// The same fault again with its own object (null: one is made), as Job::result() passes on a
-// job's fault: the object keeps its args, and its __context__ is set as a raise sets it.
-[[noreturn]] SNAKEHEAD_COLD void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e,
-                                              bool uncatchable = false);
-
 // The text of a message for the report, which make() writes into out from the value at from; what
 // CPython's report says where making it raises ("<exception str() failed>"), as nothing is raised
 // here.
 SNAKEHEAD_COLD void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out);
 
-// A fault whose message is built as a std::string (or anything with data() and size()) by
-// build(): the message is copied out and destroyed before the fault's longjmp, which must
-// not skip a destructor (specification 4.3). Inline, so the fault is located at the caller.
-template <class Build>
-[[noreturn]] SNAKEHEAD_INLINE void fault_built(FaultKind kind, Build build)
-{
-    {
-        const auto message = build();
-        fault_stage(message.data(), message.size());
-    }
-    fault_staged(kind);
-}
-[[noreturn]] SNAKEHEAD_COLD void fault_index(std::int64_t index, std::int64_t length);
-[[noreturn]] SNAKEHEAD_COLD void fault_store_index(std::int64_t index, std::int64_t length);
-[[noreturn]] SNAKEHEAD_COLD void fault_overflow();
 // xs[a:b:c] = ys with len(ys) not the slice's length (ValueError, CPython's message)
-[[noreturn]] SNAKEHEAD_COLD void fault_slice_size(std::int64_t given, std::int64_t positions);
-[[noreturn]] SNAKEHEAD_COLD void fault_zero_division();
-[[noreturn]] SNAKEHEAD_COLD void fault_float_division();   // ZeroDivisionError for a float divisor
-// OverflowError for a float result out of range (x ** y), CPython's errno form: (34, strerror(ERANGE))
-[[noreturn]] SNAKEHEAD_COLD void fault_float_range();
-[[noreturn]] SNAKEHEAD_COLD void fault_recursion();
-// The returning raises int.hpp's operations use (exceptions.hpp declares them with the rest of
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_slice_size(std::int64_t given, std::int64_t positions);
+// The raises int.hpp's operations use (exceptions.hpp declares them with the rest of
 // the family; errors.cpp): ZeroDivisionError("division by zero"), E(text) of a kind, and a float
-// result out of range (OverflowError, CPython's errno form, as fault_float_range's).
+// result out of range (OverflowError, CPython's errno form: (34, strerror(ERANGE))).
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();
 // The element reads and stores that say whether they failed (item(), put()): a list's index past either
-// end, read and stored, and an int past 64 bits as an index.
+// end, read and stored.
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_index_error();
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_store_index();
-SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_index_size();
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text, std::size_t size);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_float_range();
-[[noreturn]] void refault();   // go on outward after a cleanup
-namespace detail {
-// A fault landed on a try_'s record or a cleanup record: its object becomes the pending exception
-// (CPython's: raised where the fault was; the report of it, if nothing catches it, is the fault's).
-// False, changing nothing, when the fault stays a fault and goes on outward after the cleanup:
-// one with no object (raised while its object was being made), and an int's overflow, which
-// CPython's arbitrary precision never raises (uncatchable until C9).
-bool fault_to_pending();
-// The fault being unwound is an int's overflow, which no except clause catches (a job keeps it
-// for its result(), which faults again with it).
-bool fault_uncatchable();
-// A raise in a finally or __exit__ run on the fault's way out ended it (cleanup_or_replace).
-void fault_replaced();
-std::uint32_t save_outer(bool for_job);   // (below, with the host entries)
-void restore_outer(std::uint32_t level);
-}  // namespace detail
-const char* fault_name();      // "IndexError", or the type of an uncaught user exception
-// After script code under a host entry returned: true when it left a user exception
-// pending, which becomes the entry's fault (Uncaught) and is pending no longer, so it
-// cannot surface in later script code. guarded_call and guarded_loop call it.
+// The class of the exception that left the last host entry ("IndexError"), and what str() gives for it
+const char* fault_name();
+// After script code under a host entry returned: true when it left an exception pending, which is the
+// entry's (fault_exception()) and pending no longer, so that it cannot surface in later script code.
 bool entry_uncaught();
 
 // The parts of an exception the guards read, for code that comes before the class
@@ -172,27 +105,15 @@ bool entry_uncaught();
 const Descriptor* exception_type(const BaseException* e);
 Traceback* exception_traceback(const BaseException* e);
 // e.__traceback__ as a script reads it (SPEC.md 4.2), and the traceback an __exit__ gets: one
-// entry per frame of user code, the native entries of a jump resolved into them here, in place
-// (report.cpp, materialize). Null for none.
+// entry per frame of user code. Null for none.
 Traceback* exception_traceback_read(BaseException* e);
 // The traceback entry of a frame the pending exception passes (exceptions.hpp).
 SNAKEHEAD_COLD void tb_here(const Function* f, std::int32_t line);
 
 // -- recovery points ---------------------------------------------------------------------
 
-// A record on the runtime's recovery stack. A fault jumps to the innermost
-// record, popping it: a try_'s record, a cleanup record and a generator region's make it the
-// pending exception (detail::fault_to_pending); a host-entry record returns "faulted" to the host. A fatal error passes the handler and cleanup
-// records and lands on the innermost entry (setjmp returns 2 there). Generated code does not use
-// these directly; the guards below do.
-enum class RecoveryRole : std::uint8_t {
-    cleanup,   // try_finally, with_: its cleanup runs
-    entry,     // a host entry (enter, enter_each, guarded_call, guarded_loop)
-    main,      // run_main's entry: a fatal error there ends the program
-    handler,   // a try_ with except clauses, a generator's region: the fault becomes the pending exception
-};
-// A record a fatal error passes, and that a raise does not count as a place that tests.
-inline bool passes_fatal(RecoveryRole role) { return role == RecoveryRole::cleanup || role == RecoveryRole::handler; }
+// The record of a host entry, innermost first on the context's stack: where a fatal error goes, and
+// what it puts back there. Generated code has none.
 struct Recovery {
     std::jmp_buf jump;
     Recovery* outer = nullptr;
@@ -200,50 +121,24 @@ struct Recovery {
     std::uint32_t script_depth = 0;   // the host entries under way, to go back to
     std::uint64_t host_calls = 0;     // the host calls under way when it was pushed
     BaseException* handling = nullptr;   // the exception being handled, to go back to
-    std::uint32_t outer_level = 0;       // the states kept aside (save_outer) when it was pushed
     RunningLink* running = nullptr;      // the innermost generator running when it was pushed
     std::uint32_t repr_level = 0;        // the reprs under way (repr_guard) when it was pushed
     void* shadow_frames = nullptr;       // the shadow stack's innermost frame, to go back to
-    RecoveryRole role = RecoveryRole::cleanup;
-    // A try's record: whether the clause that takes e cannot show its traceback (no `as` name,
-    // a body that cannot raise or read the exception: the compiler's snakehead::quiet); then the
-    // jump records no frames (null: it always does)
-    bool (*quiet)(const BaseException* e) = nullptr;
-#if defined(__EMSCRIPTEN__)
-    // The frames of record holders alive when it was pushed, its own included (Context::holders):
-    // the walk of the JavaScript stack finds the frame holding it by this count (report.cpp)
-    std::uint32_t holders = 0;
-#endif
+    bool main = false;                // run_main's entry: a fatal error there ends the program
 };
 
-// FaultInfo and Context have no default member initializers: the one Context of each thread
-// (below) spells out its first values, since MSVC constant-initializes a thread_local only of a
-// type without them (otherwise every access checks an on-demand initialization).
-struct FaultInfo {
-    FaultKind kind;
-    const char* message;
-    std::size_t message_size;   // the message's length: a str may hold a NUL
-    void* address;   // the return address of the fault function
-    // Set from a fault until a host entry catches it: a fault while it is set (in a cleanup
-    // on the way out) replaces it, and the first becomes the report's context, as CPython's
-    // "During handling of the above exception".
-    bool pending;
-    bool has_context;
-    FaultKind context_kind;
-    void* context_address;
-};
-
+// Context has no default member initializers: the one Context of each thread (below) spells out its
+// first values, since MSVC constant-initializes a thread_local only of a type without them (otherwise
+// every access checks an on-demand initialization).
 struct Context {
-    Recovery* recovery;    // innermost record
+    Recovery* recovery;    // the innermost host entry's record
     BaseException* raised; // the pending exception (a root of the collector)
     // The exception being handled (a root): what an except clause took, or what was in flight
     // when a finally or __exit__ began; what sys.exception() and a bare raise read, and what a
     // new raise takes as its __context__ (COMPILER.md "Exceptions", question 2).
     BaseException* handling;
-    // The object of the fault being unwound, then of the last fault a host entry caught (a root,
-    // until the next entry starts): its Outcome.
+    // The exception that left the last host entry (a root, until the next entry starts): its Outcome.
     BaseException* fault_object;
-    FaultInfo fault;       // the fault being unwound
     // The activations that may still begin under `limit` (count_in()): it counts down, so that one
     // instruction counts and tests. Negative only after a limit set below the depth under way.
     std::int32_t depth_left;
@@ -255,8 +150,8 @@ struct Context {
     std::atomic<std::uintptr_t> stack_low;
     Fatal stopped;         // a fatal error stopped script code (until restart())
     std::uint64_t allocations;   // objects allocated so far (host_call compares it)
-    // Host functions under way, called from script code (host_call): a fault must not unwind
-    // past one, since the host's frames would be jumped over (4.3); unwind() checks.
+    // Host functions under way, called from script code (host_call): a raise inside one, with no host
+    // entry of its own, has nothing that tests for it, and a fatal error does not jump over its frames.
     std::uint64_t host_calls;
     // An exception a host function raised (snakehead_host_fault or snakehead_host_raise,
     // snakehead/host.h): its caller raises it when the host function returns, so no frame of the
@@ -266,24 +161,15 @@ struct Context {
     bool host_fault;
     BaseException* (*host_fault_make)();
     BaseException* host_raised;
-    // The states kept aside by save_outer under way (errors.cpp): a fault landing on a record
-    // drops those kept inside it, whose code it jumped past (unwind()).
-    std::uint32_t outer_level;
     // The innermost generator or coroutine running (its next() under way), each linked to the one
-    // running when it was resumed (a RunningLink in its next()'s frame, generators.hpp): a jump to
-    // a record finishes those it leaves, which "already executing" would otherwise see running.
+    // running when it was resumed (a RunningLink in its next()'s frame, generators.hpp): a fatal
+    // error finishes those it leaves, which "already executing" would otherwise see running.
     RunningLink* running;
     // The objects whose generated __repr__ is under way on this thread (repr_guard), counted:
-    // a fault's jump puts the count back to its record's, dropping the entries it jumped past.
+    // a fatal error puts the count back to its entry's, dropping the entries it jumped past.
     std::uint32_t repr_level;
-#if defined(__EMSCRIPTEN__)
-    // The frames alive of the functions that hold a recovery record (HolderFrame), whether or not
-    // their record is still pushed (a finally or __exit__ runs in its holder's frame after the pop).
-    // A jump puts it back to its record's.
-    std::uint32_t holders;
-#endif
     // The innermost frame of the shadow stack (snakehead/gc/shadow.hpp: measured only, under
-    // SNAKEHEAD_SHADOW_STACK=ctx). A jump to a record puts back the record's, as it puts back
+    // SNAKEHEAD_SHADOW_STACK=ctx). A fatal error puts back its entry's, as it puts back
     // the depth: the frames it jumps past run no destructor that would unlink them.
     void* shadow_frames;
     // The unrooted frames (script_depth()) at which every frame under way is rooted, so that a
@@ -353,7 +239,6 @@ inline constinit thread_local Context context = {
     .raised = nullptr,
     .handling = nullptr,
     .fault_object = nullptr,
-    .fault = {FaultKind::IndexError, nullptr, 0, nullptr, false, false, FaultKind::IndexError, nullptr},
     .depth_left = static_cast<std::int32_t>(default_depth_limit),
     .limit = default_depth_limit,
     .stack_low = 0,
@@ -363,12 +248,8 @@ inline constinit thread_local Context context = {
     .host_fault = false,
     .host_fault_make = nullptr,
     .host_raised = nullptr,
-    .outer_level = 0,
     .running = nullptr,
     .repr_level = 0,
-#if defined(__EMSCRIPTEN__)
-    .holders = 0,
-#endif
     .shadow_frames = nullptr,
     .rooted_depth = ~std::uint32_t{0},
 #if defined(SNAKEHEAD_THREADS)
@@ -508,12 +389,8 @@ inline void push_recovery(Recovery* r)
     r->script_depth = snakehead::gc::unrooted_frames();
     r->host_calls = c.host_calls;
     r->handling = c.handling;
-    r->outer_level = c.outer_level;
     r->running = c.running;
     r->repr_level = c.repr_level;
-#if defined(__EMSCRIPTEN__)
-    r->holders = c.holders;
-#endif
     r->shadow_frames = c.shadow_frames;
     c.recovery = r;
 }
@@ -541,11 +418,13 @@ void host_raise(E* e)
 }
 
 // After a re-entering host function returned true (the script code it ran failed, SPEC.md 5.2
-// B19): an exception the host handed on (host_raise) is pending, and the caller's test after the
-// call takes it outward; otherwise the fault the host reported goes on outward as before.
-SNAKEHEAD_RAISES void reentry_failed();
+// B19): the exception the host handed on (host_raise) is pending, or the one that left its last host
+// entry becomes so; a fatal error there stops the caller too.
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void reentry_failed();
 
 namespace detail {
+// A value the program's int does not hold, where nothing asked first (Int::fit, Int::from_u64).
+[[noreturn]] SNAKEHEAD_COLD void int_too_small();
 // A host method its stub claims @noraise raised (SPEC.md 5.2 B5): the fatal error "a host broke
 // its contract", naming the exception's class.
 [[noreturn]] SNAKEHEAD_COLD void noraise_host_raised();
@@ -586,7 +465,7 @@ SNAKEHEAD_INLINE void host_returned(Context& c)
 
 }  // namespace detail
 
-// Generated code calls a host function through these: while it runs, a fault in script code
+// Generated code calls a host function through these: while it runs, an exception in script code
 // it calls must come back to a host entry the host pushed itself (a host function that can
 // re-enter script code is marked @reenters and does), not jump over the host's frames; an
 // exception the host raises is raised when it returns. host_call also checks that the host
@@ -679,51 +558,41 @@ inline void pop_recovery(Recovery* r)
     ctx().recovery = r->outer;
 }
 
-// The frame of a function that holds a recovery record (try_finally, catching_faults,
-// with_entered, enter_as, enter_each, region_step), counted while it is alive: on WebAssembly the
-// walk of the JavaScript stack, which has no stack addresses to compare with the record's, tells
-// the frame holding the record a jump goes to by this count (report.cpp, walk_stack). Declared
-// before the setjmp; a jump out of the frame skips the destructor, and the record it lands on puts
-// the count back.
-#if defined(__EMSCRIPTEN__)
-struct HolderFrame {
-    HolderFrame() { ++ctx().holders; }
-    ~HolderFrame() { --ctx().holders; }
-    HolderFrame(const HolderFrame&) = delete;
-    HolderFrame& operator=(const HolderFrame&) = delete;
-};
-#define SNAKEHEAD_HOLDER_FRAME() ::snakehead::HolderFrame snk_holder_frame_
-#else
-#define SNAKEHEAD_HOLDER_FRAME() static_cast<void>(0)
-#endif
-
 // The compiler declares one at the entry of each function on a recursive cycle
 // (`snakehead::recursion_guard depth;`): past depth_limit nested calls, or
-// where the native stack is nearly used up, it
-// faults with RecursionError. A fault does not run the destructor; the recovery
-// point it lands on puts the depth back instead.
+// where the native stack is nearly used up, it is false with a RecursionError pending, and the function
+// returns at once. (A fatal error runs no destructor; the host entry it lands on puts the depth back.)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();
 class recursion_guard {
 public:
-    SNAKEHEAD_INLINE recursion_guard() : c_(ctx())
+    SNAKEHEAD_INLINE recursion_guard() : c_(ctx()), in_(count_in(c_))
     {
-        if (!count_in(c_)) [[unlikely]]
-            fault_recursion();
+        if (!in_) [[unlikely]]
+            raise_recursion();
     }
-    SNAKEHEAD_INLINE ~recursion_guard() { count_out(c_); }
+    SNAKEHEAD_INLINE ~recursion_guard()
+    {
+        if (in_) [[likely]]
+            count_out(c_);
+    }
+    // whether there is room for the activation: where there is none, its RecursionError is pending
+    SNAKEHEAD_INLINE explicit operator bool() const { return in_; }
     recursion_guard(const recursion_guard&) = delete;
     recursion_guard& operator=(const recursion_guard&) = delete;
 
 private:
     Context& c_;
+    const bool in_;
 };
 
 // The guard of a generated __repr__ that may reach its own object again (a dataclass's on a
 // cycle), as reprlib.recursive_repr wraps CPython's: an object whose repr is already under way
-// on this thread gives "..." (`if (guard.running()) return snakehead::str("...");`). The entries
+// on this thread gives "..." (`if (guard.running()) return snakehead::str("...");`), and so does one
+// nested too deep, its RecursionError pending. The entries
 // are the objects' addresses, compared only, never traced: an entry is the `this` of a frame
 // still under way, and leaves with it. The destructor drops it on a return, a pending exception's
-// included; a fault's jump drops those it jumps past (Context::repr_level, unwind()).
-std::int64_t repr_enter(const void* self);   // self's place on the stack; -1: its repr is under way
+// included; a fatal error drops those it jumps past (Context::repr_level).
+std::int64_t repr_enter(const void* self);   // self's place on the stack; -1: its repr is under way, or RecursionError is pending
 void repr_leave(std::int64_t at);            // the stack back to `at` entries
 // How many texts may be under way inside one another (each object, container and exception on the
 // way counts one): past it the text is a RecursionError, as CPython's is where its stack ends.
@@ -758,8 +627,8 @@ private:
 // depth back from its record. Each thread counts its own (a job's starts at 0).
 
 namespace detail {
-// Debug builds: something was left pending where nothing may be (a test left out, question 1
-// rule 2): a fatal error naming where. Not inlined.
+// Something was left pending where nothing may be (a test left out, question 1 rule 2): a fatal
+// error naming where. Not inlined.
 SNAKEHEAD_COLD void pending_where_none_may(const char* where);
 }  // namespace detail
 
@@ -823,9 +692,7 @@ private:
     Context& c_;
 };
 
-// A traceback of the fault being unwound, in CPython's form: the Python file,
-// line and source from the source map (<program>.snkmap beside the executable)
-// and the generated C++ line from debug information; less without them.
+// CPython's report of the exception that left the last host entry (fault_exception()).
 void fault_report(char* out, std::size_t size);
 
 // What the collector reported as a status, as the program's end: running out of memory is the
@@ -864,23 +731,21 @@ public:
 private:
     const bool outer_;
 };
-// The safety net after a try, with or generator loop that the compiler found lets no exception
-// out (Effects): a fault that the statement turned into the pending exception and that no clause
-// caught, which happens only when Effects' tables miss a class a runtime function faults with, goes
-// on outward as the fault it was, instead of staying pending where no code checks for it.
-[[noreturn]] SNAKEHEAD_COLD void raise_onward();
-SNAKEHEAD_INLINE void onward_if_raised()
+// After a try, with or generator loop that the compiler found lets no exception out (Effects),
+// where no code tests: one that is pending all the same (a class missing from Effects' tables) is a
+// fatal error, instead of going on unseen.
+SNAKEHEAD_INLINE void expect_none_left()
 {
     if (raised()) [[unlikely]]
-        raise_onward();
+        detail::pending_where_none_may("after a statement that lets none out");
 }
 // The same in a generator's body, where a GeneratorExit that close() delivered at a yield is
 // pending by design (Effects does not count it): that one stays pending, for close().
-SNAKEHEAD_COLD void onward_unless_closing_();
-SNAKEHEAD_INLINE void onward_unless_closing()
+SNAKEHEAD_COLD void expect_only_exit_left_();
+SNAKEHEAD_INLINE void expect_only_exit_left()
 {
     if (raised()) [[unlikely]]
-        onward_unless_closing_();
+        expect_only_exit_left_();
 }
 
 // The depth count at a generator's or coroutine's resumption (its next()): an exception may be
@@ -901,7 +766,7 @@ SNAKEHEAD_INLINE void onward_unless_closing()
 // 0.2): a frame of the runtime (a key function's caller, map()'s iterator, a generator resumed by
 // next()), or one of compiled code the runtime calls by name (a method such as __eq__). Counted as an unrooted frame while it lives, so that the
 // safe points of the script code it runs take no step (snakehead::shadow::safe_point); `on`
-// false counts nothing. A jump past it puts the count back, as for a host entry.
+// false counts nothing. A fatal error past it puts the count back, as for a host entry.
 class Unrooted {
 public:
     SNAKEHEAD_INLINE explicit Unrooted(bool on = true) : on_(on)
@@ -932,7 +797,7 @@ struct Frame {
 
 // A frame of the runtime's own: the handled exception a guard sets aside (`handling` before it)
 // while an except clause's body, a cleanup or an __exit__ runs, which nothing else holds then.
-// Linked in from its declaration to its end; a fault's jump past it puts the head back
+// Linked in from its declaration to its end; a fatal error past it puts the head back
 // (Recovery::shadow_frames).
 class HeldException : public Frame {
 public:
@@ -952,25 +817,6 @@ private:
 };
 
 }  // namespace shadow
-
-// Until Q1 the runtime calls some of the program's methods without a test after them:
-// a class's __eq__, __hash__, __repr__, __str__, __format__, __lt__ and arithmetic operators (dict
-// keys, printing, comparing containers). An exception pending where such a method returns (a
-// RecursionError from SNK_ENTER, or a raise) goes on as the fault it would
-// be, past the runtime's frames to the innermost guard, as an error of a runtime operation does
-// (transitional: the jump skips the destructors of those frames' locals, a std::string of a
-// container's repr, until Q1 makes those loops test). Such a method declares
-// `snakehead::runtime_called snk_onward_;` right under its frame, before SNK_ENTER (so that a
-// RecursionError at its entry goes on too). A key function needs none: sort, sorted, min and
-// max test after each call (list.hpp).
-class runtime_called {
-public:
-    runtime_called() = default;
-    SNAKEHEAD_INLINE ~runtime_called() { onward_if_raised(); }
-    runtime_called(const runtime_called&) = delete;
-    runtime_called& operator=(const runtime_called&) = delete;
-};
-
 
 namespace detail {
 // An exception a guard took out of `raised` while a cleanup ran, pending again: no new raise
@@ -999,54 +845,14 @@ inline BaseException* handling() { return ctx().handling; }
 
 // The guards below set `handling` while an except clause's body, a finally or an __exit__ runs
 // with an exception in flight, and put the earlier value back after, as CPython's exc_info stack
-// does: by hand, not by a destructor, since a fault may jump out of the body (5.2 I1); the
-// recovery record the fault lands on puts `handling` back instead.
+// does.
 
-// -- guards: the setjmp is here, not in generated code -----------------------------------
+// -- guards ------------------------------------------------------------------------------
 //
-// A function that calls setjmp must still be running when longjmp comes back,
-// which holds for these: the body runs inside them. Locals of the generated
-// function are captured by reference, so they are in memory and current after
-// a longjmp (C leaves only non-volatile locals of the setjmp caller itself
-// indeterminate).
+// A statement's body and its clauses are lambdas of the generated function, which return early
+// with an exception pending.
 
-// try: body()  finally: cleanup()
-// The cleanup runs after a normal exit and after an exception, a fault's too (which becomes
-// the pending exception here); the exception stays pending unless the cleanup raises its own.
 namespace detail {
-// A cleanup run on a fault's way out: `handling` is the fault's object while it runs (a raise in
-// it takes that as its __context__), then the fault goes on outward.
-template <class Cleanup>
-[[noreturn]] void cleanup_on_the_way(Cleanup& cleanup)
-{
-    Context& c = ctx();
-    BaseException* const outer = c.handling;
-    c.handling = c.fault_object;
-    {
-        const shadow::HeldException held(c, outer);   // (outer is in no other root while the cleanup runs)
-        cleanup();
-    }
-    c.handling = outer;
-    refault();
-}
-// As cleanup_on_the_way, for a finally or __exit__ (not a generator's region, C3): a raise in the
-// cleanup replaces the fault as CPython's does, the fault's object its __context__ (raise() set
-// it from `handling`), and this returns with it pending; otherwise the fault goes on outward.
-template <class Cleanup>
-SNAKEHEAD_NOINLINE void cleanup_or_replace(Cleanup& cleanup)
-{
-    Context& c = ctx();
-    BaseException* const outer = c.handling;
-    c.handling = c.fault_object;
-    {
-        const shadow::HeldException held(c, outer);
-        cleanup();
-    }
-    c.handling = outer;
-    if (c.raised == nullptr)
-        refault();
-    fault_replaced();
-}
 // A cleanup run with `pending` in flight (null: none): handling is it while it runs.
 template <class Cleanup>
 SNAKEHEAD_INLINE void cleanup_with(BaseException* pending, Cleanup& cleanup)
@@ -1059,26 +865,20 @@ SNAKEHEAD_INLINE void cleanup_with(BaseException* pending, Cleanup& cleanup)
     BaseException* const outer = c.handling;
     c.handling = pending;
     {
-        const shadow::HeldException held(c, outer);
+        const shadow::HeldException held(c, outer);   // (outer is in no other root while the cleanup runs)
         cleanup();
     }
     c.handling = outer;
 }
 }  // namespace detail
 
+// try: body()  finally: cleanup()
+// The cleanup runs after a normal exit and after an exception, which stays pending unless the
+// cleanup raises its own.
 template <class Body, class Cleanup>
-SNAKEHEAD_NOINLINE void try_finally(Body&& body, Cleanup&& cleanup)
+SNAKEHEAD_INLINE void try_finally(Body&& body, Cleanup&& cleanup)
 {
-    SNAKEHEAD_HOLDER_FRAME();
-    Recovery r;
-    if (setjmp(r.jump) == 0) {
-        push_recovery(&r);
-        body();
-        pop_recovery(&r);
-    } else if (!detail::fault_to_pending()) {
-        detail::cleanup_or_replace(cleanup);
-        return;   // (the cleanup raised: that exception is pending)
-    }
+    body();
     BaseException* pending = take_raised();
     detail::cleanup_with(pending, cleanup);
     if (pending != nullptr && !raised())
@@ -1124,19 +924,6 @@ template <class C, class A, class B, class... Rest, class F>
 Except<OneOfAs<C, A, B, Rest...>, std::decay_t<F>> except_as(F&& handler)
 {
     return {std::forward<F>(handler)};
-}
-
-// An except clause that cannot show the exception it takes (the compiler's judgement: no `as`
-// name, and a body that cannot raise, so no __context__ links to it, and reads no exception):
-// a jump to its try records no frames (Recovery::quiet), since nothing will read them.
-template <class C>
-struct Quiet {
-    C clause;
-};
-template <class C>
-Quiet<C> quiet(C clause)
-{
-    return {std::move(clause)};
 }
 
 // else: body()
@@ -1197,46 +984,6 @@ bool run_except(Except<OneOfAs<C, Ts...>, F>& clause)
 }
 
 template <class C>
-bool run_except(Quiet<C>& q) { return run_except(q.clause); }
-
-// Whether a clause takes e (Recovery::quiet), and whether it is a quiet one.
-template <class C>
-struct ClauseOf {
-    static bool takes(const BaseException*) { return false; }
-    static constexpr bool quiet = false;
-};
-template <class T, class F>
-struct ClauseOf<Except<T, F>> {
-    static bool takes(const BaseException* e) { return is_instance(e, &T::descriptor); }
-    static constexpr bool quiet = false;
-};
-template <class... Ts, class F>
-struct ClauseOf<Except<OneOf<Ts...>, F>> {
-    static bool takes(const BaseException* e) { return (is_instance(e, &Ts::descriptor) || ...); }
-    static constexpr bool quiet = false;
-};
-template <class C, class... Ts, class F>
-struct ClauseOf<Except<OneOfAs<C, Ts...>, F>> {
-    static bool takes(const BaseException* e) { return (is_instance(e, &Ts::descriptor) || ...); }
-    static constexpr bool quiet = false;
-};
-template <class C>
-struct ClauseOf<Quiet<C>> {
-    static bool takes(const BaseException* e) { return ClauseOf<C>::takes(e); }
-    static constexpr bool quiet = true;
-};
-// The first clause that takes e decides: e's frames are not recorded when it is a quiet one.
-template <class... Clauses>
-bool quiet_for(const BaseException* e)
-{
-    int decided = -1;
-    ((decided < 0 && ClauseOf<Clauses>::takes(e) ? (decided = ClauseOf<Clauses>::quiet ? 1 : 0) : 0), ...);
-    return decided == 1;
-}
-template <class... Clauses>
-inline constexpr bool any_quiet = (ClauseOf<Clauses>::quiet || ...);
-
-template <class C>
 void run_otherwise(C&) {}
 template <class F>
 void run_otherwise(Otherwise<F>& clause) { clause.body(); }
@@ -1253,53 +1000,15 @@ inline constexpr bool is_finally<Finally<F>> = true;
 
 }  // namespace detail
 
-namespace detail {
-// The body of a try_ with except clauses, under a record where a fault becomes the pending
-// exception, which the clauses then see (step 2 of question 1: the record is the transition's
-// cost, until no operation jumps).
-template <class Body>
-SNAKEHEAD_NOINLINE void catching_faults(Body& body, bool (*quiet)(const BaseException*))
-{
-    SNAKEHEAD_HOLDER_FRAME();
-    Recovery r;
-    if (setjmp(r.jump) == 0) {
-        r.role = RecoveryRole::handler;
-        r.quiet = quiet;
-        push_recovery(&r);
-        body();
-        pop_recovery(&r);
-    } else if (!fault_to_pending()) {
-        refault();
-    }
-}
-template <class C>
-inline constexpr bool is_except = false;
-template <class T, class F>
-inline constexpr bool is_except<Except<T, F>> = true;
-template <class C>
-inline constexpr bool is_except<Quiet<C>> = is_except<C>;
-}  // namespace detail
-
 // try: body()  except ...: ...  else: ...  finally: ...
-// The body returns early after a call that raised (`if (snakehead::raised()) return;`), and a
-// fault in it lands on the statement's record and is pending there too. The first except clause
-// whose type matches takes the exception; one no clause matches stays pending and propagates,
-// after the finally. With a finally the whole statement is a cleanup region, so the cleanup also
-// runs after a fault in a clause or in else.
+// The body returns early after a call that raised (`if (snakehead::raised()) return;`). The first
+// except clause whose type matches takes the exception; one no clause matches stays pending and
+// propagates, after the finally, which also runs after an exception of a clause or of else.
 template <class Body, class... Clauses>
-void try_(Body&& body, Clauses... clauses)
+SNAKEHEAD_INLINE void try_(Body&& body, Clauses... clauses)
 {
-    // In a cleanup on a fault's way out (a fault that stays one, a generator's region), the
-    // fault is kept aside while the statement runs: the faults it catches are its own, and the
-    // fault goes on outward after the cleanup (as a host entry's save_outer).
-    std::uint32_t outer = 0;
-    if constexpr ((detail::is_except<Clauses> || ...))
-        outer = ctx().fault.pending ? detail::save_outer(false) : 0;
     auto statement = [&] {
-        if constexpr ((detail::is_except<Clauses> || ...))
-            detail::catching_faults(body, detail::any_quiet<Clauses...> ? &detail::quiet_for<Clauses...> : nullptr);
-        else
-            body();
+        body();
         if (raised())
             (detail::run_except(clauses) || ...);
         else
@@ -1309,8 +1018,6 @@ void try_(Body&& body, Clauses... clauses)
         try_finally(statement, [&] { (detail::run_finally(clauses), ...); });
     else
         statement();
-    if (outer != 0) [[unlikely]]
-        detail::restore_outer(outer);
 }
 
 // After a generator's finally, which ran with the exception leaving its try taken into
@@ -1404,34 +1111,21 @@ bool exit_with(Manager* manager, bool& suppressed)
 }
 
 // with manager as value: body(value)
-// __exit__ gets the exception leaving the block (a fault's too), or nullptr; its true return
-// suppresses it.
+// __exit__ gets the exception leaving the block, or nullptr; its true return suppresses it.
 namespace detail {
 
-// with_ after __enter__: run() under a cleanup region that calls __exit__. fn and line: the
+// with_ after __enter__: run(), then __exit__. fn and line: the
 // frame and the line of the `with`, for the entry of an exception __enter__ or __exit__ raises
 // (question 3); fn null: no entry.
 template <class Manager, class Run>
-SNAKEHEAD_NOINLINE bool with_entered(const Function* fn, std::int32_t line, Manager* manager, Run&& run)
+SNAKEHEAD_INLINE bool with_entered(const Function* fn, std::int32_t line, Manager* manager, Run&& run)
 {
-    SNAKEHEAD_HOLDER_FRAME();
     if (raised()) {   // __enter__ raised
         if (fn != nullptr)
             tb_here(fn, line);
         return false;
     }
-    Recovery r;
-    if (setjmp(r.jump) == 0) {
-        push_recovery(&r);
-        run();
-        pop_recovery(&r);
-    } else if (!fault_to_pending()) {   // else __exit__ gets the fault's exception, and may suppress it
-        auto exit_no_exception = [manager] { run_exit(manager, nullptr); };
-        cleanup_or_replace(exit_no_exception);
-        if (fn != nullptr)   // (__exit__ raised its own)
-            tb_here(fn, line);
-        return false;
-    }
+    run();
     BaseException* pending = take_raised();
     const bool suppress = call_exit(manager, pending);
     if (raised()) {   // __exit__ raised its own
@@ -1491,11 +1185,10 @@ bool with_(const Function* fn, std::int32_t line, const snakehead::gc::Ref<Manag
 
 // -- host entries (COMPILER.md "Exceptions", question 5) ------------------------------------
 
-// What a host entry returns: whether script code ended normally, left an exception (the object,
-// no longer pending: a fault's, or the script's own uncaught one), or was stopped by a fatal error.
+// What a host entry returns: whether script code ended normally, left an exception (the object, no
+// longer pending), or was stopped by a fatal error.
 struct Outcome {
-    BaseException* raised = nullptr;   // the exception that left the script code (null for a
-                                       // fault raised while its object was being made)
+    BaseException* raised = nullptr;   // the exception that left the script code
     Fatal stopped = Fatal::none;       // a fatal error: rebuild the scene or exit, then restart()
     bool failed = false;               // an exception left the script code, or it was stopped
     inline explicit operator bool() const { return !failed; }
@@ -1506,25 +1199,18 @@ struct Outcome {
 inline Fatal stopped() { return ctx().stopped; }
 
 // After a fatal error, at script depth 0, once the host dropped what it throws away: clears the
-// stop, the pending and handled exceptions, the depth and the fault's object. Touches neither the
+// stop, the pending and handled exceptions, the depth and the last entry's exception. Touches neither the
 // heap nor any module's globals.
 void restart();
 
 namespace detail {
 
-// The caller's fault state, kept aside while script code runs inside it and put back after: a
-// host entry entered while a fault is unwinding (a cleanup on the fault's way out that calls a
-// host function, which re-enters script code), and a job run on the caller's thread (result() of
-// a job still queued, or every job with no threads). Kept: the fault (its message and its
-// context's copied), its object, the pending and the handled exceptions, the host function's
-// fault, and for a job the depth. Cleared for the code inside: the fault and its object, the
-// pending exception and the host function's fault; for a job also the handled exception (a job
-// starts with none: it is of the caller's heap) and the depth (a job starts at 0). Kept in a
-// per-thread stack in the runtime, not in the frame that saves, so no destructor is skipped when
-// a fatal error jumps past it; restore_outer(level) drops what such a jump left above it.
-// Returns the level to give restore_outer.
-std::uint32_t save_outer(bool for_job);
-void restore_outer(std::uint32_t level);
+// The caller's exceptions and depth, kept aside while a job runs on the caller's thread (result() of
+// a job still queued, or every job with no threads) and put back after: the pending and the handled
+// exception, the last entry's, one a host function raised, and the depth. A job starts with none
+// (they are of the caller's heap) at depth 0.
+void save_outer();
+void restore_outer();
 
 // A fatal error's report written and the thread stopped (stopped()), without the jump: for a
 // fatal error where a frame between here and the entry still has to end (jobs.cpp).
@@ -1602,16 +1288,12 @@ SNAKEHEAD_INLINE void note_entry(const Context* c)
 }
 #endif
 
-// A host entry's record (role entry, or main for run_main's): f() under it, at one more script
-// depth. A fault in f lands here and its object is the outcome; a fatal error lands here too
-// (setjmp gives 2) unless the record is run_main's. Entered while a fault is unwinding (from a
-// cleanup), the outer fault is kept aside and put back before the entry returns (save_outer):
-// the outcome's object is then rooted only until the next collection, and fault_name() and the
-// report read the outer fault again.
+// A host entry (main: run_main's): f() under its record, at one more script depth. The exception it
+// leaves pending is the outcome; a fatal error lands here (setjmp gives 2) unless the record is
+// run_main's.
 template <class F>
-SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
+SNAKEHEAD_NOINLINE Outcome enter_as(bool main, F& f)
 {
-    SNAKEHEAD_HOLDER_FRAME();
     Recovery r;
 #if defined(SNAKEHEAD_DEBUG)
     if (snakehead::gc::in_finalizer()) [[unlikely]]
@@ -1623,38 +1305,29 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
     note_entry(&ctx());
 #endif
     // (set before setjmp and not changed after: read after a longjmp)
-    const std::uint32_t outer = ctx().fault.pending ? save_outer(false) : 0;
     const std::uint32_t host = save_host();
-    const std::uint32_t rooted = ctx().rooted_depth;   // (as outer and host)
+    const std::uint32_t rooted = ctx().rooted_depth;
     const std::uintptr_t stack = enter_stack();
     ctx().fault_object = nullptr;
     Outcome out;
-    switch (setjmp(r.jump)) {
-    case 0:
-        r.role = role;
+    if (setjmp(r.jump) == 0) {
+        r.main = main;
         push_recovery(&r);
         snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() + 1);
         // the program's main: its frames are compiled code, kept in the shadow stack
-        if (role == RecoveryRole::main)
+        if (main)
             ctx().rooted_depth = snakehead::gc::unrooted_frames();
         f();
         snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() - 1);
         pop_recovery(&r);
         if (host_left() || entry_uncaught())
             out = Outcome{ctx().fault_object, Fatal::none, true};
-        break;
-    case 2:   // a fatal error (fatal(): the record is popped, the depths put back)
+    } else {   // a fatal error (fatal(): the record is popped, the depths put back)
         out = Outcome{nullptr, ctx().stopped, true};
-        break;
-    default:   // a fault: its object
-        ctx().fault.pending = false;
-        out = Outcome{ctx().fault_object, Fatal::none, true};
     }
     restore_host(host);
     ctx().rooted_depth = rooted;
     detail::leave_stack(stack);
-    if (outer != 0) [[unlikely]]
-        restore_outer(outer);
     return out;
 }
 
@@ -1665,7 +1338,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
 template <class F>
 Outcome enter(F&& f)
 {
-    return detail::enter_as(RecoveryRole::entry, f);
+    return detail::enter_as(false, f);
 }
 
 // For the host: body(i) for i in [0, n) under one record (guarded_loop's successor); after an
@@ -1674,8 +1347,6 @@ Outcome enter(F&& f)
 template <class B, class E>
 SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
 {
-    volatile std::int64_t i = 0;   // a local of the setjmp caller, read after longjmp
-    SNAKEHEAD_HOLDER_FRAME();
     Recovery r;
 #if defined(SNAKEHEAD_DEBUG)
     if (snakehead::gc::in_finalizer()) [[unlikely]]
@@ -1683,63 +1354,46 @@ SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
 #endif
     if (ctx().stopped != Fatal::none) [[unlikely]]
         return ctx().stopped;
-    const std::uint32_t outer = ctx().fault.pending ? detail::save_outer(false) : 0;   // (as enter_as)
     const std::uint32_t host = detail::save_host();
     const std::uintptr_t stack = detail::enter_stack();
     ctx().fault_object = nullptr;
-    switch (setjmp(r.jump)) {
-    case 0:
-        break;
-    case 2: {
+    if (setjmp(r.jump) != 0) {
         const Fatal kind = ctx().stopped;
         detail::leave_stack(stack);
         detail::restore_host(host);
-        if (outer != 0) [[unlikely]]
-            detail::restore_outer(outer);
         return kind;
     }
-    default:
-        ctx().fault.pending = false;
-        detail::clear_host();   // (what host code raised before the fault: the fault replaced it)
-        on_raised(static_cast<std::int64_t>(i), ctx().fault_object);
-        i = i + 1;
-    }
-    r.role = RecoveryRole::entry;
     push_recovery(&r);
-    snakehead::gc::set_unrooted_frames(r.script_depth + 1);   // again after a fault, which restored it
-    while (i < n) {
-        body(static_cast<std::int64_t>(i));
+    snakehead::gc::set_unrooted_frames(r.script_depth + 1);
+    for (std::int64_t i = 0; i < n; ++i) {
+        body(i);
         if (detail::host_left() || entry_uncaught())
-            on_raised(static_cast<std::int64_t>(i), ctx().fault_object);
-        i = i + 1;
+            on_raised(i, ctx().fault_object);
     }
     snakehead::gc::set_unrooted_frames(r.script_depth);
     pop_recovery(&r);
     detail::leave_stack(stack);
     detail::restore_host(host);
-    if (outer != 0) [[unlikely]]
-        detail::restore_outer(outer);
     return Fatal::none;
 }
 
-// For the host: run f(); true if it faulted (the fault was caught here, the
-// host reports it: fault_name(), fault_exception()) or was stopped (stopped()).
+// For the host: run f(); true if an exception left it (the host reports it: fault_name(),
+// fault_exception()) or it was stopped (stopped()).
 template <class F>
 bool guarded_call(F&& f)
 {
-    return !detail::enter_as(RecoveryRole::entry, f);
+    return !detail::enter_as(false, f);
 }
 
-// For the host: body(i) for i in [0, count) under one recovery point; after a
-// fault in body(i), on_fault(i) runs and the loop goes on with i + 1.
+// For the host: body(i) for i in [0, count) under one record; after an exception left body(i),
+// on_fault(i) runs and the loop goes on with i + 1.
 template <class Body, class OnFault>
 void guarded_loop(std::int64_t count, Body&& body, OnFault&& on_fault)
 {
     enter_each(count, body, [&](std::int64_t i, BaseException*) { on_fault(i); });
 }
 
-// The entry of a stand-alone program: a fault or an uncaught user exception
-// ends it the way an uncaught exception ends a CPython program (exit status 1); a fatal error
+// The entry of a stand-alone program: an uncaught exception ends it the way an uncaught exception ends a CPython program (exit status 1); a fatal error
 // with status 1 too (the report says it is a fatal error).
 int run_main(void (*body)(), int argc, char** argv);
 // The same, for a program whose main guard (`if __name__ == "__main__": main()`) calls body: an

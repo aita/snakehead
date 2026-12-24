@@ -22,7 +22,7 @@ open Temps
 open Lexpr
 open Genregions
 
-let raises_call (x : expr) = match x.e with Call (c, xs, _) -> An.callee_raises c <> [] && not (Semantic.Effects.call_cannot_raise c xs) | _ -> false
+let raises_call (x : expr) = Semantic.Effects.call_raises x <> []
 let reenters = function Func { extern = Some { reenters = true; _ }; _ } -> true | _ -> false
 let reenters_call (x : expr) = match x.e with Call (c, _, _) -> reenters c | _ -> false
 
@@ -146,10 +146,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | Pass | SuperInit -> []
   | AugLocal (({ vmaybe = true; vglobal = Some md; _ } as v), _, _) when !init_of <> Some md && not !flag_tested ->
     (* a module variable the top may leave unassigned: its flag tested before the operand runs *)
-    let read = snd (lexpr fx sx (mk (Local v) v.vty s.sloc)) in
+    let test = require_stmt fx sx (Option.get (assigned_test fx v)) in
     flag_tested := true;
     let rest = Fun.protect ~finally:(fun () -> flag_tested := false) (fun () -> lstmt_ fx sx s) in
-    split [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ read ]))) ] rest
+    split [ test ] rest
   | Assign (v, x) when v.boxed ->
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
@@ -485,10 +485,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     match x.e with
     | Local { vglobal = None; vforward = None; _ } -> [ comment () ]   (* (a read alone does nothing: assigned, by Defassign) *)
     | Call ((Func { extern = Some { cpp; reenters = true; _ }; _ } as callee), args, order) ->
-      (* true: the script code it ran failed; the fault it reported goes on outward
-         (snakehead::reentry_failed) unless it handed the exception on (snakehead_host_raise,
-         SPEC.md 5.2 B5). What it raised is pending after the call, and goes on from this frame
-         as after any call *)
+      (* true: the script code it ran failed; the exception that left it is pending again
+         (snakehead::reentry_failed) unless the host handed one on (snakehead_host_raise, SPEC.md
+         5.2 B5), and goes on from this frame as after any call *)
       let pre, ce = lcall fx sx ~top:true x callee args order in
       comment () :: mark (pre @ [ C.s (C.Check (ce, C.s (C.ExprS (C.Call (C.Id "snakehead::reentry_failed", []))))); check_stmt fx sx ])
     | Call ((Builtin { bk = JobSubmit; _ } as callee), args, order) ->
@@ -531,9 +530,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, cl = lexpr fx sx l in
     let cl = match asked fx l with Some own -> C.Call (C.Dot (cl, "each_asked"), [ C.Id own ]) | None -> cl in
     (* a dict that may change meanwhile: the loop ends with the RuntimeError pending, tested after it *)
-    let raising = Semantic.Effects.loop_may_change l b in
-    let after = if raising then [ check_stmt fx sx ] else [] in
-    let ranged c = if raising then C.Call (C.Id "snakehead::raising", [ c ]) else c in
+    let after = if Semantic.Effects.loop_may_change l b then [ check_stmt fx sx ] else [] in
     let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
     if fx.gen <> None then begin
       (* the container and its iterator are fields: next() resumes inside the loop *)
@@ -549,8 +546,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | _ -> cty l.ty in
       split pre
         ([ C.s (C.Decl (t, seq, C.Eq cl));
-          C.s (C.Decl ((if raising then "snakehead::iterator_of<snakehead::raising<" ^ t ^ ">>" else "snakehead::iterator_of<" ^ t ^ ">"),
-                       it, C.Eq (C.Call (C.Dot ((if raising then C.Call (C.Id ("snakehead::raising<" ^ t ^ ">"), [ C.Id seq ]) else C.Id seq), "begin"), []))));
+          C.s (C.Decl ("snakehead::iterator_of<" ^ t ^ ">", it, C.Eq (C.Call (C.Dot (C.Id seq, "begin"), []))));
           C.s (C.While (C.Bin ("!=", C.Id it, C.Call (C.Dot (C.Id seq, "end"), [])),
                         C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Un ("*", C.Id it))))
                         :: C.s (C.ExprS (C.Un ("++", C.Id it))) :: body)) ]
@@ -572,17 +568,17 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       split pre (C.s (
         if wide_parts v.vty then
           let t = Shadow.fresh_held () in
-          C.ForEach (cty v.vty, t, ranged cl, C.s (C.Decl ("auto&", names, C.Eq (C.Id t))) :: body)
-        else C.ForEach ("auto", names, ranged cl, body)) :: after)
+          C.ForEach (cty v.vty, t, cl, C.s (C.Decl ("auto&", names, C.Eq (C.Id t))) :: body)
+        else C.ForEach ("auto", names, cl, body)) :: after)
     | None ->
       let body = loop_flags lp (polled fx sx' s (lblock fx sx' b)) in
       let elem_ty = match v.vty with
         | TClass c when c.value && not (Analysis.assigns_var b v) -> "const " ^ cls_cpp c ^ "&"
         | t -> cty t in
-      if header then split pre (C.s (C.ForEach (elem_ty, v.cname_, ranged cl, body)) :: after)
+      if header then split pre (C.s (C.ForEach (elem_ty, v.cname_, cl, body)) :: after)
       else begin
         let it = fresh fx (v.cname_ ^ "_item") in
-        split pre (C.s (C.ForEach (cty v.vty, it, ranged cl, C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id it))) :: body)) :: after)
+        split pre (C.s (C.ForEach (cty v.vty, it, cl, C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id it))) :: body)) :: after)
       end)
   | ForIter (v, g, b) when direct_gen g = None -> lfor_value fx sx s v g b
   | ForIter (v, g, b) when fx.gen <> None && has_yield b && gen_closes (iterated g) -> lgen_for_closing fx sx s v (snd (Option.get (direct_gen g))) b
@@ -657,44 +653,34 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | Some _ -> [ C.s (C.Test (C.TRaise (ce, s.sloc.line))) ]
       | None -> [ raise_; C.s (C.Test C.TPass) ] in
     comment () :: mark (pre @ exit)
-  | Yield (x, v) -> (
+  | Yield (x, v) ->
     let pre, cx = if x.ty = TNone then ([], C.Id "snakehead::NoneType{}") else lexpr fx sx x in
-    match fx.gen with
-    | None ->
-      (* a finally with a yield run by the cleanup of an error that stays a fault (finally_k): it
-         goes on to its end without suspending, since a fault cannot be held at a yield *)
-      let keep = match x.e with
-        | Local _ | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ -> []
-        | _ -> [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ cx ]))) ] in
-      C.s (C.Comment (stmt_comment fx.src s.sloc @ [ "(a fault is unwinding: not suspended here)" ])) :: mark (pre @ keep)
-    | Some g ->
-      g.next_state <- g.next_state + 1;
-      let k = g.next_state in
-      let body = [ C.s (C.ExprS (C.Bin ("=", C.Id "out", cx))); C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id (string_of_int k))));
-                   C.s (C.Return (Some (C.Id "true"))) ] in
-      (* throw() and close() resume the generator with an exception pending *)
-      let pending = [ { (check_stmt fx sx) with C.src = Some s.id } ] in
-      (* what send() passed: the yield's value, an S, taken (the slot None again); where the
-         target cannot hold None and next() or send(None) resumed it, TypeError (take_sent) *)
-      let take = if not g.shared.sends then []
-        else match v with
-          | Some v ->
-            let holds = holds_none v.vty in
-            let call = C.Call (C.Id (Printf.sprintf "snakehead::take_sent<%b>" holds),
-                               [ C.Id (var_id v); C.Id "sent"; C.Id (c_string (ty_name v.vty)) ]) in
-            if holds then [ C.s (C.ExprS call) ]
-            else if fx.framed then [ C.s (C.Test (C.TRequire (call, s.sloc.line))) ]
-            else [ when_ (C.Un ("!", call)) (tb_entry fx s.sloc.line @ exit_stmt fx sx) ]
-          | None -> [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::none_value<decltype(sent)>", [])))) ] in
-      comment () :: mark (pre @ body) @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ] @ pending @ mark take)
+    let g = Option.get fx.gen in
+    g.next_state <- g.next_state + 1;
+    let k = g.next_state in
+    let body = [ C.s (C.ExprS (C.Bin ("=", C.Id "out", cx))); C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id (string_of_int k))));
+                 C.s (C.Return (Some (C.Id "true"))) ] in
+    (* throw() and close() resume the generator with an exception pending *)
+    let pending = [ { (check_stmt fx sx) with C.src = Some s.id } ] in
+    (* what send() passed: the yield's value, an S, taken (the slot None again); where the
+       target cannot hold None and next() or send(None) resumed it, TypeError (take_sent) *)
+    let take = if not g.shared.sends then []
+      else match v with
+        | Some v ->
+          let holds = holds_none v.vty in
+          let call = C.Call (C.Id (Printf.sprintf "snakehead::take_sent<%b>" holds),
+                             [ C.Id (var_id v); C.Id "sent"; C.Id (c_string (ty_name v.vty)) ]) in
+          if holds then [ C.s (C.ExprS call) ]
+          else if fx.framed then [ C.s (C.Test (C.TRequire (call, s.sloc.line))) ]
+          else [ when_ (C.Un ("!", call)) (tb_entry fx s.sloc.line @ exit_stmt fx sx) ]
+        | None -> [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::none_value<decltype(sent)>", [])))) ] in
+    comment () :: mark (pre @ body) @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ] @ pending @ mark take
   | YieldFrom (x, v) -> ldelegate fx sx s x v ~what:"inner"
   | Await (x, v) when (match x.ty with TCoro _ -> true | _ -> false) -> ldelegate fx sx s x v ~what:"awaited"
   | Await (x, v) -> (
     (* a host awaitable: suspended on it (the task's wait) until it is ready, then its error
        raised or its result read *)
-    match fx.gen with
-    | None -> unwind_stop fx sx s x
-    | Some g ->
+    let g = Option.get fx.gen in
     let pre, cx = lexpr fx sx x in
     let w = fresh fx "awaiting" in
     add_member fx g.shared.regions (C.MField (cty x.ty, w, C.Eq (C.Id "nullptr")));
@@ -775,6 +761,10 @@ and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target 
     | BitAnd | BitOr | BitXor when target_h.ty = TInt -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
     | _ -> C.Bin (binop_text op, (if target_h.ty = TInt then int_operand a else if holds_references target_h.ty then bulk_operand a else a), b)
   in
+  let fused = List.mem op Syntax.Ast.[ Div; FloorDiv; Mod; Pow; LShift; RShift ] && Semantic.Effects.arith_raises op target_h.ty (Some x) <> [] in
+  (* one that has no such form leaves its exception pending (Effects.result_tested): tested after it *)
+  let left = not fused && Semantic.Effects.(arith_raises op target_h.ty (Some x) <> [] || result_tested (mk (Arith (op, target_h, x)) target_h.ty s.sloc)) in
+  let after = if left then [ check_stmt fx sx ] else [] in
   if in_place then begin
     let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, bulk_operand cx))) in
     (* a container's element is stored back after it changes in place, as CPython's
@@ -784,14 +774,17 @@ and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target 
          (the value's evaluation may have rebound it) *)
       let old = fresh fx "old" in
       split (pre_target @ [ C.s (C.Decl (cty target_h.ty, old, C.Eq source)) ] @ pre_v)
-        [ update (C.Id old); assign (C.Id old) ]
-    end else split (pre_target @ pre_v) [ update source ]
+        ([ update (C.Id old) ] @ after @ [ assign (C.Id old) ])
+    end else split (pre_target @ pre_v) (update source :: after)
   end else
   (* target = c, c an operation that may raise (Effects.arith_raises): the runtime function that
      says whether it failed, into a temporary tested at once, then the store (as Lexpr.tested_arith) *)
-  let tested = List.mem op Syntax.Ast.[ Div; FloorDiv; Mod; Pow; LShift; RShift ] && Semantic.Effects.arith_raises op target_h.ty (Some x) <> [] in
   let store c =
-    if not tested then [ assign c ]
+    if left then begin
+      let t = fresh_temp fx "r" in
+      [ C.s (C.Decl (cty target_h.ty, t, C.Eq c)); check_stmt fx sx; assign (C.Id t) ]
+    end
+    else if not fused then [ assign c ]
     else
       let f, args = match c with
         | C.Call (C.Id f, args) -> (f, args)
@@ -811,7 +804,7 @@ and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target 
     | _ when read <> None -> split (pre_target @ pre_v) (store (combine source cx))
     | Syntax.Ast.Div when not (Semantic.Effects.nonzero x) ->
       split (pre_target @ pre_v) (store (C.Call (C.Id "snakehead::div", [ source; cx ])))
-    | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen && write = None ->
+    | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen && write = None && not left ->
       split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, if target_h.ty = TInt then int_operand cx else cx))) ]
     | _ -> split (pre_target @ pre_v) (store (combine source cx))
   end
@@ -868,7 +861,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   (* with big integers, an int bound may be past 64 bits: both are read once, in Python's order,
      and given to the counter by snakehead::range_bounds, which counts a range past 64 bits from
      a base, or, for a counter that is the variable itself, cuts it at the 64-bit edge with a
-     flag the loop's condition faults on there (snakehead::range_cut) *)
+     flag the loop's condition raises on there (snakehead::range_cut) *)
   let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
   let cut_name = lazy (fresh fx (v.cname_ ^ "_cut")) in
   let big_bounds = !Syntax.Int_mode.bigint && reversed = None && (ka = KInt || kb = KInt) in
@@ -886,7 +879,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
       let lo = fresh fx (v.cname_ ^ "_a") and hi = fresh fx (v.cname_ ^ "_b") in
       let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
       (* a raw counter (the variable itself, a RangeLoop otherwise): cut at the 64-bit edge,
-         with a flag its loop's condition faults on there *)
+         with a flag its loop's condition raises on there *)
       let base_decl, base_args =
         if range_loop <> None then ([], [])
         else ([ C.s (C.Decl ("bool", Lazy.force cut_name, C.Eq (C.Id "false"))) ], [ C.Id "nullptr"; C.Un ("&", C.Id (Lazy.force cut_name)) ]) in
@@ -944,7 +937,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     else if far then C.Bin ("+=", C.Id n, lit step)
     else C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_step", [ C.Id n; lit step; stop ]))
   in
-  (* the loop's end: past a cut stop (a raw counter's range past 64 bits), the fault *)
+  (* the loop's end: past a cut stop (a raw counter's range past 64 bits), the OverflowError, tested after it *)
   let cond n =
     if raw && bounds && fx.gen <> None then C.Bin ("||", C.Bin (cmp, C.Id n, cb), C.Call (C.Id "snakehead::range_cut", [ C.Id (Lazy.force cut_name) ]))
     else C.Bin (cmp, C.Id n, cb) in
@@ -988,7 +981,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   if raw then begin
     let ty = if fx.gen <> None then None else Some (raw_int ()) in   (* a generator's counter is a field *)
     let fast () =
-      let out = stop_pre @ [ loop ~ty v.cname_ (Lazy.force body) ] in
+      let out = stop_pre @ [ loop ~ty v.cname_ (Lazy.force body) ] @ (if bounds && fx.gen <> None then [ check_stmt fx sx ] else []) in
       match left with
       | Some left when may_pass ->
         C.s (C.Decl ("std::uint64_t", left, C.Eq (C.Call (C.Id "snakehead::range_count", !reversed_args)))) :: out
@@ -1118,20 +1111,6 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
     split pre (set_result @ set_flag @ [ C.s (C.Return None) ])
   end
 
-(* An except clause that cannot show the exception it takes (snakehead::quiet, E3): no
-   `as` name; a body that raises nothing (so no exception gets this one as its __context__; a bare
-   raise counts as raising); and no call in it but the runtime's own, other than sys.exception()
-   (a function it calls could read the exception through sys.exception()). A jump to its try then
-   records no frames. *)
-and quiet_clause (h : handler) =
-  let reads (x : expr) = match x.e with
-    | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::handling"; _ } }, _, _) -> true
-    | Call (Builtin _, _, _) -> false
-    | Call _ | CallValue _ -> true
-    | _ -> false in
-  h.hvar = None && Semantic.Effects.block_raises h.hbody = []
-  && not (List.exists (Hir.exists_stmt (fun s -> List.exists (Hir.exists_expr reads) (Hir.stmt_exprs s))) h.hbody)
-
 (* try/except/else/finally and with: guards whose bodies are lambdas. *)
 and lguard fx sx (s : stmt) =
   let is_tail = fx.tail_guard = Some s.id && (match s.s with Try (_, _, o, _) -> o = [] | _ -> true) in
@@ -1148,7 +1127,7 @@ and lguard fx sx (s : stmt) =
       let excepts = List.map (fun h ->
           let name c = desc_owner c in   (* a host exception class is its C++ class *)
           let ts = match h.hclasses with [ _ ] -> [ name h.htype ] | cs -> name h.htype :: List.map name cs in
-          (ts, Option.map (fun v -> v.cname_) h.hvar, quiet_clause h, cancel @ body_of h.hbody)) hs in
+          (ts, Option.map (fun v -> v.cname_) h.hvar, cancel @ body_of h.hbody)) hs in
       (* `else` runs only when the body ran to its end: not after it left by
          return, break or continue (each of which set a flag in the body) *)
       let otherwise =
@@ -1200,7 +1179,7 @@ and lguard fx sx (s : stmt) =
       (* __exit__ suppressing what a finally raised cancels the jump the finally interrupted *)
       let suppressed = if exit_returns_truth exit_ && not is_tail then cancel_jumps fx sx b else [] in
       (* the frame's entry, at the with's line, for an exception __enter__ or __exit__ raises *)
-      let at = if fx.framed && Semantic.Effects.stmt_raises s <> [] then s.sloc.line else 0 in
+      let at = if fx.framed && may_raise fx s then s.sloc.line else 0 in
       let cm = if Shadow.enabled () && !Syntax.Threads.on && Semantic.Effects.virtual_steps enter then C.Lined (C.mark_enter, cm) else cm in
       (C.s ~src:s.id (C.WithGuard (cm, t, name, body, suppressed, at)), pre)
     | _ -> assert false

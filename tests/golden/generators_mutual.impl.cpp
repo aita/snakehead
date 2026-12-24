@@ -167,7 +167,13 @@ bool walk_group::body_1(snakehead::str& out)
     switch (tstate_1) {
     case 0:
         // L32: yield "  " * depth + "group " + g.name
-        out = snakehead::format(snakehead::str("  ") * depth, "group ", g->name);
+        value_1 = snakehead::str("  ") * depth;
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 32);
+            tstate_1 = 0;
+            return false;
+        }
+        out = snakehead::format(value_1, "group ", g->name);
         tstate_1 = 1;
         return true;
     case 1:;
@@ -188,8 +194,7 @@ bool walk_group::body_1(snakehead::str& out)
             // L34: for line in walk_item(it, depth + 1):
             walk_item_1 = snakehead::make<::snk::generators_mutual::walk_item>(it, depth + 1);
         case 2:;
-            if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                       [&] { snakehead::close_generator(walk_item_1); })) {
+            if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 tstate_1 = 2;
                 return true;
             }
@@ -202,14 +207,6 @@ bool walk_group::body_1(snakehead::str& out)
     }
     tstate_1 = 0;
     return false;
-}
-
-// L31: finally: (when an error that stays a fault unwinds the try)
-void walk_group::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"walk_group", "generators_mutual.py",
-                                                              30};
-    snakehead::print("left group", g->name);
 }
 
 // L34: for: the body, to its next yield (false when it ends)
@@ -261,8 +258,7 @@ bool walk_group::snk_h_step(snakehead::str& out)
     case 0:
         // L31: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -271,8 +267,15 @@ bool walk_group::snk_h_step(snakehead::str& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("left group", g->name);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 37);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
@@ -326,6 +329,7 @@ void walk_group::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->depth);
     snakehead::trace(t, this->it);
     snakehead::trace(t, this->line);
+    snakehead::trace(t, this->value_1);
     snakehead::trace(t, this->it_seq_1);
     snakehead::trace(t, this->it_it_1);
     snakehead::trace(t, this->tstate_1);
@@ -437,8 +441,15 @@ bool walk_item::snk_h_step(snakehead::str& out)
         return snakehead::detail::already_running();
     case 0:
         // L41: yield "  " * depth + "item " + it.name
-        snakehead::shadow::root<1>(snk_roots_,
-                                   out = snakehead::format(snakehead::str("  ") * depth, "item ", it->name));
+        value_1 = snakehead::str("  ") * depth;
+        snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 41);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::shadow::root<1>(snk_roots_, out = snakehead::format(value_1, "item ", it->name));
         snakehead::shadow::safe_point();
         state = 1;
         return true;
@@ -512,6 +523,7 @@ void walk_item::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->it);
     snakehead::trace(t, this->depth);
     snakehead::trace(t, this->g);
+    snakehead::trace(t, this->value_1);
     snakehead::trace(t, this->g_seq_1);
     snakehead::trace(t, this->g_it_1);
     snakehead::trace(t, this->inner_1);
@@ -536,6 +548,7 @@ void main()
         SNK_SAFEPOINT(47);
         snakehead::print(x);
         snakehead::shadow::root<0>(snk_roots_, x);
+        SNK_CHECK(48);
     }
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -583,6 +596,7 @@ void main()
                 SNK_SAFEPOINT(51);
                 snakehead::print(line);
                 snakehead::shadow::root<7>(snk_roots_, line);
+                SNK_CHECK(52);
             }
             snakehead::shadow::root<7>(snk_roots_, line);
             SNK_CHECK(51);
@@ -607,6 +621,7 @@ void main()
                 SNK_SAFEPOINT(53);
                 snakehead::print("first only:", line);
                 snakehead::shadow::root<7>(snk_roots_, line);
+                SNK_CHECK(54);
                 break;
             }
             snakehead::shadow::root<7>(snk_roots_, line);

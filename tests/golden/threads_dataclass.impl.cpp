@@ -141,7 +141,10 @@ snakehead::str Q::repr_() const
     const auto a = snakehead::load(this->a);
     const auto b = snakehead::load(this->b);
     const auto p = snakehead::load(this->p);
-    return snakehead::format("Q(a=", a, ", b=", b, ", p=", p->repr_(), ")");
+    const auto snk_h_text_p = p->repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Q(a=", a, ", b=", b, ", p=", snk_h_text_p, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -226,11 +229,13 @@ void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_)
                 if (snakehead::py_eq(snakehead::load(r->b), snakehead::load(q->b))) {
                     n += 1;
                 }
-                if (snakehead::len(snakehead::str(repr_text(q))) > 5) {
-                    snakehead::shadow::root<0>(snk_roots_, q);
+                // L48: if len(repr(q)) > 5:
+                //          n += 1
+                snakehead::str tmp_1 = snakehead::str(repr_text(q));
+                snakehead::shadow::root<0>(snk_roots_, q);
+                SNK_CHECK(48);
+                if (snakehead::len(tmp_1) > 5) {
                     n += 1;
-                } else {
-                    snakehead::shadow::root<0>(snk_roots_, q);
                 }
                 if (snakehead::load(q->a) < snakehead::load(r->a)) {
                     n += 1;

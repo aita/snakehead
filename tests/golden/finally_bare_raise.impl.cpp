@@ -32,6 +32,7 @@ void in_flight()
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
             snakehead::print("handling", snakehead::exception_repr(e));
+            SNK_CHECK(9);
             snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
@@ -68,6 +69,7 @@ void nothing_in_flight()
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
             snakehead::print("handling", snakehead::exception_repr(e));
+            SNK_CHECK(20);
             snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
@@ -100,8 +102,10 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
+            SNK_FRAME(void);
             snakehead::print("caught", snakehead::exception_repr(v),
                              snakehead::exception_repr_or_none(snakehead::exception_context(v)));
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -113,8 +117,10 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
+            SNK_FRAME(void);
             snakehead::print("caught", snakehead::exception_repr(k),
                              snakehead::exception_repr_or_none(snakehead::exception_context(k)));
+            SNK_CHECK(35);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

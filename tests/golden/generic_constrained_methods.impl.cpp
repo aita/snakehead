@@ -69,6 +69,7 @@ void main()
     double twice_2 = c->twice<double>(1.25);
     SNK_CHECK(38);
     snakehead::print(twice_1, twice_2);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     // L39: print(c.scale(2, 3), c.scale(2.5, 2), c.scale(1, 0.5))
     double scale_1 = c->scale<snakehead::Int, snakehead::Int>(2, 3);
@@ -88,6 +89,7 @@ void main()
     snakehead::print(label_1, label_2);
     snakehead::shadow::root<3>(snk_roots_, label_1);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     // L41: print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
     snakehead::Int total_1 = c->total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3});
@@ -97,6 +99,7 @@ void main()
     SNK_CHECK(41);
     snakehead::print(total_1, total_2);
     snakehead::shadow::root<4>(snk_roots_, total_1);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print(c.last_of([1.5, 2.5]))
     double last_of_1 = c->last_of<double>(snakehead::list<double>{1.5, 2.5});
@@ -115,6 +118,7 @@ void main()
     SNK_CHECK(44);
     snakehead::print(add_1, add_2, k->n);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
 }
 

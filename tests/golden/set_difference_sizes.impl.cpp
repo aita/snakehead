@@ -42,7 +42,6 @@ snakehead::Int K::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "set_difference_sizes.py", 7};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     ::snk::set_difference_sizes::LOG.append(1000 + x);
@@ -54,7 +53,6 @@ bool K::eq_(K* o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "set_difference_sizes.py", 11};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     ::snk::set_difference_sizes::LOG.append(snakehead::own::add<1>(x * 100, o->x));
@@ -132,6 +130,7 @@ void main()
                                                              snk_h_v_i_25_20_big_1, mod_1);
                                     SNK_CHECK(25);
                                     snk_h_comp_25_20.add(k_1);
+                                    SNK_CHECK(25);
                                 }
                             } else {
                                 for (std::int64_t snk_h_v_i_25_20 = snk_h_v_i_25_20_a_1; snk_h_v_i_25_20 < snk_h_v_i_25_20_b_1; ) {
@@ -150,6 +149,7 @@ void main()
                                                                  snk_h_v_i_25_20, mod_2);
                                         SNK_CHECK(25);
                                         snk_h_comp_25_20.add(k_2);
+                                        SNK_CHECK(25);
                                     }
                                 }
                             }
@@ -194,6 +194,7 @@ void main()
                                                              snk_h_v_i_26_20_big_1, mod_3);
                                     SNK_CHECK(26);
                                     snk_h_comp_26_20.add(k_3);
+                                    SNK_CHECK(26);
                                 }
                             } else {
                                 for (std::int64_t snk_h_v_i_26_20 = snk_h_v_i_26_20_a_1; snk_h_v_i_26_20 < snk_h_v_i_26_20_b_1; ) {
@@ -212,6 +213,7 @@ void main()
                                                                  snk_h_v_i_26_20, mod_4);
                                         SNK_CHECK(26);
                                         snk_h_comp_26_20.add(k_4);
+                                        SNK_CHECK(26);
                                     }
                                 }
                             }
@@ -220,7 +222,12 @@ void main()
                             snakehead::shadow::unroot<12>(snk_roots_);
                             ::snk::set_difference_sizes::LOG.clear();
                             snakehead::shadow::root<11>(snk_roots_, s -= t);
-                            snakehead::print(snakehead::len(s), ::snk::set_difference_sizes::LOG);
+                            SNK_CHECK(28);
+                            // L29: print(len(s), LOG)
+                            snakehead::Int tmp_1 = snakehead::len(s);
+                            SNK_CHECK(29);
+                            snakehead::print(tmp_1, ::snk::set_difference_sizes::LOG);
+                            SNK_CHECK(29);
                             ::snk::set_difference_sizes::LOG.clear();
                             snakehead::set<K*> snk_h_comp_31_20;
                             snakehead::shadow::root<18>(snk_roots_, snk_h_comp_31_20);
@@ -260,6 +267,7 @@ void main()
                                                              snk_h_v_i_31_20_big_1, mod_5);
                                     SNK_CHECK(31);
                                     snk_h_comp_31_20.add(k_5);
+                                    SNK_CHECK(31);
                                 }
                             } else {
                                 for (std::int64_t snk_h_v_i_31_20 = snk_h_v_i_31_20_a_1; snk_h_v_i_31_20 < snk_h_v_i_31_20_b_1; ) {
@@ -278,6 +286,7 @@ void main()
                                                                  snk_h_v_i_31_20, mod_6);
                                         SNK_CHECK(31);
                                         snk_h_comp_31_20.add(k_6);
+                                        SNK_CHECK(31);
                                     }
                                 }
                             }
@@ -286,8 +295,13 @@ void main()
                             ::snk::set_difference_sizes::LOG.clear();
                             snakehead::shadow::root<17>(snk_roots_, t -= s);
                             snakehead::shadow::unroot<11>(snk_roots_);
-                            snakehead::print(snakehead::len(t), ::snk::set_difference_sizes::LOG);
+                            SNK_CHECK(33);
+                            // L34: print(len(t), LOG)
+                            snakehead::Int tmp_2 = snakehead::len(t);
                             snakehead::shadow::unroot<17>(snk_roots_);
+                            SNK_CHECK(34);
+                            snakehead::print(tmp_2, ::snk::set_difference_sizes::LOG);
+                            SNK_CHECK(34);
                         }
                     }
                 }

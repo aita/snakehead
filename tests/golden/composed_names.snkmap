@@ -24,8 +24,8 @@ f 121 133 22 enum_case
 f 137 160 27 generator_case
 163 35 def main() -> None:
 170 36 print(enum_case())
-179 37 print(generator_case())
-f 164 183 35 main
-186 12 def __str__(self) -> str:
-191 13 return "suit " + self.name.lower()
-f 187 192 12 Suit_str_
+180 37 print(generator_case())
+f 164 185 35 main
+188 12 def __str__(self) -> str:
+193 13 return "suit " + self.name.lower()
+f 189 194 12 Suit_str_

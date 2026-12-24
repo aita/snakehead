@@ -143,6 +143,7 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::str snk_h_print_text2_34_4 = snk_h_print_arg2_34_4->str_();
     snakehead::print(snk_h_print_text0_34_4, snk_h_print_text1_34_4, snk_h_print_text2_34_4);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
 }
 

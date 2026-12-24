@@ -3,12 +3,12 @@ module bisect (../../stdlib/bisect.py)
 imports 
 def bisect_right[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; may allocate; escapes lo
 def bisect_left[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; may allocate; escapes lo
-def insort_right[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
-def insort_left[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
+def insort_right[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise OverflowError, ValueError, IndexError; may allocate; escapes x, lo
+def insort_left[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise OverflowError, ValueError, IndexError; may allocate; escapes x, lo
 def bisect[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; may allocate; escapes lo
-def insort[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
+def insort[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise OverflowError, ValueError, IndexError; may allocate; escapes x, lo
 def _bisect_right_objects[T](a: list[T], x: T, lo: int, hi: int | None, less: Callable[[T, T], bool]) -> int: may raise ValueError, IndexError, RecursionError; may allocate; escapes x, lo
 def _bisect_left_objects[T](a: list[T], x: T, lo: int, hi: int | None, less: Callable[[T, T], bool]) -> int: may raise ValueError, IndexError, RecursionError; may allocate; escapes x, lo
-def _insort_right_objects[T](a: list[T], x: T, lo: int, hi: int | None, less: Callable[[T, T], bool]) -> None: may raise ValueError, IndexError, RecursionError; may allocate; escapes x, lo
-def _insort_left_objects[T](a: list[T], x: T, lo: int, hi: int | None, less: Callable[[T, T], bool]) -> None: may raise ValueError, IndexError, RecursionError; may allocate; escapes x, lo
-cpp-interface 230e952fedbc002ba8ccefa54e598abd
+def _insort_right_objects[T](a: list[T], x: T, lo: int, hi: int | None, less: Callable[[T, T], bool]) -> None: may raise OverflowError, ValueError, IndexError, RecursionError; may allocate; escapes x, lo
+def _insort_left_objects[T](a: list[T], x: T, lo: int, hi: int | None, less: Callable[[T, T], bool]) -> None: may raise OverflowError, ValueError, IndexError, RecursionError; may allocate; escapes x, lo
+cpp-interface 17d0fd7914329e4f9fcfcf5a935e7bed

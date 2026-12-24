@@ -19,7 +19,7 @@ f 100 108 22 __round__
 111 22 def __round__(self, ndigits: int = 2) -> int:
 139 13 xs: list[A] = [A(), B()]
 154 14 print([round(x) for x in xs], [round(x, 3) for x in xs], round(B()))
-196 26 ys: list[B] = [B(), C(), D()]
-200 27 print([round(y) for y in ys], [round(y, 4) for y in ys])
-f 140 237 1 <module>
-240 13 xs: list[A] = [A(), B()]
+197 26 ys: list[B] = [B(), C(), D()]
+201 27 print([round(y) for y in ys], [round(y, 4) for y in ys])
+f 140 239 1 <module>
+242 13 xs: list[A] = [A(), B()]

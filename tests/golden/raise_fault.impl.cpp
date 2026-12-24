@@ -122,12 +122,14 @@ void main()
     snakehead::str kind_3 = ::snk::raise_fault::kind(-2);
     SNK_CHECK(45);
     snakehead::print(kind_1, kind_2, kind_3);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     // L46: print(pick({"a": 1, "b": 2}, "b"))
     snakehead::Int pick_1 = ::snk::raise_fault::pick(snakehead::dict<snakehead::str,
                                                      snakehead::Int>{{"a", 1}, {"b", 2}}, "b");
     SNK_CHECK(46);
     snakehead::print(pick_1);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{4, 5},
@@ -145,10 +147,11 @@ void main()
                     snakehead::Int first_1 = ::snk::raise_fault::first(xs);
                     SNK_CHECK(49);
                     snakehead::print(first_1);
+                    SNK_CHECK(49);
                 },
-                snakehead::quiet(snakehead::except<Empty>([&](Empty*) {
+                snakehead::except<Empty>([&](Empty*) {
                     snakehead::print("empty");
-                })),
+                }),
                 snakehead::finally([&] {
                     snakehead::print("checked", snakehead::len(xs));
                 }));

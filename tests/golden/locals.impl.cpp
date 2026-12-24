@@ -211,6 +211,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
               snakehead::Int);
     snakehead::print(sign_1, sign_2, sign_3);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     auto snk_held_1 = ::snk::locals::bounds(snakehead::list<snakehead::Int>{4, -2, 9, 0});
     snakehead::shadow::root<0>(snk_roots_, snk_held_1);
@@ -221,6 +222,7 @@ void main()
                                                                                           5});
     SNK_CHECK(73);
     snakehead::print(lo, hi, last_even_1);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     // L74: print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
     Node* chain_1 = ::snk::locals::chain(5);
@@ -242,6 +244,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, first_value_1);
     snakehead::shadow::root<1>(snk_roots_, total_1);
     snakehead::shadow::root<2>(snk_roots_, total_2);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
 }
 

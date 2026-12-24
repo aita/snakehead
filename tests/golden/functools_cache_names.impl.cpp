@@ -349,6 +349,7 @@ void snk_h_top()
     snakehead::shadow::root<6>(snk_roots_, snk_h_cached_h_1);
     snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     // L37: print(g({1: 5}, 1), C(4).cache, local())
     snakehead::Int g_1 = ::snk::functools_cache_names::g(snakehead::dict<snakehead::Int,
@@ -367,8 +368,10 @@ void snk_h_top()
     snakehead::print(g_1, snk_u_1, local_1);
     snakehead::shadow::root<7>(snk_roots_, g_1);
     snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::functools_cache_names::snk_h_info_f()->currsize);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
 }
 

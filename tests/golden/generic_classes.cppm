@@ -246,7 +246,13 @@ template <class K, class V> void Pair<K, V>::init_(K key, V value, snakehead::In
 template <class K, class V> snakehead::str Pair<K, V>::repr_() const
 {
     using snakehead::repr_text;
-    return snakehead::format("Pair(key=", repr_text(key), ", value=", repr_text(value), ", count=",
+    const auto snk_h_text_key = repr_text(key);
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_value = repr_text(value);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Pair(key=", snk_h_text_key, ", value=", snk_h_text_value, ", count=",
                              count, ")");
 }
 

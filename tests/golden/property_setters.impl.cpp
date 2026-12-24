@@ -224,6 +224,7 @@ SNK_SMALL Account* note(snakehead::str s, Account* a)
     SNK_FRAME(Account*);
     SNK_ENTER();
     snakehead::print("eval", s);
+    SNK_CHECK(71);
     return a;
 }
 
@@ -267,6 +268,7 @@ void main()
     double fahrenheit_1 = t->fahrenheit();
     SNK_CHECK(84);
     snakehead::print(celsius_2, fahrenheit_1, t->writes);
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
     t->snk_h_set_fahrenheit(212.0);
     SNK_CHECK(85);
@@ -274,6 +276,7 @@ void main()
     double celsius_3 = t->celsius();
     SNK_CHECK(86);
     snakehead::print(celsius_3, t->writes);
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -282,7 +285,9 @@ void main()
             SNK_CHECK(88);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("ValueError", snakehead::exception_str(e));
+            SNK_CHECK(90);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -343,6 +348,7 @@ void main()
     SNK_CHECK(102);
     snakehead::str snk_h_print_text0_102_4 = a->str_();
     snakehead::print(snk_h_print_text0_102_4, snk_h_print_arg1_102_4);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_value103_30 = ::snk::property_setters::five();
     SNK_CHECK(103);
@@ -373,6 +379,7 @@ void main()
     SNK_CHECK(106);
     snakehead::str snk_h_print_text0_106_4 = a->str_();
     snakehead::print(snk_h_print_text0_106_4, snk_h_print_arg1_106_4);
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     a->snk_h_set_euros(9);
     SNK_CHECK(107);
@@ -381,6 +388,7 @@ void main()
     snakehead::Int euros_3 = a->euros();
     SNK_CHECK(108);
     snakehead::print(snk_u, euros_3, true);
+    SNK_CHECK(108);
     snakehead::shadow::safe_point();
     auto snk_held_1 = std::pair<snakehead::Int, snakehead::str>{3, "carl"};
     snakehead::shadow::root<8>(snk_roots_, snk_held_1);
@@ -390,6 +398,7 @@ void main()
     a->owner = snakehead::stored<snakehead::str>(a, snk_h_unpacked109_13_1);
     snakehead::print(a->str_());
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
 }
 

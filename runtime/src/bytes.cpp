@@ -55,7 +55,7 @@ bool still_lent(const Object* o)
     return lent_count.count(o) != 0;
 }
 
-void fault_lent(const ByteArrayObject*) { fault(FaultKind::BufferError, "Existing exports of data: object cannot be re-sized"); }
+void raise_lent() { raise_kind(FaultKind::BufferError, "Existing exports of data: object cannot be re-sized"); }
 }  // namespace detail
 
 namespace {
@@ -83,22 +83,17 @@ BytesObject* new_bytes_object(std::string_view raw)
 // header (PyBytesObject_SIZE, 33 bytes on a 64-bit platform) with an OverflowError.
 constexpr std::uint64_t max_bytes_object = std::uint64_t{INT64_MAX} - 33;
 
-// SPEC.md 4.3's memory rule (check_request, core.hpp) for `count` bytes made at once, the fault
-// deferred (false): past `limit` CPython's own size check, the OverflowError `overflow` (none:
+// SPEC.md 4.3's memory rule (check_request, core.hpp) for `count` bytes made at once, the error
+// pending (false): past `limit` CPython's own size check, the OverflowError `overflow` (none:
 // no such check); above 2**60 bytes a MemoryError; beyond what the heap can ever hold the fatal
 // error.
 bool bytes_fit(std::uint64_t count, std::uint64_t limit, const char* overflow)
 {
     if (overflow != nullptr && count > limit) [[unlikely]] {
-        detail::defer_fault(FaultKind::OverflowError, overflow, std::strlen(overflow));
+        raise_kind(FaultKind::OverflowError, overflow);
         return false;
     }
-    if (count > max_request) [[unlikely]] {
-        detail::defer_fault(FaultKind::MemoryError, "", 0);
-        return false;
-    }
-    check_request(count, count);   // (only the fatal error is left)
-    return true;
+    return check_request(count, count);
 }
 
 // The core's operations (snakehead/core/bytes.hpp, text.hpp) over views
@@ -117,18 +112,10 @@ std::string decode_error(const char* codec, std::string_view s, std::size_t star
     return text;
 }
 
-// The message is made here; the inline caller raises it (detail::raise_deferred)
-template <class Build>
-void defer_built(FaultKind kind, Build build)
-{
-    const auto message = build();
-    detail::defer_fault(kind, message.data(), message.size());
-}
-
-void fault_decode(const char* codec, std::string_view s, std::size_t start, std::size_t end, const char* why)
+void raise_decode(const char* codec, std::string_view s, std::size_t start, std::size_t end, const char* why)
 {
     detail::stage_unicode_error(codec, s, start, end, why);
-    defer_built(FaultKind::UnicodeDecodeError, [&] { return decode_error(codec, s, start, end, why); });
+    raise_built(FaultKind::UnicodeDecodeError, [&] { return decode_error(codec, s, start, end, why); });
 }
 
 // The code points of a str (UTF-8 here; a lone surrogate from chr() in the three-byte form)
@@ -148,11 +135,11 @@ bool is_surrogate(char32_t c) { return c >= 0xD800 && c <= 0xDFFF; }
 
 // CPython's UnicodeEncodeError: the characters from start to end (in code points) that the
 // codec cannot take, a run of them together.
-void fault_encode(const char* codec, std::string_view text, const std::vector<char32_t>& points, std::size_t start,
+void raise_encode(const char* codec, std::string_view text, const std::vector<char32_t>& points, std::size_t start,
                   std::size_t end, const char* why)
 {
     detail::stage_unicode_error(codec, text, start, end, why);
-    defer_built(FaultKind::UnicodeEncodeError, [&] {
+    raise_built(FaultKind::UnicodeEncodeError, [&] {
         char text[200];
         if (end - start == 1) {
             const char32_t c = points[start];
@@ -190,10 +177,10 @@ Handler handler_named(std::string_view h)
     return Handler::Unknown;
 }
 
-// CPython's LookupError for a handler it does not know; the fault is deferred, so the codec stops
-void fault_handler(std::string_view h)
+// CPython's LookupError for a handler it does not know; the codec stops
+void raise_handler(std::string_view h)
 {
-    defer_built(FaultKind::LookupError, [&] { return "unknown error handler name '" + std::string(h) + "'"; });
+    raise_built(FaultKind::LookupError, [&] { return "unknown error handler name '" + std::string(h) + "'"; });
 }
 
 // backslashreplace's escape of a code point an encoder could not take: \xNN, \uNNNN or \UNNNNNNNN
@@ -252,8 +239,8 @@ bytes encode_narrow_with(const str& s, char32_t limit, const char* codec, const 
         while (end < points.size() && points[end] >= limit)
             ++end;
         switch (handler) {
-        case Handler::Strict: fault_encode(codec, t, points, i, end, why); return bytes();
-        case Handler::Unknown: fault_handler(hname); return bytes();
+        case Handler::Strict: raise_encode(codec, t, points, i, end, why); return bytes();
+        case Handler::Unknown: raise_handler(hname); return bytes();
         case Handler::Ignore: break;
         case Handler::Replace: out.append(end - i, '?'); break;
         case Handler::BackslashReplace:
@@ -263,7 +250,7 @@ bytes encode_narrow_with(const str& s, char32_t limit, const char* codec, const 
         case Handler::SurrogateEscape: i = append_escaped_bytes(out, points, i, end); [[fallthrough]];
         case Handler::SurrogatePass:
             if (i < end)
-                return fault_encode(codec, t, points, i, end, why), bytes();
+                return raise_encode(codec, t, points, i, end, why), bytes();
             break;
         }
         i = end;
@@ -277,13 +264,14 @@ bytes::bytes(std::string_view raw) : o_(raw.empty() ? nullptr : new_bytes_object
 
 bytes bytes::make_count(Int n)
 {
-    if (n.repeat_count() < 0) [[unlikely]] {
-        detail::defer_fault(FaultKind::ValueError, "negative count", 14);
+    std::int64_t count;
+    if (!detail::count_fits(n, count)) [[unlikely]]
         return bytes();
-    }
-    if (!bytes_fit(static_cast<std::uint64_t>(n.repeat_count()), max_bytes_object, "byte string is too large")) [[unlikely]]
+    if (count < 0) [[unlikely]]
+        return raise_kind(FaultKind::ValueError, "negative count"), bytes();
+    if (!bytes_fit(static_cast<std::uint64_t>(count), max_bytes_object, "byte string is too large")) [[unlikely]]
         return bytes();
-    return n.repeat_count() == 0 ? bytes() : bytes::of_object(new_zero_bytes(static_cast<std::size_t>(n.repeat_count())));
+    return count == 0 ? bytes() : bytes::of_object(new_zero_bytes(static_cast<std::size_t>(count)));
 }
 
 bytes bytes::make_ints(const list<Int>& given)
@@ -293,7 +281,7 @@ bytes bytes::make_ints(const list<Int>& given)
     out.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
         if (!detail::is_byte(x)) [[unlikely]] {
-            detail::defer_fault(FaultKind::ValueError, "bytes must be in range(0, 256)", 30);
+            raise_kind(FaultKind::ValueError, "bytes must be in range(0, 256)");
             return bytes();
         }
         out += static_cast<char>(x.value());
@@ -304,13 +292,14 @@ bytes bytes::make_ints(const list<Int>& given)
 bytearray bytearray::make_count(Int n)
 {
     bytearray out;
-    if (n.repeat_count() < 0) [[unlikely]] {
-        detail::defer_fault(FaultKind::ValueError, "negative count", 14);
+    std::int64_t count;
+    if (!detail::count_fits(n, count)) [[unlikely]]
         return out;
-    }
-    if (!bytes_fit(static_cast<std::uint64_t>(n.repeat_count()), UINT64_MAX, nullptr)) [[unlikely]]
+    if (count < 0) [[unlikely]]
+        return raise_kind(FaultKind::ValueError, "negative count"), out;
+    if (!bytes_fit(static_cast<std::uint64_t>(count), UINT64_MAX, nullptr)) [[unlikely]]
         return out;
-    out.o_->items.assign(static_cast<std::size_t>(n.repeat_count()), 0);
+    out.o_->items.assign(static_cast<std::size_t>(count), 0);
     return out;
 }
 
@@ -321,7 +310,7 @@ bytearray bytearray::make_ints(const list<Int>& given)
     out.o_->items.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
         if (!detail::is_byte(x)) [[unlikely]] {
-            detail::defer_fault(FaultKind::ValueError, "byte must be in range(0, 256)", 29);
+            raise_kind(FaultKind::ValueError, "byte must be in range(0, 256)");
             return out;
         }
         out.o_->items.push_back(static_cast<std::uint8_t>(x.value()));
@@ -379,12 +368,10 @@ namespace detail {
 
 namespace {
 // per thread, as the staged message is (jobs run script code on other threads)
-thread_local bool deferred = false;
-thread_local FaultKind deferred_kind{};
 }  // namespace
 
 // A codec's UnicodeDecodeError or UnicodeEncodeError, staged with its message: the exception's
-// own attributes, put into it when the fault makes it (errors.cpp, make_fault_object)
+// own attributes, put into it when it is made (errors.cpp, raise_kind)
 namespace {
 struct StagedUnicodeError {
     bool staged = false;
@@ -407,7 +394,7 @@ void stage_unicode_error(const char* encoding, std::string_view object, std::siz
 
 void unicode_error_unset()
 {
-    fault(FaultKind::TypeError, "this UnicodeError has no encoding, object, start, end or reason: it was made without the five arguments (encoding, object, start, end, reason) of CPython's types");
+    raise_kind(FaultKind::TypeError, "this UnicodeError has no encoding, object, start, end or reason: it was made without the five arguments (encoding, object, start, end, reason) of CPython's types");
 }
 
 void fill_unicode_error(UnicodeError* e)
@@ -423,22 +410,6 @@ void fill_unicode_error(UnicodeError* e)
     e->start_ = static_cast<std::int64_t>(staged_unicode.start);
     e->end_ = static_cast<std::int64_t>(staged_unicode.end);
     e->filled_ = true;
-}
-
-void defer_fault(FaultKind kind, const char* text, std::size_t size)
-{
-    fault_stage(text, size);
-    deferred = true;
-    deferred_kind = kind;
-}
-
-bool take_deferred(FaultKind& kind)
-{
-    if (!deferred)
-        return false;
-    deferred = false;
-    kind = deferred_kind;
-    return true;
 }
 
 std::int64_t bytes_find(std::string_view s, std::string_view part, Bound start, Bound end)
@@ -560,11 +531,11 @@ std::string bytes_fromhex(std::string_view text)
     case SNK_OK: out.resize(r.size); return out;
     case SNK_ERR_ODD_LENGTH: {
         const std::string_view m = "fromhex() arg must contain an even number of hexadecimal digits";
-        defer_fault(FaultKind::ValueError, m.data(), m.size());
+        raise_kind(FaultKind::ValueError, m.data(), m.size());
         break;
     }
     default:
-        defer_built(FaultKind::ValueError, [&] {
+        raise_built(FaultKind::ValueError, [&] {
             return "non-hexadecimal number found in fromhex() arg at position " + std::to_string(r.size);
         });
     }
@@ -631,7 +602,7 @@ std::string bytes_repr(std::string_view s, bool array)
 
 // The decoding with an error handler: CPython looks the handler up only when the codec
 // meets an error, then applies it. "strict" stages the codec's error, an unsupported handler its
-// LookupError (both stop, the fault deferred); "ignore" drops the error's bytes, "replace"
+// LookupError (both stop, the error pending); "ignore" drops the error's bytes, "replace"
 // writes U+FFFD once for the error range, "backslashreplace" each of its bytes.
 str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname)
 {
@@ -657,11 +628,11 @@ str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname
         switch (handler) {
         case Handler::SurrogatePass:
         case Handler::Strict:
-            fault_decode("utf-8", s, start, end,
+            raise_decode("utf-8", s, start, end,
                          fault == SNK_UTF8_INVALID_START ? "invalid start byte"
                          : fault == SNK_UTF8_INVALID_CONTINUATION ? "invalid continuation byte" : "unexpected end of data");
             return str();
-        case Handler::Unknown: fault_handler(hname); return str();
+        case Handler::Unknown: raise_handler(hname); return str();
         case Handler::Ignore: break;
         case Handler::Replace: out += "\xEF\xBF\xBD"; break;
         case Handler::BackslashReplace:
@@ -692,13 +663,13 @@ str decode_ascii_with(std::string_view s, Handler handler, std::string_view hnam
             continue;
         }
         switch (handler) {
-        case Handler::Strict: fault_decode("ascii", s, i, i + 1, "ordinal not in range(128)"); return str();
-        case Handler::Unknown: fault_handler(hname); return str();
+        case Handler::Strict: raise_decode("ascii", s, i, i + 1, "ordinal not in range(128)"); return str();
+        case Handler::Unknown: raise_handler(hname); return str();
         case Handler::Ignore: break;
         case Handler::Replace: out += "\xEF\xBF\xBD"; break;
         case Handler::BackslashReplace: append_byte_escape(out, ch); break;
         case Handler::SurrogateEscape: append_utf8(out, 0xDC00u + ch); break;
-        case Handler::SurrogatePass: fault_decode("ascii", s, i, i + 1, "ordinal not in range(128)"); return str();
+        case Handler::SurrogatePass: raise_decode("ascii", s, i, i + 1, "ordinal not in range(128)"); return str();
         }
     }
     return str(out);
@@ -728,15 +699,16 @@ std::int64_t compare_bytes(std::string_view a, std::string_view b)
 
 std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 {
-    if (times.repeat_count() <= 0 || s.empty())
+    std::int64_t n;
+    if (!detail::count_fits(times, n) || n <= 0 || s.empty())
         return std::string();
     // CPython: a bytes past 2**63 - 1 is an OverflowError, a bytearray's a MemoryError
-    const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(times.repeat_count()));
+    const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(n));
     if (!bytes_fit(count, of_bytes ? std::uint64_t{INT64_MAX} : UINT64_MAX, "repeated bytes are too long")) [[unlikely]]
         return std::string();
     std::string out;
-    out.reserve(s.size() * static_cast<std::size_t>(times.repeat_count()));
-    for (std::int64_t k = 0; k < times.repeat_count(); ++k)
+    out.reserve(s.size() * static_cast<std::size_t>(n));
+    for (std::int64_t k = 0; k < n; ++k)
         out += s;
     return out;
 }
@@ -759,8 +731,8 @@ bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
         while (end < points.size() && is_surrogate(points[end]))
             ++end;
         switch (handler) {
-        case Handler::Strict: fault_encode("utf-8", t, points, i, end, "surrogates not allowed"); return bytes();
-        case Handler::Unknown: fault_handler(hname); return bytes();
+        case Handler::Strict: raise_encode("utf-8", t, points, i, end, "surrogates not allowed"); return bytes();
+        case Handler::Unknown: raise_handler(hname); return bytes();
         case Handler::Ignore: break;
         case Handler::Replace: out.append(end - i, '?'); break;
         case Handler::BackslashReplace:
@@ -771,7 +743,7 @@ bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
         case Handler::SurrogateEscape:
             i = append_escaped_bytes(out, points, i, end);
             if (i < end)
-                return fault_encode("utf-8", t, points, i, end, "surrogates not allowed"), bytes();
+                return raise_encode("utf-8", t, points, i, end, "surrogates not allowed"), bytes();
             break;
         }
         i = end;
@@ -861,17 +833,17 @@ Codec codec_named(std::string_view name)
 }
 
 // The arguments, as CPython takes them: neither holds a NUL (ValueError), then the codec is
-// looked up (LookupError: unknown encoding). Codec::Unknown with the fault deferred.
+// looked up (LookupError: unknown encoding). Codec::Unknown with the error pending.
 Codec named_codec(const str& encoding, const str& errors)
 {
     const std::string_view e = encoding.view();
     if (e.find('\0') != std::string_view::npos || errors.view().find('\0') != std::string_view::npos) {
-        defer_fault(FaultKind::ValueError, "embedded null character", 23);
+        raise_kind(FaultKind::ValueError, "embedded null character");
         return Codec::Unknown;
     }
     const Codec c = codec_named(e);
     if (c == Codec::Unknown)
-        defer_built(FaultKind::LookupError, [&] { return "unknown encoding: " + std::string(e); });
+        raise_built(FaultKind::LookupError, [&] { return "unknown encoding: " + std::string(e); });
     return c;
 }
 

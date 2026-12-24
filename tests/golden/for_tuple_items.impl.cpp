@@ -96,6 +96,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(total_1);
     snakehead::shadow::root<0>(snk_roots_, total_1);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = snakehead::list<snakehead::str>{"a", "b"};
@@ -106,6 +107,7 @@ void main()
             SNK_SAFEPOINT(23);
             snakehead::print(s);
             snakehead::shadow::root<2>(snk_roots_, s);
+            SNK_CHECK(24);
         }
     }
     R* r = snakehead::init(snakehead::make<R>(), 1);
@@ -139,6 +141,7 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(28);
             snakehead::print(::snk::for_tuple_items::union_text_(i));
+            SNK_CHECK(29);
         }
     }
     // L30: for x in (r, S(5)):
@@ -154,6 +157,7 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(30);
             snakehead::print(x->n);
+            SNK_CHECK(31);
         }
     }
     {

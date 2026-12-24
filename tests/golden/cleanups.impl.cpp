@@ -52,6 +52,7 @@ void inner(snakehead::list<snakehead::Int> xs)
             snakehead::Int item_1{};
             SNK_REQUIRE(xs.item(5, item_1), 15);
             snakehead::print(item_1);
+            SNK_CHECK(15);
         },
         snakehead::finally([&] {
             snakehead::print("inner cleanup", snakehead::len(xs));
@@ -74,7 +75,7 @@ void main()
             snakehead::print("calm cleanup");
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     ::snk::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);
     SNK_CHECK(25);

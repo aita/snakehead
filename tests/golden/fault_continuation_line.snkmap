@@ -18,6 +18,7 @@ f 19 35 6 pick
 48 16 print("start",
 49 17 xs[2],
 50 18 a // b)
-54 19 print(pick(xs,
-59 21 print(pick(xs, 7))
-f 39 64 12 main
+51 16 print("start",
+55 19 print(pick(xs,
+61 21 print(pick(xs, 7))
+f 39 67 12 main

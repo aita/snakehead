@@ -260,7 +260,8 @@ program that multiplies would allocate where it does not today. `i32` in a hot l
 collector does not have. What an object takes is its trace function (in the cartridge), its bits in the
 bitmaps (in the slow RAM) and the call between the two.
 
-Python's exceptions are no difficulty: they are jumps of the runtime's own, and work on both.
+Python's exceptions are no difficulty: a failing operation returns and its caller tests, with no unwinder
+and no `longjmp`.
 
 What came out of this in the shared runtime:
 

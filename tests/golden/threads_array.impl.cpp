@@ -224,8 +224,8 @@ void take(snakehead::Int n, snakehead::list<snakehead::Int> out_)
                 snakehead::shadow::root<2>(snk_roots_,
                                            done = snakehead::own::add<1>(done, snakehead::Int(1)));
             },
-            snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
-            })));
+            snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+            }));
         SNK_PASS
     }
 }
@@ -318,6 +318,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, snk_h_comp_52_21);
     snakehead::shadow::root<8>(snk_roots_, snk_u);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::array_erase_slice(snakehead::load_global(::snk::threads_array::shared), nullptr,
                                  nullptr);
@@ -355,6 +356,7 @@ void main()
     snakehead::print(snk_u_1, tmp_1);
     snakehead::shadow::root<11>(snk_roots_, snk_u_1);
     snakehead::shadow::root<12>(snk_roots_, tmp_1);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
 }
 

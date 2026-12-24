@@ -210,6 +210,7 @@ void main()
     SNK_CHECK(58);
     snakehead::print(sound_2, after.collections > before.collections, total_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     // L59: print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
     snakehead::Int kept_over_1 = ::snk::heap_figures::kept_over(0);
@@ -230,6 +231,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, kept_over_1);
     snakehead::shadow::root<4>(snk_roots_, kept_over_2);
     snakehead::shadow::root<5>(snk_roots_, kept_over_3);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     bool ended = snakehead::collect_for(0);
     SNK_CHECK(61);
@@ -238,6 +240,7 @@ void main()
                      snakehead::type_attr_name(&::snk::_snakehead_heap::HeapInfo::descriptor),
                      after.collections == after.collections);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
 }
 

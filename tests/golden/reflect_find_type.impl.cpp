@@ -33,7 +33,13 @@ snakehead::str Plugin::run()
     static constexpr snakehead::Function fn_{"run", "reflect_find_type.py", 11};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("plugin ", n);
+    // L12: return "plugin " + str(self.n)
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("plugin ", n);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(12);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Plugin::trace_fields(snakehead::Tracer& t) const
@@ -54,7 +60,13 @@ SNK_SMALL snakehead::str Echo::run()
     static constexpr snakehead::Function fn_{"run", "reflect_find_type.py", 16};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("echo ", n);
+    // L17: return "echo " + str(self.n)
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("echo ", n);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(17);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Echo::trace_fields(snakehead::Tracer& t) const
@@ -188,17 +200,19 @@ void load(snakehead::str name)
             snakehead::shadow::unroot<4>(snk_roots_);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_CHECK(35);
             snakehead::shadow::safe_point();
             returning = true;
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     if (returning)
         return;
-    snakehead::shadow::safe_point();
     if (t == nullptr) {
         snakehead::print(name, "not found");
         snakehead::shadow::root<0>(snk_roots_, name);
+        SNK_CHECK(38);
         snakehead::shadow::safe_point();
     } else {
         Plugin* snk_h_tcall_value_40_12;
@@ -237,6 +251,7 @@ void load(snakehead::str name)
         snakehead::shadow::root<0>(snk_roots_, name);
         snakehead::shadow::root<10>(snk_roots_, snk_u);
         snakehead::shadow::unroot<10>(snk_roots_);
+        SNK_CHECK(41);
         snakehead::shadow::safe_point();
     }
 }

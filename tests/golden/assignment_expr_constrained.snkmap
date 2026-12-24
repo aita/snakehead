@@ -47,8 +47,8 @@ f 23 32 30 __init__
 f 36 44 30 __init__
 47 38 def main() -> None:
 61 39 print(grown(3), grown(1.5))
-71 40 print(joined([1, 2, 3], 1), joined(["a", "b"], "-"))
-82 41 print(pair(1, 2), pair(0.5, "u"))
-94 42 print(positive([1, 2, 3]), positive([0.5, -1.0]), positive([0.5, 2.5]))
-109 43 print(Box(1).bump(2), Box(0.5).bump(0.25))
-f 48 127 38 main
+72 40 print(joined([1, 2, 3], 1), joined(["a", "b"], "-"))
+84 41 print(pair(1, 2), pair(0.5, "u"))
+97 42 print(positive([1, 2, 3]), positive([0.5, -1.0]), positive([0.5, 2.5]))
+113 43 print(Box(1).bump(2), Box(0.5).bump(0.25))
+f 48 132 38 main

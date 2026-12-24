@@ -179,6 +179,7 @@ SNK_SMALL void report(snakehead::str f)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("TypeError:", f);
+    SNK_CHECK(51);
 }
 
 // L54: def main() -> None:
@@ -231,6 +232,7 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, pick_a_2);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -256,6 +258,7 @@ void main()
     snakehead::print(pick_a3_1);
     snakehead::shadow::root<12>(snk_roots_, pick_a3_1);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<A*, snakehead::Int, std::monostate>> vs{std::variant<A*,
                                                                          snakehead::Int,
@@ -290,6 +293,7 @@ void main()
     snakehead::print(up_1);
     snakehead::shadow::root<15>(snk_roots_, up_1);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     // L68: print(to_base(A()), to_base(C()))
     snakehead::str to_base_1 = ::snk::narrow_unions::to_base(a_obj_2.make());
@@ -305,6 +309,7 @@ void main()
     snakehead::shadow::root<17>(snk_roots_, to_base_2);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -335,6 +340,7 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, down_2);
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<Base*, snakehead::Int>> ws{std::variant<Base*,
                                                             snakehead::Int>{std::in_place_index<0>, snakehead::make<B>()},
@@ -368,6 +374,7 @@ void main()
     snakehead::print(widen_1);
     snakehead::shadow::root<22>(snk_roots_, widen_1);
     snakehead::shadow::unroot<22>(snk_roots_);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -385,6 +392,7 @@ void main()
     SNK_PASS
     bool flag = true;
     snakehead::print((flag ? snakehead::Int(1) : snakehead::Int(0)).value() + 1);
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
 }
 

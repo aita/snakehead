@@ -73,6 +73,7 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, item_1);
     snakehead::shadow::root<2>(snk_roots_, item_1);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
 }
 

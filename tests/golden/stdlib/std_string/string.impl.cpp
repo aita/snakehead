@@ -45,7 +45,8 @@ SNK_SMALL void Template::init_(snakehead::str template_)
 void Template::_invalid(snakehead::Int i)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(i), snakehead::list<snakehead::str>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(i), snakehead::list<snakehead::str>, snakehead::Int,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, i);
     snakehead::list<snakehead::str> lines = template_.slice(0, i).splitlines(true);
     snakehead::shadow::root<1>(snk_roots_, lines);
@@ -64,8 +65,12 @@ void Template::_invalid(snakehead::Int i)
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     // L89: raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid placeholder in string: line ", lineno, ", col ", colno))),
-              89);
+    snakehead::str value_1 = snakehead::format("Invalid placeholder in string: line ", lineno,
+                                               ", col ", colno);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<2>(snk_roots_, colno);
+    SNK_CHECK(89);
+    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 89);
 }
 
 // L91: def _match(self, i: int) -> tuple[str, str, int]:

@@ -189,6 +189,7 @@ void main()
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
     for (std::variant<PathLike*, snakehead::str> p : kept) {
         snakehead::shadow::root<8>(snk_roots_, p);
@@ -198,6 +199,7 @@ void main()
         snakehead::str path_of_4 = ::snk::protocol_or_str::path_of(p);
         SNK_CHECK(37);
         snakehead::print(path_of_4);
+        SNK_CHECK(37);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     // L38: like: PathLike = Here("direct")
@@ -216,6 +218,7 @@ void main()
     snakehead::print(_fspath_1, path_of_5);
     snakehead::shadow::root<10>(snk_roots_, _fspath_1);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
 }
 

@@ -62,7 +62,10 @@ void snk_h_top()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(7);
                 ::snk::dict_reversed::snk_h_set_k = true;
-                snakehead::print(::snk::dict_reversed::k);
+                // L8: print(k)
+                snakehead::str k_1 = ::snk::dict_reversed::k;
+                snakehead::print(k_1);
+                SNK_CHECK(8);
             }
         },
         snakehead::finally([&] {
@@ -141,6 +144,7 @@ void snk_h_top()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     ::snk::dict_reversed::e = snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>>(snakehead::dict<snakehead::Int,
                                                                                                                          snakehead::list<snakehead::Int>>());
@@ -175,13 +179,17 @@ void snk_h_top()
     snakehead::print(snk_h_comp_12_11);
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_12_11);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     for (std::int64_t n_i_1 = 0; n_i_1 < 3; n_i_1++) {
         snakehead::shadow::safe_point();
         ::snk::dict_reversed::n = n_i_1;
         ::snk::dict_reversed::snk_h_set_n = true;
-        ::snk::dict_reversed::e.set(::snk::dict_reversed::n,
-                                    snakehead::list<snakehead::Int>{::snk::dict_reversed::n});
+        // L14: e[n] = [n]
+        snakehead::Int n_1 = ::snk::dict_reversed::n;
+        snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{n_1};
+        snakehead::Int n_2 = ::snk::dict_reversed::n;
+        ::snk::dict_reversed::e.set(n_2, snk_u);
     }
     ::snk::dict_reversed::it = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(snakehead::reversed_view(::snk::dict_reversed::e.keys_view()));
     snakehead::shadow::safe_point();
@@ -192,6 +200,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
     snakehead::shadow::root<11>(snk_roots_, tmp_2);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -208,8 +217,10 @@ void snk_h_top()
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(18);
                         ::snk::dict_reversed::snk_h_set_n = true;
-                        ::snk::dict_reversed::e.set(::snk::dict_reversed::n + 10,
-                                                    snakehead::list<snakehead::Int>());
+                        // L19: e[n + 10] = []
+                        snakehead::list<snakehead::Int> snk_u_1 = snakehead::list<snakehead::Int>();
+                        snakehead::Int n_3 = ::snk::dict_reversed::n;
+                        ::snk::dict_reversed::e.set(n_3 + 10, snk_u_1);
                     }
                 },
                 snakehead::finally([&] {
@@ -221,7 +232,9 @@ void snk_h_top()
             SNK_CHECK(18);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(err));
+            SNK_CHECK(21);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -260,6 +273,7 @@ void snk_h_top()
     snakehead::print(snk_h_comp_22_6);
     snakehead::shadow::root<13>(snk_roots_, snk_h_comp_22_6);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     // L23: c: defaultdict[str, int] = defaultdict(int)
     ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* defaultdict_1 = snakehead::init_rooted(snakehead::make<::snk::collections::defaultdict<snakehead::str,
@@ -322,6 +336,7 @@ void snk_h_top()
     snakehead::print(snk_h_comp_26_11);
     snakehead::shadow::root<20>(snk_roots_, snk_h_comp_26_11);
     snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
 }
 

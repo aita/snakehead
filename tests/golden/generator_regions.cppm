@@ -87,14 +87,8 @@ struct nested final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     // L42: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L42: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // L44: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
-
-    // L44: finally: (when an error that stays a fault unwinds the try)
-    void finally_2();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
@@ -140,9 +134,6 @@ struct nested_except final : snakehead::Generator<snakehead::Int, snakehead::Non
 
     // L55: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L55: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // L55: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
@@ -222,6 +213,7 @@ struct in_clauses final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int x;
     Stop* e = nullptr;
+    snakehead::str value_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -234,9 +226,6 @@ struct in_clauses final : snakehead::Generator<snakehead::str, snakehead::NoneTy
 
     // L81: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
-
-    // L81: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-    void finally_1();
 
     // L81: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::str& out);
@@ -275,9 +264,6 @@ struct raising_finally final : snakehead::Generator<snakehead::Int, snakehead::N
 
     // L95: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L95: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
@@ -352,9 +338,6 @@ struct jumps final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // L114: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L114: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -420,6 +403,7 @@ struct with_jumps final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     snakehead::list<snakehead::Int> x_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
     bool breaking;
+    snakehead::str tmp_1;
     Scope* scope_1 = nullptr;
     bool suppressed_1;
     Scope* with_1 = nullptr;
@@ -465,9 +449,6 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // L155: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L155: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -511,9 +492,6 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 
     // L168: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
-
-    // L168: finally: (when an error that stays a fault unwinds the try)
-    void finally_2();
 
     // L169: for: the body, to its next yield (false when it ends)
     bool body_3(snakehead::Int& out);

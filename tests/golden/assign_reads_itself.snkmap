@@ -22,87 +22,87 @@ f 35 41 9 bad
 103 25 print(r)
 106 26 n = (n if no() else n + 1) if r else n
 116 27 print(n)
-119 28 r = 0 < n < 5 or r
-120 29 print(r)
-122 30 r = 9 < n < 5 or r
-123 31 print(r)
-125 32 r = 1 < n < (99 if r else 0)
-126 33 print(r)
-129 34 x = x if x is not None and no() else n
-140 35 print(x)
-145 36 t = (no() or r, r)
-148 37 print(t)
-f 45 150 13 reads
-153 40 def raises() -> None:
-158 41 r = True
-159 42 try:
-163 43 r = no() or bad("or")
-l 160 172
-174 45 print(r, e)
-l 173 176
-177 42 try:
-178 46 s = False
-179 47 try:
-183 48 s = not no() and bad("and")
-l 180 192
-194 50 print(s, e)
-l 193 196
-197 47 try:
-198 51 i = 3
-199 52 try:
-203 53 s = 1 < i < (int(bad("chain")))
-l 200 211
-213 55 print(s, e)
-l 212 215
-216 52 try:
-f 154 217 40 raises
-220 58 def nested(r: bool, s: bool, n: int) -> None:
-226 59 r = (no() or r) and s
-231 60 print(r)
-234 61 r = (not no() and r) or s
-237 62 print(r)
-239 63 r = (0 < n < 9 and r) == s
-240 64 print(r)
-242 65 m = n
-245 66 m = int(no() or m > 3)
-248 67 print(m)
-251 68 n = int(0 < n < 5 < n + 3)
-252 69 print(n)
-256 70 f = 2.5
-258 71 f = float(no() or f > 3.0)
-261 72 print(f)
-263 73 t = "a"
-266 74 t = str(no() or t == "a")
-270 75 print(t)
-f 221 274 58 nested
-277 78 def raised(r: bool, n: int) -> None:
-284 79 try:
-288 80 n = int(r or bad("1"))
-l 285 295
-297 82 print(n, e)
-l 296 300
-301 79 try:
-302 83 try:
-306 84 r = (r or bad("2")) and no()
-l 303 319
-321 86 print(r, e)
-l 320 323
-324 83 try:
-325 87 x: int | None = 5
-328 88 try:
-332 89 x = int(bad("3")) if n else None
-l 329 342
-344 91 print(x, e)
-l 343 347
-348 88 try:
-f 278 349 78 raised
-352 94 reads(True, 7, None)
-361 95 raises()
-363 96 g = True
-365 97 g = no() or g
-368 98 print(g)
-370 99 nested(True, True, 4)
-372 100 nested(False, True, 7)
-374 101 raised(False, 9)
-f 353 376 1 <module>
-379 94 reads(True, 7, None)
+120 28 r = 0 < n < 5 or r
+121 29 print(r)
+123 30 r = 9 < n < 5 or r
+124 31 print(r)
+126 32 r = 1 < n < (99 if r else 0)
+127 33 print(r)
+130 34 x = x if x is not None and no() else n
+141 35 print(x)
+147 36 t = (no() or r, r)
+150 37 print(t)
+f 45 152 13 reads
+155 40 def raises() -> None:
+160 41 r = True
+161 42 try:
+165 43 r = no() or bad("or")
+l 162 174
+177 45 print(r, e)
+l 175 180
+181 42 try:
+182 46 s = False
+183 47 try:
+187 48 s = not no() and bad("and")
+l 184 196
+199 50 print(s, e)
+l 197 202
+203 47 try:
+204 51 i = 3
+205 52 try:
+209 53 s = 1 < i < (int(bad("chain")))
+l 206 217
+220 55 print(s, e)
+l 218 223
+224 52 try:
+f 156 225 40 raises
+228 58 def nested(r: bool, s: bool, n: int) -> None:
+234 59 r = (no() or r) and s
+239 60 print(r)
+242 61 r = (not no() and r) or s
+245 62 print(r)
+247 63 r = (0 < n < 9 and r) == s
+248 64 print(r)
+250 65 m = n
+253 66 m = int(no() or m > 3)
+256 67 print(m)
+260 68 n = int(0 < n < 5 < n + 3)
+261 69 print(n)
+266 70 f = 2.5
+268 71 f = float(no() or f > 3.0)
+271 72 print(f)
+273 73 t = "a"
+276 74 t = str(no() or t == "a")
+280 75 print(t)
+f 229 285 58 nested
+288 78 def raised(r: bool, n: int) -> None:
+295 79 try:
+299 80 n = int(r or bad("1"))
+l 296 306
+309 82 print(n, e)
+l 307 313
+314 79 try:
+315 83 try:
+319 84 r = (r or bad("2")) and no()
+l 316 332
+335 86 print(r, e)
+l 333 338
+339 83 try:
+340 87 x: int | None = 5
+343 88 try:
+347 89 x = int(bad("3")) if n else None
+l 344 357
+360 91 print(x, e)
+l 358 364
+365 88 try:
+f 289 366 78 raised
+369 94 reads(True, 7, None)
+378 95 raises()
+380 96 g = True
+382 97 g = no() or g
+385 98 print(g)
+387 99 nested(True, True, 4)
+389 100 nested(False, True, 7)
+391 101 raised(False, 9)
+f 370 393 1 <module>
+396 94 reads(True, 7, None)

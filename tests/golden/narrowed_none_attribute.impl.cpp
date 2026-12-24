@@ -113,7 +113,9 @@ void main()
                 snakehead::shadow::safe_point();
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+                SNK_FRAME(void);
                 snakehead::print("AttributeError:", snakehead::exception_str(e));
+                SNK_CHECK(31);
                 snakehead::shadow::safe_point();
             }));
         SNK_PASS
@@ -142,7 +144,9 @@ void main()
                 snakehead::narrowed_cast<Circle, Shape>(h->item)->r = 1.0;
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+                SNK_FRAME(void);
                 snakehead::print("AttributeError:", snakehead::exception_str(e));
+                SNK_CHECK(38);
                 snakehead::shadow::safe_point();
             }));
         SNK_PASS

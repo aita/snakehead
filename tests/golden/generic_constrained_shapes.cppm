@@ -161,7 +161,10 @@ template <class A> template <class V> inline double Holder<A>::snk_h_pair_mono(d
                      snakehead::len(snakehead::list<V>{v}));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    return x * 2.0 + snakehead::to_float(n);
+    // L29: return x * 2 + n
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 29);
+    return x * 2.0 + value_1;
 }
 template <class V> inline snakehead::Int Plain::snk_h_mix_mono(snakehead::Int x, V v)
 {

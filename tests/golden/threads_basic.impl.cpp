@@ -139,6 +139,7 @@ void main()
     snakehead::print(snakehead::len(snakehead::load_global(::snk::threads_basic::items)),
                      snakehead::list_sum(snakehead::load_global(::snk::threads_basic::items)),
                      snakehead::load_global(::snk::threads_basic::total));
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     // L24: print(ts[0].name, ts[0].is_alive())
     ::snk::threading::Thread* item_1 = nullptr;
@@ -149,6 +150,7 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     bool snk_u_1 = item_2->is_alive();
     snakehead::print(snk_u, snk_u_1);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
 }
 

@@ -23,16 +23,16 @@ f 66 71 19 clear
 106 28 try:
 110 29 print(h.item.r)
 l 107 114
-116 31 print("AttributeError:", e)
-l 115 118
-119 28 try:
-122 32 h.item = Circle(3.0)
-131 33 if isinstance(h.item, Circle):
-134 34 h.clear()
-136 35 try:
-140 36 h.item.r = 1.0
-l 137 143
-145 38 print("AttributeError:", e)
-l 144 147
-148 35 try:
-f 87 150 23 main
+117 31 print("AttributeError:", e)
+l 115 120
+121 28 try:
+124 32 h.item = Circle(3.0)
+133 33 if isinstance(h.item, Circle):
+136 34 h.clear()
+138 35 try:
+142 36 h.item.r = 1.0
+l 139 145
+148 38 print("AttributeError:", e)
+l 146 151
+152 35 try:
+f 87 154 23 main

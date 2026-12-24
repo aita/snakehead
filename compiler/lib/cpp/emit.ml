@@ -386,13 +386,13 @@ let rec stmt o ind (x : stmt) =
   | TryGuard (body, excepts, otherwise, finally) ->
     line o ind "snakehead::try_(";
     let clauses =
-      List.map (fun (ts, v, quiet, b) ->
+      List.map (fun (ts, v, b) ->
           let name = match v with Some v -> " " ^ v | None -> "" in
           let head, tail = match ts with
             | [ t ] -> (Printf.sprintf "snakehead::except<%s>([&](%s*%s) {" t t name, "})")
             | c :: classes -> (Printf.sprintf "snakehead::except_as<%s>([&](%s*%s) {" (String.concat ", " (c :: classes)) c name, "})")
             | [] -> invalid_arg "Emit: an except clause of no class" in
-          if quiet then ("snakehead::quiet(" ^ head, b, tail ^ ")") else (head, b, tail)) excepts
+          (head, b, tail)) excepts
       @ (match otherwise with Some b -> [ ("snakehead::otherwise([&] {", b, "})") ] | None -> [])
       @ (match finally with Some b -> [ ("snakehead::finally([&] {", b, "})") ] | None -> [])
     in

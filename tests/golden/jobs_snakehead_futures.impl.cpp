@@ -138,10 +138,13 @@ void show(snakehead::Future<Tally*>* f)
             snakehead::shadow::safe_point();
             snakehead::print(t->name, t->total);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(29);
             snakehead::shadow::safe_point();
         },
         snakehead::except<Refused>([&](Refused* e) {
+            SNK_FRAME(void);
             snakehead::print("refused", snakehead::exception_str(e));
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

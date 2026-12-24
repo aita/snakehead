@@ -12,88 +12,88 @@ f 25 35 7 __init__
 60 15 if y is not None:
 61 16 y += b"n"
 71 17 y *= 2
-80 18 print(y)
-f 54 84 14 opt
-87 21 def uni(y: bytearray | int) -> None:
-94 22 if isinstance(y, bytearray):
-95 23 y += b"n"
-105 24 y *= 2
-114 25 print(y)
-118 27 y += 1
-122 28 print(y)
-f 88 126 21 uni
-129 31 def oset(y: set[int] | None) -> None:
-138 32 if y is not None:
-139 33 y |= {5}
-149 34 y -= {1}
-159 35 y ^= {9}
-169 36 y &= {5, 9, 2}
-179 37 print(sorted(y))
-f 130 183 31 oset
-186 40 def odict(y: dict[str, int] | None) -> None:
-194 41 if y is not None:
-195 42 y |= {"z": 5}
-207 43 print(y)
-f 188 211 40 odict
-214 46 def field(h: H) -> None:
-223 47 if h.b is not None:
-225 48 h.b += b"f"
-238 49 h.b *= 2
-250 50 if h.s is not None:
-252 51 h.s |= {7}
-265 52 if h.d is not None:
-267 53 h.d |= {"q": 1}
-282 54 if isinstance(h.u, bytearray):
-284 55 h.u += b"u"
-f 215 296 46 field
-299 58 def olist(y: list[int] | None) -> None:
-307 59 if y is not None:
-308 60 y += [7]
-318 61 y *= 2
-f 300 327 58 olist
-330 64 def anys(x: Any) -> None:
-339 65 if isinstance(x, list):
-341 66 x += [1]
-355 67 elif isinstance(x, dict):
-357 68 more: dict[str, Any] = {"n": 2}
-361 69 x |= more
-376 70 elif isinstance(x, bytearray):
-378 71 x += b"n"
-f 331 399 64 anys
-402 74 def rebound(y: bytearray | None) -> bytearray | None:
-410 75 if y is not None:
-411 76 y += b"1"
-421 77 y = y + b"2"
-425 78 y += b"3"
-435 79 return y
-f 404 436 74 rebound
-439 82 def main() -> None:
-449 83 x = bytearray(b"m")
-452 84 opt(x)
-455 85 print(x)
-458 86 uni(x)
-461 87 uni(3)
-464 88 print(x)
-467 89 s = {1, 2}
-469 90 oset(s)
-472 91 print(sorted(s))
-474 92 d = {"a": 1}
-477 93 odict(d)
-481 94 print(d)
-484 95 h = H(x, s, d, x)
-493 96 field(h)
-495 97 xs = [1]
-497 98 olist(xs)
-501 99 ys: list[Any] = [xs[0]]
-506 100 anys(ys)
-510 101 ds: dict[str, Any] = {}
-512 102 anys(ds)
-516 103 bs = bytearray(b"m")
-519 104 anys(bs)
-523 105 print(xs, len(ys), len(ds), bs)
-531 106 b = bytearray(b"0")
-535 107 print(rebound(b), b)
-544 108 print(x, sorted(s), d)
-f 440 551 82 main
-554 111 main()
-f 555 562 1 <module>
+81 18 print(y)
+f 54 85 14 opt
+88 21 def uni(y: bytearray | int) -> None:
+95 22 if isinstance(y, bytearray):
+96 23 y += b"n"
+106 24 y *= 2
+116 25 print(y)
+120 27 y += 1
+124 28 print(y)
+f 89 129 21 uni
+132 31 def oset(y: set[int] | None) -> None:
+141 32 if y is not None:
+142 33 y |= {5}
+152 34 y -= {1}
+162 35 y ^= {9}
+172 36 y &= {5, 9, 2}
+182 37 print(sorted(y))
+f 133 187 31 oset
+190 40 def odict(y: dict[str, int] | None) -> None:
+198 41 if y is not None:
+199 42 y |= {"z": 5}
+211 43 print(y)
+f 192 216 40 odict
+219 46 def field(h: H) -> None:
+228 47 if h.b is not None:
+230 48 h.b += b"f"
+243 49 h.b *= 2
+256 50 if h.s is not None:
+258 51 h.s |= {7}
+271 52 if h.d is not None:
+273 53 h.d |= {"q": 1}
+288 54 if isinstance(h.u, bytearray):
+290 55 h.u += b"u"
+f 220 302 46 field
+305 58 def olist(y: list[int] | None) -> None:
+313 59 if y is not None:
+314 60 y += [7]
+324 61 y *= 2
+f 306 334 58 olist
+337 64 def anys(x: Any) -> None:
+346 65 if isinstance(x, list):
+348 66 x += [1]
+362 67 elif isinstance(x, dict):
+364 68 more: dict[str, Any] = {"n": 2}
+368 69 x |= more
+383 70 elif isinstance(x, bytearray):
+385 71 x += b"n"
+f 338 406 64 anys
+409 74 def rebound(y: bytearray | None) -> bytearray | None:
+417 75 if y is not None:
+418 76 y += b"1"
+428 77 y = y + b"2"
+432 78 y += b"3"
+442 79 return y
+f 411 443 74 rebound
+446 82 def main() -> None:
+456 83 x = bytearray(b"m")
+459 84 opt(x)
+462 85 print(x)
+465 86 uni(x)
+468 87 uni(3)
+471 88 print(x)
+474 89 s = {1, 2}
+476 90 oset(s)
+479 91 print(sorted(s))
+482 92 d = {"a": 1}
+485 93 odict(d)
+489 94 print(d)
+493 95 h = H(x, s, d, x)
+502 96 field(h)
+504 97 xs = [1]
+506 98 olist(xs)
+510 99 ys: list[Any] = [xs[0]]
+515 100 anys(ys)
+519 101 ds: dict[str, Any] = {}
+521 102 anys(ds)
+525 103 bs = bytearray(b"m")
+528 104 anys(bs)
+532 105 print(xs, len(ys), len(ds), bs)
+541 106 b = bytearray(b"0")
+545 107 print(rebound(b), b)
+555 108 print(x, sorted(s), d)
+f 447 563 82 main
+566 111 main()
+f 567 574 1 <module>

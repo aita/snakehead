@@ -114,9 +114,6 @@ struct _contextmanager_tag final : snakehead::Generator<snakehead::str, snakehea
     // L40: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L40: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
@@ -146,6 +143,8 @@ struct counter final : snakehead::Generator<snakehead::Int, snakehead::Int, snak
     snakehead::Int n;
     snakehead::Int total;
     snakehead::Int got;
+    snakehead::str value_1;
+    snakehead::str value_2;
 
     explicit counter(snakehead::Int n);
 
@@ -183,9 +182,6 @@ struct cleanup final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 
     // L101: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L101: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);

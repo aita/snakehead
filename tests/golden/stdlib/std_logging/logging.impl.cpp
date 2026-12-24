@@ -103,6 +103,7 @@ void LogRecord::init_(snakehead::str name, snakehead::Int level, snakehead::Any 
     SNK_CHECK(83);
     snakehead::shadow::root<6>(snk_roots_, now = snakehead::box(now_1));
     snakehead::shadow::root<11>(snk_roots_, now_1);
+    SNK_CHECK(83);
     created = snakehead::stored<snakehead::Any>(this, now);
     // L85: self.msecs = now.microsecond // 1000
     snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(34), "microsecond", {now});

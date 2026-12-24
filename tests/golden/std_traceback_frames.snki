@@ -9,7 +9,7 @@ class Box: heap
   def get(i: int) -> int: may raise IndexError, RecursionError; may allocate
   def twice(i: int) -> int: may raise IndexError, RecursionError; may allocate
 def fails(k: int) -> bool: may raise ValueError, RecursionError; noalloc
-def cleanup(k: int) -> int: may raise ZeroDivisionError, RecursionError; noalloc
+def cleanup(k: int) -> int: may raise ZeroDivisionError, ValueError, RecursionError; noalloc
 def handler_raises() -> None: may raise ValueError, RecursionError; noalloc
 def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, BaseException; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, BaseException; may allocate

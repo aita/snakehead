@@ -17,55 +17,55 @@ g 32
 g 47
 g 53
 g 69
-g 75
-g 98
-g 105
-g 133
+g 81
+g 104
+g 111
 g 139
-g 154
-g 169
-g 184
-g 220
+g 145
+g 160
+g 175
+g 190
 g 226
-g 241
-g 256
-g 271
-g 299
+g 232
+g 247
+g 262
+g 277
 g 305
-g 317
-g 329
-g 341
-g 389
-411 71 def main() -> None:
-446 72 hand = {Card(10, Suit.HEARTS), Card(1, Suit.SPADES), Card(10, Suit.HEARTS)}
-449 73 print(len(hand), Card(10, Suit.HEARTS) in hand, Card(2, Suit.HEARTS) in hand)
-453 74 seen: dict[Cell, str] = {Cell(0, 0, 1): "origin"}
-456 75 seen[Cell(0, 0, 2)] = "again"   # the same key: note is not compared
-457 76 seen[Cell(1, 2)] = "other"
-459 77 print(len(seen), seen[Cell(0, 0)], Cell(1, 2, 9) in seen, seen)
-472 78 moves = {Move(Cell(0, 0), Cell(0, 1)): 1}
-475 79 moves[Move(Cell(0, 0, 5), Cell(0, 1))] += 1
-477 80 print(moves, Move(Cell(1, 1), Cell(0, 0)) in moves)
-481 81 tags = {Tag("a", "red"), Tag("a", "blue"), Tag("b")}
-486 82 print(len(tags), Tag("a", "green") in tags, Tag("a", "red", 3) in tags, Tag("c") not in tags)
-492 83 by_tag: dict[Tag, int] = {}
-494 84 for t in [Tag("x"), Tag("y"), Tag("x", uses=4)]:
-504 85 by_tag[t] = by_tag.get(t, 0) + 1
-508 86 print(by_tag)
-512 88 v1 = Version(1, 2, "beta")
-515 89 v2 = Version(1, 10)
-518 90 print(v1 < v2, v1 <= v2, v1 > v2, v1 >= v2, v1 == Version(1, 2), v1 <= Version(1, 2), v1 < Version(1, 2))
-525 91 r1 = Release(v1, 0.5)
-529 92 r2 = Release(Version(1, 2, "rc"), 0.25)
-534 93 print(r1 < r2, r1 > r2, r1 >= Release(Version(1, 2), 0.5), Release(Version(0, 9), 9.0) < r1, r1 <= r1)
-543 94 s1 = Stamp(1, 0.5)
-545 95 nan = float("nan")
-548 96 print(s1 < Stamp(1, 0.75), s1 >= Stamp(0, 9.0), Stamp(1, nan) < s1, Stamp(1, nan) > s1, Stamp(1, nan) <= s1)
-553 98 h1 = Handle(1)
-556 99 h2 = Handle(1)
-559 100 print(h1 == h2, h1 == h1, h1 != h2, h1 in [h2], h1 in [h2, h1])
-566 102 g1 = Group({"ann", "bob"}, 1)
-572 103 g2 = Group({"bob", "ann"}, 1)
-578 104 g3 = Group({"ann"}, "1")
-585 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
-f 412 609 71 main
+g 311
+g 323
+g 335
+g 347
+g 395
+419 71 def main() -> None:
+454 72 hand = {Card(10, Suit.HEARTS), Card(1, Suit.SPADES), Card(10, Suit.HEARTS)}
+457 73 print(len(hand), Card(10, Suit.HEARTS) in hand, Card(2, Suit.HEARTS) in hand)
+461 74 seen: dict[Cell, str] = {Cell(0, 0, 1): "origin"}
+464 75 seen[Cell(0, 0, 2)] = "again"   # the same key: note is not compared
+465 76 seen[Cell(1, 2)] = "other"
+467 77 print(len(seen), seen[Cell(0, 0)], Cell(1, 2, 9) in seen, seen)
+481 78 moves = {Move(Cell(0, 0), Cell(0, 1)): 1}
+484 79 moves[Move(Cell(0, 0, 5), Cell(0, 1))] += 1
+486 80 print(moves, Move(Cell(1, 1), Cell(0, 0)) in moves)
+491 81 tags = {Tag("a", "red"), Tag("a", "blue"), Tag("b")}
+496 82 print(len(tags), Tag("a", "green") in tags, Tag("a", "red", 3) in tags, Tag("c") not in tags)
+502 83 by_tag: dict[Tag, int] = {}
+504 84 for t in [Tag("x"), Tag("y"), Tag("x", uses=4)]:
+514 85 by_tag[t] = by_tag.get(t, 0) + 1
+518 86 print(by_tag)
+523 88 v1 = Version(1, 2, "beta")
+526 89 v2 = Version(1, 10)
+529 90 print(v1 < v2, v1 <= v2, v1 > v2, v1 >= v2, v1 == Version(1, 2), v1 <= Version(1, 2), v1 < Version(1, 2))
+536 91 r1 = Release(v1, 0.5)
+540 92 r2 = Release(Version(1, 2, "rc"), 0.25)
+545 93 print(r1 < r2, r1 > r2, r1 >= Release(Version(1, 2), 0.5), Release(Version(0, 9), 9.0) < r1, r1 <= r1)
+554 94 s1 = Stamp(1, 0.5)
+556 95 nan = float("nan")
+559 96 print(s1 < Stamp(1, 0.75), s1 >= Stamp(0, 9.0), Stamp(1, nan) < s1, Stamp(1, nan) > s1, Stamp(1, nan) <= s1)
+564 98 h1 = Handle(1)
+567 99 h2 = Handle(1)
+570 100 print(h1 == h2, h1 == h1, h1 != h2, h1 in [h2], h1 in [h2, h1])
+577 102 g1 = Group({"ann", "bob"}, 1)
+583 103 g2 = Group({"bob", "ann"}, 1)
+589 104 g3 = Group({"ann"}, "1")
+596 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
+f 420 620 71 main

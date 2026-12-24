@@ -151,7 +151,7 @@ namespace detail {
 // list.sort(key=)'s scratch: the elements set aside and their keys, in a heap object of their
 // own, so that a collection inside a key traces both precisely through it. The frame refers to
 // it, so the conservative stack scan keeps (and pins) the object, and its blocks are found
-// through it and may move (moving_gc.md). After a jump over the frame it is garbage.
+// through it and may move (moving_gc.md). After a fatal error's jump over the frame it is garbage.
 template <class T, class K>
 struct SortScratch final : Object {
     static const GcType gc_type;
@@ -202,15 +202,13 @@ const GcType SortScratch<T, K>::gc_type = heap_type<SortScratch<T, K>>();
 template <class T, class K>
 const Descriptor SortScratch<T, K>::descriptor = runtime_descriptor<SortScratch<T, K>>("sort scratch");
 
-// less(a, b) of a sort, whose merge area is no collector's block: an exception stays pending here
-// (one that would leave by a jump too), and from then on nothing is compared.
+// less(a, b) of a sort: from an exception on (it stays pending) nothing is compared.
 template <class F, class T>
 bool less_or_stop(F& less, const T& a, const T& b)
 {
     if (raised()) [[unlikely]]
         return false;
-    bool r = false;
-    try_finally([&] { r = less(a, b); }, [] {});
+    const bool r = less(a, b);
     return r && !raised();
 }
 
@@ -284,35 +282,10 @@ public:
 
     // Elements are given and taken as values, never as references into the storage, which a
     // resize or a pop (another thread's too, SPEC.md 5.3 T7) would leave pointing at a stale slot.
-    SNAKEHEAD_INLINE T operator[](Int index) const { return element(index.index()); }
-    // a machine integer (a literal, a range() counter): as it is, not made an Int and read back
-    template <std::signed_integral I>
-    SNAKEHEAD_INLINE T operator[](I index) const
-    {
-        return element(static_cast<std::int64_t>(index));
-    }
-    SNAKEHEAD_INLINE T element(std::int64_t at) const { return element_asked(!detail::shared_now(o_), at); }
-    SNAKEHEAD_INLINE T element_asked(bool unshared, std::int64_t at) const
-    {
-        if constexpr (atomic_operations)
-            if (!unshared) [[unlikely]]
-                return itself().at_shared(at);
-        const auto n = static_cast<std::int64_t>(o_->items.size());
-        const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault_index(at, n);
-        return Slot::get(o_->items[static_cast<std::size_t>(i)]);
-    }
-    // The same of a list that another thread may change. (Apart: inline, the calls on the way to a lock
-    // made what the loop around it computes be kept in memory.)
-    SNAKEHEAD_NOINLINE T at_shared(std::int64_t at) const
-    {
-        T out = unfilled<T>();
-        if (!find_shared(at, out)) [[unlikely]]
-            fault_index(at, 0);
-        return out;
-    }
-    // Its element at `at` into out; false where it has none
+    // (of an int, or a machine integer as it is: a literal, a range() counter)
+    template <class I>
+    SNAKEHEAD_INLINE T operator[](I index) const { return at_asked(!detail::shared_now(o_), index); }
+    // Its element at `at` into out; false where it has none (a list that another thread may change)
     bool find_shared(std::int64_t at, T& out) const
     {
         std::int64_t n;
@@ -340,16 +313,10 @@ public:
     }
 
     // xs[i] = v, with CPython's message for an index out of range in a store; through the barrier
-    SNAKEHEAD_INLINE void set(Int index, T value) const { set_element(index.index(), std::move(value)); }
-    template <std::signed_integral I>
+    template <class I>
     SNAKEHEAD_INLINE void set(I index, T value) const
     {
-        set_element(static_cast<std::int64_t>(index), std::move(value));
-    }
-    SNAKEHEAD_INLINE void set_element(std::int64_t at, T value, Asked asked = {}) const
-    {
-        if (!store_element(at, std::move(value), asked)) [[unlikely]]
-            fault_store_index(at, 0);
+        (void)put(index, std::move(value));
     }
     SNAKEHEAD_INLINE bool store_element(std::int64_t at, T value, Asked asked) const
     {
@@ -419,16 +386,17 @@ public:
     // operations below the answer (Analysis.find_asks): where it is yes they are a list's of a
     // program without threads, and unchecked_asked's index is proven in range.
     bool unshared() const { return !detail::shared_now(o_); }
-    SNAKEHEAD_INLINE T at_asked(bool unshared, Int index) const { return element_asked(unshared, index.index()); }
-    template <std::signed_integral I>
+    template <class I>
     SNAKEHEAD_INLINE T at_asked(bool unshared, I index) const
     {
-        return element_asked(unshared, static_cast<std::int64_t>(index));
+        T out = unfilled<T>();
+        (void)item_asked(unshared, index, out);
+        return out;
     }
     SNAKEHEAD_INLINE T unchecked_asked(bool unshared, std::int64_t i) const
     {
         if (!unshared) [[unlikely]]
-            return itself().at_shared(i);
+            return itself().at_asked(false, i);
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
     SNAKEHEAD_INLINE Int size_asked(bool unshared) const
@@ -437,11 +405,10 @@ public:
             return itself().size_shared();
         return Int::of_size(o_->items.size());
     }
-    SNAKEHEAD_INLINE void set_asked(bool unshared, Int index, T value) const { set_element(index.index(), std::move(value), Asked{unshared}); }
-    template <std::signed_integral I>
+    template <class I>
     SNAKEHEAD_INLINE void set_asked(bool unshared, I index, T value) const
     {
-        set_element(static_cast<std::int64_t>(index), std::move(value), Asked{unshared});
+        (void)put(index, std::move(value), Asked{unshared});
     }
 
     // The element at i, if the list has one now: the question and the read are one operation.
@@ -489,11 +456,14 @@ public:
                 return v;
             }
         }
-        fault(FaultKind::IndexError, "pop from empty list");
+        raise_kind(FaultKind::IndexError, "pop from empty list");
+        return unfilled<T>();
     }
     SNAKEHEAD_INLINE T pop(Int index, Asked asked = {}) const
     {
-        const std::int64_t given = index.value();   // (before the lock: a fault past 64 bits)
+        std::int64_t given;
+        if (!detail::value_fits(index, given)) [[unlikely]]
+            return unfilled<T>();
         bool empty;
         {
             const Locked hold(o_, asked);
@@ -507,13 +477,16 @@ public:
                 return v;
             }
         }
-        fault(FaultKind::IndexError, empty ? "pop from empty list" : "pop index out of range");
+        raise_kind(FaultKind::IndexError, empty ? "pop from empty list" : "pop index out of range");
+        return unfilled<T>();
     }
 
     // del xs[i]
     SNAKEHEAD_INLINE void erase(Int index) const
     {
-        const std::int64_t given = index.index();
+        std::int64_t given;
+        if (!detail::index_fits(index, given)) [[unlikely]]
+            return;
         {
             const Locked hold(o_);
             const std::int64_t i = position(given);
@@ -524,7 +497,7 @@ public:
                 return;
             }
         }
-        fault(FaultKind::IndexError, "list assignment index out of range");
+        raise_store_index();
     }
 
     // The element now at i taken out, if there is one (list.remove(), whose comparison may have changed the list)
@@ -541,7 +514,9 @@ public:
     // xs.insert(i, x): the index is clamped to the list, as CPython does
     void insert(Int index, T value) const
     {
-        std::int64_t i = index.value();
+        std::int64_t i;
+        if (!detail::value_fits(index, i)) [[unlikely]]
+            return;
         const Locked hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         if (i < 0)
@@ -571,13 +546,13 @@ public:
                 return;
             }
         }
-        fault(FaultKind::ValueError, "list.remove(x): x not in list");
+        raise_kind(FaultKind::ValueError, "list.remove(x): x not in list");
     }
     Int index(const T& value) const
     {
         const std::int64_t i = find(value);
         if (i < 0) [[unlikely]]
-            fault(FaultKind::ValueError, "list.index(x): x not in list");
+            raise_kind(FaultKind::ValueError, "list.index(x): x not in list");
         return i;
     }
 
@@ -669,8 +644,7 @@ public:
     // xs[start:stop:step]: a new list; an omitted bound is nullptr, a zero step a ValueError
     SNAKEHEAD_INLINE list slice(Bound start, Bound stop, Int step) const
     {
-        check_step(step);
-        return slice_stepped(start, stop, step);
+        return step_ok(step) ? slice_stepped(start, stop, step) : unfilled<list>();
     }
     list slice_stepped(Bound start, Bound stop, Int step) const
     {
@@ -688,10 +662,9 @@ public:
     void set_slice(Bound start, Bound stop, const list& values) const { replace_slice(start, stop, 1, values); }
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, const list& values) const
     {
-        check_step(step);
         std::int64_t given = 0, wanted = 0;
-        if (!replace_slice(start, stop, step, values, &given, &wanted)) [[unlikely]]
-            fault_slice_size(given, wanted);
+        if (step_ok(step) && !replace_slice(start, stop, step, values, &given, &wanted)) [[unlikely]]
+            raise_slice_size(given, wanted);
     }
     // false, with nothing changed: a step other than 1, and not as many values as positions
     bool replace_slice(Bound start, Bound stop, Int step, const list& values, std::int64_t* given = nullptr,
@@ -731,8 +704,8 @@ public:
     void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
     SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop, Int step) const
     {
-        check_step(step);
-        erase_stepped(start, stop, step);
+        if (step_ok(step)) [[likely]]
+            erase_stepped(start, stop, step);
     }
     void erase_stepped(Bound start, Bound stop, Int step) const
     {
@@ -764,7 +737,7 @@ public:
         // (the elements and their keys, set aside in a heap object: sort_keyed_'s frame)
         const Unrooted held(!detail::key_kept<F>);
         if (const char* error = sort_keyed_(key, descending)) [[unlikely]]
-            fault(FaultKind::ValueError, error);
+            raise_kind(FaultKind::ValueError, error);
     }
 
     // xs.sort() of objects ordered by a method of their class (__lt__): less(a, b) runs code of the
@@ -778,7 +751,7 @@ public:
     {
         const Unrooted held;
         if (const char* error = sort_less_(less, descending)) [[unlikely]]
-            fault(FaultKind::ValueError, error);
+            raise_kind(FaultKind::ValueError, error);
     }
     template <class F>
     const char* sort_less_(F& less, bool descending) const
@@ -805,27 +778,18 @@ public:
         sorted.reserve(items.size());
         for (const auto& x : items)
             sorted.push_back(x);
-        bool done = false;
-        try_finally(
-            [&] {
-                if (descending)
-                    std::reverse(sorted.begin(), sorted.end());
-                if (sorted.size() >= 2)
-                    detail::listsort(&*sorted.begin(), static_cast<std::ptrdiff_t>(sorted.size()), [&](const E& a, const E& b) {
-                        return detail::less_or_stop(less, Slot::get(a), Slot::get(b));
-                    });
-                if (raised()) [[unlikely]]
-                    return;
-                if (descending)
-                    std::reverse(sorted.begin(), sorted.end());
-                done = true;
-            },
-            [&] {
-                if (!done)
-                    (void)put_back(items);
+        if (descending)
+            std::reverse(sorted.begin(), sorted.end());
+        if (sorted.size() >= 2)
+            detail::listsort(&*sorted.begin(), static_cast<std::ptrdiff_t>(sorted.size()), [&](const E& a, const E& b) {
+                return detail::less_or_stop(less, Slot::get(a), Slot::get(b));
             });
-        if (!done)
+        if (raised()) [[unlikely]] {
+            (void)put_back(items);
             return nullptr;
+        }
+        if (descending)
+            std::reverse(sorted.begin(), sorted.end());
         return put_back(sorted) ? "list modified during sort" : nullptr;
     }
 
@@ -853,18 +817,10 @@ public:
     //
     // The list's elements are set aside while the keys are computed: its block is swapped into a
     // local HeapVec (CPython sets ob_item aside the same way), and swapped back at the end. A key
-    // may also stop with an operation error (1 // 0, an IndexError), which jumps (longjmp) to the
-    // innermost recovery record until exceptions step 3. So that the jump neither leaves
-    // the list empty nor leaks: (a) the elements and the keys are in HeapVecs of a heap object (SortScratch), whose blocks are
-    // the collector's and which have no destructor, so a jump over this frame skips nothing
-    // (SPEC.md 5.2 I1); (b) the keys are computed under a cleanup record (try_finally), whose
-    // cleanup puts the elements back whatever way the computation ends. An error an except
-    // clause can catch becomes the pending exception there, and this function returns with it,
-    // as after a key's raise; one none catches (an int's overflow) goes on outward once the
-    // elements are back. A fatal error passes the record: the list stays empty, and its block
-    // is garbage. The program then ends, or a host entry stops until the host's restart(),
-    // after which the list is still empty. A comparison of two keys cannot fail (listsort.hpp),
-    // so the sort itself needs no record.
+    // may raise (1 // 0): the elements are then put back and this returns with its exception pending. The
+    // elements and the keys are in HeapVecs of a heap object (SortScratch), whose blocks are the
+    // collector's. A fatal error leaves the list empty: the program ends, or a host entry stops until
+    // the host's restart(), after which the list is still empty.
     template <class F>
     const char* sort_keyed_(F& key, bool descending) const
     {
@@ -901,25 +857,16 @@ public:
             return modified;
         };
         keys.reserve(items.size());
-        bool computed = false;
-        try_finally(
-            [&] {
-                for (auto& x : items) {
-                    if constexpr (requires(Tracer& t, const K& k) { trace(t, k); })
-                        keys.push_back(stored(scratch, key(Slot::get(x))));
-                    else
-                        keys.push_back(key(Slot::get(x)));   // (a host's key, of no references)
-                    if (raised()) [[unlikely]]
-                        return;
-                }
-                computed = true;
-            },
-            [&] {
-                if (!computed)
-                    (void)put_back();
-            });
-        if (!computed)
-            return nullptr;   // the key's exception pending
+        for (auto& x : items) {
+            if constexpr (requires(Tracer& t, const K& k) { trace(t, k); })
+                keys.push_back(stored(scratch, key(Slot::get(x))));
+            else
+                keys.push_back(key(Slot::get(x)));   // (a host's key, of no references)
+            if (raised()) [[unlikely]] {   // the key's exception
+                (void)put_back();
+                return nullptr;
+            }
+        }
         const auto n = static_cast<std::ptrdiff_t>(items.size());
         if (n >= 2)
             // (moved about in the scratch without finishing its trace: put_back() shades every element;
@@ -949,17 +896,22 @@ public:
     // SPEC.md 4.3: above 2**60 bytes as CPython asks for them (8 per element) a MemoryError (also
     // CPython's past 2**63 - 1 elements), beyond the heap's range the fatal error; checked here,
     // at the program's line, before anything is allocated
-    static SNAKEHEAD_INLINE std::uint64_t checked_repeat(std::size_t size, Int n)
+    // (false: the error is pending)
+    static SNAKEHEAD_INLINE bool checked_repeat(std::size_t size, Int n, std::int64_t& times, std::uint64_t& count)
     {
-        const std::uint64_t count = request_bytes(size, n.repeat_count() > 0 ? static_cast<std::uint64_t>(n.repeat_count()) : 0);
-        check_request(request_bytes(count, 8), request_bytes(count, sizeof(typename detail::ListSlot<T>::type)));
-        return count;
+        if (!detail::count_fits(n, times)) [[unlikely]]
+            return false;
+        count = request_bytes(size, times > 0 ? static_cast<std::uint64_t>(times) : 0);
+        return check_request(request_bytes(count, 8), request_bytes(count, sizeof(typename detail::ListSlot<T>::type)));
     }
     friend SNAKEHEAD_INLINE list operator*(const list& a, Int n)
     {
         const list from = a.stable();
-        const std::uint64_t count = checked_repeat(from.o_->items.size(), n);
-        return repeated(from, n.repeat_count(), count);
+        std::int64_t times;
+        std::uint64_t count;
+        if (!checked_repeat(from.o_->items.size(), n, times, count)) [[unlikely]]
+            return unfilled<list>();
+        return repeated(from, times, count);
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
@@ -992,8 +944,11 @@ public:
     }
     friend SNAKEHEAD_INLINE const list& operator*=(const list& a, Int n)
     {
-        const std::uint64_t count = checked_repeat(static_cast<std::size_t>(a.size().value()), n);
-        return repeat_in_place(a, n.repeat_count(), count);
+        std::int64_t times;
+        std::uint64_t count;
+        if (!checked_repeat(static_cast<std::size_t>(a.size().value()), n, times, count)) [[unlikely]]
+            return a;
+        return repeat_in_place(a, times, count);
     }
     static const list& repeat_in_place(const list& a, std::int64_t n, std::uint64_t count)
     {
@@ -1300,15 +1255,19 @@ T list_first(const list<T>& given, F first)
 template <class T, class F>
 T list_min_less(const list<T>& xs, F less)
 {
-    if (xs.size().value() == 0) [[unlikely]]
-        fault(FaultKind::ValueError, "min() iterable argument is empty");
+    if (xs.size().value() == 0) [[unlikely]] {
+        raise_kind(FaultKind::ValueError, "min() iterable argument is empty");
+        return unfilled<T>();
+    }
     return list_first(xs, less);
 }
 template <class T, class F>
 T list_max_less(const list<T>& xs, F greater)
 {
-    if (xs.size().value() == 0) [[unlikely]]
-        fault(FaultKind::ValueError, "max() iterable argument is empty");
+    if (xs.size().value() == 0) [[unlikely]] {
+        raise_kind(FaultKind::ValueError, "max() iterable argument is empty");
+        return unfilled<T>();
+    }
     return list_first(xs, greater);
 }
 template <class T, class F>
@@ -1329,8 +1288,10 @@ template <class T>
 T list_min(const list<T>& given)
 {
     const list<T> xs = given.stable();
-    if (xs.size().value() == 0) [[unlikely]]
-        fault(FaultKind::ValueError, "min() iterable argument is empty");
+    if (xs.size().value() == 0) [[unlikely]] {
+        raise_kind(FaultKind::ValueError, "min() iterable argument is empty");
+        return unfilled<T>();
+    }
     T best = xs.unchecked(0);
     for (std::int64_t i = 1; i < xs.size().value(); ++i)
         if (xs.unchecked(i) < best)
@@ -1341,8 +1302,10 @@ template <class T>
 T list_max(const list<T>& given)
 {
     const list<T> xs = given.stable();
-    if (xs.size().value() == 0) [[unlikely]]
-        fault(FaultKind::ValueError, "max() iterable argument is empty");
+    if (xs.size().value() == 0) [[unlikely]] {
+        raise_kind(FaultKind::ValueError, "max() iterable argument is empty");
+        return unfilled<T>();
+    }
     T best = xs.unchecked(0);
     for (std::int64_t i = 1; i < xs.size().value(); ++i)
         if (best < xs.unchecked(i))
@@ -1430,16 +1393,20 @@ template <class T, class F>
 SNAKEHEAD_INLINE T list_min_by(const list<T>& xs, F key)
 {
     const std::optional<T> first = xs.at_now(0);
-    if (!first) [[unlikely]]
-        fault(FaultKind::ValueError, "min() iterable argument is empty");
+    if (!first) [[unlikely]] {
+        raise_kind(FaultKind::ValueError, "min() iterable argument is empty");
+        return unfilled<T>();
+    }
     return list_min_by_(xs, *first, key);
 }
 template <class T, class F>
 SNAKEHEAD_INLINE T list_max_by(const list<T>& xs, F key)
 {
     const std::optional<T> first = xs.at_now(0);
-    if (!first) [[unlikely]]
-        fault(FaultKind::ValueError, "max() iterable argument is empty");
+    if (!first) [[unlikely]] {
+        raise_kind(FaultKind::ValueError, "max() iterable argument is empty");
+        return unfilled<T>();
+    }
     return list_max_by_(xs, *first, key);
 }
 template <class T, class F>
@@ -1586,13 +1553,9 @@ public:
     Int size() const { return static_cast<std::int64_t>(this->object()->items.size()); }
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
-        const std::int64_t n = this->size().value();
-        std::int64_t i = index.index();
-        if (i < 0)
-            i += n;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault(FaultKind::IndexError, "tuple index out of range");
-        return this->unchecked(i);
+        T out = unfilled<T>();
+        (void)item(index, out);
+        return out;
     }
     template <class I>
     SNAKEHEAD_INLINE bool item(I index, T& out) const   // (as list's)
@@ -1667,21 +1630,25 @@ double list_fsum(const list<double>& xs, double start);
 SNAKEHEAD_INLINE Int len_result(Int n)
 {
     if (n < Int(0)) [[unlikely]]
-        fault(FaultKind::ValueError, "__len__() should return >= 0");
+        raise_kind(FaultKind::ValueError, "__len__() should return >= 0");
     return n;
 }
 
 // t[i] of a tuple whose items are of one type, i known only when the program runs: negative
-// indexes count from the end; an IndexError fault past either end.
+// indexes count from the end; an IndexError past either end, left pending.
 template <class Tuple>
 SNAKEHEAD_INLINE auto tuple_index(const Tuple& t, Int index)
 {
     constexpr std::int64_t n = static_cast<std::int64_t>(std::tuple_size_v<Tuple>);
-    std::int64_t i = index.index();
+    std::int64_t i = 0;
+    const bool fits = detail::index_fits(index, i);
     if (i < 0)
         i += n;
-    if (i < 0 || i >= n) [[unlikely]]
-        fault(FaultKind::IndexError, "tuple index out of range");
+    if (!fits || i < 0 || i >= n) [[unlikely]] {
+        if (fits)
+            raise_kind(FaultKind::IndexError, "tuple index out of range");
+        i = 0;   // (an item, which nothing reads)
+    }
     return std::apply([i](const auto&... items) {
         using T = std::common_type_t<std::decay_t<decltype(items)>...>;
         const T* all[] = {&items...};

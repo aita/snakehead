@@ -43,9 +43,15 @@ SNK_SMALL snakehead::str show(Item* item)
     static constexpr snakehead::Function fn_{"show", "loop_over_made_list.py", 11};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(item));
+    // L12: return f"item {item.n}"
+    SNK_ROOTS(depth_.context(), decltype(item), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, item);
-    return snakehead::format("item ", item->n);
+    snakehead::str value_1 = snakehead::format("item ", item->n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(12);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L15: def main() -> None:
@@ -67,7 +73,7 @@ void main()
     SNK_CHECK(17);
     snakehead::list<Item*> ys{item_3, item_4};
     SNK_ROOTS(depth_.context(), snakehead::list<Item*>, snakehead::list<Item*>, Item*,
-              snakehead::shadow::ErasedWide, Item*, snakehead::shadow::ErasedWide, Item*,
+              snakehead::shadow::ErasedWide, Item*, snakehead::list<Item*>, Item*,
               snakehead::shadow::ErasedWide, Item*, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, ys);
@@ -85,28 +91,32 @@ void main()
             snakehead::str show_1 = ::snk::loop_over_made_list::show(item);
             SNK_CHECK(19);
             snakehead::print(show_1);
+            SNK_CHECK(19);
         }
     }
-    {
-        auto&& snk_held_2 = xs * 2;
-        snakehead::shadow::root<5>(snk_roots_, snk_held_2);
+    // L20: for item in xs * 2:
+    //          print(show(item))
+    snakehead::list<Item*> value_1 = xs * 2;
+    snakehead::shadow::root<5>(snk_roots_, value_1);
+    SNK_CHECK(20);
+    snakehead::shadow::safe_point();
+    for (Item* item_item_2 : value_1) {
+        snakehead::shadow::root<6>(snk_roots_, item_item_2);
         snakehead::shadow::safe_point();
-        for (Item* item_item_2 : snk_held_2) {
-            snakehead::shadow::root<6>(snk_roots_, item_item_2);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_, item = item_item_2);
-            SNK_SAFEPOINT(20);
-            // L21: print(show(item))
-            snakehead::str show_2 = ::snk::loop_over_made_list::show(item);
-            SNK_CHECK(21);
-            snakehead::print(show_2);
-        }
+        snakehead::shadow::root<2>(snk_roots_, item = item_item_2);
+        SNK_SAFEPOINT(20);
+        // L21: print(show(item))
+        snakehead::str show_2 = ::snk::loop_over_made_list::show(item);
+        SNK_CHECK(21);
+        snakehead::print(show_2);
+        SNK_CHECK(21);
     }
+    snakehead::shadow::unroot<5>(snk_roots_);
     {
-        auto&& snk_held_3 = snakehead::len(ys) > 5 ? xs : ys + xs;
-        snakehead::shadow::root<7>(snk_roots_, snk_held_3);
+        auto&& snk_held_2 = snakehead::len(ys) > 5 ? xs : ys + xs;
+        snakehead::shadow::root<7>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (Item* item_item_3 : snk_held_3) {
+        for (Item* item_item_3 : snk_held_2) {
             snakehead::shadow::root<8>(snk_roots_, item_item_3);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, item = item_item_3);
@@ -115,19 +125,21 @@ void main()
             snakehead::str show_3 = ::snk::loop_over_made_list::show(item);
             SNK_CHECK(23);
             snakehead::print(show_3);
+            SNK_CHECK(23);
         }
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     {
-        auto&& snk_held_4 = (snakehead::set<snakehead::str>{"a",
+        auto&& snk_held_3 = (snakehead::set<snakehead::str>{"a",
                                                             "b"} | snakehead::set<snakehead::str>{"c"}).sorted();
-        snakehead::shadow::root<9>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<9>(snk_roots_, snk_held_3);
         snakehead::shadow::safe_point();
-        for (snakehead::str name : snk_held_4) {
+        for (snakehead::str name : snk_held_3) {
             snakehead::shadow::root<10>(snk_roots_, name);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
             snakehead::print(name + "!");
+            SNK_CHECK(25);
         }
     }
 }

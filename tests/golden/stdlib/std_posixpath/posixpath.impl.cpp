@@ -87,6 +87,7 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p)
 {
+    SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
     snakehead::str name = ::snk::snakehead_files::fspath(p);
     SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, name);
@@ -95,7 +96,15 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
     snakehead::str head = name.slice(0, i);
     snakehead::shadow::root<2>(snk_roots_, head);
     snakehead::shadow::root<1>(snk_roots_, i);
-    if (snakehead::len(head) != 0 && head != snakehead::str("/") * snakehead::len(head)) {
+    // L67: if head and head != "/" * len(head):
+    //          head = head.rstrip("/")
+    bool and_1 = snakehead::len(head) != 0;
+    if (and_1) {
+        snakehead::str value_1 = snakehead::str("/") * snakehead::len(head);
+        SNK_CHECK(67);
+        and_1 = head != value_1;
+    }
+    if (and_1) {
         snakehead::shadow::root<2>(snk_roots_, head = head.rstrip("/"));
     }
     return {head, name.slice(i, snakehead::len(name))};

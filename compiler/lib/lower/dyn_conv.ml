@@ -108,6 +108,14 @@ let rec to_text (t : ty) (v : string) =
               (String.concat ", " (List.filter_map Fun.id items)) v (List.length ts) (c_string (ty_name t)))
   | _ -> None
 
+(* The arguments [xs] of a call of a typed function from dynamic code: what converts them, each into a
+   variable and tested before the call (a conversion leaves its TypeError pending), and the call's arguments *)
+let held_args (xs : string list) =
+  let converted x = not (String.starts_with ~prefix:"a[" x) in
+  let text = String.concat "" (List.mapi (fun i x -> if converted x then Printf.sprintf "const auto a%d_ = %s; " i x else "") xs) in
+  ((if text = "" then "" else text ^ "if (snakehead::raised()) return snakehead::Any(); "),
+   String.concat ", " (List.mapi (fun i x -> if converted x then Printf.sprintf "a%d_" i else x) xs))
+
 (* A function value as an Any (snakehead::dyn::function): [fty] its type (a TFunc), [c] its C++,
    [name] as CPython's errors name it, [params] its parameters where they are known (a module
    function's, a lambda's, a nested def's), [default_of] a parameter's default as C++. The thunk
@@ -136,13 +144,14 @@ let function_text ?tag ~(fty : ty) ~(name : string) ~(params : param list option
           | Some ({ pdefault = Some _; _ } as p) ->
             Option.map (fun d -> or_default ~arg:a t d x) (default_of p)
           | _ -> Some x) ps in
-  let call = Printf.sprintf "f(%s)" (String.concat ", " (List.filter_map Fun.id args)) in
+  let held, given = held_args (List.filter_map Fun.id args) in
+  let call = Printf.sprintf "f(%s)" given in
   let body =
     if List.mem None args then None
     else if ret = TNone then Some (call ^ "; return snakehead::Any();")
     else Option.map (fun b -> "return " ^ b ^ ";") (box_text ret call) in
   let thunk = match body with
-    | Some b -> Printf.sprintf "[](const %s& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" fn_ty b
+    | Some b -> Printf.sprintf "[](const %s& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s%s }" fn_ty held b
     | None -> "nullptr" in
   match tag with
   | Some tag -> Printf.sprintf "snakehead::dyn::module_function<%s, %s>(%s, %s, %s)" tag fn_ty c info thunk

@@ -296,8 +296,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             }
             generator_1 = item_4;
         case 3:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [&] { snakehead::close_generator(generator_1); })) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 3;
                 return true;
             }
@@ -1007,8 +1006,10 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
         for (; r_range_1.next(r_big_1); ) {
             snakehead::shadow::root<10>(snk_roots_, r_big_1);
             snakehead::shadow::root<9>(snk_roots_, r_range_1);
-            SNK_REQUIRE(rank.put(ranked.unchecked(r_big_1.value()), snakehead::to_float(r_big_1)),
-                        170);
+            // L170: rank[ranked[r]] = float(r)
+            double value_1{};
+            SNK_REQUIRE(snakehead::to_float(r_big_1, value_1), 170);
+            SNK_REQUIRE(rank.put(ranked.unchecked(r_big_1.value()), value_1), 170);
         }
     } else {
         for (std::int64_t r = r_a_1; r < r_b_1; r++) {

@@ -96,7 +96,10 @@ template <> inline double scaled<double>(double x, snakehead::Int n)
     static constexpr snakehead::Function fn_{"scaled", "opt_simplify.py", 77};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return x * 2.0 + snakehead::to_float(n);
+    // L80: return x * 2 + n
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 80);
+    return x * 2.0 + value_1;
 }
 
 // L84: def filled[T: (int, float)](x: T, n: int) -> T:

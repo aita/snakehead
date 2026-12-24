@@ -5,9 +5,9 @@ class Out: heap
   field parts: list[str]
   def __init__() -> None: may raise RecursionError; may allocate
   def write(s: str) -> int: may raise RecursionError; may allocate; escapes s
-def read() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, KeyboardInterrupt, StopIteration, RecursionError; may allocate
-def write() -> None: may raise RecursionError, csv._core.Error, KeyError, TypeError, ValueError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt; may allocate
-def dicts() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, StopIteration, KeyboardInterrupt, RecursionError; may allocate
-def $init() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, KeyboardInterrupt, StopIteration, RecursionError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
-def $start() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, KeyboardInterrupt, StopIteration, RecursionError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
-cpp-interface 2459dbf5bdb5c0fb7173d7c0b8cfb202
+def read() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, UnicodeEncodeError, KeyboardInterrupt, StopIteration, RecursionError; may allocate
+def write() -> None: may raise RecursionError, csv._core.Error, KeyError, TypeError, ValueError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def dicts() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, UnicodeEncodeError, IndexError, StopIteration, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, UnicodeEncodeError, KeyboardInterrupt, StopIteration, RecursionError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
+def $start() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, UnicodeEncodeError, KeyboardInterrupt, StopIteration, RecursionError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
+cpp-interface 0a96a5d11b42720b5c8d3db0b8225026

@@ -4,30 +4,30 @@ file nested_element_search.impl.cpp nested_element_search.py
 21 5 def nested() -> None:
 26 7 xs = [["a"], ["b"], ["b", "c"]]
 34 8 print(xs.index(["b"]), xs.count(["b"]), ["b", "c"] in xs)
-44 9 xs.remove(["b"])
-48 10 print(xs)
-51 11 ds = [{"a": 1}, {"b": 2}]
-57 12 print(ds.index({"b": 2}))
-66 13 ds.remove({"a": 1})
-70 14 print(ds)
-74 15 ts = [(1, [2]), (3, [4])]
-79 16 print(ts.index((3, [4])))
-87 17 try:
-90 18 xs.remove(["z"])
-l 88 94
-96 20 print(e)
-l 95 98
-100 17 try:
-f 22 102 5 nested
-105 23 def long_text() -> None:
-111 25 try:
-115 26 print(int("é" * 300))
-l 112 122
-124 28 print(len(str(e)), e)
-l 123 127
-128 25 try:
-f 106 130 23 long_text
-133 31 nested()
-141 32 long_text()
-f 134 143 1 <module>
-146 31 nested()
+45 9 xs.remove(["b"])
+49 10 print(xs)
+53 11 ds = [{"a": 1}, {"b": 2}]
+59 12 print(ds.index({"b": 2}))
+69 13 ds.remove({"a": 1})
+73 14 print(ds)
+78 15 ts = [(1, [2]), (3, [4])]
+83 16 print(ts.index((3, [4])))
+92 17 try:
+95 18 xs.remove(["z"])
+l 93 99
+102 20 print(e)
+l 100 105
+106 17 try:
+f 22 107 5 nested
+110 23 def long_text() -> None:
+116 25 try:
+120 26 print(int("é" * 300))
+l 117 128
+131 28 print(len(str(e)), e)
+l 129 135
+136 25 try:
+f 111 137 23 long_text
+140 31 nested()
+148 32 long_text()
+f 141 150 1 <module>
+153 31 nested()

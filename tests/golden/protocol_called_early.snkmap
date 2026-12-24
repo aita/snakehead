@@ -9,7 +9,7 @@ file protocol_called_early.cppm protocol_called_early.py
 f 177 185 48 measure
 188 52 def both(a: Named, b: Sized2) -> str:
 195 53 return f"{a.name()} {b.size()}"
-f 190 200 52 both
+f 190 205 52 both
 file protocol_called_early.impl.cpp protocol_called_early.py
 40 35 def go(self) -> int:
 49 36 return measure(Bag([1]))
@@ -39,4 +39,4 @@ f 151 166 40 <lambda>
 180 45 return both(Bag([]), Bag([7, 7]))
 f 170 191 44 early
 194 56 print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
-f 195 240 1 <module>
+f 195 241 1 <module>

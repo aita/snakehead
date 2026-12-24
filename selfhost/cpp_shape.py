@@ -307,8 +307,8 @@ class Shape:
 
     def has_raising_call(self, x: Expr) -> bool:
         match x.e:
-            case Call(c, xs):
-                return len(self.effects.callee_raises(c)) > 0 or any(self.has_raising_call(y) for y in xs)
+            case Call(_, xs):
+                return len(self.effects.call_raises(x)) > 0 or any(self.has_raising_call(y) for y in xs)
             case CallValue(f, _):
                 return len(self.effects.value_raises(f.ty)) > 0 or any(self.has_raising_call(y) for y in children(x))
             case Comp(b):
@@ -401,7 +401,7 @@ class Shape:
         return self.pres[id(x)]
 
     def call(self, x: Expr, c: Callee, args: list[Expr], order: list[int]) -> bool:
-        raises = x.ty != TNone() and not self.effects.cannot_raise(c, args) and len(self.effects.callee_raises(c)) > 0
+        raises = x.ty != TNone() and len(self.effects.call_raises(x)) > 0
         return self.args(c, args, order) or raises
 
     def asks_pre(self, x: Expr) -> bool:
@@ -421,7 +421,7 @@ class Shape:
             case ToFloat(y) if u64_unread(y) is not None:
                 return self.needs_pre(without_u64(y))  # rounded once
             case _:
-                return self.effects.op_tested(x) or self.untested(x)
+                return self.effects.op_tested(x) or self.effects.result_tested(x) or self.untested(x)
 
     def untested(self, x: Expr) -> bool:
         match x.e:

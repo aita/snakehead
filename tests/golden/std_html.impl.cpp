@@ -26,8 +26,10 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str);
     snakehead::print(::snk::html::escape("<a href='x'>\"Tom & Jerry\"</a>", true));
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::html::escape("<a href='x'>", false));
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_5 = snakehead::list<snakehead::str>{"&lt;p&gt; &amp;amp; &#38; &#x26;",
@@ -49,6 +51,7 @@ void main()
             snakehead::print(snakehead::repr(unescape_1));
             snakehead::shadow::root<2>(snk_roots_, unescape_1);
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(19);
         }
     }
     // L20: print(len(html5), len(name2codepoint), codepoint2name[233], entitydefs["eacute"])
@@ -59,6 +62,7 @@ void main()
     snakehead::str item_2{};
     SNK_REQUIRE(::snk::html::entities::entitydefs.item("eacute", item_2), 20);
     snakehead::print(snk_u, snk_u_1, item_1, item_2);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
 }
 

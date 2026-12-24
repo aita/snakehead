@@ -100,16 +100,22 @@ template <class T> snakehead::str Tree<T>::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "std_collections_more.py", 34};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
     // L35: return f"Tree({self.v!r}, {self.kids!r})"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::str(repr_text(v));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    return snakehead::format("Tree(", tmp_1, ", ", kids, ")");
+    snakehead::str value_1 = snakehead::format("Tree(", tmp_1, ", ", kids, ")");
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(35);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 template <class T> void Tree<T>::trace_fields(snakehead::Tracer& t) const

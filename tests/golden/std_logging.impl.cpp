@@ -22,6 +22,7 @@ SNK_SMALL snakehead::Int Out::write(snakehead::str s)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print_with(" ", "", "out:", s);
+    SNK_CHECK(7);
     return snakehead::len(s);
 }
 
@@ -56,12 +57,16 @@ SNK_SMALL snakehead::str Point::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "std_logging.py", 18};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L19: return f"Point({self.x})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("Point(", x, ")");
+    snakehead::str value_1 = snakehead::format("Point(", x, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(19);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -165,7 +170,8 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::logging::Logger*, ::snk::logging::Logger*,
               ::snk::logging::Logger*, snakehead::Int, ::snk::logging::StreamHandler*,
-              ::snk::logging::Formatter*, snakehead::shadow::ErasedWide, snakehead::Int);
+              ::snk::logging::Formatter*, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::Int, snakehead::Any);
     ::snk::logging::snk_h_init();
     SNK_CHECK(2);
     snakehead::shadow::safe_point();
@@ -215,6 +221,7 @@ void snk_h_top()
     SNK_CHECK(41);
     snakehead::print(getEffectiveLevel_1, isEnabledFor_1, hasHandlers_1);
     snakehead::shadow::root<3>(snk_roots_, getEffectiveLevel_1);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     ::snk::std_logging::db->setLevel(snakehead::box(::snk::logging::ERROR_));
     SNK_CHECK(42);
@@ -305,17 +312,30 @@ void snk_h_top()
             SNK_SAFEPOINT(58);
             ::snk::std_logging::snk_h_set_level = true;
             // L59: named = logging.getLevelName(level)
-            snakehead::Any getLevelName_1 = ::snk::logging::getLevelName(snakehead::box(::snk::std_logging::level));
+            snakehead::Int level_1 = ::snk::std_logging::level;
+            snakehead::shadow::root<8>(snk_roots_, level_1);
+            snakehead::Any getLevelName_1 = ::snk::logging::getLevelName(snakehead::box(level_1));
+            snakehead::shadow::root<8>(snk_roots_, level_1);
             SNK_CHECK(59);
             ::snk::std_logging::named = snakehead::stored_global<snakehead::Any>(getLevelName_1);
             SNK_CHECK(59);
             ::snk::std_logging::snk_h_set_named = true;
-            if (snakehead::any_is_str(::snk::std_logging::named)) {
+            // L60: if isinstance(named, str):
+            //          print(named)
+            snakehead::Any named_1 = ::snk::std_logging::named;
+            snakehead::shadow::root<9>(snk_roots_, named_1);
+            if (snakehead::any_is_str(named_1)) {
+                snakehead::shadow::root<9>(snk_roots_, named_1);
                 // L61: print(named)
-                snakehead::str tmp_1 = snakehead::unbox_str(::snk::std_logging::named, nullptr);
+                snakehead::Any named_2 = ::snk::std_logging::named;
+                snakehead::str tmp_1 = snakehead::unbox_str(named_2, nullptr);
                 SNK_CHECK(61);
                 snakehead::print(tmp_1);
+                SNK_CHECK(61);
+            } else {
+                snakehead::shadow::root<9>(snk_roots_, named_1);
             }
+            snakehead::shadow::unroot<9>(snk_roots_);
         }
     }
     snakehead::try_(

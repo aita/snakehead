@@ -21,8 +21,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "std_difflib_bytes.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Any, ::snk::difflib::diff_bytes*, snakehead::Any,
-              ::snk::difflib::diff_bytes*);
+    SNK_ROOTS(depth_.context(), snakehead::Any, ::snk::difflib::diff_bytes*, snakehead::bytes,
+              snakehead::Any, ::snk::difflib::diff_bytes*, snakehead::bytes);
     ::snk::difflib::snk_h_init();
     snakehead::shadow::safe_point();
     ::snk::std_difflib_bytes::A = snakehead::stored_global<snakehead::Any>(snakehead::Any());
@@ -46,17 +46,18 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L7: for line in difflib.diff_bytes(difflib.unified_diff, A, B, b"a.txt", b"b\xff.txt", b"then", b"now"):
     //         print(line)
-    snakehead::Any dfunc = snakehead::dyn::module_function<::snk::difflib::unified_diff, snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any,
+    snakehead::Any tmp_1 = snakehead::dyn::module_function<::snk::difflib::unified_diff, snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any,
                                                                                                                                             snakehead::Any,
                                                                                                                                             snakehead::str,
                                                                                                                                             snakehead::str,
                                                                                                                                             snakehead::str,
                                                                                                                                             snakehead::str,
                                                                                                                                             snakehead::Int,
-                                                                                                                                            snakehead::str)>>(+[](snakehead::Any a0, snakehead::Any a1, snakehead::str a2, snakehead::str a3, snakehead::str a4, snakehead::str a5, snakehead::Int a6, snakehead::str a7) -> snakehead::Iterator<snakehead::str>* { return snakehead::make<::snk::difflib::unified_diff>(a0, a1, a2, a3, a4, a5, a6, a7); }, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}, {"fromfile", 0, true}, {"tofile", 0, true}, {"fromfiledate", 0, true}, {"tofiledate", 0, true}, {"n", 0, true}, {"lineterm", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"unified_diff", ps, 8}; return &info; }(), [](const snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any, snakehead::Any, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(f(a[0], a[1], (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[5])), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Int>(3) : snakehead::dyn::to_int(a[6])), (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::str>("\n") : snakehead::dyn::to_str(a[7])))); });
-    snakehead::shadow::root<0>(snk_roots_, dfunc);
+                                                                                                                                            snakehead::str)>>(+[](snakehead::Any a0, snakehead::Any a1, snakehead::str a2, snakehead::str a3, snakehead::str a4, snakehead::str a5, snakehead::Int a6, snakehead::str a7) -> snakehead::Iterator<snakehead::str>* { return snakehead::make<::snk::difflib::unified_diff>(a0, a1, a2, a3, a4, a5, a6, a7); }, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}, {"fromfile", 0, true}, {"tofile", 0, true}, {"fromfiledate", 0, true}, {"tofiledate", 0, true}, {"n", 0, true}, {"lineterm", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"unified_diff", ps, 8}; return &info; }(), [](const snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any, snakehead::Any, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[2])); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[3])); const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[4])); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[5])); const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Int>(3) : snakehead::dyn::to_int(a[6])); const auto a7_ = (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::str>("\n") : snakehead::dyn::to_str(a[7])); if (snakehead::raised()) return snakehead::Any(); return snakehead::dyn::from_iterator(f(a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_)); });
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(7);
     snakehead::shadow::safe_point();
-    ::snk::difflib::diff_bytes* diff_bytes_1 = snakehead::make<::snk::difflib::diff_bytes>(dfunc,
+    ::snk::difflib::diff_bytes* diff_bytes_1 = snakehead::make<::snk::difflib::diff_bytes>(tmp_1,
                                                                                            ::snk::std_difflib_bytes::A,
                                                                                            ::snk::std_difflib_bytes::B,
                                                                                            snakehead::bytes_literal<"a.txt">(),
@@ -74,8 +75,14 @@ void snk_h_top()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(7);
                 ::snk::std_difflib_bytes::snk_h_set_Zudyn_line_7_0 = true;
-                ::snk::std_difflib_bytes::line = snakehead::stored_global<snakehead::Any>(snakehead::box(::snk::std_difflib_bytes::_dyn_line_7_0));
+                // L7: line in difflib.diff_bytes(difflib.unified_diff, A, B, b"a.txt", b"b\xff.txt", b"then", b"now"):
+                snakehead::bytes _dyn_line_7_0_1 = ::snk::std_difflib_bytes::_dyn_line_7_0;
+                snakehead::shadow::root<2>(snk_roots_, _dyn_line_7_0_1);
+                ::snk::std_difflib_bytes::line = snakehead::stored_global<snakehead::Any>(snakehead::box(_dyn_line_7_0_1));
+                snakehead::shadow::root<2>(snk_roots_, _dyn_line_7_0_1);
+                snakehead::shadow::unroot<2>(snk_roots_);
                 snakehead::print(::snk::std_difflib_bytes::line);
+                SNK_CHECK(8);
             }
             SNK_CHECK(7);
         },
@@ -87,19 +94,20 @@ void snk_h_top()
     SNK_PASS
     // L9: for line in difflib.diff_bytes(difflib.context_diff, A, B, lineterm=b""):
     //         print(line)
-    snakehead::Any dfunc_1 = snakehead::dyn::module_function<::snk::difflib::context_diff, snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any,
-                                                                                                                                              snakehead::Any,
-                                                                                                                                              snakehead::str,
-                                                                                                                                              snakehead::str,
-                                                                                                                                              snakehead::str,
-                                                                                                                                              snakehead::str,
-                                                                                                                                              snakehead::Int,
-                                                                                                                                              snakehead::str)>>(+[](snakehead::Any a0, snakehead::Any a1, snakehead::str a2, snakehead::str a3, snakehead::str a4, snakehead::str a5, snakehead::Int a6, snakehead::str a7) -> snakehead::Iterator<snakehead::str>* { return snakehead::make<::snk::difflib::context_diff>(a0, a1, a2, a3, a4, a5, a6, a7); }, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}, {"fromfile", 0, true}, {"tofile", 0, true}, {"fromfiledate", 0, true}, {"tofiledate", 0, true}, {"n", 0, true}, {"lineterm", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"context_diff", ps, 8}; return &info; }(), [](const snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any, snakehead::Any, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(f(a[0], a[1], (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[5])), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Int>(3) : snakehead::dyn::to_int(a[6])), (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::str>("\n") : snakehead::dyn::to_str(a[7])))); });
-    snakehead::shadow::root<2>(snk_roots_, dfunc_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Any tmp_2 = snakehead::dyn::module_function<::snk::difflib::context_diff, snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any,
+                                                                                                                                            snakehead::Any,
+                                                                                                                                            snakehead::str,
+                                                                                                                                            snakehead::str,
+                                                                                                                                            snakehead::str,
+                                                                                                                                            snakehead::str,
+                                                                                                                                            snakehead::Int,
+                                                                                                                                            snakehead::str)>>(+[](snakehead::Any a0, snakehead::Any a1, snakehead::str a2, snakehead::str a3, snakehead::str a4, snakehead::str a5, snakehead::Int a6, snakehead::str a7) -> snakehead::Iterator<snakehead::str>* { return snakehead::make<::snk::difflib::context_diff>(a0, a1, a2, a3, a4, a5, a6, a7); }, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}, {"fromfile", 0, true}, {"tofile", 0, true}, {"fromfiledate", 0, true}, {"tofiledate", 0, true}, {"n", 0, true}, {"lineterm", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"context_diff", ps, 8}; return &info; }(), [](const snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any, snakehead::Any, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[2])); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[3])); const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[4])); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[5])); const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Int>(3) : snakehead::dyn::to_int(a[6])); const auto a7_ = (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::str>("\n") : snakehead::dyn::to_str(a[7])); if (snakehead::raised()) return snakehead::Any(); return snakehead::dyn::from_iterator(f(a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_)); });
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
-    ::snk::difflib::diff_bytes* diff_bytes_2 = snakehead::make<::snk::difflib::diff_bytes>(dfunc_1,
+    ::snk::difflib::diff_bytes* diff_bytes_2 = snakehead::make<::snk::difflib::diff_bytes>(tmp_2,
                                                                                            ::snk::std_difflib_bytes::A,
                                                                                            ::snk::std_difflib_bytes::B,
                                                                                            ::snk::difflib::snk_h_default_diff_bytesZd_fromfile,
@@ -108,8 +116,8 @@ void snk_h_top()
                                                                                            ::snk::difflib::snk_h_default_diff_bytesZd_tofiledate,
                                                                                            3,
                                                                                            snakehead::bytes_literal<"">());
-    snakehead::shadow::root<3>(snk_roots_, diff_bytes_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, diff_bytes_2);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -118,14 +126,20 @@ void snk_h_top()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(9);
                 ::snk::std_difflib_bytes::snk_h_set_Zudyn_line_9_0 = true;
-                ::snk::std_difflib_bytes::line = snakehead::stored_global<snakehead::Any>(snakehead::box(::snk::std_difflib_bytes::_dyn_line_9_0));
+                // L9: line in difflib.diff_bytes(difflib.context_diff, A, B, lineterm=b""):
+                snakehead::bytes _dyn_line_9_0_1 = ::snk::std_difflib_bytes::_dyn_line_9_0;
+                snakehead::shadow::root<5>(snk_roots_, _dyn_line_9_0_1);
+                ::snk::std_difflib_bytes::line = snakehead::stored_global<snakehead::Any>(snakehead::box(_dyn_line_9_0_1));
+                snakehead::shadow::root<5>(snk_roots_, _dyn_line_9_0_1);
+                snakehead::shadow::unroot<5>(snk_roots_);
                 snakehead::print(::snk::std_difflib_bytes::line);
+                SNK_CHECK(10);
             }
             SNK_CHECK(9);
         },
         snakehead::finally([&] {
             snakehead::close_generator(diff_bytes_2);
-            snakehead::shadow::root<3>(snk_roots_, diff_bytes_2);
+            snakehead::shadow::root<4>(snk_roots_, diff_bytes_2);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

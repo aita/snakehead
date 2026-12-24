@@ -63,6 +63,7 @@ void t0()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(12);
             snakehead::shadow::safe_point();
             // L13: print(struct.unpack('b', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -83,6 +84,7 @@ void t0()
             SNK_CHECK(13);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(13);
             snakehead::shadow::safe_point();
             // L14: s = struct.Struct('b')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -116,11 +118,14 @@ void t0()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(15);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(17);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -152,13 +157,16 @@ void t0()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(22);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -195,10 +203,13 @@ void t0()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(25);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(27);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -250,6 +261,7 @@ void t0()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_29_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(30);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_29_8);
                 },
@@ -261,7 +273,9 @@ void t0()
             SNK_CHECK(29);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(32);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -313,6 +327,7 @@ void t1()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(38);
             snakehead::shadow::safe_point();
             // L39: print(struct.unpack('<l3s 1cs', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -333,6 +348,7 @@ void t1()
             SNK_CHECK(39);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(39);
             snakehead::shadow::safe_point();
             // L40: s = struct.Struct('<l3s 1cs')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -366,11 +382,14 @@ void t1()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(41);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(43);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -402,13 +421,16 @@ void t1()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(48);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -445,10 +467,13 @@ void t1()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(51);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(53);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -500,6 +525,7 @@ void t1()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_55_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(56);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_55_8);
                 },
@@ -511,7 +537,9 @@ void t1()
             SNK_CHECK(55);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(58);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -563,6 +591,7 @@ void t2()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(64);
             snakehead::shadow::safe_point();
             // L65: print(struct.unpack('<1lqs0Q', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -583,6 +612,7 @@ void t2()
             SNK_CHECK(65);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(65);
             snakehead::shadow::safe_point();
             // L66: s = struct.Struct('<1lqs0Q')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -616,11 +646,14 @@ void t2()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(67);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(69);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -652,13 +685,16 @@ void t2()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(74);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -695,10 +731,13 @@ void t2()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(77);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(79);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -750,6 +789,7 @@ void t2()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_81_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(82);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_81_8);
                 },
@@ -761,7 +801,9 @@ void t2()
             SNK_CHECK(81);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(84);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -813,6 +855,7 @@ void t3()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(90);
             snakehead::shadow::safe_point();
             // L91: print(struct.unpack('<0q1b 1xBc', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -833,6 +876,7 @@ void t3()
             SNK_CHECK(91);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(91);
             snakehead::shadow::safe_point();
             // L92: s = struct.Struct('<0q1b 1xBc')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -866,11 +910,14 @@ void t3()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(93);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(95);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -902,13 +949,16 @@ void t3()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(100);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(101);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -945,10 +995,13 @@ void t3()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(103);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(105);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1000,6 +1053,7 @@ void t3()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_107_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(108);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_107_8);
                 },
@@ -1011,7 +1065,9 @@ void t3()
             SNK_CHECK(107);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(110);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1063,6 +1119,7 @@ void t4()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(116);
             snakehead::shadow::safe_point();
             // L117: print(struct.unpack('= 0e B', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -1083,6 +1140,7 @@ void t4()
             SNK_CHECK(117);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(117);
             snakehead::shadow::safe_point();
             // L118: s = struct.Struct('= 0e B')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -1116,11 +1174,14 @@ void t4()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(119);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(121);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1152,13 +1213,16 @@ void t4()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(126);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(127);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -1195,10 +1259,13 @@ void t4()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(129);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(131);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1250,6 +1317,7 @@ void t4()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_133_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(134);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_133_8);
                 },
@@ -1261,7 +1329,9 @@ void t4()
             SNK_CHECK(133);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(136);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1313,6 +1383,7 @@ void t5()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(142);
             snakehead::shadow::safe_point();
             // L143: print(struct.unpack('> 3Q', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -1333,6 +1404,7 @@ void t5()
             SNK_CHECK(143);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(143);
             snakehead::shadow::safe_point();
             // L144: s = struct.Struct('> 3Q')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -1366,11 +1438,14 @@ void t5()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(145);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(147);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1402,13 +1477,16 @@ void t5()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(152);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(153);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -1445,10 +1523,13 @@ void t5()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(155);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(157);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1500,6 +1581,7 @@ void t5()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_159_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(160);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_159_8);
                 },
@@ -1511,7 +1593,9 @@ void t5()
             SNK_CHECK(159);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(162);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1563,6 +1647,7 @@ void t6()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(168);
             snakehead::shadow::safe_point();
             // L169: print(struct.unpack('@ 1f', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -1583,6 +1668,7 @@ void t6()
             SNK_CHECK(169);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(169);
             snakehead::shadow::safe_point();
             // L170: s = struct.Struct('@ 1f')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -1616,11 +1702,14 @@ void t6()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(171);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(173);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1652,13 +1741,16 @@ void t6()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(178);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(179);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -1695,10 +1787,13 @@ void t6()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(181);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(183);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1750,6 +1845,7 @@ void t6()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_185_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(186);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_185_8);
                 },
@@ -1761,7 +1857,9 @@ void t6()
             SNK_CHECK(185);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(188);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1813,6 +1911,7 @@ void t7()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(194);
             snakehead::shadow::safe_point();
             // L195: print(struct.unpack('>1?i 0d', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -1833,6 +1932,7 @@ void t7()
             SNK_CHECK(195);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(195);
             snakehead::shadow::safe_point();
             // L196: s = struct.Struct('>1?i 0d')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -1866,11 +1966,14 @@ void t7()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(197);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(199);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1902,13 +2005,16 @@ void t7()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(204);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(205);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -1945,10 +2051,13 @@ void t7()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(207);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(209);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2000,6 +2109,7 @@ void t7()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_211_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(212);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_211_8);
                 },
@@ -2011,7 +2121,9 @@ void t7()
             SNK_CHECK(211);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(214);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2063,6 +2175,7 @@ void t8()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(220);
             snakehead::shadow::safe_point();
             // L221: print(struct.unpack('<0le', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -2083,6 +2196,7 @@ void t8()
             SNK_CHECK(221);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(221);
             snakehead::shadow::safe_point();
             // L222: s = struct.Struct('<0le')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -2116,11 +2230,14 @@ void t8()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(223);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(225);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2152,13 +2269,16 @@ void t8()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(230);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(231);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -2195,10 +2315,13 @@ void t8()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(233);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(235);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2250,6 +2373,7 @@ void t8()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_237_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(238);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_237_8);
                 },
@@ -2261,7 +2385,9 @@ void t8()
             SNK_CHECK(237);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(240);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2313,6 +2439,7 @@ void t9()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(246);
             snakehead::shadow::safe_point();
             // L247: print(struct.unpack('=3i?h b', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -2333,6 +2460,7 @@ void t9()
             SNK_CHECK(247);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(247);
             snakehead::shadow::safe_point();
             // L248: s = struct.Struct('=3i?h b')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -2366,11 +2494,14 @@ void t9()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(249);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(251);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2402,13 +2533,16 @@ void t9()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(256);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(257);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -2445,10 +2579,13 @@ void t9()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(259);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(261);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2500,6 +2637,7 @@ void t9()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_263_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(264);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_263_8);
                 },
@@ -2511,7 +2649,9 @@ void t9()
             SNK_CHECK(263);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(266);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2563,6 +2703,7 @@ void t10()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(272);
             snakehead::shadow::safe_point();
             // L273: print(struct.unpack('<h p3B q d', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -2583,6 +2724,7 @@ void t10()
             SNK_CHECK(273);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(273);
             snakehead::shadow::safe_point();
             // L274: s = struct.Struct('<h p3B q d')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -2616,11 +2758,14 @@ void t10()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(275);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(277);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2652,13 +2797,16 @@ void t10()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(282);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(283);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -2695,10 +2843,13 @@ void t10()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(285);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(287);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2750,6 +2901,7 @@ void t10()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_289_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(290);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_289_8);
                 },
@@ -2761,7 +2913,9 @@ void t10()
             SNK_CHECK(289);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(292);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2813,6 +2967,7 @@ void t11()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(298);
             snakehead::shadow::safe_point();
             // L299: print(struct.unpack('!3xB', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -2833,6 +2988,7 @@ void t11()
             SNK_CHECK(299);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(299);
             snakehead::shadow::safe_point();
             // L300: s = struct.Struct('!3xB')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -2866,11 +3022,14 @@ void t11()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(301);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(303);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -2902,13 +3061,16 @@ void t11()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(308);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(309);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -2945,10 +3107,13 @@ void t11()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(311);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(313);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3000,6 +3165,7 @@ void t11()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_315_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(316);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_315_8);
                 },
@@ -3011,7 +3177,9 @@ void t11()
             SNK_CHECK(315);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(318);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3063,6 +3231,7 @@ void t12()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(324);
             snakehead::shadow::safe_point();
             // L325: print(struct.unpack('=1l2d2I3p', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -3083,6 +3252,7 @@ void t12()
             SNK_CHECK(325);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(325);
             snakehead::shadow::safe_point();
             // L326: s = struct.Struct('=1l2d2I3p')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -3116,11 +3286,14 @@ void t12()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(327);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(329);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3152,13 +3325,16 @@ void t12()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(334);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(335);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -3195,10 +3371,13 @@ void t12()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(337);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(339);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3250,6 +3429,7 @@ void t12()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_341_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(342);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_341_8);
                 },
@@ -3261,7 +3441,9 @@ void t12()
             SNK_CHECK(341);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(344);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3313,6 +3495,7 @@ void t13()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(350);
             snakehead::shadow::safe_point();
             // L351: print(struct.unpack('>B l2h2e', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -3333,6 +3516,7 @@ void t13()
             SNK_CHECK(351);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(351);
             snakehead::shadow::safe_point();
             // L352: s = struct.Struct('>B l2h2e')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -3366,11 +3550,14 @@ void t13()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(353);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(355);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3402,13 +3589,16 @@ void t13()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(360);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(361);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -3445,10 +3635,13 @@ void t13()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(363);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(365);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3500,6 +3693,7 @@ void t13()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_367_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(368);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_367_8);
                 },
@@ -3511,7 +3705,9 @@ void t13()
             SNK_CHECK(367);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(370);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3563,6 +3759,7 @@ void t14()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(376);
             snakehead::shadow::safe_point();
             // L377: print(struct.unpack('=0f1b3e1Qx', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -3583,6 +3780,7 @@ void t14()
             SNK_CHECK(377);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(377);
             snakehead::shadow::safe_point();
             // L378: s = struct.Struct('=0f1b3e1Qx')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -3616,11 +3814,14 @@ void t14()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(379);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(381);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3652,13 +3853,16 @@ void t14()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(386);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(387);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -3695,10 +3899,13 @@ void t14()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(389);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(391);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3750,6 +3957,7 @@ void t14()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_393_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(394);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_393_8);
                 },
@@ -3761,7 +3969,9 @@ void t14()
             SNK_CHECK(393);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(396);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3823,6 +4033,7 @@ void t15()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(402);
             snakehead::shadow::safe_point();
             // L403: print(struct.unpack('<?2d2h b3p', b))
             snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -3843,6 +4054,7 @@ void t15()
             SNK_CHECK(403);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<9>(snk_roots_, unpack_1);
+            SNK_CHECK(403);
             snakehead::shadow::safe_point();
             // L404: s = struct.Struct('<?2d2h b3p')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -3878,11 +4090,14 @@ void t15()
             snakehead::shadow::root<12>(snk_roots_, tmp_7);
             snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::shadow::unroot<12>(snk_roots_);
+            SNK_CHECK(405);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(407);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -3929,13 +4144,16 @@ void t15()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(412);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(413);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -3972,10 +4190,13 @@ void t15()
             snakehead::print(tmp_15);
             snakehead::shadow::root<21>(snk_roots_, tmp_15);
             snakehead::shadow::unroot<21>(snk_roots_);
+            SNK_CHECK(415);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(417);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4027,6 +4248,7 @@ void t15()
                         snakehead::shadow::root<22>(snk_roots_, _dyn_x_419_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(420);
                     }
                     snakehead::shadow::root<22>(snk_roots_, _dyn_x_419_8);
                 },
@@ -4038,7 +4260,9 @@ void t15()
             SNK_CHECK(419);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(422);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4090,6 +4314,7 @@ void t16()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(428);
             snakehead::shadow::safe_point();
             // L429: print(struct.unpack('< I2Lq3Q', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -4110,6 +4335,7 @@ void t16()
             SNK_CHECK(429);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(429);
             snakehead::shadow::safe_point();
             // L430: s = struct.Struct('< I2Lq3Q')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -4143,11 +4369,14 @@ void t16()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(431);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(433);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4179,13 +4408,16 @@ void t16()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(438);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(439);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -4222,10 +4454,13 @@ void t16()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(441);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(443);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4277,6 +4512,7 @@ void t16()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_445_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(446);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_445_8);
                 },
@@ -4288,7 +4524,9 @@ void t16()
             SNK_CHECK(445);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(448);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4340,6 +4578,7 @@ void t17()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(454);
             snakehead::shadow::safe_point();
             // L455: print(struct.unpack('<2I0s i 2e', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -4360,6 +4599,7 @@ void t17()
             SNK_CHECK(455);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(455);
             snakehead::shadow::safe_point();
             // L456: s = struct.Struct('<2I0s i 2e')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -4393,11 +4633,14 @@ void t17()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(457);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(459);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4429,13 +4672,16 @@ void t17()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(464);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(465);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -4472,10 +4718,13 @@ void t17()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(467);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(469);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4527,6 +4776,7 @@ void t17()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_471_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(472);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_471_8);
                 },
@@ -4538,7 +4788,9 @@ void t17()
             SNK_CHECK(471);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(474);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4590,6 +4842,7 @@ void t18()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(480);
             snakehead::shadow::safe_point();
             // L481: print(struct.unpack('=p2qh ?', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -4610,6 +4863,7 @@ void t18()
             SNK_CHECK(481);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(481);
             snakehead::shadow::safe_point();
             // L482: s = struct.Struct('=p2qh ?')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -4643,11 +4897,14 @@ void t18()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(483);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(485);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4679,13 +4936,16 @@ void t18()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(490);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(491);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -4722,10 +4982,13 @@ void t18()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(493);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(495);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4777,6 +5040,7 @@ void t18()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_497_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(498);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_497_8);
                 },
@@ -4788,7 +5052,9 @@ void t18()
             SNK_CHECK(497);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(500);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4840,6 +5106,7 @@ void t19()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(506);
             snakehead::shadow::safe_point();
             // L507: print(struct.unpack('@0ef', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -4860,6 +5127,7 @@ void t19()
             SNK_CHECK(507);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(507);
             snakehead::shadow::safe_point();
             // L508: s = struct.Struct('@0ef')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -4893,11 +5161,14 @@ void t19()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(509);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(511);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -4929,13 +5200,16 @@ void t19()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(516);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(517);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -4972,10 +5246,13 @@ void t19()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(519);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(521);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5027,6 +5304,7 @@ void t19()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_523_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(524);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_523_8);
                 },
@@ -5038,7 +5316,9 @@ void t19()
             SNK_CHECK(523);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(526);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5090,6 +5370,7 @@ void t20()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(532);
             snakehead::shadow::safe_point();
             // L533: print(struct.unpack('<?BQ', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -5110,6 +5391,7 @@ void t20()
             SNK_CHECK(533);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(533);
             snakehead::shadow::safe_point();
             // L534: s = struct.Struct('<?BQ')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -5143,11 +5425,14 @@ void t20()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(535);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(537);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5179,13 +5464,16 @@ void t20()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(542);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(543);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -5222,10 +5510,13 @@ void t20()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(545);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(547);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5277,6 +5568,7 @@ void t20()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_549_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(550);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_549_8);
                 },
@@ -5288,7 +5580,9 @@ void t20()
             SNK_CHECK(549);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(552);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5340,6 +5634,7 @@ void t21()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(558);
             snakehead::shadow::safe_point();
             // L559: print(struct.unpack('?h1si', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -5360,6 +5655,7 @@ void t21()
             SNK_CHECK(559);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(559);
             snakehead::shadow::safe_point();
             // L560: s = struct.Struct('?h1si')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -5393,11 +5689,14 @@ void t21()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(561);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(563);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5429,13 +5728,16 @@ void t21()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(568);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(569);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -5472,10 +5774,13 @@ void t21()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(571);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(573);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5527,6 +5832,7 @@ void t21()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_575_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(576);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_575_8);
                 },
@@ -5538,7 +5844,9 @@ void t21()
             SNK_CHECK(575);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(578);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5590,6 +5898,7 @@ void t22()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(584);
             snakehead::shadow::safe_point();
             // L585: print(struct.unpack('@1x0fexe', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -5610,6 +5919,7 @@ void t22()
             SNK_CHECK(585);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(585);
             snakehead::shadow::safe_point();
             // L586: s = struct.Struct('@1x0fexe')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -5643,11 +5953,14 @@ void t22()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(587);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(589);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5679,13 +5992,16 @@ void t22()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(594);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(595);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -5722,10 +6038,13 @@ void t22()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(597);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(599);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5777,6 +6096,7 @@ void t22()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_601_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(602);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_601_8);
                 },
@@ -5788,7 +6108,9 @@ void t22()
             SNK_CHECK(601);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(604);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5840,6 +6162,7 @@ void t23()
             snakehead::shadow::safe_point();
             snakehead::print(b);
             snakehead::shadow::root<0>(snk_roots_, b);
+            SNK_CHECK(610);
             snakehead::shadow::safe_point();
             // L611: print(struct.unpack('>0?B', b))
             snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
@@ -5860,6 +6183,7 @@ void t23()
             SNK_CHECK(611);
             snakehead::print(snakehead::box(unpack_1));
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
+            SNK_CHECK(611);
             snakehead::shadow::safe_point();
             // L612: s = struct.Struct('>0?B')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
@@ -5893,11 +6217,14 @@ void t23()
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(613);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(615);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5929,13 +6256,16 @@ void t23()
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::OverflowError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(620);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(buf);
     snakehead::shadow::root<2>(snk_roots_, buf);
+    SNK_CHECK(621);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -5972,10 +6302,13 @@ void t23()
             snakehead::print(tmp_9);
             snakehead::shadow::root<16>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(623);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(625);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -6027,6 +6360,7 @@ void t23()
                         snakehead::shadow::root<17>(snk_roots_, _dyn_x_627_8);
                         snakehead::print(x);
                         snakehead::shadow::root<3>(snk_roots_, x);
+                        SNK_CHECK(628);
                     }
                     snakehead::shadow::root<17>(snk_roots_, _dyn_x_627_8);
                 },
@@ -6038,7 +6372,9 @@ void t23()
             SNK_CHECK(627);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(630);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

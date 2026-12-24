@@ -75,10 +75,15 @@ SNK_SMALL snakehead::str More::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_exceptions.py", 19};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return snakehead::format("<", code, " ", text, ">");
+    // L20: return f"<{self.code} {self.text}>"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("<", code, " ", text, ">");
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(20);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void More::trace_fields(snakehead::Tracer& t) const
@@ -109,6 +114,7 @@ void snk_h_top()
                      snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(2))), 2)),
                      !snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1)),
                      snakehead::exception_str(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(4))), 4)));
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Below>(), snakehead::box(snakehead::Int(1))), 1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Below>(), snakehead::box(snakehead::Int(1))), 1)),
                      snakehead::init_rooted(snakehead::exception_new(snakehead::make<Below>(), snakehead::box(snakehead::Int(1))), 1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1)),
@@ -124,6 +130,7 @@ void snk_h_top()
     snakehead::print(_repr_1);
     snakehead::shadow::root<0>(snk_roots_, _repr_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -133,13 +140,14 @@ void snk_h_top()
                       29);
         },
         snakehead::except<Ex>([&](Ex* e) {
+            SNK_FRAME(void);
             snakehead::print(e->code, snakehead::exception_str(e),
                              e->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Below>(), snakehead::box(snakehead::Int(7))), 7)),
                              e->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Below>(), snakehead::box(snakehead::Int(8))), 8)));
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // The module's initialisation (dataclass_exceptions.py's top): it runs once, at the first import of the module (again after one that raised).

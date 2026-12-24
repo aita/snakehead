@@ -285,6 +285,7 @@ void snk_h_top()
     snakehead::shadow::root<1>(snk_roots_, pairs_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     // L29: print(past(2**70, 2**70 + 2))
     snakehead::list<double> past_1 = ::snk::range_counter_division::past(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
@@ -303,7 +304,9 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(33);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

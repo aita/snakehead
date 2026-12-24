@@ -5,56 +5,56 @@ file override_defaults.cppm override_defaults.py
 83 32 class C(B):
 file override_defaults.impl.cpp override_defaults.py
 18 5 def f(self, x: int = 1, y: str = "a") -> str:
-23 6 return "A" + str(x) + y
-f 19 24 5 f
-27 8 def g(self, x: float = 1.5) -> float:
-32 9 return x
-f 28 33 8 g
-36 11 def h(self, *, k: int = 0) -> int:
-41 12 return k
-f 37 42 11 h
-45 14 def show(self, x: int = 7) -> None:
-50 15 print("show", x)
-f 46 51 14 show
-54 5 def f(self, x: int = 1, y: str = "a") -> str:
-79 8 def g(self, x: float = 1.5) -> float:
-94 11 def h(self, *, k: int = 0) -> int:
-109 14 def show(self, x: int = 7) -> None:
-130 19 def f(self, x: int = 5, y: str = "a") -> str:
-135 20 return "B" + str(x) + y
-f 131 136 19 f
-139 22 def g(self, x: float = 2.5) -> float:
-144 23 return x * 10
-f 140 145 22 g
-148 25 def h(self, *, k: int = 3) -> int:
-153 26 return k + 100
-f 149 154 25 h
-157 28 def show(self, x: int = 8) -> None:
-162 29 print("show B", x)
-f 158 163 28 show
-166 19 def f(self, x: int = 5, y: str = "a") -> str:
-191 22 def g(self, x: float = 2.5) -> float:
-206 25 def h(self, *, k: int = 3) -> int:
-221 28 def show(self, x: int = 8) -> None:
-245 33 def f(self, x: int = 9, y: str = "c") -> str:
-250 34 return "C" + str(x) + y
-f 246 251 33 f
-254 33 def f(self, x: int = 9, y: str = "c") -> str:
-292 37 def through(a: A) -> None:
-300 38 print(a.f(), a.f(2), a.f(y="z"), a.g(), a.h(), a.h(k=1))
-322 39 a.show()
-f 293 324 37 through
-327 42 def main() -> None:
-345 43 through(A())
-348 44 through(B())
-351 45 through(C())
-354 46 b = B()
-358 47 print(b.f(), b.g(), b.h())
-367 48 c: B = C()
-371 49 print(c.f(), c.f(x=4))
-381 50 items: list[A] = [A(), B(), C()]
-383 51 for it in items:
-388 52 print(it.f(), it.g())
-f 328 394 42 main
-397 55 main()
-f 398 405 1 <module>
+25 6 return "A" + str(x) + y
+f 19 30 5 f
+33 8 def g(self, x: float = 1.5) -> float:
+38 9 return x
+f 34 39 8 g
+42 11 def h(self, *, k: int = 0) -> int:
+47 12 return k
+f 43 48 11 h
+51 14 def show(self, x: int = 7) -> None:
+56 15 print("show", x)
+f 52 58 14 show
+61 5 def f(self, x: int = 1, y: str = "a") -> str:
+86 8 def g(self, x: float = 1.5) -> float:
+101 11 def h(self, *, k: int = 0) -> int:
+116 14 def show(self, x: int = 7) -> None:
+137 19 def f(self, x: int = 5, y: str = "a") -> str:
+144 20 return "B" + str(x) + y
+f 138 149 19 f
+152 22 def g(self, x: float = 2.5) -> float:
+157 23 return x * 10
+f 153 158 22 g
+161 25 def h(self, *, k: int = 3) -> int:
+166 26 return k + 100
+f 162 167 25 h
+170 28 def show(self, x: int = 8) -> None:
+175 29 print("show B", x)
+f 171 177 28 show
+180 19 def f(self, x: int = 5, y: str = "a") -> str:
+205 22 def g(self, x: float = 2.5) -> float:
+220 25 def h(self, *, k: int = 3) -> int:
+235 28 def show(self, x: int = 8) -> None:
+259 33 def f(self, x: int = 9, y: str = "c") -> str:
+266 34 return "C" + str(x) + y
+f 260 271 33 f
+274 33 def f(self, x: int = 9, y: str = "c") -> str:
+312 37 def through(a: A) -> None:
+320 38 print(a.f(), a.f(2), a.f(y="z"), a.g(), a.h(), a.h(k=1))
+343 39 a.show()
+f 313 345 37 through
+348 42 def main() -> None:
+366 43 through(A())
+369 44 through(B())
+372 45 through(C())
+375 46 b = B()
+379 47 print(b.f(), b.g(), b.h())
+389 48 c: B = C()
+393 49 print(c.f(), c.f(x=4))
+404 50 items: list[A] = [A(), B(), C()]
+406 51 for it in items:
+411 52 print(it.f(), it.g())
+f 349 418 42 main
+421 55 main()
+f 422 429 1 <module>

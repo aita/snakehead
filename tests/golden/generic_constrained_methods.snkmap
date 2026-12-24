@@ -16,37 +16,37 @@ f 77 82 8 twice
 89 9 return x * 2
 f 85 90 8 twice
 92 11 def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
-98 12 return x * k * 1.0
-f 94 99 11 scale
-101 11 def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
-106 12 return x * k * 1.0
-f 102 107 11 scale
-109 11 def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
-114 12 return x * k * 1.0
-f 110 115 11 scale
-117 11 def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
-122 12 return x * k * 1.0
-f 118 123 11 scale
-125 14 def label[S: (str, int)](self, x: S) -> str:
-132 15 return str(x) + "!"
-f 126 133 14 label
-135 14 def label[S: (str, int)](self, x: S) -> str:
-140 15 return str(x) + "!"
-f 136 141 14 label
-143 23 def last_of[T: (int, float)](self, xs: list[T]) -> T:
-150 24 return self.total(xs) * 1
-f 144 155 23 last_of
-157 23 def last_of[T: (int, float)](self, xs: list[T]) -> T:
-163 24 return self.total(xs) * 1
-f 158 167 23 last_of
-169 31 def add[T: (int, float)](self, x: T) -> T:
-174 32 self.n = self.n + 1
-175 33 return x * 2
-f 170 176 31 add
-178 31 def add[T: (int, float)](self, x: T) -> T:
-183 32 self.n = self.n + 1
-184 33 return x * 2
-f 179 185 31 add
+99 12 return x * k * 1.0
+f 94 102 11 scale
+104 11 def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
+110 12 return x * k * 1.0
+f 105 113 11 scale
+115 11 def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
+121 12 return x * k * 1.0
+f 116 124 11 scale
+126 11 def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
+131 12 return x * k * 1.0
+f 127 132 11 scale
+134 14 def label[S: (str, int)](self, x: S) -> str:
+141 15 return str(x) + "!"
+f 135 142 14 label
+144 14 def label[S: (str, int)](self, x: S) -> str:
+151 15 return str(x) + "!"
+f 145 156 14 label
+158 23 def last_of[T: (int, float)](self, xs: list[T]) -> T:
+165 24 return self.total(xs) * 1
+f 159 170 23 last_of
+172 23 def last_of[T: (int, float)](self, xs: list[T]) -> T:
+178 24 return self.total(xs) * 1
+f 173 182 23 last_of
+184 31 def add[T: (int, float)](self, x: T) -> T:
+189 32 self.n = self.n + 1
+190 33 return x * 2
+f 185 191 31 add
+193 31 def add[T: (int, float)](self, x: T) -> T:
+198 32 self.n = self.n + 1
+199 33 return x * 2
+f 194 200 31 add
 file generic_constrained_methods.impl.cpp generic_constrained_methods.py
 0 48 main()
 31 28 def __init__(self, n: int) -> None:
@@ -55,10 +55,10 @@ f 32 37 28 __init__
 52 36 def main() -> None:
 63 37 c = Calc()
 67 38 print(c.twice(21), c.twice(1.25))
-74 39 print(c.scale(2, 3), c.scale(2.5, 2), c.scale(1, 0.5))
-83 40 print(c.label("hi"), c.label(3))
-93 41 print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
-102 42 print(c.last_of([1.5, 2.5]))
-107 43 k = Counter(0)
-112 44 print(k.add(3), k.add(2.5), k.n)
-f 53 119 36 main
+75 39 print(c.scale(2, 3), c.scale(2.5, 2), c.scale(1, 0.5))
+84 40 print(c.label("hi"), c.label(3))
+95 41 print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
+105 42 print(c.last_of([1.5, 2.5]))
+110 43 k = Counter(0)
+115 44 print(k.add(3), k.add(2.5), k.n)
+f 53 123 36 main

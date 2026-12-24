@@ -1292,9 +1292,9 @@ snakehead::list<snakehead::str> _candidate_tempdir_list()
             SNK_CHECK(69);
             dirlist.append(getcwd_1);
         },
-        snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+        snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             dirlist.append(::snk::os::path::curdir);
-        })));
+        }));
     SNK_PASS
     return dirlist;
 }
@@ -1334,13 +1334,13 @@ bool _usable(snakehead::str directory)
                 SNK_CHECK(80);
                 snakehead::shadow::root<3>(snk_roots_, fd = open_1);
             },
-            snakehead::quiet(snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
+            snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
                 continuing = true;
-            })),
-            snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+            }),
+            snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
                 result = false;
                 returning = true;
-            })));
+            }));
         SNK_PASS
         if (returning)
             return result;
@@ -1353,9 +1353,9 @@ bool _usable(snakehead::str directory)
                 ::snk::os::write(fd, snakehead::bytes_literal<"blat">());
                 SNK_CHECK(87);
             },
-            snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+            snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
                 written = false;
-            })));
+            }));
         SNK_PASS
         ::snk::os::close(fd);
         SNK_CHECK(90);
@@ -1506,9 +1506,9 @@ snakehead::str mkdtemp(std::variant<snakehead::str, std::monostate> suffix,
                                  snakehead::str>{std::in_place_index<1>, file}, 448);
                 SNK_CHECK(184);
             },
-            snakehead::quiet(snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
+            snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
                 continuing = true;
-            })),
+            }),
             snakehead::except<snakehead::PermissionError>([&](snakehead::PermissionError*) {
                 SNK_LIB_FRAME(void);
                 // L195: if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
@@ -1612,8 +1612,8 @@ void onexc_closure_0::operator()(snakehead::fn<void(snakehead::str)> func, snake
                 SNK_CHECK(484);
             }
         },
-        snakehead::quiet(snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
-        })),
+        snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
+        }),
         snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             SNK_LIB_FRAME(void);
             if (!ignore_errors) {

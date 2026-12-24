@@ -174,10 +174,8 @@ namespace detail {
 
 namespace {
 
-[[noreturn]] void range_past_64()
-{
-    fault(FaultKind::OverflowError, "a range() whose values pass 64 bits, in a for loop whose counter is a 64-bit integer");
-}
+// (the generated code never asks for this: such a loop is a RangeLoop, or tests range_cut)
+[[noreturn]] void range_past_64() { fatal(Fatal::host_contract, "a range() whose values pass 64 bits, counted in 64"); }
 
 }  // namespace
 
@@ -264,9 +262,9 @@ void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::
 
 }  // namespace detail
 
-void range_cut_fault()
+void raise_range_cut()
 {
-    fault(FaultKind::OverflowError, "a range() whose values pass 64 bits, in a for loop whose counter is a 64-bit integer");
+    raise_kind(FaultKind::OverflowError, "a range() whose values pass 64 bits, in a for loop whose counter is a 64-bit integer");
 }
 #endif
 

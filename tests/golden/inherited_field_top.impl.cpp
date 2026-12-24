@@ -55,7 +55,13 @@ SNK_SMALL snakehead::str D::label()
     static constexpr snakehead::Function fn_{"label", "inherited_field_top.py", 13};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("d", n);
+    // L14: return "d" + str(self.n)
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("d", n);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(14);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void D::trace_fields(snakehead::Tracer& t) const
@@ -83,6 +89,7 @@ void snk_h_top()
     SNK_CHECK(17);
     SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::print(::snk::inherited_field_top::c->n);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     // L19: d = D(7)
     D* d_1 = snakehead::init(snakehead::make<D>(), 7);
@@ -96,6 +103,7 @@ void snk_h_top()
     SNK_CHECK(20);
     snakehead::print(snk_u, label_1);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
 }
 

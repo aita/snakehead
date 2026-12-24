@@ -193,6 +193,7 @@ void main()
     snakehead::print(p, eq_5, p->x + p->y);
     snakehead::shadow::root<14>(snk_roots_, p);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
     Point<snakehead::str>* q = snakehead::init_rooted(point_obj_2.make(), "a", "b");
     snakehead::shadow::root<15>(snk_roots_, q);
@@ -200,6 +201,7 @@ void main()
     snakehead::print(q, q->y);
     snakehead::shadow::root<15>(snk_roots_, q);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     Branch* br = snakehead::init_rooted(branch_obj.make(), "top",
                                         snakehead::list<Leaf*>{snakehead::init_rooted(snakehead::make<Leaf>(), "l1")});
@@ -211,6 +213,7 @@ void main()
                      br->eq_(snakehead::init_rooted(branch_obj_1.make(), "top", snakehead::list<Leaf*>{snakehead::init_rooted(snakehead::make<Leaf>(), "l1"), snakehead::init_rooted(snakehead::make<Leaf>(), "l2")})));
     snakehead::shadow::root<16>(snk_roots_, br);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     Holder* h = snakehead::init(snakehead::make<Holder>());
     snakehead::shadow::root<17>(snk_roots_, h);
@@ -244,6 +247,7 @@ void main()
     snakehead::shadow::root<21>(snk_roots_, result_1);
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     Box<snakehead::str>* b = snakehead::init(snakehead::make<Box<snakehead::str>>(), "x");
     snakehead::shadow::root<23>(snk_roots_, b);
@@ -272,6 +276,7 @@ void main()
     snakehead::shadow::root<27>(snk_roots_, result_3);
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(81);
     snakehead::shadow::safe_point();
 }
 

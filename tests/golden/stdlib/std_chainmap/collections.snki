@@ -10,21 +10,21 @@ class chainmap_keys: heap
   def __len__() -> int: may raise ValueError, KeyError, IndexError; may allocate
   def __iter__() -> Iterator[K]: may raise ValueError, KeyError, IndexError; may allocate
   def __contains__(key: K) -> bool: may raise ValueError; noalloc
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
 class chainmap_values: heap
   field _cm: ChainMap[K, V]
   def __init__(cm: ChainMap[K, V]) -> None: noalloc; escapes cm
   def __len__() -> int: may raise ValueError, KeyError, IndexError; may allocate
   def __iter__() -> Iterator[V]: may raise ValueError, KeyError, IndexError; may allocate
   def __contains__(value: V) -> bool: may raise ValueError, KeyError, IndexError; may allocate; escapes value
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
 class chainmap_items: heap
   field _cm: ChainMap[K, V]
   def __init__(cm: ChainMap[K, V]) -> None: noalloc; escapes cm
   def __len__() -> int: may raise ValueError, KeyError, IndexError; may allocate
   def __iter__() -> Iterator[tuple[K, V]]: may raise ValueError, KeyError, IndexError; may allocate
   def __contains__(item: tuple[K, V]) -> bool: may raise ValueError, KeyError, IndexError; may allocate; escapes item
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
 class ChainMap: heap
   field maps: list[dict[K, V]]
   def __init__(maps: tuple[dict[K, V], ...]) -> None: may allocate
@@ -36,7 +36,7 @@ class ChainMap: heap
   def __iter__() -> Iterator[K]: may raise ValueError, KeyError, IndexError; may allocate
   def __contains__(key: K) -> bool: may raise ValueError; noalloc
   def __bool__() -> bool: noalloc
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
   def keys() -> chainmap_keys[K, V]: may allocate; escapes self
   def values() -> chainmap_values[K, V]: may allocate; escapes self
   def items() -> chainmap_items[K, V]: may allocate; escapes self
@@ -55,4 +55,4 @@ class ChainMap: heap
   def __eq__(other: ChainMap[K, V]) -> bool: may raise ValueError, KeyError, IndexError; may allocate
   def __or__(value: dict[K, V]) -> ChainMap[K, V]: may raise IndexError, ValueError; may allocate; escapes value
   def __ior__(value: dict[K, V]) -> ChainMap[K, V]: may raise ValueError, IndexError; may allocate; escapes self, value
-cpp-interface 32dd2a61513aced5dc750f5a21cf5ba1
+cpp-interface 75a325505b0cb902850dfb861e0f7b64

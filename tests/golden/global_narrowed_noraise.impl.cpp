@@ -76,6 +76,7 @@ void snk_h_top()
     snakehead::Int f_1 = ::snk::global_narrowed_noraise::f();
     SNK_CHECK(28);
     snakehead::print(f_1);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
 }
 

@@ -9,54 +9,54 @@ file dynamic_operator_order.cppm dynamic_operator_order.py
 95 58 tried(names + " -", lambda: a - b)
 file dynamic_operator_order.impl.cpp dynamic_operator_order.py
 17 6 def __add__(self, other):
-27 7 print("A.add", end=" ")
-30 8 return NotImplemented
-f 18 36 6 __add__
-39 10 def __radd__(self, other):
-44 11 print("A.radd", end=" ")
-45 12 return "A.radd"
-f 40 46 10 __radd__
-49 14 def __sub__(self, other):
-55 15 return "A.sub"
-f 50 56 14 __sub__
-84 23 def __radd__(self, other):
-89 24 print("Own.radd", end=" ")
-90 25 return "Own.radd"
-f 85 91 23 __radd__
-94 27 def __rsub__(self, other):
-99 28 return "Own.rsub"
-f 95 100 27 __rsub__
-116 32 def __radd__(self, other):
-124 33 print("Shy.radd", end=" ")
-127 34 return NotImplemented
-f 117 133 32 __radd__
-136 36 def __rsub__(self, other):
-145 37 return NotImplemented
-f 137 151 36 __rsub__
-167 41 def __radd__(self, other):
-172 42 return "Other.radd"
-f 168 173 41 __radd__
-188 45 def tried(what, f):
-196 46 try:
-200 47 print(what, f())
-l 197 209
+26 7 print("A.add", end=" ")
+29 8 return NotImplemented
+f 18 35 6 __add__
+38 10 def __radd__(self, other):
+43 11 print("A.radd", end=" ")
+44 12 return "A.radd"
+f 39 45 10 __radd__
+48 14 def __sub__(self, other):
+53 15 return "A.sub"
+f 49 54 14 __sub__
+82 23 def __radd__(self, other):
+87 24 print("Own.radd", end=" ")
+88 25 return "Own.radd"
+f 83 89 23 __radd__
+92 27 def __rsub__(self, other):
+97 28 return "Own.rsub"
+f 93 98 27 __rsub__
+114 32 def __radd__(self, other):
+122 33 print("Shy.radd", end=" ")
+125 34 return NotImplemented
+f 115 131 32 __radd__
+134 36 def __rsub__(self, other):
+143 37 return NotImplemented
+f 135 149 36 __rsub__
+165 41 def __radd__(self, other):
+170 42 return "Other.radd"
+f 166 171 41 __radd__
+186 45 def tried(what, f):
+194 46 try:
+198 47 print(what, f())
+l 195 208
 211 49 print(what, "TypeError", e)
-l 210 214
-215 46 try:
-f 189 216 45 tried
-218 57 tried(names + " +", lambda: a + b)
-f 219 230 57 <lambda>
-238 58 tried(names + " -", lambda: a - b)
-f 239 250 58 <lambda>
-259 52 def main():
-274 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
-306 54 for a in vs:
-325 55 for b in vs:
-338 56 names = type(a).__name__ + " " + type(b).__name__
-353 57 tried(names + " +", lambda: a + b)
-361 58 tried(names + " -", lambda: a - b)
-377 55 for b in vs:
-380 54 for a in vs:
-f 260 381 52 main
-384 61 main()
-f 385 392 1 <module>
+l 209 215
+216 46 try:
+f 187 217 45 tried
+219 57 tried(names + " +", lambda: a + b)
+f 220 231 57 <lambda>
+239 58 tried(names + " -", lambda: a - b)
+f 240 251 58 <lambda>
+260 52 def main():
+275 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
+307 54 for a in vs:
+326 55 for b in vs:
+339 56 names = type(a).__name__ + " " + type(b).__name__
+354 57 tried(names + " +", lambda: a + b)
+366 58 tried(names + " -", lambda: a - b)
+386 55 for b in vs:
+389 54 for a in vs:
+f 261 390 52 main
+393 61 main()
+f 394 401 1 <module>

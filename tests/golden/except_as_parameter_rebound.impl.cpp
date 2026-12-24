@@ -39,15 +39,17 @@ snakehead::Int parse(snakehead::str e)
             snakehead::shadow::root<1>(snk_roots_, n = tmp_1);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
+            SNK_FRAME(void);
             snakehead::print("bad", snakehead::exception_str(err));
+            SNK_CHECK(11);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::shadow::root<0>(snk_roots_, e = "fallback");
     snakehead::print("then", e);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     return n;
 }
@@ -76,20 +78,25 @@ snakehead::str first(snakehead::list<snakehead::str> words)
                 snakehead::Int tmp_1 = snakehead::parse_int(x);
                 snakehead::shadow::root<3>(snk_roots_, x);
                 SNK_CHECK(21);
-                snakehead::shadow::root<1>(snk_roots_, result = snakehead::to_str(tmp_1));
+                snakehead::str tmp_2 = snakehead::to_str(tmp_1);
+                SNK_CHECK(21);
+                snakehead::shadow::root<1>(snk_roots_, result = tmp_2);
                 returning = true;
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
+                SNK_FRAME(void);
                 returning = false;
                 snakehead::print("skip", x, snakehead::exception_str(err));
                 snakehead::shadow::root<3>(snk_roots_, x);
+                SNK_CHECK(23);
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
         if (returning)
             return result;
         snakehead::shadow::root<2>(snk_roots_, w = "after " + x);
         snakehead::print("last", w);
         snakehead::shadow::root<2>(snk_roots_, w);
+        SNK_CHECK(25);
     }
     return "none";
 }
@@ -110,6 +117,7 @@ SNK_SMALL void main()
     SNK_CHECK(30);
     snakehead::print(parse_1, parse_2);
     snakehead::shadow::root<0>(snk_roots_, parse_1);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     // L31: print(first(["a", "b", "7"]))
     snakehead::str first_1 = ::snk::except_as_parameter_rebound::first(snakehead::list<snakehead::str>{"a",
@@ -117,6 +125,7 @@ SNK_SMALL void main()
                                                                                                        "7"});
     SNK_CHECK(31);
     snakehead::print(first_1);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
 }
 

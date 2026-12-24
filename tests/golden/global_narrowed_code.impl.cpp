@@ -49,7 +49,6 @@ snakehead::str N::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "global_narrowed_code.py", 13};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(nullptr);
     return "N";
@@ -245,13 +244,14 @@ void snk_h_top()
     ::snk::global_narrowed_code::g = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(snakehead::make<::snk::global_narrowed_code::gen>());
     // L63: print(next(g))
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::fn<snakehead::Int()>);
+              snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>);
     snakehead::Int tmp_1 = snakehead::next_or_stop(::snk::global_narrowed_code::g);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(nullptr);
     snakehead::try_(
@@ -264,10 +264,13 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_2);
             snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            SNK_CHECK(66);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(68);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -286,12 +289,18 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L71: print(f())
-                    snakehead::Int result_1 = ::snk::global_narrowed_code::f();
+                    snakehead::fn<snakehead::Int()> f_1 = ::snk::global_narrowed_code::f;
+                    snakehead::shadow::root<4>(snk_roots_, f_1);
+                    snakehead::Int result_1 = f_1();
+                    snakehead::shadow::unroot<4>(snk_roots_);
                     SNK_CHECK(71);
                     snakehead::print(result_1);
+                    SNK_CHECK(71);
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::exception_str(e));
+                    SNK_CHECK(73);
                 }));
             SNK_PASS
         }

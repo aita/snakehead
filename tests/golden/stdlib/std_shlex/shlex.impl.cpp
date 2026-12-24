@@ -315,6 +315,7 @@ SNK_SMALL void shlex::push_token(snakehead::str tok)
     if (debug >= 1) {
         snakehead::print("shlex: pushing token " + snakehead::repr(tok));
         snakehead::shadow::root<1>(snk_roots_, tok);
+        SNK_CHECK(118);
     }
     snakehead::dyn::eval(snakehead::dyn::Op(36), "insert",
                          {pushback, snakehead::box(snakehead::Int(0)), snakehead::box(tok)});
@@ -354,12 +355,14 @@ void shlex::push_source(snakehead::Any newstream, std::variant<snakehead::str,
                                                         {snakehead::box(snakehead::str("shlex: pushing to file %s")), snakehead::box(std::tuple<snakehead::Any>{infile})});
             SNK_CHECK(131);
             snakehead::print(tmp_1);
+            SNK_CHECK(131);
         } else {
             // L133: print('shlex: pushing to stream %s' % (self.instream,))
             snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
                                                         {snakehead::box(snakehead::str("shlex: pushing to stream %s")), snakehead::box(std::tuple<snakehead::Any>{instream})});
             SNK_CHECK(133);
             snakehead::print(tmp_2);
+            SNK_CHECK(133);
         }
     }
 }
@@ -399,6 +402,7 @@ void shlex::pop_source()
                 instream, snakehead::box(lineno)})});
         SNK_CHECK(141);
         snakehead::print(tmp_3);
+        SNK_CHECK(141);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     state_ = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str(" ")));
@@ -460,6 +464,7 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             snakehead::shadow::safe_point();
             snakehead::print("shlex: popping token " + tmp_2);
             snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(149);
             snakehead::shadow::safe_point();
         }
         // L150: return tok
@@ -608,6 +613,7 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             snakehead::shadow::safe_point();
             snakehead::print("shlex: token=" + tmp_14);
             snakehead::shadow::unroot<14>(snk_roots_);
+            SNK_CHECK(171);
             snakehead::shadow::safe_point();
         } else {
             snakehead::print("shlex: token=EOF");
@@ -711,6 +717,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                         {snakehead::box(snakehead::str("shlex: in state %r I see character: %r")), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{state_, nextchar})});
             SNK_CHECK(187);
             snakehead::print(tmp_6);
+            SNK_CHECK(187);
         }
         if (state_.is_none()) {
             token = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str("")));
@@ -2107,6 +2114,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
             SNK_CHECK(317);
             snakehead::print("shlex: raw token=" + tmp_67);
             snakehead::shadow::unroot<26>(snk_roots_);
+            SNK_CHECK(317);
         } else {
             snakehead::print("shlex: raw token=EOF");
         }

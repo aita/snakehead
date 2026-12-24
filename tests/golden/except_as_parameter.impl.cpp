@@ -38,13 +38,13 @@ snakehead::Int parse(snakehead::str e)
             snakehead::shadow::root<1>(snk_roots_, result = tmp_1);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("bad", snakehead::exception_str(e));
+            SNK_CHECK(9);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, result = 0);
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     return result;
 }
 
@@ -64,6 +64,7 @@ SNK_SMALL void main()
     SNK_CHECK(14);
     snakehead::print(parse_1, parse_2);
     snakehead::shadow::root<0>(snk_roots_, parse_1);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
 }
 

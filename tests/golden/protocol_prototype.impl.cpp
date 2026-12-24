@@ -97,6 +97,7 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     snakehead::print(t->length, t->text);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
 }
 

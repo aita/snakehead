@@ -1259,6 +1259,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(120);
     snakehead::shadow::safe_point();
     // L121: print(pairs[(139, 1)], len(pairs), len(some), 13 in some, 311 in some, strs[299], len(strs))
     snakehead::Int item_3{};
@@ -1270,6 +1271,7 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(121);
     snakehead::shadow::safe_point();
 }
 

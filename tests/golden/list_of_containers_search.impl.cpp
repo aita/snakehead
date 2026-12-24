@@ -53,6 +53,7 @@ void main()
                      snakehead::py_count(a, snakehead::list<snakehead::Int>{2, 3}));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(6);
     snakehead::shadow::safe_point();
     snakehead::py_remove(a, snakehead::list<snakehead::Int>{2, 3});
     snakehead::shadow::root<0>(snk_roots_, a);
@@ -60,6 +61,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(a);
     snakehead::shadow::root<0>(snk_roots_, a);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::dict<snakehead::Int, snakehead::Int>> d{snakehead::dict<snakehead::Int,
                                                                        snakehead::Int>{{1, 2}},
@@ -82,6 +84,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, d);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::set<snakehead::Int>> s{snakehead::set<snakehead::Int>{1},
                                                       snakehead::set<snakehead::Int>{2}};
@@ -111,6 +114,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, t);
     snakehead::shadow::root<6>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::list<double>> f{snakehead::list<double>{1.5},
                                                snakehead::list<double>{2.0}};
@@ -148,6 +152,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_5, tmp_4);
     snakehead::shadow::root<10>(snk_roots_, tmp_4);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::bytearray> b{snakehead::bytearray::of_view(snakehead::bytes_literal<"a">()),
                                             snakehead::bytearray::of_view(snakehead::bytes_literal<"b">())};
@@ -164,6 +169,7 @@ void main()
                      b.count(snakehead::bytearray::of_view(snakehead::bytes_literal<"a">())));
     snakehead::shadow::root<12>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -174,12 +180,12 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // list_of_containers_search.py's top, which the initialisation runs.

@@ -30,9 +30,9 @@ SNK_SMALL bool T::eq_(T* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_optional.py", 11};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::print("eq", n);
+    SNK_CHECK(14);
     return n == other->n;
 }
 
@@ -65,7 +65,6 @@ SNK_SMALL bool V::eq_(const V& other) const
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_optional.py", 26};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return x % 10 == other.x % 10;
 }
@@ -140,6 +139,7 @@ SNK_SMALL T* make(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("make", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     if (n < 0) {
         return nullptr;

@@ -80,9 +80,12 @@ void Labelled::init_(snakehead::Int x, double y, snakehead::str label)
 // (the __repr__ @dataclass generates)
 snakehead::str Labelled::repr_() const
 {
-    snakehead::require_readable(this, &Point::fields_set_, 0, 1, "x");
-    snakehead::require_readable(this, &Point::fields_set_, 1, 1, "y");
-    snakehead::require_readable(this, &Labelled::fields_set_, 0, 1, "label");
+    if (!snakehead::require_readable(this, &Point::fields_set_, 0, 1, "x"))
+        return snakehead::str();
+    if (!snakehead::require_readable(this, &Point::fields_set_, 1, 1, "y"))
+        return snakehead::str();
+    if (!snakehead::require_readable(this, &Labelled::fields_set_, 0, 1, "label"))
+        return snakehead::str();
     return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", y, ", label=",
                              snakehead::repr(label), ")");
 }
@@ -118,9 +121,12 @@ void Tagged::init_(snakehead::Int x, double y, snakehead::str label, snakehead::
 // (the __repr__ @dataclass generates)
 snakehead::str Tagged::repr_() const
 {
-    snakehead::require_readable(this, &Point::fields_set_, 0, 1, "x");
-    snakehead::require_readable(this, &Point::fields_set_, 1, 1, "y");
-    snakehead::require_readable(this, &Labelled::fields_set_, 0, 1, "label");
+    if (!snakehead::require_readable(this, &Point::fields_set_, 0, 1, "x"))
+        return snakehead::str();
+    if (!snakehead::require_readable(this, &Point::fields_set_, 1, 1, "y"))
+        return snakehead::str();
+    if (!snakehead::require_readable(this, &Labelled::fields_set_, 0, 1, "label"))
+        return snakehead::str();
     return snakehead::format("Tagged(x=", x, ", y=", y, ", label=", snakehead::repr(label),
                              ", tag=", tag, ")");
 }
@@ -184,7 +190,10 @@ double Shape::area()
     static constexpr snakehead::Function fn_{"area", "object_part_after_vtable.py", 42};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return snakehead::to_float(n) * w;
+    // L43: return self.n * self.w
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 43);
+    return value_1 * w;
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -208,7 +217,10 @@ SNK_SMALL double Square::area()
     static constexpr snakehead::Function fn_{"area", "object_part_after_vtable.py", 47};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return snakehead::to_float(n * n) * w;
+    // L48: return self.n * self.n * self.w
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n * n, value_1), 48);
+    return value_1 * w;
 }
 
 void Square::trace_fields(snakehead::Tracer& t) const
@@ -305,14 +317,16 @@ void main()
         }
     }
     // L71: print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
-    snakehead::str snk_u = snakehead::str(repr_text(kept.unchecked(2)));
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::str tmp_1 = snakehead::str(repr_text(kept.unchecked(2)));
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names_1 = ::snk::object_part_after_vtable::names(kept.unchecked(2));
     snakehead::shadow::root<3>(snk_roots_, names_1);
     SNK_CHECK(71);
-    snakehead::str snk_u_1 = snakehead::str(repr_text(kept.unchecked(5)));
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::str tmp_2 = snakehead::str(repr_text(kept.unchecked(5)));
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names_2 = ::snk::object_part_after_vtable::names(snakehead::init_rooted(snakehead::make<Point>(),
                                                                                                             4,
@@ -320,15 +334,16 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, names_2);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, names_1, snk_u_1, names_2);
+    snakehead::print(tmp_1, names_1, tmp_2, names_2);
     snakehead::shadow::root<3>(snk_roots_, names_1);
     snakehead::shadow::root<5>(snk_roots_, names_2);
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     Labelled* s = kept.unchecked(3);
     snakehead::shadow::root<6>(snk_roots_, s);
@@ -340,9 +355,10 @@ void main()
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
     // L74: print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
-    snakehead::str snk_u_2 = snakehead::str(repr_text(s));
-    snakehead::shadow::root<8>(snk_roots_, snk_u_2);
+    snakehead::str tmp_3 = snakehead::str(repr_text(s));
+    snakehead::shadow::root<8>(snk_roots_, tmp_3);
     snakehead::shadow::root<6>(snk_roots_, s);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names_3 = ::snk::object_part_after_vtable::names(s);
     snakehead::shadow::root<9>(snk_roots_, names_3);
@@ -352,12 +368,12 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, value_1);
     if (snakehead::any_is_str(label)) {
         snakehead::shadow::root<7>(snk_roots_, label);
-        snakehead::str tmp_1 = snakehead::unbox_str(label, nullptr);
-        snakehead::shadow::root<11>(snk_roots_, tmp_1);
+        snakehead::str tmp_4 = snakehead::unbox_str(label, nullptr);
+        snakehead::shadow::root<11>(snk_roots_, tmp_4);
         snakehead::shadow::root<7>(snk_roots_, label);
         SNK_CHECK(74);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<10>(snk_roots_, value_1 = tmp_1);
+        snakehead::shadow::root<10>(snk_roots_, value_1 = tmp_4);
         snakehead::shadow::unroot<11>(snk_roots_);
     } else {
         snakehead::shadow::root<7>(snk_roots_, label);
@@ -365,13 +381,14 @@ void main()
     }
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_2, names_3, value_1, true);
+    snakehead::print(tmp_3, names_3, value_1, true);
     snakehead::shadow::root<9>(snk_roots_, names_3);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<8>(snk_roots_, tmp_3);
     snakehead::shadow::root<10>(snk_roots_, value_1);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     // L75: print(sum((sh.area() for sh in shapes), 0.0))
     double snk_h_sum_of_comp_75_14 = 0.0;
@@ -421,6 +438,7 @@ void main()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(total);
     snakehead::shadow::root<13>(snk_roots_, total);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
 }
 

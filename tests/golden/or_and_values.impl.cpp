@@ -234,6 +234,7 @@ void main()
                                                        "q");
     SNK_CHECK(65);
     snakehead::print(text_1, text_2, text_3, text_4);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     // L66: print(num(None), num(0), num(3))
     snakehead::Int num_1 = ::snk::or_and_values::num(std::variant<snakehead::Int,
@@ -246,6 +247,7 @@ void main()
                                                      std::monostate>{std::in_place_index<0>, 3});
     SNK_CHECK(66);
     snakehead::print(num_1, num_2, num_3);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     C* k = snakehead::init_rooted(snakehead::make<C>(), 1, nullptr);
     snakehead::shadow::root<5>(snk_roots_, k);
@@ -262,6 +264,7 @@ void main()
     snakehead::print(snk_u, snakehead::same_object(node_2, k));
     snakehead::shadow::root<6>(snk_roots_, snk_u);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     // L69: print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
     snakehead::str first_1 = ::snk::or_and_values::first("", "", "c");
@@ -285,6 +288,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     // L70: print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
     snakehead::str last_1 = ::snk::or_and_values::last("a", "b", "c");
@@ -305,6 +309,7 @@ void main()
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
     // L71: print(both([], [1]), both([1], [2]), both([1], []))
     snakehead::list<snakehead::Int> both_1 = ::snk::or_and_values::both(snakehead::list<snakehead::Int>(),
@@ -328,6 +333,7 @@ void main()
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     // L72: print(boolean(1, 2), boolean(0, 0))
     bool boolean_1 = ::snk::or_and_values::boolean(1, 2);
@@ -358,6 +364,7 @@ void main()
     snakehead::print(name_len_1, name_len_2, name_len_3);
     snakehead::shadow::root<18>(snk_roots_, name_len_1);
     snakehead::shadow::root<19>(snk_roots_, name_len_2);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     // L74: print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
     Sized* sized_1 = snakehead::init(sized_obj.make(), 0);
@@ -387,6 +394,7 @@ void main()
     SNK_CHECK(74);
     snakehead::print(sized_3, sized_6);
     snakehead::shadow::root<24>(snk_roots_, sized_3);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     // L75: print(get([]) or [8], get([4]) or get([5]), calls)
     snakehead::list<snakehead::Int> snk_h_part_operand_75_10 = ::snk::or_and_values::get(snakehead::list<snakehead::Int>());
@@ -415,6 +423,7 @@ void main()
     snakehead::print(snk_h_part_chosen_75_10, snk_h_part_chosen_75_26, ::snk::or_and_values::calls);
     snakehead::shadow::root<28>(snk_roots_, snk_h_part_chosen_75_10);
     snakehead::shadow::unroot<28>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     // L76: xs = get([]) or []
     snakehead::list<snakehead::Int> snk_h_part_operand_76_9 = ::snk::or_and_values::get(snakehead::list<snakehead::Int>());
@@ -431,6 +440,7 @@ void main()
     xs.append(1);
     snakehead::print(xs, ::snk::or_and_values::calls);
     snakehead::shadow::root<33>(snk_roots_, xs);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> d;
     snakehead::shadow::root<34>(snk_roots_, d);
@@ -443,6 +453,7 @@ void main()
     snakehead::shadow::root<34>(snk_roots_, d);
     snakehead::shadow::root<35>(snk_roots_, e);
     snakehead::shadow::unroot<35>(snk_roots_);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     // L83: k.tags = k.tags or ["t"]
     snakehead::list<snakehead::str> snk_h_part_operand_83_13 = k->tags;
@@ -494,10 +505,12 @@ void main()
     snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::shadow::unroot<42>(snk_roots_);
     snakehead::shadow::unroot<38>(snk_roots_);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> t = snakehead::len(k->tags) != 0 || snakehead::len(d) != 0 ? std::pair<snakehead::Int, snakehead::Int>{1,
                                                                                                                                                      2} : std::pair<snakehead::Int, snakehead::Int>{3, 4};
     snakehead::print(t);
+    SNK_CHECK(87);
     snakehead::shadow::safe_point();
     if (!(snakehead::len(xs) != 0 || snakehead::len(d) != 0) || k->n != 0 && snakehead::len(xs) != 0) {
         snakehead::print("cond");
@@ -510,6 +523,7 @@ void main()
         SNK_SAFEPOINT(90);
         snakehead::print("popped", xs);
         snakehead::shadow::root<33>(snk_roots_, xs);
+        SNK_CHECK(91);
     }
     snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::safe_point();

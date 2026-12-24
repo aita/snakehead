@@ -220,7 +220,7 @@ void snk_h_top()
     SNK_ENTER();
     // L17: print(outer(None), outer(3))
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::fn<snakehead::Int()>);
+              snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>);
     snakehead::Int outer_1 = ::snk::nonlocal_narrowed_lazily::outer(std::variant<snakehead::Int,
                                                                     std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<0>(snk_roots_, outer_1);
@@ -231,12 +231,14 @@ void snk_h_top()
     SNK_CHECK(17);
     snakehead::print(outer_1, outer_2);
     snakehead::shadow::root<0>(snk_roots_, outer_1);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L31: print(two(3))
     snakehead::Int two_1 = ::snk::nonlocal_narrowed_lazily::two(std::variant<snakehead::Int,
                                                                 std::monostate>{std::in_place_index<0>, 3});
     SNK_CHECK(31);
     snakehead::print(two_1);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::fn<snakehead::Int()>>{::snk::nonlocal_narrowed_lazily::f,
@@ -252,9 +254,13 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L64: print(h())
-                    snakehead::Int result_1 = ::snk::nonlocal_narrowed_lazily::h();
+                    snakehead::fn<snakehead::Int()> h_1 = ::snk::nonlocal_narrowed_lazily::h;
+                    snakehead::shadow::root<3>(snk_roots_, h_1);
+                    snakehead::Int result_1 = h_1();
+                    snakehead::shadow::unroot<3>(snk_roots_);
                     SNK_CHECK(64);
                     snakehead::print(result_1);
+                    SNK_CHECK(64);
                 },
                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
                     snakehead::print("TypeError");

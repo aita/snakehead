@@ -53,23 +53,23 @@ f 181 202 49 text
 216 56 for _ in range(4):
 224 57 try:
 228 58 print(tries(t))
-l 225 231
-233 60 print("out", e)
-l 232 234
-235 57 try:
-239 61 print(text("x"))
-247 62 try:
-250 63 text("")
-l 248 252
-254 65 print("out", e)
-l 253 256
-257 62 try:
-259 66 items = Items()
-266 67 items.seen.append("first")
-267 68 with items:
-273 69 raise OSError("second")
-l 270 275
-277 68 with items:
-278 70 print(items.seen)
-f 206 280 1 <module>
-283 55 t = Tries(3)
+l 225 232
+235 60 print("out", e)
+l 233 237
+238 57 try:
+242 61 print(text("x"))
+251 62 try:
+254 63 text("")
+l 252 256
+259 65 print("out", e)
+l 257 262
+263 62 try:
+265 66 items = Items()
+272 67 items.seen.append("first")
+273 68 with items:
+279 69 raise OSError("second")
+l 276 281
+283 68 with items:
+284 70 print(items.seen)
+f 206 287 1 <module>
+290 55 t = Tries(3)

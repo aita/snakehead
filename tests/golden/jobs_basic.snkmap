@@ -27,60 +27,60 @@ f 127 185 31 tally
 213 44 return steps
 f 189 214 36 collatz
 217 47 def label(pair: tuple[str, int], scale: float) -> str:
-224 48 return f"{pair[0]}={pair[1] * scale:.1f}"
-f 218 226 47 label
-229 51 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
-241 52 total = sum(xs, 0.0) + sum(n for _, n in words)
-257 53 return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
-f 231 268 51 weigh
-271 56 def nothing(n: int) -> None:
-276 57 xs = [str(i) for i in range(n)]
-325 58 xs.clear()
-f 272 328 56 nothing
-331 61 def main() -> None:
-347 62 with InterpreterPoolExecutor(max_workers=3) as ex:
-357 63 a = ex.submit(squares, 10)
-364 64 b = ex.submit(tally, "sum", 5, 3)
-371 65 cs = [ex.submit(collatz, s, LIMIT) for s in [6, 7, 27, 97]]
-393 66 d = ex.submit(label, ("x", 4), 2.5)
-402 67 e = ex.submit(nothing, 100)
-410 68 print(a.result())
-416 69 t = b.result()
-419 70 print(t.name, t.total, t.parts)
-421 71 t.parts.append(99)
-423 72 print(len(t.parts), b.result().parts[-1])
-435 73 for c in cs:
-439 74 try:
-443 75 print("steps", c.result())
-l 440 446
-448 77 print("overflow", err.limit)
-l 447 449
-450 74 try:
-453 78 print(d.result())
-459 79 xs: tuple[float, ...] = (1.5, 2.5)
-461 80 words: tuple[tuple[str, int], ...] = (("x", 1), ("y", 2), ("z", 3))
-468 81 w = ex.submit(weigh, xs, words)
-478 82 print(w.result())
-484 83 e.result()
-486 84 print("nothing", e.done())
-489 85 print(a.done(), b.done())
-494 86 f = ex.submit(collatz, 27, 10)
-517 87 for _ in range(2):
-519 88 try:
-522 89 f.result()
-l 520 524
-526 91 print("again", err.limit)
-l 525 527
-528 88 try:
-l 354 530
-532 62 with InterpreterPoolExecutor(max_workers=3) as ex:
-l 531 533
-535 92 try:
-538 93 ex.submit(collatz, 6, LIMIT)
-l 536 544
-546 95 print("after shutdown:", err)
-l 545 548
-551 92 try:
-552 96 kept: Future[int] = f
-555 97 print(kept.done())
-f 332 558 61 main
+225 48 return f"{pair[0]}={pair[1] * scale:.1f}"
+f 218 235 47 label
+238 51 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
+250 52 total = sum(xs, 0.0) + sum(n for _, n in words)
+267 53 return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
+f 240 278 51 weigh
+281 56 def nothing(n: int) -> None:
+286 57 xs = [str(i) for i in range(n)]
+338 58 xs.clear()
+f 282 341 56 nothing
+344 61 def main() -> None:
+360 62 with InterpreterPoolExecutor(max_workers=3) as ex:
+370 63 a = ex.submit(squares, 10)
+377 64 b = ex.submit(tally, "sum", 5, 3)
+384 65 cs = [ex.submit(collatz, s, LIMIT) for s in [6, 7, 27, 97]]
+406 66 d = ex.submit(label, ("x", 4), 2.5)
+415 67 e = ex.submit(nothing, 100)
+423 68 print(a.result())
+430 69 t = b.result()
+433 70 print(t.name, t.total, t.parts)
+436 71 t.parts.append(99)
+438 72 print(len(t.parts), b.result().parts[-1])
+451 73 for c in cs:
+455 74 try:
+459 75 print("steps", c.result())
+l 456 463
+466 77 print("overflow", err.limit)
+l 464 468
+469 74 try:
+472 78 print(d.result())
+479 79 xs: tuple[float, ...] = (1.5, 2.5)
+481 80 words: tuple[tuple[str, int], ...] = (("x", 1), ("y", 2), ("z", 3))
+488 81 w = ex.submit(weigh, xs, words)
+498 82 print(w.result())
+505 83 e.result()
+507 84 print("nothing", e.done())
+510 85 print(a.done(), b.done())
+515 86 f = ex.submit(collatz, 27, 10)
+538 87 for _ in range(2):
+540 88 try:
+543 89 f.result()
+l 541 545
+548 91 print("again", err.limit)
+l 546 550
+551 88 try:
+l 367 553
+555 62 with InterpreterPoolExecutor(max_workers=3) as ex:
+l 554 556
+558 92 try:
+561 93 ex.submit(collatz, 6, LIMIT)
+l 559 567
+570 95 print("after shutdown:", err)
+l 568 573
+576 92 try:
+577 96 kept: Future[int] = f
+580 97 print(kept.done())
+f 345 583 61 main

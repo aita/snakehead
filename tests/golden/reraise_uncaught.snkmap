@@ -11,13 +11,13 @@ f 21 28 5 rethrow
 f 32 44 9 check
 47 15 def main() -> None:
 53 16 print(check(1))
-57 17 try:
-60 18 check(5)
-l 58 62
-65 20 print("seen", repr(e), repr(e.__cause__))
-68 21 rethrow()
-l 63 70
-71 17 try:
-f 48 72 15 main
-75 24 main()
-f 76 83 1 <module>
+58 17 try:
+61 18 check(5)
+l 59 63
+66 20 print("seen", repr(e), repr(e.__cause__))
+70 21 rethrow()
+l 64 72
+73 17 try:
+f 48 74 15 main
+77 24 main()
+f 78 85 1 <module>

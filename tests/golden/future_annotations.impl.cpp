@@ -155,6 +155,7 @@ Node* Node::add(snakehead::Int value)
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     children.append(child);
+    SNK_CHECK(20);
     if (tree != nullptr) {
         // L22: self.tree.grew()
         SNK_REQUIRE(snakehead::not_none_attr_ok(tree, "grew"), 22);
@@ -336,6 +337,7 @@ void main()
     SNK_CHECK(71);
     snakehead::print(snk_u, total_1);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     // L72: print(tree.deepest().value, depth(tree.root))
     Node* deepest_1 = tree->deepest();
@@ -346,6 +348,7 @@ void main()
     SNK_CHECK(72);
     snakehead::print(snk_u_1, depth_1);
     snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     // L73: print([n.value for n in tree.root.walk()])
     snakehead::list<snakehead::Int> snk_h_comp_73_10;
@@ -367,6 +370,7 @@ void main()
     snakehead::print(snk_h_comp_73_10);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_73_10);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
 }
 

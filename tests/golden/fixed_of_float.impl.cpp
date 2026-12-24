@@ -169,7 +169,7 @@ snakehead::str failing(double x, snakehead::Int how)
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     return result;
 }
@@ -224,8 +224,10 @@ snakehead::list<double> values()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(48);
             // L49: p = 2.0**power
+            double value_1{};
+            SNK_REQUIRE(snakehead::to_float(power, value_1), 49);
             double fpow_1{};
-            SNK_REQUIRE(snakehead::fpow(2.0, snakehead::to_float(power), fpow_1), 49);
+            SNK_REQUIRE(snakehead::fpow(2.0, value_1, fpow_1), 49);
             double p = fpow_1;
             // L50: out += [p, math.nextafter(p, 0.0), math.nextafter(p, math.inf), p + 0.5, p * 1.5]
             double nextafter_1 = ::snk::math::nextafter(p, 0.0, std::variant<snakehead::Int,
@@ -317,6 +319,7 @@ void main()
             snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(61);
         }
     }
 }

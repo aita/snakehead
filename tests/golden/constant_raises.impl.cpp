@@ -36,14 +36,16 @@ void main()
             snakehead::shadow::root<0>(snk_roots_, x = floordiv_1);
             snakehead::print("no", x);
             snakehead::shadow::root<0>(snk_roots_, x);
+            SNK_CHECK(9);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
+            SNK_FRAME(void);
             snakehead::print("div", snakehead::exception_str(e));
+            SNK_CHECK(11);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -53,14 +55,16 @@ void main()
             snakehead::shadow::root<0>(snk_roots_, x = snakehead::small(mod64_1));
             snakehead::print("no", x);
             snakehead::shadow::root<0>(snk_roots_, x);
+            SNK_CHECK(14);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
+            SNK_FRAME(void);
             snakehead::print("mod", snakehead::exception_str(e));
+            SNK_CHECK(16);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -70,14 +74,16 @@ void main()
             snakehead::shadow::root<0>(snk_roots_, x = lshift_1);
             snakehead::print("no", x);
             snakehead::shadow::root<0>(snk_roots_, x);
+            SNK_CHECK(19);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("shift", snakehead::exception_str(e));
+            SNK_CHECK(21);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     std::int64_t a = 3;
     snakehead::try_(
         [&] {
@@ -88,14 +94,16 @@ void main()
             snakehead::shadow::root<0>(snk_roots_, x = rshift_1);
             snakehead::print("no", x);
             snakehead::shadow::root<0>(snk_roots_, x);
+            SNK_CHECK(25);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("rshift", snakehead::exception_str(e));
+            SNK_CHECK(27);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -106,14 +114,16 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print("no", tmp_1);
             snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            SNK_CHECK(29);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("base", snakehead::exception_str(e));
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -124,11 +134,12 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
+            SNK_FRAME(void);
             snakehead::print("float", snakehead::exception_str(e));
+            SNK_CHECK(35);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // constant_raises.py's top, which the initialisation runs.

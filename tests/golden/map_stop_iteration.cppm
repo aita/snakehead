@@ -90,6 +90,7 @@ struct inside final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
+    snakehead::Iterator<snakehead::Int>* tmp_1 = nullptr;
     snakehead::Int f_1;
     snakehead::Iterator<snakehead::Int>* generator_1 = nullptr;
     int tstate_1 = 0;

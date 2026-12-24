@@ -44,15 +44,10 @@ std::string to_text(const char* s) { return s; }
 std::string to_text(bool v) { return v ? "True" : "False"; }
 std::string to_text(int v) { return to_text(static_cast<std::int64_t>(v)); }
 #if SNAKEHEAD_BIGINT
-// a big one: its decimal digits. CPython's ValueError past 4300 goes on to the innermost guard at
-// once, as what a __repr__ raises inside a container's text does: no code tests after a text is made.
+// a big one: its decimal digits; past 4300 CPython's ValueError, left pending
 std::string to_text(Int v)
 {
-    if (v.is_small())
-        return to_text(v.value());
-    std::string text = bigint::to_decimal(v.word());
-    onward_if_raised();
-    return text;
+    return v.is_small() ? to_text(v.value()) : bigint::to_decimal(v.word());
 }
 void int_text_big(Int v) { (void)to_text(v); }
 #else
@@ -113,7 +108,7 @@ namespace {
 // The process's sink for print()'s lines (set_line_sink): null, the stream itself. Every thread's
 // print goes to it (a job's too), one whole line per call, so lines of two threads never mix
 // within a line. The lock guards the sink's pointer and the writes to the stream; the sink itself
-// is called after the lock is released (a sink that prints, or one a longjmp leaves, holds no
+// is called after the lock is released (a sink that prints, or one a fatal error leaves, holds no
 // lock), so it may be called from two threads at once.
 LineSink line_sink = nullptr;
 void* line_sink_data = nullptr;
@@ -186,11 +181,16 @@ bool put(std::FILE* stream, const std::string& text)
 
 void escape_marks(bool on) noexcept { marks_escaped = on; }
 
-void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
+bool print_piece(std::FILE* stream, std::string& text, const std::string& piece)
 {
+    if (raised()) [[unlikely]] {   // (making the piece raised)
+        if (!text.empty())
+            write_text(stream, text);
+        return false;
+    }
     if (!has_surrogate(piece)) {
         text += piece;
-        return;
+        return true;
     }
     if (stream == stderr) {
         // CPython's stderr errors are backslashreplace: the surrogate as \udxxx
@@ -203,7 +203,7 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
             text.append(esc, snk_escape_hex(esc, surrogate_value(piece, at)));
             at += 2;
         }
-        return;
+        return true;
     }
     // stdout's are strict: this piece's write fails, after the earlier ones went out; the
     // position is the code point's in the piece
@@ -224,7 +224,8 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
         : detail::message(message, "'utf-8' codec can't encode characters in position ", position, "-", position + count - 1,
                           ": surrogates not allowed");
     detail::stage_unicode_error("utf-8", piece, position, position + count, "surrogates not allowed");
-    fault_message(FaultKind::UnicodeEncodeError, message, n);
+    raise_kind(FaultKind::UnicodeEncodeError, message, n);
+    return false;
 }
 
 std::atomic<bool> detail::output_errors_raise{false};

@@ -366,10 +366,12 @@ snakehead::Int in_finally()
                 }
             }
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-        })),
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        }),
         snakehead::finally([&] {
+            SNK_FRAME(void);
             snakehead::print("finally", a->n, a->big);
+            SNK_CHECK(61);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -876,6 +878,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, nested_1);
     snakehead::shadow::root<0>(snk_roots_, through_call_1);
     snakehead::shadow::root<1>(snk_roots_, through_field_1);
+    SNK_CHECK(183);
     snakehead::shadow::safe_point();
     // L184: print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
     snakehead::Int conditional_1 = ::snk::frame_reuse_shapes::conditional(0);
@@ -906,6 +909,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, nested_objects_1);
     snakehead::shadow::root<7>(snk_roots_, two_locals_1);
     snakehead::shadow::root<8>(snk_roots_, values_1);
+    SNK_CHECK(184);
     snakehead::shadow::safe_point();
     // L185: print(list(gen(4)), closure(), peek(fresh(3)))
     snakehead::list<snakehead::Int> snk_h_comp_185_15;
@@ -934,6 +938,7 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, closure_1);
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_185_15);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(185);
     snakehead::shadow::safe_point();
 }
 

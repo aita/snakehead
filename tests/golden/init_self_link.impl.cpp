@@ -115,8 +115,8 @@ void snk_h_top()
     ::snk::init_self_link::ring = snakehead::stored_global<Link*>(link_1);
     SNK_CHECK(36);
     // L37: print(values(ring), ring.next is ring)
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::str,
-              snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, Link*, snakehead::Int,
+              snakehead::Int, snakehead::str, snakehead::list<snakehead::Int>);
     snakehead::list<snakehead::Int> values_1 = ::snk::init_self_link::values(::snk::init_self_link::ring);
     snakehead::shadow::root<0>(snk_roots_, values_1);
     SNK_CHECK(37);
@@ -125,6 +125,7 @@ void snk_h_top()
                      snakehead::same_object(::snk::init_self_link::ring->next, ::snk::init_self_link::ring));
     snakehead::shadow::root<0>(snk_roots_, values_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     for (std::int64_t i_i_1 = 0; i_i_1 < 5; ) {
         snakehead::shadow::safe_point();
@@ -134,7 +135,15 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             ::snk::init_self_link::i = i_i_1;
             ::snk::init_self_link::snk_h_set_i = true;
-            ::snk::init_self_link::ring->prev->add(::snk::init_self_link::i * ::snk::init_self_link::i);
+            // L39: ring.prev.add(i * i)
+            Link* self_1 = ::snk::init_self_link::ring->prev;
+            snakehead::shadow::root<1>(snk_roots_, self_1);
+            snakehead::Int i_1 = ::snk::init_self_link::i;
+            snakehead::shadow::root<2>(snk_roots_, i_1);
+            snakehead::Int i_2 = ::snk::init_self_link::i;
+            snakehead::shadow::root<3>(snk_roots_, i_2);
+            self_1->add(i_1 * i_2);
+            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(39);
         }
     }
@@ -143,6 +152,7 @@ void snk_h_top()
     SNK_CHECK(40);
     snakehead::print(values_2, ::snk::init_self_link::ring->prev->value,
                      ::snk::init_self_link::ring->prev->prev->value);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     // L42: named = Named("n")
     Named* named_1 = snakehead::init(snakehead::make<Named>(), "n");
@@ -160,9 +170,9 @@ void snk_h_top()
                 44);
     snakehead::str snk_u_1 = snakehead::get_field(::snk::init_self_link::named, &Named::name,
                                                   &Named::fields_set_, 1, "name");
-    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
     snakehead::list<snakehead::Int> values_3 = ::snk::init_self_link::values(::snk::init_self_link::named);
-    snakehead::shadow::root<2>(snk_roots_, values_3);
+    snakehead::shadow::root<5>(snk_roots_, values_3);
     SNK_CHECK(44);
     SNK_REQUIRE(snakehead::field_set_ok(::snk::init_self_link::named, &Named::fields_set_, 0, "owner"),
                 44);
@@ -173,10 +183,11 @@ void snk_h_top()
                                                                                                   "owner"));
     SNK_CHECK(44);
     snakehead::print(snk_u, snk_u_1, values_3, values_4);
-    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<2>(snk_roots_, values_3);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<5>(snk_roots_, values_3);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
 }
 

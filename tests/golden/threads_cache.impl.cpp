@@ -80,7 +80,13 @@ SNK_SMALL snakehead::str _decorated_small(snakehead::Int n)
     static constexpr snakehead::Function fn_{"small", "threads_cache.py", 8};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("value ", n);
+    // L10: return "value " + str(n)
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("value ", n);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(10);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 }  // namespace snk::threads_cache
@@ -118,10 +124,10 @@ snakehead::str snk_h_cached_small(snakehead::Int snk_h_how, snakehead::Int n)
                 snakehead::shadow::root<1>(snk_roots_, result = snk_h_result);
                 returning = true;
             },
-            snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+            snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
                 returning = false;
-            })));
-        snakehead::onward_if_raised();
+            }));
+        snakehead::expect_none_left();
         if (returning)
             return result;
     } else {
@@ -245,10 +251,10 @@ snakehead::Int snk_h_cached_every(snakehead::Int snk_h_how, snakehead::Int n)
                 snakehead::shadow::root<1>(snk_roots_, result = item_1);
                 returning = true;
             },
-            snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+            snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
                 returning = false;
-            })));
-        snakehead::onward_if_raised();
+            }));
+        snakehead::expect_none_left();
         if (returning)
             return result;
     } else {
@@ -335,10 +341,10 @@ snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_
                 snakehead::shadow::root<2>(snk_roots_, result = item_1);
                 returning = true;
             },
-            snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+            snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
                 returning = false;
-            })));
-        snakehead::onward_if_raised();
+            }));
+        snakehead::expect_none_left();
         if (returning)
             return result;
     } else {
@@ -503,6 +509,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, bad);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
 }
 

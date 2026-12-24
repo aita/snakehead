@@ -48,6 +48,7 @@ void main()
         snakehead::Int raised_1 = ::snk::int_constants_long::raised();
         SNK_CHECK(18);
         snakehead::print(shifted_1, raised_1);
+        SNK_CHECK(18);
     }
     snakehead::print(0, -1, 1, -1);
 }

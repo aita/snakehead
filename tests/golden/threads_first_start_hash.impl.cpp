@@ -33,7 +33,6 @@ SNK_SMALL snakehead::Int W::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "threads_first_start_hash.py", 30};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     ::snk::threads_first_start_hash::start();
@@ -126,7 +125,9 @@ snakehead::Int work(snakehead::list<W*> ws)
                 snakehead::set<W*> tmp_1 = snakehead::set_of(ws);
                 snakehead::shadow::root<0>(snk_roots_, ws);
                 SNK_CHECK(39);
-                and_1 = snakehead::len(tmp_1) != 1;
+                snakehead::Int tmp_2 = snakehead::len(tmp_1);
+                SNK_CHECK(39);
+                and_1 = tmp_2 != 1;
             }
             if (and_1) {
                 bad += 1;
@@ -163,6 +164,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(work_1);
     snakehead::shadow::root<1>(snk_roots_, work_1);
+    SNK_CHECK(49);
     SNK_REQUIRE(snakehead::load_global(::snk::threads_first_start_hash::STOP).put(0, true), 50);
     snakehead::shadow::safe_point();
     {

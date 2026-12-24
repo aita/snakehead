@@ -141,16 +141,16 @@ snakehead::Int parse(snakehead::str s)
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, v = tmp_1);
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::shadow::root<1>(snk_roots_, result = -1);
             returning = true;
-        })),
+        }),
         snakehead::otherwise([&] {
             snakehead::shadow::root<1>(snk_roots_, result = v);
             returning = true;
         }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     if (returning)
         return result;
     snakehead::shadow::safe_point();
@@ -210,6 +210,7 @@ snakehead::list<snakehead::fn<snakehead::Int()>> makers()
             snakehead::fn<snakehead::Int()> snk_h_shorter_value_63_18 = lambda_closure_4{snk_h_shorter_fn_63_18,
                                                                                          get_i_default};
             fs.append(snk_h_shorter_value_63_18);
+            SNK_CHECK(63);
         }
     }
     return fs;
@@ -220,8 +221,10 @@ snakehead::Int lambda_closure_0::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "hunt_accepts.py", 70};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return snakehead::module_var(::snk::hunt_accepts::n, ::snk::hunt_accepts::snk_h_set_n,
-                                 snakehead::FaultKind::NameError, "name 'n' is not defined") * 10;
+    // L70: n * 10)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::hunt_accepts::snk_h_set_n, snakehead::FaultKind::NameError, "name 'n' is not defined"),
+                70);
+    return ::snk::hunt_accepts::n * 10;
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -285,6 +288,7 @@ void snk_h_top()
         ::snk::hunt_accepts::n = snakehead::stored_global<snakehead::Int>(n_value);
         ::snk::hunt_accepts::snk_h_set_n = true;
         ::snk::hunt_accepts::late.append(lambda_closure_0{});
+        SNK_CHECK(70);
     }
     ::snk::hunt_accepts::shapes = snakehead::stored_global<snakehead::list<Shape*>>(snakehead::list<Shape*>{snakehead::make<Square>(),
                                                                                                             snakehead::make<Circle>(),
@@ -363,6 +367,7 @@ void snk_h_top()
     snakehead::shadow::root<4>(snk_roots_, result_2);
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_82_17);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     // L83: print([f() for f in late])
     snakehead::list<snakehead::Int> snk_h_comp_83_6;
@@ -383,9 +388,11 @@ void snk_h_top()
     snakehead::print(snk_h_comp_83_6);
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_83_6);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::str(" ").join(snakehead::str("abc").chars()),
                      snakehead::str("-").join(snakehead::str("xyz").slice(1, snakehead::len("xyz")).chars()));
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
     ::snk::hunt_accepts::c = snakehead::len(snakehead::sys::argv) > 5;
     ::snk::hunt_accepts::x = ::snk::hunt_accepts::c ? 1.5 : 2.0;
@@ -409,6 +416,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<11>(snk_roots_, tmp_1);
+    SNK_CHECK(90);
     snakehead::shadow::safe_point();
     // L91: print(parse("3"), parse("x"))
     snakehead::Int parse_1 = ::snk::hunt_accepts::parse("3");
@@ -418,6 +426,7 @@ void snk_h_top()
     SNK_CHECK(91);
     snakehead::print(parse_1, parse_2);
     snakehead::shadow::root<12>(snk_roots_, parse_1);
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
     snakehead::print(true, true, false);
     snakehead::shadow::safe_point();

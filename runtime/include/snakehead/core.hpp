@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Snakehead runtime, core: faults, snakehead::Int, objects, exceptions (exceptions.hpp), and the
-// guards that hide setjmp (try_finally, with_, guarded_call, guarded_loop).
+// Snakehead runtime, core: errors, snakehead::Int, objects, exceptions (exceptions.hpp), and the
+// guards (try_, try_finally, with_) and host entries (guarded_call, guarded_loop).
 //
 // The heap and the collector are snakehead::gc's (snakehead/gc/gc.hpp): this runtime adds what
 // Snakehead needs on top of them (make<T>, Handle<T>, the descriptor's names and ancestors,
@@ -69,10 +69,10 @@
 // integer code 3 to 5 times slower with clang 18.
 // tests/runtime_test.py checks that the interface's object defines no function.
 
-// The runtime's core is split by concern: errors.hpp (faults, the recovery stack, the guards),
+// The runtime's core is split by concern: errors.hpp (fatal errors, the guards, the host entries),
 // int.hpp (snakehead::Int and its arithmetic) and generators.hpp (generators and coroutines).
 // Everything stays in namespace snakehead, and including core.hpp gives all of it. The order
-// matters: errors.hpp first (interrupt.hpp, the safe points, right after it), int.hpp after it (it faults), exceptions.hpp after the objects, and
+// matters: errors.hpp first (interrupt.hpp, the safe points, right after it), int.hpp after it (it raises), exceptions.hpp after the objects, and
 // generators.hpp last (it raises the exception classes).
 #include "snakehead/errors.hpp"
 #include "snakehead/interrupt.hpp"
@@ -643,7 +643,7 @@ template <class T>
 SNAKEHEAD_INLINE void publish(const T& v);
 template <class T>
 SNAKEHEAD_INLINE void dropping(const T& v) noexcept;
-[[noreturn]] SNAKEHEAD_COLD void handle_elsewhere();   // threads.cpp
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_handle_elsewhere();   // threads.cpp
 }  // namespace detail
 template <class T>
 class Handle {
@@ -671,7 +671,8 @@ public:
     Handle& operator=(const Handle& other) { return *this = other.get(); }
     Handle& operator=(T value)
     {
-        check();
+        if (!usable()) [[unlikely]]
+            return *this;
         if (anyones()) [[unlikely]] {
             detail::publish(value);
             detail::dropping(c_->value);   // (another thread may hold it in its frame alone)
@@ -685,21 +686,13 @@ public:
             detail::dropping(c_->value);
         snakehead::gc::release_root_cell(&c_->root, detail::on_own_heap());
     }
-    T& get()
-    {
-        check();
-        return c_->value;
-    }
-    const T& get() const
-    {
-        check();
-        return c_->value;
-    }
+    // (on another thread than its own, before share(): RuntimeError pending, and an empty value)
+    T& get() { return usable() ? c_->value : nothing(); }
+    const T& get() const { return usable() ? c_->value : nothing(); }
     // What it holds, with all that reaches, becomes a shared object (T7), and the handle any thread's.
     void share()
     {
-        check();
-        if (!anyones()) {
+        if (usable() && !anyones()) {
             detail::begin_sharing();
             detail::publish(c_->value);
             c_->shared.store(true, std::memory_order_release);
@@ -712,10 +705,18 @@ private:
         return c_->shared.load(std::memory_order_acquire)
                || c_->root.home.load(std::memory_order_acquire) == snakehead::gc::detail::shared_id;   // (its thread ended)
     }
-    SNAKEHEAD_INLINE void check() const
+    SNAKEHEAD_INLINE bool usable() const
     {
-        if (c_->thread != &ctx() && !anyones()) [[unlikely]]
-            detail::handle_elsewhere();
+        if (c_->thread == &ctx() || anyones()) [[likely]]
+            return true;
+        detail::raise_handle_elsewhere();
+        return false;
+    }
+    static T& nothing()
+    {
+        static thread_local T none;
+        none = T{};
+        return none;
     }
     static void trace_this(const snakehead::gc::Root* n, Tracer& t) noexcept { trace(t, reinterpret_cast<const Cell*>(n)->value); }
     Cell* c_;
@@ -1176,14 +1177,14 @@ SNAKEHEAD_INLINE void count_lookup(Int& n)
     n = n + Int(1);
 #endif
 }
-// An optional module variable a test found not None, read again: a TypeError where another thread
-// has stored None since.
+// An optional module variable a test found not None, read again: false, a TypeError pending, where another
+// thread has stored None since.
 template <class T>
-SNAKEHEAD_INLINE T still_object(T v, const char* name)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool still_object(T v, const char* name)
 {
     if (v == nullptr) [[unlikely]]
-        fault_built(FaultKind::TypeError, [&] { return std::string("name '") + name + "' is None: another thread changed it"; });
-    return v;
+        raise_built(FaultKind::TypeError, [&] { return std::string("name '") + name + "' is None: another thread changed it"; });
+    return v != nullptr;
 }
 
 // A step of the collector's work, when no script code runs (script_depth() == 0; false, and
@@ -1252,8 +1253,6 @@ namespace detail {
 // cleanup waits, closed (threads.cpp); those a shared object holds are not.
 void close_unreached_generators();
 #endif
-// the report of a dropped generator's close left by a fault ("Exception ignored ...")
-SNAKEHEAD_COLD void close_fault_ignored(const char* generator);
 }  // namespace detail
 
 // Test mode (specification 8): each step marks one object, and each mark is checked against a
@@ -1492,7 +1491,7 @@ public:
     }
 
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
-    // What a read without the holder's lock loads (list::at_shared): each by itself; that they belong
+    // What a read without the holder's lock loads (list::item_shared): each by itself; that they belong
     // together the count beside the lock says.
     const T* data_now() const { return reinterpret_cast<const T*>(word_ref(const_cast<std::uintptr_t&>(reinterpret_cast<const std::uintptr_t&>(data_))).load(std::memory_order_acquire)); }
     std::size_t size_now() const { return word_ref(const_cast<std::size_t&>(size_)).load(std::memory_order_acquire); }
@@ -1651,18 +1650,20 @@ inline constexpr std::uint64_t request_bytes(std::uint64_t count, std::uint64_t 
 }
 
 namespace detail {
-// above max_request: MemoryError (no message, as CPython's PyErr_NoMemory); otherwise the fatal
+// above max_request: MemoryError (no message, as CPython's PyErr_NoMemory), left pending; otherwise the fatal
 // error (the request is larger than the heap can ever hold)
-[[noreturn]] SNAKEHEAD_COLD void request_refused(std::uint64_t cpython_bytes);
+SNAKEHEAD_COLD void request_refused(std::uint64_t cpython_bytes);
 }  // namespace detail
 
 // One request's size check: `cpython_bytes` as 64-bit CPython asks for them, `own_bytes` what the
-// runtime will ask for. Below both limits nothing: the allocation is tried, and a heap that
-// cannot hold it is the fatal error too (8.1 item 2).
-SNAKEHEAD_INLINE void check_request(std::uint64_t cpython_bytes, std::uint64_t own_bytes)
+// runtime will ask for. Below both limits true: the allocation is tried, and a heap that
+// cannot hold it is the fatal error too (8.1 item 2). False: the MemoryError is pending.
+[[nodiscard]] SNAKEHEAD_INLINE bool check_request(std::uint64_t cpython_bytes, std::uint64_t own_bytes)
 {
-    if (cpython_bytes > max_request || own_bytes > detail::max_own_bytes) [[unlikely]]
-        detail::request_refused(cpython_bytes);
+    if (cpython_bytes <= max_request && own_bytes <= detail::max_own_bytes) [[likely]]
+        return true;
+    detail::request_refused(cpython_bytes);
+    return false;
 }
 
 // The low-memory warning (4.3): the heap's figures, and a callback the host sets, called at an
@@ -1716,7 +1717,7 @@ bool check_low_memory();
 // An object in its function's frame: the compiler proved it does not
 // outlive the function, so it takes no heap allocation. make() builds it in place, as
 // snakehead::make does on the heap; a loop may build again over the last one. No destructor, so a
-// fault's longjmp may skip it (specification 4.3).
+// fatal error's longjmp may skip it (specification 4.3).
 template <class T>
 class stack {
 public:
@@ -1816,7 +1817,7 @@ SNAKEHEAD_INLINE T* init(unbuilt<T> u, A&&... args)
 //
 // A Callable is a snakehead::fn<R(A...)>: one pointer to a heap object that holds the callable
 // (a closure's struct of captured values, or a function's address) and calls it through a
-// virtual function. Unlike std::function it has no destructor, so a fault's longjmp may skip
+// virtual function. Unlike std::function it has no destructor, so a fatal error's longjmp may skip
 // a local holding one (specification 4.3), and the collector sees what it holds.
 
 template <class R, class... A>
@@ -2203,7 +2204,6 @@ inline const char* type_name(const Object* o) { return type_short_name(type_of(o
 namespace detail {
 // CPython's AttributeError for field attr of o, reported at the caller of the generated method
 // that calls this (a dataclass's, not inlined: CPython's traceback ends at its caller).
-[[noreturn]] SNAKEHEAD_COLD void unset_fault_in_caller(const Object* o, const char* attr);
 // 'C' object has no attribute 'attr' (o null: NoneType), and a store's text for None, raised
 // (pending; errors.cpp)
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_none_used(const char* text);   // TypeError: text (nullptr: KeyError: None)
@@ -2249,13 +2249,12 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool attr_ok(U* o, const char* a
 // A module variable the module's top assigns only on some paths: its flag,
 // set where the top assigns it, is tested where a function reads it. Not set: CPython's
 // NameError (name 'x' is not defined), or AttributeError (module 'm' has no attribute 'x') for
-// another module's, as a fault; inlined where it is read, so the fault is reported there.
-template <class T>
-SNAKEHEAD_INLINE T& module_var(T& v, bool set, FaultKind kind, const char* message)
+// another module's, left pending: false.
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool var_is_set(bool set, FaultKind kind, const char* message)
 {
     if (!set) [[unlikely]]
-        fault(kind, message);
-    return v;
+        raise_kind(kind, message);
+    return set;
 }
 
 // A local of a function that a closure reads before the function assigns it, or an except
@@ -2330,16 +2329,14 @@ SNAKEHEAD_INLINE decltype(auto) get_field(O* o, T C::* m, B C::*, int, const cha
 {
     return (o->*m);
 }
-// require_set: true where such a field of o is set, else CPython's AttributeError as a fault:
-// a dataclass's generated methods test their fields first, in CPython's order of reads.
-// CPython's generated methods have no lines of the
-// program, so its traceback ends at their caller: the method is not inlined, and the fault is
-// reported where it was called.
+// require_set: true where such a field of o is set, else false with CPython's AttributeError pending:
+// a dataclass's generated methods test their fields first, in CPython's order of reads. (They have no
+// lines of the program, in CPython too: the traceback ends at their caller.)
 template <class O, class C, class B>
 SNAKEHEAD_INLINE bool require_set(const O* o, B C::* bits, int bit, const char* attr)
 {
     if ((detail::set_word(o->*bits, bit) & detail::set_mask(bit)) == 0) [[unlikely]]
-        detail::unset_fault_in_caller(o, attr);
+        return detail::raise_no_attribute(o, attr), false;
     return true;
 }
 // require_readable: the same for a field that may have a class default (either bit).
@@ -2347,7 +2344,7 @@ template <class O, class C, class B>
 SNAKEHEAD_INLINE bool require_readable(const O* o, B C::* bits, int bit, int words, const char* attr)
 {
     if (!detail::readable(o->*bits, bit, words)) [[unlikely]]
-        detail::unset_fault_in_caller(o, attr);
+        return detail::raise_no_attribute(o, attr), false;
     return true;
 }
 // field_is_set: hasattr(o, "x") of such a field (item 6).

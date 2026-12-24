@@ -20,7 +20,10 @@ double A::g(double x, snakehead::Int k)
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 6};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return x + snakehead::to_float(k);
+    // L7: return x + k
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(k, value_1), 7);
+    return x + value_1;
 }
 
 // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
@@ -56,7 +59,10 @@ SNK_SMALL double D::g(double x, snakehead::Int k)
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 11};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return -x - snakehead::to_float(k);
+    // L12: return -x - k
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(k, value_1), 12);
+    return -x - value_1;
 }
 
 // L11: def g(self, x: float, *, k: int) -> float:
@@ -139,7 +145,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_CHECK(23);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -153,7 +161,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_CHECK(27);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -167,7 +177,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

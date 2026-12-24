@@ -31,7 +31,6 @@ bool Strict::eq_(Strict* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_raises_checked.py", 11};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (other->v < 0) {
         // L15: raise ValueError("negative")
@@ -142,7 +141,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("caught", snakehead::exception_str(e));
+            SNK_CHECK(33);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -164,7 +165,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
+            SNK_FRAME(void);
             snakehead::print("caught", snakehead::exception_str(e));
+            SNK_CHECK(38);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -210,7 +213,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("caught in call", snakehead::exception_str(e));
+            SNK_CHECK(43);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

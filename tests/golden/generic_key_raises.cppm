@@ -44,6 +44,7 @@ template <class T> bool holds(snakehead::dict<T, snakehead::Int> d, T k)
     SNK_FRAME(bool);
     SNK_ENTER();
     bool found = d.contains(k);
+    SNK_CHECK(21);
     snakehead::print("looked");
     return found;
 }
@@ -55,6 +56,7 @@ template <class T> bool member(snakehead::set<T> s, T k)
     SNK_FRAME(bool);
     SNK_ENTER();
     bool found = s.contains(k);
+    SNK_CHECK(27);
     snakehead::print("searched");
     return found;
 }

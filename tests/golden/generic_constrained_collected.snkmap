@@ -10,15 +10,15 @@ f 57 62 19 __init__
 70 23 out: list[T] = []
 71 24 chain = Node("first", None)
 77 25 for i in range(k):
-103 26 chain = Node("link" + str(i), chain)
-107 27 out.append(x + self.sep)
-108 28 churn(20)
-115 25 for i in range(k):
-119 26 chain = Node("link" + str(i), chain)
-122 27 out.append(x + self.sep)
-123 28 churn(20)
-128 29 return out, chain
-f 66 129 22 parts
+104 26 chain = Node("link" + str(i), chain)
+110 27 out.append(x + self.sep)
+111 28 churn(20)
+118 25 for i in range(k):
+122 26 chain = Node("link" + str(i), chain)
+125 27 out.append(x + self.sep)
+126 28 churn(20)
+131 29 return out, chain
+f 66 132 22 parts
 file generic_constrained_collected.impl.cpp generic_constrained_collected.py
 0 48 main()
 23 6 def __init__(self, text: str, next: "Node | None") -> None:
@@ -49,11 +49,11 @@ f 87 123 31 length
 131 12 kept: list[Node] = []
 134 13 for i in range(n):
 160 14 kept.append(Node("n" + str(i), None))
-170 13 for i in range(n):
-175 14 kept.append(Node("n" + str(i), None))
-182 15 return len(kept)
-f 127 183 11 churn
-186 42 def main() -> None:
-199 43 print(Joiner("-").length("abc", 12))
-209 44 print(Joiner(b"-").length(b"abc", 12))
-f 187 222 42 main
+171 13 for i in range(n):
+176 14 kept.append(Node("n" + str(i), None))
+183 15 return len(kept)
+f 127 184 11 churn
+187 42 def main() -> None:
+200 43 print(Joiner("-").length("abc", 12))
+211 44 print(Joiner(b"-").length(b"abc", 12))
+f 188 225 42 main

@@ -53,12 +53,19 @@ void H::init_(A* a, H* b)
 snakehead::str H::repr_() const
 {
     snakehead::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return snakehead::str();
     snakehead::repr_guard repr_running_{this};
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format("H(a=", a->repr_(), ", b=", b ? b->repr_() : snakehead::str("None"),
-                             ")");
+    const auto snk_h_text_a = a->repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_b = b ? b->repr_() : snakehead::str("None");
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("H(a=", snk_h_text_a, ", b=", snk_h_text_b, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -189,6 +196,7 @@ void snk_h_top()
     snakehead::shadow::root<12>(snk_roots_, snk_h_print_arg1_25_0);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L38: print(replace(ch(h).a, x=later(h)), h)
     // L38: ch(h).a, x=later(h)), h)
@@ -208,6 +216,7 @@ void snk_h_top()
     snakehead::print(snk_h_part_replaced_result_38_6, ::snk::replace_of_expression::h->str_());
     snakehead::shadow::root<17>(snk_roots_, snk_h_part_replaced_result_38_6);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     ::snk::replace_of_expression::hh = snakehead::stored_global<H*>(snakehead::init_rooted(snakehead::make<H>(),
                                                                                            snakehead::init_rooted(snakehead::make<A>(), 1, "a"),
@@ -266,6 +275,7 @@ void snk_h_top()
         snakehead::str snk_h_print_text0_41_4 = snk_h_print_arg0_41_4->str_();
         snakehead::shadow::unroot<22>(snk_roots_);
         snakehead::print(snk_h_print_text0_41_4, snk_h_print_arg1_41_4);
+        SNK_CHECK(41);
         snakehead::shadow::safe_point();
     }
 }

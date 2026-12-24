@@ -38,7 +38,13 @@ SNK_SMALL snakehead::str Repo::_cached_identity_keys_4_Repo_load(snakehead::Int 
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     loads += 1;
-    return snakehead::format(name, k);
+    // L15: return self.name + str(k)
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(name, k);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L12: cache def load(self, k: int) -> str:
@@ -65,6 +71,7 @@ SNK_SMALL void Repo::_cached_identity_keys_4_Repo_note()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("note", name);
+    SNK_CHECK(19);
 }
 
 // L17: cache def note(self) -> "None":
@@ -315,6 +322,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     // L47: print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
     ::snk::functools::CacheInfo* snk_u_2 = ::snk::identity_keys::snk_h_info_RepoZd_load();
@@ -327,6 +335,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, snk_u_2);
     snakehead::shadow::root<10>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::dict<Node*, snakehead::Int> seen;
     snakehead::shadow::root<11>(snk_roots_, seen);
@@ -433,6 +442,7 @@ void main()
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::print(snk_u_6, snk_u_7, snk_u_8, item_7);
     snakehead::shadow::root<24>(snk_roots_, snk_u_6);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::dict<Box<snakehead::Int>*, snakehead::str> boxes;
     snakehead::shadow::root<26>(snk_roots_, boxes);
@@ -447,6 +457,7 @@ void main()
     boxes.set(x, "x");
     snakehead::print(boxes.contains(x), boxes.contains(y), boxes.get(y, "none"));
     snakehead::shadow::unroot<26>(snk_roots_);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -455,10 +466,10 @@ void main()
             SNK_CHECK(64);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             snakehead::print("KeyError");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
 }
 

@@ -570,6 +570,7 @@ SNK_SMALL snakehead::str leaving_branch_runs_code(Top* t)
         snakehead::Int leaf_value_1 = t->leaf_value();
         SNK_CHECK(188);
         snakehead::print("swimming", leaf_value_1);
+        SNK_CHECK(188);
         snakehead::shadow::safe_point();
         return "s";
     }
@@ -623,6 +624,7 @@ void show(Top* t)
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::print(leaf_value_1, leaf_or_zero_1, radius_1, tag_length_1);
+    SNK_CHECK(205);
     snakehead::shadow::safe_point();
     // L206: print(t.speed(), t.deep_speed(), t.gear_name(), t.not_swimming(), early(t), chained(t))
     snakehead::Int speed_1 = t->speed();
@@ -648,11 +650,13 @@ void show(Top* t)
     snakehead::shadow::root<1>(snk_roots_, speed_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(206);
     snakehead::shadow::safe_point();
     if (t->mid->leaf != nullptr) {
         // L208: print("leaf", t.mid.leaf.v + 1)
         SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 208);
         snakehead::print("leaf", snakehead::not_none(t->mid->leaf)->v + 1);
+        SNK_CHECK(208);
         snakehead::shadow::safe_point();
     }
     t->cfg->gear = Gear::LOW;
@@ -667,6 +671,7 @@ void show(Top* t)
                                                                           snakehead::Int>{std::in_place_index<1>, 5});
     SNK_CHECK(210);
     snakehead::print(gear_name_2, through_union_1, through_union_2);
+    SNK_CHECK(210);
     snakehead::shadow::safe_point();
 }
 
@@ -694,6 +699,7 @@ void more(Top* t)
     snakehead::shadow::root<1>(snk_roots_, leaf_else_1);
     snakehead::shadow::root<2>(snk_roots_, survives_plain_code_1);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(214);
     snakehead::shadow::safe_point();
     // L215: print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
     snakehead::str leaving_branch_runs_code_1 = ::snk::attr_narrowing::leaving_branch_runs_code(t);
@@ -709,6 +715,7 @@ void more(Top* t)
     snakehead::shadow::root<4>(snk_roots_, elif_after_call_1);
     snakehead::shadow::root<3>(snk_roots_, leaving_branch_runs_code_1);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(215);
     snakehead::shadow::safe_point();
 }
 
@@ -775,6 +782,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(222);
     snakehead::print(walk_to_end_1);
+    SNK_CHECK(222);
     snakehead::shadow::safe_point();
 }
 

@@ -202,7 +202,13 @@ bool C_it::snk_h_step(snakehead::str& out)
                 return snakehead::raised_out(this);
             }
             // L16: yield str(i)
-            snakehead::shadow::root<1>(snk_roots_, out = snakehead::to_str(i));
+            tmp_1 = snakehead::to_str(i);
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 16);
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::shadow::root<1>(snk_roots_, out = tmp_1);
             state = 1;
             return true;
         case 1:;
@@ -250,6 +256,7 @@ void C_it::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_range_1);
+    snakehead::trace(t, this->tmp_1);
 }
 
 const snakehead::GcType C_it::gc_type{sizeof(C_it), &snakehead::trace_object<C_it>, nullptr, true,
@@ -446,6 +453,7 @@ void snk_h_top()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
 }
 

@@ -86,6 +86,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, pformat_2);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     ::snk::pprint::PrettyPrinter* printer = snakehead::init_rooted(snakehead::make<::snk::pprint::PrettyPrinter>(),
                                                                    snakehead::box(snakehead::Int(1)),
@@ -138,6 +139,7 @@ void main()
             snakehead::shadow::root<9>(snk_roots_, word);
             SNK_CHECK(23);
             snakehead::print(pformat_5);
+            SNK_CHECK(23);
         }
     }
 }

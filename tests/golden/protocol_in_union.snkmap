@@ -28,6 +28,6 @@ f 88 97 38 h
 100 42 held: list[Named] = [A(), B()]
 111 43 for p in held:
 121 44 print(f(p), g(p), h(p))
-137 45 print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
-f 101 166 1 <module>
-169 42 held: list[Named] = [A(), B()]
+141 45 print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
+f 101 171 1 <module>
+174 42 held: list[Named] = [A(), B()]

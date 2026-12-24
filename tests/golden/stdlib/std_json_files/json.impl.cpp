@@ -333,7 +333,7 @@ snakehead::Any load(snakehead::Any fp, snakehead::Any cls, snakehead::Any object
     snakehead::shadow::root<5>(snk_roots_, parse_constant);
     snakehead::shadow::root<6>(snk_roots_, object_pairs_hook);
     snakehead::shadow::root<7>(snk_roots_, kw);
-    snakehead::Any snk_u = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::json::loads>, snakehead::fn<snakehead::Any(snakehead::str,
+    snakehead::Any tmp_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::json::loads>, snakehead::fn<snakehead::Any(snakehead::str,
                                                                                                                                           snakehead::Any,
                                                                                                                                           snakehead::Any,
                                                                                                                                           snakehead::Any,
@@ -341,23 +341,24 @@ snakehead::Any load(snakehead::Any fp, snakehead::Any cls, snakehead::Any object
                                                                                                                                           snakehead::Any,
                                                                                                                                           snakehead::Any,
                                                                                                                                           snakehead::dict<snakehead::str,
-                                                                                                                                          snakehead::Any>)>>(::snk::json::loads, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"s", 0, false}, {"cls", 2, true}, {"object_hook", 2, true}, {"parse_float", 2, true}, {"parse_int", 2, true}, {"parse_constant", 2, true}, {"object_pairs_hook", 2, true}, {"kw", 4, false}}; static constexpr snakehead::dyn::FuncInfo info{"loads", ps, 8}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::dict<snakehead::str, snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[3]), (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[4]), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[6]), snakehead::dyn::to_dict(a[7])); });
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "read", {fp});
-    snakehead::shadow::root<9>(snk_roots_, tmp_1);
+                                                                                                                                          snakehead::Any>)>>(::snk::json::loads, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"s", 0, false}, {"cls", 2, true}, {"object_hook", 2, true}, {"parse_float", 2, true}, {"parse_int", 2, true}, {"parse_constant", 2, true}, {"object_pairs_hook", 2, true}, {"kw", 4, false}}; static constexpr snakehead::dyn::FuncInfo info{"loads", ps, 8}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::dict<snakehead::str, snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1]); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[3]); const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[4]); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]); const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[6]); const auto a7_ = snakehead::dyn::to_dict(a[7]); if (snakehead::raised()) return snakehead::Any(); return f(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_); });
+    snakehead::shadow::root<8>(snk_roots_, tmp_1);
     SNK_CHECK(273);
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*0", {tmp_1});
-    snakehead::shadow::root<10>(snk_roots_, tmp_2);
+    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "read", {fp});
+    snakehead::shadow::root<9>(snk_roots_, tmp_2);
     SNK_CHECK(273);
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*0000001",
+    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*0", {tmp_2});
+    snakehead::shadow::root<10>(snk_roots_, tmp_3);
+    SNK_CHECK(273);
+    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*0000001",
                                                 {snakehead::box(snakehead::str("cls")), cls, snakehead::box(snakehead::str("object_hook")), object_hook, snakehead::box(snakehead::str("parse_float")), parse_float, snakehead::box(snakehead::str("parse_int")), parse_int, snakehead::box(snakehead::str("parse_constant")), parse_constant, snakehead::box(snakehead::str("object_pairs_hook")), object_pairs_hook, snakehead::box(kw)});
-    snakehead::shadow::root<11>(snk_roots_, tmp_3);
+    snakehead::shadow::root<11>(snk_roots_, tmp_4);
     snakehead::shadow::root<7>(snk_roots_, kw);
     SNK_CHECK(273);
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*",
-                                                {snk_u, tmp_2, tmp_3});
+    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*",
+                                                {tmp_1, tmp_3, tmp_4});
     SNK_CHECK(273);
-    return tmp_4;
+    return tmp_5;
 }
 
 // L279: def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None, parse_int: Any = None, parse_constant: Any = None, object_pairs_hook: Any = None, **kw: Any) -> Any:
@@ -414,8 +415,11 @@ snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object
     if (s.startswith("﻿")) {
         // L315: raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
         //                             s, 0)
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<::snk::json::decoder::JSONDecodeError>(), "Unexpected UTF-8 BOM (decode using utf-8-sig)", s, 0),
-                  315);
+        ::snk::json::decoder::JSONDecodeError* jsondecodeerror_1 = snakehead::init_rooted(snakehead::make<::snk::json::decoder::JSONDecodeError>(),
+                                                                                          "Unexpected UTF-8 BOM (decode using utf-8-sig)",
+                                                                                          s, 0);
+        SNK_CHECK(315);
+        SNK_RAISE(jsondecodeerror_1, 315);
     }
     if (cls.is_none() && object_hook.is_none() && parse_int.is_none() && parse_float.is_none() && parse_constant.is_none() && object_pairs_hook.is_none() && snakehead::len(kw) == 0) {
         // L321: return _default_decoder.decode(s)

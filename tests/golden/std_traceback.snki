@@ -4,7 +4,7 @@ imports traceback
 class Tagged(Exception): heap
   field n: int
   def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
-  def __str__() -> str: may raise RecursionError; may allocate
+  def __str__() -> str: may raise ValueError, RecursionError; may allocate
 def lines(tb: TracebackType | None) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def lookup(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; noalloc; escapes k
 def through(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; may allocate; escapes k
@@ -13,8 +13,8 @@ def raise_again(e: KeyError) -> None: may raise KeyError, RecursionError; noallo
 def no_paths(parts: list[str]) -> list[str]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 class Watch: heap
   def __enter__() -> Watch: may raise RecursionError; noalloc; escapes self
-  def __exit__(typ: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool: may raise KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, IndexError, BaseException, KeyError; may allocate
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError, IndexError, BaseException, KeyError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, IndexError, BaseException, KeyError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, IndexError, BaseException, KeyError; may allocate
 cpp-interface 9a743e293650a01c1c4145579a978074

@@ -73,12 +73,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 406 with _counter_lock:
 361 409 if target != "":
-362 410 return f"Thread-{n} ({target})"
-365 411 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 410 return f"Thread-{n} ({target})"
+371 411 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_first_start.cppm threads_first_start.py
 25 9 class Node:
 52 36 def counting(node: Node) -> Iterator[int]:
@@ -154,35 +154,37 @@ f 384 469 88 run
 477 98 kept = TOP
 479 99 held = PAIR[1].more["b"]
 495 100 print(length(), ADD(1), next(COUNT), len(TABLE), TEXT, BIG % 1000)
-514 101 run(4)
-517 102 print(garbage())
-528 104 length(),
-531 103 print(
-535 106 next(COUNT),
-539 107 sum(len(s) for s in TABLE.values()),
-555 103 print(
-556 104 length(),
-557 106 next(COUNT),
-565 110 print(len(held), sum(held), len(listed(EITHER)))
-580 112 TOP = chain(500)
-585 113 run(2)
-588 114 print(garbage())
-597 116 length(),
-600 115 print(
-601 116 length(),
-602 118 kept.n if kept is not None else -1,
-f 473 606 96 main
-609 1 """What the module variables reach before the first thread is started is one thread's own; the first start()
-619 42 LOCK = Lock()
-622 43 TOP = chain(2000)
-629 44 PAIR: tuple[int, Node] = (1, Node(10))
-637 45 EITHER: Node | list[Node] | int = [Node(20), Node(21)]
-648 46 TABLE: dict[tuple[int, str], set[int]] = {(i, str(i)): {i, i + 1} for i in range(300)}
-662 47 ADD = adder(Node(30))
-678 48 COUNT = counting(Node(40))
-685 49 TEXT = "text " * 3
-688 50 BIG = 1 << 200
-690 51 LATER: list[Node] = []
-693 122 main()
-f 610 695 1 <module>
-698 1 """What the module variables reach before the first thread is started is one thread's own; the first start()
+515 101 run(4)
+518 102 print(garbage())
+530 104 length(),
+533 103 print(
+537 106 next(COUNT),
+541 107 sum(len(s) for s in TABLE.values()),
+557 103 print(
+558 104 length(),
+559 106 next(COUNT),
+565 103 print(
+568 110 print(len(held), sum(held), len(listed(EITHER)))
+584 112 TOP = chain(500)
+589 113 run(2)
+592 114 print(garbage())
+602 116 length(),
+605 115 print(
+606 116 length(),
+607 118 kept.n if kept is not None else -1,
+610 115 print(
+f 473 612 96 main
+615 1 """What the module variables reach before the first thread is started is one thread's own; the first start()
+625 42 LOCK = Lock()
+628 43 TOP = chain(2000)
+635 44 PAIR: tuple[int, Node] = (1, Node(10))
+643 45 EITHER: Node | list[Node] | int = [Node(20), Node(21)]
+654 46 TABLE: dict[tuple[int, str], set[int]] = {(i, str(i)): {i, i + 1} for i in range(300)}
+668 47 ADD = adder(Node(30))
+684 48 COUNT = counting(Node(40))
+691 49 TEXT = "text " * 3
+694 50 BIG = 1 << 200
+696 51 LATER: list[Node] = []
+699 122 main()
+f 616 701 1 <module>
+704 1 """What the module variables reach before the first thread is started is one thread's own; the first start()

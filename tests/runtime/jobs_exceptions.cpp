@@ -1,9 +1,8 @@
-// The caller's exception state around script code run inside it (E1 jobs; review):
-// a job run on the caller's thread, and a host entry entered from a cleanup while a fault
-// unwinds, keep the caller's fault, its object, the exception being handled and the depth aside
-// and put them back (errors.hpp, save_outer); a job starts handling nothing at depth 0; result()
-// raises the job's fault with its own object, so a KeyError keeps its key. Built and run by
-// tests/runtime_test.py (also under ASan/UBSan and TSan).
+// The caller's exception state around script code run inside it: a job run on the caller's thread
+// keeps the caller's exceptions, the one being handled and the depth aside and puts them back
+// (errors.hpp, save_outer), and a host entry entered from a cleanup leaves the caller's as they
+// were; a job starts handling nothing at depth 0; result() raises the job's own object, so a
+// KeyError keeps its key. Built and run by tests/runtime_test.py (also under ASan/UBSan and TSan).
 #include "snakehead/snakehead.hpp"
 
 #include <cstdio>
@@ -41,29 +40,29 @@ list<Any> args_of(const BaseException* e)
     return list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_));
 }
 
-// a KeyError fault whose key is `key` (args = (key,))
+// a KeyError whose key is `key` (args = (key,))
 void key_fault_of(const char* key)
 {
     dict<str, Int> d;
     (void)d[str(key)];
 }
 
-void caller_fault() { fault_message(FaultKind::IndexError, "list index out of range", 23); }
+void caller_fault() { raise_index_error(); }
 
 // what a job saw when it began
 BaseException* job_handling = reinterpret_cast<BaseException*>(1);
 std::uint32_t job_depth = 12345;
 
-// a job that faults and catches it inside (a host entry of its own), then returns
+// a job that raises and catches it inside (a host entry of its own), then returns
 Int caught_inside(Int n)
 {
     job_handling = handling();
     job_depth = depth_of(ctx());
-    const bool faulted = guarded_call([] { fault_message(FaultKind::ZeroDivisionError, "division by zero", 16); });
+    const bool faulted = guarded_call([] { raise_zero_division(); });
     return Int(faulted ? n.value() : -1);
 }
 
-// a job whose KeyError fault (args = (key,)) leaves it
+// a job whose KeyError (args = (key,)) leaves it
 Int key_fault(Int)
 {
     job_handling = handling();
@@ -93,8 +92,8 @@ int main()
         return 2;
     set_default_max_workers(0);
 
-    // 1. a job run in a cleanup while the caller's IndexError unwinds: the caller's fault object,
-    //    handled exception and depth come back, and the job saw none of them
+    // 1. a job run in a cleanup while the caller's IndexError is held: the caller's exception,
+    //    the handled exception and depth come back, and the job saw none of them
     {
         BaseException* in_cleanup = nullptr;
         BaseException* after_job = nullptr;
@@ -113,14 +112,14 @@ int main()
         });
         expect(!o && o.raised != nullptr && descriptor_of(o.raised) == &IndexError::descriptor,
                "1: the caller's IndexError is the outcome");
-        expect(in_cleanup != nullptr && in_cleanup == o.raised, "1: the cleanup handles the caller's fault object");
+        expect(in_cleanup != nullptr && in_cleanup == o.raised, "1: the cleanup handles the caller's exception");
         expect(after_job == in_cleanup, "1: the handled exception is put back after the job");
         expect(depth_after == depth_in_cleanup, "1: the depth is put back after the job");
         expect(job_handling == nullptr, "1: the job began handling nothing");
         expect(job_depth == 0, "1: the job began at depth 0");
-        expect(got.value() == 5, "1: the job's own caught fault");
+        expect(got.value() == 5, "1: the job's own caught exception");
         (void)snakehead::gc::collect();
-        expect(fault_exception() == o.raised, "1: the fault object is the caller's after a collection");
+        expect(fault_exception() == o.raised, "1: the entry's exception is the caller's after a collection");
     }
 
     // 2. a job submitted inside `except KeyError`: its exceptions have no __context__ (the
@@ -151,15 +150,15 @@ int main()
         });
         job_fault = o.raised;
         expect(!o && job_fault != nullptr && descriptor_of(job_fault) == &KeyError::descriptor,
-               "2: result() faulted with the job's KeyError");
+               "2: result() raised the job's KeyError");
         expect(job_fault != nullptr && job_fault->context == nullptr, "2: the job's KeyError has no context");
         expect(job_fault != nullptr && args_of(job_fault).size().value() == 1 &&
                    std::string(unbox_str(args_of(job_fault).unchecked(0)).view()) == "k",
                "2: the job's KeyError keeps its key as args, not its repr");
     }
 
-    // 3. a host function that re-enters script code from a cleanup while a fault unwinds: its own
-    //    fault is caught there, and the caller's fault goes on unchanged
+    // 3. a host function that re-enters script code from a cleanup: its own exception is the
+    //    entry's outcome, and the caller's goes on unchanged
     {
         Outcome inner;
         Outcome o = enter([&] {
@@ -171,9 +170,7 @@ int main()
                "3: the re-entered code's KeyError is its outcome");
         expect(!o && o.raised != nullptr && descriptor_of(o.raised) == &IndexError::descriptor,
                "3: the caller's IndexError goes on after the cleanup");
-        expect(ctx().fault.kind == FaultKind::IndexError && ctx().fault.message != nullptr &&
-                   std::strcmp(ctx().fault.message, "list index out of range") == 0 && !ctx().fault.has_context,
-               "3: the caller's fault, its kind and message, with no context");
+        expect(fault_exception() == o.raised && !raised(), "3: the caller's exception is the last entry's");
         expect(o.raised != nullptr && o.raised->context == nullptr, "3: the IndexError took no context from inside");
     }
 

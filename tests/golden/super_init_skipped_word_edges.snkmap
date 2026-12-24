@@ -536,7 +536,7 @@ f 1322 1464 520 count
 1504 550 setattr(d, ["a064"][0], 5)
 1509 551 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"), hasattr(d, "a127"))
 1516 552 print(count(a), count(b), count(c), count(d))
-1556 553 print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
-1607 554 e = Late65()
-1611 555 print(count(e), e.b64)
-f 1468 1625 540 main
+1557 553 print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
+1609 554 e = Late65()
+1613 555 print(count(e), e.b64)
+f 1468 1628 540 main

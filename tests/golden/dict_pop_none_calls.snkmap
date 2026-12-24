@@ -8,11 +8,11 @@ file dict_pop_none_calls.impl.cpp dict_pop_none_calls.py
 38 7 self.x = x
 f 34 39 6 __init__
 42 9 def __hash__(self) -> int:
-48 10 print("hash", self.x, end="; ")
+47 10 print("hash", self.x, end="; ")
 49 11 return 1
 f 43 50 9 __hash__
 53 13 def __eq__(self, other: object) -> bool:
-62 16 print("eq", self.x, other.x, end="; ")
+61 16 print("eq", self.x, other.x, end="; ")
 64 17 if ACT:
 65 18 ACT.pop()()
 69 19 return self.x == other.x
@@ -20,23 +20,23 @@ f 54 70 13 __eq__
 72 31 def grow() -> None:
 77 32 for i in range(10, 20):
 84 33 d[K(i)] = i
-f 73 90 31 grow
-97 38 def empty() -> None:
-102 39 d.clear()
-f 98 103 38 empty
-111 25 def main() -> None:
-126 26 d: dict[K, int] = {}
-130 27 print(d.pop(K(1), None), d.pop(K(1), 5))
-151 28 d = {K(1): 1, K(2): 2, K(3): 3}
-160 29 print(d.pop(K(2), None), d.pop(K(2), None), len(d))
-184 31 def grow() -> None:
-185 35 ACT.append(grow)
-187 36 print(d.pop(K(3), None), len(d))
-201 38 def empty() -> None:
-202 41 ACT.append(empty)
-204 42 print(d.pop(K(15), None), len(d))
-f 112 219 25 main
-222 22 ACT: list[Callable[[], None]] = []
-229 45 main()
-f 223 231 1 <module>
-234 22 ACT: list[Callable[[], None]] = []
+f 73 91 31 grow
+98 38 def empty() -> None:
+103 39 d.clear()
+f 99 105 38 empty
+113 25 def main() -> None:
+128 26 d: dict[K, int] = {}
+132 27 print(d.pop(K(1), None), d.pop(K(1), 5))
+156 28 d = {K(1): 1, K(2): 2, K(3): 3}
+169 29 print(d.pop(K(2), None), d.pop(K(2), None), len(d))
+197 31 def grow() -> None:
+198 35 ACT.append(grow)
+201 36 print(d.pop(K(3), None), len(d))
+218 38 def empty() -> None:
+219 41 ACT.append(empty)
+222 42 print(d.pop(K(15), None), len(d))
+f 114 240 25 main
+243 22 ACT: list[Callable[[], None]] = []
+250 45 main()
+f 244 252 1 <module>
+255 22 ACT: list[Callable[[], None]] = []

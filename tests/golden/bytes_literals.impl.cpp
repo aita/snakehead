@@ -196,6 +196,7 @@ void main()
                      ::snk::bytes_literals::MAGIC.slice(1, 4));
     snakehead::shadow::root<3>(snk_roots_, item_1);
     snakehead::shadow::root<2>(snk_roots_, snk_u);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     // L39: print(joined(9))
     snakehead::bytes joined_1 = ::snk::bytes_literals::joined(9);
@@ -247,6 +248,7 @@ void main()
     SNK_CHECK(44);
     snakehead::print(kept, snk_u_1, pick_2 == snakehead::bytes_literal<"zero">());
     snakehead::shadow::root<6>(snk_roots_, kept);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L45: print(TABLE[b"on" + b"e"], TABLE[pick(1)], TABLE.get(b"none", 9), {pick(k): k for k in range(5)})
     snakehead::Int item_2{};
@@ -284,6 +286,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, item_3);
     snakehead::shadow::root<14>(snk_roots_, snk_h_comp_45_70);
     snakehead::shadow::root<13>(snk_roots_, snk_u_2);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     Packet* p = snakehead::init_rooted(packet_obj.make(), snakehead::bytes_literal<"h">(),
                                        snakehead::bytes_literal<"\377\000\"\?\\">());
@@ -300,6 +303,7 @@ void main()
     snakehead::shadow::root<16>(snk_roots_, snk_h_print_text0_47_4);
     snakehead::print(snk_h_print_text0_47_4, snk_h_print_arg1_47_4, snk_h_print_arg2_47_4);
     snakehead::shadow::root<16>(snk_roots_, snk_h_print_text0_47_4);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::bytearray changed = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<17>(snk_roots_, changed);
@@ -353,6 +357,7 @@ void main()
             snakehead::print(snk_h_comp_54_14);
             snakehead::shadow::root<22>(snk_roots_, snk_h_comp_54_14);
             snakehead::shadow::unroot<22>(snk_roots_);
+            SNK_CHECK(54);
             snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {

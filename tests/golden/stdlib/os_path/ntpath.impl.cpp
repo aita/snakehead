@@ -1711,7 +1711,8 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>);
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, start);
     snakehead::shadow::root<2>(snk_roots_, name);
@@ -1783,11 +1784,17 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
                                                                                                                                             snakehead::str>{std::in_place_index<1>, start_parts.unchecked(i)}) == ::snk::ntpath::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, path_parts.unchecked(i)})) {
         i += 1;
     }
-    snakehead::list<snakehead::str> parts = snakehead::list<snakehead::str>{".."} * (snakehead::len(start_parts).value() - i) + path_parts.slice(i,
-                                                                                                                                                 snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    snakehead::shadow::root<12>(snk_roots_, parts);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    // L362: parts = [".."] * (len(start_parts) - i) + path_parts[i:]
+    snakehead::list<snakehead::str> value_3 = snakehead::list<snakehead::str>{".."} *
+                                              (snakehead::len(start_parts).value() - i);
+    snakehead::shadow::root<12>(snk_roots_, value_3);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(362);
+    snakehead::list<snakehead::str> parts = value_3 + path_parts.slice(i,
+                                                                       snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    snakehead::shadow::root<13>(snk_roots_, parts);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     return snakehead::len(parts) != 0 ? snakehead::str("\\").join(parts) : ".";
 }
 

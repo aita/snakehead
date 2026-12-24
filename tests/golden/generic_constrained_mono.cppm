@@ -72,7 +72,13 @@ template <> inline snakehead::str shout<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"shout", "generic_constrained_mono.py", 15};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(x, "!");
+    // L16: return str(x) + "!"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(x, "!");
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L19: def total[T: (int, float)](xs: list[T]) -> T:
@@ -107,7 +113,10 @@ template <> inline double scaled<snakehead::Int, snakehead::Int>(snakehead::Int 
     static constexpr snakehead::Function fn_{"scaled", "generic_constrained_mono.py", 26};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return snakehead::to_float(x * k) * 1.0;
+    // L27: return x * k * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x * k, value_1), 27);
+    return value_1 * 1.0;
 }
 
 template <> inline double scaled<snakehead::Int, double>(snakehead::Int x, double k)
@@ -115,7 +124,10 @@ template <> inline double scaled<snakehead::Int, double>(snakehead::Int x, doubl
     static constexpr snakehead::Function fn_{"scaled", "generic_constrained_mono.py", 26};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return snakehead::to_float(x) * k * 1.0;
+    // L27: return x * k * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x, value_1), 27);
+    return value_1 * k * 1.0;
 }
 
 template <> inline double scaled<double, snakehead::Int>(double x, snakehead::Int k)
@@ -123,7 +135,10 @@ template <> inline double scaled<double, snakehead::Int>(double x, snakehead::In
     static constexpr snakehead::Function fn_{"scaled", "generic_constrained_mono.py", 26};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return x * snakehead::to_float(k) * 1.0;
+    // L27: return x * k * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(k, value_1), 27);
+    return x * value_1 * 1.0;
 }
 
 template <> inline double scaled<double, double>(double x, double k)

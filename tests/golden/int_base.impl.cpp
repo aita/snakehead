@@ -76,6 +76,7 @@ void main()
             snakehead::print(snk_u, tmp_1);
             snakehead::shadow::root<3>(snk_roots_, snk_u);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(20);
         }
     }
     {
@@ -96,6 +97,7 @@ void main()
             snakehead::print(snk_u_1, tmp_2);
             snakehead::shadow::root<6>(snk_roots_, snk_u_1);
             snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(22);
         }
     }
     // L23: print(int("777", 8), int("0o777", 8), int("z", 36), int("Z", 36))
@@ -120,6 +122,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, tmp_4);
     snakehead::shadow::root<9>(snk_roots_, tmp_5);
     snakehead::shadow::root<10>(snk_roots_, tmp_6);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     // L24: print(int("0b1", 16))   # b is a hex digit, not a prefix
     snakehead::Int tmp_7 = snakehead::parse_int_base("0b1", 16);
@@ -128,6 +131,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_7);
     snakehead::shadow::root<11>(snk_roots_, tmp_7);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_3 = [] {
@@ -155,6 +159,7 @@ void main()
             snakehead::Int base_zero_1 = ::snk::int_base::base_zero(s);
             SNK_CHECK(26);
             snakehead::print(snk_u_2, base_zero_1);
+            SNK_CHECK(26);
         }
     }
     // L27: print(int(" 0xFF ", 16), int("-ff", 16), int("+0x1f", 0), int("-0b101", 0))
@@ -179,6 +184,7 @@ void main()
     snakehead::shadow::root<17>(snk_roots_, tmp_11);
     snakehead::shadow::root<14>(snk_roots_, tmp_8);
     snakehead::shadow::root<15>(snk_roots_, tmp_9);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     // L28: print(int("0x7fffffffffffffff", 16), int("-0x8000000000000000", 0))
     snakehead::Int tmp_12 = snakehead::parse_int_base("0x7fffffffffffffff", 16);
@@ -192,6 +198,7 @@ void main()
     snakehead::print(tmp_12, tmp_13);
     snakehead::shadow::root<18>(snk_roots_, tmp_12);
     snakehead::shadow::root<19>(snk_roots_, tmp_13);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     // L29: print(int("ff", base=BASE), int("0x10", base=0))
     snakehead::Int tmp_14 = snakehead::parse_int_base("ff", BASE);
@@ -205,6 +212,7 @@ void main()
     snakehead::print(tmp_14, tmp_15);
     snakehead::shadow::root<20>(snk_roots_, tmp_14);
     snakehead::shadow::root<21>(snk_roots_, tmp_15);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     // L30: print(parse("ff", 16), parse("0x10", 0))
     snakehead::Int parse_1 = ::snk::int_base::parse("ff", 16);
@@ -212,6 +220,7 @@ void main()
     snakehead::Int parse_2 = ::snk::int_base::parse("0x10", 0);
     SNK_CHECK(30);
     snakehead::print(parse_1, parse_2);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -220,10 +229,13 @@ void main()
             snakehead::Int parse_3 = ::snk::int_base::parse("10", 1);
             SNK_CHECK(32);
             snakehead::print(parse_3);
+            SNK_CHECK(32);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("value", snakehead::exception_str(e));
+            SNK_CHECK(34);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -266,11 +278,14 @@ void main()
                     }
                     snakehead::print(value_1);
                     snakehead::shadow::root<24>(snk_roots_, value_1);
+                    SNK_CHECK(37);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                    SNK_FRAME(void);
                     snakehead::print("value", snakehead::exception_str(e));
+                    SNK_CHECK(39);
                 }));
-            snakehead::onward_if_raised();
+            SNK_PASS
         }
     }
 }

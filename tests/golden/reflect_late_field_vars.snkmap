@@ -20,10 +20,10 @@ f 72 84 20 __init__
 96 25 print("late", hasattr(self, ["late"][0]))
 104 26 for k, v in vars(self).items():
 117 27 print(k)
-f 88 120 24 announce
-137 30 def main() -> None:
-144 31 Base()
-147 32 c = Child()
-153 33 for k, v in vars(c).items():
-168 34 print(k)
-f 138 171 30 main
+f 88 121 24 announce
+138 30 def main() -> None:
+145 31 Base()
+148 32 c = Child()
+154 33 for k, v in vars(c).items():
+169 34 print(k)
+f 139 173 30 main

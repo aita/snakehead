@@ -128,6 +128,7 @@ template <class K, class V> snakehead::Int Repo<K, V>::put(K k, V v)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     d.set(k, v);
+    SNK_CHECK(51);
     return snakehead::len(d);
 }
 
@@ -237,6 +238,7 @@ template <class E> snakehead::Int Bag<E>::add(E x)
         SNK_SAFEPOINT(73);
         snk_h_comp_73_19.add(snk_h_v_y_73_19);
         snakehead::shadow::root<1>(snk_roots_, snk_h_v_y_73_19);
+        SNK_CHECK(73);
     }
     return snakehead::len(snk_h_comp_73_19);
 }
@@ -276,6 +278,7 @@ template <class T> snakehead::Int uniq(snakehead::list<T> xs)
         SNK_SAFEPOINT(32);
         s.add(x);
         snakehead::shadow::root<2>(snk_roots_, x);
+        SNK_CHECK(33);
     }
     return snakehead::len(s);
 }
@@ -287,6 +290,7 @@ template <class T> snakehead::Int inner(T x, T y)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::dict<T, snakehead::Int> d = snakehead::dict<T, snakehead::Int>{{x, 1}, {y, 2}};
+    SNK_CHECK(38);
     return snakehead::len(d);
 }
 

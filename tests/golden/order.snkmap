@@ -14,29 +14,29 @@ f 27 32 13 __init__
 f 36 42 16 bump
 69 25 def trace(label: str, v: int) -> int:
 74 26 print("eval", label)
-75 27 return v
-f 70 76 25 trace
-79 30 def pair(first: int, second: int) -> int:
-84 31 return first * 10 + second
-f 80 85 30 pair
-88 34 def must(v: int) -> int:
-93 35 if v == 0:
-95 36 raise Empty()
-97 37 return v
-f 89 98 34 must
-101 40 def main() -> None:
-111 41 print(pair(trace("a", 1), trace("b", 2)))
-120 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
-129 43 print(trace("e", 5) - trace("f", 6) * trace("g", 7))
-140 44 c = Counter()
-145 45 c.n += c.bump(5)
-149 46 print("counter", c.n)
-152 47 print(0 < c.bump(1) < 20, c.n)
-163 48 try:
-167 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
-178 50 print("ok", ok)
-l 164 180
-182 52 print("empty")
-l 181 184
-185 48 try:
-f 102 186 40 main
+76 27 return v
+f 70 77 25 trace
+80 30 def pair(first: int, second: int) -> int:
+85 31 return first * 10 + second
+f 81 86 30 pair
+89 34 def must(v: int) -> int:
+94 35 if v == 0:
+96 36 raise Empty()
+98 37 return v
+f 90 99 34 must
+102 40 def main() -> None:
+112 41 print(pair(trace("a", 1), trace("b", 2)))
+122 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
+132 43 print(trace("e", 5) - trace("f", 6) * trace("g", 7))
+144 44 c = Counter()
+149 45 c.n += c.bump(5)
+153 46 print("counter", c.n)
+157 47 print(0 < c.bump(1) < 20, c.n)
+169 48 try:
+173 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
+184 50 print("ok", ok)
+l 170 186
+188 52 print("empty")
+l 187 190
+191 48 try:
+f 103 192 40 main

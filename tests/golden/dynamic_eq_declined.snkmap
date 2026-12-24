@@ -7,35 +7,35 @@ file dynamic_eq_declined.cppm dynamic_eq_declined.py
 67 29 class E(A):
 file dynamic_eq_declined.impl.cpp dynamic_eq_declined.py
 17 4 def __eq__(self, other):
-27 5 print("A.eq", end=" ")
-30 6 return NotImplemented
-f 18 36 4 __eq__
-51 10 def __eq__(self, other):
-61 11 print("B.eq", end=" ")
-64 12 return NotImplemented
-f 52 70 10 __eq__
-85 16 def __eq__(self, other):
-95 17 print("C.eq", end=" ")
-98 18 return NotImplemented
-f 86 104 16 __eq__
-107 20 def __ne__(self, other):
-115 21 print("C.ne", end=" ")
-118 22 return NotImplemented
-f 108 124 20 __ne__
-163 33 def f(a, b):
-172 34 print(a == b, end=" | ")
-178 35 print(b == a, end=" | ")
-184 36 print(a != b, end=" | ")
-190 37 print(b != a, end=" | ")
-195 38 print([a] == [b])
-f 164 200 33 f
-203 41 def main():
-212 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
-248 43 for a in xs:
-265 44 for b in xs:
-276 45 f(a, b)
-282 44 for b in xs:
-285 43 for a in xs:
-f 204 286 41 main
-289 48 main()
-f 290 297 1 <module>
+26 5 print("A.eq", end=" ")
+29 6 return NotImplemented
+f 18 35 4 __eq__
+50 10 def __eq__(self, other):
+59 11 print("B.eq", end=" ")
+62 12 return NotImplemented
+f 51 68 10 __eq__
+83 16 def __eq__(self, other):
+92 17 print("C.eq", end=" ")
+95 18 return NotImplemented
+f 84 101 16 __eq__
+104 20 def __ne__(self, other):
+112 21 print("C.ne", end=" ")
+115 22 return NotImplemented
+f 105 121 20 __ne__
+160 33 def f(a, b):
+169 34 print(a == b, end=" | ")
+175 35 print(b == a, end=" | ")
+181 36 print(a != b, end=" | ")
+187 37 print(b != a, end=" | ")
+192 38 print([a] == [b])
+f 161 197 33 f
+200 41 def main():
+209 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
+250 43 for a in xs:
+267 44 for b in xs:
+278 45 f(a, b)
+284 44 for b in xs:
+287 43 for a in xs:
+f 201 288 41 main
+291 48 main()
+f 292 299 1 <module>

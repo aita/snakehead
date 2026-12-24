@@ -26,7 +26,6 @@ SNK_SMALL Vec Vec::operator+(const Vec& other) const
 {
     static constexpr snakehead::Function fn_{"__add__", "claims.py", 18};
     SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return {x + other.x, y + other.y};
 }
@@ -265,9 +264,9 @@ snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
                 snakehead::shadow::root<2>(snk_roots_,
                                            found = snakehead::own::add<1>(found, item_1));
             },
-            snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
-            })));
-        snakehead::onward_if_raised();
+            snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+            }));
+        snakehead::expect_none_left();
     }
     return found;
 }
@@ -288,9 +287,9 @@ snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i)
             SNK_CHECK(103);
             result = peak_1;
         },
-        snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = -1;
-        })));
+        }));
     SNK_PASS
     return result;
 }
@@ -320,6 +319,7 @@ void main()
         }
     }
     snakehead::print(b->pos.x, b->pos.y, b->steps);
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
     // L113: print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
     double clamp_1 = ::snk::claims::clamp(3.5, 0.0, 1.0);
@@ -334,6 +334,7 @@ void main()
     snakehead::Int fib_1 = ::snk::claims::fib(20);
     SNK_CHECK(114);
     snakehead::print(fib_1);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
     // L115: print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
     snakehead::Int count_in_1 = ::snk::claims::count_in(snakehead::dict<snakehead::str,
@@ -341,6 +342,7 @@ void main()
                                                         snakehead::list<snakehead::str>{"a", "c", "b", "b"});
     SNK_CHECK(115);
     snakehead::print(count_in_1);
+    SNK_CHECK(115);
     snakehead::shadow::safe_point();
     // L116: print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
     snakehead::Int count_safe_1 = ::snk::claims::count_safe(snakehead::dict<snakehead::str,
@@ -348,6 +350,7 @@ void main()
                                                             snakehead::list<snakehead::str>{"a", "c", "b", "b"});
     SNK_CHECK(116);
     snakehead::print(count_safe_1);
+    SNK_CHECK(116);
     snakehead::shadow::safe_point();
     // L117: print(at([1, 2], 3), at([1, 2], 2))
     snakehead::Int at_1 = ::snk::claims::at(snakehead::list<snakehead::Int>{1, 2}, 3);
@@ -357,6 +360,7 @@ void main()
     SNK_CHECK(117);
     snakehead::print(at_1, at_2);
     snakehead::shadow::root<3>(snk_roots_, at_1);
+    SNK_CHECK(117);
     snakehead::shadow::safe_point();
     Rock* r = snakehead::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});
     snakehead::shadow::root<4>(snk_roots_, r);
@@ -372,6 +376,7 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(119);
     snakehead::print(label_1, speed_1, label_2);
+    SNK_CHECK(119);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::shadow::root<5>(snk_roots_, xs);
@@ -379,12 +384,14 @@ void main()
     snakehead::Int peak_1 = ::snk::claims::peak(xs, 3);
     SNK_CHECK(121);
     snakehead::print(peak_1);
+    SNK_CHECK(121);
     snakehead::shadow::safe_point();
     // L122: print(peak(xs, 4))
     snakehead::Int peak_2 = ::snk::claims::peak(xs, 4);
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(122);
     snakehead::print(peak_2);
+    SNK_CHECK(122);
     snakehead::shadow::safe_point();
 }
 

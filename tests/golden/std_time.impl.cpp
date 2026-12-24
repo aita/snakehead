@@ -64,8 +64,11 @@ void main()
     snakehead::Int ns = snakehead::time::time_ns();
     snakehead::shadow::root<2>(snk_roots_, ns);
     snakehead::shadow::safe_point();
+    // L19: print(t > 1.7e9, ns > 1_700_000_000 * 1_000_000_000, abs(ns / 1e9 - t) < 60.0)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(ns, value_1), 19);
     snakehead::print(t > 1.7e9, ns > std::int64_t{1700000000000000000},
-                     snakehead::abs(snakehead::to_float(ns) / 1e9 - t) < 60.0);
+                     snakehead::abs(value_1 / 1e9 - t) < 60.0);
     snakehead::shadow::safe_point();
     snakehead::fn<double()> clock = ::snk::time::perf_counter;
     snakehead::shadow::root<3>(snk_roots_, clock);

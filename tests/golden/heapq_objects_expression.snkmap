@@ -134,34 +134,34 @@ file heapq_objects_expression.impl.cpp heapq_objects_expression.py
 23 8 self.n = n
 f 19 24 7 __init__
 27 10 def __lt__(self, other: "V") -> bool:
-33 11 return self.n < other.n
-f 28 34 10 __lt__
-49 15 def __init__(self) -> None:
-56 16 self.items: list[V] = []
-f 50 58 15 __init__
-61 18 def get(self) -> list[V]:
-66 19 print("get", end=" ")
-67 20 return self.items
-f 62 68 18 get
-82 26 heapq.heappush(h.get(), V(n))
-f 83 91 26 <lambda>
-95 27 print(heapq.heappop(h.get()).n, heapq.heapreplace(h.get(), V(9)).n)
-f 96 104 27 <lambda>
-f 109 117 27 <lambda>
-121 29 heapq.heapify(rows["a" + ""])
-f 122 130 29 <lambda>
-134 30 print(rows["a"][0].n, heapq.heappushpop(h.get(), V(0)).n)
-f 135 143 30 <lambda>
-148 23 def main() -> None:
-158 24 h = H()
-162 25 for n in [3, 1, 2]:
-170 26 heapq.heappush(h.get(), V(n))
-181 27 print(heapq.heappop(h.get()).n, heapq.heapreplace(h.get(), V(9)).n)
+32 11 return self.n < other.n
+f 28 33 10 __lt__
+48 15 def __init__(self) -> None:
+55 16 self.items: list[V] = []
+f 49 57 15 __init__
+60 18 def get(self) -> list[V]:
+65 19 print("get", end=" ")
+66 20 return self.items
+f 61 67 18 get
+81 26 heapq.heappush(h.get(), V(n))
+f 82 90 26 <lambda>
+94 27 print(heapq.heappop(h.get()).n, heapq.heapreplace(h.get(), V(9)).n)
+f 95 103 27 <lambda>
+f 108 116 27 <lambda>
+120 29 heapq.heapify(rows["a" + ""])
+f 121 129 29 <lambda>
+133 30 print(rows["a"][0].n, heapq.heappushpop(h.get(), V(0)).n)
+f 134 142 30 <lambda>
+147 23 def main() -> None:
+157 24 h = H()
+161 25 for n in [3, 1, 2]:
+169 26 heapq.heappush(h.get(), V(n))
+180 27 print(heapq.heappop(h.get()).n, heapq.heapreplace(h.get(), V(9)).n)
 202 28 rows = {"a": [V(4), V(2)]}
 211 29 heapq.heapify(rows["a" + ""])
 221 30 print(rows["a"][0].n, heapq.heappushpop(h.get(), V(0)).n)
-f 149 242 23 main
-245 3 import heapq
-250 33 main()
-f 246 253 1 <module>
-256 3 import heapq
+f 148 243 23 main
+246 3 import heapq
+251 33 main()
+f 247 254 1 <module>
+257 3 import heapq

@@ -143,6 +143,7 @@ void main()
     snakehead::print(measure_1, measure_2, measure_3);
     snakehead::shadow::root<7>(snk_roots_, measure_1);
     snakehead::shadow::root<9>(snk_roots_, measure_2);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
     Sized2* sized2_of_3 = snakehead::make<Sized2_of<Bag*>>(b);
@@ -172,6 +173,7 @@ void main()
     snakehead::print(units_1, units_2);
     snakehead::shadow::root<14>(snk_roots_, units_1);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: print(first([Rope("abc")], b), first([b], Rope("abc")))
     Rope* rope_8 = snakehead::init(snakehead::make<Rope>(), "abc");
@@ -194,6 +196,7 @@ void main()
     snakehead::print(first_1, first_2);
     snakehead::shadow::root<17>(snk_roots_, first_1);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     // L54: print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
     Bag* bag_1 = snakehead::init(snakehead::make<Bag>(), snakehead::list<snakehead::Int>());
@@ -218,6 +221,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(54);
     snakehead::print(larger_1, larger_2);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
 }
 

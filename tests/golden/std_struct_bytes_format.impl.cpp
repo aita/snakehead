@@ -106,6 +106,7 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg5_12_4);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     // L13: print(struct.unpack(F, b"\x01\x02")[0] + 1, struct.pack(b"<h", 3), [struct.Struct("=i2H")])
     snakehead::bytes snk_h_part_struct_buffer_13_10 = snakehead::bytes_literal<"\001\002">();
@@ -156,6 +157,7 @@ void main()
     snakehead::shadow::root<17>(snk_roots_, snk_h_part_struct_struct_13_48);
     snakehead::shadow::root<15>(snk_roots_, snk_u);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::str f = snakehead::str("<i") + snakehead::str(std::string_view("\000", 1));
     snakehead::shadow::root<19>(snk_roots_, f);
@@ -168,10 +170,13 @@ void main()
                                                                  snakehead::str>{std::in_place_index<1>, f});
             SNK_CHECK(16);
             snakehead::print(calcsize_1);
+            SNK_CHECK(16);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(18);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

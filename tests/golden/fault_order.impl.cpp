@@ -23,6 +23,7 @@ SNK_SMALL snakehead::Int say(snakehead::Int v)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("say", v);
+    SNK_CHECK(6);
     return v;
 }
 
@@ -42,6 +43,7 @@ SNK_SMALL void main()
     snakehead::shadow::root<0>(snk_roots_, say_1);
     snakehead::shadow::root<1>(snk_roots_, item_1);
     snakehead::print(say_1 + item_1);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
 }
 

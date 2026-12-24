@@ -40,156 +40,156 @@ f 52 57 27 __init__
 67 31 return step(self.n)
 f 61 72 30 go
 75 33 def __add__(self, x: int) -> int:
-84 34 return step(x)
-f 76 89 33 __add__
-92 36 def __neg__(self) -> int:
-99 37 return step(1)
-f 93 104 36 __neg__
-107 39 def __eq__(self, x: object) -> bool:
-116 40 return step(2) == 2
-f 108 121 39 __eq__
-124 42 def __hash__(self) -> int:
-133 43 return step(3)
-f 125 138 42 __hash__
-141 45 def __lt__(self, x: "Op") -> bool:
-150 46 return step(4) == 4
-f 142 155 45 __lt__
-158 48 def __len__(self) -> int:
-165 49 return step(5)
-f 159 170 48 __len__
-173 51 def __contains__(self, x: int) -> bool:
-180 52 return step(6) == 6
-f 174 185 51 __contains__
-188 54 def __getitem__(self, x: int) -> int:
-195 55 return step(x)
-f 189 200 54 __getitem__
-203 57 def __setitem__(self, x: int, v: int) -> None:
-208 58 step(v)
-f 204 211 57 __setitem__
-214 60 def __str__(self) -> str:
-221 61 step(7)
-224 62 return "op"
-f 215 225 60 __str__
-228 65 def prop(self) -> int:
-235 66 return step(8)
-f 229 240 65 prop
-255 70 def go(self) -> int:
-262 71 return super().go()
-f 256 267 70 go
-283 75 def __enter__(self) -> int:
-291 76 return step(9)
-f 284 296 75 __enter__
-299 78 def __exit__(self, a: object, b: object, c: object) -> None:
-305 79 step(10)
-f 300 309 78 __exit__
-321 95 def __init__(self) -> None:
-329 96 self.k = step(11)
-f 322 334 95 __init__
-374 108 def __post_init__(self) -> None:
-379 109 step(12)
-f 375 382 108 __post_init__
-397 113 def __init__(self, v: int) -> None:
-405 114 super().__init__(v)
-409 115 self.v = step(v)
-f 398 412 113 __init__
-430 120 def __init__(self, k: int) -> None:
-435 121 self.k = k
-437 122 step(13)
-f 431 440 120 __init__
-455 126 def __init__(self, k: int) -> None:
-460 127 super().__init__(k)
-f 456 463 126 __init__
-494 135 def __init__(self, k: int) -> None:
-501 136 if k > 0:
-502 137 super().__init__(k)
-507 139 super().__init__(-k)
-f 495 511 135 __init__
-527 143 def __init__(self, k: int) -> None:
-532 144 super().__init__(k)
-f 528 534 143 __init__
-552 148 def __init__(self, k: int, o: Op, p: Op) -> None:
-557 149 self.k = k
-563 150 o + 1
-566 151 -o
-569 152 o == p
-577 153 o < p
-581 154 hash(o)
-586 155 len(o)
-591 156 3 in o
-593 157 o[4]
-595 158 o[1] = 2
-597 159 o.prop
-f 553 599 148 __init__
-615 163 def __init__(self, k: int, o: Op) -> None:
-620 164 self.k = k
-623 165 o.go()
-626 166 by_type(o)
-628 167 by_protocol(o)
-630 168 g = o.go
-635 169 g()
-f 616 639 163 __init__
-654 173 def __init__(self, k: int, e: Enters) -> None:
-659 174 self.k = k
-660 175 with e:
-l 660 661
-f 655 663 173 __init__
-678 180 def __init__(self, k: int, o: Op, os: list[Op], ns: list[int]) -> None:
-684 181 self.k = k
-691 182 print(o in os, os.index(o), min(ns, key=step))
-714 183 print(o, f"{o}")
-f 680 726 180 __init__
-741 187 def __init__(self, k: int) -> None:
-753 188 self.k = k
-755 189 Factory()
-762 190 Post(1)
-765 191 try:
-769 192 raise Failed(14)
-l 766 774
-776 194 self.k += e.v
-l 775 777
-778 191 try:
-f 742 779 187 __init__
-794 198 def __init__(self, k: int, o: Op) -> None:
-799 199 self.k = k
-803 200 try:
-805 201 self.k += 1
-l 804 806
-809 203 o.go()
-l 807 812
-813 200 try:
-814 204 match o.go():
-819 205 case 1:
-820 206 self.k += 1
-f 795 822 198 __init__
-837 19 def step(k: int) -> int:
-842 20 with quiet:
-l 842 843
-847 22 print("step", k, end="; ")
-850 23 return k
-f 838 851 19 step
-854 211 def main() -> None:
-876 212 o, p = Op(1), SubOp(2)
-883 213 e = Enters()
-886 215 derived = [Derived(i) for i in range(100, 105)]
-906 216 print([x.k for x in derived])
+83 34 return step(x)
+f 76 88 33 __add__
+91 36 def __neg__(self) -> int:
+98 37 return step(1)
+f 92 103 36 __neg__
+106 39 def __eq__(self, x: object) -> bool:
+114 40 return step(2) == 2
+f 107 119 39 __eq__
+122 42 def __hash__(self) -> int:
+130 43 return step(3)
+f 123 135 42 __hash__
+138 45 def __lt__(self, x: "Op") -> bool:
+146 46 return step(4) == 4
+f 139 151 45 __lt__
+154 48 def __len__(self) -> int:
+161 49 return step(5)
+f 155 166 48 __len__
+169 51 def __contains__(self, x: int) -> bool:
+176 52 return step(6) == 6
+f 170 181 51 __contains__
+184 54 def __getitem__(self, x: int) -> int:
+191 55 return step(x)
+f 185 196 54 __getitem__
+199 57 def __setitem__(self, x: int, v: int) -> None:
+204 58 step(v)
+f 200 207 57 __setitem__
+210 60 def __str__(self) -> str:
+216 61 step(7)
+219 62 return "op"
+f 211 220 60 __str__
+223 65 def prop(self) -> int:
+230 66 return step(8)
+f 224 235 65 prop
+250 70 def go(self) -> int:
+257 71 return super().go()
+f 251 262 70 go
+278 75 def __enter__(self) -> int:
+286 76 return step(9)
+f 279 291 75 __enter__
+294 78 def __exit__(self, a: object, b: object, c: object) -> None:
+300 79 step(10)
+f 295 304 78 __exit__
+316 95 def __init__(self) -> None:
+324 96 self.k = step(11)
+f 317 329 95 __init__
+369 108 def __post_init__(self) -> None:
+374 109 step(12)
+f 370 377 108 __post_init__
+392 113 def __init__(self, v: int) -> None:
+400 114 super().__init__(v)
+404 115 self.v = step(v)
+f 393 407 113 __init__
+425 120 def __init__(self, k: int) -> None:
+430 121 self.k = k
+432 122 step(13)
+f 426 435 120 __init__
+450 126 def __init__(self, k: int) -> None:
+455 127 super().__init__(k)
+f 451 458 126 __init__
+489 135 def __init__(self, k: int) -> None:
+496 136 if k > 0:
+497 137 super().__init__(k)
+502 139 super().__init__(-k)
+f 490 506 135 __init__
+522 143 def __init__(self, k: int) -> None:
+527 144 super().__init__(k)
+f 523 529 143 __init__
+547 148 def __init__(self, k: int, o: Op, p: Op) -> None:
+552 149 self.k = k
+558 150 o + 1
+561 151 -o
+564 152 o == p
+572 153 o < p
+576 154 hash(o)
+581 155 len(o)
+586 156 3 in o
+588 157 o[4]
+590 158 o[1] = 2
+592 159 o.prop
+f 548 594 148 __init__
+610 163 def __init__(self, k: int, o: Op) -> None:
+615 164 self.k = k
+618 165 o.go()
+621 166 by_type(o)
+623 167 by_protocol(o)
+625 168 g = o.go
+630 169 g()
+f 611 634 163 __init__
+649 173 def __init__(self, k: int, e: Enters) -> None:
+654 174 self.k = k
+655 175 with e:
+l 655 656
+f 650 658 173 __init__
+673 180 def __init__(self, k: int, o: Op, os: list[Op], ns: list[int]) -> None:
+679 181 self.k = k
+686 182 print(o in os, os.index(o), min(ns, key=step))
+711 183 print(o, f"{o}")
+f 675 724 180 __init__
+739 187 def __init__(self, k: int) -> None:
+751 188 self.k = k
+753 189 Factory()
+760 190 Post(1)
+763 191 try:
+767 192 raise Failed(14)
+l 764 772
+774 194 self.k += e.v
+l 773 775
+776 191 try:
+f 740 777 187 __init__
+792 198 def __init__(self, k: int, o: Op) -> None:
+797 199 self.k = k
+801 200 try:
+803 201 self.k += 1
+l 802 804
+807 203 o.go()
+l 805 810
+811 200 try:
+812 204 match o.go():
+817 205 case 1:
+818 206 self.k += 1
+f 793 820 198 __init__
+835 19 def step(k: int) -> int:
+840 20 with quiet:
+l 840 841
+845 22 print("step", k, end="; ")
+849 23 return k
+f 836 850 19 step
+853 211 def main() -> None:
+875 212 o, p = Op(1), SubOp(2)
+882 213 e = Enters()
+885 215 derived = [Derived(i) for i in range(100, 105)]
+905 216 print([x.k for x in derived])
 922 217 below = [Below(i) for i in range(100, 105)]
 942 218 print([x.k for x in below])
-958 219 posts = [PostBelow(i) for i in range(100, 105)]
-978 220 print([x.k for x in posts])
-991 221 operators = [Operators(i, o, p) for i in range(100, 105)]
-1012 222 print([x.k for x in operators])
-1025 223 calls = [Calls(i, p) for i in range(100, 105)]
-1045 224 print([x.k for x in calls])
-1058 225 withs = [Withs(i, e) for i in range(100, 105)]
-1079 226 print([x.k for x in withs])
-1092 227 runtime = [Runtime(i, o, [p, o], [3, 4]) for i in range(100, 105)]
-1114 228 print([x.k for x in runtime])
-1127 229 makes = [Makes(i) for i in range(100, 105)]
-1147 230 print([x.k for x in makes])
-1160 231 control = [Control(i, o) for i in range(100, 105)]
-1180 232 print([x.k for x in control])
-f 855 1193 211 main
-1196 16 quiet = Quiet()
-f 1197 1202 1 <module>
-1224 211 def main() -> None:
-1229 236 main()
+959 219 posts = [PostBelow(i) for i in range(100, 105)]
+979 220 print([x.k for x in posts])
+993 221 operators = [Operators(i, o, p) for i in range(100, 105)]
+1014 222 print([x.k for x in operators])
+1028 223 calls = [Calls(i, p) for i in range(100, 105)]
+1048 224 print([x.k for x in calls])
+1062 225 withs = [Withs(i, e) for i in range(100, 105)]
+1083 226 print([x.k for x in withs])
+1097 227 runtime = [Runtime(i, o, [p, o], [3, 4]) for i in range(100, 105)]
+1119 228 print([x.k for x in runtime])
+1133 229 makes = [Makes(i) for i in range(100, 105)]
+1153 230 print([x.k for x in makes])
+1167 231 control = [Control(i, o) for i in range(100, 105)]
+1187 232 print([x.k for x in control])
+f 854 1201 211 main
+1204 16 quiet = Quiet()
+f 1205 1210 1 <module>
+1232 211 def main() -> None:
+1237 236 main()

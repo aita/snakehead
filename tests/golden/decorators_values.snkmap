@@ -6,12 +6,12 @@ file decorators_values.cppm decorators_values.py
 58 34 def wrapper(n: int) -> int:
 84 54 def wrapper(x: int) -> R:
 99 55 print("call", x)
-103 56 return f(x)
-f 93 110 54 wrapper
-118 53 def log[R](f: Callable[[int], R]) -> Callable[[int], R]:
-123 54 def wrapper(x: int) -> R:
-124 58 return wrapper
-f 119 125 53 log
+104 56 return f(x)
+f 93 111 54 wrapper
+119 53 def log[R](f: Callable[[int], R]) -> Callable[[int], R]:
+124 54 def wrapper(x: int) -> R:
+125 58 return wrapper
+f 120 126 53 log
 file decorators_values.impl.cpp decorators_values.py
 21 11 def wrapper(x: int) -> int:
 28 12 return f(f(x))
@@ -34,35 +34,35 @@ f 60 113 21 wrapper
 f 122 128 20 deco
 136 17 def repeat(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
 143 18 print("repeat", n)
-146 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-147 28 return deco
-f 137 148 17 repeat
-150 34 def wrapper(n: int) -> int:
-157 35 if n not in cache:
-160 36 cache[n] = f(n)
-171 37 return cache[n]
-f 151 174 34 wrapper
-183 31 def memo(f: Callable[[int], int]) -> Callable[[int], int]:
-188 32 cache: dict[int, int] = {}
-189 34 def wrapper(n: int) -> int:
-190 39 return wrapper
-f 184 191 31 memo
-198 42 @twice
-203 45 return x + 1
-f 199 204 42 inc
-207 48 @memo
-213 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 208 229 48 fib
-236 61 @log
-241 63 return str(x) * 2
-f 237 242 61 s
-249 66 def main() -> None:
-256 67 print(inc(1), fib(40), s(4))
-f 250 269 66 main
-272 43 @repeat(3)
-295 42 @twice
-301 48 @memo
-307 61 @log
-315 70 main()
-f 273 317 1 <module>
-320 43 @repeat(3)
+147 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+148 28 return deco
+f 137 149 17 repeat
+151 34 def wrapper(n: int) -> int:
+158 35 if n not in cache:
+161 36 cache[n] = f(n)
+172 37 return cache[n]
+f 152 175 34 wrapper
+184 31 def memo(f: Callable[[int], int]) -> Callable[[int], int]:
+189 32 cache: dict[int, int] = {}
+190 34 def wrapper(n: int) -> int:
+191 39 return wrapper
+f 185 192 31 memo
+199 42 @twice
+204 45 return x + 1
+f 200 205 42 inc
+208 48 @memo
+214 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 209 230 48 fib
+237 61 @log
+244 63 return str(x) * 2
+f 238 254 61 s
+261 66 def main() -> None:
+268 67 print(inc(1), fib(40), s(4))
+f 262 282 66 main
+285 43 @repeat(3)
+308 42 @twice
+314 48 @memo
+320 61 @log
+328 70 main()
+f 286 330 1 <module>
+333 43 @repeat(3)

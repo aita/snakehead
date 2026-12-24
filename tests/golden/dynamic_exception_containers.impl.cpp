@@ -56,6 +56,7 @@ void f(snakehead::Any v)
     snakehead::shadow::root<1>(snk_roots_, e);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_,
                                e = snakehead::box(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::exception_with<snakehead::KeyError>(v)), v)));
@@ -76,6 +77,7 @@ void f(snakehead::Any v)
     snakehead::shadow::root<1>(snk_roots_, e);
     snakehead::shadow::root<4>(snk_roots_, tmp_3);
     snakehead::shadow::root<5>(snk_roots_, tmp_4);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_, e = snakehead::box(snakehead::exception_with<X>(v)));
     snakehead::shadow::root<0>(snk_roots_, v);
@@ -103,6 +105,7 @@ void f(snakehead::Any v)
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
 }
 

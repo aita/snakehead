@@ -72,10 +72,15 @@ snakehead::str P::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "print_top_order.py", 8};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return snakehead::format("P", ::snk::print_top_order::n);
+    // L9: return f"P{n}"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("P", ::snk::print_top_order::n);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(9);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L24: def v(self) -> int:
@@ -149,6 +154,7 @@ void snk_h_top()
     snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg1_37_0);
     snakehead::shadow::root<9>(snk_roots_, snk_h_print_sep_37_0);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     // L38: print(n, P(), sep=side())
     snakehead::Int snk_h_print_arg0_38_0 = ::snk::print_top_order::n;
@@ -167,6 +173,7 @@ void snk_h_top()
     snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg0_38_0);
     snakehead::shadow::root<12>(snk_roots_, snk_h_print_sep_38_0);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     // L39: print(replace(d, a=q.v), d)
     // L39: print(replace(d, a=q.v), d)
@@ -186,6 +193,7 @@ void snk_h_top()
     snakehead::str snk_h_print_text0_39_0 = snk_h_print_arg0_39_0->str_();
     snakehead::str snk_h_print_text1_39_0 = ::snk::print_top_order::d->str_();
     snakehead::print(snk_h_print_text0_39_0, snk_h_print_text1_39_0);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     if (::snk::print_top_order::n > 0) {
         ::snk::print_top_order::m = 4;
@@ -194,7 +202,9 @@ void snk_h_top()
         P* snk_h_print_arg0_42_4 = p_obj_2.make();
         snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg0_42_4);
         snakehead::shadow::safe_point();
-        snakehead::Int snk_h_print_arg1_42_4 = ::snk::print_top_order::m;
+        // L42: print(P(), m, n, side(), P())
+        snakehead::Int m_1 = ::snk::print_top_order::m;
+        snakehead::Int snk_h_print_arg1_42_4 = m_1;
         snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg1_42_4);
         snakehead::Int snk_h_print_arg2_42_4 = ::snk::print_top_order::n;
         snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg2_42_4);
@@ -219,6 +229,7 @@ void snk_h_top()
         snakehead::shadow::root<21>(snk_roots_, snk_h_print_text0_42_4);
         snakehead::shadow::unroot<19>(snk_roots_);
         snakehead::shadow::unroot<21>(snk_roots_);
+        SNK_CHECK(42);
         snakehead::shadow::safe_point();
     }
     for (std::int64_t i_i_1 = 0; i_i_1 < 2; ) {
@@ -232,7 +243,9 @@ void snk_h_top()
             // L44: print(P(), i, n, side())
             P* snk_h_print_arg0_44_4 = p_obj_4.make();
             snakehead::shadow::root<22>(snk_roots_, snk_h_print_arg0_44_4);
-            snakehead::Int snk_h_print_arg1_44_4 = ::snk::print_top_order::i;
+            // L44: print(P(), i, n, side())
+            snakehead::Int i_1 = ::snk::print_top_order::i;
+            snakehead::Int snk_h_print_arg1_44_4 = i_1;
             snakehead::shadow::root<23>(snk_roots_, snk_h_print_arg1_44_4);
             snakehead::Int snk_h_print_arg2_44_4 = ::snk::print_top_order::n;
             snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg2_44_4);
@@ -248,6 +261,7 @@ void snk_h_top()
             snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg2_44_4);
             snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg3_44_4);
             snakehead::shadow::unroot<25>(snk_roots_);
+            SNK_CHECK(44);
         }
     }
     // L45: print(P(), n, side())
@@ -266,6 +280,7 @@ void snk_h_top()
     snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg1_45_0);
     snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg2_45_0);
     snakehead::shadow::unroot<28>(snk_roots_);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
 }
 

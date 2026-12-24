@@ -191,42 +191,47 @@ snakehead::bytes _b32encode(snakehead::bytes alphabet, snakehead::bytes s)
 {
     SNK_LIB_FRAME(snakehead::bytes);
     std::int64_t leftover = snakehead::mod64(snakehead::len(s).value(), 5);
-    SNK_ROOTS(snakehead::ctx(), decltype(alphabet), decltype(s), snakehead::bytearray,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(alphabet), decltype(s), snakehead::bytes,
+              snakehead::bytearray, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, alphabet);
     snakehead::shadow::root<1>(snk_roots_, s);
     if (leftover != 0) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   s = s + snakehead::bytes_literal<"\000">() * (5 - leftover));
+        // L78: s = s + b"\0" * (5 - leftover)
+        snakehead::bytes value_1 = snakehead::bytes_literal<"\000">() * (5 - leftover);
+        snakehead::shadow::root<2>(snk_roots_, value_1);
+        SNK_CHECK(78);
+        snakehead::shadow::root<1>(snk_roots_, s = s + value_1);
+        snakehead::shadow::unroot<2>(snk_roots_);
     }
     snakehead::bytearray encoded = snakehead::bytearray();
-    snakehead::shadow::root<2>(snk_roots_, encoded);
+    snakehead::shadow::root<3>(snk_roots_, encoded);
     std::int64_t i;
     // L80: for i in range(0, len(s), 5):
     //          c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
     //          for shift in range(35, -1, -5):
     //              encoded.append(alphabet[(c >> shift) & 31])
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<3>(snk_roots_, i_from_1);
+    snakehead::shadow::root<4>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = snakehead::len(s);
-    snakehead::shadow::root<4>(snk_roots_, i_to_1);
+    snakehead::shadow::root<5>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 5, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<3>(snk_roots_, i_from_1);
-    snakehead::shadow::root<4>(snk_roots_, i_to_1);
+    snakehead::shadow::root<4>(snk_roots_, i_from_1);
+    snakehead::shadow::root<5>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 5);
-        snakehead::shadow::root<5>(snk_roots_, i_range_1);
-        snakehead::shadow::root<3>(snk_roots_, i_from_1);
-        snakehead::shadow::root<4>(snk_roots_, i_to_1);
+        snakehead::shadow::root<6>(snk_roots_, i_range_1);
+        snakehead::shadow::root<4>(snk_roots_, i_from_1);
+        snakehead::shadow::root<5>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<6>(snk_roots_, i_big_1);
+        snakehead::shadow::root<7>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root<7>(snk_roots_, i_big_1);
+            snakehead::shadow::root<6>(snk_roots_, i_range_1);
             // L81: c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
             std::int64_t tmp_1 = snakehead::lshift64(s.unchecked(i_big_1.value()).value(), 32);
             snakehead::Int item_1{};
@@ -280,25 +285,25 @@ snakehead::bytes _b32encode(snakehead::bytes alphabet, snakehead::bytes s)
     // L86: for i in range(len(encoded) - pad, len(encoded)):
     //          encoded[i] = 61
     snakehead::Int i_from_2 = snakehead::Int(snakehead::len(encoded).value() - pad);
-    snakehead::shadow::root<7>(snk_roots_, i_from_2);
+    snakehead::shadow::root<8>(snk_roots_, i_from_2);
     snakehead::Int i_to_2 = snakehead::len(encoded);
-    snakehead::shadow::root<8>(snk_roots_, i_to_2);
+    snakehead::shadow::root<9>(snk_roots_, i_to_2);
     std::int64_t i_a_2 = 0;
     std::int64_t i_b_2 = 0;
     bool i_cut_2 = false;
     snakehead::range_bounds(i_from_2, i_to_2, 1, i_a_2, i_b_2, nullptr, &i_cut_2);
-    snakehead::shadow::root<7>(snk_roots_, i_from_2);
-    snakehead::shadow::root<8>(snk_roots_, i_to_2);
+    snakehead::shadow::root<8>(snk_roots_, i_from_2);
+    snakehead::shadow::root<9>(snk_roots_, i_to_2);
     if (i_cut_2) {
         snakehead::RangeLoop<true> i_range_2 = snakehead::RangeLoop<true>(i_from_2, i_to_2, 1);
-        snakehead::shadow::root<9>(snk_roots_, i_range_2);
-        snakehead::shadow::root<7>(snk_roots_, i_from_2);
-        snakehead::shadow::root<8>(snk_roots_, i_to_2);
+        snakehead::shadow::root<10>(snk_roots_, i_range_2);
+        snakehead::shadow::root<8>(snk_roots_, i_from_2);
+        snakehead::shadow::root<9>(snk_roots_, i_to_2);
         snakehead::Int i_big_2;
-        snakehead::shadow::root<10>(snk_roots_, i_big_2);
+        snakehead::shadow::root<11>(snk_roots_, i_big_2);
         for (; i_range_2.next(i_big_2); ) {
-            snakehead::shadow::root<10>(snk_roots_, i_big_2);
-            snakehead::shadow::root<9>(snk_roots_, i_range_2);
+            snakehead::shadow::root<11>(snk_roots_, i_big_2);
+            snakehead::shadow::root<10>(snk_roots_, i_range_2);
             SNK_REQUIRE(encoded.put(i_big_2, 61), 87);
         }
     } else {
@@ -656,15 +661,19 @@ snakehead::bytes b85encode(snakehead::bytes b, bool pad)
 {
     SNK_LIB_FRAME(snakehead::bytes);
     std::int64_t padding = snakehead::mod64(-snakehead::len(b).value(), 4);
-    SNK_ROOTS(snakehead::ctx(), decltype(b), snakehead::bytearray, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(b), snakehead::bytes, snakehead::bytearray, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, b);
     if (padding != 0) {
-        snakehead::shadow::root<0>(snk_roots_,
-                                   b = b + snakehead::bytes_literal<"\000">() * padding);
+        // L180: b = b + b"\0" * padding
+        snakehead::bytes value_1 = snakehead::bytes_literal<"\000">() * padding;
+        snakehead::shadow::root<1>(snk_roots_, value_1);
+        SNK_CHECK(180);
+        snakehead::shadow::root<0>(snk_roots_, b = b + value_1);
+        snakehead::shadow::unroot<1>(snk_roots_);
     }
     snakehead::bytearray out_ = snakehead::bytearray();
-    snakehead::shadow::root<1>(snk_roots_, out_);
+    snakehead::shadow::root<2>(snk_roots_, out_);
     std::int64_t i;
     // L182: for i in range(0, len(b), 4):
     //           word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
@@ -674,25 +683,25 @@ snakehead::bytes b85encode(snakehead::bytes b, bool pad)
     //           out.append(_b85alphabet[word // 85 % 85])
     //           out.append(_b85alphabet[word % 85])
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::shadow::root<3>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = snakehead::len(b);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    snakehead::shadow::root<4>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 4, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    snakehead::shadow::root<3>(snk_roots_, i_from_1);
+    snakehead::shadow::root<4>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 4);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
+        snakehead::shadow::root<5>(snk_roots_, i_range_1);
+        snakehead::shadow::root<3>(snk_roots_, i_from_1);
+        snakehead::shadow::root<4>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+        snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root<6>(snk_roots_, i_big_1);
+            snakehead::shadow::root<5>(snk_roots_, i_range_1);
             // L183: word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
             std::int64_t tmp_1 = snakehead::lshift64(b.unchecked(i_big_1.value()).value(), 24);
             snakehead::Int item_1{};
@@ -793,10 +802,11 @@ snakehead::bytes b85encode(snakehead::bytes b, bool pad)
 snakehead::bytes b85decode(snakehead::bytes b)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), decltype(b), snakehead::list<snakehead::Int>, snakehead::bytearray,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(b), snakehead::list<snakehead::Int>, snakehead::bytes,
+              snakehead::bytearray, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::list<snakehead::Int> rev = snakehead::list<snakehead::Int>{-1} * 256;
     snakehead::shadow::root<1>(snk_roots_, rev);
@@ -808,11 +818,16 @@ snakehead::bytes b85decode(snakehead::bytes b)
         rev.set_unchecked(item_1.value(), snakehead::small(i));
     }
     std::int64_t padding = snakehead::mod64(-snakehead::len(b).value(), 5);
-    snakehead::shadow::root<0>(snk_roots_, b = b + snakehead::bytes_literal<"~">() * padding);
+    // L201: b = b + b"~" * padding
+    snakehead::bytes value_1 = snakehead::bytes_literal<"~">() * padding;
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    SNK_CHECK(201);
+    snakehead::shadow::root<0>(snk_roots_, b = b + value_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::bytearray out_ = snakehead::bytearray();
-    snakehead::shadow::root<2>(snk_roots_, out_);
+    snakehead::shadow::root<3>(snk_roots_, out_);
     snakehead::Int acc;
-    snakehead::shadow::root<3>(snk_roots_, acc);
+    snakehead::shadow::root<4>(snk_roots_, acc);
     // L203: for i in range(0, len(b), 5):
     //           acc = 0
     //           for k in range(i, i + 5):
@@ -825,70 +840,80 @@ snakehead::bytes b85decode(snakehead::bytes b)
     //           for shift in range(24, -1, -8):
     //               out.append((acc >> shift) & 255)
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<4>(snk_roots_, i_from_1);
+    snakehead::shadow::root<5>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = snakehead::len(b);
-    snakehead::shadow::root<5>(snk_roots_, i_to_1);
+    snakehead::shadow::root<6>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 5, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<4>(snk_roots_, i_from_1);
-    snakehead::shadow::root<5>(snk_roots_, i_to_1);
+    snakehead::shadow::root<5>(snk_roots_, i_from_1);
+    snakehead::shadow::root<6>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 5);
-        snakehead::shadow::root<6>(snk_roots_, i_range_1);
-        snakehead::shadow::root<4>(snk_roots_, i_from_1);
-        snakehead::shadow::root<5>(snk_roots_, i_to_1);
+        snakehead::shadow::root<7>(snk_roots_, i_range_1);
+        snakehead::shadow::root<5>(snk_roots_, i_from_1);
+        snakehead::shadow::root<6>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<7>(snk_roots_, i_big_1);
+        snakehead::shadow::root<8>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<7>(snk_roots_, i_big_1);
-            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            snakehead::shadow::root<8>(snk_roots_, i_big_1);
+            snakehead::shadow::root<7>(snk_roots_, i_range_1);
             snakehead::replace(acc, snakehead::Int(0));
-            snakehead::shadow::root<3>(snk_roots_, acc);
+            snakehead::shadow::root<4>(snk_roots_, acc);
             // L205: for k in range(i, i + 5):
             //           v = rev[b[k]]
             //           if v < 0:
             //               raise ValueError(f"bad base85 character at position {k}")
             //           acc = acc * 85 + v
             snakehead::Int k_from_1 = i_big_1;
-            snakehead::shadow::root<8>(snk_roots_, k_from_1);
+            snakehead::shadow::root<9>(snk_roots_, k_from_1);
             snakehead::Int k_to_1 = snakehead::Int(i_big_1.value() + 5);
-            snakehead::shadow::root<9>(snk_roots_, k_to_1);
+            snakehead::shadow::root<10>(snk_roots_, k_to_1);
             std::int64_t k_a_1 = 0;
             std::int64_t k_b_1 = 0;
             bool k_cut_1 = false;
             snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            snakehead::shadow::root<8>(snk_roots_, k_from_1);
-            snakehead::shadow::root<9>(snk_roots_, k_to_1);
+            snakehead::shadow::root<9>(snk_roots_, k_from_1);
+            snakehead::shadow::root<10>(snk_roots_, k_to_1);
             {
                 snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1,
                                                                                   1);
-                snakehead::shadow::root<10>(snk_roots_, k_range_1);
-                snakehead::shadow::root<8>(snk_roots_, k_from_1);
-                snakehead::shadow::root<9>(snk_roots_, k_to_1);
+                snakehead::shadow::root<11>(snk_roots_, k_range_1);
+                snakehead::shadow::root<9>(snk_roots_, k_from_1);
+                snakehead::shadow::root<10>(snk_roots_, k_to_1);
                 snakehead::Int k_big_1;
-                snakehead::shadow::root<11>(snk_roots_, k_big_1);
+                snakehead::shadow::root<12>(snk_roots_, k_big_1);
                 for (; k_range_1.next(k_big_1); ) {
-                    snakehead::shadow::root<11>(snk_roots_, k_big_1);
-                    snakehead::shadow::root<10>(snk_roots_, k_range_1);
+                    snakehead::shadow::root<12>(snk_roots_, k_big_1);
+                    snakehead::shadow::root<11>(snk_roots_, k_range_1);
                     // L206: v = rev[b[k]]
                     snakehead::Int item_2{};
                     SNK_REQUIRE(b.item(k_big_1, item_2), 206);
                     snakehead::Int v = rev.unchecked(item_2.value());
-                    snakehead::shadow::root<12>(snk_roots_, v);
+                    snakehead::shadow::root<13>(snk_roots_, v);
                     if (v < 0) {
                         // L208: raise ValueError(f"bad base85 character at position {k}")
-                        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("bad base85 character at position ", k_big_1))),
+                        snakehead::str value_2 = snakehead::format("bad base85 character at position ",
+                                                                   k_big_1);
+                        snakehead::shadow::root<14>(snk_roots_, value_2);
+                        snakehead::shadow::root<12>(snk_roots_, k_big_1);
+                        SNK_CHECK(208);
+                        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_2)),
                                   208);
                     }
                     snakehead::replace(acc, snakehead::own::add<1>(acc * 85, v));
-                    snakehead::shadow::root<3>(snk_roots_, acc);
+                    snakehead::shadow::root<4>(snk_roots_, acc);
                 }
             }
             if (acc > std::int64_t{4294967295}) {
                 // L211: raise ValueError(f"base85 overflow in hunk starting at byte {i}")
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("base85 overflow in hunk starting at byte ", i_big_1))),
+                snakehead::str value_3 = snakehead::format("base85 overflow in hunk starting at byte ",
+                                                           i_big_1);
+                snakehead::shadow::root<15>(snk_roots_, value_3);
+                snakehead::shadow::root<8>(snk_roots_, i_big_1);
+                SNK_CHECK(211);
+                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_3)),
                           211);
             }
             for (std::int64_t shift = 24; shift > -1; shift += -8) {
@@ -900,20 +925,20 @@ snakehead::bytes b85decode(snakehead::bytes b)
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i += 5) {
             snakehead::replace(acc, snakehead::Int(0));
-            snakehead::shadow::root<3>(snk_roots_, acc);
+            snakehead::shadow::root<4>(snk_roots_, acc);
             for (std::int64_t k = i; k < i + 5; k++) {
                 // L206: v = rev[b[k]]
                 snakehead::Int item_3{};
                 SNK_REQUIRE(b.item(k, item_3), 206);
                 snakehead::Int v = rev.unchecked(item_3.value());
-                snakehead::shadow::root<12>(snk_roots_, v);
+                snakehead::shadow::root<13>(snk_roots_, v);
                 if (v < 0) {
                     // L208: raise ValueError(f"bad base85 character at position {k}")
                     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("bad base85 character at position ", k))),
                               208);
                 }
                 snakehead::replace(acc, snakehead::own::add<1>(acc * 85, v));
-                snakehead::shadow::root<3>(snk_roots_, acc);
+                snakehead::shadow::root<4>(snk_roots_, acc);
             }
             if (acc > std::int64_t{4294967295}) {
                 // L211: raise ValueError(f"base85 overflow in hunk starting at byte {i}")

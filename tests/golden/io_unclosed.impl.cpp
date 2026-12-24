@@ -213,6 +213,7 @@ void main()
     snakehead::Int many_1 = ::snk::io_unclosed::many(3000);
     SNK_CHECK(34);
     snakehead::print(many_1);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     // L35: with open(path, "rb") as f:
     //          print(f.read())
@@ -281,7 +282,9 @@ void main()
             SNK_CHECK(39);
         },
         snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(41);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -325,7 +328,9 @@ void main()
             SNK_CHECK(46);
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            SNK_CHECK(48);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

@@ -141,6 +141,7 @@ void counted(snakehead::list<snakehead::str> ws)
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     a.erase("fig");
     SNK_CHECK(38);
@@ -153,6 +154,7 @@ void counted(snakehead::list<snakehead::str> ws)
     snakehead::print(a, a.keys_view().list());
     snakehead::shadow::root<1>(snk_roots_, a);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
 }
 
@@ -200,6 +202,7 @@ void paired(snakehead::list<snakehead::str> ws)
     snakehead::shadow::root<2>(snk_roots_, t);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
 }
 
@@ -260,8 +263,9 @@ void stepped()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(d);
     snakehead::shadow::root<0>(snk_roots_, d);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
-    for (snakehead::Int k_item_1 : snakehead::raising(d)) {
+    for (snakehead::Int k_item_1 : d) {
         snakehead::shadow::root<5>(snk_roots_, k_item_1);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<2>(snk_roots_, k = k_item_1);
@@ -272,11 +276,12 @@ void stepped()
     SNK_CHECK(70);
     snakehead::print(d);
     snakehead::shadow::root<0>(snk_roots_, d);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            for (snakehead::Int k_item_2 : snakehead::raising(d)) {
+            for (snakehead::Int k_item_2 : d) {
                 snakehead::shadow::root<6>(snk_roots_, k_item_2);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, k = k_item_2);
@@ -286,7 +291,9 @@ void stepped()
             SNK_CHECK(74);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(77);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -368,6 +375,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, named_2);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(93);
     snakehead::shadow::safe_point();
     ::snk::opt_probe::counted(snakehead::list<snakehead::str>{"fig", "pear", "fig", "apple", "pear",
                                                               "fig"});
@@ -399,6 +407,7 @@ void main()
     }
     snakehead::print(tally->str_());
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(98);
     snakehead::shadow::safe_point();
     ::snk::opt_probe::paired(snakehead::list<snakehead::str>{"a", "b", "a", "a", "b"});
     SNK_CHECK(99);

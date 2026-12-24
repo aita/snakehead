@@ -67,6 +67,7 @@ void main()
     snakehead::Int count_1 = ::snk::alias_beside_module_var::count(::snk::alias_beside_module_var::history);
     SNK_CHECK(26);
     snakehead::print(count_1, ::snk::alias_beside_module_var::history);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
 }
 

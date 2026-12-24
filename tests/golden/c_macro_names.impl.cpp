@@ -208,10 +208,12 @@ void main()
     snakehead::print(_leave_1, _leave_2, _raise_1);
     snakehead::shadow::root<4>(snk_roots_, _leave_1);
     snakehead::shadow::root<5>(snk_roots_, _leave_2);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::c_macro_names::M_PI_, ::snk::c_macro_names::DBL_MAX_,
                      ::snk::c_macro_names::EINVAL_, ::snk::c_macro_names::SEEK_SET_,
                      ::snk::c_macro_names::PATH_MAX_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(FLT_MAX(1), FLT_MAX(1, NULL=2), errno(21))
     snakehead::Int FLT_MAX_1 = ::snk::c_macro_names::FLT_MAX_(1, 7);
@@ -221,6 +223,7 @@ void main()
     snakehead::Int errno_1 = ::snk::c_macro_names::errno_(21);
     SNK_CHECK(57);
     snakehead::print(FLT_MAX_1, FLT_MAX_2, errno_1);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     CLOCK_REALTIME_* c = snakehead::init(clock_realtime_obj.make(), 5);
     snakehead::shadow::root<7>(snk_roots_, c);
@@ -233,6 +236,7 @@ void main()
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(59);
     snakehead::print(snk_u, snk_u_1, stdout_1);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     INTPTR_MAX_* d = snakehead::init(intptr_max_obj.make(), 1);
     snakehead::shadow::root<8>(snk_roots_, d);
@@ -249,6 +253,7 @@ void main()
     snakehead::print(snk_u_2, path_max_1->LC_ALL_);
     snakehead::shadow::root<9>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     std::int64_t snk_u_Zuenviron = 1;
     std::int64_t snk_u_Zudoserrno = snk_u_Zuenviron + 1;
@@ -269,6 +274,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_66_24);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
 }
 

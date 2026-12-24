@@ -39,6 +39,7 @@ void snk_h_top()
     SNK_CHECK(11);
     SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::print(check_1);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     // L12: print(check([]))
     snakehead::Int check_2 = ::snk::system_exit_zero::check(snakehead::list<snakehead::Int>());
@@ -47,6 +48,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(check_2);
     snakehead::shadow::root<0>(snk_roots_, check_2);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     snakehead::print("not reached");
     snakehead::shadow::safe_point();

@@ -51,13 +51,13 @@ f 144 149 48 inner
 f 158 196 41 outer
 199 56 def main() -> None:
 206 57 print(seen, one(3), two(1), two(1), outer(3))
-f 200 223 56 main
-226 6 seen: list[str] = []
-239 30 @note("a")
-245 31 @note("b")
-256 30 @note("a")
-261 36 @counted
-f 227 265 1 <module>
-268 6 seen: list[str] = []
-287 56 def main() -> None:
-292 61 main()
+f 200 224 56 main
+227 6 seen: list[str] = []
+240 30 @note("a")
+246 31 @note("b")
+257 30 @note("a")
+262 36 @counted
+f 228 266 1 <module>
+269 6 seen: list[str] = []
+288 56 def main() -> None:
+293 61 main()

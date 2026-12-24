@@ -15,15 +15,16 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 37 46 self.radix = 2
 38 47 self.rounds = 1
 42 49 def __repr__(self) -> str:
-47 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
-48 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
-49 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
-81 21 def _platform() -> str: ...
-91 24 _sys_platform: str = _platform()
-94 25 _sys_byteorder: str = "little"
-95 26 _sys_maxunicode: int = 0x10FFFF
-96 55 _sys_float_info = float_info()
-100 24 _sys_platform: str = _platform()
+51 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+52 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
+53 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+54 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+87 21 def _platform() -> str: ...
+97 24 _sys_platform: str = _platform()
+100 25 _sys_byteorder: str = "little"
+101 26 _sys_maxunicode: int = 0x10FFFF
+102 55 _sys_float_info = float_info()
+106 24 _sys_platform: str = _platform()
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 31 22 class Piece:
 52 88 class Pattern:
@@ -257,12 +258,12 @@ file std_fnmatch.impl.cpp std_fnmatch.py
 26 8 names = ["main.py", "Main.py", "notes.txt", "a.b.c", ".hidden", "x[1].py", "é.py", "line\nbreak.py"]
 43 9 for pattern in ["*.py", "?.py", "[!a-m]*", "*.*.*", "[[]*", "x[[]1].py", "[]-a]*", "*", "", "**.t?t", "[z-a]*", "m[a"]:
 67 10 print(repr(pattern), [n for n in names if fnmatch.fnmatchcase(n, pattern)], repr(fnmatch.translate(pattern)))
-94 11 print(fnmatch.filter(names, "*.py"))
-105 12 print(fnmatch.filterfalse(names, "*.py"))
-117 13 print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
-124 14 print(fnmatch.fnmatchcase("a" * 40 + "b", "*a" * 20 + "c"))
-f 22 130 7 main
-133 4 import fnmatch
-f 134 140 1 <module>
-157 7 def main() -> None:
-162 18 main()
+95 11 print(fnmatch.filter(names, "*.py"))
+107 12 print(fnmatch.filterfalse(names, "*.py"))
+120 13 print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
+127 14 print(fnmatch.fnmatchcase("a" * 40 + "b", "*a" * 20 + "c"))
+f 22 133 7 main
+136 4 import fnmatch
+f 137 143 1 <module>
+160 7 def main() -> None:
+165 18 main()

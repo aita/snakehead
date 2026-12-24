@@ -47,6 +47,15 @@ struct StrObject : Object {
     inline char* data() { return reinterpret_cast<char*>(this + 1); }
 };
 
+namespace detail {
+template <class R>
+SNAKEHEAD_RAISES SNAKEHEAD_COLD SNAKEHEAD_NOINLINE R no_separator()
+{
+    raise_kind(FaultKind::ValueError, "empty separator");
+    return unfilled<R>();
+}
+}  // namespace detail
+
 class str {
 public:
     inline str() : o_(nullptr) {}
@@ -116,8 +125,7 @@ public:
     // s[start:stop:step] in code points; an omitted bound is nullptr, a zero step a ValueError
     SNAKEHEAD_INLINE str slice(Bound start, Bound stop, Int step) const
     {
-        check_step(step);
-        return slice_stepped(start, stop, step);
+        return step_ok(step) ? slice_stepped(start, stop, step) : str();
     }
     str slice_stepped(Bound start, Bound stop, Int step) const;
 
@@ -140,7 +148,7 @@ public:
     SNAKEHEAD_INLINE list<str> split(const str& separator) const
     {
         if (separator.view().empty()) [[unlikely]]
-            fault(FaultKind::ValueError, "empty separator");
+            return detail::no_separator<list<str>>();
         return split_on(separator);
     }
     list<str> split_on(const str& separator) const;
@@ -175,23 +183,23 @@ public:
     inline str center(Int width) const { return padded(width, " ", '^'); }
     inline str ljust(Int width) const { return padded(width, " ", '<'); }
     inline str rjust(Int width) const { return padded(width, " ", '>'); }
-    SNAKEHEAD_INLINE str center(Int width, const str& fill) const { return padded(width, fill_char(fill), '^'); }
-    SNAKEHEAD_INLINE str ljust(Int width, const str& fill) const { return padded(width, fill_char(fill), '<'); }
-    SNAKEHEAD_INLINE str rjust(Int width, const str& fill) const { return padded(width, fill_char(fill), '>'); }
+    SNAKEHEAD_INLINE str center(Int width, const str& fill) const { return fill_ok(fill) ? padded(width, fill.view(), '^') : str(); }
+    SNAKEHEAD_INLINE str ljust(Int width, const str& fill) const { return fill_ok(fill) ? padded(width, fill.view(), '<') : str(); }
+    SNAKEHEAD_INLINE str rjust(Int width, const str& fill) const { return fill_ok(fill) ? padded(width, fill.view(), '>') : str(); }
 
     Int rfind(const str& part) const;    // -1 when absent
     SNAKEHEAD_INLINE Int index(const str& part) const   // ValueError when absent
     {
         const Int i = find(part);
         if (i.value() < 0) [[unlikely]]
-            fault(FaultKind::ValueError, "substring not found");
+            raise_kind(FaultKind::ValueError, "substring not found");
         return i;
     }
     SNAKEHEAD_INLINE Int rindex(const str& part) const
     {
         const Int i = rfind(part);
         if (i.value() < 0) [[unlikely]]
-            fault(FaultKind::ValueError, "substring not found");
+            raise_kind(FaultKind::ValueError, "substring not found");
         return i;
     }
 
@@ -205,14 +213,14 @@ public:
     {
         const Int i = find(part, start, end);
         if (i.value() < 0) [[unlikely]]
-            fault(FaultKind::ValueError, "substring not found");
+            raise_kind(FaultKind::ValueError, "substring not found");
         return i;
     }
     SNAKEHEAD_INLINE Int rindex(const str& part, Bound start, Bound end = nullptr) const
     {
         const Int i = rfind(part, start, end);
         if (i.value() < 0) [[unlikely]]
-            fault(FaultKind::ValueError, "substring not found");
+            raise_kind(FaultKind::ValueError, "substring not found");
         return i;
     }
     Int count(const str& part, Bound start, Bound end = nullptr) const;
@@ -239,13 +247,13 @@ public:
     SNAKEHEAD_INLINE std::tuple<str, str, str> partition(const str& separator) const
     {
         if (separator.view().empty()) [[unlikely]]
-            fault(FaultKind::ValueError, "empty separator");
+            return detail::no_separator<std::tuple<str, str, str>>();
         return partition_on(separator, false);
     }
     SNAKEHEAD_INLINE std::tuple<str, str, str> rpartition(const str& separator) const
     {
         if (separator.view().empty()) [[unlikely]]
-            fault(FaultKind::ValueError, "empty separator");
+            return detail::no_separator<std::tuple<str, str, str>>();
         return partition_on(separator, true);
     }
     std::tuple<str, str, str> partition_on(const str& separator, bool from_right) const;
@@ -255,14 +263,14 @@ public:
     SNAKEHEAD_INLINE list<str> split(const str& separator, Int maxsplit) const
     {
         if (separator.view().empty()) [[unlikely]]
-            fault(FaultKind::ValueError, "empty separator");
+            return detail::no_separator<list<str>>();
         return split_at_most(separator, maxsplit, false);
     }
     inline list<str> rsplit() const { return split_whitespace(-1, true); }
     SNAKEHEAD_INLINE list<str> rsplit(const str& separator, Int maxsplit = -1) const
     {
         if (separator.view().empty()) [[unlikely]]
-            fault(FaultKind::ValueError, "empty separator");
+            return detail::no_separator<list<str>>();
         return split_at_most(separator, maxsplit, true);
     }
     list<str> split_at_most(const str& separator, Int maxsplit, bool from_right) const;
@@ -281,21 +289,18 @@ public:
     }
 
 private:
-    SNAKEHEAD_INLINE static std::string_view fill_char(const str& fill)
+    SNAKEHEAD_INLINE static bool fill_ok(const str& fill)
     {
-        if (fill.size().value() != 1) [[unlikely]]
-            fault(FaultKind::TypeError, "The fill character must be exactly one character long");
-        return fill.view();
+        if (fill.size().value() == 1) [[likely]]
+            return true;
+        raise_kind(FaultKind::TypeError, "The fill character must be exactly one character long");
+        return false;
     }
     // the position an index names; IndexError past either end
     SNAKEHEAD_INLINE std::int64_t place(Int index) const
     {
-        const std::int64_t n = size().value();
-        std::int64_t i = index.index();
-        if (i < 0)
-            i += n;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault(FaultKind::IndexError, "string index out of range");
+        std::int64_t i = 0;
+        (void)find_place(index, i);
         return i;
     }
     template <class I>
@@ -358,7 +363,7 @@ SNAKEHEAD_INLINE bool text_has(const char (&text)[N], const str& c)
 bool text_has_code(std::string_view text, char32_t c);
 namespace detail {
 std::string address_text(const void* p);   // an object's address as CPython's repr() writes it: 0x7f...
-SNAKEHEAD_COLD void stage_ord(std::int64_t length);   // the message of ord() of a str of another length than 1 (fault_stage)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_ord(std::int64_t length);   // ord() of a str of another length than 1
 }  // namespace detail
 template <std::size_t N>
 SNAKEHEAD_INLINE bool text_has(const char (&text)[N], char32_t c)
@@ -380,17 +385,19 @@ namespace detail {
 // CPython stores the str: 1, 2 or 4 per code point); otherwise the fatal error. The caller asks
 // only when the UTF-8 bytes are past detail::max_own_bytes.
 SNAKEHEAD_COLD bool repeat_overflows(const str& s, std::int64_t times);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_repeat(const str& s, std::int64_t times);   // one of the two, left pending
 }  // namespace detail
 // s * n and n * s
 SNAKEHEAD_INLINE str operator*(const str& s, Int times)
 {
     // (at most 4 bytes of CPython's for each UTF-8 byte: within the runtime's limit, no size raises)
-    const std::int64_t n = times.repeat_count();
+    std::int64_t n;
+    if (!detail::count_fits(times, n)) [[unlikely]]
+        return str();
     if (n > 0 &&
         request_bytes(s.view().size(), static_cast<std::uint64_t>(n)) > detail::max_own_bytes) [[unlikely]] {
-        if (detail::repeat_overflows(s, n))
-            fault(FaultKind::OverflowError, "repeated string is too long");
-        fault(FaultKind::MemoryError, "");
+        detail::raise_repeat(s, n);
+        return str();
     }
     return repeat(s, n);
 }
@@ -497,8 +504,8 @@ SNAKEHEAD_INLINE Int ord(const str& c)
 {
     const std::int32_t code = detail::single_code_point(c);
     if (code < 0) [[unlikely]] {
-        detail::stage_ord(c.size().value());
-        fault_staged(FaultKind::TypeError);   // here, so the fault is located at the caller
+        detail::raise_ord(c.size().value());
+        return 0;
     }
     return code;
 }
@@ -531,58 +538,50 @@ namespace detail {
 // an empty string
 std::string spec_problem(char kind, std::string_view spec);
 }
-SNAKEHEAD_INLINE void check_spec(char kind, const str& spec)
+SNAKEHEAD_INLINE bool spec_ok(char kind, const str& spec)
 {
-    {   // the message, destroyed before the fault's longjmp (4.3)
-        const std::string why = detail::spec_problem(kind, spec.view());
-        if (why.empty()) [[likely]]
-            return;
-        fault_stage(why.data(), why.size());
-    }
-    fault_staged(FaultKind::ValueError);
+    const std::string why = detail::spec_problem(kind, spec.view());
+    if (why.empty()) [[likely]]
+        return true;
+    raise_kind(FaultKind::ValueError, why.data(), why.size());
+    return false;
 }
 SNAKEHEAD_INLINE str format_int(Int v, const str& spec)
 {
-    check_spec('i', spec);
-    return format_int(v, spec.view());
+    return spec_ok('i', spec) ? format_int(v, spec.view()) : str();
 }
 SNAKEHEAD_INLINE str format_i64(std::int64_t v, const str& spec)
 {
-    check_spec('i', spec);
-    return format_i64(v, spec.view());
+    return spec_ok('i', spec) ? format_i64(v, spec.view()) : str();
 }
 SNAKEHEAD_INLINE str format_u64(std::uint64_t v, const str& spec)
 {
-    check_spec('i', spec);
-    return format_u64(v, spec.view());
+    return spec_ok('i', spec) ? format_u64(v, spec.view()) : str();
 }
 SNAKEHEAD_INLINE str format_float(double v, const str& spec)
 {
-    check_spec('f', spec);
-    return format_float(v, spec.view());
+    return spec_ok('f', spec) ? format_float(v, spec.view()) : str();
 }
 SNAKEHEAD_INLINE str format_str(const str& s, const str& spec)
 {
-    check_spec('s', spec);
-    return format_str(s, spec.view());
+    return spec_ok('s', spec) ? format_str(s, spec.view()) : str();
 }
 SNAKEHEAD_INLINE str format_bool(bool v, const str& spec)
 {
-    check_spec('b', spec);
-    return spec.view().empty() ? str(v ? "True" : "False") : format_bool(v, spec.view());
+    return spec_ok('b', spec) ? (spec.view().empty() ? str(v ? "True" : "False") : format_bool(v, spec.view())) : str();
 }
 // chr(i)
 SNAKEHEAD_INLINE str chr(Int code)
 {
     if (!code.is_small() || code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
-        fault(FaultKind::ValueError, "chr() arg not in range(0x110000)");
+        return raise_kind(FaultKind::ValueError, "chr() arg not in range(0x110000)"), str();
     return chr_unchecked(code.value());
 }
 // "%c" % code: chr(code), with CPython's OverflowError past the range (chr's is a ValueError)
 SNAKEHEAD_INLINE str percent_chr(Int code)
 {
     if (!code.is_small() || code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
-        fault(FaultKind::OverflowError, "%c arg not in range(0x110000)");
+        return raise_kind(FaultKind::OverflowError, "%c arg not in range(0x110000)"), str();
     return chr_unchecked(code.value());
 }
 
@@ -592,7 +591,7 @@ SNAKEHEAD_INLINE double parse_float(const str& s)
 {
     double value = 0.0;
     if (!detail::parse_float(s.view(), value)) [[unlikely]] {
-        fault_built(FaultKind::ValueError, [&] {
+        raise_built(FaultKind::ValueError, [&] {
             std::string message = "could not convert string to float: ";
             message += repr(s).view();
             return message;
@@ -733,7 +732,7 @@ bool key_equal(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
 }
 
 // A float: -0.0 and 0.0 are one key, hashed alike. A nan equals nothing, and CPython finds
-// one only as the same float object, which compiled code cannot tell: check_key faults.
+// one only as the same float object, which compiled code cannot tell: key_ok refuses it.
 inline std::uint64_t hash_key(double v)
 {
     if (v == 0.0)
@@ -777,18 +776,31 @@ std::uint64_t hash_key(const tuple_of<T>& t);
 template <class T>
 bool key_equal(const tuple_of<T>& a, const tuple_of<T>& b);
 
+namespace detail {
+// Whether a hash of several parts goes on after one of type K: not where its __hash__ raised
+template <class K>
+SNAKEHEAD_INLINE bool hashes_on()
+{
+    if constexpr (key_runs_code<K>)
+        return !raised();
+    else
+        return true;
+}
+}  // namespace detail
+
 // A tuple: its elements' hashes combined, its elements compared in turn.
 inline std::uint64_t hash_combine(std::uint64_t h, std::uint64_t x) { return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(h * 31 + x))); }
 template <class A, class B>
 std::uint64_t hash_key(const std::pair<A, B>& p)
 {
-    return hash_combine(hash_key(p.first), hash_key(p.second));
+    const std::uint64_t h = hash_key(p.first);
+    return detail::hashes_on<A>() ? hash_combine(h, hash_key(p.second)) : 0;
 }
 template <class... Ts>
 std::uint64_t hash_key(const std::tuple<Ts...>& t)
 {
     std::uint64_t h = 0;
-    std::apply([&](const auto&... xs) { ((h = hash_combine(h, hash_key(xs))), ...); }, t);
+    std::apply([&](const auto&... xs) { ((h = hash_combine(h, hash_key(xs)), detail::hashes_on<std::decay_t<decltype(xs)>>()) && ...); }, t);
     return h;
 }
 // tuple[T, ...]: as a fixed tuple of the same length
@@ -796,7 +808,7 @@ template <class T>
 std::uint64_t hash_key(const tuple_of<T>& t)
 {
     std::uint64_t h = 0;
-    for (std::int64_t i = 0; i < t.size().value(); i++)
+    for (std::int64_t i = 0; i < t.size().value() && detail::hashes_on<T>(); i++)
         h = hash_combine(h, hash_key(t.unchecked(i)));
     return h;
 }
@@ -816,7 +828,7 @@ template <class... Ts>
 std::uint64_t hash_fields(const Ts&... xs)
 {
     std::uint64_t h = 0;
-    ((h = hash_combine(h, hash_key(xs))), ...);
+    ((h = hash_combine(h, hash_key(xs)), detail::hashes_on<Ts>()) && ...);
     return h;
 }
 template <class A, class B>
@@ -832,24 +844,9 @@ bool key_equal(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b)
     }(std::index_sequence_for<Ts...>{});
 }
 
-// A key or element about to be looked up or stored: a nan (alone or in a tuple) is a ValueError
-// fault. Inlined into the generated function, so that the fault is reported at its line.
-template <class K>
-SNAKEHEAD_INLINE void check_key(const K&)
-{
-}
-SNAKEHEAD_INLINE void check_key(double v)
-{
-    if (v != v) [[unlikely]]
-        fault(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
-}
-SNAKEHEAD_INLINE void check_key(float v)
-{
-    if (v != v) [[unlikely]]
-        fault(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
-}
-// Whether a key or element is a nan, alone or in a tuple: what check_key refuses, for an operation that
-// says whether it failed
+// Whether a key or element may be stored (key_ok) or looked up (lookup_ok): a nan, alone or in a tuple,
+// may be neither, its ValueError left pending. Of dynamic code's keys (AnyKey, which has both of its own) a
+// nan may be looked up, and is found nowhere, as no table holds one.
 namespace detail {
 template <class K>
 SNAKEHEAD_INLINE bool holds_nan(const K& k)
@@ -861,29 +858,18 @@ SNAKEHEAD_INLINE bool holds_nan(const K& k)
     else
         return false;
 }
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_nan_key();
 }  // namespace detail
-// A key about to be looked up, not stored: the same, but for dynamic code's keys (AnyKey), whose
-// nan is found nowhere, as no table holds one.
 template <class K>
-SNAKEHEAD_INLINE void check_lookup(const K& key)
+[[nodiscard]] SNAKEHEAD_INLINE bool key_ok(const K& key)
 {
-    check_key(key);
+    if (!detail::holds_nan(key)) [[likely]]
+        return true;
+    detail::raise_nan_key();
+    return false;
 }
-template <class A, class B>
-SNAKEHEAD_INLINE void check_key(const std::pair<A, B>& p);
-template <class... Ts>
-SNAKEHEAD_INLINE void check_key(const std::tuple<Ts...>& t);
-template <class A, class B>
-SNAKEHEAD_INLINE void check_key(const std::pair<A, B>& p)
-{
-    check_key(p.first);
-    check_key(p.second);
-}
-template <class... Ts>
-SNAKEHEAD_INLINE void check_key(const std::tuple<Ts...>& t)
-{
-    std::apply([](const auto&... xs) { (check_key(xs), ...); }, t);
-}
+template <class K>
+[[nodiscard]] SNAKEHEAD_INLINE bool lookup_ok(const K& key) { return key_ok(key); }
 
 // The text of a value, as print() and f-strings show it.
 std::string to_text(const str& s);
@@ -1037,13 +1023,30 @@ std::string str_text(const T& v)
         return to_text(v);
 }
 
+namespace detail {
+// v's repr put after `out`, and whether the text goes on: a __repr__ (or an int of more than 4300 digits) may
+// raise, and nothing more of the program's runs then
+template <class T>
+inline constexpr bool text_raises = !(std::is_arithmetic_v<T> || std::is_same_v<T, str> || (!SNAKEHEAD_BIGINT && std::is_same_v<T, Int>));
+template <class T>
+SNAKEHEAD_INLINE bool add_repr(std::string& out, const T& v)
+{
+    out += repr_text(v);
+    if constexpr (text_raises<T>)
+        return !raised();
+    else
+        return true;
+}
+}  // namespace detail
+
 template <class A, class B>
 std::string to_text(const std::pair<A, B>& p)
 {
     std::string out = "(";
-    out += repr_text(p.first);
-    out += ", ";
-    out += repr_text(p.second);
+    if (detail::add_repr(out, p.first)) {
+        out += ", ";
+        (void)detail::add_repr(out, p.second);
+    }
     out += ")";
     return out;
 }
@@ -1053,7 +1056,7 @@ std::string to_text(const std::tuple<Ts...>& t)
 {
     std::string out = "(";
     bool first = true;
-    std::apply([&](const auto&... xs) { ((out += (first ? "" : ", "), out += repr_text(xs), first = false), ...); }, t);
+    std::apply([&](const auto&... xs) { ((out += (first ? "" : ", "), first = false, detail::add_repr(out, xs)) && ...); }, t);
     if (sizeof...(Ts) == 1)
         out += ",";
     out += ")";
@@ -1076,7 +1079,8 @@ std::string to_text(const list<T>& given)
         const shadow::Kept<T> kept_x(*x);
         if (i > 0)
             out += ", ";
-        out += repr_text(*x);
+        if (!detail::add_repr(out, *x))
+            break;
     }
     return out + "]";
 }
@@ -1090,7 +1094,8 @@ std::string to_text(const tuple_of<T>& xs)
     for (const T& x : xs) {
         if (!first)
             out += ", ";
-        out += repr_text(x);
+        if (!detail::add_repr(out, x))
+            break;
         first = false;
     }
     if (xs.size().value() == 1)
@@ -1164,7 +1169,7 @@ str format(const Parts&... parts)
         return detail::join_parts(all, sizeof...(Parts));
     } else {
         std::string out;
-        ((out += str_text(parts)), ...);
+        ((out += str_text(parts), !detail::text_raises<Parts> || !raised()) && ...);
         return str(std::move(out));
     }
 }
@@ -1186,8 +1191,9 @@ void escape_marks(bool on) noexcept;
 
 // One write of print() (an argument, a separator, the end) added to [text], as CPython's stream
 // encodes each: a lone surrogate on stdout raises UnicodeEncodeError (strict) after writing
-// [text], the earlier writes; on stderr it becomes \udxxx (backslashreplace).
-void print_piece(std::FILE* stream, std::string& text, const std::string& piece);
+// [text], the earlier writes; on stderr it becomes \udxxx (backslashreplace). False with an exception
+// pending, that one or what making the piece raised, the earlier writes written.
+bool print_piece(std::FILE* stream, std::string& text, const std::string& piece);
 
 // print(a, b, ...) with Python's separator and end.
 template <class... Args>
@@ -1195,8 +1201,8 @@ void print(const Args&... args)
 {
     std::string line;
     bool first = true;
-    ((first ? void() : void(line += ' '), print_piece(stdout, line, str_text(args)), first = false), ...);
-    write_line(stdout, line);
+    if (((first ? void() : void(line += ' '), first = false, print_piece(stdout, line, str_text(args))) && ...))
+        write_line(stdout, line);
 }
 
 // print(..., file=sys.stderr)
@@ -1205,8 +1211,8 @@ void print_stderr(const Args&... args)
 {
     std::string line;
     bool first = true;
-    ((first ? void() : void(line += ' '), print_piece(stderr, line, str_text(args)), first = false), ...);
-    write_line(stderr, line);
+    if (((first ? void() : void(line += ' '), first = false, print_piece(stderr, line, str_text(args))) && ...))
+        write_line(stderr, line);
 }
 
 // Text that may hold newlines and need not end with one (print's sep= and end=): written as it
@@ -1233,9 +1239,9 @@ void print_to(std::FILE* stream, const S& sep, const E& end, const Args&... args
     const std::string between = str_text(sep);
     std::string text;
     bool first = true;
-    ((first ? void() : print_piece(stream, text, between), print_piece(stream, text, str_text(args)), first = false), ...);
-    print_piece(stream, text, str_text(end));
-    write_text(stream, text);
+    if ((((first || print_piece(stream, text, between)) && (first = false, print_piece(stream, text, str_text(args)))) && ...)
+        && print_piece(stream, text, str_text(end)))
+        write_text(stream, text);
 }
 template <class S, class E, class... Args>
 void print_with(const S& sep, const E& end, const Args&... args)
@@ -1276,7 +1282,7 @@ SNAKEHEAD_INLINE V host_unoptional(const std::optional<O>& o)
     if (!o)
         return V{std::in_place_index<1>};
     if constexpr (std::is_same_v<T, Int>)
-        return V{std::in_place_index<0>, Int::fit(static_cast<std::int64_t>(*o))};
+        return V{std::in_place_index<0>, host_int_result(static_cast<std::int64_t>(*o))};
     else
         return V{std::in_place_index<0>, T(*o)};
 }

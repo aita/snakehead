@@ -460,7 +460,7 @@ SNAKEHEAD_INLINE void put(const Out& out, std::int64_t at, const unsigned char* 
             std::memcpy(items.begin() + at, from, static_cast<std::size_t>(n));
     }
     if (!there) [[unlikely]]
-        fault(FaultKind::IndexError, "the buffer became shorter while it was packed");
+        raise_kind(FaultKind::IndexError, "the buffer became shorter while it was packed");
 }
 
 template <class Out>

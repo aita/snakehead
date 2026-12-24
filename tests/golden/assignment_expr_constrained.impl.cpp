@@ -66,6 +66,7 @@ void main()
     SNK_CHECK(39);
     snakehead::print(grown_1, grown_2);
     snakehead::shadow::root<2>(snk_roots_, grown_1);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     // L40: print(joined([1, 2, 3], 1), joined(["a", "b"], "-"))
     snakehead::Int joined_1 = ::snk::assignment_expr_constrained::joined<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3},
@@ -77,6 +78,7 @@ void main()
     SNK_CHECK(40);
     snakehead::print(joined_1, joined_2);
     snakehead::shadow::root<3>(snk_roots_, joined_1);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     // L41: print(pair(1, 2), pair(0.5, "u"))
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> pair_1 = ::snk::assignment_expr_constrained::pair<snakehead::Int, snakehead::Int>(1,
@@ -89,6 +91,7 @@ void main()
     snakehead::print(pair_1, pair_2);
     snakehead::shadow::root<4>(snk_roots_, pair_1);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print(positive([1, 2, 3]), positive([0.5, -1.0]), positive([0.5, 2.5]))
     snakehead::Int positive_1 = ::snk::assignment_expr_constrained::positive<snakehead::Int>(snakehead::list<snakehead::Int>{1,
@@ -104,6 +107,7 @@ void main()
     SNK_CHECK(42);
     snakehead::print(positive_1, positive_2, positive_3);
     snakehead::shadow::root<5>(snk_roots_, positive_1);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     // L43: print(Box(1).bump(2), Box(0.5).bump(0.25))
     Box<snakehead::Int>* box_1 = snakehead::init_rooted(box_obj.make(), 1);
@@ -123,6 +127,7 @@ void main()
     SNK_CHECK(43);
     snakehead::print(bump_1, bump_2);
     snakehead::shadow::root<7>(snk_roots_, bump_1);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
 }
 

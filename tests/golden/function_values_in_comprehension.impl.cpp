@@ -81,7 +81,7 @@ snakehead::str result(Task* task)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result_1 = {};
-    SNK_ROOTS(depth_.context(), decltype(task), snakehead::str, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(task), snakehead::str, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, task);
     snakehead::shadow::root<1>(snk_roots_, result_1);
     snakehead::try_(
@@ -92,16 +92,19 @@ snakehead::str result(Task* task)
             snakehead::shadow::root<2>(snk_roots_, run_1);
             SNK_CHECK(26);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, result_1 = snakehead::to_str(run_1));
+            snakehead::str tmp_1 = snakehead::to_str(run_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
             snakehead::shadow::root<2>(snk_roots_, run_1);
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result_1 = tmp_1);
         },
-        snakehead::quiet(snakehead::except<snakehead::LookupError>([&](snakehead::LookupError*) {
+        snakehead::except<snakehead::LookupError>([&](snakehead::LookupError*) {
             snakehead::shadow::root<1>(snk_roots_, result_1 = "no item");
-        })),
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        }),
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::shadow::root<1>(snk_roots_, result_1 = "no number");
-        })));
+        }));
     SNK_PASS
     return result_1;
 }
@@ -224,6 +227,7 @@ void main()
     snakehead::print(snk_h_comp_37_10);
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_37_10);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
 }
 

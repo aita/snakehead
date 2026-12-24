@@ -45,11 +45,15 @@ snakehead::Int K::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "dict_popitem_in_eq.py", 14};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    ::snk::dict_popitem_in_eq::LOG.append(snakehead::format("hash ", n));
+    // L15: LOG.append(f"hash {self.n}")
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("hash ", n);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
+    ::snk::dict_popitem_in_eq::LOG.append(value_1);
     return h;
 }
 
@@ -58,22 +62,31 @@ bool K::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dict_popitem_in_eq.py", 18};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::shadow::ErasedWide);
+    // L21: LOG.append(f"{self.n} == {other.n}")
+    SNK_ROOTS(depth_.context(), decltype(other), snakehead::str, snakehead::shadow::ErasedWide,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, other);
-    ::snk::dict_popitem_in_eq::LOG.append(snakehead::format(n, " == ", other->n));
+    snakehead::str value_1 = snakehead::format(n, " == ", other->n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
+    ::snk::dict_popitem_in_eq::LOG.append(value_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     if (pops > 0) {
         pops -= 1;
         auto snk_held_2 = ::snk::dict_popitem_in_eq::D.popitem();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         auto& [key, value] = snk_held_2;
         SNK_CHECK(24);
-        ::snk::dict_popitem_in_eq::LOG.append(snakehead::format("popped ", key->n, " ", value));
+        // L25: LOG.append(f"popped {key.n} {value}")
+        snakehead::str value_2 = snakehead::format("popped ", key->n, " ", value);
+        snakehead::shadow::root<3>(snk_roots_, value_2);
+        SNK_CHECK(25);
         snakehead::shadow::safe_point();
+        ::snk::dict_popitem_in_eq::LOG.append(value_2);
     }
     return n == other->n;
 }
@@ -85,10 +98,11 @@ void fill(snakehead::Int n, snakehead::Int pops)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(n), decltype(pops), snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, K*, K*, snakehead::shadow::ErasedWide);
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, pops);
     ::snk::dict_popitem_in_eq::D.clear();
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     // L31: for i in range(n):
     //          D[K(i, i // 3, 0)] = "v" * i
@@ -117,12 +131,13 @@ void fill(snakehead::Int n, snakehead::Int pops)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
             // L32: D[K(i, i // 3, 0)] = "v" * i
+            snakehead::str value_1 = snakehead::str("v") * i_big_1;
+            SNK_CHECK(32);
             K* k_1 = snakehead::init(snakehead::make<K>(), i_big_1,
                                      snakehead::floordiv(i_big_1, snakehead::Int(3)), 0);
-            snakehead::shadow::root<6>(snk_roots_, k_1);
             SNK_CHECK(32);
-            ::snk::dict_popitem_in_eq::D.set(k_1, snakehead::str("v") * i_big_1);
-            snakehead::shadow::unroot<6>(snk_roots_);
+            ::snk::dict_popitem_in_eq::D.set(k_1, value_1);
+            SNK_CHECK(32);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -133,19 +148,20 @@ void fill(snakehead::Int n, snakehead::Int pops)
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
                 // L32: D[K(i, i // 3, 0)] = "v" * i
+                snakehead::str value_2 = snakehead::str("v") * i;
+                SNK_CHECK(32);
                 K* k_2 = snakehead::init(snakehead::make<K>(), i,
                                          snakehead::floordiv(snakehead::Int(i), snakehead::Int(3)),
                                          0);
-                snakehead::shadow::root<7>(snk_roots_, k_2);
                 SNK_CHECK(32);
-                ::snk::dict_popitem_in_eq::D.set(k_2, snakehead::str("v") * i);
-                snakehead::shadow::unroot<7>(snk_roots_);
+                ::snk::dict_popitem_in_eq::D.set(k_2, value_2);
+                SNK_CHECK(32);
             }
         }
     }
     {
         auto&& snk_held_3 = ::snk::dict_popitem_in_eq::D;
-        snakehead::shadow::root<8>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<6>(snk_roots_, snk_held_3);
         for (K* key : snk_held_3) {
             SNK_SAFEPOINT(33);
             key->pops = snakehead::stored<snakehead::Int>(key, pops);
@@ -162,10 +178,11 @@ void main()
     static constexpr snakehead::Function fn_{"main", "dict_popitem_in_eq.py", 38};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str,
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, K*,
-              snakehead::dict<std::pair<snakehead::str, snakehead::Int>, snakehead::Int>,
-              std::pair<std::pair<snakehead::str, snakehead::Int>, snakehead::Int>);
+              snakehead::dict_values<K*, snakehead::str>, snakehead::dict<std::pair<snakehead::str,
+              snakehead::Int>, snakehead::Int>, std::pair<std::pair<snakehead::str, snakehead::Int>,
+              snakehead::Int>);
     for (std::int64_t pops = 0; pops < 4; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
@@ -186,13 +203,13 @@ void main()
                                              snakehead::floordiv(wanted, snakehead::Int(3)), 0);
                     SNK_CHECK(42);
                     snakehead::str found = ::snk::dict_popitem_in_eq::D.get(k_1, "none");
-                    snakehead::shadow::root<2>(snk_roots_, found);
-                    snakehead::print(pops, wanted, found,
-                                     snakehead::len(::snk::dict_popitem_in_eq::D),
-                                     ::snk::dict_popitem_in_eq::LOG);
-                    snakehead::shadow::root<2>(snk_roots_, found);
+                    SNK_CHECK(42);
+                    // L43: print(pops, wanted, found, len(D), LOG)
+                    snakehead::Int tmp_1 = snakehead::len(::snk::dict_popitem_in_eq::D);
+                    SNK_CHECK(43);
+                    snakehead::print(pops, wanted, found, tmp_1, ::snk::dict_popitem_in_eq::LOG);
                     snakehead::shadow::root<1>(snk_roots_, wanted);
-                    snakehead::shadow::unroot<2>(snk_roots_);
+                    SNK_CHECK(43);
                     ::snk::dict_popitem_in_eq::fill(6, snakehead::small(pops));
                     SNK_CHECK(44);
                     // L45: D[K(wanted, wanted // 3, 0)] = "new"
@@ -200,24 +217,30 @@ void main()
                                              snakehead::floordiv(wanted, snakehead::Int(3)), 0);
                     SNK_CHECK(45);
                     ::snk::dict_popitem_in_eq::D.set(k_2, "new");
+                    SNK_CHECK(45);
                     // L46: print([k.n for k in D], list(D.values()), LOG)
                     snakehead::list<snakehead::Int> snk_h_comp_46_18;
-                    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_46_18);
+                    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_46_18);
                     {
                         auto&& snk_held_5 = ::snk::dict_popitem_in_eq::D;
-                        snakehead::shadow::root<4>(snk_roots_, snk_held_5);
+                        snakehead::shadow::root<3>(snk_roots_, snk_held_5);
                         for (K* snk_h_v_k_46_18 : snk_held_5) {
-                            snakehead::shadow::root<5>(snk_roots_, snk_h_v_k_46_18);
+                            snakehead::shadow::root<4>(snk_roots_, snk_h_v_k_46_18);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(46);
                             snk_h_comp_46_18.append(snk_h_v_k_46_18->n);
                         }
                     }
-                    snakehead::print(snk_h_comp_46_18,
-                                     ::snk::dict_popitem_in_eq::D.values_view().list(),
-                                     ::snk::dict_popitem_in_eq::LOG);
-                    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_46_18);
-                    snakehead::shadow::unroot<3>(snk_roots_);
+                    snakehead::dict_values<K*, snakehead::str> tmp_2 = ::snk::dict_popitem_in_eq::D.values_view();
+                    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+                    SNK_CHECK(46);
+                    snakehead::list<snakehead::str> tmp_3 = tmp_2.list();
+                    snakehead::shadow::unroot<5>(snk_roots_);
+                    SNK_CHECK(46);
+                    snakehead::print(snk_h_comp_46_18, tmp_3, ::snk::dict_popitem_in_eq::LOG);
+                    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_46_18);
+                    snakehead::shadow::unroot<2>(snk_roots_);
+                    SNK_CHECK(46);
                 }
             }
         }
@@ -231,13 +254,14 @@ void main()
               step);
         if (snakehead::mod64(step, 3) == 0) {
             // L52: print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
-            std::pair<std::pair<snakehead::str, snakehead::Int>, snakehead::Int> tmp_1 = e.popitem();
-            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            std::pair<std::pair<snakehead::str, snakehead::Int>, snakehead::Int> tmp_4 = e.popitem();
+            snakehead::shadow::root<7>(snk_roots_, tmp_4);
             SNK_CHECK(52);
-            snakehead::print(tmp_1, snakehead::len(e),
+            snakehead::print(tmp_4, snakehead::len(e),
                              e.contains(std::pair<snakehead::str, snakehead::Int>{snakehead::to_str(snakehead::Int(snakehead::mod64(step, 11))), snakehead::mod64(step, 5)}));
-            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            snakehead::shadow::root<7>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(52);
         }
     }
 }

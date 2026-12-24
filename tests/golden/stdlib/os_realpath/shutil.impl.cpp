@@ -1236,10 +1236,10 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
                     SNK_CHECK(339);
                     continuing = true;
                 },
-                snakehead::quiet(snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
+                snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
                     continuing = false;
                     continuing = true;
-                })),
+                }),
                 snakehead::except<snakehead::OSError>([&](snakehead::OSError* again) {
                     continuing = false;
                     snakehead::shadow::root<12>(snk_roots_, e = again);

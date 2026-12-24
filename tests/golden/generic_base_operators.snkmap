@@ -19,12 +19,12 @@ f 107 115 21 __getitem__
 123 25 return len(self.xs) > 2
 f 119 124 24 __contains__
 127 27 def __add__(self, o: "Bag[T]") -> "Bag[T]":
-137 28 return Bag(self.xs + o.xs)
-f 128 143 27 __add__
-146 30 def __iadd__(self, o: "Bag[T]") -> Self:
-154 31 self.xs = self.xs + o.xs
-157 32 return self
-f 147 158 30 __iadd__
+136 28 return Bag(self.xs + o.xs)
+f 128 142 27 __add__
+145 30 def __iadd__(self, o: "Bag[T]") -> Self:
+153 31 self.xs = self.xs + o.xs
+156 32 return self
+f 146 157 30 __iadd__
 file generic_base_operators.impl.cpp generic_base_operators.py
 38 38 def total(self) -> int:
 44 39 more = self.default if self.default is not None else 0
@@ -55,9 +55,10 @@ l 197 201
 230 51 a.total(),
 231 52 len(a + a),
 232 53 bool(Ints([])),
-236 56 b = a
-238 57 b += a
-247 58 b.default = None
-250 59 print(b.total(), a.total(), b is a)
-f 121 261 1 <module>
-264 9 made = 0
+235 46 print(
+237 56 b = a
+239 57 b += a
+248 58 b.default = None
+251 59 print(b.total(), a.total(), b is a)
+f 121 263 1 <module>
+266 9 made = 0

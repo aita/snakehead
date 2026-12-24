@@ -171,8 +171,11 @@ JH(h_calln)
 JH(h_dget)
 {
     Object* d = R[opB(ins)].p;
-    R[opA(ins)] = is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d))[as_str(R[opC(ins)])]
-                               : dict<Int, Word>::of_object(static_cast<VDictI*>(d))[iv(R[opC(ins)])];
+    Word v;
+    if (!(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).item(as_str(R[opC(ins)]), v)
+                       : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).item(iv(R[opC(ins)]), v)))
+        return 1;
+    R[opA(ins)] = v;
     return 0;
 }
 JH(h_dset)
@@ -194,10 +197,24 @@ JH(h_din)
 JH(h_eqs) { R[opA(ins)] = wi(as_str(R[opB(ins)]) == as_str(R[opC(ins)])); return 0; }
 JH(h_nes) { R[opA(ins)] = wi(!(as_str(R[opB(ins)]) == as_str(R[opC(ins)]))); return 0; }
 JH(h_strlen) { R[opA(ins)] = wi(as_str(R[opB(ins)]).size().value()); return 0; }
-JH(h_sget) { R[opA(ins)] = of_str(as_str(R[opB(ins)])[iv(R[opC(ins)])]); return 0; }
+JH(h_sget)
+{
+    str c = snakehead::unfilled<str>();
+    if (!as_str(R[opB(ins)]).item(iv(R[opC(ins)]), c))
+        return 1;
+    R[opA(ins)] = of_str(c);
+    return 0;
+}
 JH(h_concat) { R[opA(ins)] = of_str(as_str(R[opB(ins)]) + as_str(R[opC(ins)])); return 0; }
-JH(h_lgetv) { R[opA(ins)] = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); return 0; }
-JH(h_lsetv) { list_set_checked(R[opA(ins)].p, iv(R[opB(ins)]), R[opC(ins)]); return 0; }
+JH(h_lgetv)
+{
+    const Word v = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)]));
+    if (raised())
+        return 1;
+    R[opA(ins)] = v;
+    return 0;
+}
+JH(h_lsetv) { list_set_checked(R[opA(ins)].p, iv(R[opB(ins)]), R[opC(ins)]); return raised() ? 1 : 0; }
 JH(h_is) { R[opA(ins)] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); return 0; }
 JH(h_newtup)
 {
@@ -238,6 +255,8 @@ JH(h_resume)
         R[a] = x;
         R[a + 1] = wi(0);
     } else {
+        if (raised())
+            return 1;
         R[a].u = 0;
         R[a + 1] = wi(1);
     }
@@ -271,7 +290,7 @@ JH(h_attr)
     const std::string_view name = const_name(im, w >> 8);
     fill_attr(cell, pair[0], name);
     if (script_class(pair[0]) != nullptr && dyn_attr_fast(op, pair, name, nullptr, &R[opA(ins)]))
-        return 0;
+        return raised() ? 1 : 0;
     const Word v = dyn_exec(op, name, pair, two ? 2 : opC(ins));
     if (raised())
         return 1;
@@ -327,7 +346,12 @@ JH(h_callf)
 JH(h_callm)
 {
     const std::uint32_t a = opA(ins);
-    return pushed(method_by_name(R[a].p, ip + 2, im->consts[ip[1]]), R + a, a, ip + 2, M_NEXT, nullptr, cell);
+    const Func* f = method_by_name(R[a].p, ip + 2, im->consts[ip[1]]);
+    if (f == nullptr) {   // (AttributeError pending)
+        frames[nframes - 1].ip = ip + 2;
+        return 2;
+    }
+    return pushed(f, R + a, a, ip + 2, M_NEXT, nullptr, cell);
 }
 // a function value called by dynamic code, its arguments taken as they are
 JH(h_dyncall)

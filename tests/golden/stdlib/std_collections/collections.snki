@@ -35,7 +35,7 @@ class deque: heap
   def __copy__() -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate
   def reverse() -> None: noalloc
   def rotate(n: int) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate; escapes n
-  def insert(i: int, x: T) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError; may allocate; escapes x
+  def insert(i: int, x: T) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, OverflowError; may allocate; escapes x
   def count(x: T) -> int: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, RuntimeError; may allocate; escapes x
   def index(x: T, start: int, stop: int | None) -> int: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, RuntimeError; may allocate; escapes x, stop
   def remove(value: T) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate; escapes value
@@ -171,4 +171,4 @@ class Counter: heap
   def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
   def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
 def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; noalloc; escapes self
-cpp-interface 43d7c5c7c88d866e9e5fbdcd843c86f7
+cpp-interface 9ef5b8e77d515c839b293dd3eeb4e913

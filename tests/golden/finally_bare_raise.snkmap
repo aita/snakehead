@@ -6,42 +6,42 @@ file finally_bare_raise.impl.cpp finally_bare_raise.py
 29 7 raise KeyError("a")
 l 26 31
 34 9 print("handling", repr(e))
-36 10 try:
-40 11 raise ValueError("b")
-l 37 42
-46 13 raise
-l 43 49
-50 10 try:
-l 32 51
-52 6 try:
-f 21 53 5 in_flight
-56 16 def nothing_in_flight() -> None:
-61 17 try:
-65 18 raise KeyError("a")
-l 62 67
-70 20 print("handling", repr(e))
-72 21 try:
-74 22 print("body")
-l 73 76
-80 24 raise
-l 77 83
-84 21 try:
-l 68 85
-86 17 try:
-f 57 87 16 nothing_in_flight
-90 27 def main() -> None:
-95 28 try:
-98 29 in_flight()
-l 96 101
-103 31 print("caught", repr(v), repr(v.__context__))
-l 102 106
-107 28 try:
-108 32 try:
-111 33 nothing_in_flight()
-l 109 114
-116 35 print("caught", repr(k), repr(k.__context__))
-l 115 119
-120 32 try:
-f 91 121 27 main
-124 38 main()
-f 125 132 1 <module>
+37 10 try:
+41 11 raise ValueError("b")
+l 38 43
+47 13 raise
+l 44 50
+51 10 try:
+l 32 52
+53 6 try:
+f 21 54 5 in_flight
+57 16 def nothing_in_flight() -> None:
+62 17 try:
+66 18 raise KeyError("a")
+l 63 68
+71 20 print("handling", repr(e))
+74 21 try:
+76 22 print("body")
+l 75 78
+82 24 raise
+l 79 85
+86 21 try:
+l 69 87
+88 17 try:
+f 58 89 16 nothing_in_flight
+92 27 def main() -> None:
+97 28 try:
+100 29 in_flight()
+l 98 103
+106 31 print("caught", repr(v), repr(v.__context__))
+l 104 110
+111 28 try:
+112 32 try:
+115 33 nothing_in_flight()
+l 113 118
+121 35 print("caught", repr(k), repr(k.__context__))
+l 119 125
+126 32 try:
+f 93 127 27 main
+130 38 main()
+f 131 138 1 <module>

@@ -186,6 +186,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     snakehead::bytearray raw = snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">());
     snakehead::shadow::root<12>(snk_roots_, raw);
@@ -209,6 +210,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::same_object(c, a), a);
     snakehead::shadow::root<0>(snk_roots_, a);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_, c = c + snakehead::list<snakehead::Int>{4});
     snakehead::shadow::safe_point();
@@ -216,6 +218,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
 }
 

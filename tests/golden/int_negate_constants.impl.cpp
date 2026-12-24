@@ -67,12 +67,14 @@ void snk_h_top()
             SNK_SAFEPOINT(14);
             ::snk::int_negate_constants::snk_h_set_a = true;
             // L15: print(f(a, 2), f(a, 100))
-            snakehead::Int f_1 = ::snk::int_negate_constants::f(::snk::int_negate_constants::a, 2);
+            snakehead::Int a_1 = ::snk::int_negate_constants::a;
+            snakehead::Int f_1 = ::snk::int_negate_constants::f(a_1, 2);
             SNK_CHECK(15);
-            snakehead::Int f_2 = ::snk::int_negate_constants::f(::snk::int_negate_constants::a,
-                                                                100);
+            snakehead::Int a_2 = ::snk::int_negate_constants::a;
+            snakehead::Int f_2 = ::snk::int_negate_constants::f(a_2, 100);
             SNK_CHECK(15);
             snakehead::print(f_1, f_2);
+            SNK_CHECK(15);
         }
     }
     {
@@ -86,9 +88,11 @@ void snk_h_top()
             SNK_SAFEPOINT(16);
             ::snk::int_negate_constants::snk_h_set_n = true;
             // L17: print(g(n))
-            snakehead::list<snakehead::Int> g_1 = ::snk::int_negate_constants::g(::snk::int_negate_constants::n);
+            snakehead::Int n_1 = ::snk::int_negate_constants::n;
+            snakehead::list<snakehead::Int> g_1 = ::snk::int_negate_constants::g(n_1);
             SNK_CHECK(17);
             snakehead::print(g_1);
+            SNK_CHECK(17);
         }
     }
 }

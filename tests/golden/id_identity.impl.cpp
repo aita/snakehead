@@ -180,6 +180,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, item_1);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::ValueError* err;
     snakehead::try_(
@@ -192,7 +193,7 @@ void main()
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::shadow::root<13>(snk_roots_, err = e);
         }));
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::id_of(err) == snakehead::id_of(err));
     snakehead::shadow::root<13>(snk_roots_, err);

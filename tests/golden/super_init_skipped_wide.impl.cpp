@@ -686,7 +686,7 @@ SNK_SMALL snakehead::str describe(Wide* w)
         SNK_REQUIRE(snakehead::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 250);
         and_1 = snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129") == 0;
     }
-    SNK_ROOTS(depth_.context(), decltype(w));
+    SNK_ROOTS(depth_.context(), decltype(w), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, w);
     if (and_1) {
         return "zero";
@@ -694,7 +694,12 @@ SNK_SMALL snakehead::str describe(Wide* w)
         // L252: n):
         SNK_REQUIRE(snakehead::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 252);
         snakehead::Int n = snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129");
-        return snakehead::format("f129=", n);
+        // L253: return f"f129={n}"
+        snakehead::str value_1 = snakehead::format("f129=", n);
+        snakehead::shadow::root<1>(snk_roots_, value_1);
+        SNK_CHECK(253);
+        snakehead::shadow::safe_point();
+        return value_1;
     } else {
         return "no f129";
     }
@@ -740,6 +745,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, snk_u_2);
     snakehead::shadow::root<5>(snk_roots_, snk_u_3);
     snakehead::shadow::root<6>(snk_roots_, snk_u_4);
+    SNK_CHECK(261);
     snakehead::shadow::safe_point();
     // L262: print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
     bool snk_u_5 = snakehead::field_is_set(b, &Wide::fields_set_, 0);
@@ -756,6 +762,7 @@ void main()
     }
     snakehead::print(snk_u_5, snk_u_6, snk_u_7, value_1);
     snakehead::shadow::root<7>(snk_roots_, value_1);
+    SNK_CHECK(262);
     snakehead::shadow::safe_point();
     snakehead::set_field(b, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) = 7;
     snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"f128"}.unchecked(0),
@@ -789,6 +796,7 @@ void main()
             snakehead::line_arg(snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128,
                                                      "f128")));
     snakehead::shadow::root<8>(snk_roots_, snk_u_11);
+    SNK_CHECK(271);
     snakehead::shadow::safe_point();
     // L273: print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
     snakehead::Int f100_of_1 = ::snk::super_init_skipped_wide::f100_of<Lazy*>(a);
@@ -811,12 +819,14 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, f100_of_1);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(273);
     snakehead::shadow::safe_point();
     snakehead::set_field(b, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) = 0;
     // L275: print(describe(b))
     snakehead::str describe_4 = ::snk::super_init_skipped_wide::describe(b);
     SNK_CHECK(275);
     snakehead::print(describe_4);
+    SNK_CHECK(275);
     snakehead::shadow::safe_point();
     Late* c = snakehead::init(snakehead::make<Late>());
     snakehead::shadow::root<12>(snk_roots_, c);
@@ -845,6 +855,7 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, snk_u_13);
     snakehead::shadow::root<15>(snk_roots_, snk_u_14);
     snakehead::shadow::root<16>(snk_roots_, snk_u_15);
+    SNK_CHECK(277);
     snakehead::shadow::safe_point();
     // L278: print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
     bool tmp_3 = snakehead::reflect::hasattr(b,
@@ -863,12 +874,14 @@ void main()
     }
     snakehead::print(tmp_3, value_2);
     snakehead::shadow::root<17>(snk_roots_, value_2);
+    SNK_CHECK(278);
     snakehead::shadow::safe_point();
     // L279: print(f100_of(b))
     snakehead::Int f100_of_2 = ::snk::super_init_skipped_wide::f100_of<Lazy*>(b);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(279);
     snakehead::print(f100_of_2);
+    SNK_CHECK(279);
     snakehead::shadow::safe_point();
 }
 

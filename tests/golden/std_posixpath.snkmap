@@ -203,110 +203,110 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 74 57 path += "/" + b
 81 58 return path
 87 61 def split(p: StrPath) -> tuple[str, str]:
-90 64 name = fspath(p)
-93 65 i = name.rfind("/") + 1
-95 66 head = name[:i]
-98 67 if head and head != "/" * len(head):
-99 68 head = head.rstrip("/")
-101 69 return head, name[i:]
-109 72 def splitext(p: StrPath) -> tuple[str, str]:
-113 77 name = fspath(p)
-116 78 start = name.rfind("/") + 1
-117 79 dot = name.rfind(".")
-119 80 if dot >= start:
-120 82 i = start
-121 83 while i < dot:
-124 84 if name[i] != ".":
-128 85 return name[:dot], name[dot:]
-131 86 i += 1
-134 87 return name, ""
-140 90 def splitdrive(p: StrPath) -> tuple[str, str]:
-143 93 return "", fspath(p)
-150 96 def splitroot(p: StrPath) -> tuple[str, str, str]:
-153 100 name = fspath(p)
-156 101 if not name.startswith("/"):
-157 102 return "", "", name
-159 103 if not name.startswith("//") or name.startswith("///"):
-160 104 return "", "/", name[1:]
-162 105 return "", "//", name[2:]
-167 108 def basename(p: StrPath) -> str:
-169 110 name = fspath(p)
-172 111 return name[name.rfind("/") + 1 :]
-177 114 def dirname(p: StrPath) -> str:
-181 116 return split(p)[0]
-188 186 def normpath(path: StrPath) -> str:
-191 188 name = fspath(path)
-192 189 if not name:
-193 190 return "."
-198 191 root = splitroot(name)[1]
-201 192 kept: list[str] = []
-210 193 for part in name.split("/"):
-216 194 if not part or part == ".":
-217 195 continue
-219 196 if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
-220 197 kept.append(part)
-221 198 elif kept:
-222 199 kept.pop()
-226 200 whole = root + "/".join(kept)
-228 201 return whole if whole else "."
-237 287 def _common(a: list[str], b: list[str]) -> int:
-239 289 i = 0
-240 290 while i < len(a) and i < len(b) and a[i] == b[i]:
-241 291 i += 1
-243 292 return i
-252 295 def commonpath(paths: Iterable[str]) -> str:
-256 297 names = list(paths)
-276 298 if not names:
-278 299 raise ValueError("commonpath() arg is an empty sequence")
-284 300 absolute = names[0].startswith("/")
-287 301 for path in names:
-290 302 if path.startswith("/") != absolute:
-292 303 raise ValueError("Can't mix absolute and relative paths")
-297 304 common = [c for c in names[0].split("/") if c and c != "."]
-310 305 for path in names[1:]:
-318 306 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
-334 307 return ("/" if absolute else "") + "/".join(common)
-339 404 def commonprefix(m: Iterable[str]) -> str:
-343 406 names = list(m)
-365 407 if not names:
-366 408 return ""
-368 409 s1 = min(names)
-372 410 s2 = max(names)
-377 411 for i, c in enumerate(s1):
-388 412 if i >= len(s2) or c != s2[i]:
-389 413 return s1[:i]
-393 414 return s1
-397 12 from errno import ELOOP, ENOENT, ENOTDIR
-402 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-404 24 curdir = "."
-405 25 pardir = ".."
-406 26 extsep = "."
-407 27 sep = "/"
-408 28 pathsep = ":"
-409 29 defpath = "/bin:/usr/bin"
-410 30 altsep: str | None = None
-412 31 devnull = "/dev/null"
-416 12 from errno import ELOOP, ENOENT, ENOTDIR
+91 64 name = fspath(p)
+94 65 i = name.rfind("/") + 1
+96 66 head = name[:i]
+101 67 if head and head != "/" * len(head):
+108 68 head = head.rstrip("/")
+110 69 return head, name[i:]
+118 72 def splitext(p: StrPath) -> tuple[str, str]:
+122 77 name = fspath(p)
+125 78 start = name.rfind("/") + 1
+126 79 dot = name.rfind(".")
+128 80 if dot >= start:
+129 82 i = start
+130 83 while i < dot:
+133 84 if name[i] != ".":
+137 85 return name[:dot], name[dot:]
+140 86 i += 1
+143 87 return name, ""
+149 90 def splitdrive(p: StrPath) -> tuple[str, str]:
+152 93 return "", fspath(p)
+159 96 def splitroot(p: StrPath) -> tuple[str, str, str]:
+162 100 name = fspath(p)
+165 101 if not name.startswith("/"):
+166 102 return "", "", name
+168 103 if not name.startswith("//") or name.startswith("///"):
+169 104 return "", "/", name[1:]
+171 105 return "", "//", name[2:]
+176 108 def basename(p: StrPath) -> str:
+178 110 name = fspath(p)
+181 111 return name[name.rfind("/") + 1 :]
+186 114 def dirname(p: StrPath) -> str:
+190 116 return split(p)[0]
+197 186 def normpath(path: StrPath) -> str:
+200 188 name = fspath(path)
+201 189 if not name:
+202 190 return "."
+207 191 root = splitroot(name)[1]
+210 192 kept: list[str] = []
+219 193 for part in name.split("/"):
+225 194 if not part or part == ".":
+226 195 continue
+228 196 if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
+229 197 kept.append(part)
+230 198 elif kept:
+231 199 kept.pop()
+235 200 whole = root + "/".join(kept)
+237 201 return whole if whole else "."
+246 287 def _common(a: list[str], b: list[str]) -> int:
+248 289 i = 0
+249 290 while i < len(a) and i < len(b) and a[i] == b[i]:
+250 291 i += 1
+252 292 return i
+261 295 def commonpath(paths: Iterable[str]) -> str:
+265 297 names = list(paths)
+285 298 if not names:
+287 299 raise ValueError("commonpath() arg is an empty sequence")
+293 300 absolute = names[0].startswith("/")
+296 301 for path in names:
+299 302 if path.startswith("/") != absolute:
+301 303 raise ValueError("Can't mix absolute and relative paths")
+306 304 common = [c for c in names[0].split("/") if c and c != "."]
+319 305 for path in names[1:]:
+327 306 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
+343 307 return ("/" if absolute else "") + "/".join(common)
+348 404 def commonprefix(m: Iterable[str]) -> str:
+352 406 names = list(m)
+374 407 if not names:
+375 408 return ""
+377 409 s1 = min(names)
+381 410 s2 = max(names)
+386 411 for i, c in enumerate(s1):
+397 412 if i >= len(s2) or c != s2[i]:
+398 413 return s1[:i]
+402 414 return s1
+406 12 from errno import ELOOP, ENOENT, ENOTDIR
+411 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+413 24 curdir = "."
+414 25 pardir = ".."
+415 26 extsep = "."
+416 27 sep = "/"
+417 28 pathsep = ":"
+418 29 defpath = "/bin:/usr/bin"
+419 30 altsep: str | None = None
+421 31 devnull = "/dev/null"
+425 12 from errno import ELOOP, ENOENT, ENOTDIR
 file std_posixpath.cppm std_posixpath.py
 file std_posixpath.impl.cpp std_posixpath.py
-21 2 import posixpath
-35 5 PATHS = ["", "/", "//", "///", "a", "a/", "/a", "//a", "///a", "a/b", "a//b", "/a/b/", "a/b.c", "a/.b",
-71 8 for p in PATHS:
-81 9 print(repr(p), posixpath.split(p), posixpath.splitext(p), posixpath.splitroot(p), posixpath.splitdrive(p))
-102 10 print(repr(basename(p)), repr(posixpath.dirname(p)), repr(posixpath.normpath(p)), posixpath.isabs(p),
-126 12 for p in PATHS[:12]:
-136 13 for q in ["", "x", "/x", "x/"]:
-145 14 print(repr(join(p, q)), repr(posixpath.join(p, q, "y")), repr(join(q, p)), repr(join(p)))
-153 15 for paths in [["/usr/lib", "/usr/local/lib"], ["a/b", "a/b/c"], ["a", "b"], ["/a", "/a/"], ["./a/b", "a/c"],
-170 17 print(repr(posixpath.commonpath(paths)), repr(posixpath.commonprefix(paths)))
-182 18 for bad in [["/a", "a"], []]:
-193 19 try:
-197 20 print(posixpath.commonpath(bad))
-l 194 200
-202 22 print(e)
-l 201 203
-204 19 try:
-208 23 print(repr(posixpath.commonprefix([])))
-216 24 print(posixpath.sep, posixpath.curdir, posixpath.pardir, posixpath.extsep, posixpath.pathsep,
-f 22 220 1 <module>
-223 2 import posixpath
+22 2 import posixpath
+42 5 PATHS = ["", "/", "//", "///", "a", "a/", "/a", "//a", "///a", "a/b", "a//b", "/a/b/", "a/b.c", "a/.b",
+78 8 for p in PATHS:
+88 9 print(repr(p), posixpath.split(p), posixpath.splitext(p), posixpath.splitroot(p), posixpath.splitdrive(p))
+127 10 print(repr(basename(p)), repr(posixpath.dirname(p)), repr(posixpath.normpath(p)), posixpath.isabs(p),
+167 12 for p in PATHS[:12]:
+177 13 for q in ["", "x", "/x", "x/"]:
+187 14 print(repr(join(p, q)), repr(posixpath.join(p, q, "y")), repr(join(q, p)), repr(join(p)))
+236 15 for paths in [["/usr/lib", "/usr/local/lib"], ["a/b", "a/b/c"], ["a", "b"], ["/a", "/a/"], ["./a/b", "a/c"],
+253 17 print(repr(posixpath.commonpath(paths)), repr(posixpath.commonprefix(paths)))
+274 18 for bad in [["/a", "a"], []]:
+285 19 try:
+289 20 print(posixpath.commonpath(bad))
+l 286 297
+300 22 print(e)
+l 298 302
+303 19 try:
+307 23 print(repr(posixpath.commonprefix([])))
+316 24 print(posixpath.sep, posixpath.curdir, posixpath.pardir, posixpath.extsep, posixpath.pathsep,
+f 23 321 1 <module>
+324 2 import posixpath

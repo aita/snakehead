@@ -351,12 +351,13 @@ str written(std::size_t size, std::int64_t length, Write write)
     write(o->data());
     return str::of_object(o);
 }
+[[noreturn]] void past_the_heap() { fatal(Fatal::memory, "out of memory: a request larger than the heap can ever hold"); }
 // `size` and `count` times `each` bytes more, or the fatal error where that is more than a heap can hold
 std::size_t size_with(std::size_t size, std::uint64_t count, std::size_t each)
 {
     constexpr auto most = static_cast<std::size_t>(PTRDIFF_MAX);
     if (each != 0 && count > (most - size) / each) [[unlikely]]
-        detail::request_refused(UINT64_MAX);
+        past_the_heap();
     return size + static_cast<std::size_t>(count) * each;
 }
 // t with `count` times r between its code points (snk_text_interleave)
@@ -402,7 +403,7 @@ str replaced(const str& whole, const str& old, const str& replacement, std::int6
     const auto times = static_cast<std::size_t>(n);
     const std::size_t rest = t.size() - times * o.size();
     if (r.size() != 0 && times > (static_cast<std::size_t>(PTRDIFF_MAX) - rest) / r.size()) {
-        detail::request_refused(UINT64_MAX);
+        past_the_heap();
     }
     const std::size_t size = rest + times * r.size();
     const std::int64_t length = whole.size().value() + n * (replacement.size().value() - old.size().value());
@@ -530,10 +531,10 @@ std::string detail::address_text(const void* p)
     return std::string(text, n);
 }
 
-void detail::stage_ord(std::int64_t length)
+void detail::raise_ord(std::int64_t length)
 {
     char text[96];
-    fault_stage(text, message(text, "ord() expected a character, but string of length ", length, " found"));
+    raise_kind(FaultKind::TypeError, text, message(text, "ord() expected a character, but string of length ", length, " found"));
 }
 
 bool text_has_code(std::string_view text, char32_t c)
@@ -670,7 +671,7 @@ str str::join(const list<str>& given) const
     std::int64_t length = 0, n = 0;
     for (const str& part : parts) {
         if (part.view().size() > most - size)
-            detail::request_refused(UINT64_MAX);
+            past_the_heap();
         size += part.view().size();
         length += part.size().value();
         ++n;
@@ -679,7 +680,7 @@ str str::join(const list<str>& given) const
         return str(std::string_view());
     const std::string_view between = view();
     if (between.size() != 0 && static_cast<std::size_t>(n - 1) > (most - size) / between.size())
-        detail::request_refused(UINT64_MAX);
+        past_the_heap();
     size += between.size() * static_cast<std::size_t>(n - 1);
     length += this->size().value() * (n - 1);
     StrObject* const o = blank(cell_bytes(size, length), size, length);
@@ -702,6 +703,16 @@ str operator+(const str& a, const str& b)
     return str(str::Joined{}, a, b);
 }
 
+void detail::raise_nan_key() { raise_kind(FaultKind::ValueError, "cannot use a nan as a dict key or a set element"); }
+
+void detail::raise_repeat(const str& s, std::int64_t times)
+{
+    if (repeat_overflows(s, times))
+        raise_kind(FaultKind::OverflowError, "repeated string is too long");
+    else
+        raise_kind(FaultKind::MemoryError, "");
+}
+
 bool detail::repeat_overflows(const str& s, std::int64_t times)
 {
     const auto count = static_cast<std::uint64_t>(s.size().value());
@@ -721,7 +732,7 @@ bool detail::repeat_overflows(const str& s, std::int64_t times)
     const std::uint64_t cpython = request_bytes(request_bytes(count, n), width);
     if (cpython > max_request)
         return false;
-    detail::request_refused(cpython);   // the fatal error: more than the heap can ever hold
+    fatal(Fatal::memory, "out of memory: a request larger than the heap can ever hold");
 }
 
 str repeat(const str& s, std::int64_t times)
@@ -781,13 +792,12 @@ namespace {
 bool ascii_digit(char c) { return snk_ascii_is_digit(c); }
 char to_lower(char c) { return snk_ascii_to_lower(c); }
 
-// Room for `total` code points of padding, of at most 4 bytes: past what a str can hold CPython's
-// MemoryError or the fatal error (SPEC.md 4.3's memory rule), before any is written
-void check_padding(std::int64_t total, std::size_t unit)
+// Room for `total` code points of padding, of at most 4 bytes: past what a str can hold false, with
+// CPython's MemoryError pending, or the fatal error (SPEC.md 4.3's memory rule), before any is written
+bool padding_fits(std::int64_t total, std::size_t unit)
 {
     const std::uint64_t bytes = request_bytes(unit, static_cast<std::uint64_t>(total));
-    if (bytes > detail::max_own_bytes) [[unlikely]]
-        check_request(bytes, bytes);
+    return bytes <= detail::max_own_bytes || check_request(bytes, bytes);
 }
 
 }  // namespace
@@ -850,20 +860,24 @@ bool str::isascii_() const { return snk_bytes_is_ascii(view().data(), view().siz
 
 // left and right padding to a width in code points; CPython's center puts the odd one on the
 // left when the width is odd
-str str::padded(Int width, std::string_view fill, char how) const
+str str::padded(Int given, std::string_view fill, char how) const
 {
-    if (width.value() <= size().value())
+    std::int64_t width;
+    if (!detail::value_fits(given, width))
+        return str();
+    if (width <= size().value())
         return *this;
-    const std::int64_t total = width.value() - size().value();
-    check_padding(total, fill.size());
+    const std::int64_t total = width - size().value();
+    if (!padding_fits(total, fill.size()))
+        return str();
     std::int64_t left = 0;
     if (how == '>')
         left = total;
     else if (how == '^')
-        left = total / 2 + (total & width.value() & 1);
+        left = total / 2 + (total & width & 1);
     const std::string_view t = view();
     const std::size_t before = size_with(0, static_cast<std::uint64_t>(left), fill.size());
-    return written(size_with(t.size(), static_cast<std::uint64_t>(total), fill.size()), width.value(), [&](char* out) {
+    return written(size_with(t.size(), static_cast<std::uint64_t>(total), fill.size()), width, [&](char* out) {
         snk_bytes_repeat(out, fill.data(), fill.size(), static_cast<std::size_t>(left));
         snk_bytes_copy(out + before, t.data(), t.size());
         snk_bytes_repeat(out + before + t.size(), fill.data(), fill.size(), static_cast<std::size_t>(total - left));
@@ -871,15 +885,19 @@ str str::padded(Int width, std::string_view fill, char how) const
 }
 
 // zeros after a leading sign
-str str::zfill(Int width) const
+str str::zfill(Int given) const
 {
-    if (width.value() <= size().value())
+    std::int64_t width;
+    if (!detail::value_fits(given, width))
+        return str();
+    if (width <= size().value())
         return *this;
-    const std::int64_t total = width.value() - size().value();
-    check_padding(total, 1);
+    const std::int64_t total = width - size().value();
+    if (!padding_fits(total, 1))
+        return str();
     const std::string_view t = view();
     const std::size_t sign = !t.empty() && (t[0] == '+' || t[0] == '-') ? 1 : 0;
-    return written(size_with(t.size(), static_cast<std::uint64_t>(total), 1), width.value(), [&](char* out) {
+    return written(size_with(t.size(), static_cast<std::uint64_t>(total), 1), width, [&](char* out) {
         snk_bytes_copy(out, t.data(), sign);
         snk_bytes_repeat(out + sign, "0", 1, static_cast<std::size_t>(total));
         snk_bytes_copy(out + sign + total, t.data() + sign, t.size() - sign);
@@ -968,7 +986,7 @@ str str::expandtabs(Int tabsize) const
 {
     // CPython's tabsize is a C int
     if (tabsize.clamped() > INT32_MAX || tabsize.clamped() < INT32_MIN) [[unlikely]]
-        fault(FaultKind::OverflowError, "Python int too large to convert to C int");
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C int"), str();
     const std::string_view t = view();
     const auto tab = static_cast<std::int32_t>(tabsize.value());
     const snk_expanded e = snk_text_expand_tabs(nullptr, t.data(), t.size(), tab);
@@ -986,13 +1004,16 @@ str str::removesuffix(const str& suffix) const
                                                                     : *this;
 }
 
-str str::replace(const str& old, const str& replacement, Int count) const
+str str::replace(const str& old, const str& replacement, Int most) const
 {
-    if (count.value() < 0)
+    std::int64_t count;
+    if (!detail::value_fits(most, count))
+        return str();
+    if (count < 0)
         return replace(old, replacement);
     if (old.view().empty())   // "ab".replace("", "-", 2) is "-a-b"
-        return interleaved(*this, replacement.view(), count.value());
-    return replaced(*this, old, replacement, count.value());
+        return interleaved(*this, replacement.view(), count);
+    return replaced(*this, old, replacement, count);
 }
 
 std::tuple<str, str, str> str::partition_on(const str& separator, bool from_right) const
@@ -1007,7 +1028,11 @@ std::tuple<str, str, str> str::partition_on(const str& separator, bool from_righ
 list<str> str::split_at_most(const str& separator, Int maxsplit, bool from_right) const
 {
     const std::string_view t = view(), s = separator.view();
-    std::int64_t left = maxsplit.value() < 0 ? INT64_MAX : maxsplit.value();
+    std::int64_t left;
+    if (!detail::value_fits(maxsplit, left))
+        return unfilled<list<str>>();
+    if (left < 0)
+        left = INT64_MAX;
     list<str> out;
     if (!from_right) {
         std::size_t from = 0;
@@ -1037,7 +1062,11 @@ list<str> str::split_at_most(const str& separator, Int maxsplit, bool from_right
 list<str> str::split_whitespace(Int maxsplit, bool from_right) const
 {
     const std::string_view t = view();
-    std::int64_t left = maxsplit.value() < 0 ? INT64_MAX : maxsplit.value();
+    std::int64_t left;
+    if (!detail::value_fits(maxsplit, left))
+        return unfilled<list<str>>();
+    if (left < 0)
+        left = INT64_MAX;
     list<str> out;
     if (!from_right) {
         for (std::string_view rest = strip_view(t, true, false); !rest.empty();) {
@@ -1088,22 +1117,17 @@ list<str> str::chars() const
 namespace {
 
 // (snakehead/core/number.hpp) reads a spec: a width or precision above sys.maxsize, which only one made as
-// the program runs has, is CPython's ValueError (get_integer).
-snk_spec read_spec(std::string_view s, char aligned = '>')
+// the program runs has, is CPython's ValueError (get_integer): then false, the error pending.
+bool read_spec(snk_spec& p, std::string_view s, char aligned = '>')
 {
-    const snk_spec p = snk_spec_read(s.data(), s.size(), aligned);
-    if (p.status != SNK_OK) [[unlikely]]
-        fault_message(FaultKind::ValueError, "Too many decimal digits in format string",
-                      sizeof "Too many decimal digits in format string" - 1);
-    return p;
+    p = snk_spec_read(s.data(), s.size(), aligned);
+    if (p.status == SNK_OK) [[likely]]
+        return true;
+    raise_kind(FaultKind::ValueError, "Too many decimal digits in format string");
+    return false;
 }
-// The refusal of a width past what a str can hold: asked before anything that holds memory is made, as its fault
-// jumps over the destructors (SPEC.md 4.3)
-void check_width(const snk_spec& p)
-{
-    if (p.width > 0)
-        check_padding(p.width, p.fill_size > 0 ? p.fill_size : 1);
-}
+// Whether a str can hold the width (padding_fits)
+bool width_fits(const snk_spec& p) { return p.width <= 0 || padding_fits(p.width, p.fill_size > 0 ? p.fill_size : 1); }
 
 // Room for a text of a size known first: the stack's, or a block for a long one.
 class Room {
@@ -1118,7 +1142,7 @@ public:
             return here_;
         there_ = static_cast<char*>(std::malloc(n));
         if (there_ == nullptr)
-            detail::request_refused(n);
+            past_the_heap();
         return there_;
     }
 
@@ -1192,10 +1216,13 @@ std::string_view sign_of(const snk_spec& p, bool negative)
 
 str format_float(double v, std::string_view spec_text)
 {
-    const snk_spec p = read_spec(spec_text);
+    snk_spec p;
+    if (!read_spec(p, spec_text))
+        return str();
     if (p.precision > std::numeric_limits<int>::max())
-        fault_message(FaultKind::ValueError, "precision too big", sizeof "precision too big" - 1);
-    check_width(p);
+        return raise_kind(FaultKind::ValueError, "precision too big"), str();
+    if (!width_fits(p))
+        return str();
     bool negative = std::signbit(v) && !std::isnan(v);
     const bool percent = p.type == '%';
     const double a = percent ? std::fabs(v) * 100.0 : std::fabs(v);
@@ -1244,13 +1271,15 @@ str percent_spec(const str& flags, const str& conversion, const str& type, Int w
     const bool plus = f.find('+') != std::string_view::npos, space = f.find(' ') != std::string_view::npos;
     const bool alt = f.find('#') != std::string_view::npos, zero = f.find('0') != std::string_view::npos;
     const char c = conversion.view()[0];
-    std::int64_t w = width.value();
+    std::int64_t w;
+    if (!detail::value_fits(width, w))
+        return str();
     if (w < 0) {
         minus = true;
         w = w == std::numeric_limits<std::int64_t>::min() ? 0 : -w;
     }
     if (precision.clamped() > INT32_MAX || precision.clamped() < INT32_MIN) [[unlikely]]   // CPython's precision is a C int
-        fault(FaultKind::OverflowError, "Python int too large to convert to C int");
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C int"), str();
     const std::int64_t p = precision.value() < 0 ? 0 : precision.value();
     const bool numeric = std::string_view("diuxXoeEfFgG").find(c) != std::string_view::npos;
     std::string out;
@@ -1299,7 +1328,8 @@ str format_digits(const snk_spec& p, std::string_view spec_text, bool negative, 
 // The same of a magnitude of 64 bits
 str format_magnitude(const snk_spec& p, std::string_view spec_text, bool negative, std::uint64_t m)
 {
-    check_width(p);
+    if (!width_fits(p))
+        return str();
     char digits[64];
     const int base = spec_base(p);
     if (base == 10)
@@ -1318,18 +1348,21 @@ str format_magnitude(const snk_spec& p, std::string_view spec_text, bool negativ
 
 str format_int(Int v, std::string_view spec_text)
 {
-    const snk_spec p = read_spec(spec_text);
+    snk_spec p;
+    if (!read_spec(p, spec_text))
+        return str();
     switch (p.type) {
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
-        return format_float(to_float(v), spec_text);   // CPython takes float(v)
+        if (double d; to_float(v, d))   // CPython takes float(v)
+            return format_float(d, spec_text);
+        return str();
     case 'c':
         if (v.clamped() != v)   // (CPython reads a C long)
-            fault_message(FaultKind::OverflowError, "Python int too large to convert to C long",
-                          sizeof "Python int too large to convert to C long" - 1);
+            return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C long"), str();
         if (v < 0 || v > 0x10FFFF)
-            fault_message(FaultKind::OverflowError, "%c arg not in range(0x110000)",
-                          sizeof "%c arg not in range(0x110000)" - 1);
-        check_width(p);
+            return raise_kind(FaultKind::OverflowError, "%c arg not in range(0x110000)"), str();
+        if (!width_fits(p))
+            return str();
         return padded(p, spec_text, "", chr_unchecked(v.value()).view(), 1);
     default:
         break;
@@ -1339,9 +1372,11 @@ str format_int(Int v, std::string_view spec_text)
         const bool negative = v.sign() < 0;
         const Int m = negative ? -v : v;
         const int base = spec_base(p);
-        check_width(p);
+        if (!width_fits(p))
+            return str();
         std::string digits = base == 10 ? bigint::to_decimal(m.word()) : bigint::to_base(m.word(), base, false);
-        onward_if_raised();   // (past 4300 digits: as to_text(Int))
+        if (raised())   // (past 4300 digits: as to_text(Int))
+            return str();
         if (p.type == 'X')
             for (char& c : digits)
                 c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
@@ -1355,7 +1390,9 @@ str format_int(Int v, std::string_view spec_text)
 
 str format_u64(std::uint64_t v, std::string_view spec_text)
 {
-    const snk_spec p = read_spec(spec_text);
+    snk_spec p;
+    if (!read_spec(p, spec_text))
+        return str();
     switch (p.type) {
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
         return format_float(static_cast<double>(v), spec_text);
@@ -1371,7 +1408,9 @@ str format_i64(std::int64_t v, std::string_view spec_text)
 {
     if (detail::word_holds(v))
         return format_int(Int(v), spec_text);
-    const snk_spec p = read_spec(spec_text);
+    snk_spec p;
+    if (!read_spec(p, spec_text))
+        return str();
     switch (p.type) {
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
         return format_float(static_cast<double>(v), spec_text);
@@ -1392,8 +1431,9 @@ str format_bool(bool v, const char* spec) { return format_bool(v, std::string_vi
 
 str format_str(const str& s, std::string_view spec_text)
 {
-    const snk_spec p = read_spec(spec_text, '<');
-    check_width(p);
+    snk_spec p;
+    if (!read_spec(p, spec_text, '<') || !width_fits(p))
+        return str();
     const str body = p.precision >= 0 ? s.slice(0, p.precision) : s;
     return padded(p, spec_text, "", body.view(), body.size().value());
 }

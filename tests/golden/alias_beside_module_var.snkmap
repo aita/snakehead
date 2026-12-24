@@ -14,11 +14,11 @@ f 39 44 20 count
 47 24 def main() -> None:
 54 25 print(grow((1.0, 2.0)), grow((0.5, 0.5)))
 67 26 print(count(history), history)
-f 48 71 24 main
-74 9 scale = 2.0
-80 10 scale = scale * 1.5
-81 11 history: list[Vec] = []
-f 75 84 1 <module>
-87 9 scale = 2.0
-106 24 def main() -> None:
-111 30 main()
+f 48 72 24 main
+75 9 scale = 2.0
+81 10 scale = scale * 1.5
+82 11 history: list[Vec] = []
+f 76 85 1 <module>
+88 9 scale = 2.0
+107 24 def main() -> None:
+112 30 main()

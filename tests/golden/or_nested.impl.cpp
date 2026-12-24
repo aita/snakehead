@@ -347,6 +347,7 @@ void main()
     SNK_CHECK(8);
     snakehead::print(
             snakehead::line_arg(pick_40));
+    SNK_CHECK(8);
 }
 
 // or_nested.py's top, which the initialisation runs.

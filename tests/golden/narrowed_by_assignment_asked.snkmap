@@ -22,73 +22,74 @@ f 65 74 22 after
 82 30 v = 5
 85 31 if isinstance(v, int):
 86 32 print(v)
-90 33 if isinstance(v, str):
-91 34 print(v.upper())
-95 35 return v + 1
-f 78 96 29 joined
-99 38 def conditional(v: int | str) -> int:
-104 39 v = 5
-105 40 return (v if isinstance(v, int) else len(v)) + (len(v) if isinstance(v, str) else v)
-f 100 107 38 conditional
-110 43 def operands(v: int | str) -> int:
-115 44 v = 5
-116 45 if isinstance(v, str) and len(v) > 2 or v > 3:
-117 46 return v
-119 47 return 0
-f 111 120 43 operands
-123 50 def three(v: int | str | None) -> int:
-128 51 v = 5
-129 52 if v is None:
-130 53 return 0
-132 54 if isinstance(v, str):
-133 55 return len(v)
-135 56 return v
-f 124 136 50 three
-139 59 def compared(p: A | None, v: int | None) -> int:
-145 60 p = A()
-146 61 v = 5
-147 62 if p == None or v == None:
-148 63 return 0
-150 64 print(p != None, bool(p), not p)
-151 65 return v + 1
-f 140 152 59 compared
-155 68 def displays(v: int | str) -> None:
-160 69 v = 5
-163 70 print([v, "b"], {"a": v, "b": "c"}, len({v, "b"}), [v])
-f 156 172 68 displays
-175 73 def subclass(p: A | None, q: A | int) -> int:
-182 74 p = B()
-183 75 q = B()
-184 76 print(p is None, isinstance(q, int))
-186 77 return p.g()
-f 176 189 73 subclass
-192 80 def looked_up(d: dict[int, int], k: int) -> int:
-198 81 x = d.get(k)
-199 82 if x is not None:
-200 83 return x
-202 84 x = k + 1
-203 85 return x
-f 194 204 80 looked_up
-207 88 def floats(q: float | None) -> float:
-212 89 q = 3.0
-213 90 return q + 1
-f 208 214 88 floats
-217 93 print(
-230 94 other_side("a"),
-233 95 after("a"),
-240 96 joined("a"),
-245 97 conditional("a"),
-249 98 operands("a"),
-253 99 three(None),
-258 93 print(
-259 94 other_side("a"),
-260 95 after("a"),
-261 96 joined("a"),
-262 97 conditional("a"),
-263 98 operands("a"),
-264 99 three(None),
-267 101 print(compared(None, None), subclass(None, 1), floats(None))
-280 102 displays("a")
-284 103 print(looked_up({1: 5}, 1), looked_up({}, 2))
-f 218 299 1 <module>
-302 93 print(
+91 33 if isinstance(v, str):
+92 34 print(v.upper())
+97 35 return v + 1
+f 78 98 29 joined
+101 38 def conditional(v: int | str) -> int:
+106 39 v = 5
+107 40 return (v if isinstance(v, int) else len(v)) + (len(v) if isinstance(v, str) else v)
+f 102 109 38 conditional
+112 43 def operands(v: int | str) -> int:
+117 44 v = 5
+118 45 if isinstance(v, str) and len(v) > 2 or v > 3:
+119 46 return v
+121 47 return 0
+f 113 122 43 operands
+125 50 def three(v: int | str | None) -> int:
+130 51 v = 5
+131 52 if v is None:
+132 53 return 0
+134 54 if isinstance(v, str):
+135 55 return len(v)
+137 56 return v
+f 126 138 50 three
+141 59 def compared(p: A | None, v: int | None) -> int:
+147 60 p = A()
+148 61 v = 5
+149 62 if p == None or v == None:
+150 63 return 0
+152 64 print(p != None, bool(p), not p)
+153 65 return v + 1
+f 142 154 59 compared
+157 68 def displays(v: int | str) -> None:
+162 69 v = 5
+165 70 print([v, "b"], {"a": v, "b": "c"}, len({v, "b"}), [v])
+f 158 175 68 displays
+178 73 def subclass(p: A | None, q: A | int) -> int:
+185 74 p = B()
+186 75 q = B()
+187 76 print(p is None, isinstance(q, int))
+189 77 return p.g()
+f 179 192 73 subclass
+195 80 def looked_up(d: dict[int, int], k: int) -> int:
+201 81 x = d.get(k)
+202 82 if x is not None:
+203 83 return x
+205 84 x = k + 1
+206 85 return x
+f 197 207 80 looked_up
+210 88 def floats(q: float | None) -> float:
+215 89 q = 3.0
+216 90 return q + 1
+f 211 217 88 floats
+220 93 print(
+233 94 other_side("a"),
+236 95 after("a"),
+243 96 joined("a"),
+248 97 conditional("a"),
+252 98 operands("a"),
+256 99 three(None),
+261 93 print(
+262 94 other_side("a"),
+263 95 after("a"),
+264 96 joined("a"),
+265 97 conditional("a"),
+266 98 operands("a"),
+267 99 three(None),
+268 93 print(
+271 101 print(compared(None, None), subclass(None, 1), floats(None))
+285 102 displays("a")
+289 103 print(looked_up({1: 5}, 1), looked_up({}, 2))
+f 221 305 1 <module>
+308 93 print(

@@ -16,46 +16,46 @@ f 105 122 7 grow
 125 15 def pairs(d: dict[int, str]) -> None:
 130 16 for k, v in d.items():
 132 17 print(k, v)
-133 18 del d[k]
-136 16 for k, v in d.items():
-f 126 137 15 pairs
-140 26 def swap(d: dict[int, int]) -> None:
-147 27 for k in d:
-151 28 del d[k]
-154 29 d[k + 100] = 1
-156 27 for k in d:
-f 141 157 26 swap
-160 32 def comp(d: dict[int, int]) -> list[int]:
-165 33 return [d.pop(k) for k in d]
-f 161 181 32 comp
-184 36 def main() -> None:
-192 37 for i in range(5):
-198 38 try:
-201 39 if i == 0:
-202 40 grow({1: 1})
-205 41 elif i == 1:
-206 42 pairs({1: "a", 2: "b"})
-209 43 elif i == 2:
-210 44 e = {1: "x", 2: "y"}
-215 45 for v in gen(e):
-221 46 e[5] = v
-227 45 for v in gen(e):
-228 47 elif i == 3:
-229 48 swap({1: 1, 2: 2})
-233 50 comp({1: 1, 2: 2})
-l 199 237
-239 52 print(i, x)
-l 238 240
-241 38 try:
-244 53 d = {1: 1}
-249 54 for k in d.keys():
-258 55 d[k] += 1
-260 56 if k == 1:
-261 57 break
-265 58 for k in d:
-270 59 d[k] = 7
-272 58 for k in d:
-273 60 print(d)
-f 185 276 36 main
-279 63 main()
-f 280 287 1 <module>
+134 18 del d[k]
+137 16 for k, v in d.items():
+f 126 138 15 pairs
+141 26 def swap(d: dict[int, int]) -> None:
+148 27 for k in d:
+152 28 del d[k]
+155 29 d[k + 100] = 1
+157 27 for k in d:
+f 142 158 26 swap
+161 32 def comp(d: dict[int, int]) -> list[int]:
+166 33 return [d.pop(k) for k in d]
+f 162 182 32 comp
+185 36 def main() -> None:
+193 37 for i in range(5):
+199 38 try:
+202 39 if i == 0:
+203 40 grow({1: 1})
+206 41 elif i == 1:
+207 42 pairs({1: "a", 2: "b"})
+210 43 elif i == 2:
+211 44 e = {1: "x", 2: "y"}
+216 45 for v in gen(e):
+222 46 e[5] = v
+228 45 for v in gen(e):
+229 47 elif i == 3:
+230 48 swap({1: 1, 2: 2})
+234 50 comp({1: 1, 2: 2})
+l 200 238
+241 52 print(i, x)
+l 239 243
+244 38 try:
+247 53 d = {1: 1}
+252 54 for k in d.keys():
+261 55 d[k] += 1
+263 56 if k == 1:
+264 57 break
+268 58 for k in d:
+273 59 d[k] = 7
+275 58 for k in d:
+276 60 print(d)
+f 186 280 36 main
+283 63 main()
+f 284 291 1 <module>

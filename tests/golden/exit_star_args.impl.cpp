@@ -32,6 +32,7 @@ SNK_SMALL Quiet* Quiet::enter_()
     SNK_FRAME(Quiet*);
     SNK_ENTER();
     snakehead::print("enter", name);
+    SNK_CHECK(12);
     return this;
 }
 
@@ -42,6 +43,7 @@ bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseException*, snake
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::print("exit", name);
+    SNK_CHECK(16);
     return false;
 }
 
@@ -77,6 +79,7 @@ SNK_SMALL bool Told::exit_(const snakehead::Descriptor* snk_h_exc_type,
     snakehead::shadow::root<1>(snk_roots_, exc_value_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     Quiet::exit_(snk_h_exc_type, snk_h_exc_value, snk_h_exc_tb);
     SNK_CHECK(23);
@@ -141,6 +144,7 @@ SNK_SMALL bool Outer::done(snakehead::BaseException* e)
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::print("done", snakehead::exception_repr_or_none(e));
     snakehead::shadow::root<0>(snk_roots_, e);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     return e == nullptr;
 }
@@ -219,7 +223,9 @@ void main()
             SNK_PASS
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
+            SNK_FRAME(void);
             snakehead::print("left", snakehead::exception_str(e));
+            SNK_CHECK(55);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -252,7 +258,9 @@ void main()
             SNK_PASS
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(62);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -273,7 +281,9 @@ void main()
             SNK_PASS
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_repr(e));
+            SNK_CHECK(67);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

@@ -40,12 +40,16 @@ SNK_SMALL snakehead::str Delta::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "operators_reflected.py", 13};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L14: return f"Delta({self.days})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("Delta(", days, ")");
+    snakehead::str value_1 = snakehead::format("Delta(", days, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(14);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L16: def __mul__(self, k: int) -> "Delta":
@@ -53,13 +57,13 @@ SNK_SMALL Delta* Delta::operator*(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__mul__", "operators_reflected.py", 16};
     SNK_FRAME(Delta*);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::print("mul", k);
     snakehead::shadow::root<0>(snk_roots_, k);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: return Delta(self.days * k)
     Delta* delta_1 = snakehead::init(snakehead::make<Delta>(), days * k);
@@ -77,6 +81,7 @@ SNK_SMALL Delta* Delta::snk_u_ZuZurmul_Zu(snakehead::Int k)
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::print("rmul", k);
     snakehead::shadow::root<0>(snk_roots_, k);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     // L22: return Delta(k * self.days)
     Delta* delta_1 = snakehead::init(snakehead::make<Delta>(), k * days);
@@ -108,9 +113,16 @@ SNK_SMALL snakehead::str Delta::snk_u_ZuZursub_Zu(std::variant<snakehead::Int,
     static constexpr snakehead::Function fn_{"__rsub__", "operators_reflected.py", 29};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(other));
+    // L30: return f"{other} - {self.days}"
+    SNK_ROOTS(depth_.context(), decltype(other), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, other);
-    return snakehead::format(::snk::operators_reflected::union_text_(other), " - ", days);
+    snakehead::str value_1 = snakehead::format(::snk::operators_reflected::union_text_(other),
+                                               " - ", days);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(30);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L32: def __add__(self, other: "Delta | int") -> "Delta":
@@ -118,7 +130,6 @@ Delta* Delta::operator+(std::variant<Delta*, snakehead::Int> other)
 {
     static constexpr snakehead::Function fn_{"__add__", "operators_reflected.py", 32};
     SNK_FRAME(Delta*);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other), Delta*, Delta*, snakehead::str,
@@ -242,12 +253,16 @@ SNK_SMALL snakehead::str Date::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "operators_reflected.py", 49};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L50: return f"Date({self.day})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("Date(", day, ")");
+    snakehead::str value_1 = snakehead::format("Date(", day, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(50);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L52: def __add__(self, other: Delta) -> "Date":
@@ -255,7 +270,6 @@ SNK_SMALL Date* Date::operator+(Delta* other)
 {
     static constexpr snakehead::Function fn_{"__add__", "operators_reflected.py", 52};
     SNK_FRAME(Date*);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
@@ -311,10 +325,26 @@ SNK_SMALL snakehead::str Scale::snk_u_ZuZuradd_Zu(std::variant<Date*, double> d)
     static constexpr snakehead::Function fn_{"__radd__", "operators_reflected.py", 67};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(d));
+    // L68: return "scaled " + (repr(d) if isinstance(d, Date) else str(d))
+    snakehead::str value_1;
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, d);
-    return "scaled " +
-           (d.index() == 0 ? snakehead::str(repr_text(*std::get_if<0>(&d))) : snakehead::to_str(*std::get_if<1>(&d)));
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    if (d.index() == 0) {
+        snakehead::str tmp_1 = snakehead::str(repr_text(*std::get_if<0>(&d)));
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        snakehead::shadow::root<0>(snk_roots_, d);
+        SNK_CHECK(68);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, value_1 = tmp_1);
+        snakehead::shadow::unroot<2>(snk_roots_);
+    } else {
+        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::to_str(*std::get_if<1>(&d)));
+        snakehead::shadow::root<0>(snk_roots_, d);
+        snakehead::shadow::safe_point();
+    }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    return "scaled " + value_1;
 }
 
 void Scale::trace_fields(snakehead::Tracer&) const {}
@@ -337,7 +367,6 @@ SNK_SMALL Vec Vec::operator*(double k) const
 {
     static constexpr snakehead::Function fn_{"__mul__", "operators_reflected.py", 76};
     SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return {x * k, y * k};
 }
@@ -360,10 +389,14 @@ SNK_SMALL double Vec::snk_u_ZuZurmatmul_Zu(snakehead::list<snakehead::Int> k) co
     // L83: return k[0] * self.x + k[1] * self.y
     snakehead::Int item_1{};
     SNK_REQUIRE(k.item(0, item_1), 83);
-    double tmp_1 = snakehead::to_float(item_1) * x;
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(item_1, value_1), 83);
+    double tmp_1 = value_1 * x;
     snakehead::Int item_2{};
     SNK_REQUIRE(k.item(1, item_2), 83);
-    return tmp_1 + snakehead::to_float(item_2) * y;
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(item_2, value_2), 83);
+    return tmp_1 + value_2 * y;
 }
 
 void Vec::trace_fields(snakehead::Tracer& t) const
@@ -382,6 +415,7 @@ SNK_SMALL snakehead::Int num(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("num", n);
+    SNK_CHECK(87);
     return n;
 }
 
@@ -395,6 +429,7 @@ SNK_SMALL Delta* delta(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("delta", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(92);
     snakehead::shadow::safe_point();
     // L93: return Delta(n)
     Delta* delta_1 = snakehead::init(snakehead::make<Delta>(), n);
@@ -417,8 +452,8 @@ void snk_h_top()
               snakehead::stack<Delta>, snakehead::Int, Delta*, Delta*, Delta*, Delta*, Delta*,
               snakehead::str, Delta*, Date*, Date*, Delta*, Date*, snakehead::Int, Date*,
               snakehead::str, snakehead::str, Delta*, Delta*, Delta*, Delta*, Delta*, Delta*,
-              Delta*, snakehead::shadow::ErasedWide, snakehead::Int, Delta*, Delta*, Delta*,
-              snakehead::shadow::ErasedWide, Delta*, Delta*, Delta*, Delta*);
+              Delta*, snakehead::shadow::ErasedWide, snakehead::Int, Delta*, snakehead::Int, Delta*,
+              Delta*, snakehead::shadow::ErasedWide, Delta*, Delta*, Delta*, Delta*, Delta*);
     snakehead::stack<Delta> delta_obj;
     snakehead::shadow::root<0>(snk_roots_, delta_obj);
     snakehead::stack<Delta> delta_obj_1;
@@ -469,6 +504,7 @@ void snk_h_top()
     snakehead::str _str_1 = _rmul_1->str_();
     SNK_CHECK(96);
     snakehead::print(_str_1);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
     // L97: print(delta(3) * num(2))
     Delta* delta_2 = ::snk::operators_reflected::delta(3);
@@ -483,6 +519,7 @@ void snk_h_top()
     snakehead::str _str_2 = _mul_1->str_();
     SNK_CHECK(97);
     snakehead::print(_str_2);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
     // L98: print(5 + Delta(2), 5 - Delta(2), "x" - Delta(3))
     // L98: print(5 + Delta(2), 5 - Delta(2), "x" - Delta(3))
@@ -519,6 +556,7 @@ void snk_h_top()
     snakehead::print(snk_h_print_text0_98_0, snk_h_print_arg1_98_0, snk_h_print_arg2_98_0);
     snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg1_98_0);
     snakehead::shadow::unroot<24>(snk_roots_);
+    SNK_CHECK(98);
     snakehead::shadow::safe_point();
     // L99: print(Date(1) + Delta(2))
     Date* date_1 = snakehead::init(date_obj.make(), 1);
@@ -539,6 +577,7 @@ void snk_h_top()
     snakehead::str _str_3 = _add_1->str_();
     SNK_CHECK(99);
     snakehead::print(_str_3);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
     // L100: print(Date(4) * Scale(), Date(4) + Scale(), 1.5 + Scale())
     Date* date_2 = snakehead::init(date_obj_1.make(), 4);
@@ -571,6 +610,7 @@ void snk_h_top()
     snakehead::shadow::root<30>(snk_roots_, _rmul_2);
     snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::unroot<33>(snk_roots_);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
     // L101: print(2.0 * Vec(1.0, 2.0), Vec(1.0, 2.0) * 3.0, [1, 2] @ Vec(3.0, 4.0))
     Vec _rmul_3 = Vec{1.0, 2.0}.snk_u_ZuZurmul_Zu(2.0);
@@ -578,6 +618,7 @@ void snk_h_top()
     double _rmatmul_1 = Vec{3.0, 4.0}.snk_u_ZuZurmatmul_Zu(snakehead::list<snakehead::Int>{1, 2});
     SNK_CHECK(101);
     snakehead::print(_rmul_3, Vec{1.0, 2.0} * 3.0, _rmatmul_1);
+    SNK_CHECK(101);
     snakehead::shadow::safe_point();
     ::snk::operators_reflected::n = 7;
     // L103: n2 = n * Delta(2)
@@ -629,6 +670,7 @@ void snk_h_top()
     snakehead::str snk_h_print_text2_104_0 = snk_h_print_arg2_104_0->str_();
     SNK_CHECK(104);
     snakehead::print(snk_h_print_text0_104_0, snk_h_print_text1_104_0, snk_h_print_text2_104_0);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1};
@@ -644,18 +686,24 @@ void snk_h_top()
                     SNK_FRAME(void);
                     // L107: print(Delta(1) + (bad - 1))
                     Delta* delta_11 = snakehead::init(delta_obj_8.make(), 1);
-                    snakehead::shadow::root<43>(snk_roots_, delta_11);
                     SNK_CHECK(107);
-                    Delta* _add_2 = delta_11->operator+(std::variant<Delta*,
-                                                        snakehead::Int>{std::in_place_index<1>, ::snk::operators_reflected::bad - 1});
+                    Delta* self_4 = delta_11;
+                    snakehead::shadow::root<43>(snk_roots_, self_4);
+                    snakehead::Int bad_1 = ::snk::operators_reflected::bad;
+                    snakehead::shadow::root<44>(snk_roots_, bad_1);
+                    Delta* _add_2 = self_4->operator+(std::variant<Delta*,
+                                                      snakehead::Int>{std::in_place_index<1>, bad_1 - 1});
                     snakehead::shadow::unroot<43>(snk_roots_);
                     SNK_CHECK(107);
                     snakehead::str _str_4 = _add_2->str_();
                     SNK_CHECK(107);
                     snakehead::print(_str_4);
+                    SNK_CHECK(107);
                 },
                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::exception_str(e));
+                    SNK_CHECK(109);
                 }));
             SNK_PASS
         }
@@ -666,16 +714,16 @@ void snk_h_top()
     //           except TypeError as e:
     //               print(e)
     Delta* delta_12 = snakehead::init(snakehead::make<Delta>(), 2);
-    snakehead::shadow::root<44>(snk_roots_, delta_12);
+    snakehead::shadow::root<45>(snk_roots_, delta_12);
     SNK_CHECK(110);
     Delta* delta_13 = snakehead::init(snakehead::make<Delta>(), 0);
-    snakehead::shadow::root<45>(snk_roots_, delta_13);
+    snakehead::shadow::root<46>(snk_roots_, delta_13);
     SNK_CHECK(110);
     {
         auto&& snk_held_2 = snakehead::list<Delta*>{delta_12, delta_13};
-        snakehead::shadow::root<46>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<47>(snk_roots_, snk_held_2);
         for (Delta* d_item_1 : snk_held_2) {
-            snakehead::shadow::root<47>(snk_roots_, d_item_1);
+            snakehead::shadow::root<48>(snk_roots_, d_item_1);
             snakehead::shadow::safe_point();
             ::snk::operators_reflected::d = d_item_1;
             SNK_SAFEPOINT(110);
@@ -685,17 +733,24 @@ void snk_h_top()
                     SNK_FRAME(void);
                     // L112: print(Delta(4) // d)
                     Delta* delta_14 = snakehead::init(delta_obj_9.make(), 4);
-                    snakehead::shadow::root<48>(snk_roots_, delta_14);
                     SNK_CHECK(112);
-                    snakehead::Int _floordiv_1 = delta_14->snk_u_ZuZufloordiv_Zu(std::variant<Delta*,
-                                                                                 snakehead::Int,
-                                                                                 std::monostate>{std::in_place_index<0>, ::snk::operators_reflected::d});
-                    snakehead::shadow::unroot<48>(snk_roots_);
+                    Delta* self_5 = delta_14;
+                    snakehead::shadow::root<49>(snk_roots_, self_5);
+                    Delta* d_1 = ::snk::operators_reflected::d;
+                    snakehead::shadow::root<50>(snk_roots_, d_1);
+                    snakehead::Int _floordiv_1 = self_5->snk_u_ZuZufloordiv_Zu(std::variant<Delta*,
+                                                                               snakehead::Int,
+                                                                               std::monostate>{std::in_place_index<0>, d_1});
+                    snakehead::shadow::unroot<50>(snk_roots_);
+                    snakehead::shadow::unroot<49>(snk_roots_);
                     SNK_CHECK(112);
                     snakehead::print(_floordiv_1);
+                    SNK_CHECK(112);
                 },
                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::exception_str(e));
+                    SNK_CHECK(114);
                 }));
             SNK_PASS
         }
@@ -705,19 +760,22 @@ void snk_h_top()
             SNK_FRAME(void);
             // L116: print(Delta(4) // None)
             Delta* delta_15 = snakehead::init(delta_obj_10.make(), 4);
-            snakehead::shadow::root<49>(snk_roots_, delta_15);
+            snakehead::shadow::root<51>(snk_roots_, delta_15);
             SNK_CHECK(116);
             snakehead::shadow::safe_point();
             snakehead::Int _floordiv_2 = delta_15->snk_u_ZuZufloordiv_Zu(std::variant<Delta*,
                                                                          snakehead::Int,
                                                                          std::monostate>{std::in_place_index<2>});
-            snakehead::shadow::unroot<49>(snk_roots_);
+            snakehead::shadow::unroot<51>(snk_roots_);
             SNK_CHECK(116);
             snakehead::print(_floordiv_2);
+            SNK_CHECK(116);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(118);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -726,19 +784,22 @@ void snk_h_top()
             SNK_FRAME(void);
             // L120: print(Delta(4) // 2)
             Delta* delta_16 = snakehead::init(delta_obj_11.make(), 4);
-            snakehead::shadow::root<50>(snk_roots_, delta_16);
+            snakehead::shadow::root<52>(snk_roots_, delta_16);
             SNK_CHECK(120);
             snakehead::shadow::safe_point();
             snakehead::Int _floordiv_3 = delta_16->snk_u_ZuZufloordiv_Zu(std::variant<Delta*,
                                                                          snakehead::Int,
                                                                          std::monostate>{std::in_place_index<1>, 2});
-            snakehead::shadow::unroot<50>(snk_roots_);
+            snakehead::shadow::unroot<52>(snk_roots_);
             SNK_CHECK(120);
             snakehead::print(_floordiv_3);
+            SNK_CHECK(120);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(122);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

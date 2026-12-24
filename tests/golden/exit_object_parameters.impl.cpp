@@ -113,6 +113,7 @@ bool First::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
     snakehead::print(snk_h_print_text0_51_8, snk_h_print_arg1_51_8, snk_h_print_arg2_51_8);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_text0_51_8);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     return false;
 }
@@ -325,8 +326,7 @@ bool use::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { with_1->exit_(nullptr, nullptr, nullptr); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -412,6 +412,7 @@ void show(snakehead::Any x)
             snakehead::print("exception", snakehead::exception_str(tmp_1));
             snakehead::shadow::root<1>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(13);
             snakehead::shadow::safe_point();
         } else {
             snakehead::shadow::root<0>(snk_roots_, x);
@@ -426,6 +427,7 @@ void show(snakehead::Any x)
                 snakehead::print("str", tmp_2);
                 snakehead::shadow::root<2>(snk_roots_, tmp_2);
                 snakehead::shadow::unroot<2>(snk_roots_);
+                SNK_CHECK(15);
                 snakehead::shadow::safe_point();
             } else {
                 snakehead::shadow::root<0>(snk_roots_, x);
@@ -473,7 +475,10 @@ void snk_h_top()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(73);
                 ::snk::exit_object_parameters::snk_h_set_x = true;
-                snakehead::print(::snk::exit_object_parameters::x);
+                // L74: print(x)
+                snakehead::Int x_1 = ::snk::exit_object_parameters::x;
+                snakehead::print(x_1);
+                SNK_CHECK(74);
             }
             SNK_CHECK(73);
         },
@@ -496,7 +501,10 @@ void snk_h_top()
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(76);
                         ::snk::exit_object_parameters::snk_h_set_x = true;
-                        snakehead::print(::snk::exit_object_parameters::x);
+                        // L77: print(x)
+                        snakehead::Int x_2 = ::snk::exit_object_parameters::x;
+                        snakehead::print(x_2);
+                        SNK_CHECK(77);
                     }
                     SNK_CHECK(76);
                 },
@@ -509,7 +517,9 @@ void snk_h_top()
             SNK_PASS
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("got", snakehead::exception_str(e));
+            SNK_CHECK(79);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -537,8 +547,8 @@ void snk_h_top()
             }
             SNK_PASS
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-        })));
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        }));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -589,7 +599,9 @@ void snk_h_top()
             SNK_PASS
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(97);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

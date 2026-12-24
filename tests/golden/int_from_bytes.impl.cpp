@@ -22,6 +22,7 @@ SNK_SMALL snakehead::bytes told(snakehead::bytes b, snakehead::str note)
     SNK_FRAME(snakehead::bytes);
     SNK_ENTER();
     snakehead::print_with(" ", " ", note);
+    SNK_CHECK(7);
     return b;
 }
 
@@ -32,6 +33,7 @@ SNK_SMALL snakehead::str order(snakehead::str name, snakehead::str note)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::print_with(" ", " ", note);
+    SNK_CHECK(12);
     return name;
 }
 
@@ -137,6 +139,7 @@ void main()
                     snakehead::line_arg(tmp_11),
                     snakehead::line_arg(tmp_12),
                     snakehead::line_arg(tmp_13));
+            SNK_CHECK(22);
         }
     }
     // L24: print(int.from_bytes(bytearray(b"\x01\x02"), "big"), int.from_bytes([1, 2, 3], "little"), int.from_bytes((4, 5), "big"))
@@ -167,6 +170,7 @@ void main()
     snakehead::shadow::root<17>(snk_roots_, tmp_14);
     snakehead::shadow::root<19>(snk_roots_, tmp_16);
     snakehead::shadow::root<21>(snk_roots_, tmp_18);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     // L25: print(int.from_bytes(byteorder=order("little", "order"), bytes=told(b"\x01\x00", "bytes")))
     snakehead::str order_1 = ::snk::int_from_bytes::order("little", "order");
@@ -185,6 +189,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_19);
     snakehead::shadow::root<24>(snk_roots_, tmp_19);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = snakehead::list<snakehead::Int>{0, 1, -1, 127, -128,
@@ -224,14 +229,16 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_23);
             snakehead::shadow::root<29>(snk_roots_, tmp_23);
+            SNK_CHECK(29);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::bytes header = snakehead::bytes_literal<"\000\000\001\002rest">();
     snakehead::shadow::root<30>(snk_roots_, header);
     snakehead::shadow::safe_point();
@@ -289,6 +296,7 @@ void main()
     SNK_REQUIRE(snk_h_comp_34_31.item(-1, item_1), 34);
     snakehead::print(size, size + 1, item_1);
     snakehead::shadow::root<31>(snk_roots_, size);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
 }
 

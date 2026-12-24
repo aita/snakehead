@@ -17,15 +17,15 @@ f 68 81 26 __init__
 105 32 try:
 109 33 raise ParseError(Pos(1, 2), ["a", "b"])
 l 106 113
-115 35 print(e.pos, e.expected)
-l 114 117
-118 32 try:
-119 36 try:
-123 37 raise KindError(Kind.PARSE, (3, 4))
-l 120 130
-133 39 print(k.kind, k, repr(k), len(k.args))
-l 131 152
-153 36 try:
-f 100 154 31 main
-157 42 main()
-f 158 165 1 <module>
+116 35 print(e.pos, e.expected)
+l 114 119
+120 32 try:
+121 36 try:
+125 37 raise KindError(Kind.PARSE, (3, 4))
+l 122 132
+136 39 print(k.kind, k, repr(k), len(k.args))
+l 133 156
+157 36 try:
+f 100 158 31 main
+161 42 main()
+f 162 169 1 <module>

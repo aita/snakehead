@@ -124,7 +124,7 @@ snakehead::str kind(std::variant<snakehead::bytearray, snakehead::bytes, snakehe
     if (x.index() == 4) {
         return "None";
     }
-    SNK_ROOTS(depth_.context(), decltype(x));
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 1) {
         return snakehead::format("bytes ", *std::get_if<1>(&x), " ",
@@ -140,7 +140,14 @@ snakehead::str kind(std::variant<snakehead::bytearray, snakehead::bytes, snakehe
     if (x.index() == 3) {
         return "str " + *std::get_if<3>(&x);
     }
-    return snakehead::format("int ", *std::get_if<2>(&x) + 1);
+    // L26: return f"int {x + 1}"
+    snakehead::str value_1 = snakehead::format("int ", *std::get_if<2>(&x) + 1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L29: def either(x: str | bytes) -> bool:
@@ -323,6 +330,7 @@ void main()
             SNK_SAFEPOINT(94);
             snakehead::print(x);
             snakehead::shadow::root<10>(snk_roots_, x);
+            SNK_CHECK(95);
         }
     }
     snakehead::print(ba);
@@ -365,6 +373,7 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, size_1);
     snakehead::shadow::root<13>(snk_roots_, size_2);
     snakehead::shadow::root<14>(snk_roots_, size_3);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
     // L98: print(either("a"), either(b""), flip("é"), flip(b"abc"))
     bool either_1 = ::snk::bytes_unions::either(std::variant<snakehead::bytes,
@@ -387,6 +396,7 @@ void main()
                      ::snk::bytes_unions::union_text_(flip_2));
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(98);
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<snakehead::bytes, snakehead::str>> xs{std::variant<snakehead::bytes,
                                                                        snakehead::str>{std::in_place_index<1>, "a"},
@@ -414,6 +424,7 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, snk_h_comp_100_14);
     snakehead::shadow::root<18>(snk_roots_, xs);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::py_eq(xs, snakehead::list<std::variant<snakehead::bytes, snakehead::str>>{std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "a"}, std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>, snakehead::bytes_literal<"b">()}, std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>, snakehead::bytes_literal<"">()}, std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, ""}}),
                      snakehead::py_eq(xs.unchecked(0), xs.unchecked(1)),
@@ -436,6 +447,7 @@ void main()
                      ::snk::bytes_unions::union_text_(optional_1), optional_2.index() == 1);
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(103);
     snakehead::shadow::safe_point();
     if (o.index() != 1) {
         // L105: print(o[0], o + b"!")
@@ -447,6 +459,7 @@ void main()
         snakehead::print(item_1, *std::get_if<0>(&o) + snakehead::bytes_literal<"!">());
         snakehead::shadow::root<24>(snk_roots_, item_1);
         snakehead::shadow::root<21>(snk_roots_, o);
+        SNK_CHECK(105);
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<21>(snk_roots_);
@@ -479,6 +492,7 @@ void main()
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     // L107: print(default(), default(b""), default(b"abc"))
     snakehead::Int default_1 = ::snk::bytes_unions::default_(std::variant<snakehead::bytes,
@@ -499,6 +513,7 @@ void main()
     snakehead::shadow::root<28>(snk_roots_, default_1);
     snakehead::shadow::root<29>(snk_roots_, default_2);
     snakehead::shadow::root<30>(snk_roots_, default_3);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     // L108: print(join("a", "b"), join(b"a", b"b"), first("hello", 2), first(b"hello", 2))
     snakehead::str join_1 = ::snk::bytes_unions::join<snakehead::str>("a", "b");
@@ -526,6 +541,7 @@ void main()
     snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::unroot<32>(snk_roots_);
+    SNK_CHECK(108);
     snakehead::shadow::safe_point();
     // L109: print(same("a", "a"), same(b"a", b"b"), shown("a"), shown(b"a"))
     bool same_1 = ::snk::bytes_unions::same<snakehead::str>("a", "a");
@@ -546,6 +562,7 @@ void main()
     snakehead::shadow::root<36>(snk_roots_, shown_2);
     snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::shadow::unroot<36>(snk_roots_);
+    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     Text<snakehead::str>* t = snakehead::init(text_obj.make(), "abc");
     snakehead::shadow::root<37>(snk_roots_, t);
@@ -589,6 +606,7 @@ void main()
     snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::shadow::unroot<42>(snk_roots_);
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, std::variant<snakehead::bytes, snakehead::str>> d = snakehead::dict<snakehead::str, std::variant<snakehead::bytes, snakehead::str>>{{"s", std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "x"}},
                                                                                                                                                                         {"b", std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>, snakehead::bytes_literal<"x">()}}};
@@ -603,6 +621,7 @@ void main()
     snakehead::shadow::root<43>(snk_roots_, d);
     snakehead::shadow::unroot<43>(snk_roots_);
     snakehead::shadow::unroot<44>(snk_roots_);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
 }
 

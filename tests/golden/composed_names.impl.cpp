@@ -174,11 +174,13 @@ SNK_SMALL void main()
     snakehead::print(enum_case_1);
     snakehead::shadow::root<0>(snk_roots_, enum_case_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     // L37: print(generator_case())
     snakehead::Int generator_case_1 = ::snk::composed_names::generator_case();
     SNK_CHECK(37);
     snakehead::print(generator_case_1);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
 }
 

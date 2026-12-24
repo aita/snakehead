@@ -58,7 +58,7 @@ SNK_SMALL snakehead::str f(Box<snakehead::Int>* b)
     static constexpr snakehead::Function fn_{"f", "generic_base_match.py", 19};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(b));
+    SNK_ROOTS(depth_.context(), decltype(b), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, b);
     if (snakehead::is<Big>(b)) {
         return "big";
@@ -69,10 +69,19 @@ SNK_SMALL snakehead::str f(Box<snakehead::Int>* b)
         // L26: return "int " + str(i.twice())
         snakehead::Int twice_1 = i->twice();
         SNK_CHECK(26);
-        return snakehead::format("int ", twice_1);
+        snakehead::str value_1 = snakehead::format("int ", twice_1);
+        snakehead::shadow::root<1>(snk_roots_, value_1);
+        SNK_CHECK(26);
+        snakehead::shadow::safe_point();
+        return value_1;
     } else if (b != nullptr) {
         snakehead::Int x = b->x;
-        return snakehead::format("box ", x);
+        // L28: return "box " + str(x)
+        snakehead::str value_2 = snakehead::format("box ", x);
+        snakehead::shadow::root<2>(snk_roots_, value_2);
+        SNK_CHECK(28);
+        snakehead::shadow::safe_point();
+        return value_2;
     } else {
         return "none";
     }
@@ -147,6 +156,7 @@ void snk_h_top()
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     ::snk::generic_base_match::b = snakehead::stored_global<Box<snakehead::Int>*>(snakehead::init_rooted(snakehead::make<IntBox>(),
                                                                                                          8));
@@ -190,6 +200,7 @@ void snk_h_top()
     snakehead::shadow::root<11>(snk_roots_, snk_u);
     snakehead::shadow::root<12>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

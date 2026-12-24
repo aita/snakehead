@@ -77,7 +77,6 @@ void trace_job_roots(Tracer& t, void* data) noexcept
     s->trace_roots(t);
     snakehead::shadow::trace_frames_until(t, s->shadow_base);
     trace(t, s->raised);
-    trace(t, s->fault_object);
 }
 
 // Set on the pool's workers (on_job_worker()).
@@ -95,9 +94,9 @@ struct RunEnd {
 };
 
 // The job, on a worker (own_thread) or on the caller's thread: its call under a host entry of its
-// own, with its heap current; then its heap collected and sealed for the adoption. Nothing jumps
-// out of here on the caller's thread (a fatal error or a fault would skip the heap's scope): what
-// stops the job is returned. On a worker a fatal error ends the process (with no threads to hand
+// own, with its heap current; then its heap collected and sealed for the adoption. A fatal
+// error does not jump out of here on the caller's thread (past the heap's scope): what stops the
+// job is returned. On a worker a fatal error ends the process (with no threads to hand
 // it to: the report written).
 RunEnd run_job_here(JobState* s, bool own_thread)
 {
@@ -109,15 +108,13 @@ RunEnd run_job_here(JobState* s, bool own_thread)
             detail::fatal_report(Fatal::memory, "no memory for a job heap's root record");
             end.stop = Fatal::memory;
         } else {
-            const bool faulted = guarded_call([s] {
+            const Outcome out = enter([s] {
                 // the job's frames are compiled code, kept in the shadow stack above shadow_base,
                 // which the job heap's roots trace: its safe points collect the job's heap while it
                 // runs, as the program's main entry's do (Context::rooted_depth, put back by the
                 // entry)
                 ctx().rooted_depth = snakehead::gc::unrooted_frames();
                 s->call();
-                if (raised())
-                    s->raised = take_raised();
             });
             // (a line print(end=...) began and the job never ended, given to the sink at the job's
             // end; on the caller's thread the line is the caller's, and goes on as it would on the
@@ -125,16 +122,8 @@ RunEnd run_job_here(JobState* s, bool own_thread)
             if (own_thread)
                 flush_partial_lines();
             end.stop = stopped();
-            if (faulted && end.stop == Fatal::none) {
-                s->faulted = true;
-                s->fault_kind = ctx().fault.kind;
-                s->fault_uncatchable = detail::fault_uncatchable();
-                if (ctx().fault.message != nullptr)
-                    s->fault_message.assign(ctx().fault.message, ctx().fault.message_size);
-                else
-                    s->fault_message.clear();
-                s->fault_object = ctx().fault_object;   // (of the job's heap: adopted with it)
-            }
+            if (end.stop == Fatal::none)
+                s->raised = out.raised;   // (of the job's heap: adopted with it)
             ctx().fault_object = nullptr;
             if (end.stop == Fatal::none)
                 end.seal = snakehead::gc::seal_heap();
@@ -143,10 +132,7 @@ RunEnd run_job_here(JobState* s, bool own_thread)
     }
     if (end.stop != Fatal::none) {
         // the job's waiter, if it gets to result() (after restart()), sees a RuntimeError
-        s->faulted = true;
-        s->fault_kind = FaultKind::RuntimeError;
-        s->fault_message = "the job was stopped by a fatal error";
-        s->fault_object = nullptr;
+        s->stopped = true;
     }
     s->finished.store(1, std::memory_order_release);
     s->finished.notify_all();
@@ -159,16 +145,14 @@ RunEnd run_job_here(JobState* s, bool own_thread)
     return end;
 }
 
-// A job on the caller's thread: the caller's fault, pending and handled exceptions and depth are
-// kept aside while it runs (save_outer): a result() in a cleanup (`try: xs[99] finally:
-// j.result()`) runs while the caller's fault is unwinding, and refault() after it must carry that
-// fault, not the job's; and nothing of the job's heap may stay in the caller's state.
+// A job on the caller's thread: the caller's exceptions and depth are kept aside while it runs
+// (save_outer), as nothing of the job's heap may stay in the caller's state.
 RunEnd run_job(JobState* s)
 {
     const threading::Aside caller;
-    const std::uint32_t outer = save_outer(true);
+    save_outer();
     const RunEnd end = run_job_here(s, false);
-    restore_outer(outer);
+    restore_outer();
     return end;
 }
 

@@ -172,6 +172,7 @@ template <class T> void Show<T>::show()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print(tag, x);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
 }
 
@@ -228,7 +229,13 @@ template <class T> void Pair<T>::init_(T a, T b)
 template <class T> snakehead::str Pair<T>::repr_() const
 {
     using snakehead::repr_text;
-    return snakehead::format("Pair(a=", repr_text(a), ", b=", repr_text(b), ")");
+    const auto snk_h_text_a = repr_text(a);
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_b = repr_text(b);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Pair(a=", snk_h_text_a, ", b=", snk_h_text_b, ")");
 }
 
 // (object.__str__: its __repr__)

@@ -47,6 +47,7 @@ SNK_SMALL void main()
     snakehead::str pick_1 = b->pick<snakehead::str>("s", 10);
     SNK_CHECK(17);
     snakehead::print(pick_1);
+    SNK_CHECK(17);
     // L18: print(b.pick(2.5, 1))
     double pick_2 = b->pick<double>(2.5, 1);
     SNK_CHECK(18);

@@ -4,7 +4,7 @@ imports snakehead_sys io fnmatch os stat snakehead_files os.path
 class Error(OSError): heap
 class SameFileError(Error): heap
 class SpecialFileError(OSError): heap
-def copyfileobj(fsrc: TextIOBase | _BinaryBase, fdst: TextIOBase | _BinaryBase, length: int) -> None: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, RuntimeError, UnicodeEncodeError, LookupError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, ZeroDivisionError; may allocate; escapes length
+def copyfileobj(fsrc: TextIOBase | _BinaryBase, fdst: TextIOBase | _BinaryBase, length: int) -> None: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, UnicodeEncodeError; may allocate; escapes length
 def _samefile(src: str, dst: str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError; may allocate; escapes src, dst
 def copyfile(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, shutil.SameFileError, shutil.SpecialFileError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, FileNotFoundError, IsADirectoryError; may allocate; escapes src, dst
 def copymode(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> None: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, ValueError, UnicodeDecodeError, OSError, UnicodeEncodeError; may allocate; escapes src, dst
@@ -27,7 +27,7 @@ class usage: heap
   field used: int
   field free: int
   def __init__(total: int, used: int, free: int) -> None: noalloc; escapes total, used, free
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
 def disk_usage(path: PathLike | str) -> usage: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
 def _size_of(name: str) -> int: may allocate; escapes name
 def get_terminal_size(fallback: tuple[int, int]) -> terminal_size: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate

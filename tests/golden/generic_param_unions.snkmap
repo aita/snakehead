@@ -51,12 +51,12 @@ f 47 58 33 plain
 74 42 a = compiled("xy")
 79 43 b = compiled(b"xyz")
 85 44 print(a.text, b.text, compiled(a) is a, compiled(b).text)
-105 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
-134 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
-155 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
-192 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
-220 49 u: str | Pattern[str] = a
-223 50 print(compiled(u) is a)
-f 62 230 41 main
-233 53 main()
-f 234 241 1 <module>
+106 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
+136 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
+157 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
+195 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
+224 49 u: str | Pattern[str] = a
+227 50 print(compiled(u) is a)
+f 62 234 41 main
+237 53 main()
+f 238 245 1 <module>

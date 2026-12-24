@@ -23,10 +23,10 @@ f 101 125 29 second
 128 33 def main() -> None:
 134 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
 149 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
-193 36 for p in kept:
-198 37 print(path_of(p))
-204 38 like: PathLike = Here("direct")
-209 39 print(like.__fspath__(), path_of(like))
-f 129 220 33 main
-223 42 main()
-f 224 231 1 <module>
+194 36 for p in kept:
+199 37 print(path_of(p))
+206 38 like: PathLike = Here("direct")
+211 39 print(like.__fspath__(), path_of(like))
+f 129 223 33 main
+226 42 main()
+f 227 234 1 <module>

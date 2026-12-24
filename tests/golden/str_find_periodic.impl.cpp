@@ -35,6 +35,7 @@ void snk_h_top()
                      ::snk::str_find_periodic::s.count(::snk::str_find_periodic::n),
                      ::snk::str_find_periodic::s.contains(::snk::str_find_periodic::n),
                      ::snk::str_find_periodic::s.slice(0, -1).contains(::snk::str_find_periodic::n));
+    SNK_CHECK(7);
     snakehead::shadow::safe_point();
     // L8: print(len(s.split(n)), len(s.replace(n, "x")), s.partition(n)[2], s.find(n, 10, 900000), s.rfind(n, 5))
     snakehead::list<snakehead::str> tmp_1 = ::snk::str_find_periodic::s.split(::snk::str_find_periodic::n);
@@ -59,6 +60,7 @@ void snk_h_top()
     snakehead::shadow::root<2>(snk_roots_, snk_u_1);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     // L9: print((r + "bacba" * 100000).rfind(r), s.rfind("b" + n), s.index(n), s.count("abcab" * 40), s.find("ab" * 40))
     snakehead::Int snk_u_2 = (::snk::str_find_periodic::r + snakehead::str("bacba") * 100000).rfind(::snk::str_find_periodic::r);
@@ -77,6 +79,7 @@ void snk_h_top()
     snakehead::shadow::root<4>(snk_roots_, snk_u_2);
     snakehead::shadow::root<5>(snk_roots_, snk_u_3);
     snakehead::shadow::root<6>(snk_roots_, tmp_3);
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
 }
 

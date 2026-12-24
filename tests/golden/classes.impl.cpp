@@ -30,7 +30,6 @@ SNK_SMALL P P::operator+(const P& o) const
 {
     static constexpr snakehead::Function fn_{"__add__", "classes.py", 20};
     SNK_FRAME(P);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return {x + o.x, y + o.y};
 }
@@ -323,6 +322,7 @@ void main()
     snakehead::str snk_h_print_text2_76_4 = snk_h_print_arg2_76_4->str_();
     snakehead::print(snk_h_print_arg0_76_4, snk_h_print_arg1_76_4, snk_h_print_text2_76_4,
                      snk_h_print_arg3_76_4);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     Shelf* s = snakehead::init_rooted(shelf_obj.make(), 3);
     snakehead::shadow::root<6>(snk_roots_, s);
@@ -336,6 +336,7 @@ void main()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::print(snk_u, item_1->size);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     // L79: print(Derived(4).twice())
     Derived* derived_1 = snakehead::init(derived_obj.make(), 4);
@@ -346,6 +347,7 @@ void main()
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(79);
     snakehead::print(twice_1);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     Cursor* c = snakehead::init(cursor_obj.make());
     snakehead::shadow::root<9>(snk_roots_, c);
@@ -358,6 +360,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(82);
     snakehead::print(move_1);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
 }
 

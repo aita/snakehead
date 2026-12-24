@@ -123,6 +123,7 @@ snakehead::Int b(snakehead::list<snakehead::list<snakehead::Int>> d)
             SNK_SAFEPOINT(16);
             snakehead::print(v);
             snakehead::shadow::root<2>(snk_roots_, v);
+            SNK_CHECK(17);
         }
     }
     // L18: return g()
@@ -182,6 +183,7 @@ snakehead::list<snakehead::Int> c(snakehead::list<snakehead::list<snakehead::Int
             SNK_SAFEPOINT(23);
             snakehead::print(v);
             snakehead::shadow::root<2>(snk_roots_, v);
+            SNK_CHECK(24);
         }
     }
     // L25: return f()
@@ -240,6 +242,7 @@ snakehead::Int h(snakehead::list<snakehead::list<snakehead::Int>> d)
             SNK_SAFEPOINT(29);
             snakehead::print(v);
             snakehead::shadow::root<2>(snk_roots_, v);
+            SNK_CHECK(30);
         }
     }
     snakehead::fn<snakehead::Int()> f = lambda_closure_3{d};
@@ -333,6 +336,7 @@ snakehead::Int k(snakehead::list<snakehead::list<snakehead::Int>> d)
             auto& [v, e] = snk_held_5;
             SNK_SAFEPOINT(40);
             snakehead::print(v, e);
+            SNK_CHECK(41);
         }
     }
     // L42: return x + len(g()) + max([v for v in [4, 5]])
@@ -414,6 +418,7 @@ snakehead::Int one(snakehead::list<snakehead::Int> d)
             SNK_SAFEPOINT(47);
             snakehead::print(v);
             snakehead::shadow::root<2>(snk_roots_, v);
+            SNK_CHECK(48);
         }
     }
     // L49: return f()
@@ -516,6 +521,7 @@ snakehead::Int st(snakehead::list<snakehead::list<snakehead::Int>> d)
             SNK_SAFEPOINT(55);
             snakehead::print(v);
             snakehead::shadow::root<3>(snk_roots_, v);
+            SNK_CHECK(56);
         }
     }
     // L57: return len(f()) + len(g())
@@ -698,6 +704,7 @@ snakehead::Int after(snakehead::list<snakehead::list<snakehead::Int>> d)
             SNK_SAFEPOINT(61);
             snakehead::print(v);
             snakehead::shadow::root<2>(snk_roots_, v);
+            SNK_CHECK(62);
         }
     }
     snakehead::fn<snakehead::Int()> g = g_closure_8{d};
@@ -838,6 +845,7 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, one_1);
     snakehead::shadow::root<6>(snk_roots_, st_1);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
 }
 

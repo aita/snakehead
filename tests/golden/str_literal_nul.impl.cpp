@@ -32,10 +32,12 @@ void f(snakehead::str s)
                      snakehead::str(std::string_view("a\000b", 3)) == "a" + s.slice(1, snakehead::len(s)),
                      snakehead::repr(snakehead::format("x\000", s, "y")));
     snakehead::shadow::root<0>(snk_roots_, s);
+    SNK_CHECK(5);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format("a\000b", s));
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
 }
 
@@ -91,6 +93,7 @@ void snk_h_top()
     snakehead::shadow::root<1>(snk_roots_, g_2);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::print_with(snakehead::str(std::string_view("\000", 1)),
                           snakehead::str(std::string_view("\000\n", 2)),
@@ -107,7 +110,7 @@ void snk_h_top()
             snakehead::print(snakehead::len(snakehead::exception_str(e)));
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -120,7 +123,7 @@ void snk_h_top()
             snakehead::print(snakehead::len(snakehead::exception_str(e)));
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     ::snk::str_literal_nul::d = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snakehead::dict<snakehead::str,
                                                                                                           snakehead::Int>{{snakehead::str(std::string_view("a\000b", 3)), 1}, {"a", 2}});
@@ -153,6 +156,7 @@ void snk_h_top()
                                                                         1)).join(snakehead::list<snakehead::str>{"x", "y"}) == snakehead::str(std::string_view("x\000y", 3)), snakehead::str(std::string_view("a\000b", 3)).contains(snakehead::str(std::string_view("\000", 1))), snakehead::str(std::string_view("a\000b", 3)).replace(snakehead::str(std::string_view("\000", 1)), "-"), snakehead::format("z", "\000", snakehead::format_int(3, "d")) == "z\003", snakehead::format(1, "\000", 2) == "1\002");
     snakehead::shadow::root<2>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }
 

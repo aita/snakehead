@@ -109,33 +109,34 @@ f 222 358 69 grow
 502 97 try:
 506 98 print(s[n + 5] == "a")
 l 503 512
-514 100 print(e)
-l 513 516
+515 100 print(e)
+l 513 518
 519 97 try:
-521 101 return out
-f 362 522 85 after
-525 104 def main() -> None:
+520 101 return out
+f 362 521 85 after
+524 104 def main() -> None:
 537 105 text = "([ )]\t\n\u3000éñ漢😀'\\\"xyzw\x00"
 542 106 print([kind(text, i) for i in range(len(text))])
-598 107 print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
-617 108 for unit in [
-636 118 for n in [1, 62, 63, 64, 65, 126, 127, 128, 129, 130, 191, 192, 193, 256, 700]:
-662 119 s = (unit * n)[:n]
-667 120 if not same(s) or not same("a" * (n % 70) + s + "z"):
-679 121 print("differs", len(unit), n)
-691 123 brackets("(é(" * 500 + ")" * 1000),
-701 124 ("é" * 200)[199] == "é",
-705 122 print(
-707 125 ("a" * 127 + "é")[127] == "é",
-711 122 print(
-712 123 brackets("(é(" * 500 + ")" * 1000),
-715 127 for bad in [200, -201]:
-722 128 try:
-726 129 print(("é" * 200)[bad] == "é")
-l 723 731
-733 131 print("IndexError", e)
-l 732 734
-735 128 try:
-739 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
-757 134 print(after(400), after(10))
-f 526 766 104 main
+599 107 print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
+619 108 for unit in [
+638 118 for n in [1, 62, 63, 64, 65, 126, 127, 128, 129, 130, 191, 192, 193, 256, 700]:
+665 119 s = (unit * n)[:n]
+674 120 if not same(s) or not same("a" * (n % 70) + s + "z"):
+691 121 print("differs", len(unit), n)
+704 123 brackets("(é(" * 500 + ")" * 1000),
+714 124 ("é" * 200)[199] == "é",
+718 122 print(
+720 125 ("a" * 127 + "é")[127] == "é",
+724 122 print(
+725 123 brackets("(é(" * 500 + ")" * 1000),
+727 122 print(
+729 127 for bad in [200, -201]:
+736 128 try:
+740 129 print(("é" * 200)[bad] == "é")
+l 737 745
+748 131 print("IndexError", e)
+l 746 750
+751 128 try:
+755 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
+774 134 print(after(400), after(10))
+f 525 784 104 main

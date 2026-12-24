@@ -58,145 +58,145 @@ f 209 214 207 run
 226 212 def __init__(self, cb: Callable[[int], int], v: int) -> None:
 231 214 self.cb = cb
 233 215 self.y = cb(int(f32(v)))
-254 216 self.z = self.cb(3)
-f 227 257 212 __init__
-274 200 def grab(self, r: "Runner") -> int:
-280 202 f: Callable[[], int] = r.run
-284 203 return f()
-f 275 290 200 grab
-308 88 for i in range(n):
-320 89 if trace("check", i) >= 1:   # a temporary before a yield
-328 90 yield i
-c 296 343 87 generator_with_check
-390 23 def uses_later() -> int:
-397 24 return Later(4).twice()   # a class defined after its first use
-f 391 402 23 uses_later
-405 35 def trace(label: str, v: int) -> int:
-410 36 print("eval", label)
-411 37 return v
-f 406 412 35 trace
-415 40 def comment_ends_in_backslash(n: int) -> int:
-420 41 if n > 0:
-422 42 raise Stop()  # a comment ending in a backslash: C:\notes\
-424 43 return n
-f 416 425 40 comment_ends_in_backslash
-428 46 def else_after_jumps() -> None:
-433 47 for i in range(3):
-437 48 try:
-439 49 if i == 0:
-440 50 continue   # leaves the try: its else does not run
-443 51 if i == 2:
-444 52 break
-l 438 447
-l 448 451
-455 56 print("else", i)
-l 452 456
-457 48 try:
-f 429 463 46 else_after_jumps
-466 59 def literal_ints(c: bool) -> None:
-471 60 print(100000 * 100000, 65536 * 65536 + 1)   # not C++ int arithmetic
-472 61 print(-7 % 3, 7 % -3, (-7 if c else 1) % 3, (100000 if c else 1) * 100000)
-f 467 475 59 literal_ints
-478 64 def nested_same_counter() -> None:
-483 65 for i in range(3):
-488 66 for i in range(2):   # one Python variable for both loops
-491 68 print("i", i)
-f 479 494 64 nested_same_counter
-497 71 def chain_order() -> bool:
-503 72 return trace("first", 5) < trace("middle", 2) < trace("last", 3)
-f 498 517 71 chain_order
-520 75 def aug_target_once(xs: list[int]) -> None:
-526 76 xs[trace("index", 1)] //= 3   # the index is evaluated once
-533 77 print(xs[0], xs[1], xs[2])
-f 521 539 75 aug_target_once
-542 80 def range_bounds() -> int:
-547 81 s = 0
-548 82 for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
-567 83 s += k
-571 84 return s
-f 543 572 80 range_bounds
-575 93 def shift(p: float, by: float) -> float:
-580 94 p = p + by   # assigning a parameter
-581 95 return p
-f 576 582 93 shift
-585 98 def literal_choice(flag: bool) -> str:
-591 100 word = "yes" if flag else "no"
-594 101 same = ("yes" if flag else "no") == "".join(["y", "es"])
-597 102 padded = (" on " if flag else " off ").strip() + "!"
-600 103 return f"{word} {same} {padded}"
-f 586 601 98 literal_choice
-604 119 def narrowed_branch(b: B | None) -> str:
-610 121 return b.name() if b is not None else "none"
-f 605 619 119 narrowed_branch
-622 130 def field_or_local(head: Link, fresh: bool) -> int:
-628 132 other = Link(9, None)
-630 133 pick = other if fresh else head.prev
-631 134 return pick.n if pick is not None else -1
-f 623 632 130 field_or_local
-635 137 def with_plain() -> int:
-643 138 p = Plain()
-648 139 with p:
-649 140 inside = p.depth
-l 648 650
-651 139 with p:
-652 141 return inside * 10 + p.depth
-f 636 653 137 with_plain
-655 165 relay = Relay(lambda x: x * 2, 4)
-f 656 661 165 <lambda>
-666 144 def main() -> None:
-686 145 print(B().name(), uses_later())
-697 146 print(narrowed_branch(B()), narrowed_branch(None), with_plain())
-713 147 chain = Link(2, Link(1, None))
-722 148 print(field_or_local(chain, True), field_or_local(chain, False))
-729 149 try:
-732 150 comment_ends_in_backslash(1)
-l 730 734
-736 152 print("caught")
-l 735 738
-739 149 try:
-740 153 else_after_jumps()
-742 154 literal_ints(True)
-744 155 nested_same_counter()
-747 156 print(chain_order())
-751 157 aug_target_once([3, 9, 27])
-754 158 print(range_bounds())
-760 159 for g in generator_with_check(3):
-766 160 print("yield", g)
-771 159 for g in generator_with_check(3):
-773 161 print(shift(1.5, 2.0), "a\0b")
-778 162 print(literal_choice(True), literal_choice(False))
-787 163 checked_once()
-790 164 print(Grabber().grab(Runner()))
-797 165 relay = Relay(lambda x: x * 2, 4)
-801 166 print(relay.y, relay.z)
-f 667 804 144 main
-807 169 def apply_int(f: Callable[[int], int], x: int) -> int:
-816 170 return f(x)
-f 809 822 169 apply_int
-824 185 y = apply_int(lambda v: v + 1, 3) | 4
-f 825 830 185 <lambda>
-834 186 xs = [apply_int(lambda v: v * 2, 5), 1]
-f 835 840 186 <lambda>
-844 187 d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
-f 845 850 187 <lambda>
-f 855 860 187 <lambda>
-864 188 s = {apply_int(lambda v: v + 7, 0)}
-f 865 870 188 <lambda>
-874 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
-f 875 880 190 <lambda>
-884 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
-f 885 890 192 <lambda>
-895 181 def checked_once() -> None:
-908 185 y = apply_int(lambda v: v + 1, 3) | 4
-915 186 xs = [apply_int(lambda v: v * 2, 5), 1]
-920 187 d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
-929 188 s = {apply_int(lambda v: v + 7, 0)}
-933 189 total = 0
-937 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
-950 191 total += k + v
-955 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
-970 193 total += n
-973 194 a = 1
-974 195 many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a
-975 196 print(y, xs, d, sorted(s), total, many)
-f 896 984 181 checked_once
+255 216 self.z = self.cb(3)
+f 227 258 212 __init__
+275 200 def grab(self, r: "Runner") -> int:
+281 202 f: Callable[[], int] = r.run
+285 203 return f()
+f 276 291 200 grab
+309 88 for i in range(n):
+321 89 if trace("check", i) >= 1:   # a temporary before a yield
+329 90 yield i
+c 297 344 87 generator_with_check
+391 23 def uses_later() -> int:
+398 24 return Later(4).twice()   # a class defined after its first use
+f 392 403 23 uses_later
+406 35 def trace(label: str, v: int) -> int:
+411 36 print("eval", label)
+413 37 return v
+f 407 414 35 trace
+417 40 def comment_ends_in_backslash(n: int) -> int:
+422 41 if n > 0:
+424 42 raise Stop()  # a comment ending in a backslash: C:\notes\
+426 43 return n
+f 418 427 40 comment_ends_in_backslash
+430 46 def else_after_jumps() -> None:
+435 47 for i in range(3):
+439 48 try:
+441 49 if i == 0:
+442 50 continue   # leaves the try: its else does not run
+445 51 if i == 2:
+446 52 break
+l 440 449
+l 450 453
+457 56 print("else", i)
+l 454 458
+459 48 try:
+f 431 465 46 else_after_jumps
+468 59 def literal_ints(c: bool) -> None:
+473 60 print(100000 * 100000, 65536 * 65536 + 1)   # not C++ int arithmetic
+474 61 print(-7 % 3, 7 % -3, (-7 if c else 1) % 3, (100000 if c else 1) * 100000)
+f 469 478 59 literal_ints
+481 64 def nested_same_counter() -> None:
+486 65 for i in range(3):
+491 66 for i in range(2):   # one Python variable for both loops
+494 68 print("i", i)
+f 482 498 64 nested_same_counter
+501 71 def chain_order() -> bool:
+507 72 return trace("first", 5) < trace("middle", 2) < trace("last", 3)
+f 502 521 71 chain_order
+524 75 def aug_target_once(xs: list[int]) -> None:
+530 76 xs[trace("index", 1)] //= 3   # the index is evaluated once
+537 77 print(xs[0], xs[1], xs[2])
+f 525 544 75 aug_target_once
+547 80 def range_bounds() -> int:
+552 81 s = 0
+553 82 for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
+572 83 s += k
+576 84 return s
+f 548 577 80 range_bounds
+580 93 def shift(p: float, by: float) -> float:
+585 94 p = p + by   # assigning a parameter
+586 95 return p
+f 581 587 93 shift
+590 98 def literal_choice(flag: bool) -> str:
+596 100 word = "yes" if flag else "no"
+599 101 same = ("yes" if flag else "no") == "".join(["y", "es"])
+602 102 padded = (" on " if flag else " off ").strip() + "!"
+605 103 return f"{word} {same} {padded}"
+f 591 606 98 literal_choice
+609 119 def narrowed_branch(b: B | None) -> str:
+615 121 return b.name() if b is not None else "none"
+f 610 624 119 narrowed_branch
+627 130 def field_or_local(head: Link, fresh: bool) -> int:
+633 132 other = Link(9, None)
+635 133 pick = other if fresh else head.prev
+636 134 return pick.n if pick is not None else -1
+f 628 637 130 field_or_local
+640 137 def with_plain() -> int:
+648 138 p = Plain()
+653 139 with p:
+654 140 inside = p.depth
+l 653 655
+656 139 with p:
+657 141 return inside * 10 + p.depth
+f 641 658 137 with_plain
+660 165 relay = Relay(lambda x: x * 2, 4)
+f 661 666 165 <lambda>
+671 144 def main() -> None:
+691 145 print(B().name(), uses_later())
+703 146 print(narrowed_branch(B()), narrowed_branch(None), with_plain())
+720 147 chain = Link(2, Link(1, None))
+729 148 print(field_or_local(chain, True), field_or_local(chain, False))
+737 149 try:
+740 150 comment_ends_in_backslash(1)
+l 738 742
+744 152 print("caught")
+l 743 746
+747 149 try:
+748 153 else_after_jumps()
+750 154 literal_ints(True)
+752 155 nested_same_counter()
+755 156 print(chain_order())
+759 157 aug_target_once([3, 9, 27])
+762 158 print(range_bounds())
+769 159 for g in generator_with_check(3):
+775 160 print("yield", g)
+781 159 for g in generator_with_check(3):
+783 161 print(shift(1.5, 2.0), "a\0b")
+788 162 print(literal_choice(True), literal_choice(False))
+798 163 checked_once()
+801 164 print(Grabber().grab(Runner()))
+809 165 relay = Relay(lambda x: x * 2, 4)
+813 166 print(relay.y, relay.z)
+f 672 817 144 main
+820 169 def apply_int(f: Callable[[int], int], x: int) -> int:
+829 170 return f(x)
+f 822 835 169 apply_int
+837 185 y = apply_int(lambda v: v + 1, 3) | 4
+f 838 843 185 <lambda>
+847 186 xs = [apply_int(lambda v: v * 2, 5), 1]
+f 848 853 186 <lambda>
+857 187 d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
+f 858 863 187 <lambda>
+f 868 873 187 <lambda>
+877 188 s = {apply_int(lambda v: v + 7, 0)}
+f 878 883 188 <lambda>
+887 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
+f 888 893 190 <lambda>
+897 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
+f 898 903 192 <lambda>
+908 181 def checked_once() -> None:
+921 185 y = apply_int(lambda v: v + 1, 3) | 4
+928 186 xs = [apply_int(lambda v: v * 2, 5), 1]
+933 187 d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
+942 188 s = {apply_int(lambda v: v + 7, 0)}
+946 189 total = 0
+950 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
+963 191 total += k + v
+968 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
+983 193 total += n
+986 194 a = 1
+987 195 many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a
+988 196 print(y, xs, d, sorted(s), total, many)
+f 909 998 181 checked_once

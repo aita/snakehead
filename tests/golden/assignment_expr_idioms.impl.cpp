@@ -268,6 +268,7 @@ void main()
     SNK_CHECK(62);
     snakehead::print(early_1, early_2);
     snakehead::shadow::root<2>(snk_roots_, early_1);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
     snakehead::Int find_1 = ::snk::assignment_expr_idioms::find(snakehead::dict<snakehead::str,
@@ -283,6 +284,7 @@ void main()
     snakehead::print(find_1, find_2);
     snakehead::shadow::root<3>(snk_roots_, find_1);
     snakehead::shadow::root<4>(snk_roots_, find_2);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     // L64: print(attr(None), attr(mk(4)), attr(P(1)))
     snakehead::Int attr_1 = ::snk::assignment_expr_idioms::attr(nullptr);
@@ -303,6 +305,7 @@ void main()
     snakehead::print(attr_1, attr_2, attr_3);
     snakehead::shadow::root<5>(snk_roots_, attr_1);
     snakehead::shadow::root<6>(snk_roots_, attr_2);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     // L65: print([z.v for x in range(5) if (z := mk(x)) is not None])
     snakehead::list<snakehead::Int> snk_h_comp_65_10;
@@ -328,6 +331,7 @@ void main()
     snakehead::print(snk_h_comp_65_10);
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_65_10);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     // L66: print({x: y for x in range(5) if (y := x * x) % 2 == 0})
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_66_10;
@@ -350,6 +354,7 @@ void main()
     snakehead::print(snk_h_comp_66_10);
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_66_10);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     Lexer* lx = snakehead::init(lexer_obj.make(), "abcdab");
     snakehead::shadow::root<11>(snk_roots_, lx);
@@ -369,6 +374,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, all_1);
     snakehead::shadow::root<13>(snk_roots_, load_1);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     P* g;
     // L69: r = g.v if (g := mk(3)) is not None else 0
@@ -377,6 +383,7 @@ void main()
     snakehead::Int r = g != nullptr ? g->v : snakehead::Int(0);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::print(r);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
     auto snk_held_1 = std::pair<snakehead::Int, snakehead::Int>{0, 0};
     snakehead::shadow::root<15>(snk_roots_, snk_held_1);
@@ -395,6 +402,7 @@ void main()
         }
     }
     snakehead::print(total, total != 0 ? sq : snakehead::Int(0));
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs;
     snakehead::shadow::root<16>(snk_roots_, xs);
@@ -414,6 +422,7 @@ void main()
     snakehead::shadow::root<16>(snk_roots_, xs);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     snakehead::str text = "a,b;c";
     snakehead::shadow::root<19>(snk_roots_, text);
@@ -443,6 +452,7 @@ void main()
     snakehead::print(snk_h_comp_77_10);
     snakehead::shadow::root<20>(snk_roots_, snk_h_comp_77_10);
     snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
 }
 

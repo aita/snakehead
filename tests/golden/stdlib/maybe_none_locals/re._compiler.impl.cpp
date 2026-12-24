@@ -76,9 +76,10 @@ SNK_SMALL void Dis_::init_(snakehead::list<snakehead::Int> code)
 // L689: def line(self, start: int, text: str, to: int = -1) -> None:
 void Dis_::line(snakehead::Int start, snakehead::str text, snakehead::Int to)
 {
+    SNK_LIB_FRAME(void);
     std::uint64_t text_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(start), decltype(text), decltype(to),
-              snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, start);
     snakehead::shadow::root<2>(snk_roots_, text);
@@ -86,28 +87,51 @@ void Dis_::line(snakehead::Int start, snakehead::str text, snakehead::Int to)
     if (to >= 0) {
         labels.add(to);
         snakehead::shadow::root<3>(snk_roots_, to);
-        snakehead::shadow::root<2>(snk_roots_,
-                                   text = snakehead::own::append(text, text_room, snakehead::format(" (to ", to, ")")));
-        snakehead::shadow::root<2>(snk_roots_, text);
+        // L692: text += f" (to {to})"
+        snakehead::str value_1 = snakehead::format(" (to ", to, ")");
         snakehead::shadow::root<3>(snk_roots_, to);
+        SNK_CHECK(692);
+        snakehead::shadow::root<2>(snk_roots_,
+                                   text = snakehead::own::append(text, text_room, value_1));
+        snakehead::shadow::root<2>(snk_roots_, text);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::str mark = labels.contains(start) ? snakehead::str(":") : snakehead::str(".");
     snakehead::shadow::root<4>(snk_roots_, mark);
     snakehead::shadow::root<1>(snk_roots_, start);
-    snakehead::print(snakehead::format(snakehead::to_str(start).rjust(offset_width), mark, " ",
-                                       snakehead::str("  ") * (level - 1), text));
-    snakehead::shadow::root<4>(snk_roots_, mark);
+    // L694: print(str(start).rjust(self.offset_width) + mark + " " + "  " * (self.level - 1) + text)
+    snakehead::str tmp_1 = snakehead::to_str(start);
+    snakehead::shadow::root<5>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, start);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(694);
+    snakehead::str tmp_2 = tmp_1.rjust(offset_width);
+    snakehead::shadow::root<6>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(694);
+    snakehead::str value_2 = snakehead::str("  ") * (level - 1);
+    snakehead::shadow::root<7>(snk_roots_, value_2);
+    SNK_CHECK(694);
+    snakehead::print(snakehead::format(tmp_2, mark, " ", value_2, text));
+    snakehead::shadow::root<4>(snk_roots_, mark);
     snakehead::shadow::root<2>(snk_roots_, text);
+    snakehead::shadow::root<6>(snk_roots_, tmp_2);
+    snakehead::shadow::root<7>(snk_roots_, value_2);
+    SNK_CHECK(694);
 }
 
 // L696: def more(self, text: str) -> None:
 SNK_SMALL void Dis_::more(snakehead::str text)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(text));
+    SNK_LIB_FRAME(void);
+    // L697: print(" " * (self.offset_width + 2 * self.level) + text)
+    SNK_ROOTS(snakehead::ctx(), decltype(text), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
-    snakehead::print(snakehead::str(" ") * snakehead::own::add<2>(offset_width, 2 * level) + text);
+    snakehead::str value_1 = snakehead::str(" ") * snakehead::own::add<2>(offset_width, 2 * level);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(697);
+    snakehead::print(value_1 + text);
+    SNK_CHECK(697);
 }
 
 // L699: def dis(self, start: int, end: int) -> None:
@@ -125,9 +149,9 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::str, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::str>, snakehead::Int, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -229,9 +253,12 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                 snakehead::Int item_8{};
                 SNK_REQUIRE(code.item(i, item_8), 725);
                 snakehead::shadow::root<15>(snk_roots_, skip = item_8);
-                line(start, snakehead::format(name, " ", skip), i + skip);
+                // L726: self.line(start, f"{name} {skip}", i + skip)
+                snakehead::str value_1 = snakehead::format(name, " ", skip);
                 snakehead::shadow::root<9>(snk_roots_, name);
                 snakehead::shadow::root<15>(snk_roots_, skip);
+                SNK_CHECK(726);
+                line(start, value_1, i + skip);
                 SNK_CHECK(726);
                 dis(snakehead::small(i.value() + 1), i + skip);
                 SNK_CHECK(727);
@@ -319,11 +346,14 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                         }
                     }
                 }
-                line(start, snakehead::format(name, " ", arg, " ", mapping), -1);
+                // L744: self.line(start, f"{name} {arg} {mapping}")
+                snakehead::str value_2 = snakehead::format(name, " ", arg, " ", mapping);
+                snakehead::shadow::root<9>(snk_roots_, name);
                 snakehead::shadow::root<25>(snk_roots_, arg);
                 snakehead::shadow::root<26>(snk_roots_, mapping);
-                snakehead::shadow::root<9>(snk_roots_, name);
                 snakehead::shadow::unroot<26>(snk_roots_);
+                SNK_CHECK(744);
+                line(start, value_2, -1);
                 SNK_CHECK(744);
                 snakehead::shadow::root<5>(snk_roots_, i += 64);
                 level += 1;
@@ -381,10 +411,10 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                 // L753: self.line(start, f"{name} {code[i]}")
                 snakehead::Int item_12{};
                 SNK_REQUIRE(code.item(i, item_12), 753);
-                snakehead::shadow::root<33>(snk_roots_, item_12);
-                line(start, snakehead::format(name, " ", item_12), -1);
-                snakehead::shadow::root<33>(snk_roots_, item_12);
+                snakehead::str value_3 = snakehead::format(name, " ", item_12);
                 snakehead::shadow::root<9>(snk_roots_, name);
+                SNK_CHECK(753);
+                line(start, value_3, -1);
                 SNK_CHECK(753);
                 snakehead::shadow::root<5>(snk_roots_, i += 1);
             } else if (op == ::snk::re::_constants::JUMP) {
@@ -393,9 +423,12 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                 snakehead::Int item_13{};
                 SNK_REQUIRE(code.item(i, item_13), 756);
                 snakehead::shadow::root<15>(snk_roots_, skip = item_13);
-                line(start, snakehead::format(name, " ", skip), i + skip);
+                // L757: self.line(start, f"{name} {skip}", i + skip)
+                snakehead::str value_4 = snakehead::format(name, " ", skip);
                 snakehead::shadow::root<9>(snk_roots_, name);
                 snakehead::shadow::root<15>(snk_roots_, skip);
+                SNK_CHECK(757);
+                line(start, value_4, i + skip);
                 SNK_CHECK(757);
                 snakehead::shadow::root<5>(snk_roots_, i += 1);
             } else if (op == ::snk::re::_constants::BRANCH) {
@@ -404,9 +437,12 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                 snakehead::Int item_14{};
                 SNK_REQUIRE(code.item(i, item_14), 760);
                 snakehead::shadow::root<15>(snk_roots_, skip = item_14);
-                line(start, snakehead::format(name, " ", skip), i + skip);
+                // L761: self.line(start, f"{name} {skip}", i + skip)
+                snakehead::str value_5 = snakehead::format(name, " ", skip);
                 snakehead::shadow::root<9>(snk_roots_, name);
                 snakehead::shadow::root<15>(snk_roots_, skip);
+                SNK_CHECK(761);
+                line(start, value_5, i + skip);
                 SNK_CHECK(761);
                 while (skip != 0) {
                     snakehead::shadow::safe_point();
@@ -420,8 +456,11 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                     SNK_REQUIRE(code.item(i, item_15), 766);
                     snakehead::shadow::root<15>(snk_roots_, skip = item_15);
                     if (skip != 0) {
-                        line(start, snakehead::format("branch ", skip), i + skip);
+                        // L768: self.line(start, f"branch {skip}", i + skip)
+                        snakehead::str value_6 = snakehead::format("branch ", skip);
                         snakehead::shadow::root<15>(snk_roots_, skip);
+                        SNK_CHECK(768);
+                        line(start, value_6, i + skip);
                         SNK_CHECK(768);
                     } else {
                         line(start, "FAILURE", -1);
@@ -441,21 +480,25 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                 snakehead::shadow::root<15>(snk_roots_, skip = item_16);
                 // L775: self.line(start, f"{name} {skip} {code[i + 1]} {_count(code[i + 2])}", i + skip)
                 snakehead::Int tmp_8 = snakehead::int_text(skip);
-                snakehead::shadow::root<34>(snk_roots_, tmp_8);
+                snakehead::shadow::root<33>(snk_roots_, tmp_8);
                 snakehead::shadow::root<15>(snk_roots_, skip);
+                SNK_CHECK(775);
                 snakehead::Int item_17{};
                 SNK_REQUIRE(code.item(i.value() + 1, item_17), 775);
                 snakehead::Int tmp_9 = snakehead::int_text(item_17);
-                snakehead::shadow::root<35>(snk_roots_, tmp_9);
+                snakehead::shadow::root<34>(snk_roots_, tmp_9);
+                SNK_CHECK(775);
                 snakehead::Int item_18{};
                 SNK_REQUIRE(code.item(i.value() + 2, item_18), 775);
-                snakehead::shadow::root<36>(snk_roots_, item_18);
-                line(start,
-                     snakehead::format(name, " ", tmp_8, " ", tmp_9, " ", ::snk::re::_compiler::_count(item_18)),
-                     i + skip);
+                snakehead::str _count_1 = ::snk::re::_compiler::_count(item_18);
+                SNK_CHECK(775);
+                snakehead::str value_7 = snakehead::format(name, " ", tmp_8, " ", tmp_9, " ",
+                                                           _count_1);
                 snakehead::shadow::root<9>(snk_roots_, name);
-                snakehead::shadow::root<34>(snk_roots_, tmp_8);
-                snakehead::shadow::root<35>(snk_roots_, tmp_9);
+                snakehead::shadow::root<33>(snk_roots_, tmp_8);
+                snakehead::shadow::root<34>(snk_roots_, tmp_9);
+                SNK_CHECK(775);
+                line(start, value_7, i + skip);
                 SNK_CHECK(775);
                 dis(snakehead::small(i.value() + 3), i + skip);
                 SNK_CHECK(776);
@@ -466,9 +509,12 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                 snakehead::Int item_19{};
                 SNK_REQUIRE(code.item(i.value() + 1, item_19), 779);
                 snakehead::shadow::root<15>(snk_roots_, skip = item_19);
-                line(start, snakehead::format(name, " ", code[i], " ", skip), i + skip);
+                // L780: self.line(start, f"{name} {code[i]} {skip}", i + skip)
+                snakehead::str value_8 = snakehead::format(name, " ", code[i], " ", skip);
                 snakehead::shadow::root<9>(snk_roots_, name);
                 snakehead::shadow::root<15>(snk_roots_, skip);
+                SNK_CHECK(780);
+                line(start, value_8, i + skip);
                 SNK_CHECK(780);
                 snakehead::shadow::root<5>(snk_roots_, i += 2);
             } else if (op == ::snk::re::_constants::ASSERT ||
@@ -480,15 +526,14 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                 snakehead::shadow::root<15>(snk_roots_, skip = item_20);
                 // L784: self.line(start, f"{name} {skip} {code[i + 1]}", i + skip)
                 snakehead::Int tmp_10 = snakehead::int_text(skip);
-                snakehead::shadow::root<37>(snk_roots_, tmp_10);
                 snakehead::shadow::root<15>(snk_roots_, skip);
+                SNK_CHECK(784);
                 snakehead::Int item_21{};
                 SNK_REQUIRE(code.item(i.value() + 1, item_21), 784);
-                snakehead::shadow::root<38>(snk_roots_, item_21);
-                line(start, snakehead::format(name, " ", tmp_10, " ", item_21), i + skip);
-                snakehead::shadow::root<38>(snk_roots_, item_21);
+                snakehead::str value_9 = snakehead::format(name, " ", tmp_10, " ", item_21);
                 snakehead::shadow::root<9>(snk_roots_, name);
-                snakehead::shadow::root<37>(snk_roots_, tmp_10);
+                SNK_CHECK(784);
+                line(start, value_9, i + skip);
                 SNK_CHECK(784);
                 dis(snakehead::small(i.value() + 2), i + skip);
                 SNK_CHECK(785);
@@ -499,9 +544,12 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                 snakehead::Int item_22{};
                 SNK_REQUIRE(code.item(i, item_22), 788);
                 snakehead::shadow::root<15>(snk_roots_, skip = item_22);
-                line(start, snakehead::format(name, " ", skip), i + skip);
+                // L789: self.line(start, f"{name} {skip}", i + skip)
+                snakehead::str value_10 = snakehead::format(name, " ", skip);
                 snakehead::shadow::root<9>(snk_roots_, name);
                 snakehead::shadow::root<15>(snk_roots_, skip);
+                SNK_CHECK(789);
+                line(start, value_10, i + skip);
                 SNK_CHECK(789);
                 dis(snakehead::small(i.value() + 1), i + skip);
                 SNK_CHECK(790);
@@ -511,105 +559,123 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                 // L793: skip = code[i]
                 snakehead::Int item_23{};
                 SNK_REQUIRE(code.item(i, item_23), 793);
-                snakehead::shadow::root<39>(snk_roots_, item_23);
+                snakehead::shadow::root<35>(snk_roots_, item_23);
                 snakehead::shadow::root<15>(snk_roots_, skip = item_23);
                 // L794: flags = code[i + 1]
                 snakehead::Int item_24{};
                 SNK_REQUIRE(code.item(i.value() + 1, item_24), 794);
-                snakehead::shadow::root<40>(snk_roots_, item_24);
+                snakehead::shadow::root<36>(snk_roots_, item_24);
                 snakehead::Int flags = item_24;
-                snakehead::shadow::root<41>(snk_roots_, flags);
+                snakehead::shadow::root<37>(snk_roots_, flags);
                 // L795: self.line(start, f"{name} {skip} {flags:#b} {code[i + 2]} {_count(code[i + 3])}", i + skip)
                 snakehead::Int tmp_11 = snakehead::int_text(skip);
-                snakehead::shadow::root<42>(snk_roots_, tmp_11);
+                snakehead::shadow::root<38>(snk_roots_, tmp_11);
                 snakehead::shadow::root<15>(snk_roots_, skip);
+                SNK_CHECK(795);
                 snakehead::str tmp_12 = snakehead::format_int(flags, "#b");
-                snakehead::shadow::root<43>(snk_roots_, tmp_12);
-                snakehead::shadow::root<41>(snk_roots_, flags);
+                snakehead::shadow::root<39>(snk_roots_, tmp_12);
+                snakehead::shadow::root<37>(snk_roots_, flags);
                 snakehead::Int item_25{};
                 SNK_REQUIRE(code.item(i.value() + 2, item_25), 795);
-                snakehead::shadow::root<44>(snk_roots_, item_25);
+                snakehead::shadow::root<40>(snk_roots_, item_25);
                 snakehead::Int tmp_13 = snakehead::int_text(item_25);
-                snakehead::shadow::root<45>(snk_roots_, tmp_13);
-                snakehead::shadow::root<44>(snk_roots_, item_25);
+                snakehead::shadow::root<41>(snk_roots_, tmp_13);
+                snakehead::shadow::root<40>(snk_roots_, item_25);
+                SNK_CHECK(795);
                 snakehead::Int item_26{};
                 SNK_REQUIRE(code.item(i.value() + 3, item_26), 795);
-                snakehead::shadow::root<46>(snk_roots_, item_26);
-                line(start,
-                     snakehead::format(name, " ", tmp_11, " ", tmp_12, " ", tmp_13, " ", ::snk::re::_compiler::_count(item_26)),
-                     i + skip);
+                snakehead::shadow::root<42>(snk_roots_, item_26);
+                snakehead::str _count_2 = ::snk::re::_compiler::_count(item_26);
+                snakehead::shadow::root<43>(snk_roots_, _count_2);
+                SNK_CHECK(795);
+                snakehead::str value_11 = snakehead::format(name, " ", tmp_11, " ", tmp_12, " ",
+                                                            tmp_13, " ", _count_2);
+                snakehead::shadow::root<44>(snk_roots_, value_11);
                 snakehead::shadow::root<9>(snk_roots_, name);
-                snakehead::shadow::root<42>(snk_roots_, tmp_11);
-                snakehead::shadow::root<43>(snk_roots_, tmp_12);
-                snakehead::shadow::root<45>(snk_roots_, tmp_13);
+                snakehead::shadow::root<38>(snk_roots_, tmp_11);
+                snakehead::shadow::root<39>(snk_roots_, tmp_12);
+                snakehead::shadow::root<41>(snk_roots_, tmp_13);
+                snakehead::shadow::root<43>(snk_roots_, _count_2);
+                SNK_CHECK(795);
+                line(start, value_11, i + skip);
                 SNK_CHECK(795);
                 snakehead::Int at = snakehead::small(i.value() + 4);
-                snakehead::shadow::root<47>(snk_roots_, at);
+                snakehead::shadow::root<45>(snk_roots_, at);
                 if (static_cast<std::int64_t>(flags.low_bits() & 1ULL) != 0) {
                     // L798: prefix_len = code[i + 4]
                     snakehead::Int item_27{};
                     SNK_REQUIRE(code.item(i.value() + 4, item_27), 798);
-                    snakehead::shadow::root<48>(snk_roots_, item_27);
+                    snakehead::shadow::root<46>(snk_roots_, item_27);
                     snakehead::Int prefix_len = item_27;
-                    snakehead::shadow::root<49>(snk_roots_, prefix_len);
+                    snakehead::shadow::root<47>(snk_roots_, prefix_len);
                     // L799: self.more(f"  prefix_skip {code[i + 5]}")
                     snakehead::Int item_28{};
                     SNK_REQUIRE(code.item(i.value() + 5, item_28), 799);
-                    snakehead::shadow::root<50>(snk_roots_, item_28);
-                    more(snakehead::format("  prefix_skip ", item_28));
-                    snakehead::shadow::root<50>(snk_roots_, item_28);
+                    snakehead::shadow::root<48>(snk_roots_, item_28);
+                    snakehead::str value_12 = snakehead::format("  prefix_skip ", item_28);
+                    snakehead::shadow::root<49>(snk_roots_, value_12);
+                    snakehead::shadow::root<48>(snk_roots_, item_28);
                     SNK_CHECK(799);
-                    snakehead::shadow::root<47>(snk_roots_, at = snakehead::small(i.value() + 6));
+                    more(value_12);
+                    SNK_CHECK(799);
+                    snakehead::shadow::root<45>(snk_roots_, at = snakehead::small(i.value() + 6));
                     snakehead::list<snakehead::Int> prefix = code.slice(at, at + prefix_len);
-                    snakehead::shadow::root<51>(snk_roots_, prefix);
-                    snakehead::shadow::root<47>(snk_roots_, at);
+                    snakehead::shadow::root<50>(snk_roots_, prefix);
+                    snakehead::shadow::root<45>(snk_roots_, at);
                     // L802: text = "".join([chr(x) for x in prefix])
                     snakehead::list<snakehead::str> snk_h_comp_802_35;
-                    snakehead::shadow::root<52>(snk_roots_, snk_h_comp_802_35);
+                    snakehead::shadow::root<51>(snk_roots_, snk_h_comp_802_35);
                     for (snakehead::Int snk_h_v_x_802_35 : prefix) {
-                        snakehead::shadow::root<53>(snk_roots_, snk_h_v_x_802_35);
+                        snakehead::shadow::root<52>(snk_roots_, snk_h_v_x_802_35);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(802);
                         // L802: [chr(x) for x in prefix])
                         snakehead::str tmp_14 = snakehead::chr(snk_h_v_x_802_35);
-                        snakehead::shadow::root<53>(snk_roots_, snk_h_v_x_802_35);
+                        snakehead::shadow::root<52>(snk_roots_, snk_h_v_x_802_35);
                         SNK_CHECK(802);
                         snk_h_comp_802_35.append(tmp_14);
                     }
                     snakehead::str text = snakehead::str("").join(snk_h_comp_802_35);
-                    snakehead::shadow::root<54>(snk_roots_, text);
-                    snakehead::shadow::root<52>(snk_roots_, snk_h_comp_802_35);
+                    snakehead::shadow::root<53>(snk_roots_, text);
+                    snakehead::shadow::root<51>(snk_roots_, snk_h_comp_802_35);
                     // L803: self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"] ({text!r})")
                     snakehead::list<snakehead::str> snk_h_comp_803_55;
-                    snakehead::shadow::root<55>(snk_roots_, snk_h_comp_803_55);
+                    snakehead::shadow::root<54>(snk_roots_, snk_h_comp_803_55);
                     for (snakehead::Int snk_h_v_x_803_55 : prefix) {
-                        snakehead::shadow::root<56>(snk_roots_, snk_h_v_x_803_55);
+                        snakehead::shadow::root<55>(snk_roots_, snk_h_v_x_803_55);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(803);
                         snk_h_comp_803_55.append(snakehead::format(snakehead::format_int(snk_h_v_x_803_55,
                                                                                          "#02x")));
-                        snakehead::shadow::root<56>(snk_roots_, snk_h_v_x_803_55);
+                        snakehead::shadow::root<55>(snk_roots_, snk_h_v_x_803_55);
                     }
                     snakehead::str tmp_15 = snakehead::str(", ").join(snk_h_comp_803_55);
-                    snakehead::shadow::root<57>(snk_roots_, tmp_15);
-                    snakehead::shadow::root<55>(snk_roots_, snk_h_comp_803_55);
+                    snakehead::shadow::root<56>(snk_roots_, tmp_15);
+                    snakehead::shadow::root<54>(snk_roots_, snk_h_comp_803_55);
                     more(snakehead::format("  prefix [", tmp_15, "] (", snakehead::repr(text),
                                            ")"));
-                    snakehead::shadow::root<54>(snk_roots_, text);
-                    snakehead::shadow::root<57>(snk_roots_, tmp_15);
+                    snakehead::shadow::root<53>(snk_roots_, text);
+                    snakehead::shadow::root<56>(snk_roots_, tmp_15);
+                    snakehead::shadow::unroot<50>(snk_roots_);
                     snakehead::shadow::unroot<51>(snk_roots_);
-                    snakehead::shadow::unroot<52>(snk_roots_);
-                    snakehead::shadow::unroot<55>(snk_roots_);
                     snakehead::shadow::unroot<54>(snk_roots_);
-                    snakehead::shadow::unroot<57>(snk_roots_);
+                    snakehead::shadow::unroot<53>(snk_roots_);
+                    snakehead::shadow::unroot<56>(snk_roots_);
+                    snakehead::shadow::unroot<49>(snk_roots_);
                     SNK_CHECK(803);
-                    snakehead::shadow::root<47>(snk_roots_, at += prefix_len);
-                    more(snakehead::format("  overlap ", code.slice(at, at + prefix_len)));
-                    snakehead::shadow::root<47>(snk_roots_, at);
+                    snakehead::shadow::root<45>(snk_roots_, at += prefix_len);
+                    // L805: self.more(f"  overlap {code[at:at + prefix_len]}")
+                    snakehead::str value_13 = snakehead::format("  overlap ",
+                                                                code.slice(at, at + prefix_len));
+                    snakehead::shadow::root<45>(snk_roots_, at);
                     SNK_CHECK(805);
-                    snakehead::shadow::root<47>(snk_roots_, at += prefix_len);
+                    more(value_13);
+                    SNK_CHECK(805);
+                    snakehead::shadow::root<45>(snk_roots_, at += prefix_len);
                 }
                 snakehead::shadow::unroot<43>(snk_roots_);
+                snakehead::shadow::unroot<39>(snk_roots_);
+                snakehead::shadow::unroot<44>(snk_roots_);
                 if (static_cast<std::int64_t>(flags.low_bits() & 4ULL) != 0) {
                     level += 1;
                     more("in");
@@ -934,13 +1000,27 @@ void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPatte
                         SNK_CHECK(189);
                         if (lo > ::snk::re::_constants::MAXCODE) {
                             // L191: raise PatternError("looks too much behind")
-                            SNK_RAISE(snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(), "looks too much behind", std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                                      191);
+                            ::snk::re::_constants::PatternError* patternerror_1 = snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
+                                                                                                         "looks too much behind",
+                                                                                                         std::variant<snakehead::bytes,
+                                                                                                         snakehead::str,
+                                                                                                         std::monostate>{std::in_place_index<2>},
+                                                                                                         std::variant<snakehead::Int,
+                                                                                                         std::monostate>{std::in_place_index<1>});
+                            SNK_CHECK(191);
+                            SNK_RAISE(patternerror_1, 191);
                         }
                         if (lo != hi) {
                             // L193: raise PatternError("look-behind requires fixed-width pattern")
-                            SNK_RAISE(snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(), "look-behind requires fixed-width pattern", std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                                      193);
+                            ::snk::re::_constants::PatternError* patternerror_2 = snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
+                                                                                                         "look-behind requires fixed-width pattern",
+                                                                                                         std::variant<snakehead::bytes,
+                                                                                                         snakehead::str,
+                                                                                                         std::monostate>{std::in_place_index<2>},
+                                                                                                         std::variant<snakehead::Int,
+                                                                                                         std::monostate>{std::in_place_index<1>});
+                            SNK_CHECK(193);
+                            SNK_RAISE(patternerror_2, 193);
                         }
                         code.append(lo);
                     }
@@ -1051,8 +1131,17 @@ void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPatte
                     snakehead::str item_1{};
                     SNK_REQUIRE(::snk::re::_constants::opnames().item(op, item_1), 252);
                     snakehead::shadow::root<16>(snk_roots_, item_1);
-                    SNK_RAISE(snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(), snakehead::format("internal: unsupported operand type ", item_1), std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                              252);
+                    ::snk::re::_constants::PatternError* patternerror_3 = snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
+                                                                                                 snakehead::format("internal: unsupported operand type ", item_1),
+                                                                                                 std::variant<snakehead::bytes,
+                                                                                                 snakehead::str,
+                                                                                                 std::monostate>{std::in_place_index<2>},
+                                                                                                 std::variant<snakehead::Int,
+                                                                                                 std::monostate>{std::in_place_index<1>});
+                    snakehead::shadow::root<16>(snk_roots_, item_1);
+                    snakehead::shadow::unroot<16>(snk_roots_);
+                    SNK_CHECK(252);
+                    SNK_RAISE(patternerror_3, 252);
                 }
                 snakehead::shadow::unroot<7>(snk_roots_);
             }
@@ -1107,8 +1196,17 @@ void _compile_charset(snakehead::list<::snk::re::_parser::Item*> charset, snakeh
             snakehead::str item_1{};
             SNK_REQUIRE(::snk::re::_constants::opnames().item(op, item_1), 280);
             snakehead::shadow::root<5>(snk_roots_, item_1);
-            SNK_RAISE(snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(), snakehead::format("internal: unsupported set operator ", item_1), std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                      280);
+            ::snk::re::_constants::PatternError* patternerror_1 = snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
+                                                                                         snakehead::format("internal: unsupported set operator ", item_1),
+                                                                                         std::variant<snakehead::bytes,
+                                                                                         snakehead::str,
+                                                                                         std::monostate>{std::in_place_index<2>},
+                                                                                         std::variant<snakehead::Int,
+                                                                                         std::monostate>{std::in_place_index<1>});
+            snakehead::shadow::root<5>(snk_roots_, item_1);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(280);
+            SNK_RAISE(patternerror_1, 280);
         }
     }
     code.append(::snk::re::_constants::FAILURE);
@@ -1579,11 +1677,14 @@ bool _simple(::snk::re::_parser::SubPattern* p)
 snakehead::list<snakehead::Int> _generate_overlap_table(snakehead::list<snakehead::Int> prefix)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::Int>);
+    // L504: table = [0] * len(prefix)
     SNK_ROOTS(snakehead::ctx(), decltype(prefix), snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, prefix);
-    snakehead::list<snakehead::Int> table = snakehead::list<snakehead::Int>{0} *
-                                            snakehead::len(prefix);
+    snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{0} *
+                                              snakehead::len(prefix);
+    SNK_CHECK(504);
+    snakehead::list<snakehead::Int> table = value_1;
     snakehead::shadow::root<1>(snk_roots_, table);
     // L505: for i in range(1, len(prefix)):
     //           idx = table[i - 1]
@@ -1995,9 +2096,21 @@ snakehead::str _hex_code(snakehead::list<snakehead::Int> code)
 // L819: def _count(n: int) -> str:
 SNK_SMALL snakehead::str _count(snakehead::Int n)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(n));
+    SNK_LIB_FRAME(snakehead::str);
+    // L820: return "MAXREPEAT" if n == MAXREPEAT else str(n)
+    snakehead::str value_1;
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
-    return n == ::snk::re::_constants::MAXREPEAT ? "MAXREPEAT" : snakehead::to_str(n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    if (n == ::snk::re::_constants::MAXREPEAT) {
+        snakehead::shadow::root<1>(snk_roots_, value_1 = "MAXREPEAT");
+    } else {
+        snakehead::str tmp_1 = snakehead::to_str(n);
+        snakehead::shadow::root<0>(snk_roots_, n);
+        SNK_CHECK(820);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = tmp_1);
+    }
+    return value_1;
 }
 
 }  // namespace snk::re::_compiler

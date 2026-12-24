@@ -9,24 +9,24 @@ file eq_optional.impl.cpp eq_optional.py
 25 9 self.n = n
 f 21 26 8 __init__
 29 11 def __eq__(self, other: object) -> bool:
-35 14 print("eq", self.n)
+34 14 print("eq", self.n)
 36 15 return self.n == other.n
 f 30 37 11 __eq__
 64 26 def __eq__(self, other: object) -> bool:
-70 27 return isinstance(other, V) and self.x % 10 == other.x % 10
-f 65 71 26 __eq__
-82 31 def __init__(self, t: T | None) -> None:
-87 32 self.t = t
-f 83 88 31 __init__
-91 34 def same(self, other: "Holder") -> bool:
-97 35 return self.t == other.t
-f 92 119 34 same
-134 38 def make(n: int) -> T | None:
-141 39 print("make", n)
+69 27 return isinstance(other, V) and self.x % 10 == other.x % 10
+f 65 70 26 __eq__
+81 31 def __init__(self, t: T | None) -> None:
+86 32 self.t = t
+f 82 87 31 __init__
+90 34 def same(self, other: "Holder") -> bool:
+96 35 return self.t == other.t
+f 91 118 34 same
+133 38 def make(n: int) -> T | None:
+140 39 print("make", n)
 144 40 if n < 0:
 145 41 return None
 148 42 return T(n)
-f 135 151 38 make
+f 134 151 38 make
 154 45 def compare(x: T | None, y: T | None, u: U | None) -> None:
 172 46 print(x == T(), T() == x, x != T(1), x == y, x != y)
 273 47 print(x == u, u == y)

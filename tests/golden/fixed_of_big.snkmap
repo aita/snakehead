@@ -22,8 +22,8 @@ f 33 40 10 low
 188 26 try:
 192 27 print(i32(5) << low(0))
 l 189 202
-204 29 print(e)
-l 203 206
-207 26 try:
-f 44 208 1 <module>
-211 14 print(i64(big(5)), u64(big(5)), i32(big(5)), u8(big(5)), i8(low(5)), i64(low(5)), u64(low(5)), u32(low(5)))
+205 29 print(e)
+l 203 208
+209 26 try:
+f 44 210 1 <module>
+213 14 print(i64(big(5)), u64(big(5)), i32(big(5)), u8(big(5)), i8(low(5)), i64(low(5)), u64(low(5)), u32(low(5)))

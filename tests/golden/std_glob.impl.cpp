@@ -113,6 +113,7 @@ void show(snakehead::str pattern, bool recursive, bool hidden, std::variant<snak
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
 }
 
@@ -224,6 +225,7 @@ void main()
             snakehead::shadow::root<3>(snk_roots_, snk_u);
             snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(38);
         }
     }
     // L39: print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.filterfalse(["a.py", "b.txt"], "*.py"), fnmatch.fnmatch("a.py", "a.*"))
@@ -244,6 +246,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, filterfalse_1);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     ::snk::std_glob::clean();
     SNK_CHECK(40);
@@ -395,6 +398,7 @@ void main()
             snakehead::shadow::unroot<18>(snk_roots_);
             snakehead::shadow::unroot<19>(snk_roots_);
             snakehead::shadow::unroot<20>(snk_roots_);
+            SNK_CHECK(54);
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -406,6 +410,7 @@ void main()
     snakehead::shadow::root<21>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::str>* it = snakehead::make<::snk::glob::iglob>("*.txt",
                                                                                   std::variant<::snk::snakehead_files::PathLike*,
@@ -429,6 +434,7 @@ void main()
     snakehead::shadow::root<24>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     ::snk::std_glob::clean();
     SNK_CHECK(58);

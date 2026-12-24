@@ -185,7 +185,7 @@ void Parser_::_add(snakehead::str c)
                                                                             std::monostate>{std::in_place_index<1>});
     SNK_CHECK(60);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(c), snakehead::Int, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, c);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
@@ -196,8 +196,12 @@ void Parser_::_add(snakehead::str c)
                                                                                 std::monostate>{std::in_place_index<1>});
         snakehead::shadow::root<4>(snk_roots_, field_size_limit_2);
         SNK_CHECK(61);
-        SNK_RAISE(snakehead::exception_with<::snk::csv::_core::Error>(snakehead::box(snakehead::format("field larger than field limit (", field_size_limit_2, ")"))),
-                  61);
+        snakehead::str value_1 = snakehead::format("field larger than field limit (",
+                                                   field_size_limit_2, ")");
+        snakehead::shadow::root<5>(snk_roots_, value_1);
+        snakehead::shadow::root<4>(snk_roots_, field_size_limit_2);
+        SNK_CHECK(61);
+        SNK_RAISE(snakehead::exception_with<::snk::csv::_core::Error>(snakehead::box(value_1)), 61);
     }
     _chars.append(c);
     size += 1;
@@ -434,7 +438,7 @@ bool _rows::snk_h_step(snakehead::list<snakehead::str>& out)
         // L210: for line in lines:
         generator_1 = lines;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -537,25 +541,27 @@ bool _dict_rows::body_1(snakehead::dict<snakehead::str, snakehead::str>& out)
             } else if (snakehead::len(row) != 0) {
                 if (snakehead::len(row) > snakehead::len(names)) {
                     // L266: raise Error(f"row {number} has {len(row)} fields, {len(names)} expected: a dict of strs keeps no more")
-                    snakehead::raise(snakehead::exception_with<::snk::csv::_core::Error>(snakehead::box(snakehead::format("row ",
-                                                                                                                          number,
-                                                                                                                          " has ",
-                                                                                                                          snakehead::len(row),
-                                                                                                                          " fields, ",
-                                                                                                                          snakehead::len(names),
-                                                                                                                          " expected: a dict of strs keeps no more"))));
+                    value_1 = snakehead::format("row ", number, " has ", snakehead::len(row),
+                                                " fields, ", snakehead::len(names),
+                                                " expected: a dict of strs keeps no more");
+                    if (snakehead::raised()) {
+                        tstate_1 = 0;
+                        return false;
+                    }
+                    snakehead::raise(snakehead::exception_with<::snk::csv::_core::Error>(snakehead::box(value_1)));
                     tstate_1 = 0;
                     return false;
                 }
                 if (snakehead::len(row) < snakehead::len(names) && restval.index() == 1) {
                     // L269: raise Error(f"row {number} has {len(row)} fields, {len(names)} expected: pass restval")
-                    snakehead::raise(snakehead::exception_with<::snk::csv::_core::Error>(snakehead::box(snakehead::format("row ",
-                                                                                                                          number,
-                                                                                                                          " has ",
-                                                                                                                          snakehead::len(row),
-                                                                                                                          " fields, ",
-                                                                                                                          snakehead::len(names),
-                                                                                                                          " expected: pass restval"))));
+                    value_2 = snakehead::format("row ", number, " has ", snakehead::len(row),
+                                                " fields, ", snakehead::len(names),
+                                                " expected: pass restval");
+                    if (snakehead::raised()) {
+                        tstate_1 = 0;
+                        return false;
+                    }
+                    snakehead::raise(snakehead::exception_with<::snk::csv::_core::Error>(snakehead::box(value_2)));
                     tstate_1 = 0;
                     return false;
                 }
@@ -577,6 +583,10 @@ bool _dict_rows::body_1(snakehead::dict<snakehead::str, snakehead::str>& out)
                     } else if (restval.index() != 1) {
                         d.set(names.unchecked(i), *std::get_if<0>(&restval));
                     }
+                }
+                if (snakehead::raised()) {
+                    tstate_1 = 0;
+                    return false;
                 }
                 // L276: yield d
                 out = d;
@@ -614,7 +624,7 @@ bool _dict_rows::snk_h_step(snakehead::dict<snakehead::str, snakehead::str>& out
         // L258: for row in rows:
         generator_1 = rows;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -663,6 +673,8 @@ void _dict_rows::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->row);
     snakehead::trace(t, this->d);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->value_1);
+    snakehead::trace(t, this->value_2);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_a_1);

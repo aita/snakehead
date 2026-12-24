@@ -8,24 +8,24 @@ file dynamic_property_called.impl.cpp dynamic_property_called.py
 28 10 self.n = n
 f 24 29 9 __init__
 32 13 def f(self):
-39 14 return add
-f 33 41 13 f
-44 17 def g(self):
-51 18 return lambda x: x * self.n
-f 45 54 17 g
-f 83 96 18 <lambda>
-99 4 def add(x, y=1):
-108 5 return x + y
-f 100 115 4 add
-118 25 def main():
-126 26 c, d, e1 = [C(3), D(5), C(1)]
-176 27 print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
-208 28 try:
-211 29 e1.f()
-l 209 214
-216 31 print(e)
-l 215 218
+40 14 return add
+f 33 46 13 f
+49 17 def g(self):
+57 18 return lambda x: x * self.n
+f 50 64 17 g
+f 93 106 18 <lambda>
+109 4 def add(x, y=1):
+118 5 return x + y
+f 110 125 4 add
+128 25 def main():
+136 26 c, d, e1 = [C(3), D(5), C(1)]
+186 27 print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
 219 28 try:
-f 119 220 25 main
-223 34 main()
-f 224 231 1 <module>
+222 29 e1.f()
+l 220 225
+228 31 print(e)
+l 226 231
+232 28 try:
+f 129 233 25 main
+236 34 main()
+f 237 244 1 <module>

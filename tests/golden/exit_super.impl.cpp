@@ -93,6 +93,7 @@ bool C::exit_(const snakehead::Descriptor*, snakehead::BaseException* b, snakehe
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     snakehead::print("C", snakehead::exception_str_or_none(b));
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     return snakehead::is<snakehead::KeyError>(b);
 }
@@ -164,6 +165,7 @@ bool D::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_
         snakehead::print("D", snakehead::exception_str(tmp_1));
         snakehead::shadow::root<2>(snk_roots_, tmp_1);
         snakehead::shadow::unroot<2>(snk_roots_);
+        SNK_CHECK(51);
         snakehead::shadow::safe_point();
         A::exit_(a_given, b_given, c_given);
         SNK_CHECK(52);
@@ -244,6 +246,7 @@ SNK_SMALL bool Typed::exit_(snakehead::BaseException* b)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     snakehead::print("Typed", snakehead::exception_str_or_none(b));
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     return false;
 }
@@ -334,6 +337,7 @@ SNK_SMALL snakehead::Traceback* made(snakehead::str text)
     SNK_FRAME(snakehead::Traceback*);
     SNK_ENTER();
     snakehead::print("made", text);
+    SNK_CHECK(79);
     return nullptr;
 }
 
@@ -359,7 +363,9 @@ void f(A* m, snakehead::Exception* e)
             SNK_PASS
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* x) {
+            SNK_FRAME(void);
             snakehead::print("out", snakehead::exception_str(x));
+            SNK_CHECK(103);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -385,7 +391,9 @@ void g(C* m)
             SNK_PASS
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* x) {
+            SNK_FRAME(void);
             snakehead::print("out", snakehead::exception_str(x));
+            SNK_CHECK(111);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -399,7 +407,7 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<C>, snakehead::stack<F>, snakehead::stack<Closing>,
               snakehead::stack<ClosingObjects>, snakehead::stack<Closing>,
-              snakehead::shadow::ErasedWide, A*, snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, A*, A*, A*, snakehead::shadow::ErasedWide);
     snakehead::stack<C> c_obj;
     snakehead::shadow::root<0>(snk_roots_, c_obj);
     snakehead::stack<F> f_obj;
@@ -429,13 +437,23 @@ void snk_h_top()
             ::snk::exit_super::m = m_item_1;
             SNK_SAFEPOINT(117);
             ::snk::exit_super::snk_h_set_m = true;
-            ::snk::exit_super::f(::snk::exit_super::m, nullptr);
+            // L118: f(m, None)
+            A* m_1 = ::snk::exit_super::m;
+            ::snk::exit_super::f(m_1, nullptr);
             SNK_CHECK(118);
-            ::snk::exit_super::f(::snk::exit_super::m,
+            // L119: f(m, ValueError(1))
+            A* m_2 = ::snk::exit_super::m;
+            snakehead::shadow::root<7>(snk_roots_, m_2);
+            ::snk::exit_super::f(m_2,
                                  snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::Int(1))));
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(119);
-            ::snk::exit_super::f(::snk::exit_super::m,
+            // L120: f(m, KeyError(2))
+            A* m_3 = ::snk::exit_super::m;
+            snakehead::shadow::root<8>(snk_roots_, m_3);
+            ::snk::exit_super::f(m_3,
                                  snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::Int(2))));
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(120);
         }
     }
@@ -450,7 +468,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_3 = closing_obj_1.make();
-        snakehead::shadow::root<7>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<9>(snk_roots_, snk_held_3);
         snakehead::shadow::safe_point();
         snakehead::with_(snk_fn_, 123, snk_held_3, [&](void) {
         });

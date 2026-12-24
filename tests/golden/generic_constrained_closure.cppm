@@ -172,7 +172,9 @@ template <> inline double Calc::scaled<double>(double x)
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
-    return x * 2.0 + snakehead::to_float(result_1);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(result_1, value_1), 26);
+    return x * 2.0 + value_1;
 }
 // L28: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
 template <> inline snakehead::list<snakehead::Int> Calc::tripled<snakehead::Int>(snakehead::list<snakehead::Int> xs)
@@ -348,7 +350,9 @@ template <> inline double scaled<double>(double x)
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    return x * snakehead::to_float(result_1);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(result_1, value_1), 18);
+    return x * value_1;
 }
 
 // L51: def main() -> None:

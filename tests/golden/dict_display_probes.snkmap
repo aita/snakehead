@@ -9,26 +9,26 @@ g 39
 64 9 self.h = h
 f 59 65 7 __init__
 68 11 def __hash__(self) -> int:
-74 12 return self.h
-f 69 75 11 __hash__
-78 14 def __eq__(self, o: object) -> bool:
-85 16 LOG.append(self.x * 100 + o.x)
-86 17 return self.x == o.x
-f 79 87 14 __eq__
-90 30 def main() -> None:
-96 31 d = {P(K(1, 1), 1): 1, P(K(2, 1), 1): 1, P(K(3, 1), 1): 1, P(K(4, 1), 1): 1, P(K(5, 1), 1): 1, P(K(6, 1), 1): 1, P(K(7, 1), 1): 1}
-160 32 print(LOG)
+73 12 return self.h
+f 69 74 11 __hash__
+77 14 def __eq__(self, o: object) -> bool:
+83 16 LOG.append(self.x * 100 + o.x)
+84 17 return self.x == o.x
+f 78 85 14 __eq__
+88 30 def main() -> None:
+94 31 d = {P(K(1, 1), 1): 1, P(K(2, 1), 1): 1, P(K(3, 1), 1): 1, P(K(4, 1), 1): 1, P(K(5, 1), 1): 1, P(K(6, 1), 1): 1, P(K(7, 1), 1): 1}
+159 32 print(LOG)
 162 33 LOG.clear()
 165 34 d[P(K(11, 1), 1)] = 3
-171 35 print(LOG)
-173 36 LOG.clear()
-176 37 d.update({P(K(1, 1), 1): 1, P(K(2, 1), 1): 1})
-192 38 print(LOG)
-194 39 LOG.clear()
-196 40 d2 = {P(K(i, 1), 1): i for i in range(9)}
-215 41 print(LOG)
-f 91 217 30 main
-220 27 LOG: list[int] = []
-227 44 main()
-f 221 229 1 <module>
+172 35 print(LOG)
+175 36 LOG.clear()
+178 37 d.update({P(K(1, 1), 1): 1, P(K(2, 1), 1): 1})
+201 38 print(LOG)
+204 39 LOG.clear()
+206 40 d2 = {P(K(i, 1), 1): i for i in range(9)}
+226 41 print(LOG)
+f 89 229 30 main
 232 27 LOG: list[int] = []
+239 44 main()
+f 233 241 1 <module>
+244 27 LOG: list[int] = []

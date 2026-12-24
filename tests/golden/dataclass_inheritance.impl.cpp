@@ -73,6 +73,7 @@ SNK_SMALL void Shape::post_init_()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("Shape.__post_init__", name);
+    SNK_CHECK(20);
 }
 
 // L22: def describe(self) -> str:
@@ -81,7 +82,13 @@ snakehead::str Shape::describe()
     static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 22};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(name, " with ", sides, " sides");
+    // L23: return self.name + " with " + str(self.sides) + " sides"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(name, " with ", sides, " sides");
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(23);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -172,6 +179,7 @@ SNK_SMALL void Square::post_init_(double scale)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("Square.__post_init__", name, scale);
+    SNK_CHECK(38);
     size = size * scale;
     sides = 4;
 }
@@ -413,12 +421,17 @@ void Node::init_(snakehead::Int value, Node* parent)
 snakehead::str Node::repr_() const
 {
     snakehead::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return snakehead::str();
     snakehead::repr_guard repr_running_{this};
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
+    const auto snk_h_text_parent = parent ? parent->repr_() : snakehead::str("None");
+    if (snakehead::raised())
+        return snakehead::str();
     return snakehead::format(snakehead::type_short_name(type), "(value=", value, ", parent=",
-                             parent ? parent->repr_() : snakehead::str("None"), ")");
+                             snk_h_text_parent, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -452,13 +465,17 @@ void Leaf::init_(snakehead::Int value, Node* parent, double weight)
 snakehead::str Leaf::repr_() const
 {
     snakehead::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return snakehead::str();
     snakehead::repr_guard repr_running_{this};
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format("Leaf(value=", value, ", parent=",
-                             parent ? parent->repr_() : snakehead::str("None"), ", weight=", weight,
-                             ")");
+    const auto snk_h_text_parent = parent ? parent->repr_() : snakehead::str("None");
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Leaf(value=", value, ", parent=", snk_h_text_parent, ", weight=",
+                             weight, ")");
 }
 
 void Leaf::trace_fields(snakehead::Tracer& t) const
@@ -493,6 +510,7 @@ void show(Shape* s)
     snakehead::print(snk_h_print_text0_93_4, snk_h_print_arg1_93_4);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_93_4);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(93);
     snakehead::shadow::safe_point();
 }
 
@@ -573,6 +591,7 @@ void main()
     snakehead::str snk_h_print_text0_105_4 = pl->str_();
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::print(snk_h_print_text0_105_4, snk_h_print_arg1_105_4, snk_h_print_arg2_105_4);
+    SNK_CHECK(105);
     snakehead::shadow::safe_point();
     Custom* c = snakehead::init(custom_obj.make(), "cu", 7);
     snakehead::shadow::root<18>(snk_roots_, c);
@@ -590,10 +609,12 @@ void main()
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::print(snk_h_print_text0_107_4, snk_h_print_arg1_107_4, snk_h_print_arg2_107_4);
     snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg1_107_4);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::init_rooted(base_obj.make(), 1, 0)->eq_(snakehead::init_rooted(base_obj_1.make(), 1, 0)),
                      snakehead::init_rooted(derived_obj.make(), 1, 0, 0)->eq_(snakehead::init_rooted(derived_obj_1.make(), 1, 0, 0)),
                      snakehead::init_rooted(derived_obj_2.make(), 1, 2, 3)->str_());
+    SNK_CHECK(108);
     snakehead::shadow::safe_point();
     // L109: shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
     Shape* shape_1 = snakehead::init_rooted(snakehead::make<Shape>(), "a", 3);
@@ -665,6 +686,7 @@ void main()
     snakehead::print(snk_h_print_text0_114_4, snk_h_print_arg1_114_4, snk_h_print_text2_114_4);
     snakehead::shadow::root<30>(snk_roots_, snk_h_print_arg1_114_4);
     snakehead::shadow::unroot<30>(snk_roots_);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
 }
 

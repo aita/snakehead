@@ -15,5 +15,5 @@ f 18 23 6 __init__
 38 15 def main() -> None:
 44 16 b = Box(5)
 47 17 print(b.pick("s", 10))
-51 18 print(b.pick(2.5, 1))
-f 39 54 15 main
+52 18 print(b.pick(2.5, 1))
+f 39 55 15 main

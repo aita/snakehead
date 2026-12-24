@@ -271,7 +271,7 @@ template <> inline snakehead::str urlencode<snakehead::str>(snakehead::dict<snak
     {
         auto&& snk_held_3 = query.items();
         snakehead::shadow::root<5>(snk_roots_, snk_held_3);
-        for (auto snk_held_2 : snakehead::raising(snk_held_3)) {
+        for (auto snk_held_2 : snk_held_3) {
             snakehead::shadow::root<6>(snk_roots_, snk_held_2);
             auto& [k, v] = snk_held_2;
             // L196: out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
@@ -311,7 +311,7 @@ template <> inline snakehead::str urlencode<snakehead::Int>(snakehead::dict<snak
     snakehead::list<snakehead::str> out_;
     SNK_ROOTS(snakehead::ctx(), decltype(query), decltype(safe), decltype(encoding),
               decltype(errors), snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, query);
     snakehead::shadow::root<1>(snk_roots_, safe);
     snakehead::shadow::root<2>(snk_roots_, encoding);
@@ -320,7 +320,7 @@ template <> inline snakehead::str urlencode<snakehead::Int>(snakehead::dict<snak
     {
         auto&& snk_held_5 = query.items();
         snakehead::shadow::root<5>(snk_roots_, snk_held_5);
-        for (auto snk_held_4 : snakehead::raising(snk_held_5)) {
+        for (auto snk_held_4 : snk_held_5) {
             snakehead::shadow::root<6>(snk_roots_, snk_held_4);
             auto& [k, v] = snk_held_4;
             // L196: out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
@@ -329,16 +329,20 @@ template <> inline snakehead::str urlencode<snakehead::Int>(snakehead::dict<snak
                                                                            safe, encoding, errors);
             snakehead::shadow::root<7>(snk_roots_, quote_plus_1);
             SNK_CHECK(196);
+            snakehead::str tmp_1 = snakehead::to_str(v);
+            snakehead::shadow::root<8>(snk_roots_, tmp_1);
+            SNK_CHECK(196);
             snakehead::str quote_plus_2 = ::snk::urllib::parse::quote_plus(std::variant<snakehead::bytes,
-                                                                           snakehead::str>{std::in_place_index<1>, snakehead::to_str(v)},
+                                                                           snakehead::str>{std::in_place_index<1>, tmp_1},
                                                                            safe, encoding, errors);
-            snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
+            snakehead::shadow::root<9>(snk_roots_, quote_plus_2);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(196);
             out_.append(snakehead::format(quote_plus_1, "=", quote_plus_2));
             snakehead::shadow::root<7>(snk_roots_, quote_plus_1);
-            snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
+            snakehead::shadow::root<9>(snk_roots_, quote_plus_2);
             snakehead::shadow::unroot<7>(snk_roots_);
-            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
         }
     }
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -368,7 +372,7 @@ template <> inline snakehead::str urlencode<double>(snakehead::dict<snakehead::s
     {
         auto&& snk_held_7 = query.items();
         snakehead::shadow::root<5>(snk_roots_, snk_held_7);
-        for (auto snk_held_6 : snakehead::raising(snk_held_7)) {
+        for (auto snk_held_6 : snk_held_7) {
             snakehead::shadow::root<6>(snk_roots_, snk_held_6);
             auto& [k, v] = snk_held_6;
             // L196: out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
@@ -416,7 +420,7 @@ template <> inline snakehead::str urlencode<bool>(snakehead::dict<snakehead::str
     {
         auto&& snk_held_9 = query.items();
         snakehead::shadow::root<5>(snk_roots_, snk_held_9);
-        for (auto snk_held_8 : snakehead::raising(snk_held_9)) {
+        for (auto snk_held_8 : snk_held_9) {
             snakehead::shadow::root<6>(snk_roots_, snk_held_8);
             auto& [k, v] = snk_held_8;
             // L196: out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))

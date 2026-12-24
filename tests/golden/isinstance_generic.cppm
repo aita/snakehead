@@ -109,7 +109,6 @@ template <class T> bool Num<T>::eq_(Num<T>* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "isinstance_generic.py", 24};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     return v == other->v;
 }

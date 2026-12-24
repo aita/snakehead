@@ -173,10 +173,17 @@ void floats(snakehead::Int n, snakehead::Int m)
     SNK_FRAME(void);
     SNK_ENTER();
     // L63: print(m == float(n), m > float(n), float(n) < m, float(n) == n, m != 2.0**53)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 63);
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(n, value_2), 63);
+    double value_3{};
+    SNK_REQUIRE(snakehead::to_float(n, value_3), 63);
+    double value_4{};
+    SNK_REQUIRE(snakehead::to_float(n, value_4), 63);
     double fpow_1{};
     SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_1), 63);
-    snakehead::print(m == snakehead::to_float(n), m > snakehead::to_float(n),
-                     snakehead::to_float(n) < m, snakehead::to_float(n) == n, m != fpow_1);
+    snakehead::print(m == value_1, m > value_2, value_3 < m, value_4 == n, m != fpow_1);
     // L64: print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == 2.0**53, -m < -9007199254740992.0)
     double fpow_2{};
     SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_2), 64);
@@ -206,7 +213,10 @@ void fixed(snakehead::Int top)
                      snakehead::cmp_gt(small, TWO53),
                      snakehead::cmp_eq(small, static_cast<double>(TWO53)),
                      snakehead::cmp_gt(small, static_cast<double>(TWO53)));
-    snakehead::print(snakehead::cmp_eq(big, snakehead::to_float(top)),
+    // L76: print(big == float(top), big < 9.223372036854775807e18, small != 9007199254740992)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(top, value_1), 76);
+    snakehead::print(snakehead::cmp_eq(big, value_1),
                      snakehead::cmp_lt(big, 9.223372036854775807e18),
                      snakehead::cmp_ne(small, std::int64_t{9007199254740992}));
     snakehead::print(static_cast<std::int64_t>(w) == -5, static_cast<std::int64_t>(w) < 0,
@@ -239,6 +249,7 @@ void main()
     SNK_CHECK(82);
     snakehead::print(same_1, same_2, count_below_1, count_range_1);
     snakehead::shadow::root<0>(snk_roots_, count_below_1);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     ::snk::int_comparisons::literals(snakehead::small(n));
     SNK_CHECK(83);

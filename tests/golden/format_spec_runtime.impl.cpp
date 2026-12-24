@@ -129,7 +129,7 @@ void main()
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                 out_.append(snakehead::exception_str(e));
             }));
-        snakehead::onward_if_raised();
+        snakehead::expect_none_left();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -165,7 +165,7 @@ void main()
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                 out_.append(snakehead::exception_str(e));
             }));
-        snakehead::onward_if_raised();
+        snakehead::expect_none_left();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -182,7 +182,7 @@ void main()
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                 out_.append(snakehead::exception_str(e));
             }));
-        snakehead::onward_if_raised();
+        snakehead::expect_none_left();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -198,7 +198,7 @@ void main()
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                 out_.append(snakehead::exception_str(e));
             }));
-        snakehead::onward_if_raised();
+        snakehead::expect_none_left();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -214,15 +214,17 @@ void main()
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                 out_.append(snakehead::exception_str(e));
             }));
-        snakehead::onward_if_raised();
+        snakehead::expect_none_left();
         snakehead::print(snakehead::repr(spec));
         snakehead::shadow::root<1>(snk_roots_, spec);
+        SNK_CHECK(43);
         for (snakehead::str line : out_) {
             snakehead::shadow::root<10>(snk_roots_, line);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(44);
             snakehead::print("   ", snakehead::repr(line));
             snakehead::shadow::root<10>(snk_roots_, line);
+            SNK_CHECK(45);
         }
         snakehead::shadow::unroot<2>(snk_roots_);
     }
@@ -230,6 +232,7 @@ void main()
     snakehead::print(snakehead::format(snakehead::format_float(1234.56789012, ".7_f"), " ",
                                        snakehead::format_float(0.5, ".,f"), " ",
                                        snakehead::format_float(12345.678, ",.5,f")));
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

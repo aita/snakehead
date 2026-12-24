@@ -30,35 +30,35 @@ file exception_in_args_text.cppm exception_in_args_text.py
 42 17 class Wrap(Exception):
 file exception_in_args_text.impl.cpp exception_in_args_text.py
 18 5 def __str__(self) -> str:
-24 6 return "loud"
-f 19 25 5 __str__
-28 8 def __repr__(self) -> str:
-34 9 return "Loud!"
-f 29 35 8 __repr__
-54 13 def __repr__(self) -> str:
-61 14 raise KeyError("in repr")
-f 55 63 13 __repr__
-79 18 def __init__(self, e: Exception, n: int) -> None:
-88 19 super().__init__(e, n)
-93 20 self.n = n
-f 80 94 18 __init__
-112 23 def show(e: Exception) -> None:
-120 24 try:
-124 25 print(str(e), "|", repr(e), "|", f"{e}")
-l 121 181
-183 27 print("KeyError", k)
-l 182 185
-186 24 try:
-f 113 187 23 show
-190 1 import traceback
-204 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
-252 33 for x in errors:
-261 34 show(x)
-265 35 try:
-269 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
-l 266 277
-281 38 print("".join(traceback.format_exception_only(v)), end="")
-l 278 288
-289 35 try:
-f 191 290 1 <module>
-293 1 import traceback
+23 6 return "loud"
+f 19 24 5 __str__
+27 8 def __repr__(self) -> str:
+32 9 return "Loud!"
+f 28 33 8 __repr__
+52 13 def __repr__(self) -> str:
+58 14 raise KeyError("in repr")
+f 53 60 13 __repr__
+76 18 def __init__(self, e: Exception, n: int) -> None:
+85 19 super().__init__(e, n)
+90 20 self.n = n
+f 77 91 18 __init__
+109 23 def show(e: Exception) -> None:
+117 24 try:
+121 25 print(str(e), "|", repr(e), "|", f"{e}")
+l 118 190
+194 27 print("KeyError", k)
+l 191 203
+204 24 try:
+f 110 205 23 show
+208 1 import traceback
+222 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
+270 33 for x in errors:
+280 34 show(x)
+285 35 try:
+289 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
+l 286 297
+301 38 print("".join(traceback.format_exception_only(v)), end="")
+l 298 309
+310 35 try:
+f 209 311 1 <module>
+314 1 import traceback

@@ -44,7 +44,6 @@ snakehead::Int K::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_dict_probes.py", 8};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     // L9: return self.h
     snakehead::Int tmp_1 = snakehead::dyn::to_int(h);
@@ -57,7 +56,6 @@ bool K::eq_(snakehead::Any o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_dict_probes.py", 11};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(o), snakehead::Any, K*, snakehead::Any,
@@ -145,6 +143,7 @@ void main()
     snakehead::Any tmp_1 = snakehead::box(k_1);
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::shadow::root<2>(snk_roots_, k_1);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u = snakehead::box(std::pair<snakehead::Any,
                                           snakehead::Any>{tmp_1, snakehead::box(snakehead::Int(1))});
@@ -161,6 +160,7 @@ void main()
     snakehead::Any tmp_2 = snakehead::box(k_2);
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     snakehead::shadow::root<6>(snk_roots_, k_2);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u_2 = snakehead::box(std::pair<snakehead::Any,
                                             snakehead::Any>{tmp_2, snakehead::box(snakehead::Int(1))});
@@ -177,6 +177,7 @@ void main()
     snakehead::Any tmp_3 = snakehead::box(k_3);
     snakehead::shadow::root<11>(snk_roots_, tmp_3);
     snakehead::shadow::root<10>(snk_roots_, k_3);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u_4 = snakehead::box(std::pair<snakehead::Any,
                                             snakehead::Any>{tmp_3, snakehead::box(snakehead::Int(1))});
@@ -193,6 +194,7 @@ void main()
     snakehead::Any tmp_4 = snakehead::box(k_4);
     snakehead::shadow::root<15>(snk_roots_, tmp_4);
     snakehead::shadow::root<14>(snk_roots_, k_4);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u_6 = snakehead::box(std::pair<snakehead::Any,
                                             snakehead::Any>{tmp_4, snakehead::box(snakehead::Int(1))});
@@ -209,6 +211,7 @@ void main()
     snakehead::Any tmp_5 = snakehead::box(k_5);
     snakehead::shadow::root<19>(snk_roots_, tmp_5);
     snakehead::shadow::root<18>(snk_roots_, k_5);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u_8 = snakehead::box(std::pair<snakehead::Any,
                                             snakehead::Any>{tmp_5, snakehead::box(snakehead::Int(1))});
@@ -225,6 +228,7 @@ void main()
     snakehead::Any tmp_6 = snakehead::box(k_6);
     snakehead::shadow::root<23>(snk_roots_, tmp_6);
     snakehead::shadow::root<22>(snk_roots_, k_6);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u_10 = snakehead::box(std::pair<snakehead::Any,
                                              snakehead::Any>{tmp_6, snakehead::box(snakehead::Int(1))});
@@ -241,6 +245,7 @@ void main()
     snakehead::Any tmp_7 = snakehead::box(k_7);
     snakehead::shadow::root<27>(snk_roots_, tmp_7);
     snakehead::shadow::root<26>(snk_roots_, k_7);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u_12 = snakehead::box(std::pair<snakehead::Any,
                                              snakehead::Any>{tmp_7, snakehead::box(snakehead::Int(1))});
@@ -251,6 +256,7 @@ void main()
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dynamic_dict_probes::LOG);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(36), "clear", {::snk::dynamic_dict_probes::LOG});
     SNK_CHECK(24);
@@ -267,6 +273,7 @@ void main()
     snakehead::Any tmp_8 = snakehead::box(k_8);
     snakehead::shadow::root<31>(snk_roots_, tmp_8);
     snakehead::shadow::root<30>(snk_roots_, k_8);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u_14 = snakehead::box(std::pair<snakehead::Any,
                                              snakehead::Any>{tmp_8, snakehead::box(snakehead::Int(1))});
@@ -276,6 +283,7 @@ void main()
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dynamic_dict_probes::LOG);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(36), "clear", {::snk::dynamic_dict_probes::LOG});
     SNK_CHECK(27);
@@ -289,6 +297,7 @@ void main()
     snakehead::Any tmp_9 = snakehead::box(k_9);
     snakehead::shadow::root<34>(snk_roots_, tmp_9);
     snakehead::shadow::root<33>(snk_roots_, k_9);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u_15 = snakehead::box(std::pair<snakehead::Any,
                                              snakehead::Any>{tmp_9, snakehead::box(snakehead::Int(1))});
@@ -305,6 +314,7 @@ void main()
     snakehead::Any tmp_10 = snakehead::box(k_10);
     snakehead::shadow::root<38>(snk_roots_, tmp_10);
     snakehead::shadow::root<37>(snk_roots_, k_10);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u_17 = snakehead::box(std::pair<snakehead::Any,
                                              snakehead::Any>{tmp_10, snakehead::box(snakehead::Int(1))});
@@ -319,6 +329,7 @@ void main()
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dynamic_dict_probes::LOG);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(36), "clear", {::snk::dynamic_dict_probes::LOG});
     SNK_CHECK(30);
@@ -339,6 +350,7 @@ void main()
             SNK_CHECK(31);
             snakehead::Any tmp_12 = snakehead::box(k_11);
             snakehead::shadow::root<42>(snk_roots_, tmp_12);
+            SNK_CHECK(31);
             snakehead::Any tmp_13 = snakehead::box(std::pair<snakehead::Any,
                                                    snakehead::Any>{tmp_12, snakehead::box(snakehead::Int(1))});
             snakehead::shadow::root<43>(snk_roots_, tmp_13);
@@ -396,6 +408,7 @@ void main()
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dynamic_dict_probes::LOG);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
 }
 

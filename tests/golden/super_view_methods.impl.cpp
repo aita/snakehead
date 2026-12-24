@@ -243,8 +243,7 @@ bool B_items::snk_h_step(snakehead::Int& out)
         }
         generator_1 = items_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { snakehead::close_generator(generator_1); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -511,6 +510,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, total_1);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"x",
                                                                                                          1}};
@@ -525,6 +525,7 @@ void main()
             auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(44);
             snakehead::print(k, v);
+            SNK_CHECK(45);
         }
     }
 }

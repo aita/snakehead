@@ -99,6 +99,7 @@ void main()
     snakehead::print(grow_1, ba, snakehead::len(ba));
     snakehead::shadow::root<0>(snk_roots_, ba);
     snakehead::shadow::root<1>(snk_roots_, grow_1);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::bytearray other = ba;
     snakehead::shadow::root<2>(snk_roots_, other);
@@ -129,6 +130,7 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(21);
             snakehead::shadow::root<2>(snk_roots_, other *= 1);
+            SNK_CHECK(22);
             other.append(33);
             SNK_CHECK(23);
         }
@@ -141,6 +143,7 @@ void main()
             for (; _ < _end_1; _++) {
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, other *= 1);
+                SNK_CHECK(22);
                 other.append(33);
                 SNK_CHECK(23);
             }
@@ -160,6 +163,7 @@ void main()
     snakehead::print(grow_2, snakehead::len(::snk::bytearray_alias_grow::BUFFER),
                      ::snk::bytearray_alias_grow::BUFFER);
     snakehead::shadow::root<7>(snk_roots_, grow_2);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
 }
 

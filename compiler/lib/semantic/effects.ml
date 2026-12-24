@@ -207,9 +207,21 @@ let leaf_meth (m : meth) =
   let r = counts_meth m && not (is_default_text m) && begins_nothing m.mbody && has_small_frame m.msig.params m.mbody in
   Facts.note "leaf" (meth_key m) (fun () -> fact_bool r); r
 
+(* Two errors of texts, each a class of its own below CPython's, by which a claim tells them from others of
+   that class: what print() raises for a str that stdout does not take, a lone surrogate, and the ValueError of
+   an int past 4300 digits, for which check_noraise_texts looks. [written] is a raise set without them. *)
+let below name = let c = Exceptions.find name in { c with base = Some c }
+let unwritten = below "UnicodeEncodeError"
+let too_long = below "ValueError"
+let written rs =
+  List.fold_left (fun rs mark ->
+      let own = Option.get mark.base in
+      if List.memq own rs then List.filter (fun c -> c != mark) rs else List.map (fun c -> if c == mark then own else c) rs)
+    rs [ unwritten; too_long ]
+
 (* The classes the claims and the effects report leave out (4.5): those of the depth count and
-   the safe points, RecursionError (4.3) and KeyboardInterrupt (4.6). *)
-let counted_raises = [ Exceptions.recursion_error; Exceptions.keyboard_interrupt ]
+   the safe points, RecursionError (4.3) and KeyboardInterrupt (4.6), and the texts'. *)
+let counted_raises = [ Exceptions.recursion_error; Exceptions.keyboard_interrupt; unwritten; too_long ]
 
 (* The functions and methods on a cycle of script-to-script calls the compiler sees: the cycles
    above without those through the host. A host function that re-enters script code does call
@@ -657,6 +669,8 @@ let with_ranges (params : param list) (body : stmt list) k =
     Fun.protect ~finally:(fun () -> cur_ranges := saved) k
   end
 
+let is_int_result (t : ty) = match t with TInt | TLiteral (TInt, _) -> true | _ -> false
+
 (* At most how many bits an int expression's value has, where its form alone says so (a constant,
    a length, a range counter, a fixed width, a remainder by a constant, sums and products of
    those); None for any other, which may be of any size. *)
@@ -789,6 +803,104 @@ let optional_global (e : expr) =
   | Local { vglobal = Some _; vty = TOptional _; _ } -> Syntax.Threads.atomic () && (match e.ty with TOptional _ | TNone -> false | _ -> true)
   | _ -> false
 
+(* Whether the text of a value of type [t] may hold an int past 4300 digits, whose text is CPython's ValueError. *)
+let int_in_text (t : ty) =
+  let seen = ref [] in
+  let rec go ?(printed = false) = function   (* (printed: itself, where its __str__ goes first) *)
+    | TInt | TVar _ -> true
+    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
+    | TDict (k, v) | TDictView (_, k, v) -> go k || go v
+    | TTuple xs | TUnion xs -> List.exists go xs
+    | TClass c when not (List.memq (generic_of c) !seen) -> (
+      seen := generic_of c :: !seen;
+      (match generator_of c "__repr__" with
+       | Some g when not (printed && match find_method c "__str__" with Some m -> not (is_default_text m) | None -> false) ->
+         List.exists (fun (f : field) -> f.fopts.frepr && go (Types.member_ty c f.fty)) g.dfields
+       | _ -> false)
+      || List.exists (fun k -> go ~printed (TClass k)) (generic_of c).subclasses)
+    | _ -> false in
+  go ~printed:true t
+
+(* Whether an int fits 64 bits for certain, and whether its text has fewer than 4300 digits: by its form, or by
+   the ranges of the function being looked at (the lowering, which asks without them, tests more, never less). *)
+let int_known bits held (x : expr) =
+  not !Syntax.Int_mode.bigint
+  || Types.const_value x <> None
+  || (match int_bits x with Some n -> n <= bits | None -> false)
+  || (match !cur_ranges with
+      | Some r when is_int_result x.ty -> held (Ranges.width (Ranges.of_expr (Lazy.force r) x))
+      | _ -> false)
+let fits_word (x : expr) =
+  (match x.e with Widen { ty = TFixed k; _ } -> not (past_int k) | _ -> true) && int_known 64 (fun h -> h = Ranges.H64) x
+let short_text (x : expr) = int_known 14000 (fun h -> h <> Ranges.Tagged) x
+
+(* The arguments of a built-in that it takes as a machine integer (a place, a width, a count): an int past 64
+   bits is CPython's OverflowError. *)
+let word_arguments (call : bcpp) (xs : expr list) =
+  let at = List.filteri (fun i _ -> match (call, i) with
+      | CMethod ("insert" | "pop" | "zfill" | "center" | "ljust" | "rjust" | "split_whitespace"), 1
+      | CMethod ("split" | "rsplit"), 2 | CMethod "replace", 3 -> true
+      | CFunc n, 0 -> String.ends_with ~suffix:"::of_count" n
+      | CFunc "snakehead::percent_spec", (3 | 5) -> true
+      | _ -> false) xs in
+  List.filter (fun (x : expr) -> is_int_result x.ty) at
+
+(* Whether what print() writes of [x] holds no lone surrogate for certain, which stdout does not take
+   (UnicodeEncodeError) *)
+let rec encodes (x : expr) =
+  let surrogate s =
+    let r = ref false in
+    String.iteri (fun i c -> if c = '\xED' && i + 1 < String.length s && Char.code s.[i + 1] >= 0xA0 then r := true) s;
+    !r in
+  match (x.e, x.ty) with
+  | Str s, _ -> not (surrogate s)
+  | Format ps, _ -> List.for_all (function FLit s -> not (surrogate s) | FFixed _ -> true | FValue y -> encodes y) ps
+  | Call (Builtin { bk = StrOf | ReprOf; _ }, [ y ], _), _ -> encodes y
+  | _, (TInt | TFloat | TBool | TNone | TFixed _ | TBytes | TByteArray | TEnum _) -> true
+  | _, (TList (TInt | TFloat | TBool | TFixed _) | TTupleOf (TInt | TFloat | TBool | TFixed _) | TSet TInt | TDict (TInt, (TInt | TFloat | TBool))) -> true
+  | _, TTuple ts -> List.for_all (function TInt | TFloat | TBool | TNone | TFixed _ -> true | _ -> false) ts
+  | _ -> false
+
+(* What a built-in raises for its arguments' values, its own table apart (runtime_raises): the text of an int
+   past 4300 digits, an int past the machine's, a nan as a key. *)
+let argument_raises (e : expr) (b : builtin) (xs : expr list) =
+  let open Exceptions in
+  let long (x : expr) = !Syntax.Int_mode.bigint && int_in_text x.ty && not (is_int_result x.ty && short_text x) in
+  let text = match (b.bk, b.info.bcall) with
+    | (Print _ | StrOf | ReprOf), _ | _, CFunc "snakehead::int_text" -> List.exists long xs
+    | _ -> false in
+  let unprinted = match b.bk with Print (false, _) -> not (List.for_all encodes xs) | _ -> false in
+  let formatted = match (b.info.bcall, xs) with
+    | CFunc "snakehead::format_int", x :: spec when not (fits_word x) -> (
+      match spec with   (* (its type's letter: base 2, 8 or 16 has no limit, a float's is to_float's) *)
+      | { e = Str s; _ } :: _ when s <> "" -> (
+        match s.[String.length s - 1] with
+        | 'b' | 'B' | 'o' | 'O' | 'x' | 'X' -> []
+        | 'e' | 'E' | 'f' | 'F' | 'g' | 'G' | '%' | 'c' -> [ overflow ]
+        | _ -> [ too_long ])
+      | _ -> [ value_error; overflow ])
+    | _ -> [] in
+  union (if text then [ too_long ] else if unprinted then [ unwritten ] else [])
+    (union formatted
+       (union (if List.exists (fun x -> not (fits_word x)) (word_arguments b.info.bcall xs) then [ overflow ] else [])
+          (match xs with
+           | { ty; _ } :: _ :: _ when keyed_by_float ty -> [ value_error ]
+           | _ :: _ when keyed_by_float e.ty -> [ value_error ]
+           | _ -> [])))
+
+(* A module variable its module's top may leave unassigned (Hir.var.vmaybe), whose flag each read tests: CPython's
+   NameError, or AttributeError for another module's *)
+let unassigned (v : var) =
+  match v with
+  | { vmaybe = true; vglobal = Some md; _ } -> [ (if md = !cur_mod then Exceptions.name_error else Exceptions.attribute_error) ]
+  | _ -> []
+
+(* Whether the function being looked at is a generator's (raises_and_fails): a range() loop in one, whose counter is a
+   machine integer, ends with an OverflowError where its values pass 64 bits (Lstmt: snakehead::range_cut) *)
+let in_generator = ref false
+let range_may_cut (v : var) (a : expr) (b : expr) =
+  !Syntax.Int_mode.bigint && !in_generator && v.raw && not (int_known 64 (fun h -> h = Ranges.H64) a && int_known 64 (fun h -> h = Ranges.H64) b)
+
 (* An element of the container [l] read or stored where the index or the key may not be there: the
    runtime's forms that say so (list::item, put and the others). *)
 let element_tested (l : expr) =
@@ -812,6 +924,7 @@ let op_tested (e : expr) =
   | NotNone _ | NarrowedAs _ -> true
   | Field (o, _, f) -> checked o f
   | Index (l, _) -> element_tested l
+  | Local v -> optional_global e || unassigned v <> []
   | _ -> false
 
 (* What an expression's own operation raises (not its operands'): the classes of the runtime's
@@ -837,7 +950,7 @@ let op_raises (e : expr) =
     | _ -> [ index_error; key_error ])
   | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
-  | Local _ when optional_global e -> [ type_error ]
+  | Local v -> (if optional_global e then [ type_error ] else []) @ unassigned v
   | Widen { ty = TFixed k; _ } when past_int k && not !Syntax.Int_mode.bigint -> [ overflow ]   (* past the int's bits *)
   | ToFloat x when float_overflows x -> [ overflow ]   (* the runtime's jump, as an index's (snakehead::to_float) *)
   | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
@@ -845,10 +958,11 @@ let op_raises (e : expr) =
   | NotNone (_, (Passed | Raises _)) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
   | Field (o, _, f) when checked o f -> [ attribute_error ]   (* not set yet *)
   | NarrowedAs _ -> [ type_error; attribute_error ]   (* another object again; no such attribute *)
-  (* a built-in that hashes a nan into or out of a dict or set: a lookup, a store, `in`, a
-     literal, a constructor (taken of any built-in on such a receiver or making such a result) *)
-  | Call (Builtin _, ({ ty; _ } :: _ :: _), _) when keyed_by_float ty -> [ value_error ]
-  | Call (Builtin _, _ :: _, _) when keyed_by_float e.ty -> [ value_error ]
+  (* (a built-in that hashes a nan into or out of a dict or set: a lookup, a store, `in`, a literal, a constructor,
+     taken of any built-in on such a receiver or making such a result) *)
+  | Call (Builtin b, xs, _) -> argument_raises e b xs
+  | Format ps when !Syntax.Int_mode.bigint
+                   && List.exists (function FValue y -> int_in_text y.ty && not (is_int_result y.ty && short_text y) | FLit _ | FFixed _ -> false) ps -> [ too_long ]
   | _ -> []
 
 (* What the methods the runtime calls on the objects [x] may hold raise: __str__, __repr__ and
@@ -971,12 +1085,32 @@ let runtime_calls_raises (e : expr) =
   | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders_raises key_dunders a
   | _ -> []
 
+(* An operation tested after it (SNK_CHECK), its value in a temporary: one that may leave an exception
+   pending and has no form that says so in its result. float(n) has one (Lexpr); a comparison of objects
+   that calls their methods is tested by compare_raises' rule. *)
+let result_tested (e : expr) =
+  match e.e with
+  | ToFloat x -> float_overflows x
+  | Arith _ -> not (Types.int_folded e) && not (arith_tested e) && (op_raises e <> [] || runtime_calls_raises e <> [])
+  | Compare (op, a, _) -> compare_raises op a = [] && runtime_calls_raises e <> []
+  | Chain _ | Format _ -> op_raises e <> [] || runtime_calls_raises e <> []
+  | _ -> false
+
+(* What a call leaves pending: what its callee raises, what its arguments' values do (argument_raises), and what
+   the runtime runs of the program's code in it. Tested after it. *)
+let call_raises (e : expr) =
+  match e.e with
+  | Call (c, xs, _) when call_cannot_raise c xs -> []
+  | Call (c, _, _) -> union (callee_raises c) (union (op_raises e) (runtime_calls_raises e))
+  | _ -> []
+
 (* What a statement's own operation raises (not its expressions'): x op= y, a store into a list,
    an unpacking of a list, a loop over a dict its body may change. *)
 let stmt_op_raises (s : stmt) =
   let open Exceptions in
   match s.s with
-  | AugLocal (v, op, x) -> arith_raises op v.vty (Some x)
+  | AugLocal (v, op, x) -> union (unassigned v) (arith_raises op v.vty (Some x))
+  | ForRange (v, a, b, _, _) when range_may_cut v a b -> [ overflow ]
   | AugField (o, _, f, op, x) -> union (if checked o f then [ attribute_error ] else []) (arith_raises op f.fty (Some x))
   | AugIndex (l, k, op, x) ->
     let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, if index_ok l then [] else [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | TArray t -> (t, [ index_error; overflow ]) | _ -> (TAny, [ index_error; key_error ]) in
@@ -1094,7 +1228,7 @@ let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   | Neg x -> expr_fails x
   | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> true   (* another member again, an overload's result: TypeError *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> true
-  | Local _ when optional_global e -> true
+  | Local v when optional_global e || unassigned v <> [] -> true
   | Widen { ty = TFixed k; _ } when past_int k && not !Syntax.Int_mode.bigint -> true   (* past the int's bits: OverflowError *)
   | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]
   | CallValue _ -> true   (* whatever function it holds may fail *)
@@ -1237,7 +1371,6 @@ let dc_ctor_unsafe at (c : cls) =
    With big integers on, an operation that makes a new int makes a big one, which allocates, when
    its result leaves the small range; I2's ranges say when it cannot. The ranges of the function
    being looked at, computed once for its body. *)
-let is_int_result (t : ty) = match t with TInt | TLiteral (TInt, _) -> true | _ -> false
 
 (* A built-in or a runtime function whose int result is no new big int: one a container, a tuple, a
    generator or a box holds already, or a value that is always a small one (a length, a position, a hash, a count,
@@ -1527,7 +1660,7 @@ let check_noalloc funcs meths =
    the program's code may raise (4.3, counts_func). Decision 4, option (a): the claim does
    not cover it, as it does not cover the interrupt checks (4.6: nor their KeyboardInterrupt, 4.5
    "judged on the shipping build's shape"); one that leaves a @noraise function is reported by
-   the host that could not propagate it (4.8). *)
+   the host that could not propagate it (4.8). Nor the texts' two (unwritten, too_long). *)
 let claimed_raises rs = List.filter (fun c -> not (List.memq c counted_raises)) rs
 
 let class_names (cs : cls list) = String.concat ", " (List.map (fun (c : cls) -> c.cname) cs)
@@ -2022,6 +2155,7 @@ let raises_and_fails (p : program) =
     match deps.nodes.(i) with
     | F f ->
       enter_mod f.fmod;
+      in_generator := f.generator <> None;
       let r, fl = with_ranges f.fsig.params f.body (fun () -> (block_raises f.body, block_fails f.body || rec_.(i))) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
       let r = if polls_at_entry_func f then union r [ Exceptions.keyboard_interrupt ] else r in
@@ -2029,6 +2163,7 @@ let raises_and_fails (p : program) =
       if List.length r <> List.length f.raises || fl <> f.fails then (f.raises <- r; f.fails <- fl; changed i)
     | M me ->
       enter_mod me.mcls.cmod;
+      in_generator := false;
       let r, fl = with_ranges me.msig.params me.mbody (fun () -> (block_raises me.mbody, block_fails me.mbody || rec_.(i))) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
       let r = if polls_at_entry_meth me then union r [ Exceptions.keyboard_interrupt ] else r in
@@ -2082,29 +2217,9 @@ let meth_body_unsafe (me : meth) = with_tparams (me.mast.type_params @ (generic_
 
 (* -- the text of an int (SPEC.md 4.3 row for conversions past 4300 digits) -------------------- *)
 
-(* str(n), f"{n}", print(n) and repr of an int past 4300 digits raise CPython's ValueError. The
-   runtime sends it to the innermost guard at once, as what a __repr__ raises inside a container's
-   text (to_text(Int), runtime/src/text.cpp): nothing tests after a text is made, so it is in no
-   raise set. A @noraise claim refuses it here, unless the int is known to fit in 64 bits: of a
-   fixed width, or in a range the rules of Ranges prove. *)
-
-(* Whether the text of a value of type [t] may hold such an int. *)
-let int_in_text (t : ty) =
-  let seen = ref [] in
-  let rec go ?(printed = false) = function   (* (printed: itself, where its __str__ goes first) *)
-    | TInt | TVar _ -> true
-    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
-    | TDict (k, v) | TDictView (_, k, v) -> go k || go v
-    | TTuple xs | TUnion xs -> List.exists go xs
-    | TClass c when not (List.memq (generic_of c) !seen) -> (
-      seen := generic_of c :: !seen;
-      (match generator_of c "__repr__" with
-       | Some g when not (printed && match find_method c "__str__" with Some m -> not (is_default_text m) | None -> false) ->
-         List.exists (fun (f : field) -> f.fopts.frepr && go (Types.member_ty c f.fty)) g.dfields
-       | _ -> false)
-      || List.exists (fun k -> go ~printed (TClass k)) (generic_of c).subclasses)
-    | _ -> false in
-  go ~printed:true t
+(* str(n), f"{n}", print(n) and repr of an int past 4300 digits raise CPython's ValueError
+   (too_long). A @noraise claim refuses it here, unless the int is known to fit in 64 bits: of a fixed
+   width, or in a range the rules of Ranges prove. *)
 
 (* The first conversion in [body] that may meet one, not inside a try that catches a ValueError. *)
 let int_text_site ~(params : param list) (body : stmt list) =

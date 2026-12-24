@@ -201,10 +201,11 @@ snakehead::str Shape::describe()
     snakehead::Int snk_h_get0_sides_1 = snk_h_get0_sides();
     SNK_CHECK(45);
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::str, Color,
-              snakehead::str, std::variant<snakehead::str, std::monostate>);
+              snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, item_1);
     snakehead::Int tmp_1 = snakehead::int_text(snk_h_get0_sides_1);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_get0_area_unit_1 = snk_h_get0_area_unit();
     snakehead::shadow::root<2>(snk_roots_, snk_h_get0_area_unit_1);
@@ -220,8 +221,21 @@ snakehead::str Shape::describe()
     std::variant<snakehead::str, std::monostate> snk_h_get0_note_1 = snk_h_get0_note();
     snakehead::shadow::root<5>(snk_roots_, snk_h_get0_note_1);
     SNK_CHECK(45);
-    return snakehead::format(item_1, " ", tmp_1, " ", snk_h_get0_area_unit_1, " ", tmp_2, " ",
-                             ::snk::class_constants::union_text_(snk_h_get0_note_1));
+    snakehead::str value_1 = snakehead::format(item_1, " ", tmp_1, " ", snk_h_get0_area_unit_1, " ",
+                                               tmp_2, " ",
+                                               ::snk::class_constants::union_text_(snk_h_get0_note_1));
+    snakehead::shadow::root<6>(snk_roots_, value_1);
+    snakehead::shadow::root<0>(snk_roots_, item_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_get0_area_unit_1);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(45);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L48: def info(cls) -> str:
@@ -237,7 +251,12 @@ snakehead::str Shape::info()
     SNK_REQUIRE(snk_h_get0_names_1.item(-1, item_1), 49);
     snakehead::Int snk_h_get0_sides_1 = snk_h_get0_sides();
     SNK_CHECK(49);
-    return snakehead::format(item_1, snk_h_get0_sides_1, "sh");
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(item_1, snk_h_get0_sides_1, "sh");
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(49);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L52: def static() -> int:
@@ -403,6 +422,7 @@ SNK_SMALL snakehead::list<snakehead::Int> noisy(snakehead::str what)
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::print("evaluated", what);
     snakehead::shadow::root<0>(snk_roots_, what);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     return snakehead::list<snakehead::Int>{snakehead::len(what)};
 }
@@ -417,6 +437,7 @@ SNK_SMALL Shape* make(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("make", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(113);
     snakehead::shadow::safe_point();
     // L114: return Right() if n else Plain()
     Shape* value_1;
@@ -461,12 +482,14 @@ void main()
     snakehead::print(Shape::sides, "cm2", ::snk::class_constants::snk_h_class_ShapeZd_names,
                      Shape::SCALE, Shape::MASK, "sh",
                      ::snk::class_constants::snk_h_class_ShapeZd_made);
+    SNK_CHECK(118);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::class_constants::snk_h_class_ShapeZd_weights,
                      ::snk::class_constants::union_text_(::snk::class_constants::snk_h_class_ShapeZd_note),
                      ::snk::class_constants::snk_h_class_ShapeZd_pair, Shape::big,
                      Shape::double_sides, ::snk::class_constants::snk_h_class_ShapeZd_all_names,
                      ::snk::class_constants::snk_h_class_ShapeZd_squares);
+    SNK_CHECK(119);
     snakehead::shadow::safe_point();
     // L120: shapes: list[Shape] = [Shape(), Triangle(), Right(), Plain()]
     Shape* shape_1 = snakehead::init(snakehead::make<Shape>());
@@ -503,6 +526,7 @@ void main()
         snakehead::shadow::root<9>(snk_roots_, snk_u);
         snakehead::shadow::root<10>(snk_roots_, snk_u_1);
         snakehead::shadow::unroot<8>(snk_roots_);
+        SNK_CHECK(122);
     }
     snakehead::shadow::unroot<6>(snk_roots_);
     // L123: print(Triangle.sides, Right.names, Right.sides, Right.area_unit, Triangle().note, Shape.static())
@@ -517,6 +541,7 @@ void main()
     SNK_CHECK(123);
     snakehead::print(Triangle::sides, ::snk::class_constants::snk_h_class_RightZd_names,
                      Triangle::sides, "mm2", snk_h_get1_note_1, static_1);
+    SNK_CHECK(123);
     snakehead::shadow::safe_point();
     ::snk::class_constants::snk_h_class_ShapeZd_names.append("more");
     // L125: print(Plain.names, len(Plain().names), Triangle.names)
@@ -532,6 +557,7 @@ void main()
                      snakehead::len(snk_h_get0_names_2),
                      ::snk::class_constants::snk_h_class_TriangleZd_names);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(125);
     snakehead::shadow::safe_point();
     // L126: Triangle().weights["b"] = 2.0
     Triangle* triangle_3 = snakehead::init(triangle_obj_1.make());
@@ -543,6 +569,7 @@ void main()
     SNK_CHECK(126);
     snk_h_get0_weights_1.set("b", 2.0);
     snakehead::print(::snk::class_constants::snk_h_class_ShapeZd_weights);
+    SNK_CHECK(127);
     snakehead::shadow::safe_point();
     // L128: print(make(1).names, make(0).sides, make(1).SCALE)
     Shape* make_1 = ::snk::class_constants::make(1);
@@ -563,6 +590,7 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, snk_h_get0_names_3);
     snakehead::shadow::root<16>(snk_roots_, snk_h_get0_sides_2);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(128);
     snakehead::shadow::safe_point();
     Item* i = snakehead::init_rooted(item_obj.make(), "a", 1);
     snakehead::shadow::root<17>(snk_roots_, i);
@@ -580,6 +608,7 @@ void main()
     snakehead::print(snk_h_print_text0_130_4, snk_h_print_arg1_130_4, snk_h_print_arg2_130_4,
                      Item::rate, snk_h_print_arg4_130_4,
                      ::snk::class_constants::snk_h_class_ItemZd_KINDS);
+    SNK_CHECK(130);
     snakehead::shadow::safe_point();
     Stack<snakehead::Int>* st = snakehead::init_rooted(stack_obj.make());
     snakehead::shadow::root<18>(snk_roots_, st);
@@ -605,6 +634,7 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, snk_h_comp_132_10);
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(132);
     snakehead::shadow::safe_point();
     snakehead::list<AppError*> errors{snakehead::exception_with<AppError>(snakehead::box(snakehead::str("x"))),
                                       snakehead::exception_with<NotFound>(snakehead::box(snakehead::str("y")))};
@@ -632,6 +662,7 @@ void main()
         snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg3_135_8);
         snakehead::shadow::unroot<22>(snk_roots_);
         snakehead::shadow::unroot<24>(snk_roots_);
+        SNK_CHECK(135);
     }
 }
 
@@ -717,6 +748,7 @@ void snk_h_top()
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_139_26);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(139);
     snakehead::shadow::safe_point();
 }
 

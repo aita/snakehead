@@ -95,7 +95,10 @@ template <> inline double Calc::scale<snakehead::Int, snakehead::Int>(snakehead:
     static constexpr snakehead::Function fn_{"scale", "generic_constrained_methods.py", 11};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return snakehead::to_float(x * k) * 1.0;
+    // L12: return x * k * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x * k, value_1), 12);
+    return value_1 * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
 template <> inline double Calc::scale<snakehead::Int, double>(snakehead::Int x, double k)
@@ -103,7 +106,10 @@ template <> inline double Calc::scale<snakehead::Int, double>(snakehead::Int x, 
     static constexpr snakehead::Function fn_{"scale", "generic_constrained_methods.py", 11};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return snakehead::to_float(x) * k * 1.0;
+    // L12: return x * k * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x, value_1), 12);
+    return value_1 * k * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
 template <> inline double Calc::scale<double, snakehead::Int>(double x, snakehead::Int k)
@@ -111,7 +117,10 @@ template <> inline double Calc::scale<double, snakehead::Int>(double x, snakehea
     static constexpr snakehead::Function fn_{"scale", "generic_constrained_methods.py", 11};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return x * snakehead::to_float(k) * 1.0;
+    // L12: return x * k * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(k, value_1), 12);
+    return x * value_1 * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
 template <> inline double Calc::scale<double, double>(double x, double k)
@@ -137,7 +146,13 @@ template <> inline snakehead::str Calc::label<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"label", "generic_constrained_methods.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(x, "!");
+    // L15: return str(x) + "!"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(x, "!");
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 // L23: def last_of[T: (int, float)](self, xs: list[T]) -> T:
 template <> inline snakehead::Int Calc::last_of<snakehead::Int>(snakehead::list<snakehead::Int> xs)

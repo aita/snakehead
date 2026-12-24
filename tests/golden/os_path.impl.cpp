@@ -104,6 +104,7 @@ void main()
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(18);
             // L19: print("  ", ntpath.split(p), ntpath.splitext(p), ntpath.splitroot(p), ntpath.normpath(p), ntpath.isabs(p), ntpath.basename(p),
             //            ntpath.splitdrive(p), ntpath.normcase(p), ntpath.expanduser(p), ntpath.join(p, "x"), ntpath.join("C:\\y", p, "z"), ntpath.join("d:y", p))
             std::pair<snakehead::str, snakehead::str> snk_u_4 = ::snk::ntpath::split(std::variant<::snk::snakehead_files::PathLike*,
@@ -137,6 +138,7 @@ void main()
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(19);
         }
     }
     // L21: print(posixpath.commonpath(["/a/b/c", "/a/b", "/a/./b/d"]), posixpath.commonpath(["a/b", "c"]) == "", posixpath.commonprefix(["abc", "abd", "ab"]))
@@ -163,6 +165,7 @@ void main()
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     // L22: print(ntpath.commonpath(["C:\\a\\b", "c:/A/b/c"]), posixpath.relpath("/a/b/c", "/a/d"), posixpath.relpath("/a", "/a"), ntpath.relpath("C:\\a\\b", "c:\\A\\c"))
     snakehead::str commonpath_3 = ::snk::ntpath::commonpath(snakehead::iter_list(snakehead::list<snakehead::str>{"C:\\a\\b",
@@ -197,15 +200,18 @@ void main()
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::posixpath::sep, ::snk::os_path::union_text_(::snk::posixpath::altsep),
                      ::snk::posixpath::pathsep, ::snk::posixpath::defpath,
                      ::snk::posixpath::devnull, ::snk::posixpath::curdir, ::snk::posixpath::pardir,
                      ::snk::posixpath::extsep);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::ntpath::sep, ::snk::os_path::union_text_(::snk::ntpath::altsep),
                      ::snk::ntpath::pathsep, ::snk::ntpath::defpath, ::snk::ntpath::devnull,
                      ::snk::ntpath::curdir, ::snk::ntpath::pardir, ::snk::ntpath::extsep);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     // L25: print([p for p in ["nul", "nul .txt", "a/NUL", "com1.x", "com0", "a.", "a ", "..", "a:b", "a\x1f", "a*", "lpt\xb9", "c:/x", "conin$", "con1"] if ntpath.isreserved(p)])
     snakehead::list<snakehead::str> snk_h_comp_25_10;
@@ -248,6 +254,7 @@ void main()
     snakehead::print(snk_h_comp_25_10);
     snakehead::shadow::root<19>(snk_roots_, snk_h_comp_25_10);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::str> names = snakehead::set<snakehead::str>{"/a/b", "/a/c"};
     snakehead::shadow::root<22>(snk_roots_, names);
@@ -280,6 +287,7 @@ void main()
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     // L29: print(os.path.ALLOW_MISSING, os.path.isjunction("none"))
     ::snk::snakehead_osbase::AllowMissing* snk_h_print_arg0_29_4 = ::snk::snakehead_osbase::ALLOW_MISSING;
@@ -290,6 +298,7 @@ void main()
     snakehead::str snk_h_print_text0_29_4 = snk_h_print_arg0_29_4->str_();
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::print(snk_h_print_text0_29_4, snk_h_print_arg1_29_4);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> none;
     snakehead::shadow::root<27>(snk_roots_, none);
@@ -309,7 +318,9 @@ void main()
                     SNK_CHECK(33);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::exception_str(e));
+                    SNK_CHECK(35);
                 }));
             SNK_PASS
         }
@@ -324,7 +335,9 @@ void main()
             SNK_CHECK(37);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(39);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -362,6 +375,7 @@ void main()
             snakehead::print(snk_u_7, snk_u_8);
             snakehead::shadow::root<32>(snk_roots_, snk_u_7);
             snakehead::shadow::unroot<32>(snk_roots_);
+            SNK_CHECK(42);
         }
     }
     // L43: print(os.path.join("a", "b") == "a" + os.sep + "b", os.path.isabs(os.path.abspath("x")), os.path.realpath(".") == os.path.realpath(os.getcwd()))
@@ -417,6 +431,7 @@ void main()
                                                                                      snakehead::str>{std::in_place_index<1>, "x.py"});
     SNK_CHECK(44);
     snakehead::print(isdir_1, isfile_1, exists_1, ismount_1, splitext_3);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
 }
 

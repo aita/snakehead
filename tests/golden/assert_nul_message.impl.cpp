@@ -31,13 +31,14 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::repr(snakehead::exception_str(e)));
+            SNK_CHECK(9);
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(snakehead::exception_str(e)));
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 }  // namespace snk::assert_nul_message

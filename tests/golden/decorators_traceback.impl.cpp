@@ -166,11 +166,14 @@ void show(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
             snakehead::shadow::safe_point();
             snakehead::print(result_1);
             snakehead::shadow::root<2>(snk_roots_, result_1);
+            SNK_CHECK(41);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::KeyError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            SNK_CHECK(43);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -206,11 +209,13 @@ void snk_h_top()
     snakehead::Int result_1 = ::snk::decorators_traceback::other(snakehead::Int(5));
     SNK_CHECK(49);
     snakehead::print(result_1);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     // L50: print(other(0))
     snakehead::Int result_2 = ::snk::decorators_traceback::other(snakehead::Int(0));
     SNK_CHECK(50);
     snakehead::print(result_2);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
 }
 

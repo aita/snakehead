@@ -107,6 +107,7 @@ void assigned_each_pass(snakehead::list<snakehead::str> words)
         snakehead::shadow::root<2>(snk_roots_, e);
         snakehead::print(snakehead::exception_str(e));
         snakehead::shadow::root<2>(snk_roots_, e);
+        SNK_CHECK(30);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -115,12 +116,15 @@ void assigned_each_pass(snakehead::list<snakehead::str> words)
                 snakehead::shadow::root<1>(snk_roots_, w);
                 SNK_CHECK(32);
                 snakehead::print(tmp_1);
+                SNK_CHECK(32);
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                SNK_FRAME(void);
                 snakehead::print("caught", snakehead::exception_str(e));
+                SNK_CHECK(34);
             }));
         snakehead::shadow::unroot<2>(snk_roots_);
-        snakehead::onward_if_raised();
+        SNK_PASS
     }
 }
 
@@ -205,6 +209,7 @@ void snk_h_top()
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(52);
     snakehead::print(quiet_1);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: print(swallowed(Node(5)), swallowed(None))
     Node* node_2 = snakehead::init(node_obj_1.make(), 5);
@@ -219,6 +224,7 @@ void snk_h_top()
     SNK_CHECK(53);
     snakehead::print(swallowed_1, swallowed_2);
     snakehead::shadow::root<4>(snk_roots_, swallowed_1);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
 }
 

@@ -28,7 +28,8 @@ void show()
               ::snk::http::HTTPStatus, snakehead::Int, snakehead::str, snakehead::str,
               snakehead::str, snakehead::shadow::ErasedWide, ::snk::http::HTTPMethod,
               snakehead::str, snakehead::str, snakehead::str, ::snk::http::HTTPStatus,
-              snakehead::str, ::snk::http::HTTPStatus, snakehead::str, snakehead::str,
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
+              ::snk::http::HTTPStatus, snakehead::str, snakehead::str,
               snakehead::dict<snakehead::Int, snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::Int);
     {
@@ -139,6 +140,7 @@ void show()
             snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(13);
             snakehead::print(::snk::http::HTTPStatus_is_informational(s),
                              ::snk::http::HTTPStatus_is_success(s),
                              ::snk::http::HTTPStatus_is_redirection(s),
@@ -174,6 +176,7 @@ void show()
             snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(16);
         }
     }
     // L17: ok = HTTPStatus(200)
@@ -188,24 +191,50 @@ void show()
     ::snk::http::HTTPStatus ok = static_cast<::snk::http::HTTPStatus>(member_2);
     snakehead::shadow::root<12>(snk_roots_, ok);
     SNK_CHECK(17);
-    snakehead::print(enum_value_(ok) == 200, ok == ::snk::http::HTTPStatus::OK,
-                     ok == ::snk::http::HTTPStatus::OK, enum_value_(ok) < 300, enum_value_(ok) + 1,
-                     snakehead::format(ok),
-                     snakehead::format(snakehead::format_int(enum_value_(ok), "5d"), "|"));
+    // L18: print(ok == 200, ok == HTTPStatus.OK, ok is HTTPStatus.OK, ok < 300, ok + 1, f"{ok}", f"{ok:5d}|")
+    bool snk_u_4 = enum_value_(ok) == 200;
+    snakehead::shadow::root<12>(snk_roots_, ok);
+    snakehead::shadow::safe_point();
+    bool snk_u_5 = ok == ::snk::http::HTTPStatus::OK;
+    bool snk_u_6 = ok == ::snk::http::HTTPStatus::OK;
+    bool snk_u_7 = enum_value_(ok) < 300;
+    snakehead::shadow::root<12>(snk_roots_, ok);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_8 = enum_value_(ok) + 1;
+    snakehead::shadow::root<13>(snk_roots_, snk_u_8);
+    snakehead::shadow::root<12>(snk_roots_, ok);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_u_9 = snakehead::format(ok);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_9);
+    snakehead::shadow::root<12>(snk_roots_, ok);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = snakehead::format_int(enum_value_(ok), "5d");
+    snakehead::shadow::root<15>(snk_roots_, tmp_1);
     snakehead::shadow::root<12>(snk_roots_, ok);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(18);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9,
+                     snakehead::format(tmp_1, "|"));
+    snakehead::shadow::root<13>(snk_roots_, snk_u_8);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_9);
+    snakehead::shadow::root<15>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     // L19: print(HTTPStatus["NOT_FOUND"].phrase, http.HTTPStatus.IM_A_TEAPOT.value)
     snakehead::str HTTPStatus_phrase_2 = ::snk::http::HTTPStatus_phrase(::snk::http::HTTPStatus::NOT_FOUND);
-    snakehead::shadow::root<13>(snk_roots_, HTTPStatus_phrase_2);
+    snakehead::shadow::root<16>(snk_roots_, HTTPStatus_phrase_2);
     SNK_CHECK(19);
     snakehead::print(HTTPStatus_phrase_2, enum_value_(::snk::http::HTTPStatus::IM_A_TEAPOT));
-    snakehead::shadow::root<13>(snk_roots_, HTTPStatus_phrase_2);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<16>(snk_roots_, HTTPStatus_phrase_2);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L20: print(HTTPStatus.CONTENT_TOO_LARGE, HTTPStatus(422).name, HTTPStatus(416).name, HTTPStatus(413).name)
-    ::snk::http::HTTPStatus snk_u_4 = ::snk::http::HTTPStatus::CONTENT_TOO_LARGE;
-    snakehead::shadow::root<14>(snk_roots_, snk_u_4);
+    ::snk::http::HTTPStatus snk_u_10 = ::snk::http::HTTPStatus::CONTENT_TOO_LARGE;
+    snakehead::shadow::root<17>(snk_roots_, snk_u_10);
     int member_3 = enum_index_(::snk::http::HTTPStatus{}, 422);
     snakehead::shadow::safe_point();
     if (member_3 < 0) {
@@ -214,8 +243,8 @@ void show()
         SNK_CHECK(20);
         snakehead::shadow::safe_point();
     }
-    snakehead::str snk_u_5 = snakehead::str(enum_name_(static_cast<::snk::http::HTTPStatus>(member_3)));
-    snakehead::shadow::root<15>(snk_roots_, snk_u_5);
+    snakehead::str snk_u_11 = snakehead::str(enum_name_(static_cast<::snk::http::HTTPStatus>(member_3)));
+    snakehead::shadow::root<18>(snk_roots_, snk_u_11);
     snakehead::shadow::safe_point();
     int member_4 = enum_index_(::snk::http::HTTPStatus{}, 416);
     snakehead::shadow::safe_point();
@@ -225,8 +254,8 @@ void show()
         SNK_CHECK(20);
         snakehead::shadow::safe_point();
     }
-    snakehead::str snk_u_6 = snakehead::str(enum_name_(static_cast<::snk::http::HTTPStatus>(member_4)));
-    snakehead::shadow::root<16>(snk_roots_, snk_u_6);
+    snakehead::str snk_u_12 = snakehead::str(enum_name_(static_cast<::snk::http::HTTPStatus>(member_4)));
+    snakehead::shadow::root<19>(snk_roots_, snk_u_12);
     snakehead::shadow::safe_point();
     int member_5 = enum_index_(::snk::http::HTTPStatus{}, 413);
     snakehead::shadow::safe_point();
@@ -236,14 +265,15 @@ void show()
         SNK_CHECK(20);
         snakehead::shadow::safe_point();
     }
-    snakehead::print(snk_u_4, snk_u_5, snk_u_6,
+    snakehead::print(snk_u_10, snk_u_11, snk_u_12,
                      snakehead::str(enum_name_(static_cast<::snk::http::HTTPStatus>(member_5))));
-    snakehead::shadow::root<14>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<15>(snk_roots_, snk_u_5);
-    snakehead::shadow::root<16>(snk_roots_, snk_u_6);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, snk_u_10);
+    snakehead::shadow::root<18>(snk_roots_, snk_u_11);
+    snakehead::shadow::root<19>(snk_roots_, snk_u_12);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     // L21: print(HTTPMethod("GET") == "GET", HTTPMethod["POST"] is HTTPMethod.POST, HTTPMethod.PUT.lower())
     int member_6 = enum_index_(::snk::http::HTTPMethod{}, "GET");
@@ -256,19 +286,21 @@ void show()
     }
     snakehead::print(enum_value_(static_cast<::snk::http::HTTPMethod>(member_6)) == "GET", true,
                      enum_value_(::snk::http::HTTPMethod::PUT).lower());
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::str> codes = snakehead::dict<snakehead::Int, snakehead::str>{{200,
                                                                                                              "fine"}};
-    snakehead::shadow::root<17>(snk_roots_, codes);
+    snakehead::shadow::root<20>(snk_roots_, codes);
     snakehead::print(::snk::std_http::union_text_(codes.get_or_none(enum_value_(::snk::http::HTTPStatus::OK))),
                      codes.get(enum_value_(::snk::http::HTTPStatus::NOT_FOUND), "none"));
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_3 = snakehead::list<snakehead::Int>{999, 0};
-        snakehead::shadow::root<18>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<21>(snk_roots_, snk_held_3);
         for (snakehead::Int bad : snk_held_3) {
-            snakehead::shadow::root<19>(snk_roots_, bad);
+            snakehead::shadow::root<22>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
             snakehead::try_(
@@ -276,20 +308,22 @@ void show()
                     SNK_FRAME(void);
                     // L26: HTTPStatus(bad)
                     int member_7 = enum_index_(::snk::http::HTTPStatus{}, bad);
-                    snakehead::shadow::root<19>(snk_roots_, bad);
+                    snakehead::shadow::root<22>(snk_roots_, bad);
                     if (member_7 < 0) {
                         snakehead::raise_kind(snakehead::FaultKind::ValueError,
                                               enum_missing_(::snk::http::HTTPStatus{}, bad, 26));
-                        snakehead::shadow::root<19>(snk_roots_, bad);
+                        snakehead::shadow::root<22>(snk_roots_, bad);
                         SNK_CHECK(26);
                     }
                     static_cast<::snk::http::HTTPStatus>(member_7);
                     SNK_CHECK(26);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::exception_str(e));
+                    SNK_CHECK(28);
                 }));
-            snakehead::onward_if_raised();
+            SNK_PASS
         }
     }
     snakehead::try_(
@@ -308,11 +342,12 @@ void show()
             SNK_CHECK(30);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(32);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // std_http.py's top, which the initialisation runs.

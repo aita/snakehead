@@ -228,9 +228,12 @@ void snk_h_top()
                     snakehead::Int tries_2 = ::snk::exit_returns_int::tries(::snk::exit_returns_int::t);
                     SNK_CHECK(58);
                     snakehead::print(tries_2);
+                    SNK_CHECK(58);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                    SNK_FRAME(void);
                     snakehead::print("out", snakehead::exception_str(e));
+                    SNK_CHECK(60);
                 }));
             SNK_PASS
         }
@@ -243,6 +246,7 @@ void snk_h_top()
     snakehead::print(text_1);
     snakehead::shadow::root<0>(snk_roots_, text_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -251,7 +255,9 @@ void snk_h_top()
             SNK_CHECK(63);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
+            SNK_FRAME(void);
             snakehead::print("out", snakehead::exception_str(e));
+            SNK_CHECK(65);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -276,6 +282,7 @@ void snk_h_top()
     }
     SNK_PASS
     snakehead::print(::snk::exit_returns_int::items->seen);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
 }
 

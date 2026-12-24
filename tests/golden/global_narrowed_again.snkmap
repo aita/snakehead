@@ -21,55 +21,55 @@ f 64 72 19 clear
 95 31 clear()
 97 32 try:
 101 33 return str(LAST.n)
-l 98 107
-110 35 print(n, e)
-l 108 113
-114 32 try:
-119 36 return ""
-f 76 120 25 kept
-123 39 def sub() -> int:
-131 41 LAST = D(4)
-137 42 if isinstance(LAST, D):
-139 43 k = LAST.low()
-144 44 clear()
-146 45 try:
-150 46 return LAST.low()
-l 147 156
-159 48 print(k, e)
-l 157 162
-163 45 try:
-167 49 return 0
-f 124 168 39 sub
-171 68 def other() -> None:
-176 70 V = "s"
-f 172 178 68 other
-181 73 def member() -> int:
-190 75 if isinstance(V, int):
-191 76 other()
-193 77 try:
-197 78 return V + 1
-l 194 203
-206 80 print("TypeError")
-l 204 208
-209 77 try:
-214 81 return 0
-f 182 215 73 member
-218 15 LAST: C | None = None
-224 16 U: int | str | None = 1
-227 52 print("start")
-230 53 print(kept())
-235 54 print(sub())
-240 55 LAST = C(2)
-244 56 if LAST is not None:
-245 57 print(LAST.n)
-247 58 clear()
-249 59 try:
-253 60 print(LAST.n)
-l 250 257
-259 62 print("top", e)
-l 258 261
-262 59 try:
-265 65 V: int | str = 1
-268 84 print(member())
-f 219 272 1 <module>
-275 15 LAST: C | None = None
+l 98 109
+113 35 print(n, e)
+l 110 117
+118 32 try:
+122 36 return ""
+f 76 123 25 kept
+126 39 def sub() -> int:
+134 41 LAST = D(4)
+140 42 if isinstance(LAST, D):
+142 43 k = LAST.low()
+147 44 clear()
+149 45 try:
+153 46 return LAST.low()
+l 150 159
+163 48 print(k, e)
+l 160 167
+168 45 try:
+172 49 return 0
+f 127 173 39 sub
+176 68 def other() -> None:
+181 70 V = "s"
+f 177 183 68 other
+186 73 def member() -> int:
+195 75 if isinstance(V, int):
+196 76 other()
+198 77 try:
+202 78 return V + 1
+l 199 208
+211 80 print("TypeError")
+l 209 213
+214 77 try:
+219 81 return 0
+f 187 220 73 member
+223 15 LAST: C | None = None
+229 16 U: int | str | None = 1
+232 52 print("start")
+235 53 print(kept())
+241 54 print(sub())
+247 55 LAST = C(2)
+251 56 if LAST is not None:
+252 57 print(LAST.n)
+255 58 clear()
+257 59 try:
+261 60 print(LAST.n)
+l 258 266
+269 62 print("top", e)
+l 267 272
+273 59 try:
+275 65 V: int | str = 1
+278 84 print(member())
+f 224 283 1 <module>
+286 15 LAST: C | None = None

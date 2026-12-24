@@ -128,9 +128,10 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Opts>, Cell*, snakehead::list<bool>,
-              snakehead::shadow::ErasedWide, snakehead::fn<bool()>,
-              snakehead::list<std::pair<snakehead::str, bool>>, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, Counter*, snakehead::Int, snakehead::str);
+              snakehead::shadow::ErasedWide, snakehead::fn<bool()>, snakehead::dict<snakehead::str,
+              snakehead::fn<bool()>>, snakehead::list<std::pair<snakehead::str, bool>>,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, Counter*,
+              snakehead::Int, snakehead::str);
     snakehead::stack<Opts> opts_obj;
     snakehead::shadow::root<0>(snk_roots_, opts_obj);
     // L42: c = Cell()
@@ -157,6 +158,7 @@ void snk_h_top()
     ::snk::callable_module_function::fs = snakehead::stored_global<snakehead::list<snakehead::fn<bool()>>>(snakehead::list<snakehead::fn<bool()>>{::snk::callable_module_function::yes,
                                                                                                                                                   ::snk::callable_module_function::no});
     ::snk::callable_module_function::fs.append(::snk::callable_module_function::yes);
+    SNK_CHECK(48);
     // L49: print([f() for f in fs])
     snakehead::list<bool> snk_h_comp_49_6;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_49_6);
@@ -176,18 +178,24 @@ void snk_h_top()
     snakehead::print(snk_h_comp_49_6);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_49_6);
     snakehead::shadow::safe_point();
-    ::snk::callable_module_function::table = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::fn<bool()>>>(snakehead::dict<snakehead::str,
-                                                                                                                              snakehead::fn<bool()>>{{"y", ::snk::callable_module_function::yes}, {"n", ::snk::callable_module_function::no}});
+    // L51: table: dict[str, Callable[[], bool]] = {"y": yes, "n": no}
+    snakehead::dict<snakehead::str, snakehead::fn<bool()>> tmp_1 = snakehead::dict<snakehead::str, snakehead::fn<bool()>>{{"y", ::snk::callable_module_function::yes},
+                                                                                                                          {"n", ::snk::callable_module_function::no}};
+    snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    SNK_CHECK(51);
+    ::snk::callable_module_function::table = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::fn<bool()>>>(tmp_1);
+    SNK_CHECK(51);
     ::snk::callable_module_function::table.set("z", ::snk::callable_module_function::yes);
+    SNK_CHECK(52);
     // L53: print(sorted((k, v()) for k, v in table.items()))
     snakehead::list<std::pair<snakehead::str, bool>> snk_h_comp_53_12;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_53_12);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_53_12);
     {
         auto&& snk_held_3 = ::snk::callable_module_function::table.items();
-        snakehead::shadow::root<6>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<7>(snk_roots_, snk_held_3);
         snakehead::shadow::safe_point();
-        for (auto snk_held_2 : snakehead::raising(snk_held_3)) {
-            snakehead::shadow::root<7>(snk_roots_, snk_held_2);
+        for (auto snk_held_2 : snk_held_3) {
+            snakehead::shadow::root<8>(snk_roots_, snk_held_2);
             snakehead::shadow::safe_point();
             auto& [snk_h_v_k_53_12, snk_h_v_v_53_12] = snk_held_2;
             SNK_SAFEPOINT(53);
@@ -201,7 +209,8 @@ void snk_h_top()
     snk_h_comp_53_12.sort(false);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_53_12);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_53_12);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_53_12);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::o = snakehead::stored_global<Opts*>(snakehead::init_rooted(snakehead::make<Opts>(),
                                                                                                 ::snk::callable_module_function::yes,
@@ -218,7 +227,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L58: k = Counter()
     Counter* counter_1 = snakehead::init(snakehead::make<Counter>());
-    snakehead::shadow::root<8>(snk_roots_, counter_1);
+    snakehead::shadow::root<9>(snk_roots_, counter_1);
     SNK_CHECK(58);
     ::snk::callable_module_function::k = snakehead::stored_global<Counter*>(counter_1);
     SNK_CHECK(58);
@@ -231,29 +240,33 @@ void snk_h_top()
     bool result_8 = ::snk::callable_module_function::c->f();
     SNK_CHECK(60);
     snakehead::print(result_7, result_8, ::snk::callable_module_function::k->n);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::g = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(::snk::callable_module_function::ident<snakehead::Int>);
     // L63: print(g(4))
     snakehead::Int result_9 = ::snk::callable_module_function::g(snakehead::Int(4));
-    snakehead::shadow::root<9>(snk_roots_, result_9);
+    snakehead::shadow::root<10>(snk_roots_, result_9);
     SNK_CHECK(63);
     snakehead::print(result_9);
-    snakehead::shadow::root<9>(snk_roots_, result_9);
+    snakehead::shadow::root<10>(snk_roots_, result_9);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::h = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>>(snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>{::snk::callable_module_function::ident<snakehead::str>,
                                                                                                                                                                                                  ::snk::callable_module_function::ident<snakehead::str>});
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     // L65: print(h[1]("s"))
     snakehead::str result_10 = ::snk::callable_module_function::h.unchecked(1)("s");
-    snakehead::shadow::root<10>(snk_roots_, result_10);
+    snakehead::shadow::root<11>(snk_roots_, result_10);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     snakehead::print(result_10);
-    snakehead::shadow::root<10>(snk_roots_, result_10);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::root<11>(snk_roots_, result_10);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
 }
 

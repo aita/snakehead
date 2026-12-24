@@ -38,17 +38,20 @@ void main()
             snakehead::Int item_1{};
             SNK_REQUIRE(d.item(std::pair<snakehead::Int, snakehead::Int>{2, 1}, item_1), 8);
             snakehead::print(item_1);
+            SNK_CHECK(8);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(10);
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::exception_repr(e));
+            SNK_CHECK(11);
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int> d3 = snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int>{{std::tuple<snakehead::Int,
                                                                                                                                                                               snakehead::str,
                                                                                                                                                                               bool>{1, "a", true},
@@ -62,17 +65,19 @@ void main()
             SNK_REQUIRE(d3.item(std::tuple<snakehead::Int, snakehead::str, bool>{1, "b", false}, item_2),
                         14);
             snakehead::print(item_2);
+            SNK_CHECK(14);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(16);
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::exception_repr(e));
+            SNK_CHECK(17);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 }  // namespace snk::keyerror_tuple_key

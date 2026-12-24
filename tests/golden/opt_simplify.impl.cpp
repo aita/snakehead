@@ -187,6 +187,7 @@ SNK_SMALL bool said(snakehead::str x, bool answer)
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::print("said", x);
+    SNK_CHECK(9);
     return answer;
 }
 
@@ -232,7 +233,13 @@ snakehead::str conditions(snakehead::Int n)
         n += 80;
     }
     snakehead::str word = "yes";
-    return snakehead::format(word, " ", n);
+    // L31: return f"{word} {n}"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(word, " ", n);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(31);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L34: def jumps(xs: list[int]) -> int:
@@ -281,7 +288,7 @@ snakehead::Int jumps(snakehead::list<snakehead::Int> xs)
             snakehead::shadow::safe_point();
             returning = true;
         }));
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     if (returning)
         return result;
     snakehead::shadow::safe_point();
@@ -332,6 +339,7 @@ void instances()
     snakehead::print(scaled_1, scaled_2, filled_1, filled_2);
     snakehead::shadow::root<1>(snk_roots_, filled_1);
     snakehead::shadow::root<0>(snk_roots_, scaled_1);
+    SNK_CHECK(95);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{4,
@@ -350,7 +358,9 @@ void instances()
                     snakehead::print(scaled_3);
                 },
                 snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
+                    SNK_FRAME(void);
                     snakehead::print("OverflowError", snakehead::exception_str(e));
+                    SNK_CHECK(100);
                 }));
             SNK_PASS
         }
@@ -380,6 +390,7 @@ void main()
     snakehead::print(conditions_1, "/", conditions_2);
     snakehead::shadow::root<0>(snk_roots_, conditions_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(105);
     snakehead::shadow::safe_point();
     // L106: print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
     snakehead::Int jumps_1 = ::snk::opt_simplify::jumps(snakehead::list<snakehead::Int>{1, 2, 3});
@@ -393,6 +404,7 @@ void main()
     snakehead::print(jumps_1, jumps_2, jumps_3);
     snakehead::shadow::root<1>(snk_roots_, jumps_1);
     snakehead::shadow::root<2>(snk_roots_, jumps_2);
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     // L107: print(list(nothing()), list(one()), nested()(4))
     snakehead::list<snakehead::Int> snk_h_comp_107_15;
@@ -439,6 +451,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_107_32);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     if (::snk::opt_simplify::DEBUG) {
         snakehead::print("debug");
@@ -464,6 +477,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_110_41);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
 }
 

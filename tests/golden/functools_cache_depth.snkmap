@@ -15,5 +15,5 @@ f 88 99 7 deep
 126 7 @cache
 132 15 print("down")
 135 16 print(deep(900))
-f 122 139 1 <module>
-142 1 """A cached function takes one level of the recursion limit a call, as in CPython: 900 deep, then an
+f 122 140 1 <module>
+143 1 """A cached function takes one level of the recursion limit a call, as in CPython: 900 deep, then an

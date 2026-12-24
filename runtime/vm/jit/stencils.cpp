@@ -314,7 +314,7 @@ RETURN(RET_0, 0)
 // -- an instruction done by a function of the VM's ------------------------------------------------
 
 // J_helper does the whole instruction with the interpreter's own functions: 0; 1 with an exception
-// pending; 2 having done nothing, for the interpreter to do it. A fault inside jumps to the dispatch loop's entry over this code's frame.
+// pending; 2 having done nothing, for the interpreter to do it. A fatal error jumps to the VM's host entry over this code's frame.
 STENCIL(HELPER)
 {
     const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));

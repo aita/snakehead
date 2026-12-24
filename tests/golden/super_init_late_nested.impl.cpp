@@ -38,6 +38,7 @@ void Base::show()
     // L13: print("Base", self.a)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "a"), 13);
     snakehead::print("Base", snakehead::get_field(this, &Base::a, &Base::fields_set_, 0, "a"));
+    SNK_CHECK(13);
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -112,7 +113,9 @@ void Tried::init_()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+            SNK_FRAME(void);
             snakehead::print("caught", snakehead::exception_str(e));
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -130,6 +133,7 @@ SNK_SMALL void Tried::show()
     // L35: print("Tried", self.c)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Tried::fields_set_, 0, "c"), 35);
     snakehead::print("Tried", snakehead::get_field(this, &Tried::c, &Tried::fields_set_, 0, "c"));
+    SNK_CHECK(35);
 }
 
 void Tried::trace_fields(snakehead::Tracer& t) const
@@ -173,6 +177,7 @@ void Point::show()
     // L46: print("Point", self.x)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Point::fields_set_, 0, "x"), 46);
     snakehead::print("Point", snakehead::get_field(this, &Point::x, &Point::fields_set_, 0, "x"));
+    SNK_CHECK(46);
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -212,6 +217,7 @@ SNK_SMALL void Named::show()
     SNK_REQUIRE(snakehead::field_set_ok(this, &Named::fields_set_, 0, "name"), 57);
     snakehead::print("Named",
                      snakehead::get_field(this, &Named::name, &Named::fields_set_, 0, "name"));
+    SNK_CHECK(57);
 }
 
 void Named::trace_fields(snakehead::Tracer& t) const
@@ -255,7 +261,9 @@ void main()
                     SNK_CHECK(64);
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+                    SNK_FRAME(void);
                     snakehead::print(k, snakehead::exception_str(e));
+                    SNK_CHECK(66);
                 }));
             SNK_PASS
         }
@@ -275,7 +283,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(72);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

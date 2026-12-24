@@ -40,10 +40,15 @@ SNK_SMALL snakehead::str Span::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "number_methods.py", 12};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return snakehead::format(name, days);
+    // L13: return f"{self.name}{self.days}"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(name, days);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(13);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L15: def __abs__(self) -> "Span":
@@ -55,6 +60,7 @@ SNK_SMALL Span* Span::snk_u_ZuZuabs_Zu()
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::print("abs", days);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     // L17: return Span(-self.days) if self.days < 0 else self
     Span* value_1;
@@ -83,7 +89,10 @@ SNK_SMALL double Span::snk_u_ZuZufloat_Zu()
     static constexpr snakehead::Function fn_{"__float__", "number_methods.py", 22};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return snakehead::to_float(days) + 0.5;
+    // L23: return self.days + 0.5
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(days, value_1), 23);
+    return value_1 + 0.5;
 }
 
 // L25: def __round__(self, ndigits: int | None = None) -> str:
@@ -93,9 +102,16 @@ SNK_SMALL snakehead::str Span::snk_u_ZuZuround_Zu(std::variant<snakehead::Int,
     static constexpr snakehead::Function fn_{"__round__", "number_methods.py", 25};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(ndigits));
+    // L26: return f"rounded {self.days} {ndigits}"
+    SNK_ROOTS(depth_.context(), decltype(ndigits), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, ndigits);
-    return snakehead::format("rounded ", days, " ", ::snk::number_methods::union_text_(ndigits));
+    snakehead::str value_1 = snakehead::format("rounded ", days, " ",
+                                               ::snk::number_methods::union_text_(ndigits));
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L28: def __divmod__(self, other: "Span") -> "tuple[int, Span]":
@@ -298,8 +314,8 @@ void snk_h_top()
               snakehead::stack<Span>, snakehead::stack<Span>, snakehead::stack<Index>,
               snakehead::stack<Index>, Span*, Span*, Span*, snakehead::Int, snakehead::str,
               snakehead::str, snakehead::str, Span*, Span*, Span*, snakehead::Int, Span*, Span*,
-              Span*, Span*, Index*, snakehead::Int, Index*, snakehead::Int, snakehead::Int, Money*,
-              snakehead::Int, Money*, snakehead::Int, snakehead::Int);
+              Span*, Span*, Index*, snakehead::Int, Index*, snakehead::Int, Money*, snakehead::Int,
+              Money*, snakehead::Int, snakehead::Int);
     snakehead::stack<Span> span_obj;
     snakehead::shadow::root<0>(snk_roots_, span_obj);
     snakehead::stack<Span> span_obj_1;
@@ -350,6 +366,7 @@ void snk_h_top()
     snakehead::print(snk_h_print_text0_71_0, snk_h_print_text1_71_0, snk_h_print_arg2_71_0,
                      snk_h_print_arg3_71_0, snk_h_print_arg4_71_0);
     snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg2_71_0);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     // L72: print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
     snakehead::str _round_1 = ::snk::number_methods::s->snk_u_ZuZuround_Zu(std::variant<snakehead::Int,
@@ -374,6 +391,7 @@ void snk_h_top()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     // L73: q, r = divmod(Span(17), Span(5))
     Span* span_3 = snakehead::init(span_obj_1.make(), 17, "s");
@@ -419,6 +437,7 @@ void snk_h_top()
     SNK_CHECK(74);
     snakehead::print(snk_h_print_arg0_74_0, snk_h_print_text1_74_0, snk_h_print_arg2_74_0);
     snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg0_74_0);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     // L75: print(int(Index(7)), float(Index(7)))
     Index* index_1 = snakehead::init(index_obj.make(), 7);
@@ -434,11 +453,13 @@ void snk_h_top()
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
     snakehead::Int _index_2 = index_2->snk_u_ZuZuindex_Zu();
-    snakehead::shadow::root<24>(snk_roots_, _index_2);
     snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(75);
-    snakehead::print(_index_1, snakehead::to_float(_index_2));
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(_index_2, value_1), 75);
+    snakehead::print(_index_1, value_1);
     snakehead::shadow::root<22>(snk_roots_, _index_1);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     // L76: m = Money(1257)
     Money* money_1 = snakehead::init(snakehead::make<Money>(), 1257);
@@ -451,39 +472,40 @@ void snk_h_top()
     SNK_CHECK(77);
     snakehead::Int tmp_1 = snakehead::overload_member<1>(_round_5, "Money.__round__", "int",
                                                          "Money|int");
-    snakehead::shadow::root<25>(snk_roots_, tmp_1);
+    snakehead::shadow::root<24>(snk_roots_, tmp_1);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     std::variant<Money*, snakehead::Int> _round_6 = ::snk::number_methods::m->snk_u_ZuZuround_Zu(std::variant<snakehead::Int,
                                                                                                  std::monostate>{std::in_place_index<0>, 1});
     SNK_CHECK(77);
     Money* tmp_2 = snakehead::overload_member<0>(_round_6, "Money.__round__", "Money", "Money|int");
-    snakehead::shadow::root<26>(snk_roots_, tmp_2);
+    snakehead::shadow::root<25>(snk_roots_, tmp_2);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u = tmp_2->cents;
-    snakehead::shadow::root<27>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::root<26>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<25>(snk_roots_);
     Money* _neg_1 = ::snk::number_methods::m->snk_u_ZuZuneg_Zu();
-    snakehead::shadow::root<28>(snk_roots_, _neg_1);
+    snakehead::shadow::root<27>(snk_roots_, _neg_1);
     SNK_CHECK(77);
     Money* _abs_2 = _neg_1->snk_u_ZuZuabs_Zu();
-    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(77);
     snakehead::Int snk_u_1 = _abs_2->cents;
-    snakehead::shadow::root<29>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<28>(snk_roots_, snk_u_1);
     snakehead::Int total_1 = ::snk::number_methods::total(::snk::number_methods::m);
-    snakehead::shadow::root<30>(snk_roots_, total_1);
+    snakehead::shadow::root<29>(snk_roots_, total_1);
     SNK_CHECK(77);
     Debt* debt_1 = snakehead::init(snakehead::make<Debt>(), -5);
     SNK_CHECK(77);
     snakehead::Int total_2 = ::snk::number_methods::total(debt_1);
     SNK_CHECK(77);
     snakehead::print(tmp_1, snk_u, snk_u_1, total_1, total_2);
-    snakehead::shadow::root<27>(snk_roots_, snk_u);
-    snakehead::shadow::root<29>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<25>(snk_roots_, tmp_1);
-    snakehead::shadow::root<30>(snk_roots_, total_1);
+    snakehead::shadow::root<26>(snk_roots_, snk_u);
+    snakehead::shadow::root<28>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<24>(snk_roots_, tmp_1);
+    snakehead::shadow::root<29>(snk_roots_, total_1);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
 }
 

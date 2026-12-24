@@ -1,5 +1,5 @@
 bad: may raise ValueError; noalloc
 ops: noraise; may allocate: line 35 makes an int that has no range (`m` has no range), which may be a big int, which allocates
 divided: noraise; may allocate: line 74 allocates a str
-$init: noraise; may allocate: line 62 allocates a list
-$start: noraise; may allocate: line 62 calls $init, which allocates a list (line 62)
+$init: may raise NameError; may allocate: line 62 allocates a list
+$start: may raise NameError; may allocate: line 62 calls $init, which allocates a list (line 62)

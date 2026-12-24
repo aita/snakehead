@@ -76,6 +76,7 @@ snakehead::fn<snakehead::str()> ret_closure()
                     snakehead::print(result_1);
                     snakehead::shadow::root<4>(snk_roots_, result_1);
                     snakehead::shadow::unroot<4>(snk_roots_);
+                    SNK_CHECK(12);
                     snakehead::shadow::safe_point();
                     snakehead::shadow::root<2>(snk_roots_, result = g);
                     returning = true;
@@ -149,6 +150,7 @@ snakehead::list<snakehead::str> lam()
                         [&] {
                             SNK_FRAME(void);
                             fs.append(lambda_closure_1{e, snk_h_clause_e});
+                            SNK_CHECK(23);
                             // L24: out.append(fs[-1]())
                             snakehead::str result_1 = fs[-1]();
                             SNK_CHECK(24);
@@ -281,10 +283,13 @@ void snk_h_top()
             snakehead::str result_1 = ::snk::except_name_closure::g();
             SNK_CHECK(46);
             snakehead::print(result_1);
+            SNK_CHECK(46);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* ex) {
+            SNK_FRAME(void);
             snakehead::print("NE", snakehead::exception_str(ex));
+            SNK_CHECK(48);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -292,11 +297,13 @@ void snk_h_top()
     snakehead::list<snakehead::str> lam_1 = ::snk::except_name_closure::lam();
     SNK_CHECK(49);
     snakehead::print(lam_1);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     // L50: print(direct())
     snakehead::str direct_1 = ::snk::except_name_closure::direct();
     SNK_CHECK(50);
     snakehead::print(direct_1);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
 }
 

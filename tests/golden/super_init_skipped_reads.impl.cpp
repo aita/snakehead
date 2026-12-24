@@ -174,6 +174,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, value_2);
     snakehead::shadow::root<8>(snk_roots_, value_3);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::set_field(b, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::stored<snakehead::str>(b, "direct");
@@ -192,6 +193,7 @@ void main()
     snakehead::print(snk_u, value_4);
     snakehead::shadow::root<9>(snk_roots_, value_4);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     Base* x = snakehead::init(late_obj.make(), 1);
     snakehead::shadow::root<10>(snk_roots_, x);
@@ -257,6 +259,7 @@ void main()
     snakehead::print(and_1, and_2, value_5, value_7);
     snakehead::shadow::root<12>(snk_roots_, value_5);
     snakehead::shadow::root<13>(snk_roots_, value_7);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::str name = snakehead::str("la") + snakehead::str("bel");
     snakehead::shadow::root<14>(snk_roots_, name);
@@ -281,6 +284,7 @@ void main()
         snakehead::print(tmp_1);
         snakehead::shadow::root<17>(snk_roots_, tmp_1);
         snakehead::shadow::unroot<17>(snk_roots_);
+        SNK_CHECK(48);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<16>(snk_roots_, v);
@@ -305,6 +309,7 @@ void main()
             auto& [k, w] = snk_held_1;
             SNK_SAFEPOINT(49);
             snakehead::print(k);
+            SNK_CHECK(50);
         }
     }
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
@@ -331,6 +336,7 @@ void main()
         snakehead::shadow::safe_point();
         snakehead::print(tmp_3, tmp_4);
         snakehead::shadow::root<23>(snk_roots_, tmp_4);
+        SNK_CHECK(54);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<22>(snk_roots_, u);
@@ -342,6 +348,7 @@ void main()
     SNK_REQUIRE(snakehead::field_set_ok(c, &Base::fields_set_, 0, "n"), 56);
     snakehead::print(snakehead::get_field(c, &Base::n, &Base::fields_set_, 0, "n"),
                      snakehead::field_is_set(c, &Base::fields_set_, 0));
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::reflect::setattr(c, name, snakehead::box(snakehead::str("dyn")));
     snakehead::shadow::root<21>(snk_roots_, c);
@@ -354,6 +361,7 @@ void main()
     snakehead::print(snakehead::get_field(c, &Base::label, &Base::fields_set_, 1, "label"),
                      snakehead::field_is_set(c, &Base::fields_set_, 1));
     snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
 }
 

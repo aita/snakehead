@@ -20,23 +20,23 @@ f 23 78 7 nest
 148 19 return e
 f 82 149 14 nd
 152 22 for k in [10, 150, 400, 900, 1300]:
-170 23 a, b = nest(k), nd(min(k, 600))
-183 24 try:
-185 25 print(k, len(repr(a)), len(str(a)))
-188 26 print(len(repr(b)), len(str(b)))
-l 184 190
-192 28 print(k, "rec")
-l 191 193
-194 24 try:
-197 29 for k in [60000]:
-206 30 for w in range(2):
-214 31 try:
-217 32 if w == 0:
-219 33 print(len(repr(nest(k))))
-227 35 print(len(repr(nd(k))))
-l 215 234
-236 37 print("rec")
-l 235 237
-238 31 try:
-f 153 243 1 <module>
-246 22 for k in [10, 150, 400, 900, 1300]:
+172 23 a, b = nest(k), nd(min(k, 600))
+188 24 try:
+192 25 print(k, len(repr(a)), len(str(a)))
+209 26 print(len(repr(b)), len(str(b)))
+l 189 221
+225 28 print(k, "rec")
+l 222 228
+229 24 try:
+232 29 for k in [60000]:
+241 30 for w in range(2):
+249 31 try:
+256 32 if w == 0:
+260 33 print(len(repr(nest(k))))
+269 35 print(len(repr(nd(k))))
+l 250 277
+279 37 print("rec")
+l 278 280
+281 31 try:
+f 153 286 1 <module>
+289 22 for k in [10, 150, 400, 900, 1300]:

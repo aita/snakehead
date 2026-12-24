@@ -295,9 +295,6 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // L106: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L106: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // L106: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 

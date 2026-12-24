@@ -67,8 +67,8 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
             }
             a = and_1;
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-        })));
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        }));
     SNK_PASS
     snakehead::print(a);
     snakehead::shadow::safe_point();
@@ -85,8 +85,8 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
             }
             a = or_1;
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-        })));
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        }));
     SNK_PASS
     snakehead::print(a);
     snakehead::shadow::safe_point();
@@ -99,6 +99,7 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     snakehead::shadow::root<1>(snk_roots_, m = m < 0 ? snakehead::Int(7) : m * m);
     snakehead::print(m);
     snakehead::shadow::root<1>(snk_roots_, m);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     bool c = p;
     snakehead::try_(
@@ -114,9 +115,9 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
             }
             c = chain_1;
         },
-        snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-        })));
-    snakehead::onward_if_raised();
+        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
+        }));
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     snakehead::print(c);
     snakehead::shadow::safe_point();
@@ -139,6 +140,7 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     snakehead::print(xs);
     snakehead::shadow::root<2>(snk_roots_, xs);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> u = std::pair<snakehead::Int, snakehead::Int>{1, n};
     snakehead::shadow::root<3>(snk_roots_, u);
@@ -149,6 +151,7 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     snakehead::print(u);
     snakehead::shadow::root<3>(snk_roots_, u);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> o = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   n};
@@ -161,6 +164,7 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     snakehead::shadow::safe_point();
     snakehead::print(::snk::assign_reads_first::union_text_(o));
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<bool>{q && a, a};
@@ -194,11 +198,12 @@ void divided(bool p, snakehead::Int zero)
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e), p);
+            SNK_CHECK(74);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     p = q;
     snakehead::try_(
         [&] {
@@ -216,12 +221,12 @@ void divided(bool p, snakehead::Int zero)
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e), p);
+            SNK_CHECK(80);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // assign_reads_first.py's top, which the initialisation runs.
@@ -257,9 +262,11 @@ void snk_h_top()
                             ::snk::assign_reads_first::n = n_item_1;
                             SNK_SAFEPOINT(64);
                             ::snk::assign_reads_first::snk_h_set_n = true;
-                            ::snk::assign_reads_first::ops(::snk::assign_reads_first::p,
-                                                           ::snk::assign_reads_first::q,
-                                                           ::snk::assign_reads_first::n, "s");
+                            // L65: ops(p, q, n, "s")
+                            bool p_1 = ::snk::assign_reads_first::p;
+                            bool q_1 = ::snk::assign_reads_first::q;
+                            snakehead::Int n_1 = ::snk::assign_reads_first::n;
+                            ::snk::assign_reads_first::ops(p_1, q_1, n_1, "s");
                             SNK_CHECK(65);
                         }
                     }

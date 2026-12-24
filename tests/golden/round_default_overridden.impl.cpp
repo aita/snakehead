@@ -192,6 +192,7 @@ void snk_h_top()
     snakehead::shadow::root<7>(snk_roots_, snk_h_dflt_ZuZuround_Zu_2);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     ::snk::round_default_overridden::ys = snakehead::stored_global<snakehead::list<B*>>(snakehead::list<B*>{snakehead::make<B>(),
                                                                                                             snakehead::make<C>(),
@@ -233,6 +234,7 @@ void snk_h_top()
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_27_6);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
 }
 

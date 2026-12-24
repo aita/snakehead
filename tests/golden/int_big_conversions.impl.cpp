@@ -70,12 +70,15 @@ void show(snakehead::str name, snakehead::fn<snakehead::str()> f)
             snakehead::shadow::root<0>(snk_roots_, name);
             snakehead::shadow::root<2>(snk_roots_, result_1);
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(20);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(name, snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
             snakehead::shadow::root<0>(snk_roots_, name);
+            SNK_CHECK(22);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -90,7 +93,9 @@ SNK_SMALL snakehead::str as_float()
     // L26: y = float(huge())
     snakehead::Int huge_1 = ::snk::int_big_conversions::huge();
     SNK_CHECK(26);
-    double y = snakehead::to_float(huge_1);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(huge_1, value_1), 26);
+    double y = value_1;
     snakehead::print("after");
     snakehead::shadow::safe_point();
     return snakehead::to_str(y);
@@ -123,7 +128,9 @@ SNK_SMALL snakehead::str mixed()
     // L39: y += huge()
     snakehead::Int huge_1 = ::snk::int_big_conversions::huge();
     SNK_CHECK(39);
-    y += snakehead::to_float(huge_1);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(huge_1, value_1), 39);
+    y += value_1;
     snakehead::print("after");
     snakehead::shadow::safe_point();
     return snakehead::to_str(y);
@@ -150,7 +157,10 @@ snakehead::str in_list()
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_45_9);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(45);
-            snk_h_comp_45_9.append(snakehead::to_float(snk_h_v_k_45_9));
+            // L45: [float(k) for k in [1, huge()]]
+            double value_1{};
+            SNK_REQUIRE(snakehead::to_float(snk_h_v_k_45_9, value_1), 45);
+            snk_h_comp_45_9.append(value_1);
         }
     }
     snakehead::list<double> ys = snk_h_comp_45_9;
@@ -173,6 +183,7 @@ SNK_SMALL snakehead::str as_text()
     SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::str s = snakehead::to_str(digits_1);
     snakehead::shadow::root<0>(snk_roots_, s);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     snakehead::print("after");
     snakehead::shadow::safe_point();
@@ -199,7 +210,9 @@ snakehead::str in_finally()
                     // L59: y = float(huge())
                     snakehead::Int huge_1 = ::snk::int_big_conversions::huge();
                     SNK_CHECK(59);
-                    y = snakehead::to_float(huge_1);
+                    double value_1{};
+                    SNK_REQUIRE(snakehead::to_float(huge_1, value_1), 59);
+                    y = value_1;
                     snakehead::print("after");
                     snakehead::shadow::safe_point();
                 },
@@ -292,11 +305,13 @@ snakehead::str slices()
     snakehead::shadow::root<9>(snk_roots_, tmp_6);
     snakehead::shadow::root<8>(snk_roots_, ys);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::str tmp_7 = snakehead::str(repr_text(xs));
     snakehead::shadow::root<10>(snk_roots_, tmp_7);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::Int big_8 = ::snk::int_big_conversions::big(1);
     snakehead::shadow::root<11>(snk_roots_, big_8);
@@ -343,7 +358,12 @@ SNK_SMALL snakehead::str get_item()
     SNK_CHECK(77);
     snakehead::Int item_1{};
     SNK_REQUIRE(tmp_1.item(big_1, item_1), 77);
-    return snakehead::to_str(item_1);
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str tmp_2 = snakehead::to_str(item_1);
+    snakehead::shadow::root<0>(snk_roots_, tmp_2);
+    SNK_CHECK(77);
+    snakehead::shadow::safe_point();
+    return tmp_2;
 }
 
 // L80: def get_char() -> str:
@@ -372,7 +392,7 @@ SNK_SMALL snakehead::str get_byte()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L85: return str(b"abc"[-big(1)])
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
+    SNK_ROOTS(depth_.context(), snakehead::bytes, snakehead::str);
     snakehead::bytes tmp_1 = snakehead::bytes_literal<"abc">();
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
@@ -381,7 +401,11 @@ SNK_SMALL snakehead::str get_byte()
     snakehead::Int item_1{};
     SNK_REQUIRE(tmp_1.item(-big_1, item_1), 85);
     snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::to_str(item_1);
+    snakehead::str tmp_2 = snakehead::to_str(item_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    SNK_CHECK(85);
+    snakehead::shadow::safe_point();
+    return tmp_2;
 }
 
 // L88: def set_item() -> str:
@@ -395,9 +419,16 @@ SNK_SMALL snakehead::str set_item()
     snakehead::Int big_1 = ::snk::int_big_conversions::big(1);
     SNK_CHECK(90);
     SNK_REQUIRE(xs.put(big_1, 5), 90);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
+    // L91: return str(xs)
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    return snakehead::str(repr_text(xs));
+    snakehead::str tmp_1 = snakehead::str(repr_text(xs));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(91);
+    snakehead::shadow::safe_point();
+    return tmp_1;
 }
 
 // L94: def del_item() -> str:
@@ -410,12 +441,19 @@ SNK_SMALL snakehead::str del_item()
     // L96: del xs[big(1)]
     snakehead::Int big_1 = ::snk::int_big_conversions::big(1);
     SNK_CHECK(96);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     xs.erase(big_1);
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
-    return snakehead::str(repr_text(xs));
+    // L97: return str(xs)
+    snakehead::str tmp_1 = snakehead::str(repr_text(xs));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(97);
+    snakehead::shadow::safe_point();
+    return tmp_1;
 }
 
 // L100: def del_past() -> str:
@@ -425,12 +463,19 @@ SNK_SMALL snakehead::str del_past()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     xs.erase(2);
     SNK_CHECK(102);
     snakehead::shadow::safe_point();
-    return snakehead::str(repr_text(xs));
+    // L103: return str(xs)
+    snakehead::str tmp_1 = snakehead::str(repr_text(xs));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(103);
+    snakehead::shadow::safe_point();
+    return tmp_1;
 }
 
 // L106: def pop_item() -> str:
@@ -443,14 +488,19 @@ SNK_SMALL snakehead::str pop_item()
     snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{1, 2};
     snakehead::Int big_1 = ::snk::int_big_conversions::big(1);
     SNK_CHECK(107);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::Int tmp_1 = snk_u.pop(big_1);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(107);
     snakehead::shadow::safe_point();
-    return snakehead::to_str(tmp_1);
+    snakehead::str tmp_2 = snakehead::to_str(tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(107);
+    snakehead::shadow::safe_point();
+    return tmp_2;
 }
 
 // L110: def pop_none() -> str:
@@ -461,14 +511,19 @@ SNK_SMALL snakehead::str pop_none()
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs;
     // L112: return str(xs.pop(3))
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::Int tmp_1 = xs.pop(3);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
-    return snakehead::to_str(tmp_1);
+    snakehead::str tmp_2 = snakehead::to_str(tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(112);
+    snakehead::shadow::safe_point();
+    return tmp_2;
 }
 
 // L115: def repeat_str() -> str:
@@ -480,9 +535,13 @@ SNK_SMALL snakehead::str repeat_str()
     // L116: return "ab" * -big(1)
     snakehead::Int big_1 = ::snk::int_big_conversions::big(1);
     SNK_CHECK(116);
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, big_1);
-    return snakehead::str("ab") * -big_1;
+    snakehead::str value_1 = snakehead::str("ab") * -big_1;
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(116);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L119: def repeat_list() -> str:
@@ -495,10 +554,22 @@ SNK_SMALL snakehead::str repeat_list()
     snakehead::list<snakehead::Int> tmp_1 = snakehead::list<snakehead::Int>{1};
     snakehead::Int big_1 = ::snk::int_big_conversions::big(1);
     SNK_CHECK(120);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::list<snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, big_1);
-    return snakehead::str(repr_text(tmp_1 * big_1));
+    snakehead::list<snakehead::Int> value_1 = tmp_1 * big_1;
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(120);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_2 = snakehead::str(repr_text(value_1));
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(120);
+    snakehead::shadow::safe_point();
+    return tmp_2;
 }
 
 // L123: def zeros() -> str:
@@ -562,12 +633,17 @@ SNK_SMALL snakehead::str base()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L136: return str(int("12", 2**32 + 10))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
     snakehead::Int tmp_1 = snakehead::parse_int_base("12", std::int64_t{4294967306});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(136);
     snakehead::shadow::safe_point();
-    return snakehead::to_str(tmp_1);
+    snakehead::str tmp_2 = snakehead::to_str(tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(136);
+    snakehead::shadow::safe_point();
+    return tmp_2;
 }
 
 // L139: def tabs() -> str:

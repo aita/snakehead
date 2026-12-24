@@ -6,7 +6,7 @@ class P: heap
   def __init__() -> None: may raise RecursionError; noalloc
 def seven() -> int: may raise RecursionError; noalloc
 def group(words: list[str]) -> defaultdict[int, list[str]]: may raise RuntimeError, IndexError, ValueError, RecursionError, KeyboardInterrupt, KeyError; may allocate
-def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, IndexError; may allocate
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, IndexError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, IndexError; may allocate
+def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, UnicodeEncodeError, IndexError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, UnicodeEncodeError, IndexError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, UnicodeEncodeError, IndexError; may allocate
 cpp-interface c5132c2ef707085a6d55ba2d4ebbcb9c

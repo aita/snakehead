@@ -48,6 +48,7 @@ void alone()
     SNK_CHECK(11);
     snakehead::print(qsize_1, empty_1, full_1, snakehead::load(q->maxsize));
     snakehead::shadow::root<2>(snk_roots_, qsize_1);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     snakehead::Int attempt;
     snakehead::shadow::root<3>(snk_roots_, attempt);
@@ -72,9 +73,9 @@ void alone()
                         SNK_CHECK(17);
                     }
                 },
-                snakehead::quiet(snakehead::except<::snk::queue::Full>([&](::snk::queue::Full*) {
+                snakehead::except<::snk::queue::Full>([&](::snk::queue::Full*) {
                     snakehead::print("full");
-                })));
+                }));
             SNK_PASS
         }
     }
@@ -91,6 +92,7 @@ void alone()
     snakehead::print(get_1, get_nowait_1, empty_2);
     snakehead::shadow::root<6>(snk_roots_, get_1);
     snakehead::shadow::root<7>(snk_roots_, get_nowait_1);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     {
         auto snk_held_21 = snakehead::list<snakehead::Int>{0, 1};
@@ -118,10 +120,11 @@ void alone()
                     }
                     snakehead::print(value_1);
                     snakehead::shadow::root<10>(snk_roots_, value_1);
+                    SNK_CHECK(23);
                 },
-                snakehead::quiet(snakehead::except<::snk::queue::Empty>([&](::snk::queue::Empty*) {
+                snakehead::except<::snk::queue::Empty>([&](::snk::queue::Empty*) {
                     snakehead::print("empty");
-                })));
+                }));
             SNK_PASS
         }
     }
@@ -132,7 +135,9 @@ void alone()
             SNK_CHECK(27);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(29);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -149,7 +154,9 @@ void alone()
             SNK_CHECK(34);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(36);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -222,6 +229,7 @@ void orders()
     snakehead::print(snk_h_comp_45_10);
     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_45_10);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     // L46: print([simple.get() for _ in range(3)], simple.empty(), simple.qsize())
     snakehead::list<double> snk_h_comp_46_10;
@@ -243,6 +251,7 @@ void orders()
     snakehead::print(snk_h_comp_46_10, simple->empty(), simple->qsize());
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_46_10);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -250,10 +259,10 @@ void orders()
             simple->get_nowait();
             SNK_CHECK(48);
         },
-        snakehead::quiet(snakehead::except<::snk::queue::Empty>([&](::snk::queue::Empty*) {
+        snakehead::except<::snk::queue::Empty>([&](::snk::queue::Empty*) {
             snakehead::print("empty");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     {
         auto snk_held_24 = snakehead::list<bool>{false, true};
@@ -268,11 +277,13 @@ void orders()
                                 std::monostate>{std::in_place_index<0>, -1.0});
                     SNK_CHECK(53);
                 },
-                snakehead::quiet(snakehead::except<::snk::queue::Empty>([&](::snk::queue::Empty*) {
+                snakehead::except<::snk::queue::Empty>([&](::snk::queue::Empty*) {
                     snakehead::print("empty");
-                })),
+                }),
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::exception_str(e));
+                    SNK_CHECK(57);
                 }));
             SNK_PASS
         }
@@ -303,16 +314,17 @@ void shut()
             q->put(2, true, std::variant<double, std::monostate>{std::in_place_index<1>});
             SNK_CHECK(65);
         },
-        snakehead::quiet(snakehead::except<::snk::queue::ShutDown>([&](::snk::queue::ShutDown*) {
+        snakehead::except<::snk::queue::ShutDown>([&](::snk::queue::ShutDown*) {
             snakehead::print("shut");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     // L68: print(q.get())
     snakehead::Int get_1 = q->get(true, std::variant<double,
                                   std::monostate>{std::in_place_index<1>});
     SNK_CHECK(68);
     snakehead::print(get_1);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -320,10 +332,10 @@ void shut()
             q->get(true, std::variant<double, std::monostate>{std::in_place_index<1>});
             SNK_CHECK(70);
         },
-        snakehead::quiet(snakehead::except<::snk::queue::ShutDown>([&](::snk::queue::ShutDown*) {
+        snakehead::except<::snk::queue::ShutDown>([&](::snk::queue::ShutDown*) {
             snakehead::print("shut");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
 }
 
@@ -350,9 +362,9 @@ void worker()
                 SNK_CHECK(82);
                 snakehead::shadow::root<0>(snk_roots_, item = get_1);
             },
-            snakehead::quiet(snakehead::except<::snk::queue::ShutDown>([&](::snk::queue::ShutDown*) {
+            snakehead::except<::snk::queue::ShutDown>([&](::snk::queue::ShutDown*) {
                 returning = true;
-            })));
+            }));
         SNK_PASS
         if (returning)
             return;
@@ -456,6 +468,7 @@ void threads()
     snakehead::print(qsize_1, snk_h_sum_of_comp_99_31);
     snakehead::shadow::root<5>(snk_roots_, qsize_1);
     snakehead::shadow::root<6>(snk_roots_, snk_h_sum_of_comp_99_31);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
 }
 

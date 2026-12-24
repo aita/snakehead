@@ -13,18 +13,18 @@ class C: heap
   def _decorated_decorators_methods_1_C_both(x: int) -> int: may raise RecursionError; may allocate
   def _decorated_decorators_methods_1_C_both$_2(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
   def both(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-  def _decorated_decorators_methods_1_C_name() -> str: may raise RecursionError; may allocate
-  def name() -> str: may raise RecursionError; may allocate
+  def _decorated_decorators_methods_1_C_name() -> str: may raise ValueError, RecursionError; may allocate
+  def name() -> str: may raise ValueError, RecursionError; may allocate
   def _decorated_decorators_methods_1_C_more(x: int, y: int, rest: tuple[int, ...]) -> int: may raise RecursionError; may allocate
   def more(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
   def _decorated_decorators_methods_1_C_plain() -> str: may raise RecursionError; noalloc
   def plain() -> str: may raise RecursionError; may allocate
   def _decorated_decorators_methods_1_C_fact(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
   def fact(n: int) -> int: virtual; may raise RecursionError, KeyboardInterrupt; may allocate; overridden in decorators_methods.D
-  def _decorated_decorators_methods_1_C_say() -> None: may raise RecursionError; noalloc
-  def say() -> None: may raise RecursionError; noalloc
-  def _decorated_decorators_methods_1_C___str__() -> str: may raise RecursionError; may allocate
-  def __str__() -> str: may raise RecursionError; may allocate
+  def _decorated_decorators_methods_1_C_say() -> None: may raise ValueError, RecursionError; noalloc
+  def say() -> None: may raise ValueError, RecursionError; noalloc
+  def _decorated_decorators_methods_1_C___str__() -> str: may raise ValueError, RecursionError; may allocate
+  def __str__() -> str: may raise ValueError, RecursionError; may allocate
 class D(C): heap
   def _decorated_decorators_methods_1_D_add(x: int, y: int, z: int) -> int: may raise RecursionError; may allocate
   def add(x: int, y: int, z: int) -> int: may raise RecursionError; may allocate
@@ -35,7 +35,7 @@ class A(abc.ABC): heap
 class B(A): heap
   def _decorated_decorators_methods_1_B_go() -> int: may raise RecursionError; may allocate
   def go() -> int: may raise RecursionError; may allocate
-def main() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def $start() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise ValueError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise ValueError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise ValueError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
 cpp-interface a0640bcee5b4efb34cac2b8f8285a64a

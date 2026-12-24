@@ -66,9 +66,9 @@ and sdesc =
   | Continue
   | Switch of expr * stmt list
   | Case of string  (** a case label, `case 1:;` *)
-  | TryGuard of stmt list * (string list * string option * bool * stmt list) list * stmt list option * stmt list option
+  | TryGuard of stmt list * (string list * string option * stmt list) list * stmt list option * stmt list option
       (** body, except clauses (the classes: [T], or the `as` name's class then a tuple's, [C; A; B]; the name;
-          whether it is quiet, snakehead::quiet: it cannot show the exception; the body), else, finally *)
+          the body), else, finally *)
   | WithGuard of expr * string * string option * stmt list * stmt list * int
       (** manager, value type, value name, body, what to do when __exit__ suppressed an exception *)
   | Blank

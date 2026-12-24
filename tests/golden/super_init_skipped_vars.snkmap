@@ -30,19 +30,19 @@ f 108 115 29 __init__
 145 36 for k, v in vars(o).items():
 159 37 names.append(k)
 162 38 print(type(o).__name__, names)
-f 133 167 34 show
-170 41 def main() -> None:
-175 42 a = Lazy(True)
-177 43 b = Lazy(False)
-181 44 show(a)
-184 45 show(b)
-186 46 setattr(b, "n", 9)
-187 47 show(b)
-190 48 c = Lazy(False)
-192 49 c.label = "direct"
-194 50 show(c)
-197 51 show(Patch(1))
-202 52 show(Patch(0))
-207 53 show(Top())
-212 54 show(Base(2))
-f 171 216 41 main
+f 133 168 34 show
+171 41 def main() -> None:
+176 42 a = Lazy(True)
+178 43 b = Lazy(False)
+182 44 show(a)
+185 45 show(b)
+187 46 setattr(b, "n", 9)
+188 47 show(b)
+191 48 c = Lazy(False)
+193 49 c.label = "direct"
+195 50 show(c)
+198 51 show(Patch(1))
+203 52 show(Patch(0))
+208 53 show(Top())
+213 54 show(Base(2))
+f 172 217 41 main

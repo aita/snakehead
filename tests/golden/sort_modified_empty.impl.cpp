@@ -123,10 +123,13 @@ void main()
                     snakehead::shadow::root<1>(snk_roots_, key);
                     SNK_CHECK(46);
                     snakehead::print("sorted", ::snk::sort_modified_empty::xs);
+                    SNK_CHECK(47);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                    SNK_FRAME(void);
                     snakehead::print("ValueError:", snakehead::exception_str(e),
                                      ::snk::sort_modified_empty::xs);
+                    SNK_CHECK(49);
                 }));
             SNK_PASS
         }

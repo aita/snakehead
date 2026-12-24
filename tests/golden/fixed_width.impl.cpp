@@ -202,6 +202,7 @@ void main()
     snakehead::str snk_h_print_text0_69_4 = p->str_();
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snk_h_print_text0_69_4, snk_h_print_arg1_69_4, snk_h_print_arg2_69_4);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     Cell c{static_cast<std::int16_t>(-3), static_cast<std::int16_t>(4)};
     snakehead::shadow::root<4>(snk_roots_, c);
@@ -223,6 +224,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, total_1);
     snakehead::shadow::root<5>(snk_roots_, xs);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     // L76: print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
     std::uint16_t halve_1 = ::snk::fixed_width::halve(static_cast<std::uint16_t>(65535));

@@ -920,10 +920,7 @@ still compiles.
   an exception leaves. A version that kept it in a local and stored it only where an exception
   leaves the loop, or a call or a yield leaves the frame, ran no faster on the desktop (best of
   nine: fib 0.059 s and 0.058 s, gen 0.110 and 0.114, loop 0.070 and 0.072, sieve 0.059 and
-  0.067, words 0.046 and 0.046). It is also wrong: a runtime operation that faults (`LGETI`'s
-  `IndexError`, from the runtime's own list) leaves the loop by `longjmp` to the
-  host entry around it (errors.hpp), past any store the loop would make on its way out, and the
-  handler would be looked up at a stale pc. It is not done. On the M0+ the store is one `str`
+  0.067, words 0.046 and 0.046). It is not done. On the M0+ the store is one `str`
   (2 cycles) an instruction.
 - **Hot registers in locals.** The loop's own state (`ip`, the register base `R`, the image)
   is in locals, which the compiler keeps in machine registers. The VM's registers themselves
@@ -1288,8 +1285,8 @@ Calls with keywords are made in the loop too (`dyn_bind_kw`): the arguments are 
 parameters by name as CPython binds them (`bind_args`, its TypeErrors), converted, and written
 into the window, and the frame is pushed as above. They went through the shared runtime, which
 enters the loop again from C++, and each level took 1,704 bytes of C stack on QEMU's Cortex-M3
-(the loop's frame 480, `dyn_exec`'s 496, the host entry's `setjmp` record 272, `dyn_call`'s
-256, ...). With the VM's 64 frames that is more than the task's 16 KiB: a recursion of 80 such
+(the loop's frame 480, `dyn_exec`'s 496, a host entry's record 272, which a nested loop has no more,
+`dyn_call`'s 256, ...). With the VM's 64 frames that is more than the task's 16 KiB: a recursion of 80 such
 calls hung QEMU, with 4 KiB it took a hard fault. It now ends in `RecursionError` at the 64th
 frame, as positional calls do.
 
@@ -1594,8 +1591,7 @@ pool. UnicodeError and its two subclasses are built-in classes whose attributes 
 accessors read. A for loop or an iter() over a typed dict (or a view of one) walks it by
 position, as CPython's dictiter: a change of its size, or of its keys at the same size, is the
 RuntimeError CPython raises. A dataclass's repr guards against recursion with the shared
-runtime's repr_guard ("..." for an object already being printed, the guard dropped by a fault's
-jump).
+runtime's repr_guard ("..." for an object already being printed).
 
 A view of a typed dict kept as a value (`ks = d.keys()`) is live, as CPython's: an object of
 one word, the dict, whose type (T_VIEW) says which view it is, so len(), `in`, its repr and its
@@ -1662,10 +1658,7 @@ traceback as its third argument. Image version 15 adds the source lines a traceb
 (file, line, text) after the entry, which the loader gives the shared runtime
 (add_source_line), so FrameSummary.line and format_exception read the program's text without
 the file. An exception class's own `__str__` is registered with the runtime
-(register_exception_str), so a report and the traceback module print it as CPython does. The
-exception being handled is kept by the VM too: a runtime operation's error jumps to the
-dispatch loop's entry, which gives the runtime the one handled when that entry began, an
-except clause's that may have ended since; the VM puts its own back. An int literal too large
+(register_exception_str), so a report and the traceback module print it as CPython does. An int literal too large
 for 64 bits is a constant string the VM parses (PARSEI) into a big int; an overloaded
 function's result narrows as the C++ path narrows it.
 

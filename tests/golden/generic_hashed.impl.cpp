@@ -48,7 +48,10 @@ void Other::init_(snakehead::str s, const Key& k)
 // (the __repr__ @dataclass generates)
 snakehead::str Other::repr_() const
 {
-    return snakehead::format("Other(s=", snakehead::repr(s), ", k=", k.repr_(), ")");
+    const auto snk_h_text_k = k.repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Other(s=", snakehead::repr(s), ", k=", snk_h_text_k, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -155,6 +158,7 @@ void snk_h_top()
     snakehead::shadow::root<2>(snk_roots_, outer_1);
     snakehead::shadow::root<0>(snk_roots_, uniq_1);
     snakehead::shadow::root<1>(snk_roots_, uniq_2);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     // L77: rows = Rows()
     Rows* rows_1 = snakehead::init_rooted(snakehead::make<Rows>());
@@ -177,6 +181,7 @@ void snk_h_top()
     snakehead::print(put_1, put_2, put_3);
     snakehead::shadow::root<4>(snk_roots_, put_1);
     snakehead::shadow::root<5>(snk_roots_, put_2);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     // L80: keys = Keys()
     Keys* keys_1 = snakehead::init_rooted(snakehead::make<Keys>());
@@ -206,6 +211,7 @@ void snk_h_top()
     snakehead::shadow::root<7>(snk_roots_, put_4);
     snakehead::shadow::root<8>(snk_roots_, put_5);
     snakehead::shadow::root<9>(snk_roots_, put_6);
+    SNK_CHECK(81);
     snakehead::shadow::safe_point();
     // L82: bag: Bag[P] = Bag()
     Bag<P*>* bag_1 = snakehead::init_rooted(snakehead::make<Bag<P*>>());
@@ -223,6 +229,7 @@ void snk_h_top()
     SNK_CHECK(83);
     snakehead::print(add_1, add_2);
     snakehead::shadow::root<11>(snk_roots_, add_1);
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
 }
 

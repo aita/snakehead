@@ -190,9 +190,10 @@ snakehead::str classify(snakehead::Any v)
     static constexpr snakehead::Function fn_{"classify", "any_structural.py", 49};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v), Square*, Polygon*, snakehead::str, Polygon*, Shape*,
-              Release*, snakehead::str, Release*, snakehead::Int, Release*, Version*,
-              snakehead::Int, Version*, Span*, snakehead::str, Span*, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(v), Square*, snakehead::str, Polygon*, snakehead::str,
+              Polygon*, snakehead::str, Shape*, Release*, snakehead::str, Release*, snakehead::Int,
+              Release*, snakehead::str, Version*, snakehead::Int, Version*, snakehead::str, Span*,
+              snakehead::str, Span*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (snakehead::any_is_object<Square>(v)) {
         snakehead::shadow::root<0>(snk_roots_, v);
@@ -202,7 +203,12 @@ snakehead::str classify(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(52);
         snakehead::shadow::safe_point();
-        return snakehead::format("Square(", tmp_1->sides, ")");
+        snakehead::str value_1 = snakehead::format("Square(", tmp_1->sides, ")");
+        snakehead::shadow::root<2>(snk_roots_, value_1);
+        snakehead::shadow::unroot<1>(snk_roots_);
+        SNK_CHECK(52);
+        snakehead::shadow::safe_point();
+        return value_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }
@@ -211,18 +217,26 @@ snakehead::str classify(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         // L54: return f"Polygon({v.name}, {v.sides})"
         Polygon* tmp_2 = snakehead::unbox_object<Polygon>(v, nullptr);
-        snakehead::shadow::root<2>(snk_roots_, tmp_2);
+        snakehead::shadow::root<3>(snk_roots_, tmp_2);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(54);
         snakehead::shadow::safe_point();
         snakehead::str tmp_3 = tmp_2->name;
-        snakehead::shadow::root<3>(snk_roots_, tmp_3);
+        snakehead::shadow::root<4>(snk_roots_, tmp_3);
         Polygon* tmp_4 = snakehead::unbox_object<Polygon>(v, nullptr);
-        snakehead::shadow::root<4>(snk_roots_, tmp_4);
+        snakehead::shadow::root<5>(snk_roots_, tmp_4);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(54);
         snakehead::shadow::safe_point();
-        return snakehead::format("Polygon(", tmp_3, ", ", tmp_4->sides, ")");
+        snakehead::str value_2 = snakehead::format("Polygon(", tmp_3, ", ", tmp_4->sides, ")");
+        snakehead::shadow::root<6>(snk_roots_, value_2);
+        snakehead::shadow::root<4>(snk_roots_, tmp_3);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::unroot<5>(snk_roots_);
+        SNK_CHECK(54);
+        snakehead::shadow::safe_point();
+        return value_2;
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }
@@ -231,7 +245,7 @@ snakehead::str classify(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         // L56: return f"Shape({v.name})"
         Shape* tmp_5 = snakehead::unbox_object<Shape>(v, nullptr);
-        snakehead::shadow::root<5>(snk_roots_, tmp_5);
+        snakehead::shadow::root<7>(snk_roots_, tmp_5);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(56);
         snakehead::shadow::safe_point();
@@ -244,26 +258,38 @@ snakehead::str classify(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         // L58: return f"Release({v.title}, {v.major}.{v.minor})"
         Release* tmp_6 = snakehead::unbox_object<Release>(v, nullptr);
-        snakehead::shadow::root<6>(snk_roots_, tmp_6);
+        snakehead::shadow::root<8>(snk_roots_, tmp_6);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(58);
         snakehead::shadow::safe_point();
         snakehead::str tmp_7 = tmp_6->title;
-        snakehead::shadow::root<7>(snk_roots_, tmp_7);
+        snakehead::shadow::root<9>(snk_roots_, tmp_7);
         Release* tmp_8 = snakehead::unbox_object<Release>(v, nullptr);
-        snakehead::shadow::root<8>(snk_roots_, tmp_8);
+        snakehead::shadow::root<10>(snk_roots_, tmp_8);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(58);
         snakehead::shadow::safe_point();
         snakehead::Int tmp_9 = snakehead::int_text(tmp_8->major);
-        snakehead::shadow::root<9>(snk_roots_, tmp_9);
+        snakehead::shadow::root<11>(snk_roots_, tmp_9);
+        SNK_CHECK(58);
         snakehead::shadow::safe_point();
         Release* tmp_10 = snakehead::unbox_object<Release>(v, nullptr);
-        snakehead::shadow::root<10>(snk_roots_, tmp_10);
+        snakehead::shadow::root<12>(snk_roots_, tmp_10);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(58);
         snakehead::shadow::safe_point();
-        return snakehead::format("Release(", tmp_7, ", ", tmp_9, ".", tmp_10->minor, ")");
+        snakehead::str value_3 = snakehead::format("Release(", tmp_7, ", ", tmp_9, ".",
+                                                   tmp_10->minor, ")");
+        snakehead::shadow::root<13>(snk_roots_, value_3);
+        snakehead::shadow::root<9>(snk_roots_, tmp_7);
+        snakehead::shadow::root<11>(snk_roots_, tmp_9);
+        snakehead::shadow::unroot<12>(snk_roots_);
+        snakehead::shadow::unroot<8>(snk_roots_);
+        snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
+        SNK_CHECK(58);
+        snakehead::shadow::safe_point();
+        return value_3;
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }
@@ -272,19 +298,27 @@ snakehead::str classify(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         // L60: return f"Version({v.major}.{v.minor})"
         Version* tmp_11 = snakehead::unbox_object<Version>(v, nullptr);
-        snakehead::shadow::root<11>(snk_roots_, tmp_11);
+        snakehead::shadow::root<14>(snk_roots_, tmp_11);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(60);
         snakehead::shadow::safe_point();
         snakehead::Int tmp_12 = snakehead::int_text(tmp_11->major);
-        snakehead::shadow::root<12>(snk_roots_, tmp_12);
+        snakehead::shadow::root<15>(snk_roots_, tmp_12);
+        SNK_CHECK(60);
         snakehead::shadow::safe_point();
         Version* tmp_13 = snakehead::unbox_object<Version>(v, nullptr);
-        snakehead::shadow::root<13>(snk_roots_, tmp_13);
+        snakehead::shadow::root<16>(snk_roots_, tmp_13);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(60);
         snakehead::shadow::safe_point();
-        return snakehead::format("Version(", tmp_12, ".", tmp_13->minor, ")");
+        snakehead::str value_4 = snakehead::format("Version(", tmp_12, ".", tmp_13->minor, ")");
+        snakehead::shadow::root<17>(snk_roots_, value_4);
+        snakehead::shadow::root<15>(snk_roots_, tmp_12);
+        snakehead::shadow::unroot<14>(snk_roots_);
+        snakehead::shadow::unroot<16>(snk_roots_);
+        SNK_CHECK(60);
+        snakehead::shadow::safe_point();
+        return value_4;
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }
@@ -293,14 +327,14 @@ snakehead::str classify(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         // L62: return f"Span({v.label}, {len(v.parts)})"
         Span* tmp_14 = snakehead::unbox_object<Span>(v, nullptr);
-        snakehead::shadow::root<14>(snk_roots_, tmp_14);
+        snakehead::shadow::root<18>(snk_roots_, tmp_14);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(62);
         snakehead::shadow::safe_point();
         snakehead::str tmp_15 = tmp_14->label;
-        snakehead::shadow::root<15>(snk_roots_, tmp_15);
+        snakehead::shadow::root<19>(snk_roots_, tmp_15);
         Span* tmp_16 = snakehead::unbox_object<Span>(v, nullptr);
-        snakehead::shadow::root<16>(snk_roots_, tmp_16);
+        snakehead::shadow::root<20>(snk_roots_, tmp_16);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(62);
         snakehead::shadow::safe_point();
@@ -320,7 +354,7 @@ snakehead::str classify(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         // L66: return "str " + v
         snakehead::str tmp_17 = snakehead::unbox_str(v, nullptr);
-        snakehead::shadow::root<17>(snk_roots_, tmp_17);
+        snakehead::shadow::root<21>(snk_roots_, tmp_17);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(66);
         snakehead::shadow::safe_point();
@@ -443,6 +477,7 @@ void main()
         snakehead::str classify_1 = ::snk::any_structural::classify(t);
         SNK_CHECK(94);
         snakehead::print(classify_1);
+        SNK_CHECK(94);
     }
     // L95: print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
     snakehead::str shape_name_1 = ::snk::any_structural::shape_name(things.unchecked(0));
@@ -458,6 +493,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, shape_name_2);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(95);
     snakehead::shadow::safe_point();
     snakehead::Any keep = snakehead::Any();
     snakehead::shadow::root<9>(snk_roots_, keep);
@@ -475,6 +511,7 @@ void main()
         snakehead::shadow::safe_point();
         snakehead::print("a polygon of", tmp_3->sides);
         snakehead::shadow::unroot<11>(snk_roots_);
+        SNK_CHECK(100);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<9>(snk_roots_, keep = first);
     } else {
@@ -487,6 +524,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(102);
     snakehead::print(classify_2);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     snakehead::Any v = snakehead::box(snakehead::init_rooted(release_obj.make(), 3, 1,
                                                              snakehead::list<snakehead::str>(),
@@ -523,6 +561,7 @@ void main()
         snakehead::shadow::root<16>(snk_roots_, snk_u_1);
         snakehead::shadow::unroot<16>(snk_roots_);
         snakehead::shadow::unroot<17>(snk_roots_);
+        SNK_CHECK(106);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<12>(snk_roots_, v);
@@ -543,6 +582,7 @@ void main()
         snakehead::print("mode", tmp_7);
         snakehead::shadow::root<19>(snk_roots_, tmp_7);
         snakehead::shadow::unroot<19>(snk_roots_);
+        SNK_CHECK(110);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<18>(snk_roots_, m);
@@ -565,6 +605,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(n + 1, s + "!");
     snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
 }
 

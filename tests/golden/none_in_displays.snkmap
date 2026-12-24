@@ -13,26 +13,26 @@ f 73 78 18 area
 81 22 def main() -> None:
 99 23 for name, height in [("ann", 1.5), ("bob", None), ("eve", 2.25)]:
 115 24 print(name, -1.0 if height is None else height * 2)
-118 25 xs = [None, 3, None, 4]
-128 26 print(xs, sum([x for x in xs if x is not None]))
-145 27 words = ["a", None]
-149 28 words.append("b")
-150 29 words.append(None)
-151 30 print(words)
-153 31 rows = [("x", 1, None), ("y", None, "s"), ("z", 3, "t")]
-169 32 rows.append(("w", None, None))
-173 33 print(rows, [b for _, a, b in rows if a is None])
-191 34 d = {"a": (1, None), "b": (2, "z")}
-193 35 d["c"] = (3, None)
-195 36 print(d, {"k": None, "l": 2.5})
-198 37 nested = [("p", (1, None)), ("q", (None, b"2"))]
-210 38 print(nested)
-214 39 gaps = [("m", 1), None, ("n", None)]
-227 40 print(gaps, len([g for g in gaps if g is None]))
-238 41 shapes = [("s", Square(2)), ("none", None), ("c", Circle(3))]
-249 42 print([(name, area(s)) for name, s in shapes])
-267 43 lists = [("e", [1, 2]), ("f", None)]
-273 44 print(lists)
-f 82 275 22 main
-278 47 main()
-f 279 286 1 <module>
+119 25 xs = [None, 3, None, 4]
+129 26 print(xs, sum([x for x in xs if x is not None]))
+147 27 words = ["a", None]
+151 28 words.append("b")
+152 29 words.append(None)
+153 30 print(words)
+156 31 rows = [("x", 1, None), ("y", None, "s"), ("z", 3, "t")]
+172 32 rows.append(("w", None, None))
+176 33 print(rows, [b for _, a, b in rows if a is None])
+195 34 d = {"a": (1, None), "b": (2, "z")}
+197 35 d["c"] = (3, None)
+199 36 print(d, {"k": None, "l": 2.5})
+203 37 nested = [("p", (1, None)), ("q", (None, b"2"))]
+215 38 print(nested)
+220 39 gaps = [("m", 1), None, ("n", None)]
+233 40 print(gaps, len([g for g in gaps if g is None]))
+245 41 shapes = [("s", Square(2)), ("none", None), ("c", Circle(3))]
+256 42 print([(name, area(s)) for name, s in shapes])
+275 43 lists = [("e", [1, 2]), ("f", None)]
+281 44 print(lists)
+f 82 284 22 main
+287 47 main()
+f 288 295 1 <module>

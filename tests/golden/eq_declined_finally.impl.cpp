@@ -28,7 +28,6 @@ SNK_SMALL bool Tag::eq_(Tag* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 10};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (s == "") {
         return snakehead::decline();
@@ -79,7 +78,6 @@ bool K::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 25};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (n.index() == 1) {
         return snakehead::decline();
@@ -108,7 +106,6 @@ SNK_SMALL bool L::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 32};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     // L33: super().__eq__(other)
     bool _eq_1 = K::eq_(other);
@@ -134,7 +131,6 @@ bool Tried::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 38};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::stack<Tag> tag_obj;
     bool result = false;
@@ -184,7 +180,6 @@ bool Told::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 47};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::stack<Tag> tag_obj;
     snakehead::stack<Tag> tag_obj_1;
@@ -232,7 +227,6 @@ bool Raising::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 55};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     bool result = false;
     snakehead::try_(
@@ -289,7 +283,6 @@ bool Caught::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 67};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
@@ -307,7 +300,9 @@ bool Caught::eq_(K* other)
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(71);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -333,7 +328,6 @@ SNK_SMALL bool Branch::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 76};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
@@ -375,7 +369,6 @@ bool Late::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 83};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     bool result = false;
@@ -442,7 +435,9 @@ void Late::checked()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("caught", snakehead::exception_str(e));
+            SNK_CHECK(95);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -493,8 +488,10 @@ void main()
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
-    snakehead::print(eq_1, ne_1,
-                     snakehead::py_contains(snakehead::list<K*>{a.unchecked(1)}, a.unchecked(0)));
+    bool tmp_1 = snakehead::py_contains(snakehead::list<K*>{a.unchecked(1)}, a.unchecked(0));
+    SNK_CHECK(100);
+    snakehead::shadow::safe_point();
+    snakehead::print(eq_1, ne_1, tmp_1);
     snakehead::shadow::safe_point();
     // L101: t: list[K] = [Tried(None), Tried(None), Tried(1)]
     Tried* tried_1 = snakehead::init_rooted(snakehead::make<Tried>(), std::variant<snakehead::Int,
@@ -566,9 +563,12 @@ void main()
     K* item_3 = nullptr;
     SNK_REQUIRE(u.item(0, item_3), 104);
     snakehead::shadow::root<12>(snk_roots_, item_3);
-    snakehead::print(eq_5, eq_6, snakehead::py_contains(u, item_3));
-    snakehead::shadow::root<12>(snk_roots_, item_3);
+    bool tmp_2 = snakehead::py_contains(u, item_3);
     snakehead::shadow::root<9>(snk_roots_, u);
+    snakehead::shadow::root<12>(snk_roots_, item_3);
+    SNK_CHECK(104);
+    snakehead::shadow::safe_point();
+    snakehead::print(eq_5, eq_6, tmp_2);
     snakehead::shadow::safe_point();
     // L105: c: list[K] = [Caught(1), Caught(2)]
     Caught* caught_1 = snakehead::init_rooted(snakehead::make<Caught>(),
@@ -637,9 +637,12 @@ void main()
     K* item_7 = nullptr;
     SNK_REQUIRE(f.item(1, item_7), 108);
     snakehead::shadow::root<22>(snk_roots_, item_7);
-    snakehead::print(eq_8, eq_9, ne_4, snakehead::py_contains(f, item_7));
+    bool tmp_3 = snakehead::py_contains(f, item_7);
     snakehead::shadow::root<18>(snk_roots_, f);
     snakehead::shadow::root<22>(snk_roots_, item_7);
+    SNK_CHECK(108);
+    snakehead::shadow::safe_point();
+    snakehead::print(eq_8, eq_9, ne_4, tmp_3);
     snakehead::shadow::safe_point();
     // L109: b: list[K] = [Branch(None), Branch(7), K(None)]
     Branch* branch_1 = snakehead::init_rooted(snakehead::make<Branch>(),

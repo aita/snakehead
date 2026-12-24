@@ -13,8 +13,8 @@ class H: heap
   def __eq__(o: H) -> bool: may raise StopIteration, RecursionError; noalloc
   def __bool__() -> bool: may raise StopIteration, RecursionError; noalloc
   def check() -> H: may raise StopIteration, RecursionError; noalloc; escapes self
-def runs(k: int, hs: list[H], d: dict[H, int]) -> str: may raise StopIteration, RecursionError, KeyboardInterrupt, RuntimeError, KeyError; may allocate; escapes hs
-def main() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, StopIteration, KeyboardInterrupt; may allocate
-def $init() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, StopIteration, KeyboardInterrupt; may allocate
-def $start() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, StopIteration, KeyboardInterrupt; may allocate
+def runs(k: int, hs: list[H], d: dict[H, int]) -> str: may raise StopIteration, RecursionError, KeyboardInterrupt, RuntimeError, ValueError, KeyError; may allocate; escapes hs
+def main() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, StopIteration, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, StopIteration, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, StopIteration, UnicodeEncodeError, KeyboardInterrupt; may allocate
 cpp-interface 51c93d2788d7ce3db24f2b5d484b1bd8

@@ -192,13 +192,13 @@ snakehead::Int tr(P* x)
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("a"))),
                       71);
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             if (x == nullptr) {
                 snakehead::shadow::root<3>(snk_roots_, result = 7);
                 return;
             }
             snakehead::shadow::root<3>(snk_roots_, result = x->v);
-        })),
+        }),
         snakehead::finally([&] {
             SNK_FRAME(void);
             // L77: x = P(4)
@@ -209,6 +209,7 @@ snakehead::Int tr(P* x)
             snakehead::shadow::root<0>(snk_roots_, x = p_1);
             snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::print(x->v);
+            SNK_CHECK(78);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -385,6 +386,7 @@ void snk_h_top()
             snakehead::line_arg(tr_1),
             snakehead::line_arg(loop_1),
             snakehead::line_arg(lam_1));
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
     // L141: print(k(1), m(2), n(3))
     snakehead::Int k_1 = ::snk::narrowed_by_assignment_tests::k(std::variant<snakehead::Int,
@@ -398,6 +400,7 @@ void snk_h_top()
                                                                 std::monostate>{std::in_place_index<0>, 3});
     SNK_CHECK(141);
     snakehead::print(k_1, m_1, n_1);
+    SNK_CHECK(141);
     snakehead::shadow::safe_point();
 }
 

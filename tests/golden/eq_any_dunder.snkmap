@@ -9,42 +9,42 @@ g 26
 37 11 self.v = v
 f 33 38 10 __init__
 41 13 def __hash__(self) -> int:
-47 14 return self.v % 3
-f 42 48 13 __hash__
-51 16 def __eq__(self, other: Any) -> bool:
-57 17 if isinstance(other, Key):
-59 18 return self.v == other.v
-64 19 return False
-f 52 65 16 __eq__
-80 23 def __ne__(self, other: Any) -> bool:
-85 24 print("ne called")
-86 25 if isinstance(other, Key):
-88 26 return self.v != other.v
-93 27 return True
-f 81 94 23 __ne__
-g 116
-134 35 def main() -> None:
-160 36 a = Key(1)
-163 37 b = Key(1)
-166 38 c = Key(2)
-170 39 print(a == b, a == c, a != b, a != c)
-196 40 s = {a}
-198 41 print(b in s, c in s)
-202 42 s.discard(b)
-205 43 print(len(s))
-208 44 d = {a: 1}
-211 45 print(b in d, d[b], d.get(b), len(d))
-223 46 d[b] = 2
-225 47 print(len(d), d[a])
-236 48 xs = [a, c]
-239 49 print(b in xs, xs.index(b), xs.count(b))
-258 50 xs.remove(b)
-264 51 print(len(xs), xs[0].v)
-272 52 n1 = Ne(1)
-276 53 n2 = Ne(1)
-281 54 print(n1 != n2, n1 == n2)
-294 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
-309 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
-f 135 316 35 main
-319 59 main()
-f 320 327 1 <module>
+46 14 return self.v % 3
+f 42 47 13 __hash__
+50 16 def __eq__(self, other: Any) -> bool:
+55 17 if isinstance(other, Key):
+57 18 return self.v == other.v
+62 19 return False
+f 51 63 16 __eq__
+78 23 def __ne__(self, other: Any) -> bool:
+83 24 print("ne called")
+84 25 if isinstance(other, Key):
+86 26 return self.v != other.v
+91 27 return True
+f 79 92 23 __ne__
+g 114
+132 35 def main() -> None:
+159 36 a = Key(1)
+162 37 b = Key(1)
+165 38 c = Key(2)
+169 39 print(a == b, a == c, a != b, a != c)
+195 40 s = {a}
+199 41 print(b in s, c in s)
+209 42 s.discard(b)
+214 43 print(len(s))
+219 44 d = {a: 1}
+223 45 print(b in d, d[b], d.get(b), len(d))
+245 46 d[b] = 2
+248 47 print(len(d), d[a])
+261 48 xs = [a, c]
+264 49 print(b in xs, xs.index(b), xs.count(b))
+286 50 xs.remove(b)
+292 51 print(len(xs), xs[0].v)
+302 52 n1 = Ne(1)
+306 53 n2 = Ne(1)
+311 54 print(n1 != n2, n1 == n2)
+324 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
+340 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
+f 133 362 35 main
+365 59 main()
+f 366 373 1 <module>

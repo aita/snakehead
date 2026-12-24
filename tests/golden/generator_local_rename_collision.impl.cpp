@@ -35,7 +35,13 @@ bool steps::body_1(snakehead::str& out)
             tstate_1 = 0;
             return false;
         }
-        out = snakehead::to_str(tmp_1);
+        tmp_2 = snakehead::to_str(tmp_1);
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 11);
+            tstate_1 = 0;
+            return false;
+        }
+        out = tmp_2;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -64,7 +70,13 @@ bool steps::body_2(snakehead::str& out)
             tstate_2 = 0;
             return false;
         }
-        out = snakehead::to_str(item_1);
+        tmp_3 = snakehead::to_str(item_1);
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 15);
+            tstate_2 = 0;
+            return false;
+        }
+        out = tmp_3;
         tstate_2 = 1;
         return true;
     case 1:;
@@ -106,8 +118,7 @@ bool steps::snk_h_step(snakehead::str& out)
             }
             // L10: try:
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
@@ -133,8 +144,7 @@ bool steps::snk_h_step(snakehead::str& out)
             }
             // L14: try:
         case 3:;
-            if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 state = 3;
                 return true;
             }
@@ -211,7 +221,9 @@ void steps::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->w_seq_1);
     snakehead::trace(t, this->w_it_1);
     snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->item_1);
+    snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -245,6 +257,7 @@ void main()
         SNK_SAFEPOINT(22);
         snakehead::print(s);
         snakehead::shadow::root<0>(snk_roots_, s);
+        SNK_CHECK(23);
     }
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::unroot<0>(snk_roots_);

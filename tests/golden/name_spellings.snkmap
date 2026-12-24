@@ -49,38 +49,38 @@ f 212 217 49 inner
 232 47 n__ = 2
 233 49 def inner() -> int:
 237 52 print(inner())
-f 227 245 44 nested
-248 55 def params(__a: int, a__: int) -> int:
-253 56 return __a * 100 + a__
-f 249 254 55 params
-261 59 def _Foo() -> int:
-266 60 return 1
-f 262 267 59 _Foo
-274 63 def Foo_() -> int:
-279 64 return 2
-f 275 280 63 Foo_
-283 67 def escapes() -> None:
-288 69 __x = 1
-289 70 snk_u_ZuZux = 2
-290 71 a__b = 3
-291 72 a_Zub = 4
-292 73 snk_u_a_Zub = 5
-293 74 Z__ = 6
-294 75 ZZ_Zu = 7
-295 76 snk_h_x = 8
-296 77 snk_ret_ = 9
-297 78 __init__ = 10
-298 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
-f 284 300 67 escapes
-303 100 def classes() -> None:
-312 101 s = _Shape(4, 3)
-316 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
-352 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
-f 304 382 100 classes
-385 106 def main() -> None:
-390 107 pairs()
-392 108 nested()
-396 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-404 110 escapes()
-406 111 classes()
-f 386 408 106 main
+f 227 246 44 nested
+249 55 def params(__a: int, a__: int) -> int:
+254 56 return __a * 100 + a__
+f 250 255 55 params
+262 59 def _Foo() -> int:
+267 60 return 1
+f 263 268 59 _Foo
+275 63 def Foo_() -> int:
+280 64 return 2
+f 276 281 63 Foo_
+284 67 def escapes() -> None:
+289 69 __x = 1
+290 70 snk_u_ZuZux = 2
+291 71 a__b = 3
+292 72 a_Zub = 4
+293 73 snk_u_a_Zub = 5
+294 74 Z__ = 6
+295 75 ZZ_Zu = 7
+296 76 snk_h_x = 8
+297 77 snk_ret_ = 9
+298 78 __init__ = 10
+299 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
+f 285 301 67 escapes
+304 100 def classes() -> None:
+313 101 s = _Shape(4, 3)
+317 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
+354 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
+f 305 385 100 classes
+388 106 def main() -> None:
+393 107 pairs()
+395 108 nested()
+399 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+408 110 escapes()
+410 111 classes()
+f 389 412 106 main

@@ -1,5 +1,5 @@
 setx: noraise; noalloc
-show: noraise; noalloc
-main: noraise; noalloc
-$init: noraise; noalloc
-$start: noraise; noalloc
+show: may raise NameError; noalloc
+main: may raise NameError; noalloc
+$init: may raise NameError; noalloc
+$start: may raise NameError; noalloc

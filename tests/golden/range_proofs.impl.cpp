@@ -1098,6 +1098,7 @@ void main()
     snakehead::print(steps_1, steps_2, steps_3);
     snakehead::shadow::root<3>(snk_roots_, steps_1);
     snakehead::shadow::root<4>(snk_roots_, steps_2);
+    SNK_CHECK(238);
     snakehead::shadow::safe_point();
     // L239: print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
     snakehead::Int from_one_1 = ::snk::range_proofs::from_one(snakehead::list<snakehead::Int>{1, 2,
@@ -1122,6 +1123,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, backwards_2);
     snakehead::shadow::root<5>(snk_roots_, from_one_1);
     snakehead::shadow::root<6>(snk_roots_, from_one_2);
+    SNK_CHECK(239);
     snakehead::shadow::safe_point();
     // L240: print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
     snakehead::Int reversed_ranges_1 = ::snk::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>{1,
@@ -1141,6 +1143,7 @@ void main()
     snakehead::print(reversed_ranges_1, reversed_ranges_2, prefix_pairs_1);
     snakehead::shadow::root<9>(snk_roots_, reversed_ranges_1);
     snakehead::shadow::root<10>(snk_roots_, reversed_ranges_2);
+    SNK_CHECK(240);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> ys{1, 2, 3};
     snakehead::shadow::root<11>(snk_roots_, ys);
@@ -1159,6 +1162,7 @@ void main()
     snakehead::shadow::root<13>(snk_roots_, rounds_2);
     snakehead::shadow::root<11>(snk_roots_, ys);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(243);
     snakehead::shadow::safe_point();
     // L244: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
     snakehead::Int negative_start_1 = ::snk::range_proofs::negative_start(snakehead::list<snakehead::Int>{1,
@@ -1176,6 +1180,7 @@ void main()
     snakehead::print(negative_start_1, other_list_1, append_in_loop_1);
     snakehead::shadow::root<14>(snk_roots_, negative_start_1);
     snakehead::shadow::root<15>(snk_roots_, other_list_1);
+    SNK_CHECK(244);
     snakehead::shadow::safe_point();
     // L245: print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
     snakehead::Int alias_reassigned_1 = ::snk::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3},
@@ -1195,6 +1200,7 @@ void main()
     snakehead::print(alias_reassigned_1, alias_reassigned_2, wide_step_1);
     snakehead::shadow::root<16>(snk_roots_, alias_reassigned_1);
     snakehead::shadow::root<17>(snk_roots_, alias_reassigned_2);
+    SNK_CHECK(245);
     snakehead::shadow::safe_point();
     // L246: print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
     snakehead::Int first_1 = ::snk::range_proofs::first(snakehead::list<snakehead::Int>{4, 5, 6});
@@ -1206,6 +1212,7 @@ void main()
     SNK_CHECK(246);
     snakehead::print(first_1, doubled_then_summed_1);
     snakehead::shadow::root<18>(snk_roots_, first_1);
+    SNK_CHECK(246);
     snakehead::shadow::safe_point();
     Bag* bag = snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{3, 1, 4, 1, 5});
     snakehead::shadow::root<19>(snk_roots_, bag);
@@ -1237,6 +1244,7 @@ void main()
     snakehead::shadow::root<23>(snk_roots_, backwards_3);
     snakehead::shadow::root<21>(snk_roots_, neighbours_1);
     snakehead::shadow::root<20>(snk_roots_, total_1);
+    SNK_CHECK(248);
     snakehead::shadow::safe_point();
     // L249: print(field_of_local(Bag([2, 7, 1])))
     Bag* bag_2 = snakehead::init(bag_obj_2.make(), snakehead::list<snakehead::Int>{2, 7, 1});
@@ -1247,6 +1255,7 @@ void main()
     snakehead::shadow::unroot<25>(snk_roots_);
     SNK_CHECK(249);
     snakehead::print(field_of_local_1);
+    SNK_CHECK(249);
     snakehead::shadow::safe_point();
     // L250: print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
     snakehead::Int offsets_1 = ::snk::range_proofs::offsets(snakehead::list<snakehead::Int>{1, 4, 9,
@@ -1263,6 +1272,7 @@ void main()
     snakehead::print(offsets_1, may_reach_end_1, scaled_1);
     snakehead::shadow::root<27>(snk_roots_, may_reach_end_1);
     snakehead::shadow::root<26>(snk_roots_, offsets_1);
+    SNK_CHECK(250);
     snakehead::shadow::safe_point();
     // L251: print(wide_counter([1, 2, 3, 4, 5]))
     snakehead::Int wide_counter_1 = ::snk::range_proofs::wide_counter(snakehead::list<snakehead::Int>{1,
@@ -1272,6 +1282,7 @@ void main()
                                                                                                       5});
     SNK_CHECK(251);
     snakehead::print(wide_counter_1);
+    SNK_CHECK(251);
     snakehead::shadow::safe_point();
 }
 

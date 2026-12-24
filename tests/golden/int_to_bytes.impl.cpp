@@ -42,15 +42,18 @@ void show(snakehead::Int n, snakehead::Int length, snakehead::str order, bool si
             snakehead::shadow::root<0>(snk_roots_, n);
             snakehead::shadow::root<2>(snk_roots_, order);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(8);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::ValueError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::print(n, length, order, signed_,
                              snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
             snakehead::shadow::root<1>(snk_roots_, length);
             snakehead::shadow::root<0>(snk_roots_, n);
             snakehead::shadow::root<2>(snk_roots_, order);
+            SNK_CHECK(10);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -153,6 +156,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, tmp_6.hex());
     snakehead::shadow::root<9>(snk_roots_, snk_u);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

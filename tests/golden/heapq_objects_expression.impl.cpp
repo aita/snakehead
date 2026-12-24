@@ -28,7 +28,6 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(V* other)
 {
     static constexpr snakehead::Function fn_{"__lt__", "heapq_objects_expression.py", 10};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return n < other->n;
 }
@@ -197,6 +196,7 @@ void main()
     snakehead::Int snk_u_1 = snk_h_part_heap_result_27_36->n;
     snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     // L28: rows = {"a": [V(4), V(2)]}
     V* v_3 = snakehead::init(snakehead::make<V>(), 4);
@@ -238,6 +238,7 @@ void main()
     snakehead::Int snk_u_3 = snk_h_part_heap_result_30_26->n;
     snakehead::print(snk_u_2, snk_u_3);
     snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
 }
 

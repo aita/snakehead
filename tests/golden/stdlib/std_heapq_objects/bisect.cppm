@@ -155,6 +155,7 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
     SNK_CHECK(88);
     a.insert(bisect_right_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
+    SNK_CHECK(88);
 }
 
 // L91: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
@@ -182,6 +183,7 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
     SNK_CHECK(103);
     a.insert(bisect_left_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
+    SNK_CHECK(103);
 }
 
 // L106: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
@@ -336,6 +338,7 @@ template <class T> void _insort_right_objects(snakehead::list<T> a, T x, snakehe
     SNK_CHECK(165);
     a.insert(_bisect_right_objects_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
+    SNK_CHECK(165);
 }
 
 // L168: def _insort_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> None:
@@ -353,6 +356,7 @@ template <class T> void _insort_left_objects(snakehead::list<T> a, T x, snakehea
     SNK_CHECK(169);
     a.insert(_bisect_left_objects_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
+    SNK_CHECK(169);
 }
 
 }  // namespace snk::bisect

@@ -958,7 +958,7 @@ template <class AnyStr> snakehead::dict<snakehead::str, std::variant<AnyStr, std
     {
         auto snk_held_23 = snakehead::load(snakehead::load(re)->_names).items();
         snakehead::shadow::root<2>(snk_roots_, snk_held_23);
-        for (auto snk_held_22 : snakehead::raising(snk_held_23)) {
+        for (auto snk_held_22 : snk_held_23) {
             snakehead::shadow::root<3>(snk_roots_, snk_held_22);
             auto& [name, i] = snk_held_22;
             std::variant<AnyStr, std::monostate> part = _part(i);
@@ -1176,7 +1176,7 @@ template <class AnyStr> std::variant<snakehead::str, std::monostate> Match<AnySt
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     std::variant<snakehead::Int, std::monostate> last = snakehead::load(lastindex);
     if (last.index() != 1) {
-        for (auto [name, i] : snakehead::raising(snakehead::load(snakehead::load(re)->_names).items())) {
+        for (auto [name, i] : snakehead::load(snakehead::load(re)->_names).items()) {
             if (i == *std::get_if<0>(&last)) {
                 return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, name};
             }
@@ -1190,7 +1190,6 @@ template <class AnyStr> std::variant<snakehead::str, std::monostate> Match<AnySt
 template <class AnyStr> snakehead::str Match<AnyStr>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     auto snk_held_24 = span(std::variant<snakehead::Int,
                             snakehead::str>{std::in_place_index<0>, 0});
@@ -1203,15 +1202,22 @@ template <class AnyStr> snakehead::str Match<AnyStr>::repr_()
     snakehead::shadow::root<1>(snk_roots_, snk_held_24);
     snakehead::Int tmp_1 = snakehead::int_text(a);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    SNK_CHECK(359);
     snakehead::Int tmp_2 = snakehead::int_text(b);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    SNK_CHECK(359);
     std::variant<AnyStr, std::monostate> _part_1 = _part(0);
     snakehead::shadow::root<4>(snk_roots_, _part_1);
     SNK_CHECK(359);
-    snakehead::str tmp_3 = snakehead::str(::snk::re::union_repr_(_part_1)).slice(0, 50);
+    snakehead::str tmp_3 = snakehead::str(::snk::re::union_repr_(_part_1));
     snakehead::shadow::root<5>(snk_roots_, tmp_3);
-    return snakehead::format("<re.Match object; span=(", tmp_1, ", ", tmp_2, "), match=", tmp_3,
-                             ">");
+    SNK_CHECK(359);
+    snakehead::str value_1 = snakehead::format("<re.Match object; span=(", tmp_1, ", ", tmp_2,
+                                               "), match=", tmp_3.slice(0, 50), ">");
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    SNK_CHECK(359);
+    return value_1;
 }
 
 // L365: def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
@@ -1468,8 +1474,11 @@ template <class AnyStr> void Pattern<AnyStr>::_counted(bool right)
     if (!right) {
         // L453: raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
         snakehead::str tmp_1 = snakehead::str(repr_text(snakehead::load(pattern)));
-        SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::format("re: the compiler counted the groups of ", tmp_1, " wrong; it has ", snakehead::load(groups)))),
-                  453);
+        SNK_CHECK(453);
+        snakehead::str value_1 = snakehead::format("re: the compiler counted the groups of ", tmp_1,
+                                                   " wrong; it has ", snakehead::load(groups));
+        SNK_CHECK(453);
+        SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(value_1)), 453);
     }
 }
 
@@ -1809,6 +1818,7 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     snakehead::shadow::root<1>(snk_roots_, repl);
     Template_<AnyStr>* known = snakehead::load(_templates).get_or_none(repl);
     snakehead::shadow::root<1>(snk_roots_, repl);
+    SNK_CHECK(560);
     if (known != nullptr) {
         return known;
     }
@@ -1839,6 +1849,7 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
         snakehead::load(_templates).clear();
     }
     snakehead::load(_templates).set(repl, t);
+    SNK_CHECK(567);
     return t;
 }
 // L570: def __eq__(self, other: object) -> bool:
@@ -1854,18 +1865,22 @@ template <> snakehead::Int Pattern<snakehead::bytes>::hash_();
 template <class AnyStr> snakehead::str Pattern<AnyStr>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
     snakehead::Int flags = snakehead::load(this->flags);
     if (snakehead::load(_istext) && static_cast<std::int64_t>(flags.low_bits() & 292ULL) == 32) {
         flags = flags & snakehead::Int(32 ^ -1);
     }
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::str);
+    // L583: text = repr(self.pattern)[:200]
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, flags);
-    snakehead::str text = snakehead::str(repr_text(snakehead::load(pattern))).slice(0, 200);
-    snakehead::shadow::root<2>(snk_roots_, text);
+    snakehead::str tmp_1 = snakehead::str(repr_text(snakehead::load(pattern)));
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    SNK_CHECK(583);
+    snakehead::shadow::safe_point();
+    snakehead::str text = tmp_1.slice(0, 200);
+    snakehead::shadow::root<3>(snk_roots_, text);
     snakehead::shadow::safe_point();
     return flags != 0 ? snakehead::format("re.compile(", text, ", ", ::snk::re::_flags_text(flags),
                                           ")") : snakehead::format("re.compile(", text, ")");
@@ -2217,7 +2232,7 @@ template <class V> std::pair<snakehead::str, snakehead::Int> _oldest(snakehead::
                                                                      snakehead::Int>, V> cache)
 {
     SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::Int>);
-    for (std::pair<snakehead::str, snakehead::Int> key : snakehead::raising(cache)) {
+    for (std::pair<snakehead::str, snakehead::Int> key : cache) {
         return key;
     }
     SNK_CHECK(781);

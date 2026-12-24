@@ -140,6 +140,7 @@ void snk_h_top()
     snakehead::print(f_1, g_1);
     snakehead::shadow::root<0>(snk_roots_, f_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     ::snk::list_display_add::xs += snakehead::list<std::variant<A, B*>>{std::variant<A,
                                                                         B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), "z")}};
@@ -155,6 +156,7 @@ void snk_h_top()
                      std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}},
                      snakehead::list<std::variant<snakehead::Int,
                      std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}} + ::snk::list_display_add::ys);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     ::snk::list_display_add::n = 3;
     // L32: print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
@@ -182,6 +184,7 @@ void snk_h_top()
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     // L40: h = H()
     H* h_1 = snakehead::init_rooted(snakehead::make<H>());
@@ -229,6 +232,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(::snk::list_display_add::h->xs, ::snk::list_display_add::d,
                      ::snk::list_display_add::zs, ::snk::list_display_add::fl);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
 }
 

@@ -22,7 +22,7 @@ snakehead::str f(snakehead::Int k, snakehead::Int v)
     SNK_ENTER();
     std::uint64_t c = static_cast<std::uint64_t>(static_cast<std::int64_t>(v.low_bits() & 18446744073709551615ULL));
     std::uint64_t d = static_cast<std::uint64_t>(7);
-    SNK_ROOTS(depth_.context(), decltype(k), decltype(v));
+    SNK_ROOTS(depth_.context(), decltype(k), decltype(v), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, v);
     if (k == 0) {
@@ -89,7 +89,13 @@ snakehead::str f(snakehead::Int k, snakehead::Int v)
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    return snakehead::to_str(snakehead::max_of<snakehead::Int>(snakehead::Int::from_u64(c), 3));
+    // L30: return str(max(int(c), 3))
+    snakehead::str tmp_1 = snakehead::to_str(snakehead::max_of<snakehead::Int>(snakehead::Int::from_u64(c),
+                                                                               3));
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    SNK_CHECK(30);
+    snakehead::shadow::safe_point();
+    return tmp_1;
 }
 
 // L33: def main() -> None:
@@ -124,10 +130,13 @@ void main()
                             SNK_CHECK(37);
                             snakehead::print(k, v, f_1);
                             snakehead::shadow::root<1>(snk_roots_, v);
+                            SNK_CHECK(37);
                         },
                         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
+                            SNK_FRAME(void);
                             snakehead::print(k, v, snakehead::exception_str(e));
                             snakehead::shadow::root<1>(snk_roots_, v);
+                            SNK_CHECK(39);
                         }));
                     SNK_PASS
                 }
@@ -241,8 +250,10 @@ void shifts(snakehead::Int n)
                     }
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
+                    SNK_FRAME(void);
                     snakehead::print(k, snakehead::type_attr_name(snakehead::type_of(e)),
                                      snakehead::exception_str(e));
+                    SNK_CHECK(61);
                 }));
             SNK_PASS
         }
@@ -268,11 +279,12 @@ void shifts(snakehead::Int n)
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("aug", snakehead::exception_str(e));
+            SNK_CHECK(70);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // fixed_from_big_int.py's top, which the initialisation runs.
@@ -299,7 +311,9 @@ void snk_h_top()
             ::snk::fixed_from_big_int::count = count_item_1;
             SNK_SAFEPOINT(74);
             ::snk::fixed_from_big_int::snk_h_set_count = true;
-            ::snk::fixed_from_big_int::shifts(::snk::fixed_from_big_int::count);
+            // L75: shifts(count)
+            snakehead::Int count_1 = ::snk::fixed_from_big_int::count;
+            ::snk::fixed_from_big_int::shifts(count_1);
             SNK_CHECK(75);
         }
     }

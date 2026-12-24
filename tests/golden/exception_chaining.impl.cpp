@@ -61,6 +61,7 @@ SNK_SMALL void describe(snakehead::BaseException* e)
                      snakehead::exception_suppress_context(e));
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
 }
 
@@ -286,12 +287,13 @@ void main()
             SNK_PASS
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* again) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::same_object(snakehead::exception_cause(again), again),
                              snakehead::exception_str_or_none(snakehead::exception_context(again)));
+            SNK_CHECK(80);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::ValueError* plain = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("never raised")));
     snakehead::shadow::root<4>(snk_roots_, plain);
     snakehead::shadow::safe_point();

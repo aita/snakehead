@@ -5,24 +5,24 @@ file replace_of_expression.cppm replace_of_expression.py
 file replace_of_expression.impl.cpp replace_of_expression.py
 g 27
 g 53
-g 65
-84 19 def mk() -> A:
-89 20 print("mk")
-91 21 return A(1, "q")
-f 85 92 19 mk
-95 28 def ch(h: H) -> H:
-102 29 h.a = A(100, "changed")
-104 30 return h
-f 96 105 28 ch
-108 33 def later(h: H) -> int:
-115 34 h.a = A(50, "later")
-118 35 return 5
-f 109 119 33 later
-122 24 h = H(A(1, "z"), None)
-151 25 print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
-195 38 print(replace(ch(h).a, x=later(h)), h)
-212 39 hh = H(A(1, "a"), H(A(2, "b"), None))
-216 40 if hh.b is not None:
-220 41 print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
-f 123 271 1 <module>
-274 24 h = H(A(1, "z"), None)
+g 72
+91 19 def mk() -> A:
+96 20 print("mk")
+98 21 return A(1, "q")
+f 92 99 19 mk
+102 28 def ch(h: H) -> H:
+109 29 h.a = A(100, "changed")
+111 30 return h
+f 103 112 28 ch
+115 33 def later(h: H) -> int:
+122 34 h.a = A(50, "later")
+125 35 return 5
+f 116 126 33 later
+129 24 h = H(A(1, "z"), None)
+158 25 print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
+203 38 print(replace(ch(h).a, x=later(h)), h)
+221 39 hh = H(A(1, "a"), H(A(2, "b"), None))
+225 40 if hh.b is not None:
+229 41 print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
+f 130 281 1 <module>
+284 24 h = H(A(1, "z"), None)

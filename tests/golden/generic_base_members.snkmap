@@ -73,27 +73,27 @@ l 121 132
 f 108 135 102 held
 138 83 b = IntBox(1)
 167 84 print(b.set(5), b.item, b.add(3), b.items)
-179 85 late = Late()
-186 86 print(late.next, late.after)
-190 88 print(Below(1).me().item, Below("a").me().get(), Text("z").me().again().me().item)
-253 89 t = Text("q")
-260 90 t.set("r")
-263 91 print(t.get())
-269 92 maybe = Below(2).when(True)
-292 93 if maybe is not None:
-294 94 print(maybe.get(), Below(2).when(False) is None)
-326 95 with Below(5) as w:
-343 96 print(w.get(), w.items)
-l 331 347
-348 95 with Below(5) as w:
-349 97 print(w.items)
-353 98 with Text("in") as tw:
-369 99 print(tw.again().get())
-l 357 380
-381 98 with Text("in") as tw:
-383 107 print(held())
-388 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
-414 110 boxes: list[Box[int]] = [IntBox(7)]
-421 111 print(first(boxes))
-f 139 425 1 <module>
-428 83 b = IntBox(1)
+180 85 late = Late()
+187 86 print(late.next, late.after)
+192 88 print(Below(1).me().item, Below("a").me().get(), Text("z").me().again().me().item)
+256 89 t = Text("q")
+263 90 t.set("r")
+266 91 print(t.get())
+273 92 maybe = Below(2).when(True)
+296 93 if maybe is not None:
+298 94 print(maybe.get(), Below(2).when(False) is None)
+331 95 with Below(5) as w:
+348 96 print(w.get(), w.items)
+l 336 353
+354 95 with Below(5) as w:
+355 97 print(w.items)
+360 98 with Text("in") as tw:
+376 99 print(tw.again().get())
+l 364 388
+389 98 with Text("in") as tw:
+391 107 print(held())
+397 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
+424 110 boxes: list[Box[int]] = [IntBox(7)]
+431 111 print(first(boxes))
+f 139 436 1 <module>
+439 83 b = IntBox(1)

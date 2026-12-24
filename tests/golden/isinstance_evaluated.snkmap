@@ -8,10 +8,10 @@ file isinstance_evaluated.impl.cpp isinstance_evaluated.py
 f 20 25 5 __init__
 53 13 def made(n: int) -> Node:
 60 14 print("made", n)
-64 15 return Leaf(n) if n > 1 else Node(n)
-f 54 75 13 made
-78 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
-101 19 if not isinstance(made(3), Node):
-105 20 print("never")
-f 79 108 1 <module>
-111 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
+65 15 return Leaf(n) if n > 1 else Node(n)
+f 54 76 13 made
+79 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
+102 19 if not isinstance(made(3), Node):
+106 20 print("never")
+f 80 109 1 <module>
+112 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))

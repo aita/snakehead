@@ -205,7 +205,9 @@ double _log_int(snakehead::Int x, snakehead::Int which)
     if (e <= 1023 || e == 1024 && snakehead::rshift(x,
                                                     snakehead::Int(970)) < std::int64_t{18014398509481983}) {
         // L118: return _log_by(float(x), which)
-        double _log_by_1 = ::snk::math::_log_by(snakehead::to_float(x), which);
+        double value_1{};
+        SNK_REQUIRE(snakehead::to_float(x, value_1), 118);
+        double _log_by_1 = ::snk::math::_log_by(value_1, which);
         SNK_CHECK(118);
         return _log_by_1;
     }
@@ -214,15 +216,19 @@ double _log_int(snakehead::Int x, snakehead::Int which)
         m = m | snakehead::Int(1);
     }
     // L122: return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(m, value_2), 122);
     double fpow_1{};
     SNK_REQUIRE(snakehead::fpow(2.0, 64.0, fpow_1), 122);
     double div_1{};
-    SNK_REQUIRE(snakehead::div(snakehead::to_float(m), fpow_1, div_1), 122);
+    SNK_REQUIRE(snakehead::div(value_2, fpow_1, div_1), 122);
     double _log_by_2 = ::snk::math::_log_by(div_1, which);
     SNK_CHECK(122);
     double _log_by_3 = ::snk::math::_log_by(2.0, which);
     SNK_CHECK(122);
-    return _log_by_2 + _log_by_3 * snakehead::to_float(e);
+    double value_3{};
+    SNK_REQUIRE(snakehead::to_float(e, value_3), 122);
+    return _log_by_2 + _log_by_3 * value_3;
 }
 
 }  // namespace snk::math
@@ -1521,7 +1527,10 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     snakehead::list<snakehead::Int> factors = snk_h_comp_756_14;
     snakehead::shadow::root<7>(snk_roots_, factors);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
+    // L757: composite = [False] * (k + 1)
+    snakehead::list<bool> value_1 = snakehead::list<bool>{false} * (k + 1);
+    SNK_CHECK(757);
+    snakehead::list<bool> composite = value_1;
     snakehead::shadow::root<8>(snk_roots_, composite);
     snakehead::Int first = snakehead::own::add<1>(n - k, snakehead::Int(1));
     snakehead::shadow::root<9>(snk_roots_, first);

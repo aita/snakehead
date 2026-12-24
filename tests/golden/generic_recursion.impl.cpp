@@ -59,6 +59,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, swap_1);
     snakehead::shadow::root<2>(snk_roots_, swap_2);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     // L77: print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
     bool even_1 = ::snk::generic_recursion::even<snakehead::str>("e", 4);
@@ -69,6 +70,7 @@ void main()
                                                                              4);
     SNK_CHECK(77);
     snakehead::print(even_1, odd_1, apply_1);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     // L78: n = Node(1, Node(2, None))
     Node<snakehead::Int>* node_1 = snakehead::init(snakehead::make<Node<snakehead::Int>>(), 2,
@@ -105,6 +107,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, snk_u);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
 }
 

@@ -7,68 +7,68 @@ g 21
 78 17 s = S.get(1)
 81 18 if s is not None:
 82 19 print(s[0])
-86 20 print(S.get(1), S.get(2), S.get(3, (0, False)))
-90 21 t: dict[str, tuple[str, float]] = {"a": ("x", 1.5)}
-94 22 u = t.get("a")
-97 23 if u is not None:
-98 24 a, b = u
-103 25 print(a, b, u[1] + 1)
-108 26 v = t.pop("a", None)
-111 27 print(v, t, t.pop("q", None))
-115 28 if v is not None:
-116 29 print(v[1])
-121 30 print(t.setdefault("z", ("s", 2.5))[1], t)
-127 31 it = iter([(1, True), (2, False)])
-131 32 n = next(it, None)
-139 33 if n is not None:
-140 34 print(n[0], n[1], n)
-147 35 print(next(it, None), next(it, None))
-169 36 w: dict[int, int | str] = {1: 5, 2: "b"}
-172 37 print(w.get(2, "q"), w.get(3, 9))
-176 38 y: dict[int, tuple[int, str] | None] = {1: (1, "a"), 2: None}
-180 39 z = y[1]
-184 40 if z is not None:
-185 41 print(z[1], z[0] + 1)
-191 42 print(y[2], y[1], y)
-204 43 k: dict[int, tuple[int, tuple[bool, float]]] = {1: (1, (True, 2.5))}
-209 44 m = k.get(1)
-213 45 if m is not None:
-214 46 print(m[1][1], m[1][0], m)
-220 47 p: dict[str, P] = {"p": P(1, 2)}
-222 48 q = p.get("p")
-225 49 if q is not None:
-226 50 print(q.x + q.y, q)
-232 51 print(p.get("r"), p.pop("p", None))
-244 52 l: dict[int, list[tuple[int, bool]]] = {1: [(3, True)]}
-248 53 o = l.get(1)
-251 54 if o is not None:
-252 55 o.append((4, False))
-256 56 print(o[0][0] + 1, o[1][1], l)
-274 57 d: dict[tuple[int, bool], tuple[bool, int]] = {(1, True): (False, 7)}
-279 58 e = d.get((1, True))
-283 59 if e is not None:
-284 60 print(e[0], e[1] + 1)
-289 61 print(d.get((2, True)))
-293 62 f: list[tuple[int, bool] | None] = [(1, True), None]
-300 63 g = f[0]
-302 64 if g is not None:
-303 65 print(g[1], g[0], f)
-310 66 h: dict[int, float | None] = {1: 1.5, 2: None}
-314 67 print(h[1], h[2], h.pop(1))
-332 68 aa: dict[int, tuple[list[int], str]] = {1: ([1, 2], "x")}
-336 69 bb = aa.get(1)
-339 70 if bb is not None:
-340 71 bb[0].append(3)
-344 72 print(bb[0], aa[1][0], aa)
-360 73 cc = aa.pop(1, None)
-364 74 if cc is not None:
-366 75 print(cc[0][0] + 1, cc)
-377 76 print(S.get(1) == (2, True), S.get(9) == None, [S.get(i) for i in (1, 7)])
-402 77 for i in (1, 2):
-413 78 if (ee := S.get(i)) is not None:
-416 79 print(ee[0] + ee[1], ee)
-f 37 423 16 main
-426 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}
-434 82 main()
-f 427 437 1 <module>
-440 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}
+87 20 print(S.get(1), S.get(2), S.get(3, (0, False)))
+92 21 t: dict[str, tuple[str, float]] = {"a": ("x", 1.5)}
+96 22 u = t.get("a")
+99 23 if u is not None:
+100 24 a, b = u
+105 25 print(a, b, u[1] + 1)
+111 26 v = t.pop("a", None)
+114 27 print(v, t, t.pop("q", None))
+119 28 if v is not None:
+120 29 print(v[1])
+125 30 print(t.setdefault("z", ("s", 2.5))[1], t)
+132 31 it = iter([(1, True), (2, False)])
+136 32 n = next(it, None)
+144 33 if n is not None:
+145 34 print(n[0], n[1], n)
+153 35 print(next(it, None), next(it, None))
+176 36 w: dict[int, int | str] = {1: 5, 2: "b"}
+179 37 print(w.get(2, "q"), w.get(3, 9))
+184 38 y: dict[int, tuple[int, str] | None] = {1: (1, "a"), 2: None}
+188 39 z = y[1]
+192 40 if z is not None:
+193 41 print(z[1], z[0] + 1)
+200 42 print(y[2], y[1], y)
+214 43 k: dict[int, tuple[int, tuple[bool, float]]] = {1: (1, (True, 2.5))}
+219 44 m = k.get(1)
+223 45 if m is not None:
+224 46 print(m[1][1], m[1][0], m)
+231 47 p: dict[str, P] = {"p": P(1, 2)}
+233 48 q = p.get("p")
+236 49 if q is not None:
+237 50 print(q.x + q.y, q)
+244 51 print(p.get("r"), p.pop("p", None))
+257 52 l: dict[int, list[tuple[int, bool]]] = {1: [(3, True)]}
+261 53 o = l.get(1)
+264 54 if o is not None:
+265 55 o.append((4, False))
+269 56 print(o[0][0] + 1, o[1][1], l)
+288 57 d: dict[tuple[int, bool], tuple[bool, int]] = {(1, True): (False, 7)}
+293 58 e = d.get((1, True))
+297 59 if e is not None:
+298 60 print(e[0], e[1] + 1)
+304 61 print(d.get((2, True)))
+309 62 f: list[tuple[int, bool] | None] = [(1, True), None]
+316 63 g = f[0]
+318 64 if g is not None:
+319 65 print(g[1], g[0], f)
+327 66 h: dict[int, float | None] = {1: 1.5, 2: None}
+331 67 print(h[1], h[2], h.pop(1))
+350 68 aa: dict[int, tuple[list[int], str]] = {1: ([1, 2], "x")}
+354 69 bb = aa.get(1)
+357 70 if bb is not None:
+358 71 bb[0].append(3)
+362 72 print(bb[0], aa[1][0], aa)
+379 73 cc = aa.pop(1, None)
+383 74 if cc is not None:
+385 75 print(cc[0][0] + 1, cc)
+397 76 print(S.get(1) == (2, True), S.get(9) == None, [S.get(i) for i in (1, 7)])
+423 77 for i in (1, 2):
+434 78 if (ee := S.get(i)) is not None:
+437 79 print(ee[0] + ee[1], ee)
+f 37 445 16 main
+448 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}
+456 82 main()
+f 449 459 1 <module>
+462 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}

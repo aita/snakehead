@@ -8,7 +8,7 @@ file protocol_prototype.cppm protocol_prototype.py
 f 153 161 14 distance
 164 18 def both(o: Goes, n: Named) -> str:
 170 19 return n.label() + str(distance(o))
-f 165 175 18 both
+f 165 180 18 both
 file protocol_prototype.impl.cpp protocol_prototype.py
 0 42 main()
 20 23 def __init__(self, o: Goes, n: Named) -> None:
@@ -24,4 +24,4 @@ f 63 68 32 label
 80 36 def main() -> None:
 93 37 t = Trip(Car(), Car())
 98 38 print(t.length, t.text)
-f 81 101 36 main
+f 81 102 36 main

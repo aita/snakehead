@@ -128,10 +128,13 @@ void late()
             snakehead::shadow::safe_point();
             snakehead::print(result_1);
             snakehead::shadow::root<3>(snk_roots_, result_1);
+            SNK_CHECK(33);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(35);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -150,6 +153,7 @@ void late()
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_walrus37_11, result_2);
     snakehead::shadow::root<4>(snk_roots_, result_2);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
 }
 
@@ -182,6 +186,7 @@ void snk_h_top()
     snakehead::print(low_1, low_2, sm_1, run_1);
     snakehead::shadow::root<1>(snk_roots_, low_1);
     snakehead::shadow::root<2>(snk_roots_, low_2);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     ::snk::assignment_expr_effects::late();
     SNK_CHECK(41);

@@ -62,104 +62,104 @@ file genexp_stop_consumer.impl.cpp genexp_stop_consumer.py
 29 31 self.how = how
 f 24 30 29 __init__
 33 33 def __hash__(self) -> int:
-39 34 if self.how == "hash":
-41 35 raise StopIteration
-43 36 return 1
-f 34 44 33 __hash__
-47 38 def __eq__(self, o: object) -> bool:
-53 39 if self.how == "eq":
-55 40 raise StopIteration
-57 41 return isinstance(o, H) and o.n == self.n
-f 48 58 38 __eq__
-61 43 def __bool__(self) -> bool:
-66 44 if self.how == "bool":
-68 45 raise StopIteration
-70 46 return self.n > 0
-f 62 71 43 __bool__
-74 48 def check(self) -> "H":
-79 49 if self.how == "check":
-81 50 raise StopIteration
-83 51 return self
-f 75 84 48 check
-113 11 yield 1
-c 107 125 8 swallow
-143 10 try:
-152 13 print("swallowed")
-156 10 try:
-c 129 163 8 swallow
-228 22 yield 1
-c 223 240 20 gen
-257 21 try:
-266 24 print("caught")
-269 25 yield 2
-281 21 try:
-c 244 288 20 gen
-337 9 def swallow() -> Iterator[int]:
-f 338 344 9 swallow
-347 16 def stop() -> None:
-353 17 raise StopIteration
-f 348 354 16 stop
-357 54 def runs(k: int, hs: list[H], d: dict[H, int]) -> str:
-368 56 case 0:
-370 57 return str(len(set(h for h in hs)))
-l 374 386
-l 387 398
-401 58 case 1:
-403 59 return str(len(set(h.check() for h in hs)))
-l 407 420
-l 421 432
-435 60 case 2:
-437 61 return str(any(h for h in hs))
-l 440 456
-l 457 468
-471 62 case 3:
-473 63 return str(all(h.check() for h in hs))
-l 476 493
-l 494 505
-508 64 case 4:
-510 65 return str(any(h.check() for h in hs for _ in range(2)))
-l 513 536
-l 537 548
-551 66 case 5:
-553 67 return str(sum(h.n for h in hs if h))
-l 556 571
-l 572 577
-580 68 case 6:
-582 69 return str(sum(d[h] for h in hs))
-l 585 597
-l 598 603
-606 70 case 7:
-608 71 return str(sum(1 for h in hs if h in hs[1:]))
-l 610 624
-l 625 630
-633 72 case 8:
-635 73 return str(len({h for h in hs}))
-646 75 return "end"
-f 358 648 54 runs
-651 78 def main() -> None:
-663 79 with swallow():
-669 80 stop()
-l 667 671
-672 79 with swallow():
-673 81 g = gen()
-676 82 print(next(g), g.throw(StopIteration()))
-692 83 for how in ["none", "hash", "eq", "bool", "check"]:
-699 84 for k in range(10):
-706 85 hs = [H(0, "none"), H(1, how), H(2, how)]
-714 86 try:
-718 87 print(how, k, runs(k, hs, {H(0, "none"): 1}))
-l 715 729
-731 89 print(how, k, "stop")
-l 730 733
-735 91 print(how, k, "runtime", e)
-l 734 737
-739 93 print(how, k, "key")
-l 738 741
-743 86 try:
-749 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
-772 95 print(z is None)
-f 652 775 78 main
-778 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
-783 98 main()
-f 779 786 1 <module>
-789 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+38 34 if self.how == "hash":
+40 35 raise StopIteration
+42 36 return 1
+f 34 43 33 __hash__
+46 38 def __eq__(self, o: object) -> bool:
+51 39 if self.how == "eq":
+53 40 raise StopIteration
+55 41 return isinstance(o, H) and o.n == self.n
+f 47 56 38 __eq__
+59 43 def __bool__(self) -> bool:
+64 44 if self.how == "bool":
+66 45 raise StopIteration
+68 46 return self.n > 0
+f 60 69 43 __bool__
+72 48 def check(self) -> "H":
+77 49 if self.how == "check":
+79 50 raise StopIteration
+81 51 return self
+f 73 82 48 check
+111 11 yield 1
+c 105 123 8 swallow
+141 10 try:
+150 13 print("swallowed")
+154 10 try:
+c 127 161 8 swallow
+226 22 yield 1
+c 221 238 20 gen
+255 21 try:
+264 24 print("caught")
+267 25 yield 2
+279 21 try:
+c 242 286 20 gen
+335 9 def swallow() -> Iterator[int]:
+f 336 342 9 swallow
+345 16 def stop() -> None:
+351 17 raise StopIteration
+f 346 352 16 stop
+355 54 def runs(k: int, hs: list[H], d: dict[H, int]) -> str:
+366 56 case 0:
+368 57 return str(len(set(h for h in hs)))
+l 372 385
+l 386 397
+403 58 case 1:
+405 59 return str(len(set(h.check() for h in hs)))
+l 409 423
+l 424 435
+441 60 case 2:
+443 61 return str(any(h for h in hs))
+l 446 462
+l 463 474
+477 62 case 3:
+479 63 return str(all(h.check() for h in hs))
+l 482 499
+l 500 511
+514 64 case 4:
+516 65 return str(any(h.check() for h in hs for _ in range(2)))
+l 519 542
+l 543 554
+557 66 case 5:
+559 67 return str(sum(h.n for h in hs if h))
+l 562 577
+l 578 583
+591 68 case 6:
+593 69 return str(sum(d[h] for h in hs))
+l 596 608
+l 609 614
+622 70 case 7:
+624 71 return str(sum(1 for h in hs if h in hs[1:]))
+l 626 643
+l 644 649
+656 72 case 8:
+658 73 return str(len({h for h in hs}))
+673 75 return "end"
+f 356 675 54 runs
+678 78 def main() -> None:
+690 79 with swallow():
+696 80 stop()
+l 694 698
+699 79 with swallow():
+700 81 g = gen()
+703 82 print(next(g), g.throw(StopIteration()))
+720 83 for how in ["none", "hash", "eq", "bool", "check"]:
+727 84 for k in range(10):
+734 85 hs = [H(0, "none"), H(1, how), H(2, how)]
+742 86 try:
+746 87 print(how, k, runs(k, hs, {H(0, "none"): 1}))
+l 743 759
+762 89 print(how, k, "stop")
+l 760 765
+768 91 print(how, k, "runtime", e)
+l 766 771
+774 93 print(how, k, "key")
+l 772 777
+779 86 try:
+785 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
+808 95 print(z is None)
+f 679 811 78 main
+814 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+819 98 main()
+f 815 822 1 <module>
+825 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,

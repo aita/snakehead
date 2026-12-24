@@ -95,6 +95,7 @@ void main()
     snakehead::print(snk_u, snk_u_1, total_1, c->str_());
     snakehead::shadow::root<2>(snk_roots_, total_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
     snakehead::print(big, snakehead::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));

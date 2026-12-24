@@ -101,7 +101,6 @@ SNK_SMALL snakehead::Any Match::snk_u_ZuZugetitem_Zu(snakehead::Any i)
 SNK_SMALL bool Match::eq_(snakehead::Any other)
 {
     SNK_LIB_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L69: return (self.a, self.b, self.size) == (tuple(other) if isinstance(other, Match) else other)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::Any, snakehead::Any);
@@ -131,7 +130,6 @@ SNK_SMALL bool Match::eq_(snakehead::Any other)
 SNK_SMALL snakehead::Int Match::hash_()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L72: return hash((self.a, self.b, self.size))
     SNK_ROOTS(snakehead::ctx(), decltype(this));
@@ -147,10 +145,14 @@ SNK_SMALL snakehead::Int Match::hash_()
 // L74: def __repr__(self):
 SNK_SMALL snakehead::str Match::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
+    // L75: return f"Match(a={self.a}, b={self.b}, size={self.size})"
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("Match(a=", a, ", b=", b, ", size=", size, ")");
+    snakehead::str value_1 = snakehead::format("Match(a=", a, ", b=", b, ", size=", size, ")");
+    SNK_CHECK(75);
+    return value_1;
 }
 
 void Match::trace_fields(snakehead::Tracer& t) const
@@ -777,7 +779,7 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_26;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -1109,8 +1111,7 @@ bool unified_diff::body_1(snakehead::str& out)
             }
             generator_1 = tmp_26;
         case 4:;
-            if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 tstate_1 = 4;
                 return true;
             }
@@ -1178,8 +1179,7 @@ bool unified_diff::body_2(snakehead::str& out)
                 }
                 generator_2 = tmp_29;
             case 1:;
-                if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); },
-                                           [] {})) {
+                if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); })) {
                     tstate_2 = 1;
                     return true;
                 }
@@ -1220,8 +1220,7 @@ bool unified_diff::body_2(snakehead::str& out)
                 }
                 generator_3 = tmp_35;
             case 2:;
-                if (snakehead::region_step(this, tstate_4, hexc_4, [&] { return body_4(out); },
-                                           [] {})) {
+                if (snakehead::region_step(this, tstate_4, hexc_4, [&] { return body_4(out); })) {
                     tstate_2 = 2;
                     return true;
                 }
@@ -1261,8 +1260,7 @@ bool unified_diff::body_2(snakehead::str& out)
                 }
                 generator_4 = tmp_41;
             case 3:;
-                if (snakehead::region_step(this, tstate_5, hexc_5, [&] { return body_5(out); },
-                                           [] {})) {
+                if (snakehead::region_step(this, tstate_5, hexc_5, [&] { return body_5(out); })) {
                     tstate_2 = 3;
                     return true;
                 }
@@ -2037,8 +2035,7 @@ bool unified_diff::snk_h_step(snakehead::str& out)
         SequenceMatcher_get_grouped_opcodes_1 = snakehead::make<::snk::difflib::SequenceMatcher_get_grouped_opcodes>(sequencematcher_1,
                                                                                                                      n);
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { snakehead::close_generator(SequenceMatcher_get_grouped_opcodes_1); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -2397,8 +2394,7 @@ bool context_diff::body_1(snakehead::str& out)
                 }
                 generator_2 = tmp_30;
             case 5:;
-                if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                           [] {})) {
+                if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                     tstate_1 = 5;
                     return true;
                 }
@@ -2519,8 +2515,7 @@ bool context_diff::body_1(snakehead::str& out)
                 }
                 generator_5 = tmp_43;
             case 7:;
-                if (snakehead::region_step(this, tstate_4, hexc_4, [&] { return body_4(out); },
-                                           [] {})) {
+                if (snakehead::region_step(this, tstate_4, hexc_4, [&] { return body_4(out); })) {
                     tstate_1 = 7;
                     return true;
                 }
@@ -2588,8 +2583,7 @@ bool context_diff::body_2(snakehead::str& out)
                 }
                 generator_3 = tmp_33;
             case 1:;
-                if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); },
-                                           [] {})) {
+                if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); })) {
                     tstate_2 = 1;
                     return true;
                 }
@@ -2698,8 +2692,7 @@ bool context_diff::body_4(snakehead::str& out)
                 }
                 generator_6 = tmp_46;
             case 1:;
-                if (snakehead::region_step(this, tstate_5, hexc_5, [&] { return body_5(out); },
-                                           [] {})) {
+                if (snakehead::region_step(this, tstate_5, hexc_5, [&] { return body_5(out); })) {
                     tstate_4 = 1;
                     return true;
                 }
@@ -3595,8 +3588,7 @@ bool context_diff::snk_h_step(snakehead::str& out)
         SequenceMatcher_get_grouped_opcodes_1 = snakehead::make<::snk::difflib::SequenceMatcher_get_grouped_opcodes>(sequencematcher_1,
                                                                                                                      n);
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { snakehead::close_generator(SequenceMatcher_get_grouped_opcodes_1); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -4012,7 +4004,7 @@ bool diff_bytes::snk_h_step(snakehead::bytes& out)
         }
         generator_3 = tmp_6;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -5447,9 +5439,9 @@ bool _line_pair_iterator::snk_h_step(snakehead::Any& out)
                             snakehead::shadow::root<3>(snk_roots_, values_2);
                         }
                     },
-                    snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                    snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
                         returning = true;
-                    })));
+                    }));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
@@ -6092,8 +6084,7 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
             }
             generator_1 = tmp_12;
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
@@ -6166,9 +6157,9 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
                                 snakehead::shadow::root<3>(snk_roots_, values_2);
                             }
                         },
-                        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
                             returning = true;
-                        })));
+                        }));
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
@@ -6289,8 +6280,7 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
                 lines_to_write = tmp_26;
                 // L1634: try:
             case 4:;
-                if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                           [] {})) {
+                if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                     state = 4;
                     return true;
                 }
@@ -6598,7 +6588,7 @@ bool restore::snk_h_step(snakehead::str& out)
         }
         generator_1 = tmp_7;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -6939,8 +6929,7 @@ bool Differ_Zuplain_replace::snk_h_step(snakehead::Any& out)
             }
             generator_1 = tmp_9;
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
@@ -7133,7 +7122,7 @@ bool Differ_Zufancy_helper::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_5;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -8898,8 +8887,7 @@ bool Differ_compare::body_1(snakehead::str& out)
             }
             generator_2 = tmp_15;
         case 1:;
-            if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 tstate_1 = 1;
                 return true;
             }
@@ -9190,7 +9178,7 @@ bool Differ_compare::snk_h_step(snakehead::str& out)
         }
         generator_1 = tmp_9;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -9540,7 +9528,7 @@ bool HtmlDiff_Zuline_wrapper::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_10;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -11169,8 +11157,10 @@ snakehead::list<Match*> SequenceMatcher::get_matching_blocks()
         snakehead::Int tmp_29 = snakehead::dyn::to_int(snk_h_v_k_529_31);
         snakehead::shadow::root<49>(snk_roots_, tmp_29);
         SNK_CHECK(529);
-        snk_h_comp_529_31.append(snakehead::box(snakehead::init(snakehead::make<Match>(), tmp_27,
-                                                                tmp_28, tmp_29)));
+        snakehead::Any tmp_30 = snakehead::box(snakehead::init(snakehead::make<Match>(), tmp_27,
+                                                               tmp_28, tmp_29));
+        SNK_CHECK(529);
+        snk_h_comp_529_31.append(tmp_30);
     }
     snakehead::shadow::root<43>(snk_roots_, snk_h_item529_51_529_31);
     SNK_CHECK(529);
@@ -11179,15 +11169,15 @@ snakehead::list<Match*> SequenceMatcher::get_matching_blocks()
     snakehead::shadow::root<42>(snk_roots_, snk_h_comp_529_31);
     SNK_CHECK(529);
     // L530: return self.matching_blocks
-    snakehead::Any tmp_30 = snakehead::dyn::eval(snakehead::dyn::Op(34), "matching_blocks",
+    snakehead::Any tmp_31 = snakehead::dyn::eval(snakehead::dyn::Op(34), "matching_blocks",
                                                  {snakehead::box(this)});
-    snakehead::shadow::root<50>(snk_roots_, tmp_30);
+    snakehead::shadow::root<50>(snk_roots_, tmp_31);
     SNK_CHECK(530);
-    snakehead::list<Match*> tmp_31 = snakehead::dyn::to_list_by<Match*>(tmp_30, "list[Match]",
+    snakehead::list<Match*> tmp_32 = snakehead::dyn::to_list_by<Match*>(tmp_31, "list[Match]",
                                                                         [](const snakehead::Any& x) -> Match* { return snakehead::dyn::to_object<Match>(x, false); });
-    snakehead::shadow::root<50>(snk_roots_, tmp_30);
+    snakehead::shadow::root<50>(snk_roots_, tmp_31);
     SNK_CHECK(530);
-    return tmp_31;
+    return tmp_32;
 }
 
 // L532: def get_opcodes(self) -> list[tuple[str, int, int, int, int]]:
@@ -11245,9 +11235,9 @@ snakehead::Any SequenceMatcher::_opcodes()
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::list<Match*>, Match*, std::tuple<snakehead::Any,
-              snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any,
-              std::pair<snakehead::Any, snakehead::Any>);
+              snakehead::Any, snakehead::list<Match*>, Match*, snakehead::Any,
+              std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>, snakehead::Any,
+              snakehead::Any, std::pair<snakehead::Any, snakehead::Any>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any i = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<1>(snk_roots_, i);
@@ -11316,11 +11306,15 @@ snakehead::Any SequenceMatcher::_opcodes()
     SNK_CHECK(568);
     for (Match* snk_h_item568_12 : get_matching_blocks_1) {
         snakehead::shadow::root<11>(snk_roots_, snk_h_item568_12);
+        // L568: for ai, bj, size in self.get_matching_blocks():
+        snakehead::Any tmp_3 = snakehead::box(snk_h_item568_12);
+        snakehead::shadow::root<12>(snk_roots_, tmp_3);
+        snakehead::shadow::root<11>(snk_roots_, snk_h_item568_12);
+        SNK_CHECK(568);
         std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> snk_held_10 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                               snakehead::Any,
-                                                                                                              snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snakehead::box(snk_h_item568_12)}));
-        snakehead::shadow::root<12>(snk_roots_, snk_held_10);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_item568_12);
+                                                                                                              snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {tmp_3}));
+        snakehead::shadow::root<13>(snk_roots_, snk_held_10);
         auto& [_dyn_ai_568_8, _dyn_bj_568_8, _dyn_size_568_8] = snk_held_10;
         SNK_CHECK(568);
         snakehead::shadow::root<4>(snk_roots_, ai = _dyn_ai_568_8);
@@ -11333,15 +11327,15 @@ snakehead::Any SequenceMatcher::_opcodes()
         //           tag = 'delete'
         //       elif j < bj:
         //           tag = 'insert'
-        bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
+        bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
                                                                   {i, ai}));
         SNK_CHECK(575);
-        bool and_1 = tmp_3;
+        bool and_1 = tmp_4;
         if (and_1) {
-            bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
+            bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
                                                                       {j, bj}));
             SNK_CHECK(575);
-            and_1 = tmp_4;
+            and_1 = tmp_5;
         }
         if (and_1) {
             snakehead::shadow::root<7>(snk_roots_, tag = snakehead::box(snakehead::str("replace")));
@@ -11350,19 +11344,19 @@ snakehead::Any SequenceMatcher::_opcodes()
             //           tag = 'delete'
             //       elif j < bj:
             //           tag = 'insert'
-            bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
+            bool tmp_6 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
                                                                       {i, ai}));
             SNK_CHECK(577);
-            if (tmp_5) {
+            if (tmp_6) {
                 snakehead::shadow::root<7>(snk_roots_,
                                            tag = snakehead::box(snakehead::str("delete")));
             } else {
                 // L579: elif j < bj:
                 //           tag = 'insert'
-                bool tmp_6 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15),
+                bool tmp_7 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15),
                                                                           "", {j, bj}));
                 SNK_CHECK(579);
-                if (tmp_6) {
+                if (tmp_7) {
                     snakehead::shadow::root<7>(snk_roots_,
                                                tag = snakehead::box(snakehead::str("insert")));
                 }
@@ -11370,39 +11364,40 @@ snakehead::Any SequenceMatcher::_opcodes()
         }
         // L581: if tag:
         //           answer.append( (tag, i, ai, j, bj) )
-        bool tmp_7 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+        bool tmp_8 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
                                                                   {tag}));
         SNK_CHECK(581);
-        if (tmp_7) {
+        if (tmp_8) {
             snakehead::dyn::eval(snakehead::dyn::Op(36), "append",
                                  {answer, snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any>{tag, i, ai, j, bj})});
             SNK_CHECK(582);
         }
         // L583: i, j = ai+size, bj+size
-        snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {ai, size});
-        snakehead::shadow::root<13>(snk_roots_, tmp_8);
-        SNK_CHECK(583);
-        snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {bj, size});
+        snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {ai, size});
         snakehead::shadow::root<14>(snk_roots_, tmp_9);
         SNK_CHECK(583);
-        std::pair<snakehead::Any, snakehead::Any> values_1 = std::pair<snakehead::Any, snakehead::Any>{tmp_8,
-                                                                                                       tmp_9};
-        snakehead::shadow::root<15>(snk_roots_, values_1);
+        snakehead::Any tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {bj, size});
+        snakehead::shadow::root<15>(snk_roots_, tmp_10);
+        SNK_CHECK(583);
+        std::pair<snakehead::Any, snakehead::Any> values_1 = std::pair<snakehead::Any, snakehead::Any>{tmp_9,
+                                                                                                       tmp_10};
+        snakehead::shadow::root<16>(snk_roots_, values_1);
         snakehead::shadow::root<1>(snk_roots_, i = values_1.first);
         snakehead::shadow::root<2>(snk_roots_, j = values_1.second);
         // L586: if size:
         //           answer.append( ('equal', ai, i, bj, j) )
-        bool tmp_10 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+        bool tmp_11 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
                                                                    {size}));
         SNK_CHECK(586);
-        if (tmp_10) {
+        if (tmp_11) {
             snakehead::dyn::eval(snakehead::dyn::Op(36), "append",
                                  {answer, snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any>{snakehead::box(snakehead::str("equal")), ai, i, bj, j})});
             SNK_CHECK(587);
         }
-        snakehead::shadow::unroot<13>(snk_roots_);
-        snakehead::shadow::unroot<14>(snk_roots_);
         snakehead::shadow::unroot<15>(snk_roots_);
+        snakehead::shadow::unroot<12>(snk_roots_);
+        snakehead::shadow::unroot<14>(snk_roots_);
+        snakehead::shadow::unroot<16>(snk_roots_);
     }
     return answer;
 }
@@ -11827,7 +11822,7 @@ void HtmlDiff::init_(snakehead::Int tabsize, std::variant<snakehead::Int,
     _linejunk = snakehead::stored<snakehead::Any>(this, linejunk);
     _charjunk = snakehead::stored<snakehead::Any>(this,
                                                   snakehead::any_is_str(charjunk) ? snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
-                                                  snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }) : charjunk);
+                                                  snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(f(a0_, a1_)); }) : charjunk);
     snakehead::shadow::root<4>(snk_roots_, charjunk);
 }
 
@@ -12439,9 +12434,9 @@ snakehead::Any HtmlDiff::_format_line(snakehead::Any side, snakehead::Any flag,
             SNK_CHECK(1931);
             snakehead::shadow::root<5>(snk_roots_, id = tmp_4);
         },
-        snakehead::quiet(snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
+        snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
             snakehead::shadow::root<5>(snk_roots_, id = snakehead::box(snakehead::str("")));
-        })));
+        }));
     SNK_PASS
     // L1936: text=text.replace("&","&amp;").replace(">","&gt;").replace("<","&lt;")
     snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(36), "replace",
@@ -12511,11 +12506,12 @@ snakehead::Any HtmlDiff::_convert_flags(snakehead::Any fromlist, snakehead::Any 
               decltype(flaglist), decltype(context), decltype(numlines), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::list<snakehead::Any>,
-              snakehead::Int, snakehead::list<snakehead::Any>, snakehead::Int,
-              std::pair<snakehead::Any, snakehead::Any>, snakehead::Int, snakehead::Any,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
-              snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+              snakehead::Int, snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
+              snakehead::Int, snakehead::list<snakehead::Any>, std::pair<snakehead::Any,
+              snakehead::Any>, snakehead::Int, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
+              snakehead::Iterator<snakehead::Any>*, snakehead::shadow::ErasedWide, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, fromlist);
     snakehead::shadow::root<2>(snk_roots_, tolist);
@@ -12561,26 +12557,34 @@ snakehead::Any HtmlDiff::_convert_flags(snakehead::Any fromlist, snakehead::Any 
                                                                        {flaglist}));
     snakehead::shadow::root<16>(snk_roots_, tmp_3);
     SNK_CHECK(1962);
-    snakehead::shadow::root<7>(snk_roots_, next_id = snakehead::box(tmp_2 * tmp_3));
+    snakehead::list<snakehead::Any> value_1 = tmp_2 * tmp_3;
+    snakehead::shadow::root<17>(snk_roots_, value_1);
+    SNK_CHECK(1962);
+    snakehead::shadow::root<7>(snk_roots_, next_id = snakehead::box(value_1));
+    snakehead::shadow::root<17>(snk_roots_, value_1);
     // L1963: next_href = ['']*len(flaglist)
     snakehead::list<snakehead::Any> tmp_4 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::str(""))};
-    snakehead::shadow::root<17>(snk_roots_, tmp_4);
+    snakehead::shadow::root<18>(snk_roots_, tmp_4);
     snakehead::Int tmp_5 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
                                                                        {flaglist}));
-    snakehead::shadow::root<18>(snk_roots_, tmp_5);
+    snakehead::shadow::root<19>(snk_roots_, tmp_5);
     SNK_CHECK(1963);
-    snakehead::shadow::root<8>(snk_roots_, next_href = snakehead::box(tmp_4 * tmp_5));
+    snakehead::list<snakehead::Any> value_2 = tmp_4 * tmp_5;
+    snakehead::shadow::root<20>(snk_roots_, value_2);
+    SNK_CHECK(1963);
+    snakehead::shadow::root<8>(snk_roots_, next_href = snakehead::box(value_2));
+    snakehead::shadow::root<20>(snk_roots_, value_2);
     // L1964: num_chg, in_change = 0, False
     std::pair<snakehead::Any, snakehead::Any> values_1 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(0)),
                                                                                                    snakehead::box(false)};
-    snakehead::shadow::root<19>(snk_roots_, values_1);
+    snakehead::shadow::root<21>(snk_roots_, values_1);
     snakehead::shadow::root<9>(snk_roots_, num_chg = values_1.first);
     snakehead::shadow::root<10>(snk_roots_, in_change = values_1.second);
     snakehead::shadow::root<11>(snk_roots_, last = snakehead::box(snakehead::Int(0)));
     snakehead::Int snk_h_count1966_22 = 0;
-    snakehead::shadow::root<20>(snk_roots_, snk_h_count1966_22);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_count1966_22);
     snakehead::Any snk_h_counted1966_22;
-    snakehead::shadow::root<21>(snk_roots_, snk_h_counted1966_22);
+    snakehead::shadow::root<23>(snk_roots_, snk_h_counted1966_22);
     // L1966: for i,flag in enumerate(flaglist):
     //            if flag:
     //                if not in_change:
@@ -12601,18 +12605,18 @@ snakehead::Any HtmlDiff::_convert_flags(snakehead::Any fromlist, snakehead::Any 
     snakehead::Iterator<snakehead::Any>* tmp_6 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
                                                                                               "",
                                                                                               {flaglist}));
-    snakehead::shadow::root<22>(snk_roots_, tmp_6);
+    snakehead::shadow::root<24>(snk_roots_, tmp_6);
     SNK_CHECK(1966);
     snakehead::Iterator<snakehead::Any>* generator_1 = tmp_6;
-    snakehead::shadow::root<23>(snk_roots_, generator_1);
+    snakehead::shadow::root<25>(snk_roots_, generator_1);
     while (generator_1->next(snk_h_counted1966_22)) {
-        snakehead::shadow::root<21>(snk_roots_, snk_h_counted1966_22);
+        snakehead::shadow::root<23>(snk_roots_, snk_h_counted1966_22);
         auto snk_held_14 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count1966_22),
                                                                      snk_h_counted1966_22};
-        snakehead::shadow::root<24>(snk_roots_, snk_held_14);
-        snakehead::shadow::root<20>(snk_roots_, snk_h_count1966_22);
+        snakehead::shadow::root<26>(snk_roots_, snk_held_14);
+        snakehead::shadow::root<22>(snk_roots_, snk_h_count1966_22);
         auto& [_dyn_i_1966_8, _dyn_flag_1966_8] = snk_held_14;
-        snakehead::shadow::root<20>(snk_roots_, snk_h_count1966_22 += 1);
+        snakehead::shadow::root<22>(snk_roots_, snk_h_count1966_22 += 1);
         snakehead::shadow::root<12>(snk_roots_, i = _dyn_i_1966_8);
         snakehead::shadow::root<13>(snk_roots_, flag = _dyn_flag_1966_8);
         // L1967: if flag:
@@ -12656,10 +12660,10 @@ snakehead::Any HtmlDiff::_convert_flags(snakehead::Any fromlist, snakehead::Any 
                 snakehead::shadow::root<11>(snk_roots_, last = i);
                 // L1974: i = max([0,i-numlines])
                 snakehead::Any tmp_9 = snakehead::box(snakehead::Int(0));
-                snakehead::shadow::root<25>(snk_roots_, tmp_9);
+                snakehead::shadow::root<27>(snk_roots_, tmp_9);
                 snakehead::Any tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
                                                              {i, numlines});
-                snakehead::shadow::root<26>(snk_roots_, tmp_10);
+                snakehead::shadow::root<28>(snk_roots_, tmp_10);
                 SNK_CHECK(1974);
                 snakehead::shadow::root<12>(snk_roots_,
                                             i = snakehead::dyn::eval(snakehead::dyn::Op(49), "max", {snakehead::box(snakehead::list<snakehead::Any>{tmp_9, tmp_10})}));
@@ -12667,7 +12671,7 @@ snakehead::Any HtmlDiff::_convert_flags(snakehead::Any fromlist, snakehead::Any 
                 // L1975: next_id[i] = ' id="difflib_chg_%s_%d"' % (toprefix,num_chg)
                 snakehead::Any tmp_11 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
                                                              {snakehead::box(snakehead::str(" id=\"difflib_chg_%s_%d\"")), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{toprefix, num_chg})});
-                snakehead::shadow::root<27>(snk_roots_, tmp_11);
+                snakehead::shadow::root<29>(snk_roots_, tmp_11);
                 SNK_CHECK(1975);
                 snakehead::dyn::eval(snakehead::dyn::Op(39), "", {next_id, i, tmp_11});
                 SNK_CHECK(1975);
@@ -12678,20 +12682,20 @@ snakehead::Any HtmlDiff::_convert_flags(snakehead::Any fromlist, snakehead::Any 
                 //             toprefix,num_chg)
                 snakehead::Any tmp_12 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
                                                              {snakehead::box(snakehead::str("<a href=\"#difflib_chg_%s_%d\">n</a>")), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{toprefix, num_chg})});
-                snakehead::shadow::root<28>(snk_roots_, tmp_12);
+                snakehead::shadow::root<30>(snk_roots_, tmp_12);
                 SNK_CHECK(1979);
                 snakehead::dyn::eval(snakehead::dyn::Op(39), "", {next_href, last, tmp_12});
-                snakehead::shadow::unroot<26>(snk_roots_);
-                snakehead::shadow::unroot<27>(snk_roots_);
                 snakehead::shadow::unroot<28>(snk_roots_);
-                snakehead::shadow::unroot<25>(snk_roots_);
+                snakehead::shadow::unroot<29>(snk_roots_);
+                snakehead::shadow::unroot<30>(snk_roots_);
+                snakehead::shadow::unroot<27>(snk_roots_);
                 SNK_CHECK(1979);
             }
         } else {
             snakehead::shadow::root<10>(snk_roots_, in_change = snakehead::box(false));
         }
     }
-    snakehead::shadow::root<21>(snk_roots_, snk_h_counted1966_22);
+    snakehead::shadow::root<23>(snk_roots_, snk_h_counted1966_22);
     SNK_CHECK(1966);
     // L1984: if not flaglist:
     //            flaglist = [False]
@@ -12736,7 +12740,7 @@ snakehead::Any HtmlDiff::_convert_flags(snakehead::Any fromlist, snakehead::Any 
     //            next_href[0] = '<a href="#difflib_chg_%s_0">f</a>' % toprefix
     snakehead::Any tmp_15 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
                                                  {flaglist, snakehead::box(snakehead::Int(0))});
-    snakehead::shadow::root<29>(snk_roots_, tmp_15);
+    snakehead::shadow::root<31>(snk_roots_, tmp_15);
     SNK_CHECK(1995);
     bool tmp_16 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
                                                                {tmp_15}));
@@ -12745,36 +12749,38 @@ snakehead::Any HtmlDiff::_convert_flags(snakehead::Any fromlist, snakehead::Any 
         // L1996: next_href[0] = '<a href="#difflib_chg_%s_0">f</a>' % toprefix
         snakehead::Any tmp_17 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
                                                      {snakehead::box(snakehead::str("<a href=\"#difflib_chg_%s_0\">f</a>")), toprefix});
-        snakehead::shadow::root<30>(snk_roots_, tmp_17);
+        snakehead::shadow::root<32>(snk_roots_, tmp_17);
         SNK_CHECK(1996);
         snakehead::dyn::eval(snakehead::dyn::Op(39), "",
                              {next_href, snakehead::box(snakehead::Int(0)), tmp_17});
-        snakehead::shadow::unroot<30>(snk_roots_);
+        snakehead::shadow::unroot<32>(snk_roots_);
         SNK_CHECK(1996);
     }
     // L1998: next_href[last] = '<a href="#difflib_chg_%s_top">t</a>' % (toprefix)
     snakehead::Any tmp_18 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
                                                  {snakehead::box(snakehead::str("<a href=\"#difflib_chg_%s_top\">t</a>")), toprefix});
-    snakehead::shadow::root<31>(snk_roots_, tmp_18);
+    snakehead::shadow::root<33>(snk_roots_, tmp_18);
     SNK_CHECK(1998);
     snakehead::dyn::eval(snakehead::dyn::Op(39), "", {next_href, last, tmp_18});
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
     SNK_CHECK(1998);
     return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
                           snakehead::Any>{fromlist, tolist, flaglist, next_href, next_id});
@@ -14472,9 +14478,9 @@ void snk_h_top()
     ::snk::difflib::snk_h_default_diff_bytesZd_tofiledate = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"">());
     ::snk::difflib::snk_h_default_diff_bytesZd_lineterm = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"\012">());
     ::snk::difflib::snk_h_default_ndiffZd_charjunk = snakehead::stored_global<snakehead::Any>(snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
-                                                                                              snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
+                                                                                              snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(f(a0_, a1_)); }));
     ::snk::difflib::snk_u_Zudyndef_ZumdiffZd_charjunk = snakehead::stored_global<snakehead::Any>(snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
-                                                                                                 snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
+                                                                                                 snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(f(a0_, a1_)); }));
     ::snk::difflib::_file_template = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\"\n          \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n\n<html>\n\n<head>\n    <meta http-equiv=\"Content-Type\"\n          content=\"text/html; charset=%(charset)s\" />\n    <title></title>\n    <style type=\"text/css\">%(styles)s\n    </style>\n</head>\n\n<body>\n    %(table)s%(legend)s\n</body>\n\n</html>")));
     ::snk::difflib::_styles = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("\n        :root {color-scheme: light dark}\n        table.diff {font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace; border:medium}\n        .diff_header {background-color:#e0e0e0}\n        td.diff_header {text-align:right}\n        .diff_next {background-color:#c0c0c0}\n        .diff_add {background-color:palegreen}\n        .diff_chg {background-color:#ffff77}\n        .diff_sub {background-color:#ffaaaa}\n\n        @media (prefers-color-scheme: dark) {\n            .diff_header {background-color:#666}\n            .diff_next {background-color:#393939}\n            .diff_add {background-color:darkgreen}\n            .diff_chg {background-color:#847415}\n            .diff_sub {background-color:darkred}\n        }")));
     ::snk::difflib::_table_template = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("\n    <table class=\"diff\" id=\"difflib_chg_%(prefix)s_top\"\n           cellspacing=\"0\" cellpadding=\"0\" rules=\"groups\" >\n        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>\n        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>\n        %(header_row)s\n        <tbody>\n%(data_rows)s        </tbody>\n    </table>")));

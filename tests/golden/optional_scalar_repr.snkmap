@@ -6,25 +6,25 @@ file optional_scalar_repr.cppm optional_scalar_repr.py
 file optional_scalar_repr.impl.cpp optional_scalar_repr.py
 0 46 run()
 g 37
-g 46
-g 74
-g 80
-99 22 def pair(t: tuple[int, int] = (1, 2)) -> int:
-104 23 return t[0] * 10 + t[1]
-f 100 105 22 pair
-108 26 def label(t: tuple[str, int, float] = ("x", -3, 0.5), sep: str = ":") -> str:
-117 27 return t[0] + sep + str(t[1]) + sep + str(t[2])
-f 110 118 26 label
-121 30 def nested(t: tuple[tuple[int, int], bool] = ((1, 2), True)) -> str:
-128 31 return str(t)
-f 122 129 30 nested
-132 34 def run() -> None:
-138 35 print(A())
-147 36 print(A(2.5, 3, "it's", True))
-156 37 print(A(n=-7, s="a\nb"))
-165 38 print(repr(A(b=False)), str(A(score=1e20)))
-169 39 print(Span(), Span((2, 3)), Span(name="x"))
-193 40 print(pair(), pair((3, 4)))
-202 41 print(label(), label(("y", 1, 2.0), "-"))
-216 42 print(nested(), nested(((0, 0), False)))
-f 133 229 34 run
+g 56
+g 84
+g 90
+109 22 def pair(t: tuple[int, int] = (1, 2)) -> int:
+114 23 return t[0] * 10 + t[1]
+f 110 115 22 pair
+118 26 def label(t: tuple[str, int, float] = ("x", -3, 0.5), sep: str = ":") -> str:
+128 27 return t[0] + sep + str(t[1]) + sep + str(t[2])
+f 120 138 26 label
+141 30 def nested(t: tuple[tuple[int, int], bool] = ((1, 2), True)) -> str:
+149 31 return str(t)
+f 142 156 30 nested
+159 34 def run() -> None:
+166 35 print(A())
+176 36 print(A(2.5, 3, "it's", True))
+186 37 print(A(n=-7, s="a\nb"))
+197 38 print(repr(A(b=False)), str(A(score=1e20)))
+216 39 print(Span(), Span((2, 3)), Span(name="x"))
+241 40 print(pair(), pair((3, 4)))
+251 41 print(label(), label(("y", 1, 2.0), "-"))
+266 42 print(nested(), nested(((0, 0), False)))
+f 160 280 34 run

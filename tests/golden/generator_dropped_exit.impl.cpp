@@ -96,8 +96,7 @@ bool scoped::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { with_1->exit_(nullptr); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -198,7 +197,7 @@ bool catching::snk_h_step(snakehead::Int& out)
     case 0:
         // L28: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -211,6 +210,12 @@ bool catching::snk_h_step(snakehead::Int& out)
             snakehead::shadow::safe_point();
             snakehead::print("caught", snakehead::type_attr_name(snakehead::type_of(e)));
             snakehead::shadow::safe_point();
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 31);
+                snakehead::shadow::safe_point();
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L32: raise
             snakehead::raise(e);
             snakehead::shadow::safe_point();
@@ -290,6 +295,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped_exit::catching>();
     // L39: print(next(c))
@@ -299,6 +305,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {

@@ -177,9 +177,6 @@ struct in_finally final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     // L56: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
-    // L56: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-    void finally_2();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 

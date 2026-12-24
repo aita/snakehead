@@ -64,9 +64,14 @@ SNK_SMALL snakehead::str Cat::says()
     static constexpr snakehead::Function fn_{"says", "star_args_derived.py", 18};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L19: return f"{self.name} says meow ({self.lives})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format(name, " says meow (", lives, ")");
+    snakehead::str value_1 = snakehead::format(name, " says meow (", lives, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(19);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Cat::trace_fields(snakehead::Tracer& t) const
@@ -218,6 +223,7 @@ void main()
     snakehead::print(chorus_1);
     snakehead::shadow::root<2>(snk_roots_, chorus_1);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
     // L51: print(chorus(Animal("Ant"), *cats, *[Kitten("Mia", 7)], end="?"))
     Animal* animal_1 = snakehead::init(snakehead::make<Animal>(), "Ant");
@@ -239,6 +245,7 @@ void main()
     snakehead::print(chorus_2);
     snakehead::shadow::root<5>(snk_roots_, chorus_2);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<Animal*> held = ::snk::star_args_derived::kept(snakehead::tuple_of<Animal*>::of(snakehead::spread(cats)));
     snakehead::shadow::root<6>(snk_roots_, held);
@@ -282,6 +289,7 @@ void main()
     snakehead::print(chorus_3);
     snakehead::shadow::root<12>(snk_roots_, chorus_3);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(passed_on(*cats))
     snakehead::str passed_on_1 = ::snk::star_args_derived::passed_on(snakehead::tuple_of<Cat*>::of(snakehead::spread(cats)));
@@ -292,6 +300,7 @@ void main()
     snakehead::print(passed_on_1);
     snakehead::shadow::root<13>(snk_roots_, passed_on_1);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: pair = (Cat("Ann", 1), Kitten("Bob", 2))
     Cat* cat_3 = snakehead::init(snakehead::make<Cat>(), "Ann", 1);
@@ -319,6 +328,7 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, chorus_4);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     for (Animal* a : held) {
         snakehead::shadow::root<17>(snk_roots_, a);
@@ -326,6 +336,7 @@ void main()
         if (snakehead::is<Cat>(a)) {
             snakehead::shadow::safe_point();
             snakehead::print(static_cast<Cat*>(a)->lives);
+            SNK_CHECK(61);
         }
     }
 }

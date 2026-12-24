@@ -11,39 +11,39 @@ file dynamic_object_index.impl.cpp dynamic_object_index.py
 f 19 24 6 __init__
 27 9 def __index__(self):
 33 10 print("at", self.n, end=" ")
-36 11 return self.n
-f 28 41 9 __index__
-57 14 def attempt(f):
-64 15 try:
-68 16 print(f())
-l 65 76
-78 18 print(type(e).__name__, e)
-l 77 81
-82 15 try:
-f 58 83 14 attempt
-86 21 def pick(x):
-91 22 return x
-f 87 92 21 pick
-94 33 attempt(lambda: xs[At(7)])
-f 95 116 33 <lambda>
-123 34 attempt(lambda: xs[pick("a")])
-f 124 143 34 <lambda>
-150 35 attempt(lambda: "abc"[pick(1.5)])
-f 151 197 35 <lambda>
-201 36 attempt(lambda: [1, 2][pick(None)])
-f 202 249 36 <lambda>
-254 25 def main() -> None:
-268 26 a = At(1)
-287 27 xs = [1, 2, 3]
-291 28 print([1, 2, 3][a])
-329 29 print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
-379 30 xs[a] = 9
-383 31 xs[At(0)] += 5
-403 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
-468 33 attempt(lambda: xs[At(7)])
-473 34 attempt(lambda: xs[pick("a")])
-478 35 attempt(lambda: "abc"[pick(1.5)])
-483 36 attempt(lambda: [1, 2][pick(None)])
-f 255 509 25 main
-512 39 main()
-f 513 520 1 <module>
+37 11 return self.n
+f 28 42 9 __index__
+58 14 def attempt(f):
+65 15 try:
+69 16 print(f())
+l 66 78
+81 18 print(type(e).__name__, e)
+l 79 85
+86 15 try:
+f 59 87 14 attempt
+90 21 def pick(x):
+95 22 return x
+f 91 96 21 pick
+98 33 attempt(lambda: xs[At(7)])
+f 99 120 33 <lambda>
+127 34 attempt(lambda: xs[pick("a")])
+f 128 147 34 <lambda>
+154 35 attempt(lambda: "abc"[pick(1.5)])
+f 155 201 35 <lambda>
+205 36 attempt(lambda: [1, 2][pick(None)])
+f 206 253 36 <lambda>
+258 25 def main() -> None:
+273 26 a = At(1)
+292 27 xs = [1, 2, 3]
+296 28 print([1, 2, 3][a])
+335 29 print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
+386 30 xs[a] = 9
+390 31 xs[At(0)] += 5
+410 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
+477 33 attempt(lambda: xs[At(7)])
+486 34 attempt(lambda: xs[pick("a")])
+495 35 attempt(lambda: "abc"[pick(1.5)])
+504 36 attempt(lambda: [1, 2][pick(None)])
+f 259 536 25 main
+539 39 main()
+f 540 547 1 <module>

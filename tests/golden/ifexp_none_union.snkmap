@@ -5,12 +5,12 @@ file ifexp_none_union.impl.cpp ifexp_none_union.py
 28 12 z = "q" if flag else None
 30 13 if z is None:
 31 14 return "none"
-35 15 return z * 2
-f 24 36 11 f
-39 5 c = len(sys.argv) > 5
-45 6 x = "b" if c else None
-48 7 y = None if c else 3
-52 8 print(x, y)
-56 18 print(f(True), f(False))
-f 40 65 1 <module>
-68 5 c = len(sys.argv) > 5
+36 15 return z * 2
+f 24 43 11 f
+46 5 c = len(sys.argv) > 5
+52 6 x = "b" if c else None
+55 7 y = None if c else 3
+59 8 print(x, y)
+64 18 print(f(True), f(False))
+f 47 74 1 <module>
+77 5 c = len(sys.argv) > 5

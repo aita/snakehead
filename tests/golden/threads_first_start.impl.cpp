@@ -510,6 +510,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, length_1);
     snakehead::shadow::root<4>(snk_roots_, result_1);
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
     ::snk::threads_first_start::run(4);
     SNK_CHECK(101);
@@ -517,6 +518,7 @@ void main()
     snakehead::Int garbage_1 = ::snk::threads_first_start::garbage();
     SNK_CHECK(102);
     snakehead::print(garbage_1);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     // L103: print(
     //           length(),
@@ -542,7 +544,7 @@ void main()
         auto snk_held_4 = snakehead::load_global(::snk::threads_first_start::TABLE).values();
         snakehead::shadow::root<10>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
-        for (snakehead::set<snakehead::Int> snk_h_v_s_107_11 : snakehead::raising(snk_held_4)) {
+        for (snakehead::set<snakehead::Int> snk_h_v_s_107_11 : snk_held_4) {
             snakehead::shadow::root<11>(snk_roots_, snk_h_v_s_107_11);
             SNK_SAFEPOINT(107);
             snakehead::shadow::root<9>(snk_roots_,
@@ -560,6 +562,7 @@ void main()
                                                                                                                                                                                                {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
     snakehead::shadow::root<7>(snk_roots_, result_2);
     snakehead::shadow::root<9>(snk_roots_, snk_h_sum_of_comp_107_11);
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     // L110: print(len(held), sum(held), len(listed(EITHER)))
     snakehead::Int snk_u = snakehead::len(held);
@@ -575,6 +578,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, snk_u);
     snakehead::shadow::root<13>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
     // L112: TOP = chain(500)
     Node* chain_1 = ::snk::threads_first_start::chain(500);
@@ -588,6 +592,7 @@ void main()
     snakehead::Int garbage_2 = ::snk::threads_first_start::garbage();
     SNK_CHECK(114);
     snakehead::print(garbage_2);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
     // L115: print(
     //           length(),
@@ -602,6 +607,7 @@ void main()
             snakehead::load(kept->n) : snakehead::Int(-1));
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(118);
     snakehead::shadow::safe_point();
 }
 

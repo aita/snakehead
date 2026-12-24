@@ -914,8 +914,8 @@ inline constinit thread_local std::uint64_t allocations = 0;
 /* The type of the object being constructed: Object's constructor takes it. The
  * allocator's caller writes the type into the zeroed cell, sets this around the
  * constructor and restores the outer value after (a constructor's argument may
- * build another object first). Code that unwinds a constructor (a fault's
- * longjmp) sets it back to null. */
+ * build another object first). Code that unwinds a constructor (a fatal
+ * error's longjmp) sets it back to null. */
 inline const Type *constructing() noexcept { return detail::current->state.constructing; }
 inline void set_constructing(const Type *t) noexcept { detail::current->state.constructing = t; }
 inline const Type *constructing(const Heap &heap) noexcept { return heap.state.constructing; }

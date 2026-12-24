@@ -73,60 +73,60 @@ f 264 272 109 note
 280 84 def main() -> None:
 311 85 e = Event("click", 3)
 315 86 print(e.kind, kind_of(e.payload), kind_of(Event("none").payload))
-331 87 if isinstance(e.payload, int):
-333 88 print("payload", e.payload * 7)
-341 90 n = Node("root")
-346 91 print(n.data_or(-1))
-352 92 n.take(41)
-356 93 print(n.data_or(-1))
-363 94 n.take(Node("child"))
-370 95 if isinstance(n.data, Node):
-372 96 print("child", n.data.label)
-381 98 pair: tuple[str, Any] = ("answer", 42)
-385 99 name, value = pair
-388 100 if isinstance(value, int):
-390 101 print(name, value)
-399 103 f: Callable[[Any], str] = kind_of
-401 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
-404 105 print(f(1.5), f([1]), g(2), g("s"), g(None))
-431 107 seen: list[str] = []
-433 109 def note(v: Any) -> None:
-437 112 for v in values():
-443 113 note(v)
-448 112 for v in values():
-449 114 print(seen)
-452 116 k = keep(e.payload)
-455 117 if isinstance(k, int):
-458 118 print("kept", k)
-470 119 h = Holder[Any]("held")
-475 120 held = h.get()
-478 121 if isinstance(held, str):
-481 122 print(held)
-495 124 print(kind_of(tag(5)), kind_of(tag(0)))
-511 125 for i in [1, -1, 0]:
-519 126 print(kind_of(maybe(i)))
-554 128 flags: list[Any] = [True, 1, False, 0]
-558 129 ints = 0
-560 130 bools = 0
-563 131 for x in flags:
-568 132 if isinstance(x, bool):
-570 133 bools += 1
-573 134 elif isinstance(x, int):
-576 135 ints += x + 1
-586 136 print("bools", bools, "ints", ints)
-589 138 m: dict[str, Any] = {}
-591 139 m["n"] = 1
-594 140 m["n"] = m["n"]
-597 141 c = m.setdefault("c", "x")
-601 142 print(kind_of(c), len(m), "n" in m)
-609 143 p = m.pop("n")
-615 144 print(kind_of(p), len(m))
-624 148 mixed: list[Any] = [3, "a", 4.0, True, 5]
-629 149 small = [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
-650 150 print(small, kind_of())
-660 151 again: list[Any] = []
-662 152 for x in mixed:
-667 153 if isinstance(x, int):
-669 154 again.append(x)
-677 155 print([kind_of(x) for x in again])
-f 281 693 84 main
+332 87 if isinstance(e.payload, int):
+334 88 print("payload", e.payload * 7)
+343 90 n = Node("root")
+348 91 print(n.data_or(-1))
+355 92 n.take(41)
+359 93 print(n.data_or(-1))
+367 94 n.take(Node("child"))
+374 95 if isinstance(n.data, Node):
+376 96 print("child", n.data.label)
+386 98 pair: tuple[str, Any] = ("answer", 42)
+390 99 name, value = pair
+393 100 if isinstance(value, int):
+395 101 print(name, value)
+405 103 f: Callable[[Any], str] = kind_of
+407 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
+410 105 print(f(1.5), f([1]), g(2), g("s"), g(None))
+438 107 seen: list[str] = []
+440 109 def note(v: Any) -> None:
+444 112 for v in values():
+450 113 note(v)
+455 112 for v in values():
+456 114 print(seen)
+460 116 k = keep(e.payload)
+463 117 if isinstance(k, int):
+466 118 print("kept", k)
+479 119 h = Holder[Any]("held")
+484 120 held = h.get()
+487 121 if isinstance(held, str):
+490 122 print(held)
+505 124 print(kind_of(tag(5)), kind_of(tag(0)))
+522 125 for i in [1, -1, 0]:
+530 126 print(kind_of(maybe(i)))
+566 128 flags: list[Any] = [True, 1, False, 0]
+570 129 ints = 0
+572 130 bools = 0
+575 131 for x in flags:
+580 132 if isinstance(x, bool):
+582 133 bools += 1
+585 134 elif isinstance(x, int):
+588 135 ints += x + 1
+598 136 print("bools", bools, "ints", ints)
+602 138 m: dict[str, Any] = {}
+604 139 m["n"] = 1
+607 140 m["n"] = m["n"]
+610 141 c = m.setdefault("c", "x")
+614 142 print(kind_of(c), len(m), "n" in m)
+623 143 p = m.pop("n")
+629 144 print(kind_of(p), len(m))
+639 148 mixed: list[Any] = [3, "a", 4.0, True, 5]
+644 149 small = [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
+665 150 print(small, kind_of())
+676 151 again: list[Any] = []
+678 152 for x in mixed:
+683 153 if isinstance(x, int):
+685 154 again.append(x)
+693 155 print([kind_of(x) for x in again])
+f 281 710 84 main

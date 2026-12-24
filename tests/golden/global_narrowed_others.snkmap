@@ -21,27 +21,27 @@ f 110 121 23 clear
 139 38 s = "s"
 141 39 if (
 144 46 print(next(it), ex, ty.__name__, xs[0], s.upper())
-189 47 clear()
-191 48 if k == 0:
-193 49 return str(next(it))
-202 50 if k == 2:
-206 51 return type(ty()).__name__
-226 52 if k == 3:
-228 53 return str(xs[0])
-237 54 return s.upper()
-241 55 return ""
-f 125 242 32 go
-245 16 it: Iterator[int] | None = None
-251 17 ex: Exception | None = None
-252 18 ty: type[E] | None = None
-253 19 xs: list[int] | None = None
-255 20 s: str | None = None
-258 58 for i in [0, 2, 3, 4]:
-267 59 try:
-271 60 print(go(i))
-l 268 274
-276 62 print(i, "raised")
-l 275 277
+190 47 clear()
+192 48 if k == 0:
+194 49 return str(next(it))
+208 50 if k == 2:
+212 51 return type(ty()).__name__
+232 52 if k == 3:
+234 53 return str(xs[0])
+248 54 return s.upper()
+252 55 return ""
+f 125 253 32 go
+256 16 it: Iterator[int] | None = None
+262 17 ex: Exception | None = None
+263 18 ty: type[E] | None = None
+264 19 xs: list[int] | None = None
+266 20 s: str | None = None
+269 58 for i in [0, 2, 3, 4]:
 278 59 try:
-f 246 281 1 <module>
-284 16 it: Iterator[int] | None = None
+282 60 print(go(i))
+l 279 287
+291 62 print(i, "raised")
+l 288 294
+295 59 try:
+f 257 298 1 <module>
+301 16 it: Iterator[int] | None = None

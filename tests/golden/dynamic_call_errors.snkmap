@@ -30,15 +30,15 @@ f 116 121 46 <lambda>
 140 42 def inner(q, *, w):
 158 45 a = A()
 168 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-233 47 for args in ((), (1,), (1, 2), (1, 2, 3)):
-250 48 for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b": 2}, {"b": 1, "a": 2}, {"w": 1}, {"dat": 1}, {"Verbose": 1, "data": 2}, {"name_of": 1, "count": 2}):
-305 49 try:
-309 50 f(*args, **kw)
-322 51 print(args, kw, "ok")
-l 306 325
-327 53 print(args, kw, e)
-l 326 330
-331 49 try:
-f 127 338 41 main
-341 56 main()
-f 342 349 1 <module>
+241 47 for args in ((), (1,), (1, 2), (1, 2, 3)):
+258 48 for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b": 2}, {"b": 1, "a": 2}, {"w": 1}, {"dat": 1}, {"Verbose": 1, "data": 2}, {"name_of": 1, "count": 2}):
+313 49 try:
+317 50 f(*args, **kw)
+330 51 print(args, kw, "ok")
+l 314 334
+337 53 print(args, kw, e)
+l 335 341
+342 49 try:
+f 127 349 41 main
+352 56 main()
+f 353 360 1 <module>

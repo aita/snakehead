@@ -140,6 +140,7 @@ void f()
             snakehead::line_arg(tmp_13), snk_u, snk_u_1, snk_u_2,
             snakehead::line_arg(tmp_14),
             snakehead::line_arg(tmp_15));
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L19: print(
     //          {a: 1}.get(b),
@@ -244,6 +245,7 @@ void f()
             snakehead::line_arg(tmp_28),
             snakehead::line_arg(tmp_31),
             snakehead::line_arg(tmp_34));
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_,
                                d = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of", {a, snakehead::box(snakehead::str("a")), b, snakehead::box(snakehead::str("b"))}));
@@ -270,6 +272,7 @@ void f()
     snakehead::shadow::root<24>(snk_roots_, tmp_35);
     snakehead::shadow::root<25>(snk_roots_, tmp_36);
     snakehead::shadow::root<26>(snk_roots_, tmp_37);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<3>(snk_roots_,
                                s = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_of", {a}));
@@ -314,6 +317,7 @@ void f()
     snakehead::shadow::root<27>(snk_roots_, tmp_38);
     snakehead::shadow::root<30>(snk_roots_, tmp_41);
     snakehead::shadow::root<33>(snk_roots_, tmp_44);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     // L35: print(
     //          ValueError("x") == ValueError("x"), iter([1]) == iter([1])

@@ -32,4 +32,4 @@ f 76 88 22 g
 111 37 return 0
 f 92 112 31 h
 115 40 print(f(), g(1, True), g("x", False), h(Node(1, None)))
-f 116 151 1 <module>
+f 116 152 1 <module>

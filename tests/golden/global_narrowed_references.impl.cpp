@@ -145,7 +145,8 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::global_narrowed_references::snk_h_class_AZd_f = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(::snk::global_narrowed_references::one);
     ::snk::global_narrowed_references::h = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(::snk::global_narrowed_references::one);
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<snakehead::Int(A*)>);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<snakehead::Int(A*)>,
+              snakehead::fn<snakehead::Int(A*)>);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::fn<snakehead::Int(A*)>>{::snk::global_narrowed_references::t1,
                                                                                ::snk::global_narrowed_references::t2,
@@ -161,11 +162,15 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L56: print(t(A()))
+                    snakehead::fn<snakehead::Int(A*)> t_1 = ::snk::global_narrowed_references::t;
+                    snakehead::shadow::root<2>(snk_roots_, t_1);
                     A* a_1 = snakehead::init_rooted(snakehead::make<A>());
                     SNK_CHECK(56);
-                    snakehead::Int result_1 = ::snk::global_narrowed_references::t(a_1);
+                    snakehead::Int result_1 = t_1(a_1);
+                    snakehead::shadow::unroot<2>(snk_roots_);
                     SNK_CHECK(56);
                     snakehead::print(result_1);
+                    SNK_CHECK(56);
                 },
                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
                     snakehead::print("TypeError");

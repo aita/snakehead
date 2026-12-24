@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // snakehead::dict<K, V> and snakehead::set<T>: handles to tables on the script heap, as
 // list<T> is to a list. Keys and elements are Int, double, str, bool, an Enum, or a tuple of
-// them (a nan faults: check_key).
+// them (a nan raises: key_ok).
 //
 // A dict keeps insertion order, as CPython's does, and iterating over one that
 // gains or loses a key faults as CPython raises RuntimeError. A set keeps CPython's table
@@ -29,7 +29,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 // A KeyError's args for key: the tuple (key,) as its heap object, or (its repr,) where Any cannot
 // box the key or the exception may not keep it. Defined at the end of any.hpp, which this header includes
-// at its end, so that every translation unit that faults on a key has it.
+// at its end, so that every translation unit that raises for a key has it.
 template <class K>
 Object* key_args(const K& key);
 
@@ -941,26 +941,14 @@ private:
     }
 };
 
-// KeyError with the key's repr, as CPython reports it.
-template <class K>
-[[noreturn]] SNAKEHEAD_INLINE void fault_key(const K& key)
-{
-    {   // the report's message, destroyed before the fault's longjmp (5.2 I1)
-        // (a repr that raises, an int's past 4300 digits or a __repr__'s, is no KeyError's business)
-        std::string message;
-        report_text([](const void* k, std::string& out) { out = repr_text(*static_cast<const K*>(k)); }, &key, message);
-        fault_stage(message.data(), message.size());
-    }
-    // the KeyError's args: (key,), the key itself (any.hpp; a key Any cannot box gives the text)
-    fault_staged_args(FaultKind::KeyError, key_args(key));
-}
-// ... left pending
+// KeyError with the key's repr, as CPython reports it, left pending. Its args: (key,), the key itself (any.hpp; a
+// key Any cannot box gives the text).
 template <class K>
 SNAKEHEAD_RAISES SNAKEHEAD_COLD SNAKEHEAD_NOINLINE void raise_key_of(const K& key)
 {
-    std::string message;
+    std::string message;   // (a repr that raises, an int's past 4300 digits or a __repr__'s, is no KeyError's business)
     report_text([](const void* k, std::string& out) { out = repr_text(*static_cast<const K*>(k)); }, &key, message);
-    raise_with_args(FaultKind::KeyError, message.data(), message.size(), key_args(key));
+    raise_key_with_text(message.data(), message.size(), key_args(key));
 }
 
 }  // namespace detail
@@ -982,7 +970,7 @@ bool same_key(const K& a, const K& b)
 // The table under a dict whose keys may run the program's __hash__ and __eq__: CPython 3.14's
 // (Objects/dictobject.c), so that the calls are CPython's. The hash is taken once an operation
 // and kept with the entry, and __eq__ is called only of a key of the same hash that is not the
-// same object, in the order of CPython's probes. An exception (pending, or a jump) finds the
+// same object, in the order of CPython's probes. A pending exception finds the
 // table as it was. In a program with threads its operations run under the dict's lock, and __eq__
 // without it: locked_hashed().
 template <class K, class V>
@@ -1244,7 +1232,7 @@ struct HashedTable {
             if (raised())
                 return;
             if (other.used != size) [[unlikely]]
-                fault(FaultKind::RuntimeError, "dict mutated during update");
+                return raise_kind(FaultKind::RuntimeError, "dict mutated during update");
         }
     }
 
@@ -1376,22 +1364,6 @@ class dict_values;
 template <class K, class V>
 class dict_items;
 
-// A dict or a view of one, walked by a loop that ends with the RuntimeError pending where the dict changed
-// meanwhile, and that tests for it after its end: for (auto k : snakehead::raising(d)).
-template <class Iterator>
-struct raising_iterator : Iterator {
-    raising_iterator() = default;
-    raising_iterator(Iterator it) : Iterator(std::move(it)) {}
-    SNAKEHEAD_INLINE bool operator!=(const Iterator&) { return Iterator::raised_or_found(this->step()); }
-};
-template <class R>
-struct raising {
-    R of;
-    explicit raising(R r) : of(std::move(r)) {}
-    auto begin() const { return raising_iterator<decltype(of.begin())>(of.begin()); }
-    auto end() const { return of.end(); }
-};
-
 // The operators of dict::update: each gives the value's own type.
 struct aug_add {
     template <class A, class B>
@@ -1438,7 +1410,7 @@ public:
                 d.o_->table.presize(to - from);
             for (std::int64_t i = from; i < to; ++i) {
                 d.set(key(i), value(i));
-                if constexpr (!detail::plain_key<K>)
+                if constexpr (!std::is_same_v<K, Int> && !std::is_same_v<K, str>)   // (its own code; a nan)
                     if (raised())
                         return;
             }
@@ -1484,30 +1456,16 @@ public:
         return out;
     }
 
-    // d[key]: a KeyError fault when absent. A value, not a reference into the table, which an
+    // d[key]: KeyError when absent. A value, not a reference into the table, which an
     // insertion (another thread's too, SPEC.md 5.3 T7) may move.
     SNAKEHEAD_INLINE V operator[](const K& key) const { return at_asked({}, key); }
     // (asked: whether no other thread reaches the dict is known, here and in the operations below)
     bool unshared() const { return !detail::shared_now(o_); }
     SNAKEHEAD_INLINE V at_asked([[maybe_unused]] Asked asked, const K& key) const
     {
-        check_lookup(key);
-        if constexpr (atomic_operations) {
-            const std::optional<V> v = read(key, asked);
-            if (!v) [[unlikely]] {
-                if (failed())
-                    return V{};
-                detail::fault_key(key);
-            }
-            return *v;
-        }
-        const std::int64_t at = o_->table.find(key);
-        if (at < 0) [[unlikely]] {
-            if (failed())
-                return V{};
-            detail::fault_key(key);
-        }
-        return o_->table.entries[static_cast<std::size_t>(at)].value;
+        V v = unfilled<V>();
+        (void)item_asked(asked, key, v);
+        return v;
     }
 
     // ... and whether it found it: false with the KeyError pending, or what the key's __hash__ or __eq__
@@ -1515,7 +1473,7 @@ public:
     SNAKEHEAD_INLINE bool item(const K& key, V& out) const { return item_asked({}, key, out); }
     SNAKEHEAD_INLINE bool item_asked([[maybe_unused]] Asked asked, const K& key, V& out) const
     {
-        if (!key_fits(key)) [[unlikely]]
+        if (!lookup_ok(key)) [[unlikely]]
             return false;
         if constexpr (atomic_operations) {
             std::optional<V> v = read(key, asked);
@@ -1535,7 +1493,8 @@ public:
     // d[key] = value
     SNAKEHEAD_INLINE void set(const K& key, V value, [[maybe_unused]] Asked asked = {}) const
     {
-        check_key(key);
+        if (!key_ok(key)) [[unlikely]]
+            return;
         if constexpr (atomic_operations)
             write(key, std::move(value), asked);
         else
@@ -1558,7 +1517,7 @@ public:
             set(key, op(old, x));
             return !failed();
         }
-        if (!key_fits(key)) [[unlikely]]
+        if (!lookup_ok(key)) [[unlikely]]
             return false;
         if constexpr (atomic_operations) {
             bool found = false;
@@ -1586,7 +1545,8 @@ public:
     SNAKEHEAD_INLINE void add_or(const K& key, const V& otherwise, const V& x, [[maybe_unused]] Asked asked = {}) const
         requires(detail::plain_key<K>)
     {
-        check_key(key);
+        if (!key_ok(key)) [[unlikely]]
+            return;
         if constexpr (atomic_operations) {
             const auto published = [&](V v) { return asked.unshared ? detail::only_shaded(v) : stored(o_, v); };
             if (asked.unshared)
@@ -1615,7 +1575,8 @@ public:
     }
     SNAKEHEAD_INLINE bool contains(const K& key, [[maybe_unused]] Asked asked = {}) const
     {
-        check_lookup(key);
+        if (!lookup_ok(key)) [[unlikely]]
+            return false;
         if constexpr (atomic_operations)
             return has(key, asked);
         return o_->table.find(key) >= 0;
@@ -1642,7 +1603,8 @@ public:
 
     SNAKEHEAD_INLINE V get(const K& key, V otherwise, [[maybe_unused]] Asked asked = {}) const
     {
-        check_lookup(key);
+        if (!lookup_ok(key)) [[unlikely]]
+            return otherwise;
         if constexpr (atomic_operations)
             return read(key, asked).value_or(std::move(otherwise));
         const std::int64_t at = o_->table.find(key);
@@ -1654,7 +1616,8 @@ public:
     // union's the same variant with it as one member more.
     SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const -> typename detail::or_none<V>::type
     {
-        check_lookup(key);
+        if (!lookup_ok(key)) [[unlikely]]
+            return {};
         if constexpr (atomic_operations) {
             const std::optional<V> v = read(key, asked);
             if constexpr (std::is_pointer_v<V>)
@@ -1765,7 +1728,7 @@ public:
                 if (failed())
                     return;
                 if (from.size() != n) [[unlikely]]
-                    fault(FaultKind::RuntimeError, "dict mutated during update");
+                    return raise_kind(FaultKind::RuntimeError, "dict mutated during update");
             }
             return;
         }
@@ -1786,30 +1749,26 @@ public:
         return a;
     }
 
-    // d.pop(key): a KeyError fault when absent
+    // d.pop(key): a KeyError when absent
     SNAKEHEAD_INLINE V pop(const K& key) const
     {
-        check_lookup(key);
+        if (!lookup_ok(key)) [[unlikely]]
+            return unfilled<V>();
         if constexpr (atomic_operations) {
             const std::optional<V> v = take_out(key);
-            if (!v) [[unlikely]] {
-                if (failed())
-                    return V{};
-                detail::fault_key(key);
-            }
+            if (!v) [[unlikely]]
+                return (void)missing(key), unfilled<V>();
             return *v;
         }
         const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);   // (an empty dict's hashes no key, as CPython's)
-        if (at < 0) [[unlikely]] {
-            if (failed())
-                return V{};
-            detail::fault_key(key);
-        }
+        if (at < 0) [[unlikely]]
+            return (void)missing(key), unfilled<V>();
         return take(at);
     }
     SNAKEHEAD_INLINE V pop(const K& key, V otherwise) const
     {
-        check_lookup(key);
+        if (!lookup_ok(key)) [[unlikely]]
+            return otherwise;
         if constexpr (atomic_operations)
             return take_out(key).value_or(std::move(otherwise));
         const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
@@ -1818,7 +1777,8 @@ public:
     // d.pop(key, None) where V has no None of its own: get_or_none()'s result
     SNAKEHEAD_INLINE auto pop_or_none(const K& key) const -> decltype(this->get_or_none(key))
     {
-        check_lookup(key);
+        if (!lookup_ok(key)) [[unlikely]]
+            return {};
         if constexpr (atomic_operations) {
             std::optional<V> v = take_out(key);
             if constexpr (std::is_pointer_v<V>)
@@ -1839,21 +1799,19 @@ public:
         }
     }
 
-    // del d[key]: a KeyError fault when absent
+    // del d[key]: a KeyError when absent
     SNAKEHEAD_INLINE void erase(const K& key) const
     {
-        check_lookup(key);
+        if (!lookup_ok(key)) [[unlikely]]
+            return;
         if constexpr (atomic_operations) {
-            if (!take_out(key, false) && !failed()) [[unlikely]]
-                detail::fault_key(key);
+            if (!take_out(key, false)) [[unlikely]]
+                (void)missing(key);
             return;
         }
         const std::int64_t at = o_->table.find(key);
-        if (at < 0) [[unlikely]] {
-            if (failed())
-                return;
-            detail::fault_key(key);
-        }
+        if (at < 0) [[unlikely]]
+            return (void)missing(key);
         o_->table.remove_at(at);
     }
 
@@ -1873,7 +1831,8 @@ public:
                 return {e.key, e.value};
             }
         }
-        detail::fault_key(str("popitem(): dictionary is empty"));
+        detail::raise_key_of(str("popitem(): dictionary is empty"));
+        return unfilled<std::pair<K, V>>();
     }
 
     // the first item removed (functools.lru_cache's oldest); O(1) amortised
@@ -1887,7 +1846,8 @@ public:
     // key's entry, if it is there, made the last (functools.lru_cache in a program with threads: a use)
     void to_end(const K& key) const
     {
-        check_key(key);
+        if (!key_ok(key)) [[unlikely]]
+            return;
         const auto move = [&](std::int64_t at, std::uint64_t h) {
             if (at < 0 || static_cast<std::size_t>(at) + 1 == o_->table.entries.size())
                 return;
@@ -1907,7 +1867,8 @@ public:
 
     SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const
     {
-        check_key(key);
+        if (!key_ok(key)) [[unlikely]]
+            return otherwise;
         if constexpr (atomic_operations) {
             (void)stored(o_, key);
             (void)stored(o_, otherwise);
@@ -1940,7 +1901,7 @@ public:
     }
 
     // Iteration in insertion order, checked as CPython's dictiter checks: a size other than at
-    // the start faults when the iteration next steps ("changed size"); a key deleted and another
+    // the start is a RuntimeError when the iteration next steps ("changed size"), which ends the loop; a key deleted and another
     // added keep the size and the iteration goes on, and only an entry found after as many
     // entries as the dict had at the start is "keys changed".
     template <class Project>
@@ -1948,15 +1909,9 @@ public:
     public:
         iterator() = default;  // a generator's field, set before it is used
         // One step in two parts (also for an iterator that keeps this one and puts it back between them):
-        // what the test finds, and the error it is told by, as a fault or left pending (raising() below).
+        // what the test finds, and the error it is told by, left pending: the loop ends.
         enum class Step : std::uint8_t { found, ended, size_changed, keys_changed };
         static SNAKEHEAD_INLINE bool told(Step s)
-        {
-            if (s >= Step::size_changed) [[unlikely]]
-                fault(FaultKind::RuntimeError, change_text(s));
-            return s == Step::found;
-        }
-        static SNAKEHEAD_INLINE bool raised_or_found(Step s)
         {
             if (s >= Step::size_changed) [[unlikely]]
                 raise_kind(FaultKind::RuntimeError, change_text(s));
@@ -2102,14 +2057,6 @@ private:
             return raised();
     }
     // The operations of a program with threads, each under the dict's lock (detail::Table::locked).
-    // Whether key may be looked up: a nan may not, its ValueError pending (check_lookup)
-    static SNAKEHEAD_INLINE bool key_fits(const K& key)
-    {
-        if (!detail::holds_nan(key)) [[likely]]
-            return true;
-        raise_kind(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
-        return false;
-    }
     // key was not found: the KeyError, where its __hash__ or __eq__ left no exception
     SNAKEHEAD_COLD SNAKEHEAD_NOINLINE static bool missing(const K& key)
     {
@@ -2127,7 +2074,7 @@ private:
         return read_locked(key, asked);
     }
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
-    // (apart, as list::at_shared)
+    // (apart, as list::item_shared)
     SNAKEHEAD_NOINLINE std::optional<V> read_shared(const K& key) const
         requires(detail::DictTable<K, V>::reads_unlocked && detail::one_word<V>)
     {
@@ -2237,9 +2184,11 @@ std::string to_text(const dict<K, V>& given)
     for (auto [key, value] : d.items()) {
         if (!first)
             out += ", ";
-        out += repr_text(key);
+        if (!detail::add_repr(out, key))
+            break;
         out += ": ";
-        out += repr_text(value);
+        if (!detail::add_repr(out, value))
+            break;
         first = false;
     }
     return out + "}";
@@ -2391,12 +2340,14 @@ std::string view_text(const char* name, const View& v)
         // (+= and not +: MSVC does not find std::string's operator+ here in the module form)
         if constexpr (requires { x.first; x.second; }) {
             out += "(";
-            out += repr_text(x.first);
+            if (!detail::add_repr(out, x.first))
+                break;
             out += ", ";
-            out += repr_text(x.second);
+            if (!detail::add_repr(out, x.second))
+                break;
             out += ")";
-        } else {
-            out += repr_text(x);
+        } else if (!detail::add_repr(out, x)) {
+            break;
         }
         first = false;
     }
@@ -2506,7 +2457,8 @@ public:
     // SetTable::locked lets it go while a key's own __eq__ runs.)
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
-        check_key(item);
+        if (!key_ok(item)) [[unlikely]]
+            return false;
         if constexpr (atomic_operations) {
             bool found = false;
             o_->table.locked(item, [&](const typename detail::SetTable<T>::Seek& s, std::int64_t) { found = s.what == s.Found; });
@@ -2517,7 +2469,8 @@ public:
     }
     SNAKEHEAD_INLINE void add(T item) const
     {
-        check_key(item);
+        if (!key_ok(item)) [[unlikely]]
+            return;
         if constexpr (atomic_operations) {
             (void)stored(o_, item);   // (published before the lock is taken)
             o_->table.locked(item, [&](const typename detail::SetTable<T>::Seek& s, std::int64_t h) {
@@ -2532,18 +2485,19 @@ public:
         }
     }
 
-    // s.remove(item): a KeyError fault when absent
+    // s.remove(item): a KeyError when absent
     SNAKEHEAD_INLINE void remove(const T& item) const
     {
-        check_key(item);
+        if (!key_ok(item)) [[unlikely]]
+            return;
         if (!take_out(item) && !o_->table.failed()) [[unlikely]]
-            detail::fault_key(item);
+            detail::raise_key_of(item);
     }
 
     SNAKEHEAD_INLINE void discard(const T& item) const
     {
-        check_key(item);
-        (void)take_out(item);
+        if (key_ok(item)) [[likely]]
+            (void)take_out(item);
     }
 
     void clear() const
@@ -2765,10 +2719,12 @@ std::string to_text(const set<T>& s)
     if (s.size() == 0)
         return "set()";
     std::string out = "{";
-    bool first = true;
+    bool first = true, whole = true;
     s.each_([&](const T& item) {
+        if (!whole) [[unlikely]]
+            return;
         out += first ? "" : ", ";
-        out += repr_text(item);
+        whole = detail::add_repr(out, item);
         first = false;
     });
     return out + "}";
@@ -2933,7 +2889,7 @@ SNAKEHEAD_INLINE str str_translate(const str& s, const dict<Int, V>& table)
 {
     std::string out;
     if (!detail::translate_into(out, s, table)) [[unlikely]]
-        fault(FaultKind::ValueError, "character mapping must be in range(0x110000)");
+        return raise_kind(FaultKind::ValueError, "character mapping must be in range(0x110000)"), str();
     return str(std::move(out));
 }
 
@@ -2941,7 +2897,7 @@ SNAKEHEAD_INLINE str str_translate(const str& s, const dict<Int, V>& table)
 SNAKEHEAD_INLINE dict<Int, Int> str_maketrans(const str& x, const str& y)
 {
     if (x.size() != y.size()) [[unlikely]]
-        fault(FaultKind::ValueError, "the first two maketrans arguments must have equal length");
+        return raise_kind(FaultKind::ValueError, "the first two maketrans arguments must have equal length"), dict<Int, Int>();
     return detail::maketrans_points<Int>(x, y);
 }
 
@@ -2949,7 +2905,7 @@ SNAKEHEAD_INLINE dict<Int, Int> str_maketrans(const str& x, const str& y)
 SNAKEHEAD_INLINE dict<Int, std::variant<Int, std::monostate>> str_maketrans(const str& x, const str& y, const str& z)
 {
     if (x.size() != y.size()) [[unlikely]]
-        fault(FaultKind::ValueError, "the first two maketrans arguments must have equal length");
+        return raise_kind(FaultKind::ValueError, "the first two maketrans arguments must have equal length"), dict<Int, std::variant<Int, std::monostate>>();
     auto out = detail::maketrans_points<std::variant<Int, std::monostate>>(x, y);
     for (const char32_t c : detail::code_points_of(z))
         out.set(static_cast<std::int64_t>(c), std::monostate{});
@@ -2962,7 +2918,7 @@ SNAKEHEAD_INLINE dict<Int, V> str_maketrans(const dict<str, V>& d)
 {
     dict<Int, V> out;
     if (!detail::maketrans_keys(out, d)) [[unlikely]]
-        fault(FaultKind::ValueError, "string keys in translatetable must be of length 1");
+        raise_kind(FaultKind::ValueError, "string keys in translatetable must be of length 1");
     return out;
 }
 template <class V>
@@ -2993,7 +2949,8 @@ bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b);
 template <class K, class V>
 bool dict_items<K, V>::contains(const std::pair<K, V>& kv) const
 {
-    check_lookup(kv.first);
+    if (!lookup_ok(kv.first)) [[unlikely]]
+        return false;
     if constexpr (atomic_operations) {
         std::optional<V> v;
         o_->table.template locked<Locked>(kv.first, [&](std::int64_t at, std::uint64_t) {
@@ -3163,8 +3120,11 @@ bool list_order(const list<T>& given_a, const list<T>& given_b, ListOrder op)
         if (!at_a || !at_b)
             break;
         const KeptItem<T> kept_x(*at_a), kept_y(*at_b);
-        if (!py_eq(*at_a, *at_b))
+        if (!py_eq(*at_a, *at_b)) {
+            if (!hashes_on<T>()) [[unlikely]]
+                return false;
             break;
+        }
     }
     if (!at_a || !at_b) {
         const std::int64_t n = a.size().value(), m = b.size().value();
@@ -3269,13 +3229,13 @@ bool py_eq(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b)
 template <class A>
 bool py_contains(const std::pair<A, A>& t, std::type_identity_t<A> x)
 {
-    return py_eq(t.first, x) || py_eq(t.second, x);
+    return py_eq(t.first, x) || (detail::hashes_on<A>() && py_eq(t.second, x));
 }
 
 template <class A, class... Ts>
 bool py_contains(const std::tuple<A, Ts...>& t, std::type_identity_t<A> x)
 {
-    return std::apply([&](const auto&... e) { return (false || ... || py_eq(e, x)); }, t);
+    return std::apply([&](const auto&... e) { return (false || ... || (detail::hashes_on<A>() && py_eq(e, x))); }, t);
 }
 
 // sets: the same size, and each element of one in the other (by its hash and equality)
@@ -3323,7 +3283,10 @@ std::int64_t first_equal(const list<T>& xs, std::int64_t i, const T& x)
         if (!at)
             return -1;
         const KeptItem<T> kept(*at);
-        if (py_eq(*at, x))
+        const bool same = py_eq(*at, x);
+        if (!hashes_on<T>()) [[unlikely]]   // (its __eq__ raised)
+            return -1;
+        if (same)
             return i;
     }
 }
@@ -3345,9 +3308,9 @@ SNAKEHEAD_INLINE Int py_index(const list<T>& given, const std::type_identity_t<T
     const list<T> xs = given.template walked<!detail::plain_key<T>>();
     const shadow::Kept<list<T>> kept(xs);
     const std::int64_t i = detail::first_equal(xs, 0, x);
-    if (i >= 0)
-        return i;
-    fault(FaultKind::ValueError, "list.index(x): x not in list");
+    if (i < 0 && !raised()) [[unlikely]]   // (an __eq__ may have raised)
+        raise_kind(FaultKind::ValueError, "list.index(x): x not in list");
+    return i;
 }
 
 template <class T>
@@ -3368,11 +3331,8 @@ SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>
         // (its __eq__ may change the list: what is at the place goes then, as CPython's list.remove does)
         const shadow::Kept<list<T>> kept(xs);
         const std::int64_t i = detail::first_equal(xs, 0, x);
-        if (i >= 0) {
-            xs.erase_at(i);
-            return;
-        }
-        fault(FaultKind::ValueError, "list.remove(x): x not in list");
+        if (i >= 0)
+            return xs.erase_at(i);
     } else if constexpr (atomic_operations) {
         for (;;) {
             const list<T> now = xs.stable();
@@ -3385,14 +3345,13 @@ SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>
                 return;
             // (another thread took it out meanwhile: looked for again)
         }
-        fault(FaultKind::ValueError, "list.remove(x): x not in list");
+    } else {
+        for (std::int64_t i = 0; i < xs.size().value() && detail::hashes_on<T>(); i++)
+            if (py_eq(xs.unchecked(i), x) && detail::hashes_on<T>())
+                return xs.erase_at(i);
     }
-    for (std::int64_t i = 0; i < xs.size().value(); i++)
-        if (py_eq(xs.unchecked(i), x)) {
-            xs.erase_at(i);
-            return;
-        }
-    fault(FaultKind::ValueError, "list.remove(x): x not in list");
+    if (!raised())
+        raise_kind(FaultKind::ValueError, "list.remove(x): x not in list");
 }
 
 // A u64 where a container of ints compares it (`m in xs`, d[m], d.get(m, v), xs.count(m),
@@ -3408,11 +3367,10 @@ SNAKEHEAD_INLINE constexpr bool int_holds(M m)
         return word_holds(static_cast<std::int64_t>(m));
 }
 template <class M>
-[[noreturn]] SNAKEHEAD_INLINE void fault_key_u64(M m)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_key_u64(M m)   // (one no int holds)
 {
-    if (int_holds(m))
-        fault_key(Int(static_cast<std::int64_t>(m)));
-    fault_built(FaultKind::KeyError, [&] { return std::to_string(m); });
+    const std::string text = std::to_string(m);
+    raise_key_with_text(text.data(), text.size(), key_args(str(std::string_view(text))));
 }
 }  // namespace detail
 
@@ -3433,21 +3391,21 @@ template <class T, class M>
 SNAKEHEAD_INLINE Int index_u64(const list<T>& xs, M m)
 {
     if (!detail::int_holds(m)) [[unlikely]]
-        fault(FaultKind::ValueError, "list.index(x): x not in list");
+        return raise_kind(FaultKind::ValueError, "list.index(x): x not in list"), Int(0);
     return xs.index(Int(static_cast<std::int64_t>(m)));
 }
 template <class T, class M>
 SNAKEHEAD_INLINE void remove_u64(const list<T>& xs, M m)
 {
     if (!detail::int_holds(m)) [[unlikely]]
-        fault(FaultKind::ValueError, "list.remove(x): x not in list");
+        return raise_kind(FaultKind::ValueError, "list.remove(x): x not in list");
     xs.remove(Int(static_cast<std::int64_t>(m)));
 }
 template <class T, class M>
 SNAKEHEAD_INLINE void remove_u64(const set<T>& s, M m)
 {
     if (!detail::int_holds(m)) [[unlikely]]
-        detail::fault_key_u64(m);
+        return detail::raise_key_u64(m);
     s.remove(Int(static_cast<std::int64_t>(m)));
 }
 template <class T, class M>
@@ -3457,18 +3415,10 @@ SNAKEHEAD_INLINE void discard_u64(const set<T>& s, M m)
         s.discard(Int(static_cast<std::int64_t>(m)));
 }
 template <class K, class V, class M>
-SNAKEHEAD_INLINE V getitem_u64(const dict<K, V>& d, M m)
-{
-    if (!detail::int_holds(m)) [[unlikely]]
-        detail::fault_key_u64(m);
-    return d[Int(static_cast<std::int64_t>(m))];
-}
-template <class K, class V, class M>
 SNAKEHEAD_INLINE bool item_u64(const dict<K, V>& d, M m, V& out)   // (dict::item)
 {
     if (!detail::int_holds(m)) [[unlikely]] {
-        const std::string text = std::to_string(m);
-    raise_with_args(FaultKind::KeyError, text.data(), text.size(), key_args(str(std::string_view(text))));
+        detail::raise_key_u64(m);
         return false;
     }
     return d.item(Int(static_cast<std::int64_t>(m)), out);
@@ -3478,14 +3428,14 @@ template <class K, class V, class M>
 SNAKEHEAD_INLINE void setitem_u64(const dict<K, V>& d, M m, std::type_identity_t<V> value)
 {
     if (!detail::int_holds(m)) [[unlikely]]
-        detail::fault_key_u64(m);
+        return detail::raise_key_u64(m);
     d.set(Int(static_cast<std::int64_t>(m)), std::move(value));
 }
 template <class K, class V, class M>
 SNAKEHEAD_INLINE void delitem_u64(const dict<K, V>& d, M m)
 {
     if (!detail::int_holds(m)) [[unlikely]]
-        detail::fault_key_u64(m);
+        return detail::raise_key_u64(m);
     d.erase(Int(static_cast<std::int64_t>(m)));
 }
 template <class K, class V, class M>
@@ -3497,7 +3447,7 @@ template <class K, class V, class M>
 SNAKEHEAD_INLINE V pop_u64(const dict<K, V>& d, M m)
 {
     if (!detail::int_holds(m)) [[unlikely]]
-        detail::fault_key_u64(m);
+        return detail::raise_key_u64(m), unfilled<V>();
     return d.pop(Int(static_cast<std::int64_t>(m)));
 }
 template <class K, class V, class M>

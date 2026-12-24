@@ -1248,9 +1248,9 @@ bool ScandirIterator_Zusnk_iterate::snk_h_step(DirEntry*& out)
                         _snk_value = _next_1;
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
                     returning = true;
-                })));
+                }));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -1466,8 +1466,8 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                                     snakehead::str>{std::in_place_index<1>, head}, 511, exist_ok);
                 SNK_CHECK(114);
             },
-            snakehead::quiet(snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
-            })));
+            snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
+            }));
         SNK_PASS
         if (tail == ::snk::os::path::curdir) {
             return;
@@ -1627,9 +1627,9 @@ snakehead::Int _kind_of(snakehead::str p)
             snakehead::shadow::root<1>(snk_roots_,
                                        result = snakehead::small(static_cast<std::int64_t>(lstat_1->st_mode.low_bits() & 61440ULL)));
         },
-        snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+        snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             snakehead::shadow::root<1>(snk_roots_, result = 0);
-        })));
+        }));
     SNK_PASS
     return result;
 }
@@ -2065,7 +2065,9 @@ SNK_SMALL snakehead::Int _nanoseconds(double seconds)
     snakehead::Int whole = snakehead::to_int(snakehead::floordiv(seconds, 1.0));
     SNK_CHECK(485);
     // L486: return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
-    snakehead::Int tmp_1 = snakehead::to_int((seconds - snakehead::to_float(whole)) * 1e9);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(whole, value_1), 486);
+    snakehead::Int tmp_1 = snakehead::to_int((seconds - value_1) * 1e9);
     SNK_CHECK(486);
     return snakehead::own::add<1>(whole * 1000000000, tmp_1);
 }

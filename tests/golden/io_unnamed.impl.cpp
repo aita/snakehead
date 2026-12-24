@@ -202,6 +202,7 @@ void loops(snakehead::str path)
                 snakehead::print(snk_u, snk_u_1);
                 snakehead::shadow::root<5>(snk_roots_, snk_u);
                 snakehead::shadow::unroot<5>(snk_roots_);
+                SNK_CHECK(31);
                 if (line == "two\n") {
                     break;
                 }
@@ -221,6 +222,7 @@ void loops(snakehead::str path)
     snakehead::shadow::root<6>(snk_roots_, free_2);
     SNK_CHECK(34);
     snakehead::print("break", free_2 - before);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_count35_19 = 0;
     snakehead::shadow::root<7>(snk_roots_, snk_h_count35_19);
@@ -266,6 +268,7 @@ void loops(snakehead::str path)
                 snakehead::print(i, snakehead::repr(line));
                 snakehead::shadow::root<11>(snk_roots_, i);
                 snakehead::shadow::root<2>(snk_roots_, line);
+                SNK_CHECK(36);
             }
             snakehead::shadow::root<8>(snk_roots_, snk_h_counted35_19);
             SNK_CHECK(35);
@@ -283,6 +286,7 @@ void loops(snakehead::str path)
     snakehead::shadow::root<12>(snk_roots_, free_3);
     SNK_CHECK(37);
     snakehead::print("enumerate", free_3 - before);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     // L38: print(first(path), free() - before)
     snakehead::str first_1 = ::snk::io_unnamed::first(path);
@@ -294,6 +298,7 @@ void loops(snakehead::str path)
     snakehead::print(first_1, free_4 - before);
     snakehead::shadow::root<13>(snk_roots_, first_1);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -358,6 +363,7 @@ void loops(snakehead::str path)
             snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg2_43_8);
             snakehead::shadow::root<18>(snk_roots_, snk_h_print_text1_43_8);
             snakehead::shadow::unroot<18>(snk_roots_);
+            SNK_CHECK(43);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -414,6 +420,7 @@ void loops(snakehead::str path)
     snakehead::print(snk_h_comp_44_10, free_6 - before);
     snakehead::shadow::root<19>(snk_roots_, snk_h_comp_44_10);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L45: print(list(open(path)), sorted(open(path)), free() - before)
     snakehead::list<snakehead::str> snk_h_comp_45_15;
@@ -518,6 +525,7 @@ void loops(snakehead::str path)
     snakehead::shadow::root<28>(snk_roots_, snk_h_comp_45_35);
     snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::unroot<28>(snk_roots_);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     // L46: print(sum([len(line) for line in open(path, "rb")]), free() - before)
     snakehead::Int snk_h_sum_of_comp_46_14 = 0;
@@ -573,6 +581,7 @@ void loops(snakehead::str path)
     SNK_CHECK(46);
     snakehead::print(snk_h_sum_of_comp_46_14, free_8 - before);
     snakehead::shadow::root<33>(snk_roots_, snk_h_sum_of_comp_46_14);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     // L47: print(next(open(path)), next(open(path, "rb")), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_8 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
@@ -628,6 +637,7 @@ void loops(snakehead::str path)
     snakehead::shadow::root<41>(snk_roots_, _snk_then_close_next_2);
     snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::shadow::unroot<41>(snk_roots_);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     // L48: print(next(open(path), "none"), next(open("/dev/null" if os.name == "posix" else "nul"), "none"), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_10 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
@@ -690,6 +700,7 @@ void loops(snakehead::str path)
     snakehead::shadow::root<47>(snk_roots_, tmp_13);
     snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::unroot<47>(snk_roots_);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     // L49: print({line[0]: len(line) for line in open(path)}, any(line == "two\n" for line in open(path)), free() - before)
     snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_49_10;
@@ -797,6 +808,7 @@ void loops(snakehead::str path)
     snakehead::print(snk_h_comp_49_10, snk_h_comp_49_55, free_11 - before);
     snakehead::shadow::root<49>(snk_roots_, snk_h_comp_49_10);
     snakehead::shadow::unroot<49>(snk_roots_);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     // L50: for line in open(path):
     //          for other in open(path):
@@ -866,6 +878,7 @@ void loops(snakehead::str path)
                             SNK_SAFEPOINT(51);
                             if (other == line) {
                                 snakehead::print("same", other.strip());
+                                SNK_CHECK(53);
                             }
                         }
                         snakehead::shadow::root<59>(snk_roots_, other);
@@ -897,6 +910,7 @@ void loops(snakehead::str path)
     snakehead::shadow::root<61>(snk_roots_, free_12);
     SNK_CHECK(55);
     snakehead::print("else", free_12 - before);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
 }
 
@@ -988,6 +1002,7 @@ void statements(snakehead::str path)
     snakehead::print(_snk_then_close_read_1, getsize_1 > 0, free_1 - before);
     snakehead::shadow::root<6>(snk_roots_, _snk_then_close_read_1);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     // L62: print(open(path, "rb").read(3), open(path).readline(), open(path).readlines(), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
@@ -1070,6 +1085,7 @@ void statements(snakehead::str path)
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: open(path, "a").writelines(["four\n", "five\n"])
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_6 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
@@ -1155,6 +1171,7 @@ void statements(snakehead::str path)
     snakehead::shadow::root<18>(snk_roots_, snk_u);
     snakehead::shadow::root<21>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -1205,6 +1222,7 @@ void statements(snakehead::str path)
             snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg2_68_8);
             snakehead::shadow::root<25>(snk_roots_, snk_h_print_text1_68_8);
             snakehead::shadow::unroot<25>(snk_roots_);
+            SNK_CHECK(68);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1250,6 +1268,7 @@ void statements(snakehead::str path)
             snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg2_72_8);
             snakehead::shadow::root<28>(snk_roots_, snk_h_print_text1_72_8);
             snakehead::shadow::unroot<28>(snk_roots_);
+            SNK_CHECK(72);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1315,6 +1334,7 @@ void statements(snakehead::str path)
     snakehead::print(snk_u_3, snk_u_4);
     snakehead::shadow::root<33>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<33>(snk_roots_);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     // L75: open(path + ".new", "w")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_13 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
@@ -1355,6 +1375,7 @@ void statements(snakehead::str path)
     SNK_CHECK(76);
     snakehead::print(getsize_2, free_7 - before);
     snakehead::shadow::root<36>(snk_roots_, getsize_2);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*,
                       snakehead::str>{std::in_place_index<1>, path + ".new"});
@@ -1396,6 +1417,7 @@ void statements(snakehead::str path)
     snakehead::print(_snk_then_close_readline_2, free_8 - before);
     snakehead::shadow::root<40>(snk_roots_, _snk_then_close_readline_2);
     snakehead::shadow::unroot<40>(snk_roots_);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     snakehead::str line;
     snakehead::shadow::root<42>(snk_roots_, line);
@@ -1437,6 +1459,7 @@ void statements(snakehead::str path)
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(79);
                 snakehead::print(line.strip());
+                SNK_CHECK(80);
             }
             snakehead::shadow::root<42>(snk_roots_, line);
             SNK_CHECK(79);
@@ -1455,6 +1478,7 @@ void statements(snakehead::str path)
     SNK_CHECK(81);
     snakehead::print("path", free_9 - before);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(81);
     snakehead::shadow::safe_point();
 }
 

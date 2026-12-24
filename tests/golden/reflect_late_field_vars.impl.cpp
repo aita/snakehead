@@ -115,6 +115,7 @@ void Child::announce()
             auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(26);
             snakehead::print(k);
+            SNK_CHECK(27);
         }
     }
 }
@@ -166,6 +167,7 @@ void main()
             auto& [k, v] = snk_held_3;
             SNK_SAFEPOINT(33);
             snakehead::print(k);
+            SNK_CHECK(34);
         }
     }
 }

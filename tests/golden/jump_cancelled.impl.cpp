@@ -68,14 +68,19 @@ bool gen::body_1(snakehead::Int& out)
     case 0:
         // L20: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                   [&] { finally_2(); })) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
         held_2 = snakehead::take_raised();
         snakehead::generator_handle(this, held_2, fprev_2);
-        finally_2();
+        // finally:
+        ::snk::jump_cancelled::fail();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 24);
+            tstate_1 = 0;
+            return false;
+        }
         snakehead::generator_unhandle(this, fprev_2);
         if (snakehead::after_finally(held_2)) {
             tstate_1 = 0;
@@ -114,17 +119,6 @@ bool gen::body_2(snakehead::Int& out)
     return false;
 }
 
-// L20: finally: (when an error that stays a fault unwinds the try)
-void gen::finally_2()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "jump_cancelled.py", 17};
-    ::snk::jump_cancelled::fail();
-    if (snakehead::raised()) {
-        snakehead::tb_here(&fn_, 24);
-        return;
-    }
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen::snk_h_step(snakehead::Int& out)
 {
@@ -146,8 +140,7 @@ bool gen::snk_h_step(snakehead::Int& out)
             }
             // L19: try:
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
@@ -249,14 +242,19 @@ bool gen_continue::body_1(snakehead::Int& out)
     case 0:
         // L33: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                   [&] { finally_2(); })) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
         held_2 = snakehead::take_raised();
         snakehead::generator_handle(this, held_2, fprev_2);
-        finally_2();
+        // finally:
+        ::snk::jump_cancelled::fail();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 38);
+            tstate_1 = 0;
+            return false;
+        }
         snakehead::generator_unhandle(this, fprev_2);
         if (snakehead::after_finally(held_2)) {
             tstate_1 = 0;
@@ -298,18 +296,6 @@ bool gen_continue::body_2(snakehead::Int& out)
     return false;
 }
 
-// L33: finally: (when an error that stays a fault unwinds the try)
-void gen_continue::finally_2()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_continue", "jump_cancelled.py",
-                                                              30};
-    ::snk::jump_cancelled::fail();
-    if (snakehead::raised()) {
-        snakehead::tb_here(&fn_, 38);
-        return;
-    }
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen_continue::snk_h_step(snakehead::Int& out)
 {
@@ -333,8 +319,7 @@ bool gen_continue::snk_h_step(snakehead::Int& out)
             }
             // L32: try:
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
@@ -434,14 +419,19 @@ bool gen_with::body_1(snakehead::Int& out)
     case 0:
         // L110: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                   [&] { finally_2(); })) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
         held_2 = snakehead::take_raised();
         snakehead::generator_handle(this, held_2, fprev_2);
-        finally_2();
+        // finally:
+        ::snk::jump_cancelled::fail();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 115);
+            tstate_1 = 0;
+            return false;
+        }
         snakehead::generator_unhandle(this, fprev_2);
         if (snakehead::after_finally(held_2)) {
             tstate_1 = 0;
@@ -482,17 +472,6 @@ bool gen_with::body_2(snakehead::Int& out)
     return false;
 }
 
-// L110: finally: (when an error that stays a fault unwinds the try)
-void gen_with::finally_2()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with", "jump_cancelled.py", 107};
-    ::snk::jump_cancelled::fail();
-    if (snakehead::raised()) {
-        snakehead::tb_here(&fn_, 115);
-        return;
-    }
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen_with::snk_h_step(snakehead::Int& out)
 {
@@ -521,8 +500,7 @@ bool gen_with::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [&] { with_1->exit_(nullptr); })) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
@@ -622,14 +600,19 @@ bool gen_with_continue::body_1(snakehead::Int& out)
     case 0:
         // L123: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                   [&] { finally_2(); })) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
         held_2 = snakehead::take_raised();
         snakehead::generator_handle(this, held_2, fprev_2);
-        finally_2();
+        // finally:
+        ::snk::jump_cancelled::fail();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 127);
+            tstate_1 = 0;
+            return false;
+        }
         snakehead::generator_unhandle(this, fprev_2);
         if (snakehead::after_finally(held_2)) {
             tstate_1 = 0;
@@ -669,18 +652,6 @@ bool gen_with_continue::body_2(snakehead::Int& out)
     return false;
 }
 
-// L123: finally: (when an error that stays a fault unwinds the try)
-void gen_with_continue::finally_2()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with_continue",
-                                                              "jump_cancelled.py", 120};
-    ::snk::jump_cancelled::fail();
-    if (snakehead::raised()) {
-        snakehead::tb_here(&fn_, 127);
-        return;
-    }
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen_with_continue::snk_h_step(snakehead::Int& out)
 {
@@ -711,8 +682,7 @@ bool gen_with_continue::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [&] { with_1->exit_(nullptr); })) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
@@ -847,10 +817,10 @@ snakehead::Int plain()
                     if (returning)
                         return;
                 },
-                snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
+                snakehead::except<Stop>([&](Stop*) {
                     returning = false;
                     snakehead::print("plain caught", i);
-                })));
+                }));
             SNK_PASS
             if (returning)
                 return result;
@@ -890,10 +860,10 @@ snakehead::Int loop_break()
                 if (breaking)
                     return;
             },
-            snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
+            snakehead::except<Stop>([&](Stop*) {
                 breaking = false;
                 snakehead::print("break caught", i);
-            })));
+            }));
         SNK_PASS
         if (breaking)
             break;
@@ -1023,6 +993,7 @@ void main()
                 SNK_SAFEPOINT(132);
                 snakehead::print("gen", g);
                 snakehead::shadow::root<0>(snk_roots_, g);
+                SNK_CHECK(133);
             }
             snakehead::shadow::root<0>(snk_roots_, g);
             SNK_CHECK(132);
@@ -1046,6 +1017,7 @@ void main()
                 SNK_SAFEPOINT(134);
                 snakehead::print("gen_continue", g);
                 snakehead::shadow::root<0>(snk_roots_, g);
+                SNK_CHECK(135);
             }
             snakehead::shadow::root<0>(snk_roots_, g);
             SNK_CHECK(134);
@@ -1065,21 +1037,25 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print("plain", plain_1);
     snakehead::shadow::root<3>(snk_roots_, plain_1);
+    SNK_CHECK(136);
     snakehead::shadow::safe_point();
     // L137: print("loop_break", loop_break())
     snakehead::Int loop_break_1 = ::snk::jump_cancelled::loop_break();
     SNK_CHECK(137);
     snakehead::print("loop_break", loop_break_1);
+    SNK_CHECK(137);
     snakehead::shadow::safe_point();
     // L138: print("with_return", with_return())
     snakehead::Int with_return_1 = ::snk::jump_cancelled::with_return();
     SNK_CHECK(138);
     snakehead::print("with_return", with_return_1);
+    SNK_CHECK(138);
     snakehead::shadow::safe_point();
     // L139: print("with_break", with_break())
     snakehead::Int with_break_1 = ::snk::jump_cancelled::with_break();
     SNK_CHECK(139);
     snakehead::print("with_break", with_break_1);
+    SNK_CHECK(139);
     snakehead::shadow::safe_point();
     ::snk::jump_cancelled::gen_with* gen_with_1 = snakehead::make<::snk::jump_cancelled::gen_with>();
     snakehead::shadow::root<4>(snk_roots_, gen_with_1);
@@ -1092,6 +1068,7 @@ void main()
                 SNK_SAFEPOINT(140);
                 snakehead::print("gen_with", g);
                 snakehead::shadow::root<0>(snk_roots_, g);
+                SNK_CHECK(141);
             }
             snakehead::shadow::root<0>(snk_roots_, g);
             SNK_CHECK(140);
@@ -1114,6 +1091,7 @@ void main()
                 SNK_SAFEPOINT(142);
                 snakehead::print("gen_with_continue", g);
                 snakehead::shadow::root<0>(snk_roots_, g);
+                SNK_CHECK(143);
             }
             snakehead::shadow::root<0>(snk_roots_, g);
             SNK_CHECK(142);

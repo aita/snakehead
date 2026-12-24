@@ -64,9 +64,6 @@ struct _contextmanager_tag_2 final : snakehead::Generator<snakehead::str, snakeh
     // L17: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L17: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
@@ -552,9 +549,6 @@ struct Account_Zucontextmanager_transaction final : snakehead::Generator<snakehe
     // L140: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L140: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // L140: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
@@ -595,9 +589,6 @@ struct _contextmanager_plain_gen final : snakehead::Generator<snakehead::Int, sn
     // L112: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L112: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -623,6 +614,7 @@ struct _contextmanager_captured_gen final : snakehead::Generator<snakehead::str,
     snakehead::str prefix;
     snakehead::Int n;
     snakehead::KeyError* e = nullptr;
+    snakehead::str value_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;

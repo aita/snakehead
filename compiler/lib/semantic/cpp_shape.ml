@@ -89,7 +89,7 @@ let rec stable (e : expr) = Settled.ask stable_answers e @@ fun () ->
 let rec has_raising_call (e : expr) =
   let any = List.exists has_raising_call in
   match e.e with
-  | Call (c, xs, _) -> Effects.callee_raises c <> [] || any xs
+  | Call (_, xs, _) -> Effects.call_raises e <> [] || any xs
   | CallValue (c, xs, _) -> Effects.value_raises c.ty <> [] || any (c :: xs)
   | Comp (b, _) -> any (Hir.own_exprs b)
   | _ -> any (Hir.children e)
@@ -188,7 +188,7 @@ and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
   | Call ((Builtin { bk = Print _ | StrOf | ReprOf; _ } as callee), args, order) when List.exists u64_read args ->
     needs_pre { x with e = Call (callee, List.map u64_unread args, order) }
   | ToFloat ({ e = Widen ({ ty = TFixed k; _ } as y); _ }) when past_int k -> needs_pre y   (* the u64 itself, rounded once *)
-  | _ when Effects.op_tested x -> true   (* tested where it is (Lexpr.tested_read) *)
+  | _ when Effects.op_tested x || Effects.result_tested x -> true   (* tested where it is (Lexpr.tested_read, tested_result) *)
   | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
   | TypeRef _ -> false
   | InstanceOf (a, _) | NarrowedAs (a, _, _, _) | TypeOf a | HasField (a, _, _) -> needs_pre a
@@ -201,7 +201,7 @@ and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
   | UnionCast a | WidenUnion a | ToUnion (_, a) | NotNone (a, _) | UnionGet (a, _) | IsInstance (a, _) | Widen a | Neg a | Not a
   | Truth a | IsNone (a, _) | ToFloat a -> needs_pre a
   | Call (callee, args, order) ->
-    args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone && not (Effects.call_cannot_raise callee args))
+    args_need_pre callee args order || (x.ty <> TNone && Effects.call_raises x <> [])
   | Arith _ when Types.int_folded x -> false   (* folded, or literal operands *)
   | Arith _ when Effects.arith_tested x || chain_cut x -> true   (* tested, or cut, in a temporary *)
   | Compare (op, a, _) when Effects.compare_raises op a <> [] -> true   (* tested in a temporary *)

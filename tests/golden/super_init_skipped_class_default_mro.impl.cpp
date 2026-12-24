@@ -89,8 +89,10 @@ void OverrideT::init_(snakehead::Int x, snakehead::str y)
 // (the __repr__ @dataclass generates)
 snakehead::str OverrideT::repr_() const
 {
-    snakehead::require_set(this, &B::fields_set_, 0, "x");
-    snakehead::require_readable(this, &B::fields_set_, 1, 1, "y");
+    if (!snakehead::require_set(this, &B::fields_set_, 0, "x"))
+        return snakehead::str();
+    if (!snakehead::require_readable(this, &B::fields_set_, 1, 1, "y"))
+        return snakehead::str();
     return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", snakehead::repr(y),
                              ")");
 }
@@ -407,9 +409,12 @@ void Level2::init_(snakehead::Int x, snakehead::str y, snakehead::Int z)
 // (the __repr__ @dataclass generates)
 snakehead::str Level2::repr_() const
 {
-    snakehead::require_set(this, &B::fields_set_, 0, "x");
-    snakehead::require_readable(this, &B::fields_set_, 1, 1, "y");
-    snakehead::require_readable(this, &Level2::fields_set_, 0, 1, "z");
+    if (!snakehead::require_set(this, &B::fields_set_, 0, "x"))
+        return snakehead::str();
+    if (!snakehead::require_readable(this, &B::fields_set_, 1, 1, "y"))
+        return snakehead::str();
+    if (!snakehead::require_readable(this, &Level2::fields_set_, 0, 1, "z"))
+        return snakehead::str();
     return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", snakehead::repr(y),
                              ", z=", z, ")");
 }
@@ -451,9 +456,12 @@ void Level3::init_(snakehead::Int x, snakehead::str y, snakehead::Int z)
 // (the __repr__ @dataclass generates)
 snakehead::str Level3::repr_() const
 {
-    snakehead::require_set(this, &B::fields_set_, 0, "x");
-    snakehead::require_readable(this, &B::fields_set_, 1, 1, "y");
-    snakehead::require_readable(this, &Level2::fields_set_, 0, 1, "z");
+    if (!snakehead::require_set(this, &B::fields_set_, 0, "x"))
+        return snakehead::str();
+    if (!snakehead::require_readable(this, &B::fields_set_, 1, 1, "y"))
+        return snakehead::str();
+    if (!snakehead::require_readable(this, &Level2::fields_set_, 0, 1, "z"))
+        return snakehead::str();
     return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", snakehead::repr(y),
                              ", z=", z, ")");
 }
@@ -993,6 +1001,7 @@ void show(snakehead::str name, B* o)
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(190);
     snakehead::shadow::safe_point();
     // L191: print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if hasattr(o, "y") else "-")
     snakehead::str value_3;
@@ -1028,6 +1037,7 @@ void show(snakehead::str name, B* o)
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(191);
     snakehead::shadow::safe_point();
 }
 
@@ -1064,6 +1074,7 @@ void main()
     SNK_REQUIRE(snakehead::field_readable_ok(t, &B::fields_set_, 1, 1, "y"), 197);
     snakehead::print("override as T", snakehead::get_field_d(t, &B::y, &B::fields_set_, 1, 1, "y"));
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(197);
     snakehead::shadow::safe_point();
     NoDefault* a = snakehead::init(skipadd_obj.make());
     snakehead::shadow::root<5>(snk_roots_, a);
@@ -1083,6 +1094,7 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print("add", snk_u, value_1);
     snakehead::shadow::root<6>(snk_roots_, value_1);
+    SNK_CHECK(199);
     snakehead::shadow::safe_point();
     // L200: show("redeclare", SkipRedeclare())
     SkipRedeclare* skipredeclare_1 = snakehead::init(snakehead::make<SkipRedeclare>());
@@ -1143,6 +1155,7 @@ void main()
     snakehead::print("slots over B", snk_u_1, tmp_1, value_2, shape_1);
     snakehead::shadow::root<8>(snk_roots_, value_2);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(208);
     snakehead::shadow::safe_point();
     Slots* s = snakehead::init(snakehead::make<SkipSlots>());
     snakehead::shadow::root<9>(snk_roots_, s);
@@ -1187,6 +1200,7 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::print("over slots", snk_u_3, and_1, value_3);
     snakehead::shadow::root<11>(snk_roots_, value_3);
+    SNK_CHECK(212);
     snakehead::shadow::safe_point();
     Slots* g = snakehead::init(skipoverslotsagain_obj.make());
     snakehead::shadow::root<12>(snk_roots_, g);
@@ -1207,21 +1221,24 @@ void main()
     snakehead::print("over slots again", snk_u_4, value_5);
     snakehead::shadow::root<13>(snk_roots_, value_5);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(214);
     snakehead::shadow::safe_point();
     SkipOverride* r = snakehead::init(snakehead::make<SkipOverride>());
     snakehead::shadow::root<14>(snk_roots_, r);
     SNK_CHECK(215);
     snakehead::set_field(r, &B::x, &B::fields_set_, 0, &B::fields_order_, 0) = 1;
     // L217: print(repr(r), names_b(r))
-    snakehead::str snk_u_5 = snakehead::str(repr_text(r));
-    snakehead::shadow::root<15>(snk_roots_, snk_u_5);
+    snakehead::str tmp_3 = snakehead::str(repr_text(r));
+    snakehead::shadow::root<15>(snk_roots_, tmp_3);
     snakehead::shadow::root<14>(snk_roots_, r);
+    SNK_CHECK(217);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names_b_1 = ::snk::super_init_skipped_class_default_mro::names_b(r);
     SNK_CHECK(217);
-    snakehead::print(snk_u_5, names_b_1);
-    snakehead::shadow::root<15>(snk_roots_, snk_u_5);
+    snakehead::print(tmp_3, names_b_1);
+    snakehead::shadow::root<15>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(217);
     snakehead::shadow::safe_point();
     // L218: r.y += "!"
     SNK_REQUIRE(snakehead::field_readable_ok(r, &B::fields_set_, 1, 1, "y"), 218);
@@ -1230,16 +1247,18 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, r);
     snakehead::shadow::safe_point();
     // L219: print(repr(r), names_b(r))
-    snakehead::str snk_u_6 = snakehead::str(repr_text(r));
-    snakehead::shadow::root<16>(snk_roots_, snk_u_6);
+    snakehead::str tmp_4 = snakehead::str(repr_text(r));
+    snakehead::shadow::root<16>(snk_roots_, tmp_4);
     snakehead::shadow::root<14>(snk_roots_, r);
+    SNK_CHECK(219);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names_b_2 = ::snk::super_init_skipped_class_default_mro::names_b(r);
     snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(219);
-    snakehead::print(snk_u_6, names_b_2);
-    snakehead::shadow::root<16>(snk_roots_, snk_u_6);
+    snakehead::print(tmp_4, names_b_2);
+    snakehead::shadow::root<16>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(219);
     snakehead::shadow::safe_point();
 }
 

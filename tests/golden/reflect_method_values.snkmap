@@ -18,16 +18,16 @@ f 37 42 12 name
 67 17 for op in ops:
 74 18 f = reflect.method(c, op, int, int)
 101 19 print(op, f(2))
-f 58 107 16 run
-110 22 def main() -> None:
-115 23 c = Counter()
-120 24 run(c, ["bump", "bump"])
-123 25 try:
-126 26 run(c, ["name"])
-l 124 128
-130 28 print(e)
-l 129 132
-133 25 try:
-137 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
-166 30 print(handlers["n"]())
-f 111 178 22 main
+f 58 108 16 run
+111 22 def main() -> None:
+116 23 c = Counter()
+121 24 run(c, ["bump", "bump"])
+124 25 try:
+127 26 run(c, ["name"])
+l 125 129
+132 28 print(e)
+l 130 135
+136 25 try:
+140 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
+170 30 print(handlers["n"]())
+f 112 183 22 main

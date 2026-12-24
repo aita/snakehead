@@ -134,7 +134,10 @@ template <class V> inline std::pair<double, V> snk_h_scaled_mono(snakehead::Int 
     static constexpr snakehead::Function fn_{"scaled", "generic_partial_constrained.py", 27};
     SNK_FRAME(std::pair<double, V>);
     SNK_ENTER_LEAF();
-    return {snakehead::to_float(x * k) * 1.0, y};
+    // L28: return (x * k * 1.0, y)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x * k, value_1), 28);
+    return {value_1 * 1.0, y};
 }
 
 template <class V> inline std::pair<double, V> snk_h_scaled_mono(snakehead::Int x, double k, V y)
@@ -142,7 +145,10 @@ template <class V> inline std::pair<double, V> snk_h_scaled_mono(snakehead::Int 
     static constexpr snakehead::Function fn_{"scaled", "generic_partial_constrained.py", 27};
     SNK_FRAME(std::pair<double, V>);
     SNK_ENTER_LEAF();
-    return {snakehead::to_float(x) * k * 1.0, y};
+    // L28: return (x * k * 1.0, y)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x, value_1), 28);
+    return {value_1 * k * 1.0, y};
 }
 
 template <class V> inline std::pair<double, V> snk_h_scaled_mono(double x, snakehead::Int k, V y)
@@ -150,7 +156,10 @@ template <class V> inline std::pair<double, V> snk_h_scaled_mono(double x, snake
     static constexpr snakehead::Function fn_{"scaled", "generic_partial_constrained.py", 27};
     SNK_FRAME(std::pair<double, V>);
     SNK_ENTER_LEAF();
-    return {x * snakehead::to_float(k) * 1.0, y};
+    // L28: return (x * k * 1.0, y)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(k, value_1), 28);
+    return {x * value_1 * 1.0, y};
 }
 
 template <class V> inline std::pair<double, V> snk_h_scaled_mono(double x, double k, V y)
@@ -180,7 +189,10 @@ template <class U> inline double snk_h_bumped_mono(double x, U extra, snakehead:
     static constexpr snakehead::Function fn_{"bumped", "generic_partial_constrained.py", 31};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return x * 2.0 + snakehead::to_float(base);
+    // L32: return x * 2 + base
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(base, value_1), 32);
+    return x * 2.0 + value_1;
 }
 
 template <class T, class U> inline T bumped(T x, U extra,
@@ -208,7 +220,9 @@ template <> inline double withargs<double>(double x, snakehead::tuple_of<snakehe
     // L36: return x * 2 + rest[0]
     snakehead::Int item_1{};
     SNK_REQUIRE(rest.item(0, item_1), 36);
-    return x * 2.0 + snakehead::to_float(item_1);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(item_1, value_1), 36);
+    return x * 2.0 + value_1;
 }
 
 template <class T, class U> void append_twice(T x, U y, snakehead::list<T> out_);

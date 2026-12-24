@@ -125,6 +125,7 @@ void main()
     SNK_CHECK(61);
     snakehead::print(total_1, names_1, biggest_1->w);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     // L62: shapes: Gallery[Shape] = Gallery(Shape("dot"))
     Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), "dot");
@@ -151,6 +152,7 @@ void main()
     SNK_CHECK(64);
     snakehead::print(total_2, names_2, biggest_2->name);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     Tally<snakehead::Int>* ints = snakehead::init(tally_obj.make(), 3);
     snakehead::shadow::root<10>(snk_roots_, ints);
@@ -174,6 +176,7 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(69);
     snakehead::print(snk_u, over_1, snk_u_1, over_2);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
 }
 

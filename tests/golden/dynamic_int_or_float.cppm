@@ -105,15 +105,15 @@ void snk_h_start();
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Box*>(o)->v); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Box*>(o)->v = snakehead::stored<std::variant<double, snakehead::Int>>(o, snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(v, "float | int")); }, true},
-    {"w", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Box*>(o)->w); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Box*>(o)->w = snakehead::stored<std::variant<double, snakehead::Int>>(o, snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(v, "float | int")); }, true},
+    {"v", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Box*>(o)->v); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(v, "float | int"); if (snakehead::raised()) return; static_cast<Box*>(o)->v = snakehead::stored<std::variant<double, snakehead::Int>>(o, x); }, true},
+    {"w", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Box*>(o)->w); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(v, "float | int"); if (snakehead::raised()) return; static_cast<Box*>(o)->w = snakehead::stored<std::variant<double, snakehead::Int>>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}, {"w", 0, true}};
 inline const snakehead::dyn::DataField snk_dyn_Box_data_[] = {
     {"v", 7},
     {"w", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Box_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Box>(), snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0], "float | int"), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<double, snakehead::Int>>(std::variant<double, snakehead::Int>{std::in_place_index<1>, 7}) : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[1], "float | int"))))); }, "Box.__init__", 3, snk_dyn_Box_data_, 2, &snakehead::dyn::clone_object<Box>};
+inline const snakehead::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Box_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0], "float | int"); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<double, snakehead::Int>>(std::variant<double, snakehead::Int>{std::in_place_index<1>, 7}) : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[1], "float | int")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Box>(), a0_, a1_))); }, "Box.__init__", 3, snk_dyn_Box_data_, 2, &snakehead::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = snakehead::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_int_or_float

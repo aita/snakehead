@@ -51,37 +51,37 @@ c 1029 1067 32 Seq_items
 1110 37 def main() -> None:
 1116 38 for a in doubles(2):
 1135 39 print(a)
-1140 38 for a in doubles(2):
-1143 40 for b in doubles(1.5):
-1148 41 print(b)
-1151 40 for b in doubles(1.5):
-1154 42 for c in labelled([1, 2]):
-1161 43 print(c)
-1166 42 for c in labelled([1, 2]):
-1168 44 for d in labelled([0.5, 1.5]):
-1174 45 print(d)
-1177 44 for d in labelled([0.5, 1.5]):
-1180 46 for e in chained(5):
-1186 47 print(e)
-1191 46 for e in chained(5):
-1193 48 for f in chained(2.5):
-1198 49 print(f)
-1201 48 for f in chained(2.5):
-1202 50 s = Seq()
-1208 51 for g in s.items(3):
-1219 52 print(g)
-l 1213 1223
-l 1224 1228
-1230 51 for g in s.items(3):
-1234 53 for h in s.items(1.5):
-1245 54 print(h)
-l 1240 1247
-l 1248 1252
-1254 53 for h in s.items(1.5):
-1257 55 for i in sums(1, 2):
-1264 56 print(i)
-1270 55 for i in sums(1, 2):
-1273 57 for j in sums(1.5, 0.5):
-1280 58 print(j)
-1284 57 for j in sums(1.5, 0.5):
-f 1111 1285 37 main
+1141 38 for a in doubles(2):
+1144 40 for b in doubles(1.5):
+1149 41 print(b)
+1152 40 for b in doubles(1.5):
+1155 42 for c in labelled([1, 2]):
+1162 43 print(c)
+1168 42 for c in labelled([1, 2]):
+1170 44 for d in labelled([0.5, 1.5]):
+1176 45 print(d)
+1179 44 for d in labelled([0.5, 1.5]):
+1182 46 for e in chained(5):
+1188 47 print(e)
+1194 46 for e in chained(5):
+1196 48 for f in chained(2.5):
+1201 49 print(f)
+1204 48 for f in chained(2.5):
+1205 50 s = Seq()
+1211 51 for g in s.items(3):
+1222 52 print(g)
+l 1216 1227
+l 1228 1232
+1234 51 for g in s.items(3):
+1238 53 for h in s.items(1.5):
+1249 54 print(h)
+l 1244 1251
+l 1252 1256
+1258 53 for h in s.items(1.5):
+1261 55 for i in sums(1, 2):
+1268 56 print(i)
+1275 55 for i in sums(1, 2):
+1278 57 for j in sums(1.5, 0.5):
+1285 58 print(j)
+1289 57 for j in sums(1.5, 0.5):
+f 1111 1290 37 main

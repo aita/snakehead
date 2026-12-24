@@ -9,52 +9,52 @@ file operator_raises.impl.cpp operator_raises.py
 36 11 self.unit = unit
 f 31 37 9 __init__
 40 13 def __add__(self, other: "Money") -> "Money":
-49 14 if self.unit != other.unit:
-51 15 raise Mismatch(f"{self.unit} + {other.unit}")
-55 16 return Money(self.amount + other.amount, self.unit)
-f 41 58 13 __add__
-61 18 def __sub__(self, other: "Money") -> "Money":
-70 19 if self.unit != other.unit:
-72 20 raise Mismatch(f"{self.unit} - {other.unit}")
-76 21 return Money(self.amount - other.amount, self.unit)
-f 62 79 18 __sub__
-82 23 def __mul__(self, other: "Money") -> int:
-88 24 if self.unit != "":
-90 25 raise Mismatch("*")
-92 26 return self.amount * other.amount
-f 83 93 23 __mul__
-109 30 def __add__(self, other: Money) -> Money:
-118 31 if other.amount == 0:
-120 32 raise Mismatch("nothing to add")
-124 33 return Money(self.amount + other.amount, "tagged")
-f 110 127 30 __add__
-143 36 def total(parts: list[Money]) -> Money:
-149 37 out = parts[0]
-155 38 for p in parts[1:]:
-164 39 out += p
-168 40 return out
-f 144 169 36 total
-172 43 def show(parts: list[Money]) -> None:
-179 44 try:
-182 45 t = total(parts)
-187 46 print(t.amount, t.unit, (t - parts[0]).amount)
-l 180 202
-204 48 print("mismatch:", e)
-l 203 206
-208 50 print("done")
-l 207 210
-211 44 try:
-f 173 212 43 show
-215 53 yen = Money(100, "JPY")
-226 54 show([yen, Money(5, "JPY"), Money(7, "JPY")])
-240 55 show([yen, Money(5, "USD"), Money(7, "JPY")])
-252 56 show([Tagged(1, "JPY"), Money(0, "JPY")])
-263 57 show([Tagged(1, "JPY"), Money(2, "USD")])
-273 58 try:
-277 59 print(yen * yen)
-l 274 281
-283 61 print(e)
-l 282 285
-286 58 try:
-f 216 287 1 <module>
-290 53 yen = Money(100, "JPY")
+48 14 if self.unit != other.unit:
+50 15 raise Mismatch(f"{self.unit} + {other.unit}")
+54 16 return Money(self.amount + other.amount, self.unit)
+f 41 57 13 __add__
+60 18 def __sub__(self, other: "Money") -> "Money":
+68 19 if self.unit != other.unit:
+70 20 raise Mismatch(f"{self.unit} - {other.unit}")
+74 21 return Money(self.amount - other.amount, self.unit)
+f 61 77 18 __sub__
+80 23 def __mul__(self, other: "Money") -> int:
+85 24 if self.unit != "":
+87 25 raise Mismatch("*")
+89 26 return self.amount * other.amount
+f 81 90 23 __mul__
+106 30 def __add__(self, other: Money) -> Money:
+114 31 if other.amount == 0:
+116 32 raise Mismatch("nothing to add")
+120 33 return Money(self.amount + other.amount, "tagged")
+f 107 123 30 __add__
+139 36 def total(parts: list[Money]) -> Money:
+145 37 out = parts[0]
+151 38 for p in parts[1:]:
+160 39 out += p
+164 40 return out
+f 140 165 36 total
+168 43 def show(parts: list[Money]) -> None:
+175 44 try:
+178 45 t = total(parts)
+183 46 print(t.amount, t.unit, (t - parts[0]).amount)
+l 176 199
+202 48 print("mismatch:", e)
+l 200 205
+207 50 print("done")
+l 206 209
+210 44 try:
+f 169 211 43 show
+214 53 yen = Money(100, "JPY")
+225 54 show([yen, Money(5, "JPY"), Money(7, "JPY")])
+239 55 show([yen, Money(5, "USD"), Money(7, "JPY")])
+251 56 show([Tagged(1, "JPY"), Money(0, "JPY")])
+262 57 show([Tagged(1, "JPY"), Money(2, "USD")])
+272 58 try:
+276 59 print(yen * yen)
+l 273 281
+284 61 print(e)
+l 282 287
+288 58 try:
+f 215 289 1 <module>
+292 53 yen = Money(100, "JPY")

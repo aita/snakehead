@@ -246,12 +246,12 @@ l 625 635
 l 913 918
 920 406 with _counter_lock:
 921 409 if target != "":
-922 410 return f"Thread-{n} ({target})"
-925 411 return f"Thread-{n}"
-933 30 TIMEOUT_MAX: float = 9223372036.0
-936 400 _counter_lock = Lock()
-938 401 _counter: int = 0
+923 410 return f"Thread-{n} ({target})"
+931 411 return f"Thread-{n}"
 942 30 TIMEOUT_MAX: float = 9223372036.0
+945 400 _counter_lock = Lock()
+947 401 _counter: int = 0
+951 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_errors.cppm threads_errors.py
 0 112 main()
 23 7 class Oops(Exception):
@@ -259,115 +259,115 @@ file threads_errors.cppm threads_errors.py
 file threads_errors.impl.cpp threads_errors.py
 0 112 main()
 36 49 def __init__(self, n: int) -> None:
-44 50 super().__init__(name=f"worker {n}")
-50 51 self.n = n
-51 52 self.result = 0
-f 37 52 49 __init__
-55 54 def run(self) -> None:
-62 55 for i in range(self.n):
-86 56 self.result += i
-93 55 for i in range(self.n):
-96 56 self.result += i
-f 56 102 54 run
-122 11 def divide(out: list[str], n: int) -> None:
-127 12 total = 0
-132 13 for i in range(200):
-134 14 try:
-138 15 total += n // (i % 2)
-l 135 142
-144 17 total += 1
-l 143 145
-146 14 try:
-149 18 try:
-152 19 out[1000] = "x"
-l 150 153
-155 21 out.append(f"{total} {e}")
-l 154 159
-161 18 try:
-f 123 163 11 divide
-166 24 def deep(n: int) -> int:
-172 25 return 0 if n == 0 else 1 + deep(n - 1)
-f 167 186 24 deep
-189 28 def endless(n: int) -> int:
-197 29 return endless(n + 1) + 1
-f 190 203 28 endless
-206 32 def recurse(out: list[str], gate: Event) -> None:
-214 33 gate.wait()
-219 34 out.append(str(deep(800)))
-225 35 try:
-228 36 endless(0)
-l 226 230
-232 38 out.append("recursion")
-l 231 233
-234 35 try:
-f 207 235 32 recurse
-238 41 def leave(done: Event) -> None:
-245 42 try:
-249 43 sys.exit(3)
-l 246 250
-253 45 done.set()
-l 251 256
-257 42 try:
-f 239 258 41 leave
-261 59 def chain(lock: Lock) -> None:
-268 60 with lock:
-270 61 try:
-274 62 raise Oops("first")
-l 271 276
-280 64 raise ValueError("second") from e
-l 277 282
+45 50 super().__init__(name=f"worker {n}")
+53 51 self.n = n
+54 52 self.result = 0
+f 37 55 49 __init__
+58 54 def run(self) -> None:
+65 55 for i in range(self.n):
+89 56 self.result += i
+96 55 for i in range(self.n):
+99 56 self.result += i
+f 59 105 54 run
+125 11 def divide(out: list[str], n: int) -> None:
+130 12 total = 0
+136 13 for i in range(200):
+138 14 try:
+142 15 total += n // (i % 2)
+l 139 146
+148 17 total += 1
+l 147 149
+150 14 try:
+153 18 try:
+156 19 out[1000] = "x"
+l 154 157
+161 21 out.append(f"{total} {e}")
+l 158 172
+173 18 try:
+f 126 174 11 divide
+177 24 def deep(n: int) -> int:
+183 25 return 0 if n == 0 else 1 + deep(n - 1)
+f 178 197 24 deep
+200 28 def endless(n: int) -> int:
+208 29 return endless(n + 1) + 1
+f 201 214 28 endless
+217 32 def recurse(out: list[str], gate: Event) -> None:
+225 33 gate.wait()
+230 34 out.append(str(deep(800)))
+238 35 try:
+241 36 endless(0)
+l 239 243
+245 38 out.append("recursion")
+l 244 246
+247 35 try:
+f 218 248 32 recurse
+251 41 def leave(done: Event) -> None:
+258 42 try:
+262 43 sys.exit(3)
+l 259 263
+266 45 done.set()
+l 264 269
+270 42 try:
+f 252 271 41 leave
+274 59 def chain(lock: Lock) -> None:
+281 60 with lock:
 283 61 try:
-l 268 284
-285 60 with lock:
-f 262 287 59 chain
-290 67 def main() -> None:
-307 68 out: list[str] = []
-309 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
-332 70 for t in ts:
-337 71 t.start()
-340 72 for t in ts:
-345 73 t.join()
-348 74 for line in sorted(out):
-357 75 print(line)
-361 76 out = []
-363 77 gate = Event()
-366 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
-388 79 for t in ts:
-393 80 t.start()
-396 81 gate.set()
-399 82 for t in ts:
-404 83 t.join()
-408 84 print(sorted(out))
-412 85 done = Event()
-415 86 t = Thread(target=leave, args=(done,))
-419 87 t.start()
-421 88 t.join()
-423 89 print("left", done.is_set(), t.is_alive())
-426 90 ws = [Worker(n) for n in (10, 100, 1000)]
-445 91 for w in ws:
-450 92 w.start()
-453 93 for w in ws:
-458 94 w.join()
-463 95 print([(w.name, w.result) for w in ws])
-480 96 lock = Lock()
-482 97 t = Thread(target=chain, args=(lock,), name="chained")
-486 98 t.start()
-488 99 t.join()
-490 100 print("after", lock.locked())
-492 101 try:
-495 102 t.start()
-l 493 497
-499 104 print(e)
-l 498 501
-503 101 try:
-504 105 try:
-508 106 Thread(target=chain, args=(lock,)).join()
-l 505 518
-520 108 print(e)
-l 519 522
-523 105 try:
-f 291 524 67 main
-527 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
-f 528 534 1 <module>
-548 67 def main() -> None:
-553 112 main()
+287 62 raise Oops("first")
+l 284 289
+293 64 raise ValueError("second") from e
+l 290 295
+296 61 try:
+l 281 297
+298 60 with lock:
+f 275 300 59 chain
+303 67 def main() -> None:
+320 68 out: list[str] = []
+322 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
+345 70 for t in ts:
+350 71 t.start()
+353 72 for t in ts:
+358 73 t.join()
+361 74 for line in sorted(out):
+370 75 print(line)
+375 76 out = []
+377 77 gate = Event()
+380 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
+402 79 for t in ts:
+407 80 t.start()
+410 81 gate.set()
+413 82 for t in ts:
+418 83 t.join()
+422 84 print(sorted(out))
+427 85 done = Event()
+430 86 t = Thread(target=leave, args=(done,))
+434 87 t.start()
+436 88 t.join()
+438 89 print("left", done.is_set(), t.is_alive())
+441 90 ws = [Worker(n) for n in (10, 100, 1000)]
+460 91 for w in ws:
+465 92 w.start()
+468 93 for w in ws:
+473 94 w.join()
+478 95 print([(w.name, w.result) for w in ws])
+496 96 lock = Lock()
+498 97 t = Thread(target=chain, args=(lock,), name="chained")
+502 98 t.start()
+504 99 t.join()
+506 100 print("after", lock.locked())
+508 101 try:
+511 102 t.start()
+l 509 513
+516 104 print(e)
+l 514 519
+521 101 try:
+522 105 try:
+526 106 Thread(target=chain, args=(lock,)).join()
+l 523 536
+539 108 print(e)
+l 537 542
+543 105 try:
+f 304 544 67 main
+547 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
+f 548 554 1 <module>
+568 67 def main() -> None:
+573 112 main()

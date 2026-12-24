@@ -29,16 +29,16 @@ f 103 108 29 size
 124 33 def main() -> None:
 147 34 t = Temp(100.0)
 152 35 print(t, t.fahrenheit())
-158 36 print(t == Temp(100.0), t == Temp(0.0))
-174 37 r = Range(5)
-179 38 print(r, r.size())
-184 39 try:
-187 40 Range(-1)
-l 185 190
-192 42 print("caught", e)
-l 191 194
-195 39 try:
-196 44 x = Range(3)
-200 45 y = Range(3)
-205 46 print(x, y, x == y, x == r)
-f 125 217 33 main
+159 36 print(t == Temp(100.0), t == Temp(0.0))
+175 37 r = Range(5)
+180 38 print(r, r.size())
+186 39 try:
+189 40 Range(-1)
+l 187 192
+195 42 print("caught", e)
+l 193 198
+199 39 try:
+200 44 x = Range(3)
+204 45 y = Range(3)
+209 46 print(x, y, x == y, x == r)
+f 125 222 33 main

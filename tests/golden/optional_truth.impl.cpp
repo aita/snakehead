@@ -52,6 +52,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> give(std::variant<snakehe
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::print("give", ::snk::optional_truth::union_text_(s));
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     return s;
 }
@@ -208,6 +209,7 @@ void main()
     snakehead::print(names_1, names_2, second_1, second_2, second_3);
     snakehead::shadow::root<3>(snk_roots_, names_1);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
     snakehead::str text_1 = ::snk::optional_truth::text(std::variant<snakehead::str,
@@ -238,6 +240,7 @@ void main()
                                                           std::monostate>{std::in_place_index<1>});
     SNK_CHECK(52);
     snakehead::print(text_1, size_1, size_2, size_3, early_1, early_2, early_3);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -246,16 +249,17 @@ void main()
                                         std::monostate>{std::in_place_index<0>, ""});
             SNK_CHECK(54);
         },
-        snakehead::quiet(snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError*) {
+        snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError*) {
             snakehead::print("assert");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     // L57: print(picked(["a", None, "", "b"]))
     snakehead::list<snakehead::str> picked_1 = ::snk::optional_truth::picked(snakehead::list<std::variant<snakehead::str,
                                                                              std::monostate>>{std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "b"}});
     SNK_CHECK(57);
     snakehead::print(picked_1);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     snakehead::str r = "old";
     snakehead::shadow::root<4>(snk_roots_, r);
@@ -288,6 +292,7 @@ void main()
     snakehead::print(r);
     snakehead::shadow::root<4>(snk_roots_, r);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     snakehead::Int k = 3;
     snakehead::shadow::root<9>(snk_roots_, k);
@@ -295,6 +300,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, k = 0 != 0 ? snakehead::Int(0) : k);
     snakehead::print(k);
     snakehead::shadow::root<9>(snk_roots_, k);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> last = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                      "z"};
@@ -321,6 +327,7 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::print(::snk::optional_truth::union_text_(last));
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
 }
 
