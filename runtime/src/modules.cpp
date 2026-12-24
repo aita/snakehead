@@ -52,6 +52,7 @@
    email: m-mat @ math.sci.hiroshima-u.ac.jp (remove space)
 */
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -233,6 +234,21 @@ double random()
 }
 
 }  // namespace snakehead::random
+
+namespace snakehead::decimal {
+
+Int thread_number()
+{
+#if defined(SNAKEHEAD_THREADS)
+    static std::atomic<std::int64_t> given{0};
+    thread_local const std::int64_t mine = ++given;
+    return Int(mine);
+#else
+    return Int(std::int64_t{1});
+#endif
+}
+
+}  // namespace snakehead::decimal
 
 namespace snakehead::time {
 

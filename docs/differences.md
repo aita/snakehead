@@ -208,6 +208,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
   raises: then the arguments before it are not written.
 
+- `decimal`'s exceptions have one base each (multiple inheritance is not supported):
+  `DivisionByZero` is a `ZeroDivisionError` and no `DecimalException`, `Overflow` an `Inexact` and
+  no `Rounded`, `Underflow` an `Inexact` and neither `Rounded` nor `Subnormal`, `FloatOperation`
+  no `TypeError`. An `except` of a base left out does not catch them, and the exception goes on.
+- `decimal` in dynamic code: `d == 0` is False, where CPython's is True for a zero; a context's
+  attributes and signals cannot be set (an error).
+
 ### The REPL
 
 `snakehead repl` compiles each chunk before it runs, so some of what CPython finds when a line runs
