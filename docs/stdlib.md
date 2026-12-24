@@ -428,7 +428,14 @@ What the modules needed of the language, generally available now:
   types `sorted()` orders (int, float, str, bool, fixed-width numbers, tuples of int, float,
   str and bool), compared with `< <= > >= == !=` (C++'s operators, which order them as CPython
   does); `sorted()`, `sort()`, `min()`, `max()` and sort keys take such a parameter. Under
-  CPython and mypy it is a Protocol with `__lt__`, `__le__`, `__gt__`, `__ge__`.
+  CPython and mypy it is a Protocol with `__lt__`, `__le__`, `__gt__`, `__ge__`. It admits classes of the
+  program too: with those four methods, `@dataclass(order=True)`, a NamedTuple (`Types.ordered_class`).
+  Two values are then compared by the class's method, the right one's first where its class derives from
+  the left's (`snakehead::param_lt`, core.hpp). A function whose body sorts its `T`s, takes their `min()`
+  or `max()` or prints one, itself or through another, does not take a class yet, nor do the standard
+  modules' functions but bisect's and operator's (`Ordered_args`); heapq has functions of its own for
+  objects. `f(1, "a")` is an error, which mypy accepts and CPython answers with TypeError. Tests:
+  `tests/cases/ordered_objects.py`, `tests/rejects/ordered_*.py`.
 - A generic call reads its type parameters' bounds in the callee's module (a bound the caller
   does not import was an unknown type).
 - `X | None` parameters of generic functions may default to None (typed at each call); `T |

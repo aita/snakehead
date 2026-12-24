@@ -1233,6 +1233,23 @@ and into fc (x : expr) d =
      (* a host's eq(), called as a method is *)
      let eq = { x with e = Call (Method (Option.get (host_eq c)), [ a; b ], [ 0; 1 ]) } in
      into fc (if o = A.Eq then eq else { x with e = Not eq }) d
+   | Compare (((A.Lt | A.LtE | A.Gt | A.GtE) as o), a, b) when (match base_ty a.ty with TClass c -> not (ordered_by_fields c) | _ -> false) ->
+     (* two of a type parameter that stands for a class here: its method, the right one's mirrored first
+        where its class derives from the left's (Check.object_order_of) *)
+     let c = match base_ty a.ty with TClass c -> c | _ -> assert false in
+     let meth op = Option.get (find_method c (Semantic.Dunders.order op)) in
+     let held name (y : expr) = Semantic.Context.new_var (Semantic.Names.hidden (Printf.sprintf "%s%d_%d" name loc.line loc.col)) y.ty in
+     let read (v : var) = { e = Local v; ty = v.vty; loc } in
+     let va = held "ordered" a and vb = held "ordered_with" b in
+     let call op p q = { e = Call (Method (meth op), [ read p; read q ], [ 0; 1 ]); ty = TBool; loc } in
+     let asked = if (generic_of c).subclasses = [] then call o va vb
+       else { e = IfExp (Semantic.Builtin_facts.(call_rt (runtime ~allocates:nothing (CFunc Semantic.Dunders.reflected_first)) TBool loc [ read va; read vb ]),
+                         call (Semantic.Dunders.mirrored o) vb va, call o va vb); ty = TBool; loc } in
+     (* (registers of this operation: the function's locals had theirs before the code) *)
+     let place v y = let r = temp loc fc in into fc y r; Hashtbl.replace fc.vars v.vid r in
+     place va a;
+     place vb b;
+     into fc asked d
    | Compare (o, a, b) -> compare fc loc o a b d
    | Chain (xs, os) ->
      (* a < b < c: each operand evaluated once, the next only while the comparisons hold *)

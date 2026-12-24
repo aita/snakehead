@@ -3031,6 +3031,12 @@ and compare_checked fs loc ops xs =
     in
     (match (xs, ops) with
      | [ x; y ], [ op ] -> mk (Compare (op, x, y)) TBool loc
+     (* lo <= x < hi of a type parameter that may be a class: two at a time (Ordered_args takes no chain) *)
+     | { ty = TVar n; _ } :: rest, _ when bound_of n = Some TOrdered && List.for_all plain_read (List.filteri (fun i _ -> i < List.length rest - 1) rest) ->
+       let rec pairs xs ops = match xs, ops with
+         | x :: (y :: _ as more), op :: later -> mk (Compare (op, x, y)) TBool loc :: pairs more later
+         | _ -> [] in
+       mk (And (pairs xs ops)) TBool loc
      | _ -> mk (Chain (xs, ops)) TBool loc)) with
     | r -> r
     | exception Exit -> mk (Chain (List.map (fun (x : expr) -> to_any x.loc x) xs, ops)) TBool loc
@@ -7069,7 +7075,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
           (match b with
            | TBound b -> "bound " ^ ty_name b
            | TConstraints cs -> "constraints (" ^ String.concat ", " (List.map ty_name cs) ^ ")"
-           | TOrdered -> "bound Ordered (the types sorted() orders: int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool)")
+           | TOrdered -> "bound Ordered (int, float, str, bool, fixed-width numbers, tuples of int, float, str and bool, and classes with __lt__, __le__, __gt__ and __ge__)")
       | _ -> ()) fresh tys;
   none_of_flat_unions loc ~method_ name names tys params fret;
   Type_args.note tys;

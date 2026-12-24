@@ -90,6 +90,12 @@ let compare_methods = methods_of [ "__eq__"; "__ne__" ]
 let comparing_escapes (x : expr) (y : expr) =
   List.exists (fun m -> arg_escapes (Method m) 0) (compare_methods x) || List.exists (fun m -> arg_escapes (Method m) 1) (compare_methods y)
 
+(* x < y of a type parameter runs an order's method of the class it stands for, on either side *)
+let order_methods (x : expr) = match x.ty with
+  | TVar _ -> List.concat_map (fun (c : cls) -> List.filter_map (find_method c) Types.order_methods) (Types.ordered_classes ())
+  | _ -> []
+let ordering_escapes (x : expr) = List.exists (fun m -> arg_escapes (Method m) 0 || arg_escapes (Method m) 1) (order_methods x)
+
 (* x in c hashes x and compares it with the elements, either on the left *)
 let hash_methods = methods_of [ "__hash__" ]
 let searching_escapes (x : expr) (others : expr list) =
@@ -188,6 +194,7 @@ let kept_operands (e : expr) : (expr * string) list =
   | Format ps -> those printing_escapes "printed by a __str__ that keeps it" (List.filter_map (function FValue x | FFixed (x, _) -> Some x | FLit _ -> None) ps)
   | Index (d, k) when is_dict d -> all "kept by the KeyError of a missing key" [ k ]
   | Compare ((Syntax.Ast.Eq | NotEq), a, b) -> compared a b
+  | Compare (_, a, b) when ordering_escapes a -> all "compared by an order's method that keeps it" [ a; b ]
   | Chain (x :: xs, _) -> List.rev (fst (List.fold_left (fun (l, a) b -> (List.rev_append (compared a b) l, b)) ([], x) xs))
   (* a value struct's operator: the other operand may be an object *)
   | Operator (_, _, m, a, b) -> passed (Method m) (m.mcls.cname ^ "." ^ m.mname) [ a; b ]
@@ -318,6 +325,7 @@ let reads_of (body : stmt list) =
      | Call (Builtin { info = { args_escape = ArgsPrinted; _ }; _ }, args, _) -> List.iter printed args
      | Format ps -> List.iter (function FValue x | FFixed (x, _) -> printed x | FLit _ -> ()) ps
      | Compare ((Syntax.Ast.Eq | NotEq), a, b) -> List.iter (runs compare_methods) [ a; b ]
+     | Compare (_, ({ ty = TVar _; _ } as a), _) -> runs order_methods a
      | Chain (xs, _) -> List.iter (runs compare_methods) xs
      (* (a value called keeps its arguments whatever it runs: kept_operands) *)
      | Call (Builtin _, _, _) | CallValue _

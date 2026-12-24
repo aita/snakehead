@@ -401,6 +401,7 @@ let analyse (p : program) =
   Instances.check p;   (* first: what follows the instances ends *)
   hashed_type_args p;
   check_hashed p;
+  Ordered_args.program p ~order_check:Check.order_check;
   check_type_args p;
   definite_assignment p;
   Jobs_check.program p;

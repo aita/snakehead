@@ -3,7 +3,8 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 A generic function over anything that has `<`, or `+`, or can be a dict key: an `int`, a `str`, or a class of the
-program with the method. Nothing of this is built, and whether to build it is open. Section 6 has the choices.
+program with the method. Built: form (b) of section 6, `snakehead.types.Ordered` for classes with the four order
+methods (docs/stdlib.md says what it takes). The Protocols a program writes itself, below, are a proposal.
 
 ```python
 class Less(Protocol):
@@ -24,11 +25,11 @@ largest([1, 3]), largest(["a", "b"]), largest([Version(1), Version(3)])
 | Program | Text |
 |---|---|
 | `Less` above, at its `def __lt__` (`__add__`, `__hash__`... alike) | `a Protocol's __lt__ is not supported yet (plain methods are)` |
-| `def largest[T: Ordered]` called with a `list[V]`, V with a `__lt__` | `T would be V, which does not meet its bound Ordered (the types sorted() orders: int, float, str, ...)` |
+| `def largest[T: Ordered]` called with a `list[V]`, V with a `__lt__` alone | `T would be V, which does not meet its bound Ordered (int, float, str, ..., and classes with __lt__, __le__, __gt__ and __ge__)` |
 | `a + b` of two `T`, `T: Ordered` or without a bound | `operators on a value of a type parameter are not supported (give it a bound: def f[T: int])` |
 | `a == b` of two `T` without a bound | `comparing values of the type parameter T is not supported (give it constraints: def f[T: (int, str)])` |
 
-What works: `snakehead.types.Ordered` for the built-in types; constraints (`T: (int, str)`), whose list is closed; a base class
+What works: `snakehead.types.Ordered` for the built-in types and classes with all four orders; constraints (`T: (int, str)`), whose list is closed; a base class
 as the bound (`T: Base`, its operators included), which leaves out `int` and `str`; `dict[T, int]` of a `T` without a bound,
 checked where the function is called. `heapq` and `bisect` take objects by a second function each (`_heappush_objects`: 11
 functions with a `less` parameter), which the checker picks: a program cannot do that for its own functions.
@@ -65,13 +66,13 @@ Tried with `mypy --strict` and pyright 1.1.414.
 - **Effects.** `a < b` may do what the `__lt__` of any class given for T does (`moverrides`, as for a Protocol's methods now). So
   `@noraise` on `largest` fails if one class's `__lt__` raises, for `largest([1, 3])` too.
 
-`Ordered` could then admit such classes: it is this Protocol with four members. CPython's `list.sort` needs only `__lt__`, so
+`Ordered` is this Protocol with four members. CPython's `list.sort` needs only `__lt__`, so
 a class with `__lt__` alone would meet `Less` and not `Ordered`.
 
 ## 4. C++ and the VM
 
 **C++.** One template, as for `Ordered`. That one writes `a < b`, which for two object pointers would compare addresses, so an
-operator under such a bound calls an overloaded function instead: `snakehead::op_lt(a, b)`, inline and equal to `a < b` for
+operator under such a bound calls a function template instead: `snakehead::param_lt(a, b)` (built for the orders and `==`), inline and equal to `a < b` for
 `Int`, `double` and `str`; for a pointer, the call `a->lt_(b)` with the order of operands that the compiler writes for objects
 today (`snakehead::reflected_first` where the class has subclasses). A method that raises leaves its exception
 pending, so the statement needs the check that calls of methods have (`SNK_CHECK`); an instance for `int` has it too, one
@@ -95,9 +96,9 @@ the code there is. No opcode and no change of the image. The Python port (`selfh
 
 To decide:
 
-1. **Whether at all.** Without it a program writes the function per type, or takes a `less: Callable[[T, T], bool]`.
-2. **Which form.** (a) Protocols the program writes, as above. (b) Only `Ordered` widened to classes with the four orders: about a
-   third of the work, no new notation, no `+`. (a) contains (b), so (b) can come first.
+1. **Whether (a) at all.** Without it a program writes the function per type, or takes a `less: Callable[[T, T], bool]`.
+2. **Which form.** (a) Protocols the program writes, as above. (b) Only `Ordered` widened to classes with the four orders, without
+   `+`: built.
 3. **Lists and sets under `Less`**: refused (proposed), or as mypy has them.
 
 Out, in either form:

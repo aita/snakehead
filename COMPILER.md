@@ -100,7 +100,7 @@ note and the sections above disagree about what is built, the sections above are
 | The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | [docs/design/loading.md](docs/design/loading.md) |
 | The HIR as JSON: the format for tools in other languages | [docs/design/hir-json.md](docs/design/hir-json.md) |
-| Protocols of special methods as bounds of type parameters (a proposal; not built) | [docs/design/operator-protocols.md](docs/design/operator-protocols.md) |
+| Protocols of special methods as bounds of type parameters (`Ordered` for classes built, the rest a proposal) | [docs/design/operator-protocols.md](docs/design/operator-protocols.md) |
 | Contracts on functions and classes, proven by the compiler (notation and prover decided; not built) | [docs/design/contracts.md](docs/design/contracts.md) |
 | array.array: the element's width at run time, its speed, and a width in the type (later) | [docs/design/array.md](docs/design/array.md) |
 

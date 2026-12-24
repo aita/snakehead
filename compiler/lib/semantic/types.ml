@@ -792,6 +792,20 @@ let ordered = function
   | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool -> true | _ -> false) ts
   | _ -> false
 
+(* A class of the program whose objects snakehead.types.Ordered admits: one with the four order methods, each of
+   an object of its own class or of one above it, or the order of @dataclass(order=True) or of a
+   NamedTuple. *)
+let order_methods = [ "__lt__"; "__le__"; "__gt__"; "__ge__" ]
+let ordered_class (c : cls) =
+  not (c.cbuiltin || c.chost <> None || is_protocol c || is_typeddict c) && c.targs = [] && c.tparams = []
+  && (is_namedtuple c || c.dorder
+      || List.for_all (fun n -> match find_method c n with
+          | Some { msig = { params = [ { pty = TClass k; _ } ]; ret = TBool; _ }; mhost = None; _ } -> subclass c k
+          | _ -> false) order_methods)
+
+(* Those the program gives a type parameter *)
+let ordered_classes () = List.filter ordered_class !Type_args.classes
+
 (* Whether a type a call binds a type parameter to meets its bound or constraints: a subclass
    of a class bound; exactly int, float, str or bool for those (a bool for `T: int` would be a
    C++ bool where the body computes with ints); one of the constraints. A type parameter of the
@@ -806,6 +820,7 @@ let rec satisfies (t : ty) (b : tbound) =
     | None -> false)
   | _ -> (
     match (t, b) with
+    | TClass c, TOrdered -> ordered_class c
     | _, TOrdered -> ordered t
     | TClass c, TBound (TClass d) when is_protocol d -> conform_error c d = None
     | TClass c, TBound (TClass d) -> subclass c d
