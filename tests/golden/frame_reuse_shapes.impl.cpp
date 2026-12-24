@@ -46,10 +46,11 @@ void Sub::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "frame_reuse_shapes.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     Acc::init_(n, snakehead::list<snakehead::Int>{n});
-    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     if (n == 7) {

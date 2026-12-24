@@ -173,6 +173,8 @@ SNK_SMALL bool Typed::exit_(const snakehead::Descriptor* a, snakehead::BaseExcep
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::print("in", "__exit__");
     snakehead::shadow::safe_point();
     bool r = snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuexit_Zu(a, b, c);

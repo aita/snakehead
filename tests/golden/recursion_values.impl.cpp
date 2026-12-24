@@ -51,10 +51,11 @@ SNK_SMALL snakehead::Int Square::area()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L38: return apply_int(inc, self.side) * self.side
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int apply_int_1 = ::snk::recursion_values::apply_int(::snk::recursion_values::inc,
                                                                     side);
-    snakehead::shadow::root<0>(snk_roots_, apply_int_1);
+    snakehead::shadow::root<1>(snk_roots_, apply_int_1);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     return apply_int_1 * side;

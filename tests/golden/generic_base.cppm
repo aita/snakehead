@@ -429,15 +429,16 @@ template <class T> void Box<T>::swap(Box<T>* other)
     SNK_ENTER();
     T mine = item;
     // L23: self.put(other.get())
-    SNK_ROOTS(depth_.context(), decltype(other), T, T);
-    snakehead::shadow::root<0>(snk_roots_, other);
-    snakehead::shadow::root<1>(snk_roots_, mine);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), T, T);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
+    snakehead::shadow::root<2>(snk_roots_, mine);
     T get_1 = other->get();
-    snakehead::shadow::root<2>(snk_roots_, get_1);
+    snakehead::shadow::root<3>(snk_roots_, get_1);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     put(get_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(23);
     other->put(mine);
     SNK_CHECK(24);

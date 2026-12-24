@@ -97,8 +97,10 @@ bool Key::eq_(Key* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::dict<Key*, snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::dict<Key*,
+              snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     if (::snk::dict_key_changes_table::BOX->armed) {
         ::snk::dict_key_changes_table::BOX->armed = false;
         for (std::int64_t i = 0; i < 200; ) {
@@ -109,12 +111,12 @@ bool Key::eq_(Key* other)
                 snakehead::shadow::safe_point();
                 // L21: BOX.d[Key(1000 + i, "x" + str(i))] = i
                 snakehead::dict<Key*, snakehead::Int> snk_u = ::snk::dict_key_changes_table::BOX->d;
-                snakehead::shadow::root<1>(snk_roots_, snk_u);
+                snakehead::shadow::root<2>(snk_roots_, snk_u);
                 Key* key_1 = snakehead::init(snakehead::make<Key>(), snakehead::small(1000 + i),
                                              "x" + snakehead::to_str(snakehead::Int(i)));
                 SNK_CHECK(21);
                 snk_u.set(key_1, i);
-                snakehead::shadow::unroot<1>(snk_roots_);
+                snakehead::shadow::unroot<2>(snk_roots_);
             }
         }
     }

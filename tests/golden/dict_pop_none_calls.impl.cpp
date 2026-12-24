@@ -60,18 +60,19 @@ bool K::eq_(K* other)
     if (!true) {
         return false;
     }
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::fn<void()>);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::fn<void()>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print_with(" ", "; ", "eq", x, other->x);
     snakehead::shadow::safe_point();
     if (snakehead::len(::snk::dict_pop_none_calls::ACT) != 0) {
         // L18: ACT.pop()()
         snakehead::fn<void()> tmp_1 = ::snk::dict_pop_none_calls::ACT.pop();
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
         SNK_CHECK(18);
         snakehead::shadow::safe_point();
         tmp_1();
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(18);
         snakehead::shadow::safe_point();
     }

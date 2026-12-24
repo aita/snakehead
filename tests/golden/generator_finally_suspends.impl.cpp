@@ -49,6 +49,8 @@ SNK_SMALL bool Scope::exit_(const snakehead::Descriptor* exc_type, snakehead::Ba
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (exc_type == nullptr) {
         snakehead::print("exit", name);
         snakehead::shadow::safe_point();

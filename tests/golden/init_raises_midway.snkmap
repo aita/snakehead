@@ -26,43 +26,43 @@ f 52 77 16 __init__
 f 81 92 25 check
 109 32 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
 114 33 self.limit = 10
-115 34 super().__init__(name, size, seen)
-118 35 self.limit = 20
-f 110 119 32 __init__
-122 37 def check(self, size: int) -> int:
-127 38 if size > self.limit:
-129 39 raise Refused("too big " + self.name)
-133 40 return size * 2
-f 123 134 37 check
-151 43 def build(name: str, size: int, seen: list[Part]) -> Part:
-160 44 if name.startswith("s"):
-162 45 return Strict(name, size, seen)
-170 46 return Part(name, size, seen)
-f 152 178 43 build
-181 49 def main() -> None:
-186 50 seen: list[Part] = []
-194 51 for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
-211 52 try:
-215 53 p = build(name, size, seen)
-218 54 print("made", p.name, p.size, p.parts)
-l 212 219
-221 56 print("refused", e.why)
-l 220 222
-223 52 try:
-226 57 for p in seen:
-231 58 print(p.name, p.size, p.parts)
-234 59 strict = [p for p in seen if isinstance(p, Strict)]
-248 60 print([s.limit for s in strict])
-261 61 seen.clear()
-263 62 refused = 0
-264 63 for i in range(20000):
-270 64 try:
-273 65 build("s" + str(i), i % 40, seen)
-l 271 277
-279 67 refused += 1
-l 278 280
-281 64 try:
-282 68 if i % 100 != 0:
-283 69 seen.pop()
-289 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
-f 182 323 49 main
+117 34 super().__init__(name, size, seen)
+120 35 self.limit = 20
+f 110 121 32 __init__
+124 37 def check(self, size: int) -> int:
+129 38 if size > self.limit:
+131 39 raise Refused("too big " + self.name)
+135 40 return size * 2
+f 125 136 37 check
+153 43 def build(name: str, size: int, seen: list[Part]) -> Part:
+162 44 if name.startswith("s"):
+164 45 return Strict(name, size, seen)
+172 46 return Part(name, size, seen)
+f 154 180 43 build
+183 49 def main() -> None:
+188 50 seen: list[Part] = []
+196 51 for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
+213 52 try:
+217 53 p = build(name, size, seen)
+220 54 print("made", p.name, p.size, p.parts)
+l 214 221
+223 56 print("refused", e.why)
+l 222 224
+225 52 try:
+228 57 for p in seen:
+233 58 print(p.name, p.size, p.parts)
+236 59 strict = [p for p in seen if isinstance(p, Strict)]
+250 60 print([s.limit for s in strict])
+263 61 seen.clear()
+265 62 refused = 0
+266 63 for i in range(20000):
+272 64 try:
+275 65 build("s" + str(i), i % 40, seen)
+l 273 279
+281 67 refused += 1
+l 280 282
+283 64 try:
+284 68 if i % 100 != 0:
+285 69 seen.pop()
+291 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
+f 184 325 49 main

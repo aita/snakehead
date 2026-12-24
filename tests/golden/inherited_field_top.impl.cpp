@@ -55,6 +55,8 @@ SNK_SMALL snakehead::str D::label()
     static constexpr snakehead::Function fn_{"label", "inherited_field_top.py", 13};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return "d" + snakehead::to_str(n);
 }
 

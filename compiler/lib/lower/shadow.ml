@@ -230,9 +230,14 @@ let mentions x s =
     && ((String.sub s i m = x && (i = 0 || not (word s.[i - 1])) && (i + m = n || not (word s.[i + m]))) || at (i + 1)) in
   m > 0 && at 0
 
+(* The members of the class of the method being lowered (frame): the C++ writes one of the object's own as its
+   name alone (`left`, `step()`), which is a use of `this` *)
+let members : (string, unit) Hashtbl.t = Hashtbl.create 16
+let of_this s = Hashtbl.length members > 0 && Hashtbl.mem members s
+
 let rec uses x (e : C.expr) =
   match e with
-  | C.Id s -> s = x || String.contains s '(' || mentions x s  (* text with a call: maybe *)
+  | C.Id s -> s = x || String.contains s '(' || mentions x s || (x = "this" && of_this s)  (* text with a call: maybe *)
   | C.Line _ -> false
   | C.Call (g, xs) -> uses x g || List.exists (uses x) xs
   | C.Bin (_, a, b) | C.Index (a, b) -> uses x a || uses x b
@@ -292,6 +297,8 @@ let passed_only v (x : C.stmt) =
       List.fold_left (fun n e -> n + ncalls e) 0 (own_exprs x) = 1)
   && List.exists (fun e ->
       let rec direct (e : C.expr) = match e with
+        (* (a call of a method of `this`: its receiver, which the method keeps as an argument) *)
+        | C.Call (C.Id m, _) when v = "this" && of_this m -> true
         | C.Call (_, xs) -> List.exists (function C.Id s -> s = v | _ -> false) xs || List.exists direct xs
         | C.Bin (_, a, b) -> direct a || direct b
         | C.Un (_, a) | C.Lined (_, a) -> direct a

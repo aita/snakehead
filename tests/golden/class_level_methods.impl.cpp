@@ -103,10 +103,11 @@ SNK_SMALL Temperature* Temperature::from_fahrenheit(double f)
     // L23: return cls(cls.to_celsius(f), label="f")
     double to_celsius_1 = to_celsius(f);
     SNK_CHECK(23);
-    SNK_ROOTS(depth_.context(), Temperature*);
+    SNK_ROOTS(depth_.context(), decltype(this), Temperature*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Temperature* snk_h_new_0_Temperature_1_label_1 = snk_h_new_0_Temperature_1_label(to_celsius_1,
                                                                                      "f");
-    snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_Temperature_1_label_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_new_0_Temperature_1_label_1);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     return snk_h_new_0_Temperature_1_label_1;
@@ -119,9 +120,10 @@ SNK_SMALL Temperature* Temperature::zero()
     SNK_FRAME(Temperature*);
     SNK_ENTER();
     // L27: return cls(0.0)
-    SNK_ROOTS(depth_.context(), Temperature*);
+    SNK_ROOTS(depth_.context(), decltype(this), Temperature*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Temperature* snk_h_new_0_Temperature_1_1 = snk_h_new_0_Temperature_1(0.0);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_Temperature_1_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_new_0_Temperature_1_1);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     return snk_h_new_0_Temperature_1_1;
@@ -144,32 +146,33 @@ snakehead::list<Temperature*> Temperature::many(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::list<Temperature*>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, Temperature*);
-    snakehead::shadow::root<0>(snk_roots_, out_);
-    snakehead::shadow::root<1>(snk_roots_, i_from_1);
-    snakehead::shadow::root<2>(snk_roots_, i_to_1);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<Temperature*>, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, Temperature*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out_);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<3>(snk_roots_, i_range_1);
-        snakehead::shadow::root<1>(snk_roots_, i_from_1);
-        snakehead::shadow::root<2>(snk_roots_, i_to_1);
+        snakehead::shadow::root<4>(snk_roots_, i_range_1);
+        snakehead::shadow::root<2>(snk_roots_, i_from_1);
+        snakehead::shadow::root<3>(snk_roots_, i_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int i_big_1;
-        snakehead::shadow::root<4>(snk_roots_, i_big_1);
+        snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(32);
             Temperature* self = snk_h_new_0_Temperature_1(snakehead::to_float(i_big_1));
-            snakehead::shadow::root<5>(snk_roots_, self);
+            snakehead::shadow::root<6>(snk_roots_, self);
             SNK_CHECK(33);
             self->label = snakehead::stored<snakehead::str>(self,
                                                             self->label + snakehead::to_str(i_big_1));
-            snakehead::shadow::root<4>(snk_roots_, i_big_1);
+            snakehead::shadow::root<5>(snk_roots_, i_big_1);
             out_.append(self);
-            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -180,12 +183,12 @@ snakehead::list<Temperature*> Temperature::many(snakehead::Int n)
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
                 Temperature* self = snk_h_new_0_Temperature_1(static_cast<double>(i));
-                snakehead::shadow::root<5>(snk_roots_, self);
+                snakehead::shadow::root<6>(snk_roots_, self);
                 SNK_CHECK(33);
                 self->label = snakehead::stored<snakehead::str>(self,
                                                                 self->label + snakehead::to_str(snakehead::Int(i)));
                 out_.append(self);
-                snakehead::shadow::unroot<5>(snk_roots_);
+                snakehead::shadow::unroot<6>(snk_roots_);
             }
         }
     }
@@ -478,9 +481,10 @@ SNK_SMALL Shape* Shape::build()
     SNK_FRAME(Shape*);
     SNK_ENTER();
     // L76: return cls()
-    SNK_ROOTS(depth_.context(), Shape*);
+    SNK_ROOTS(depth_.context(), decltype(this), Shape*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Shape* snk_h_new_0_Shape_0_1 = snk_h_new_0_Shape_0();
-    snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_Shape_0_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_new_0_Shape_0_1);
     SNK_CHECK(76);
     snakehead::shadow::safe_point();
     return snk_h_new_0_Shape_0_1;
@@ -493,16 +497,17 @@ snakehead::str Shape::about()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L79: return self.describe("a ") + "|" + type(self).describe("t ") + "|" + self.kind()
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str describe_1 = describe("a ");
-    snakehead::shadow::root<0>(snk_roots_, describe_1);
+    snakehead::shadow::root<1>(snk_roots_, describe_1);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
     snakehead::str describe_2 = describe("t ");
-    snakehead::shadow::root<1>(snk_roots_, describe_2);
+    snakehead::shadow::root<2>(snk_roots_, describe_2);
     SNK_CHECK(79);
     snakehead::str kind_1 = kind();
-    snakehead::shadow::root<2>(snk_roots_, kind_1);
+    snakehead::shadow::root<3>(snk_roots_, kind_1);
     SNK_CHECK(79);
     return describe_1 + "|" + describe_2 + "|" + kind_1;
 }
@@ -609,9 +614,10 @@ SNK_SMALL Point* Point::origin()
     SNK_FRAME(Point*);
     SNK_ENTER();
     // L100: return cls(0, 0)
-    SNK_ROOTS(depth_.context(), Point*);
+    SNK_ROOTS(depth_.context(), decltype(this), Point*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Point* snk_h_new_0_Point_2_1 = snk_h_new_0_Point_2(0, 0);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_Point_2_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_new_0_Point_2_1);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
     return snk_h_new_0_Point_2_1;
@@ -623,9 +629,10 @@ SNK_SMALL Point* Point::on_axis(snakehead::Int x)
     static constexpr snakehead::Function fn_{"on_axis", "class_level_methods.py", 103};
     SNK_FRAME(Point*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Point*);
+    SNK_ROOTS(depth_.context(), decltype(this), Point*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Point* p = snk_h_new_0_Point_0_x(x);
-    snakehead::shadow::root<0>(snk_roots_, p);
+    snakehead::shadow::root<1>(snk_roots_, p);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     p->tags.append("axis");
@@ -831,13 +838,14 @@ SNK_SMALL ParseError* ParseError::at(snakehead::Int line)
     SNK_FRAME(ParseError*);
     SNK_ENTER();
     // L167: return cls(f"line {line}")
-    SNK_ROOTS(depth_.context(), decltype(line), ParseError*);
-    snakehead::shadow::root<0>(snk_roots_, line);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(line), ParseError*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, line);
     ParseError* snk_h_new_2_ParseError_1_1 = snk_h_new_2_ParseError_1(snakehead::box(snakehead::format("line ",
                                                                                                        line)));
-    snakehead::shadow::root<1>(snk_roots_, snk_h_new_2_ParseError_1_1);
-    snakehead::shadow::root<0>(snk_roots_, line);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_new_2_ParseError_1_1);
+    snakehead::shadow::root<1>(snk_roots_, line);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(167);
     snakehead::shadow::safe_point();
     return snk_h_new_2_ParseError_1_1;

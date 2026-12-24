@@ -12,55 +12,55 @@ f 56 62 59 __init__
 70 64 if self.next is None:
 71 65 return 1
 74 66 return 1 + self.next.count()
-f 66 81 63 count
-84 68 def wrap(self) -> "Node[list[T]]":
-90 69 return Node([self.x], None)
-f 85 94 68 wrap
-113 7 def swap[A, B](a: A, b: B, n: int) -> int:
-123 8 if n == 0:
-125 9 return size([a]) + 2 * size([b, b])
-134 10 return swap(b, a, n - 1) + 1
-f 114 142 7 swap
-145 13 def fixed[A](a: A, n: int) -> str:
-152 14 if n == 0:
-153 15 return str(n)
-156 16 return "." + fixed([1], n - 1)
-f 146 163 13 fixed
-166 19 def larger[T](x: T, n: int) -> int:
-174 20 if n == 0:
-176 21 return size([x, x])
-183 22 return larger(x, n - 1)
-f 167 190 19 larger
-193 25 def size[T](xs: list[T]) -> int:
-198 26 if not xs:
-199 27 return 0
-204 28 return 1 + size(xs[1:])
-f 194 211 25 size
-214 31 def even[T](x: T, n: int) -> bool:
-219 32 if n == 0:
-220 33 return True
-225 34 return odd(x, n - 1)
-f 215 230 31 even
-233 37 def odd[T](x: T, n: int) -> bool:
-238 38 if n == 0:
-239 39 return False
-244 40 return even(x, n - 1)
-f 234 249 37 odd
-252 43 def never[T](x: T, n: int) -> int:
-257 44 if n == 0:
-258 45 return 0
-264 46 return never([x], n - 1)
-f 253 272 43 never
-275 50 def again(y: T, k: int) -> T:
-289 51 if k == 0:
-290 52 return y
-293 53 return again(f(y), k - 1)
-f 285 310 50 again
-319 49 def apply[T](f: Callable[[T], T], x: T, n: int) -> T:
-326 50 def again(y: T, k: int) -> T:
-331 55 return again(x, n)
-f 320 337 49 apply
-340 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
+f 66 82 63 count
+85 68 def wrap(self) -> "Node[list[T]]":
+91 69 return Node([self.x], None)
+f 86 95 68 wrap
+114 7 def swap[A, B](a: A, b: B, n: int) -> int:
+124 8 if n == 0:
+126 9 return size([a]) + 2 * size([b, b])
+135 10 return swap(b, a, n - 1) + 1
+f 115 143 7 swap
+146 13 def fixed[A](a: A, n: int) -> str:
+153 14 if n == 0:
+154 15 return str(n)
+157 16 return "." + fixed([1], n - 1)
+f 147 164 13 fixed
+167 19 def larger[T](x: T, n: int) -> int:
+175 20 if n == 0:
+177 21 return size([x, x])
+184 22 return larger(x, n - 1)
+f 168 191 19 larger
+194 25 def size[T](xs: list[T]) -> int:
+199 26 if not xs:
+200 27 return 0
+205 28 return 1 + size(xs[1:])
+f 195 212 25 size
+215 31 def even[T](x: T, n: int) -> bool:
+220 32 if n == 0:
+221 33 return True
+226 34 return odd(x, n - 1)
+f 216 231 31 even
+234 37 def odd[T](x: T, n: int) -> bool:
+239 38 if n == 0:
+240 39 return False
+245 40 return even(x, n - 1)
+f 235 250 37 odd
+253 43 def never[T](x: T, n: int) -> int:
+258 44 if n == 0:
+259 45 return 0
+265 46 return never([x], n - 1)
+f 254 273 43 never
+276 50 def again(y: T, k: int) -> T:
+290 51 if k == 0:
+291 52 return y
+294 53 return again(f(y), k - 1)
+f 286 311 50 again
+320 49 def apply[T](f: Callable[[T], T], x: T, n: int) -> T:
+327 50 def again(y: T, k: int) -> T:
+332 55 return again(x, n)
+f 321 338 49 apply
+341 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
 file generic_recursion.impl.cpp generic_recursion.py
 18 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
 f 19 24 77 <lambda>

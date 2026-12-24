@@ -37,11 +37,12 @@ snakehead::Int Walker::walk(snakehead::Int n)
     SNK_ENTER_POLL();
     steps += 1;
     // L34: return self.walk(n + 1) + 1
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::Int walk_1 = walk(n + 1);
-    snakehead::shadow::root<1>(snk_roots_, walk_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, walk_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     return walk_1 + 1;
@@ -78,16 +79,17 @@ SNK_SMALL snakehead::str Deep::repr_()
     snakehead::Unrooted unrooted_;
     // L116: return "Deep" + str(down(0) if self.n == 2 else self.n)
     snakehead::Int value_1;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (n == 2) {
         snakehead::Int down_1 = ::snk::recursion_caught::down(0);
-        snakehead::shadow::root<1>(snk_roots_, down_1);
+        snakehead::shadow::root<2>(snk_roots_, down_1);
         SNK_CHECK(116);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<0>(snk_roots_, value_1 = down_1);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = down_1);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, value_1 = n);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = n);
     }
     return "Deep" + snakehead::to_str(value_1);
 }

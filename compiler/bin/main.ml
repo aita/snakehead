@@ -2,7 +2,7 @@
 (* The Snakehead command: check, cpp, hir, build, run, symbolize (specification 7.6). *)
 
 (* The release this source is or leads to (docs/releases.md): "0.2.1-dev" between 0.2.0 and 0.2.1 *)
-let version = "0.2.6-dev"
+let version = "0.2.6"
 
 let usage =
   {|usage: snakehead COMMAND FILE [options]

@@ -2001,6 +2001,8 @@ void TextCalendar::prweek(snakehead::Any theweek, snakehead::Int width)
 {
     SNK_LIB_FRAME(void);
     // L321: print(self.formatweek(theweek, width), end='')
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str formatweek_1 = formatweek(theweek, width);
     SNK_CHECK(321);
     snakehead::print_with(" ", "", formatweek_1);
@@ -2144,31 +2146,32 @@ snakehead::str TextCalendar::formatweekheader(snakehead::Int width)
     snakehead::list<snakehead::str> snk_h_comp_353_23;
     snakehead::Int snk_h_v_i_353_23;
     ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 = snakehead::make<::snk::calendar::Calendar_iterweekdays>(this);
-    SNK_ROOTS(snakehead::ctx(), decltype(width), snakehead::list<snakehead::str>, snakehead::Int,
-              ::snk::calendar::Calendar_iterweekdays*);
-    snakehead::shadow::root<0>(snk_roots_, width);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_353_23);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_353_23);
-    snakehead::shadow::root<3>(snk_roots_, Calendar_iterweekdays_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(width), snakehead::list<snakehead::str>,
+              snakehead::Int, ::snk::calendar::Calendar_iterweekdays*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, width);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_353_23);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_353_23);
+    snakehead::shadow::root<4>(snk_roots_, Calendar_iterweekdays_1);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             while (Calendar_iterweekdays_1->snk_h_next(snk_h_v_i_353_23)) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_353_23);
+                snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_353_23);
                 // L353: (self.formatweekday(i, width) for i in self.iterweekdays())
                 snakehead::str formatweekday_1 = formatweekday(snk_h_v_i_353_23, width);
                 SNK_CHECK(353);
                 snk_h_comp_353_23.append(formatweekday_1);
             }
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_353_23);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_353_23);
             SNK_CHECK(353);
         },
         snakehead::finally([&] {
             snakehead::close_generator(Calendar_iterweekdays_1);
-            snakehead::shadow::root<3>(snk_roots_, Calendar_iterweekdays_1);
+            snakehead::shadow::root<4>(snk_roots_, Calendar_iterweekdays_1);
         }));
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     return snakehead::str(" ").join(snk_h_comp_353_23);
 }
@@ -2221,6 +2224,8 @@ void TextCalendar::prmonth(snakehead::Int theyear, snakehead::Int themonth, snak
 {
     SNK_LIB_FRAME(void);
     // L370: print(self.formatmonth(theyear, themonth, w, l), end='')
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str formatmonth_1 = formatmonth(theyear, themonth, w, l);
     SNK_CHECK(370);
     snakehead::print_with(" ", "", formatmonth_1);
@@ -2866,6 +2871,8 @@ void TextCalendar::pryear(snakehead::Int theyear, snakehead::Int w, snakehead::I
 {
     SNK_LIB_FRAME(void);
     // L428: print(self.formatyear(theyear, w, l, c, m), end='')
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str formatyear_1 = formatyear(theyear, w, l, c, m);
     SNK_CHECK(428);
     snakehead::print_with(" ", "", formatyear_1);

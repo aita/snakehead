@@ -28,48 +28,48 @@ f 99 108 28 __init__
 111 31 def __enter__(self) -> None:
 f 112 116 31 __enter__
 119 34 def __exit__(self, t: object, v: BaseException | None, tb: object) -> list[str]:
-125 35 if v is not None and self.seen:
-126 36 self.seen.append(str(v))
-129 37 return self.seen
-f 120 130 34 __exit__
-145 40 def tries(t: Tries) -> int:
-152 41 n = -1
-158 42 with t as k:
-161 43 n = k
-163 44 n = int("a")
-168 45 return 5
-l 158 170
-173 42 with t as k:
-176 46 return n
-f 146 177 40 tries
-180 49 def text(s: str) -> str:
-191 50 with Text(s):
-198 51 raise KeyError(s)
-l 195 199
-200 50 with Text(s):
-201 52 return "after " + s
-f 181 202 49 text
-205 55 t = Tries(3)
-216 56 for _ in range(4):
-224 57 try:
-228 58 print(tries(t))
-l 225 231
-233 60 print("out", e)
-l 232 234
-235 57 try:
-239 61 print(text("x"))
-247 62 try:
-250 63 text("")
-l 248 252
-254 65 print("out", e)
-l 253 256
-257 62 try:
-259 66 items = Items()
-266 67 items.seen.append("first")
-267 68 with items:
-273 69 raise OSError("second")
-l 270 275
-277 68 with items:
-278 70 print(items.seen)
-f 206 280 1 <module>
-283 55 t = Tries(3)
+127 35 if v is not None and self.seen:
+128 36 self.seen.append(str(v))
+131 37 return self.seen
+f 120 132 34 __exit__
+147 40 def tries(t: Tries) -> int:
+154 41 n = -1
+160 42 with t as k:
+163 43 n = k
+165 44 n = int("a")
+170 45 return 5
+l 160 172
+175 42 with t as k:
+178 46 return n
+f 148 179 40 tries
+182 49 def text(s: str) -> str:
+193 50 with Text(s):
+200 51 raise KeyError(s)
+l 197 201
+202 50 with Text(s):
+203 52 return "after " + s
+f 183 204 49 text
+207 55 t = Tries(3)
+218 56 for _ in range(4):
+226 57 try:
+230 58 print(tries(t))
+l 227 233
+235 60 print("out", e)
+l 234 236
+237 57 try:
+241 61 print(text("x"))
+249 62 try:
+252 63 text("")
+l 250 254
+256 65 print("out", e)
+l 255 258
+259 62 try:
+261 66 items = Items()
+268 67 items.seen.append("first")
+269 68 with items:
+275 69 raise OSError("second")
+l 272 277
+279 68 with items:
+280 70 print(items.seen)
+f 208 282 1 <module>
+285 55 t = Tries(3)

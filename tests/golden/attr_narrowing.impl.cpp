@@ -288,11 +288,12 @@ SNK_SMALL snakehead::str Top::gear_name()
     static constexpr snakehead::Function fn_{"gear_name", "attr_narrowing.py", 90};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (cfg->gear == Gear::LOW) {
         // L92: return low_name(self.cfg.gear)
         snakehead::str low_name_1 = ::snk::attr_narrowing::low_name(cfg->gear);
-        snakehead::shadow::root<0>(snk_roots_, low_name_1);
+        snakehead::shadow::root<1>(snk_roots_, low_name_1);
         SNK_CHECK(92);
         snakehead::shadow::safe_point();
         return low_name_1;
@@ -306,11 +307,12 @@ SNK_SMALL snakehead::str Top::not_swimming()
     static constexpr snakehead::Function fn_{"not_swimming", "attr_narrowing.py", 95};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (mode != "swim") {
         // L97: return land_name(self.mode)
         snakehead::str land_name_1 = ::snk::attr_narrowing::land_name(mode);
-        snakehead::shadow::root<0>(snk_roots_, land_name_1);
+        snakehead::shadow::root<1>(snk_roots_, land_name_1);
         SNK_CHECK(97);
         snakehead::shadow::safe_point();
         return land_name_1;

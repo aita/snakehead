@@ -13,63 +13,63 @@ f 23 28 8 name
 45 14 self.k = k
 f 41 46 13 __init__
 49 16 def name(self) -> str:
-54 17 return "B" + str(self.k)
-f 50 55 16 name
-129 30 def n(v: A | int) -> str:
-137 31 if isinstance(v, B):
-140 32 return "B " + str(v.k) + " " + v.name()
-164 33 if isinstance(v, A):
-166 34 return v.name()
-173 35 return "int " + str(v)
-f 130 174 30 n
-177 38 def m(v: A | int) -> str:
-185 40 case B(k=3):
-198 41 return "B3"
-199 42 case B():
-202 43 return "B " + str(v.k)
-210 44 case A():
-211 45 return "A"
-213 47 return "o"
-f 178 216 38 m
-219 50 def q(v: P | str) -> str:
-228 52 case Q(x, y):
-246 53 return f"Q{x},{y}"
-249 54 case P(x):
-253 55 return f"P{x}"
-255 57 return v
-f 220 258 50 q
-261 68 def m4(v: K | int) -> str:
-266 69 match v:
-267 70 case K(p, "s") | K(p, "t"):
-300 71 return f"K{p}"
-302 70 case K(p, "s") | K(p, "t"):
-303 73 return "o"
-305 69 match v:
-f 262 307 68 m4
-310 77 def m5(x: int | str) -> int:
-315 79 case int():
-316 80 return 1
-317 81 case "a":
-318 82 return 0
-320 83 case s:
-321 84 return len(s)
-f 311 323 77 m5
-326 87 def k(x: int | str | None) -> str:
-333 89 case None:
-334 90 return "none"
-335 91 case str():
-336 92 return "str"
-337 93 case 0:
-339 94 return "zero"
-342 95 case 1 | 2:
-344 96 return "small"
-347 97 case n:
-351 98 return str(n * 10)
-f 327 354 87 k
-357 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
-444 61 print(q(Q(1, 2)), q(P(5)), q("s"))
-464 74 print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
-491 101 print(m5(1), m5("a"), m5("hello"))
-503 102 print(k(None), k("q"), k(0), k(2), k(7))
-f 358 537 1 <module>
-540 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
+56 17 return "B" + str(self.k)
+f 50 57 16 name
+131 30 def n(v: A | int) -> str:
+139 31 if isinstance(v, B):
+142 32 return "B " + str(v.k) + " " + v.name()
+166 33 if isinstance(v, A):
+168 34 return v.name()
+175 35 return "int " + str(v)
+f 132 176 30 n
+179 38 def m(v: A | int) -> str:
+187 40 case B(k=3):
+200 41 return "B3"
+201 42 case B():
+204 43 return "B " + str(v.k)
+212 44 case A():
+213 45 return "A"
+215 47 return "o"
+f 180 218 38 m
+221 50 def q(v: P | str) -> str:
+230 52 case Q(x, y):
+248 53 return f"Q{x},{y}"
+251 54 case P(x):
+255 55 return f"P{x}"
+257 57 return v
+f 222 260 50 q
+263 68 def m4(v: K | int) -> str:
+268 69 match v:
+269 70 case K(p, "s") | K(p, "t"):
+302 71 return f"K{p}"
+304 70 case K(p, "s") | K(p, "t"):
+305 73 return "o"
+307 69 match v:
+f 264 309 68 m4
+312 77 def m5(x: int | str) -> int:
+317 79 case int():
+318 80 return 1
+319 81 case "a":
+320 82 return 0
+322 83 case s:
+323 84 return len(s)
+f 313 325 77 m5
+328 87 def k(x: int | str | None) -> str:
+335 89 case None:
+336 90 return "none"
+337 91 case str():
+338 92 return "str"
+339 93 case 0:
+341 94 return "zero"
+344 95 case 1 | 2:
+346 96 return "small"
+349 97 case n:
+353 98 return str(n * 10)
+f 329 356 87 k
+359 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
+446 61 print(q(Q(1, 2)), q(P(5)), q("s"))
+466 74 print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
+493 101 print(m5(1), m5("a"), m5("hello"))
+505 102 print(k(None), k("q"), k(0), k(2), k(7))
+f 360 539 1 <module>
+542 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))

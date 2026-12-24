@@ -96,8 +96,9 @@ SNK_SMALL snakehead::str Machine::step()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     State snk_h_subject_48_8 = state_;
-    SNK_ROOTS(depth_.context(), State);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_subject_48_8);
+    SNK_ROOTS(depth_.context(), decltype(this), State);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_subject_48_8);
     if (snk_h_subject_48_8 == State::IDLE) {
         state_ = State::RUNNING;
         return "start";

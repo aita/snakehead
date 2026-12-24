@@ -163,9 +163,10 @@ SNK_SMALL snakehead::list<snakehead::str> Account::tags()
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     // L55: return self.owner.split(",")
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::list<snakehead::str> tmp_1 = owner.split(",");
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     return tmp_1;

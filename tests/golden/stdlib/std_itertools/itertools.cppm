@@ -3602,8 +3602,9 @@ template <class T> void TeeData_<T>::init_(snakehead::Iterator<T>* it)
 template <class T> bool TeeData_<T>::fill(snakehead::Int i)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS(snakehead::ctx(), decltype(i));
-    snakehead::shadow::root<0>(snk_roots_, i);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(i));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, i);
     while (snakehead::len(values) <= i && !done) {
         snakehead::list<T> got = ::snk::itertools::_take<T>(it);
         SNK_CHECK(416);

@@ -618,6 +618,8 @@ bool TopologicalSorter::snk_u_ZuZubool_Zu()
 {
     SNK_LIB_FRAME(bool);
     // L167: return self.is_active()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool is_active_1 = is_active();
     SNK_CHECK(167);
     return is_active_1;

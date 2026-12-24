@@ -8,16 +8,16 @@ file addons.impl.cpp addons.py
 24 7 self.n = n
 f 20 25 6 __init__
 28 9 def run(self) -> str:
-33 10 return "plugin " + str(self.n)
-f 29 34 9 run
-49 14 def run(self) -> str:
-54 15 return "UPPER " + str(self.n)
-f 50 55 14 run
-58 17 def shout(self, word: str) -> str:
-65 18 return word.upper()
-f 59 66 17 shout
-100 26 DEFAULT = 2
-f 101 106 1 <module>
+35 10 return "plugin " + str(self.n)
+f 29 36 9 run
+51 14 def run(self) -> str:
+58 15 return "UPPER " + str(self.n)
+f 52 59 14 run
+62 17 def shout(self, word: str) -> str:
+69 18 return word.upper()
+f 63 70 17 shout
+104 26 DEFAULT = 2
+f 105 110 1 <module>
 file finder.cppm finder.py
 0 34 main()
 file finder.impl.cpp finder.py

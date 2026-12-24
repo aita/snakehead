@@ -33,46 +33,46 @@ f 134 144 33 __eq__
 184 47 self.sub = Sub(1)
 f 161 187 39 __init__
 190 49 def has(self, n: Node) -> str:
-198 50 return f"{n == self.head} {self.head != n} {n != self.head} {self.head == None} {None == self.head} {self.head == self.head} {n in self.items} {n not in self.items} {n in [self.head]}"
-f 191 214 49 has
-236 53 def go(l: L, b: P, ob: P | None) -> None:
-242 54 print(
-243 55 l.p == b,
-244 56 l.p == l.p,
-245 57 b == l.p,
-246 58 l.p != ob,
-247 59 ob == l.p,
-248 60 l.op == b,
-249 61 b == l.op,
-250 62 l.op == ob,
-251 63 l.op == l.p,
-252 64 l.p == l.op,
-253 66 print(l.q == l.p, l.p == l.q, l.q == l.qq, l.qq == l.q, l.qq == b)
-255 67 o = Own(1)
-258 68 print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
-f 237 273 53 go
-276 71 l = L()
-297 72 n = Node(1, Node(2, Node(1)))
-302 73 print(l.has(n))
-306 74 l.head = Node(1, Node(2, Node(1)))
-310 75 print(l.has(n), l.has(Node(1)))
-324 76 nn = n.next
-325 77 assert nn is not None
-331 78 print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
-343 79 go(l, P(1), None)
-347 80 go(l, Q(1), P(1))
-351 81 t = (n, l.p)
-359 82 print(
-360 83 t == (l.head, l.p),
-362 82 print(
-363 83 t == (l.head, l.p),
-365 82 print(
-366 84 (l.p, 1) == (P(1), 1),
-369 82 print(
-370 85 [l.p] == [P(1)],
-372 82 print(
-373 86 {"a": l.head} == {"a": n},
-376 82 print(
-377 86 {"a": l.head} == {"a": n},
-f 277 380 1 <module>
-383 71 l = L()
+199 50 return f"{n == self.head} {self.head != n} {n != self.head} {self.head == None} {None == self.head} {self.head == self.head} {n in self.items} {n not in self.items} {n in [self.head]}"
+f 191 215 49 has
+237 53 def go(l: L, b: P, ob: P | None) -> None:
+243 54 print(
+244 55 l.p == b,
+245 56 l.p == l.p,
+246 57 b == l.p,
+247 58 l.p != ob,
+248 59 ob == l.p,
+249 60 l.op == b,
+250 61 b == l.op,
+251 62 l.op == ob,
+252 63 l.op == l.p,
+253 64 l.p == l.op,
+254 66 print(l.q == l.p, l.p == l.q, l.q == l.qq, l.qq == l.q, l.qq == b)
+256 67 o = Own(1)
+259 68 print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
+f 238 274 53 go
+277 71 l = L()
+298 72 n = Node(1, Node(2, Node(1)))
+303 73 print(l.has(n))
+307 74 l.head = Node(1, Node(2, Node(1)))
+311 75 print(l.has(n), l.has(Node(1)))
+325 76 nn = n.next
+326 77 assert nn is not None
+332 78 print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
+344 79 go(l, P(1), None)
+348 80 go(l, Q(1), P(1))
+352 81 t = (n, l.p)
+360 82 print(
+361 83 t == (l.head, l.p),
+363 82 print(
+364 83 t == (l.head, l.p),
+366 82 print(
+367 84 (l.p, 1) == (P(1), 1),
+370 82 print(
+371 85 [l.p] == [P(1)],
+373 82 print(
+374 86 {"a": l.head} == {"a": n},
+377 82 print(
+378 86 {"a": l.head} == {"a": n},
+f 278 381 1 <module>
+384 71 l = L()

@@ -78,6 +78,8 @@ SNK_SMALL snakehead::str B::name()
     static constexpr snakehead::Function fn_{"name", "narrowing_after_calls.py", 23};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return "B" + snakehead::str(::snk::narrowing_after_calls::union_text_(v));
 }
 

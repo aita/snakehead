@@ -9320,8 +9320,9 @@ void SequenceMatcher::init_(snakehead::Any isjunk, snakehead::Any a, snakehead::
 void SequenceMatcher::set_seqs(snakehead::Any a, snakehead::Any b)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(b));
-    snakehead::shadow::root<0>(snk_roots_, b);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, b);
     set_seq1(a);
     SNK_CHECK(231);
     set_seq2(b);

@@ -1,0 +1,36 @@
+snakehead-sourcemap 1
+file method_object_dropped.cppm method_object_dropped.py
+21 4 class Holder:
+33 9 class Node:
+file method_object_dropped.impl.cpp method_object_dropped.py
+20 5 def __init__(self) -> None:
+25 6 self.node: Node | None = None
+f 21 26 5 __init__
+41 10 def __init__(self, holder: Holder, name: str) -> None:
+46 11 self.holder = holder
+50 12 self.name = name + "!"
+53 13 self.items = [1, 2, 3]
+f 42 55 10 __init__
+58 15 def leave(self) -> str:
+63 16 self.holder.node = None
+64 17 junk = [[i] for i in range(50)]
+77 18 more = [str(i) + self.name for i in range(3)]
+86 19 return f"{len(junk)} {more} {self.items}"
+f 59 87 15 leave
+90 21 def twice(self) -> int:
+97 22 a = self.grown(1)
+101 23 b = self.grown(a)
+103 24 return a + b + len(self.items)
+f 91 104 21 twice
+107 26 def grown(self, k: int) -> int:
+115 27 self.items = self.items + [k] * 3
+119 28 return len(self.items)
+f 108 120 26 grown
+137 31 def main() -> None:
+151 32 h = Holder()
+155 33 h.node = Node(h, "a")
+162 34 print(h.node.leave())
+168 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
+f 138 197 31 main
+200 38 main()
+f 201 208 1 <module>

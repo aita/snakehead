@@ -23,20 +23,20 @@ f 213 221 68 __init__
 224 71 def add(self, x: E) -> int:
 229 72 self.xs.append(x)
 231 73 return len({y for y in self.xs})
-f 225 242 71 add
-264 30 def uniq[T](xs: list[T]) -> int:
-269 31 s: set[T] = set()
-273 32 for x in xs:
-277 33 s.add(x)
-280 34 return len(s)
-f 265 281 30 uniq
-284 37 def inner[T](x: T, y: T) -> int:
-289 38 d = {x: 1, y: 2}
-290 39 return len(d)
-f 285 291 37 inner
-294 42 def outer[U](a: U, b: U) -> int:
-301 43 return inner(a, b)
-f 295 306 42 outer
+f 225 243 71 add
+265 30 def uniq[T](xs: list[T]) -> int:
+270 31 s: set[T] = set()
+274 32 for x in xs:
+278 33 s.add(x)
+281 34 return len(s)
+f 266 282 30 uniq
+285 37 def inner[T](x: T, y: T) -> int:
+290 38 d = {x: 1, y: 2}
+291 39 return len(d)
+f 286 292 37 inner
+295 42 def outer[U](a: U, b: U) -> int:
+302 43 return inner(a, b)
+f 296 307 42 outer
 file generic_hashed.impl.cpp generic_hashed.py
 g 22
 g 28

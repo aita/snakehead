@@ -75,6 +75,8 @@ snakehead::Iterator<snakehead::Int>* Seq::snk_u_ZuZuiter_Zu()
     static constexpr snakehead::Function fn_{"__iter__", "init_dispatch_special.py", 16};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::iter_list(items);
 }
 

@@ -92,11 +92,12 @@ template <class T> void Box<T>::apply(snakehead::fn<T(T)> f)
     SNK_FRAME(void);
     SNK_ENTER();
     // L22: self.put(f(self.item))
-    SNK_ROOTS(depth_.context(), decltype(f), T);
-    snakehead::shadow::root<0>(snk_roots_, f);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(f), T);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, f);
     T result_1 = f(item);
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, result_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     put(result_1);
@@ -110,9 +111,10 @@ template <class T> Box<T>* Box<T>::copy()
     SNK_FRAME(Box<T>*);
     SNK_ENTER();
     // L28: return Box(self.item)
-    SNK_ROOTS(depth_.context(), Box<T>*);
+    SNK_ROOTS(depth_.context(), decltype(this), Box<T>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Box<T>* box_1 = snakehead::init_rooted(snakehead::make<Box<T>>(), item);
-    snakehead::shadow::root<0>(snk_roots_, box_1);
+    snakehead::shadow::root<1>(snk_roots_, box_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     return box_1;

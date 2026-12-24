@@ -25,118 +25,118 @@ f 129 134 24 __init__
 f 138 145 27 bump
 160 35 def bump(self, by: int) -> int:
 165 36 junk = [Node(i, None) for i in range(by % 7 + 1)]
-188 37 return len(junk) + len(self.name(by))
-f 161 196 35 bump
-199 39 def name(self, by: int) -> str:
-204 40 return "loud" + str(by)
-f 200 205 39 name
-221 44 def __init__(self, text: str, node: Node) -> None:
-226 45 super().__init__(text)
-227 46 self.node = node
-f 222 228 44 __init__
-246 49 def total(node: Node | None) -> int:
-251 50 if node is None:
-252 51 return 0
-254 52 if node.next is None:
-255 53 return node.tag
-258 54 return node.tag + total(node.next)
-f 247 267 49 total
-270 57 def length(head: Node) -> int:
-275 58 n = 1
-279 59 while head.next is not None:
-283 60 head = head.next
-285 61 n += head.tag
-287 62 return n
-f 271 288 57 length
-291 65 def describe(node: Node) -> str:
-299 66 return ", ".join([str(node.tag), str(total(node)), "x" * 20])
-f 292 309 65 describe
-313 69 def check(node: Node, limit: int) -> int:
-321 71 if node.tag > limit:
-323 72 raise TooMany(describe(node), Node(node.tag, Node(1, None)))
-336 73 return node.tag
-f 314 337 69 check
-340 76 def through_base(c: Counter, k: int) -> int:
-352 77 held = Node(k, Node(k + 1, None))      # held by this frame alone, across the call
-360 78 got = c.bump(k)
-366 79 return got + total(held)
-f 341 369 76 through_base
-373 82 def chain(n: int) -> Node:
-378 84 head = Node(0, None)
-382 85 for i in range(n):
-406 86 head = Node(i % 10, head)
-414 85 for i in range(n):
-418 86 head = Node(i % 10, head)
-424 87 return head
-f 374 425 82 chain
-428 90 def in_a_branch(nodes: list[Node]) -> list[Node]:
-433 91 kept: list[Node] = []
-437 92 for n in nodes:
-441 93 twin = n.next
-442 94 if n.tag % 3 == 0:
-444 95 kept.append(Node(n.tag * 2, twin))
-447 96 if twin is None:
-449 97 kept.append(Node(-1, n))
-453 98 elif n.tag % 3 == 1:
-454 99 continue
-457 100 return kept
-f 429 458 90 in_a_branch
-461 103 def grids(w: int, h: int) -> int:
-466 104 rows = [[Node(x * y, None) for x in range(w)] for y in range(h)]
-613 105 t = 0
-615 106 for row in rows:
-623 107 for x in range(w):
-645 108 other = Node(row[x].tag, row[x - 1])
-649 109 row[x] = other
-651 110 t += total(other.next)
-659 107 for x in range(w):
-663 108 other = Node(row[x].tag, row[x - 1])
-667 109 row[x] = other
-669 110 t += total(other.next)
-677 111 return t % 1000003
-f 462 678 103 grids
-682 114 def big_locals(c: Counter, n: int) -> int:
-690 116 a = 3**50 + n
-696 117 b = a * a
-698 118 for i in range(5):
-705 119 b = b - c.bump(i) + a
-712 120 return b % (a - 1) + a
-f 683 715 114 big_locals
-719 123 def replaced(c: Counter, n: int) -> int:
-724 125 t = 0
-730 126 v = 3**60
-742 127 for i in range(1, n):
-765 128 v = 7**40 * i
-769 129 t += c.bump(i)
-772 130 t += v % 1000003
-773 131 v = v - t
-775 132 t += c.bump(i)
-778 133 t += v % 999983
-784 127 for i in range(1, n):
-788 128 v = 7**40 * i
-792 129 t += c.bump(i)
-795 130 t += v % 1000003
-796 131 v = v - t
-798 132 t += c.bump(i)
-801 133 t += v % 999983
-805 134 return t
-f 720 806 123 replaced
-809 137 def main() -> None:
-815 138 counters: list[Counter] = [Counter(), Loud(), Counter()]
-823 139 print([through_base(c, k) for k in range(12) for c in counters])
-858 140 nodes = [Node(i, Node(i * i, None) if i % 2 else None) for i in range(40)]
-887 141 try:
-891 142 print(sum(check(n, 30) for n in nodes))
-l 888 906
-910 144 print(e, e.node.tag, total(e.node))
-l 907 925
-926 141 try:
-928 145 print(length(chain(10000)))
-934 146 kept = in_a_branch(nodes)
-939 147 print([(k.tag, total(k)) for k in kept])
-958 148 print(grids(20, 15))
-962 149 bags = [Bag(k) for k in range(6)]
-982 150 print([(b.label, sum(n.tag for n in b.items)) for b in bags])
-1015 151 print([big_locals(c, k) for k, c in enumerate(counters)])
-1038 152 print([replaced(c, 30) for c in counters])
-f 810 1054 137 main
+189 37 return len(junk) + len(self.name(by))
+f 161 197 35 bump
+200 39 def name(self, by: int) -> str:
+205 40 return "loud" + str(by)
+f 201 206 39 name
+222 44 def __init__(self, text: str, node: Node) -> None:
+227 45 super().__init__(text)
+228 46 self.node = node
+f 223 229 44 __init__
+247 49 def total(node: Node | None) -> int:
+252 50 if node is None:
+253 51 return 0
+255 52 if node.next is None:
+256 53 return node.tag
+259 54 return node.tag + total(node.next)
+f 248 268 49 total
+271 57 def length(head: Node) -> int:
+276 58 n = 1
+280 59 while head.next is not None:
+284 60 head = head.next
+286 61 n += head.tag
+288 62 return n
+f 272 289 57 length
+292 65 def describe(node: Node) -> str:
+300 66 return ", ".join([str(node.tag), str(total(node)), "x" * 20])
+f 293 310 65 describe
+314 69 def check(node: Node, limit: int) -> int:
+322 71 if node.tag > limit:
+324 72 raise TooMany(describe(node), Node(node.tag, Node(1, None)))
+337 73 return node.tag
+f 315 338 69 check
+341 76 def through_base(c: Counter, k: int) -> int:
+353 77 held = Node(k, Node(k + 1, None))      # held by this frame alone, across the call
+361 78 got = c.bump(k)
+367 79 return got + total(held)
+f 342 370 76 through_base
+374 82 def chain(n: int) -> Node:
+379 84 head = Node(0, None)
+383 85 for i in range(n):
+407 86 head = Node(i % 10, head)
+415 85 for i in range(n):
+419 86 head = Node(i % 10, head)
+425 87 return head
+f 375 426 82 chain
+429 90 def in_a_branch(nodes: list[Node]) -> list[Node]:
+434 91 kept: list[Node] = []
+438 92 for n in nodes:
+442 93 twin = n.next
+443 94 if n.tag % 3 == 0:
+445 95 kept.append(Node(n.tag * 2, twin))
+448 96 if twin is None:
+450 97 kept.append(Node(-1, n))
+454 98 elif n.tag % 3 == 1:
+455 99 continue
+458 100 return kept
+f 430 459 90 in_a_branch
+462 103 def grids(w: int, h: int) -> int:
+467 104 rows = [[Node(x * y, None) for x in range(w)] for y in range(h)]
+614 105 t = 0
+616 106 for row in rows:
+624 107 for x in range(w):
+646 108 other = Node(row[x].tag, row[x - 1])
+650 109 row[x] = other
+652 110 t += total(other.next)
+660 107 for x in range(w):
+664 108 other = Node(row[x].tag, row[x - 1])
+668 109 row[x] = other
+670 110 t += total(other.next)
+678 111 return t % 1000003
+f 463 679 103 grids
+683 114 def big_locals(c: Counter, n: int) -> int:
+691 116 a = 3**50 + n
+697 117 b = a * a
+699 118 for i in range(5):
+706 119 b = b - c.bump(i) + a
+713 120 return b % (a - 1) + a
+f 684 716 114 big_locals
+720 123 def replaced(c: Counter, n: int) -> int:
+725 125 t = 0
+731 126 v = 3**60
+743 127 for i in range(1, n):
+766 128 v = 7**40 * i
+770 129 t += c.bump(i)
+773 130 t += v % 1000003
+774 131 v = v - t
+776 132 t += c.bump(i)
+779 133 t += v % 999983
+785 127 for i in range(1, n):
+789 128 v = 7**40 * i
+793 129 t += c.bump(i)
+796 130 t += v % 1000003
+797 131 v = v - t
+799 132 t += c.bump(i)
+802 133 t += v % 999983
+806 134 return t
+f 721 807 123 replaced
+810 137 def main() -> None:
+816 138 counters: list[Counter] = [Counter(), Loud(), Counter()]
+824 139 print([through_base(c, k) for k in range(12) for c in counters])
+859 140 nodes = [Node(i, Node(i * i, None) if i % 2 else None) for i in range(40)]
+888 141 try:
+892 142 print(sum(check(n, 30) for n in nodes))
+l 889 907
+911 144 print(e, e.node.tag, total(e.node))
+l 908 926
+927 141 try:
+929 145 print(length(chain(10000)))
+935 146 kept = in_a_branch(nodes)
+940 147 print([(k.tag, total(k)) for k in kept])
+959 148 print(grids(20, 15))
+963 149 bags = [Bag(k) for k in range(6)]
+983 150 print([(b.label, sum(n.tag for n in b.items)) for b in bags])
+1016 151 print([big_locals(c, k) for k, c in enumerate(counters)])
+1039 152 print([replaced(c, 30) for c in counters])
+f 811 1055 137 main
