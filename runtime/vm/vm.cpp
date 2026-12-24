@@ -64,6 +64,7 @@ import snakehead;
 #include "snakehead/dynamic.hpp"
 #endif
 
+#include "../src/few.hpp"
 #include "vm_host.hpp"
 // the natives of the standard modules over C libraries that shvm was built with
 constinit snakehead::vm::host::Natives* snakehead::vm::host::added_natives = nullptr;

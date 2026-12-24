@@ -25,6 +25,7 @@
 #include "snakehead/reflect.hpp"
 #endif
 
+#include "few.hpp"
 #include "message.hpp"
 
 namespace snakehead {
@@ -1484,7 +1485,7 @@ Any tuple_any(const list<Any>& l) { return Any::of_object(&tuple_type, l.object(
 
 [[noreturn]] void not_yet(std::string what)
 {
-    type_error(what + " does not run on the C++ path yet (snakehead vm runs it)");
+    type_error(std::move(what) + " does not run on the C++ path yet (snakehead vm runs it)");
 }
 
 
@@ -1642,14 +1643,25 @@ constexpr std::size_t max_params = 16;
 // The arguments of a call bound to the parameters as CPython binds them (npos by position, then
 // those named in kw by keyword, the rest left missing() for their defaults), with CPython's
 // TypeErrors; `shown` names the function there, and `self` is 1 for a method (CPython counts it)
+// What a call's errors name the function, put together only where one is raised: the call itself may
+// leave by a raise, which runs no destructor
+struct Shown {
+    std::string_view cls, name;   // (cls: a method's class, or empty)
+    Shown(std::string_view n) : name(n) {}
+    Shown(const char* n) : name(n) {}
+    Shown(const std::string& n) : name(n) {}
+    Shown(std::string_view c, std::string_view n) : cls(c), name(n) {}
+    std::string text() const { return cls.empty() ? std::string(name) : std::string(cls) + "." + std::string(name); }
+};
+
 // a function value's name: a built-in's (stdlib/_dyn_builtins.py) is marked, for its repr
-std::string shown_name(const FuncInfo* info)
+std::string_view shown_name(const FuncInfo* info)
 {
     const std::string_view n = info->name;
-    return std::string(n.starts_with("<built-in>") ? n.substr(10) : n);
+    return n.starts_with("<built-in>") ? n.substr(10) : n;
 }
 
-void bind_args(const std::string& shown, const Param* params, std::uint16_t nparams, std::size_t self, const Any* args,
+void bind_args(const Shown& shown, const Param* params, std::uint16_t nparams, std::size_t self, const Any* args,
                std::size_t npos, const std::string_view* kw, std::size_t nkw, Any* bound)
 {
     if (nparams > max_params)
@@ -1696,12 +1708,12 @@ void bind_args(const std::string& shown, const Param* params, std::uint16_t npar
                         names.push_back(params[p].name);
                     else if (params[p].kind == 1 && std::find(kw, kw + nkw, params[p].name) != kw + nkw)
                         by_position += (by_position.empty() ? "" : ", ") + std::string(params[p].name);
-                return by_position.empty() ? unexpected_keyword_text(shown, kw[k], names) : positional_only_text(shown, by_position);
+                return by_position.empty() ? unexpected_keyword_text(shown.text(), kw[k], names) : positional_only_text(shown.text(), by_position);
             };
             type_error(text());
         }
         if (set[i])
-            type_error(shown + "() got multiple values for argument '" + std::string(kw[k]) + "'");
+            type_error(shown.text() + "() got multiple values for argument '" + std::string(kw[k]) + "'");
         bound[i] = args[npos + k];
         set[i] = true;
     }
@@ -1710,35 +1722,35 @@ void bind_args(const std::string& shown, const Param* params, std::uint16_t npar
         for (std::uint16_t i = 0; i < nparams; i++)
             if (params[i].kind == 2 && set[i])
                 kwonly++;
-        type_error(too_many_text(shown, nrequired + self, npositional + self, npos + self, kwonly));
+        fault_built(FaultKind::TypeError, [&] { return too_many_text(shown.text(), nrequired + self, npositional + self, npos + self, kwonly); });
     }
     // CPython names the missing positional ones first; the keyword-only ones only when none is
     bool positional_missing = false;
     for (std::uint16_t i = 0; i < nparams; i++)
         if (!set[i] && !params[i].has_default && params[i].kind != 2)
             positional_missing = true;
-    std::string names;
-    std::size_t nmissing = 0, nmissing_all = 0;
+    std::size_t nmissing = 0;
     for (std::uint16_t i = 0; i < nparams; i++)
         if (!set[i] && !params[i].has_default && (params[i].kind != 2) == positional_missing)
-            nmissing_all++;
-    for (std::uint16_t i = 0; i < nparams; i++) {
-        if (set[i])
-            continue;
-        if (params[i].has_default) {
+            nmissing++;
+    for (std::uint16_t i = 0; i < nparams; i++)
+        if (!set[i] && params[i].has_default)
             bound[i] = Any::of_object(&missing_desc, nullptr);
-            continue;
-        }
-        if ((params[i].kind != 2) != positional_missing)
-            continue;
-        if (nmissing != 0)   // CPython's "'a', 'b' and 'c'"
-            names += nmissing_all == 2 ? " and " : nmissing + 1 == nmissing_all ? ", and " : ", ";
-        names += "'" + std::string(params[i].name) + "'";
-        nmissing++;
-    }
     if (nmissing != 0)
-        type_error(shown + "() missing " + std::to_string(nmissing) + " required " + (positional_missing ? "positional" : "keyword-only")
-                   + " argument" + (nmissing == 1 ? "" : "s") + ": " + names);
+        fault_built(FaultKind::TypeError, [&] {
+            std::string names;
+            std::size_t n = 0;
+            for (std::uint16_t i = 0; i < nparams; i++) {
+                if (set[i] || params[i].has_default || (params[i].kind != 2) != positional_missing)
+                    continue;
+                if (n != 0)   // CPython's "'a', 'b' and 'c'"
+                    names += nmissing == 2 ? " and " : n + 1 == nmissing ? ", and " : ", ";
+                names += "'" + std::string(params[i].name) + "'";
+                n++;
+            }
+            return shown.text() + "() missing " + std::to_string(nmissing) + " required " + (positional_missing ? "positional" : "keyword-only")
+                   + " argument" + (nmissing == 1 ? "" : "s") + ": " + names;
+        });
 }
 
 // self.m(args...): the arguments bound to m's parameters, then m called
@@ -1748,9 +1760,9 @@ void bind_args(const std::string& shown, const Param* params, std::uint16_t npar
 // arguments, as any function does.
 Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, bool held = true)
 {
-    const std::string shown = std::string(method_class(self, m)) + "." + m->name;
+    const Shown shown(method_class(self, m), m->name);
     if (m->call == nullptr)
-        not_yet("the method " + shown + "()");
+        not_yet("the method " + shown.text() + "()");
     Any bound[max_params];
     bind_args(shown, m->params, m->nparams, 1, args, npos, kw, nkw, bound);
     const Unrooted unrooted(held);
@@ -2004,7 +2016,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         return true;
     }
     if (is_func(v) && (name == "__name__" || name == "__qualname__")) {
-        const std::string shown = shown_name(func_obj(v)->info);
+        const std::string_view shown = shown_name(func_obj(v)->info);
         std::string_view n = shown;
         if (name == "__name__" && n.rfind('.') != std::string_view::npos)
             n = n.substr(n.rfind('.') + 1);
@@ -3692,7 +3704,7 @@ void sort_in_place(const list<Any>& l, bool reverse, const Any& key)
 // those by keyword (spread_args)
 struct Spec {
     std::string_view name;
-    std::vector<std::string_view> kw;
+    detail::Few<std::string_view> kw;   // (a raise runs no destructor: no std::vector)
     std::size_t nkw = 0;
     std::size_t npos = 0;
 };
@@ -4303,18 +4315,18 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             return builtin(b, args, s.npos + s.nkw);
         }
         if (Any members, m; enum_members(f, members)) {   // an Enum: the member with that value
-            const std::string shown = type_attr_name(f.type_value()).text();
+            const auto shown = [&] { return type_attr_name(f.type_value()).text(); };
             if (s.npos != 1 || s.nkw != 0)
-                type_error(shown + "(...) of an Enum takes a member's value");
+                type_error(shown() + "(...) of an Enum takes a member's value");
             if (!enum_find(members, args[0], m))
-                fault_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not a valid " + shown; });
+                fault_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not a valid " + shown(); });
             return m;
         }
         if (t == nullptr || t->make == nullptr)
             not_yet("making a '" + type_attr_name(f.type_value()).text() + "' from its type object");
-        const std::string shown = t->init_name;
+        const std::string_view shown = t->init_name;
         if (s.npos + s.nkw != 0 && t->ninit == 0 && !shown.ends_with("__"))
-            type_error(shown + "() takes no arguments");
+            type_error(std::string(shown) + "() takes no arguments");
         Any bound[max_params];
         bind_args(shown, t->init_params, t->ninit, 1, args, s.npos, s.kw.data(), s.nkw, bound);
         return t->make(bound);
