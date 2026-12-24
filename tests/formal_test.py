@@ -509,7 +509,9 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
 # inference finds the value's own, narrower type; a method of each class of a hierarchy, whose own is
 # the narrower one; a __repr__ that only raises, which the compiler takes to give a str.
 NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe"),
-            ("class_level_final.py", "Shape.another"), ("override_wider.py", "Square.__add__"), ("eq_declined_super.py", "Named.__eq__"), ("exception_in_args_text.py", "Bad.__repr__"),
+            ("class_level_final.py", "Shape.another"), ("override_wider.py", "Square.__add__"), ("eq_declined_super.py", "Named.__eq__"),
+            ("eq_declined_dropped.py", "Dropped.__eq__"), ("eq_declined_dropped.py", "Asking.__eq__"), ("eq_declined_dropped.py", "Asking.ask"),
+            ("eq_declined_dropped.py", "Chosen.__eq__"), ("eq_declined_dropped.py", "Last.__eq__"), ("exception_in_args_text.py", "Bad.__repr__"),
             # the instances of a function without hints, one for each call's types
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             # a field only a function outside the slice fills: any element type fits what is left

@@ -1,36 +1,36 @@
-# functions accepted: 13249
-# of them with opaque parts: 7999
+# functions accepted: 13283
+# of them with opaque parts: 8015
 # outside the slice: 1230
 # of them rejected for what the checker cannot see: 48
-# raise sets verified: 3763
-# raise sets given the compiler's: 9486
+# raise sets verified: 3777
+# raise sets given the compiler's: 9506
 # raise sets not verified: 0
-# frame placements verified: 11638
-# frame placements given the compiler's: 1611
+# frame placements verified: 11665
+# frame placements given the compiler's: 1618
 # frame placements not verified: 0
 # reuses in a loop verified: 36
 # reuses in a loop not verified: 0
-# side-effect levels verified: 2396
-# side-effect levels given the compiler's: 2584
+# side-effect levels verified: 2410
+# side-effect levels given the compiler's: 2592
 # side-effect levels not verified: 0
 # allocating nothing verified: 1273
-# allocating nothing given the compiler's: 1897
+# allocating nothing given the compiler's: 1909
 # allocating nothing not verified: 0
-# classes whose fields are set before they are read: 1626
+# classes whose fields are set before they are read: 1640
 # functions giving integers back early: 416
 # generic functions checked once: 1303
 # generic functions checked per instance: 109
-# functions with their int ranges verified: 7483
+# functions with their int ranges verified: 7489
 # functions with an assignment expression, their int ranges not checked: 136
-# int expressions with a range: 72533
-# functions with their int ranges verified, --no-bigint: 7427
-# programs run by the interpreter: 807
+# int expressions with a range: 72587
+# functions with their int ranges verified, --no-bigint: 7433
+# programs run by the interpreter: 809
 # of them held to their expect line: 31
-# functions inferred the same: 14219
-# of them with something to infer: 4515
+# functions inferred the same: 14253
+# of them with something to infer: 4517
 # definitions left to the compiler's inference: 1
-# programs of tests/cases: 745
-# of them with every function in the slice and every claim verified: 370
+# programs of tests/cases: 747
+# of them with every function in the slice and every claim verified: 372
 # of these with none given the compiler's word: 17
 # of these with no opaque part: 15
 tests/cases/alias_beside_module_var.py: accepted 5, outside 0, raise sets 1/4, frames 5/0, levels 1/1, no allocation 1/0, ranges 2/0, run
@@ -222,6 +222,8 @@ tests/cases/enums.py: accepted 13, outside 0, raise sets 2/11, frames 12/1, leve
 tests/cases/eq_any_dunder.py: accepted 8, outside 0, raise sets 3/5, frames 5/3, levels 3/2, no allocation 1/2, ranges 5/0, run
 tests/cases/eq_changes_container.py: accepted 8, outside 1, raise sets 4/4, frames 8/0, levels 3/0, no allocation 1/0, ranges 7/0, run
 tests/cases/eq_declined.py: accepted 18, outside 0, raise sets 9/9, frames 14/4, levels 9/6, no allocation 3/5, ranges 8/0, run
+tests/cases/eq_declined_dropped.py: accepted 14, outside 0, raise sets 5/9, frames 10/4, levels 5/4, no allocation 0/6, ranges 2/0, run
+tests/cases/eq_declined_finally.py: accepted 20, outside 0, raise sets 9/11, frames 17/3, levels 9/4, no allocation 0/6, ranges 4/0, run
 tests/cases/eq_declined_super.py: accepted 7, outside 0, raise sets 2/5, frames 7/0, levels 2/2, no allocation 0/2, ranges 2/0, run
 tests/cases/eq_none_container.py: accepted 5, outside 0, raise sets 1/4, frames 3/2, levels 1/1, no allocation 0/1, ranges 3/0, run
 tests/cases/eq_of_fields.py: accepted 8, outside 1, raise sets 4/4, frames 7/1, levels 4/2, no allocation 2/1, ranges 6/0, run
