@@ -5,8 +5,11 @@
    the objects its locals name, with each such answer as a claim; the verified walk says which of them it cannot prove.
    Nothing of the compiler's proofs is read: [Oracle] finds the walk's own, and the walk checks them.
 
-   Trusted: that the statement does what the function does with those (this file). What is not in it is any value: fields, elements,
-   module variables, locals a closure assigns. A call of the program's code changes every length (THavoc). *)
+   A call runs the body of the function it may be of (any, where it may be of several), on the same objects. Which functions
+   leave every length as it was is found here and checked by the walk.
+
+   Trusted: that the statement does what the function does with those, and that a call's bodies are all it can run (this file). What is not
+   in it is any value: fields, elements, module variables a function rebinds, locals a closure assigns. *)
 
 open Hir
 open Semantic
@@ -259,7 +262,7 @@ module Oracle = struct
     let add x y = out := (x, y) :: !out in
     let rec s (x : F.rstm) = match x with
       | F.TClaim (_, F.ClLe (a, b)) -> add a b
-      | F.TClaim (_, F.ClNonzero _) | F.TSkip | F.TInt0 _ | F.TRef _ | F.TLen _ | F.THavoc | F.TExit _ -> ()
+      | F.TClaim (_, F.ClNonzero _) | F.TSkip | F.TInt0 _ | F.TRef _ | F.TLen _ | F.THavoc | F.TCall _ | F.TExit _ -> ()
       | F.TSeq (a, b) -> s a; s b
       | F.TIf (d, a, b) -> t d; s a; s b
       | F.TLoop (d, a) -> t d; s a
@@ -283,7 +286,7 @@ module Oracle = struct
       | F.TIf (d, a, b) -> t d; s a; s b
       | F.TLoop (d, a) -> t d; s a
       | F.TTry (a, b, c, d) -> s a; s b; s c; s d
-      | F.TClaim _ | F.TSkip | F.TRef _ | F.TLen _ | F.THavoc | F.TExit _ -> ()
+      | F.TClaim _ | F.TSkip | F.TRef _ | F.TLen _ | F.THavoc | F.TCall _ | F.TExit _ -> ()
     and t (x : F.rcnd) = match x with
       | F.DCmp _ | F.DAny -> ()
       | F.DNot c -> t c
@@ -318,20 +321,44 @@ module Oracle = struct
   let walked = ref 0
   let max_walked = 300
 
-  let guess (slots : slots) (a : F.st) (c : F.rcnd) (b : F.rstm) =
+  (* the locals whose object a loop changes the length of; [None]: any object's *)
+  let resizes keeps (c : F.rcnd) (b : F.rstm) =
+    let out = ref [] in
+    let rec s (x : F.rstm) = match x with
+      | F.TLen (r, _, _) -> out := r :: !out
+      | F.THavoc -> raise Exit
+      | F.TCall f -> if not (keeps f) then raise Exit
+      | F.TSeq (a, b) -> s a; s b
+      | F.TIf (d, a, b) -> t d; s a; s b
+      | F.TLoop (d, a) -> t d; s a
+      | F.TTry (a, b, c, d) -> s a; s b; s c; s d
+      | F.TInt0 _ | F.TClaim _ | F.TSkip | F.TRef _ | F.TExit _ -> ()
+    and t (x : F.rcnd) = match x with
+      | F.DCmp _ | F.DAny -> ()
+      | F.DNot c -> t c
+      | F.DAnd (c, d) | F.DOr (c, d) -> t c; t d
+      | F.DDo (a, c) -> s a; t c in
+    match t c; s b with () -> Some !out | exception Exit -> None
+
+  let guess keeps (slots : slots) (a : F.st) (c : F.rcnd) (b : F.rstm) =
     incr walked;
     if !walked > max_walked then (F.top0, []) else
-    let ch = F.and_ (F.cchanged c) (F.changed b) in
-    let next = ref a.next and nums = ref [] in
-    let fresh named i t =
+    let ch = F.and_ (F.cchanged keeps c) (F.changed keeps b) in
+    let next = ref a.next and nums = ref [] and lengths = ref [] in
+    let fresh ?(length = false) named i t =
       let p = !next in
       incr next;
+      if length then lengths := L.atom p :: !lengths;
       (if Hashtbl.mem named i then match term t with Some b -> nums := (L.atom p, b) :: !nums | None -> ());
       Some (F.latom p) in
+    (* (an object named inside the loop is most often one made there; where not, the next guess knows) *)
+    let grows = match resizes keeps c b with
+      | None -> fun _ -> true
+      | Some rs -> let rs = List.filter (fun q -> not (List.mem q ch.crefs)) rs in fun r -> List.exists (fun q -> q = r || not (F.are_apart a.apart0 q r)) rs in
     let sints = List.mapi (fun i t -> match t with Some t when List.mem i ch.cints -> if Hashtbl.mem slots.ints_named i then fresh slots.ints_named i t else None | t -> t) a.sints in
     let slens = List.mapi (fun r t -> match t with
         | Some _ when List.mem r ch.crefs && not (Hashtbl.mem slots.refs_named r) -> None
-        | Some t when ch.clens || List.mem r ch.crefs -> fresh slots.refs_named r t
+        | Some t when (ch.clens && grows r) || List.mem r ch.crefs -> fresh ~length:true slots.refs_named r t
         | t -> t) a.slens in
     let named r = Hashtbl.mem slots.refs_named r || not (List.mem r ch.crefs) in
     let apart0 = List.filter (fun (p, q) -> named p && named q) a.apart0 in
@@ -339,6 +366,7 @@ module Oracle = struct
     let sub = values h a in
     let ns = List.rev !nums in
     let moved = List.concat_map (fun (p, b) -> terms [ (fun () -> p); (fun () -> L.sub p b); (fun () -> L.sub b p) ]) ns in
+    let longest = terms (List.map (fun p () -> L.sub (L.const maxlen) p) !lengths) in
     let own = List.concat_map (fun (p, b) -> restated a b p) ns in
     let defs = computed c b in
     (* (a bound near a length's own follows from it, and is no guess of its own) *)
@@ -360,7 +388,7 @@ module Oracle = struct
     let changes (t : L.term) = List.exists (fun (x, _) -> x >= a.next) t.cs in
     let n = ref 0 in
     let cands = List.filter (fun t -> !n < 48 && changes t && holds_with a sub t && (incr n; true)) (dedupe (moved @ own @ said @ ordered @ together @ summed)) in
-    ({ h with F.facts = List.map back_ cands @ of_use h a.facts }, sub)
+    ({ h with F.facts = List.map back_ (cands @ List.filter (holds_with a sub) longest) @ of_use h a.facts }, sub)
 
   let weaken n (a : F.st) (h : F.st) (ends : F.st list) =
     if n = 0 || ends = [] || !walked > max_walked then (F.top0, [])
@@ -390,10 +418,10 @@ module Oracle = struct
         ({ h' with F.facts = List.filter said kept }, sub)
     end
 
-  let make slots : F.oracle =
+  let make keeps slots : F.oracle =
     recent := [];
     walked := 0;
-    { F.ask; bits_of; meet1 = meet slots; guess = guess slots; back0 = values; weaken }
+    { F.ask; bits_of; meet1 = meet slots; guess = guess keeps slots; back0 = values; weaken }
 end
 
 (* -- the function -------------------------------------------------------------------------- *)
@@ -514,6 +542,24 @@ let made st (t : ty) (n : F.rexp option) = match (what t, n) with
 let fit (t : ty) (e : F.rexp) = match type_bounds t with Some lo, Some hi -> F.XFit (lo, hi, e) | _ -> e
 
 let havoc st = emit st F.THavoc
+
+(* The bodies a call may run: the functions of the program by Hir.func_key or meth_key, a generic one's instances under one
+   key. Lifetime: a program (check). *)
+let bodies_of : (string, int list) Hashtbl.t = Hashtbl.create 64
+
+(* One of them, any; a function with no body here changes every length. *)
+let call_any st (keys : string list) =
+  let some k = match Hashtbl.find_opt bodies_of k with Some (_ :: _ as is) -> is | _ -> raise Exit in
+  match List.sort_uniq compare (List.concat_map some keys) with
+  | exception Exit -> havoc st
+  | [] -> ()
+  | i :: is -> emit st (List.fold_left (fun s i -> F.TIf (F.DAny, F.TCall i, s)) (F.TCall i) is)
+
+(* (a generator's call makes it and runs nothing of it) *)
+let call_func st (f : func) = if f.extern <> None then havoc st else if f.generator = None then call_any st [ func_key f ]
+let call_meth ?(virt = true) st (m : meth) =
+  let ms = m :: if virt then Touches.overrides m else [] in
+  if List.exists (fun (m : meth) -> m.mhost <> None || is_default_text m) ms then havoc st else call_any st (List.map meth_key ms)
 
 let claim ?(text = "") st kind (x : expr) (cs : F.claim list) =
   let n = st.nclaims in
@@ -683,7 +729,8 @@ and ev_ st (x : expr) : value =
         | FValue y | FFixed (y, _) -> ignore (ev st y); if not (Touches.plain y.ty) then havoc st
         | FLit _ -> ()) ps;
     any st x.ty
-  | CallValue _ | Operator _ -> List.iter (fun y -> ignore (ev st y)) (children x); havoc st; any st x.ty
+  | Operator (_, _, m, _, _) -> List.iter (fun y -> ignore (ev st y)) (children x); call_meth st m; any st x.ty
+  | CallValue _ -> List.iter (fun y -> ignore (ev st y)) (children x); havoc st; any st x.ty
   | _ -> List.iter (fun y -> ignore (ev st y)) (children x); any st x.ty
 
 and call st (x : expr) c (xs : expr list) order : value =
@@ -786,7 +833,20 @@ and call st (x : expr) c (xs : expr list) order : value =
       (match Relations.result_bounds b xs with
        | Some (lo, hi) when x.ty = TInt -> bounded st (Some lo) hi
        | _ -> any ()))
-  | _ -> havoc st; any ()
+  | Func f | Generic (f, _) -> call_func st f; any ()
+  | Method m -> call_meth st m; any ()
+  | GenericMethod (m, _) | Super m -> call_meth ~virt:false st m; any ()
+  | Ctor (c, _) ->
+    if List.exists (fun (k : cls) -> k.chost <> None) (generic_of c :: strict_ancestors (generic_of c)) then havoc st
+    else begin
+      Option.iter (call_meth ~virt:false st) (ctor_meth c);
+      (* what makes the fields no argument gives *)
+      let rec factories (c : cls) =
+        List.iter (fun (f : field) -> Option.iter (fun y -> ignore (ev st y)) f.fopts.ffactory_x) (generic_of c).fields;
+        Option.iter factories (generic_of c).base in
+      factories c
+    end;
+    any ()
 
 (* -- tests *)
 
@@ -992,18 +1052,21 @@ and stmt st (s : stmt) =
     let o = body st o in
     let f = body st f in
     emit st (F.TTry (b, h, o, f))
-  | With (m, v, _, _, b) ->
+  | With (m, v, enter, exit, b) ->
     ignore (ev st m);
-    havoc st;
+    call_meth st enter;
     Option.iter (fun v -> bind st v Other) v;
     let b = body st b in
     (* its __exit__ runs on every way out, and may end an exception there *)
-    emit st (F.TTry (b, F.TIf (F.DAny, F.TSkip, F.TExit F.XRaise0), F.TSkip, F.THavoc))
+    let left = fst (apart st (fun () -> call_meth st exit)) in
+    emit st (F.TTry (b, F.TIf (F.DAny, F.TSkip, F.TExit F.XRaise0), F.TSkip, left))
   | Yield (x, v) | YieldFrom (x, v) | Await (x, v) ->
     ignore (ev st x);
     suspended st;
     Option.iter (fun v -> bind st v Other) v
-  | BaseInit (_, xs, _) -> List.iter (fun x -> ignore (ev st x)) xs; havoc st
+  | BaseInit (m, xs, _) ->
+    List.iter (fun x -> ignore (ev st x)) xs;
+    if is_dinit m then Option.iter (call_meth st) (find_method m.mcls "__post_init__") else call_meth ~virt:false st m
 
 (* the module's own statements may run meanwhile *)
 and suspended st =
@@ -1020,22 +1083,48 @@ and element_plain (t : ty) = match t with
 
 (* -- a function, a program *)
 
-type verdict = { claims : (said * bool) list; walked : bool }
+type verdict = { claims : (said * bool) list }
 
 let rounds = 12
 
-let func ~(params : param list) (b : stmt list) : verdict option =
+(* a function as the walk reads it; its claims, numbered from [first] on *)
+let stated ~first ~(params : param list) (b : stmt list) =
   let slots = { Oracle.ints_named = Hashtbl.create 16; refs_named = Hashtbl.create 16 } in
-  let st = { slots; ints = Hashtbl.create 16; refs = Hashtbl.create 16; nints = 0; nrefs = 0; out = []; claims = []; nclaims = 0; globals = List.filter (fun (v : var) -> v.vglobal <> None) (Relations.mentioned b); copies = false } in
+  let st = { slots; ints = Hashtbl.create 16; refs = Hashtbl.create 16; nints = 0; nrefs = 0; out = []; claims = []; nclaims = first; globals = List.filter (fun (v : var) -> v.vglobal <> None) (Relations.mentioned b); copies = false } in
   List.iter (fun (p : param) -> bind st p.pvar Other) params;
   block st b;
-  if st.nclaims = 0 then None
-  else
-    let failed = F.unproven (Oracle.make slots) rounds (seq st.out) in
-    let claims = List.rev st.claims in
-    Some { walked = failed <> None; claims = List.mapi (fun i c -> (c, match failed with Some l -> not (List.mem i l) | None -> false)) claims }
+  (slots, seq st.out, List.mapi (fun i c -> (first + i, c)) (List.rev st.claims))
 
-let check (p : program) = Range_bridge.each func p
+(* the functions that change no length, by the calls between them: all, but for those that may, until no more is found
+   (the walk's [closed] checks it) *)
+(* The control: each said to be one, which the walk refuses where one is not *)
+let keep_all = ref false
+
+let keepers (bodies : F.rstm array) =
+  let keeps = Array.make (Array.length bodies) true in
+  let rec go () =
+    let again = ref false in
+    Array.iteri (fun i b -> if keeps.(i) && (F.changed (fun j -> j < Array.length keeps && keeps.(j)) b).clens then begin keeps.(i) <- false; again := true end) bodies;
+    if !again then go () in
+  if not !keep_all then go ();
+  keeps
+
+let check (p : program) : (string * verdict) list * bool =
+  let bodies = Array.of_list (Range_bridge.bodies p) in
+  Hashtbl.reset bodies_of;
+  Array.iteri (fun i (key, _, _, _) -> Hashtbl.replace bodies_of key (i :: Option.value (Hashtbl.find_opt bodies_of key) ~default:[])) bodies;
+  let first = ref 0 in
+  let all = Array.map (fun (_, _, params, b) -> let (_, _, cs) as f = stated ~first:!first ~params b in first := !first + List.length cs; f) bodies in
+  let stms = Array.map (fun (_, s, _) -> s) all in
+  let keeps = keepers stms in
+  let oracle i = let slots, _, _ = all.(i) in Oracle.make (fun j -> keeps.(j)) slots in
+  let failed = Hashtbl.create 64 in
+  let known = F.program_unproven (Array.to_list stms) (Array.to_list keeps) oracle rounds in
+  Option.iter (List.iter (fun n -> Hashtbl.replace failed n ())) known;
+  (List.filter_map Fun.id (Array.to_list (Array.mapi (fun i (_, name, _, _) ->
+      match all.(i) with
+      | _, _, [] -> None
+      | _, _, cs -> Some (name, { claims = List.map (fun (n, c) -> (c, known <> None && not (Hashtbl.mem failed n))) cs })) bodies)), known <> None)
 
 let one = function Index -> "index" | Divisor -> "divisor" | Count -> "shift count" | Filled -> "pop()" | Bound -> "bound" | Extra -> "index with a check"
 
@@ -1046,16 +1135,16 @@ let kind_name = function Index -> "indexes" | Divisor -> "divisors" | Count -> "
 let report (p : program) : string list =
   if not !Relations.alone then [ "relations: a program with threads is not checked" ]
   else
-    let vs = check p in
+    let vs, closed = check p in
     let control = !extras || !ends <> Both in
     let of_control (c : said) = if !extras then c.kind = Extra else if !ends = Both then true else match c.kind with
         | Divisor -> false
         | Count | Filled -> !ends = Low_by_one
         | Index | Bound | Extra -> true in
-    let vs = List.map (fun (n, v) -> (n, { v with claims = List.filter (fun (c, _) -> of_control c) v.claims })) vs in
+    let vs = List.map (fun (n, v) -> (n, { claims = List.filter (fun (c, _) -> of_control c) v.claims })) vs in
     let count k ok = List.fold_left (fun n (_, v) -> n + List.length (List.filter (fun (c, o) -> c.kind = k && (o || not ok)) v.claims)) 0 vs in
-    List.filter_map (fun k -> let n = count k false in if n = 0 then None else Some (Printf.sprintf "relations: %s: %d of %d proven" (kind_name k) (count k true) n)) [ Index; Divisor; Count; Filled; Bound; Extra ]
-    @ List.filter_map (fun (n, v) -> if v.walked then None else Some (Printf.sprintf "relations: %s: not walked" n)) vs
+    (if closed then [] else [ "relations: a function said to leave every length as it was may change one: nothing is proven" ])
+    @ List.filter_map (fun k -> let n = count k false in if n = 0 then None else Some (Printf.sprintf "relations: %s: %d of %d proven" (kind_name k) (count k true) n)) [ Index; Divisor; Count; Filled; Bound; Extra ]
     @ List.concat_map (fun (n, v) -> List.filter_map (fun (c, o) ->
         if o <> control then None
         else Some (Printf.sprintf "%s:%d:%d: %sproven: %s%s" n c.at.line c.at.col (if o then "" else "not ") (one c.kind) (if c.text = "" then "" else " " ^ c.text))) v.claims) vs

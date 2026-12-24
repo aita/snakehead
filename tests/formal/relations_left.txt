@@ -1,15 +1,15 @@
-# indexes: 1727 of 2153; 1572 of 1999; 1070 of 1258
-# divisors: 90 of 93; 66 of 70; 53 of 53
+# indexes: 1872 of 2153; 1708 of 1999; 1142 of 1258
+# divisors: 92 of 93; 69 of 70; 53 of 53
 # shift counts: 194 of 196; 120 of 120; 41 of 44
-# pop()s: 72 of 84; 71 of 83; 55 of 60
-# bounds: 12157 of 12933; none claimed; none claimed
+# pop()s: 73 of 84; 72 of 83; 56 of 60
+# bounds: 12443 of 12933; none claimed; none claimed
 # programs with threads, not checked: 60 of 1157; 60 of 1146; 55 of 1087
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
 tests/cases/any_bytes_tuples.py:
 tests/cases/any_features.py:
 tests/cases/any_structural.py:
-  main: index (x4)
+  main: index (x3)
 tests/cases/any_values.py:
 tests/cases/assert_narrowing.py:
 tests/cases/assert_nul_message.py:
@@ -33,7 +33,6 @@ tests/cases/assignment_expr_uses.py:
 tests/cases/attr_narrowing.py:
 tests/cases/aug_narrowed_container.py:
 tests/cases/aug_reflected.py:
-  main: index
 tests/cases/aug_stores_back.py:
 tests/cases/aug_target_first.py:
 tests/cases/big_displays.py:
@@ -54,10 +53,8 @@ tests/cases/bytes_basics.py:
 tests/cases/bytes_codec_handlers.py:
 tests/cases/bytes_codec_names.py:
 tests/cases/bytes_literals.py:
-  main: index
 tests/cases/bytes_methods.py:
 tests/cases/bytes_unions.py:
-  main: index (x2)
 tests/cases/c_macro_names.py:
 tests/cases/callable_module_function.py:
 tests/cases/callable_unions.py:
@@ -96,15 +93,9 @@ tests/cases/comp_nested.py:
 tests/cases/composed_names.py:
 tests/cases/comprehension_enumerate.py:
 tests/cases/comprehension_in_closure.py:
-  g: bound 0 to 281474976710656 (x3)
-  g: bound 0 to 562949953421312
-  g: bound 0 to 844424930131968
 tests/cases/comprehension_key_first.py:
 tests/cases/comprehension_none.py:
-  main: index (x2)
 tests/cases/comprehensions.py:
-  Box.count: bound 0 to 281474976710656
-  main: bound 0 to 281474976710656
   main: index
 tests/cases/constant_divisions.py:
 tests/cases/constant_raises.py:
@@ -237,7 +228,6 @@ tests/cases/dynamic_special_results.py:
 tests/cases/dynamic_type_values.py:
 tests/cases/dynamic_typed_place_keeps.py:
 tests/cases/enum_as_iterable.py:
-  _combinations: bound 1 to 562949953421311
   _combinations: index
 tests/cases/enum_features.py:
 tests/cases/enum_many_members.py:
@@ -298,7 +288,6 @@ tests/cases/features_classes_rtti.py:
 tests/cases/features_data_containers.py:
 tests/cases/features_exceptions_generators.py:
 tests/cases/features_generics_unions.py:
-  main: index
 tests/cases/features_match_aliases.py:
 tests/cases/features_operators.py:
   arithmetic: bound 1 to 1 (x2)
@@ -313,7 +302,6 @@ tests/cases/finally_inner_loop.py:
 tests/cases/fixed_abs_int.py:
 tests/cases/fixed_from_big_int.py:
 tests/cases/fixed_of_big.py:
-  $init: index (x3)
 tests/cases/fixed_of_float.py:
 tests/cases/fixed_u64.py:
 tests/cases/fixed_width.py:
@@ -382,7 +370,6 @@ tests/cases/generator_values.py:
 tests/cases/generators.py:
 tests/cases/generators_mutual.py:
 tests/cases/generic_base.py:
-  main: index
 tests/cases/generic_base_match.py:
 tests/cases/generic_base_members.py:
 tests/cases/generic_base_operators.py:
@@ -401,7 +388,6 @@ tests/cases/generic_constrained_mono.py:
 tests/cases/generic_constrained_ops.py:
 tests/cases/generic_constrained_shapes.py:
 tests/cases/generic_features.py:
-  main: index
 tests/cases/generic_hashed.py:
 tests/cases/generic_key_raises.py:
 tests/cases/generic_optional_param.py:
@@ -417,7 +403,7 @@ tests/cases/genexp_stop_iteration.py:
 tests/cases/get_type_hints.py:
 tests/cases/global_aug_order.py:
   $init: bound 10 to 10
-  $init: index (x2)
+  $init: index
 tests/cases/global_narrowed_again.py:
 tests/cases/global_narrowed_calls.py:
 tests/cases/global_narrowed_code.py:
@@ -440,7 +426,6 @@ tests/cases/hidden_names.py:
 tests/cases/hunt_accepts.py:
 tests/cases/hunted.py:
 tests/cases/id_identity.py:
-  main: bound 0 to 281474976710656
 tests/cases/id_numbers.py:
   main: index
 tests/cases/identity.py:
@@ -466,9 +451,6 @@ tests/cases/init_self_link.py:
 tests/cases/inplace_stores_back.py:
 tests/cases/int_base.py:
 tests/cases/int_big.py:
-  comb: bound  to 281474976710656
-  comb: bound  to 281474976710657
-  comb: bound 1 to 281474976710657
   comb: bound 3 to
 tests/cases/int_big_containers.py:
 tests/cases/int_big_conversions.py:
@@ -549,20 +531,11 @@ tests/cases/io_large.py:
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
 tests/cases/io_mixed.py:
+  --int 64 Random._init_by_array: index
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
   Random._init_by_array: bound 624 to 281474976710656
-  Random._init_by_array: index (x3)
-  Random._sample_indices: bound 0 to 281474976710655 (x3)
-  Random._sample_indices: bound 0 to 281474976710656
-  Random._sample_indices: bound 1 to 281474976710656 (x4)
   Random._sample_indices: index
-  Random._weighted: bound 0 to 281474976710654 (x3)
-  Random._weighted: bound 0 to 281474976710655
-  Random._weighted: bound 1 to 281474976710655 (x2)
-  Random._weighted: bound 1 to 281474976710656
-  Random._weighted: bound 1 to 562949953421309
-  Random._weighted: index
   TextIOWrapper._line: bound 0 to 281474976710656
   TextIOWrapper._some: bound -281474976710656 to
   TextIOWrapper._some: bound 0 to (x2)
@@ -571,20 +544,11 @@ tests/cases/io_mixed.py:
   TextIOWrapper.read: bound 0 to
   crc32: bound 0 to 4294967295 (x2)
 tests/cases/io_mixed_text.py:
+  --int 64 Random._init_by_array: index
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
   Random._init_by_array: bound 624 to 281474976710656
-  Random._init_by_array: index (x3)
-  Random._sample_indices: bound 0 to 281474976710655 (x3)
-  Random._sample_indices: bound 0 to 281474976710656
-  Random._sample_indices: bound 1 to 281474976710656 (x4)
   Random._sample_indices: index
-  Random._weighted: bound 0 to 281474976710654 (x3)
-  Random._weighted: bound 0 to 281474976710655
-  Random._weighted: bound 1 to 281474976710655 (x2)
-  Random._weighted: bound 1 to 281474976710656
-  Random._weighted: bound 1 to 562949953421309
-  Random._weighted: index
   TextIOWrapper._line: bound 0 to 281474976710656
   TextIOWrapper._some: bound -281474976710656 to
   TextIOWrapper._some: bound 0 to (x2)
@@ -634,14 +598,10 @@ tests/cases/io_unclosed.py:
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
 tests/cases/io_unnamed.py:
-  --int 64 _set: index (x3)
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
-  Globber_select: index (x4)
   Path.expanduser: index (x2)
-  Pattern.matches: index (x4)
   PurePath.as_uri: index
-  PurePath.match: bound -281474976710656 to 281474976710655
   PurePath.match: index (x2)
   PurePath.name: index
   ScandirIterator.__next__: bound  to 281474976710655
@@ -652,15 +612,6 @@ tests/cases/io_unnamed.py:
   TextIOWrapper._some: bound 0 to 281474976710656
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
-  _set: bound -1 to 281474976710654
-  _set: bound -1 to 281474976710655
-  _set: bound -1 to 281474976710656
-  _set: bound 0 to 281474976710655 (x4)
-  _set: bound 0 to 281474976710656 (x2)
-  _set: bound 0 to 281474976710657
-  _set: bound 1 to 281474976710656 (x3)
-  _set: index (x2)
-  scandir: index
 tests/cases/isinstance_evaluated.py:
 tests/cases/isinstance_generic.py:
 tests/cases/isinstance_value_call.py:
@@ -726,12 +677,12 @@ tests/cases/maybe_none_locals.py:
   Tokenizer._advance: bound -281474976710655 to 281474976710656
   Tokenizer._advance: bound -281474976710656 to 281474976710655
   Tokenizer._advance: index
-  _Linker.block: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
   _common_prefix: index (x2)
   _escape: bound -1 to 562949953421311
   _escape: bound 0 to 562949953421312
   _get_charset_prefix: index (x2)
-  _literal_node: index
   _marked: index (x6)
   _match: bound -281474976710655 to 281474976710656
   _match: bound -281474976710656 to 281474976710655
@@ -750,12 +701,12 @@ tests/cases/maybe_none_rewrites.py:
   Tokenizer._advance: bound -281474976710655 to 281474976710656
   Tokenizer._advance: bound -281474976710656 to 281474976710655
   Tokenizer._advance: index
-  _Linker.block: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
   _common_prefix: index (x2)
   _escape: bound -1 to 562949953421311
   _escape: bound 0 to 562949953421312
   _get_charset_prefix: index (x2)
-  _literal_node: index
   _marked: index (x6)
   _match: bound -281474976710655 to 281474976710656
   _match: bound -281474976710656 to 281474976710655
@@ -772,18 +723,9 @@ tests/cases/memory_sizes.py:
 tests/cases/min_max_empty.py:
 tests/cases/mixed.py:
   --int 32 Random._step_below: shift count
+  --int 64 Random._init_by_array: index
   Random._init_by_array: bound 624 to 281474976710656
-  Random._init_by_array: index (x3)
-  Random._sample_indices: bound 0 to 281474976710655 (x3)
-  Random._sample_indices: bound 0 to 281474976710656
-  Random._sample_indices: bound 1 to 281474976710656 (x4)
   Random._sample_indices: index
-  Random._weighted: bound 0 to 281474976710654 (x3)
-  Random._weighted: bound 0 to 281474976710655
-  Random._weighted: bound 1 to 281474976710655 (x2)
-  Random._weighted: bound 1 to 281474976710656
-  Random._weighted: bound 1 to 562949953421309
-  Random._weighted: index
   main: bound -3 to 0
 tests/cases/module_var_augmented_unassigned.py:
 tests/cases/module_var_paths.py:
@@ -823,7 +765,7 @@ tests/cases/number_text_space.py:
 tests/cases/numbers.py:
 tests/cases/object_annotation.py:
 tests/cases/object_part_after_vtable.py:
-  main: index (x4)
+  main: index (x3)
 tests/cases/objects.py:
 tests/cases/operator_raises.py:
 tests/cases/operators.py:
@@ -857,9 +799,6 @@ tests/cases/os_files.py:
   TextIOWrapper._some: bound 0 to 281474976710656
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
-  relpath: bound 0 to 281474976710656 (x2)
-  relpath: index
-  scandir: index
 tests/cases/os_path.py:
   TextIOWrapper._line: bound 0 to 281474976710656
   TextIOWrapper._some: bound -281474976710656 to
@@ -867,8 +806,6 @@ tests/cases/os_path.py:
   TextIOWrapper._some: bound 0 to 281474976710656
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
-  relpath: bound 0 to 281474976710656 (x2)
-  relpath: index
   splitext: bound -1 to 281474976710656
   splitext: bound 0 to 281474976710657
 tests/cases/os_realpath.py:
@@ -903,7 +840,6 @@ tests/cases/print_surrogate_pieces.py:
 tests/cases/print_top_order.py:
 tests/cases/private_names.py:
 tests/cases/properties.py:
-  $init: index
   Counter.first: index
 tests/cases/property_setters.py:
 tests/cases/protocol_bound_method.py:
@@ -915,16 +851,11 @@ tests/cases/protocol_name_hidden.py:
 tests/cases/protocol_or_str.py:
 tests/cases/protocol_prototype.py:
 tests/cases/protocol_two_ways.py:
-  first: index
-  larger: index
 tests/cases/protocols.py:
 tests/cases/raise_fault.py:
 tests/cases/raising_operand_order.py:
 tests/cases/raising_operations.py:
   --int 64 comb: index
-  comb: bound  to 281474976710656
-  comb: bound  to 281474976710657
-  comb: bound 1 to 281474976710657
   comb: bound 3 to
 tests/cases/raising_values.py:
 tests/cases/range_computed_step.py:
@@ -936,7 +867,6 @@ tests/cases/range_proofs.py:
   Bag.backwards: index
   Bag.neighbours: index (x2)
   Bag.total: index
-  doubled_then_summed: index
   field_of_local: index
 tests/cases/range_reversed_big.py:
 tests/cases/recursion.py:
@@ -986,13 +916,9 @@ tests/cases/set_order.py:
   Rng.below: bound 0 to 2147483647 (x2)
   Rng.below: bound 0 to 8388607
   run: bound 0 to 2147483646
-  run: index (x6)
+  run: index
 tests/cases/set_text.py:
 tests/cases/shadow_quiet.py:
-  Loud.bump: bound 0 to 281474976710656
-  Loud.bump: bound 0 to 562949953421312
-  grids: bound 0 to 281474976710656
-  grids: index
 tests/cases/shadow_roots.py:
 tests/cases/shadow_super_init.py:
 tests/cases/shift_constants.py:
@@ -1010,14 +936,13 @@ tests/cases/special_methods_aug.py:
   deque.__setitem__: index (x2)
   deque._fill_left: index
   deque._fill_right: index
-  plain: index (x3)
+  plain: index (x2)
 tests/cases/special_methods_generic.py:
 tests/cases/special_methods_truth.py:
   deque.__getitem__: index (x2)
   deque.__setitem__: index (x2)
   deque._fill_left: index
   deque._fill_right: index
-  main: index (x3)
 tests/cases/star_args_derived.py:
 tests/cases/star_args_order.py:
 tests/cases/star_targets.py:
@@ -1038,9 +963,7 @@ tests/cases/std_binascii.py:
   crc32: bound 0 to 4294967295 (x2)
 tests/cases/std_bisect.py:
 tests/cases/std_calendar.py:
-  _strftime: bound 0 to 281474976710656
 tests/cases/std_calendar_dates.py:
-  _strftime: bound 0 to 281474976710656
 tests/cases/std_chainmap.py:
   ChainMap.popitem: index
 tests/cases/std_collections.py:
@@ -1060,7 +983,6 @@ tests/cases/std_counted_args.py:
 tests/cases/std_counter.py:
 tests/cases/std_csv.py:
 tests/cases/std_datetime.py:
-  _strftime: bound 0 to 281474976710656
 tests/cases/std_deepcopy_fields.py:
   main: index
 tests/cases/std_defaultdict.py:
@@ -1076,29 +998,11 @@ tests/cases/std_deque.py:
 tests/cases/std_difflib.py:
 tests/cases/std_difflib_bytes.py:
 tests/cases/std_fnmatch.py:
-  --int 64 _chunks: index (x4)
-  --int 64 _set: index (x3)
-  Pattern.matches: index (x4)
-  _chunks: bound -1 to 281474976710656
-  _chunks: bound 0 to 281474976710655 (x3)
-  _chunks: bound 0 to 281474976710657
-  _chunks: bound 1 to 281474976710656 (x3)
-  _set: bound -1 to 281474976710654
-  _set: bound -1 to 281474976710655
-  _set: bound -1 to 281474976710656
-  _set: bound 0 to 281474976710655 (x4)
-  _set: bound 0 to 281474976710656 (x2)
-  _set: bound 0 to 281474976710657
-  _set: bound 1 to 281474976710656 (x3)
-  _set: index (x2)
 tests/cases/std_functools_operator.py:
 tests/cases/std_getopt.py:
 tests/cases/std_glob.py:
-  --int 64 _chunks: index (x4)
-  --int 64 _set: index (x3)
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
-  Pattern.matches: index (x4)
   ScandirIterator.__next__: bound  to 281474976710655
   ScandirIterator.__next__: bound  to 281474976710656
   TextIOWrapper._line: bound 0 to 281474976710656
@@ -1107,19 +1011,6 @@ tests/cases/std_glob.py:
   TextIOWrapper._some: bound 0 to 281474976710656
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
-  _chunks: bound -1 to 281474976710656
-  _chunks: bound 0 to 281474976710655 (x3)
-  _chunks: bound 0 to 281474976710657
-  _chunks: bound 1 to 281474976710656 (x3)
-  _set: bound -1 to 281474976710654
-  _set: bound -1 to 281474976710655
-  _set: bound -1 to 281474976710656
-  _set: bound 0 to 281474976710655 (x4)
-  _set: bound 0 to 281474976710656 (x2)
-  _set: bound 0 to 281474976710657
-  _set: bound 1 to 281474976710656 (x3)
-  _set: index (x2)
-  scandir: index
   translate: bound 0 to 281474976710655
   translate: bound 1 to 281474976710656
   translate: index
@@ -1130,45 +1021,23 @@ tests/cases/std_heapq_objects.py:
 tests/cases/std_html.py:
 tests/cases/std_http.py:
 tests/cases/std_ipaddress.py:
-  _v6_to_string: bound 0 to 281474976710655
-  _v6_to_string: bound 0 to 281474976710656 (x2)
-  _v6_to_string: bound 1 to 281474976710656
 tests/cases/std_islice_stop_min.py:
 tests/cases/std_itertools.py:
-  --int 32 _permutations: index (x2)
-  --int 64 _permutations: index (x2)
+  --int 32 _permutations: index
+  --int 64 _permutations: index
   _GroupBy_groups: index
-  _combinations: bound 1 to 562949953421311
   _combinations: index
-  _combinations_with_replacement: bound  to 281474976710656
   _combinations_with_replacement: index
-  _permutations: bound -281474976710654 to 562949953421312
-  _permutations: bound -281474976710656 to 281474976710655
-  _permutations: bound 0 to 281474976710654
-  _permutations: bound 1 to 281474976710655
-  _permutations: bound 1 to 281474976710656 (x2)
-  _permutations: index
 tests/cases/std_itertools_inline.py:
-  --int 32 _permutations: index (x2)
-  --int 64 _permutations: index (x2)
-  _combinations: bound 1 to 562949953421311
+  --int 32 _permutations: index
+  --int 64 _permutations: index
   _combinations: index
-  _permutations: bound -281474976710654 to 562949953421312
-  _permutations: bound -281474976710656 to 281474976710655
-  _permutations: bound 0 to 281474976710654
-  _permutations: bound 1 to 281474976710655
-  _permutations: bound 1 to 281474976710656 (x2)
-  _permutations: index
 tests/cases/std_json.py:
 tests/cases/std_json_files.py:
-  --int 64 _set: index (x3)
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
-  Globber_select: index (x4)
   Path.expanduser: index (x2)
-  Pattern.matches: index (x4)
   PurePath.as_uri: index
-  PurePath.match: bound -281474976710656 to 281474976710655
   PurePath.match: index (x2)
   PurePath.name: index
   ScandirIterator.__next__: bound  to 281474976710655
@@ -1179,52 +1048,25 @@ tests/cases/std_json_files.py:
   TextIOWrapper._some: bound 0 to 281474976710656
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
-  _set: bound -1 to 281474976710654
-  _set: bound -1 to 281474976710655
-  _set: bound -1 to 281474976710656
-  _set: bound 0 to 281474976710655 (x4)
-  _set: bound 0 to 281474976710656 (x2)
-  _set: bound 0 to 281474976710657
-  _set: bound 1 to 281474976710656 (x3)
-  _set: index (x2)
-  scandir: index
 tests/cases/std_keyword.py:
 tests/cases/std_logging.py:
-  _strftime: bound 0 to 281474976710656
   format_exception: index (x2)
 tests/cases/std_math.py:
   --int 64 comb: index
-  comb: bound  to 281474976710656
-  comb: bound  to 281474976710657
-  comb: bound 1 to 281474976710657
   comb: bound 3 to
   perm: bound 0 to
   perm: bound 1 to (x2)
 tests/cases/std_math_fma.py:
 tests/cases/std_method_floats.py:
+  --int 64 Random._init_by_array: index
   Random._init_by_array: bound 624 to 281474976710656
-  Random._init_by_array: index (x3)
-  Random._sample_indices: bound 0 to 281474976710655 (x3)
-  Random._sample_indices: bound 0 to 281474976710656
-  Random._sample_indices: bound 1 to 281474976710656 (x4)
   Random._sample_indices: index
-  Random._weighted: bound 0 to 281474976710654 (x3)
-  Random._weighted: bound 0 to 281474976710655
-  Random._weighted: bound 1 to 281474976710655 (x2)
-  Random._weighted: bound 1 to 281474976710656
-  Random._weighted: bound 1 to 562949953421309
-  Random._weighted: index
-  _strftime: bound 0 to 281474976710656
 tests/cases/std_ordered_dict.py:
 tests/cases/std_pathlib.py:
-  --int 64 _set: index (x3)
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
-  Globber_select: index (x4)
   Path.expanduser: index (x2)
-  Pattern.matches: index (x4)
   PurePath.as_uri: index
-  PurePath.match: bound -281474976710656 to 281474976710655
   PurePath.match: index (x2)
   PurePath.name: index
   ScandirIterator.__next__: bound  to 281474976710655
@@ -1235,15 +1077,6 @@ tests/cases/std_pathlib.py:
   TextIOWrapper._some: bound 0 to 281474976710656
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
-  _set: bound -1 to 281474976710654
-  _set: bound -1 to 281474976710655
-  _set: bound -1 to 281474976710656
-  _set: bound 0 to 281474976710655 (x4)
-  _set: bound 0 to 281474976710656 (x2)
-  _set: bound 0 to 281474976710657
-  _set: bound 1 to 281474976710656 (x3)
-  _set: index (x2)
-  scandir: index
 tests/cases/std_posixpath.py:
 tests/cases/std_pprint.py:
 tests/cases/std_queue.py:
@@ -1251,30 +1084,21 @@ tests/cases/std_queue.py:
 tests/cases/std_quopri.py:
 tests/cases/std_random.py:
   --int 32 Random._step_below: shift count
+  --int 64 Random._init_by_array: index
   Random._init_by_array: bound 624 to 281474976710656
-  Random._init_by_array: index (x3)
-  Random._sample_indices: bound 0 to 281474976710655 (x3)
-  Random._sample_indices: bound 0 to 281474976710656
-  Random._sample_indices: bound 1 to 281474976710656 (x4)
   Random._sample_indices: index
-  Random._weighted: bound 0 to 281474976710654 (x3)
-  Random._weighted: bound 0 to 281474976710655
-  Random._weighted: bound 1 to 281474976710655 (x2)
-  Random._weighted: bound 1 to 281474976710656
-  Random._weighted: bound 1 to 562949953421309
-  Random._weighted: index
 tests/cases/std_re.py:
   Match._expand: index
   Pattern._state: pop()
   Tokenizer._advance: bound -281474976710655 to 281474976710656
   Tokenizer._advance: bound -281474976710656 to 281474976710655
   Tokenizer._advance: index
-  _Linker.block: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
   _common_prefix: index (x2)
   _escape: bound -1 to 562949953421311
   _escape: bound 0 to 562949953421312
   _get_charset_prefix: index (x2)
-  _literal_node: index
   _marked: index (x6)
   _match: bound -281474976710655 to 281474976710656
   _match: bound -281474976710656 to 281474976710655
@@ -1292,12 +1116,12 @@ tests/cases/std_re_assertions.py:
   Tokenizer._advance: bound -281474976710655 to 281474976710656
   Tokenizer._advance: bound -281474976710656 to 281474976710655
   Tokenizer._advance: index
-  _Linker.block: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
   _common_prefix: index (x2)
   _escape: bound -1 to 562949953421311
   _escape: bound 0 to 562949953421312
   _get_charset_prefix: index (x2)
-  _literal_node: index
   _marked: index (x6)
   _match: bound -281474976710655 to 281474976710656
   _match: bound -281474976710656 to 281474976710655
@@ -1315,12 +1139,12 @@ tests/cases/std_re_names.py:
   Tokenizer._advance: bound -281474976710655 to 281474976710656
   Tokenizer._advance: bound -281474976710656 to 281474976710655
   Tokenizer._advance: index
-  _Linker.block: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
   _common_prefix: index (x2)
   _escape: bound -1 to 562949953421311
   _escape: bound 0 to 562949953421312
   _get_charset_prefix: index (x2)
-  _literal_node: index
   _marked: index (x6)
   _match: bound -281474976710655 to 281474976710656
   _match: bound -281474976710656 to 281474976710655
@@ -1340,12 +1164,12 @@ tests/cases/std_re_types.py:
   Tokenizer._advance: bound -281474976710655 to 281474976710656
   Tokenizer._advance: bound -281474976710656 to 281474976710655
   Tokenizer._advance: index
-  _Linker.block: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
   _common_prefix: index (x2)
   _escape: bound -1 to 562949953421311
   _escape: bound 0 to 562949953421312
   _get_charset_prefix: index (x2)
-  _literal_node: index
   _marked: index (x6)
   _match: bound -281474976710655 to 281474976710656
   _match: bound -281474976710656 to 281474976710655
@@ -1363,12 +1187,12 @@ tests/cases/std_re_walrus.py:
   Tokenizer._advance: bound -281474976710655 to 281474976710656
   Tokenizer._advance: bound -281474976710656 to 281474976710655
   Tokenizer._advance: index
-  _Linker.block: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
   _common_prefix: index (x2)
   _escape: bound -1 to 562949953421311
   _escape: bound 0 to 562949953421312
   _get_charset_prefix: index (x2)
-  _literal_node: index
   _marked: index (x6)
   _match: bound -281474976710655 to 281474976710656
   _match: bound -281474976710656 to 281474976710655
@@ -1382,7 +1206,6 @@ tests/cases/std_re_walrus.py:
   _simple: index
 tests/cases/std_shlex.py:
 tests/cases/std_shutil.py:
-  --int 64 _set: index (x3)
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
   BytesIO.read: bound 0 to
@@ -1391,7 +1214,6 @@ tests/cases/std_shutil.py:
   BytesIO.write: bound  to 281474976710655
   BytesIO.write: bound  to 562949953421311
   BytesIO.write: bound 1 to (x2)
-  Pattern.matches: index (x4)
   ScandirIterator.__next__: bound  to 281474976710655
   ScandirIterator.__next__: bound  to 281474976710656
   StringIO.write: bound 1 to
@@ -1401,15 +1223,6 @@ tests/cases/std_shutil.py:
   TextIOWrapper._some: bound 0 to 281474976710656
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
-  _set: bound -1 to 281474976710654
-  _set: bound -1 to 281474976710655
-  _set: bound -1 to 281474976710656
-  _set: bound 0 to 281474976710655 (x4)
-  _set: bound 0 to 281474976710656 (x2)
-  _set: bound 0 to 281474976710657
-  _set: bound 1 to 281474976710656 (x3)
-  _set: index (x2)
-  scandir: index
 tests/cases/std_string.py:
 tests/cases/std_struct.py:
 tests/cases/std_struct_array.py:
@@ -1442,7 +1255,6 @@ tests/cases/std_traceback_generators.py:
 tests/cases/std_traceback_text.py:
   format_exception: index (x2)
 tests/cases/std_urllib_parse.py:
-  _is_ipv6: pop()
   _split: bound  to 281474976710656
 tests/cases/step_without_alloc.py:
 tests/cases/stop_iteration_value.py:
@@ -1461,24 +1273,16 @@ tests/cases/str_grow.py:
   wide: bound 65 to 281474976710721
 tests/cases/str_index_compare.py:
   --int 64 grow: index
-  --int 64 same: divisor
   after: bound 0 to 281474976710656
   grow: bound -1 to 562949953421311
   grow: bound 0 to 562949953421312
-  same: bound 0 to 281474976710655
-  same: bound 5 to 281474976710660
-  same: index
 tests/cases/str_literal_nul.py:
 tests/cases/str_padding_huge.py:
 tests/cases/str_repr_family.py:
 tests/cases/str_sized.py:
   main: bound 0 to (x2)
-  main: bound 0 to 20 (x2)
   main: bound 0 to 2147483647 (x4)
   main: bound 0 to 32767 (x2)
-  main: bound 12 to 21
-  main: divisor (x2)
-  main: index
 tests/cases/str_tables.py:
 tests/cases/str_translate_fault.py:
 tests/cases/strings.py:
@@ -1627,7 +1431,6 @@ tests/cases/typing_self_more.py:
 tests/cases/uncaught.py:
 tests/cases/uncaught_nul.py:
 tests/cases/unicode.py:
-  main: index (x2)
 tests/cases/unicode_error_attributes.py:
 tests/cases/union_bytes.py:
 tests/cases/union_classes.py:
@@ -1658,16 +1461,11 @@ tests/cases/unpack_wide_values.py:
 tests/cases/unpacked_in_loops.py:
   run: index (x2)
 tests/cases/unpacked_loop_roots.py:
-  comprehended: bound 0 to 281474976710656
   enumerated: index
   pairs: index
-  waste: bound 0 to 281474976710656
-  waste: bound 0 to 562949953421312
 tests/cases/value_aug_operator.py:
-  main: index
 tests/cases/value_operator_keeps.py:
 tests/cases/value_operators.py:
-  main: index
 tests/cases/value_optional_alias.py:
 tests/cases/value_optional_fields.py:
 tests/cases/varargs.py:
@@ -1684,7 +1482,6 @@ tests/cases/with_target_after.py:
 tests/cases/wrap_i64_big.py:
 tests/cases/written_names.py:
 tests/cases/zero_products.py:
-  main: index (x2)
 tests/expect/allocating/allocating.py:
 tests/expect/allocating_method/allocating_method.py:
 tests/expect/any/bool_narrowed_to_int.py:
@@ -1917,14 +1714,12 @@ tests/expect/stdlib/csv_dictreader_long.py:
 tests/expect/stdlib/csv_dictreader_short.py:
 tests/expect/stdlib/csv_quote_nonnumeric.py:
 tests/expect/stdlib/datetime_strftime.py:
-  _strftime: bound 0 to 281474976710656
 tests/expect/stdlib/heappop_empty.py:
 tests/expect/stdlib/heappop_max_empty.py:
 tests/expect/stdlib/heapreplace_empty.py:
 tests/expect/stdlib/indexof_missing.py:
 tests/expect/stdlib/islice_negative.py:
 tests/expect/stdlib/logging_lineno.py:
-  _strftime: bound 0 to 281474976710656
   format_exception: index (x2)
 tests/expect/stdlib/math_exp_overflow.py:
 tests/expect/stdlib/math_factorial_negative.py:
@@ -1945,50 +1740,20 @@ tests/expect/stdlib/math_sqrt_negative.py:
 tests/expect/stdlib/reduce_empty.py:
 tests/expect/stdlib/statistics_empty_fmean.py:
   Random._init_by_array: bound 624 to 281474976710656
-  Random._init_by_array: index (x3)
-  Random._sample_indices: bound 0 to 281474976710655 (x3)
-  Random._sample_indices: bound 0 to 281474976710656
-  Random._sample_indices: bound 1 to 281474976710656 (x4)
   Random._sample_indices: index
-  Random._weighted: bound 0 to 281474976710654 (x3)
-  Random._weighted: bound 0 to 281474976710655
-  Random._weighted: bound 1 to 281474976710655 (x2)
-  Random._weighted: bound 1 to 281474976710656
-  Random._weighted: bound 1 to 562949953421309
-  Random._weighted: index
   _Sum.add_scaled: bound 0 to
   _Sum.add_scaled: bound 1 to
   _Sum.add_scaled: shift count (x2)
   _dot: index
 tests/expect/stdlib/statistics_empty_median.py:
   Random._init_by_array: bound 624 to 281474976710656
-  Random._init_by_array: index (x3)
-  Random._sample_indices: bound 0 to 281474976710655 (x3)
-  Random._sample_indices: bound 0 to 281474976710656
-  Random._sample_indices: bound 1 to 281474976710656 (x4)
   Random._sample_indices: index
-  Random._weighted: bound 0 to 281474976710654 (x3)
-  Random._weighted: bound 0 to 281474976710655
-  Random._weighted: bound 1 to 281474976710655 (x2)
-  Random._weighted: bound 1 to 281474976710656
-  Random._weighted: bound 1 to 562949953421309
-  Random._weighted: index
   median_low: bound 0 to 140737488355327 (x2)
   median_low: bound 1 to 140737488355328
   median_low: index
 tests/expect/stdlib/statistics_empty_mode.py:
   Random._init_by_array: bound 624 to 281474976710656
-  Random._init_by_array: index (x3)
-  Random._sample_indices: bound 0 to 281474976710655 (x3)
-  Random._sample_indices: bound 0 to 281474976710656
-  Random._sample_indices: bound 1 to 281474976710656 (x4)
   Random._sample_indices: index
-  Random._weighted: bound 0 to 281474976710654 (x3)
-  Random._weighted: bound 0 to 281474976710655
-  Random._weighted: bound 1 to 281474976710655 (x2)
-  Random._weighted: bound 1 to 281474976710656
-  Random._weighted: bound 1 to 562949953421309
-  Random._weighted: index
 tests/expect/stdlib/template_invalid.py:
 tests/expect/stdlib/template_invalid_line.py:
 tests/expect/stdlib/template_missing.py:
@@ -2035,18 +1800,9 @@ tests/infer/optional.py:
 tests/infer/union_field.py:
 tests/corpus/aobench.py:
   --int 32 Random._step_below: shift count
+  --int 64 Random._init_by_array: index
   Random._init_by_array: bound 624 to 281474976710656
-  Random._init_by_array: index (x3)
-  Random._sample_indices: bound 0 to 281474976710655 (x3)
-  Random._sample_indices: bound 0 to 281474976710656
-  Random._sample_indices: bound 1 to 281474976710656 (x4)
   Random._sample_indices: index
-  Random._weighted: bound 0 to 281474976710654 (x3)
-  Random._weighted: bound 0 to 281474976710655
-  Random._weighted: bound 1 to 281474976710655 (x2)
-  Random._weighted: bound 1 to 281474976710656
-  Random._weighted: bound 1 to 562949953421309
-  Random._weighted: index
   main: index (x2)
 tests/corpus/mandel_jobs.py:
   main: index (x3)

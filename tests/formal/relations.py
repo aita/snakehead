@@ -80,11 +80,62 @@ def shifted(x: int, n: int) -> int:
     return x << n if 0 <= n < 8 else 0
 
 
+def weight(xs: list[int], i: int) -> int:
+    """It changes no length, and so does no function that calls only such ones."""
+    return len(xs) - i
+
+
+def weighed(xs: list[int]) -> int:
+    t = 0
+    for i in range(len(xs)):
+        t += weight(xs, i)
+        t *= xs[i]
+    return t
+
+
+class Kept:
+    def __init__(self, n: int) -> None:
+        self.n = n
+
+    def seen(self, xs: list[int]) -> int:
+        return self.n
+
+
+class Below(Kept):
+    def seen(self, xs: list[int]) -> int:
+        return weight(xs, 0)
+
+
+def through_any(k: Kept, xs: list[int]) -> int:
+    """The method of the class or of the one below it."""
+    if not xs:
+        return 0
+    t = k.seen(xs) + Kept(1).n
+    return t + xs[-1]
+
+
+def shortens(xs: list[int]) -> int:
+    xs.clear()
+    return 0
+
+
+def after_shortens(xs: list[int]) -> int:
+    """No claim here: the index keeps its check."""
+    if not xs:
+        return 0
+    t = shortens(xs)
+    try:
+        return t + xs[0]
+    except IndexError:
+        return -1
+
+
 def main() -> None:
     xs = [2, 3, 5, 7]
     print(last(xs), last([]), [bisect(xs, x) for x in range(9)], wrapped(xs, -6), wrapped([], 1))
     print(left_early(xs, 5), left_early(xs, 4), skipping(xs), after_an_error(xs, -4), after_an_error(xs, 4))
-    print(split(17, 5), split(1, 0), shifted(3, 2), shifted(3, 0), shifted(3, 9), aliased(xs), xs)
+    print(split(17, 5), split(1, 0), shifted(3, 2), shifted(3, 0), shifted(3, 9))
+    print(weighed(xs), through_any(Kept(3), xs), through_any(Below(3), xs), aliased(xs), xs, after_shortens([1]))
 
 
 main()

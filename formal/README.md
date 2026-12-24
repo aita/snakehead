@@ -463,9 +463,16 @@ has named it as not proven. Any statement may raise in these runs, so that one c
 What holds in a loop, and the proofs, are found by an oracle of which the theorem assumes nothing (`Oracle` in
 `compiler/lib/formal/relations_bridge.ml`, by the compiler's own prover): a wrong guess is a claim not proven. The bridge
 gives the walk each place where the compiler leaves a check out by relations between values, and reads nothing of the
-compiler's proofs. Not in it: fields, elements and what a call leaves as it was (every length may change in a call), so a claim that rests on
-those is reported as not proven; two names of one list whose length changes in a loop; and programs with threads, which are reported as not checked. Taken as given: the
-bridge, that a container has at most 2^48 items, and with `--int 32` that a `len()` past 2^31 - 1 raises.
+compiler's proofs.
+
+A call runs the body of a function of the program on the same objects (any of several, for a method that is overridden). A table says which functions leave
+every length as it was; the check asks that it is closed (`closed`: such a function changes no length itself and calls only such functions), so after any
+other call nothing is known of the lengths. Theorem `program_sound` says of the whole program what `walk_sound` says of a function: in any run of any of its functions, with
+the calls it makes and however deep, each claim it comes to, there or in a function called, is true or named as not proven.
+
+Not in it: fields and elements, so a claim that rests on those is reported as not proven; a function that changes only the length of an object of its own (its
+caller forgets every length); a generator run by a `for`, and a call of a function value, after which every length is unknown too; two names of one list whose length changes in a loop; and programs with threads, which are reported as not checked. Taken as given: the
+bridge, with which bodies a call may run; that a container has at most 2^48 items; and with `--int 32` that a `len()` past 2^31 - 1 raises.
 
 `snakehead-formal relations FILE` runs it, on the program as the compiler analyses it with relations. What it proves of the test programs
 (a standard module's places count again in each program that imports it):
@@ -473,17 +480,17 @@ bridge, that a container has at most 2^48 items, and with `--int 32` that a `len
 <!-- relations: written by tests/formal_test.py --corpus --update -->
 | | proven, ints of any size | `--int 64` | `--int 32` |
 |---|---|---|---|
-| an index inside its container | 1727 of 2153 | 1572 of 1999 | 1070 of 1258 |
-| a divisor not 0 | 90 of 93 | 66 of 70 | 53 of 53 |
+| an index inside its container | 1872 of 2153 | 1708 of 1999 | 1142 of 1258 |
+| a divisor not 0 | 92 of 93 | 69 of 70 | 53 of 53 |
 | a shift's count not negative | 194 of 196 | 120 of 120 | 41 of 44 |
-| a `pop()` of a list not empty | 72 of 84 | 71 of 83 | 55 of 60 |
-| an int between two bounds | 12157 of 12933 | none claimed | none claimed |
+| a `pop()` of a list not empty | 73 of 84 | 72 of 83 | 56 of 60 |
+| an int between two bounds | 12443 of 12933 | none claimed | none claimed |
 | programs with threads, not checked | 60 of 1157 | 60 of 1146 | 55 of 1087 |
 <!-- /relations -->
 
 What it does not prove is in `tests/formal/relations_left.txt`, by program and function. A place that is proven and is no longer fails
 the gate, and so does a new one that is not. With each claim taken narrower by one, the walk refuses all of `tests/formal/relations.py` but those that hold so
-too (`relations.claims.txt`). That the C++ is written without the check only where the compiler claims it is not proved: `--assert-ranges` tests it.
+too (`relations.claims.txt`), and with every function said to leave each length as it was it proves nothing. That the C++ is written without the check only where the compiler claims it is not proved: `--assert-ranges` tests it.
 
 Two rules of the lowering are proved as rules. **No output of the compiler is checked against them
 yet**: that it follows them is read from its code.
@@ -528,10 +535,10 @@ verdict changes, exit 0) and of no effect (the claim is not needed, such as a pa
 
 | the claim made wrong | refused | silent | no effect |
 |---|---|---|---|
-| a class left out of a raise set | 128 | 0 | 9 |
-| another return type | 375 | 0 | 0 |
-| another parameter type | 392 | 0 | 3 |
-| a parameter said to be lent | 174 | 3 | 73 |
+| a class left out of a raise set | 130 | 0 | 9 |
+| another return type | 387 | 0 | 0 |
+| another parameter type | 408 | 0 | 3 |
+| a parameter said to be lent | 179 | 3 | 74 |
 
 On 467 of the 579 programs `tests/cases` had then (a run by hand, cut short by a time limit; not pinned):
 
@@ -771,8 +778,7 @@ decorator's wrapper (27, a closure that captures a function value) and a class w
    side-effect levels and `@noalloc` (done, `Effects.v`), unset fields (done, `Unset.v`), integers given
    back early (done, `Owner.v`), the shadow stack's frames (the rule, `Frames.v`; left: the generated C++
    in its terms), the ranges of ints (done, `Bounds.v` and `Ranges.v`),
-   inequalities between ints and lengths (`Linear.v`, `Relations.v`; left: fields, and what a
-   call leaves as it was).
+   inequalities between ints and lengths, with calls (`Linear.v`, `Relations.v`; left: fields).
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type

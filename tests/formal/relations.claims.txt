@@ -1,51 +1,135 @@
 ==
-relations: indexes: 6 of 7 proven
+relations: indexes: 8 of 9 proven
 relations: divisors: 3 of 3 proven
 relations: shift counts: 1 of 1 proven
 relations: pop()s: 1 of 1 proven
-relations: bounds: 20 of 20 proven
+relations: bounds: 21 of 21 proven
 aliased:35:13: not proven: index
 == --int 64
-relations: indexes: 6 of 7 proven
+relations: indexes: 8 of 9 proven
 relations: divisors: 3 of 3 proven
 relations: shift counts: 1 of 1 proven
 relations: pop()s: 1 of 1 proven
 aliased:35:13: not proven: index
 == --int 32
-relations: indexes: 5 of 6 proven
+relations: indexes: 7 of 8 proven
 relations: divisors: 3 of 3 proven
 relations: shift counts: 1 of 1 proven
 relations: pop()s: 1 of 1 proven
 aliased:35:13: not proven: index
 == --narrower low
-relations: indexes: 1 of 7 proven
+relations: indexes: 1 of 9 proven
 relations: shift counts: 0 of 1 proven
 relations: pop()s: 0 of 1 proven
-relations: bounds: 3 of 20 proven
+relations: bounds: 3 of 21 proven
 last:7:14: proven: bound 0 to 281474976710656
 last:7:14: proven: bound -1 to 281474976710655
 wrapped:25:24: proven: bound 0 to 281474976710656
 skipping:60:13: proven: index
 == --narrower low --int 64
-relations: indexes: 1 of 7 proven
+relations: indexes: 1 of 9 proven
 relations: shift counts: 0 of 1 proven
 relations: pop()s: 0 of 1 proven
 skipping:60:13: proven: index
 == --narrower low --int 32
-relations: indexes: 1 of 6 proven
+relations: indexes: 1 of 8 proven
 relations: shift counts: 0 of 1 proven
 relations: pop()s: 0 of 1 proven
 skipping:60:13: proven: index
 == --narrower high
-relations: indexes: 0 of 7 proven
-relations: bounds: 0 of 17 proven
+relations: indexes: 1 of 9 proven
+relations: bounds: 0 of 18 proven
+through_any:114:15: proven: index
 == --narrower high --int 64
-relations: indexes: 0 of 7 proven
+relations: indexes: 1 of 9 proven
+through_any:114:15: proven: index
 == --narrower high --int 32
-relations: indexes: 0 of 6 proven
+relations: indexes: 1 of 8 proven
+through_any:114:15: proven: index
 == --extras
-relations: indexes with a check: 0 of 2 proven
-== --extras --int 64
-relations: indexes with a check: 0 of 2 proven
-== --extras --int 32
 relations: indexes with a check: 0 of 3 proven
+== --extras --int 64
+relations: indexes with a check: 0 of 3 proven
+== --extras --int 32
+relations: indexes with a check: 0 of 4 proven
+== --keep-all
+relations: a function said to leave every length as it was may change one: nothing is proven
+relations: indexes: 0 of 9 proven
+relations: divisors: 0 of 3 proven
+relations: shift counts: 0 of 1 proven
+relations: pop()s: 0 of 1 proven
+relations: bounds: 0 of 21 proven
+last:7:14: not proven: bound 0 to 281474976710656
+last:7:14: not proven: bound -1 to 281474976710655
+last:7:11: not proven: index
+bisect:13:15: not proven: bound 0 to 281474976710655
+bisect:13:20: not proven: bound 1 to 281474976710656
+bisect:13:15: not proven: bound 1 to 562949953421311
+bisect:13:14: not proven: bound 0 to 281474976710655
+bisect:14:11: not proven: index
+bisect:15:17: not proven: bound 0 to 281474976710655
+bisect:15:17: not proven: bound 1 to 281474976710656
+wrapped:25:24: not proven: bound 0 to 281474976710656
+wrapped:25:24: not proven: divisor
+wrapped:25:20: not proven: bound 0 to 281474976710655
+wrapped:25:17: not proven: index
+aliased:35:13: not proven: index
+aliased:36:8: not proven: pop()
+left_early:44:11: not proven: index
+left_early:46:13: not proven: bound 0 to 281474976710655
+left_early:46:13: not proven: bound 1 to 281474976710656
+skipping:57:13: not proven: bound 0 to 281474976710655
+skipping:57:13: not proven: bound 1 to 281474976710656
+skipping:58:11: not proven: bound 1 to 281474976710656
+skipping:58:11: not proven: bound 0 to 1
+skipping:60:13: not proven: index
+after_an_error:68:19: not proven: index
+split:76:20: not proven: bound 1 to 
+split:76:20: not proven: divisor
+split:76:36: not proven: bound 1 to 
+split:76:36: not proven: divisor
+split:76:28: not proven: bound 0 to 
+shifted:80:16: not proven: bound 0 to 7
+shifted:80:16: not proven: shift count
+weighed:90:19: not proven: bound 0 to 281474976710656
+weighed:92:13: not proven: index
+through_any:114:15: not proven: index
+== --keep-all --int 64
+relations: a function said to leave every length as it was may change one: nothing is proven
+relations: indexes: 0 of 9 proven
+relations: divisors: 0 of 3 proven
+relations: shift counts: 0 of 1 proven
+relations: pop()s: 0 of 1 proven
+last:7:11: not proven: index
+bisect:14:11: not proven: index
+wrapped:25:24: not proven: divisor
+wrapped:25:17: not proven: index
+aliased:35:13: not proven: index
+aliased:36:8: not proven: pop()
+left_early:44:11: not proven: index
+skipping:60:13: not proven: index
+after_an_error:68:19: not proven: index
+split:76:20: not proven: divisor
+split:76:36: not proven: divisor
+shifted:80:16: not proven: shift count
+weighed:92:13: not proven: index
+through_any:114:15: not proven: index
+== --keep-all --int 32
+relations: a function said to leave every length as it was may change one: nothing is proven
+relations: indexes: 0 of 8 proven
+relations: divisors: 0 of 3 proven
+relations: shift counts: 0 of 1 proven
+relations: pop()s: 0 of 1 proven
+last:7:11: not proven: index
+wrapped:25:24: not proven: divisor
+wrapped:25:17: not proven: index
+aliased:35:13: not proven: index
+aliased:36:8: not proven: pop()
+left_early:44:11: not proven: index
+skipping:60:13: not proven: index
+after_an_error:68:19: not proven: index
+split:76:20: not proven: divisor
+split:76:36: not proven: divisor
+shifted:80:16: not proven: shift count
+weighed:92:13: not proven: index
+through_any:114:15: not proven: index
