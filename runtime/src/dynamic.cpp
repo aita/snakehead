@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Dynamic code's operations on the values every engine shares (snakehead/dynamic.hpp).
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/message.hpp"
 #include "snakehead/dynamic.hpp"
 
 #include <algorithm>
@@ -18,6 +20,8 @@
 #include "snakehead/modules.hpp"
 #include "snakehead/reflect.hpp"
 #endif
+
+#include "message.hpp"
 
 namespace snakehead {
 std::string any_repr_text(const Any& a);   // errors.cpp
@@ -392,9 +396,8 @@ std::string ascii_of(const std::string& text)
             out += static_cast<char>(v);
             continue;
         }
-        char buf[16];
-        std::snprintf(buf, sizeof buf, v < 0x100 ? "\\x%02x" : v < 0x10000 ? "\\u%04x" : "\\U%08x", static_cast<unsigned>(v));
-        out += buf;
+        char buf[snk_escape_max];
+        out.append(buf, snk_escape_hex(buf, static_cast<std::uint32_t>(v)));
     }
     return out;
 }
@@ -612,9 +615,8 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
             break;
         default: {
             char buf[96];
-            std::snprintf(buf, sizeof buf, "unsupported format character '%c' (0x%x) at index %lu", conv,
-                          static_cast<unsigned>(static_cast<unsigned char>(conv)), static_cast<unsigned long>(i - 1));
-            fault_message(FaultKind::ValueError, buf, std::strlen(buf));
+            const std::size_t size = detail::message(buf, "unsupported format character '", conv, "' (0x", detail::Hex{static_cast<unsigned char>(conv)}, ") at index ", i - 1);
+            fault_message(FaultKind::ValueError, buf, size);
         }
         }
     }
@@ -1577,7 +1579,7 @@ const char* method_class(const Any& self, const Method* m)
 {
     for (const Descriptor* d = self.type(); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && m >= t->methods && m < t->methods + t->nmethods)
-            return d->name;
+            return type_short_name(d);
     return type_name(self);
 }
 
@@ -1784,9 +1786,9 @@ bool dunder(const Any& v, const char* name, const Any* rest, std::size_t n, Any&
     const ClassMember c = find_member(v, name);
     if (c.method == nullptr)
         return false;
-    declined = false;
+    Asking asking;
     out = call_bound(v, c.method, rest, n, nullptr, 0);
-    return !said_no(out);
+    return !said_no(asking, out);
 }
 
 // whether v is an object of a class of dynamic code with the method `name`
@@ -1815,10 +1817,21 @@ const char* binary_dunder(Op op, bool reflected)
     return names[static_cast<int>(op)][reflected ? 1 : 0];
 }
 
-// a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a))
+// a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a)); two objects of
+// one class have a's asked alone, and b's goes first where its class derives from a's and has another
+// __radd__ than a's (CPython's binary_op1 and slot functions)
 bool binary_dunder_call(Op op, const Any& a, const Any& b, Any& out)
 {
-    return dunder(a, binary_dunder(op, false), &b, 1, out) || dunder(b, binary_dunder(op, true), &a, 1, out);
+    const char* const name = binary_dunder(op, false);
+    const char* const reflected = binary_dunder(op, true);
+    if (has_table(a) && has_table(b)) {
+        if (a.type() == b.type())
+            return dunder(a, name, &b, 1, out);
+        const auto* theirs = find_member(b, reflected).method;
+        if (theirs != nullptr && theirs != find_member(a, reflected).method && is_subtype(b.type(), a.type()))
+            return dunder(b, reflected, &a, 1, out) || dunder(a, name, &b, 1, out);
+    }
+    return dunder(a, name, &b, 1, out) || dunder(b, reflected, &a, 1, out);
 }
 
 // a op b by __eq__ ... __ge__ (the reflected one of b: __eq__, __ne__, __gt__ ...); != by __eq__
@@ -3206,16 +3219,14 @@ void repr_into(std::string& out, const Any& a)
         if (!raised())
             out += str_of(r).view();
     } else if (is_func(a)) {
-        char address[32];
-        std::snprintf(address, sizeof address, "%p", static_cast<const void*>(a.object()));
+        const std::string address = detail::address_text(a.object());
         out += "<function ";
         out += func_obj(a)->info->name;
         out += " at ";
         out += address;
         out += '>';
     } else if (is_native_bound(a)) {
-        char address[32];
-        std::snprintf(address, sizeof address, "%p", static_cast<const void*>(native_bound(a)->self.object()));
+        const std::string address = detail::address_text(native_bound(a)->self.object());
         out += "<built-in method " + std::string(str_of(native_bound(a)->name).view()) + " of " + type_name(native_bound(a)->self)
             + " object at " + address + ">";
     } else if (is_bound(a)) {
@@ -5004,7 +5015,6 @@ const GcType PlainObject::gc_type = heap_type<PlainObject>();
 const Descriptor PlainObject::descriptor = detail::runtime_descriptor<PlainObject>("object");
 
 const Descriptor not_implemented{"NotImplementedType", nullptr, nullptr, "builtins", type_id("builtins", "NotImplementedType"), Kind::Class};
-thread_local bool declined = false;
 
 Any pow_mod(const Any& b, const Any& e, const Any& m)
 {
@@ -5072,6 +5082,11 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out)
             mantissa *= 2.0;
             exponent--;
         }
+#if !SNAKEHEAD_BIGINT
+        // (one of the two past an int of a fixed size: not what wraps)
+        if (exponent < 0 ? -exponent > detail::word_bits - 2 || !detail::word_holds(mantissa) : !detail::word_holds(f))
+            fault(FaultKind::OverflowError, detail::float_past_int);
+#endif
         const Any scale = Any::of_int(exponent < 0 ? -exponent : exponent);
         out.value = Any::of_int(snakehead::to_int(mantissa));
         if (exponent > 0)

@@ -38,6 +38,18 @@ class set;
 
 namespace detail {
 
+// The type of a V or None (d.get(k)'s), and a V as one
+template <class V>
+struct or_none {
+    using type = std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>;
+    SNAKEHEAD_INLINE static type of(const V& v) { return v; }
+};
+template <class... Ts>
+struct or_none<std::variant<Ts...>> {
+    using type = std::variant<Ts..., std::monostate>;
+    SNAKEHEAD_INLINE static type of(const std::variant<Ts...>& v) { return widen_union<type>(v); }
+};
+
 struct NoValue {
     inline void trace_fields(Tracer&) const {}
 };
@@ -1588,9 +1600,9 @@ public:
     }
 
     // d.get(key): None when the key is absent. An object's None is the null pointer (V
-    // itself); a value's is a std::variant with std::monostate (as a `T | None` union is).
-    SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const
-        -> std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>
+    // itself); a value's is a std::variant with std::monostate (as a `T | None` union is), a
+    // union's the same variant with it as one member more.
+    SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const -> typename detail::or_none<V>::type
     {
         check_lookup(key);
         if constexpr (atomic_operations) {
@@ -1600,7 +1612,7 @@ public:
             else {
                 if (!v)
                     return std::monostate{};
-                return *v;
+                return detail::or_none<V>::of(*v);
             }
         }
         const std::int64_t at = o_->table.find(key);
@@ -1609,7 +1621,7 @@ public:
         else {
             if (at < 0)
                 return std::monostate{};
-            return o_->table.entries[static_cast<std::size_t>(at)].value;
+            return detail::or_none<V>::of(o_->table.entries[static_cast<std::size_t>(at)].value);
         }
     }
 
@@ -1764,7 +1776,7 @@ public:
             else {
                 if (!v)
                     return std::monostate{};
-                return std::move(*v);
+                return detail::or_none<V>::of(*v);
             }
         }
         const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
@@ -1773,7 +1785,7 @@ public:
         else {
             if (at < 0)
                 return std::monostate{};
-            return take(at);
+            return detail::or_none<V>::of(take(at));
         }
     }
 
@@ -3011,7 +3023,9 @@ bool py_eq(T* a, T* b)
     // b's method first where its class is a proper subclass of a's, in a class with subclasses
     // and an __eq__ of its own (the compiler marks it: Decls.reflects_marker). The
     // containers pass the stored element as a, as CPython compares.
-    if constexpr (requires { T::snk_reflects_eq_; })
+    if constexpr (requires { T::snk_eq_declines_; })
+        return asked<false>(a, b, eq);
+    else if constexpr (requires { T::snk_reflects_eq_; })
         if (reflected_first(a, b))
             return eq(b, a);
     return eq(a, b);

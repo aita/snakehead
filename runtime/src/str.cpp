@@ -24,12 +24,14 @@
 #include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
+#include "snakehead/core/message.hpp"
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/number.hpp"
 #include "snakehead/core/text.hpp"
 #include "snakehead/core/unicode.hpp"
 #endif
 #include "bounds.hpp"
+#include "message.hpp"
 
 namespace snakehead {
 
@@ -511,6 +513,25 @@ str::str(Joined, const str& a, const str& b) : o_(joined(a, b)) {}
 
 str::str(std::string_view text) : o_(new_str(text)) {}
 str str::of_counted(std::string_view text, std::int64_t length) { return of_object(new_str(text, length)); }
+
+std::string detail::address_text(const void* p)
+{
+    char text[24];
+    const auto v = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(p));
+#if defined(_WIN32)   // (CPython writes the C library's %p, whose digits there are upper case and all of them)
+    const std::size_t n = message(text, "0x", Hex{v, 2 * static_cast<int>(sizeof p)});
+    snk_bytes_upper(text + 2, text + 2, n - 2);
+#else
+    const std::size_t n = message(text, "0x", Hex{v});
+#endif
+    return std::string(text, n);
+}
+
+void detail::stage_ord(std::int64_t length)
+{
+    char text[96];
+    fault_stage(text, message(text, "ord() expected a character, but string of length ", length, " found"));
+}
 
 bool text_has_code(std::string_view text, char32_t c)
 {
@@ -1441,8 +1462,7 @@ std::string spec_problem(char kind, std::string_view s)
         if (c > 32 && c < 128)
             return std::string(1, static_cast<char>(c));
         char hex[16];
-        std::snprintf(hex, sizeof hex, "\\x%x", static_cast<unsigned>(c));
-        return std::string(hex);
+        return std::string(hex, detail::message(hex, "\\x", detail::Hex{c}));
     };
     auto is_one_of = [&](std::string_view types) { return type != 0 && type < 128 && types.find(static_cast<char>(type)) != std::string_view::npos; };
     auto not_with = [&](char g) {

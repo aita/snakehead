@@ -136,12 +136,16 @@ let () =
     typedef enum { UP = -1, DOWN = 'A', SIDE = (1 << 3 | 1) * 2 - ~0, WIDE = A } dir_t;
     enum { LONE = 07u };
     static const int S;
+    static const double RATIO;
+    static char *const NAME;
     enum color next(enum color c, dir_t d);
   |}; at; skip = 3 } in
   check "constants" (List.map (fun (c : Cdef.const) -> (c.cname, c.value)) d.consts
       = [ ("A", Some 16L); ("B", Some (-3L)); ("C", None); ("HUGE", None); ("RED", Some 0L); ("GREEN", Some 5L); ("BLUE", Some 6L);
           ("LAST", None); ("AFTER", None); ("UP", Some (-1L)); ("DOWN", Some 65L); ("SIDE", Some 19L); ("WIDE", Some 16L);
-          ("LONE", Some 7L); ("S", None) ]);
+          ("LONE", Some 7L); ("S", None); ("RATIO", None); ("NAME", None) ]);
+  check "constants that are no integers" (List.filter_map (fun (c : Cdef.const) -> Option.map (fun t -> (c.cname, Cdef.show t)) c.ctype) d.consts
+      = [ ("RATIO", "double"); ("NAME", "char *") ]);
   check "enums, and whether one is negative" (List.map (fun (e : Cdef.enum_) -> (e.ename, e.signed)) d.enums = [ ("enum color", false); ("dir_t", true) ]);
   let f = List.hd d.fns in
   check "an enum's three spellings" (List.map (fun t -> (Cdef.show t, Cdef.c_name t, Cdef.cpp_name t)) (f.ret :: f.args)
@@ -179,6 +183,8 @@ let () =
   rejects "extern Python not closed" "extern \"Python\" { int cb(int);" "not finished";
   rejects "variadic" "int printf(int, ...);" "variadic functions";
   rejects "global" "int counter;" "global variables";
+  rejects "a pointer that may change" "static const char *NAME;" "global variables";
+  rejects "a constant struct" "typedef struct { int x; } p; static const p ORIGIN;" "global variables";
   rejects "long double" "long double f(void);" "long double";
   rejects "unknown type" "foo_t f(void);" "unknown type foo_t";
   rejects "ssize_t" "ssize_t f(void);" "ptrdiff_t";

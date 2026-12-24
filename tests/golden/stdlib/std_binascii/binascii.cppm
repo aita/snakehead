@@ -7,8 +7,8 @@
 // Conversion between binary data and ASCII.
 //
 // Snakehead: hexlify(), b2a_hex(), unhexlify(), a2b_hex(), b2a_base64(), a2b_base64() and crc32() of
-// bytes (not a str or a bytearray), sep= a str; Error and Incomplete. Not there: uu, qp and the
-// other CRCs.
+// bytes (not a str or a bytearray), sep= a str; Error and Incomplete. a2b_qp() and b2a_qp()
+// (quoted-printable). Not there: uu and the other CRCs.
 //
 // The behaviour and the messages are CPython 3.14's Modules/binascii.c.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -25,7 +25,7 @@ import snakehead;
 
 export namespace snk::binascii {
 
-// L19: class Error(ValueError):
+// L21: class Error(ValueError):
 struct Error : snakehead::ValueError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -34,6 +34,7 @@ struct Error : snakehead::ValueError {
 };
 
 inline snakehead::bytes HEX_{};
+inline snakehead::bytes HEX_UPPER_{};
 inline snakehead::bytes BASE64_{};
 inline snakehead::list<snakehead::Int> BASE64_VALUES_ = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::list<snakehead::Int> CRC_ = snakehead::list<snakehead::Int>::of_object(nullptr);
@@ -42,7 +43,7 @@ inline snakehead::list<snakehead::Int> CRC_ = snakehead::list<snakehead::Int>::o
 
 namespace snk::binascii {
 
-// L31: def _values(alphabet: bytes) -> list[int]:
+// L34: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet);
 
@@ -50,12 +51,12 @@ snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet);
 
 export namespace snk::binascii {
 
-// L42: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L45: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 snakehead::bytes b2a_hex(snakehead::bytes data, snakehead::str sep = "",
                          snakehead::Int bytes_per_sep = 1);
 
-// L65: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L68: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 SNK_SMALL snakehead::bytes hexlify(snakehead::bytes data, snakehead::str sep = "",
                                    snakehead::Int bytes_per_sep = 1);
@@ -64,26 +65,26 @@ SNK_SMALL snakehead::bytes hexlify(snakehead::bytes data, snakehead::str sep = "
 
 namespace snk::binascii {
 
-// L70: def _digit(c: int) -> int:
+// L73: def _digit(c: int) -> int:
 snakehead::Int _digit(snakehead::Int c);
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
-// L80: def a2b_hex(hexstr: bytes, /) -> bytes:
+// L83: def a2b_hex(hexstr: bytes, /) -> bytes:
 // Binary data of hexadecimal representation.
 snakehead::bytes a2b_hex(snakehead::bytes hexstr);
 
-// L90: def unhexlify(hexstr: bytes, /) -> bytes:
+// L93: def unhexlify(hexstr: bytes, /) -> bytes:
 // Binary data of hexadecimal representation.
 SNK_SMALL snakehead::bytes unhexlify(snakehead::bytes hexstr);
 
-// L95: def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
+// L98: def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
 // Base64-code line of data.
 snakehead::bytes b2a_base64(snakehead::bytes data, bool newline = true);
 
-// L122: def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
+// L125: def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
 // Decode a line of base64 data.
 snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode = false);
 
@@ -91,14 +92,14 @@ snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode = false);
 
 namespace snk::binascii {
 
-// L170: def _crc_table() -> list[int]:
+// L173: def _crc_table() -> list[int]:
 snakehead::list<snakehead::Int> _crc_table();
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
-// L183: def crc32(data: bytes, value: int = 0, /) -> int:
+// L186: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute CRC-32 incrementally.
 snakehead::Int crc32(snakehead::bytes data, snakehead::Int value = 0);
 
@@ -106,6 +107,7 @@ snakehead::Int crc32(snakehead::bytes data, snakehead::Int value = 0);
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, HEX_);
+    snakehead::trace(snk_h_tracer, HEX_UPPER_);
     snakehead::trace(snk_h_tracer, BASE64_);
     snakehead::trace(snk_h_tracer, BASE64_VALUES_);
     snakehead::trace(snk_h_tracer, CRC_);

@@ -1,0 +1,26 @@
+snakehead-interface 1
+module order_reflected (order_reflected.py)
+imports bisect heapq
+class Version: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __lt__(other: Version) -> bool: virtual; may raise RecursionError; noalloc; overridden in order_reflected.Dev
+  def __gt__(other: Version) -> bool: virtual; may raise RecursionError; noalloc; overridden in order_reflected.Dev
+  def __le__(other: Version) -> bool: may raise RecursionError; noalloc
+  def __ge__(other: Version) -> bool: may raise RecursionError; noalloc
+class Same(Version): heap
+class Dev(Version): heap
+  def __lt__(other: Version) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: Version) -> bool: may raise RecursionError; noalloc
+class Nightly(Dev): heap
+class Alone: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __lt__(other: Alone) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: Alone) -> bool: may raise RecursionError; noalloc
+def made(n: int, dev: bool) -> Version: may raise RecursionError; may allocate; escapes n
+def shown(vs: list[Version]) -> str: may raise KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError, KeyError; may allocate
+def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError, KeyError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError, KeyError; may allocate
+cpp-interface 39afa990f50181de1a23f06908a62902

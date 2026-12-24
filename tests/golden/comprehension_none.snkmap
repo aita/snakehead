@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file comprehension_none.cppm comprehension_none.py
 20 11 class Node:
-82 19 class Box:
+86 19 class Box:
 file comprehension_none.impl.cpp comprehension_none.py
 g 26
 44 20 def size(self) -> int:

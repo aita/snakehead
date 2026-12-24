@@ -161,79 +161,79 @@ l 49 58
 l 59 63
 f 26 77 7 show
 80 11 def main() -> None:
-161 12 c = Counter("abracadabra")
-169 13 show(c)
-171 14 c.update("zzz")
-176 15 c.update({"a": 10})
-180 16 c.update(Counter("q"))
-192 17 show(c)
-194 18 c.subtract("ab")
-199 19 c.subtract({"r": 5})
-203 20 c.subtract(Counter("cc"))
-215 21 show(c)
-218 22 print(c.most_common(), c.most_common(0), c.most_common(-1), c.most_common(100))
-241 23 c["new"] += 1
-246 24 c["new"] += 1
-251 25 c["a"] -= 100
-256 26 del c["b"]
-258 27 del c["nope"]
-260 28 show(c)
-263 29 print("a" in c, "b" in c, c.get("b"), c.get("b", 7), c.pop("new"), bool(c), bool(Counter("")))
-295 30 print(sorted(Counter("hello").elements()), list(Counter({"x": 2, "y": 0, "z": -1}).elements()))
-l 312 321
-l 322 326
-l 349 358
-l 359 363
-373 31 x = Counter(a=3, b=1)
-381 32 y = Counter({"a": 1, "b": 2, "c": -1})
-391 33 print(x + y, x - y, x | y, x & y, y - x)
-423 34 print(x == y, x != y, x <= y, x >= y, x < x + y, x > x - y, Counter(a=1) == Counter(a=1, b=0))
-464 35 z = x.copy()
-467 36 z += y
-470 37 print(z)
-474 38 z -= x
-477 39 print(z)
-481 40 z |= x
-484 41 print(z)
-488 42 z &= y
-491 43 print(z, x, y)
-502 44 print(x == {"a": 3, "b": 1}, {"a": 3} == x, dict(x), sorted(x.items()), sorted(x), max(x.values()))
-l 523 532
-l 533 537
-560 45 for k, n in x.items():
-572 46 print(k, n)
-579 47 for k, n in Counter("the cat the dog the end".split()).most_common(1):
-600 48 print(k, n)
-606 49 ints = collections.Counter([3, 1, 3, 2, 3, 1])
-615 50 print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
-l 633 642
-l 643 647
-661 51 pairs = Counter([(1, "a"), (1, "a"), (2, "b")])
-671 52 print(pairs)
-676 53 e: Counter[int] = Counter()
-684 54 for i in range(10):
-690 55 e[i % 3] += 1
-701 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
-744 57 e.clear()
-747 58 print(e, e.setdefault(5, 6), e)
-757 59 try:
-760 60 e.pop(1234)
-l 758 763
-765 62 print("KeyError", err)
-l 764 767
-768 59 try:
-769 63 try:
-776 64 for k2 in e:
-785 65 e[k2 + 1] = 0
-l 779 789
-l 790 794
-795 64 for k2 in e:
-l 770 796
-798 67 print(err2)
-l 797 800
-801 63 try:
-f 81 802 11 main
-805 3 import collections
-810 70 main()
-f 806 813 1 <module>
-816 3 import collections
+163 12 c = Counter("abracadabra")
+171 13 show(c)
+173 14 c.update("zzz")
+178 15 c.update({"a": 10})
+182 16 c.update(Counter("q"))
+194 17 show(c)
+196 18 c.subtract("ab")
+201 19 c.subtract({"r": 5})
+205 20 c.subtract(Counter("cc"))
+217 21 show(c)
+220 22 print(c.most_common(), c.most_common(0), c.most_common(-1), c.most_common(100))
+243 23 c["new"] += 1
+248 24 c["new"] += 1
+253 25 c["a"] -= 100
+258 26 del c["b"]
+260 27 del c["nope"]
+262 28 show(c)
+265 29 print("a" in c, "b" in c, c.get("b"), c.get("b", 7), c.pop("new"), bool(c), bool(Counter("")))
+297 30 print(sorted(Counter("hello").elements()), list(Counter({"x": 2, "y": 0, "z": -1}).elements()))
+l 314 323
+l 324 328
+l 351 360
+l 361 365
+375 31 x = Counter(a=3, b=1)
+383 32 y = Counter({"a": 1, "b": 2, "c": -1})
+393 33 print(x + y, x - y, x | y, x & y, y - x)
+425 34 print(x == y, x != y, x <= y, x >= y, x < x + y, x > x - y, Counter(a=1) == Counter(a=1, b=0))
+473 35 z = x.copy()
+476 36 z += y
+479 37 print(z)
+483 38 z -= x
+486 39 print(z)
+490 40 z |= x
+493 41 print(z)
+497 42 z &= y
+500 43 print(z, x, y)
+511 44 print(x == {"a": 3, "b": 1}, {"a": 3} == x, dict(x), sorted(x.items()), sorted(x), max(x.values()))
+l 532 541
+l 542 546
+569 45 for k, n in x.items():
+581 46 print(k, n)
+588 47 for k, n in Counter("the cat the dog the end".split()).most_common(1):
+609 48 print(k, n)
+615 49 ints = collections.Counter([3, 1, 3, 2, 3, 1])
+624 50 print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
+l 642 651
+l 652 656
+670 51 pairs = Counter([(1, "a"), (1, "a"), (2, "b")])
+680 52 print(pairs)
+685 53 e: Counter[int] = Counter()
+693 54 for i in range(10):
+699 55 e[i % 3] += 1
+710 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
+753 57 e.clear()
+756 58 print(e, e.setdefault(5, 6), e)
+766 59 try:
+769 60 e.pop(1234)
+l 767 772
+774 62 print("KeyError", err)
+l 773 776
+777 59 try:
+778 63 try:
+785 64 for k2 in e:
+794 65 e[k2 + 1] = 0
+l 788 798
+l 799 803
+804 64 for k2 in e:
+l 779 805
+807 67 print(err2)
+l 806 809
+810 63 try:
+f 81 811 11 main
+814 3 import collections
+819 70 main()
+f 815 822 1 <module>
+825 3 import collections

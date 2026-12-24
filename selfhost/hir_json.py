@@ -446,6 +446,7 @@ class Reader:
         f.default = self.optional_expr(o, "default")
         f.factory = self.optional_expr(o, "factory")
         f.init = o.flag("init")
+        f.loc = place(o)
         f.init_var = o.flag("init_var")
         f.keyword_only = o.flag("keyword_only")
         f.in_repr = o.flag("repr")
@@ -493,6 +494,8 @@ class Reader:
         c.constrained = constrained(o)
         c.skips_base_init = o.flag("skips_base_init")
         c.init_skipped = o.flag("init_skipped")
+        c.printed = o.flag("printed")
+        c.two_phase = o.flag("two_phase")
         c.class_values = [(as_obj(x).text("name"), as_obj(x).text("variable")) for x in o.items("class_values")]
         c.object_values = [as_text(x) for x in o.items("object_values")]
 
@@ -513,6 +516,7 @@ class Reader:
         if f.host:
             host = o.obj("host")
             f.cpp = host.text("cpp")
+            f.must_be_statement = host.flag("reenters")
             # (a call of a C function, through its wrapper, may run what C calls)
             f.reenters = host.flag("reenters") or (host.text("cpp").startswith("ffi_fn_") and self.c_calls())
         f.body = self.block(o, "body")
@@ -779,13 +783,18 @@ class Reader:
     def module(self, o: JObj) -> Module:
         funcs: list[Func] = []
         classes: list[Cls] = []
+        items: list[Func | Cls | Const] = []
         for item in o.items("items"):
             x = as_obj(item)
             match x.text("k"):
                 case "function":
                     funcs.append(self.func(x, "function"))
+                    items.append(funcs[-1])
                 case "class":
                     classes.append(self.classes[x.integer("class")])
+                    items.append(classes[-1])
+                case "const":
+                    items.append(self.constants[x.integer("const")])
                 case _:
                     pass
         path = o.at("path")
@@ -804,6 +813,8 @@ class Reader:
             [self.func(as_obj(x), "function") for x in o.items("closures")],
             [self.func(as_obj(x), "outer") for x in o.items("closures")],
             [self.func(as_obj(x), "function") for x in o.items("method_closures")],
+            [self.classes[as_obj(x).integer("class")] for x in o.items("method_closures")],
+            items,
         )
 
     def c_calls(self) -> bool:

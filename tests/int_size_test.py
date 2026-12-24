@@ -207,6 +207,21 @@ def main() -> None:
 
 main()
 '''
+RATIONALS = '''# snakehead: dynamic
+from fractions import Fraction
+
+
+def main():
+    for f in (lambda: Fraction(1, 3) ** 50, lambda: Fraction(1e-10), lambda: Fraction("1e30"), lambda: [Fraction(0.1)][0] < [Fraction(0.3)][0],
+              lambda: Fraction(1, 2**40) * Fraction(1, 2**40), lambda: Fraction(1, 2**40 + 1) + Fraction(1, 2**40), lambda: Fraction(1, 3) + Fraction(1, 6)):
+        try:
+            print(f())
+        except OverflowError:
+            print("past")
+
+
+main()
+'''
 LIMITS_WANT = ["past"] * 4 + ["-106481481 days, 0:00:00.000001"]
 
 # a host's std::optional<std::int64_t> that an int of 32 bits does not hold: an error, not its low bits
@@ -307,6 +322,7 @@ def main() -> int:
                     check(f"{f.stem}_{bits}", text, oracle.stdout.splitlines(), "--int", str(bits))
         if 64 in (a.size or [64]):
             check("limits", LIMITS, LIMITS_WANT, "--int", "64")
+            check("rationals", RATIONALS, ["past"] * 6 + ["1/2"], "--int", "64")
         if 32 in (a.size or [32]):
             check("narrow", NARROW, narrow_wants(), "--int", "32")
             check("caught", CAUGHT, CAUGHT_WANT, "--int", "32")
