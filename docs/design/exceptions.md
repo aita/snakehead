@@ -307,8 +307,16 @@ is narrowed), and OSError's `[Errno n]` text.
   host entry. `HeldLocks` stays: a fatal error under an object's lock lets go of it.
   Measured (as above, after steps 1 and 2 and after the rest): a loop of `with lock:` 167 and 49
   instructions an iteration; `try`/`except`, `with` and `try`/`finally` in loops -41%; tiles 0.0%, index +0.2%,
-  interp +0.8%, `bench/vm_jit/typed.py` +0.2%, words 0.3% (its collections' timing moves it by 2%). A GBA cartridge
-  of `print("hi")` is 40,748 bytes (44,308 before).
+  interp +0.8%, `bench/vm_jit/typed.py` +0.2%, words 0.3% (its collections' timing moves it by 2%).
+  All of it against the same tree with the jumps: index +0.4%, interp +1.3%, words +0.2%, typed +0.3%,
+  tiles +3.0%; loops of `try`, `with` and `finally` -45%, `with lock:` -70%. Game Boy Advance cartridges (ROM
+  bytes, before and after): `print("hi")` 45,404 and 41,252, each operation of the language once 85,280 and 81,464, a shooter
+  87,496 and 83,632.
+- *The methods a dataclass generates* have no body for `Effects` to read: what their `__repr__` raises (a field not set, a long
+  int's text, a deep nesting) counts for the default `__str__` and `__format__` too (`generated_text_raises`).
+- *A log call* (`snakehead.log`): what a value's `__repr__` raises stays in the record. A set in dynamic data and a dict's key
+  that is no str (TypeError), and a `__repr__` that raises no `Exception` (SystemExit), are pending after the call, and no
+  record is written (`Convert::any`, `Call::written`).
 
 The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in

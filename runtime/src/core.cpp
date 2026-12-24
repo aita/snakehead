@@ -18,8 +18,6 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/host.h"   // (its C entries are defined at the end)
-#if defined(SNAKEHEAD_GC_MINI)
-#endif
 #include <cctype>
 #include <cmath>
 #include <cstdint>

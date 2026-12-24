@@ -60,133 +60,135 @@ file lzma.impl.cpp ../../stdlib/lzma.py
 314 326 self.unused_data: bytes = b""
 318 328 def decompress(self, data: bytes, max_length: int = -1) -> bytes:
 328 329 """Decompress *data*, returning uncompressed data as bytes.
-343 345 if self.eof:
-345 346 raise EOFError("Already at end of stream")
-348 347 given = self._input + data if self._input else data
-350 348 self._input = b""
-352 349 reply = _decompress(self._stream, given, max_length)
-365 350 self.check = _check_of(self._stream)
-369 351 _raise(reply)
-372 352 out = _data(reply)
-379 353 left = _left(reply)
-386 354 rest = given[len(given) - left:] if left else b""
-418 355 if _ended(reply):
-422 356 self.eof = True
-423 357 self.needs_input = False
-425 358 self.unused_data = rest
-431 360 self._input = rest
-437 362 self.needs_input = not rest and len(out) != max_length
-461 363 return out
-492 84 def _failure(reply: Any) -> int: ...
-502 88 def _message(reply: Any) -> str: ...
-512 92 def _data(reply: Any) -> bytes: ...
-522 96 def _ended(reply: Any) -> bool: ...
-532 100 def _left(reply: Any) -> int: ...
-542 104 def _made(reply: Any) -> Any: ...
-552 108 def _open_compress(format: int, check: int, preset: int, filters: bytes, chain: bool) -> Any: ...
-559 112 def _open_decompress(format: int, memlimit: int, filters: bytes) -> Any: ...
-566 116 def _compress(stream: Any, data: bytes, finish: bool) -> Any: ...
-576 120 def _decompress(stream: Any, data: bytes, max_length: int) -> Any: ...
-587 124 def _check_of(stream: Any) -> int: ...
-597 128 def _is_check_supported(check_id: int) -> bool: ...
-603 131 def _raise(reply: Any) -> None:
-609 132 """raises what a call's reply says went wrong"""
-613 133 failure = _failure(reply)
-621 134 if failure == 1:
-626 135 raise LZMAError(_message(reply))
-634 136 if failure == 2:
-639 137 raise ValueError(_message(reply))
-647 138 if failure == 3:
-654 139 raise MemoryError()
-660 142 def _unsigned(value: Any, bits: int, ctype: str) -> int:
-668 144 if not isinstance(value, int):
-671 145 raise TypeError(f"'{type(value).__name__}' object cannot be interpreted as an integer")
-682 146 if value < 0:
-688 147 raise ValueError("Cannot convert negative int")
-693 148 if bits < 64 and value >> bits != 0:
-705 149 raise OverflowError("Python int too large for C " + ctype)
-710 150 return value
-717 153 def _c_int(value: Any) -> int:
-722 154 if not isinstance(value, int):
-725 155 raise TypeError(f"'{type(value).__name__}' object cannot be interpreted as an integer")
-736 156 if value > 2147483647:
-742 157 raise OverflowError("signed integer is greater than maximum")
-747 158 if value < -2147483648:
-753 159 raise OverflowError("signed integer is less than minimum")
-757 160 return value
-764 170 def _options(filter_id: int) -> Any:
-767 171 if filter_id == FILTER_LZMA1 or filter_id == FILTER_LZMA2:
-768 172 return _LZMA_OPTIONS
-770 173 if filter_id == FILTER_DELTA:
-771 174 return _DELTA_OPTIONS
-773 175 if FILTER_X86 <= filter_id <= FILTER_SPARC:
-774 176 return _BCJ_OPTIONS
-777 177 raise ValueError(f"Invalid filter ID: {filter_id}")
-783 180 def _packed(spec: Any) -> bytes:
-795 181 """a filter as the runtime takes it: its id, a bit for each option that is given, and the nine options"""
-821 182 if not isinstance(spec, dict):
-832 183 raise TypeError("Filter specifier must be a dict or dict-like object")
-837 184 if "id" not in spec:
-842 185 raise ValueError('Filter specifier must have an "id" entry')
-846 186 filter_id = _unsigned(spec["id"], 64, "lzma_vli")
-856 187 names = _options(filter_id)
-862 188 given = 0
-863 189 values = [0, 0, 0, 0, 0, 0, 0, 0, 0]
-865 190 known = 1
-866 191 for i, name in enumerate(names):
-908 192 if name in spec:
-912 193 known += 1
-916 194 given |= 1 << i
-923 195 value = spec[name]
-932 196 if name == "preset":
-937 197 values[i] = _unsigned(value, 32, "uint32_t")
-949 198 elif isinstance(value, int) and 0 <= value < 1 << 32:
-964 199 values[i] = value
-967 201 given |= _WRONG
-976 191 for i, name in enumerate(names):
-979 202 if known != len(spec):   # (a key that is no option of this filter's)
-988 203 given |= _WRONG
-993 204 return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
-1052 207 def _packed_chain(filters: list[Any]) -> bytes:
-1058 208 if len(filters) > 4:
-1060 209 raise ValueError("Too many filters - liblzma supports a maximum of 4")
-1064 210 return b"".join([_packed(spec) for spec in filters])
-1097 366 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-1109 368 """Compress a block of data.
-1113 375 comp = LZMACompressor(format, check, preset, filters)
-1120 376 return comp.compress(data) + comp.flush()
-1145 379 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-1157 381 """Decompress a block of data.
-1163 388 results: list[bytes] = []
-1165 389 while True:
-1168 390 decomp = LZMADecompressor(format, memlimit, filters)
-1174 391 try:
-1178 392 res = decomp.decompress(data)
-l 1175 1183
-1186 394 if results:
-1187 395 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
-1191 396 raise  # Error on the first iteration; bail out.
-l 1184 1193
-1194 391 try:
-1198 397 results.append(res)
-1205 398 if not decomp.eof:
-1213 399 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
-1217 400 data = decomp.unused_data
-1225 401 if not data:
-1226 402 break
-1235 403 return b"".join(results)
-1242 406 def is_check_supported(check_id: int, /) -> bool:
-1248 411 return _is_check_supported(_c_int(check_id))
-1256 0 
-1263 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-1272 165 _DELTA_OPTIONS = ("dist",)
-1273 166 _BCJ_OPTIONS = ("start_offset",)
-1274 167 _WRONG = 1 << 9
-1275 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-1276 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-1277 366 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-1278 379 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-1282 0 
+343 345 if max_length > 9223372036854775807 or max_length < -9223372036854775808:
+345 346 raise OverflowError("Python int too large to convert to C ssize_t")
+348 347 if self.eof:
+350 348 raise EOFError("Already at end of stream")
+353 349 given = self._input + data if self._input else data
+355 350 self._input = b""
+357 351 reply = _decompress(self._stream, given, max_length)
+370 352 self.check = _check_of(self._stream)
+374 353 _raise(reply)
+377 354 out = _data(reply)
+384 355 left = _left(reply)
+391 356 rest = given[len(given) - left:] if left else b""
+423 357 if _ended(reply):
+427 358 self.eof = True
+428 359 self.needs_input = False
+430 360 self.unused_data = rest
+436 362 self._input = rest
+442 364 self.needs_input = not rest and len(out) != max_length
+466 365 return out
+497 84 def _failure(reply: Any) -> int: ...
+507 88 def _message(reply: Any) -> str: ...
+517 92 def _data(reply: Any) -> bytes: ...
+527 96 def _ended(reply: Any) -> bool: ...
+537 100 def _left(reply: Any) -> int: ...
+547 104 def _made(reply: Any) -> Any: ...
+557 108 def _open_compress(format: int, check: int, preset: int, filters: bytes, chain: bool) -> Any: ...
+564 112 def _open_decompress(format: int, memlimit: int, filters: bytes) -> Any: ...
+571 116 def _compress(stream: Any, data: bytes, finish: bool) -> Any: ...
+581 120 def _decompress(stream: Any, data: bytes, max_length: int) -> Any: ...
+592 124 def _check_of(stream: Any) -> int: ...
+602 128 def _is_check_supported(check_id: int) -> bool: ...
+608 131 def _raise(reply: Any) -> None:
+614 132 """raises what a call's reply says went wrong"""
+618 133 failure = _failure(reply)
+626 134 if failure == 1:
+631 135 raise LZMAError(_message(reply))
+639 136 if failure == 2:
+644 137 raise ValueError(_message(reply))
+652 138 if failure == 3:
+659 139 raise MemoryError()
+665 142 def _unsigned(value: Any, bits: int, ctype: str) -> int:
+673 144 if not isinstance(value, int):
+676 145 raise TypeError(f"'{type(value).__name__}' object cannot be interpreted as an integer")
+687 146 if value < 0:
+693 147 raise ValueError("Cannot convert negative int")
+698 148 if value >> bits != 0:
+707 149 raise OverflowError("Python int too large for C " + ctype)
+712 150 return value
+719 153 def _c_int(value: Any) -> int:
+724 154 if not isinstance(value, int):
+727 155 raise TypeError(f"'{type(value).__name__}' object cannot be interpreted as an integer")
+738 156 if value > 2147483647:
+744 157 raise OverflowError("signed integer is greater than maximum")
+749 158 if value < -2147483648:
+755 159 raise OverflowError("signed integer is less than minimum")
+759 160 return value
+766 170 def _options(filter_id: int) -> Any:
+769 171 if filter_id == FILTER_LZMA1 or filter_id == FILTER_LZMA2:
+770 172 return _LZMA_OPTIONS
+772 173 if filter_id == FILTER_DELTA:
+773 174 return _DELTA_OPTIONS
+775 175 if FILTER_X86 <= filter_id <= FILTER_SPARC:
+776 176 return _BCJ_OPTIONS
+779 177 raise ValueError(f"Invalid filter ID: {filter_id}")
+785 180 def _packed(spec: Any) -> bytes:
+797 181 """a filter as the runtime takes it: its id, a bit for each option that is given, and the nine options"""
+823 182 if not isinstance(spec, dict):
+834 183 raise TypeError("Filter specifier must be a dict or dict-like object")
+839 184 if "id" not in spec:
+844 185 raise ValueError('Filter specifier must have an "id" entry')
+848 186 filter_id = _unsigned(spec["id"], 64, "lzma_vli")
+858 187 names = _options(filter_id)
+864 188 given = 0
+865 189 values = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+867 190 known = 1
+868 191 for i, name in enumerate(names):
+910 192 if name in spec:
+914 193 known += 1
+918 194 given |= 1 << i
+925 195 value = spec[name]
+934 196 if name == "preset":
+939 197 values[i] = _unsigned(value, 32, "uint32_t")
+951 198 elif isinstance(value, int) and 0 <= value < 1 << 32:
+966 199 values[i] = value
+969 201 given |= _WRONG
+978 191 for i, name in enumerate(names):
+981 202 if known != len(spec):   # (a key that is no option of this filter's)
+990 203 given |= _WRONG
+995 204 return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
+1054 207 def _packed_chain(filters: list[Any]) -> bytes:
+1060 208 if len(filters) > 4:
+1062 209 raise ValueError("Too many filters - liblzma supports a maximum of 4")
+1066 210 return b"".join([_packed(spec) for spec in filters])
+1099 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+1111 370 """Compress a block of data.
+1115 377 comp = LZMACompressor(format, check, preset, filters)
+1122 378 return comp.compress(data) + comp.flush()
+1147 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+1159 383 """Decompress a block of data.
+1165 390 results: list[bytes] = []
+1167 391 while True:
+1170 392 decomp = LZMADecompressor(format, memlimit, filters)
+1176 393 try:
+1180 394 res = decomp.decompress(data)
+l 1177 1185
+1188 396 if results:
+1189 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
+1193 398 raise  # Error on the first iteration; bail out.
+l 1186 1195
+1196 393 try:
+1200 399 results.append(res)
+1207 400 if not decomp.eof:
+1215 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
+1219 402 data = decomp.unused_data
+1227 403 if not data:
+1228 404 break
+1237 405 return b"".join(results)
+1244 408 def is_check_supported(check_id: int, /) -> bool:
+1250 413 return _is_check_supported(_c_int(check_id))
+1258 0 
+1265 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+1274 165 _DELTA_OPTIONS = ("dist",)
+1275 166 _BCJ_OPTIONS = ("start_offset",)
+1276 167 _WRONG = 1 << 9
+1277 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+1278 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+1279 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+1280 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+1284 0 
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 45 54 def sqrt(x: float, /) -> float:

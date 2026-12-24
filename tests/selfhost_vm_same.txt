@@ -157,6 +157,7 @@ decorators_methods
 decorators_methods_classes
 decorators_methods_overrides
 decorators_none_result
+decorators_paramspec_state
 decorators_raise
 decorators_shadowing
 decorators_state
@@ -165,10 +166,12 @@ decorators_values
 decorators_wrappers
 decorplaces
 deep
+default_text_raises
 default_values_computed
 defaults
 dict_changed_in_eq
 dict_changed_in_loop
+dict_changed_raises
 dict_comp_order
 dict_display_probes
 dict_dunder_calls
@@ -188,6 +191,7 @@ dict_reversed
 dict_union_other_keys
 dict_unpack
 dict_views
+dict_views_key_errors
 display_tables
 driven
 dyn_int_of_bool
@@ -251,13 +255,17 @@ dynamic_special_results
 dynamic_std_functions
 dynamic_type_values
 dynamic_typed_place_keeps
+dynbaseinit
+dynconst
 dyneq
 dynexit
 dynfrozen
 dyniters
 dynlists
 dynlists_tuples
+dynnesteddict
 dynoverride
+dynprop
 dynsigs
 dyntop
 dyntuple
@@ -265,6 +273,7 @@ dyntyped
 dyntyped_refusals
 dynvalueclasses
 dynvalues
+element_errors
 entry
 enum_as_iterable
 enum_crossing
@@ -303,6 +312,7 @@ except_as_parameter
 except_as_parameter_rebound
 except_as_paths
 except_name_closure
+exception_args_kinds
 exception_args_objects
 exception_args_outlive
 exception_args_unboxed
@@ -387,6 +397,7 @@ generator_except_as_twice
 generator_expressions
 generator_fault_inside
 generator_fault_outside
+generator_finally_delegates
 generator_finally_suspends
 generator_generic
 generator_generic_close_raises
@@ -397,6 +408,7 @@ generator_local_rename_collision
 generator_method_later
 generator_nested
 generator_over_enum
+generator_range_edge
 generator_regions
 generator_scope_exit
 generator_send_type
@@ -537,6 +549,7 @@ isinstance_value_call
 item_aug_values
 items_contains
 iterator_classes
+job_errors_caught
 jobs_basic
 jobs_generic
 jobs_many
@@ -583,6 +596,7 @@ log_names
 log_pipe
 log_sinks
 log_values
+log_values_raise
 long_chain
 long_line_string_brackets
 loop_else_print
@@ -765,6 +779,7 @@ rtti
 runtime_called_raises
 runtime_calls_order
 runtime_calls_ordered
+runtime_errors_caught
 runtime_hunt
 selfmodules
 sepmain
@@ -810,12 +825,15 @@ std_array
 std_base64
 std_binascii
 std_bisect
+std_bz2
 std_calendar
 std_calendar_dates
 std_chainmap
 std_collections
 std_collections_more
 std_colorsys
+std_compression_big_ints
+std_configparser
 std_copy
 std_counted_args
 std_counter
@@ -824,6 +842,8 @@ std_datetime
 std_decimal
 std_decimal_eq_dynamic
 std_decimal_eq_other
+std_decimal_math
+std_decimal_ops
 std_decimal_random
 std_deepcopy_fields
 std_defaultdict
@@ -835,10 +855,14 @@ std_functools_operator
 std_getopt
 std_glob
 std_graphlib
+std_gzip
+std_hashlib
 std_heapq
 std_heapq_max
 std_heapq_objects
+std_hmac
 std_html
+std_htmlparser
 std_http
 std_ipaddress
 std_islice_stop_min
@@ -848,6 +872,7 @@ std_json
 std_json_files
 std_keyword
 std_logging
+std_lzma
 std_math
 std_math_fma
 std_method_floats
@@ -864,6 +889,7 @@ std_re_types
 std_re_walrus
 std_shlex
 std_shutil
+std_sqlite3
 std_statistics
 std_statistics_normal
 std_statistics_spread
@@ -884,11 +910,15 @@ std_tempfile
 std_textwrap
 std_textwrap_wrap
 std_time
+std_tomllib
+std_tomllib_typed
 std_traceback
 std_traceback_frames
 std_traceback_generators
 std_traceback_text
 std_urllib_parse
+std_zlib
+std_zstd
 step_without_alloc
 stop_iteration_value
 storage_given_back
@@ -927,6 +957,7 @@ taken_after_arguments
 taken_source_first
 text
 text_changes_container
+text_dunders_raise_caught
 timeclash
 toplevel
 total_ordering
@@ -939,6 +970,7 @@ tuple_len_truth
 tuple_of_ops
 tuple_of_unions
 tuple_values
+tupleitem
 two_phase
 type_aliases
 type_as_function

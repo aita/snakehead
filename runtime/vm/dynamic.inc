@@ -3555,7 +3555,11 @@ std::int64_t need_int(Word w)
         return 0;
     if (any_kind(k) != A_INT && any_kind(k) != A_BOOL)
         return throw_text<TypeError>(std::string("'") + any_type_name(k) + "' object cannot be interpreted as an integer"), 0;
-    return any_kind(k) == A_BOOL ? (k.u == anyw::true_ ? 1 : 0) : any_int(k);
+    if (any_kind(k) == A_BOOL)
+        return k.u == anyw::true_ ? 1 : 0;
+    std::int64_t n = 0;
+    (void)snakehead::detail::value_fits(any_Int(k), n);   // (past 64 bits: OverflowError)
+    return n;
 }
 
 // v.name(args...) of a str: dyn::str_call, and here what reads the VM's containers

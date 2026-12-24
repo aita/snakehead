@@ -281,6 +281,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 void snk_u_Zuraise(snakehead::Any reply);
 std::pair<snakehead::Int, snakehead::Int> _bounds(snakehead::Int parameter, bool compressing);
+snakehead::Int _c_size(snakehead::Int value);
 snakehead::Int _c_int(snakehead::Int value);
 void _set_options(snakehead::Any stream, snakehead::dict<snakehead::Int, snakehead::Int> options);
 void _set_dict(snakehead::Any stream, snakehead::Any zstd_dict, snakehead::Int how);
@@ -398,7 +399,7 @@ struct ZstdDict : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L434: class ZstdCompressor:
+// L440: class ZstdCompressor:
 // Create a compressor object for compressing data incrementally.
 //
 // level
@@ -420,7 +421,7 @@ struct ZstdCompressor : snakehead::Object {
     snakehead::Int last_mode{};
     snakehead::Any dyn_attrs_{};
 
-    // L452: def __init__(self, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> None:
+    // L458: def __init__(self, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> None:
     void init_(std::variant<snakehead::Int, std::monostate> level = std::variant<snakehead::Int,
                std::monostate>{std::in_place_index<1>}, std::variant<snakehead::dict<snakehead::Int,
                snakehead::Int>,
@@ -428,10 +429,10 @@ struct ZstdCompressor : snakehead::Object {
                snakehead::Int>, std::monostate>{std::in_place_index<1>},
                snakehead::Any zstd_dict = snakehead::Any());
 
-    // L469: def _run(self, data: bytes, mode: int) -> bytes:
+    // L475: def _run(self, data: bytes, mode: int) -> bytes:
     SNK_SMALL snakehead::bytes _run(snakehead::bytes data, snakehead::Int mode);
 
-    // L475: def compress(self, data: bytes, mode: int = 0) -> bytes:
+    // L481: def compress(self, data: bytes, mode: int = 0) -> bytes:
     // Provide data to the compressor object.
     //
     // mode
@@ -443,7 +444,7 @@ struct ZstdCompressor : snakehead::Object {
     // flush() method to finish the compression process.
     snakehead::bytes compress(snakehead::bytes data, snakehead::Int mode = 0);
 
-    // L491: def flush(self, mode: int = 2) -> bytes:
+    // L497: def flush(self, mode: int = 2) -> bytes:
     // Finish the compression process.
     //
     // mode
@@ -455,7 +456,7 @@ struct ZstdCompressor : snakehead::Object {
     // object can still be used after this method is called.
     snakehead::bytes flush(snakehead::Int mode = 2);
 
-    // L507: def set_pledged_input_size(self, size: int | None, /) -> None:
+    // L513: def set_pledged_input_size(self, size: int | None, /) -> None:
     // Set the uncompressed content size to be written into the frame header.
     //
     // size
@@ -471,19 +472,19 @@ struct ZstdCompressor : snakehead::Object {
     // may be corrupted and the final chunk written may be lost.
     void set_pledged_input_size(std::variant<snakehead::Int, std::monostate> size);
 
-    // L434: class ZstdCompressor:
+    // L440: class ZstdCompressor:
     SNK_SMALL snakehead::Int snk_h_get0_CONTINUE();
 
-    // L434: class ZstdCompressor:
+    // L440: class ZstdCompressor:
     SNK_SMALL snakehead::Int snk_h_get0_FLUSH_BLOCK();
 
-    // L434: class ZstdCompressor:
+    // L440: class ZstdCompressor:
     SNK_SMALL snakehead::Int snk_h_get0_FLUSH_FRAME();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L529: class ZstdDecompressor:
+// L535: class ZstdDecompressor:
 // Create a decompressor object for decompressing data incrementally.
 //
 // zstd_dict
@@ -503,13 +504,13 @@ struct ZstdDecompressor : snakehead::Object {
     snakehead::bytes unused_data{};
     snakehead::Any dyn_attrs_{};
 
-    // L541: def __init__(self, zstd_dict: Any = None, options: dict[int, int] | None = None) -> None:
+    // L547: def __init__(self, zstd_dict: Any = None, options: dict[int, int] | None = None) -> None:
     void init_(snakehead::Any zstd_dict = snakehead::Any(),
                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
                std::monostate> options = std::variant<snakehead::dict<snakehead::Int,
                snakehead::Int>, std::monostate>{std::in_place_index<1>});
 
-    // L554: def decompress(self, data: bytes, max_length: int = -1) -> bytes:
+    // L560: def decompress(self, data: bytes, max_length: int = -1) -> bytes:
     snakehead::bytes decompress(snakehead::bytes data, snakehead::Int max_length = -1);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -634,20 +635,23 @@ namespace snk::compression::zstd {
 SNK_SMALL std::pair<snakehead::Int, snakehead::Int> _bounds(snakehead::Int parameter,
                                                             bool compressing);
 
-// L413: def _c_int(value: int) -> int:
+// L413: def _c_size(value: int) -> int:
+snakehead::Int _c_size(snakehead::Int value);
+
+// L419: def _c_int(value: int) -> int:
 snakehead::Int _c_int(snakehead::Int value);
 
-// L419: def _set_options(stream: Any, options: dict[int, int]) -> None:
+// L425: def _set_options(stream: Any, options: dict[int, int]) -> None:
 void _set_options(snakehead::Any stream, snakehead::dict<snakehead::Int, snakehead::Int> options);
 
-// L424: def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
+// L430: def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
 void _set_dict(snakehead::Any stream, snakehead::Any zstd_dict, snakehead::Int how);
 
 }  // namespace snk::compression::zstd
 
 export namespace snk::compression::zstd {
 
-// L599: def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
+// L606: def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
 SNK_SMALL snakehead::bytes compress(snakehead::bytes data, std::variant<snakehead::Int,
                                     std::monostate> level = std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>},
@@ -656,7 +660,7 @@ SNK_SMALL snakehead::bytes compress(snakehead::bytes data, std::variant<snakehea
                                     snakehead::Int>, std::monostate>{std::in_place_index<1>},
                                     snakehead::Any zstd_dict = snakehead::Any());
 
-// L615: def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
+// L622: def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
 snakehead::bytes decompress(snakehead::bytes data, snakehead::Any zstd_dict = snakehead::Any(),
                             std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
                             std::monostate> options = std::variant<snakehead::dict<snakehead::Int,

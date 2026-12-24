@@ -304,7 +304,7 @@ def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
     *dict_size* is the dictionary's maximum size, in bytes.
     """
     chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
-    if dict_size <= 0:
+    if _c_size(dict_size) <= 0:
         raise ValueError("dict_size argument should be positive number.")
     reply = _train(chunks, sizes, dict_size)
     _raise(reply)
@@ -331,7 +331,7 @@ def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: i
     level can provide improvements.
     """
     chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
-    if dict_size <= 0:
+    if _c_size(dict_size) <= 0:
         raise ValueError("dict_size argument should be positive number.")
     reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
     _raise(reply)
@@ -408,6 +408,12 @@ def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
     lowest = _bound(parameter, compressing, False)
     _raise(lowest)
     return _left(lowest), _left(_bound(parameter, compressing, True))
+
+
+def _c_size(value: int) -> int:
+    if value > 9223372036854775807 or value < -9223372036854775808:
+        raise OverflowError("Python int too large to convert to C ssize_t")
+    return value
 
 
 def _c_int(value: int) -> int:
@@ -519,7 +525,7 @@ class ZstdCompressor:
         actual data size.  If they do not match the compressed output data
         may be corrupted and the final chunk written may be lost.
         """
-        if size is not None and size < 0:
+        if size is not None and (size < 0 or size >= 18446744073709551614):
             raise ValueError("size argument should be a positive int less than 18446744073709551614")
         if self.last_mode != 2:
             raise ValueError("set_pledged_input_size() method must be called when last_mode == FLUSH_FRAME")
@@ -575,12 +581,13 @@ class ZstdDecompressor:
         raises an EOFError.  Any data found after the end of the frame is
         ignored and saved in the self.unused_data attribute.
         """
+        limit = _c_size(max_length)
         if self.eof:
             raise EOFError("Already at the end of a Zstandard frame.")
         given = self._input + data if self._input else data
         self._input = b""
         self.needs_input = True
-        reply = _decompress(self._stream, given, max_length)
+        reply = _decompress(self._stream, given, limit)
         _raise(reply)
         out = _data(reply)
         left = _left(reply)

@@ -57,7 +57,7 @@ struct Class {
     const char* const* overrides;
     std::uint16_t noverrides;
 
-    bool overrides_method(std::string_view method) const
+    inline bool overrides_method(std::string_view method) const
     {
         for (std::uint16_t i = 0; i < noverrides; i++)
             if (method == overrides[i])
@@ -102,7 +102,7 @@ inline constexpr std::uint32_t record_sizes[9] = {sizeof(Program), sizeof(Module
 struct Result {
     Any value;
     Outcome outcome;
-    explicit operator bool() const { return static_cast<bool>(outcome); }
+    inline explicit operator bool() const { return static_cast<bool>(outcome); }
 };
 
 // An argument given by its name
@@ -114,8 +114,8 @@ struct Named {
 // object to the host), or an object's pointer
 struct Self {
     Any value;
-    Self(const Any& v) : value(v) {}
-    Self(const Object* o) : value(box(o)) {}
+    inline Self(const Any& v) : value(v) {}
+    inline Self(const Object* o) : value(box(o)) {}
 };
 using Args = std::initializer_list<Any>;
 using NamedArgs = std::initializer_list<Named>;

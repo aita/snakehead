@@ -254,7 +254,7 @@ snakehead::bytes _packed_chain(snakehead::list<snakehead::Any> filters);
 
 export namespace snk::lzma {
 
-// L366: def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None, filters: list[Any] | None = None) -> bytes:
+// L368: def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None, filters: list[Any] | None = None) -> bytes:
 snakehead::bytes compress(snakehead::bytes data, snakehead::Int format, snakehead::Int check = -1,
                           std::variant<snakehead::Int,
                           std::monostate> preset = std::variant<snakehead::Int,
@@ -263,7 +263,7 @@ snakehead::bytes compress(snakehead::bytes data, snakehead::Int format, snakehea
                           std::monostate> filters = std::variant<snakehead::list<snakehead::Any>,
                           std::monostate>{std::in_place_index<1>});
 
-// L379: def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None, filters: list[Any] | None = None) -> bytes:
+// L381: def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None, filters: list[Any] | None = None) -> bytes:
 snakehead::bytes decompress(snakehead::bytes data, snakehead::Int format,
                             std::variant<snakehead::Int,
                             std::monostate> memlimit = std::variant<snakehead::Int,
@@ -272,7 +272,7 @@ snakehead::bytes decompress(snakehead::bytes data, snakehead::Int format,
                             std::monostate> filters = std::variant<snakehead::list<snakehead::Any>,
                             std::monostate>{std::in_place_index<1>});
 
-// L406: def is_check_supported(check_id: int, /) -> bool:
+// L408: def is_check_supported(check_id: int, /) -> bool:
 // Test whether the given integrity check is supported.
 //
 // Always returns True for CHECK_NONE and CHECK_CRC32.

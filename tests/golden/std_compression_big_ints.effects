@@ -1,0 +1,91 @@
+[../../stdlib/lzma.py]
+_failure: may raise Exception; may allocate: line 84 makes an int that has no range (`def _failure(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_message: may raise Exception; noalloc
+_data: may raise Exception; noalloc
+_ended: may raise Exception; noalloc
+_left: may raise Exception; may allocate: line 100 makes an int that has no range (`def _left(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_made: may raise Exception; noalloc
+_open_compress: noraise; may allocate: line 108 allocates a stream
+_open_decompress: noraise; may allocate: line 112 allocates a stream
+_compress: may raise Exception; may allocate: line 116 allocates bytes
+_decompress: may raise Exception; may allocate: line 120 allocates bytes
+_check_of: may raise Exception; may allocate: line 124 makes an int that has no range (`def _check_of(stream: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_is_check_supported: noraise; noalloc
+_raise: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 132 runs a dynamic operation, which may do anything
+_unsigned: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError; may allocate: line 145 runs a dynamic operation, which may do anything
+_c_int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError; may allocate: line 155 runs a dynamic operation, which may do anything
+_options: may raise ValueError; noalloc
+_packed: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError; may allocate: line 181 runs a dynamic operation, which may do anything
+_packed_chain: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError; may allocate: line 210 allocates a list
+LZMACompressor.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 244 runs a dynamic operation, which may do anything
+LZMACompressor.compress: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 261 runs a dynamic operation, which may do anything
+LZMACompressor.flush: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 273 runs a dynamic operation, which may do anything
+LZMADecompressor.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 307 runs a dynamic operation, which may do anything
+LZMADecompressor.decompress: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, EOFError, Exception, MemoryError; may allocate: line 329 runs a dynamic operation, which may do anything
+compress: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 370 runs a dynamic operation, which may do anything
+decompress: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError, BaseException; may allocate: line 383 runs a dynamic operation, which may do anything
+is_check_supported: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError; may allocate: line 413 calls _c_int, which runs a dynamic operation, which may do anything (line 155)
+$init: noraise; may allocate: line 164 makes an object of what it stores as Any, which allocates
+[../../stdlib/compression/__init__.py]
+[../../stdlib/compression/zstd.py]
+_failure: may raise Exception; may allocate: line 56 makes an int that has no range (`def _failure(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_message: may raise Exception; noalloc
+_data: may raise Exception; noalloc
+_ended: may raise Exception; noalloc
+_left: may raise Exception; may allocate: line 72 makes an int that has no range (`def _left(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_made: may raise Exception; noalloc
+_version: noraise; may allocate: line 80 allocates a str
+_version_number: noraise; may allocate: line 84 makes an int that has no range (`def _version_number() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_default_level: noraise; may allocate: line 88 makes an int that has no range (`def _default_level() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_bound: noraise; may allocate: line 92 allocates a reply
+_open_dict: noraise; may allocate: line 96 allocates a dictionary
+_open: noraise; may allocate: line 100 allocates a stream
+_set_parameter: may raise Exception; may allocate: line 104 allocates a reply
+_load_dict: may raise Exception; may allocate: line 108 allocates a reply
+_pledge: may raise Exception; may allocate: line 112 allocates a reply
+_compress: may raise Exception; may allocate: line 116 allocates bytes
+_decompress: may raise Exception; may allocate: line 120 allocates bytes
+_train: noraise; may allocate: line 124 allocates bytes
+_finalize: noraise; may allocate: line 128 allocates bytes
+_frame_size: noraise; may allocate: line 132 allocates a reply
+_frame_info: noraise; may allocate: line 136 allocates a reply
+_raise: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 140 runs a dynamic operation, which may do anything
+FrameInfo.__init__: noraise; noalloc
+FrameInfo.decompressed_size: noraise; noalloc
+FrameInfo.dictionary_id: noraise; noalloc
+FrameInfo.__repr__: noraise; may allocate: line 176 allocates a str
+get_frame_info: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 180 runs a dynamic operation, which may do anything
+get_frame_size: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 201 runs a dynamic operation, which may do anything
+ZstdDict.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception; may allocate: line 227 runs a dynamic operation, which may do anything
+ZstdDict.__len__: noraise; noalloc
+ZstdDict.__repr__: noraise; may allocate: line 240 allocates a str
+ZstdDict.as_digested_dict: noraise; noalloc
+ZstdDict.as_undigested_dict: noraise; noalloc
+ZstdDict.as_prefix: noraise; noalloc
+_samples: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError; may allocate: line 290 runs a dynamic operation, which may do anything
+train_dict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 299 runs a dynamic operation, which may do anything
+finalize_dict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 315 runs a dynamic operation, which may do anything
+_bounds: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 408 runs a dynamic operation, which may do anything
+_c_size: may raise OverflowError; noalloc
+_c_int: may raise OverflowError; noalloc
+_set_options: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 426 runs a dynamic operation, which may do anything
+_set_dict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 431 runs a dynamic operation, which may do anything
+ZstdCompressor.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 459 runs a dynamic operation, which may do anything
+ZstdCompressor._run: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 476 runs a dynamic operation, which may do anything
+ZstdCompressor.compress: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 495 calls ZstdCompressor._run, which runs a dynamic operation, which may do anything (line 476)
+ZstdCompressor.flush: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 511 calls ZstdCompressor._run, which runs a dynamic operation, which may do anything (line 476)
+ZstdCompressor.set_pledged_input_size: may raise ValueError, Exception, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, MemoryError; may allocate: line 532 allocates a reply
+ZstdCompressor.$get0_CONTINUE: noraise; noalloc
+ZstdCompressor.$get0_FLUSH_BLOCK: noraise; noalloc
+ZstdCompressor.$get0_FLUSH_FRAME: noraise; noalloc
+ZstdDecompressor.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 548 runs a dynamic operation, which may do anything
+ZstdDecompressor.decompress: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, EOFError, Exception, MemoryError; may allocate: line 561 runs a dynamic operation, which may do anything
+compress: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 607 runs a dynamic operation, which may do anything
+decompress: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 623 runs a dynamic operation, which may do anything
+CompressionParameter_bounds: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 372 calls _bounds, which runs a dynamic operation, which may do anything (line 408)
+DecompressionParameter_bounds: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError; may allocate: line 385 calls _bounds, which runs a dynamic operation, which may do anything (line 408)
+$init: noraise; may allocate: line 150 allocates a str
+[std_compression_big_ints.py]
+one: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError, EOFError; may allocate: line 9 allocates a bytes
+$init: may raise NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError, EOFError; may allocate: line 4 calls $init, which makes an object of what it stores as Any, which allocates (line 164)
+$start: may raise NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, LZMAError, ZstdError, Exception, MemoryError, EOFError; may allocate: line 4 calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 164)

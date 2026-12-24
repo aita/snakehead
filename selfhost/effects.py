@@ -533,6 +533,11 @@ class Sites:
         self.assigned: dict[int, int] = {}
 
 
+def below(c: Cls) -> Cls:
+    """A class of its own below c, by which a claim tells it from others of c."""
+    return Cls(c.index, c.name, c.module, builtin=True, base=c)
+
+
 class Effects:
     def __init__(self, p: Program) -> None:
         self.program = p
@@ -550,9 +555,9 @@ class Effects:
         # two errors of texts, each a class of its own below CPython's, by which a claim tells them from others of that
         # class: what print() raises for a str that stdout does not take, a lone surrogate, and the ValueError of an int
         # past 4300 digits, for which claims.py's Texts looks
-        self.unwritten = self.below("UnicodeEncodeError")
-        self.too_long = self.below("ValueError")
-        self.unordered = self.below("TypeError")  # a set among the values of a log call
+        self.unwritten = below(self.builtin["UnicodeEncodeError"])
+        self.too_long = below(self.builtin["ValueError"])
+        self.unordered = below(self.builtin["TypeError"])  # a set among the values of a log call
         self.funcs: list[Func] = []
         for m in p.modules:
             self.funcs.extend(m.funcs)
@@ -597,10 +602,6 @@ class Effects:
         self.texts = Texts(p)
         self.types = Types(p)
         self.value_types: list[Ty] = []
-
-    def below(self, name: str) -> Cls:
-        c = self.builtin[name]
-        return Cls(c.index, c.name, c.module, builtin=True, base=c)
 
     def written(self, rs: list[Cls]) -> list[Cls]:
         """A raise set without the texts' own classes."""
@@ -1240,8 +1241,8 @@ class Effects:
                 return self.err("AttributeError") if self.checked(x) != "" else []
             case NarrowedAs():
                 return self.err("TypeError", "AttributeError")
-            case Call(CBuiltin(b), xs):
-                return self.argument_raises(x, b, xs)
+            case Call(CBuiltin(called), xs):
+                return self.argument_raises(x, called, xs)
             case Format(_, parts) if any(q.value is not None and q.digits < 0 and self.long_text(q.value) for q in parts):
                 return [self.too_long]
             case _:

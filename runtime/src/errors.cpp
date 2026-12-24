@@ -228,7 +228,7 @@ void finish_running(Context& c, const Recovery* r)
     Recovery* r = c.recovery;
     // Stand-alone (run_main's record, or no entry at all), or a host function's frames between
     // here and the entry, which no jump may cross (5.2 I3): the process ends.
-    if (r == nullptr || r->main || r->host_calls != c.host_calls)
+    if (r == nullptr || r->is_main || r->host_calls != c.host_calls)
         fatal_exit(kind);
     detail::drop_held_locks();
     finish_running(c, r);
@@ -570,6 +570,8 @@ bool held_text_into(std::string& out, BaseException* e, bool as_str)
     // a container that is under way (one that is its own argument goes on to the limit, as in CPython)
     const char place = 0;
     repr_guard guard(&place);
+    if (raised())   // (nested too deep)
+        return false;
     if (str own; own_text_hook != nullptr && own_text_hook(e, as_str, own)) {
         if (raised())
             return false;
@@ -621,7 +623,7 @@ bool any_repr_into(std::string& out, const Any& a)
         repr_guard guard(list_identity(a));
         if (guard.running()) {
             out += "[...]";
-            return true;
+            return !raised();
         }
         out += '[';
         bool first = true;
@@ -637,7 +639,7 @@ bool any_repr_into(std::string& out, const Any& a)
         repr_guard guard(a.object());
         if (guard.running()) {
             out += "{...}";
-            return true;
+            return !raised();
         }
         out += '{';
         bool first = true;
@@ -657,7 +659,7 @@ bool any_repr_into(std::string& out, const Any& a)
         repr_guard guard(a.object());
         if (guard.running()) {
             out += "(...)";
-            return true;
+            return !raised();
         }
         out += '(';
         bool first = true;
@@ -719,7 +721,7 @@ bool args_repr_into(std::string& out, const BaseException* e)
     repr_guard guard(n > 0 ? static_cast<const void*>(e->args_) : &n);
     if (guard.running()) {
         out += "(...)";
-        return true;
+        return !raised();
     }
     out += '(';
     for (std::size_t i = 0; i < n; i++) {

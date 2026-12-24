@@ -322,7 +322,7 @@ Any pledge(const Any& stream, Int size)
     {
         const threading::Blocked waiting;
         const std::lock_guard<os::mutex> hold(s.lock);
-        const unsigned long long n = size.value() < 0 ? ZSTD_CONTENTSIZE_UNKNOWN : static_cast<unsigned long long>(size.value());
+        const unsigned long long n = size.sign() < 0 ? ZSTD_CONTENTSIZE_UNKNOWN : static_cast<unsigned long long>(size.clamped());
         if (s.c != nullptr)
             (void)failed(o, ZSTD_CCtx_setPledgedSrcSize(s.c, n), "set pledged uncompressed content size");
     }

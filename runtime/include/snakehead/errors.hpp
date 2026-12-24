@@ -126,7 +126,7 @@ struct Recovery {
     RunningLink* running = nullptr;      // the innermost generator running when it was pushed
     std::uint32_t repr_level = 0;        // the reprs under way (repr_guard) when it was pushed
     void* shadow_frames = nullptr;       // the shadow stack's innermost frame, to go back to
-    bool main = false;                // run_main's entry: a fatal error there ends the program
+    bool is_main = false;               // run_main's entry: a fatal error there ends the program
 };
 
 // Context has no default member initializers: the one Context of each thread (below) spells out its
@@ -1314,7 +1314,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(bool main, F& f)
     ctx().fault_object = nullptr;
     Outcome out;
     if (setjmp(r.jump) == 0) {
-        r.main = main;
+        r.is_main = main;
         push_recovery(&r);
         snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() + 1);
         // the program's main: its frames are compiled code, kept in the shadow stack
