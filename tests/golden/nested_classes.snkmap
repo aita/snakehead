@@ -1,0 +1,136 @@
+snakehead-sourcemap 1
+file nested_classes.cppm nested_classes.py
+0 169 main()
+267 15 class Node:
+294 28 class Error(Exception):
+308 35 self.make: Callable[[int], Tree.Node] = lambda v: self.Node(v, self.root)
+316 11 class Tree:
+334 71 class Unit:
+345 70 class Point:
+414 84 class Row(TypedDict):
+430 87 class Box[T]:
+443 88 def __init__(self, item: T) -> None:
+448 89 self.item = item
+f 444 449 88 __init__
+469 54 class Shape:
+489 107 class Center(Shape.Point):
+500 106 class Circle(Shape):
+512 118 class Db:
+538 116 class Conf:
+562 43 def values(self) -> Iterator[int]:
+585 127 def label(x: Shape.Named) -> str:
+593 128 return x.label()
+f 586 599 127 label
+file nested_classes.impl.cpp nested_classes.py
+0 169 main()
+g 31
+g 44
+g 50
+58 20 def total(self) -> int:
+63 21 t = self.value
+66 22 if self.left is not None:
+68 23 t += self.left.total()
+75 24 if self.right is not None:
+77 25 t += self.right.total()
+84 26 return t
+f 59 85 20 total
+104 29 def __init__(self, at: int) -> None:
+112 30 super().__init__(f"at {at}")
+115 31 self.at = at
+f 105 116 29 __init__
+156 71 class Unit:
+f 157 162 71 $get0_NAME
+177 74 def __init__(self, x: int) -> None:
+182 75 self.x = x
+183 76 self.unit = self.Unit()
+f 178 184 74 __init__
+187 78 def label(self) -> str:
+192 79 return f"at {self.x}"
+f 188 193 78 label
+248 94 def __init__(self, kind: Kind = Kind.ROUND, at: Point | None = None) -> None:
+253 95 self.kind = kind
+259 96 self.at = at if at is not None else self.Point(0)
+f 249 271 94 __init__
+274 98 def is_round(self) -> bool:
+279 99 return self.kind is self.Kind.ROUND
+f 275 280 98 is_round
+283 102 def origin() -> Point:
+290 103 return Shape.Point(0)
+f 284 296 102 origin
+312 108 def far(self) -> bool:
+317 109 return self.x > 3
+f 313 318 108 far
+340 111 def __init__(self) -> None:
+346 112 super().__init__(self.Kind.ROUND, self.Center(9))
+f 341 361 111 __init__
+g 384
+g 390
+g 420
+g 427
+462 44 n = self.root
+463 45 while n is not None:
+470 46 yield n.value
+479 47 n = n.left
+c 450 484 43 Tree_values
+525 33 def __init__(self) -> None:
+530 34 self.root: Tree.Node | None = None
+531 35 self.make: Callable[[int], Tree.Node] = lambda v: self.Node(v, self.root)
+f 526 533 33 __init__
+536 37 def add(self, v: int) -> Node:
+543 38 if v < 0:
+545 39 raise self.Error(v)
+553 40 self.root = self.make(v)
+562 41 return self.root
+f 537 565 37 add
+568 43 def values(self) -> Iterator[int]:
+f 569 574 43 values
+577 50 def single(cls, v: int) -> Node:
+584 51 return cls.Node(v)
+f 578 585 50 single
+588 35 self.make: Callable[[int], Tree.Node] = lambda v: self.Node(v, self.root)
+f 589 596 35 <lambda>
+599 131 def main() -> None:
+637 132 t = Tree()
+641 133 for i in range(4):
+647 134 t.add(i)
+651 135 assert t.root is not None
+658 136 print(t.root.total(), t.root, list(t.values()))
+690 137 try:
+693 138 t.add(-1)
+l 691 695
+698 140 print("error", e, e.at, repr(e), type(e).__name__, type(e).__qualname__)
+l 696 725
+727 137 try:
+728 141 n = Tree.Node(5, Tree.Node(6))
+735 142 print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
+752 143 print(Tree.Node, type(n), Tree.Node.__name__, Tree.Node.__qualname__, Tree.Node.__module__)
+770 145 case Tree.Node(value=v, left=Tree.Node(value=w)):
+775 146 print(v, w)
+780 147 c = Circle()
+785 148 print(c.is_round(), c.at.x, isinstance(c.at, Circle.Center), Circle.Point(3).x, Circle.origin().x, c.at.unit.NAME)
+807 149 print(Shape.Kind.ROUND, repr(Shape.Kind("sq")), Shape.Kind["ROUND"], Shape.Level.HIGH + 1, Shape.Opt.A | Shape.Opt.B, repr(Shape.Level.LOW), repr(Shape.Opt.A))
+826 150 print(Shape.Kind, Shape.Point, Circle.Center, Shape.Point.Unit, Shape.DEFAULT, Shape.sizes, [k for k in Shape.Kind])
+889 151 try:
+893 152 print(Shape.Kind("zz"))
+l 890 903
+905 154 print(e)
+l 904 907
+908 151 try:
+910 155 match c.kind:
+912 156 case Shape.Kind.ROUND:
+913 157 print("round")
+916 159 print("square")
+920 160 row: Shape.Row = {"x": 1}
+923 161 box: Shape.Box[int] = Shape.Box(3)
+928 162 print(label(c.at), Shape.Kind.ROUND.label(), row, box.item + 1, isinstance(box, Shape.Box), type(box).__name__)
+945 163 conf = Conf("a", Conf.Db(port=3))
+950 164 conf.more["x"] = Conf.Db()
+953 165 print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
+f 600 964 131 main
+967 59 def label(self) -> str:
+972 60 return self.name.lower()
+f 968 973 59 Shape.Kind_label
+976 92 sizes = [len(Kind.ROUND.value), 7]
+f 977 984 1 <module>
+1006 131 def main() -> None:
+1011 169 main()

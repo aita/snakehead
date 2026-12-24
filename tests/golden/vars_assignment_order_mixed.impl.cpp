@@ -136,7 +136,7 @@ snakehead::str Slot::repr_() const
 {
     snakehead::require_set(this, &Slot::fields_set_, 0, "a");
     snakehead::require_set(this, &Slot::fields_set_, 1, "b");
-    return snakehead::format(snakehead::type_short_name(type), "(a=", a, ", b=", b, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(a=", a, ", b=", b, ")");
 }
 
 // (the __eq__ @dataclass generates)

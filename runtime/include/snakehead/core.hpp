@@ -249,7 +249,7 @@ SNAKEHEAD_INLINE bool is_subtype(const Descriptor* d, const Descriptor* c)
     return d == c || (c->depth < d->depth && d->display[c->depth] == c);
 }
 
-// __name__ (and __qualname__: classes do not nest) of a type: its name after the module's.
+// __name__ of a type: the last part of its name.
 constexpr const char* type_short_name(const Descriptor* d)
 {
     const char* n = d->name;
@@ -258,6 +258,20 @@ constexpr const char* type_short_name(const Descriptor* d)
             n = p + 1;
     return n;
 }
+// __qualname__ of a type: its name after the module's, `A.B` for a class defined inside another.
+constexpr const char* type_qual_name(const Descriptor* d)
+{
+    const char* const m = d->module;
+    if (m == nullptr)
+        return type_short_name(d);
+    if (d->kind == Kind::Enum || (m[0] == '_' && std::string_view(m) == "__main__"))   // (no module before it)
+        return d->name;
+    std::size_t i = 0;
+    while (m[i] != '\0' && d->name[i] == m[i])
+        ++i;
+    return m[i] == '\0' && d->name[i] == '.' ? d->name + i + 1 : type_short_name(d);
+}
+inline const char* type_qual_name(const snakehead::gc::Type* t) { return type_qual_name(static_cast<const Descriptor*>(t->extension)); }
 // of an object's type, as its header holds it (`type` in a generated method): its descriptor's
 inline const char* type_short_name(const snakehead::gc::Type* t) { return type_short_name(static_cast<const Descriptor*>(t->extension)); }
 // The tag of a dataclass's second constructor, which only sets its fields: the one a dataclass

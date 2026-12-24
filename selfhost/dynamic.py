@@ -700,6 +700,20 @@ def binds(name: str, s: Stmt) -> bool:
             return any(any(binds(name, t) for t in b) for b in blocks(s))
 
 
+def inner_classes(ss: list[Stmt], c: ClassDef, l: Loc) -> list[Stmt]:
+    """The classes defined inside c (compiler/lib/syntax/nested.ml), each an attribute too, set after c's statement."""
+    end = Loc(l.end_line, l.end_col, l.end_line, l.end_col)
+    out: list[Stmt] = []
+    for s in ss:
+        match s.s:
+            case ClassDef(name) if name.rpartition(".")[0] == c.name:
+                target = name_expr(class_attr(c.name, name.rpartition(".")[2]), end)
+                out.append(Stmt(Assign([target], name_expr(name, end)), end))
+            case _:
+                pass
+    return out
+
+
 def class_attrs(ss: list[Stmt]) -> list[Stmt]:
     out: list[Stmt] = []
     for i, s in enumerate(ss):
@@ -726,13 +740,16 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                         raise SourceError(loc, f"{c.name} {when} (set {c.name}.{n} after the class)")
                     after.append(Stmt(Assign([name_expr(class_attr(c.name, n), loc)], Mapper(values.expr).expr(v)), loc))
                     values.seen[n] = True
+                inner = inner_classes(ss, c, s.loc)
                 if len(after) == 0:
                     out.append(s)
+                    out.extend(inner)
                     continue
                 if len(rest) == 0:
                     rest.append(Stmt(Simple("Pass"), s.loc))
                 out.append(Stmt(ClassDef(c.name, c.bases, c.keywords, rest, c.decorators, c.type_params), s.loc))
                 out.extend(after)
+                out.extend(inner)
             case _:
                 out.append(s)
     return out

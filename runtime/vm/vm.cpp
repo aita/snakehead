@@ -779,6 +779,18 @@ struct VClass {
     const VClass* base_vc = nullptr;   // its base, where that is a script class
 };
 
+// Its __name__: B of a class A.B, defined inside another
+std::string short_name(const VClass* c) { return c->name.substr(c->name.rfind('.') + 1); }
+// Where its link's module ends: the "." before its name, which has one for each class around it
+std::size_t module_end(const VClass* c)
+{
+    std::size_t at = c->link.rfind('.');
+    for (const char ch : c->name)
+        if (ch == '.' && at != std::string::npos && at > 0)
+            at = c->link.rfind('.', at - 1);
+    return at;
+}
+
 // What a classref names: a script class, or a built-in exception class.
 struct ClassRef {
     VClass* vc = nullptr;
@@ -1996,7 +2008,7 @@ constexpr NativeEntry native_table[] = {
             *r = wi(v);
             return;
         }
-        std::string message = "<flag '" + as_str(a[3]).text() + "'> invalid value " + std::to_string(v);
+        std::string message = "<flag '" + as_str(a[3]).text().substr(as_str(a[3]).text().rfind('.') + 1) + "'> invalid value " + std::to_string(v);
         if (!int_flag) {
             const auto length = [](std::int64_t x) {
                 int k = 0;
@@ -2791,7 +2803,7 @@ constexpr NativeEntry native_table[] = {
         if (a[0].p != nullptr) {
             const Descriptor* d = descriptor_of(a[0].p);
             const auto named = [&](const Descriptor* k) {
-                return type_short_name(k) == as_str(a[1]).view() && k->module != nullptr && k->module == as_str(a[2]).view();
+                return type_qual_name(k) == as_str(a[1]).view() && k->module != nullptr && k->module == as_str(a[2]).view();
             };
             found = named(d);
             for (std::uint32_t i = 0; i < d->depth && !found; i++)
@@ -2800,6 +2812,7 @@ constexpr NativeEntry native_table[] = {
         *r = wi(found ? 1 : 0);
         NE},
     {"tdesc.name", NV(x) *r = of_str(snakehead::type_attr_name(tdesc_of(a[0]))); NE},
+    {"tdesc.qualname", NV(x) *r = of_str(snakehead::type_attr_qualname(tdesc_of(a[0]))); NE},
     {"tdesc.module", NV(x) *r = of_str(snakehead::type_attr_module(tdesc_of(a[0]))); NE},
     {"tdesc.repr", NV(x) *r = of_str(snakehead::type_repr(tdesc_of(a[0]))); NE},
     {"tdesc.sub", NV(x) *r = wi(snakehead::is_subtype(tdesc_of(a[0]), tdesc_of(a[1])) ? 1 : 0); NE},
@@ -3173,7 +3186,8 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
             // joined by | (snakehead::flag_name); str() of an IntFlag its value (enum_cpp.ml's)
             const std::int64_t v = iv(w).value();
             const std::string name = flag_value_name(im, d, v);
-            const std::string ename = as_str_text(im->consts[d.a]);
+            std::string ename = as_str_text(im->consts[d.a]);
+            ename.erase(0, ename.rfind('.') + 1);   // (an inner class's __name__; npos + 1 is 0)
             if (as_str_) {
                 if ((d.b & 64) != 0)
                     return std::to_string(v);
@@ -3186,7 +3200,9 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         const Word name = im->consts[d.items[2 * i]], value = im->consts[d.items[2 * i + 1]];
         const bool is_str = (d.b & 16) != 0;
         const std::string vtext = is_str ? (as_str_ ? as_str_text(value) : repr(as_str(value)).text()) : to_text(iv(value));
-        const std::string qual = as_str_text(im->consts[d.a]) + "." + as_str_text(name);
+        std::string qual = as_str_text(im->consts[d.a]);
+        qual.erase(0, qual.rfind('.') + 1);
+        qual += "." + as_str_text(name);
         if (as_str_)
             return (d.b & 15) == 0 ? qual : vtext;
         return "<" + qual + ": " + vtext + ">";
@@ -6014,12 +6030,12 @@ void cannot_answer(const VClass* c, std::string_view n, bool dunder)
 {
     reflect_type_error("cannot answer for '" + std::string(n) + "': " +
                        (dunder ? std::string("a dunder name is not looked up by name (SPEC.md 4.3)")
-                               : "'" + c->name + "' is not a closed class (SPEC.md 4.3)"));
+                               : "'" + short_name(c) + "' is not a closed class (SPEC.md 4.3)"));
 }
 
 [[noreturn]] void not_yet(const VClass* c, std::string_view n, const char* what)
 {
-    const std::string text = "'" + std::string(n) + "' is " + what + " of '" + c->name + "': not read by name in the VM yet";
+    const std::string text = "'" + std::string(n) + "' is " + what + " of '" + short_name(c) + "': not read by name in the VM yet";
     snakehead::fatal(snakehead::Fatal::value, text.c_str());
 }
 
@@ -6198,14 +6214,14 @@ void reflect_container(Word* a, Word* r)
     const int i = field_named(c, n);
     if (i < 0) {
         if (member_kind(c, n) != 0)
-            reflect_type_error(q + " of '" + c->name + "' is not a field");
+            reflect_type_error(q + " of '" + short_name(c) + "' is not a field");
         else
             snakehead::detail::raise_no_attribute(o, n.c_str());
         return;
     }
     const auto at = static_cast<std::size_t>(i);
     if (at >= c->field_annotated.size() || c->field_annotated[at] == 0) {
-        reflect_type_error(q + " of '" + c->name + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
+        reflect_type_error(q + " of '" + short_name(c) + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
         return;
     }
     Word raw;
@@ -6215,11 +6231,11 @@ void reflect_container(Word* a, Word* r)
     }
     const std::uint32_t decl = c->field_declared[at];
     if (decl >= c->image->consts.size() || as_str_text(c->image->consts[decl]) != want_text) {
-        reflect_type_error("field " + q + " of '" + c->name + "' is not a " + want_text);
+        reflect_type_error("field " + q + " of '" + short_name(c) + "' is not a " + want_text);
         return;
     }
     if (raw.p == nullptr) {
-        reflect_type_error("field " + q + " of '" + c->name + "' is None, not a " + want_text);
+        reflect_type_error("field " + q + " of '" + short_name(c) + "' is None, not a " + want_text);
         return;
     }
     *r = raw;
@@ -6245,14 +6261,14 @@ void reflect_get(Word* a, Word* r)
     const int i = field_named(c, n);
     if (i < 0) {
         if (member_kind(c, n) != 0)
-            reflect_type_error(q + " of '" + c->name + "' is not a field");
+            reflect_type_error(q + " of '" + short_name(c) + "' is not a field");
         else
             snakehead::detail::raise_no_attribute(o, n.c_str());
         return;
     }
     const auto at = static_cast<std::size_t>(i);
     if (at >= c->field_annotated.size() || c->field_annotated[at] == 0) {
-        reflect_type_error(q + " of '" + c->name + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
+        reflect_type_error(q + " of '" + short_name(c) + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
         return;
     }
     Word raw;
@@ -6261,19 +6277,19 @@ void reflect_get(Word* a, Word* r)
         return;
     }
     if ((c->field_optional[at] & 2) != 0) {   // (a type reflection reads by name from step 2 on)
-        reflect_type_error("field " + q + " of '" + c->name + "' is of a type reflection reads by name from step 2 on (4.3)");
+        reflect_type_error("field " + q + " of '" + short_name(c) + "' is of a type reflection reads by name from step 2 on (4.3)");
         return;
     }
     const std::uint8_t fk = c->field_rkind[at];
     const Word v = box_as(raw, c->image, c->field_types[at]);
     const AnyKind k = any_kind(v);
     auto not_wanted = [&] {
-        reflect_type_error("field " + q + " of '" + c->name + "' holds a " + any_type_name(v) +
+        reflect_type_error("field " + q + " of '" + short_name(c) + "' holds a " + any_type_name(v) +
                            ", not the type reflect.get() asked for (only an int converts, to a float: 4.2)");
     };
     if (k == A_NONE) {
         if (!optional || (fk != K_CLASS && fk != K_ANY && fk != K_NONE)) {
-            reflect_type_error("field " + q + " of '" + c->name + "' is None: read it with reflect.get_optional()");
+            reflect_type_error("field " + q + " of '" + short_name(c) + "' is None: read it with reflect.get_optional()");
             return;
         }
         *r = v;
@@ -6374,20 +6390,20 @@ void reflect_set(Object* o, const VClass* c, const std::string& n, Word v)
     if (i < 0) {
         const std::uint8_t k = member_kind(c, n);
         if (k != 0)
-            reflect_type_error(q + " of '" + c->name + "' is not a field");
+            reflect_type_error(q + " of '" + short_name(c) + "' is not a field");
         else
-            reflect_attribute_error("'" + c->name + "' object has no attribute " + q + " and no __dict__ for setting new attributes");
+            reflect_attribute_error("'" + short_name(c) + "' object has no attribute " + q + " and no __dict__ for setting new attributes");
         return;
     }
     const auto at = static_cast<std::size_t>(i);
     if (at >= c->field_annotated.size() || c->field_annotated[at] == 0) {
-        reflect_type_error(q + " of '" + c->name + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
+        reflect_type_error(q + " of '" + short_name(c) + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
         return;
     }
     const std::uint32_t t = c->field_types[at];
     Word w;
     if (!dyn_to(v, c->image, t, &w)) {
-        reflect_type_error("field " + q + " of '" + c->name + "' takes " + type_text(c->image, t) + ", not " + any_type_name(v));
+        reflect_type_error("field " + q + " of '" + short_name(c) + "' takes " + type_text(c->image, t) + ", not " + any_type_name(v));
         return;
     }
     const std::uint8_t width = c->field_width[at];
@@ -6462,7 +6478,7 @@ void reflect_native(int op, Word* a, Word* r)
         if (i >= 0) {
             Word v;
             if (!dyn_to(a[2], c->image, c->field_types[static_cast<std::size_t>(i)], &v)) {
-                reflect_type_error("field '" + n + "' of '" + c->name + "' takes " +
+                reflect_type_error("field '" + n + "' of '" + short_name(c) + "' takes " +
                                    type_text(c->image, c->field_types[static_cast<std::size_t>(i)]) + ", not " + any_type_name(a[2]));
                 return;
             }
@@ -6473,11 +6489,11 @@ void reflect_native(int op, Word* a, Word* r)
         }
         const std::uint8_t k = member_kind(c, n);
         if (k == 5)
-            reflect_attribute_error("property '" + n + "' of '" + c->name + "' object has no setter");
+            reflect_attribute_error("property '" + n + "' of '" + short_name(c) + "' object has no setter");
         else if (k == 1 || k == 2 || k == 3)
-            reflect_attribute_error("'" + c->name + "' object attribute '" + n + "' is read-only");
+            reflect_attribute_error("'" + short_name(c) + "' object attribute '" + n + "' is read-only");
         else
-            reflect_attribute_error("'" + c->name + "' object has no attribute '" + n + "' and no __dict__ for setting new attributes");
+            reflect_attribute_error("'" + short_name(c) + "' object has no attribute '" + n + "' and no __dict__ for setting new attributes");
         return;
     }
     // hasattr (1), getattr (2), getattr with a default (3)

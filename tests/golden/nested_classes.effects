@@ -1,0 +1,23 @@
+Tree.Node.total: may raise AttributeError; may allocate: line 23 calls Tree.Node.total, which makes an int that has no range (`t` has no range), which may be a big int, which allocates (line 23)
+Tree.Error.__init__: noraise; may allocate: line 30 allocates a str
+Tree.__init__: noraise; may allocate: line 35 makes a function value, which allocates
+Tree.add: may raise Tree.Error, TypeError; may allocate: line 40 calls a function value, which may do anything
+Tree.values: noraise; may allocate: line 43 creates a generator, which allocates its frame
+Tree.single: noraise; may allocate: line 51 allocates a Tree.Node object (it escapes: returned at line 51)
+Shape.Point.Unit.$get0_NAME: noraise; noalloc
+Shape.Point.__init__: noraise; may allocate: line 76 allocates a Shape.Point.Unit object (it escapes: stored in a field at line 76)
+Shape.Point.label: noraise; may allocate: line 79 allocates a str
+Shape.Named.label: noraise; noalloc
+Shape.Box.__init__: noraise; noalloc
+Shape.__init__: noraise; may allocate: line 96 allocates a Shape.Point object (it escapes: stored in a field at line 96)
+Shape.is_round: noraise; noalloc
+Shape.origin: noraise; may allocate: line 103 allocates a Shape.Point object (it escapes: returned at line 103)
+Circle.Center.far: noraise; noalloc
+Circle.__init__: noraise; may allocate: line 112 allocates a Circle.Center object (it escapes: passed to the base class's __init__ at line 112)
+label: noraise; may allocate: line 128 calls Shape.Point.label, which allocates a str (line 79)
+main: may raise Tree.Error, TypeError, AssertionError, AttributeError, ValueError, KeyError; may allocate: line 132 allocates a Tree object (its __init__ keeps self)
+Shape.Kind_label: noraise; may allocate: line 60 allocates a str
+Tree_values: noraise; may allocate: line 43 is a generator, whose call allocates its frame
+$init: noraise; may allocate: line 92 allocates a str
+$start: may raise Tree.Error, TypeError, AssertionError, AttributeError, ValueError, KeyError; may allocate: line 131 calls $init, which allocates a str (line 92)
+lambda (line 35): noraise; may allocate: line 35 allocates a Tree.Node object (it escapes: returned at line 35)

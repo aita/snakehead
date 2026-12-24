@@ -711,9 +711,17 @@ let class_attrs (body : A.stmt list) =
             List.exists (fun (a : A.alias) -> a.aname = "*" || Option.value a.asname ~default:a.aname = n) names
           | _ -> List.exists (List.exists binds) (Ast_walk.blocks x)) in
     List.exists binds (to_s body) in
+  (* the classes defined inside [c] (Syntax.Nested), each an attribute too: k.B of any k *)
+  let inner (l : A.loc) (c : A.classdef) =
+    let l = { l with line = l.end_line; col = l.end_col } in   (* (after the class: its place is no other statement's) *)
+    List.filter_map (fun (s : A.stmt) -> match s.s with
+        | A.ClassDef k when Syntax.Nested.outer k.cname = Some c.cname ->
+          Some { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname (Syntax.Nested.own_name k.cname))) l ], A.mk (A.Name k.cname) l); sloc = l }
+        | _ -> None) body in
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.ClassDef c when not (is_enum c) ->
+        (fun stmts -> stmts @ inner s.sloc c) @@
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
             (* (looked up as a method it would not be found, and the operation go on without it) *)

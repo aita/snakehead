@@ -138,7 +138,17 @@ TYPE_AS_CALLABLE = "a type (int, float, a class) passed as a function: without t
 READ_ONLY_PARAMETER = "a parameter hinted Iterable, Sequence or Mapping: inference writes the one container type a call passes, and cannot join two"
 
 # key (see the docstring) -> why inference cannot recover it yet
+INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/nested_classes.py::Tree.__init__:self.root": PARTIAL_TYPES,
+    "tests/cases/nested_classes.py::Tree.add": INNER_NAME,
+    "tests/cases/nested_classes.py::Tree.single": INNER_NAME,
+    "tests/cases/nested_classes.py::Shape.origin": INNER_NAME,
+    "tests/cases/nested_classes.py::Shape.Kind.label": PLACEHOLDER_USE,
+    "tests/cases/nested_classes.py::Shape.Point.label": PROTOCOL_CONFORMANCE,
+    "tests/cases/nested_classes.py::Shape.Box.__init__": GENERIC_CLASSES,
+    "tests/cases/nested_classes.py::Shape.__init__": BASE_CLASS_PARAMETER,
+    "tests/cases/nested_classes.py::label": BY_DESIGN_PROTOCOL,
     "tests/cases/log_dynamic.py::Out.write": PROTOCOL_CONFORMANCE,
     "tests/cases/log_dynamic.py::keep": LOG_SINK,
     "tests/cases/log_limits.py::Out.write": PROTOCOL_CONFORMANCE,

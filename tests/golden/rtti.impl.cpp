@@ -203,8 +203,7 @@ void Unit::init_(snakehead::str name)
 // (the __repr__ @dataclass generates)
 snakehead::str Unit::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
-                             ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name), ")");
 }
 
 // (object.__str__: its __repr__)

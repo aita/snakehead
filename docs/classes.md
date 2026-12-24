@@ -501,6 +501,26 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   over the whole program).
 - Tuples print as CPython prints them (`(1, 'a')`, `(7,)`), and so do frozen value dataclasses.
 
+## Classes defined inside classes
+
+`class A: class B: ...` (`compiler/lib/syntax/nested.ml`; `tests/cases/nested_classes.py`,
+`tests/modules/innerclasses`, `tests/vm/cases/dynamic_nested_classes.py`): the inner class is a plain class, a
+dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic class, to any depth. It is no closure, as in CPython.
+
+- **How.** The inner class becomes a class of the module, right before the outer one, by its qualified name `A.B`, which no
+  name of a program can be. `__name__` is `B` and `__qualname__` is `A.B`; each text has the one CPython puts in it.
+- **Its names.** `A.B` anywhere, in hints, bases, `isinstance`, patterns and `except` too; `m.A.B` of a module;
+  `D.B` where `D` derives from `A` (`Front.inner_class`); the bare `B` in the body of `A` itself, its methods' hints,
+  decorators and defaults included, and not inside a method, where CPython does not find it either.
+- **`self.B` and `cls.B`** in a method of `A` or of a class deriving from it are the class the text names. In CPython the object's class
+  decides, so where a subclass has a `B` of its own they are a compile error in typed code (`Front.inner_overridden`). In dynamic
+  code `B` is a class attribute as well (`Dynamic.class_attrs`): `self.B`, `k.B` of any `k`, `getattr` and
+  `hasattr` read it from the object, a subclass's own included. A typed module's inner class is not read this way
+  from dynamic code: `k.B` is an AttributeError there and `hasattr(k, "B")` False.
+- **Not supported**, each an error: a class in the body of an Enum, a NamedTuple, a TypedDict, a Protocol or a generic
+  class; a NamedTuple in a class; an inner class with a private name (`__B`); `A.B = x`; `a.B` of an object that is not
+  the method's own; one name for the class and something else in the body; a class inside a function.
+
 ## Runtime type information
 
 C++ RTTI is off (`-fno-rtti`, `/GR-`; SPEC.md 6). Snakehead's runtime type information is the
@@ -584,7 +604,7 @@ snakehead::Descriptor*` in C++: an object's descriptor (`snakehead::type_of`, `&
 None); for another value one known when compiling (`&snakehead::int_type`, `&snakehead::list_type`,
 `&snakehead::StrObject::descriptor`...), so the argument must then be a plain read (a name, a field,
 a literal); `type(x).__name__` of a union asks which member it holds (`Check.union_type_name`,
-`tests/cases/type_name_union.py`). It has `__name__`, `__qualname__` (the same: classes do not nest) and `__module__`
+`tests/cases/type_name_union.py`). It has `__name__`, `__qualname__` (`A.B` of a class defined inside another) and `__module__`
 (`snakehead::type_attr_name`, `snakehead::type_attr_module`), prints as CPython prints it (`<class
 'int'>`, `<class '__main__.Shape'>`, `<enum 'Color'>`: `snakehead::type_repr`) in `print`, `str()`,
 `repr()` and f-strings, may be held in a local, and compares with `is`, `==` (the same: no
@@ -667,7 +687,7 @@ test says nothing of the type arguments (mypy reads `Box[Any]`: reading `x.v` is
 **Not yet:** `isinstance` of an `Any` with a generic class (no instance of one is stored as an
 `Any`); `isinstance` of a union with a subclass of a
 member; `type()` of a union, a function or a generator; `type[C]` in annotations (a type object
-as a parameter or a field); `__qualname__` of nested classes (none are supported); `getattr` and
+as a parameter or a field); `getattr` and
 `setattr` of an attribute several unrelated subclasses have; `hasattr` and `getattr` on values
 that are not objects.
 

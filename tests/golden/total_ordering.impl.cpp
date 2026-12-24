@@ -390,7 +390,7 @@ void Version::init_(snakehead::Int major, snakehead::Int minor)
 // (the __repr__ @dataclass generates)
 snakehead::str Version::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(major=", major, ", minor=", minor,
+    return snakehead::format(snakehead::type_qual_name(type), "(major=", major, ", minor=", minor,
                              ")");
 }
 

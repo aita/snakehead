@@ -117,7 +117,7 @@ void Tag::init_(snakehead::str label)
 // (the __repr__ @dataclass generates)
 snakehead::str Tag::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(label=", snakehead::repr(label),
+    return snakehead::format(snakehead::type_qual_name(type), "(label=", snakehead::repr(label),
                              ")");
 }
 
@@ -155,7 +155,7 @@ void Badge::init_(snakehead::str label, snakehead::Int level)
 // (the __repr__ @dataclass generates)
 snakehead::str Badge::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(label=", snakehead::repr(label),
+    return snakehead::format(snakehead::type_qual_name(type), "(label=", snakehead::repr(label),
                              ", level=", level, ")");
 }
 

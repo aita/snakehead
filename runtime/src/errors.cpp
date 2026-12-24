@@ -798,9 +798,7 @@ bool any_repr_into(std::string& out, const Any& a)
     } else {
         // object.__repr__: <module.Name object at 0x...>
         const Descriptor* d = a.type();
-        std::string_view name = d->name;
-        if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
-            name.remove_prefix(dot + 1);
+        const std::string_view name = type_qual_name(d);
         const std::string address = detail::address_text(a.object());
         out += '<';
         out += d->module != nullptr ? d->module : "builtins";
