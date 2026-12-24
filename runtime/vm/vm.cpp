@@ -586,7 +586,7 @@ struct Func {
         std::string_view name;
         std::uint8_t kind = 0;   // 0 by position or keyword, 1 by position only, 2 by keyword only, 3 *args
         std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept,
-                                 // 8 NotImplemented, 9 a global that holds it, and its type
+                                 // 8 omitted (dyn::omitted), 9 a global that holds it, and its type
         const unsigned char* value = nullptr;   // an int's or a float's 8 bytes, a str's length and bytes
         std::int64_t i() const
         {
@@ -663,7 +663,7 @@ struct VClass {
     Descriptor desc{};
     Descriptor* descp = &desc;   // its descriptor: desc, or one the glue defines (host::Class::bound)
     std::string name, module, qualname;
-    std::string link;   // as the image names it ("mod.C"): its class attributes' globals are mod._dyncls_C__attr
+    std::string link;   // as the image names it ("mod.C"): its class attributes' globals are mod._dyncls_C$_attr
     std::vector<const Descriptor*> display;
     std::vector<std::string_view> fields;   // (where the image is, each with a NUL after it)
     std::vector<std::uint32_t> field_types;   // in the defining image's type table
@@ -675,6 +675,8 @@ struct VClass {
     bool dataclass_repr = false;   // the generated __repr__ (a dataclass's, or its subclass's): repr_fields
     bool dataclass_eq = false;     // the generated __eq__: eq_fields compared
     bool dataclass_order = false;  // the generated __lt__ and the rest: eq_fields as tuples
+    bool namedtuple = false;       // a NamedTuple (or below one): dynamic code takes it as the tuple of eq_fields
+    std::string new_name;          // ... its "N.__new__", as CPython's errors name what makes it
     bool dataclass_hash = false;   // the generated __hash__ (eq and frozen): eq_fields' as a tuple's
     std::vector<std::uint32_t> repr_fields, eq_fields;   // indices of fields
     // reflection (docs/design/microcontroller.md, 9.12): closed (an absent name is CPython's
@@ -683,7 +685,7 @@ struct VClass {
     // InitVar with a class default, 4 one without)
     bool closed = false, slots = false, has_vars_order = false;
     bool frozen = false;   // a frozen dataclass's (or below one): setattr() raises FrozenInstanceError
-    bool named_tuple = false;   // below stdlib/_dyn_collections.py's NamedTupleBase: no attribute is set
+    bool tuple_base = false;   // below stdlib/_dyn_collections.py's NamedTupleBase: no attribute is set
     std::vector<std::uint32_t> vars_order;
     // reflect.set()'s facts by field (none where the image gives none): its fixed width (0 i8 ...
     // 7 u64, 8 f32, 9 f64; 255 none) and whether its class body annotates it
@@ -1937,6 +1939,7 @@ const NativeEntry native_table[] = {
     {"max_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), true); NE},
     // jobs (dynamic.inc): an executor, a Future made (RuntimeError after shutdown), its value
     // or exception set, result() (what left the job raised again, each time), shutdown
+    {"struct.snapshot", NV(x) *r = wbytes(snakehead::structs::snapshot(ba(a[0]))); NE},
     {"struct.read_uint", NV(x) *r = wI(snakehead::structs::read_uint(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
     {"struct.read_int", NV(x) *r = wI(snakehead::structs::read_int(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
     {"struct.read_bool", NV(x) *r = wi(snakehead::structs::read_bool(bview(a[0]), iv(a[1])) ? 1 : 0); NE},
@@ -3707,6 +3710,8 @@ const char* any_type_name(Word w)
             name = enum_box_name(e);
             return name.c_str();
         }
+        if (is_typebox(w) && snakehead::dyn::type_of_value(to_any(w)) != &snakehead::type_type)
+            return "NotImplementedType";
         return is_bound_method(w.p) ? "method" : type_short_name(descriptor_of(w.p));
     }
     return "?";
@@ -3940,6 +3945,9 @@ std::string any_text(Word w, bool as_str_)
 
 // x == y of two Anys, as CPython compares them: numbers by value (a bool is an int), strs by
 // their text, lists element by element, objects by identity (a dataclass by its fields).
+bool is_namedtuple_w(Word w);   // dynamic.inc
+Word as_tuple_w(Word w);
+const Func* find_method(const VClass* c, std::string_view name);
 bool any_equal(Word a, Word b)
 {
     nested_check();
@@ -3962,6 +3970,12 @@ bool any_equal(Word a, Word b)
     }
     if (is_typebox(a) || is_typebox(b))   // type objects: the same class
         return same_typebox(a, b);
+    if (is_namedtuple_w(a) || is_namedtuple_w(b)) {   // a tuple too, unless its class has an __eq__ of its own
+        auto own = [](Word w) { return is_namedtuple_w(w) && find_method(class_of(w.p), "__eq__") != nullptr; };
+        const Word s = as_tuple_w(a), t = as_tuple_w(b);
+        if (any_kind(s) == A_OBJ && any_kind(t) == A_OBJ && is_tuple_object(s.p) && is_tuple_object(t.p) && !own(a) && !own(b))
+            return any_equal(s, t);
+    }
     const AnyKind ka = any_kind(a), kb = any_kind(b);
     // an object and a value of another kind: its class's __eq__, where that takes any value (one
     // written `other: object` takes its own class: SPEC.md 8.1 item 28)
@@ -4898,8 +4912,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         f->image = im;
         f->name = r.ztext();
         f->shown = r.ztext();
-        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_");
+        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_") || f->shown.starts_with("$called_");
         f->qualname = r.ztext();
+        // (a standard module's function as a value, called through one the compiler made: its own name)
+        if (constexpr std::string_view made = "$called_"; f->qualname.starts_with(made))
+            f->shown = f->qualname = f->qualname.substr(made.size(), f->qualname.rfind("_of_") - made.size());
         f->file = r.ztext();
         const std::uint32_t defline = r.u32();
         f->nparams = r.u16();
@@ -4991,6 +5008,14 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 if (which == 1 && (n & (1u << 30)) != 0) {
                     c->dataclass_order = true;
                     n &= ~(1u << 30);
+                }
+                if (which == 1 && (n & (1u << 29)) != 0) {
+                    c->namedtuple = true;
+                    n &= ~(1u << 29);
+                }
+                if (which == 1 && (n & (1u << 28)) != 0) {   // (its __eq__ is its class's own)
+                    c->dataclass_eq = false;
+                    n &= ~(1u << 28);
                 }
                 for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
                     const std::uint32_t k = r.u32();
@@ -5090,6 +5115,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             if (f->name.size() > link.size() + 1 && f->name.compare(0, link.size(), link) == 0 && f->name[link.size()] == '.'
                 && f->name.find_first_of(".@", link.size() + 1) == std::string::npos)
                 c->methods.emplace_back(f->name.substr(link.size() + 1), f);
+        if (VClass* bc = c->namedtuple ? find_named(linker.classes, base) : nullptr; c->namedtuple && (bc == nullptr || !bc->namedtuple)) {
+            c->new_name = std::string(c->name) + ".__new__";
+            for (Func* f : im->funcs)
+                if (find_method(c, "__init__") == f)
+                    f->qualname = c->new_name;
+        }
         // the base: a built-in exception class, or a script class loaded before
         const Descriptor* base_desc = nullptr;
         bool host_base = false;
@@ -5105,7 +5136,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 }
             }
             else if (VClass* bc = find_named(linker.classes, base)) {
-                c->named_tuple = bc->named_tuple || base == "_dyn_collections.NamedTupleBase";
+                c->tuple_base = bc->tuple_base || base == "_dyn_collections.NamedTupleBase";
                 base_desc = bc->descp;
                 c->base_vc = bc;
                 host_base = bc->host_based;

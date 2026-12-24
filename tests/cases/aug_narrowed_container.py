@@ -67,6 +67,8 @@ def anys(x: Any) -> None:
     elif isinstance(x, dict):
         more: dict[str, Any] = {"n": 2}
         x |= more
+    elif isinstance(x, bytearray):
+        x += b"n"
 
 
 def rebound(y: bytearray | None) -> bytearray | None:
@@ -98,7 +100,9 @@ def main() -> None:
     anys(ys)
     ds: dict[str, Any] = {}
     anys(ds)
-    print(xs, len(ys), len(ds))
+    bs = bytearray(b"m")
+    anys(bs)
+    print(xs, len(ys), len(ds), bs)
     b = bytearray(b"0")
     print(rebound(b), b)
     print(x, sorted(s), d)

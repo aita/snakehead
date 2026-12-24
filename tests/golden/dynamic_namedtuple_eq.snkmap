@@ -1,0 +1,127 @@
+snakehead-sourcemap 1
+file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+32 594 class NamedTupleBase:
+file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
+g 29
+35 601 def _values(self):
+40 602 return tuple([getattr(self, name) for name in self._fields])
+89 604 def __len__(self):
+95 605 return len(self._fields)
+106 607 def __iter__(self):
+112 608 return iter(self._values())
+121 610 def __getitem__(self, i):
+129 611 return self._values()[i]
+143 613 def __contains__(self, value):
+150 614 return value in self._values()
+160 616 def __repr__(self):
+171 617 return type(self).__name__ + "(" + ", ".join([f"{name}={getattr(self, name)!r}" for name in self._fields]) + ")"
+226 619 def __hash__(self):
+235 620 return hash(self._values())
+254 622 def __eq__(self, other):
+265 623 if not isinstance(other, tuple):
+272 624 return NotImplemented
+279 625 return self._values() == tuple(other)
+297 627 def __lt__(self, other):
+307 628 if not isinstance(other, tuple):
+313 629 return NotImplemented
+319 630 return self._values() < tuple(other)
+332 632 def __le__(self, other):
+340 633 if not isinstance(other, tuple):
+346 634 return NotImplemented
+352 635 return self._values() <= tuple(other)
+365 637 def __gt__(self, other):
+373 638 if not isinstance(other, tuple):
+379 639 return NotImplemented
+385 640 return self._values() > tuple(other)
+398 642 def __ge__(self, other):
+406 643 if not isinstance(other, tuple):
+412 644 return NotImplemented
+418 645 return self._values() >= tuple(other)
+431 647 def __add__(self, other):
+441 648 if not isinstance(other, tuple):
+447 649 return NotImplemented
+452 650 return self._values() + tuple(other)
+464 652 def __radd__(self, other):
+472 653 if not isinstance(other, tuple):
+478 654 return NotImplemented
+483 655 return tuple(other) + self._values()
+495 657 def __mul__(self, n):
+504 658 return self._values() * n
+513 660 def __rmul__(self, n):
+520 661 return self._values() * n
+529 663 def index(self, value, *where):
+542 664 return self._values().index(value, *where)
+558 666 def count(self, value):
+565 667 return self._values().count(value)
+575 670 def _make(cls, iterable):
+582 671 "Make a new object from a sequence or iterable"
+585 672 made = cls
+587 673 return made(*iterable)
+600 675 def _asdict(self):
+604 677 return {name: getattr(self, name) for name in self._fields}
+645 679 def _replace(self, /, **kwds):
+658 680 "Return a new object replacing specified fields with new values"
+667 681 values = self._asdict()
+675 682 for name in kwds:
+687 683 if name not in values:
+692 684 raise TypeError(f"Got unexpected field names: {[k for k in kwds if k not in values]!r}")
+731 685 values[name] = kwds[name]
+739 682 for name in kwds:
+740 686 cls = type(self)
+742 687 return cls(**values)
+754 689 def __copy__(self):
+756 690 return self
+774 0 
+777 599 _fields = ()
+781 0 
+file dynamic_namedtuple_eq.cppm dynamic_namedtuple_eq.py
+21 7 class R(NamedTuple):
+45 21 class U(NamedTuple):
+66 43 show(lambda: r[2])
+74 44 show(lambda: mk())
+file dynamic_namedtuple_eq.impl.cpp dynamic_namedtuple_eq.py
+21 7 class R(NamedTuple):
+f 22 28 7 __init__
+31 11 def __eq__(self, o):
+42 12 return isinstance(o, tuple) and self[0] == o[0]
+f 32 67 11 __eq__
+70 14 def __ne__(self, o):
+79 15 return not self == o
+f 71 85 14 __ne__
+88 17 def __hash__(self):
+98 18 return hash(self[0])
+f 89 114 17 __hash__
+134 21 class U(NamedTuple):
+f 135 140 21 __init__
+143 24 def __eq__(self, o):
+149 25 return True
+f 144 150 24 __eq__
+169 28 def show(f):
+176 29 try:
+180 30 print(f())
+l 177 188
+190 32 print(type(e).__name__, e)
+l 189 193
+194 29 try:
+f 170 195 28 show
+197 43 show(lambda: r[2])
+f 198 210 43 <lambda>
+217 44 show(lambda: mk())
+f 218 229 44 <lambda>
+237 35 def main():
+260 36 mk, mu = [R, U]
+301 37 r, u = mk(1), mu(5)
+319 38 print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r + (2,), r * 2, r._fields, r._asdict())
+386 39 x, y = r
+395 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
+469 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
+549 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
+571 43 show(lambda: r[2])
+576 44 show(lambda: mk())
+f 238 631 35 main
+634 0 
+644 7 class R(NamedTuple):
+647 21 class U(NamedTuple):
+649 47 main()
+f 635 651 1 <module>
+654 0 

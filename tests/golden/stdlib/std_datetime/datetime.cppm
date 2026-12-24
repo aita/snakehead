@@ -673,22 +673,22 @@ inline snakehead::list<snakehead::str> MONTHNAMES_ = snakehead::list<snakehead::
 inline snakehead::list<snakehead::str> DAYNAMES_ = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::list<snakehead::str> FULL_MONTHNAMES_ = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::list<snakehead::str> FULL_DAYNAMES_ = snakehead::list<snakehead::str>::of_object(nullptr);
-inline timedelta* snk_h_class_timedelta_min{};
-inline timedelta* snk_h_class_timedelta_max{};
-inline timedelta* snk_h_class_timedelta_resolution{};
-inline snk_h_type_date* snk_h_class_date_min{};
-inline snk_h_type_date* snk_h_class_date_max{};
-inline timedelta* snk_h_class_date_resolution{};
-inline timezone* snk_h_class_timezone_utc{};
-inline timezone* snk_h_class_timezone_min{};
-inline timezone* snk_h_class_timezone_max{};
+inline timedelta* snk_h_class_timedeltaZd_min{};
+inline timedelta* snk_h_class_timedeltaZd_max{};
+inline timedelta* snk_h_class_timedeltaZd_resolution{};
+inline snk_h_type_date* snk_h_class_dateZd_min{};
+inline snk_h_type_date* snk_h_class_dateZd_max{};
+inline timedelta* snk_h_class_dateZd_resolution{};
+inline timezone* snk_h_class_timezoneZd_utc{};
+inline timezone* snk_h_class_timezoneZd_min{};
+inline timezone* snk_h_class_timezoneZd_max{};
 inline timezone* UTC{};
-inline snk_h_type_time* snk_h_class_time_min{};
-inline snk_h_type_time* snk_h_class_time_max{};
-inline timedelta* snk_h_class_time_resolution{};
-inline datetime* snk_h_class_datetime_min{};
-inline datetime* snk_h_class_datetime_max{};
-inline timedelta* snk_h_class_datetime_resolution{};
+inline snk_h_type_time* snk_h_class_timeZd_min{};
+inline snk_h_type_time* snk_h_class_timeZd_max{};
+inline timedelta* snk_h_class_timeZd_resolution{};
+inline datetime* snk_h_class_datetimeZd_min{};
+inline datetime* snk_h_class_datetimeZd_max{};
+inline timedelta* snk_h_class_datetimeZd_resolution{};
 
 }  // namespace snk::datetime
 
@@ -858,22 +858,22 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, DAYNAMES_);
     snakehead::trace(snk_h_tracer, FULL_MONTHNAMES_);
     snakehead::trace(snk_h_tracer, FULL_DAYNAMES_);
-    snakehead::trace(snk_h_tracer, snk_h_class_timedelta_min);
-    snakehead::trace(snk_h_tracer, snk_h_class_timedelta_max);
-    snakehead::trace(snk_h_tracer, snk_h_class_timedelta_resolution);
-    snakehead::trace(snk_h_tracer, snk_h_class_date_min);
-    snakehead::trace(snk_h_tracer, snk_h_class_date_max);
-    snakehead::trace(snk_h_tracer, snk_h_class_date_resolution);
-    snakehead::trace(snk_h_tracer, snk_h_class_timezone_utc);
-    snakehead::trace(snk_h_tracer, snk_h_class_timezone_min);
-    snakehead::trace(snk_h_tracer, snk_h_class_timezone_max);
+    snakehead::trace(snk_h_tracer, snk_h_class_timedeltaZd_min);
+    snakehead::trace(snk_h_tracer, snk_h_class_timedeltaZd_max);
+    snakehead::trace(snk_h_tracer, snk_h_class_timedeltaZd_resolution);
+    snakehead::trace(snk_h_tracer, snk_h_class_dateZd_min);
+    snakehead::trace(snk_h_tracer, snk_h_class_dateZd_max);
+    snakehead::trace(snk_h_tracer, snk_h_class_dateZd_resolution);
+    snakehead::trace(snk_h_tracer, snk_h_class_timezoneZd_utc);
+    snakehead::trace(snk_h_tracer, snk_h_class_timezoneZd_min);
+    snakehead::trace(snk_h_tracer, snk_h_class_timezoneZd_max);
     snakehead::trace(snk_h_tracer, UTC);
-    snakehead::trace(snk_h_tracer, snk_h_class_time_min);
-    snakehead::trace(snk_h_tracer, snk_h_class_time_max);
-    snakehead::trace(snk_h_tracer, snk_h_class_time_resolution);
-    snakehead::trace(snk_h_tracer, snk_h_class_datetime_min);
-    snakehead::trace(snk_h_tracer, snk_h_class_datetime_max);
-    snakehead::trace(snk_h_tracer, snk_h_class_datetime_resolution);
+    snakehead::trace(snk_h_tracer, snk_h_class_timeZd_min);
+    snakehead::trace(snk_h_tracer, snk_h_class_timeZd_max);
+    snakehead::trace(snk_h_tracer, snk_h_class_timeZd_resolution);
+    snakehead::trace(snk_h_tracer, snk_h_class_datetimeZd_min);
+    snakehead::trace(snk_h_tracer, snk_h_class_datetimeZd_max);
+    snakehead::trace(snk_h_tracer, snk_h_class_datetimeZd_resolution);
 }
 
 // ../../stdlib/datetime.py's top, which the initialisation runs.

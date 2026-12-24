@@ -27,4 +27,4 @@ def list_dialects() -> list[str]: may allocate
 def field_size_limit(new_limit: int | None) -> int: may raise IndexError; noalloc; escapes new_limit
 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str: may raise IndexError, csv._core.Error; may allocate
 def $init() -> None: may allocate
-cpp-interface 0e709cf495ae54ba5a66468919ebdc92
+cpp-interface 5e7cca5f1d08c3a4c0392ff92748b818

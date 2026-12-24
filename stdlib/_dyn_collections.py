@@ -89,6 +89,11 @@ def _fill(d, other):
         d.update(other)
 
 
+def _new(cls, *args):
+    """cls(*args), cls the class of an object, which may be one derived from those here"""
+    return cls(*args)
+
+
 class defaultdict(DictBase):
     """defaultdict(default_factory=None, /, [...]) --> dict with default factory
 
@@ -131,7 +136,7 @@ class defaultdict(DictBase):
 
     def copy(self):
         """D.copy() -> a shallow copy of D."""
-        return defaultdict(self.default_factory, self._d)
+        return _new(type(self), self.default_factory, self)
 
     def __copy__(self):
         return self.copy()
@@ -146,7 +151,7 @@ class defaultdict(DictBase):
     def __ror__(self, other):
         if not isinstance(other, dict):
             return NotImplemented
-        new = defaultdict(self.default_factory, other)
+        new = _new(type(self), self.default_factory, other)
         new._d.update(self._d)
         return new
 
@@ -203,6 +208,16 @@ class OrderedDict(DictBase):
         key = next(iter(self._d))
         return (key, self._d.pop(key))
 
+    def setdefault(self, key, default=None):
+        """Insert key with a value of default if key is not in the dictionary.
+
+        Return the value for key if key is in the dictionary, else default.
+        """
+        if key in self._d:
+            return self[key]
+        self[key] = default
+        return default
+
     def move_to_end(self, key, last=True):
         """Move an existing element to the end (or beginning if last is false).
 
@@ -219,7 +234,9 @@ class OrderedDict(DictBase):
 
     def copy(self):
         """od.copy() -> a shallow copy of od"""
-        return OrderedDict(self._d)
+        new = _new(type(self))
+        new.update(self)
+        return new
 
     def __copy__(self):
         return self.copy()
@@ -228,18 +245,19 @@ class OrderedDict(DictBase):
         if not isinstance(other, dict):
             return NotImplemented
         new = self.copy()
-        _fill(new._d, other)
+        new.update(other)
         return new
 
     def __ror__(self, other):
         if not isinstance(other, dict):
             return NotImplemented
-        new = OrderedDict(other)
-        new._d.update(self._d)
+        new = _new(type(self))
+        new.update(other)
+        new.update(self)
         return new
 
     def __ior__(self, other):
-        _fill(self._d, other)
+        self.update(other)
         return self
 
 
@@ -258,7 +276,11 @@ class Counter(DictBase):
         self.update(iterable, **kwds)
 
     def __getitem__(self, key):
-        return self._d.get(key, 0)   # a missing element's count is zero, and it is not added
+        return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+
+    def __missing__(self, key) -> object:
+        "The count of elements not in the Counter is zero."
+        return 0   # (and it is not added)
 
     def __delitem__(self, elem):
         "Like dict.__delitem__() but does not raise KeyError for missing values."
@@ -284,15 +306,16 @@ class Counter(DictBase):
 
     def update(self, iterable=None, /, **kwds):
         """Like dict.update() but add counts instead of replacing them."""
+        counts = self._d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
         if iterable is not None:
             if isinstance(iterable, dict) and not self._d:
                 _fill(self._d, iterable)   # (values that are no numbers too)
             elif isinstance(iterable, dict):
                 for elem, count in iterable.items():
-                    self._d[elem] = count + self._d.get(elem, 0)
+                    counts[elem] = count + counts.get(elem, 0)
             else:
                 for elem in iterable:
-                    self._d[elem] = self._d.get(elem, 0) + 1
+                    counts[elem] = counts.get(elem, 0) + 1
         if kwds:
             self.update(kwds)
 
@@ -301,19 +324,20 @@ class Counter(DictBase):
         Counts can be reduced below zero.  Both the inputs and outputs are
         allowed to contain zero and negative counts.
         """
+        counts = self._d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
         if iterable is not None:
             if isinstance(iterable, dict):
                 for elem, count in iterable.items():
-                    self._d[elem] = self._d.get(elem, 0) - count
+                    counts[elem] = counts.get(elem, 0) - count
             else:
                 for elem in iterable:
-                    self._d[elem] = self._d.get(elem, 0) - 1
+                    counts[elem] = counts.get(elem, 0) - 1
         for elem in kwds:
-            self._d[elem] = self._d.get(elem, 0) - kwds[elem]
+            counts[elem] = counts.get(elem, 0) - kwds[elem]
 
     def copy(self):
         "Return a shallow copy."
-        return Counter(self._d)
+        return _new(type(self), self)
 
     def __copy__(self):
         return self.copy()

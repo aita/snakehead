@@ -19,9 +19,9 @@ export namespace snk::decorators_expanded {
 
 snakehead::Int down(snakehead::Int x);
 
-inline snakehead::Int _decorated_dec_n{};
-inline snakehead::Int _decorated_dec_m{};
-inline snakehead::str _decorated_greet_mark{};
+inline snakehead::Int snk_u_Zudecorated_decZd_n{};
+inline snakehead::Int snk_u_Zudecorated_decZd_m{};
+inline snakehead::str snk_u_Zudecorated_greetZd_mark{};
 
 // L14: def wrapper(x: int) -> int:
 struct wrapper_closure_0 {
@@ -80,7 +80,7 @@ namespace snk::decorators_expanded {
 SNK_SMALL snakehead::Int _decorated_dec(snakehead::Int x);
 
 // L60: add(10, m=2) def dec(x: int) -> int:
-snakehead::Int _decorated_dec_2(snakehead::Int x);
+snakehead::Int snk_u_Zudecorated_decZd_2(snakehead::Int x);
 
 }  // namespace snk::decorators_expanded
 
@@ -114,7 +114,7 @@ namespace snk::decorators_expanded {
 SNK_SMALL snakehead::str _decorated_greet(snakehead::str name);
 
 // L71: shout("!") def greet(name: str) -> str:
-SNK_SMALL snakehead::str _decorated_greet_2(snakehead::str name);
+SNK_SMALL snakehead::str snk_u_Zudecorated_greetZd_2(snakehead::str name);
 
 }  // namespace snk::decorators_expanded
 
@@ -157,9 +157,9 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _decorated_dec_n);
-    snakehead::trace(snk_h_tracer, _decorated_dec_m);
-    snakehead::trace(snk_h_tracer, _decorated_greet_mark);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_decZd_n);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_decZd_m);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_greetZd_mark);
 }
 
 // decorators_expanded.py's top, which the initialisation runs.

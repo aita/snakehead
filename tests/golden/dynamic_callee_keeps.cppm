@@ -173,7 +173,7 @@ inline const snakehead::dyn::Method snk_dyn_Node_methods_[] = {
     {"__call__", snk_dyn_Node_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Node*>(o)->snk_u_ZuZucall_Zu(a[0]); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Node_init_[] = {{"name", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2, snk_dyn_Node_methods_, 5, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Node>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Node>};
+inline const snakehead::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2, snk_dyn_Node_methods_, 5, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Node>(), a[0]))); }, "Node.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Node>};
 inline const bool snk_dyn_Node_registered_ = snakehead::dyn::register_class(&snk_dyn_Node_);
 
 // the names of class Holder for dynamic code (snakehead::dyn::ClassTable)
@@ -185,7 +185,7 @@ inline const snakehead::dyn::Method snk_dyn_Holder_methods_[] = {
     {"drop", snk_dyn_Holder_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Holder*>(o)->drop(a[0]); }},
     {"fire", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Holder*>(o)->fire(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Holder_fields_, 1, snk_dyn_Holder_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Holder>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Holder>};
+inline const snakehead::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Holder_fields_, 1, snk_dyn_Holder_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Holder>()))); }, "Holder.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Holder>};
 inline const bool snk_dyn_Holder_registered_ = snakehead::dyn::register_class(&snk_dyn_Holder_);
 
 }  // namespace snk::dynamic_callee_keeps

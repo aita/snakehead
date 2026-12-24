@@ -815,6 +815,11 @@ let rec mentions_any = function
   | TClass c -> List.exists mentions_any c.targs
   | _ -> false
 
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
 (* What a box holds: None, a bool, an int, a float, a str, a list[Any], a dict[str, Any], or an
    object of a (non-generic, script) class, which keeps its own type (its descriptor). (In the
    REPL a generic class's instance too: a variable there is an Any, whose methods the VM finds by
@@ -822,18 +827,20 @@ let rec mentions_any = function
    another type could not be narrowed back to its type ([None]: boxable; [Some why]: not). A
    Literal's value is boxed as its type's (an int, a str, a bool). *)
 let rec unboxable (t : ty) =
+  (* a value class of a program with dynamic code: its values go into an Any in a box, a copy *)
+  let boxed_value (c : cls) = Hashtbl.length dynamic_mods > 0 && c.tparams = [] && c.targs = [] && not c.cbuiltin && c.chost = None in
   let class_problem (c : cls) =
     if is_protocol c then
       Some (c.cname ^ " is a Protocol, whose values are not held as objects of their own class (a stored one is a wrapper): isinstance() could not give them back")
     else if is_typeddict c then
       Some (c.cname ^ " is a TypedDict: a dict at run time in CPython, where isinstance(x, dict) holds, but an object of its own type here")
-    else if c.value then
+    else if c.value && not (boxed_value c) then
       Some (c.cname ^ " is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own")
     else if (is_instance_cls c || c.tparams <> []) && not !Class_consts.open_ended then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
     else if c.chost <> None then Some "a host class's object as Any is not supported yet"
     else None in
   match t with
-  | TNone | TBool | TInt | TFloat | TStr | TAny -> None
+  | TNone | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TAny -> None
   | TLiteral (b, _) -> unboxable b
   | TVar n when Hashtbl.mem protocol_tvars n -> class_problem (Hashtbl.find protocol_tvars n)   (* a Protocol parameter *)
   | TList TAny | TDict (TStr, TAny) -> None
@@ -843,22 +850,17 @@ let rec unboxable (t : ty) =
   | TType _ | TOptional (TType _) -> None   (* a type object (Any::of_type) *)
   | TUnion ts -> List.find_map unboxable ts
   | TEnum en when Enum_twins.has_twin en -> None   (* the member of its twin *)
-  | t -> Some (Printf.sprintf "a %s cannot be stored as Any yet (None, bool, int, float, str, list[Any], dict[str, Any] and objects of classes can)" (ty_name t))
+  | t -> Some (Printf.sprintf "a %s cannot be stored as Any yet (None, bool, int, float, str, bytes, bytearray, list[Any], dict[str, Any] and objects of classes can)" (ty_name t))
 
 (* Whether an Any can be read back as a [t] with its tag checked (snakehead::unbox_int ...), as a narrowed
-   one is: an int, a float, a bool, a str, a list[Any], a dict[str, Any] or a boxable object. *)
+   one is: an int, a float, a bool, a str, a bytes, a bytearray, a list[Any], a dict[str, Any] or a boxable object. *)
 let any_reads_as (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TDict (TStr, TAny) -> true
   | TClass _ -> unboxable t = None
   | _ -> false
 
 (* -- dynamic code (docs/design/microcontroller.md, 9.8) ----------------------------------- *)
-
-(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
-   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
-   each use a dynamic operation (Dyn) that only the register VM runs. *)
-let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 (* An __exit__ of dynamic code's: its parameters Anys, not (exc_type, exc, tb) as the C++'s with
    passes them *)
@@ -876,16 +878,12 @@ let dynamic_params : (int, unit) Hashtbl.t = Hashtbl.create 16
 let is_dynamic_any (p : param) = p.pty = TAny && Hashtbl.mem dynamic_params p.pvar.vid
 let for_dynamic f = boxing_for_dynamic := true; Fun.protect ~finally:(fun () -> boxing_for_dynamic := false) f
 
-(* What dynamic code holds as an Any: what typed code does, a bytes and a bytearray *)
-let dyn_boxed (t : ty) = match t with TBytes | TByteArray -> true | t -> unboxable t = None
-
 (* A field of a typed tuple that dynamic code boxes (the VM's box_as) *)
 let rec dyn_tuple_item (t : ty) =
   match t with
-  | TBytes | TByteArray -> true
   | TTuple ts -> List.for_all dyn_tuple_item ts
   | TTupleOf TAny -> true
-  | TList e -> dyn_boxed e
+  | TList e -> unboxable e = None
   | TOptional e -> dyn_tuple_item e
   | t -> unboxable t = None
 
@@ -897,12 +895,11 @@ let to_any loc (e : expr) =
      stays a bool, an object keeps its own class) *)
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
   (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
-  | _, TList t when dynamic_now () && t <> TAny && dyn_boxed t -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
+  | _, TList t when dynamic_now () && t <> TAny && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
   (* a typed list of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
   | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
   | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
-  | _, (TBytes | TByteArray) when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* *args of dynamic code: the tuple it is *)
   | _, TTupleOf TAny when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a function or a generator in dynamic code: an object, as it is *)
@@ -910,7 +907,13 @@ let to_any loc (e : expr) =
   | _, t -> (
     match unboxable t with
     | Some why -> error loc "%s where Any is expected: %s" (ty_name t) why
-    | None -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ])
+    | None -> (
+      let x = Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ] in
+      match (t, x.e) with
+      | TClass c, Call (Builtin b, xs, order) when c.value ->
+        let info = { b.info with balloc = Some (Printf.sprintf "puts a %s into a box, which allocates" c.cname) } in
+        { x with e = Call (Builtin { b with info }, xs, order) }
+      | _ -> x))
 
 (* A dynamic operation on [args] (each boxed), of result type [ty]. *)
 let dyn op ty loc (args : expr list) =
@@ -944,7 +947,7 @@ let of_dynamic_class (x : expr) =
 (* Whether dynamic code can run an operation on these typed values as Anys (one the types
    refuse, as CPython's TypeError when it runs): each can be boxed. *)
 let dyn_boxable (xs : expr list) =
-  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ | TTupleOf _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> dyn_boxed t) xs
+  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ | TTupleOf _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> unboxable t = None) xs
 
 (* The class of dynamic code beside a typed module's Enum (Enum_twins), and the Enum of such a class *)
 let twin_class (en : enum_) : cls option =

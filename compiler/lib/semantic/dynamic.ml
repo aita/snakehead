@@ -428,9 +428,9 @@ let has_genexp (m : A.module_) =
   List.exists s m.body
 
 (* The class attributes of a module's classes (class C: x = 1): module variables
-   _dyncls_C__x, assigned after the class, which the VM finds by the object's class and its bases
+   _dyncls_C$_x, assigned after the class, which the VM finds by the object's class and its bases
    (dynamic.inc, class_attr), so that a subclass's own value is read. *)
-let class_attr_global cls n = Printf.sprintf "_dyncls_%s__%s" cls n
+let class_attr_global cls n = Syntax.Made.name Syntax.Made.class_attr [ cls; n ]
 
 (* The kinds stdlib/_enum.py has *)
 let enum_kinds = [ "Enum"; "IntEnum"; "StrEnum" ]
@@ -595,12 +595,31 @@ let enum_hooks = [ "__new__"; "_missing_"; "_generate_next_value_"; "__init_subc
 
 (* the classes [enums] has rewritten, by their file: another whose base is an Enum has it from
    another module, where [enums] does not see what it is *)
-let own_enums : (string * string, string list) Hashtbl.t = Hashtbl.create 8   (* with their members' names *)
+let own_enums : (string * string, (string * string) list) Hashtbl.t = Hashtbl.create 8   (* with their members' names, each with the one it is an alias of (or its own) *)
 
 (* The members' names of [c], an Enum of dynamic code *)
 let enum_members (c : Hir.cls) =
   if not (is_enum_class c) then None
   else Option.bind (Hashtbl.find_opt Hir.mod_files c.cmod) (fun file -> Hashtbl.find_opt own_enums (file, c.cname))
+
+(* Each member with the first of the same value, which it is another name of; a value that is no
+   constant is taken for one of its own *)
+let canonical (members : (string * A.expr) list) =
+  let seen = ref [] in
+  let rec value (v : A.expr) = match v.desc with
+    | A.Name n -> List.assoc_opt n !seen
+    | A.Constant (A.Bool b) -> Some (if b then "1" else "0")
+    | A.Constant (A.Int s) -> Some s
+    | A.Constant (A.Str s) -> Some ("s" ^ s)
+    | A.Tuple xs ->
+      let vs = List.map value xs in
+      if List.mem None vs then None else Some (Printf.sprintf "(%s)" (String.concat "," (List.map (fun v -> String.escaped (Printf.sprintf "%S" (Option.get v))) vs)))
+    | _ -> None in
+  List.fold_left (fun acc (n, v) ->
+      let v = Option.value (value v) ~default:("own " ^ n) in
+      let first = Option.value (List.find_map (fun (m, w) -> if w = v then Some m else None) (List.rev !seen)) ~default:n in
+      seen := (n, v) :: !seen;
+      (n, first) :: acc) [] members |> List.rev
 
 let enums (body : A.stmt list) =
   let names, modules, body = enum_imports body in
@@ -657,7 +676,7 @@ let enums (body : A.stmt list) =
                 Some { b with s = A.FunctionDef { f with fargs; body = base :: f.body } }
               | _ -> Some b) c.cbody in
           Hashtbl.replace known c.cname !init;
-          Hashtbl.replace own_enums (!Syntax.Diag.file, c.cname) (List.rev_map (fun (n, _, _) -> n) !made);
+          Hashtbl.replace own_enums (!Syntax.Diag.file, c.cname) (canonical (List.rev_map (fun (n, v, _) -> (n, v)) !made));
           begin
             if !made <> [] then Hashtbl.replace has_members c.cname ();
             let var n l = mk (A.Name (class_attr_global c.cname n)) l in
@@ -719,22 +738,19 @@ let class_attrs (body : A.stmt list) =
 (* A parameter's default that is no constant (def f(x=[]), def f(x=n * 2)) is one value, made when the
    def runs, which every call without that argument gets:
 
-       def f(x=n * 2): ...    -->    _dyndef_f$x = n * 2
-                                     def f(x=NotImplemented):
-                                         if x is NotImplemented: x = _dyndef_f$x
+       def f(x=n * 2): ...    -->    _dyndef_f$_x = n * 2
+                                     def f(x=$omitted):
+                                         if x is $omitted: x = _dyndef_f$_x
 
-   the variable beside the function, a method's (_dyndef_C$m$x) beside its class. Not in a loop, where each function
+   the variable beside the function, a method's (_dyndef_C$_m$_x) beside its class. Not in a loop, where each function
    made has a value of its own, nor where the parameter has a hint: those stay errors. *)
-let default_var path f x = "_dyndef_" ^ String.concat "$" (List.rev_append path [ f; x ])
+let default_var path f x = Syntax.Made.name Syntax.Made.dyn_default (List.rev_append path [ f; x ])
 
-let rec constant_default (e : A.expr) = match e.desc with
-  | A.Constant A.Ellipsis -> false
-  | A.Constant _ -> true
-  | A.Name n -> n = "NotImplemented"
-  | A.UnaryOp (_, a) -> constant_default a
-  | A.BinOp (a, _, b) -> constant_default a && constant_default b
-  | A.Tuple xs -> List.for_all constant_default xs
-  | _ -> false
+(* What stands for such a default in the def: an object no program can name, so that a NotImplemented given
+   is the argument *)
+let omitted = Names.hidden "omitted"
+
+let constant_default = Def_defaults.literal
 
 (* Whether [defaults] has written a dataclasses.field(), which the module may not import *)
 let needs_field = ref false
@@ -757,7 +773,7 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
       if x.annotation <> None || constant_default d || loop || List.exists (Hashtbl.mem reads) class_names then d
       else begin
         made := (x, default_var path f.fname x.name, d) :: !made;
-        A.mk (A.Name "NotImplemented") d.loc
+        A.mk (A.Name omitted) d.loc
       end in
     let a = f.fargs in
     let positional = a.posonlyargs @ a.args in
@@ -768,7 +784,7 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
     let assign n v (l : A.loc) = { A.s = A.Assign ([ A.mk (A.Name n) l ], v); sloc = l } in
     let fill ((x : A.arg), n, (d : A.expr)) =
       let name n = A.mk (A.Name n) d.loc in
-      { A.s = A.If (A.mk (A.Compare (name x.name, [ A.Is ], [ name "NotImplemented" ])) d.loc, [ assign x.name (name n) d.loc ], []); sloc = d.loc } in
+      { A.s = A.If (A.mk (A.Compare (name x.name, [ A.Is ], [ name omitted ])) d.loc, [ assign x.name (name n) d.loc ], []); sloc = d.loc } in
     (* (the docstring stays first) *)
     let doc, rest = match f.body with
       | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: rest -> ([ d ], rest)

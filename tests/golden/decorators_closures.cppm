@@ -15,8 +15,8 @@ import snakehead;
 
 export namespace snk::decorators_closures {
 
-inline snakehead::Int _decorated_a_n{};
-inline snakehead::Int _decorated_b_n{};
+inline snakehead::Int snk_u_Zudecorated_aZd_n{};
+inline snakehead::Int snk_u_Zudecorated_bZd_n{};
 
 // L32: def inner(y: int) -> int:
 struct inner_closure_0 {
@@ -288,8 +288,8 @@ snakehead::Int down(snakehead::Int x);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _decorated_a_n);
-    snakehead::trace(snk_h_tracer, _decorated_b_n);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_aZd_n);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_bZd_n);
 }
 
 // decorators_closures.py's top, which the initialisation runs.

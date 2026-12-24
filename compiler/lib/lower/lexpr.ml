@@ -642,11 +642,14 @@ let any_form prefix (t : ty) =
   | TFloat -> prefix ^ "_float"
   | TBool -> prefix ^ "_bool"
   | TStr -> prefix ^ "_str"
+  | TBytes -> prefix ^ "_bytes"
+  | TByteArray -> prefix ^ "_bytearray"
   | TList _ -> prefix ^ "_list"
   | TDict _ -> prefix ^ "_dict"
   | TClass _ ->
     let p = cty t in
-    prefix ^ "_object<" ^ String.sub p 0 (String.length p - 1) ^ ">"   (* the class, not its pointer *)
+    let is_pointer = String.ends_with ~suffix:"*" p in
+    prefix ^ "_object<" ^ (if is_pointer then String.sub p 0 (String.length p - 1) else p) ^ ">"   (* the class, not its pointer *)
   | _ -> internal "an Any narrowed to a %s (Types.unboxable rejects it)" (ty_name t)
 
 (* The texts of SPEC.md 4.3 rows 10 to 12 (a narrowed value holding another type where it is
@@ -716,7 +719,7 @@ let box_value (x : expr) ((c : C.expr), k) =
       | Local v when Hashtbl.mem def_closures v.vid -> { x with e = Closure (Hashtbl.find def_closures v.vid) }
       | _ -> x in
     let name, params = match x.e with
-      | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "") ^ func_shown f, Some f.fsig.params)
+      | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "") ^ Semantic.Names.shown (func_shown f), Some f.fsig.params)
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
@@ -732,12 +735,15 @@ let box_value (x : expr) ((c : C.expr), k) =
         Some (Printf.sprintf "snakehead::dyn::FunctionTag<&%s>" (Cppgen.Emit.expr c))
       | _ -> None in
     C.Id (Dyn_conv.function_text ?tag ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
+  | TIter t when Dyn_conv.box_text x.ty "" = None ->
+    failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead vm runs it)" x.loc.line (ty_name t))
   | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
     C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
   (* a list of tuples of dynamic code: a copy, each tuple one of Anys, as the VM's *)
   | TList (TTuple _ | TEnum _) -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
+  | TTuple _ when Dyn_conv.has_typed_list x.ty -> C.Call (C.Id "snakehead::dyn::boxed", [ c ])
   | _ -> C.Call (C.Id "snakehead::box", [ c ])
 
 (* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is

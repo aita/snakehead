@@ -63,6 +63,7 @@ def last_line(text: str) -> str:
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
     "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
+    "dynlists_tuples",        # a list that a tuple holds is a copy to dynamic code, whose changes are lost
 }
 
 

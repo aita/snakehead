@@ -1743,3 +1743,325 @@ C.RED = 5
 C.RED
 import operator
 operator.abs(-3)
+
+=== hinted defaults of f_a and f
+def f_a(b: int = 1 + 1): return b
+
+def f(a_b: int = 2 + 2): return a_b
+
+f_a(), f()
+
+=== hinted defaults typed again
+n = 1
+def f(x: int = n * 2): return x
+
+h = f
+n = 5
+def f(x: int = n * 2): return x
+
+h(), f()
+class C:
+    def m(self, x: int = n * 2): return x
+
+o = C()
+n = 1
+class C:
+    def m(self, x: int = n * 2): return x
+
+o.m(), C().m()
+def g(x: object = len): return x([1, 2])
+
+k = g
+def g(x: object = max): return x([1, 5])
+
+k(), g()
+
+=== a hinted default typed again with another type
+n = 2
+def f(x: int = n * 2): return x
+
+h = f
+def f(x: str = "a" * n): return x
+
+h(), f()
+
+=== defaults of decorated functions typed again
+def d(f): return f
+
+@d
+def f(x=[1]): return x
+
+h = f
+@d
+def f(x=[2]): return x
+
+h(), f()
+def w(f):
+    def g(*a): return ("w", f(*a))
+    return g
+
+@w
+def f(x=[1]): return x
+
+h = f
+@w
+def f(x=[2]): return x
+
+h(), f()
+@w
+@d
+def f(x=[3]): return x
+
+i = f
+@d
+@w
+def f(x=[4]): return x
+
+h(), i(), f()
+from functools import cache
+@cache
+def f(x=(5,)): return x
+
+j = f
+@cache
+def f(x=(6,)): return x
+
+h(), i(), j(), f()
+def bad(f): raise ValueError("bad")
+
+@bad
+def f(x=[9]): return x
+
+h(), i(), j(), f()
+@w
+@w
+def f(x=[10]): return x
+
+h(), i(), j(), f()
+
+=== a decorated class typed again
+def mark(c):
+    print(c.__name__)
+    return c
+
+@mark
+class C:
+    y = [1]
+    def m(self, x=[1]): return x
+
+o = C()
+@mark
+class C:
+    y = [2]
+    def m(self, x=[2]): return x
+
+o.m(), C().m(), o.y, C().y
+
+=== class attributes b__x of A and x of A__b
+class A:
+    b__x = 3
+
+class A__b:
+    x = 5
+
+A().b__x, A__b().x, A.b__x
+class A:
+    b__x = 7
+
+A().b__x, A__b().x, A.b__x
+sorted(n for n in dir(A()) if "x" in n)
+
+=== a decorator with an argument, typed again
+def rep(n):
+    def d(f):
+        def g(x): return f(x) * n
+        return g
+    return d
+
+@rep(2)
+def f(x): return x
+
+h = f
+@rep(3)
+def f(x): return x
+
+h(1), f(1)
+@rep(4)
+@rep(5)
+def f(x): return x
+
+h(1), f(1)
+
+=== NotImplemented given as an argument
+def f(x=[1]): return x
+
+f(NotImplemented)
+g = f
+g(NotImplemented)
+print(NotImplemented)
+[NotImplemented]
+str(NotImplemented), type(NotImplemented)
+type(NotImplemented).__name__
+
+=== functools' names imported under one name in turn
+from functools import lru_cache as c
+@c
+def f(x): return x
+
+f.cache_info()
+from functools import cache as c
+@c
+def g(x): return x
+
+g.cache_info()
+@c
+def f(x): return x + 1
+
+f(1), f.cache_info()
+
+=== copies and __setitem__ of the collections' subclasses
+from collections import Counter, OrderedDict, defaultdict
+class MC(Counter):
+    def __missing__(self, k): return -1
+
+MC()["q"], MC("aab")["a"]
+type(MC("aab").copy()).__name__
+class O(OrderedDict):
+    def __setitem__(self, k, v): super().__setitem__(k, v * 2)
+
+o = O()
+o.setdefault("a", 1), o
+type(o.copy()).__name__, o.copy()
+class S(Counter):
+    def __setitem__(self, k, v): super().__setitem__(k, v * 2)
+
+S("ab"), S({"a": 1}), S("aa")
+class D(defaultdict): pass
+
+d = D(int, a=1)
+type(d.copy()).__name__, d.copy(), d["z"], d
+import copy
+type(copy.copy(o)).__name__, copy.copy(o)
+type(copy.copy(d)).__name__
+type(copy.copy(MC("a"))).__name__
+o.pop("a"), o
+type(MC("a") + MC("b")).__name__, type(+MC("a")).__name__
+type(d | {"k": 1}).__name__, d | {"k": 1}
+type(o | {"k": 1}).__name__, o | {"k": 1}
+
+=== aliases in a match, a member augmented, a new attribute of a named tuple
+from enum import Enum
+class E(Enum):
+    A = 1
+    B = 2
+    A2 = 1
+
+def f(e: E) -> str:
+    match e:
+        case E.A: return "a"
+        case E.B: return "b"
+
+f(E.A2), f(E.B)
+E.A += 1
+from typing import NamedTuple
+class P(NamedTuple):
+    a: int
+
+p = P(1)
+p.a = 2
+p.z = 2
+p.a += 1
+from collections import namedtuple
+Q = namedtuple("Q", "a")
+q = Q(1)
+q.z = 1
+q.a = 2
+
+=== typed: a decorator with an argument, typed again
+from collections.abc import Callable
+def rep(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+    def d(f: Callable[[int], int]) -> Callable[[int], int]:
+        def g(x: int) -> int:
+            return f(x) * n
+        return g
+    return d
+
+@rep(2)
+def f(x: int) -> int: return x
+
+h = f
+@rep(3)
+def f(x: int) -> int: return x
+
+h(1), f(1)
+@rep(4)
+@rep(5)
+def f(x: int) -> int: return x
+
+h(1), f(1)
+class C:
+    @staticmethod
+    def z() -> int: return 1
+
+=== typed: hinted defaults typed again
+n = 5
+class C:
+    def m(self, x: int = n + 0) -> int: return x
+
+o = C()
+n = 8
+class C:
+    def m(self, x: int = n + 0) -> int: return x
+
+o.m(), C().m()
+def f(x: int = n * 2) -> int: return x
+
+h = f
+n = 1
+def f(x: int = n * 2) -> int: return x
+
+h(8), f()
+
+=== typed: a cached function typed again
+from functools import cache, lru_cache
+@cache
+def f(x: int) -> int:
+    print("a")
+    return x
+
+f(1), f(1)
+def g() -> int: return f(1)
+
+@cache
+def f(x: int) -> int:
+    print("b")
+    return x + 10
+
+f(1), f(1), g()
+f.cache_info()
+
+=== typed: class constants typed again
+class A:
+    x = [1]
+    n = 3
+
+a = A()
+class A:
+    x = [2]
+    n = 4
+
+a.x, A.x, a.n, A.n, A().x
+class A_b:
+    c = [3]
+
+class A:
+    b_c = [4]
+
+A_b.c, A.b_c
+
+=== typed: defaults of f_a and f
+def f_a(b: list[int] = [1]) -> list[int]: return b
+
+def f(a_b: list[int] = [2]) -> list[int]: return a_b
+
+f_a(), f()

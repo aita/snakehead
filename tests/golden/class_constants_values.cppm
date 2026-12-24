@@ -80,25 +80,25 @@ struct Calls : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-inline double snk_h_class_Values_RATIO{};
-inline double snk_h_class_Values_half{};
-inline double snk_h_class_Values_rem{};
-inline snakehead::Int snk_h_class_Values_n{};
-inline snakehead::Int snk_h_class_Values_neg{};
-inline snakehead::Int snk_h_class_Values_shifted{};
-inline double snk_h_class_Values_double{};
-inline snakehead::Int snk_h_class_Values_legs{};
-inline snakehead::bytes snk_h_class_Values_data{};
-inline double snk_h_class_Values_a{};
-inline double snk_h_class_Values_b{};
-inline snakehead::Int snk_h_class_Values_c{};
-inline double snk_h_class_Values_d{};
+inline double snk_h_class_ValuesZd_RATIO{};
+inline double snk_h_class_ValuesZd_half{};
+inline double snk_h_class_ValuesZd_rem{};
+inline snakehead::Int snk_h_class_ValuesZd_n{};
+inline snakehead::Int snk_h_class_ValuesZd_neg{};
+inline snakehead::Int snk_h_class_ValuesZd_shifted{};
+inline double snk_h_class_ValuesZd_double{};
+inline snakehead::Int snk_h_class_ValuesZd_legs{};
+inline snakehead::bytes snk_h_class_ValuesZd_data{};
+inline double snk_h_class_ValuesZd_a{};
+inline double snk_h_class_ValuesZd_b{};
+inline snakehead::Int snk_h_class_ValuesZd_c{};
+inline double snk_h_class_ValuesZd_d{};
 inline Values* v{};
 inline bool snk_h_set_v{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_class_Calls_key{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_class_Calls_other{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_class_Calls_named{};
-inline const snakehead::Descriptor* snk_h_class_Calls_kind{};
+inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_class_CallsZd_key{};
+inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_class_CallsZd_other{};
+inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_class_CallsZd_named{};
+inline const snakehead::Descriptor* snk_h_class_CallsZd_kind{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> key{};
 
 // L10: def twice(x: int) -> int:
@@ -114,16 +114,16 @@ struct lambda_closure_0 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_Values_n);
-    snakehead::trace(snk_h_tracer, snk_h_class_Values_neg);
-    snakehead::trace(snk_h_tracer, snk_h_class_Values_shifted);
-    snakehead::trace(snk_h_tracer, snk_h_class_Values_legs);
-    snakehead::trace(snk_h_tracer, snk_h_class_Values_data);
-    snakehead::trace(snk_h_tracer, snk_h_class_Values_c);
+    snakehead::trace(snk_h_tracer, snk_h_class_ValuesZd_n);
+    snakehead::trace(snk_h_tracer, snk_h_class_ValuesZd_neg);
+    snakehead::trace(snk_h_tracer, snk_h_class_ValuesZd_shifted);
+    snakehead::trace(snk_h_tracer, snk_h_class_ValuesZd_legs);
+    snakehead::trace(snk_h_tracer, snk_h_class_ValuesZd_data);
+    snakehead::trace(snk_h_tracer, snk_h_class_ValuesZd_c);
     snakehead::trace(snk_h_tracer, v);
-    snakehead::trace(snk_h_tracer, snk_h_class_Calls_key);
-    snakehead::trace(snk_h_tracer, snk_h_class_Calls_other);
-    snakehead::trace(snk_h_tracer, snk_h_class_Calls_named);
+    snakehead::trace(snk_h_tracer, snk_h_class_CallsZd_key);
+    snakehead::trace(snk_h_tracer, snk_h_class_CallsZd_other);
+    snakehead::trace(snk_h_tracer, snk_h_class_CallsZd_named);
     snakehead::trace(snk_h_tracer, key);
 }
 

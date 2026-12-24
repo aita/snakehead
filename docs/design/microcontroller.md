@@ -1020,7 +1020,7 @@ a typed module instead). Other modules keep today's checks.
     exception's `__str__`): its own fields (each read boxed, written through `to_int` and the
     rest), its own methods (a function that takes the arguments the runtime bound, converts
     them, fills an omitted one from its default, calls the member and boxes the result) with
-    their parameters' names, kinds and defaults, its class attributes (the `_dyncls_C__x`
+    their parameters' names, kinds and defaults, its class attributes (the `_dyncls_C$_x`
     module variables), and, on the root of a chain of plain classes, the member `dyn_attrs_`
     that holds the attributes set after `__init__` (a dict, made at the first). The runtime
     finds a table by the object's descriptor and walks the bases: `o.x` reads a field, an
@@ -1120,7 +1120,7 @@ a typed module instead). Other modules keep today's checks.
   CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
   generic function with spread arguments of unknown length, which is a compile-time error. A default that is
   not a constant (`def f(x=[])`) is a module variable set where the `def` runs. For a parameter without a
-  hint the function reads it (`Dynamic.defaults`), and the image says NotImplemented (default kind 8); for
+  hint the function reads it (`Dynamic.defaults`), and the image says so (default kind 8, `$omitted`, an object no program can name); for
   one with a hint the image names the variable (`Def_defaults`, kind 9). Where there is no such variable (a
   `def` in a loop, a lambda), a call of a function value that leaves the parameter out is a `TypeError`.
   The image version is 27.
@@ -1186,6 +1186,12 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   word whose type says which of the two it is (type tag 20; image version 24), so that an Any is
   checked where one is expected; both may be members of a union (`bytes | None`, what
   `dict[bytes, bytes].get(k)` gives).
+- **A NamedTuple** is a tuple too, on both engines: `==`, order and hash with plain tuples (a dict key
+  equal to one), `isinstance(n, tuple)`, items, slices, `len`, loops, unpacking, `+`, `*`, `in`,
+  `index` and `count`, `_fields`, `_asdict()` and `_replace()`, and where typed code takes a tuple
+  (the image says which class is one: version 26). Not yet: `_make`, `N._fields` of the class, and a
+  NamedTuple whose fields are all values in a typed module (a C++ value without a type of its own).
+- **A frozen dataclass**'s fields are not set: CPython's FrozenInstanceError.
 - **Typed classes reached from dynamic code on the C++ path**: a program with dynamic code gives
   every plain class a table of its names, not dynamic modules' classes alone.
 - **`Base.m(self, ...)`** in a method, as `super().m(...)`.
@@ -1201,8 +1207,8 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   A typed list in a field reads as a copy (`snakehead::FieldList`, the VM's `FieldListW`) with the
   list it is of, by which `is` and `id()` compare and a change is refused; two more built-ins keep
   two fields that hold one list so: `__alias__(y, f, z, g)` gives y's field f the list of z's g,
-  and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it);
-  `__store__(y, f, v)` is setattr() of a frozen object too, as CPython's copy fills its `__dict__`.
+  and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it).
+  `__put__(y, f, x)` is `setattr` for the copy being made, whose class may be frozen.
   A view that shares the field's list instead is a proposal. Reading through one is close: the VM's
   operations already read lists of every storage. Writing needs the type of the element, which a
   list of references does not carry (a `list[str]` and a `list[Node]` are stored alike), so the view
