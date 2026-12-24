@@ -644,17 +644,6 @@ class Attributes:
                 return any(self.own(y) for y in children(x))
 
 
-def binds(name: str, s: Stmt) -> bool:
-    """Whether a def, a class or an import binds the name."""
-    match s.s:
-        case FunctionDef(n) | ClassDef(n):
-            return n == name
-        case Import(names) | ImportFrom(_, names):
-            return any(a.name == "*" or (a.name if a.asname is None else a.asname) == name for a in names)
-        case _:
-            return any(binds(name, t) for b in blocks(s) for t in b)
-
-
 def is_none(x: Expr) -> bool:
     match x.e:
         case Constant("None"):
