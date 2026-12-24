@@ -10,6 +10,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/syntax/walrus.ml` | where an assignment expression may stand: CPython's errors of its scopes, and the places not supported yet |
 | `compiler/lib/syntax/read_params.ml` | parameters of `Iterable`, `Sequence` and `Mapping`: the function written once for each type they may be |
 | `compiler/lib/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
+| `compiler/lib/semantic/eq_object.ml` | the `__eq__` of a class for an `other` of any type, which `v == 1` asks |
 | `compiler/lib/semantic/total_ordering.ml` | `functools.total_ordering`: the orders a class lacks, written from one it has as methods of its body |
 | `compiler/lib/syntax/memo.ml` | `functools.cache` and `lru_cache`: the lookup written into the module (types.md, "Decorators") |
 | `compiler/lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |

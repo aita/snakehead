@@ -63,6 +63,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
   `FileNotFoundError` of it, shown as `[Errno 2] nope`, and leaves a file name out of `args`. Dynamic
   code reads its `errno`, `strerror` and `filename` (from the arguments); typed code does not yet.
+- `sum()` of objects over a generator expression makes the elements first, then adds them: an `__add__` or an element's
+  expression that prints does so in another order.
 - `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds
   decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
@@ -367,7 +369,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
-  them across members), `==` on a union with a member whose class has an `__eq__` of its own, narrowing an
+  them across members), `!=` on a union with a member whose class has an `__ne__` of its own, narrowing an
   expression other than a local or a field of a local or self (`m.name` of an Enum member),
   fixed-width members.
 - `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by

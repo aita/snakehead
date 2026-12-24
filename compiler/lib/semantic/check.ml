@@ -2713,6 +2713,20 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   let in_fixed_tuple = match c'.ty with TTuple _ -> true | _ -> false in
   if in_fixed_tuple && u64_as_int x then
     error c.loc "`in` on a tuple with a u64 is not supported yet: compare int(x)";
+  (* 3 in xs, of objects whose class's __eq__ answers for an int: each asked, in turn *)
+  (match c'.ty with
+   | (TList _ | TTuple _ | TTupleOf _) when eq_apart elt x.ty && eq_asks ~ne:false elt x.ty <> None ->
+     let hold name (v : expr) =
+       Hashtbl.replace fs.local_names name ();
+       mk_stmt (Assign (declare_var fs loc name v.ty, v)) loc in
+     let sought = Hidden.host_sought loc and held = Hidden.taken loc in
+     let first = [ hold sought x ] in
+     let first = first @ [ hold held c' ] in
+     let item = a_name Hidden.elt loc in
+     let has = comp_of fs loc `Any [ a_cmp item A.Eq (a_name sought loc) loc ] [ { A.target = item; iter = a_name held loc; ifs = [] } ] in
+     let has = match has.e with Comp (pre, r) -> { has with e = Comp (first @ pre, r) } | _ -> assert false in
+     raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
+   | _ -> ());
   let x = expect_read a.loc ~target:elt x in
   let memo_key = match x.e with Local v -> v.vname = Syntax.Memo.key | _ -> false in
   if compared_by_eq elt && not memo_key && not (hashable_decl elt && (match c'.ty with TSet _ | TFrozenSet _ | TDict _ -> true | _ -> false)) then begin
@@ -2882,12 +2896,16 @@ and compare_checked fs loc ops xs =
     if op = A.IsNot then mk (Not same) TBool loc else same
   | [ (A.Is | A.IsNot) ], [ x; y ] when (match (x.ty, y.ty) with (TClass c | TOptional (TClass c)), _ | _, (TClass c | TOptional (TClass c)) -> c.value | _ -> false) ->
     error loc "`is` on a frozen dataclass of values is not supported: it is a value here, with no identity of its own (compare with ==)"
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ]
+    when (match (x.ty, y.ty) with TClass _, TNone | TNone, TClass _ -> not (dynamic_now ()) && eq_asks ~ne:(op = A.NotEq) x.ty y.ty <> None | _ -> false) ->
+    eq_asked fs loc op x y (Option.get (eq_asks ~ne:(op = A.NotEq) x.ty y.ty))
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when optional_eq x.ty y.ty -> compare_optional fs loc op x y
   (* objects of classes that share a base's __eq__, on a side one of several of them: as that base's *)
   | [ (A.Eq | A.NotEq) ], [ x; y ] when family_of_union x.ty y.ty <> None ->
     let k = Option.get (family_of_union x.ty y.ty) in
     bind_first ~always:true fs "left" loc (as_family fs loc k x) (fun x ->
         bind_first ~always:true fs "right" loc (as_family fs loc k y) (fun y -> compare_checked fs loc ops [ x; y ]))
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when union_asks x.ty y.ty -> eq_of_members fs loc op x y
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when compared_as_union x.ty y.ty <> None ->
     let u = union_operands loc ~ne:(op = A.NotEq) x.ty y.ty in
     let x = as_union fs loc u x in
@@ -2908,6 +2926,8 @@ and compare_checked fs loc ops xs =
   | [ (A.Eq | A.NotEq) ], [ ({ ty = TDict _; _ } as x); ({ ty = (TClass _ as t); _ } as y) ] when Dunders.as_dict t <> None ->
     check_dicts loc (List.hd ops) x (dunder_of fs loc y (Option.get (Dunders.as_dict t)) "_as_dict" [] ~order:[ 0 ])
   (* an object whose class defines an __eq__ of any object and a value of another type: not equal *)
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when eq_apart x.ty y.ty && eq_asks ~ne:(op = A.NotEq) x.ty y.ty <> None ->
+    eq_asked fs loc op x y (Option.get (eq_asks ~ne:(op = A.NotEq) x.ty y.ty))
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when eq_apart x.ty y.ty ->
     let refuse () = match Dunders.eq_other_type x.ty y.ty with
       | Some k -> error loc "%s of %s and %s asks %s.__eq__, which is not known to answer NotImplemented or False for a value of another type: not supported yet (begin it with `if not isinstance(other, %s): return NotImplemented`)"
@@ -4892,6 +4912,88 @@ and compare_optional fs loc op (x : expr) (y : expr) =
   fs.narrowed <- saved;
   mk (Comp (first @ second @ last, r)) TBool loc
 
+(* The methods `a == b` asks, of an [a] and a [b] no object is both of, in their order: the $eq_object (Eq_object) of the
+   classes whose __eq__ may answer for a value of the other type; None where there is none, or one is not asked so yet *)
+and eq_asks ~ne (a : ty) (b : ty) =
+  let one t other = match t with
+    | TClass c -> (
+      let written = Dunders.eq_written c in
+      if written = [] || List.for_all (fun (_, m) -> Dunders.declines_type other m) written then `Declines
+      else if List.for_all (fun (_, m) -> Dunders.declines_type ~or_false:true other m) written then `No
+      else match find_method c Eq_object.name with
+        | Some m when not (ne && Dunders.rop_methods c "__ne__" <> []) && not (List.exists (fun (k, _) -> Eq_object.related k c) !Eq_object.failed) -> `Ask m
+        | _ -> `Other)
+    | _ -> `Declines in
+  match one a b, one b a with
+  | `Ask m, (`Declines | `No) -> Some (Some m, None)
+  | `Ask m, `Ask k -> Some (Some m, Some k)
+  | `Declines, `Ask k -> Some (None, Some k)
+  | `No, `Ask _ -> Some (None, None)   (* (False is an answer: the other is not asked) *)
+  | _ -> None
+
+(* x == y (x != y) by those: the first one's answer, the other's where it declines, and False where that does too *)
+and eq_asked fs loc op (x : expr) (y : expr) (first, second) =
+  bind_first ~always:true fs "compared" loc x (fun x ->
+      bind_first ~always:true fs "compared_with" loc y (fun y ->
+          let ask (m : meth) (a : expr) (b : expr) otherwise =
+            Eq_object.asked := m.mcls :: !Eq_object.asked;
+            let b = if b.ty = TBool && Eq_object.bool_as_int m then mk (IfExp (b, mk (Int 1L) TInt loc, mk (Int 0L) TInt loc)) TInt loc else b in
+            let call = mk (Call (Method m, [ a; to_any loc b ], [ 0; 1 ])) m.msig.ret loc in
+            bind_first ~always:true fs "asked" loc call (fun r ->
+                let member = match m.msig.ret with TUnion ts -> Option.get (List.find_index (( = ) TBool) ts) | _ -> assert false in
+                mk (IfExp (mk (IsNone (r, true)) TBool loc, otherwise (), mk (UnionGet (r, member)) TBool loc)) TBool loc) in
+          let no () = mk (Bool false) TBool loc in
+          let equal = match first, second with
+            | Some m, Some k -> ask m x y (fun () -> ask k y x no)
+            | Some m, None -> ask m x y no
+            | None, Some k -> ask k y x no
+            | None, None -> no () in
+          if op = A.NotEq then mk (Not equal) TBool loc else equal))
+
+(* Whether one side of a comparison is a union with a class whose own __eq__ a value of another member, or of the other
+   side, is given to: compared member by member *)
+and union_asks (a : ty) (b : ty) =
+  let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ] in
+  let several = function TUnion ts -> List.length (List.filter (fun t -> t <> TNone) ts) > 1 | _ -> false in
+  (several a || several b) && not (dynamic_now ())
+  && (match (a, b) with (TAny, _ | _, TAny) -> false | _ -> true)
+  && List.exists (function TClass c -> find_method c "__eq__" <> None && not (c.cbuiltin || c.chost <> None || is_protocol c) | _ -> false) (members a @ members b)
+
+and eq_of_members fs loc op (x : expr) (y : expr) =
+  let each (x : expr) k = match x.ty with
+    | TUnion ts ->
+      let member i t = if t = TNone then mk None_ TNone loc else mk (UnionGet (x, i)) t loc in
+      let rec chain = function
+        | [] -> assert false
+        | [ (i, t) ] -> k (member i t)
+        | (i, t) :: rest ->
+          let test = mk (match t with TNone -> IsNone (x, true) | _ -> IsInstance (x, i)) TBool loc in
+          mk (IfExp (test, k (member i t), chain rest)) TBool loc in
+      chain (List.mapi (fun i t -> (i, t)) ts)
+    | _ -> k x in
+  let number = function TInt | TFloat | TBool -> true | _ -> false in
+  let builtin = function TInt | TFloat | TBool | TStr | TBytes | TNone -> true | _ -> false in
+  bind_first ~always:true fs "left" loc x (fun x ->
+      bind_first ~always:true fs "right" loc y (fun y ->
+          each x (fun a -> each y (fun b ->
+              if a.ty = TNone && b.ty = TNone then mk (Bool (op = A.Eq)) TBool loc
+              else if builtin a.ty && builtin b.ty && not (equal_ty a.ty b.ty || (number a.ty && number b.ty)) then mk (Bool (op = A.NotEq)) TBool loc
+              else match a.ty, b.ty with
+                | TClass c, TClass d when plain_identity c && plain_identity d ->
+                  (* object's __eq__: the same object *)
+                  List.iter (fun t -> compared_by_identity t (fun () ->
+                      error loc "== on %s is not supported yet: a class below it defines __eq__, which would compare them" (ty_name t))) [ a.ty; b.ty ];
+                  if subclass c d || subclass d c then
+                    let same = call_rt (runtime ~allocates:nothing ~level:Pure ~escape:ArgsPrinted (CFunc "snakehead::same_object")) TBool loc [ a; b ] in
+                    if op = A.NotEq then mk (Not same) TBool loc else same
+                  else mk (Bool (op = A.NotEq)) TBool loc
+                | _ -> compare_checked fs loc [ op ] [ a; b ]))))
+
+(* A class of the program whose objects are compared by identity: no __eq__ and no __ne__ written or generated *)
+and plain_identity (c : cls) =
+  not (c.cbuiltin || c.chost <> None || c.value || is_protocol c || is_typeddict c || is_namedtuple c || has_gen_eq c)
+  && find_method c "__eq__" = None && find_method c "__ne__" = None
+
 (* Whether [a] and [b], one an object of a class with an __eq__, are types no value has both of *)
 and eq_apart (a : ty) (b : ty) =
   let script = function TClass c -> not (c.cbuiltin || c.chost <> None || is_protocol c || is_typeddict c || is_namedtuple c || is_frame_summary c || Dunders.as_dict (TClass c) <> None) | _ -> false in
@@ -4997,7 +5099,14 @@ and builtin_sum fs loc args (kws : A.keyword list) =
   | [] -> sum_of fs loc []
 
 and sum_of fs loc args =
-  match List.map (fun a -> let x = check_expr fs a in match x.ty with TArray _ -> as_seq_keys x | _ -> as_seq x) args with
+  let one a = let x = check_expr fs a in match x.ty with TArray _ -> as_seq_keys x | _ -> as_seq x in
+  let xs = match args with
+    | [ a; s ] when s.A.desc = A.List [] -> let x = one a in [ x; (match x.ty with TList (TList _ as t) -> check_expr fs ~expected:t s | _ -> one s) ]
+    | _ -> List.map one args in
+  match xs with
+  (* of objects, by their class's __add__ (and the first by its __radd__, of the int 0), or of lists: added in turn, as CPython does *)
+  | ({ ty = TList (TClass _ | TList _); _ } as x) :: start when List.length start < 2 && not (start = [] && (match x.ty with TList (TList _) -> true | _ -> false)) ->
+    sum_by_adding fs loc x (List.nth_opt start 0)
   | [ ({ ty = TList TInt; _ } as x) ] -> call_rt (runtime ~allocates:nothing (CFunc "snakehead::list_sum")) TInt loc [ x ]
   | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_rt (runtime ~allocates:nothing (CFunc "snakehead::list_sum")) TInt loc [ x; s ]
   | [ ({ ty = TList TFloat; _ } as x); ({ ty = TFloat; _ } as s) ] ->
@@ -5008,6 +5117,32 @@ and sum_of fs loc args =
     error loc "sum() of floats needs a float start: write sum(xs, 0.0) (of an empty list CPython gives back the int start, which a float cannot hold)"
   | [ x ] | [ x; _ ] -> error loc "sum() of a %s is not supported yet (of a list of ints or floats it is)" (ty_name x.ty)
   | _ -> error loc "sum() takes one or two arguments"
+
+and sum_by_adding fs loc (x : expr) (start : expr option) =
+  let hidden k = Hidden.part ("sum_" ^ k) loc in
+  let items = hidden "items" and acc = hidden "of" and item = hidden "item" in
+  List.iter (fun h -> Hashtbl.replace fs.local_names h ()) [ items; acc; item ];
+  let name n = a_name n loc in
+  let add a b = A.mk (A.BinOp (a, A.Add, b)) loc in
+  let hold n (v : expr) ty = mk_stmt (Assign (declare_var fs loc n ty, expect_ty loc ~target:ty v)) loc in
+  let held = hold items x x.ty in
+  let loop value = check_stmt fs { A.s = A.For (name item, name items, [ a_assign acc value loc ], []); sloc = loc } in
+  match start with
+  | Some s ->
+    let first = hold acc s s.ty in
+    let steps = loop (add (name acc) (name item)) in
+    mk (Comp ((held :: first :: steps), Option.get (lookup_local fs acc))) s.ty loc
+  | None ->
+    (* sum(xs) begins with the int 0: that, where there is nothing to add *)
+    let t = match x.ty with TList t -> t | _ -> assert false in
+    let first = hold acc (mk None_ TNone loc) (Types.union_ty loc [ (loc, t); (loc, TNone) ]) in
+    let zero = A.mk (A.Constant (A.Int "0")) loc in
+    let is_first = a_cmp (name acc) A.Is (A.mk (A.Constant A.None_) loc) loc in
+    let steps = loop (A.mk (A.IfExp (is_first, add zero (name item), add (name acc) (name item))) loc) in
+    let ty = Types.union_ty loc [ (loc, t); (loc, TInt) ] in
+    let sum = expect_ty loc ~target:ty (check_expr fs ~expected:ty (A.mk (A.IfExp (is_first, zero, name acc)) loc)) in
+    let out, last = hold_hidden fs loc "sum" loc sum in
+    mk (Comp ((held :: first :: steps) @ [ last ], out)) ty loc
 
 and builtin_isinstance fs loc args kws =
   match (args, kws) with
@@ -12834,7 +12969,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
             (* (one that overrides another's, or is overridden, is never left out: the other would run for it) *)
             let rec below (k : cls) = List.exists (fun (d : cls) -> List.exists (fun (o : meth) -> o.mname = m.mname) d.methods || below d) (generic_of k).subclasses in
             let alone = Option.bind cls.base (fun b -> find_method b m.mname) = None && not (below cls) in
-            match if alone then read_alternative cls.cmod m.mname m.mloc (fun () -> check_method menv cls m) else Some (check_method menv cls m) with
+            match if m.mname = Eq_object.name then Eq_object.checked cls m (fun () -> check_method menv cls m) else if alone then read_alternative cls.cmod m.mname m.mloc (fun () -> check_method menv cls m) else Some (check_method menv cls m) with
             | Some b -> m.mbody <- b
             | None -> cls.methods <- List.filter (fun o -> o != m) cls.methods) cls.methods) classes;
   (* a cycle's other modules may have followed one of this module's classes first: its
@@ -13559,7 +13694,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     (* again, now that the value structs are known: `OptReg: TypeAlias = Reg | None` of a value
        struct Reg is a union, not a pointer *)
     declare_aliases menv ~ordered:!ordered m.body;
-    classes := Total_ordering.expand ~md:mod_name !ordered !classes;
+    classes := Eq_object.expand menv (Total_ordering.expand ~md:mod_name !ordered !classes);
     gen_methods := List.concat_map (class_members menv ~const:const_expr) !classes in
   let p3b () =
     let menv = menv () in

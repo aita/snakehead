@@ -642,9 +642,14 @@ instead, converted at the call ("The host API and the project file").
   as `==` on that member compares them (`snakehead::py_eq`: a dataclass by its fields, a list
   item by item, an object without `__eq__` by identity). Each side may be the union, a member,
   None or a union of some of the members; both convert to the union of all
-  (`Builtins.union_operands`). Rejected where a member's class has an `__eq__` of its own:
-  CPython calls it with a value of another member, which it may find equal (tests/rejects/union_eq_own_eq.py).
-  Not so where the members are all classes below one with an `__eq__` (or None): they are compared as
+  (`Builtins.union_operands`). Where a member's class has an `__eq__` of its own, which CPython calls with a value of
+  another member, the two are compared member by member (`Check.eq_of_members`).
+- `==`, `!=` and `x in xs` of an object and a value of another type (`Decimal(1) == 1`, `1 == v`): the `__eq__(self, other: object)` of
+  the left one, then of the right one where that gives NotImplemented, then False. A class whose `__eq__` may answer for a value not
+  of its class has it a second time, for an `other` of any type (`Semantic.Eq_object`), kept where a comparison asks it.
+  Not yet: a class with an `__ne__` of its own under `!=`, dict keys that are equal across types. Tests:
+  `tests/cases/eq_asked.py`, `eq_asked_more.py`, `tests/rejects/union_eq_own_eq.py`.
+- Objects of a union are compared at once where the members are all classes below one with an `__eq__` (or None): they are compared as
   objects of that class (`Types.union_family`, tests/cases/union_family_equal.py).
 - A local narrowed to some of its members converts to the union of those where it is expected
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an

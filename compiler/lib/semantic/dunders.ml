@@ -179,6 +179,10 @@ let declines ?given (m : meth) =
     | s :: rest -> List.exists (block left) (Syntax.Ast_walk.blocks s) || block left rest in
   block (match (given, m.msig.params) with Some t, _ -> members t | None, [ p ] -> members p.pty | _ -> [ TNone ]) m.mast.body
 
+(* The method of a class that __eq__ is for an `other` of any type (Eq_object); and those left out for an error *)
+let eq_object = "$eq_object"
+let eq_left_out : (cls * meth) list ref = ref []
+
 (* Whether [m] returns NotImplemented for every operand of type [t], one its parameter does not take;
    [or_false]: or False *)
 let declines_type ?(or_false = false) (t : ty) (m : meth) =
@@ -189,7 +193,9 @@ let declines_type ?(or_false = false) (t : ty) (m : meth) =
     | _ when left = [] -> `Yes
     | [] -> `On
     | { A.s = A.Return (Some { desc = A.Name "NotImplemented"; _ }); _ } :: _ -> `Yes
+    | { A.s = A.Return (Some { desc = A.Constant A.None_; _ }); _ } :: _ when m.mname = eq_object -> `Yes   (* (its NotImplemented) *)
     | { A.s = A.Return (Some { desc = A.Constant (A.Bool false); _ }); _ } :: _ when or_false -> `Yes
+    | { A.s = A.Return (Some ({ desc = A.Call _; _ } as c)); _ } :: _ when or_false && (match test left c with Some ([], _) -> true | _ -> false) -> `Yes
     (* `return isinstance(other, C) and ...` *)
     | { A.s = A.Return (Some { desc = A.BoolOp (A.And, c :: _); _ }); _ } :: _
       when or_false && (match test left c with Some ([], _) -> true | _ -> false) -> `Yes
@@ -376,11 +382,16 @@ let eq_may_decline (c : cls) =
    each class's __eq__, its own, inherited or below, answers NotImplemented or False for the other
    (as the one @dataclass makes does, and the one every object has). The class of a __eq__ that may
    answer otherwise, if there is one. *)
+(* (those methods as written: __eq__'s own body is for its class alone where there is such a method beside it) *)
+let eq_written (c : cls) =
+  let same (k : cls) = let k = generic_of k and c = generic_of c in subclass k c || subclass c k in
+  let copies = rop_methods c eq_object @ List.filter (fun (k, _) -> same k) !eq_left_out in
+  if copies = [] then rop_methods c "__eq__" else copies
 let eq_other_type (a : ty) (b : ty) =
   let one (t : ty) (other : ty) = match t with
     | TClass c ->
       List.find_map (fun ((k : cls), m) -> if declines_type ~or_false:true other m then None else Some k)
-        (rop_methods c "__eq__" @ rop_methods c "__ne__")
+        (eq_written c @ rop_methods c "__ne__")
     | _ -> None in
   match one a b with Some k -> Some k | None -> one b a
 

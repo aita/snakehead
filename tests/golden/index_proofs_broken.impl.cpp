@@ -919,8 +919,8 @@ snakehead::str strs(snakehead::Int k, snakehead::str s, snakehead::Int n)
     static constexpr snakehead::Function fn_{"strs", "index_proofs_broken.py", 196};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    std::uint64_t out_room = 0;
     std::uint64_t s_room = 0;
+    std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
     std::int64_t m = snakehead::len(s).value();

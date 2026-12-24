@@ -912,15 +912,13 @@ class Types:
                 return None
 
     def ordered(self, t: Ty) -> bool:
-        """The types snakehead.types.Ordered admits: those sorted() orders without a key, as CPython does, and the
-        program's classes with an order (ordered_class)."""
+        """The built-in types snakehead.types.Ordered admits (of the classes, satisfies): those sorted() orders without a
+        key, as CPython does."""
         match t:
             case TInt() | TFloat() | TStr() | TBool() | TFixed():
                 return True
             case TTuple(ts):
                 return all(u == TInt() or u == TFloat() or u == TStr() or u == TBool() for u in ts)
-            case TClass(i):
-                return ordered_class(self.p, self.cls(i))
             case _:
                 return False
 
@@ -943,7 +941,7 @@ class Types:
                 pass
         match b:
             case Ordered():
-                return self.ordered(t)
+                return self.ordered(t) or (isinstance(t, TClass) and ordered_class(self.p, self.cls(t.cls)))
             case OneOf(ts):
                 return t in ts
             case Upper(u):
