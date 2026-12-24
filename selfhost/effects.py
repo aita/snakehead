@@ -852,11 +852,13 @@ class Effects:
         own = self.meth_raises(m)
         return union(own, self.dynamic_raises()) if isinstance(m.ret, TAny) else own
 
+    def own_raises(self, m: Meth) -> list[Cls]:
+        """What m itself raises: a host's method what the host reports, unless its stub claims @noraise."""
+        return union(m.raises, self.host_raised()) if m.host and not m.noraise else m.raises
+
     def meth_raises(self, m: Meth) -> list[Cls]:
         """What a virtual call of m raises."""
-        own = m.raises
-        if m.host and not m.noraise:
-            own = union(own, self.host_raised())
+        own = self.own_raises(m)
         for o in m.overrides:
             own = union(own, self.meth_raises(o))
         for r in self.default_runs(m):
@@ -873,10 +875,10 @@ class Effects:
             case CMethod(m):
                 return self.meth_raises(m)
             case CGenericMethod(m) | CSuper(m):
-                return m.raises
+                return self.own_raises(m)
             case CCtor(k):
                 made = ctor_meth(k)
-                return [] if made is None else made.raises
+                return [] if made is None else self.own_raises(made)
             case CBuiltin(Builtin("generator_op", "send")):
                 return union(self.generator_raises, self.err("StopIteration", "TypeError", "ValueError"))
             case CBuiltin(Builtin("generator_op", "next" | "throw")):

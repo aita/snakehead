@@ -453,6 +453,18 @@ let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr 
     else call
   end
 
+(* An object of the C++ class [name] made with a host class's constructor ([c]: the host class or a
+   script class without an __init__ below it), through snakehead::host_call_allocating as a host
+   function that makes one: what the constructor reports is raised where the object is made. *)
+let host_make (c : cls) name (cargs : C.expr list) =
+  let make = "snakehead::make<" ^ name ^ ">" in
+  match ctor_meth c with
+  | None -> C.Call (C.Id make, cargs)   (* no __init__ in the stub (a host's exception class): it reports nothing *)
+  | Some m ->
+    let target = C.Id (Printf.sprintf "[](auto... a) { return %s(a...); }" make) in
+    let target = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ target ]) else target in
+    C.Call (C.Id "snakehead::host_call_allocating", target :: cargs)
+
 (* The first operand of an operator that may allocate any amount, marked so for the shadow stack's
    pass (Cpp.mark_bulk) *)
 let bulk_operand (c : C.expr) = if Shadow.enabled () then C.Lined (C.mark_bulk, c) else c
@@ -1913,7 +1925,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     (* a host class's constructor takes its arguments as a host function does (a str as
        std::string_view), also as the constructor of a script class that has no __init__ of its own *)
     | Ctor (c, site) when c.chost <> None || (match find_method c "__init__" with Some { mhost = Some _; _ } -> true | _ -> false) ->
-      ctor_call fx c site (host_args (Semantic.Check.ctor_params c) args kargs)
+      if Semantic.Escape.is_frame site then internal "line %d: an object of a host class in the frame" e.loc.line;
+      host_make c (match c.chost with Some q -> q | None -> cls_cpp c) (host_args (Semantic.Check.ctor_params c) args kargs)
     | Ctor (c, site) when cargs <> [] && Hashtbl.find_opt exception_sites site = Some Boxed && subclass c Semantic.Exceptions.base_exc ->
       (* an exception class without an __init__ of its own: its arguments, boxed, are its args *)
       C.Call (C.Id ("snakehead::exception_with<" ^ cls_cpp c ^ ">"), cargs)
