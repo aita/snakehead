@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file none_in_displays.cppm none_in_displays.py
+24 5 class Shape:
+36 10 class Square(Shape):
+44 14 class Circle(Shape):
+file none_in_displays.impl.cpp none_in_displays.py
+24 6 def __init__(self, n: int) -> None:
+29 7 self.n = n
+f 25 30 6 __init__
+71 18 def area(s: Shape | None) -> int:
+76 19 return 0 if s is None else s.n * s.n
+f 72 77 18 area
+80 22 def main() -> None:
+103 23 for name, height in [("ann", 1.5), ("bob", None), ("eve", 2.25)]:
+119 24 print(name, -1.0 if height is None else height * 2)
+122 25 xs = [None, 3, None, 4]
+132 26 print(xs, sum([x for x in xs if x is not None]))
+149 27 words = ["a", None]
+153 28 words.append("b")
+154 29 words.append(None)
+155 30 print(words)
+157 31 rows = [("x", 1, None), ("y", None, "s"), ("z", 3, "t")]
+173 32 rows.append(("w", None, None))
+177 33 print(rows, [b for _, a, b in rows if a is None])
+195 34 d = {"a": (1, None), "b": (2, "z")}
+197 35 d["c"] = (3, None)
+199 36 print(d, {"k": None, "l": 2.5})
+202 37 nested = [("p", (1, None)), ("q", (None, b"2"))]
+214 38 print(nested)
+218 39 gaps = [("m", 1), None, ("n", None)]
+232 40 print(gaps, len([g for g in gaps if g is None]))
+249 41 shapes = [("s", Square(2)), ("none", None), ("c", Circle(3))]
+260 42 print([(name, area(s)) for name, s in shapes])
+278 43 lists = [("e", [1, 2]), ("f", None)]
+284 44 print(lists)
+f 81 286 22 main
+289 47 main()
+f 290 297 1 <module>

@@ -839,6 +839,9 @@ and list_lit fs ?expected loc (elts : A.expr list) =
     mk (ListLit es) (TList t) loc
   | _, [] -> error loc "an empty list needs a type: annotate the variable (xs: list[int] = [])"
   | _, first :: rest ->
+    match optional_items fs elts with
+    | Some t -> list_lit fs ~expected:(TList t) loc elts
+    | None ->
     (* the first element checked once: its type is the list's *)
     let f = first_item fs (unwiden (check_expr fs first)) rest in   (* [i32(1), i32(2)]: a list[i32], as mypy infers *)
     if f.ty = TNone && rest = [] then error first.loc "a list of None is not supported";
@@ -847,6 +850,38 @@ and list_lit fs ?expected loc (elts : A.expr list) =
     | None ->
     let es = List.map (fun x -> let x' = check_expr fs ~expected:f.ty x in expect_ty x.A.loc ~target:f.ty x') rest in
     mk (ListLit (f :: es)) (TList f.ty) loc
+
+(* The type of the items of a display without a type expected that has a None written among them, or
+   among the items of its tuples, [("a", 1.5), ("b", None)]: T | None there, as mypy joins them, T being
+   the others' (one type, or classes with a common base; a float where there are ints and floats).
+   None where nothing is None, or where the rest have no such type. *)
+and optional_items fs (items : A.expr list) : ty option =
+  let is_none (x : A.expr) = match x.desc with A.Constant A.None_ -> true | _ -> false in
+  let rec has_none (x : A.expr) = is_none x || (match x.desc with A.Tuple xs -> List.exists has_none xs | _ -> false) in
+  let rec column (cells : A.expr list) : ty option =
+    let some = List.filter (fun x -> not (is_none x)) cells in
+    let t = match some with
+      | [] -> None
+      | { desc = A.Tuple xs; _ } :: _ when List.exists has_none some ->
+        let n = List.length xs in
+        let rows = List.map (fun (x : A.expr) -> match x.desc with
+            | A.Tuple xs when List.length xs = n && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs) -> xs
+            | _ -> []) some in
+        if n = 0 || List.mem [] rows then None
+        else
+          let columns = List.init n (fun k -> column (List.map (fun xs -> List.nth xs k) rows)) in
+          if List.mem None columns then None else Some (TTuple (List.map Option.get columns))
+      | _ ->
+        let one (x : A.expr) = (unwiden (check_expr fs x)).ty in
+        let join acc t = match acc with
+          | Some (TInt | TFloat as a) when (t = TInt || t = TFloat) && a <> t -> Some TFloat
+          | Some a -> Implicit.join a t
+          | None -> None in
+        (match List.map one some with
+         | t :: ts -> List.fold_left join (Some t) ts
+         | [] -> None) in
+    if List.length some = List.length cells then t else Option.bind t (fun t -> Implicit.join t TNone) in
+  if List.length items > 1 && List.exists has_none items then column items else None
 
 (* The first item of a display without a type expected, whose type is the display's: a variable that
    its last assignment alone made one member of its union (`v = 5`, then [v, "b"]) as it is
@@ -1016,6 +1051,12 @@ and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
   | _ when keys = [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
   | _ ->
     let k = List.hd keys in
+    match optional_items fs vs with
+    | Some vt ->
+      let k' = first_item fs (unwiden (check_expr fs k)) (List.tl keys) in
+      require_hashable `Key k.loc k'.ty;
+      dict_lit fs loc k'.ty vt keys vs
+    | None ->
     (* the first item checked once: its types are the dict's ({u32(3): ...} a dict[u32, ...], as
        mypy infers) *)
     let k' = unwiden (check_expr fs k) in
@@ -8169,7 +8210,9 @@ and mixed_literal fs (value : A.expr) ~(stmt : A.loc) ~target : expr option =
   match value.desc with
   | (A.List (_ :: _ :: _ as xs) | A.Set (_ :: _ :: _ as xs)) when !Implicit.active
                                                                    && not (dynamic_now () && (match value.desc with A.Set _ -> true | _ -> false))
-                                                                   && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs) -> (
+                                                                   && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs)
+                                                                   (* (tuples with None among their items: list_lit's, optional_items) *)
+                                                                   && not (List.exists (fun (x : A.expr) -> match x.desc with A.Tuple _ -> true | _ -> false) xs && optional_items fs xs <> None) -> (
     let tys = List.map (fun x -> (unwiden (check_expr fs x)).ty) xs in
     match tys with
     | t :: rest when List.exists (fun u -> not (equal_ty t u)) rest -> (

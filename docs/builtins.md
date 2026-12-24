@@ -481,6 +481,13 @@ supported yet. Dynamic code unpacks at run time (`unpack:1*2`: one target before
 after). `tests/cases/star_targets.py`, `tests/cases/star_targets_module.py`,
 `tests/vm/cases/dynamic_star_targets.py`, `tests/rejects/unpack_starred_*.py`.
 
+**None in a display** (`[1.5, None]`, `{"a": None, "b": 1}`, `[("a", 1.5), ("b", None)]`): where nothing
+gives the type of a list or of a dict's values, its items' is the first's (float for ints and
+floats, of objects their nearest common base class), and a None written among the items or, for tuples
+of one length, in one of their places makes that place `T | None`, `T` the others' type, as mypy
+joins them (`Check.optional_items`; `tests/cases/none_in_displays.py`). A place that is None
+everywhere still needs a hint.
+
 **Stars in a list display** (`[a, *xs, b]`): a new list of the first items, extended by each part where
 it is written (`Check.starred_list`): a list a star names as it is, what any other iterable a `for`
 loop takes gives. Without a type expected, every part must fit the element type of one of them (no int
