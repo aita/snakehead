@@ -237,14 +237,20 @@ The parts of the checker that depend on nothing else of it, before the checker i
 |---|---|
 | `selfhost/folding.py` | constant int expressions (`types.ml`, "constants"), which the effects pass uses too |
 | `selfhost/ranges.py` | the bounds and operations of `ranges.ml` (sections 2.1, 2.3 and 2.7 of [integers.md](integers.md)) |
-| not yet | the facts and the walk of `ranges.ml`; `format_parse.ml`, `jobs_check.ml`, `type_args.ml`; the operations on types of `types.ml` |
+| `selfhost/format_parse.py` | the languages of `str.format`, `%` and format specs (`format_parse.ml`); the OCaml calls back for each piece it meets, the port is a generator of them |
+| `selfhost/jobs_check.py` | what a job may reach (`jobs_check.ml`) |
+| `selfhost/type_names.py` | a type as a message writes it (`Hir.ty_name`), from the VM generator |
+| not yet | the facts and the walk of `ranges.ml`; the operations on types of `types.ml`. `type_args.ml` is tables the checker fills as it runs: it comes with it |
 
 The size of the program's int, and whether it grows, is a value both are given (`folding.Ints`), not a constant.
 
-**The same result.** `tests/checker_parts_test.py` asks both sides 162,000 questions (every operation on the edges of a word and
-of the 128 tracked bits, and random ones) and what the constant expressions of 723 programs fold to, with ints of any size and with
-ints that wrap: the same answers. The questions found a fault of the OCaml: `1 << 4611686018427387903` stopped the compiler with an
-exception and `3 ** 4611686018427387903` never ended, as the test of the result's length overflowed.
+**The same result.** `tests/checker_parts_test.py` asks both sides 222,000 questions (every operation on the edges of a word and
+of the 128 tracked bits, format strings, and random ones of each), what the constant expressions of 775 programs fold to, and what keeps
+each of their functions from being a job, with ints of any size and with ints that wrap: the same answers.
+
+The questions found faults of the OCaml: `1 << 4611686018427387903` stopped the compiler with an exception and
+`3 ** 4611686018427387903` never ended, as the test of the result's length overflowed; `"{99999999999999999999}".format(1)` and
+`"%*.99999999999999999999f" % (3, 1.0)` stopped it too; and a message about a conversion character of several bytes held the first alone.
 
 ## The gaps
 

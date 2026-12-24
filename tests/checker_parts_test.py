@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT
 """The port of the checker's parts that depend on nothing else of it (selfhost/folding.py: constant int expressions, and
-selfhost/ranges.py: the operations on ranges) against the OCaml ones (compiler/lib/semantic/types.ml, ranges.ml): the answers to
-the questions made here, every operation on the edges of a word and of the tracked bits and on random numbers, and what the constant
-expressions of tests/cases' programs fold to; with ints of any size and without (compiler/tests/checker_parts/parts.ml and
+selfhost/ranges.py: the operations on ranges; format_parse.py: the languages of str.format, % and format specs; jobs_check.py: what a
+job may reach) against the OCaml ones (compiler/lib/semantic/types.ml, ranges.ml, format_parse.ml, jobs_check.ml): the answers to the
+questions made here, every operation on the edges of a word and of the tracked bits and on random numbers, and random format strings; what the
+constant expressions of the test programs fold to, and what keeps each of their functions from being a job; with ints of any size and without (compiler/tests/checker_parts/parts.ml and
 selfhost/print_checker_parts.py write them).
 
     python tests/checker_parts_test.py                # the port under CPython
@@ -13,9 +14,11 @@ from __future__ import annotations
 import argparse
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -37,6 +40,23 @@ def inner(op: str, a: int, b: int) -> int:
     return {"add": a + b, "sub": a - b, "mult": a * b, "bitor": a | b, "bitxor": a ^ b, "bitand": a & b}.get(op, 0)
 
 
+TEMPLATES = ["", "{}", "{0}", "{}{}", "{}{0}", "{0}{}", "{x}", "{x.y}", "{x.y.z[1][k].w}", "{x[}", "{x[]}", "{x.}", "{x..y}", "{x[1]y}", "{.x}", "{[0]}", "{0[a:b]}", "{0[a!b}]}", "{0[a{b]}", "{", "}", "{{", "}}", "{{}}", "{{{}}}", "a{b}c", "{!r}", "{!s:>5}", "{!a}", "{!x}", "{!é}", "{!", "{!r",
+             "{!rx}", "{:}", "{:>5}", "{:{}}", "{:{}.{}}", "{:{w}}", "{:{w!r}}", "{:{w:5}}", "{:{{}}}", "{:x{}y{}z}", "{:", "{:{", "{:{}", "{:{a", "é{é}é", "{99999999999999999999}", "{4611686018427387904}", "{4611686018427387903}", "{007}", "{0x1}", "{-1}", "{ 0}", "{a b}", "{0}{x}{1}", "{x}{}{y}{}", "{:{0}}", "{0:{}}", "{:é>5}", "{0[é]}", "{a.é}"]
+PERCENTS = ["", "%", "%%", "%d", "%5d", "%-5d", "%+d", "% d", "%+ d", "%#x", "%#d", "%05d", "%-05d", "%0d", "%.3f", "%.f", "%.*f", "%*d", "%*.*f", "%-*d", "%5.2s", "%s", "%r", "%a", "%c", "%5c", "%.2c", "%(x)s", "%(x)5.1f", "%(a(b)c)s", "%(x", "%()d", "%()", "%(x)", "%hd", "%ld", "%hhLd", "%l", "%é", "%5é", "a%db%%c%sd", "%y",
+            "%.3d", "%.3x", "%#.3g", "%i%u%o%X%e%E%F%g%G", "%99999999999999999999d", "%.99999999999999999999f", "%\0", "%-", "%-+ #0d", "%00005d", "%é%d", "100%", "%(é)s", "% %", "%5%"]
+SPECS = ["", "5", "<5", "é<5", "é5", "=5", "==5", "<<", "<", "+", "+d", "-f", " s", "z", "zf", "zd", "#", "#x", "#s", "#c", "+c", "0", "05", "05s", "00", ",", ",d", "_x", ",x", ",b", ",s", ",n", ",c", ",f", ".", ".3", ".3f", ".3d", ".3s", ".f", ".,f", ".3,f", ".3_f", ".3,n", ".,", ".3,d", "d", "f", "s", "n", "c", "%", "q", "é", "dd", "10d5",
+         "9223372036854775807", "9223372036854775808", ".9223372036854775808f", "00000000000000000000000001", ">+z#010,.3_f", "\0", "<\0", "\0<", "x<", "<x", "^^^", "5é", "é<é", "\U0001f600^9"]
+
+
+def damaged_text(rng: random.Random, texts: list[str], letters: str) -> str:
+    out = list(rng.choice(texts) + rng.choice(texts))
+    for _ in range(rng.randint(0, 3)):
+        out.insert(rng.randint(0, len(out)), rng.choice(letters))
+        if rng.random() < 0.5:
+            out.pop(rng.randrange(len(out)))
+    return "".join(out)
+
+
 def questions(n: int) -> list[str]:
     rng = random.Random(1)
     out = [f"fold {op} {a} {b}" for op in OPS for a in WORDS for b in WORDS]
@@ -45,6 +65,9 @@ def questions(n: int) -> list[str]:
     binary = [*OPS, "min", "max", "hull"]
     out += [f"range {op} {lo} {hi} 0 0 -" for op in ("neg", "abs") for lo, hi in ranges]
     out += [f"range pow {lo} {hi} 0 9 {e}" for lo, hi in ranges for e in ("-", -1, 0, 1, 2, 3, 63, 64, 127, 512, 513, 1_000_000, 1_000_001, 2**62)]
+    languages = [("template", TEMPLATES, "{}[].!:0ar é"), ("percent", PERCENTS, "%()*.-+ #05dsfxché\0"), ("spec", SPECS, "<>=^+- z#0,_.5dsfnxc%é")]
+    out += [f"{what} {t.encode().hex()}" for what, texts, _ in languages for t in texts]
+    out += [f"{what} {damaged_text(rng, texts, letters).encode().hex()}" for _ in range(n) for what, texts, letters in languages]
     for _ in range(n):
         near = [rng.choice(WORDS) + rng.randint(-3, 3) for _ in range(3)]
         a, b, c = (max(-2**63, min(2**63 - 1, x)) for x in near)
@@ -80,14 +103,18 @@ def main() -> int:
         sides["compiled"] = [str(ROOT / r.stdout.splitlines()[-1])]
 
     ok = True
+    refused: Counter[str] = Counter()
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
         asked = questions(args.random)
         (out / "questions").write_text("\n".join(asked) + "\n", encoding="utf-8")
-        programs = [p for p in sorted((ROOT / "tests" / "cases").glob("*.py")) + [ROOT / "selfhost" / "vmgen.py", ROOT / "selfhost" / "print_passes.py"]]
+        tests = ROOT / "tests"
+        # (hosts' and C's functions too: a job reaches none)
+        programs = [*sorted((tests / "cases").glob("*.py")), *sorted((tests / "ffi").glob("*.py")), *sorted((tests / "hosts").glob("*/*.py")),
+                    ROOT / "selfhost" / "vmgen.py", ROOT / "selfhost" / "print_passes.py"]
 
         def hir(p: Path) -> Path | None:
-            to = out / f"{p.stem}.json"
+            to = out / f"{p.parent.name}.{p.stem}.json"
             r = subprocess.run([str(args.snakehead), "hir", "--no-cpython-may-diff-warnings", str(p), "-o", str(to)], capture_output=True, text=True)
             return to if r.returncode == 0 else None
 
@@ -106,6 +133,10 @@ def main() -> int:
                         print(f"FAIL {side} {tag}: {r.stdout[-1000:]}{r.stderr[-3000:]}")
                         return 1
                 if side == "ocaml":
+                    if not mode:
+                        found = [re.search(r"runs as a job \(submit\(\) at line \d+\), (\w+ \w+ \w+)", line) for p in written for line in Path(f"{p}.ocaml.big").read_text(encoding="utf-8").splitlines()]
+                        refused.update(m.group(1) for m in found if m)
+                        print("functions no job may be, by why: " + ", ".join(f"{n} {why}" for why, n in refused.most_common()))
                     continue
                 differ = same = 0
                 for p in [out / "questions", *written]:

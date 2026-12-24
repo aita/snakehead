@@ -2,8 +2,10 @@
 (* What the parts of the checker that depend on nothing else of it give, for tests/checker_parts_test.py: the
    port (selfhost/print_checker_parts.py) must write the same.
 
-       parts [--no-bigint] QUESTIONS OUTPUT      a line each: `fold OP A B`, `big OP A B`, `range OP LO HI LO HI N`
-       parts [--no-bigint] --hir LIST            lines of `JSON OUTPUT`: a program's constant expressions *)
+       parts [--no-bigint] QUESTIONS OUTPUT      a line each: `fold OP A B`, `big OP A B`, `range OP LO HI LO HI N`,
+                                                 `template TEXT`, `percent TEXT`, `spec TEXT` (TEXT in hex)
+       parts [--no-bigint] --hir LIST            lines of `JSON OUTPUT`: a program's constant expressions, and
+                                                 what keeps each function from being a job *)
 
 open Hir
 module A = Syntax.Ast
@@ -43,6 +45,38 @@ let range op a b n =
   | "hull" -> R.hull a b
   | _ -> R.binop (List.assoc op ops) a b ~exponent:n
 
+(* -- the little languages inside strings (Format_parse) -- *)
+
+let unhex s = String.init (String.length s / 2) (fun i -> Char.chr (int_of_string ("0x" ^ String.sub s (2 * i) 2)))
+let hex s = String.concat "" (List.map (fun c -> Printf.sprintf "%02x" (Char.code c)) (List.of_seq (String.to_seq s)))
+
+(* what the parser asks as it goes, then the parts, or the error *)
+let formats what text =
+  let asked = Buffer.create 64 in
+  let ask fmt = Printf.ksprintf (fun s -> Buffer.add_string asked s; Buffer.add_char asked ';') fmt in
+  let parsed parts =
+    match parts () with
+    | ps -> Buffer.contents asked ^ " = " ^ String.concat " " ps
+    | exception Syntax.Diag.Error (_, msg) -> Buffer.contents asked ^ " error " ^ msg in
+  let module F = Semantic.Format_parse in
+  let lit s = "'" ^ hex s ^ "'" in
+  match what with
+  | "template" ->
+    parsed (fun () ->
+        F.str_format A.no_loc text ~positional:(fun k -> ask "arg %d" k; string_of_int k) ~named:(fun n -> ask "arg %s" (hex n); "x" ^ hex n) ~lit
+          ~lookup:(fun x l -> let l = match l with `Attr a -> "." ^ hex a | `Key k -> "[" ^ hex k ^ "]" in ask "%s" l; x ^ l)
+          ~field:(fun x conv spec ->
+              let spec = match spec with `None -> "" | `Lit s -> ":" ^ lit s | `Dyn ps -> ":(" ^ String.concat " " ps ^ ")" in
+              let part = Printf.sprintf "{%s!%s%s}" x (match conv with 0 -> "" | c -> String.make 1 (Char.chr c)) spec in
+              ask "%s" part; part))
+  | "percent" ->
+    parsed (fun () ->
+        F.percent A.no_loc text ~lit ~conversion:(fun c ->
+            let part = Printf.sprintf "%%(%s)%s:%s:%s:%b:%b:%s:%s" (opt (fun k -> "k" ^ hex k) c.key) c.shown c.spec (opt (fun p -> "p" ^ p) c.precision)
+                c.star_width c.star_precision c.flags c.width in
+            ask "%s" part; part))
+  | _ -> String.concat " | " (List.map (fun t -> Option.value (F.spec_error t text) ~default:"fine") [ TStr; TFloat; TInt ])
+
 let question line =
   match String.split_on_char ' ' line with
   | [ "fold"; op; a; b ] ->
@@ -56,6 +90,7 @@ let question line =
   | [ "range"; op; alo; ahi; blo; bhi; n ] ->
     let a = R.make ~why:"a" (bound alo) (bound ahi) and b = R.make ~why:"b" (bound blo) (bound bhi) in
     show (range op a b (if n = "-" then None else Some (Int64.of_string n)))
+  | [ ("template" | "percent" | "spec") as what; text ] -> formats what (unhex text)
   | _ -> failwith line
 
 (* every constant operation of the program, by its place *)
@@ -71,6 +106,15 @@ let constants (p : program) =
   List.iter (fun (m : meth) -> block m.mbody) (program_meths p);
   String.concat "" (List.sort compare !out)
 
+(* each function of the program as a job: whether it may be one *)
+let jobs (p : program) =
+  let checked name f =
+    match f () with
+    | () -> Printf.sprintf "%s: may be a job\n" name
+    | exception Syntax.Diag.Error (l, msg) -> Printf.sprintf "%s: %d:%d %s\n" name l.line l.col msg in
+  checked "program" (fun () -> Semantic.Jobs_check.program p)
+  ^ String.concat "" (List.map (fun (f : func) -> checked f.name (fun () -> Semantic.Jobs_check.check_job f.floc_ f)) (program_funcs p))
+
 let read path = In_channel.with_open_bin path In_channel.input_all
 let write path s = Out_channel.with_open_bin path (fun oc -> output_string oc s)
 let lines s = List.filter (fun l -> l <> "") (String.split_on_char '\n' s)
@@ -84,7 +128,7 @@ let () =
         | [ json; out ] ->
           let _, p = Hirjson.Read.of_string (read json) in
           Syntax.Int_mode.bigint := bigint;
-          write out (constants p)
+          write out (constants p ^ jobs p)
         | _ -> failwith job) (lines (read list))
   | [ questions; out ] ->
     Syntax.Int_mode.bigint := bigint;
