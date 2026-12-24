@@ -605,6 +605,7 @@ STORE_ENTRY_NOT_RUN: dict[str, str] = {
 # Programs that --stress does not run, and why
 STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
+    "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
 }
 
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
