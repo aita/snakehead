@@ -62,7 +62,7 @@ As the branch for files and the system has them, unchanged; the stream only give
 
 ## Beside `os` and `io`
 
-What the branch for files (read at e695b0527) has, and what becomes of it:
+What the branch for files (read at e695b0527; `print(flush=True)` calls `flush_printed` since b8f753246) has, and what becomes of it:
 
 | There now | With the stream |
 |---|---|
@@ -75,7 +75,7 @@ What the branch for files (read at e695b0527) has, and what becomes of it:
 | `sys.stdout` is a `TextIOWrapper` that keeps nothing back and gives each text to `write_output` | nothing to do: `print()` and `sys.stdout.write()` meet in one buffer, in order |
 | `os._exit()`: what is in the buffer is lost | the same, as in CPython |
 
-The generated C++ names no stream (`print_to(stderr, ...)` is chosen in `lexpr.ml` by a function's name), so it does not change.
+The generated C++ names no stream: it calls `print`, `print_stderr`, `print_with` or `print_stderr_with`. So it does not change.
 
 **What the stream has to keep:**
 
@@ -93,12 +93,14 @@ The generated C++ names no stream (`print_to(stderr, ...)` is chosen in `lexpr.m
 
 `tests/io_test.py` holds the closed, full and broken outputs, for compiled programs and the VM.
 
-**To be asked of the files' session before its branch is merged:**
+**Settled with the files' side:**
 
-1. Whether a file's *write* that waits is meant to be ended by Ctrl+C as its read is: `sys_write` calls `write()` without `poll()`. The stream should not differ from it.
-2. Whether `sys.stdout.reconfigure(line_buffering=True)` is meant to change what `print()` does. In CPython it does; here it changes the wrapper, and `print()` goes past it. It is no row of differences.md yet.
-3. A test of the order of `print()`, `sys.stdout.write()`, `sys.stdout.buffer.write()` and, after a flush, `os.write(1, ...)`, to a file and to a pipe. `io_text.py` has the first three once, with a flush between. It is wanted before the change.
-4. On WebAssembly `note_output` is not called: whether an error of the output is left out there on purpose.
+1. A file's write to a pipe is to end by Ctrl+C with `KeyboardInterrupt` too; its present waiting was not meant. Both wait in `poll()` for `POLLOUT` first. The `write()` after it may be larger than `PIPE_BUF`: a signal that comes while it waits for
+   the rest ends it with the count of what is written (tried on Linux with a pipe and a socket, `SA_RESTART` set). What stays open is a signal between the two calls: a large `write()` then waits until the next signal or the reader. With at most
+   `PIPE_BUF` bytes it would not, and in a first measurement such writes to a pipe were about a quarter slower than the fastest size (1.7 against 2.2 GB/s, one run). Which of the two: decided with the measurement of the buffer's size.
+2. `reconfigure(line_buffering=...)` is to change what `print()` does. The stream gets a switch, one for each of the two streams, which `reconfigure()` calls; until then the difference is a row of differences.md.
+3. The test of the order of `print()`, `sys.stdout.write()`, `sys.stdout.buffer.write()` and, after a flush, `os.write(1, ...)`, to a file and to a pipe, comes with the stream: written first, and run on the code of today.
+4. On WebAssembly the error of the output and the count of `fs.writeSync` were left out by mistake: both are mended with the stream.
 
 ## Hosts
 
