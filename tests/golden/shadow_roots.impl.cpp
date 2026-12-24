@@ -839,9 +839,8 @@ snakehead::Int bigints()
     static constexpr snakehead::Function fn_{"bigints", "shadow_roots.py", 133};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int total = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, total);
+    std::int64_t total = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     for (std::int64_t i = 0; i < 200; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(135);
@@ -852,19 +851,19 @@ snakehead::Int bigints()
                                                                                                   4,
                                                                                                   4,
                                                                                                   {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) + snakehead::small(i);
-            snakehead::shadow::root<1>(snk_roots_, x);
+            snakehead::shadow::root<0>(snk_roots_, x);
             snakehead::Int y = ::snk::shadow_roots::big(snakehead::small(i));
-            snakehead::shadow::root<2>(snk_roots_, y);
+            snakehead::shadow::root<1>(snk_roots_, y);
             SNK_CHECK(137);
             ::snk::shadow_roots::churn(2);
             SNK_CHECK(138);
-            snakehead::shadow::root<0>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, snakehead::Int(snakehead::own::mod<1>(x * y, snakehead::Int(1000003)).value() + snakehead::len(snakehead::to_str(x)).value() + snakehead::len(snakehead::to_str(y)).value())));
-            snakehead::shadow::root<1>(snk_roots_, x);
-            snakehead::shadow::root<2>(snk_roots_, y);
+            total += snakehead::own::mod<1>(x * y,
+                                            snakehead::Int(1000003)).value() + snakehead::len(snakehead::to_str(x)).value() + snakehead::len(snakehead::to_str(y)).value();
+            snakehead::shadow::root<0>(snk_roots_, x);
+            snakehead::shadow::root<1>(snk_roots_, y);
         }
     }
-    return total;
+    return snakehead::small(total);
 }
 
 // L143: def dead(n: int, first: Resource) -> int:

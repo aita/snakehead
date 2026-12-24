@@ -286,6 +286,15 @@ void write_line(std::FILE* stream, const std::string& line)
     sink(stream, whole, data);
 }
 
+void flush_output(bool err)
+{
+#if !defined(__EMSCRIPTEN__)
+    std::fflush(err ? stderr : stdout);
+#else
+    (void)err;   // (written as it is printed)
+#endif
+}
+
 void write_text(std::FILE* stream, const std::string& text)
 {
     LineSink sink = nullptr;

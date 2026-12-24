@@ -54,8 +54,9 @@ let escape_prefix = "snk_u_"
 
 (* A spelling of [s] without "__" and without a leading underscore, one to one: an underscore that
    follows a letter or digit stays, any other (a leading one, the second and later of a run) is
-   "Zu", and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
-   Z, "Zu" as an underscore and anything else as itself. *)
+   "Zu", a '$' (in the name of a variable the compiler makes beside a function: Dynamic.default_var) is
+   "Zd" and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
+   Z, "Zu" as an underscore, "Zd" as a '$' and anything else as itself. *)
 let spell s =
   let b = Buffer.create (String.length s + 4) in
   String.iteri (fun i c ->
@@ -63,6 +64,7 @@ let spell s =
       | 'Z' -> Buffer.add_string b "ZZ"
       | '_' when i > 0 && s.[i - 1] <> '_' -> Buffer.add_char b '_'
       | '_' -> Buffer.add_string b "Zu"
+      | '$' -> Buffer.add_string b "Zd"
       | c -> Buffer.add_char b c) s;
   Buffer.contents b
 
@@ -142,7 +144,7 @@ let cpp name =
     !r in
   if is_hidden name then hidden_prefix ^ spell (String.sub name 1 (len - 1))
   else if a = len then (if len = 1 then name else escape name)
-  else if a >= 2 || b >= 2 || has_double stem || String.starts_with ~prefix:"snk_" name then escape name
+  else if a >= 2 || b >= 2 || has_double stem || String.contains name '$' || String.starts_with ~prefix:"snk_" name then escape name
   else if reserved name then
     if b > 0 || keyword_name stem then escape name
     else stem ^ "_"

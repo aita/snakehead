@@ -1119,10 +1119,11 @@ a typed module instead). Other modules keep today's checks.
 - `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in
   CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
   generic function with spread arguments of unknown length, which is a compile-time error. A default that is
-  not a constant (`def f(x=[])`) is a module variable set where the `def` runs (`Dynamic.defaults`); the
-  image says NotImplemented for it (default kind 8; image version 27), for which the function reads the
-  variable. Where there is no such variable (a `def` in a loop, a lambda), a call of a function
-  value that leaves the parameter out is a `TypeError`.
+  not a constant (`def f(x=[])`) is a module variable set where the `def` runs. For a parameter without a
+  hint the function reads it (`Dynamic.defaults`), and the image says NotImplemented (default kind 8); for
+  one with a hint the image names the variable (`Def_defaults`, kind 9). Where there is no such variable (a
+  `def` in a loop, a lambda), a call of a function value that leaves the parameter out is a `TypeError`.
+  The image version is 27.
 - A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes
   are random per run otherwise, so its order is not fixed either). Sets of None, bools, ints,
   floats and tuples iterate, print and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,

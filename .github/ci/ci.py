@@ -55,7 +55,7 @@ class Tools:
 
 
 FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
-FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and replay.exe, which the compiler's job builds
+FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and the test programs in OCaml, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
 DEBUG = Tools(LINUX, ("llvm", "gdb"))
 SPEED = Tools(LINUX, ("llvm", "valgrind"))
@@ -115,6 +115,7 @@ JOBS = [
         py("tests/hir_json_test.py"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs"),
+        py("tests/cpython_lib_test.py"),
     ]),
     # the parts of the compiler written in Python give what the OCaml ones give
     Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/syntax_passes_test.py")]),
@@ -140,6 +141,7 @@ JOBS = [
         py("tests/notices_test.py"),
         py("tests/stubgen_test.py"),
         py("tests/argv_test.py"),
+        py("tests/output_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
         py("tests/vm_test.py"),
         py("tests/repl_tty_test.py"),
@@ -180,6 +182,8 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release"),
+        # the optimiser with the runtime's debug checks, which a release build leaves out
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", "--debug-checks"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--no-bigint"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
     ]),
@@ -211,6 +215,7 @@ JOBS = [
     Job("front-end-windows", FULL, MSVC, [*FRONT_END, py("tests/fmt_test.py")]),
     Job("build-msvc", FULL, MSVC, [
         py("tests/argv_test.py", "--cc", "msvc"),
+        py("tests/output_test.py", "--cc", "msvc"),
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
     ]),

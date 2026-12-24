@@ -9,7 +9,8 @@
    What the translation takes as given: an expression no rule looks into (a call, a field, an
    element) has a value of its type's range, or any; what the program does to an int local is one of its
    definitions here. A comprehension's loops stand before the statement that has it, and at both ends of
-   a while's condition: they define their own locals alone. An assignment expression (`x := e`) defines
+   a while's condition: they define their own locals alone. Those in a part that runs only after a test (the
+   rest of an `and` or an `or`, a side of a conditional expression) stand under that test. An assignment expression (`x := e`) defines
    one of the function's in the middle of an expression, which no term here says: a function with one is
    not checked, and counted. *)
 
@@ -33,7 +34,7 @@ type st = {
   mutable ranges : F.range list;  (** theirs, last first *)
   mutable marked : int;
   mutable said : F.range list;  (** the marked expressions' ranges, last first *)
-  says : bool;  (** mark the expressions *)
+  mutable says : bool;  (** mark the expressions *)
 }
 
 (* For the check's own control: one of the compiler's ranges, a local's or a marked expression's, by
@@ -198,7 +199,7 @@ let element = function
 [@@warning "-4"]   (* any other type: nothing is known of what it gives *)
 
 let sized = function
-  | TList _ | TSet _ | TFrozenSet _ | TTupleOf _ | TTuple _ | TDict _ | TDictView _ | TStr | TBytes | TByteArray -> true
+  | TList _ | TSet _ | TFrozenSet _ | TTupleOf _ | TTuple _ | TDict _ | TDictView _ | TStr | TBytes | TByteArray | TArray _ -> true
   | _ -> false
 [@@warning "-4"]
 
@@ -206,8 +207,29 @@ let seq (xs : F.stm list) = match List.rev xs with [] -> F.SSkip | last :: befor
 
 let given st (v : var) r = if followed v then F.SAny (id st v, r) else F.SSkip
 
+(* a test said of once more, for what runs after it: what is in it is marked where it stands itself *)
+let again st (c : expr) =
+  let says = st.says in
+  st.says <- false;
+  Fun.protect ~finally:(fun () -> st.says <- says) (fun () -> cond st c)
+
+(* the comprehensions' blocks in [x] (Hir.comp_blocks), each with the tests it runs after, the last
+   first, and what each of them gave *)
+let rec comps_after tests (x : expr) =
+  let one_by_one holds xs =
+    snd (List.fold_left (fun (tests, found) y -> ((y, holds) :: tests, found @ comps_after tests y)) (tests, []) xs) in
+  match x.e with
+  | Comp (b, _) -> [ (tests, b) ]
+  | And xs -> one_by_one true xs
+  | Or xs -> one_by_one false xs
+  | IfExp (c, a, b) -> comps_after tests c @ comps_after ((c, true) :: tests) a @ comps_after ((c, false) :: tests) b
+  | _ -> List.concat_map (comps_after tests) (children x)
+[@@warning "-4"]   (* any other: its parts, all of which run *)
+
 let rec stmt st (s : stmt) : F.stm =
-  let comps xs = List.concat_map (fun x -> List.map (fun b -> F.SIf (F.CAny, block st b, F.SSkip)) (comp_blocks x)) xs in
+  let comps xs = List.concat_map (fun x -> List.map (fun (tests, b) ->
+      List.fold_left (fun body (c, holds) -> let c = again st c in if holds then F.SIf (c, body, F.SSkip) else F.SIf (c, F.SSkip, body))
+        (F.SIf (F.CAny, block st b, F.SSkip)) tests) (comps_after [] x)) xs in
   let used x = F.SUse (use st x) in
   (* the value an augmented assignment to anything but a followed local makes *)
   let aug op (e : expr) =
@@ -233,6 +255,8 @@ let rec stmt st (s : stmt) : F.stm =
   | AugLocal (_, op, e) -> seq (comps [ e ] @ [ aug op e ])
   | AugField (o, _, _, op, e) -> seq (comps [ o; e ] @ [ used o; aug op e ])
   | AugIndex (l, i, op, e) -> seq (comps [ l; i; e ] @ [ used l; used i; aug op e ])
+  | Unpack (vs, { e = TupleLit xs; _ }) when Ranges.separate_items vs xs ->
+    seq (comps xs @ List.map2 (fun v x -> if followed v then F.SAssign (id st v, exp st x) else used x) vs xs)
   | Unpack (vs, e) -> seq (comps [ e ] @ (used e :: anys vs))
   | ExprStmt ({ e = Call (Builtin { bk = AssertFail; _ }, _, _); _ } as e) -> seq (comps [ e ] @ [ used e; F.SExit F.XRaise0 ])
   | ExprStmt e -> seq (comps [ e ] @ [ used e ])

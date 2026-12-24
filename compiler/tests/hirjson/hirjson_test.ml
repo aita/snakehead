@@ -102,7 +102,7 @@ let enum = List.hd enums
 let fixed = all "fixed" [ I8; I16; I32; I64; U8; U16; U32; U64; F32; F64 ]
 
 let tys = all "ty"
-    ([ TInt; TFloat; TBool; TStr; TBytes; TByteArray; TNone; TList TInt; TTuple [ TInt; TStr ]; TTuple []; TTupleOf TInt; TClass cls;
+    ([ TInt; TFloat; TBool; TStr; TBytes; TByteArray; TArray TFloat; TNone; TList TInt; TTuple [ TInt; TStr ]; TTuple []; TTupleOf TInt; TClass cls;
        TOptional (TClass cls); TIter TInt; TGen (TInt, TStr, TBool); TCoro TInt; TJob TInt; TExecutor; TDict (TStr, TInt); TSet TInt;
        TFrozenSet TInt; TExcType; TTraceback; TEnum enum; TFunc ([ TInt; TStr ], TBool); TVar "T"; TUnion [ TInt; TStr; TNone ]; TAny;
        TType TAny; TLiteral (TInt, all "lit" [ LInt 9007199254740993L; LStr "s"; LBool false; LEnum 1 ]) ]
@@ -163,7 +163,7 @@ let bkinds = all "bkind"
      @ List.concat_map (fun f -> [ StoreFixed f; WrapFixed f ]) fixed)
 
 let builtins =
-  let info = { bcall = CForm; bfails = false; balloc = None; level = Pure; writes_receiver = false; args_escape = ArgsPrinted } in
+  let info = { bcall = CForm; bfails = false; balloc = None; bwaits = false; level = Pure; writes_receiver = false; args_escape = ArgsPrinted } in
   List.map (fun bk -> { bk; info }) bkinds
   @ List.map (fun bcall -> { bk = Runtime; info = { info with bcall; bfails = true; balloc = Some "allocates"; writes_receiver = true } })
       (all "bcpp" [ CFunc "snakehead::f"; CMethod "f"; CForm ])

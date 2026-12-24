@@ -26,6 +26,7 @@ from hir import (
     IntLit,
     Leaf,
     Local,
+    Local,
     Meth,
     Neg,
     Param,
@@ -51,7 +52,7 @@ from hir import (
 )
 from image import Unsupported, u8, u16, u32, u64, ztext
 from vm_ops import FORGT, JFEQI, MOV
-from vm_types import INT_MAX, INT_MIN, Gen, type_index
+from vm_types import INT_MAX, INT_MIN, Gen, global_index, type_index
 
 TOO_MANY = "a function that needs more than 256 registers"
 BIAS = 32768  # an instruction's signed 16-bit field holds its value plus this
@@ -353,20 +354,20 @@ class Locals:
 # -- a function's record ------------------------------------------------------------------------------
 
 
-def default_word(b: bytearray, d: Expr | None) -> None:
+def default_word(g: Gen, b: bytearray, d: Expr | None) -> None:
     """A parameter's default, for a call of a function value from dynamic code: 0 none (required), 1 None,
-    2 False, 3 True, 4 an int, 5 a float, 6 a str, 7 another expression, 8 NotImplemented (dynamic code's of a
-    default made when the def ran)."""
+    2 False, 3 True, 4 an int, 5 a float, 6 a str, 8 NotImplemented (dynamic code's of a default made when the
+    def ran), 9 a global that holds it and its type, 7 another expression."""
     if d is None:
         u8(b, 0)
         return
     match d.e:
         case Call(CBuiltin(built), [x]) if built.op == "any_box":
-            default_word(b, x)
+            default_word(g, b, x)
         case Call(CBuiltin(built), []) if built.op == "dynamic" and built.name == "builtin:notimplemented":
             u8(b, 8)
         case Test("to_union" | "widen_union", x):
-            default_word(b, x)
+            default_word(g, b, x)
         case Leaf("none"):
             u8(b, 1)
         case Leaf("bool", v):
@@ -387,6 +388,10 @@ def default_word(b: bytearray, d: Expr | None) -> None:
             u8(b, 6)
             u32(b, len(data))
             b.extend(data)
+        case Local(made) if made.is_global:  # computed where the def ran
+            u8(b, 9)
+            u32(b, global_index(g, made, d.line))
+            u32(b, type_index(g, made.ty, d.line))
         case _:
             u8(b, 7)
 
@@ -475,7 +480,7 @@ def emit_func(g: Gen, f: Frame, code: Code) -> None:
         u32(b, len(name))
         b.extend(name)
         u8(b, param_kind(p.kind))
-        default_word(b, p.default)
+        default_word(g, b, p.default)
     u32(b, len(code.words))
     rest = bytearray()
     for w in code.words:

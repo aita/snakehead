@@ -1,0 +1,15 @@
+noisy: noraise; noalloc
+P.__init__: noraise; noalloc
+f: noraise; may allocate: line 32 makes an int that has no range (`w` is a parameter of plain int), which may be a big int, which allocates
+g: noraise; may allocate: line 36 makes an int that has no range (`p.n` is a field of plain int), which may be a big int, which allocates
+h: may raise KeyError; may allocate: line 44 appends to a list, which can allocate
+C.m: noraise; may allocate: line 53 allocates a str
+C.n: noraise; may allocate: line 57 allocates a str
+C.$dflt_m: noraise; may allocate: line 52 calls C.m, which allocates a str (line 53)
+D.m: noraise; may allocate: line 63 calls C.m, which allocates a str (line 53)
+D.$dflt_m: noraise; may allocate: line 62 calls D.m, which calls C.m, which allocates a str (line 53)
+late: noraise; may allocate: line 71 appends to a list, which can allocate
+recursive: noraise; may allocate: line 87 appends to a list, which can allocate
+$init: may raise KeyError; may allocate: line 7 makes an int that has no range (`W` is a module variable), which may be a big int, which allocates
+$start: may raise KeyError; may allocate: line 6 calls $init, which makes an int that has no range (`W` is a module variable), which may be a big int, which allocates (line 7)
+lambda (line 70): noraise; may allocate: line 70 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates

@@ -1,0 +1,589 @@
+snakehead-sourcemap 1
+file csv._core.cppm ../../stdlib/csv/_core.py
+38 23 class Error(Exception):
+47 27 class Dialect:
+file csv._core.impl.cpp ../../stdlib/csv/_core.py
+37 30 def __init__(self, delimiter: str, quotechar: str | None, escapechar: str | None, doublequote: bool,
+42 32 self.delimiter = delimiter
+43 33 self.quotechar = quotechar
+45 34 self.escapechar = escapechar
+47 35 self.doublequote = doublequote
+48 36 self.skipinitialspace = skipinitialspace
+49 37 self.lineterminator = lineterminator
+50 38 self.quoting = quoting
+51 39 self.strict = strict
+75 49 def get_dialect(name: str) -> Dialect:
+78 50 if name not in _dialects:
+80 51 raise Error("unknown dialect")
+83 52 return _dialects[name]
+91 55 def _one_char(name: str, c: str, nullable: str) -> str:
+94 56 if len(c) != 1:
+96 57 raise TypeError(f'"{name}" must be a unicode character{nullable}, not a string of length {len(c)}')
+99 58 return c
+109 61 def make_dialect(dialect: str, delimiter: str | None, quotechar: str | None, escapechar: str | None,
+119 66 base = get_dialect(dialect)
+122 67 d = base.delimiter if delimiter is None else _one_char("delimiter", delimiter, "")
+146 68 q = base.quotechar
+148 69 if quotechar is None:
+149 70 q = None
+151 71 elif quotechar != "":
+154 72 q = _one_char("quotechar", quotechar, " or None")
+164 73 e = base.escapechar
+166 74 if escapechar is None:
+167 75 e = None
+169 76 elif escapechar != "":
+172 77 e = _one_char("escapechar", escapechar, " or None")
+182 78 term = base.lineterminator if lineterminator is None else lineterminator
+186 79 how = base.quoting if quoting is None else quoting
+189 80 skip = base.skipinitialspace if skipinitialspace is None else skipinitialspace
+190 81 if how < 0 or how > 5:
+192 82 raise TypeError('bad "quoting" value')
+195 83 if quotechar is None and quoting is None:
+196 84 how = QUOTE_NONE
+198 85 if how != QUOTE_NONE and q is None:
+200 86 raise TypeError("quotechar must be set if quoting enabled")
+204 87 _check_char("delimiter", d, term, True)
+206 88 if e is not None:
+207 89 _check_char("escapechar", e, term, not skip)
+211 90 if q is not None:
+212 91 _check_char("quotechar", q, term, not skip)
+216 92 if e is not None and d == e:
+219 93 raise ValueError("bad delimiter or escapechar value")
+224 94 if q is not None and d == q:
+227 95 raise ValueError("bad delimiter or quotechar value")
+233 96 if q is not None and e is not None and e == q:
+237 97 raise ValueError("bad escapechar or quotechar value")
+245 98 return Dialect(d, q, e, base.doublequote if doublequote is None else doublequote, skip, term, how,
+246 99 base.strict if strict is None else strict)
+254 102 def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None:
+257 103 if c == "\r" or c == "\n" or (c == " " and not allow_space):
+259 104 raise ValueError(f"bad {name} value")
+262 105 if c in terminator:
+264 106 raise ValueError(f"bad {name} or lineterminator value")
+275 109 def register_dialect(name: str, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+289 114 _dialects[name] = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+299 118 def unregister_dialect(name: str) -> None:
+302 120 if name not in _dialects:
+304 121 raise Error("unknown dialect")
+307 122 del _dialects[name]
+313 125 def list_dialects() -> list[str]:
+315 127 return list(_dialects)
+320 133 def field_size_limit(new_limit: int | None = None) -> int:
+322 135 old = _limit[0]
+323 136 if new_limit is not None:
+324 137 _limit[0] = new_limit
+326 138 return old
+332 141 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
+336 144 out: list[str] = []
+337 145 delimiter = d.delimiter
+338 146 quote = d.quotechar
+339 147 escape = d.escapechar
+340 148 terminator = d.lineterminator
+379 149 for i in range(len(fields)):
+414 150 field = fields[i]
+416 151 wrap = quoted[i]
+417 152 if not field and delimiter == " " and d.skipinitialspace:
+418 153 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+420 154 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+423 155 wrap = True
+425 156 special = False
+428 157 for c in field:
+434 158 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+438 159 special = True
+439 160 break
+445 161 if special:
+446 162 chars: list[str] = []
+448 163 for c in field:
+454 164 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+458 165 want_escape = False
+459 166 if d.quoting == QUOTE_NONE:
+460 167 want_escape = True
+462 169 if c == quote:
+464 170 if d.doublequote:
+465 171 chars.append(c)
+467 173 want_escape = True
+469 174 elif c == escape:
+471 175 want_escape = True
+473 176 if not want_escape:
+474 177 wrap = True
+477 178 if want_escape:
+478 179 if escape is None:
+480 180 raise Error("need to escape, but no escapechar set")
+483 181 chars.append(escape)
+489 182 chars.append(c)
+492 183 field = "".join(chars)
+497 184 if wrap and quote is not None:
+498 185 field = quote + field + quote
+502 186 out.append(field)
+506 150 field = fields[i]
+508 151 wrap = quoted[i]
+509 152 if not field and delimiter == " " and d.skipinitialspace:
+510 153 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+512 154 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+515 155 wrap = True
+517 156 special = False
+520 157 for c in field:
+526 158 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+530 159 special = True
+531 160 break
+537 161 if special:
+538 162 chars: list[str] = []
+540 163 for c in field:
+546 164 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+550 165 want_escape = False
+551 166 if d.quoting == QUOTE_NONE:
+552 167 want_escape = True
+554 169 if c == quote:
+556 170 if d.doublequote:
+557 171 chars.append(c)
+559 173 want_escape = True
+561 174 elif c == escape:
+563 175 want_escape = True
+565 176 if not want_escape:
+566 177 wrap = True
+569 178 if want_escape:
+570 179 if escape is None:
+572 180 raise Error("need to escape, but no escapechar set")
+575 181 chars.append(escape)
+581 182 chars.append(c)
+584 183 field = "".join(chars)
+589 184 if wrap and quote is not None:
+590 185 field = quote + field + quote
+594 186 out.append(field)
+598 187 line = delimiter.join(out)
+603 189 if len(fields) > 0 and not line:
+604 190 if d.quoting == QUOTE_NONE or (
+605 191 nulls[len(nulls) - 1] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+608 192 raise Error("single empty field record must be quoted")
+611 193 if quote is not None:
+612 194 line = quote + quote
+622 195 return line + terminator
+626 42 _dialects: dict[str, Dialect] = {
+630 130 _limit: list[int] = [131072]
+634 42 _dialects: dict[str, Dialect] = {
+file csv._writer.cppm ../../stdlib/csv/_writer.py
+26 17 class Writer:
+file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
+25 20 def __init__(self, f: Any, dialect: Dialect) -> None:
+27 21 self._file = f
+28 22 self._dialect = dialect
+32 24 def writerow(self, row: Any) -> Any:
+43 25 """Construct and write a CSV record from an iterable of fields."""
+58 26 how = self._dialect.quoting
+61 27 fields: list[str] = []
+63 28 quoted: list[bool] = []
+65 29 nulls: list[bool] = []
+85 30 for value in row:
+95 31 null = value is None
+97 32 text = "" if null else str(value)
+122 33 if how == 1:
+126 34 wrap = True
+136 35 elif how == 2:
+140 36 wrap = not isinstance(value, (int, float))
+150 37 elif how == 4:
+155 38 wrap = isinstance(value, str)
+163 39 elif how == 5:
+169 40 wrap = not null
+174 42 wrap = False
+181 43 fields.append(text)
+186 44 quoted.append(wrap)
+191 45 nulls.append(null)
+197 30 for value in row:
+199 46 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+217 48 def writerows(self, rows: list[list[str]]) -> None:
+224 49 """Write a list of rows of strs (a row of other values: writerow())."""
+227 50 for row in rows:
+233 51 self.writerow(row)
+255 54 def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+269 58 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+281 12 from ._core import Dialect, Error, join_row, make_dialect
+284 0 
+288 12 from ._core import Dialect, Error, join_row, make_dialect
+file csv.cppm ../../stdlib/csv/__init__.py
+124 43 class _Parser:
+152 228 class DictWriter:
+187 279 def writerows[V: (str, int, float, bool)](self, rowdicts: list[dict[str, V]]) -> None:
+192 280 for d in rowdicts:
+194 281 self.writerow(d)
+217 252 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+226 253 if self.extrasaction == "raise":
+227 254 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+242 255 if wrong:
+244 256 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+249 257 how = self._dialect.quoting
+251 258 fields: list[str] = []
+253 259 quoted: list[bool] = []
+255 260 nulls: list[bool] = []
+257 261 for name in self.fieldnames:
+259 262 is_str = True
+260 263 text = self.restval
+262 264 if name in rowdict:
+264 265 value = rowdict[name]
+266 266 text = str(value)
+267 267 is_str = _is_str(value)
+274 268 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+275 269 wrap = True
+276 270 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+278 271 wrap = is_str
+280 273 wrap = False
+282 274 fields.append(text)
+284 275 quoted.append(wrap)
+285 276 nulls.append(False)
+289 277 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+301 252 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+310 253 if self.extrasaction == "raise":
+311 254 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+326 255 if wrong:
+328 256 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+333 257 how = self._dialect.quoting
+335 258 fields: list[str] = []
+337 259 quoted: list[bool] = []
+339 260 nulls: list[bool] = []
+341 261 for name in self.fieldnames:
+343 262 is_str = True
+344 263 text = self.restval
+346 264 if name in rowdict:
+348 265 value = rowdict[name]
+350 266 text = str(value)
+352 267 is_str = _is_str(value)
+358 268 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+359 269 wrap = True
+360 270 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+362 271 wrap = is_str
+364 273 wrap = False
+366 274 fields.append(text)
+368 275 quoted.append(wrap)
+369 276 nulls.append(False)
+373 277 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+385 252 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+394 253 if self.extrasaction == "raise":
+395 254 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+410 255 if wrong:
+412 256 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+417 257 how = self._dialect.quoting
+419 258 fields: list[str] = []
+421 259 quoted: list[bool] = []
+423 260 nulls: list[bool] = []
+425 261 for name in self.fieldnames:
+427 262 is_str = True
+428 263 text = self.restval
+430 264 if name in rowdict:
+432 265 value = rowdict[name]
+433 266 text = str(value)
+434 267 is_str = _is_str(value)
+439 268 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+440 269 wrap = True
+441 270 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+443 271 wrap = is_str
+445 273 wrap = False
+447 274 fields.append(text)
+449 275 quoted.append(wrap)
+450 276 nulls.append(False)
+454 277 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+466 252 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+475 253 if self.extrasaction == "raise":
+476 254 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+491 255 if wrong:
+493 256 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+498 257 how = self._dialect.quoting
+500 258 fields: list[str] = []
+502 259 quoted: list[bool] = []
+504 260 nulls: list[bool] = []
+506 261 for name in self.fieldnames:
+508 262 is_str = True
+509 263 text = self.restval
+511 264 if name in rowdict:
+513 265 value = rowdict[name]
+514 266 text = str(value)
+515 267 is_str = _is_str(value)
+520 268 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+521 269 wrap = True
+522 270 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+524 271 wrap = is_str
+526 273 wrap = False
+528 274 fields.append(text)
+530 275 quoted.append(wrap)
+531 276 nulls.append(False)
+535 277 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+553 159 def _rows(lines: Iterable[str], parser: _Parser) -> Iterator[list[str]]:
+591 200 def _dict_rows(rows: Iterator[list[str]], names: list[str], named: bool,
+file csv.impl.cpp ../../stdlib/csv/__init__.py
+61 231 def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "", extrasaction: str = "raise",
+87 236 self.fieldnames = list(fieldnames)
+88 237 self.restval = restval
+89 238 action = extrasaction.lower()
+91 239 if action != "raise" and action != "ignore":
+93 240 raise ValueError(f"extrasaction ({action}) must be 'raise' or 'ignore'")
+99 241 self.extrasaction = action
+101 242 self._file = f
+105 243 self._dialect = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+117 246 def writeheader(self) -> int:
+120 247 header: dict[str, str] = {}
+121 248 for name in self.fieldnames:
+122 249 header[name] = name
+125 250 return self.writerow(header)
+152 46 def __init__(self, dialect: Dialect) -> None:
+154 47 self.dialect = dialect
+157 48 self.fields: list[str] = []
+159 49 self._chars: list[str] = []
+161 50 self.size = 0
+162 51 self.state = _START_RECORD
+166 53 def reset(self) -> None:
+170 54 self.fields = []
+172 55 self._chars.clear()
+173 56 self.size = 0
+174 57 self.state = _START_RECORD
+178 59 def _add(self, c: str) -> None:
+183 60 if self.size >= field_size_limit():
+195 61 raise Error(f"field larger than field limit ({field_size_limit()})")
+202 62 self._chars.append(c)
+203 63 self.size += 1
+207 65 def save(self) -> None:
+209 66 self.fields.append("".join(self._chars))
+210 67 self._chars.clear()
+211 68 self.size = 0
+216 70 def process(self, c: str) -> None:
+219 72 d = self.dialect
+220 73 state = self.state
+221 74 eol = c == ""
+222 75 if state == _START_RECORD:
+223 76 if eol:
+224 77 return  # an empty line: []
+226 78 if c == "\n" or c == "\r":
+227 79 self.state = _EAT_CRNL
+228 80 return
+230 81 state = _START_FIELD
+231 82 self.state = state
+239 83 if state == _START_FIELD:
+240 84 if c == "\n" or c == "\r" or eol:
+241 85 self.save()
+242 86 self.state = _START_RECORD if eol else _EAT_CRNL
+244 87 elif c == d.quotechar and d.quoting != QUOTE_NONE:
+246 88 self.state = _IN_QUOTED_FIELD
+247 89 elif c == d.escapechar:
+249 90 self.state = _ESCAPED_CHAR
+250 91 elif c == " " and d.skipinitialspace:
+251 93 elif c == d.delimiter:
+252 94 self.save()
+254 96 self._add(c)
+256 97 self.state = _IN_FIELD
+258 98 return
+260 99 if state == _ESCAPED_CHAR:
+261 100 if c == "\n" or c == "\r":
+262 101 self._add(c)
+264 102 self.state = _AFTER_ESCAPED_CRNL
+265 103 return
+267 104 self._add("\n" if eol else c)
+269 105 self.state = _IN_FIELD
+270 106 return
+272 107 if state == _AFTER_ESCAPED_CRNL:
+273 108 if eol:
+274 109 return
+276 110 state = _IN_FIELD
+278 111 if state == _IN_FIELD:
+279 112 if c == "\n" or c == "\r" or eol:
+280 113 self.save()
+281 114 self.state = _START_RECORD if eol else _EAT_CRNL
+283 115 elif c == d.escapechar:
+285 116 self.state = _ESCAPED_CHAR
+286 117 elif c == d.delimiter:
+287 118 self.save()
+288 119 self.state = _START_FIELD
+290 121 self._add(c)
+293 122 elif state == _IN_QUOTED_FIELD:
+294 123 if eol:
+295 125 elif c == d.escapechar:
+297 126 self.state = _ESCAPE_IN_QUOTED_FIELD
+299 127 elif c == d.quotechar and d.quoting != QUOTE_NONE:
+301 128 self.state = _QUOTE_IN_QUOTED_FIELD if d.doublequote else _IN_FIELD
+304 130 self._add(c)
+307 131 elif state == _ESCAPE_IN_QUOTED_FIELD:
+308 132 self._add("\n" if eol else c)
+310 133 self.state = _IN_QUOTED_FIELD
+311 134 elif state == _QUOTE_IN_QUOTED_FIELD:
+312 135 if d.quoting != QUOTE_NONE and c == d.quotechar:
+314 136 self._add(c)
+316 137 self.state = _IN_QUOTED_FIELD
+317 138 elif c == d.delimiter:
+318 139 self.save()
+319 140 self.state = _START_FIELD
+320 141 elif c == "\n" or c == "\r" or eol:
+321 142 self.save()
+322 143 self.state = _START_RECORD if eol else _EAT_CRNL
+324 144 elif not d.strict:
+325 145 self._add(c)
+327 146 self.state = _IN_FIELD
+330 148 raise Error(f"'{d.delimiter}' expected after '{d.quotechar}'")
+333 149 elif state == _EAT_CRNL:
+334 150 if c == "\n" or c == "\r":
+335 152 elif eol:
+336 153 self.state = _START_RECORD
+340 155 raise Error("new-line character seen in unquoted field - do you need to open the file with "
+362 161 for c in line:
+367 162 parser.process(c)
+373 163 parser.process("")  # the end of the line
+378 164 if parser.state == _START_RECORD:
+380 165 yield parser.fields
+388 166 parser.reset()
+413 160 for line in lines:
+423 167 if parser.size or parser.state == _IN_QUOTED_FIELD:
+424 168 if parser.dialect.strict:
+426 169 raise Error("unexpected end of data")
+430 170 parser.save()
+432 171 yield parser.fields
+508 204 number += 1
+509 205 if not named:
+510 206 names = row
+511 207 named = True
+512 208 elif row:  # unlike the basic reader, we prefer not to return blanks
+513 209 if len(row) > len(names):
+515 211 raise Error(f"row {number} has {len(row)} fields, {len(names)} expected: a dict of strs keeps no more")
+525 212 if len(row) < len(names) and restval is None:
+527 214 raise Error(f"row {number} has {len(row)} fields, {len(names)} expected: pass restval")
+537 215 d: dict[str, str] = {}
+543 216 for i in range(len(names)):
+550 217 if i < len(row):
+551 218 d[names[i]] = row[i]
+552 219 elif restval is not None:
+553 220 d[names[i]] = restval
+557 221 yield d
+588 202 number = 0
+590 203 for row in rows:
+665 174 def reader(csvfile: Iterable[str], dialect: str = "excel", *, delimiter: str | None = None,
+687 179 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
+695 181 how = made.quoting
+697 182 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
+699 184 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
+702 185 return _rows(csvfile, _Parser(made))
+708 188 def DictReader(f: Iterable[str], fieldnames: list[str] | None = None, restval: str | None = None,
+736 194 rows = reader(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar,
+747 197 return _dict_rows(rows, [] if fieldnames is None else list(fieldnames), fieldnames is not None, restval)
+757 224 def _is_str(value: object) -> bool:
+759 225 return isinstance(value, str)
+767 23 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
+773 26 from ._writer import Writer, writer
+775 38 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
+790 39 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
+803 40 _AFTER_ESCAPED_CRNL = 8
+807 23 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
+file std_csv.cppm std_csv.py
+19 5 class Out:
+file std_csv.impl.cpp std_csv.py
+22 6 def __init__(self) -> None:
+29 7 self.parts: list[str] = []
+f 23 32 6 __init__
+35 9 def write(self, s: str) -> int:
+40 10 self.parts.append(s)
+41 11 return len(s)
+f 36 42 9 write
+57 18 def read() -> None:
+85 19 for row in csv.reader(LINES):
+116 20 print(row)
+l 110 120
+l 121 125
+127 19 for row in csv.reader(LINES):
+128 21 r = csv.reader(LINES, skipinitialspace=True, escapechar="\\")
+150 22 print(next(r))
+161 23 for row in r:
+168 24 print(row)
+173 23 for row in r:
+176 25 for row in csv.reader(["a\tb\t'c d'"], delimiter="\t", quotechar="'"):
+207 26 print(row)
+l 201 211
+l 212 216
+218 25 for row in csv.reader(["a\tb\t'c d'"], delimiter="\t", quotechar="'"):
+221 27 for row in csv.reader(["a|b"], "unix", delimiter="|"):
+252 28 print(row)
+l 246 256
+l 257 261
+264 27 for row in csv.reader(["a|b"], "unix", delimiter="|"):
+266 29 print(list(csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
+l 296 305
+l 306 310
+l 344 353
+l 354 358
+368 30 for bad in [['"a"b'], ['"abc']]:
+376 31 try:
+380 32 print(list(csv.reader(bad, strict=True)))
+l 408 417
+l 418 421
+l 377 428
+430 34 print(e)
+l 429 431
+432 31 try:
+f 58 435 18 read
+438 37 def write() -> None:
+448 38 out = Out()
+452 39 w = csv.writer(out)
+473 40 w.writerow(["a", "b,c", 'd"e', "f\ng", ""])
+480 41 w.writerow(["x", 1, 2.5, None, True])
+487 42 w.writerow(("t", 2))
+490 43 mixed: list[object] = ["Alice", 30]
+494 44 w.writerow(mixed)
+499 45 w.writerow([""])
+502 46 w.writerow([])
+505 47 table: list[list[str]] = [["1", "2"], ["3", " 4 "]]
+507 48 w.writerows(table)
+510 49 for quoting in (csv.QUOTE_ALL, csv.QUOTE_NONNUMERIC, csv.QUOTE_STRINGS, csv.QUOTE_NOTNULL):
+521 50 csv.writer(out, quoting=quoting, lineterminator=";").writerow(["s", 1, 2.0, None])
+551 51 csv.writer(out, quoting=csv.QUOTE_NONE, escapechar="\\").writerow(["a,b", 'c"d'])
+579 52 csv.writer(out, "excel-tab").writerow(["a\tb", "c"])
+607 53 csv.writer(out, "unix").writerow(["a", "b"])
+635 54 csv.writer(out, doublequote=False, escapechar="!").writerow(['q"q'])
+661 55 for part in out.parts:
+668 56 print(repr(part))
+672 57 try:
+676 58 csv.writer(out, quoting=csv.QUOTE_NONE).writerow(["a,b"])
+l 673 702
+704 60 print(e)
+l 703 706
+707 57 try:
+f 439 708 37 write
+711 63 def dicts() -> None:
+726 64 reader = csv.DictReader(["name,age,city", "ann,31,x", "", "bob,7", "cid,1,y"], restval="?")
+752 65 print(next(reader))
+765 66 for row in reader:
+772 67 print(row["name"], row["age"], repr(row["city"]))
+777 66 for row in reader:
+778 68 out = Out()
+782 69 w = csv.DictWriter(out, ["name", "age"])
+805 70 w.writeheader()
+807 71 w.writerow({"name": "ann", "age": "31"})
+810 72 w.writerows([{"name": "b,c"}, {"age": "2", "name": "d"}])
+813 73 try:
+816 74 w.writerow({"nom": "x"})
+l 814 819
+821 76 print(e)
+l 820 823
+824 73 try:
+825 77 n = csv.DictWriter(out, ["k", "v"], restval="-", extrasaction="ignore", quoting=csv.QUOTE_NONNUMERIC)
+848 78 n.writerow({"k": 1, "v": 2, "w": 3})
+853 79 print(out.parts)
+f 712 856 63 dicts
+859 2 import csv
+872 14 LINES = ["a,b,c", 'x,"y,z","q""r"', "", "1,,3\r\n", ' sp, "quoted"', 'open,"multi', 'line",end', "a\\,b,c",
+888 82 read()
+890 83 write()
+892 84 dicts()
+894 85 csv.register_dialect("pipes", delimiter="|", quoting=csv.QUOTE_ALL)
+909 86 print(sorted(csv.list_dialects()), list(csv.reader(['|a|'], "pipes")))
+l 943 952
+l 953 957
+967 87 csv.unregister_dialect("pipes")
+969 88 for name in ["pipes", "nope"]:
+978 89 try:
+981 90 csv.reader([], name)
+l 979 996
+998 92 print(e)
+l 997 999
+1000 89 try:
+1003 93 for n in [0, 1]:
+1012 94 try:
+1016 95 csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
+l 1013 1062
+1064 97 print(type(e).__name__, e)
+l 1063 1066
+1067 94 try:
+1071 98 print(csv.field_size_limit())
+f 860 1076 1 <module>
+1079 2 import csv

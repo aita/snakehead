@@ -1,3 +1,13 @@
 (library
  (name driver)
- (libraries syntax hir semantic cppgen lowering formatter unix str yojson threads.posix))
+ (libraries
+  syntax
+  hir
+  semantic
+  cppgen
+  lowering
+  formatter
+  unix
+  str
+  yojson
+  threads.posix))
