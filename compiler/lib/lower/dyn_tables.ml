@@ -97,7 +97,17 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
             | Some b -> Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any { return %s; }" b
             | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }"
                         (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
-          Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
+          (* its setter, where it has one: given the value converted to its parameter's type *)
+          let put = match Hir.property_setter me with
+            | None -> ""
+            | Some s ->
+              match s.msig.params with
+              | [ p ] ->
+                (match to_text p.pty "v" with
+                 | Some x -> Printf.sprintf ", false, nullptr, [](snakehead::Object* o, const snakehead::Any& v) { %s->%s(%s); }" cast (cpp_name s) x
+                 | None -> "")
+              | _ -> "" in
+          Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set%s}," (c_string me.mname) get put)) c.methods in
     let attrs = props @ attrs in
     let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Semantic.Names.is_hidden me.mname) && not (Hir.is_user_property me)) c.methods in
     (* each method's parameters, by the method's index *)

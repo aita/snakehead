@@ -1,0 +1,19 @@
+[box.py]
+Box.__init__: noraise; noalloc
+Box.level: noraise; noalloc
+Box.$set_level: may raise ValueError; may allocate: line 21 makes an int that has no range (`self.stores` is a field of plain int), which may be a big int, which allocates
+Box.fixed: noraise; noalloc
+Loud.level: noraise; may allocate: line 32 allocates a str
+Loud.$set_level: noraise; may allocate: line 36 makes an int that has no range (`self.stores` is a field of plain int), which may be a big int, which allocates
+store: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 41 runs a dynamic operation, which may do anything
+by_name: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 runs a dynamic operation, which may do anything
+row: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 allocates a list
+other: noraise; may allocate: line 53 allocates a list
+[dynprop.py]
+shown: may raise TypeError, AttributeError, IndexError; may allocate: line 10 allocates a str
+member: noraise; may allocate: line 25 allocates a str
+packed: noraise; noalloc
+twice: noraise; may allocate: line 34 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+stores: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 38 calls Box.$set_level, which makes an int that has no range (`self.stores` is a field of plain int), which may be a big int, which allocates (line 21)
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 64 allocates a Box object (its field _level is a str | None)
+lambda (line 71): noraise; noalloc

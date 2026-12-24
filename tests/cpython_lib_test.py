@@ -432,8 +432,6 @@ SUITES: dict[str, Suite] = {
             "enabled_then_disabled", "explicit_then_disabled", "enabled_ctx_mgr", "disabled_ctx_mgr", "compat_ctx_mgr",
             "enabled_executescript", "disabled_executescript", "compat_executescript", "disabled_implicit_shutdown")},
         "ConnectionTests.test_connection_config": "needs setconfig()",
-        "TransactionTests.test_toggle_auto_commit": "a store of None into isolation_level commits at the connection's next use",
-        "ConnectionTests.test_connection_init_bad_isolation_level": "a store into isolation_level is checked at the connection's next use",
         **{f"{t}": "a connection as a function, or the exceptions as its attributes" for t in (
             "ConnectionTests.test_exceptions", "ClosedConTests.test_closed_call", "RegressionTests.test_surrogates", "RegressionTests.test_large_sql")},
         **{f"{t}": "a module as a value" for t in ("ModuleTests.test_module_constants", "ConnectionTests.test_connection_exceptions")},

@@ -44,6 +44,7 @@ from vm_code import BIAS, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
+    dyn,
     dynamic,
     flag_function,
     flag_members,
@@ -70,6 +71,7 @@ from vm_expr import (
     is_boxed_type,
     is_tuple_list,
     key_there,
+    narrowed_tuple,
     lappend,
     native,
     read_place,
@@ -698,6 +700,10 @@ def print_(g: Gen, code: Code, line: int, b: Builtin, args: list[Expr], d: int) 
 
 
 def len_(g: Gen, code: Code, line: int, a: Expr, d: int) -> None:
+    narrowed = narrowed_tuple(a)
+    if narrowed is not None:
+        into(g, code, dyn("len", INT, line, [narrowed]), d)
+        return
     match base_ty(a.ty):
         case TList() | TTupleOf():
             one(g, code, LLEN, a, d)

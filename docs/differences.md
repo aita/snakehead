@@ -141,6 +141,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **`print()` takes the text of every argument before it writes any**; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
   raises: then the arguments before it are not written.
+- **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its
+  lock on the database until a collection finds it, where CPython's count of references ends it at once. A call in this
+  program that such a lock stops (`drop table`, `vacuum`, a write or a commit of another connection) makes a collection
+  and is tried again, so it goes through; another *process* waits until this one collects or closes the
+  connection. `Cursor.close()`, or reading the rows to the end, lets it go at once. On the register VM and in a build with
+  `--gc mini`, whose collector scans the stack, a leftover word there may keep one for longer.
 
 ### The REPL
 

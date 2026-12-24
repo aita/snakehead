@@ -1,6 +1,7 @@
 # sqlite3 against CPython: values of each kind there and back, parameters, cursors, transactions and
 # the errors. Nothing of it depends on SQLite's version.
 import sqlite3
+from collections.abc import Iterator
 from typing import Any
 
 
@@ -145,6 +146,104 @@ def errors(con: sqlite3.Connection) -> None:
     con.rollback()
 
 
+def nothing(cursor: sqlite3.Cursor, row: tuple[Any, ...]) -> Any:
+    return None
+
+
+def nones() -> None:
+    # a row_factory may give None, which is a row and not the end
+    con = sqlite3.connect(":memory:")
+    con.row_factory = nothing
+    sql = "select 1 union all select 2 union all select 3"
+    print([v is None for v in con.execute(sql).fetchall()], len(con.execute(sql).fetchmany(2)), len([1 for _ in con.execute(sql)]))
+    cur = sqlite3.Cursor(con)
+    print(cur.row_factory is None, con.cursor().row_factory is None, values_of(cur.execute(sql).fetchone()))
+
+
+def levels() -> None:
+    con = sqlite3.connect(":memory:", isolation_level="IMMEDIATE")
+    seen = [con.isolation_level]
+    con.isolation_level = "EXCLUSIVE"
+    seen.append(con.isolation_level)
+    con.execute("create table t (v int)")
+    con.execute("insert into t values (1)")
+    print(con.in_transaction)
+    con.isolation_level = None   # (commits, here and now)
+    print(con.in_transaction, con.isolation_level is None)
+    con.rollback()
+    print(rows(con.execute("select v from t")))
+    con.isolation_level = "DEFERRED"
+    seen.append(con.isolation_level)
+    print(seen)
+    con.close()
+    try:
+        con.isolation_level = None
+    except sqlite3.ProgrammingError as e:
+        print(e)
+
+
+def parameters_that_use(cur: sqlite3.Cursor, how: int) -> Iterator[list[Any]]:
+    yield [1]
+    if how == 0:
+        cur.execute("select 1")
+    elif how == 1:
+        cur.fetchone()
+    elif how == 2:
+        cur.close()
+    else:
+        cur.executescript("select 1")
+    yield [2]
+
+
+def recursion() -> None:
+    con = sqlite3.connect(":memory:")
+    con.execute("create table t (v int)")
+    for how in range(4):
+        cur = con.cursor()
+        try:
+            cur.executemany("insert into t values (?)", parameters_that_use(cur, how))
+            print("no error")
+        except sqlite3.ProgrammingError as e:
+            print(e, cur.rowcount)
+        print(rows(cur.execute("select count(*) from t")))
+
+
+def first(con: sqlite3.Connection, sql: str) -> list[str]:
+    """the first row of more, from a cursor that nothing holds afterwards"""
+    return values_of(con.execute(sql).fetchone())
+
+
+def dropped() -> None:
+    # a cursor dropped in the middle of its rows holds up nothing
+    a = sqlite3.connect("file:dropped_db?mode=memory&cache=shared", uri=True, timeout=0)
+    b = sqlite3.connect("file:dropped_db?mode=memory&cache=shared", uri=True, timeout=0)
+    for name in ("t", "u", "w"):
+        a.execute(f"create table {name} (v int)")
+        a.executemany(f"insert into {name} values (?)", [(1,), (2,), (3,)])
+    a.commit()
+    print(first(a, "select v from t"))
+    a.execute("drop table t")
+    print(first(b, "select v from u"))
+    a.execute("insert into u values (4)")   # (another connection's)
+    a.commit()
+    print(first(a, "select v from w"))
+    a.execute("vacuum")
+    print(first(a, "select v from w"))
+    a.executescript("drop table w; create table x (v int);")
+    # one that is held does
+    held = b.execute("select v from u")
+    print(values_of(held.fetchone()))
+    try:
+        a.execute("drop table u")
+        print("no error")
+    except sqlite3.OperationalError as e:
+        print("locked" in str(e))
+    print(rows(held))
+    a.execute("drop table u")
+    a.close()
+    b.close()
+
+
 def transactions() -> None:
     con = sqlite3.connect(":memory:")
     con.executescript("create table n (v int); insert into n values (1); insert into n values (2);")
@@ -275,6 +374,10 @@ def main() -> None:
     errors(con)
     con.close()
     factories()
+    nones()
+    levels()
+    recursion()
+    dropped()
     transactions()
     shared()
     many()

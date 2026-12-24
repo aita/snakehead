@@ -4040,7 +4040,11 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_LIST: return k == A_OBJ && is_list_object(w.p);
     case T_DICT: return k == A_OBJ && is_dict_object(w.p);
     case T_ENUM: { const EnumBox* e = enum_box(w); return e != nullptr && e->im == im && e->t == what; }
-    case T_TUPLE: case T_TUPOF: { Word x; return dyn_to(w, im, what, &x, true); }
+    case T_TUPOF:
+        if (im->types[im->types[what].a].tag == T_ANY)   // tuple[Any, ...]: any tuple
+            return k == A_OBJ && is_tuple_object(w.p);
+        [[fallthrough]];
+    case T_TUPLE: { Word x; return dyn_to(w, im, what, &x, true); }
     case T_KIND:
         return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p)
                               : is_set_object(w.p) && is_frozenset_object(w.p) == (im->types[what].a == 2));

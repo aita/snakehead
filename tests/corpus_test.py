@@ -287,6 +287,7 @@ PROGRAMS += [
     # a typed module's frozen dataclass, whose fields dynamic code cannot set
     ("dynfrozen", "tests/modules/dynfrozen/dynfrozen.py", "tests/modules/dynfrozen/dynfrozen.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
+    ("dynprop", "tests/modules/dynprop/dynprop.py", "tests/modules/dynprop/dynprop.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     # names bound by := at a module's top, read and rebound across modules
     ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),

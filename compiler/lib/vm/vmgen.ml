@@ -1762,6 +1762,11 @@ and index fc loc (a : expr) (i : expr) d =
     let _, v = adict_kv a.ty in
     into fc (dyn_to loc v (Semantic.Builtin_facts.call (Dyn "getitem") TAny loc [ a; any_box i ])) d
   else
+  match a.e with
+  (* an item of an Any narrowed to a tuple: read there, as a tuple[Any, ...] of it is a copy *)
+  | Call (Builtin { bk = AnyGet (TTupleOf TAny); _ }, [ ({ e = Local _; _ } as x) ], _) ->
+    into fc (Semantic.Builtin_facts.call (Dyn "getitem") TAny loc [ x; any_box i ]) d
+  | _ ->
   match base_ty a.ty with
   | TList e -> let ra = expr fc a in let ri = expr fc i in abc fc (list_op "LGET" e) d ra ri
   | TTupleOf _ ->
@@ -2385,6 +2390,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     end;
     abc fc "PRINT" base n ((if to_err then 1 else 0) lor if sep_end then 2 else 0)
   | Len -> (
+    match (arg 0).e with
+    | Call (Builtin { bk = AnyGet (TTupleOf TAny); _ }, [ ({ e = Local _; _ } as x) ], _) -> dyn "len" TInt [ x ]
+    | _ ->
     match base_ty (arg 0).ty with
     | TList _ | TTupleOf _ -> one "LLEN"
     | TStr -> one "STRLEN"

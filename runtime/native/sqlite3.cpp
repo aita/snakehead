@@ -44,6 +44,7 @@ struct Statement;
 struct Connection {
     ::sqlite3* db = nullptr;   // null once closed
     os::mutex lock;
+    os::mutex python;   // hold()'s, which sqlite3.py's cursors and cache are changed under; taken before `lock`
     // under a lock of their own, held for a moment only: a finalizer does not wait for `lock`, which another
     // thread may hold through a long call. `live`: the statements there are, which close() finalizes, as
     // SQLite keeps the file open for them. `dropped`: those the collector found dropped, for the next call.
@@ -51,7 +52,8 @@ struct Connection {
     std::unordered_set<Statement*> live;
     std::vector<sqlite3_stmt*> dropped;
 
-    void finalize_dropped()
+    // Whether there was one.
+    bool finalize_dropped()
     {
         std::vector<sqlite3_stmt*> all;
         {
@@ -60,6 +62,7 @@ struct Connection {
         }
         for (sqlite3_stmt* const st : all)
             (void)sqlite3_finalize(st);
+        return !all.empty();
     }
     ~Connection()
     {
@@ -72,9 +75,21 @@ struct Statement {
     sqlite3_stmt* st = nullptr;   // null for an SQL text with no statement in it, and once the connection is closed
     std::string message;   // of the call that failed last, with its code
     int code = 0;
+    int status = 0;   // the last step's: 1 a row, which is not read yet, 0 the end, -1 an error
     int undecodable = -1;   // a TEXT column of the row read last that is no UTF-8
 };
 using Held = std::shared_ptr<Connection>;
+
+// Every connection of the program's, for tidy(). (Never destroyed: a finalizer may run at the exit.)
+struct Connections {
+    os::mutex lock;
+    std::vector<std::weak_ptr<Connection>> all;
+};
+Connections& connections()
+{
+    static auto* const it = new Connections;
+    return *it;
+}
 
 void release_connection(void* p) noexcept { delete static_cast<Held*>(p); }
 void release_statement(void* p) noexcept
@@ -114,9 +129,10 @@ struct Outcome {
     }
 };
 
-Any reply(const Outcome& o, void* made = nullptr, void (*release)(void*) noexcept = nullptr, std::size_t bytes = 0)
+Any reply(const Outcome& o, void* made = nullptr, void (*release)(void*) noexcept = nullptr, std::size_t bytes = 0, std::string_view rest = {})
 {
     const str message(o.message);
+    const snakehead::bytes data(rest);
     Resource* resource = nullptr;
     if (made != nullptr) {
         resource = make<Resource>();
@@ -129,6 +145,7 @@ Any reply(const Outcome& o, void* made = nullptr, void (*release)(void*) noexcep
     r->failure = o.failure;
     r->left = o.value;
     r->message = snakehead::stored_new(r, message);
+    r->data = snakehead::stored_new(r, data);
     r->made = snakehead::stored_new(r, resource);
     return Any::of_object(&Reply::descriptor, r);
 }
@@ -258,6 +275,12 @@ Any open(const str& path, double timeout, bool uri)
             o.fail(c->db);
     }
     auto* const held = o.failure == Failure::none ? new (std::nothrow) Held(c) : nullptr;
+    if (held != nullptr) {
+        Connections& cs = connections();
+        const std::lock_guard<os::mutex> hold(cs.lock);
+        std::erase_if(cs.all, [](const std::weak_ptr<Connection>& w) { return w.expired(); });
+        cs.all.push_back(c);
+    }
     if (held != nullptr)
         return reply(o, held, &release_connection, 64 * 1024);
     if (o.failure == Failure::none)
@@ -301,9 +324,11 @@ Any exec(const Any& connection, const str& sql)
     return reply(o);
 }
 
+// Each statement of `sql`. The reply's data, where one fails: the text from it on.
 Any script(const Any& connection, const str& sql)
 {
     Outcome o;
+    std::string rest;
     const std::string text(sql.view());
     if (!in_connection(connection, [&](Connection& c) {
         const char* at = text.c_str();
@@ -318,15 +343,17 @@ Any script(const Any& connection, const str& sql)
                 while (rc == SQLITE_ROW);
                 rc = sqlite3_finalize(st);
             }
-            if (rc != SQLITE_OK)
+            if (rc != SQLITE_OK) {
                 o.fail(c.db);
+                rest = at;
+            }
             else if (*tail == '\0')
                 break;
             at = tail;
         }
     }))
         return Any();
-    return reply(o);
+    return reply(o, nullptr, nullptr, 0, rest);
 }
 
 // Stops the connection's call that another thread is in, whose lock it does not wait for.
@@ -388,17 +415,34 @@ Any prepare(const Any& connection, const str& sql)
     return reply(o, s.release(), &release_statement, 2 * 1024);
 }
 
+namespace {
+void step_held(Statement& s)
+{
+    s.undecodable = -1;
+    if (s.st == nullptr && s.of->db != nullptr) {
+        s.status = 0;
+        return;
+    }
+    const int rc = s.st == nullptr ? SQLITE_MISUSE : sqlite3_step(s.st);
+    s.status = rc == SQLITE_ROW ? 1 : rc == SQLITE_DONE ? 0 : failed(s);
+}
+}  // namespace
+
 // 1 for a row, 0 at the end, -1 for an error, which error() has.
 Int step(const Any& statement)
 {
     int out = 0;
     in_statement(statement, [&](Statement& s) {
-        s.undecodable = -1;
-        if (s.st == nullptr && s.of->db != nullptr)
-            return;
-        const int rc = sqlite3_step(s.st);
-        out = rc == SQLITE_ROW ? 1 : rc == SQLITE_DONE ? 0 : failed(s);
+        step_held(s);
+        out = s.status;
     });
+    return Int(std::int64_t{out});
+}
+// The same of the last step made, next()'s too.
+Int status(const Any& statement)
+{
+    int out = 0;
+    in_statement_briefly(statement, [&](Statement& s) { out = s.status; });
     return Int(std::int64_t{out});
 }
 
@@ -466,8 +510,9 @@ Int bind(const Any& statement, Int position, const Any& value)
     return Int(std::int64_t{out});
 }
 
-// The row the last step gave, a tuple; None where a text of it is no UTF-8 (undecodable() has the message).
-Any row(const Any& statement)
+// The row the last step gave, a tuple, and the step to the one after it. None: there is none, or a text of it is no
+// UTF-8 (undecodable() has the message).
+Any next(const Any& statement)
 {
     struct Cell {
         int type = SQLITE_NULL;
@@ -477,7 +522,11 @@ Any row(const Any& statement)
     };
     std::vector<Cell> cells;
     bool decodable = true;
-    if (!in_statement_briefly(statement, [&](Statement& s) {
+    if (!in_statement(statement, [&](Statement& s) {
+        if (s.st == nullptr || s.status != 1) {   // (closed by another thread: undecodable() says so)
+            decodable = false;
+            return;
+        }
         cells.resize(static_cast<std::size_t>(sqlite3_data_count(s.st)));
         for (std::size_t i = 0; i < cells.size(); ++i) {
             Cell& c = cells[i];
@@ -499,6 +548,7 @@ Any row(const Any& statement)
                 }
             }
         }
+        step_held(s);
     }))
         return Any();
     if (!decodable)
@@ -523,7 +573,11 @@ str undecodable(const Any& statement)
 {
     std::string message;
     in_statement(statement, [&](Statement& s) {
-        if (s.undecodable < 0)
+        if (s.of->db == nullptr) {
+            message = closed_message;
+            return;
+        }
+        if (s.undecodable < 0 || s.st == nullptr)
             return;
         char buf[200];
         std::snprintf(buf, sizeof buf - 1, "Could not decode to UTF-8 column '%s' with text '%s'",
@@ -541,8 +595,12 @@ namespace {
 template <class F>
 auto asked(const Any& statement, F&& f)
 {
+    // (no statement: an SQL text with none in it, or another thread has closed the connection)
     decltype(f(static_cast<sqlite3_stmt*>(nullptr))) out{};
-    in_statement_briefly(statement, [&](Statement& s) { out = f(s.st); });
+    in_statement_briefly(statement, [&](Statement& s) {
+        if (s.st != nullptr)
+            out = f(s.st);
+    });
     return out;
 }
 std::string text_or_empty(const char* p) { return p != nullptr ? p : ""; }
@@ -575,6 +633,59 @@ Int figure(const Any& connection, Int which)
         }
     });
     return Int(out);
+}
+
+// sqlite3.py's lock of a connection: taken with the others free to stop the world. What is done under it
+// calls no code of the program's.
+void hold(const Any& connection)
+{
+    Resource* const resource = native::resource_of(connection, &release_connection);
+    if (resource == nullptr)
+        return;
+    os::mutex& lock = (*static_cast<Held*>(resource->p))->python;
+    if (lock.try_lock())
+        return;
+    const shadow::Kept<Resource*> kept(resource);
+    const threading::Blocked waiting;
+    lock.lock();
+}
+void let_go(const Any& connection)
+{
+    Resource* const resource = native::resource_of(connection, &release_connection);
+    if (resource != nullptr)
+        (*static_cast<Held*>(resource->p))->python.unlock();
+}
+
+// A collection, and an end to the statements it finds dropped, every connection's: a cursor dropped in the middle
+// of its rows holds its lock on the database until then. Whether there was one.
+bool tidy()
+{
+    bool some = false;
+#if defined(SNAKEHEAD_GC_MINI)
+    (void)snakehead::gc::collect();   // (it scans the stack too)
+#else
+    // (as collect_for: every caller's references are rooted, or it does nothing)
+    const std::uint32_t depth = snakehead::gc::unrooted_frames();
+    if (depth == 0 || depth == ctx().rooted_depth) {
+        snakehead::gc::set_unrooted_frames(0);
+        (void)snakehead::collect();
+        snakehead::gc::set_unrooted_frames(depth);
+    }
+#endif
+    std::vector<Held> all;
+    {
+        Connections& cs = connections();
+        const std::lock_guard<os::mutex> hold(cs.lock);
+        for (const std::weak_ptr<Connection>& w : cs.all)
+            if (Held c = w.lock(); c != nullptr)
+                all.push_back(std::move(c));
+    }
+    const threading::Blocked waiting;
+    for (const Held& c : all)
+        // (one in a call finalizes its own at its next)
+        if (const std::unique_lock<os::mutex> hold(c->lock, std::try_to_lock); hold.owns_lock())
+            some = c->finalize_dropped() || some;
+    return some;
 }
 
 #if defined(SNAKEHEAD_NATIVE_INSIDE)

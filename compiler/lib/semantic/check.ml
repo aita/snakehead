@@ -4603,7 +4603,7 @@ and builtin_isinstance fs loc args kws =
 and isinstance_names fs n (m : ty) =
   match (n, m) with
   | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "bytes", TBytes | "bytearray", TByteArray
-  | "list", TList _ | "dict", TDict _ | "set", TSet _ | "frozenset", TFrozenSet _ | "tuple", TTuple _ -> true
+  | "list", TList _ | "dict", TDict _ | "set", TSet _ | "frozenset", TFrozenSet _ | "tuple", (TTuple _ | TTupleOf _) -> true
   | _, TClass c -> (match global_of fs n with Some (GClass d) -> d == generic_of c | _ -> false)
   | _, TEnum en -> (match global_of fs n with Some (GEnum e') -> e' == en | _ -> false)
   | _ -> false

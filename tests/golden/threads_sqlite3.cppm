@@ -22,6 +22,7 @@ inline ::snk::threading::Lock* lock{};
 inline snakehead::list<snakehead::Int> sums = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::list<snakehead::list<snakehead::str>> kept = snakehead::list<snakehead::list<snakehead::str>>::of_object(nullptr);
 inline ::snk::sqlite3::Connection* shared{};
+inline ::snk::sqlite3::Connection* small{};
 inline ::snk::sqlite3::Connection* strict{};
 inline snakehead::list<snakehead::str> said = snakehead::list<snakehead::str>::of_object(nullptr);
 inline ::snk::sqlite3::Connection* endless{};
@@ -41,10 +42,13 @@ void churn(snakehead::Int rounds);
 // L41: def add(who: int) -> None:
 void add(snakehead::Int who);
 
-// L57: def refused() -> None:
+// L57: def texts(who: int) -> None:
+void texts(snakehead::Int who);
+
+// L71: def refused() -> None:
 void refused();
 
-// L68: def stop() -> None:
+// L82: def stop() -> None:
 void stop();
 
 // The module variables that hold references: roots of the collector.
@@ -54,6 +58,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, sums);
     snakehead::trace(snk_h_tracer, kept);
     snakehead::trace(snk_h_tracer, shared);
+    snakehead::trace(snk_h_tracer, small);
     snakehead::trace(snk_h_tracer, strict);
     snakehead::trace(snk_h_tracer, said);
     snakehead::trace(snk_h_tracer, endless);

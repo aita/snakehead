@@ -147,6 +147,7 @@ str version(bool runtime);
 // call's number, or with a failure SQLite's extended code.
 SNAKEHEAD_EXPORT namespace snakehead::sqlite3 {
 
+using native::data;
 using native::failure;
 using native::left;
 using native::made;
@@ -161,7 +162,8 @@ Int step(const Any& statement);
 Any error(const Any& statement);
 void reset(const Any& statement);
 Int bind(const Any& statement, Int position, const Any& value);
-Any row(const Any& statement);
+Int status(const Any& statement);
+Any next(const Any& statement);
 str undecodable(const Any& statement);
 Int column_count(const Any& statement);
 Int parameter_count(const Any& statement);
@@ -170,6 +172,9 @@ str parameter_name(const Any& statement, Int i);
 Int figure(const Any& connection, Int which);
 Int limit(const Any& connection, Int category, Int value);
 void interrupt(const Any& connection);
+void hold(const Any& connection);
+void let_go(const Any& connection);
+bool tidy();
 str version();
 bool complete(const str& sql);
 // threading.get_ident(), or 1 in a program without threads

@@ -493,6 +493,8 @@ struct Field {
     // of a typed list: the list it holds, after making it `set` (not null, of its type) or, with
     // `fill`, appending set's items to it
     Object* (*list_held)(Object* self, Object* set, bool fill) = nullptr;
+    // of a property (`set` is property_set): its setter, or null
+    void (*put)(Object* self, const Any& v) = nullptr;
 };
 template <class T>
 Object* field_list(Object* self, snakehead::list<T>& f, Object* set, bool fill)
