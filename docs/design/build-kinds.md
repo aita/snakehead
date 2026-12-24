@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 A design note for Snakehead 0.3. **Built**: the four kinds, on Linux and Windows; for macOS written, not run.
-Packing (section 7) is proposed. Two choices, one beside the other:
+Packing (section 7) is decided, not built. Two choices, one beside the other:
 **what is inside** (`--kind`, sections 1 to 6) and **how it is packed** (`--pack`: a plain file, `.AppImage`, `.app`; section 7).
 
 ## 1. The option
@@ -114,8 +114,16 @@ where the module's source would be beside it, so `Path(__file__).parent / "image
 | appimage, app | `usr/share/NAME/`; `Contents/Resources/` |
 | wasm | Emscripten's file system (`--preload-file`) |
 
-The program finds it from its own file's place, not from the current directory, which is `/` for an `.app`.
-`importlib.resources.files()` can follow over the same directory. `__file__` needs claude/03-files-os (`pathlib`, `os.path`).
+**What `__file__` gives**, by one rule for every kind:
+
+- `snakehead run`, and a plain `build` (the dev profile, not packed): the source's path, as CPython gives it. The data is the
+  source tree's own. Copied elsewhere alone, such an executable still names that path: it is a build to work with, not to ship.
+- `--release`, `bundle`, and anything packed: the place beside or inside the program where `data` was laid, found
+  from the program's own file, wherever it was moved. The path on the build machine is never in it. Copied alone, without its data, it
+  names the place beside itself, and opening a file there is a FileNotFoundError.
+
+The current directory plays no part: it is `/` for an `.app`. `importlib.resources.files()` can follow over the same directory.
+`__file__` needs claude/03-files-os (`pathlib`, `os.path`), and is a step of its own.
 
 ### .AppImage
 
@@ -125,8 +133,9 @@ dependencies are not found there today (no `$ORIGIN`, [hosts.md](../hosts.md)); 
 
 - **The runtime** is AppImage's type2-runtime, 0.9 MB, static. Its release 20251108 is pinned with a SHA-256 for each processor and fetched once,
   as the C libraries' sources would be (proposed in native-libs.md). It is MIT, but has
-  musl, squashfuse, zstd, zlib and **libfuse (LGPL 2.1)** linked in: an AppImage adds these notices, with the address of the
-  sources. The program is a separate one behind it, not linked with it.
+  musl, squashfuse, zstd, zlib and **libfuse (LGPL 2.1)** linked in: an AppImage adds these notices, the LGPL's text and where the
+  sources are (type2-runtime's release, libfuse's version). The runtime is unchanged, and the program a separate one behind it, not
+  linked with it. usage.md will say that whoever distributes the AppImage passes this on.
 - **The squashfs**: `mksquashfs`, an error that names the package `squashfs-tools` where it is missing. Not appimagetool, which is one more download
   for little; a writer of our own could come later, to pack on Windows and macOS.
 - **Without FUSE** (containers): `app.AppImage --appimage-extract-and-run`, or `APPIMAGE_EXTRACT_AND_RUN=1`. The runtime takes
@@ -152,12 +161,9 @@ shared libraries in `Contents/Frameworks` with `@rpath` install names (`install_
 **Windows' resources** (icon, version) could come from the same data: a `.res` file that the linker takes, for `native`; a bundle needs an
 editor of the executable's resource section. Proposed for later, not built.
 
-## 8. Order, and what to decide
+## 8. Order
 
-The order: the kinds, then `.AppImage`, which runs here, then `.app`.
+The kinds, then `__file__` and `data` (after claude/03-files-os), then `.AppImage`, which runs here, then `.app`.
 
-Decided: the word `kind`, with lists; the slot, not a trailer; shvm on Windows; an error first for a bundle with a host (D3).
-
-- **D4.** Data files by `__file__`, `importlib.resources` later. *Recommended: yes.*
-- **D5.** `mksquashfs` as a tool to install, rather than a writer of our own. *Recommended: yes.*
-- **D6.** A terminal program as `.app`: an error, rather than a script that opens Terminal. *Recommended: the error.*
+Decided: the words `kind` and `pack`, with lists; the slot, not a trailer; shvm on Windows; an error first for a bundle with a host
+(D3); data files by `__file__`; `mksquashfs` installed by the user; a terminal program as `.app` is an error.
