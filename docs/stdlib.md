@@ -212,6 +212,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `tests/cases/std_colorsys.py`; the 7 tests of `test_colorsys.py`.
   - `keyword`: `kwlist`, `softkwlist`, `iskeyword` and `issoftkeyword` of a str.
     `tests/cases/std_keyword.py`; 6 of the 11 tests of `test_keyword.py`.
+  - `binascii`: `hexlify`/`b2a_hex` (a str `sep`), `unhexlify`/`a2b_hex`, `b2a_base64`,
+    `a2b_base64` (with `strict_mode`) and `crc32`, of bytes only; `Error` and `Incomplete`; the
+    messages of CPython 3.14's `binascii.c`. `tests/cases/std_binascii.py`; none of
+    `test_binascii.py` runs (it keeps its data in an `Any`, which takes no bytes yet).
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -446,6 +450,7 @@ module was the root.
 | `struct` | `calcsize`, `error`, `Struct(format).size` (a `stdlib/` module) | constant formats only, once the calls below are there | `pack`, `unpack`, `unpack_from`, `pack_into`, `iter_unpack` (the compiler writes a constant format's reads and writes) | formats known only when running |
 | `colorsys` | the six conversions | floats | | |
 | `keyword` | `kwlist`, `softkwlist`, `iskeyword`, `issoftkeyword` | of a str | | |
+| `binascii` | `hexlify`, `b2a_hex`, `unhexlify`, `a2b_hex`, `b2a_base64`, `a2b_base64`, `crc32`, `Error`, `Incomplete` | of bytes only | a bytes in a union (str and bytearray arguments) | uu, quoted-printable, `crc_hqx` |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |
