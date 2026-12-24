@@ -12753,24 +12753,30 @@ and called_as_value fs loc n (f : func) =
        let params = List.map (fun p -> { p with pty = TAny; pvar = new_var p.pname TAny; pdefault = Option.map default p.pdefault }) params in
        let inner = make_scope ~function_scope:true fs.menv ~self_cls:None ~ret:TAny ~in_init:false ~gen_elt:None params [] in
        Hashtbl.replace g hidden (Hashtbl.find g n);
-       let args, kws = List.partition (fun p -> p.pkind <> KwOnly) params in
        let read p = a_name p.pname loc in
-       let call args =
-         call_global inner loc hidden (List.map read args) (List.map (fun p -> { A.arg = Some p.pname; value = read p; kloc = loc }) kws) in
-       (* f(a) if b was not given else f(a, b) *)
-       let rec by_given given = function
+       (* [given], the last first: by keyword from the first one a left out one is before *)
+       let call given =
+         let args, kws = List.partition (fun (p, named) -> p.pkind <> KwOnly && not named) (List.rev given) in
+         call_global inner loc hidden (List.map (fun (p, _) -> read p) args)
+           (List.map (fun (p, _) -> { A.arg = Some p.pname; value = read p; kloc = loc }) kws) in
+       (* a call for each set of the arguments given (f(a) if b was not given else f(a, b)): not for many *)
+       if by_count && List.length (List.filter (fun p -> p.pdefault <> None) params) > 4 then
+         error loc "%s has too many default values to be a value" n;
+       let rec by_given ~left_out given = function
          | p :: rest when by_count && p.pdefault <> None ->
            let e desc = A.mk desc loc in
            let is_str = e (A.Call (e (A.Name "isinstance"), [ read p; e (A.Name "str") ], [])) in
            let same = e (A.Compare (read p, [ A.Eq ], [ e (A.Constant (A.Str Hidden.not_given)) ])) in
-           let left_out = check_expr inner (e (A.BoolOp (A.And, [ is_str; same ]))) in
-           let without = call (List.rev given) in
-           let whole = by_given (p :: given) rest in
-           mk (IfExp (left_out, to_any loc without, to_any loc whole)) TAny loc
-         | p :: rest -> by_given (p :: given) rest
-         | [] -> call (List.rev given) in
+           let absent = check_expr inner (e (A.BoolOp (A.And, [ is_str; same ]))) in
+           (* (no call gives a positional-only one after one left out) *)
+           let rec after = function q :: qs when q.pkind = PosOnly -> after qs | qs -> qs in
+           let without = by_given ~left_out:true given (if p.pkind = PosOnly then after rest else rest) in
+           let whole = by_given ~left_out ((p, left_out) :: given) rest in
+           mk (IfExp (absent, to_any loc without, to_any loc whole)) TAny loc
+         | p :: rest -> by_given ~left_out ((p, left_out) :: given) rest
+         | [] -> call given in
        let body = with_body_context fs.menv [] (fun () ->
-           let x = by_given [] args in
+           let x = by_given ~left_out:false [] params in
            if x.ty = TNone then [ mk_stmt (ExprStmt x) loc; mk_stmt (Return (Some (mk None_ TAny loc))) loc ]
            else [ mk_stmt (Return (Some (to_any loc x))) loc ]) in
        Hashtbl.remove g hidden;
