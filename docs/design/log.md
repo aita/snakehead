@@ -591,15 +591,15 @@ two runs share (times, thread and span ids).
 
 | | Goal | Step 1 |
 |---|---|---|
-| Off, module function | 2 | 3 |
-| Off for every name, on a `Logger` | 2 | 4 |
-| On a `Logger`, the byte on and the name's level off | 4 | 60: a call that looks the name up |
-| On, three scalars, JSON to stderr | 400 | 3,340 |
-| Three scalars more | 120 | 1,450 |
-| On, three scalars, to a function of the program's | 1,500 | 3,880 |
+| Off, module function | 2 | 4 |
+| Off for every name, on a `Logger` | 2 | 5 |
+| On a `Logger`, the byte on and the name's level off | 4 | 96: a call that looks the name up, and counts its thread as a reader (13) |
+| On, three scalars, JSON to stderr | 400 | 3,400 |
+| Three scalars more | 120 | 1,480 |
+| On, three scalars, to a function of the program's | 1,500 | 3,940 |
 | `bind` of two values | 150 | 1,450 |
 
-What is off meets its goal but for an instruction or two. What is on does not, and the goals were wrong for
+What is off meets its goal but for two or three instructions. What is on does not, and the goals were wrong for
 it: the shortest digits of one float alone are 470 instructions, the 200 bytes of the line and their check for
 what JSON escapes about as many again. It is about a microsecond, as the write itself. A `Logger` that keeps its
 name's level, and the conversion of `bind` without a dict, are what is left to gain.
