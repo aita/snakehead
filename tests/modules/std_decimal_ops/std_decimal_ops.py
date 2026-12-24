@@ -2,6 +2,7 @@
 
 import decimal
 from decimal import Context, Decimal, DecimalTuple, FloatOperation, localcontext
+from fractions import Fraction
 
 VALUES = ["0", "-0", "1", "-3", "101", "1111111111", "123456789", "-987654321.5", "0.001", "-1E-7", "9999999999",
           "1E-20", "Inf", "-Inf", "NaN", "-NaN12", "sNaN7"]
@@ -86,6 +87,17 @@ def again(a: Decimal) -> str:
     return "special " + exponent
 
 
+def with_fractions() -> None:
+    values = [Decimal("0.5"), Decimal("-3"), Decimal("Infinity"), Decimal("-Infinity"), Decimal("NaN"), Decimal("0.333")]
+    for d in values:
+        for f in [Fraction(1, 2), Fraction(-3), Fraction(1, 3)]:
+            print(d == f, f == d, d != f)
+            if not d.is_nan():
+                print(d < f, d <= f, d > f, d >= f)
+    print(hash(Decimal("0.5")) == hash(Fraction(1, 2)))
+    print(Decimal("0.00") == 0, Decimal("0.5") == 0.5, 0 == Decimal(0), Decimal(1) != 1, Decimal("0.1") == 0.1)
+
+
 def the_rest() -> None:
     show(2, (1,), 0)
     show(0, (10,), 0)
@@ -137,3 +149,4 @@ def main() -> None:
 
 the_rest()
 main()
+with_fractions()

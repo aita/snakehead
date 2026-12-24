@@ -10,10 +10,10 @@ table of [stdlib.md](stdlib.md); what dynamic code is, SPEC.md 3.2 and
 ## Two tiers
 
 - **Typed**: written for Snakehead, passing `mypy --strict`, for what must be fast. `fnmatch`,
-  `html`, and `json`'s scanner and encoder of plain values (`json/_scan.py`, `json/_encode.py`).
+  `html`, `fractions`, and `json`'s scanner and encoder of plain values (`json/_scan.py`, `json/_encode.py`).
 - **Dynamic**: CPython's own file with `# snakehead: dynamic` and typeshed's types on the public
   signatures (`Any` where typeshed has a type parameter). `graphlib`, `copy`, `shlex`, `difflib`, `tomllib`,
-  `calendar`, `fractions`, `pprint`, and the rest of `json` (hooks, `cls=`, `default=`).
+  `calendar`, `pprint`, and the rest of `json` (hooks, `cls=`, `default=`).
 
 A module may have both, as `json` does: the typed part answers for the common case, and gives up
 (`_Other`) to CPython's code for the rest.
