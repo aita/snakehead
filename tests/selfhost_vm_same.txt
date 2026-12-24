@@ -214,6 +214,7 @@ dynamic_int_or_float
 dynamic_item_equality
 dynamic_list_of_tuples
 dynamic_map_function_stops
+dynamic_math_log
 dynamic_namedtuple
 dynamic_namedtuple_values
 dynamic_object_identity

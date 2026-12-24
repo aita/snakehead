@@ -127,9 +127,13 @@ module Hidden = struct
      may assign), and the lambda *)
   let shorter_fn (loc : A.loc) = h (Printf.sprintf "shorter_fn_%d_%d" loc.line loc.col)
 
-  (* an Any argument of an overloaded function, and the call's result (Check.overload_by_kind) *)
-  let overload_arg (loc : A.loc) = h (Printf.sprintf "overload_arg_%d_%d" loc.line loc.col)
-  let overload_result (loc : A.loc) = h (Printf.sprintf "overload_result_%d_%d" loc.line loc.col)
+  (* an Any argument of an overloaded function, its [i]th, and the result of the calls that tell its
+     type (Check.overload_by_kind); a value's call has all its arguments at one place *)
+  let overload_arg (loc : A.loc) i = h (Printf.sprintf "overload_arg%d_%d_%d" i loc.line loc.col)
+  let overload_result (loc : A.loc) i = h (Printf.sprintf "overload_result%d_%d_%d" i loc.line loc.col)
+
+  (* the default of a parameter an overloaded function's value was not given (Check.called_as_value) *)
+  let not_given = "\x00not given"
 
   (* a part of an augmented assignment's target, evaluated once (Check.once) *)
   let aug_target (loc : A.loc) = h (Printf.sprintf "aug_%d_%d" loc.line loc.col)

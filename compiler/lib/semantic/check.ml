@@ -6311,7 +6311,7 @@ and overload_by_kind fs loc (fn : func) (args : A.expr list) kws =
   match if dynamic_now () then first 0 args else None with
   | None -> None
   | Some (i, a) ->
-    let x = new_var (Hidden.overload_arg a.loc) TAny in
+    let x = new_var (Hidden.overload_arg a.loc i) TAny in
     Hashtbl.replace fs.vars x.vname x;
     let set = mk_stmt (Assign (x, check_expr fs a)) loc in
     let name = A.mk (A.Name x.vname) a.loc in
@@ -6323,7 +6323,7 @@ and overload_by_kind fs loc (fn : func) (args : A.expr list) kws =
     let ints = call Dynamic.to_int_name in
     let floats = call Dynamic.to_float_name in
     let e = mk (IfExp (check_expr fs test, ints, floats)) ints.ty loc in
-    let r = new_var (Hidden.overload_result loc) e.ty in
+    let r = new_var (Hidden.overload_result loc i) e.ty in
     Hashtbl.replace fs.vars r.vname r;
     Some (mk (Comp ([ set; mk_stmt (Assign (r, e)) loc ], r)) e.ty loc)
 
@@ -10585,14 +10585,30 @@ and called_as_value fs loc n (f : func) =
     let g = fs.menv.globals in
     let hidden = Hidden.part "value" loc in
     (try
-       let params = List.map (fun p -> { p with pty = TAny; pvar = new_var p.pname TAny; pdefault = Option.map (fun d -> to_any loc d) p.pdefault }) params in
+       (* (an overload is chosen by the arguments given: a default is not one of them) *)
+       let by_count = Hashtbl.mem overloads (func_key f) in
+       let default d = to_any loc (if by_count then mk (Str Hidden.not_given) TStr loc else d) in
+       let params = List.map (fun p -> { p with pty = TAny; pvar = new_var p.pname TAny; pdefault = Option.map default p.pdefault }) params in
        let inner = make_scope ~function_scope:true fs.menv ~self_cls:None ~ret:TAny ~in_init:false ~gen_elt:None params [] in
        Hashtbl.replace g hidden (Hashtbl.find g n);
        let args, kws = List.partition (fun p -> p.pkind <> KwOnly) params in
        let read p = a_name p.pname loc in
+       let call args =
+         call_global inner loc hidden (List.map read args) (List.map (fun p -> { A.arg = Some p.pname; value = read p; kloc = loc }) kws) in
+       (* f(a) if b was not given else f(a, b) *)
+       let rec by_given given = function
+         | p :: rest when by_count && p.pdefault <> None ->
+           let e desc = A.mk desc loc in
+           let is_str = e (A.Call (e (A.Name "isinstance"), [ read p; e (A.Name "str") ], [])) in
+           let same = e (A.Compare (read p, [ A.Eq ], [ e (A.Constant (A.Str Hidden.not_given)) ])) in
+           let left_out = check_expr inner (e (A.BoolOp (A.And, [ is_str; same ]))) in
+           let without = call (List.rev given) in
+           let whole = by_given (p :: given) rest in
+           mk (IfExp (left_out, to_any loc without, to_any loc whole)) TAny loc
+         | p :: rest -> by_given (p :: given) rest
+         | [] -> call (List.rev given) in
        let body = with_body_context fs.menv [] (fun () ->
-           let x = call_global inner loc hidden (List.map read args)
-               (List.map (fun p -> { A.arg = Some p.pname; value = read p; kloc = loc }) kws) in
+           let x = by_given [] args in
            if x.ty = TNone then [ mk_stmt (ExprStmt x) loc; mk_stmt (Return (Some (mk None_ TAny loc))) loc ]
            else [ mk_stmt (Return (Some (to_any loc x))) loc ]) in
        Hashtbl.remove g hidden;
