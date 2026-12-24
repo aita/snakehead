@@ -92,6 +92,13 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_listdir)(cons
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_write_fd)(std::int64_t,
                                                                              const char *,
                                                                              std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_pread)(std::int64_t,
+                                                                          std::int64_t,
+                                                                          std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_pwrite)(std::int64_t,
+                                                                           const char *,
+                                                                           std::int64_t,
+                                                                           std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_fsync)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_dup)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_pipe)(void);
@@ -564,6 +571,49 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(sna
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_write_fd(static_cast<std::int64_t>(a0.low_bits()),
                                                                               reinterpret_cast<const char *>(a1->data),
                                                                               static_cast<std::int64_t>(a2.low_bits())));
+}
+
+// snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
+                                                                          snakehead::Int a1,
+                                                                          snakehead::Int a2) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pread(static_cast<std::int64_t>(a0.low_bits()),
+                                                                           static_cast<std::int64_t>(a1.low_bits()),
+                                                                           static_cast<std::int64_t>(a2.low_bits())));
+}
+
+// snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
+                                                                           const snakehead::ffi::CData* a1,
+                                                                           snakehead::Int a2,
+                                                                           snakehead::Int a3) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pwrite(static_cast<std::int64_t>(a0.low_bits()),
+                                                                            reinterpret_cast<const char *>(a1->data),
+                                                                            static_cast<std::int64_t>(a2.low_bits()),
+                                                                            static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
@@ -1422,23 +1472,23 @@ void symlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src
     }
 }
 
-// L649: def strerror(code: int, /) -> str:
+// L682: def strerror(code: int, /) -> str:
 // Translate an error code to a message string.
 SNK_SMALL snakehead::str strerror(snakehead::Int code)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L651: return taken(lib.sys_strerror(-code)).decode("utf-8", "replace")
+    // L684: return taken(lib.sys_strerror(-code)).decode("utf-8", "replace")
     SNK_ROOTS(snakehead::ctx(), decltype(code), snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, code);
     snakehead::Int sys_strerror_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_strerror_,
                                                                                     -code));
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(651);
+    SNK_CHECK(684);
     snakehead::bytes taken_1 = ::snk::snakehead_files::taken(sys_strerror_1);
     snakehead::shadow::root<1>(snk_roots_, taken_1);
-    SNK_CHECK(651);
+    SNK_CHECK(684);
     snakehead::str tmp_1 = taken_1.decode_named("utf-8", "replace");
-    SNK_CHECK(651);
+    SNK_CHECK(684);
     return tmp_1;
 }
 

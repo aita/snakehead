@@ -459,7 +459,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `os`: `environ`, `getenv`, `putenv`, `unsetenv`; `getcwd`, `chdir`, `listdir`, `scandir`, `walk`,
     `mkdir`, `makedirs`, `rmdir`, `removedirs`, `remove`, `unlink`, `rename`, `renames`, `replace`,
     `link`, `symlink`, `readlink`, `stat`, `lstat`, `fstat`, `chmod`, `access`, `utime`; the
-    descriptors' `close`, `read`, `write`, `lseek`, `fsync`, `ftruncate`, `isatty`, `dup`, `pipe`;
+    descriptors' `close`, `read`, `write`, `pread`, `pwrite`, `lseek`, `fsync`, `ftruncate`, `isatty`, `dup`, `pipe`;
     `getpid`, `getppid`, `umask`, `urandom`, `cpu_count`, `strerror`, `get_terminal_size`, `fspath`,
     `fsencode`, `fsdecode`, `_exit` and the constants (`sep`, `linesep`, `name`...).
     - A path is a str or an `os.PathLike[str]`, never bytes. `stat_result` and `terminal_size` are
@@ -467,6 +467,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     - `os.path` is `posixpath` or `ntpath` (CPython's code, both of them importable), chosen as the
       program runs, since one compiled module serves both. All of CPython's functions but `isdevdrive`;
       `commonpath()` and `commonprefix()` take strs. `expanduser` knows `~`, not `~user`.
+    - `os.pread` and `os.pwrite` are not on Windows, as in CPython: a call there raises the
+      `AttributeError` (CPython raises it where the name is read, an ImportError at `from os import pread`).
     - `os.open` takes the `O_*` flags every system has and POSIX's (0 on Windows); `os.fdopen` is
       `open`.
     - `errno` has the common names; `stat` the modes and `filemode`.

@@ -173,6 +173,17 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(sna
                                                                              const snakehead::ffi::CData* a1,
                                                                              snakehead::Int a2) noexcept;
 
+// snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
+                                                                          snakehead::Int a1,
+                                                                          snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
+                                                                           const snakehead::ffi::CData* a1,
+                                                                           snakehead::Int a2,
+                                                                           snakehead::Int a3) noexcept;
+
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(snakehead::Int a0) noexcept;
 
@@ -393,14 +404,14 @@ snakehead::bytes read(snakehead::Int fd, snakehead::Int length);
 // Write a bytes object to a file descriptor.
 snakehead::Int write(snakehead::Int fd, snakehead::bytes data);
 
-// L584: def pipe() -> tuple[int, int]:
+// L617: def pipe() -> tuple[int, int]:
 // Create a pipe.
 //
 // Returns a tuple of two file descriptors:
 // (read_fd, write_fd)
 std::pair<snakehead::Int, snakehead::Int> pipe();
 
-// L599: def getenv(key: str, default: str | None = None) -> str | None:
+// L632: def getenv(key: str, default: str | None = None) -> str | None:
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
@@ -409,7 +420,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> getenv(snakehead::str key
                                                               std::monostate> default_ = std::variant<snakehead::str,
                                                               std::monostate>{std::in_place_index<1>});
 
-// L631: def urandom(size: int, /) -> bytes:
+// L664: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.
 snakehead::bytes urandom(snakehead::Int size);
 

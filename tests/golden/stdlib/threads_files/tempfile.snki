@@ -9,4 +9,4 @@ def gettempdir() -> str: may raise Exception, IndexError, RuntimeError, Overflow
 def _place(dir: PathLike | str | None) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError; may allocate; escapes dir
 def mkdtemp(suffix: str | None, prefix: str | None, dir: PathLike | str | None) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError; may allocate; escapes dir
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 11f98282443fed458a477fe6ebb80e0f
+cpp-interface c1f69584c9594d71a3ea927ea3820978

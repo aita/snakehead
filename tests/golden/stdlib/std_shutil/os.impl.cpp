@@ -93,6 +93,13 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_listdir)(cons
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_write_fd)(std::int64_t,
                                                                              const char *,
                                                                              std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_pread)(std::int64_t,
+                                                                          std::int64_t,
+                                                                          std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_pwrite)(std::int64_t,
+                                                                           const char *,
+                                                                           std::int64_t,
+                                                                           std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_fsync)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_dup)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_pipe)(void);
@@ -565,6 +572,49 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(sna
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_write_fd(static_cast<std::int64_t>(a0.low_bits()),
                                                                               reinterpret_cast<const char *>(a1->data),
                                                                               static_cast<std::int64_t>(a2.low_bits())));
+}
+
+// snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
+                                                                          snakehead::Int a1,
+                                                                          snakehead::Int a2) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pread(static_cast<std::int64_t>(a0.low_bits()),
+                                                                           static_cast<std::int64_t>(a1.low_bits()),
+                                                                           static_cast<std::int64_t>(a2.low_bits())));
+}
+
+// snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
+                                                                           const snakehead::ffi::CData* a1,
+                                                                           snakehead::Int a2,
+                                                                           snakehead::Int a3) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pwrite(static_cast<std::int64_t>(a0.low_bits()),
+                                                                            reinterpret_cast<const char *>(a1->data),
+                                                                            static_cast<std::int64_t>(a2.low_bits()),
+                                                                            static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
@@ -1257,15 +1307,15 @@ snakehead::str terminal_size::str_()
     return repr_();
 }
 
-// L657: def __init__(self, size: tuple[int, int]) -> None:
+// L690: def __init__(self, size: tuple[int, int]) -> None:
 SNK_SMALL void terminal_size::init_(std::pair<snakehead::Int, snakehead::Int> size)
 {
-    auto [snk_h_unpacked658_8_0, snk_h_unpacked658_22_1] = size;
-    columns = snakehead::stored<snakehead::Int>(this, snk_h_unpacked658_8_0);
-    lines = snakehead::stored<snakehead::Int>(this, snk_h_unpacked658_22_1);
+    auto [snk_h_unpacked691_8_0, snk_h_unpacked691_22_1] = size;
+    columns = snakehead::stored<snakehead::Int>(this, snk_h_unpacked691_8_0);
+    lines = snakehead::stored<snakehead::Int>(this, snk_h_unpacked691_22_1);
 }
 
-// L660: def __repr__(self) -> str:
+// L693: def __repr__(self) -> str:
 SNK_SMALL snakehead::str terminal_size::repr_()
 {
     snakehead::Unrooted unrooted_;
@@ -2320,7 +2370,7 @@ SNK_SMALL snakehead::Int _nanoseconds(double seconds)
 
 namespace snk::os {
 
-// L664: def get_terminal_size(fd: int = 1, /) -> terminal_size:
+// L697: def get_terminal_size(fd: int = 1, /) -> terminal_size:
 // Return the size of the terminal window as (columns, lines).
 terminal_size* get_terminal_size(snakehead::Int fd)
 {
@@ -2332,12 +2382,12 @@ terminal_size* get_terminal_size(snakehead::Int fd)
     snakehead::shadow::root<1>(snk_roots_, r);
     snakehead::shadow::root<0>(snk_roots_, fd);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(666);
+    SNK_CHECK(699);
     if (r < 0) {
-        // L668: raise os_error(r)
+        // L701: raise os_error(r)
         snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(r);
-        SNK_CHECK(668);
-        SNK_RAISE(os_error_1, 668);
+        SNK_CHECK(701);
+        SNK_RAISE(os_error_1, 701);
     }
     return snakehead::init(snakehead::make<terminal_size>(), std::pair<snakehead::Int,
                            snakehead::Int>{snakehead::rshift(r, snakehead::Int(32)), static_cast<std::int64_t>(r.low_bits() & 4294967295ULL)});

@@ -379,8 +379,8 @@ access: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may al
 utime: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 475 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 _nanoseconds: may raise ValueError, OverflowError; may allocate: line 485 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
 terminal_size.__init__: noraise; noalloc
-terminal_size.__repr__: noraise; may allocate: line 661 allocates a str
-get_terminal_size: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 666 makes an int that has no range (`lib.sys_terminal(fd)` is a call's result of plain int), which may be a big int, which allocates
+terminal_size.__repr__: noraise; may allocate: line 694 allocates a str
+get_terminal_size: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 699 makes an int that has no range (`lib.sys_terminal(fd)` is a call's result of plain int), which may be a big int, which allocates
 ScandirIterator__snk_iterate: may raise IndexError; may allocate: line 242 is a generator, whose call allocates its frame
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 20 calls $init, which calls $init, which allocates a str (line 24)
 [../../stdlib/snakehead_pattern.py]
