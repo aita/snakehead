@@ -2065,3 +2065,40 @@ def f_a(b: list[int] = [1]) -> list[int]: return b
 def f(a_b: list[int] = [2]) -> list[int]: return a_b
 
 f_a(), f()
+
+=== a class defined inside a class
+class A:
+    class B:
+        w = [1]
+        def __init__(self, n=[7]): self.n = n
+        def __repr__(self): return f"B{self.n}"
+    def mk(self): return self.B(1)
+
+b = A.B()
+b
+A().mk()
+A.B
+k = A
+k.B(4)
+class A:
+    class B:
+        v = 2
+        def z(self): return self.v
+
+A.B.v
+k.B(5)
+A.B
+k.B
+k().mk()
+A.B().z()
+b.w
+k.B().n
+k.B is A.B
+def f(x: A.B): return x.z()
+
+f(A.B())
+class C(A):
+    pass
+
+C.B().v, C.B
+isinstance(b, k.B), isinstance(b, A.B)

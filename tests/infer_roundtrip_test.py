@@ -144,6 +144,7 @@ NEVER_RETURNS = "a function that only raises, whose result is Never: inference g
 OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], LiteralString, Generator[int]): inference writes the type's own"
 
 # key (see the docstring) -> why inference cannot recover it yet
+INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/exception_args_kinds.py::fail:d": PARTIAL_TYPES,
     "tests/cases/os_pread.py::shown": UNION_RESULTS,
@@ -158,6 +159,15 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_sqlite3.py::lengths": FUNCTION_VALUES,
     "tests/cases/std_sqlite3.py::factories:kept": MODULE_SPELLING,
     "tests/cases/std_zstd.py::options": BY_DESIGN_ENUM,
+    "tests/cases/nested_classes.py::Tree.__init__:self.root": PARTIAL_TYPES,
+    "tests/cases/nested_classes.py::Tree.add": INNER_NAME,
+    "tests/cases/nested_classes.py::Tree.single": INNER_NAME,
+    "tests/cases/nested_classes.py::Shape.origin": INNER_NAME,
+    "tests/cases/nested_classes.py::Shape.Kind.label": PLACEHOLDER_USE,
+    "tests/cases/nested_classes.py::Shape.Point.label": PROTOCOL_CONFORMANCE,
+    "tests/cases/nested_classes.py::Shape.Box.__init__": GENERIC_CLASSES,
+    "tests/cases/nested_classes.py::Shape.__init__": BASE_CLASS_PARAMETER,
+    "tests/cases/nested_classes.py::label": BY_DESIGN_PROTOCOL,
     "tests/cases/log_dynamic.py::Out.write": PROTOCOL_CONFORMANCE,
     "tests/cases/log_dynamic.py::keep": LOG_SINK,
     "tests/cases/log_limits.py::Out.write": PROTOCOL_CONFORMANCE,

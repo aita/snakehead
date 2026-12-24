@@ -22,7 +22,7 @@ void P::init_(snakehead::Int x)
 // (the __repr__ @dataclass generates)
 snakehead::str P::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -80,7 +80,7 @@ void R::init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
 // (the __repr__ @dataclass generates)
 snakehead::str R::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", y, ", z=", z, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", y, ", z=", z, ")");
 }
 
 void R::trace_fields(snakehead::Tracer& t) const

@@ -381,6 +381,7 @@ PROGRAMS += [
     ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
     ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),
     ("threadpool", "tests/modules/threadpool/threadpool.py", "tests/modules/threadpool/threadpool.py", []),
+    ("innerclasses", "tests/modules/innerclasses/innerclasses.py", "tests/modules/innerclasses/innerclasses.py", []),
     ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
 ]
 

@@ -40,7 +40,7 @@ snakehead::str Pair::repr_() const
 {
     snakehead::require_set(this, &Pair::fields_set_, 0, "x");
     snakehead::require_set(this, &Pair::fields_set_, 1, "y");
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", snakehead::repr(y),
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", snakehead::repr(y),
                              ")");
 }
 
