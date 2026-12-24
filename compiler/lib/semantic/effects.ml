@@ -215,7 +215,27 @@ let host_exceptions () =
    declare (a scheduler's cancellation); a method its stub claims @noraise (B5) raises nothing
    of its own. *)
 let host_raised () = Exceptions.exc :: List.filter (fun c -> not (subclass c Exceptions.exc)) (host_exceptions ())
-let host_own_raises (m : meth) = if m.mnoraise <> None then m.mraises else union m.mraises (host_raised ())
+
+(* Whether a host's parameter of type [t] takes an int as a std::int64_t: one past 64 bits is an
+   OverflowError of the call (snakehead::host_int). *)
+let rec converts_int (t : ty) =
+  match t with
+  | TInt -> true
+  | TOptional t | TList t | TTupleOf t -> converts_int t
+  | TUnion ts -> List.exists converts_int ts
+  | _ -> false
+
+(* A call of a claimed method may raise that OverflowError, which is the call's and not the method's.
+   (A virtual one's arguments pass as they are; an item's index is tested against the length.) *)
+let claimed_raises_overflow (m : meth) =
+  !Syntax.Int_mode.bigint && m.mnoraise <> None && not m.mvirtual
+  && (match m.mhost with Some h -> not (Hashtbl.mem host_unchecked h.cpp) | None -> false)
+  && List.exists (fun (p : param) -> converts_int p.pty) m.msig.params
+
+let host_own_raises (m : meth) =
+  if m.mnoraise = None then union m.mraises (host_raised ())
+  else if claimed_raises_overflow m then union m.mraises [ List.assoc "OverflowError" Exceptions.classes ]
+  else m.mraises
 let own_raises (m : meth) = if m.mhost <> None then host_own_raises m else m.mraises
 
 (* What a job's result() may raise: what any function the program submits as a job raises
@@ -443,7 +463,23 @@ let callee_fails c = let r = callee_fails_raw c in Facts.note "fails" (callee_ke
 (* A call of a built-in that cannot raise with these arguments: str.expandtabs(n) of a constant n
    within a C int. *)
 let call_cannot_raise (c : callee) (xs : expr list) =
+  (* an argument that its form alone shows to fit 64 bits *)
+  let rec fits (x : expr) =
+    (not (converts_int x.ty))
+    || (match x.e with
+        | Int _ | Call (Builtin { bk = Len | Ord; _ }, _, _) -> true
+        | Local v -> v.raw
+        | Const { kvalue; _ } -> fits kvalue
+        | Neg { e = Int n; _ } -> n <> Int64.min_int
+        | Widen { ty = TFixed k; _ } -> k <> U64
+        | ToUnion (_, x) -> fits x
+        | Pack items -> List.for_all (fun (x, spread) -> (not spread) && fits x) items
+        | ListLit xs -> List.for_all fits xs
+        | _ -> false) in
+  let claimed (m : meth) xs = claimed_raises_overflow m && m.mraises = [] && List.for_all fits xs in
   match (c, xs) with
+  | (Method m | Super m), _ :: xs when m.mhost <> None -> claimed m xs
+  | Ctor (k, _), xs -> (match ctor_meth k with Some ({ mhost = Some _; _ } as m) -> claimed m xs | _ -> false)
   | Builtin { info = { bcall = CMethod "expandtabs"; _ }; _ }, [ _; n ] -> (
     match Types.const_value n with
     | Some v -> Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483648L) >= 0
@@ -1391,7 +1427,7 @@ and expr_raise_site want (e : expr) =
         first (here "may raise " (union (op_raises e) (runtime_calls_raises e))) (lazy (
             match e.e with
             | Call ((Builtin { bk = GenOp "throw"; _ } as t), [ _; { ty = TClass c; _ } ], _) -> here "may raise " (union (callee_raises t) [ c ])
-            | Call (c, _, _) -> callee_raise_site want e.loc c
+            | Call (c, xs, _) -> if call_cannot_raise c xs then None else callee_raise_site want e.loc c
             | Operator (_, _, m, _, _) -> callee_raise_site want e.loc (Method m)
             | CallValue (c, _, _) -> here "calls a function value, which may raise " (value_raises c.ty)
             | _ -> None))))

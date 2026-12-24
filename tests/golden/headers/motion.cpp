@@ -19,8 +19,14 @@ SNK_SMALL void Ship::init_()
     static constexpr snakehead::Function fn_{"__init__", "motion.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    pos = snakehead::make<vectors::Vec>(1.0, 2.0);
-    vel = snakehead::make<vectors::Vec>(0.5, -0.5);
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    pos = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                          1.0, 2.0);
+    snakehead::shadow::safe_point();
+    vel = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                          0.5, -0.5);
+    snakehead::shadow::safe_point();
 }
 
 // L32: def step(self, dt: float) -> None:
@@ -263,7 +269,8 @@ SNK_SMALL vectors::Vec* made(double x)
     ::snk::motion::garbage(10);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    return snakehead::make<vectors::Vec>(x, x + 1.0);
+    return snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                           x, x + 1.0);
 }
 
 // L23: def longer(v: Vec, w: Vec) -> bool:
@@ -290,7 +297,8 @@ void tracks()
     SNK_ENTER();
     snakehead::list<Lap*> snk_h_comp_61_11;
     SNK_ROOTS(depth_.context(), snakehead::list<Lap*>, snakehead::list<Lap*>,
-              snakehead::list<snakehead::str>, Lap*, snakehead::Int, vectors::Vec*, snakehead::str);
+              snakehead::list<snakehead::str>, Lap*, snakehead::Int, vectors::Track*, vectors::Vec*,
+              snakehead::str, Loop*);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_61_11);
     for (std::int64_t snk_h_v_k_61_11 = 1; snk_h_v_k_61_11 < 4; ) {
         snakehead::shadow::safe_point();
@@ -329,27 +337,40 @@ void tracks()
     }
     snakehead::Int snk_u = laps[-1]->laps;
     snakehead::shadow::root<4>(snk_roots_, snk_u);
+    vectors::Track* track_1 = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Track>(a...); },
+                                                              1.0);
+    snakehead::shadow::root<5>(snk_roots_, track_1);
+    SNK_CHECK(63);
+    snakehead::shadow::safe_point();
     vectors::Vec* end_2 = snakehead::host_call([](const auto& o, auto... a) { return o->end(a...); },
-                                               snakehead::make<vectors::Track>(1.0));
-    snakehead::shadow::root<5>(snk_roots_, end_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+                                               track_1);
+    snakehead::shadow::root<6>(snk_roots_, end_2);
+    snakehead::shadow::root<5>(snk_roots_, track_1);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
     snakehead::str text_2 = ::snk::motion::text(end_2);
-    snakehead::shadow::root<6>(snk_roots_, text_2);
+    snakehead::shadow::root<7>(snk_roots_, text_2);
+    SNK_CHECK(63);
+    Loop* loop_1 = snakehead::host_call_allocating([](auto... a) { return snakehead::make<Loop>(a...); },
+                                                   3.0);
+    snakehead::shadow::root<8>(snk_roots_, loop_1);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(63);
-    vectors::Vec* twice_1 = snakehead::make<Loop>(3.0)->twice();
+    snakehead::shadow::safe_point();
+    vectors::Vec* twice_1 = loop_1->twice();
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(63);
     snakehead::str text_3 = ::snk::motion::text(twice_1);
     SNK_CHECK(63);
     snakehead::print(snk_h_comp_63_10, snk_u, text_2, text_3);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_63_10);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::root<6>(snk_roots_, text_2);
+    snakehead::shadow::root<7>(snk_roots_, text_2);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -360,14 +381,17 @@ void heading()
     static constexpr snakehead::Function fn_{"heading", "motion.py", 66};
     SNK_FRAME(void);
     SNK_ENTER();
-    vectors::Body* body = snakehead::make<vectors::Body>(snakehead::make<vectors::Vec>(0.0, 0.0));
-    // L69: print(body.goal is None, body.cap)
     SNK_ROOTS(depth_.context(), vectors::Body*, vectors::Vec*, std::variant<double, std::monostate>,
               vectors::Vec*, vectors::Vec*, vectors::Vec*, std::variant<double, std::monostate>,
               snakehead::shadow::ErasedWide, vectors::Vec*, vectors::Vec*, vectors::Vec*,
               vectors::Vec*, snakehead::str, std::variant<double, std::monostate>, vectors::Vec*,
               std::variant<double, std::monostate>);
+    vectors::Body* body = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Body>(a...); },
+                                                          snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 0.0, 0.0));
     snakehead::shadow::root<0>(snk_roots_, body);
+    SNK_CHECK(68);
+    snakehead::shadow::safe_point();
+    // L69: print(body.goal is None, body.cap)
     vectors::Vec* goal_1 = snakehead::host_call([](const auto& o, auto... a) { return o->goal(a...); },
                                                 body);
     snakehead::shadow::root<1>(snk_roots_, goal_1);
@@ -389,7 +413,7 @@ void heading()
     SNK_CHECK(70);
     vectors::Vec* _add_1 = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->add(a...); },
                                                            made_1,
-                                                           snakehead::make<vectors::Vec>(1.0, 0.0));
+                                                           snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 1.0, 0.0));
     snakehead::shadow::root<4>(snk_roots_, _add_1);
     snakehead::shadow::root<3>(snk_roots_, made_1);
     SNK_CHECK(70);
@@ -540,13 +564,6 @@ void arithmetic()
     SNK_FRAME(void);
     SNK_ENTER();
     // L91: pos, stick = Vec(1.0, 2.0), Vec(0.5, -1.0)
-    vectors::Vec* vec_1 = snakehead::make<vectors::Vec>(1.0, 2.0);
-    vectors::Vec* vec_2 = snakehead::make<vectors::Vec>(0.5, -1.0);
-    auto snk_held_2 = std::pair<vectors::Vec*, vectors::Vec*>{vec_1, vec_2};
-    auto& [pos, stick] = snk_held_2;
-    auto snk_held_3 = std::pair<double, double>{100.0, 0.25};
-    auto& [speed, dt] = snk_held_3;
-    // L93: print(text(pos + stick * speed * dt), text(pos - stick), text(-pos), text(2.0 * pos), text(10.0 - pos))
     SNK_ROOTS(depth_.context(), vectors::Vec*, vectors::Vec*, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, vectors::Vec*, vectors::Vec*, vectors::Vec*,
               snakehead::str, vectors::Vec*, snakehead::str, vectors::Vec*, snakehead::str,
@@ -560,10 +577,21 @@ void arithmetic()
               vectors::Vec*, vectors::Vec*, vectors::Vec*, vectors::Vec*, vectors::Vec*,
               vectors::Vec*, snakehead::shadow::ErasedWide, vectors::Vec*, vectors::Vec*,
               vectors::Vec*, vectors::Vec*, vectors::Vec*);
+    vectors::Vec* vec_1 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          1.0, 2.0);
     snakehead::shadow::root<0>(snk_roots_, vec_1);
+    snakehead::shadow::safe_point();
+    vectors::Vec* vec_2 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          0.5, -1.0);
     snakehead::shadow::root<1>(snk_roots_, vec_2);
+    snakehead::shadow::safe_point();
+    auto snk_held_2 = std::pair<vectors::Vec*, vectors::Vec*>{vec_1, vec_2};
     snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+    auto& [pos, stick] = snk_held_2;
+    auto snk_held_3 = std::pair<double, double>{100.0, 0.25};
     snakehead::shadow::root<3>(snk_roots_, snk_held_3);
+    auto& [speed, dt] = snk_held_3;
+    // L93: print(text(pos + stick * speed * dt), text(pos - stick), text(-pos), text(2.0 * pos), text(10.0 - pos))
     vectors::Vec* _mul_1 = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->mul(a...); },
                                                            stick, speed);
     snakehead::shadow::root<4>(snk_roots_, _mul_1);
@@ -635,10 +663,14 @@ void arithmetic()
     snakehead::shadow::root<17>(snk_roots_, text_7);
     snakehead::shadow::safe_point();
     // L95: a, b, c = Vec(1.0, 1.0), Vec(2.0, 3.0), 3.0
-    vectors::Vec* vec_3 = snakehead::make<vectors::Vec>(1.0, 1.0);
+    vectors::Vec* vec_3 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          1.0, 1.0);
     snakehead::shadow::root<18>(snk_roots_, vec_3);
-    vectors::Vec* vec_4 = snakehead::make<vectors::Vec>(2.0, 3.0);
+    snakehead::shadow::safe_point();
+    vectors::Vec* vec_4 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          2.0, 3.0);
     snakehead::shadow::root<19>(snk_roots_, vec_4);
+    snakehead::shadow::safe_point();
     auto snk_held_4 = std::tuple<vectors::Vec*, vectors::Vec*, double>{vec_3, vec_4, 3.0};
     snakehead::shadow::root<20>(snk_roots_, snk_held_4);
     auto& [a, b, c] = snk_held_4;
@@ -901,8 +933,10 @@ void arithmetic()
     }
     snakehead::print(snk_h_sum_of_comp_101_14, snk_h_max_of_comp_101_72);
     snakehead::shadow::safe_point();
-    vectors::Vec* total = snakehead::make<vectors::Vec>(0.0, 0.0);
+    vectors::Vec* total = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          0.0, 0.0);
     snakehead::shadow::root<53>(snk_roots_, total);
+    snakehead::shadow::safe_point();
     for (std::int64_t k = 0; k < 50; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(103);
@@ -1004,12 +1038,14 @@ void in_place()
               vectors::Vec*, vectors::Vec*, snakehead::list<snakehead::str>, vectors::Vec*);
     snakehead::stack<Ship> ship_obj;
     snakehead::shadow::root<0>(snk_roots_, ship_obj);
-    vectors::Vec* v = snakehead::make<vectors::Vec>(1.0, 1.0);
+    vectors::Vec* v = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                      1.0, 1.0);
     snakehead::shadow::root<1>(snk_roots_, v);
+    snakehead::shadow::safe_point();
     vectors::Vec* same = v;
     snakehead::shadow::root<2>(snk_roots_, same);
     snakehead::shadow::root<1>(snk_roots_,
-                               v = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->add(a...); }, v, snakehead::make<vectors::Vec>(1.0, 0.0)));
+                               v = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->add(a...); }, v, snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 1.0, 0.0)));
     snakehead::shadow::root<1>(snk_roots_, v);
     SNK_CHECK(113);
     snakehead::shadow::safe_point();
@@ -1019,7 +1055,7 @@ void in_place()
     SNK_CHECK(114);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_,
-                               v = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->sub(a...); }, v, snakehead::make<vectors::Vec>(0.0, 1.0)));
+                               v = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->sub(a...); }, v, snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 0.0, 1.0)));
     snakehead::shadow::root<1>(snk_roots_, v);
     SNK_CHECK(115);
     snakehead::shadow::safe_point();
@@ -1067,8 +1103,11 @@ void in_place()
     snakehead::shadow::root<7>(snk_roots_, text_3);
     snakehead::shadow::root<8>(snk_roots_, text_4);
     snakehead::shadow::safe_point();
-    vectors::Body* body = snakehead::make<vectors::Body>(snakehead::make<vectors::Vec>(0.0, 0.0));
+    vectors::Body* body = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Body>(a...); },
+                                                          snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 0.0, 0.0));
     snakehead::shadow::root<9>(snk_roots_, body);
+    SNK_CHECK(122);
+    snakehead::shadow::safe_point();
     for (std::int64_t k = 0; k < 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(123);
@@ -1123,10 +1162,14 @@ void in_place()
     snakehead::shadow::root<13>(snk_roots_, text_5);
     snakehead::shadow::safe_point();
     // L127: path = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
-    vectors::Vec* vec_1 = snakehead::make<vectors::Vec>(1.0, 1.0);
+    vectors::Vec* vec_1 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          1.0, 1.0);
     snakehead::shadow::root<15>(snk_roots_, vec_1);
-    vectors::Vec* vec_2 = snakehead::make<vectors::Vec>(2.0, 2.0);
+    snakehead::shadow::safe_point();
+    vectors::Vec* vec_2 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          2.0, 2.0);
     snakehead::shadow::root<16>(snk_roots_, vec_2);
+    snakehead::shadow::safe_point();
     snakehead::list<vectors::Vec*> path{vec_1, vec_2};
     snakehead::shadow::root<17>(snk_roots_, path);
     vectors::Vec* snk_h_aug_item128_4 = path[1];
@@ -1186,21 +1229,27 @@ void equality()
     SNK_FRAME(void);
     SNK_ENTER();
     // L134: a, b, c = Vec(1.0, 2.0), Vec(1.0, 2.0), Vec(9.0, 9.0)
-    vectors::Vec* vec_1 = snakehead::make<vectors::Vec>(1.0, 2.0);
-    vectors::Vec* vec_2 = snakehead::make<vectors::Vec>(1.0, 2.0);
-    vectors::Vec* vec_3 = snakehead::make<vectors::Vec>(9.0, 9.0);
-    auto snk_held_6 = std::tuple<vectors::Vec*, vectors::Vec*, vectors::Vec*>{vec_1, vec_2, vec_3};
-    auto& [a, b, c] = snk_held_6;
-    // L135: print(a == b, a != b, a == c, a != c, a is b, a == a)
     SNK_ROOTS(depth_.context(), vectors::Vec*, vectors::Vec*, vectors::Vec*,
               snakehead::shadow::ErasedWide, vectors::Vec*, Probe*, vectors::Vec*, snakehead::str,
               vectors::Vec*, snakehead::str, vectors::Body*, vectors::Vec*, vectors::Vec*,
               vectors::Vec*, vectors::Vec*, vectors::Vec*, vectors::Vec*, snakehead::str,
               vectors::Vec*);
+    vectors::Vec* vec_1 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          1.0, 2.0);
     snakehead::shadow::root<0>(snk_roots_, vec_1);
+    snakehead::shadow::safe_point();
+    vectors::Vec* vec_2 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          1.0, 2.0);
     snakehead::shadow::root<1>(snk_roots_, vec_2);
+    snakehead::shadow::safe_point();
+    vectors::Vec* vec_3 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          9.0, 9.0);
     snakehead::shadow::root<2>(snk_roots_, vec_3);
+    snakehead::shadow::safe_point();
+    auto snk_held_6 = std::tuple<vectors::Vec*, vectors::Vec*, vectors::Vec*>{vec_1, vec_2, vec_3};
     snakehead::shadow::root<3>(snk_roots_, snk_held_6);
+    auto& [a, b, c] = snk_held_6;
+    // L135: print(a == b, a != b, a == c, a != c, a is b, a == a)
     bool snk_u = snakehead::host_call(snakehead::host_noraise([](vectors::Vec* o, auto... a) { return o->eq(a...); }),
                                       a, b);
     snakehead::shadow::safe_point();
@@ -1222,8 +1271,10 @@ void equality()
     double nan = snakehead::parse_float("nan");
     SNK_CHECK(136);
     snakehead::shadow::safe_point();
-    vectors::Vec* n = snakehead::make<vectors::Vec>(nan, 0.0);
+    vectors::Vec* n = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                      nan, 0.0);
     snakehead::shadow::root<4>(snk_roots_, n);
+    snakehead::shadow::safe_point();
     // L138: print(n == n, n != n)   # __eq__ is asked of an object and itself
     bool snk_u_6 = snakehead::host_call(snakehead::host_noraise([](vectors::Vec* o, auto... a) { return o->eq(a...); }),
                                         n, n);
@@ -1241,10 +1292,10 @@ void equality()
     // L140: print(p == Vec(3.0, 4.0), Vec(3.0, 4.0) == p, text(p.shifted(a)), text(-p), p.name)
     bool snk_u_8 = snakehead::host_call(snakehead::host_noraise([](vectors::Vec* o, auto... a) { return o->eq(a...); }),
                                         static_cast<vectors::Vec*>(p),
-                                        snakehead::make<vectors::Vec>(3.0, 4.0));
+                                        snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 3.0, 4.0));
     snakehead::shadow::safe_point();
     bool snk_u_9 = snakehead::host_call(snakehead::host_noraise([](vectors::Vec* o, auto... a) { return o->eq(a...); }),
-                                        snakehead::make<vectors::Vec>(3.0, 4.0),
+                                        snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 3.0, 4.0),
                                         static_cast<vectors::Vec*>(p));
     snakehead::shadow::safe_point();
     vectors::Vec* shifted_1 = p->shifted(a);
@@ -1266,8 +1317,11 @@ void equality()
     snakehead::shadow::root<7>(snk_roots_, text_1);
     snakehead::shadow::root<9>(snk_roots_, text_2);
     snakehead::shadow::safe_point();
-    vectors::Body* body = snakehead::make<vectors::Body>(a);
+    vectors::Body* body = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Body>(a...); },
+                                                          a);
     snakehead::shadow::root<10>(snk_roots_, body);
+    SNK_CHECK(141);
+    snakehead::shadow::safe_point();
     vectors::Vec* prev = snakehead::host_call([](const auto& o, auto... a) { return o->pos(a...); },
                                               body);
     snakehead::shadow::root<11>(snk_roots_, prev);
@@ -1295,7 +1349,7 @@ void equality()
     snakehead::shadow::safe_point();
     vectors::Vec* _add_1 = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->add(a...); },
                                                            pos_2,
-                                                           snakehead::make<vectors::Vec>(0.0, 1.0));
+                                                           snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 0.0, 1.0));
     snakehead::shadow::root<14>(snk_roots_, _add_1);
     snakehead::shadow::root<13>(snk_roots_, pos_2);
     SNK_CHECK(144);
@@ -1365,48 +1419,85 @@ void numbers()
     SNK_FRAME(void);
     SNK_ENTER();
     // L151: print(Cell(5, 5) - Cell(1, 2), (Cell(1, 1) + 4).col, hash(Cell(2, 1)), hash(Cell(0, -1)))
-    SNK_ROOTS(depth_.context(), snakehead::Int, vectors::Cell*, snakehead::Int, snakehead::Int,
-              snakehead::Int, vectors::Cell*);
+    SNK_ROOTS(depth_.context(), vectors::Cell*, vectors::Cell*, vectors::Cell*, snakehead::Int,
+              vectors::Cell*, vectors::Cell*, snakehead::Int, vectors::Cell*, snakehead::Int,
+              vectors::Cell*, snakehead::Int, vectors::Cell*, vectors::Cell*);
+    vectors::Cell* cell_1 = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Cell>(a...); },
+                                                            5, 5);
+    snakehead::shadow::root<0>(snk_roots_, cell_1);
+    SNK_CHECK(151);
+    snakehead::shadow::safe_point();
+    vectors::Cell* self_1 = cell_1;
+    snakehead::shadow::root<1>(snk_roots_, self_1);
+    vectors::Cell* cell_2 = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Cell>(a...); },
+                                                            1, 2);
+    snakehead::shadow::root<2>(snk_roots_, cell_2);
+    SNK_CHECK(151);
+    snakehead::shadow::safe_point();
     snakehead::Int _sub_1 = snakehead::host_call([](vectors::Cell* o, auto... a) { return o->sub(a...); },
-                                                 snakehead::make<vectors::Cell>(5, 5),
-                                                 snakehead::make<vectors::Cell>(1, 2));
-    snakehead::shadow::root<0>(snk_roots_, _sub_1);
+                                                 self_1, cell_2);
+    snakehead::shadow::root<3>(snk_roots_, _sub_1);
+    snakehead::shadow::root<1>(snk_roots_, self_1);
+    snakehead::shadow::root<2>(snk_roots_, cell_2);
+    SNK_CHECK(151);
+    snakehead::shadow::safe_point();
+    vectors::Cell* cell_3 = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Cell>(a...); },
+                                                            1, 1);
+    snakehead::shadow::root<4>(snk_roots_, cell_3);
     SNK_CHECK(151);
     snakehead::shadow::safe_point();
     vectors::Cell* _add_1 = snakehead::host_call_allocating([](vectors::Cell* o, auto... a) { return o->add(a...); },
-                                                            snakehead::make<vectors::Cell>(1, 1),
-                                                            4);
-    snakehead::shadow::root<1>(snk_roots_, _add_1);
+                                                            cell_3, 4);
+    snakehead::shadow::root<5>(snk_roots_, _add_1);
+    snakehead::shadow::root<4>(snk_roots_, cell_3);
     SNK_CHECK(151);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u = _add_1->col;
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<6>(snk_roots_, snk_u);
+    vectors::Cell* cell_4 = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Cell>(a...); },
+                                                            2, 1);
+    snakehead::shadow::root<7>(snk_roots_, cell_4);
+    SNK_CHECK(151);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::hash_result(snakehead::host_call(snakehead::host_noraise([](vectors::Cell* o, auto... a) { return o->hash(a...); }),
-                                                                         snakehead::make<vectors::Cell>(2, 1)));
-    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+                                                                         cell_4));
+    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<7>(snk_roots_, cell_4);
+    snakehead::shadow::safe_point();
+    vectors::Cell* cell_5 = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Cell>(a...); },
+                                                            0, -1);
+    snakehead::shadow::root<9>(snk_roots_, cell_5);
+    SNK_CHECK(151);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_2 = snakehead::hash_result(snakehead::host_call(snakehead::host_noraise([](vectors::Cell* o, auto... a) { return o->hash(a...); }),
-                                                                         snakehead::make<vectors::Cell>(0, -1)));
-    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
+                                                                         cell_5));
+    snakehead::shadow::root<10>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<9>(snk_roots_, cell_5);
     snakehead::shadow::safe_point();
     snakehead::print(_sub_1, snk_u, snk_u_1, snk_u_2);
-    snakehead::shadow::root<0>(snk_roots_, _sub_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<3>(snk_roots_, _sub_1);
+    snakehead::shadow::root<6>(snk_roots_, snk_u);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L153: print((Cell(1, 1) + -1).col)
+            vectors::Cell* cell_6 = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Cell>(a...); },
+                                                                    1, 1);
+            snakehead::shadow::root<11>(snk_roots_, cell_6);
+            SNK_CHECK(153);
+            snakehead::shadow::safe_point();
             vectors::Cell* _add_2 = snakehead::host_call_allocating([](vectors::Cell* o, auto... a) { return o->add(a...); },
-                                                                    snakehead::make<vectors::Cell>(1, 1),
-                                                                    -1);
-            snakehead::shadow::root<5>(snk_roots_, _add_2);
+                                                                    cell_6, -1);
+            snakehead::shadow::root<12>(snk_roots_, _add_2);
+            snakehead::shadow::root<11>(snk_roots_, cell_6);
+            snakehead::shadow::unroot<11>(snk_roots_);
             SNK_CHECK(153);
             snakehead::shadow::safe_point();
             snakehead::print(_add_2->col);
-            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
@@ -1422,7 +1513,6 @@ void unpacking()
     static constexpr snakehead::Function fn_{"unpacking", "motion.py", 158};
     SNK_FRAME(void);
     SNK_ENTER();
-    vectors::Vec* snk_h_container159_11 = snakehead::make<vectors::Vec>(1.5, 2.5);
     SNK_ROOTS(depth_.context(), vectors::Vec*, snakehead::Int, vectors::Body*, vectors::Vec*,
               vectors::Vec*, snakehead::Int, vectors::Vec*, snakehead::Int, vectors::Vec*,
               vectors::Vec*, snakehead::shadow::ErasedWide, vectors::Vec*, vectors::Vec*,
@@ -1438,7 +1528,10 @@ void unpacking()
               vectors::Vec*, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
               snakehead::Int, snakehead::Int, vectors::Vec*, vectors::Vec*, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+    vectors::Vec* snk_h_container159_11 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                                          1.5, 2.5);
     snakehead::shadow::root<0>(snk_roots_, snk_h_container159_11);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_h_index159_11 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                                                             snk_h_container159_11);
     snakehead::shadow::root<1>(snk_roots_, snk_h_index159_11);
@@ -1469,8 +1562,11 @@ void unpacking()
     double y = snk_h_unpacked159_7_1;
     snakehead::print(x, y);
     snakehead::shadow::safe_point();
-    vectors::Body* body = snakehead::make<vectors::Body>(snakehead::make<vectors::Vec>(3.0, 4.0));
+    vectors::Body* body = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Body>(a...); },
+                                                          snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 3.0, 4.0));
     snakehead::shadow::root<2>(snk_roots_, body);
+    SNK_CHECK(161);
+    snakehead::shadow::safe_point();
     // L162: bx, by = body.pos * 2.0
     vectors::Vec* pos_1 = snakehead::host_call([](const auto& o, auto... a) { return o->pos(a...); },
                                                body);
@@ -1514,8 +1610,10 @@ void unpacking()
     double by = snk_h_unpacked162_8_1;
     snakehead::print(bx, by);
     snakehead::shadow::safe_point();
-    vectors::Vec* snk_h_container164_11 = snakehead::make<vectors::Vec>(y, x);
+    vectors::Vec* snk_h_container164_11 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                                          y, x);
     snakehead::shadow::root<6>(snk_roots_, snk_h_container164_11);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_h_index164_11 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                                                             snk_h_container164_11);
     snakehead::shadow::root<7>(snk_roots_, snk_h_index164_11);
@@ -1548,10 +1646,14 @@ void unpacking()
     snakehead::shadow::safe_point();
     // L166: for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
     //           print(px * py, end=" ")
-    vectors::Vec* vec_1 = snakehead::make<vectors::Vec>(1.0, 2.0);
+    vectors::Vec* vec_1 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          1.0, 2.0);
     snakehead::shadow::root<8>(snk_roots_, vec_1);
-    vectors::Vec* vec_2 = snakehead::make<vectors::Vec>(3.0, 4.0);
+    snakehead::shadow::safe_point();
+    vectors::Vec* vec_2 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          3.0, 4.0);
     snakehead::shadow::root<9>(snk_roots_, vec_2);
+    snakehead::shadow::safe_point();
     {
         auto&& snk_held_7 = snakehead::list<vectors::Vec*>{vec_1, vec_2};
         snakehead::shadow::root<10>(snk_roots_, snk_held_7);
@@ -1594,10 +1696,14 @@ void unpacking()
     snakehead::list<double> snk_h_comp_168_10;
     snakehead::shadow::root<14>(snk_roots_, snk_h_comp_168_10);
     // L168: [py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
-    vectors::Vec* vec_3 = snakehead::make<vectors::Vec>(1.0, 2.0);
+    vectors::Vec* vec_3 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          1.0, 2.0);
     snakehead::shadow::root<15>(snk_roots_, vec_3);
-    vectors::Vec* vec_4 = snakehead::make<vectors::Vec>(3.0, 4.0);
+    snakehead::shadow::safe_point();
+    vectors::Vec* vec_4 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                          3.0, 4.0);
     snakehead::shadow::root<16>(snk_roots_, vec_4);
+    snakehead::shadow::safe_point();
     {
         auto&& snk_held_8 = snakehead::list<vectors::Vec*>{vec_3, vec_4};
         snakehead::shadow::root<17>(snk_roots_, snk_held_8);
@@ -1851,8 +1957,10 @@ void unpacking()
     snakehead::shadow::root<48>(snk_roots_, snk_u_2);
     snakehead::list<double> snk_h_comp_180_22;
     snakehead::shadow::root<49>(snk_roots_, snk_h_comp_180_22);
-    vectors::Vec* snk_h_container180_22_180_22 = snakehead::make<vectors::Vec>(5.0, 6.0);
+    vectors::Vec* snk_h_container180_22_180_22 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                                                 5.0, 6.0);
     snakehead::shadow::root<50>(snk_roots_, snk_h_container180_22_180_22);
+    snakehead::shadow::safe_point();
     // L180: Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
     snakehead::Int snk_h_index180_22_180_22_from_1 = snakehead::Int(0);
     snakehead::shadow::root<51>(snk_roots_, snk_h_index180_22_180_22_from_1);
@@ -1919,7 +2027,7 @@ void unpacking()
         }
     }
     std::int64_t _len_5 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
-                                               snakehead::make<vectors::Vec>(0.0, 0.0));
+                                               snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 0.0, 0.0));
     SNK_CHECK(180);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::len_result(_len_5);
@@ -1927,8 +2035,10 @@ void unpacking()
     SNK_CHECK(180);
     snakehead::shadow::safe_point();
     double snk_h_sought180_50 = 6.0;
-    vectors::Vec* snk_h_taken180_50 = snakehead::make<vectors::Vec>(5.0, 6.0);
+    vectors::Vec* snk_h_taken180_50 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
+                                                                      5.0, 6.0);
     snakehead::shadow::root<56>(snk_roots_, snk_h_taken180_50);
+    snakehead::shadow::safe_point();
     bool snk_h_comp_180_50 = false;
     vectors::Vec* snk_h_container180_50_180_50 = snk_h_taken180_50;
     snakehead::shadow::root<57>(snk_roots_, snk_h_container180_50_180_50);

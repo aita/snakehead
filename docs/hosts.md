@@ -78,7 +78,8 @@ struct Vec : snakehead::Object {
 - The constructor is the script's `Vec(1.0, 2.0)`, and `init`, with the same parameters, is what a script subclass's
   `super().__init__(...)` calls. Give the constructor's parameters defaults: a script class with an `__init__` of its own
   is made with none, then initialised. An `init` that makes script objects
-  needs `allocates=True` in the `.snkstub` ("The stub" below), under the name `ns::Class::init`.
+  needs `allocates=True` in the `.snkstub` ("The stub" below), under the name `ns::Class::init`. One that never reports an
+  error may be claimed `noraise=True`, which makes `Vec(x, y)` cheaper in a hot loop.
 - **`snakehead_operators = true` makes methods with these names operators**, and only that: a script writes
   `a + b`, and `a.add(b)` does not exist.
 
@@ -614,7 +615,12 @@ implemented and tested.
   as `Exception` and the host's own classes under `BaseException` (its stubs'). A host class's
   constructor and its `init()` are such methods too: what they report is raised where the object is
   made (`Lexpr.host_make`; `Tag` in tests/hosts/attrs), unless the stub claims `@noraise` on
-  `__init__`. A class whose stub has no `__init__` is made with its default constructor, which must
+  `__init__`: `functions={"ns::Vec::Vec": function(noraise=True)}` (or of `ns::Vec::init`), or
+  `[[clang::annotate("snakehead::noraise")]]` before either. The claim is of both, and saves a test and a root where
+  an object is made; a claimed one that reports an error is the fatal error (`tests/expect/noraise_init`). What else the
+  `.snkstub` says of a constructor is said of `ns::Vec::init`. An `int` argument past 64 bits is an `OverflowError` of the
+  call, claimed or not (`Effects.claimed_raises_overflow`): a `@noraise` function of the script's that passes one the
+  compiler cannot see to fit is an error. A class whose stub has no `__init__` is made with its default constructor, which must
   report nothing.
 - **Host code never faults by `longjmp`** (SPEC.md 5.2 B4, B6, B7). **A host function raises any
   exception class** through the C API in `snakehead/host.h` (which needs no module import):

@@ -8,162 +8,162 @@ file motion.hpp motion.py
 file motion.cpp motion.py
 0 194 main()
 17 28 def __init__(self) -> None:
-22 29 self.pos = Vec(1.0, 2.0)
-23 30 self.vel = Vec(0.5, -0.5)
-f 18 24 28 __init__
-27 32 def step(self, dt: float) -> None:
-32 33 self.pos += self.vel * dt
-f 28 50 32 step
-66 39 def __init__(self, name: str) -> None:
-71 40 super().__init__(7, 3.0, 4.0)
-73 41 self.name = name
-f 67 74 39 __init__
-77 43 def shifted(self, by: Vec) -> Vec:
-86 44 return self + by * 2.0
-f 78 101 43 shifted
-120 50 def __init__(self, laps: int) -> None:
-128 51 super().__init__(100.0 * laps)
-132 52 self.laps = laps
-f 121 133 50 __init__
-150 56 def twice(self) -> Vec:
-158 57 return self.end() * 2.0
-f 151 171 56 twice
-188 10 def text(v: Vec) -> str:
-195 11 return f"({v.x:g}, {v.y:g})"
-f 189 197 10 text
-200 14 def garbage(n: int) -> float:
-206 15 return float(len([str(i) for i in range(n)]))
-f 201 255 14 garbage
-258 18 def made(x: float) -> Vec:
-263 19 garbage(10)
-266 20 return Vec(x, x + 1.0)
-f 259 267 18 made
-270 23 def longer(v: Vec, w: Vec) -> bool:
-276 24 return v.dot(v) > w.dot(w)
-f 271 283 23 longer
-286 60 def tracks() -> None:
-291 61 laps = [Lap(k) for k in range(1, 4)]
-311 62 garbage(5)
-315 63 print([text(t.end()) for t in laps], laps[-1].laps, text(Track().end()), text(Loop(3.0).twice()))
-f 287 354 60 tracks
-358 66 def heading() -> None:
-363 68 body = Body(Vec(0.0, 0.0))
-371 69 print(body.goal is None, body.cap)
-387 70 body.goal = made(2.0) + Vec(1.0, 0.0)
-402 71 body.cap = 1.5
-407 72 for _ in range(4):
-413 73 garbage(5)
-416 74 goal, cap = body.goal, body.cap
-430 75 if goal is None:
-431 76 print("there")
-432 77 continue
-435 78 step = goal - body.pos
-445 79 if cap is not None and step.x > cap:
-447 80 step = step * (cap / step.x)
-453 81 body.cap = cap * 2.0
-459 83 body.goal = None
-464 84 body.pos += step
-480 85 print(text(body.pos), body.cap)
-505 86 body.cap = None
-511 87 print(body.goal is None, body.cap is None)
-f 359 534 66 heading
-537 90 def arithmetic() -> None:
-543 91 pos, stick = Vec(1.0, 2.0), Vec(0.5, -1.0)
-547 92 speed, dt = 100.0, 0.25
-567 93 print(text(pos + stick * speed * dt), text(pos - stick), text(-pos), text(2.0 * pos), text(10.0 - pos))
-627 94 print(text(pos), text(stick))
-638 95 a, b, c = Vec(1.0, 1.0), Vec(2.0, 3.0), 3.0
-647 97 if longer(a + b * c, a) and (a + b * c).x > made(2.0).x:
-683 98 print("longer", text(a + b * garbage(4)))
-704 99 print(longer(a + b * c, made(1.0) + b * c), text(made(1.0) + made(2.0) * garbage(3) - -made(3.0)))
-784 100 print([text(a + b * float(k)) for k in range(4) if (a + b * float(k)).x > 1.0])
-828 101 print(sum([(made(float(k)) + b * c).x for k in range(5)], 0.0), max([(k * a - b).y for k in [1.0, 5.0]]))
-904 102 total = Vec()
-906 103 for k in range(50):
-913 104 total = total + made(float(k)) * 0.5
-932 105 while (total * 0.5).x > 10.0:
-942 106 total = total * 0.5
-987 107 print(text(total))
-f 538 992 90 arithmetic
-995 110 def in_place() -> None:
-1007 111 v = Vec(1.0, 1.0)
-1009 112 same = v
-1011 113 v += Vec(1.0, 0.0)
-1016 114 v *= 3.0
-1021 115 v -= Vec(0.0, 1.0)
-1027 116 print(text(v), text(same))   # another object: `same` keeps the first
-1037 117 ship = Ship()
-1041 118 for _ in range(4):
-1047 119 ship.step(0.5)
-1051 120 ship.vel *= 2.0
-1060 121 print(text(ship.pos), text(ship.vel))
-1070 122 body = Body(Vec(0.0, 0.0))
-1072 123 for k in range(3):
-1078 124 body.pos += ship.vel * float(k)   # the getter, +, the setter
-1101 125 garbage(5)
-1106 126 print(text(body.pos), body.sets)
-1126 127 path = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
-1132 128 path[1] += path[0]
-1140 129 path[-2] *= 4.0
-1164 130 print([text(p) for p in path])
-f 996 1180 110 in_place
-1183 133 def equality() -> None:
-1189 134 a, b, c = Vec(1.0, 2.0), Vec(1.0, 2.0), Vec(9.0, 9.0)
-1204 135 print(a == b, a != b, a == c, a != c, a is b, a == a)
-1222 136 nan = float("nan")
-1225 137 n = Vec(nan, 0.0)
-1228 138 print(n == n, n != n)   # __eq__ is asked of an object and itself
-1238 139 p = Probe("p")
-1242 140 print(p == Vec(3.0, 4.0), Vec(3.0, 4.0) == p, text(p.shifted(a)), text(-p), p.name)
-1269 141 body = Body(a)
-1271 142 prev = body.pos
-1278 143 print(body.pos == prev)
-1290 144 body.pos = body.pos + Vec(0.0, 1.0)
-1309 145 print(body.pos == prev, "moved" if body.pos != prev else "still")
-1335 146 maybe: Vec | None = a if len("a") == 1 else None
-1337 147 print(maybe is not None and maybe == b)
-f 1184 1359 133 equality
-1362 150 def numbers() -> None:
-1370 151 print(Cell(5, 5) - Cell(1, 2), (Cell(1, 1) + 4).col, hash(Cell(2, 1)), hash(Cell(0, -1)))
-1398 152 try:
-1402 153 print((Cell(1, 1) + -1).col)
-l 1399 1411
-1413 155 print("ValueError:", e)
-l 1412 1415
-1416 152 try:
-f 1363 1417 150 numbers
-1420 158 def unpacking() -> None:
-1425 159 x, y = Vec(1.5, 2.5)
-1470 160 print(x, y)
-1472 161 body = Body(Vec(3.0, 4.0))
-1475 162 bx, by = body.pos * 2.0
-1515 163 print(bx, by)
-1517 164 x, y = Vec(y, x)
-1547 165 print(x, y)
-1551 166 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
-1590 167 print(px * py, end=" ")
-1594 168 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
-1644 169 row = Row()
-1646 170 a, b, c = row
-1691 171 print(a.row, b.row, c.row)
-1693 172 first, *rest = row
-1779 173 print(first.col, len(rest))
-1787 174 for n in (2, 5):
-1794 175 row.resize(n)
-1799 176 try:
-1802 177 a, b, c = row
-l 1800 1842
-1844 179 print("ValueError:", e)
-l 1843 1845
-1846 176 try:
-1850 180 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
-f 1421 2035 158 unpacking
-2038 183 def main() -> None:
-2043 184 arithmetic()
-2046 185 in_place()
-2048 186 equality()
-2050 187 numbers()
-2052 188 unpacking()
-2054 189 tracks()
-2056 190 heading()
-f 2039 2058 183 main
+24 29 self.pos = Vec(1.0, 2.0)
+27 30 self.vel = Vec(0.5, -0.5)
+f 18 30 28 __init__
+33 32 def step(self, dt: float) -> None:
+38 33 self.pos += self.vel * dt
+f 34 56 32 step
+72 39 def __init__(self, name: str) -> None:
+77 40 super().__init__(7, 3.0, 4.0)
+79 41 self.name = name
+f 73 80 39 __init__
+83 43 def shifted(self, by: Vec) -> Vec:
+92 44 return self + by * 2.0
+f 84 107 43 shifted
+126 50 def __init__(self, laps: int) -> None:
+134 51 super().__init__(100.0 * laps)
+138 52 self.laps = laps
+f 127 139 50 __init__
+156 56 def twice(self) -> Vec:
+164 57 return self.end() * 2.0
+f 157 177 56 twice
+194 10 def text(v: Vec) -> str:
+201 11 return f"({v.x:g}, {v.y:g})"
+f 195 203 10 text
+206 14 def garbage(n: int) -> float:
+212 15 return float(len([str(i) for i in range(n)]))
+f 207 261 14 garbage
+264 18 def made(x: float) -> Vec:
+269 19 garbage(10)
+272 20 return Vec(x, x + 1.0)
+f 265 274 18 made
+277 23 def longer(v: Vec, w: Vec) -> bool:
+283 24 return v.dot(v) > w.dot(w)
+f 278 290 23 longer
+293 60 def tracks() -> None:
+298 61 laps = [Lap(k) for k in range(1, 4)]
+319 62 garbage(5)
+323 63 print([text(t.end()) for t in laps], laps[-1].laps, text(Track().end()), text(Loop(3.0).twice()))
+f 294 375 60 tracks
+379 66 def heading() -> None:
+389 68 body = Body(Vec(0.0, 0.0))
+395 69 print(body.goal is None, body.cap)
+411 70 body.goal = made(2.0) + Vec(1.0, 0.0)
+426 71 body.cap = 1.5
+431 72 for _ in range(4):
+437 73 garbage(5)
+440 74 goal, cap = body.goal, body.cap
+454 75 if goal is None:
+455 76 print("there")
+456 77 continue
+459 78 step = goal - body.pos
+469 79 if cap is not None and step.x > cap:
+471 80 step = step * (cap / step.x)
+477 81 body.cap = cap * 2.0
+483 83 body.goal = None
+488 84 body.pos += step
+504 85 print(text(body.pos), body.cap)
+529 86 body.cap = None
+535 87 print(body.goal is None, body.cap is None)
+f 380 558 66 heading
+561 90 def arithmetic() -> None:
+580 91 pos, stick = Vec(1.0, 2.0), Vec(0.5, -1.0)
+591 92 speed, dt = 100.0, 0.25
+595 93 print(text(pos + stick * speed * dt), text(pos - stick), text(-pos), text(2.0 * pos), text(10.0 - pos))
+655 94 print(text(pos), text(stick))
+666 95 a, b, c = Vec(1.0, 1.0), Vec(2.0, 3.0), 3.0
+679 97 if longer(a + b * c, a) and (a + b * c).x > made(2.0).x:
+715 98 print("longer", text(a + b * garbage(4)))
+736 99 print(longer(a + b * c, made(1.0) + b * c), text(made(1.0) + made(2.0) * garbage(3) - -made(3.0)))
+816 100 print([text(a + b * float(k)) for k in range(4) if (a + b * float(k)).x > 1.0])
+860 101 print(sum([(made(float(k)) + b * c).x for k in range(5)], 0.0), max([(k * a - b).y for k in [1.0, 5.0]]))
+936 102 total = Vec()
+940 103 for k in range(50):
+947 104 total = total + made(float(k)) * 0.5
+966 105 while (total * 0.5).x > 10.0:
+976 106 total = total * 0.5
+1021 107 print(text(total))
+f 562 1026 90 arithmetic
+1029 110 def in_place() -> None:
+1041 111 v = Vec(1.0, 1.0)
+1045 112 same = v
+1047 113 v += Vec(1.0, 0.0)
+1052 114 v *= 3.0
+1057 115 v -= Vec(0.0, 1.0)
+1063 116 print(text(v), text(same))   # another object: `same` keeps the first
+1073 117 ship = Ship()
+1077 118 for _ in range(4):
+1083 119 ship.step(0.5)
+1087 120 ship.vel *= 2.0
+1096 121 print(text(ship.pos), text(ship.vel))
+1106 122 body = Body(Vec(0.0, 0.0))
+1111 123 for k in range(3):
+1117 124 body.pos += ship.vel * float(k)   # the getter, +, the setter
+1140 125 garbage(5)
+1145 126 print(text(body.pos), body.sets)
+1165 127 path = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
+1175 128 path[1] += path[0]
+1183 129 path[-2] *= 4.0
+1207 130 print([text(p) for p in path])
+f 1030 1223 110 in_place
+1226 133 def equality() -> None:
+1237 134 a, b, c = Vec(1.0, 2.0), Vec(1.0, 2.0), Vec(9.0, 9.0)
+1253 135 print(a == b, a != b, a == c, a != c, a is b, a == a)
+1271 136 nan = float("nan")
+1274 137 n = Vec(nan, 0.0)
+1279 138 print(n == n, n != n)   # __eq__ is asked of an object and itself
+1289 139 p = Probe("p")
+1293 140 print(p == Vec(3.0, 4.0), Vec(3.0, 4.0) == p, text(p.shifted(a)), text(-p), p.name)
+1320 141 body = Body(a)
+1325 142 prev = body.pos
+1332 143 print(body.pos == prev)
+1344 144 body.pos = body.pos + Vec(0.0, 1.0)
+1363 145 print(body.pos == prev, "moved" if body.pos != prev else "still")
+1389 146 maybe: Vec | None = a if len("a") == 1 else None
+1391 147 print(maybe is not None and maybe == b)
+f 1227 1413 133 equality
+1416 150 def numbers() -> None:
+1425 151 print(Cell(5, 5) - Cell(1, 2), (Cell(1, 1) + 4).col, hash(Cell(2, 1)), hash(Cell(0, -1)))
+1483 152 try:
+1487 153 print((Cell(1, 1) + -1).col)
+l 1484 1502
+1504 155 print("ValueError:", e)
+l 1503 1506
+1507 152 try:
+f 1417 1508 150 numbers
+1511 158 def unpacking() -> None:
+1531 159 x, y = Vec(1.5, 2.5)
+1563 160 print(x, y)
+1565 161 body = Body(Vec(3.0, 4.0))
+1571 162 bx, by = body.pos * 2.0
+1611 163 print(bx, by)
+1613 164 x, y = Vec(y, x)
+1645 165 print(x, y)
+1649 166 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
+1692 167 print(px * py, end=" ")
+1696 168 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
+1750 169 row = Row()
+1752 170 a, b, c = row
+1797 171 print(a.row, b.row, c.row)
+1799 172 first, *rest = row
+1885 173 print(first.col, len(rest))
+1893 174 for n in (2, 5):
+1900 175 row.resize(n)
+1905 176 try:
+1908 177 a, b, c = row
+l 1906 1948
+1950 179 print("ValueError:", e)
+l 1949 1951
+1952 176 try:
+1956 180 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
+f 1512 2145 158 unpacking
+2148 183 def main() -> None:
+2153 184 arithmetic()
+2156 185 in_place()
+2158 186 equality()
+2160 187 numbers()
+2162 188 unpacking()
+2164 189 tracks()
+2166 190 heading()
+f 2149 2168 183 main
