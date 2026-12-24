@@ -1,11 +1,12 @@
 [../../stdlib/threading.py]
-get_ident: noraise; noalloc
+get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _lock_acquire: noraise; noalloc
 _lock_release: may raise RuntimeError; noalloc
 _lock_locked: noraise; noalloc
-_thread_start: may raise ValueError, RuntimeError; noalloc
+_thread_start: may raise ValueError, RuntimeError; may allocate: line 62 allocates a thread
 _thread_join: noraise; noalloc
 _thread_done: noraise; noalloc
+_isnan: noraise; noalloc
 _check_range: may raise ValueError, OverflowError; noalloc
 _check_timeout: may raise ValueError, OverflowError; noalloc
 Lock.__init__: noraise; noalloc
@@ -14,32 +15,32 @@ Lock.release: may raise RuntimeError; noalloc
 Lock.locked: noraise; noalloc
 Lock.__enter__: noraise; noalloc
 Lock.__exit__: may raise RuntimeError; noalloc
-_newname: may raise RuntimeError; may allocate: line 403 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
-Thread.__init__: may raise RuntimeError; may allocate: line 428 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 403)
-Thread.start: may raise ValueError, RuntimeError; may allocate: line 439 makes a function value, which allocates
-Thread.run: may raise ValueError, RuntimeError; may allocate: line 450 calls a function value, which may do anything
-Thread.join: may raise RuntimeError, ValueError, OverflowError; noalloc
+_newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
+Thread.start: may raise ValueError, RuntimeError; may allocate: line 443 makes a function value, which allocates
+Thread.run: may raise ValueError, RuntimeError; may allocate: line 454 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Thread.ident: noraise; noalloc
 Thread.is_alive: noraise; noalloc
-_call1: noraise; may allocate: line 491 makes a function value, which allocates
-_call3: noraise; may allocate: line 503 makes a function value, which allocates
-$init: noraise; may allocate: line 396 allocates a Lock object (it escapes: stored in a module variable at line 396)
-run (line 491): may raise ValueError; may allocate: line 492 calls a function value, which may do anything
-run (line 503): may raise RuntimeError; may allocate: line 504 calls a function value, which may do anything
+_call1: noraise; may allocate: line 495 makes a function value, which allocates
+_call3: noraise; may allocate: line 507 makes a function value, which allocates
+$init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
+run (line 495): may raise ValueError; may allocate: line 496 calls a function value, which may do anything
+run (line 507): may raise RuntimeError; may allocate: line 508 calls a function value, which may do anything
 [../../stdlib/struct.py]
-_snapshot: noraise; noalloc
-_read_uint: noraise; noalloc
-_read_int: noraise; noalloc
+_snapshot: noraise; may allocate: line 58 allocates a bytearray
+_read_uint: noraise; may allocate: line 62 makes an int that has no range (`def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_read_int: noraise; may allocate: line 66 makes an int that has no range (`def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _read_bool: noraise; noalloc
 _read_float: noraise; noalloc
-_read_bytes: noraise; noalloc
-_read_pascal: noraise; noalloc
+_read_bytes: noraise; may allocate: line 78 allocates a bytes
+_read_pascal: noraise; may allocate: line 82 allocates a bytes
 _write_int: noraise; noalloc
 _write_float: may raise Exception; noalloc
 _write_bytes: noraise; noalloc
 _write_pascal: noraise; noalloc
-_native_long: noraise; noalloc
-_native_pointer: noraise; noalloc
+_native_long: noraise; may allocate: line 102 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_native_pointer: noraise; may allocate: line 106 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _int: may raise ValueError, error; may allocate: line 113 makes an int that has no range (`size` is a parameter of plain int), which may be a big int, which allocates
 _char: may raise error; noalloc
 _count: may raise error; noalloc
@@ -47,32 +48,33 @@ _exact: may raise error; noalloc
 _start: may raise error; may allocate: line 147 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
 _into_start: may raise error; may allocate: line 161 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
 _multiple: may raise error, ZeroDivisionError; may allocate: line 176 makes an int that has no range (`size` is a parameter of plain int), which may be a big int, which allocates
-_item_size: noraise; noalloc
+_item_size: noraise; may allocate: line 197 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _groups: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 205 allocates a list
-calcsize: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 244 calls _groups, which allocates a list (line 205)
-_items: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 252 allocates a list
+_text: may raise UnicodeEncodeError, error; may allocate: line 245 allocates a str
+_items: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 264 allocates a list
 _as_int: may raise TypeError, AttributeError, error; noalloc
 _as_float: may raise TypeError, AttributeError, OverflowError, error; noalloc
-_as_bytes: may raise TypeError, AttributeError, error; may allocate: line 296 allocates a bytes
+_as_bytes: may raise TypeError, AttributeError, error; may allocate: line 308 allocates a bytes
 _truth: may raise TypeError, AttributeError, error; noalloc
-_fill: may raise IndexError, TypeError, error, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate: line 327 calls _groups, which allocates a list (line 205)
-_expected: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 352 calls _groups, which allocates a list (line 205)
-_held: noraise; may allocate: line 361 allocates a bytes
-unpack: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 366 calls calcsize, which calls _groups, which allocates a list (line 205)
-unpack_from: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 373 calls calcsize, which calls _groups, which allocates a list (line 205)
-_records: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 378 is a generator, whose call allocates its frame
-iter_unpack: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 385 calls calcsize, which calls _groups, which allocates a list (line 205)
-pack: may raise IndexError, TypeError, error, ZeroDivisionError, ValueError, MemoryError, AttributeError, OverflowError, Exception; may allocate: line 392 calls calcsize, which calls _groups, which allocates a list (line 205)
-pack_into: may raise IndexError, TypeError, error, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate: line 400 calls calcsize, which calls _groups, which allocates a list (line 205)
-Struct.__init__: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 412 calls calcsize, which calls _groups, which allocates a list (line 205)
-Struct.unpack: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 416 calls unpack, which calls calcsize, which calls _groups, which allocates a list (line 205)
-Struct.unpack_from: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 420 calls unpack_from, which calls calcsize, which calls _groups, which allocates a list (line 205)
-Struct.iter_unpack: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 424 calls iter_unpack, which calls calcsize, which calls _groups, which allocates a list (line 205)
-Struct.pack: may raise IndexError, TypeError, error, ZeroDivisionError, ValueError, MemoryError, AttributeError, OverflowError, Exception; may allocate: line 428 calls pack, which calls calcsize, which calls _groups, which allocates a list (line 205)
-Struct.pack_into: may raise IndexError, TypeError, error, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate: line 432 calls pack_into, which calls calcsize, which calls _groups, which allocates a list (line 205)
+_fill: may raise IndexError, TypeError, error, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate: line 339 calls _groups, which allocates a list (line 205)
+_expected: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 364 calls _groups, which allocates a list (line 205)
+_held: noraise; may allocate: line 373 allocates a bytearray
+unpack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 378 calls _text, which allocates a str (line 245)
+unpack_from: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 386 calls _text, which allocates a str (line 245)
+_records: may raise IndexError, TypeError, error, ZeroDivisionError; may allocate: line 392 is a generator, whose call allocates its frame
+iter_unpack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 399 calls _text, which allocates a str (line 245)
+pack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, ValueError, MemoryError, AttributeError, OverflowError, Exception; may allocate: line 407 calls _text, which allocates a str (line 245)
+pack_into: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate: line 416 calls _text, which allocates a str (line 245)
+Struct.__init__: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 428 calls _text, which allocates a str (line 245)
+Struct.__repr__: noraise; may allocate: line 432 allocates a str
+Struct.unpack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 436 calls unpack, which calls _text, which allocates a str (line 245)
+Struct.unpack_from: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 440 calls unpack_from, which calls _text, which allocates a str (line 245)
+Struct.iter_unpack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 444 calls iter_unpack, which calls _text, which allocates a str (line 245)
+Struct.pack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, ValueError, MemoryError, AttributeError, OverflowError, Exception; may allocate: line 448 calls pack, which calls _text, which allocates a str (line 245)
+Struct.pack_into: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate: line 452 calls pack_into, which calls _text, which allocates a str (line 245)
 [threads_struct.py]
-reader: may raise RuntimeError; may allocate: line 14 calls _start, which makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates (line 147)
+reader: may raise RuntimeError; may allocate: line 14 allocates a bytearray
 resizer: may raise ValueError; may allocate: line 25 allocates a bytes
 main: may raise RuntimeError, ValueError, OverflowError, error; may allocate: line 29 allocates a bytes
-$init: may raise IndexError, TypeError, error, ZeroDivisionError, RuntimeError, ValueError, OverflowError; may allocate: line 4 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
-$start: may raise IndexError, TypeError, error, ZeroDivisionError, RuntimeError, ValueError, OverflowError; may allocate: line 4 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
+$init: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, RuntimeError, ValueError, OverflowError; may allocate: line 4 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, RuntimeError, ValueError, OverflowError; may allocate: line 4 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

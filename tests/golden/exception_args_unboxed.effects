@@ -1,5 +1,5 @@
 ParseError.__init__: noraise; noalloc
 KindError.__init__: noraise; may allocate: line 27 allocates a str
-main: noraise; may allocate: line 39 allocates a str
-$init: noraise; may allocate: line 42 calls main, which allocates a str (line 39)
-$start: noraise; may allocate: line 42 calls $init, which calls main, which allocates a str (line 39)
+main: noraise; may allocate: line 35 makes the text it prints, which allocates
+$init: noraise; may allocate: line 42 calls main, which makes the text it prints, which allocates (line 35)
+$start: noraise; may allocate: line 42 calls $init, which calls main, which makes the text it prints, which allocates (line 35)

@@ -1,6 +1,6 @@
 attempt: may raise ValueError, KeyError, Exception, IndexError, OverflowError, ZeroDivisionError; may allocate: line 4 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
-main: may raise Exception, IndexError, ZeroDivisionError; may allocate: line 49 may make an int outside the small range ([2**62, 2**62]), a big int, which allocates
-$init: may raise Exception, IndexError, ZeroDivisionError; may allocate: line 57 calls main, which may make an int outside the small range ([2**62, 2**62]), a big int, which allocates (line 49)
-$start: may raise Exception, IndexError, ZeroDivisionError; may allocate: line 57 calls $init, which calls main, which may make an int outside the small range ([2**62, 2**62]), a big int, which allocates (line 49)
+main: may raise Exception, IndexError, ZeroDivisionError; may allocate: line 49 allocates a list
+$init: may raise Exception, IndexError, ZeroDivisionError; may allocate: line 57 calls main, which allocates a list (line 49)
+$start: may raise Exception, IndexError, ZeroDivisionError; may allocate: line 57 calls $init, which calls main, which allocates a list (line 49)
 lambda (line 15): noraise; may allocate: line 15 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 15): noraise; noalloc

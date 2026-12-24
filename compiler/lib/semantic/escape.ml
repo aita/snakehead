@@ -115,6 +115,12 @@ type body_result = {
   sites : site list;
 }
 
+(* Whether a value of type [t] may be an object of a class. *)
+let rec may_be_object = function
+  | TClass _ | TOptional _ | TAny | TVar _ -> true
+  | TUnion ts -> List.exists may_be_object ts
+  | _ -> false
+
 (* The operands whose value [e] may give back as it is. *)
 let gives_back (e : expr) : expr list =
   match e.e with
@@ -123,7 +129,16 @@ let gives_back (e : expr) : expr list =
   | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> [ x ]
   (* an object boxed as Any, or read back from one, is the same object *)
   | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ x ], _) -> [ x ]
-  | _ -> []
+  (* any other built-in that only reads its arguments, and gives an object: it may be one of them (an Any
+     of dynamic code read as a class, DynTo) *)
+  | Call (Builtin { info = { args_escape = ArgsPrinted; _ }; _ }, xs, _) when may_be_object e.ty ->
+    List.filter (fun (x : expr) -> may_be_object x.ty) xs
+  | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _ | Builtin _), _, _) -> []   (* what a callee gives back it keeps (kept_operands) *)
+  (* every other named, as in kept_operands *)
+  | Int _ | Float _ | Bool _ | Str _ | Bytes _ | BigInt _ | None_ | Const _ | EnumMember _ | Local _ | Self
+  | TypeOf _ | TypeRef _ | FuncRef _ | GenericRef _ | Closure _ | BoundMethod _ | CallValue _ | Operator _
+  | Field _ | HasField _ | Index _ | Compare _ | Chain _ | Arith _ | Neg _ | Not _ | Truth _ | IsNone _ | IsInstance _ | InstanceOf _ | ToFloat _ | Widen _
+  | ListLit _ | TupleLit _ | Pack _ | Format _ | Comp _ -> []
 
 let rec flows (e : expr) : value list =
   match e.e with
@@ -304,14 +319,21 @@ let reads_of (body : stmt list) =
      | Format ps -> List.iter (function FValue x | FFixed (x, _) -> printed x | FLit _ -> ()) ps
      | Compare ((Syntax.Ast.Eq | NotEq), a, b) -> List.iter (runs compare_methods) [ a; b ]
      | Chain (xs, _) -> List.iter (runs compare_methods) xs
-     | _ -> ());
+     (* (a value called keeps its arguments whatever it runs: kept_operands) *)
+     | Call (Builtin _, _, _) | CallValue _
+     | Int _ | Float _ | Bool _ | Str _ | Bytes _ | BigInt _ | None_ | Const _ | EnumMember _ | Local _ | Self
+     | TypeOf _ | TypeRef _ | FuncRef _ | GenericRef _ | Closure _ | BoundMethod _
+     | Field _ | HasField _ | Index _ | Compare _ | Arith _ | Neg _ | Not _ | Truth _ | IsNone _ | IsInstance _ | InstanceOf _ | ToFloat _ | Widen _
+     | And _ | Or _ | IfExp _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | NotNone _ | NarrowedAs _
+     | ListLit _ | TupleLit _ | Pack _ | Comp _ -> ());
     List.iter ex (children e)
   in
   let rec st (s : stmt) =
     (match s.s with
      | With (_, _, enter, exit_, _) -> add (V enter); add (V exit_)
      | BaseInit (m, _, _) -> add (M m); Option.iter (fun p -> add (V p)) (find_method m.mcls "__post_init__")
-     | _ -> ());
+     | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _ | Raise _
+     | If _ | While _ | ForRange _ | ForList _ | ForIter _ | Try _ | Yield _ | YieldFrom _ | Await _ | Break | Continue | Pass | SuperInit -> ());
     List.iter ex (stmt_exprs s);
     List.iter (List.iter st) (sub_blocks s)
   in
@@ -344,7 +366,7 @@ let recursive_budget = 256
 (* A field type the frame can hold: its C++ type has no destructor. *)
 let rec frame_field (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TEnum _ | TFixed _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TFunc _ | TOptional _ | TAny -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TEnum _ | TFixed _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TFunc _ | TOptional _ | TAny -> true
   | TClass c -> (not c.value) || List.for_all (fun (f : field) -> frame_field f.fty) c.fields
   | _ -> false
 

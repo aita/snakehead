@@ -244,7 +244,8 @@ snakehead::str slices()
     snakehead::shadow::safe_point();
     snakehead::Int big_2 = ::snk::int_big_conversions::big(1);
     SNK_CHECK(70);
-    snakehead::list<snakehead::Int> tmp_2 = xs.slice(big_2, std::int64_t{9223372036854775807});
+    snakehead::list<snakehead::Int> tmp_2 = xs.slice(big_2,
+                                                     snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
     snakehead::Int big_3 = ::snk::int_big_conversions::big(5);

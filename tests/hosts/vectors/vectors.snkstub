@@ -12,6 +12,7 @@ stubgen(
     functions={
         "vectors::Body::pos": function(property=True, setter="set_pos"),
         "vectors::Body::sets": function(property=True),
+        "vectors::Track::init": function(allocates=True),
         "vectors::Row::at": function(allocates=True),
     },
 )

@@ -4,6 +4,6 @@ U.__eq__: noraise; noalloc
 W.__init__: noraise; noalloc
 W.__hash__: noraise; noalloc
 W.__eq__: noraise; noalloc
-main: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 27 may make an int outside the small range ([2**63, 2**63]), a big int, which allocates
-$init: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 34 calls main, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 27)
-$start: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 34 calls $init, which calls main, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 27)
+main: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 27 allocates a list
+$init: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 34 calls main, which allocates a list (line 27)
+$start: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 34 calls $init, which calls main, which allocates a list (line 27)

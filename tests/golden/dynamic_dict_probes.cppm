@@ -65,7 +65,7 @@ inline const snakehead::dyn::Method snk_dyn_K_methods_[] = {
     {"__eq__", snk_dyn_K_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<K*>(o)->eq_(a[0])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}, {"h", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 2, snk_dyn_K_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<K>(), a[0], a[1]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<K>};
+inline const snakehead::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 2, snk_dyn_K_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<K>(), a[0], a[1]))); }, "K.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<K>};
 inline const bool snk_dyn_K_registered_ = snakehead::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_dict_probes

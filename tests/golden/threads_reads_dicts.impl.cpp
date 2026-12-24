@@ -746,7 +746,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_reads_dicts::BIG,
                             snakehead::stored_global<snakehead::Int>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())));
-    snakehead::shadow::safe_point();
     // L25: ALL = Dicts()
     Dicts* dicts_1 = snakehead::init_rooted(snakehead::make<Dicts>());
     snakehead::shadow::root<0>(snk_roots_, dicts_1);

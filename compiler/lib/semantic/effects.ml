@@ -270,7 +270,14 @@ let value_raises (t : ty) =
    CPython's do (C1 part 2). Int arithmetic raises none: it wraps (SPEC.md 3.3).
    What runs the program's code (a key function, __eq__) raises what that code does
    (runtime_calls_raises). *)
-let runtime_raises (call : bcpp) =
+let rec runtime_raises (call : bcpp) =
+  match call with
+  | CMethod ("append" | "extend" | "insert" | "pop" | "remove" | "clear" | "erase" | "erase_slice" | "set_slice" as n) when Ffi.in_use () ->
+    (* (a bytearray's while ffi.from_buffer lends it) *)
+    Exceptions.find "BufferError" :: runtime_raises (CFunc n)
+  | _ -> runtime_raises_ call
+
+and runtime_raises_ (call : bcpp) =
   let open Exceptions in
   let name = match call with CFunc n -> n | CMethod n -> n | CForm -> "" in
   let prefix p = String.length name >= String.length p && String.sub name 0 (String.length p) = p in
@@ -290,7 +297,8 @@ let runtime_raises (call : bcpp) =
   | "ljust" | "rjust" | "center" -> [ type_error ]
   | "find" | "count" -> [ value_error; type_error ]
   | "snakehead::truediv_u64_int" -> [ zero_division ]
-  | "snakehead::to_int" | "snakehead::round_float" -> [ value_error; overflow ]
+  | "snakehead::to_int" | "snakehead::round_float" | "snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits" ->
+    [ value_error; overflow ]
   | "snakehead::round_float_digits" -> [ overflow ]
   | "expandtabs" -> [ overflow ]   (* a tabsize past a C int *)
   | "snakehead::percent_chr" -> [ overflow ]
@@ -306,6 +314,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
+  | "clear" -> []
   | "popitem" -> [ key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]
   | "snakehead::list_fsum" -> []
@@ -316,6 +325,10 @@ let runtime_raises (call : bcpp) =
   | _ when prefix "snakehead::overload_member" -> [ type_error ]
   | _ when prefix "snakehead::format_" -> [ value_error ]   (* a format spec it cannot apply *)
   | _ when prefix "snakehead::math::" -> [ value_error; overflow ]
+  (* an array's (Array_check): an index, a value its typecode cannot hold or that is not there, bytes
+     or an array of another item; a change of length while ffi.from_buffer lends it *)
+  | _ when prefix "snakehead::array_" ->
+    [ index_error; overflow; value_error; type_error; find "MemoryError" ] @ if Ffi.in_use () then [ find "BufferError" ] else []
   (* cdata (Cdata_check): an index, a null pointer, an initializer *)
   | _ when prefix "snakehead::ffi::" -> [ index_error; runtime_error; overflow; type_error; value_error; find "MemoryError" ]
   (* a codec named when the program runs: the codec's error, an unknown name or error
@@ -550,7 +563,10 @@ let arith_raises ?a (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   (* a repetition, by SPEC.md 4.3's memory rule: CPython's size check (an OverflowError for str
      and bytes past 2**63 - 1, a MemoryError for the others), a MemoryError above 2**60 bytes *)
   | Syntax.Ast.Mult, (TStr | TBytes) -> [ find "MemoryError"; overflow ]
-  | Syntax.Ast.Mult, (TByteArray | TList _) -> [ find "MemoryError" ]
+  | Syntax.Ast.Mult, (TByteArray | TArray _) when Ffi.in_use () -> [ find "MemoryError"; find "BufferError" ]
+  | Syntax.Ast.Add, TArray _ -> type_error :: if Ffi.in_use () then [ find "BufferError" ] else []   (* of another typecode *)
+  | Syntax.Ast.Add, TByteArray when Ffi.in_use () -> [ find "BufferError" ]   (* (+= while ffi.from_buffer lends it) *)
+  | Syntax.Ast.Mult, (TByteArray | TArray _ | TList _) -> [ find "MemoryError" ]
   | (Syntax.Ast.Add | Sub | Mult), (TInt | TVar _) -> []
   | (Syntax.Ast.LShift | RShift), TInt -> count
   | Syntax.Ast.Pow, TInt when (match Option.bind b Types.const_value with Some c -> Int64.compare c 0L >= 0 | None -> false) -> []
@@ -581,7 +597,7 @@ let small_repeat (a : expr) (b : expr) =
   let small (x : expr) = match Types.const_value x with Some c -> Int64.compare c 0x100000L <= 0 | None -> false in
   (match lit a with Some k -> k <= 0x10000 && small b | None -> false) || match lit b with Some k -> k <= 0x10000 && small a | None -> false
 
-let repeated_ty (t : ty) = match t with TStr | TBytes | TByteArray | TList _ -> true | _ -> false
+let repeated_ty (t : ty) = match t with TStr | TBytes | TByteArray | TArray _ | TList _ -> true | _ -> false
 
 (* An arithmetic operation the lowering writes as a function whose own result says whether it
    failed, tested where it is (SNK_REQUIRE, in a temporary): / // % ** << >> that may raise
@@ -639,7 +655,7 @@ let op_raises (e : expr) =
   | Index (a, _) -> (
     match a.ty with
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
-    | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray -> [ index_error ]
+    | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray | TArray _ -> [ index_error ]
     | _ -> [ index_error; key_error ])
   | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
@@ -784,13 +800,14 @@ let stmt_op_raises (s : stmt) =
   | AugLocal (v, op, x) -> arith_raises op v.vty (Some x)
   | AugField (o, _, f, op, x) -> union (if checked o f then [ attribute_error ] else []) (arith_raises op f.fty (Some x))
   | AugIndex (l, k, op, x) ->
-    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | _ -> (TAny, [ index_error; key_error ]) in
+    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | TArray t -> (t, [ index_error; overflow ]) | _ -> (TAny, [ index_error; key_error ]) in
     union (union read (arith_raises op elt (Some x))) (match l.ty with TDict _ -> dunders_raises key_dunders k | _ -> [])
   | SetIndex (l, k, _) -> (
     match l.ty with
     | TDict (kt, _) -> union (dunders_raises key_dunders k) (if hashes_float kt then [ value_error ] else [])
     | TList _ -> [ index_error ]
     | TByteArray -> [ index_error; value_error ]
+    | TArray _ -> [ index_error; overflow ]
     | _ -> [ index_error; key_error ])
   | Unpack (_, { ty = TList _; _ }) -> [ value_error ]   (* not as many items as names *)
   | ForList (_, x, b) when iterates_dict x && may_write_dict b -> [ runtime_error ]   (* it changed size meanwhile *)
@@ -981,7 +998,15 @@ let meth_steps (m : meth) =
   let r = Hashtbl.mem step_keys (meth_key m) || may_stop_meth m in
   Facts.note "steps" (meth_key m) (fun () -> fact_bool r); r
 let func_site (f : func) = if !for_steps && f.extern = None && not (func_steps f) then None else f.unsafe
-let meth_site (m : meth) = if !for_steps && m.mhost = None && not (meth_steps m) then None else m.munsafe
+(* What a method the compiler writes, which has no body here, makes: a __str__, __repr__ or __format__ its text. *)
+let made_without_body (m : meth) =
+  if m.mhost <> None || m.mbody <> [] then None
+  else match m.msig.ret with
+    | TStr when List.mem m.mname [ "__str__"; "__repr__"; "__format__" ] -> Some "allocates a str"
+    | _ -> None
+let meth_site (m : meth) =
+  if !for_steps && m.mhost = None && not (meth_steps m) then None
+  else if m.munsafe <> None then m.munsafe else Option.map (site m.mloc) (made_without_body m)
 
 let meth_unsafe at (m : meth) =
   first (Option.map (via at (meth_name m)) (meth_site m))
@@ -995,6 +1020,7 @@ let rec operator_makes (ty : ty) =
   | TStr -> Some "allocates a str"
   | TBytes -> Some "allocates a bytes"
   | TByteArray -> Some "allocates a bytearray"
+  | TArray _ -> Some "allocates an array"
   | TList _ -> Some "allocates a list"
   | TTupleOf _ -> Some "allocates a tuple"
   | TDict _ -> Some "allocates a dict"
@@ -1010,6 +1036,7 @@ let aug_unsafe loc ty =
   Option.map (site loc) (match ty with
       | TList _ -> Some "grows a list, which can allocate"
       | TByteArray -> Some "grows a bytearray, which can allocate"
+      | TArray _ -> Some "grows an array, which can allocate"
       | TDict _ -> Some "grows a dict, which can allocate"
       | _ -> operator_makes ty)
 
@@ -1030,18 +1057,37 @@ let dc_ctor_unsafe at (c : cls) =
    being looked at, computed once for its body. *)
 let is_int_result (t : ty) = match t with TInt | TLiteral (TInt, _) -> true | _ -> false
 
+(* A built-in or a runtime function whose int result is no new big int: one a container, a tuple, a
+   generator or a box holds already, or a value that is always a small one (a length, a position, a hash, a count,
+   a number, a clock). Every other makes one, so that a new function is not forgotten (makes_int). *)
+let int_held_or_small bk (c : bcpp) =
+  match bk, c with
+  (* (RangeLast: where a loop over reversed(range(n)) begins; the ints a loop over a range gives are not counted either way) *)
+  | (Len | Ord | Hash _ | EnumValue | RangeLast | GenOp _ | JobOp _ | AnyGet _ | Narrow _ | DynTo _ | Dyn _ | Reflect _), _ -> true
+  | Runtime, CMethod n ->
+    List.mem n [ "find"; "rfind"; "index"; "rindex"; "count"; "pop"; "get"; "setdefault" ]
+  | Runtime, CFunc n ->
+    let under = "snakehead::" in
+    let n = if String.starts_with ~prefix:under n then String.sub n 11 (String.length n - 11) else n in
+    let n = match String.index_opt n '<' with Some i -> String.sub n 0 i | None -> n in
+    List.mem n [ "std::get"; "tuple_index"; "free_var"; "overload_member"; "min_of"; "max_of"; "list_min"; "list_max"; "list_min_or"; "list_max_or";
+                 "list_min_by"; "list_max_by"; "min_by"; "max_by"; "pop_u64"; "get_u64"; "setdefault_u64";
+                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
+                 "unicode_error_start"; "unicode_error_end"; "traceback_lineno"; "math::frexp_exponent"; "ffi::size_of"; "ffi::size_of_type"; "ffi::offset";
+                 "ffi::length"; "ffi::buffer_length"; "ffi::distance";
+                 "time::perf_counter_ns"; "time::time_ns" ]
+  | _ -> false
+
 (* the operations that make a new int: 2.3's table, int(), round(), sum(), divmod(), abs(),
    pow(), an int of a fixed-width value, a host function's int; not min, max, a conditional
-   expression, a copy, a read or a comparison *)
+   expression, a copy, a read or a comparison, nor a constant expression, whose value is in the
+   program's data (Lexpr.big_literal, int_constant) *)
 let makes_int (e : expr) =
   match e.e with
-  | Arith _ | Neg _ -> is_int_result e.ty
+  | Arith _ | Neg _ -> is_int_result e.ty && not (Types.int_folded e)
   | Widen y -> is_int_result e.ty && not (is_int_result y.ty)
-  | Call (Builtin { bk = ParseInt | ParseIntBase | FloatToInt | Abs | Round | RoundDigits _ | PowMod; _ }, _, _) -> is_int_result e.ty
   | Call (Builtin { bk = DivMod TInt; _ }, _, _) -> true
-  | Call (Builtin { bk = Runtime; info = { bcall = CFunc n; _ } }, _, _) ->
-    List.mem n [ "snakehead::abs_int"; "snakehead::list_sum"; "snakehead::to_int"; "snakehead::round_float"; "snakehead::round_int_digits";
-                 "snakehead::divmod_int"; "snakehead::pow_mod"; "snakehead::parse_int"; "snakehead::parse_int_base" ]
+  | Call (Builtin { bk; info = { bcall; _ } }, _, _) -> is_int_result e.ty && not (int_held_or_small bk bcall)
   | Call (Func { extern = Some _; _ }, _, _) -> is_int_result e.ty
   | _ -> false
 
@@ -1060,7 +1106,53 @@ let big_int_site (e : expr) =
     let r = match !cur_ranges with
       | Some r when is_int_result e.ty -> Ranges.of_expr (Lazy.force r) e
       | _ -> Ranges.none "" in
-    Option.map (site e.loc) (big_range r)
+    (* an int of a float: there is a form that makes none (Builtins.float_bits) *)
+    let of_float = match e.e with
+      | Call (Builtin { bk = FloatToInt | Round; _ }, _, _)
+      | Call (Builtin { info = { bcall = CFunc ("snakehead::math::floor" | "snakehead::math::ceil" | "snakehead::math::trunc"); _ }; _ }, _, _) -> true
+      | _ -> false in
+    Option.map (fun why -> site e.loc (if of_float then "makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)" else why)) (big_range r)
+
+(* A local held as a machine integer whose range goes past the small ints: an int of any size made
+   of its value is a big one where the value is (C9b), so it is not the read of the local that makes one but the
+   store, the call or the return that takes it as an int *)
+let boxed_local (x : expr) =
+  match x.e, !cur_ranges with
+  | Local v, Some r when !Syntax.Int_mode.bigint && v.vty = TInt -> (
+    match Ranges.local (Lazy.force r) v with
+    | Some { Ranges.held = Ranges.H64; range; _ } when not (Ranges.in_small range) ->
+      Some (site x.loc (Printf.sprintf "makes a big int, which allocates, of `%s`, held as a machine integer whose range ([%s, %s]) goes past the small ints"
+                          v.vname (Ranges.show_bound range.lo) (Ranges.show_bound range.hi)))
+    | _ -> None)
+  | _ -> None
+
+(* ... what an expression or a statement takes as an int (the operands of an operator and of a comparison are
+   the machine integer) *)
+let boxed_in (e : expr) =
+  match e.e with
+  | IfExp (_, a, b) -> first_of boxed_local [ a; b ]
+  | Call ((Func { extern = None; _ } | Generic ({ extern = None; _ }, _) | Method { mhost = None; _ } | GenericMethod ({ mhost = None; _ }, _)
+          | Super { mhost = None; _ } | Ctor ({ chost = None; _ }, _) | Builtin { info = { bcall = CMethod _; _ }; _ }), xs, _) -> first_of boxed_local xs
+  | Call (Builtin { info = { bcall = CFunc f; _ }; _ }, xs, _) when List.exists (fun p -> String.starts_with ~prefix:("snakehead::" ^ p) f) [ "min"; "max" ] ->
+    first_of boxed_local xs
+  | _ -> None
+
+let boxed_by (s : stmt) =
+  match s.s with
+  | SetField _ | SetIndex _ | Return _ -> first_of boxed_local (stmt_exprs s)
+  | Assign (v, x) when (match !cur_ranges with
+      | Some r -> (match Ranges.local (Lazy.force r) v with Some { Ranges.held = Ranges.H64; _ } -> false | _ -> true)
+      | None -> true) -> boxed_local x
+  | _ -> None
+
+(* Whether a loop over a range may give ints past the small ones, which its own step makes: from a small start and
+   by a step of 32 bits it would have to run 2**30 times first. (@noalloc does not count them: SPEC.md 4.5.) *)
+let range_makes (s : stmt) =
+  match s.s, !cur_ranges with
+  | ForRange (_, a, b, step, _), Some r when !Syntax.Int_mode.bigint ->
+    let small x = Ranges.in_small (Ranges.of_expr (Lazy.force r) x) in
+    not (small a && (small b || Int64.abs step < 0x1_0000_0000L))
+  | _ -> false
 
 (* The type parameters in scope where a body is looked at. *)
 let cur_tparams : Syntax.Ast.type_param list ref = ref []
@@ -1116,10 +1208,16 @@ let runtime_calls_unsafe (e : expr) : unsafe option =
     runs [ "__eq__" ] r
   | _ -> None
 
+let rec printed_plainly (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TNone | TFixed _ | TEnum _ -> true
+  | TLiteral (t, _) -> printed_plainly t
+  | _ -> false
+
 let rec expr_unsafe (e : expr) : unsafe option =
   first (expr_unsafe_ e) (lazy (first (runtime_calls_unsafe e) (lazy (match e.e with
       | Arith _ | Neg _ -> first (big_int_site e) (lazy (constrained_site e.loc e.ty))
-      | _ -> big_int_site e))))
+      | _ -> first (boxed_in e) (lazy (big_int_site e))))))
 
 and expr_unsafe_ (e : expr) : unsafe option =
   let here why = Option.map (site e.loc) why in
@@ -1131,10 +1229,10 @@ and expr_unsafe_ (e : expr) : unsafe option =
   | Call (c, xs, _) ->
     first (subs (Host_spans.evaluated c xs)) (lazy (
       match c with
-      | Builtin { info = { bcall = CFunc ("snakehead::exception_report_str" | "snakehead::exception_type_name" | "snakehead::traceback_name"
-                                         | "snakehead::traceback_filename" | "snakehead::traceback_source"); _ }; _ } -> here (Some "allocates a str")
+      (* numbers, strs and Enum members are written as they are; the text of anything else may be made first *)
+      | Builtin { bk = Print _; _ } when List.exists (fun (x : expr) -> not (printed_plainly x.ty)) xs -> here (Some "makes the text it prints, which allocates")
       | Builtin b -> here b.info.balloc
-      | Func { generator = Some _; _ } -> here (Some "creates a generator, which allocates its frame")
+      | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> here (Some "creates a generator, which allocates its frame")
       | Func { extern = Some { reenters = true; _ }; name; _ } ->
         here (Some (Printf.sprintf "calls the host function %s, which can re-enter script code" name))
       | Func { extern = Some { allocates = true; _ }; name; _ } ->
@@ -1190,7 +1288,7 @@ and stmt_unsafe (s : stmt) =
     in
     Option.bind x (fun x -> first_of (fun y -> Option.bind (expr_unsafe y) (fun u -> if not_allocation u then Some u else None)) (children x))
   | _ ->
-    first (first_of expr_unsafe (stmt_exprs s)) (lazy (
+    first (first (first_of expr_unsafe (stmt_exprs s)) (lazy (boxed_by s))) (lazy (
       match s.s with
       | AugLocal (v, _, _) -> aug_site s v.vty
       | AugField (_, _, f, _, _) -> aug_site s f.fty
@@ -1963,6 +2061,9 @@ and callee_steps (c : callee) =
   | Method m | GenericMethod (m, _) | Super m -> virtual_steps m
   | Ctor (c, _) -> dc_ctor_unsafe Syntax.Ast.no_loc c <> None || Option.fold ~none:false ~some:virtual_steps (ctor_meth c)
   | Builtin { bk = GenOp _ | JobOp _ | JobSubmit | Dyn _; _ } -> true
+  (* these run a key function under a frame of slots, not an unrooted one *)
+  | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
+                             | CMethod "sort_by"; _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
   let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)
@@ -1980,7 +2081,10 @@ and stmt_calls_step (s : stmt) =
 
 (* Whether a statement's own operation, not the statements in it, may allocate something other than an int
    (which the lowering marks itself): what the shadow stack's pass asks of a loop's step. *)
-let stmt_makes (s : stmt) =
+let stmt_makes ranges (s : stmt) =
+  let saved_ranges = !cur_ranges in
+  cur_ranges := Some ranges;
+  Fun.protect ~finally:(fun () -> cur_ranges := saved_ranges) @@ fun () ->
   let own () = first_of expr_unsafe (stmt_exprs s) <> None in
   let saved = !for_steps in
   for_steps := true;
@@ -1993,18 +2097,21 @@ let stmt_makes (s : stmt) =
 
 (* Whether a call may allocate, an int too: what the lowering reads of a callee beside the steps *)
 let func_allocates (f : func) =
-  let r = f.unsafe <> None in
+  let r = f.unsafe <> None || func_steps f in
   Facts.note "allocates" (fact_func_key f) (fun () -> fact_bool r); r
 let virtual_allocates (m : meth) =
-  let r = meth_unsafe Syntax.Ast.no_loc m <> None in
+  let r = meth_unsafe Syntax.Ast.no_loc m <> None || virtual_steps m in
   Facts.note "allocates" (meth_key m) (fun () -> fact_bool r); r
+
+(* (a loop over a range in it too) *)
+let rec loop_makes (s : stmt) = range_makes s || List.exists (List.exists loop_makes) (stmt_blocks s)
 
 let rec stmt_reaches_step (s : stmt) =
   stmt_calls_step s
   || match s.s with
   | While _ | ForRange _ | ForList _ | ForIter _ ->
     for_steps := false;
-    Fun.protect ~finally:(fun () -> for_steps := true) (fun () -> stmt_unsafe s <> None)
+    Fun.protect ~finally:(fun () -> for_steps := true) (fun () -> stmt_unsafe s <> None || loop_makes s)
   | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | Return _ | Break | Continue
   | Pass | Raise _ | Try _ | With _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ ->
     stmt_unsafe s <> None || List.exists (List.exists stmt_reaches_step) (stmt_blocks s)

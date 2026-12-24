@@ -802,7 +802,7 @@ void main()
         snakehead::shadow::safe_point();
         // L157: get(Bag([1, 1][n:])):
         Bag* bag_3 = snakehead::init(snakehead::make<Bag>(),
-                                     snakehead::list<snakehead::Int>{1, 1}.slice(n, std::int64_t{9223372036854775807}));
+                                     snakehead::list<snakehead::Int>{1, 1}.slice(n, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
         snakehead::shadow::root<12>(snk_roots_, n);
         SNK_CHECK(157);
         Bag* snk_h_tested157_10 = ::snk::special_methods_aug::get(bag_3);

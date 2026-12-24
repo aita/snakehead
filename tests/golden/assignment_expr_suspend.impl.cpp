@@ -8,6 +8,7 @@
 // what after it is resumed.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module assignment_expr_suspend;
@@ -370,7 +371,22 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1};
+        auto&& snk_held_1 = [] {
+            static constexpr std::int32_t snk_rows_[] = {
+                10,
+                20,
+                30,
+                4,
+                1,
+                9,
+                50,
+                60,
+                70,
+                2,
+                1,
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
         snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         for (snakehead::Int v_item_1 : snk_held_1) {
             snakehead::shadow::root<2>(snk_roots_, v_item_1);

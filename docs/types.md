@@ -194,7 +194,7 @@ order, with the order Python evaluates them in.
   rejected), unpacked into names (its length is known only when the program runs), or be a dict
   key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
-  (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of exactly the item type.
+  (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of the item type, or of a class below it (`spreads_as`): they are read into the call's own tuple.
   `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
   literal spread out, `f(*(1, 2))`, is its items given one by one. A tuple variable of known
   length also fills parameters taken by position (`point(*xy)` is
@@ -259,6 +259,12 @@ results, locals, fields and list elements may hold one, and calling it calls the
   that leaves the argument out passes that local (a closure making the call captures it). A
   call by its name takes keywords in any order; the arguments are evaluated as written, then
   passed by parameter.
+- A function of a module's top, or a method, may have any default value too, evaluated once where
+  the `def` or the `class` statement runs and shared by the calls (`def f(w: int = W)`,
+  `def f(xs: list[int] = [])`): one that is no constant goes into a module variable of a hidden
+  name, assigned just before the statement (`Semantic.Def_defaults`). Not yet: one of a parameter
+  without a hint, or whose type names a type parameter, and a method's that reads a name of its
+  own class body.
 - A lambda takes its parameter types from where it goes: an annotated variable, a parameter, a
   result.
 - Closures in `__init__` (the class's struct then follows the closure's) and in methods of frozen
@@ -734,7 +740,9 @@ same tree as CPython's `ast`).
 
 `Any` only where it is written (SPEC.md 3.2): `x: Any`, `list[Any]`, `dict[str, Any]`,
 `-> Any`, a field or a parameter of type `Any`. `Any | None` is `Any` (a box holds None too);
-a union of `Any` with other types is rejected.
+a union of `Any` with other types is rejected. It holds None, a bool, an int, a float, a str, a bytes, a
+bytearray (the same one: what changes it is seen), a `list[Any]`, a `dict[str, Any]` or an object of a class, which
+`isinstance()` and `snakehead.narrow()` read back; `(1, None, b"x")` is a `tuple[Any, ...]` where one is expected.
 
 - **The box.** An `Any` is a `snakehead::Any` (`runtime/include/snakehead/any.hpp`), a value of 16
   bytes: a tag and a payload. The tag is a `snakehead::Descriptor`, the type identity the collector

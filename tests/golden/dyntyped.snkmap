@@ -102,11 +102,11 @@ file copy.impl.cpp ../../../stdlib/copy.py
 1214 203 key = ("field", id(held))
 1221 204 first = memo.get(key)
 1224 205 if first is None:
-1225 206 setattr(y, name, [])
+1225 206 __put__(y, name, [])
 1228 207 memo[key] = (y, name)
 1232 208 __fill__(y, name, [_deepcopy(value, memo) for value in held])
 1266 210 __alias__(y, name, first[0], first[1])
-1284 212 setattr(y, name, _deepcopy(held, memo))
+1284 212 __put__(y, name, _deepcopy(held, memo))
 1295 197 for name in __fields__(y):
 1296 213 return y
 1308 216 def _keep_alive(x, memo):
@@ -133,7 +133,7 @@ l 1328 1338
 1541 251 slotstate = None
 1544 252 if state is not None:
 1549 253 for key, value in state.items():
-1574 254 setattr(y, key, value)
+1574 254 __put__(y, key, value)
 1582 253 for key, value in state.items():
 1585 255 if slotstate is not None:
 1590 256 for key, value in slotstate.items():
@@ -187,27 +187,27 @@ f 21 115 7 use
 f 119 138 15 make
 141 19 def show(x: Any) -> None:
 146 20 print(x)
-f 142 147 19 show
-150 23 def reads(o: Any) -> None:
-170 24 xs = o.xs
-203 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
-280 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
-355 27 for x in xs:
-368 28 print(x, end=" ")
-372 27 for x in xs:
-373 29 a, *b = xs
-388 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
-470 31 ys = list(xs)
-474 32 ys.append(7)
-477 33 zs = xs.copy()
-481 34 zs.append(8)
-485 35 print(ys, zs, o.xs)
-495 36 o.xs = o.xs + [4]
-507 37 o.ys = ys
-511 38 print(o.xs, o.ys)
-523 39 t = [xs, xs]
-527 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
-f 151 597 23 reads
+f 142 148 19 show
+151 23 def reads(o: Any) -> None:
+171 24 xs = o.xs
+204 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
+281 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
+356 27 for x in xs:
+369 28 print(x, end=" ")
+373 27 for x in xs:
+374 29 a, *b = xs
+389 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
+471 31 ys = list(xs)
+475 32 ys.append(7)
+478 33 zs = xs.copy()
+482 34 zs.append(8)
+486 35 print(ys, zs, o.xs)
+496 36 o.xs = o.xs + [4]
+508 37 o.ys = ys
+512 38 print(o.xs, o.ys)
+524 39 t = [xs, xs]
+528 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
+f 152 598 23 reads
 file dyntyped.cppm dyntyped.py
 21 13 class Guard:
 40 26 class Bag:

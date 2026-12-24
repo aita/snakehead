@@ -41,7 +41,11 @@ namespace snk::calendar {
 // L43: def __init__(self, month: int) -> None:
 SNK_SMALL void IllegalMonthError::init_(snakehead::Int month)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(month));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, month);
     snakehead::set_exception_args(this, snakehead::box(month));
+    snakehead::shadow::root<1>(snk_roots_, month);
     this->month = snakehead::stored<snakehead::Int>(this, month);
 }
 
@@ -87,7 +91,11 @@ static const bool IllegalMonthError_str_registered_ = snakehead::register_except
 // L51: def __init__(self, weekday: int) -> None:
 SNK_SMALL void IllegalWeekdayError::init_(snakehead::Int weekday)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(weekday));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, weekday);
     snakehead::set_exception_args(this, snakehead::box(weekday));
+    snakehead::shadow::root<1>(snk_roots_, weekday);
     this->weekday = snakehead::stored<snakehead::Int>(this, weekday);
 }
 
@@ -3867,12 +3875,16 @@ namespace snk::calendar {
 void _validate_month(snakehead::Any month)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(month), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, month);
     if (!(snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(16), "",
                                                        {snakehead::box(snakehead::Int(1)), month})) && snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(16), "", {month, snakehead::box(snakehead::Int(12))})))) {
         // L172: raise IllegalMonthError(month)
         snakehead::Int tmp_1 = snakehead::dyn::to_int(month);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::root<0>(snk_roots_, month);
         SNK_CHECK(172);
-        SNK_RAISE(snakehead::init(snakehead::make<IllegalMonthError>(), tmp_1), 172);
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<IllegalMonthError>(), tmp_1), 172);
     }
 }
 
@@ -4046,12 +4058,13 @@ SNK_SMALL snakehead::Int firstweekday()
 void setfirstweekday(snakehead::Int firstweekday)
 {
     SNK_LIB_FRAME(void);
-    if (!(::snk::calendar::MONDAY <= firstweekday && firstweekday <= ::snk::calendar::SUNDAY)) {
-        // L578: raise IllegalWeekdayError(firstweekday)
-        SNK_RAISE(snakehead::init(snakehead::make<IllegalWeekdayError>(), firstweekday), 578);
-    }
     SNK_ROOTS(snakehead::ctx(), decltype(firstweekday));
     snakehead::shadow::root<0>(snk_roots_, firstweekday);
+    if (!(::snk::calendar::MONDAY <= firstweekday && firstweekday <= ::snk::calendar::SUNDAY)) {
+        // L578: raise IllegalWeekdayError(firstweekday)
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<IllegalWeekdayError>(), firstweekday),
+                  578);
+    }
     snakehead::dyn::eval(snakehead::dyn::Op(36), "setfirstweekday",
                          {::snk::calendar::c, snakehead::box(firstweekday)});
     snakehead::shadow::root<0>(snk_roots_, firstweekday);
@@ -4522,6 +4535,10 @@ void snk_h_top()
     ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("year")));
     ::snk::calendar::c = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::init(snakehead::make<TextCalendar>(),
                                                                                                  0)));
+    ::snk::calendar::snk_h_default_format_colwidth = snakehead::stored_global<snakehead::Int>(_colwidth);
+    ::snk::calendar::snk_h_default_format_spacing = snakehead::stored_global<snakehead::Int>(_spacing);
+    ::snk::calendar::snk_h_default_formatstring_colwidth = snakehead::stored_global<snakehead::Int>(_colwidth);
+    ::snk::calendar::snk_h_default_formatstring_spacing = snakehead::stored_global<snakehead::Int>(_spacing);
     ::snk::calendar::EPOCH = 1970;
     ::snk::calendar::EPOCH_ORD_ = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(719163)));
 }

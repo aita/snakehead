@@ -14,6 +14,7 @@ from hir import (
     Leaf,
     ListLit,
     TAny,
+    TArray,
     TBool,
     TByteArray,
     TBytes,
@@ -479,6 +480,15 @@ def is_bytes(t: Ty) -> bool:
             return True
         case _:
             return False
+
+
+def raw_native(t: Ty, name: str) -> str:
+    """The native of an array (arr.name) or of a bytes or a bytearray (b.name)."""
+    match base_ty(t):
+        case TArray():
+            return "arr." + name
+        case _:
+            return "b." + name
 
 
 def bytes_native(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:

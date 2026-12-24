@@ -93,9 +93,15 @@ void pop()
     SNK_FRAME(void);
     SNK_ENTER_POLL();
     // L26: print("pop", D[0].popitem(), end="; ")
+    SNK_ROOTS(depth_.context(), std::pair<K*, snakehead::Int>);
     std::pair<K*, snakehead::Int> tmp_1 = ::snk::dict_changed_in_eq::D[0].popitem();
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(26);
+    snakehead::shadow::safe_point();
     snakehead::print_with(" ", "; ", "pop", tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L29: def pop_all() -> None:
@@ -105,6 +111,7 @@ void pop_all()
     SNK_FRAME(void);
     SNK_ENTER_POLL();
     while (snakehead::len(::snk::dict_changed_in_eq::D[0]) != 0) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(30);
         ::snk::dict_changed_in_eq::pop();
         SNK_CHECK(31);
@@ -133,9 +140,9 @@ void pop_add()
     SNK_ENTER_POLL();
     ::snk::dict_changed_in_eq::pop();
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
     ::snk::dict_changed_in_eq::add();
     SNK_CHECK(40);
-    snakehead::shadow::safe_point();
 }
 
 // L43: def pops_adds() -> None:
@@ -146,9 +153,9 @@ void pops_adds()
     SNK_ENTER_POLL();
     ::snk::dict_changed_in_eq::pop_all();
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     ::snk::dict_changed_in_eq::add();
     SNK_CHECK(45);
-    snakehead::shadow::safe_point();
     ::snk::dict_changed_in_eq::add();
     SNK_CHECK(46);
 }

@@ -1,0 +1,7 @@
+A.__init__: noraise; noalloc
+C.__init__: noraise; noalloc
+F.m: noraise; noalloc
+X.__init__: noraise; may allocate: line 59 allocates the exception's args
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, X, Y; may allocate: line 68 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, X, Y; may allocate: line 78 calls main, which runs a dynamic operation, which may do anything (line 68)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, X, Y; may allocate: line 0 calls $init, which calls main, which runs a dynamic operation, which may do anything (line 68)

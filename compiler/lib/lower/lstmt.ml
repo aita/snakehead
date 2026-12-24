@@ -32,8 +32,11 @@ let wide_parts (t : ty) =
   let rec size = function
     | TInt | TFloat | TBool | TFixed _ | TList _ | TDict _ | TSet _ -> 8
     | TClass c when not c.value -> 8
+    | TClass c -> List.fold_left (fun n (f : field) -> n + size (Semantic.Types.member_ty c f.fty)) 0 (generic_of c).fields   (* a value struct: its fields *)
     | TStr | TBytes -> 16
     | TTuple ts -> List.fold_left (fun n t -> n + size t) 0 ts
+    | TOptional t -> 8 + size t
+    | TUnion ts -> 8 + List.fold_left (fun n t -> max n (size t)) 0 ts
     | _ -> 32 in
   Shadow.enabled () && size t > 64
 
@@ -96,7 +99,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
 and lstmt_ fx sx (s : stmt) : C.stmt list =
   let src = Some s.id in
   let mark = with_src s.id in
-  Shadow.note_makes s;
+  Shadow.note_makes fx.place.ranges s;
   let comment () = C.s (C.Comment (stmt_comment fx.src s.sloc)) in
   (* statements split into several get the Python line above them *)
   let split pre body =
@@ -308,7 +311,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | TList _ when asked fx l <> None -> set_asked_at (Option.get (asked fx l)) cl ci cv
       | TList _ when not (unchecked_index l i) -> set_at cl ci cv
       | TList _ -> set_unchecked_at cl ci ki cv
-      | TByteArray -> set_at cl ci cv
+      | TByteArray | TArray _ -> set_at cl ci cv
       | _ ->
         let cv = shaded_store x.ty cv in
         C.ExprS (C.Bin ("=", C.Index (cl, ci), cv)) in
@@ -361,7 +364,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | AugIndex (l, i, op, x) ->
     (* the target's type is the element's (a list element's `*=` is the list's own, in place),
        not the value's *)
-    let elem = match l.ty with TList t -> t | TDict (_, v) -> v | TByteArray -> TInt | _ -> x.ty in
+    let elem = match l.ty with TList t -> t | TDict (_, v) -> v | TByteArray -> TInt | TArray t -> t | _ -> x.ty in
     let target_h = mk (Index (l, i)) elem s.sloc in
     let key = u64_key l i in
     let i = Option.value key ~default:i in
@@ -369,7 +372,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let (cl, kl), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
     (* a list's, a dict's and a bytearray's element is read, combined and stored back with
        set(), as CPython's getitem and setitem: they name the container and the index twice *)
-    let by_value = key <> None || (match l.ty with TList _ | TDict _ | TByteArray -> true | _ -> false) in
+    let by_value = key <> None || (match l.ty with TList _ | TDict _ | TByteArray | TArray _ -> true | _ -> false) in
     let pre', cl, ci =
       if by_value || aug_twice op target_h x then begin
         let p1, cl = once fx l kl cl in
@@ -726,7 +729,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
   let in_place =
     match (target_h.ty, op) with
     | (TSet _, (Syntax.Ast.BitOr | BitAnd | BitXor | Sub)) -> true
-    | (TList _ | TByteArray), (Add | Mult) -> true
+    | (TList _ | TByteArray | TArray _), (Add | Mult) -> true
     | TDict _, BitOr -> true
     | _ -> false in
   let frozen = (match target_h.ty with TFrozenSet _ | TTupleOf _ -> true | _ -> false) in

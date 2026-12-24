@@ -1,29 +1,29 @@
-big: noraise; may allocate: line 7 may make an int outside the small range ([2**63, 2**63]), a big int, which allocates
-huge: noraise; may allocate: line 11 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
-digits: noraise; may allocate: line 15 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+big: noraise; may allocate: line 7 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+huge: noraise; noalloc
+digits: noraise; noalloc
 show: noraise; may allocate: line 20 calls a function value, which may do anything
-as_float: may raise OverflowError; may allocate: line 26 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
-divided: may raise OverflowError; may allocate: line 32 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
-mixed: may raise OverflowError; may allocate: line 39 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
+as_float: may raise OverflowError; may allocate: line 28 allocates a str
+divided: may raise OverflowError; may allocate: line 34 allocates a str
+mixed: may raise OverflowError; may allocate: line 41 allocates a str
 in_list: may raise OverflowError; may allocate: line 45 allocates a list
-as_text: noraise; may allocate: line 51 calls digits, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 15)
-in_finally: noraise; may allocate: line 59 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
+as_text: noraise; may allocate: line 51 allocates a str
+in_finally: noraise; may allocate: line 64 allocates a str
 slices: may raise ValueError; may allocate: line 69 allocates a list
 get_item: may raise IndexError; may allocate: line 77 allocates a list
-get_char: may raise IndexError; may allocate: line 81 calls big, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 7)
-get_byte: may raise IndexError; may allocate: line 85 calls big, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 7)
+get_char: may raise IndexError; may allocate: line 81 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
+get_byte: may raise IndexError; may allocate: line 85 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
 set_item: may raise IndexError; may allocate: line 89 allocates a list
 del_item: may raise IndexError, KeyError, ValueError; may allocate: line 95 allocates a list
 del_past: may raise IndexError, KeyError, ValueError; may allocate: line 101 allocates a list
 pop_item: may raise IndexError, KeyError, ValueError; may allocate: line 107 allocates a list
 pop_none: may raise IndexError, KeyError, ValueError; may allocate: line 111 allocates a list
-repeat_str: may raise MemoryError, OverflowError; may allocate: line 116 calls big, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 7)
+repeat_str: may raise MemoryError, OverflowError; may allocate: line 116 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
 repeat_list: may raise MemoryError; may allocate: line 120 allocates a list
-zeros: may raise ValueError, MemoryError, OverflowError; may allocate: line 124 calls big, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 7)
-byte_values: may raise ValueError; may allocate: line 128 calls big, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 7)
-code_point: may raise ValueError; may allocate: line 132 calls big, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 7)
+zeros: may raise ValueError, MemoryError, OverflowError; may allocate: line 124 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
+byte_values: may raise ValueError; may allocate: line 128 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
+code_point: may raise ValueError; may allocate: line 132 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
 base: may raise ValueError; may allocate: line 136 makes an int that has no range (`int("12", 2**32 + 10)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-tabs: may raise OverflowError; may allocate: line 140 calls big, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 7)
-rounded: may raise OverflowError; may allocate: line 144 calls big, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 7)
+tabs: may raise OverflowError; may allocate: line 140 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
+rounded: may raise OverflowError; may allocate: line 144 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
 $init: noraise; may allocate: line 147 makes a function value, which allocates
 $start: noraise; may allocate: line 147 calls $init, which makes a function value, which allocates (line 147)

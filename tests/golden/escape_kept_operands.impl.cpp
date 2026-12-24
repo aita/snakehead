@@ -528,7 +528,7 @@ void show(snakehead::Int i)
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_135_34);
     {
         auto&& snk_held_2 = ::snk::escape_kept_operands::KEPT.slice(-1,
-                                                                    std::int64_t{9223372036854775807});
+                                                                    snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<5>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         for (Base* snk_h_v_k_135_34 : snk_held_2) {

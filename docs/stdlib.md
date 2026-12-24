@@ -140,7 +140,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     handles them itself (`pow`, `fmod`, `ldexp`, `frexp`, `modf`, `gamma` and `lgamma` at
     their poles). `floor`, `ceil` and `trunc` of an int give the int itself (overloads), of a
     float an int (CPython's errors for an infinity and a nan; past 64 bits an OverflowError, as
-    any conversion to int). `hypot` and `dist` are CPython's `vector_norm`, `fsum` its exact sum (Shewchuk's
+    any conversion to int). `hypot` and `dist` are CPython's `vector_norm` (`hypot` of two or three coordinates written out in the call makes no tuple of them), `fsum` its exact sum (Shewchuk's
     partials and its round-half-even correction), `isclose`, `degrees` and `radians` CPython's
     formulas; `factorial`, `gcd`, `lcm`, `isqrt`, `comb` and `perm` are written in the module
     with CPython's argument checks, their results past 64 bits CPython's wrapped modulo 2**64
@@ -190,7 +190,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     - Not yet: `strptime()` (it needs `re`), `timetuple()` and `utctimetuple()` (there is no
       `struct_time`), pickling and `__replace__`; `utcnow()` and `utcfromtimestamp()`
       (deprecated) are left out.
-    Tests: `tests/cases/std_datetime.py`; 193 of the 507 tests of `datetimetester.py` that run
+    strftime() works the same everywhere, glibc's specifiers and flags included (`%-d`, `%e`,
+    `%h`, `%D`); CPython on Windows raises ValueError for them, so they are not compared with it
+    (`tests/expect/stdlib/datetime_strftime.py`).
+    Tests: `tests/cases/std_datetime.py`; 205 of the 507 tests of `datetimetester.py` that run
     (`tests/cpython_lib_test.py datetime`, the others named with their reasons).
   - `random` (CPython 3.14's `random.py`, typed): the module's functions use the runtime's
     MT19937 (`random()` is the C++ function's call itself, as before), a `Random` of one's own
@@ -198,7 +201,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     seeds from the clocks, so two runs differ. `choice`, `shuffle`, `sample`, `choices` are
     generic over a list's items; a `range(...)` or a tuple given to `sample` is a list first
     (CPython takes a range as it is, so a huge one costs memory here). Tests:
-    `tests/cases/std_random.py`; 18 of the 74 tests of `test_random.py`
+    `tests/cases/std_random.py`; 19 of the 74 tests of `test_random.py`
     (`tests/cpython_lib_test.py random`, the others named with their reasons).
   - `struct` (the layout, checks and messages of CPython 3.14's `_struct.c`): `calcsize`, `error`
     and `Struct`'s `format` and `size`, every format code and byte order, native sizes and
@@ -207,6 +210,39 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `unpack_from`, `pack_into`, `iter_unpack` are not there yet (the compiler's part). A format
     that is not a constant is not supported; dynamic code has none of them (a bytes cannot be an
     Any yet). Tests: `tests/cases/std_struct.py`.
+  - `colorsys` (CPython 3.14's, typed): the six conversions, of floats (an int argument is
+    converted, where CPython's arithmetic keeps it an int in a few results).
+    `tests/cases/std_colorsys.py`; the 7 tests of `test_colorsys.py`.
+  - `keyword`: `kwlist`, `softkwlist`, `iskeyword` and `issoftkeyword` of a str.
+    `tests/cases/std_keyword.py`; 6 of the 11 tests of `test_keyword.py`.
+  - `binascii`: `hexlify`/`b2a_hex` (a str `sep`), `unhexlify`/`a2b_hex`, `b2a_base64`,
+    `a2b_base64` (with `strict_mode`) and `crc32`, of bytes only; `Error` and `Incomplete`; the
+    messages of CPython 3.14's `binascii.c`. `tests/cases/std_binascii.py`; 7 of the 24
+    tests of `test_binascii.py`'s class of bytes.
+  - `base64` (CPython 3.14's, typed): base64 (standard, URL-safe, `altchars`, `validate`), base32,
+    base32hex, base16, base85, `encodebytes` and `decodebytes`. Bytes only: a str is not decoded
+    (write `s.encode()`), a bytearray not taken, and empty `altchars` or `map01` stands for None
+    (no `bytes | None` yet). `tests/cases/std_base64.py`; 16 of the 41 tests of `test_base64.py`.
+  - `posixpath` (CPython 3.14's, typed): the functions that read the string alone, of str paths
+    (`join`, `split`, `splitext`, `splitroot`, `splitdrive`, `basename`, `dirname`, `normpath`,
+    `normcase`, `isabs`, `commonpath`, `commonprefix`) and the constants. Nothing that asks a file
+    system or the environment, no bytes and no `os.PathLike`; `os.path` is not a name a program
+    has (write `import posixpath`). `tests/cases/std_posixpath.py`; the 9 tests of
+    `test_posixpath.py` of these functions, their statements of bytes left out. `join` (which
+    takes `*p`) cannot yet be called from dynamic code on the C++ path (`snakehead vm` runs it).
+  - `getopt` (CPython 3.14's, typed): `getopt`, `gnu_getopt` and `GetoptError` (`msg`, `opt`).
+    A program has no environment (`POSIXLY_CORRECT` is not read); an option string beginning with
+    `-` raises ValueError; `longopts` is a list; `except getopt.error` does not compile (name
+    `GetoptError`). `tests/cases/std_getopt.py`; 3 of the 7 tests of `test_getopt.py` (the others
+    call private functions). Dynamic code cannot call `getopt` on the C++ path yet (its pairs are
+    a list of tuples; `snakehead vm` runs it).
+  - `urllib.parse` (CPython 3.14's, typed, of str): `quote`, `quote_plus`, `quote_from_bytes`,
+    `unquote`, `unquote_plus`, `unquote_to_bytes`, `urlencode` (a dict of str, int, float or bool
+    values), `parse_qs`, `parse_qsl`, `urlsplit`, `urlparse`, `urlunsplit`, `urlunparse`,
+    `urljoin`, `urldefrag` and the result classes (with `hostname`, `port`, `username`,
+    `password` and `geturl()`). `tests/cases/std_urllib_parse.py`; 9 of the 77 tests of
+    `test_urlparse.py` (most others pass bytes to the parsing functions). On the C++ path dynamic
+    code cannot yet read an attribute of a result (`snakehead vm` runs it).
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -336,9 +372,12 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     An abstract method's body may only say that it is abstract (`...`, `pass`, a docstring,
     `raise NotImplementedError`); compiled, it is a NotImplementedError fault.
   - `string`: the constants, `capwords` and `Template` (the default pattern; Standard modules).
-  - `statistics`: `median_low`, `median_high`, `mode`, `multimode`, `fmean` and
-    `StatisticsError` (a `stdlib/` module; Standard modules).
-  - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
+  - `statistics` (a `stdlib/` module; Standard modules): the averages (`mean`, `fmean`,
+    `geometric_mean`, `harmonic_mean`, `median`, `median_low`, `median_high`, `mode`,
+    `multimode`), the spread (`quantiles`, `variance`, `pvariance`, `stdev`, `pstdev`) and
+    `covariance`, `correlation`, `linear_regression`, of floats; `tests/modules/std_statistics_spread/`.
+  - `textwrap`: CPython 3.14's `wrap`, `fill`, `shorten`, `TextWrapper`, `dedent` and `indent`, the
+    words split by hand as its regular expressions split them.
   - `threading`: `Thread` (`target=`, `args=` a tuple written at the call, of up to six, `name=`;
     `start`, `join`, `is_alive`, `run` overridden in a subclass), `Lock`, `RLock`, `Condition`,
     `Event`, `get_ident`, `TIMEOUT_MAX`, on real threads (SPEC.md 5.3). The program ends when its
@@ -370,8 +409,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   method, with the assertions of `tests/cpython_lib/unittest.py`, and runs it on the register VM
   and, with `--cpp`, through the C++ path. A test that is not run is named there with its reason.
 - **Modules that wait for others**: `configparser` (`re`, `ChainMap`), `tomllib` (`re`),
-  `argparse` (`re`; it also reads `os` and `gettext`), `urllib.parse` (`namedtuple`, bytes as Anys,
-  `re` in a few functions), `html.parser` and `textwrap.wrap` (`re`), and the dates of `calendar`
+  `argparse` (`re`; it also reads `os` and `gettext`), `html.parser` (`re`), and the dates of `calendar`
   (not yet written over `datetime`).
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `multiprocessing` or `concurrent`
@@ -435,9 +473,8 @@ so the exceptions are compared by `tests/expect/stdlib`.
 `sys.maxsize`, `operator.setitem`/`delitem` of lists, traceback's
 `format_exception_only`/`format_list`/`print_tb`/`print_list`, `closing` keeping its argument's
 type (a type parameter bounded by a Protocol), and a `stdlib/statistics.py` with `median_low`,
-`median_high`, `mode`, `multimode`, `fmean` and `StatisticsError` are in. The statistics
-functions that wait for generic overloads, ints past 64 bits or the arguments' types (`mean`,
-`variance`, `median`, `quantiles`) are the table's compiler column; mode and multimode take the
+`median_high`, `mode`, `multimode`, `fmean` and `StatisticsError` are in (`mean`, `variance`,
+`median`, `quantiles` and the others followed, of floats: the table); mode and multimode take the
 values a dict keys on, not every hashable value. A type parameter's bound is now walked by
 reachability (`W.names_in_stmt`), so a class named only as a bound is declared; before, an
 imported module's generic function or class with such a bound was "unknown type" unless its
@@ -448,8 +485,16 @@ module was the root.
 | `typing`, `dataclasses`, `enum`, `collections.abc` | the language-support parts (their own sections), `Flag` | `replace`, `asdict`, `astuple` (of a variable, of a class without subclasses; `asdict` of fields of one type, `astuple` of no lists, dicts or other objects: Dataclasses, beyond the supported part) | `types.SimpleNamespace` (no class for it) | |
 | `math` | every function and constant but `prod` and `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats); `factorial`, `comb`, `perm`, `gcd`, `lcm` (64-bit results) | `prod`, `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
 | `random` | the module's functions and `Random`: `seed(int)`, `random`, `getrandbits`, `randbytes`, `randint`, `randrange`, `choice`, `shuffle`, `sample`, `choices` and the distributions (a `stdlib/` module; the same sequences as CPython's for an int seed) | `choice`, `shuffle` and `choices` take a list (`random.choice(list(s))` for a str), `sample` any iterable (a range is made into a list first) | `choice` of a str (generic overloads), `sample`, `choice` from dynamic code (generic methods) | `seed()` of a str or bytes (it needs SHA-512), `getstate`/`setstate`, `SystemRandom`, `counts=` of `sample` |
-| `datetime` | `date`, `time`, `datetime`, `timedelta`, `timezone`, `tzinfo`, `UTC` (a `stdlib/` module; 193 of the 507 tests that run) | `datetime` is no subclass of `date`; `d - delta` is `d + -delta` (no overloaded methods, no reflected operators); no order for `sorted()` without `key=`; no `abs()` of a timedelta | overloaded methods, reflected operators, overrides with another signature, order of objects | `strptime` (`re`), `timetuple`, pickling |
+| `datetime` | `date`, `time`, `datetime`, `timedelta`, `timezone`, `tzinfo`, `UTC` (a `stdlib/` module; 205 of the 507 tests that run) | `datetime` is no subclass of `date`; `d - delta` is `d + -delta` (no overloaded methods, no reflected operators); no order for `sorted()` without `key=`; no `abs()` of a timedelta | overloaded methods, reflected operators, overrides with another signature, order of objects | `strptime` (`re`), `timetuple`, pickling |
+| `array` | `array` of the typecodes b B h H i I l L q Q (`array[int]`) and f d (`array[float]`): the constructor from an iterable, bytes or another array, items, slices, `+`, `*`, comparisons, `in`, `append`, `extend`, `insert`, `pop`, `remove`, `index`, `count`, `reverse`, `byteswap`, `clear`, `tolist`, `fromlist`, `tobytes`, `frombytes`, `typecode`, `itemsize`; `typecodes` (built in: `Array_check`, `snakehead::array`; design/array.md) | the typecode is a constant, since the type of the items is told by it when compiling | `fromfile`, `tofile`, `buffer_info`; an array as `Any`, or given to a job | `u` and `w` (text: keep a str) |
 | `struct` | `pack`, `unpack`, `unpack_from`, `pack_into`, `iter_unpack`, `calcsize`, `error` and `Struct` (a `stdlib/` module). In typed code a format is a constant, which the compiler reads (`struct_expand.ml`): `unpack("<4sI", b)` is a `tuple[bytes, int]`, its bounds tested once and its items read where they lie, and a wrong count or type of `pack`'s values is a compile-time error. Dynamic code takes any format, when it runs | the format is written in the call or is a module variable assigned once (`HEADER = struct.Struct("<4sI")`); `iter_unpack` reads its records at once; in dynamic code `?` takes built-in values | `Struct` in a local or a field, `*values`, `l`, `L`, `n`, `N` and `P` in native mode (the target's sizes; `=l` works), a format without items unpacked, more than 255 items of one code, `iter_unpack` of a bytearray | |
+| `colorsys` | the six conversions | floats | | |
+| `keyword` | `kwlist`, `softkwlist`, `iskeyword`, `issoftkeyword` | of a str | | |
+| `binascii` | `hexlify`, `b2a_hex`, `unhexlify`, `a2b_hex`, `b2a_base64`, `a2b_base64`, `crc32`, `Error`, `Incomplete` | of bytes only | str and bytearray arguments | uu, quoted-printable, `crc_hqx` |
+| `base64` | `b64encode`, `b64decode`, the standard, URL-safe, base32, base32hex, base16 and base85 forms, `encodebytes`, `decodebytes` | of bytes only; empty `altchars`/`map01` for None | `bytes \| None`, str or bytearray arguments (not yet written) | `a85encode`, `a85decode`, z85, `encode`/`decode` of files, the command line |
+| `posixpath` | `join`, `split`, `splitext`, `splitroot`, `splitdrive`, `basename`, `dirname`, `normpath`, `normcase`, `isabs`, `commonpath`, `commonprefix`, the constants | of str; `commonpath` and `commonprefix` take a list | `bytes` or `os.PathLike` paths (a bytes in a union) | `relpath`, `abspath`, `realpath`, `expanduser`, `expandvars`, and whatever asks a file system (a program has none) |
+| `getopt` | `getopt`, `gnu_getopt`, `GetoptError` | `longopts` is a list; `GetoptError` by that name | an alias of a class in `except` (`error`) | return in order (a leading `-`), `POSIXLY_CORRECT`, translated messages |
+| `urllib.parse` | `quote`, `unquote` and their forms, `urlencode`, `parse_qs`, `parse_qsl`, `urlsplit`, `urlparse`, `urljoin`, `urldefrag`, `urlunsplit`, `urlunparse` | of str; `urlencode` takes a dict with values of one type among str, int, float, bool; a result is a `NamedTuple`, which does not compare equal to a plain tuple in typed code | a dict or a list of pairs in one parameter (a union of containers of a type variable) | `urlencode` of a list of pairs and `quote_via`; bytes URLs; the deprecated `split*` functions; `urllib.request` and the others |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |
@@ -463,7 +508,7 @@ module was the root.
 | `contextlib` | `contextmanager` (a decorator the compiler knows, below), `suppress`, `nullcontext`, `closing` (C7) | `closing` takes a `_SupportsClose` (a Protocol whose `close()` returns None, where typeshed's returns object) and keeps its argument's type; a list of exception classes (`[KeyError, ValueError]`) has no type (mypy: `list[type[Exception]]`); `with m as x` where `__enter__` gives None (`suppress`, `nullcontext()`, `Iterator[None]`); a @contextmanager function without its result annotated | `nullcontext[None]` as a type (None as a type argument); `AbstractContextManager`, `ContextDecorator` (function decorators); the decorator's ParamSpec | `ExitStack`, the async forms, `redirect_stdout`, `redirect_stderr`, `chdir`; `suppress` of an ExceptionGroup's members |
 | `traceback` | `format_exception`, `format_exc`, `format_exception_only`, `format_tb`, `format_list`, `print_exception`, `print_exc`, `print_tb`, `print_list`, `extract_tb`, `FrameSummary` (E3) | the forms taking the exception alone; no `file=` (stderr), `chain` of `print_exc` keyword-only; `format_exception_only` takes an exception, not its class; `format_list` and `print_list` take `extract_tb`'s list; `extract_tb` gives a `list[FrameSummary]` | `StackSummary` (a list subclass), unpacking or indexing a `FrameSummary` | `print_last` (it reads `sys.last_exc`), the stack functions, `clear_frames`, `TracebackException` |
 | `calendar` | the functions, `Calendar`, `TextCalendar`, `HTMLCalendar` and the names (dynamic tier: CPython's own code; 46 of its 64 tests, those of the command line apart; no `main`) | the C locale's names; a weekday is an int, not a `Day` member; `formatyearpage` gives a str; a `Calendar`'s `firstweekday` is a plain attribute (0 to 6) | `IllegalMonthError` as an IndexError too (a class of two bases) | the methods that give dates (`datetime`), `LocaleTextCalendar`, `LocaleHTMLCalendar`, `different_locale` (`locale`) |
-| `copy` | `copy`, `deepcopy`, `replace`, `Error` (dynamic tier; `__copy__`, `__deepcopy__`, `__replace__`, `__reduce_ex__`; 33 of the 81 tests, most others use the pickle protocol, weak references or classes derived from built-in types) | a typed argument's copy is of its type; an object is copied by its fields (`__getstate__`, `__setstate__` and `__getnewargs__` are `copy.Error`), an exception is not copied (TypeError); two fields that hold one typed list share its copy; a dataclass has no `__replace__` (use `dataclasses.replace`) | what no Any holds (`dict[int, int]`: use its `copy()`), and `deepcopy` of an object with a field of such a type (`dict[str, int]`, `list[list[int]]`: an error when compiling, or a TypeError where only the run shows it); no `dispatch_table`; on the C++ path a typed tuple as the argument, and a field of such a type | |
+| `copy` | `copy`, `deepcopy`, `replace`, `Error` (dynamic tier; `__copy__`, `__deepcopy__`, `__replace__`, `__reduce_ex__`; 34 of the 81 tests, most others use the pickle protocol, weak references or classes derived from built-in types) | a typed argument's copy is of its type; an object is copied by its fields (`__getstate__`, `__setstate__` and `__getnewargs__` are `copy.Error`), an exception is not copied (TypeError); two fields that hold one typed list share its copy; a dataclass has no `__replace__` (use `dataclasses.replace`) | what no Any holds (`dict[int, int]`: use its `copy()`), and `deepcopy` of an object with a field of such a type (`dict[str, int]`, `list[list[int]]`: an error when compiling, or a TypeError where only the run shows it); no `dispatch_table`; on the C++ path a typed tuple as the argument, and a field of such a type | |
 | `graphlib` | `TopologicalSorter`, `CycleError` (dynamic tier: CPython's own code; 16 of its 17 tests, the last one starts CPython) | `TopologicalSorter` is not generic: nodes are Anys to a typed caller | | |
 | `fnmatch` | `fnmatch`, `fnmatchcase`, `filter`, `filterfalse`, `translate` (typed; a pattern is matched without `re`; 15 of its 24 tests, the others named with their reasons in `tests/cpython_lib_test.py`) | strs, not bytes; no case is normalized, as on POSIX (CPython on Windows does) | | |
 | `difflib` | `SequenceMatcher`, `Match`, `Differ`, `ndiff`, `unified_diff`, `context_diff`, `restore`, `get_close_matches`, `HtmlDiff` and the junk tests (dynamic tier: CPython's own code; 27 of its 38 tests, the others named with their reasons in `tests/cpython_lib_test.py`) | `get_opcodes` and `get_matching_blocks` give typed code a copy each time; a `Match` is an object of its own, not a tuple; `get_close_matches` takes strs; the charsets of `make_file` are utf-8, us-ascii and iso-8859-1 | indexing or unpacking a `Match` in typed code (read `a`, `b` and `size`) | `diff_bytes` (bytes as Anys) |
@@ -471,6 +516,6 @@ module was the root.
 | `html` | `escape`, `unescape`, `html.entities` (typed; `unescape` without `re`; all of `test_html`) | | | `html.parser` (it reads with `re`) |
 | `pprint` | `pprint`, `pp`, `pformat`, `saferepr`, `isreadable`, `isrecursive`, `PrettyPrinter` (dynamic tier: CPython's own code; 13 of its 45 tests, most others print `collections`, dataclasses or classes derived from built-in types) | dicts, lists, tuples, sets and strs are laid out; a dataclass is its `repr()` on one line; no stream is `print()` | what no Any holds (a `dict[str, int]`: build it as a `dict[str, Any]`) | the types of `collections` |
 | `shlex` | `split`, `join`, `quote`, `shlex` (dynamic tier: CPython's own code; 16 of its 19 tests) | `split` and `quote` take a str; no standard input to read by default; `sourcehook` opens no file (override it) | a loop over a `shlex` in typed code (its `__iter__` gives an object with `__next__`: call `get_token()`) | |
-| `textwrap` | `dedent`, `indent` | | `wrap`, `fill`, `shorten` (CPython splits words with `re`, tier 3) | |
-| `statistics` | `median_low`, `median_high`, `mode`, `multimode`, `fmean`, `StatisticsError` (a `stdlib/` module) | `mode` and `multimode` take the values a dict keys on (ints, floats, strs, bools), not every hashable value; `fmean` has no weights | `mean`, `variance`, `stdev`, `pvariance`, `pstdev` (CPython's exact sums of fractions: ints past 64 bits), `median` (an int or a float result: overloads), `quantiles` (a type by the arguments) | |
-| `json` | `loads`, `dumps`, `load`, `dump`, `JSONDecoder`, `JSONEncoder`, `JSONDecodeError` and their hooks (a typed scanner and encoder for plain values, CPython's own code as dynamic code for the rest; 56 of the 81 tests of its files, the others named with their reasons in `tests/cpython_lib_test.py`) | `loads` takes a str, not bytes (decode them first); `load` and `dump` take any object with `read()` or `write()`; `iterencode` encodes the whole object at its first chunk; arrays and objects nest up to 990 deep in `loads`, as in CPython, and up to 490 with a hook and in `dumps` (then RecursionError); no `detect_encoding` | bytes as an Any (`loads` of bytes, bytes keys with `skipkeys`) | |
+| `textwrap` | `wrap`, `fill`, `shorten`, `TextWrapper`, `dedent`, `indent` (a `stdlib/` module; 62 of the 68 tests of `test_textwrap.py`) | `wrap`, `fill` and `shorten` take `TextWrapper`'s settings by name (no `**kwargs`); no `wordsep_re` and the other patterns to replace | | |
+| `statistics` | `mean`, `fmean`, `geometric_mean`, `harmonic_mean`, `median`, `median_low`, `median_high`, `mode`, `multimode`, `quantiles`, `variance`, `pvariance`, `stdev`, `pstdev`, `covariance`, `correlation`, `linear_regression`, `StatisticsError` (a `stdlib/` module; computed exactly where CPython is; 12 of the 24 tests of `test_statistics.py`'s classes of these functions) | the data are floats: of ints a result is a float where CPython may give an int (`mean`, `median`, `variance`, `harmonic_mean` of a zero), ints past 2**53 are rounded first; `mode` and `multimode` take the values a dict keys on; `weights` is a list; needs ints of any size (not `--no-bigint`) | a result type by the arguments' types (overloads); dynamic code cannot pass an Any as `weights` (`list[float] | None`) | `NormalDist`, `median_grouped`, `kde`, `kde_random`; `Fraction` and `Decimal` data |
+| `json` | `loads`, `dumps`, `load`, `dump`, `JSONDecoder`, `JSONEncoder`, `JSONDecodeError` and their hooks (a typed scanner and encoder for plain values, CPython's own code as dynamic code for the rest; 61 of the 81 tests of its files, the others named with their reasons in `tests/cpython_lib_test.py`) | `loads` takes a str, not bytes (decode them first); `load` and `dump` take any object with `read()` or `write()`; `iterencode` encodes the whole object at its first chunk; arrays and objects nest up to 990 deep in `loads`, as in CPython, and up to 490 with a hook and in `dumps` (then RecursionError); no `detect_encoding` | bytes as an Any (`loads` of bytes, bytes keys with `skipkeys`) | |

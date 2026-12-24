@@ -535,7 +535,8 @@ void main()
     snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::Int a = snk_h_items37_4[0];
     snakehead::shadow::root<52>(snk_roots_, a);
-    snakehead::list<snakehead::Int> b = snk_h_items37_4.slice(1, std::int64_t{9223372036854775807});
+    snakehead::list<snakehead::Int> b = snk_h_items37_4.slice(1,
+                                                              snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<53>(snk_roots_, b);
     snakehead::shadow::unroot<51>(snk_roots_);
     snakehead::shadow::safe_point();

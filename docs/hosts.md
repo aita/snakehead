@@ -6,7 +6,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 A host is a C++ program that runs scripts: it describes some of its classes and functions to them, and the
 script's module is compiled into it. This section builds a small one from end to end. Its files are
-`tests/hosts/stage`, a test that is built and run as shown, so everything here compiles. The sections after
+`tests/hosts/arena`, a test that is built and run as shown, so everything here compiles. The sections after
 this one are the reference.
 
 The host has a vector `Vec`, a `Node` with a position, and a `Scene` of nodes that it updates every frame. The
@@ -14,7 +14,7 @@ script writes nodes of its own:
 
 ```python
 # bounce.py
-from stage import Node, Scene, Vec, show
+from arena import Node, Scene, Vec, show
 
 class Ball(Node):
     def __init__(self, name: str, pos: Vec, vel: Vec) -> None:
@@ -33,10 +33,10 @@ class Ball(Node):
 
 | File | Written by | What it is |
 |---|---|---|
-| `stage.hpp` | you | the host's classes and functions |
-| `stage.snkstub` | you | what the C++ does not say: which functions allocate, which methods are properties |
-| `stage.pyi`, `stage_trace.cpp` | `snakehead stubgen` | the API as Python sees it, and the collector's tables; checked in, not edited |
-| `stage.py` | you | the same API in Python, so that a script also runs under CPython |
+| `arena.hpp` | you | the host's classes and functions |
+| `arena.snkstub` | you | what the C++ does not say: which functions allocate, which methods are properties |
+| `arena.pyi`, `arena_trace.cpp` | `snakehead stubgen` | the API as Python sees it, and the collector's tables; checked in, not edited |
+| `arena.py` | you | the same API in Python, so that a script also runs under CPython |
 | `snakehead.build` | you | how the program is built |
 
 ### A class with operators
@@ -77,8 +77,8 @@ struct Vec : snakehead::Object {
 - Everything a script may call is `noexcept`. Stubgen leaves out what is not, and says so at the end of the stub.
 - The constructor is the script's `Vec(1.0, 2.0)`, and `init`, with the same parameters, is what a script subclass's
   `super().__init__(...)` calls. Give the constructor's parameters defaults: a script class with an `__init__` of its own
-  is made with none, then initialised. **`init` and the constructor may not make script objects**: `allocates=True`
-  has no effect on them, and an `init` that allocates stops the program when a subclass calls it.
+  is made with none, then initialised. An `init` that makes script objects
+  needs `allocates=True` in the `.snkstub` ("The stub" below), under the name `ns::Class::init`.
 - **`snakehead_operators = true` makes methods with these names operators**, and only that: a script writes
   `a + b`, and `a.add(b)` does not exist.
 
@@ -167,32 +167,32 @@ private:
 ### The stub
 
 ```python
-# stage.snkstub
+# arena.snkstub
 stubgen(
-    header="stage.hpp",
-    namespace="stage",
-    output="stage.pyi",
-    trace_output="stage_trace.cpp",
+    header="arena.hpp",
+    namespace="arena",
+    output="arena.pyi",
+    trace_output="arena_trace.cpp",
     descriptors=True,
     attributes=True,
-    module="stage",
-    exclude=["stage::shown", "stage::run_frames", "stage::run_program"],
+    module="arena",
+    exclude=["arena::shown", "arena::run_frames", "arena::run_program"],
     functions={
-        "stage::Node::pos": function(property=True, setter="set_pos", allocates=True),
-        "stage::Scene::place": function(args="nodes", allocates=True),
+        "arena::Node::pos": function(property=True, setter="set_pos", allocates=True),
+        "arena::Scene::place": function(args="nodes", allocates=True),
     },
 )
 ```
 
-`snakehead stubgen stage.snkstub` writes the stub (it needs clang). For `Scene`:
+`snakehead stubgen arena.snkstub` writes the stub (it needs clang). For `Scene`:
 
 ```python
-@cpp("stage::Scene")
+@cpp("arena::Scene")
 class Scene:
-    @cpp("stage::Scene::len")
+    @cpp("arena::Scene::len")
     def __len__(self) -> int: ...
 
-    @cpp("stage::Scene::at")
+    @cpp("arena::Scene::at")
     def __getitem__(self, index: int) -> Node: ...
 
     def __iter__(self) -> Iterator[Node]: ...
@@ -230,8 +230,9 @@ def main() -> None:
 ```
 
 The host sees each `Ball` as a `Node*`. What it gives back is the same object, with the script's fields: the stub's type is
-`Node`, and `isinstance` narrows it to `Ball`. A list is spread into `*nodes` too, but it must be a
-`list[Node]`: spreading a `list[Ball]` is a compile error.
+`Node`, and `isinstance` narrows it to `Ball`. A list is spread into `*nodes` too,
+a `list[Ball]` as well: its items are read, and the list stays the script's. A parameter that takes the list itself,
+`T | list[T]` or `list[Node]`, takes no `list[Ball]`, as mypy has it.
 
 ### The frame loop
 
@@ -284,21 +285,21 @@ inline int run_program(void (*entry)(), int argc, char** argv, const char*) noex
 
 ```python
 # snakehead.build
-build(runner="stage::run_program")
-stubgen_files("stage.snkstub")
+build(runner="arena::run_program")
+stubgen_files("arena.snkstub")
 ```
 
 ```
-snakehead stubgen stage.snkstub
+snakehead stubgen arena.snkstub
 snakehead run bounce.py
 ```
 
 `runner=` names the host's function that the generated `main` calls. A host with a `main` of its own uses `main=`, and
 one that is a library links it with `libraries=` (below).
 
-`stage.py` is the same API as ordinary Python classes, with `__add__`, `__len__` and the rest written out. Under CPython
-`from stage import Vec` finds it, so a script can be run and debugged without the C++, and the two outputs
-compared: `tests/hosts/stage/run.py` does that for this example. The twin must raise and round as the C++ does.
+`arena.py` is the same API as ordinary Python classes, with `__add__`, `__len__` and the rest written out. Under CPython
+`from arena import Vec` finds it, so a script can be run and debugged without the C++, and the two outputs
+compared: `tests/hosts/arena/run.py` does that for this example. The twin must raise and round as the C++ does.
 
 ## The host API and the project file
 
@@ -325,7 +326,7 @@ implemented and tested.
   functions) and MSVC (not measured), `snakehead build --modules` builds it in the header form,
   with a note, as it does for `--cc gcc`; `snakehead cpp --modules` reports it
   (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). A program whose host has `main` (`runner=` or `main=`) is
-  built so with every compiler: its `main` is in no module, where clang 19 does not merge the two (`tests/hosts/stage`).
+  built so with every compiler: its `main` is in no module, where clang 19 does not merge the two (`tests/hosts/arena`).
 - **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
   call stands, after every argument is evaluated and before the host function is entered
   (`snakehead::host_int`): an int past 64 bits is `OverflowError: int too big to convert`
@@ -434,9 +435,10 @@ implemented and tested.
   - The values a call writes out are an array in the caller's frame, in the order they are written: neither a tuple
     nor a list is made, and the call may stand in `@noalloc` code. A list of floats, fixed-width numbers or objects is seen
     in place, unless it is spread before an argument that may change it (`f(*xs, g(xs))`), where its items are taken
-    first; one of strs, ints or bools is converted into a buffer (16 in the frame, more by `malloc`) that is
-    freed after the call (`snakehead::host_items`). In a program with threads, the items of a
-    list that another thread can reach are always taken first, all at one moment. An int past 64 bits is an `OverflowError`, and the function is not
+    first; one of strs, ints or bools, or of a class below T's, is converted into a buffer (16 in the frame, more by
+    `malloc`) that is freed after the call (`snakehead::host_items`). In a program with threads, the items of a list
+    that another thread can reach are always taken first, all at one moment. An int past 64 bits is an
+    `OverflowError`, and the function is not
     entered. The span is valid for the call only, as a string's view is.
   - Not supported, with an error or a line in the stub's closing comment: a fixed-width `T | list[T]` (a union takes none
     yet; `*args` does), a span the host writes, of a fixed extent, or returned, one of a `@reenters` function (script code
@@ -817,7 +819,12 @@ print(lib.tiny_add(1, 2))
   not read). Anything else is a compile error. `include_dirs` are read against the build
   file's directory; under CPython cffi reads them against the directory it is run from, so a
   build file is run from its own directory (`python tiny_build.py`, as cffi's documentation
-  does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. A
+  does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. For
+  a shared library outside the system's folders CPython also needs to be told where it is when
+  the program runs (else `LD_LIBRARY_PATH`): `runtime_library_dirs=["/opt/tiny/lib"]`, or
+  `extra_link_args=["-Wl,-rpath,/opt/tiny/lib"]` (`$ORIGIN` for the extension's own folder).
+  Both are accepted and not read here, where `ffi_library` says where the library is; any
+  other `extra_link_args` is an error. A
   `cdef(open(...).read())` file, `sources=`, `define_macros=` and the other options of
   `set_source` are errors that say they come later.
 - **The cdef** (`compiler/lib/semantic/cdef.ml`): cffi's grammar without a C compiler or a
@@ -951,9 +958,15 @@ print(lib.tiny_add(1, 2))
     `ffi.new("T[n]", init)`, `ffi.new("T[]", n or init)` (an initializer is a value, a list or a
     tuple, a `bytes` for the char types), `ffi.NULL`, `ffi.string(p[, maxlen])`,
     `ffi.cast("T", x)`, `ffi.addressof(x, "member", i...)`, `ffi.offsetof("T", "member")`,
+    `ffi.from_buffer("T[]", b)` of a bytearray or an `array.array` (its own bytes, not copied) and `ffi.release(p)`,
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
     `p.name` of a struct or a pointer to one, read and written the same way;
+    `p[i].name` of an array of structs reads and writes the member in place, and so does `o = p[i]`,
+    then `o.name` (`for o in ps` too), where the function only uses `o`'s members: no cdata is made
+    (`Semantic.Cdata_views`: the local holds the address and the cdata it came from, which keeps the
+    memory alive), so a loop that fills a C buffer costs what one over a `float *` does, and `@noalloc`
+    code may do it. Passed on, returned, stored, printed or shared with a closure, `o` is a cdata;
     `p + n`, `p - n`, `p - q`; `==`, `!=` and the order comparisons, of the addresses; a pointer
     as a condition (not null); `len(a)`, `for x in a` and `list(a)` of an array; `int()` and
     `float()` of a cast number.
@@ -1003,10 +1016,17 @@ print(lib.tiny_add(1, 2))
     liveness says (`Shadow.frame`). C's memory does not count in the collector's pace, so
     `ffi.new` asks for a mark (`snakehead::gc::request_mark`) once as much was made since the last
     collection as was live after it (4 MiB at least).
+  - *A lent bytearray or array*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
+    would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
+    Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
+    calls `ffi.release(p)`. A released cdata's items raise IndexError, and what was made from it
+    (`p[i]`, `p + n`) RuntimeError (cffi reads the memory still).
+    A list of a fixed width (`list[u32]`) initializes an array of that C type in one copy.
   - *A `bytes` argument* passes the address of the bytes object's own bytes (a literal's, of a
     constant of the program, which a pointer C gives back may point into for good, as under
     CPython). The collector does
-    not move objects, so nothing else is needed. **A moving collector** would need: the bytes
+    not move objects, so nothing else is needed; the mini collector, which does, pins what a cdata
+    with an owner points into. **Another moving collector** would need: the bytes
     pinned (or copied outside the heap) while the call runs, and for as long as a cdata made from
     it lives (`ffi.string(lib.f(b"..."))` reads through a pointer C derived from it, as long as
     the caller's bytes live); CData, CMemory and Buffer themselves may move, since `data` points
@@ -1014,7 +1034,7 @@ print(lib.tiny_add(1, 2))
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
     temporary array: write `ffi.new("int[]", xs)`); slices of a cdata, `ffi.typeof`, `ffi.gc`,
-    `ffi.from_buffer`, `ffi.new_handle` and a function pointer called from Python are errors that
+    `ffi.from_buffer` of anything but a bytearray or an `array.array`, `ffi.new_handle` and a function pointer called from Python are errors that
     say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
     from then on, as under CPython, but not the literal elsewhere (`print(b"hello")`).
@@ -1048,11 +1068,16 @@ print(lib.tiny_add(1, 2))
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
-  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, `ffi.from_buffer`, slices of a cdata, calls of a
+  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, slices of a cdata, calls of a
   function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs
   (step 4); the sandboxed VM rejecting `snakehead.ffi` (open point 4).
+- **PyPy**: the tests' programs were run once with PyPy 7.3.15 (Python 3.9) and its cffi: the build
+  files, the values and the order of evaluation agree. Several errors have other words there
+  (`does not fit 'int8_t'` for `'8-bit int'`), and PyPy lets a bytearray that `ffi.from_buffer` lends
+  be resized, where CPython and Snakehead raise BufferError: a program that must run there too
+  does not rely on the error. CPython is the reference.
 - **Tests**: `tests/ffi_test.py` builds `tests/ffi/tiny.c` as a shared library (and, for
   `--cc wasm`, a static one), builds CPython's modules with the real cffi when it is installed
   (otherwise it compares with `tests/ffi/expected.json`, which `--update-expected` writes from

@@ -1,0 +1,71 @@
+snakehead-sourcemap 1
+file dynamic_namedtuple.cppm dynamic_namedtuple.py
+21 10 class F:
+34 15 class M(NamedTuple):
+54 26 class Q(NamedTuple):
+78 45 t(lambda: f)
+86 46 t(lambda: setattr(f, "a", 9))
+94 47 t(lambda: f)
+102 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+110 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+118 50 t(lambda: M(1, [2]) == (1, [2]))
+125 51 t(lambda: hash([M(1, [2])][0]))
+132 52 t(lambda: m < (1, 3))
+140 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+148 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+file dynamic_namedtuple.impl.cpp dynamic_namedtuple.py
+47 19 def total(self):
+55 20 return self.x + self.y
+f 48 60 19 total
+63 22 def __str__(self):
+69 23 return "M!"
+f 64 70 22 __str__
+92 29 def __eq__(self, other):
+98 30 return True
+f 93 99 29 __eq__
+102 32 def __hash__(self):
+108 33 return 7
+f 103 109 32 __hash__
+124 36 def t(f):
+131 37 try:
+135 38 print(f())
+l 132 143
+145 40 print(type(e).__name__, e)
+l 144 148
+150 37 try:
+f 125 152 36 t
+154 45 t(lambda: f)
+f 155 160 45 <lambda>
+167 46 t(lambda: setattr(f, "a", 9))
+f 168 180 46 <lambda>
+187 47 t(lambda: f)
+f 188 193 47 <lambda>
+200 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+f 201 252 48 <lambda>
+259 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+f 260 299 49 <lambda>
+306 50 t(lambda: M(1, [2]) == (1, [2]))
+f 307 316 50 <lambda>
+320 51 t(lambda: hash([M(1, [2])][0]))
+f 321 333 51 <lambda>
+337 52 t(lambda: m < (1, 3))
+f 338 348 52 <lambda>
+355 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+f 356 368 53 <lambda>
+375 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+f 376 386 54 <lambda>
+391 43 def main():
+406 44 f, m, q = [F(3), M(1), Q(5)]
+436 45 t(lambda: f)
+441 46 t(lambda: setattr(f, "a", 9))
+446 47 t(lambda: f)
+451 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+456 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+461 50 t(lambda: M(1, [2]) == (1, [2]))
+466 51 t(lambda: hash([M(1, [2])][0]))
+471 52 t(lambda: m < (1, 3))
+476 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+481 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+f 392 492 43 main
+495 57 main()
+f 496 503 1 <module>

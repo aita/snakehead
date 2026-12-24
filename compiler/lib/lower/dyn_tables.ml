@@ -15,8 +15,7 @@
    - extras: on the root of a chain of plain classes, the member dyn_attrs_ where an object keeps
      the attributes set after __init__ (`p.y = 5`), as the VM's "<attrs>" field.
 
-   What dynamic code does not pass yet (a parameter of a class type, *args, a generator's
-   result) is a function that raises the runtime's "does not run on the C++ path yet". *)
+   What dynamic code does not pass yet (a typed set or dict, a value struct, an Enum) is a function that raises the runtime's "does not run on the C++ path yet". *)
 
 open Hir
 open Cnames
@@ -30,7 +29,7 @@ let dynamic (c : cls) = Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not c.
 (* Whether dynamic code may hold objects of [c] and reach them by name: a class of any module of a
    program that has dynamic code *)
 let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && not c.value && c.tparams = []
-                        && c.origin = None && c.ckind = CKPlain
+                        && c.origin = None && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
 
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the root
    of a chain of plain classes (no dataclass, no exception), as Vmgen.carries_attrs. *)
@@ -179,20 +178,20 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(%s)); }" made in
     let clone =
-      if c.ckind = CKPlain && not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None
+      if (c.ckind = CKPlain || is_namedtuple c) && not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None
       then Printf.sprintf "&snakehead::dyn::clone_object<%s>" cn else "nullptr" in
     let data = if c.dataclass then dc_fields c else [] in
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
-    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder) ] in
+    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder); (16, is_namedtuple c); (32, c.frozen) ] in
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
         Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
     let lines =
       [ Printf.sprintf "// the names of class %s for dynamic code (snakehead::dyn::ClassTable)" c.cname ]
       @ fdecl @ param_tables @ mdecl @ adecl @ init_decl @ data_decl
-      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %d, %s, %d, %s};"
+      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %s, %d, %s, %d, %s};"
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
-            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make generated data_ref (List.length data) clone;
+            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Semantic.Decl.ctor_shown c)) generated data_ref (List.length data) clone;
           Printf.sprintf "inline const bool %s_registered_ = snakehead::dyn::register_class(&%s_);" pre pre ] in
     [ String.concat "\n" lines ]
   end

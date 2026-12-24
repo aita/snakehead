@@ -432,7 +432,7 @@ def emit_class(g: Gen, c: Cls) -> None:
     if repr_of is not None:
         put_indices(b, 0, [index_of(f.name) for f in dc_fields(repr_of) if f.in_repr])
     if eq_of is not None:
-        order_flag = 1 << 30 if generic_of(eq_of).dorder else 0  # (for a comparison of dynamic code)
+        order_flag = (1 << 30 if generic_of(eq_of).dorder else 0) | (1 << 29 if generic_of(eq_of).kind == "named_tuple" else 0)  # (for a comparison of dynamic code)
         put_indices(b, order_flag, [index_of(f.name) for f in dc_fields(eq_of) if f.in_compare])
     if ordered:
         put_indices(b, 0, [index_of(name) for name in names])

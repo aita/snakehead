@@ -1,0 +1,6 @@
+Key.__init__: noraise; noalloc
+Key.__hash__: noraise; may allocate: line 13 allocates a str
+Key.__eq__: noraise; may allocate: line 17 allocates a str
+Sum.__init__: noraise; noalloc
+shown: noraise; may allocate: line 27 allocates a str
+main: may raise KeyError, IndexError, ValueError; may allocate: line 33 allocates a list

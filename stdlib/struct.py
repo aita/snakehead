@@ -54,55 +54,55 @@ class error(Exception):
 
 # -- the reads and writes of one item (the runtime's; offsets checked before) ----------------
 
-@cpp("snakehead::structs::snapshot", raises=False)
+@cpp("snakehead::structs::snapshot", raises=False, allocates="allocates a bytearray")
 def _snapshot(buffer: bytearray, /) -> bytearray: ...
 
 
-@cpp("snakehead::structs::read_uint", raises=False)
+@cpp("snakehead::structs::read_uint", raises=False, allocates=None)
 def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
 
 
-@cpp("snakehead::structs::read_int", raises=False)
+@cpp("snakehead::structs::read_int", raises=False, allocates=None)
 def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
 
 
-@cpp("snakehead::structs::read_bool", raises=False)
+@cpp("snakehead::structs::read_bool", raises=False, allocates=None)
 def _read_bool(buffer: bytes, at: int, /) -> bool: ...
 
 
-@cpp("snakehead::structs::read_float", raises=False)
+@cpp("snakehead::structs::read_float", raises=False, allocates=None)
 def _read_float(buffer: bytes, at: int, size: int, little: bool, /) -> float: ...
 
 
-@cpp("snakehead::structs::read_bytes", raises=False)
+@cpp("snakehead::structs::read_bytes", raises=False, allocates="allocates a bytes")
 def _read_bytes(buffer: bytes, at: int, n: int, /) -> bytes: ...
 
 
-@cpp("snakehead::structs::read_pascal", raises=False)
+@cpp("snakehead::structs::read_pascal", raises=False, allocates="allocates a bytes")
 def _read_pascal(buffer: bytes, at: int, n: int, /) -> bytes: ...
 
 
-@cpp("snakehead::structs::write_int", raises=False)
+@cpp("snakehead::structs::write_int", raises=False, allocates=None)
 def _write_int(out: bytearray, at: int, size: int, little: bool, value: int, /) -> None: ...
 
 
-@cpp("snakehead::structs::write_float")
+@cpp("snakehead::structs::write_float", allocates=None)
 def _write_float(out: bytearray, at: int, size: int, little: bool, value: float, /) -> None: ...
 
 
-@cpp("snakehead::structs::write_bytes", raises=False)
+@cpp("snakehead::structs::write_bytes", raises=False, allocates=None)
 def _write_bytes(out: bytearray, at: int, n: int, value: bytes, /) -> None: ...
 
 
-@cpp("snakehead::structs::write_pascal", raises=False)
+@cpp("snakehead::structs::write_pascal", raises=False, allocates=None)
 def _write_pascal(out: bytearray, at: int, n: int, value: bytes, /) -> None: ...
 
 
-@cpp("snakehead::structs::native_long", raises=False, pure=True)
+@cpp("snakehead::structs::native_long", raises=False, pure=True, allocates=None)
 def _native_long() -> int: ...
 
 
-@cpp("snakehead::structs::native_pointer", raises=False, pure=True)
+@cpp("snakehead::structs::native_pointer", raises=False, pure=True, allocates=None)
 def _native_pointer() -> int: ...
 
 
@@ -239,9 +239,21 @@ def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
     return groups, size
 
 
-def calcsize(format: str, /) -> int:
+def _text(format: str | bytes) -> str:
+    """A format as a str, which its errors before its first character are of"""
+    if isinstance(format, bytes):
+        text = format.decode("latin-1")
+    else:
+        format.encode("ascii")
+        text = format
+    if "\0" in text:
+        raise error("embedded null character")
+    return text
+
+
+def calcsize(format: str | bytes, /) -> int:
     """Return size in bytes of the struct described by the format string."""
-    return _groups(format)[1]
+    return _groups(_text(format))[1]
 
 
 # -- a format read when the program runs (dynamic code's calls; typed code's, whose formats are
@@ -361,18 +373,20 @@ def _held(buffer: bytes | bytearray) -> bytes:
     return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
 
 
-def unpack(format: str, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
     """Return a tuple containing values unpacked according to the format string."""
-    size = calcsize(format)
+    text = _text(format)
+    size = _groups(text)[1]
     b = _held(buffer)
-    return tuple(_items(format, b, _exact(len(b), size)))
+    return tuple(_items(text, b, _exact(len(b), size)))
 
 
-def unpack_from(format: str, buffer: bytes | bytearray, offset: int = 0) -> tuple[Any, ...]:
+def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: int = 0) -> tuple[Any, ...]:
     """Return a tuple containing values unpacked according to the format string."""
-    size = calcsize(format)
+    text = _text(format)
+    size = _groups(text)[1]
     b = _held(buffer)
-    return tuple(_items(format, b, _start(len(b), offset, size)))
+    return tuple(_items(text, b, _start(len(b), offset, size)))
 
 
 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
@@ -380,36 +394,42 @@ def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tu
         yield tuple(_items(format, buffer, k * size))
 
 
-def iter_unpack(format: str, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
     """Return an iterator yielding tuples unpacked from the given bytes."""
-    size = calcsize(format)
+    text = _text(format)
+    size = _groups(text)[1]
     b = _held(buffer)
-    return _records(format, b, _multiple(len(b), size), size)
+    return _records(text, b, _multiple(len(b), size), size)
 
 
-def pack(format: str, /, *values: Any) -> bytes:
+def pack(format: str | bytes, /, *values: Any) -> bytes:
     """Return a bytes object containing the values packed according to the format string."""
-    out = bytearray(calcsize(format))
-    _count("pack", _expected(format), len(values))
-    _fill(format, out, 0, values)
+    text = _text(format)
+    out = bytearray(_groups(text)[1])
+    _count("pack", _expected(text), len(values))
+    _fill(text, out, 0, values)
     return bytes(out)
 
 
-def pack_into(format: str, buffer: bytearray, offset: int, /, *values: Any) -> None:
+def pack_into(format: str | bytes, buffer: bytearray, offset: int, /, *values: Any) -> None:
     """Pack the values and write the packed bytes into the buffer starting at offset."""
-    size = calcsize(format)
-    _count("pack_into", _expected(format), len(values))
+    text = _text(format)
+    size = _groups(text)[1]
+    _count("pack_into", _expected(text), len(values))
     at = _into_start(len(buffer), offset, size)
     _write_bytes(buffer, at, size, b"")
-    _fill(format, buffer, at, values)
+    _fill(text, buffer, at, values)
 
 
 class Struct:
     """Struct(format) --> compiled struct object"""
 
-    def __init__(self, format: str) -> None:
-        self.format = format
-        self.size = calcsize(format)
+    def __init__(self, format: str | bytes) -> None:
+        self.format = _text(format)
+        self.size = _groups(self.format)[1]
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}({self.format!r})"
 
     def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
         """Return a tuple containing unpacked values."""

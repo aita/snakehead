@@ -429,10 +429,12 @@ let own_ty (x : expr) : ty =
   | Call (Method m, o :: _, _) -> member o m.mcls m.msig.ret
   | _ -> x.ty
 
-(* A value of a type parameter read as its bound *)
+(* A value of a type parameter read as its bound; in an instance's body whose types are put in
+   already (sub_expr), a value of the class that fills the parameter *)
 let as_bound (x : expr) = match[@warning "-4"] own_ty x, x.ty with
   | TVar _, TVar _ -> false
   | TVar _, t -> not (equal_ty t (own_ty x))
+  | TClass d, TClass c when !tsubst <> [] && d != c && d.ckind = CKPlain -> c.ckind = CKProtocol || subclass d c
   | _ -> false
 
 (* The class a member is read of: where that is a generic class, the instance [o] is of *)
@@ -691,6 +693,7 @@ and ty_in env (t : ty) : F.ty =
   | TTupleOf _ -> outside "a tuple[T, ...] type"
   | ( TBytes
     | TByteArray
+    | TArray _
     | TOptional _
     | TIter _
     | TGen _
@@ -947,7 +950,7 @@ let utf_8 (cps : int list) : string =
   Buffer.contents b
 
 (* What print and an f-string take here: their text is str()'s. *)
-let printable (t : ty) = match t with TInt | TBool | TNone | TStr -> true | (TFloat | TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false
+let printable (t : ty) = match t with TInt | TBool | TNone | TStr -> true | (TFloat | TBytes | TByteArray | TArray _ | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false
 
 (* The arguments of a call: the slice evaluates them in parameter order. *)
 let in_order order = order = List.init (List.length order) Fun.id
@@ -1156,12 +1159,17 @@ and opaque env ls (x : expr) : F.expr option =
       with Outside _ -> None))
   | Some (c, args, order) -> (
     try
+      (* a built-in that gives back one of its arguments, the others constants (the test of a TypedDict's
+         key): of that one alone *)
+      let args, order = match[@warning "-4"] c, Semantic.Escape.gives_back x with
+        | Some (Builtin _), [ y ] when List.for_all (fun (a : expr) -> a == y || match a.e with Int _ | Str _ | Bool _ | None_ -> true | _ -> false) args -> ([ y ], [ 0 ])
+        | _ -> (args, order) in
       let t = ty env x.ty in
       let n = List.length args in
       let perm = order @ List.filter (fun i -> not (List.mem i order)) (List.init n Fun.id) in
       let hoisted = List.map (fun i -> let a = List.nth args i in (i, expr env ls a, part_ty env a)) perm in
       (* an argument of a type with no references cannot be an object of the frame: lent *)
-      let plain i = match (List.nth args i).ty with TInt | TBool | TNone | TStr | TFloat -> true | (TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
+      let plain i = match (List.nth args i).ty with TInt | TBool | TNone | TStr | TFloat -> true | (TBytes | TByteArray | TArray _ | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
       let rs, bs = if env.opq = 1 || env.opq = 3 then ([ exc_of Semantic.Exceptions.base_exc ], List.map (fun (i, _, _) -> plain i) hoisted)
         else (opaque_raises x, List.map (fun (i, _, _) -> plain i || (match[@warning "-4"] c with Some (Builtin _) | None -> lent_by x (List.nth args i) | Some c -> not (Semantic.Escape.arg_escapes c i))) hoisted) in
       let bs = if bs = [ false ] && passes_on x then same else bs in
@@ -1426,6 +1434,7 @@ and expr_slice env ls (x : expr) : F.expr =
     | TStr
     | TBytes
     | TByteArray
+    | TArray _
     | TNone
     | TTuple _
     | TTupleOf _
@@ -1953,6 +1962,7 @@ and stmts_of env ls (s : stmt) : F.stmt list =
     | TStr
     | TBytes
     | TByteArray
+    | TArray _
     | TNone
     | TTuple _
     | TTupleOf _
@@ -3531,6 +3541,15 @@ let source_params u (fd : Syntax.Ast.funcdef) =
    method's self never: it is its class) *)
 let sig_holes u (fn : F.func) : bool list * bool =
   let none = (List.map (fun _ -> false) fn.fparams, false) in
+  (* a hint left out where the method overridden has one is that one (Infer.forced_hints) *)
+  let above = match[@warning "-4"] u with
+    | UMeth m ->
+      let rec up (c : cls) = Option.bind c.base (fun b -> match own_method b m.mname with Some bm -> Some (Option.value (source_def (UMeth bm)) ~default:bm.mast) | None -> up b) in
+      up (generic_of m.mcls)
+    | _ -> None in
+  let given k = match above with
+    | Some fd -> (match List.nth_opt (fd.fargs.posonlyargs @ fd.fargs.args) k with Some x -> x.annotation <> None | None -> false)
+    | None -> false in
   match source_def u with
   | None -> none
   | Some fd ->
@@ -3540,8 +3559,8 @@ let sig_holes u (fn : F.func) : bool list * bool =
     if fd.fargs.vararg <> None || fd.fargs.kwonlyargs <> [] || fd.fargs.kwarg <> None || List.length env + List.length ps <> List.length fn.fparams then none
     else
       let self = match u with UMeth _ -> true | UFunc _ | UInit _ | UVal _ -> false in
-      (env @ List.mapi (fun k (x : Syntax.Ast.arg) -> x.annotation = None && not (self && k = 0)) ps,
-       fd.returns = None && (match u with UInit _ -> false | UFunc _ | UMeth _ | UVal _ -> true)
+      (env @ List.mapi (fun k (x : Syntax.Ast.arg) -> x.annotation = None && not (self && k = 0) && not (given k)) ps,
+       fd.returns = None && (match above with Some b -> b.returns = None | None -> true) && (match u with UInit _ -> false | UFunc _ | UMeth _ | UVal _ -> true)
        (* `lambda: []` (defaultdict(list) makes one): only where it is used says of what *)
        && not (fd.fname = "lambda" && List.exists (fun s -> count_s (fun e -> match[@warning "-4"] e with
            | F.ListLit (_, []) | F.X (F.XDictNew _, []) -> true | _ -> false) s > 0) fn.fbody))

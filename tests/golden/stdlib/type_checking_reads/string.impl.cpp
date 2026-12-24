@@ -132,7 +132,8 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
         snakehead::shadow::root<3>(snk_roots_, j);
         snakehead::shadow::root<2>(snk_roots_, i);
         if (j < 0) {
-            out_.append(template_.slice(i, std::int64_t{9223372036854775807}));
+            out_.append(template_.slice(i,
+                                        snakehead::int_constant<std::int64_t{9223372036854775807}>()));
             snakehead::shadow::root<2>(snk_roots_, i);
             break;
         }

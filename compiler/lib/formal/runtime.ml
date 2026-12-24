@@ -405,6 +405,9 @@ let float_op (n : int) (xs : float list) : float option =
   | 49, [ x ] -> m_lgamma x
   | 50, [ x ] -> m_tgamma x
   | 31, mx :: nan :: vec -> Some (vector_norm (Array.of_list vec) mx (nan <> 0.0))   (* hypot, dist *)
+  | (51 | 52), xs ->   (* hypot of two and of three *)
+    let vec = List.map Float.abs xs in
+    Some (vector_norm (Array.of_list vec) (List.fold_left (fun m x -> if x > m then x else m) 0.0 vec) (List.exists Float.is_nan vec))
   | 30, [ x ] ->   (* math.ulp (CPython's math_ulp) *)
     if Float.is_nan x then Some x
     else
@@ -446,7 +449,8 @@ let float_ops =
     ("fabs", 14); ("hypot", 17); ("log10", 18); ("log2", 19); ("asin", 20); ("acos", 21); ("fmod", 23);
     ("copysign", 24); ("pow", 25); ("acosh", 32); ("asinh", 33); ("atanh", 34); ("cbrt", 35); ("cosh", 36);
     ("sinh", 37); ("tanh", 38); ("erf", 39); ("erfc", 40); ("exp2", 41); ("expm1", 42); ("log1p", 43);
-    ("remainder", 44); ("lgamma", 49); ("gamma", 50); ("frexp_mantissa", 45); ("modf_fraction", 47); ("modf_integer", 48) ]
+    ("remainder", 44); ("lgamma", 49); ("gamma", 50); ("frexp_mantissa", 45); ("modf_fraction", 47); ("modf_integer", 48);
+    ("hypot2", 51); ("hypot3", 52) ]
 
 (* -- strs ----------------------------------------------------------------------------- *)
 
@@ -942,7 +946,7 @@ let fmt_int_s sp (n : Z.t) =
   match sp.typ with
   | Some ('e' | 'E' | 'f' | 'F' | 'g' | 'G' | '%') -> if sp.prec = None && sp.typ = None then None else fmt_float_s sp (Z.to_float n)
   | _ when sp.prec <> None -> None
-  | Some 'c' -> if sp.sign <> '-' then None else Some (pad sp ~default_align:'<' ~sign:"" (utf_8 [ Z.to_int n ]))
+  | Some 'c' -> if sp.sign <> '-' || Z.sign n < 0 || Z.gt n (Z.of_int 0x10FFFF) then None else Some (pad sp ~default_align:'<' ~sign:"" (utf_8 [ Z.to_int n ]))
   | Some ('d' | 'n' | 'b' | 'o' | 'x' | 'X') | None ->
     let typ = Option.value sp.typ ~default:'d' in
     let neg = Z.sign n < 0 in

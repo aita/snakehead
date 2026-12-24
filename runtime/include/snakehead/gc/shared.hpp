@@ -179,6 +179,13 @@ SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
 using PublishFaultFn = void (*)(Access access, const Object *value);
 void set_publish_fault(PublishFaultFn fn) noexcept;
 
+/* What a shared cycle does that finds a shared object (holder; null: a root)
+ * referring to an unshared one, which a store that passed the store entry by
+ * left there: fn(holder, value), before the value can be freed under the
+ * holder. Counted alone while none is set (SharedStats::violations). */
+using ViolationFn = void (*)(const Object *holder, const Object *value);
+void set_violation_fault(ViolationFn fn) noexcept;
+
 namespace detail {
 [[noreturn]] void publish_refused(Access access, const Object *value) noexcept;
 /* A Tracer::VisitFn: promote_graph(o), a refusal to the fault handler. */

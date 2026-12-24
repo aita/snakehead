@@ -105,12 +105,10 @@ void main()
                               ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                               "big", false);
     SNK_CHECK(37);
-    snakehead::shadow::safe_point();
     ::snk::int_to_bytes::show(5,
                               ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
                               "big", false);
     SNK_CHECK(38);
-    snakehead::shadow::safe_point();
     // L39: print(
     //          (5).to_bytes(),
     //          (513).to_bytes(3),

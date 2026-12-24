@@ -27,7 +27,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a
   and C9c built"): every operation, conversion and constant gives CPython's value, a result
   past ±2**62 becoming a big integer on the heap (`tests/cases/int_big.py`); a literal or a
-  constant expression past 64 bits is folded exactly and written into the program's data.
+  constant expression past that is folded exactly and written into the program's data, once
+  (`snakehead::int_constant`), so evaluating it allocates nothing (`tests/cases/int_constants.py`).
   The rest of this item, and the folding below, describe `--no-bigint`
   (`tests/expect/no_bigint/`).
 - **With `--no-bigint`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
@@ -433,8 +434,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   hashed and compared by content).
 
 **Left out** (each an error that says so):
-- `memoryview` and the buffer protocol (a later step, with snakehead.ffi's `ffi.buffer` and
-  `from_buffer`, step 2, so that a bytearray's storage can be lent without a copy);
+- `memoryview` and the buffer protocol (a later step; snakehead.ffi's `from_buffer`
+  lends a bytearray's bytes to C without a copy);
 - error handlers other than `"strict"`, codecs other than the three (above);
 - `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
   `isinstance` of them, a job's argument (`submit()`: not sendable yet; a bytes constant may be

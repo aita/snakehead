@@ -64,6 +64,7 @@ from hir import (
     Test,
     StrLit,
     TAny,
+    TArray,
     TByteArray,
     TBytes,
     TClass,
@@ -138,6 +139,8 @@ BUILTIN_BASES = [
     ("UnicodeEncodeError", "UnicodeError"),
 ]
 
+# (a list's methods of these names too, as in the compiler)
+RESIZES = frozenset(["append", "extend", "insert", "pop", "remove", "clear", "erase", "erase_slice", "set_slice"])
 VALUE_ERROR = frozenset(
     [
         "snakehead::parse_int", "snakehead::parse_float", "snakehead::chr", "snakehead::pow_mod", "snakehead::str_maketrans",
@@ -347,7 +350,7 @@ def keyed_by_float(t: Ty) -> bool:
 
 
 def repeated_ty(t: Ty) -> bool:
-    return isinstance(t, (TStr, TBytes, TByteArray, TList))
+    return isinstance(t, (TStr, TBytes, TByteArray, TArray, TList))
 
 
 def literal_length(x: Expr) -> int | None:
@@ -710,10 +713,15 @@ class Effects:
     def runtime_raises(self, b: Builtin) -> list[Cls]:
         """The classes the runtime's own functions raise, by their C++ name."""
         name = b.cpp
+        if self.program.ffi and name in RESIZES:
+            return self.err("BufferError") + self.function_raises(b, name)
+        return self.function_raises(b, name)
+
+    def function_raises(self, b: Builtin, name: str) -> list[Cls]:
         if name in VALUE_ERROR:
             return self.err("ValueError")
         match name:
-            case "snakehead::time::sleep" | "snakehead::to_int" | "snakehead::round_float":
+            case "snakehead::time::sleep" | "snakehead::to_int" | "snakehead::round_float" | "snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits":
                 return self.err("ValueError", "OverflowError")
             case "ljust" | "rjust" | "center" | "snakehead::ord" | "snakehead::overload_not_none" | "snakehead::exception_code":
                 return self.err("TypeError")
@@ -741,7 +749,7 @@ class Effects:
                 return self.err("IndexError", "KeyError", "ValueError")
             case "remove":
                 return self.err("ValueError", "KeyError")
-            case "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
+            case "clear" | "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
                 return []
             case "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join":
                 return self.err("KeyboardInterrupt")
@@ -765,6 +773,9 @@ class Effects:
             return self.err("ValueError")
         if name.startswith("snakehead::ffi::"):
             return self.err("IndexError", "RuntimeError", "OverflowError", "TypeError", "ValueError", "MemoryError")
+        if name.startswith("snakehead::array_"):
+            found = self.err("IndexError", "OverflowError", "ValueError", "TypeError", "MemoryError")
+            return found + self.err("BufferError") if self.program.ffi else found
         if name.startswith("snakehead::math::"):
             return self.err("ValueError", "OverflowError")
         if name.startswith("decode_"):
@@ -969,7 +980,13 @@ class Effects:
         match op, t:
             case "mult", (TStr() | TBytes()):
                 return self.err("MemoryError", "OverflowError")
-            case "mult", (TByteArray() | TList()):
+            case "mult", (TByteArray() | TArray()) if self.program.ffi:
+                return self.err("MemoryError", "BufferError")
+            case "add", TArray():
+                return self.err("TypeError", "BufferError") if self.program.ffi else self.err("TypeError")
+            case "add", TByteArray() if self.program.ffi:
+                return self.err("BufferError")
+            case "mult", (TByteArray() | TArray() | TList()):
                 return self.err("MemoryError")
             case ("add" | "sub" | "mult"), (TInt() | TVar()):
                 return []
@@ -1006,7 +1023,7 @@ class Effects:
                 match a.ty:
                     case TDict(k, _):
                         return self.err("KeyError", "ValueError") if hashes_float(k) else self.err("KeyError")
-                    case TList() | TStr() | TTuple() | TTupleOf() | TBytes() | TByteArray():
+                    case TList() | TStr() | TTuple() | TTupleOf() | TBytes() | TByteArray() | TArray():
                         return self.err("IndexError")
                     case _:
                         return self.err("IndexError", "KeyError")
@@ -1169,6 +1186,8 @@ class Effects:
                 return union(self.err("IndexError"), self.arith_raises(op, t, x))
             case AugIndex(Expr(ty=TByteArray()), _, op, x):
                 return union(self.err("IndexError", "ValueError"), self.arith_raises(op, TInt(), x))
+            case AugIndex(Expr(ty=TArray(t)), _, op, x):
+                return union(self.err("IndexError", "OverflowError"), self.arith_raises(op, t, x))
             case AugIndex(_, _, op, x):
                 return union(self.err("IndexError", "KeyError"), self.arith_raises(op, TAny(), x))
             case SetIndex(Expr(ty=TDict(kt, _)), k, _):
@@ -1177,6 +1196,8 @@ class Effects:
                 return self.err("IndexError")
             case SetIndex(Expr(ty=TByteArray()), _, _):
                 return self.err("IndexError", "ValueError")
+            case SetIndex(Expr(ty=TArray()), _, _):
+                return self.err("IndexError", "OverflowError")
             case SetIndex():
                 return self.err("IndexError", "KeyError")
             case Unpack(_, Expr(ty=TList())):

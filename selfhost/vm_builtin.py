@@ -13,6 +13,7 @@ from hir import (
     Leaf,
     ListLit,
     TAny,
+    TArray,
     TBool,
     TByteArray,
     TBytes,
@@ -43,6 +44,7 @@ from vm_code import BIAS, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
+    raw_native,
     dynamic,
     flag_function,
     flag_members,
@@ -169,6 +171,7 @@ NATIVES = {
     "snakehead::time::local_offset": "time.local_offset",
     "snakehead::time::local_name_of": "time.local_name",
     "snakehead::time::sleep_float": "time.sleep",
+    "snakehead::flush_output": "flush",
     "snakehead::time::sleep": "time.sleep_any",
     "snakehead::time::sleep_int": "time.sleep_any",
     "snakehead::time::local_offset": "time.local_offset",
@@ -176,6 +179,7 @@ NATIVES = {
     "snakehead::random::seed": "random.seed",
     "snakehead::random::random": "random.random",
     "snakehead::random::word": "random.word",
+    "snakehead::random::entropy": "random.entropy",
     "snakehead::structs::snapshot": "struct.snapshot",
     "snakehead::structs::read_uint": "struct.read_uint",
     "snakehead::structs::read_int": "struct.read_int",
@@ -281,6 +285,8 @@ MATH = {
     "remainder": "ff",
     "pow": "ff",
     "fma": "fff",
+    "hypot2": "ff",
+    "hypot3": "fff",
     "ldexp": "fi",
     "frexp_mantissa": "f",
     "frexp_exponent": "f",
@@ -377,6 +383,18 @@ def is_sized_seq(t: Ty) -> bool:
             return False
 
 
+def whole_of_float(bits: str) -> Builtin:
+    match bits:
+        case "snakehead::trunc_bits":
+            return Builtin("float_to_int", "", None, "form", "", True, False)
+        case "snakehead::round_bits":
+            return Builtin("round", "", None, "form", "", True, False)
+        case "snakehead::floor_bits":
+            return Builtin("runtime", "", None, "function", "snakehead::math::floor", True, False)
+        case _:
+            return Builtin("runtime", "", None, "function", "snakehead::math::ceil", True, False)
+
+
 def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: list[int], d: int) -> None:
     line = x.line
     args = given if keeps_view(b) else [view_list(a) if live_view(a.ty) else a for a in given]
@@ -410,6 +428,13 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             match args[0].e:
                 case IntLit() if b.name == "i64":
                     into(g, code, args[0], d)  # a literal of 64 bits: itself
+                case Call(
+                    CBuiltin(Builtin("runtime", cpp=("snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits") as name)),
+                    [y],
+                ):
+                    # the int of a float inside the conversion: whole, then wrapped
+                    whole = Expr(Call(CBuiltin(whole_of_float(name)), [y], [0]), TInt(), args[0].line)
+                    builtin(g, code, x, b, [whole], [0], d)
                 case _:
                     fixed_call(g, code, line, fixed_width(TFixed(b.name)), 11, args[0], None, d)
         case "store_fixed":
@@ -664,8 +689,8 @@ def len_(g: Gen, code: Code, line: int, a: Expr, d: int) -> None:
             one(g, code, DLEN, a, d)
         case TTuple(ts):
             code.abx(LOADI, d, len(ts) + BIAS)
-        case TBytes() | TByteArray():
-            bytes_native(g, code, line, "b.len", [a], [0], d)
+        case TBytes() | TByteArray() | TArray():
+            bytes_native(g, code, line, raw_native(a.ty, "len"), [a], [0], d)
         case _:
             raise Unsupported("len() of this in the VM", line)
 
@@ -679,15 +704,40 @@ def dict_display(g: Gen, code: Code, line: int, ty: Ty, args: list[Expr], d: int
             value_kind = list_kind(v) + 1  # so that the collector traces the values by it
         case _:
             raise Unsupported("a dict whose keys are not ints or strs in the VM", line)
+    # as CPython makes it, where its entries move later depending on it: up to 15 items in a table
+    # sized for them (B: 2 or 4 more for one of 16 or 32 slots); more, in groups of 17, each after
+    # the first a dict of its own merged in
+    items = len(args) // 2
     t = code.temp(line)
-    code.abc(NEWDICT, t, key_kind, value_kind)
+    code.abc(NEWDICT, t, key_kind + table_size(items), value_kind)
+    at = 2 * (items if items <= 15 else min(items, 17))
+    dict_items(g, code, t, args[:at])
+    while at < len(args):
+        saved = code.top
+        base = code.temps(2, line)
+        code.abc(NEWDICT, base + 1, key_kind + table_size(items - at // 2), value_kind)
+        dict_items(g, code, base + 1, args[at : at + 34])
+        code.abc(MOV, base, t, 0)
+        native(g, code, base, 2, "dict.update")
+        code.top = saved
+        at += 34
+    code.abc(MOV, d, t, 0)
+
+
+def table_size(items: int) -> int:
+    """What NEWDICT's B says of the table of a display of so many items."""
+    if items < 6 or items > 15:
+        return 0
+    return 2 if items < 11 else 4
+
+
+def dict_items(g: Gen, code: Code, t: int, args: list[Expr]) -> None:
     for i in range(0, len(args), 2):
         saved = code.top
         rk = expr(g, code, args[i])
         rv = expr(g, code, args[i + 1])
         code.abc(DSET, t, rk, rv)
         code.top = saved
-    code.abc(MOV, d, t, 0)
 
 
 def dict_set(g: Gen, code: Code, line: int, args: list[Expr], order: list[int]) -> None:
@@ -1196,7 +1246,15 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
         case "snakehead::sorted" | "snakehead::sorted_list":
             ordered_call(g, code, line, "sorted", list_item(args[0].ty), args, order, d)
         case _:
-            if name.startswith("snakehead::math::") and math_native(name[17:], args):
+            if name.startswith("snakehead::array_"):
+                # an array's operation: its native, a constructor's typecode first
+                op, _, rest = name[17:].partition("<")
+                if rest == "":
+                    bytes_native(g, code, line, "arr." + op, args, order, d)
+                else:
+                    typecode = int_expr(ord(rest[rest.index("'") + 1]), line)
+                    bytes_native(g, code, line, "arr." + op, [typecode] + args, [], d)
+            elif name.startswith("snakehead::math::") and math_native(name[17:], args):
                 native_call(g, code, line, "math." + name[17:], args, order, d)
             elif name.startswith("snakehead::min_of<"):
                 ordered_call(g, code, line, "min2", x.ty, args, order, d)

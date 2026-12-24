@@ -463,6 +463,7 @@ inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZustyles{};
 inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZutable_template{};
 inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZulegend{};
 inline snakehead::Any snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix{};
+inline snakehead::Any snk_h_default_ndiff_charjunk{};
 
 // L589: def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -1769,9 +1770,8 @@ export namespace snk::difflib {
 // + tree
 // + emu
 SNK_SMALL snakehead::Iterator<snakehead::str>* ndiff(snakehead::Any a, snakehead::Any b,
-                                                     snakehead::Any linejunk = snakehead::Any(),
-                                                     snakehead::Any charjunk = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
-                                                     snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
+                                                     snakehead::Any linejunk,
+                                                     snakehead::Any charjunk);
 
 }  // namespace snk::difflib
 
@@ -1804,6 +1804,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZutable_template);
     snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZulegend);
     snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix);
+    snakehead::trace(snk_h_tracer, snk_h_default_ndiff_charjunk);
 }
 
 // ../../stdlib/difflib.py's top, which the initialisation runs.
@@ -1829,7 +1830,7 @@ inline const snakehead::dyn::Method snk_dyn_Match_methods_[] = {
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Match*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Match_init_[] = {{"a", 0, false}, {"b", 0, false}, {"size", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Match_{&Match::descriptor, snk_dyn_Match_fields_, 3, snk_dyn_Match_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Match*>(o)->dyn_attrs_; }, snk_dyn_Match_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Match>(), snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]), snakehead::dyn::to_int(a[2])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Match>};
+inline const snakehead::dyn::ClassTable snk_dyn_Match_{&Match::descriptor, snk_dyn_Match_fields_, 3, snk_dyn_Match_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Match*>(o)->dyn_attrs_; }, snk_dyn_Match_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Match>(), snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]), snakehead::dyn::to_int(a[2])))); }, "Match.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Match>};
 inline const bool snk_dyn_Match_registered_ = snakehead::dyn::register_class(&snk_dyn_Match_);
 
 // the names of class SequenceMatcher for dynamic code (snakehead::dyn::ClassTable)
@@ -1861,7 +1862,7 @@ inline const snakehead::dyn::Method snk_dyn_SequenceMatcher_methods_[] = {
     {"real_quick_ratio", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<SequenceMatcher*>(o)->real_quick_ratio()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_init_[] = {{"isjunk", 0, true}, {"a", 0, true}, {"b", 0, true}, {"autojunk", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_SequenceMatcher_{&SequenceMatcher::descriptor, snk_dyn_SequenceMatcher_fields_, 4, snk_dyn_SequenceMatcher_methods_, 13, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<SequenceMatcher*>(o)->dyn_attrs_; }, snk_dyn_SequenceMatcher_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<SequenceMatcher>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<SequenceMatcher>};
+inline const snakehead::dyn::ClassTable snk_dyn_SequenceMatcher_{&SequenceMatcher::descriptor, snk_dyn_SequenceMatcher_fields_, 4, snk_dyn_SequenceMatcher_methods_, 13, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<SequenceMatcher*>(o)->dyn_attrs_; }, snk_dyn_SequenceMatcher_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<SequenceMatcher>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3]))))); }, "SequenceMatcher.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<SequenceMatcher>};
 inline const bool snk_dyn_SequenceMatcher_registered_ = snakehead::dyn::register_class(&snk_dyn_SequenceMatcher_);
 
 // the names of class Differ for dynamic code (snakehead::dyn::ClassTable)
@@ -1884,7 +1885,7 @@ inline const snakehead::dyn::Method snk_dyn_Differ_methods_[] = {
     {"_qformat", snk_dyn_Differ_params5_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Differ*>(o)->_qformat(a[0], a[1], a[2], a[3])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Differ_init_[] = {{"linejunk", 0, true}, {"charjunk", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Differ_{&Differ::descriptor, snk_dyn_Differ_fields_, 2, snk_dyn_Differ_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Differ*>(o)->dyn_attrs_; }, snk_dyn_Differ_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Differ>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Differ>};
+inline const snakehead::dyn::ClassTable snk_dyn_Differ_{&Differ::descriptor, snk_dyn_Differ_fields_, 2, snk_dyn_Differ_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Differ*>(o)->dyn_attrs_; }, snk_dyn_Differ_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Differ>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1])))); }, "Differ.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Differ>};
 inline const bool snk_dyn_Differ_registered_ = snakehead::dyn::register_class(&snk_dyn_Differ_);
 
 // the names of class HtmlDiff for dynamic code (snakehead::dyn::ClassTable)
@@ -1921,7 +1922,7 @@ inline const snakehead::dyn::Field snk_dyn_HtmlDiff_attrs_[] = {
     {"_default_prefix", [](snakehead::Object* ) -> snakehead::Any { return ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_HtmlDiff_init_[] = {{"tabsize", 0, true}, {"wrapcolumn", 0, true}, {"linejunk", 0, true}, {"charjunk", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_HtmlDiff_{&HtmlDiff::descriptor, snk_dyn_HtmlDiff_fields_, 4, snk_dyn_HtmlDiff_methods_, 9, snk_dyn_HtmlDiff_attrs_, 5, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->dyn_attrs_; }, snk_dyn_HtmlDiff_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<HtmlDiff>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(8) : snakehead::dyn::to_int(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("IS_CHARACTER_JUNK"))) : a[3])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<HtmlDiff>};
+inline const snakehead::dyn::ClassTable snk_dyn_HtmlDiff_{&HtmlDiff::descriptor, snk_dyn_HtmlDiff_fields_, 4, snk_dyn_HtmlDiff_methods_, 9, snk_dyn_HtmlDiff_attrs_, 5, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->dyn_attrs_; }, snk_dyn_HtmlDiff_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<HtmlDiff>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(8) : snakehead::dyn::to_int(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("IS_CHARACTER_JUNK"))) : a[3])))); }, "HtmlDiff.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<HtmlDiff>};
 inline const bool snk_dyn_HtmlDiff_registered_ = snakehead::dyn::register_class(&snk_dyn_HtmlDiff_);
 
 }  // namespace snk::difflib

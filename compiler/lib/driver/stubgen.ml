@@ -855,7 +855,12 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                 skipped := Printf.sprintf "%s's constructor (not noexcept)" c.qname :: !skipped; []
               | Ok _ when not has_init ->
                 skipped := Printf.sprintf "%s's constructor (a script subclass's super().__init__ calls init() with its parameters: declare it)" c.qname :: !skipped; []
-              | Ok s -> [ Printf.sprintf "    def __init__%s: ...\n" s ]
+              | Ok s ->
+                (* (of a constructor or an init() that makes script objects: a script subclass's
+                   super().__init__() is a call of init(), checked as any other) *)
+                let allocates = List.exists (fun m -> m.m_name = "init" && m.m_allocates_attr) c.methods
+                                || (match List.assoc_opt init spec.functions with Some f -> f.allocates | None -> false) in
+                [ Printf.sprintf "%s    def __init__%s: ...\n" (if allocates then "    @allocates\n" else "") s ]
               | Error e -> skipped := Printf.sprintf "%s's constructor (%s)" c.qname e :: !skipped; [])
             | _ -> [] in
         let methods = List.filter (fun s -> not (spec.attributes && contains s "    def init(")) methods in

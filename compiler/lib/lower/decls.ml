@@ -110,7 +110,9 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
         (* a parameter a closure shares: its value, passed as <name>_arg, into the cell *)
         if is_param then begin
           let arg = C.Id (boxed_param_name v) in
-          let arg = shaded_store v.vty (arg) in
+          let arg = match shaded_store v.vty arg with
+            | C.Call (C.Id "snakehead::shaded", [ a ]) when !Syntax.Threads.on -> C.Call (C.Id "snakehead::stored_new", [ C.Id v.cname_; a ])
+            | a -> a in
           fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id v.cname_, "value"), arg))) ]
         end
       end)
@@ -161,7 +163,7 @@ let () = Lexpr.lower_default := (fun d -> let _, e = lexpr (const_fctx ()) top_s
 let default_text (p : param) =
   match p.pdefault with
   | None -> ""
-  | Some { e = Local _; _ } -> ""   (* a nested function's, computed when its def ran: each call passes it *)
+  | Some { e = Local _; _ } -> ""   (* computed when its def ran (Def_defaults, or a nested function's): each call passes it *)
   | Some d ->
     let _, e = lexpr (const_fctx ()) top_sx d in
     " = " ^ Cppgen.Emit.expr e
@@ -176,7 +178,7 @@ let param_decl ?(q = "") ?(by_value = []) ?(defaults = true) (p : param) =
    too (a keyword-only one with a default may follow *args, which has none). *)
 let param_decls ?(q = "") ?(by_value = []) ?(defaults = true) (ps : param list) =
   let arr = Array.of_list ps in
-  let trailing i = let r = ref true in Array.iteri (fun j (p : param) -> if j >= i && p.pdefault = None then r := false) arr; !r in
+  let trailing i = let r = ref true in Array.iteri (fun j (p : param) -> if j >= i && (match p.pdefault with None | Some { e = Local _; _ } -> true | _ -> false) then r := false) arr; !r in
   List.mapi (fun i p -> param_decl ~q ~by_value ~defaults:(defaults && trailing i) p) ps
 
 (* snakehead-formal build: a function's or method's entry noting a call from host code (runtime trace.hpp),
@@ -1179,7 +1181,7 @@ let classvar_member (k : const) : C.member =
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
     C.MText (Printf.sprintf "static inline const snakehead::Int %s = %s;" name (Cppgen.Emit.expr e))
   | _ ->
-  let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  let pre, e = lexpr_const (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a ClassVar's value" pre;
   let t = match k.kty with
     | TInt -> need "cstdint"; "std::int64_t"
@@ -1512,7 +1514,7 @@ let lower_const (k : const) : C.decl =
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
     C.DText (Printf.sprintf "inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
   | _ ->
-  let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  let pre, e = lexpr_const (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a constant's value" pre;
   let t = match k.kty with
     | TInt -> need "cstdint"; "std::int64_t"
@@ -1560,8 +1562,9 @@ let module_vars (m : module_) =
 let var_decl (v : var) =
   let rec unset (t : ty) =
     match t with
-    | TList _ | TDict _ | TSet _ | TByteArray -> Some (cty t ^ "::of_object(nullptr)")
+    | TList _ | TDict _ | TSet _ | TByteArray | TArray _ -> Some (cty t ^ "::of_object(nullptr)")
     | TFrozenSet _ -> Some (cty t ^ "(nullptr)")
+    | TTupleOf t' -> Some (Printf.sprintf "%s(snakehead::list<%s>::of_object(nullptr))" (cty t) (cty t'))
     | TOptional t' -> unset t'
     | TTuple ts when List.exists (fun t -> unset t <> None) ts ->
       Some (cty t ^ "{" ^ String.concat ", " (List.map (fun t -> Option.value (unset t) ~default:(cty t ^ "{}")) ts) ^ "}")
@@ -1849,7 +1852,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   (* the names of a dynamic module's classes (Dyn_tables), after everything they reach *)
   let pieces =
     let default_of = function
-      | None | Some { e = Local _; _ } -> None
+      | None | Some { e = Local { vglobal = None; _ }; _ } -> None
       | Some d -> (match lexpr (const_fctx ()) top_sx d with
           | [], e -> Some (Cppgen.Emit.expr e)
           | _ -> None) in   (* (statements before it) *)
