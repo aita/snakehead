@@ -661,6 +661,7 @@ struct VClass {
     bool dataclass_repr = false;   // the generated __repr__ (a dataclass's, or its subclass's): repr_fields
     bool dataclass_eq = false;     // the generated __eq__: eq_fields compared
     bool dataclass_order = false;  // the generated __lt__ and the rest: eq_fields as tuples
+    bool namedtuple = false;       // a NamedTuple (or below one): dynamic code takes it as the tuple of eq_fields
     bool dataclass_hash = false;   // the generated __hash__ (eq and frozen): eq_fields' as a tuple's
     std::vector<std::uint32_t> repr_fields, eq_fields;   // indices of fields
     // reflection (docs/design/microcontroller.md, 9.12): closed (an absent name is CPython's
@@ -3769,6 +3770,9 @@ std::string any_text(Word w, bool as_str_)
 
 // x == y of two Anys, as CPython compares them: numbers by value (a bool is an int), strs by
 // their text, lists element by element, objects by identity (a dataclass by its fields).
+bool is_namedtuple_w(Word w);   // dynamic.inc
+Word as_tuple_w(Word w);
+const Func* find_method(const VClass* c, std::string_view name);
 bool any_equal(Word a, Word b)
 {
     nested_check();
@@ -3787,6 +3791,12 @@ bool any_equal(Word a, Word b)
     }
     if (is_typebox(a) || is_typebox(b))   // type objects: the same class
         return same_typebox(a, b);
+    if (is_namedtuple_w(a) || is_namedtuple_w(b)) {   // a tuple too, unless its class has an __eq__ of its own
+        auto own = [](Word w) { return is_namedtuple_w(w) && find_method(class_of(w.p), "__eq__") != nullptr; };
+        const Word s = as_tuple_w(a), t = as_tuple_w(b);
+        if (any_kind(s) == A_OBJ && any_kind(t) == A_OBJ && is_tuple_object(s.p) && is_tuple_object(t.p) && !own(a) && !own(b))
+            return any_equal(s, t);
+    }
     const AnyKind ka = any_kind(a), kb = any_kind(b);
     // an object and a value of another kind: its class's __eq__, where that takes any value (one
     // written `other: object` takes its own class: SPEC.md 8.1 item 28)
@@ -4614,7 +4624,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 24)
+    if (r.u16() != 25)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -4795,6 +4805,10 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 if (which == 1 && (n & (1u << 30)) != 0) {
                     c->dataclass_order = true;
                     n &= ~(1u << 30);
+                }
+                if (which == 1 && (n & (1u << 29)) != 0) {
+                    c->namedtuple = true;
+                    n &= ~(1u << 29);
                 }
                 for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
                     const std::uint32_t k = r.u32();

@@ -16,6 +16,7 @@
 
 #include "snakehead/builtins.hpp"
 #include "snakehead/modules.hpp"
+#include "snakehead/reflect.hpp"
 #endif
 
 namespace snakehead {
@@ -1426,7 +1427,11 @@ const Descriptor unbound_desc{"<unbound>", nullptr, nullptr, nullptr, 0, Kind::C
 const Descriptor* list_desc() { return &ListObject<Any>::descriptor; }
 bool is_field_list(const Any& a) { return a.type() == &FieldList::descriptor; }
 bool is_list(const Any& a) { return a.type() == list_desc() || is_field_list(a); }
-bool is_tuple(const Any& a) { return a.type() == &tuple_type; }
+// an object of a NamedTuple class: its class's table (below), null for any other value
+const ClassTable* namedtuple_table(const Any& a);
+list<Any> namedtuple_items(const Any& a, const ClassTable* t);
+bool is_plain_tuple(const Any& a) { return a.type() == &tuple_type; }
+bool is_tuple(const Any& a) { return is_plain_tuple(a) || namedtuple_table(a) != nullptr; }
 bool is_seq(const Any& a) { return is_list(a) || is_tuple(a); }
 bool is_sdict(const Any& a) { return a.type() == &DictObject<str, Any>::descriptor; }
 // a frozenset: a set's object under another descriptor, so that its box tells it
@@ -1440,8 +1445,13 @@ int view_kind(const Any& a)
 {
     return a.type() == &ViewObj<0>::descriptor ? 0 : a.type() == &ViewObj<1>::descriptor ? 1 : a.type() == &ViewObj<2>::descriptor ? 2 : -1;
 }
-// a list's or a tuple's items (a tuple's object is a list of Anys)
-list<Any> list_of(const Any& a) { return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())); }
+// a list's or a tuple's items (a tuple's object is a list of Anys; a NamedTuple's fields, a new list)
+list<Any> list_of(const Any& a)
+{
+    if (const ClassTable* t = namedtuple_table(a))
+        return namedtuple_items(a, t);
+    return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
+}
 dict<str, Any> sdict_of(const Any& a) { return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object())); }
 SetObj* set_obj(const Any& a) { return static_cast<SetObj*>(a.object()); }
 RangeObj* range_obj(const Any& a) { return static_cast<RangeObj*>(a.object()); }
@@ -1748,6 +1758,25 @@ Any data_tuple(const Any& v, const ClassTable* t, std::uint8_t method)
     return tuple_any(out);
 }
 
+// v's own method of its class (not one of tuple's, for a NamedTuple)
+bool defines(const Any& v, const char* name) { return has_table(v) && find_member(v, name).method != nullptr; }
+const ClassTable* namedtuple_table(const Any& a)
+{
+    if (nclass_tables == 0 || a.object() == nullptr || a.kind() != Kind::Class)
+        return nullptr;
+    for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_tuple_bit) != 0)
+            return t;
+    return nullptr;
+}
+list<Any> namedtuple_items(const Any& a, const ClassTable* t)
+{
+    list<Any> out;
+    for (std::uint16_t i = 0; i < t->ndata; i++)
+        out.append(find_field(a, t->data[i].name)->get(a.object()));
+    return out;
+}
+
 // v.__name__(rest...) by a method @dataclass generates; false where v's class has none of that
 // name, or the operands are of two classes (NotImplemented)
 bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any& out)
@@ -1941,6 +1970,13 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         return true;
     }
     const ClassMember c = find_member(v, name);
+    if (const ClassTable* t = name == "_fields" ? namedtuple_table(v) : nullptr) {
+        list<Any> names;
+        for (std::uint16_t i = 0; i < t->ndata; i++)
+            names.append(of_str(str(t->data[i].name)));
+        out = tuple_any(names);
+        return true;
+    }
     if (c.method != nullptr) {
         BoundObj* b = make<BoundObj>();
         b->self = shaded(v);
@@ -1967,11 +2003,25 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
 }
 
 // setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them)
+void raise_frozen(std::string_view name)
+{
+    const std::string text = "cannot assign to field '" + std::string(name) + "'";
+    raise_text<FrozenInstanceError>(text.data(), text.size());
+}
 bool object_setattr(const Any& v, std::string_view name, const Any& x)
 {
     if (!has_table(v))
         return false;
     if (const Field* f = find_field(v, name)) {
+        if (namedtuple_table(v) != nullptr) {
+            raise_text<AttributeError>("can't set attribute", 19);
+            raise_onward();
+        }
+        for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+            if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_frozen) != 0) {
+                raise_frozen(name);
+                raise_onward();
+            }
         if (f->set == nullptr)
             not_yet("setting the field '" + std::string(name) + "' of a '" + type_name(v) + "'");
         f->set(v.object(), x);
@@ -2009,7 +2059,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         *bad = "bytearray";
         return false;
     }
-    if (is_tuple(a)) {
+    if (is_plain_tuple(a) || (is_tuple(a) && !defines(a, "__hash__") && !defines(a, "__eq__"))) {
         if (nested_too_deep()) {
             *out = 0;
             return true;
@@ -2858,7 +2908,7 @@ Any make_iter(const Any& v, bool stepped = true)
     if (is_iter(v))
         return v;
     if (is_seq(v))
-        return seq_iter(Any::of_object(list_desc(), v.object()));
+        return seq_iter(Any::of_object(list_desc(), list_of(v).object()));
     if (is_bytes_like(v))
         return seq_iter(v);
     if (is_range(v)) {
@@ -2958,7 +3008,7 @@ bool equal(const Any& a, const Any& b)
     [[maybe_unused]] const nested_count depth;
     if (views(a, b))
         return view_compare(Op::Eq, a, b);
-    if ((is_list(a) && is_list(b)) || (is_tuple(a) && is_tuple(b))) {
+    if ((is_list(a) && is_list(b)) || (is_tuple(a) && is_tuple(b) && !defines(a, "__eq__") && !defines(b, "__eq__"))) {
         const list<Any> x = list_of(a), y = list_of(b);
         if (x.size() != y.size())
             return false;
@@ -3112,10 +3162,10 @@ void repr_into(std::string& out, const Any& a)
         out += snakehead::type_repr(a.type_value()).view();
         return;
     }
-    if (is_list(a) || is_tuple(a) || is_dict(a)) {
+    if (is_list(a) || is_plain_tuple(a) || is_dict(a)) {
         repr_guard guard(identity(a));   // (one that holds itself)
         if (guard.running())
-            out += is_list(a) ? "[...]" : is_tuple(a) ? "(...)" : "{...}";
+            out += is_list(a) ? "[...]" : is_plain_tuple(a) ? "(...)" : "{...}";
         else
             container_into(out, a);
     } else if (is_set(a)) {
@@ -4091,6 +4141,43 @@ Any call_value(const Any& f, std::string_view spec, const Any* args, std::size_t
     return call_spec(f, parse_spec(spec, n), args);
 }
 
+// n._replace(k=v...), n._asdict() and tuple's methods of a NamedTuple; false for another name
+bool namedtuple_method(const Any& n, const ClassTable* t, const Spec& s, const Any* args, Any& out)
+{
+    if (s.name == "_asdict" && s.npos == 0 && s.nkw == 0) {
+        const list<Any> items = namedtuple_items(n, t);
+        out = box_adict(ADict());
+        for (std::uint16_t i = 0; i < t->ndata; i++)
+            dict_set(out, of_str(str(t->data[i].name)), items[Int(i)]);
+        return true;
+    }
+    if (s.name == "_replace" && t->make != nullptr) {
+        if (s.npos != 0)
+            type_error("_replace() takes 1 positional argument but " + std::to_string(s.npos + 1) + " were given");
+        list<Any> items = namedtuple_items(n, t);
+        list<Any> unknown;
+        for (std::size_t k = 0; k < s.nkw; k++) {
+            std::uint16_t i = 0;
+            while (i < t->ndata && s.kw[k] != t->data[i].name)
+                i++;
+            if (i == t->ndata)
+                unknown.append(of_str(str(s.kw[k])));
+            else
+                items.set(Int(i), args[k]);
+        }
+        if (unknown.size() != 0)
+            type_error("Got unexpected field names: " + text(list_any(unknown), false));
+        const Any made = t->make(static_cast<ListObject<Any>*>(items.object())->items.begin());
+        out = made;
+        return true;
+    }
+    if (s.name == "index" || s.name == "count" || s.name.starts_with("__")) {
+        out = call_method(tuple_any(namedtuple_items(n, t)), s, args, s.npos + s.nkw);
+        return true;
+    }
+    return false;
+}
+
 Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n)
 {
     const std::string_view name = s.name;
@@ -4104,6 +4191,9 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n)
             return call_bound(self, c.method, args, s.npos, s.kw.data(), s.nkw);
         if (c.attr != nullptr)
             return call_spec(c.attr->get(self.object()), s, args);
+        if (const ClassTable* t = namedtuple_table(self))
+            if (Any out; namedtuple_method(self, t, s, args, out))
+                return out;
         attribute_error(self, name);
     }
     if (s.nkw == 0) {   // the commonest calls, the number of their arguments right, before the checks of the others
@@ -4251,7 +4341,10 @@ Any arithmetic(Op o, const Any& a, const Any& b, bool in)
         return la ? list_any(l) : tuple_any(l);
     }
     if (o == Op::Add && (la || ta))
-        type_error(std::string("can only concatenate ") + type_name(a) + " (not \"" + type_name(b) + "\") to " + type_name(a));
+    {
+        const std::string kind = la ? "list" : "tuple";
+        type_error("can only concatenate " + kind + " (not \"" + type_name(b) + "\") to " + kind);
+    }
     const bool sa = a.kind() == Kind::Str || is_bytes_like(a), sb = b.kind() == Kind::Str || is_bytes_like(b);
     if (o == Op::Add && sa)
         concat_error(a, b);
@@ -4565,7 +4658,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             type_error(std::string(name) + "() takes no keyword arguments");
         if (npos > 1)
             type_error(std::string(name) + " expected at most 1 argument, got " + std::to_string(npos));
-        if (name == "tuple" && npos == 1 && is_tuple(x[0]))
+        if (name == "tuple" && npos == 1 && is_plain_tuple(x[0]))
             return x[0];
         const list<Any> items = npos == 0 ? list<Any>() : values_of(x[0]);
         return name == "tuple" ? tuple_any(items) : list_any(items);
@@ -4786,7 +4879,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         }
         if (is_seq(x[0]) || is_bytes_like(x[0])) {
             SeqIter* it = make<SeqIter>();
-            it->items = shaded(is_seq(x[0]) ? Any::of_object(list_desc(), x[0].object()) : x[0]);
+            it->items = shaded(is_seq(x[0]) ? Any::of_object(list_desc(), list_of(x[0]).object()) : x[0]);
             it->index = length(x[0]) - 1;
             it->back = true;
             return iter_any(it);
@@ -5084,7 +5177,7 @@ bool instance_of(const Any& a, const Descriptor* t)
     if (t == &PlainObject::descriptor)
         return true;
     const Descriptor* d = type_of_value(a);
-    if (d == t || (d == &bool_type && t == &int_type))
+    if (d == t || (d == &bool_type && t == &int_type) || (t == &tuple_type && is_tuple(a)))
         return true;
     return a.object() != nullptr && !known(a) && is_subtype(a.type(), t);
 }
@@ -5228,6 +5321,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return Any::of_bool(set_issubset(set_obj(x[0]), x[1]) == (op == Op::Eq));
         if (compare(op, x[0], x[1], same))
             return Any::of_bool(same);
+        if (is_tuple(x[0]) && is_tuple(x[1]) && !defines(x[0], "__eq__") && !defines(x[1], "__eq__"))
+            return Any::of_bool(equal(x[0], x[1]) == (op == Op::Eq));
         if (has_table(x[0]) || has_table(x[1])) {
             if (!compare_dunder_call(op, x[0], x[1], same))   // all declined: by identity
                 same = (x[0].type() == x[1].type() && identity(x[0]) == identity(x[1])) == (op == Op::Eq);
@@ -5286,7 +5381,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return r;
         if (is_seq(x[0])) {
             const list<Any> l = list_of(x[0]);
-            return l[Int(index_in(x[1], l.size().value(), type_name(x[0])))];
+            return l[Int(index_in(x[1], l.size().value(), is_list(x[0]) ? "list" : "tuple"))];
         }
         if (is_dict(x[0])) {
             const Any* v = dict_find(x[0], x[1]);
@@ -5496,12 +5591,14 @@ std::pair<Any, Any> as_pair(const Any& a)
     return {items[Int(0)], items[Int(1)]};
 }
 
-const Any& tuple_sized(const Any& a, std::int64_t n, const char* type)
+Any tuple_sized(const Any& a, std::int64_t n, const char* type)
 {
-    if (!is_tuple(a) || list_of(a).size().value() != n)
-        expected(a, type);
-    return a;
+    if (is_tuple(a))
+        if (const list<Any> items = list_of(a); items.size().value() == n)
+            return tuple_any(items);
+    expected(a, type);
 }
+bool any_is_tuple(const Any& a) { return is_tuple(a); }
 
 Any item(const Any& a, std::int64_t i) { return list_of(a)[Int(i)]; }
 

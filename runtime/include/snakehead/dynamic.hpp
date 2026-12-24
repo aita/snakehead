@@ -265,7 +265,9 @@ SNK_ANY_TO(str, a.kind() == Kind::Str, to_str(a));
 SNK_ANY_TO(bytes, is_bytes(a), to_bytes(a));
 SNK_ANY_TO(bytearray, is_bytearray(a), to_bytearray(a));
 SNK_ANY_TO(list<Any>, any_is_list(a), to_list(a));
-SNK_ANY_TO(tuple_of<Any>, a.type() == &tuple_type, to_tuple(a));
+// (a NamedTuple too: a tuple of its fields)
+bool any_is_tuple(const Any& a);
+SNK_ANY_TO(tuple_of<Any>, any_is_tuple(a), to_tuple(a));
 #undef SNK_ANY_TO
 template <>
 struct AnyTo<dict<str, Any>> {
@@ -275,7 +277,7 @@ struct AnyTo<dict<str, Any>> {
 // The TypeError "expected T, got U"
 [[noreturn]] SNAKEHEAD_COLD void expected(const Any& a, const char* type);
 // a, which must be a tuple of n items
-const Any& tuple_sized(const Any& a, std::int64_t n, const char* type);
+Any tuple_sized(const Any& a, std::int64_t n, const char* type);
 template <class V, std::size_t I = 0>
 V to_union(const Any& a, const char* type)
 {
@@ -549,10 +551,10 @@ list<T> to_list_by(const Any& a, const char* type, F convert)
 template <class T, class F>
 tuple_of<T> to_tuple_by(const Any& a, const char* type, F convert)
 {
-    if (a.type() != &tuple_type)
+    if (!any_is_tuple(a))
         expected(a, type);
     tuple_of<T> out;
-    for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
+    for (const Any& x : to_tuple(a))
         out.append(convert(x));
     return out;
 }
@@ -615,7 +617,8 @@ struct DataField {
     const char* name;
     std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash
 };
-enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8 };   // (order: over the fields of eq)
+enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8,
+                                 data_tuple_bit = 16, data_frozen = 32 };   // (order: over the fields of eq; the last two: a NamedTuple, a frozen dataclass)
 
 struct ClassTable {
     const Descriptor* type;
