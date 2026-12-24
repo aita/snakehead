@@ -12,16 +12,12 @@ A sink is any function of a Record. stderr(), Text(), Json(), tee() and pipe() m
 """
 from __future__ import annotations
 
-import datetime
-import decimal
 import enum
 import math
 import os
-import pathlib
 import sys
 import threading
 import time
-import uuid
 from collections.abc import Callable, Mapping
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
@@ -111,6 +107,13 @@ def _member(x: enum.Enum) -> str:
     return f"{name}({x.value!r})" if x._name_ is None else f"{name}.{x._name_}"
 
 
+# The standard library's classes with a text everyone means, and it. Found where a program has loaded their
+# modules, which are not imported here: a file of the program's named like one of theirs would be found first.
+_SHOWN: Final[tuple[tuple[str, str, Callable[[Any], Any]], ...]] = (
+    ("datetime", "timedelta", lambda x: x.total_seconds()), ("datetime", "date", lambda x: x.isoformat()),
+    ("datetime", "time", lambda x: x.isoformat()), ("pathlib", "PurePath", str), ("uuid", "UUID", str), ("decimal", "Decimal", str))
+
+
 def _value(x: object, path: tuple[int, ...] = ()) -> Any:
     if x is None or x is True or x is False:
         return x
@@ -140,12 +143,10 @@ def _value(x: object, path: tuple[int, ...] = ()) -> Any:
     if isinstance(x, BaseException):
         return _exception(x, path)
     try:
-        if isinstance(x, datetime.timedelta):
-            return x.total_seconds()
-        if isinstance(x, (datetime.date, datetime.time)):
-            return x.isoformat()
-        if isinstance(x, (pathlib.PurePath, uuid.UUID, decimal.Decimal)):
-            return str(x)
+        for module, name, shown in _SHOWN:
+            known = getattr(sys.modules.get(module), name, None)
+            if isinstance(known, type) and isinstance(x, known):
+                return shown(x)
         return repr(x)
     except Exception as e:
         return _failed(e)
@@ -612,7 +613,7 @@ def _logger_name(frame: FrameType) -> str:
     if spec is not None:
         return str(spec.name).removesuffix(".__main__")
     file = frame.f_globals.get("__file__")
-    return "__main__" if file is None else os.path.basename(str(file)).removesuffix(".py")
+    return "__main__" if file is None or str(file).startswith("<") else os.path.basename(str(file)).removesuffix(".py")
 
 
 def _emit(level: int, frame: FrameType, name: str | None, msg: str, bound: dict[str, Any], values: dict[str, object], what: str) -> None:

@@ -1,0 +1,72 @@
+[../../stdlib/_snakehead_log.py]
+_set_level: noraise; noalloc
+_set_levels: noraise; noalloc
+_set_redact: noraise; noalloc
+_set_values: noraise; may allocate: line 49 converts values, which allocates
+_plan: noraise; may allocate: line 53 makes an int that has no range (`def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_set_route: noraise; noalloc
+_set_deliver: noraise; noalloc
+_enter_sink: noraise; noalloc
+_leave_sink: noraise; noalloc
+_complain: noraise; noalloc
+_wanted: noraise; noalloc
+_now: noraise; may allocate: line 93 makes an int that has no range (`def _now() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_thread: noraise; may allocate: line 97 makes an int that has no range (`def _thread() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_write: noraise; noalloc
+_format: noraise; may allocate: line 106 allocates a str
+_safe_str: noraise; may allocate: line 111 allocates a str
+Record.with_values: may raise RuntimeError; may allocate: line 133 allocates a dict
+Record._with_values: may raise RuntimeError; may allocate: line 136 allocates a dict
+Record._holding: noraise; may allocate: line 145 allocates a Record object (it escapes: returned at line 145)
+SupportsWrite.write: noraise; noalloc
+_BuiltIn.__init__: noraise; noalloc
+_same: noraise; noalloc
+_known: noraise; may allocate: line 183 allocates a _BuiltIn object (it escapes: returned at line 183)
+_remember: may raise IndexError, KeyError, ValueError; may allocate: line 189 allocates a _BuiltIn object (it escapes: stored in a list at line 189)
+_Planned.__init__: noraise; noalloc
+_Planned.write: noraise; noalloc
+_planned: may raise IndexError, KeyError, ValueError; may allocate: line 202 makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Streamed.__init__: noraise; noalloc
+_Streamed.write: may raise ValueError; may allocate: line 217 allocates a str
+_Std.__init__: noraise; noalloc
+_Std.write: noraise; noalloc
+stderr: may raise IndexError, KeyError, ValueError; may allocate: line 233 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 202)
+Json: may raise IndexError, KeyError, ValueError; may allocate: line 246 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 202)
+_said: noraise; may allocate: line 251 allocates a str
+_sink_raised: noraise; may allocate: line 256 calls _said, which allocates a str (line 251)
+_State.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 314 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 202)
+configure: noraise; may allocate: line 325 allocates a list
+_deliver: noraise; may allocate: line 342 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Logger.__init__: noraise; noalloc
+Logger.name: noraise; noalloc
+Logger.debug: noraise; may allocate: line 442 allocates a dict
+Logger.info: noraise; may allocate: line 445 allocates a dict
+Logger.warning: noraise; may allocate: line 448 allocates a dict
+Logger.error: noraise; may allocate: line 451 allocates a dict
+Logger.log: noraise; may allocate: line 454 allocates a dict
+Logger.enabled: noraise; noalloc
+Logger.bind: may raise RuntimeError; may allocate: line 461 allocates a dict
+Logger._bind: may raise RuntimeError; may allocate: line 464 allocates a dict
+_logger: noraise; may allocate: line 474 allocates a Logger object (it escapes: returned at line 474)
+debug: noraise; may allocate: line 478 allocates a dict
+info: noraise; may allocate: line 482 allocates a dict
+log: noraise; may allocate: line 494 allocates a dict
+enabled: noraise; noalloc
+bind: noraise; may allocate: line 502 allocates a dict
+logger: noraise; may allocate: line 506 allocates a dict
+$init: may raise IndexError, KeyError, ValueError; may allocate: line 171 allocates a list
+[log_bind.py]
+Out.write: may raise ValueError; may allocate: line 10 makes an int that has no range (`s.index(",")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Server.__init__: noraise; may allocate: line 16 converts log values into a dict, which allocates
+Server.serve: may raise RuntimeError; may allocate: line 19 writes a log record, which allocates and may run a sink
+order: may raise RuntimeError; may allocate: line 24 converts log values into a dict, which allocates
+calls: noraise; noalloc
+evaluated: noraise; may allocate: line 41 writes a log record, which allocates and may run a sink
+numbers: noraise; may allocate: line 50 is a generator, whose call allocates its frame
+places: noraise; may allocate: line 57 makes a function value, which allocates
+tested: noraise; may allocate: line 72 converts log values into a dict, which allocates
+main: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 79 allocates a dict
+$init: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 5 calls $init, which allocates a list (line 171)
+$start: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 5 calls $init, which calls $init, which allocates a list (line 171)
+inner (line 57): noraise; may allocate: line 58 writes a log record, which allocates and may run a sink
+lambda (line 61): noraise; may allocate: line 61 writes a log record, which allocates and may run a sink

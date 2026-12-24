@@ -402,6 +402,14 @@ let no_name loc m x =
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
   | _ when Hashtbl.mem Syntax.Decorate.left_out x ->
     error loc "%s of module %s takes a ParamSpec's Callable: it is supported only as a decorator of its own module's functions (docs/design/decorators.md)" x m
+  | _ when m = Log_calls.log_module ->
+    error loc "snakehead.log has no %s%s" x
+      (match x with
+       | "critical" | "fatal" -> ": write log.log(log.CRITICAL, ...), or log.error(...)"
+       | "exception" -> ": write log.error(..., error=e)"
+       | "getLogger" -> ": a call logs under its module's name; log.logger(name) is for another"
+       | "File" | "on_error" | "span" | "traced" | "current_span" | "adopt_logging" -> " yet"
+       | _ -> "")
   | _ -> error loc "module %s has no name %s" m x
 
 (* Where a module imports one of the program's modules, a marker of it in its place: the

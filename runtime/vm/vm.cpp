@@ -2176,6 +2176,7 @@ const NativeEntry native_table[] = {
     {"log.leave_sink", NV(x) snakehead::log::leave_sink(); *r = wp(nullptr); NE},
     {"log.complain", NV(x) snakehead::log::complain(iv(a[0]), as_str(a[1])); *r = wp(nullptr); NE},
     {"log.same_function", NV(x) *r = wi(a[0].p == a[1].p); NE},
+    {"log.set_deliver", NV(x) *r = wp(nullptr); NE},   // (a host's own records reach the built-in sinks alone here)
     {"log.now", NV(x) *r = wI(snakehead::log::now()); NE},
     {"log.thread", NV(x) *r = wI(snakehead::log::thread()); NE},
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},

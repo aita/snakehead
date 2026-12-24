@@ -28,8 +28,10 @@
 #include "snakehead/core/text.hpp"
 #include "snakehead/core/unicode.hpp"
 #include "snakehead/dynamic.hpp"
+#include "snakehead/host.h"
 #include "snakehead/log.hpp"
 #include "snakehead/modules.hpp"
+#include "snakehead/os.hpp"
 #if defined(SNAKEHEAD_THREADS)
 #include "snakehead/threads.hpp"
 #endif
@@ -93,6 +95,13 @@ std::vector<const Plan*>* plans = nullptr;
 Site* sites = nullptr;
 Environment environment;
 std::atomic<std::uint32_t> complained{0};
+
+struct Host {
+    HostSink sink;
+    void* data;
+};
+std::atomic<const Host*> host{nullptr};   // (never freed: another thread may be calling it)
+std::atomic<Deliver> deliver{nullptr};
 
 struct Thread {
     std::vector<Route>* routes = nullptr;   // the `with log.to(...)` blocks this thread is in
@@ -762,6 +771,19 @@ bool colored_error()
 #endif
 }
 
+void to_host(const Host& h, const Record& r)
+{
+    std::vector<std::string_view> keys;
+    std::vector<Value> values;
+    for (std::size_t i = 0; i < r.values->size(); ++i) {
+        keys.push_back(r.values->key(i));
+        values.push_back(r.values->value(i));
+    }
+    h.sink({r.time_ns, static_cast<int>(r.level), r.logger, r.msg, r.file, r.func, r.span, r.trace_id, r.span_id, static_cast<int>(r.line), r.thread,
+            r.main_thread, keys, values},
+           h.data);
+}
+
 void write_plan(std::int64_t number, const Record& r)
 {
     if (number <= 0)
@@ -775,6 +797,10 @@ void write_plan(std::int64_t number, const Record& r)
             return;
     }
     if (p == nullptr) {   // stderr()
+        if (const Host* h = host.load(std::memory_order_acquire); h != nullptr && h->sink != nullptr) {
+            to_host(*h, r);
+            return;
+        }
         static const bool terminal = terminal_error();
         const int kind = environment.format != 0 ? environment.format : terminal ? 2 : 3;
         static const bool color = terminal && colored_error();
@@ -1426,7 +1452,116 @@ str format(Int kind, bool color, bool time, Int time_ns, Int level, Text logger,
                                        read(convert, values))));
 }
 
+// -- a host's ---------------------------------------------------------------------------------------
+
+void set_host_sink(HostSink sink, void* data) { host.store(new Host{sink, data}, std::memory_order_release); }
+
+void set_deliver(Deliver f) { deliver.store(f, std::memory_order_relaxed); }
+
+void set_level(std::string_view prefix, int level)
+{
+    change([&](Config& c) {
+        if (prefix.empty()) {
+            c.level = level;
+            return;
+        }
+        std::erase_if(c.levels, [&](const Level& l) { return l.name == prefix; });
+        c.levels.push_back({std::string(prefix), level});
+    });
+}
+
+void apply(std::string_view spec)
+{
+    (void)config();
+    std::string problems;
+    {
+        std::lock_guard<snakehead::os::mutex> hold(settings_lock);
+        environment = {};
+        environment.read = true;
+        parse(environment, spec, problems);
+    }
+    change([](Config&) {});
+    if (!problems.empty())
+        write_out(2, problems);
+}
+
+namespace {
+
+std::size_t host_line(const HostRecord& r, bool json, char* out, std::size_t size)
+{
+    Store store;
+    Values values(store);
+    for (std::size_t i = 0; i < r.keys.size(); ++i)
+        values.add(r.keys[i], r.values[i]);
+    const Record record{r.time_ns, r.level, r.logger, r.msg, r.file, r.func, r.span, r.trace_id, r.span_id, r.line, r.thread, r.main_thread, &values};
+    const std::string line = json ? json_line(record) : text_line(record, false, true);
+    std::memcpy(out, line.data(), std::min(size, line.size()));
+    return line.size();
+}
+
+}  // namespace
+
+std::size_t to_json(const HostRecord& r, char* out, std::size_t size) { return host_line(r, true, out, size); }
+std::size_t to_text(const HostRecord& r, char* out, std::size_t size) { return host_line(r, false, out, size); }
+
+void emit(int level, std::string_view logger, std::string_view msg, std::span<const std::string_view> keys, std::span<const Value> values)
+{
+    if (level < level_of(config(), logger))
+        return;
+    Call call(logger, Int(std::int64_t{level}), msg, "", "", Int(std::int64_t{0}), "");
+    if (call.dropped())
+        return;
+    for (std::size_t i = 0; i < keys.size(); ++i)
+        call.values().add(keys[i], values[i]);
+    if (call.written())
+        return;
+    if (const Deliver f = deliver.load(std::memory_order_relaxed); f != nullptr)
+        f(to_dict(call.values().dict()), str(logger), Int(std::int64_t{level}), str(msg), str(""), Int(std::int64_t{0}), str(""));
+}
+
 InJob::InJob() : before_(here.in_job) { here.in_job = true; }
 InJob::~InJob() { here.in_job = before_; }
 
 }  // namespace snakehead::log
+
+// The host's C API (snakehead/host.h).
+namespace {
+
+struct CSink {
+    snakehead_log_fn fn;
+    void* data;
+};
+
+struct snakehead_log_record c_record(const snakehead::log::HostRecord& r)
+{
+    const auto text = [](std::string_view s) { return snakehead_log_text{s.data(), s.size()}; };
+    return {r.time_ns, r.level,      r.line,         r.thread,        text(r.logger), text(r.msg), text(r.file),
+            text(r.func), text(r.span), text(r.trace_id), text(r.span_id), &r};
+}
+
+}  // namespace
+
+extern "C" void snakehead_log_set_sink(snakehead_log_fn fn, void* data)
+{
+    if (fn == nullptr) {
+        snakehead::log::set_host_sink(nullptr, nullptr);
+        return;
+    }
+    // (never freed, as the C++ sink's record)
+    snakehead::log::set_host_sink([](const snakehead::log::HostRecord& r, void* sink) {
+        const auto* c = static_cast<const CSink*>(sink);
+        const struct snakehead_log_record record = c_record(r);
+        c->fn(&record, c->data);
+    }, new CSink{fn, data});
+}
+
+extern "C" void snakehead_log_set_level(const char* prefix, int level) { snakehead::log::set_level(std::string_view(prefix), level); }
+extern "C" void snakehead_log_apply(const char* spec) { snakehead::log::apply(spec); }
+extern "C" size_t snakehead_log_json(const struct snakehead_log_record* r, char* out, size_t size)
+{
+    return snakehead::log::to_json(*static_cast<const snakehead::log::HostRecord*>(r->record), out, size);
+}
+extern "C" size_t snakehead_log_line(const struct snakehead_log_record* r, char* out, size_t size)
+{
+    return snakehead::log::to_text(*static_cast<const snakehead::log::HostRecord*>(r->record), out, size);
+}

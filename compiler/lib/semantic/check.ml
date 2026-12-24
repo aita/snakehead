@@ -13146,7 +13146,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
            (match b.bk with IterOp _ | Runtime -> callbacks xs | _ -> ());
            match (b.bk, xs) with
            | Len, _ -> List.iter (fun (y : expr) -> dunders [ "__len__" ] ~deep:false y.ty) xs
-           | (Print _ | StrOf | ReprOf), _ -> List.iter (fun (y : expr) -> dunders text_dunders ~deep:true y.ty) xs
+           | _ when Builtin_facts.shows b -> List.iter (fun (y : expr) -> dunders text_dunders ~deep:true y.ty) xs
            | Contains _, [ c; y ] ->
              (match c.ty with
               | TSet _ | TFrozenSet _ | TDict _ -> dunders key_dunders ~deep:true y.ty

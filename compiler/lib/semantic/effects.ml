@@ -693,6 +693,23 @@ let key_dunders = [ "__eq__"; "__hash__" ]
 let cmp_dunders (op : Syntax.Ast.cmpop) = if op = Syntax.Ast.NotEq then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
 let chain_dunders ops = if List.mem Syntax.Ast.NotEq ops then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
 
+(* The classes whose objects the args of an exception the program makes may hold (`raise B(e)`,
+   ValueError(node)), and the __str__ and __repr__ methods of theirs, which the text of that exception
+   calls: str(e) shows its args. Lifetime: one program (raises_and_fails). *)
+let held_classes : cls list ref = ref []
+let held_texts : meth list ref = ref []
+
+let rec holds_any = function
+  | TAny -> true
+  | TList t | TTupleOf t | TOptional t | TSet t | TFrozenSet t -> holds_any t
+  | TDict (k, v) | TDictView (_, k, v) -> holds_any k || holds_any v
+  | TTuple ts | TUnion ts -> List.exists holds_any ts
+  | _ -> false
+
+(* What a log call runs for the objects its Anys may hold *)
+let logged_texts (b : builtin) (xs : expr list) =
+  if Builtin_facts.logs b && List.exists (fun (x : expr) -> holds_any x.ty) xs then !held_texts else []
+
 (* The program's methods that the runtime itself calls to evaluate [x], its parts apart: the
    __eq__ and __hash__ of the objects it compares, looks up or holds as keys, the text methods of
    those it formats. *)
@@ -709,7 +726,7 @@ let runtime_methods (x : expr) : meth list =
   | Chain (xs, ops) -> List.concat_map (compared (chain_dunders ops)) xs
   | Index (({ ty = TDict _; _ }), k) -> of_value key_dunders k
   | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> of_classes key_dunders (hashed_in a.ty)
-  | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.concat_map (of_value text_dunders) xs
+  | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.concat_map (of_value text_dunders) xs @ logged_texts b xs
   | Call (Builtin _, xs, _) -> List.concat_map (of_value key_dunders) (x :: xs)   (* (its result too: a set it makes) *)
   | Format ps -> List.concat_map (function FValue y | FFixed (y, _) -> of_value text_dunders y | FLit _ -> []) ps
   | _ -> []
@@ -722,19 +739,6 @@ let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
   | TClass c when Types.has_gen_eq c || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
     dunders_raises (cmp_dunders op) a
   | _ -> []
-
-(* The classes whose objects the args of an exception the program makes may hold (`raise B(e)`,
-   ValueError(node)), and the __str__ and __repr__ methods of theirs, which the text of that exception
-   calls: str(e) shows its args. Lifetime: one program (raises_and_fails). *)
-let held_classes : cls list ref = ref []
-let held_texts : meth list ref = ref []
-
-let rec holds_any = function
-  | TAny -> true
-  | TList t | TTupleOf t | TOptional t | TSet t | TFrozenSet t -> holds_any t
-  | TDict (k, v) | TDictView (_, k, v) -> holds_any k || holds_any v
-  | TTuple ts | TUnion ts -> List.exists holds_any ts
-  | _ -> false
 
 let note_held_texts (bodies : stmt list list) =
   let is_exc (c : cls) = subclass c Exceptions.base_exc in
@@ -787,6 +791,7 @@ let runtime_calls_raises (e : expr) =
     List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs
   | Call (Builtin _, _, _) when exception_texts e <> [] ->
     List.fold_left (fun acc m -> union acc (callee_raises (Method m))) [] (exception_texts e)
+  | Call (Builtin b, _, _) when Builtin_facts.logs b -> []
   | Call (Builtin _, xs, _) ->
     List.fold_left (fun acc (x : expr) ->
         union acc (union (dunders_raises key_dunders x) (match x.ty with TFunc _ -> value_raises x.ty | _ -> []))) [] xs
@@ -1521,7 +1526,7 @@ let direct_generator (g : expr) =
    prints, formats, compares or hashes, and the synthetic nodes above: a call of a function
    value ([value] of its type), a function value passed to a built-in or to the host (which
    may call it), a generator resumed by next() or a loop, a host function that re-enters. *)
-let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
+let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
   let runtime names (x : expr) =
@@ -1538,7 +1543,8 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
      | Call (Super m, _, _) -> add (M m)
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
-     | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter text xs
+     | Call (Builtin b, _, _) when Builtin_facts.logs b && not logged -> ()
+     | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter text xs; List.iter (fun m -> add (V m)) (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter (fun m -> add (V m)) (exception_texts x)
      | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
@@ -1595,7 +1601,7 @@ let reads_of body =
      | Call (Super m, _, _) -> acc := Callgraph.M m :: !acc
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
      | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ -> shared := true
-     | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter (dunders text_dunders) xs
+     | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter (dunders text_dunders) xs; List.iter meth (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter meth (exception_texts x)
      | Call (Builtin _, xs, _) ->
        List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
@@ -2004,7 +2010,8 @@ let check_noraise_texts funcs meths =
           | Some (None, _, path, body) ->
             let types = ref [] in
             let value t = types := t :: !types; Callgraph.S first_value in
-            let callees = List.rev (calls_of ~value (uncaught body)) in
+            (* (what a __repr__ raises in a log call stays in the record) *)
+            let callees = List.rev (calls_of ~logged:false ~value (uncaught body)) in
             let called = List.filter_map (fun (t, n) -> if List.exists (fun u -> ty_match t u) !types then Some n else None)
                 (if !types = [] then [] else Lazy.force values) in
             let generators = if List.mem (Callgraph.S resumed_by_call) callees || List.mem (Callgraph.S resumed_by_loop) callees

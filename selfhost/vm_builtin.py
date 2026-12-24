@@ -172,6 +172,25 @@ NATIVES = {
     "snakehead::heap::last_pause": "heap.last_pause",
     "snakehead::heap::longest_pause": "heap.longest_pause",
     "snakehead::collect_for": "heap.collect_for",
+    "snakehead::log::on": "log.on",
+    "snakehead::log::wanted": "log.wanted",
+    "snakehead::log::clean": "log.clean",
+    "snakehead::log::set_values": "log.set_values",
+    "snakehead::log::write": "log.write",
+    "snakehead::log::format": "log.format",
+    "snakehead::log::set_level": "log.set_level",
+    "snakehead::log::set_levels": "log.set_levels",
+    "snakehead::log::set_redact": "log.set_redact",
+    "snakehead::log::plan": "log.plan",
+    "snakehead::log::tee_plan": "log.tee_plan",
+    "snakehead::log::set_route": "log.set_route",
+    "snakehead::log::push_route": "log.push_route",
+    "snakehead::log::pop_route": "log.pop_route",
+    "snakehead::log::enter_sink": "log.enter_sink",
+    "snakehead::log::leave_sink": "log.leave_sink",
+    "snakehead::log::complain": "log.complain",
+    "snakehead::log::now": "log.now",
+    "snakehead::log::thread": "log.thread",
     "snakehead::time::perf_counter": "time.perf_counter",
     "snakehead::time::perf_counter_ns": "time.perf_counter_ns",
     "snakehead::time::time": "time.time",
@@ -911,6 +930,16 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
             native_call(g, code, line, "list.sort_less", args, order, d)
         case "snakehead::free_var":
             return False
+        case "snakehead::log::emit":
+            log_values(g, code, line, "log.emit", 7, args, d)
+        case "snakehead::log::emit_bound":
+            log_values(g, code, line, "log.emit_bound", 8, args, d)
+        case "snakehead::log::converted":
+            log_values(g, code, line, "log.converted", 1, args, d)
+        case "snakehead::log::same_function":
+            native_call(g, code, line, "log.same_function", args, order, d)
+        case "snakehead::log::set_deliver":
+            native_call(g, code, line, "log.set_deliver", args, order, d)
         case _:
             for a in args:
                 match base_ty(a.ty):
@@ -920,6 +949,20 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
                         pass
             return False
     return True
+
+
+def log_values(g: Gen, code: Code, line: int, name: str, fixed: int, args: list[Expr], d: int) -> None:
+    """A record's values, those after the `fixed` first, each followed by its type's index."""
+    base = code.temps(2 * len(args) - fixed, line)
+    r = base
+    for i, a in enumerate(args):
+        into(g, code, a, r)
+        r += 1
+        if i >= fixed:
+            into(g, code, int_expr(type_index(g, a.ty, a.line), a.line), r)
+            r += 1
+    native(g, code, base, r - base, name)
+    code.move(d, base)
 
 
 def keyed(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:

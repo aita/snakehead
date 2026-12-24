@@ -1,0 +1,9 @@
+snakehead-interface 1
+module log_colors (log_colors.py)
+imports _snakehead_log
+class Out: heap
+  def write(s: str) -> int: may raise RecursionError; may allocate
+def main() -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, KeyboardInterrupt; may allocate
+cpp-interface 39adac9d57b430adf548fcbed2380211

@@ -61,6 +61,10 @@ def _tee_plan(parts: str) -> int: ...
 def _set_route(plan: int, low: int) -> None: ...
 
 
+@cpp("snakehead::log::set_deliver", allocates=None, raises=False)
+def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None: ...
+
+
 @cpp("snakehead::log::push_route", allocates=None, raises=False)
 def _push_route(plan: int, low: int) -> None: ...
 
@@ -328,15 +332,16 @@ def configure(*, level: int | None = None, levels: dict[str, int] | None = None,
     if sink is not None:
         b = _known(sink)
         _state.sink = sink
+        _set_deliver(_deliver)
         _set_route(b.plan, b.low)
 
 
 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
-    thread = _thread()
-    stack = _state.stacks.get(thread)
-    sink = stack[-1] if stack is not None else _state.sink
     if _enter_sink():
         try:
+            thread = _thread()
+            stack = _state.stacks.get(thread)
+            sink = stack[-1] if stack is not None else _state.sink
             sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
         except Exception as e:
             _sink_raised(e)
@@ -352,6 +357,7 @@ def _push(sink: Sink) -> None:
         _state.stacks[thread] = [sink]
     else:
         stack.append(sink)
+    _set_deliver(_deliver)
     _push_route(b.plan, b.low)
 
 

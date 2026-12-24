@@ -13,7 +13,6 @@
 #include "any.hpp"
 #include "dict.hpp"
 #include "list.hpp"
-#include "os.hpp"
 #include "str.hpp"
 
 #ifndef SNAKEHEAD_IN_MODULE
@@ -480,6 +479,39 @@ void set_values(const Value& values);
 Value clean(Store& store, const Value& values);
 void write(Int plan, Record r, const Value& values);
 std::string format(Int kind, bool color, bool time, Record r, const Value& values);
+
+// -- a host's (docs/hosts.md, "A host's log") ------------------------------------------------------
+
+// One record, as views that are valid during the call only. The values as JSON: to_json().
+struct HostRecord {
+    std::int64_t time_ns;   // since 1970, UTC
+    int level;
+    std::string_view logger, msg, file, func, span, trace_id, span_id;
+    int line;
+    std::int64_t thread;
+    bool main_thread;
+    std::span<const std::string_view> keys;
+    std::span<const Value> values;   // one for each key
+};
+// Takes the place of stderr(), what a program has where it names no sink; null: stderr() again. Called on the
+// thread that logs, inside the script's call, with no lock held: it must not run script code, enter the
+// runtime or collect. A sink that waits holds up the other threads' collections: queue a copy, and return.
+using HostSink = void (*)(const HostRecord& r, void* data);
+void set_host_sink(HostSink sink, void* data);
+void set_level(std::string_view prefix, int level);   // as configure(levels=)'s, "" for all: configure() may change it
+void apply(std::string_view spec);                    // in SNAKEHEAD_LOG's syntax, and over configure() as it
+// The record's line, with its newline: into out (size bytes at most, no NUL after it); how long it is.
+std::size_t to_json(const HostRecord& r, char* out, std::size_t size);
+std::size_t to_text(const HostRecord& r, char* out, std::size_t size);
+// A record of the host's own, through the levels and the sinks of the program: inside a host entry, on the
+// thread that runs script code, as it may reach a function of the program's (compiled code's: the VM's go to
+// the built-in sinks alone). Its values: Value::of(...).
+void emit(int level, std::string_view logger, std::string_view msg, std::span<const std::string_view> keys, std::span<const Value> values);
+
+using Deliver = void (*)(dict<str, Any> values, str logger, Int level, str msg, str file, Int line, str func);
+void set_deliver(Deliver f);   // stdlib/_snakehead_log.py's way to the program's sink
+// (what the compiler writes for the declaration in that module, which nothing calls: a function value has no address)
+inline void set_deliver(const fn<void(dict<str, Any>, str, Int, str, str, Int, str)>&) {}
 
 // Set while a job runs on this thread: its records go to built-in sinks only.
 class InJob {

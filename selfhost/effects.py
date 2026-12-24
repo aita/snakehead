@@ -114,7 +114,7 @@ from hir import (
     sub_blocks,
     subclass,
 )
-from texts import Texts
+from texts import Texts, is_log_call
 from unset import ProtocolReads
 
 # the built-in exceptions the pass names, each after its base
@@ -996,6 +996,8 @@ class Effects:
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     out = union(out, self.dunders_raise(TEXT_DUNDERS, y))
+            case Call(CBuiltin(b), _) if is_log_call(b):
+                pass
             case Call(CBuiltin(), xs):
                 for y in xs:
                     out = union(out, self.dunders_raise(KEY_DUNDERS, y))
@@ -1288,6 +1290,11 @@ class Effects:
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     self.runs_on(TEXT_DUNDERS, y, out)
+            case Call(CBuiltin(b), xs) if is_log_call(b):
+                for y in xs:
+                    self.runs_on(TEXT_DUNDERS, y, out)
+                for m in self.texts.logged(x):
+                    out.append(NVirtual(m))
             case Call(CBuiltin(Builtin(cpp="snakehead::free_var")), _):
                 pass
             case Call(CBuiltin(), _) if len(self.texts.of(x)) > 0:
@@ -1416,6 +1423,11 @@ class Effects:
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     self.dunder_reads(TEXT_DUNDERS, y, out)
+            case Call(CBuiltin(b), xs) if is_log_call(b):
+                for y in xs:
+                    self.dunder_reads(TEXT_DUNDERS, y, out)
+                for m in self.texts.logged(x):
+                    self.meth_reads(m, out)
             case Call(CBuiltin(), _) if len(self.texts.of(x)) > 0:
                 for m in self.texts.of(x):
                     self.meth_reads(m, out)

@@ -151,7 +151,7 @@ let natives_known =
     "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.own_str"; "exc.own_repr"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "module_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv"; "type.generic"; "sys.getrecursionlimit"; "sys.setrecursionlimit"; "int.to_bytes"; "arr.new"; "arr.of_list"; "arr.of_bytes"; "arr.of_array"; "arr.len"; "arr.get"; "arr.set"; "arr.append"; "arr.extend"; "arr.extend_array"; "arr.extend_ints"; "arr.insert"; "arr.pop"; "arr.remove"; "arr.index"; "arr.count"; "arr.contains"; "arr.reverse"; "arr.clear"; "arr.byteswap"; "arr.tolist"; "arr.tobytes"; "arr.frombytes"; "arr.typecode"; "arr.itemsize"; "arr.slice"; "arr.set_slice"; "arr.erase"; "arr.erase_slice"; "arr.add"; "arr.mul"; "arr.iadd"; "arr.imul"; "arr.eq"; "arr.ne"; "arr.lt"; "arr.le"; "arr.gt"; "arr.ge";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
-    "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "heap.live_bytes"; "heap.used_bytes"; "heap.collections"; "heap.shared_bytes"; "heap.shared_collections"; "heap.last_pause"; "heap.longest_pause"; "heap.collect_for"; "log.on"; "log.wanted"; "log.emit"; "log.emit_bound"; "log.converted"; "log.clean"; "log.set_values"; "log.write"; "log.format"; "log.set_level"; "log.set_levels"; "log.set_redact"; "log.plan"; "log.tee_plan"; "log.set_route"; "log.push_route"; "log.pop_route"; "log.enter_sink"; "log.leave_sink"; "log.complain"; "log.same_function"; "log.now"; "log.thread"; "math.ceil"; "math.trunc";
+    "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "heap.live_bytes"; "heap.used_bytes"; "heap.collections"; "heap.shared_bytes"; "heap.shared_collections"; "heap.last_pause"; "heap.longest_pause"; "heap.collect_for"; "log.on"; "log.wanted"; "log.emit"; "log.emit_bound"; "log.converted"; "log.clean"; "log.set_values"; "log.write"; "log.format"; "log.set_level"; "log.set_levels"; "log.set_redact"; "log.plan"; "log.tee_plan"; "log.set_route"; "log.push_route"; "log.pop_route"; "log.enter_sink"; "log.leave_sink"; "log.complain"; "log.same_function"; "log.set_deliver"; "log.now"; "log.thread"; "math.ceil"; "math.trunc";
     "list.sort_t"; "sorted_t"; "min_t"; "max_t"; "sorted_by_t"; "list.sort_by_t"; "min_by_t"; "max_by_t";
     "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "list.sort_less"; "sorted_less"; "min_less"; "max_less";
     "enum.name_t"; "enum.value_t"; "enum.of_t"; "enum.named_t"; "enum.all_t"; "narrowed"; "object.format";
@@ -2546,15 +2546,18 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     (* a record's values, each followed by its type's index *)
     let what = match b.info.bcall with CFunc n -> String.sub n 16 (String.length n - 16) | _ -> "" in
     let fixed = match what with "emit" -> 7 | "emit_bound" -> 8 | _ -> 1 in
-    let xs = List.concat (List.mapi (fun i (a : expr) ->
-        if i < fixed then [ a ] else [ a; { a with e = Int (Int64.of_int (type_index a.loc a.ty)); ty = TInt } ]) args) in
-    let n = List.length xs in
+    let n = 2 * List.length args - fixed in
     let base = temps loc fc n in
-    List.iteri (fun i x -> into fc x (base + i)) xs;
+    let next = ref base in
+    let put x = into fc x !next; incr next in
+    List.iteri (fun i (a : expr) ->
+        put a;
+        if i >= fixed then put { a with e = Int (Int64.of_int (type_index a.loc a.ty)); ty = TInt }) args;
     abx fc "CALLN" base n;
     word fc (native ("log." ^ what));
     if base <> d then abc fc "MOV" d base 0
-  | Runtime when b.info.bcall = CFunc "snakehead::log::same_function" -> native_call "log.same_function"
+  | Runtime when (match b.info.bcall with CFunc ("snakehead::log::same_function" | "snakehead::log::set_deliver") -> true | _ -> false) ->
+    native_call (match b.info.bcall with CFunc n -> "log." ^ String.sub n 16 (String.length n - 16) | _ -> "")
   | Runtime when b.info.bcall <> CFunc "snakehead::free_var" && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (
