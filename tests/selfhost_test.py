@@ -59,6 +59,10 @@ FORMS = {"headers": "--no-modules", "modules": "--modules"}
 # what `snakehead cpp --modules` rejects, by design: a host header that includes the runtime's
 MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce", "troupe"}
 
+# the programs with register= in their snakehead.build, which the VM refuses: not of the program, whose HIR
+# does not say it
+REGISTERED = {"troupe", "roster"}
+
 
 def run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
@@ -94,7 +98,8 @@ def generate(snakehead: Path, out: Path, name: str, file: str, form: str) -> tup
 def differences(want: Path, got: Path) -> list[str]:
     """The files that are not the same in the two directories."""
     out = []
-    names = {p.name for p in want.iterdir() if p.suffix != ".snki"} | {p.name for p in got.iterdir()}
+    # (a program's record for a host, PROGRAM_register.cpp, is of no module's tree: the port has none of it)
+    names = {p.name for p in want.iterdir() if p.suffix != ".snki" and not p.name.endswith("_register.cpp")} | {p.name for p in got.iterdir()}
     for name in sorted(names):
         a, b = want / name, got / name
         if not a.exists() or not b.exists():
@@ -284,7 +289,7 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
     """The VM's generator, on the documents effects() wrote."""
     hir = out / "hir"
     threads = {name for name, path in programs() + FFI if corpus_test.uses_threads(path)}   # (the VM runs one thread)
-    docs = sorted(d for d in hir.glob("*.json") if d.stem not in threads)
+    docs = sorted(d for d in hir.glob("*.json") if d.stem not in threads and d.stem not in REGISTERED)
 
     def write(doc: Path) -> bool:
         """The compiler's image, if it makes one."""
