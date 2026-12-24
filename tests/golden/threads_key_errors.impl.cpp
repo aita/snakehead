@@ -313,10 +313,13 @@ void main()
     static constexpr snakehead::Function fn_{"main", "threads_key_errors.py", 90};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L91: D[Key(0)] = 0  # (the one key that the bad ones are compared with: it is never removed)
+    // L91: D[
+    //          Key(0)
+    //      ] = 0  # (the one key that the bad ones are compared with: it is never removed)
     Key* key_1 = snakehead::init(snakehead::make<Key>(), 0, "");
-    SNK_CHECK(91);
-    snakehead::load_global(::snk::threads_key_errors::D).set(key_1, 0);
+    SNK_CHECK(92);
+    snakehead::load_global(::snk::threads_key_errors::D).set(
+            snakehead::line_arg(key_1), 0);
     snakehead::load_global(::snk::threads_key_errors::T).set(std::variant<Pair,
                                                              snakehead::Int>{std::in_place_index<1>, 0},
                                                              "zero");
@@ -331,18 +334,21 @@ void main()
     ::snk::threading::Event* start = snakehead::init_rooted(snakehead::make<::snk::threading::Event>());
     snakehead::shadow::root<0>(snk_roots_, start);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_94_28;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_94_28);
-    const bool snk_h_comp_94_28_own_1 = snk_h_comp_94_28.unshared();
-    for (std::int64_t snk_h_v_ZuZu94_28 = 0; snk_h_v_ZuZu94_28 < 4; snk_h_v_ZuZu94_28++) {
+    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_96_28;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_96_28);
+    const bool snk_h_comp_96_28_own_1 = snk_h_comp_96_28.unshared();
+    for (std::int64_t snk_h_v_ZuZu96_28 = 0; snk_h_v_ZuZu96_28 < 4; snk_h_v_ZuZu96_28++) {
         snakehead::shadow::safe_point();
-        snk_h_comp_94_28.append(snakehead::list<snakehead::str>(),
-                                snakehead::Asked{snk_h_comp_94_28_own_1});
+        snk_h_comp_96_28.append(snakehead::list<snakehead::str>(),
+                                snakehead::Asked{snk_h_comp_96_28_own_1});
     }
-    snakehead::list<snakehead::list<snakehead::str>> outs = snk_h_comp_94_28;
+    snakehead::list<snakehead::list<snakehead::str>> outs = snk_h_comp_96_28;
     snakehead::shadow::root<2>(snk_roots_, outs);
     snakehead::shadow::unroot<1>(snk_roots_);
-    // L95: ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
+    // L97: ts = [
+    //          Thread(target=fail, args=(start, outs[0])),
+    //          Thread(target=fail, args=(start, outs[1])),
+    //      ]
     ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                 ::snk::threading::_call2<::snk::threading::Event*,
                                                                 snakehead::list<snakehead::str>>(::snk::threads_key_errors::fail, start, outs[0]),
@@ -350,7 +356,7 @@ void main()
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "fail");
     snakehead::shadow::root<3>(snk_roots_, thread_1);
-    SNK_CHECK(95);
+    SNK_CHECK(98);
     snakehead::shadow::safe_point();
     ::snk::threading::Thread* thread_2 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                 ::snk::threading::_call2<::snk::threading::Event*,
@@ -359,13 +365,18 @@ void main()
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "fail");
     snakehead::shadow::root<4>(snk_roots_, thread_2);
-    SNK_CHECK(95);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
-    snakehead::list<::snk::threading::Thread*> ts{thread_1, thread_2};
+    snakehead::list<::snk::threading::Thread*> ts{
+            thread_1,
+            thread_2};
     snakehead::shadow::root<5>(snk_roots_, ts);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    // L96: ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
+    // L101: ts += [
+    //           Thread(target=work, args=(start, 10_000, outs[2])),
+    //           Thread(target=work, args=(start, 20_000, outs[3])),
+    //       ]
     ::snk::threading::Thread* thread_3 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                 ::snk::threading::_call3<::snk::threading::Event*,
                                                                 snakehead::Int,
@@ -374,7 +385,7 @@ void main()
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "work");
     snakehead::shadow::root<6>(snk_roots_, thread_3);
-    SNK_CHECK(96);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     ::snk::threading::Thread* thread_4 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                 ::snk::threading::_call3<::snk::threading::Event*,
@@ -384,10 +395,11 @@ void main()
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "work");
     snakehead::shadow::root<7>(snk_roots_, thread_4);
-    SNK_CHECK(96);
+    SNK_CHECK(103);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<5>(snk_roots_,
-                               ts += snakehead::list<::snk::threading::Thread*>{thread_3, thread_4});
+    snakehead::shadow::root<5>(snk_roots_, ts += snakehead::list<::snk::threading::Thread*>{
+            thread_3,
+            thread_4});
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -396,20 +408,20 @@ void main()
         snakehead::shadow::root<9>(snk_roots_, t_item_1);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<8>(snk_roots_, t = t_item_1);
-        SNK_SAFEPOINT(97);
+        SNK_SAFEPOINT(105);
         t->start();
-        SNK_CHECK(98);
+        SNK_CHECK(106);
     }
     start->set();
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(99);
+    SNK_CHECK(107);
     for (::snk::threading::Thread* t_item_2 : ts) {
         snakehead::shadow::root<10>(snk_roots_, t_item_2);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<8>(snk_roots_, t = t_item_2);
-        SNK_SAFEPOINT(100);
+        SNK_SAFEPOINT(108);
         t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-        SNK_CHECK(101);
+        SNK_CHECK(109);
     }
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -420,12 +432,12 @@ void main()
         for (snakehead::str line : snk_held_6) {
             snakehead::shadow::root<12>(snk_roots_, line);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(102);
+            SNK_SAFEPOINT(110);
             snakehead::print(line);
             snakehead::shadow::root<12>(snk_roots_, line);
         }
     }
-    // L104: print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
+    // L112: print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
     bool snk_u = snakehead::py_eq(outs[0], outs[1]);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_u_1 = outs[2];
@@ -463,7 +475,7 @@ void snk_h_top()
                             snakehead::str>>(snakehead::dict<std::variant<Pair, snakehead::Int>, snakehead::str>()));
     snakehead::shadow::safe_point();
     ::snk::threads_key_errors::main();
-    SNK_CHECK(107);
+    SNK_CHECK(115);
 }
 
 // The module's initialisation (threads_key_errors.py's top): it runs once, at the first import of the module (again after one that raised).
