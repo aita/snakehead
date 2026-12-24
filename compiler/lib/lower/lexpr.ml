@@ -1537,6 +1537,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
     let cl = as_str_object l cl in
     (pre, (if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci)), int_k e)
+  | ListLit _ when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
     (pre, (if cs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cs)), KNone)
@@ -1863,10 +1864,51 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
   let pre, c, _ = lcall_k fx sx ~top e callee args order in
   (pre, c)
 
+(* A list, set or dict display of literals (Cpp_shape.is_table): made by the runtime from a constant table
+   (snakehead::of_rows). An int has 32 bits in its row where every row's fits, 64 otherwise. *)
+and table fx sx (e : expr) : C.expr =
+  let xs, dict, make = match e.e with
+    | ListLit xs -> (xs, false, "of_rows")
+    | Call (Builtin { bk = DictLit; _ }, xs, _) -> (xs, true, "of_rows")
+    | Call (Builtin { bk = SetLit; info = { bcall = CFunc "snakehead::set_constant"; _ } }, xs, _) -> (xs, false, "constant_of_rows")
+    | Call (Builtin { bk = SetLit; _ }, xs, _) -> (xs, false, "of_rows")
+    | _ -> internal "line %d: a table of no display" e.loc.line in
+  let parts (x : expr) = match x.e with TupleLit ys -> ys | _ -> assert false in
+  let tuple = function
+    | [ a; b ] -> need "utility"; "std::pair<" ^ a ^ ", " ^ b ^ ">"
+    | ts -> need "tuple"; "std::tuple<" ^ String.concat ", " ts ^ ">" in
+  (* the C++ type of a column: of the values [xs], one from each row *)
+  let rec column (xs : expr list) =
+    let x = List.hd xs in
+    match x.e with
+    | TupleLit ys -> tuple (List.mapi (fun i _ -> column (List.map (fun x -> List.nth (parts x) i) xs)) ys)
+    | Str _ -> "snakehead::TextRow"
+    | _ when x.ty = TInt ->
+      need "cstdint";
+      let narrow x = match Semantic.Cpp_shape.literal_int x with
+        | Some v -> Int64.compare v (-2147483647L) >= 0 && Int64.compare v 2147483647L <= 0 | None -> false in
+      if List.for_all narrow xs then "std::int32_t" else "std::int64_t"
+    | _ -> cty x.ty in
+  let rec value (x : expr) = match x.e with
+    | TupleLit ys -> C.Braced (None, List.map value ys)
+    | _ ->
+      match Semantic.Cpp_shape.literal_int x with
+      | Some v -> C.Id (int_literal v)
+      | None -> snd (lexpr fx sx x) in
+  let rec pairs = function k :: v :: rest -> (k, v) :: pairs rest | _ -> [] in
+  let row, rows =
+    if dict then
+      let kvs = pairs xs in
+      let ks, vs = List.split kvs in
+      (tuple [ column ks; column vs ], List.map (fun (k, v) -> C.Braced (None, [ value k; value v ])) kvs)
+    else (column xs, List.map value xs) in
+  C.Rows (Printf.sprintf "snakehead::%s<%s>" make (cty e.ty), row, rows)
+
 (* A call: its arguments in Python's order (lcall_args), the C++ call of the callee, then
    the check of a call that can raise (checked_call). *)
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   match callee with
+  | Builtin { bk = DictLit | SetLit; _ } when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)
   | Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ } when machine64 fx.place (List.hd args) -> lexpr_k fx sx (List.hd args)
   | Builtin { bk = Print _ | StrOf | ReprOf; _ } when List.exists is_u64_read args ->
