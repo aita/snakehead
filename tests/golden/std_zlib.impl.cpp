@@ -530,10 +530,12 @@ void objects()
               ::snk::zlib::Compress_*, snakehead::bytes, ::snk::zlib::Compress_*, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, ::snk::zlib::Decompress_*,
+              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::shadow::ErasedWide,
+              snakehead::Int, snakehead::bytes, snakehead::bytes, ::snk::zlib::Decompress_*,
               ::snk::zlib::Decompress_*, ::snk::zlib::Decompress_*, snakehead::shadow::ErasedWide,
-              snakehead::bytes, ::snk::zlib::Decompress_*, snakehead::bytes);
+              snakehead::bytes, ::snk::zlib::Decompress_*, snakehead::bytes, snakehead::bytes,
+              snakehead::bytes, ::snk::zlib::Decompress_*, snakehead::shadow::ErasedWide,
+              snakehead::bytes);
     ::snk::zlib::Decompress_* d = ::snk::zlib::decompressobj(15,
                                                              snakehead::bytes(std::string_view("", 0)));
     snakehead::shadow::root<0>(snk_roots_, d);
@@ -706,11 +708,13 @@ void objects()
                                                                29));
     snakehead::shadow::root<23>(snk_roots_, words);
     snakehead::shadow::safe_point();
+    snakehead::bytes packed;
+    snakehead::shadow::root<24>(snk_roots_, packed);
     {
         auto&& snk_held_11 = snakehead::list<snakehead::Int>{15, -15};
-        snakehead::shadow::root<24>(snk_roots_, snk_held_11);
+        snakehead::shadow::root<25>(snk_roots_, snk_held_11);
         for (snakehead::Int wbits : snk_held_11) {
-            snakehead::shadow::root<25>(snk_roots_, wbits);
+            snakehead::shadow::root<26>(snk_roots_, wbits);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(137);
             snakehead::shadow::root<10>(snk_roots_,
@@ -718,15 +722,14 @@ void objects()
             SNK_CHECK(138);
             // L139: packed = c.compress(TEXT) + c.flush()
             snakehead::bytes compress_3 = c->compress(::snk::std_zlib::TEXT_);
-            snakehead::shadow::root<26>(snk_roots_, compress_3);
+            snakehead::shadow::root<27>(snk_roots_, compress_3);
             SNK_CHECK(139);
             snakehead::bytes flush_6 = c->flush(4);
-            snakehead::shadow::root<27>(snk_roots_, flush_6);
+            snakehead::shadow::root<28>(snk_roots_, flush_6);
             SNK_CHECK(139);
-            snakehead::bytes packed = compress_3 + flush_6;
-            snakehead::shadow::root<28>(snk_roots_, packed);
-            snakehead::shadow::unroot<26>(snk_roots_);
+            snakehead::shadow::root<24>(snk_roots_, packed = compress_3 + flush_6);
             snakehead::shadow::unroot<27>(snk_roots_);
+            snakehead::shadow::unroot<28>(snk_roots_);
             // L140: print(zlib.decompressobj(wbits, words).decompress(packed) == TEXT, zlib.decompressobj(wbits, zdict=words).copy().decompress(packed) == TEXT)
             ::snk::zlib::Decompress_* decompressobj_1 = ::snk::zlib::decompressobj(wbits, words);
             snakehead::shadow::root<29>(snk_roots_, decompressobj_1);
@@ -777,15 +780,54 @@ void objects()
                     SNK_PASS
                 }
             }
-            snakehead::shadow::unroot<28>(snk_roots_);
+        }
+    }
+    snakehead::shadow::root<10>(snk_roots_, c = ::snk::zlib::compressobj(-1, 8, 15, 8, 0, words));
+    SNK_CHECK(147);
+    // L148: packed = c.compress(TEXT) + c.flush()
+    snakehead::bytes compress_4 = c->compress(::snk::std_zlib::TEXT_);
+    snakehead::shadow::root<36>(snk_roots_, compress_4);
+    SNK_CHECK(148);
+    snakehead::bytes flush_7 = c->flush(4);
+    snakehead::shadow::root<37>(snk_roots_, flush_7);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(148);
+    snakehead::shadow::root<24>(snk_roots_, packed = compress_4 + flush_7);
+    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::safe_point();
+    ::snk::zlib::Decompress_* wrong = ::snk::zlib::decompressobj(15,
+                                                                 snakehead::bytes(std::string_view("other words", 11)));
+    snakehead::shadow::root<38>(snk_roots_, wrong);
+    SNK_CHECK(149);
+    snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_13 = snakehead::list<snakehead::bytes>{packed,
+                                                               snakehead::bytes(std::string_view("\000", 1)) * 9};
+        snakehead::shadow::root<39>(snk_roots_, snk_held_13);
+        snakehead::shadow::safe_point();
+        for (snakehead::bytes data : snk_held_13) {
+            snakehead::shadow::root<40>(snk_roots_, data);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(150);
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    wrong->decompress(data, 0);
+                    SNK_CHECK(152);
+                },
+                snakehead::quiet(snakehead::except<::snk::zlib::error>([&](::snk::zlib::error*) {
+                    snakehead::print(wrong->unconsumed_tail, wrong->unused_data, wrong->eof);
+                })));
+            SNK_PASS
         }
     }
 }
 
-// L148: def errors() -> None:
+// L157: def errors() -> None:
 void errors()
 {
-    static constexpr snakehead::Function fn_{"errors", "std_zlib.py", 148};
+    static constexpr snakehead::Function fn_{"errors", "std_zlib.py", 157};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::zlib::Decompress_*, ::snk::zlib::Decompress_*,
@@ -793,7 +835,7 @@ void errors()
               ::snk::zlib::Decompress_*);
     for (std::int64_t turn = 0; turn < 17; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(149);
+        SNK_SAFEPOINT(158);
         const std::int64_t turn_end_1 = snakehead::range_block_end(turn, 17, 1);
         for (; turn < turn_end_1; turn++) {
             snakehead::shadow::safe_point();
@@ -802,101 +844,101 @@ void errors()
                     SNK_FRAME(void);
                     if (turn == 0) {
                         ::snk::zlib::compress(snakehead::bytes(std::string_view("a", 1)), 10, 15);
-                        SNK_CHECK(152);
+                        SNK_CHECK(161);
                     } else if (turn == 1) {
                         ::snk::zlib::compress(snakehead::bytes(std::string_view("a", 1)),
                                               std::int64_t{2147483648}, 15);
-                        SNK_CHECK(154);
+                        SNK_CHECK(163);
                     } else if (turn == 2) {
                         ::snk::zlib::compress(snakehead::bytes(std::string_view("a", 1)), -1, 3);
-                        SNK_CHECK(156);
+                        SNK_CHECK(165);
                     } else if (turn == 3) {
                         ::snk::zlib::decompress(::snk::std_zlib::STREAM, 15, -1);
-                        SNK_CHECK(158);
+                        SNK_CHECK(167);
                     } else if (turn == 4) {
                         ::snk::zlib::decompress(::snk::std_zlib::STREAM, 15,
                                                 ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
-                        SNK_CHECK(160);
+                        SNK_CHECK(169);
                     } else if (turn == 5) {
                         ::snk::zlib::decompress(::snk::std_zlib::STREAM, 99, 16384);
-                        SNK_CHECK(162);
+                        SNK_CHECK(171);
                     } else if (turn == 6) {
                         ::snk::zlib::compressobj(99, 8, 15, 8, 0,
                                                  snakehead::bytes(std::string_view("", 0)));
-                        SNK_CHECK(164);
+                        SNK_CHECK(173);
                     } else if (turn == 7) {
                         ::snk::zlib::compressobj(-1, 3, 15, 8, 0,
                                                  snakehead::bytes(std::string_view("", 0)));
-                        SNK_CHECK(166);
+                        SNK_CHECK(175);
                     } else if (turn == 8) {
                         ::snk::zlib::compressobj(-1, 8, 15, 0, 0,
                                                  snakehead::bytes(std::string_view("", 0)));
-                        SNK_CHECK(168);
+                        SNK_CHECK(177);
                     } else if (turn == 9) {
                         ::snk::zlib::compressobj(-1, 8, 15, 8, 77,
                                                  snakehead::bytes(std::string_view("", 0)));
-                        SNK_CHECK(170);
+                        SNK_CHECK(179);
                     } else if (turn == 10) {
                         ::snk::zlib::decompressobj(-99, snakehead::bytes(std::string_view("", 0)));
-                        SNK_CHECK(172);
+                        SNK_CHECK(181);
                     } else if (turn == 11) {
-                        // L174: zlib.decompressobj().decompress(STREAM, -1)
+                        // L183: zlib.decompressobj().decompress(STREAM, -1)
                         ::snk::zlib::Decompress_* decompressobj_1 = ::snk::zlib::decompressobj(15,
                                                                                                snakehead::bytes(std::string_view("", 0)));
                         snakehead::shadow::root<0>(snk_roots_, decompressobj_1);
-                        SNK_CHECK(174);
+                        SNK_CHECK(183);
                         decompressobj_1->decompress(::snk::std_zlib::STREAM, -1);
                         snakehead::shadow::unroot<0>(snk_roots_);
-                        SNK_CHECK(174);
+                        SNK_CHECK(183);
                     } else if (turn == 12) {
-                        // L176: zlib.decompressobj().decompress(STREAM, 2**64)
+                        // L185: zlib.decompressobj().decompress(STREAM, 2**64)
                         ::snk::zlib::Decompress_* decompressobj_2 = ::snk::zlib::decompressobj(15,
                                                                                                snakehead::bytes(std::string_view("", 0)));
                         snakehead::shadow::root<1>(snk_roots_, decompressobj_2);
-                        SNK_CHECK(176);
+                        SNK_CHECK(185);
                         decompressobj_2->decompress(::snk::std_zlib::STREAM,
                                                     ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()));
                         snakehead::shadow::unroot<1>(snk_roots_);
-                        SNK_CHECK(176);
+                        SNK_CHECK(185);
                     } else if (turn == 13) {
-                        // L178: zlib.decompressobj().flush(0)
+                        // L187: zlib.decompressobj().flush(0)
                         ::snk::zlib::Decompress_* decompressobj_3 = ::snk::zlib::decompressobj(15,
                                                                                                snakehead::bytes(std::string_view("", 0)));
                         snakehead::shadow::root<2>(snk_roots_, decompressobj_3);
-                        SNK_CHECK(178);
+                        SNK_CHECK(187);
                         decompressobj_3->flush(0);
                         snakehead::shadow::unroot<2>(snk_roots_);
-                        SNK_CHECK(178);
+                        SNK_CHECK(187);
                     } else if (turn == 14) {
-                        // L180: zlib.compressobj().flush(99)
+                        // L189: zlib.compressobj().flush(99)
                         ::snk::zlib::Compress_* compressobj_1 = ::snk::zlib::compressobj(-1, 8, 15,
                                                                                          8, 0,
                                                                                          snakehead::bytes(std::string_view("", 0)));
                         snakehead::shadow::root<3>(snk_roots_, compressobj_1);
-                        SNK_CHECK(180);
+                        SNK_CHECK(189);
                         compressobj_1->flush(99);
                         snakehead::shadow::unroot<3>(snk_roots_);
-                        SNK_CHECK(180);
+                        SNK_CHECK(189);
                     } else if (turn == 15) {
-                        // L182: zlib.compressobj().flush(-2**40)
+                        // L191: zlib.compressobj().flush(-2**40)
                         ::snk::zlib::Compress_* compressobj_2 = ::snk::zlib::compressobj(-1, 8, 15,
                                                                                          8, 0,
                                                                                          snakehead::bytes(std::string_view("", 0)));
                         snakehead::shadow::root<4>(snk_roots_, compressobj_2);
-                        SNK_CHECK(182);
+                        SNK_CHECK(191);
                         compressobj_2->flush(-std::int64_t{1099511627776});
                         snakehead::shadow::unroot<4>(snk_roots_);
-                        SNK_CHECK(182);
+                        SNK_CHECK(191);
                     } else {
-                        // L184: zlib.decompressobj().decompress(b"nonsense")
+                        // L193: zlib.decompressobj().decompress(b"nonsense")
                         ::snk::zlib::Decompress_* decompressobj_4 = ::snk::zlib::decompressobj(15,
                                                                                                snakehead::bytes(std::string_view("", 0)));
                         snakehead::shadow::root<5>(snk_roots_, decompressobj_4);
-                        SNK_CHECK(184);
+                        SNK_CHECK(193);
                         decompressobj_4->decompress(snakehead::bytes(std::string_view("nonsense", 8)),
                                                     0);
                         snakehead::shadow::unroot<5>(snk_roots_);
-                        SNK_CHECK(184);
+                        SNK_CHECK(193);
                     }
                     snakehead::print(turn, "no error");
                 },
@@ -909,10 +951,10 @@ void errors()
     }
 }
 
-// L190: def checksums() -> None:
+// L199: def checksums() -> None:
 void checksums()
 {
-    static constexpr snakehead::Function fn_{"checksums", "std_zlib.py", 190};
+    static constexpr snakehead::Function fn_{"checksums", "std_zlib.py", 199};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::random::Random*, snakehead::shadow::ErasedWide,
@@ -922,27 +964,27 @@ void checksums()
                                                         std::variant<snakehead::Int,
                                                         std::monostate>{std::in_place_index<0>, 10});
     snakehead::shadow::root<0>(snk_roots_, rng);
-    SNK_CHECK(191);
+    SNK_CHECK(200);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_13 = snakehead::list<snakehead::Int>{0, 1, 5, 4000, 70000};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_13);
-        for (snakehead::Int size : snk_held_13) {
+        auto&& snk_held_14 = snakehead::list<snakehead::Int>{0, 1, 5, 4000, 70000};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_14);
+        for (snakehead::Int size : snk_held_14) {
             snakehead::shadow::root<2>(snk_roots_, size);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(192);
+            SNK_SAFEPOINT(201);
             snakehead::bytes data = ::snk::std_zlib::noise(rng, size, 256);
             snakehead::shadow::root<3>(snk_roots_, data);
-            SNK_CHECK(193);
+            SNK_CHECK(202);
             snakehead::Int half = snakehead::floordiv(size, snakehead::Int(2));
             snakehead::shadow::root<4>(snk_roots_, half);
-            // L195: print(zlib.crc32(data), zlib.adler32(data), zlib.crc32(data, 12345), zlib.adler32(data, 12345))
+            // L204: print(zlib.crc32(data), zlib.adler32(data), zlib.crc32(data, 12345), zlib.adler32(data, 12345))
             snakehead::Int snk_u = ::snk::zlib::crc32(data, 0);
             snakehead::Int snk_u_1 = ::snk::zlib::adler32(data, 1);
             snakehead::Int snk_u_2 = ::snk::zlib::crc32(data, 12345);
             snakehead::Int snk_u_3 = ::snk::zlib::adler32(data, 12345);
             snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3);
-            // L196: print(zlib.crc32(data[half:], zlib.crc32(data[:half])) == zlib.crc32(data),
+            // L205: print(zlib.crc32(data[half:], zlib.crc32(data[:half])) == zlib.crc32(data),
             //             zlib.adler32(data[half:], zlib.adler32(data[:half])) == zlib.adler32(data))
             snakehead::Int crc32_1 = ::snk::zlib::crc32(data.slice(half, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                                                         ::snk::zlib::crc32(data.slice(0, half), 0));
@@ -961,7 +1003,7 @@ void checksums()
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L198: print(zlib.crc32(b"ab", -1), zlib.crc32(b"ab", 2**70 + 5), zlib.adler32(b"ab", -1))
+    // L207: print(zlib.crc32(b"ab", -1), zlib.crc32(b"ab", 2**70 + 5), zlib.adler32(b"ab", -1))
     snakehead::Int snk_u_4 = ::snk::zlib::crc32(snakehead::bytes(std::string_view("ab", 2)), -1);
     snakehead::shadow::root<9>(snk_roots_, snk_u_4);
     snakehead::shadow::safe_point();
@@ -979,36 +1021,36 @@ void checksums()
     snakehead::shadow::safe_point();
 }
 
-// L201: def many() -> None:
+// L210: def many() -> None:
 void many()
 {
-    static constexpr snakehead::Function fn_{"many", "std_zlib.py", 201};
+    static constexpr snakehead::Function fn_{"many", "std_zlib.py", 210};
     SNK_FRAME(void);
     SNK_ENTER();
     std::int64_t total = 0;
     SNK_ROOTS(depth_.context(), ::snk::zlib::Compress_*, ::snk::zlib::Decompress_*);
     for (std::int64_t n = 0; n < 3000; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(204);
+        SNK_SAFEPOINT(213);
         const std::int64_t n_end_1 = snakehead::range_block_end(n, 3000, 1);
         for (; n < n_end_1; n++) {
             snakehead::shadow::safe_point();
             ::snk::zlib::Compress_* c = ::snk::zlib::compressobj(-1, 8, 15, 8, 0,
                                                                  snakehead::bytes(std::string_view("", 0)));
             snakehead::shadow::root<0>(snk_roots_, c);
-            SNK_CHECK(205);
-            // L206: total += len(c.compress(b"dropped")) >= 0
+            SNK_CHECK(214);
+            // L215: total += len(c.compress(b"dropped")) >= 0
             snakehead::bytes compress_1 = c->compress(snakehead::bytes(std::string_view("dropped",
                                                                                         7)));
             snakehead::shadow::unroot<0>(snk_roots_);
-            SNK_CHECK(206);
+            SNK_CHECK(215);
             total += snakehead::Int(snakehead::len(compress_1) >= 0).value();
             ::snk::zlib::Decompress_* d = ::snk::zlib::decompressobj(15,
                                                                      snakehead::bytes(std::string_view("", 0)));
             snakehead::shadow::root<1>(snk_roots_, d);
-            SNK_CHECK(207);
+            SNK_CHECK(216);
             d->decompress(::snk::std_zlib::STREAM, 10);
-            SNK_CHECK(208);
+            SNK_CHECK(217);
             total += snakehead::Int(!d->eof).value();
             snakehead::shadow::unroot<1>(snk_roots_);
         }
@@ -1096,19 +1138,19 @@ void snk_h_top()
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(24);
     ::snk::std_zlib::round_trips();
-    SNK_CHECK(213);
+    SNK_CHECK(222);
     ::snk::std_zlib::pieces();
-    SNK_CHECK(214);
+    SNK_CHECK(223);
     ::snk::std_zlib::damaged();
-    SNK_CHECK(215);
+    SNK_CHECK(224);
     ::snk::std_zlib::objects();
-    SNK_CHECK(216);
+    SNK_CHECK(225);
     ::snk::std_zlib::errors();
-    SNK_CHECK(217);
+    SNK_CHECK(226);
     ::snk::std_zlib::checksums();
-    SNK_CHECK(218);
+    SNK_CHECK(227);
     ::snk::std_zlib::many();
-    SNK_CHECK(219);
+    SNK_CHECK(228);
     snakehead::print(::snk::zlib::MAX_WBITS, ::snk::zlib::DEF_BUF_SIZE,
                      ::snk::zlib::Z_BEST_COMPRESSION, ::snk::zlib::ZLIB_VERSION != "",
                      ::snk::zlib::ZLIB_RUNTIME_VERSION != "");

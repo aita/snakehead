@@ -133,8 +133,8 @@ let rec waitpid ?(interrupted = fun () -> ()) pid =
    terminal, which reaches both, leaves the program to raise KeyboardInterrupt, write its report
    and end, and snakehead run to report its status. A signal that ends this process ends the
    one it runs (stoppable). [quiet]: its output is printed only when it fails; [silent] too: not then
-   either (a test whose failure is an answer). *)
-let run ?env ?(quiet = false) ?(silent = false) ?(program = false) prog args =
+   either (a test whose failure is an answer). [output]: a quiet one's output goes here. *)
+let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) prog args =
   let previous = if program then Some (Sys.signal Sys.sigint Sys.Signal_ignore) else None in
   Fun.protect ~finally:(fun () -> Option.iter (Sys.set_signal Sys.sigint) previous) @@ fun () ->
   stoppable @@ fun got ->
@@ -157,6 +157,7 @@ let run ?env ?(quiet = false) ?(silent = false) ?(program = false) prog args =
    | Some (fd, tmp) ->
      Unix.close fd;
      if code <> 0 && got () = None && not silent then prerr_string (Syntax.Parse.read_file tmp);
+     Option.iter (fun r -> r := Syntax.Parse.read_file tmp) output;
      Sys.remove tmp
    | None -> ());
   code
@@ -486,11 +487,11 @@ let c_compile_steps ?(library = false) ?(defines = []) t ~includes ~deps src obj
                                 @ List.map (fun d -> "/I" ^ d) includes @ [ "/sourceDependencies"; deps; "/c"; src; "/Fo" ^ obj ]) ]
 
 (* A C program of one file, compiled and linked in one go: Native's test for a library. *)
-let c_program_step t ~cflags ~libs ~deps src exe =
+let c_program_step ?(trace = false) t ~cflags ~libs ~deps src exe =
   match t.kind with
   | Clang c | Gcc c | Emscripten c ->
     let linker = if t.lld <> None && wants_lld t then [ "-fuse-ld=lld" ] else [] in
-    { prog = c; args = [ "-w"; "-x"; "c" ] @ cflags @ extra_clang_flags () @ [ "-MD"; "-MF"; deps; src; "-x"; "none" ] @ linker @ extra_link_flags () @ libs @ [ "-o"; exe ];
+    { prog = c; args = [ "-w"; "-x"; "c" ] @ cflags @ extra_clang_flags () @ [ "-MD"; "-MF"; deps; src; "-x"; "none" ] @ linker @ extra_link_flags () @ libs @ (if trace then [ "-Wl,-t" ] else []) @ [ "-o"; exe ];
       env = None; quiet = true }
   | Msvc { cl; env } ->
     { prog = cl; args = [ "/nologo"; "/w"; "/TC" ] @ cflags @ [ "/sourceDependencies"; deps; src; "/Fe" ^ exe; "/Fo" ^ exe ^ ".obj"; "/link" ] @ libs;

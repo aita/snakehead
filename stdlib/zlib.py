@@ -40,27 +40,27 @@ __all__ = ["DEFLATED", "DEF_BUF_SIZE", "DEF_MEM_LEVEL", "MAX_WBITS", "ZLIB_RUNTI
 # what it made and how it went.
 
 
-@cpp("snakehead::zlib::failure", raises=False, allocates=None)
+@cpp("snakehead::zlib::failure", allocates=None)
 def _failure(reply: Any) -> int: ...
 
 
-@cpp("snakehead::zlib::message", raises=False, allocates=None)
+@cpp("snakehead::zlib::message", allocates=None)
 def _message(reply: Any) -> str: ...
 
 
-@cpp("snakehead::zlib::data", raises=False, allocates=None)
+@cpp("snakehead::zlib::data", allocates=None)
 def _data(reply: Any) -> bytes: ...
 
 
-@cpp("snakehead::zlib::ended", raises=False, allocates=None)
+@cpp("snakehead::zlib::ended", allocates=None)
 def _ended(reply: Any) -> bool: ...
 
 
-@cpp("snakehead::zlib::left", raises=False, allocates=None)
+@cpp("snakehead::zlib::left", allocates=None)
 def _left(reply: Any) -> int: ...
 
 
-@cpp("snakehead::zlib::made", raises=False, allocates=None)
+@cpp("snakehead::zlib::made", allocates=None)
 def _made(reply: Any) -> Any: ...
 
 
@@ -80,15 +80,15 @@ def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy:
 def _open_inflate(wbits: int, zdict: bytes) -> Any: ...
 
 
-@cpp("snakehead::zlib::deflate", raises=False, waits=True, allocates="allocates bytes")
+@cpp("snakehead::zlib::deflate", waits=True, allocates="allocates bytes")
 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
 
 
-@cpp("snakehead::zlib::inflate", raises=False, waits=True, allocates="allocates bytes")
+@cpp("snakehead::zlib::inflate", waits=True, allocates="allocates bytes")
 def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) -> Any: ...
 
 
-@cpp("snakehead::zlib::copy", raises=False, waits=True, allocates="allocates a stream")
+@cpp("snakehead::zlib::copy", waits=True, allocates="allocates a stream")
 def _copy(stream: Any) -> Any: ...
 
 
@@ -223,6 +223,8 @@ class _Decompress:
     def _save(self, data: bytes, reply: Any) -> None:
         """keeps the input a call did not use, in unused_data or unconsumed_tail"""
         left = _left(reply)
+        if left < 0:
+            return
         rest = data[len(data) - left:]
         if _ended(reply):
             # The end of the compressed data has been reached. Store the leftover
@@ -331,9 +333,9 @@ class _ZlibDecompressor:
         EOFError.  Any data found after the end of the stream is ignored and saved in
         the unused_data attribute.
         """
+        limit = _c_ssize_t(max_length)
         if self.eof:
             raise EOFError("End of stream already reached")
-        limit = _c_ssize_t(max_length)
         given = self._input + data if self._input else data
         self._input = b""
         out = b""

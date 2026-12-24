@@ -40,13 +40,13 @@ void damaged();
 // L107: def objects() -> None:
 void objects();
 
-// L148: def errors() -> None:
+// L157: def errors() -> None:
 void errors();
 
-// L190: def checksums() -> None:
+// L199: def checksums() -> None:
 void checksums();
 
-// L201: def many() -> None:
+// L210: def many() -> None:
 void many();
 
 // The module variables that hold references: roots of the collector.

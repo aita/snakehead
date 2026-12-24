@@ -40,6 +40,19 @@ struct Resource : Object {
 inline const GcType Resource::gc_type = heap_type<Resource, &Resource::finalize>();
 inline const Descriptor Resource::descriptor = snakehead::detail::runtime_descriptor<Resource>("Resource");
 
+// What Python gives back is checked, as any code can store into a module's private field: `a` as a
+// resource of the library whose `release` it is, or null, a TypeError raised.
+SNAKEHEAD_RAISES inline Resource* resource_of(const Any& a, void (*release)(void*) noexcept)
+{
+    if (a.type() == &Resource::descriptor && a.object() != nullptr) {
+        auto* const r = static_cast<Resource*>(a.object());
+        if (r->release == release)
+            return r;
+    }
+    raise_kind(FaultKind::TypeError, "an object of a C library's is expected here");
+    return nullptr;
+}
+
 // How a call went: nothing wrong, or which exception the module raises with `message`.
 enum class Failure : std::uint8_t { none, module_error, value_error, memory_error };
 
@@ -48,7 +61,7 @@ struct Reply : Object {
     static const Descriptor descriptor;
     Failure failure = Failure::none;
     bool ended = false;           // the stream's end was reached
-    std::int64_t left = 0;        // bytes of the input not used
+    std::int64_t left = 0;        // bytes of the input not used; -1: the call failed before it counted them
     str message;
     bytes data;
     Resource* made = nullptr;     // a new stream
@@ -62,14 +75,44 @@ struct Reply : Object {
 inline const GcType Reply::gc_type = heap_type<Reply>();
 inline const Descriptor Reply::descriptor = snakehead::detail::runtime_descriptor<Reply>("Reply");
 
-// A Reply's parts, for the module's Python (which holds it as an Any).
-inline const Reply* reply_of(const Any& r) { return static_cast<const Reply*>(r.object()); }
-inline Int failure(const Any& r) { return Int(static_cast<std::int64_t>(reply_of(r)->failure)); }
-inline str message(const Any& r) { return reply_of(r)->message; }
-inline bytes data(const Any& r) { return reply_of(r)->data; }
-inline bool ended(const Any& r) { return reply_of(r)->ended; }
-inline Int left(const Any& r) { return Int(reply_of(r)->left); }
-inline Any made(const Any& r) { return Any::of_object(&Resource::descriptor, reply_of(r)->made); }
+// A Reply's parts, for the module's Python (which holds it as an Any); a TypeError for anything else.
+SNAKEHEAD_RAISES inline const Reply* reply_of(const Any& r)
+{
+    if (r.type() == &Reply::descriptor && r.object() != nullptr)
+        return static_cast<const Reply*>(r.object());
+    raise_kind(FaultKind::TypeError, "a C library's reply is expected here");
+    return nullptr;
+}
+SNAKEHEAD_RAISES inline Int failure(const Any& r)
+{
+    const Reply* const p = reply_of(r);
+    return p != nullptr ? Int(static_cast<std::int64_t>(p->failure)) : Int{};
+}
+SNAKEHEAD_RAISES inline str message(const Any& r)
+{
+    const Reply* const p = reply_of(r);
+    return p != nullptr ? p->message : str{};
+}
+SNAKEHEAD_RAISES inline bytes data(const Any& r)
+{
+    const Reply* const p = reply_of(r);
+    return p != nullptr ? p->data : bytes{};
+}
+SNAKEHEAD_RAISES inline bool ended(const Any& r)
+{
+    const Reply* const p = reply_of(r);
+    return p != nullptr && p->ended;
+}
+SNAKEHEAD_RAISES inline Int left(const Any& r)
+{
+    const Reply* const p = reply_of(r);
+    return p != nullptr ? Int(p->left) : Int{};
+}
+SNAKEHEAD_RAISES inline Any made(const Any& r)
+{
+    const Reply* const p = reply_of(r);
+    return p != nullptr && p->made != nullptr ? Any::of_object(&Resource::descriptor, p->made) : Any();
+}
 
 }  // namespace snakehead::native
 

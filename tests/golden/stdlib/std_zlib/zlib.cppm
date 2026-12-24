@@ -126,9 +126,9 @@ struct Decompress_ : snakehead::Object {
 
     // L223: def _save(self, data: bytes, reply: Any) -> None:
     // keeps the input a call did not use, in unused_data or unconsumed_tail
-    SNK_SMALL void _save(snakehead::bytes data, snakehead::Any reply);
+    void _save(snakehead::bytes data, snakehead::Any reply);
 
-    // L239: def decompress(self, data: bytes, /, max_length: int = 0) -> bytes:
+    // L241: def decompress(self, data: bytes, /, max_length: int = 0) -> bytes:
     // Return a bytes object containing the decompressed version of the data.
     //
     // data
@@ -143,21 +143,21 @@ struct Decompress_ : snakehead::Object {
     // Call the flush() method to clear these buffers.
     snakehead::bytes decompress(snakehead::bytes data, snakehead::Int max_length = 0);
 
-    // L262: def flush(self, length: int = 16384, /) -> bytes:
+    // L264: def flush(self, length: int = 16384, /) -> bytes:
     // Return a bytes object containing any remaining decompressed data.
     //
     // length
     // the initial size of the output buffer.
     snakehead::bytes flush(snakehead::Int length = 16384);
 
-    // L278: def copy(self) -> _Decompress:
+    // L280: def copy(self) -> _Decompress:
     // Return a copy of the decompression object.
     SNK_SMALL Decompress_* copy();
 
-    // L288: def __copy__(self) -> _Decompress:
+    // L290: def __copy__(self) -> _Decompress:
     SNK_SMALL Decompress_* snk_u_ZuZucopy_Zu();
 
-    // L291: def __deepcopy__(self, memo: Any, /) -> _Decompress:
+    // L293: def __deepcopy__(self, memo: Any, /) -> _Decompress:
     SNK_SMALL Decompress_* snk_u_ZuZudeepcopy_Zu(snakehead::Any memo);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -241,7 +241,7 @@ void _check_zdict(snakehead::bytes zdict);
 
 export namespace snk::zlib {
 
-// L350: def compress(data: bytes, /, level: int = -1, wbits: int = 15) -> bytes:
+// L352: def compress(data: bytes, /, level: int = -1, wbits: int = 15) -> bytes:
 // Returns a bytes object containing compressed data.
 //
 // data
@@ -253,7 +253,7 @@ export namespace snk::zlib {
 SNK_SMALL snakehead::bytes compress(snakehead::bytes data, snakehead::Int level = -1,
                                     snakehead::Int wbits = 15);
 
-// L365: def decompress(data: bytes, /, wbits: int = 15, bufsize: int = 16384) -> bytes:
+// L367: def decompress(data: bytes, /, wbits: int = 15, bufsize: int = 16384) -> bytes:
 // Returns a bytes object containing the uncompressed data.
 //
 // data
@@ -265,7 +265,7 @@ SNK_SMALL snakehead::bytes compress(snakehead::bytes data, snakehead::Int level 
 snakehead::bytes decompress(snakehead::bytes data, snakehead::Int wbits = 15,
                             snakehead::Int bufsize = 16384);
 
-// L383: def compressobj(level: int = -1, method: int = 8, wbits: int = 15, memLevel: int = 8, strategy: int = 0, zdict: bytes = b"") -> _Compress:
+// L385: def compressobj(level: int = -1, method: int = 8, wbits: int = 15, memLevel: int = 8, strategy: int = 0, zdict: bytes = b"") -> _Compress:
 // Return a compressor object.
 //
 // level
@@ -294,7 +294,7 @@ Compress_* compressobj(snakehead::Int level = -1, snakehead::Int method = 8,
                        snakehead::Int strategy = 0,
                        snakehead::bytes zdict = snakehead::bytes(std::string_view("", 0)));
 
-// L415: def decompressobj(wbits: int = 15, zdict: bytes = b"") -> _Decompress:
+// L417: def decompressobj(wbits: int = 15, zdict: bytes = b"") -> _Decompress:
 // Return a decompressor object.
 //
 // wbits
@@ -305,7 +305,7 @@ Compress_* compressobj(snakehead::Int level = -1, snakehead::Int method = 8,
 SNK_SMALL Decompress_* decompressobj(snakehead::Int wbits = 15,
                                      snakehead::bytes zdict = snakehead::bytes(std::string_view("", 0)));
 
-// L430: def crc32(data: bytes, value: int = 0, /) -> int:
+// L432: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute a CRC-32 checksum of data.
 //
 // value
@@ -314,7 +314,7 @@ SNK_SMALL Decompress_* decompressobj(snakehead::Int wbits = 15,
 // The returned checksum is an integer.
 SNK_SMALL snakehead::Int crc32(snakehead::bytes data, snakehead::Int value = 0);
 
-// L441: def adler32(data: bytes, value: int = 1, /) -> int:
+// L443: def adler32(data: bytes, value: int = 1, /) -> int:
 // Compute an Adler-32 checksum of data.
 //
 // value

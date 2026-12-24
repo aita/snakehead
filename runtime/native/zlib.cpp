@@ -60,7 +60,7 @@ struct Outcome {
     Failure failure = Failure::none;
     std::string message;
     bool ended = false;
-    std::size_t left = 0;
+    std::int64_t left = 0;
 
     void fail(Failure f, std::string text)
     {
@@ -196,14 +196,12 @@ Any reply(Outcome&& o, std::string_view data, Stream* made = nullptr)
     auto* const r = make<Reply>();
     r->failure = o.failure;
     r->ended = o.ended;
-    r->left = static_cast<std::int64_t>(o.left);
+    r->left = o.left;
     r->message = snakehead::stored_new(r, message);
     r->data = snakehead::stored_new(r, out);
     r->made = snakehead::stored_new(r, resource);
     return Any::of_object(&Reply::descriptor, r);
 }
-
-Resource* resource_of(const Any& stream) { return static_cast<Resource*>(stream.object()); }
 
 int c_int(Int v) { return static_cast<int>(v.value()); }
 
@@ -305,7 +303,11 @@ Any decompress(const bytes& data, Int wbits, Int bufsize)
 Any open_deflate(Int level, Int method, Int wbits, Int mem_level, Int strategy, const bytes& zdict)
 {
     Outcome o;
-    auto* s = new Stream;
+    auto* s = new (std::nothrow) Stream;
+    if (s == nullptr) {
+        o.fail(Failure::memory_error, "Can't allocate memory for compression object");
+        return reply(std::move(o), {});
+    }
     s->deflating = true;
     const int err = deflateInit2(&s->z, c_int(level), c_int(method), c_int(wbits), c_int(mem_level), c_int(strategy));
     if (err == Z_OK) {
@@ -329,7 +331,11 @@ Any open_deflate(Int level, Int method, Int wbits, Int mem_level, Int strategy, 
 Any open_inflate(Int wbits, const bytes& zdict)
 {
     Outcome o;
-    auto* s = new Stream;
+    auto* s = new (std::nothrow) Stream;
+    if (s == nullptr) {
+        o.fail(Failure::memory_error, "Can't allocate memory for decompression object");
+        return reply(std::move(o), {});
+    }
     const int err = inflateInit2(&s->z, c_int(wbits));
     if (err == Z_OK) {
         s->open = true;
@@ -352,7 +358,9 @@ Any open_inflate(Int wbits, const bytes& zdict)
 
 Any deflate(const Any& stream, const bytes& data, Int flush)
 {
-    Resource* const resource = resource_of(stream);
+    Resource* const resource = native::resource_of(stream, &release);
+    if (resource == nullptr)
+        return Any();
     const shadow::Kept<Resource*> kept_stream(resource);
     auto& s = *static_cast<Stream*>(resource->p);
     const int mode = c_int(flush);
@@ -381,10 +389,12 @@ Any deflate(const Any& stream, const bytes& data, Int flush)
 
 Any inflate(const Any& stream, const bytes& data, const bytes& zdict, Int max_length, bool finish)
 {
-    Resource* const resource = resource_of(stream);
+    Resource* const resource = native::resource_of(stream, &release);
+    if (resource == nullptr)
+        return Any();
     const shadow::Kept<Resource*> kept_stream(resource);
     auto& s = *static_cast<Stream*>(resource->p);
-    const auto limit = static_cast<std::size_t>(max_length.value());
+    const auto limit = static_cast<std::size_t>(std::min<std::uint64_t>(static_cast<std::uint64_t>(max_length.value()), SIZE_MAX));
     Outcome o;
     Output out;
     std::size_t size = 0;
@@ -424,7 +434,7 @@ Any inflate(const Any& stream, const bytes& data, const bytes& zdict, Int max_le
                 break;
         }
         size = out.size(z);
-        o.left = in.left();
+        o.left = memory && dictionary ? static_cast<std::int64_t>(in.left()) : -1;   // (CPython keeps nothing of the input then)
         z.avail_in = 0;
         if (!memory)
             o.fail(Failure::memory_error, no_memory_decompressing);
@@ -443,11 +453,17 @@ Any inflate(const Any& stream, const bytes& data, const bytes& zdict, Int max_le
 
 Any copy(const Any& stream)
 {
-    Resource* const resource = resource_of(stream);
+    Resource* const resource = native::resource_of(stream, &release);
+    if (resource == nullptr)
+        return Any();
     const shadow::Kept<Resource*> kept_stream(resource);
     auto& s = *static_cast<Stream*>(resource->p);
     Outcome o;
-    auto* to = new Stream;
+    auto* to = new (std::nothrow) Stream;
+    if (to == nullptr) {
+        o.fail(Failure::memory_error, s.deflating ? "Can't allocate memory for compression object" : "Can't allocate memory for decompression object");
+        return reply(std::move(o), {});
+    }
     to->deflating = s.deflating;
     {
         const threading::Blocked waiting;

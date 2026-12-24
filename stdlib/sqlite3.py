@@ -66,19 +66,19 @@ __all__ = ["Connection", "Cursor", "DataError", "DatabaseError", "Error", "Integ
 # reply of a call: what it made and how it went.
 
 
-@cpp("snakehead::sqlite3::failure", raises=False, allocates=None)
+@cpp("snakehead::sqlite3::failure", allocates=None)
 def _failure(reply: Any) -> int: ...
 
 
-@cpp("snakehead::sqlite3::message", raises=False, allocates=None)
+@cpp("snakehead::sqlite3::message", allocates=None)
 def _message(reply: Any) -> str: ...
 
 
-@cpp("snakehead::sqlite3::left", raises=False, allocates=None)
+@cpp("snakehead::sqlite3::left", allocates=None)
 def _number(reply: Any) -> int: ...
 
 
-@cpp("snakehead::sqlite3::made", raises=False, allocates=None)
+@cpp("snakehead::sqlite3::made", allocates=None)
 def _made(reply: Any) -> Any: ...
 
 
@@ -86,71 +86,71 @@ def _made(reply: Any) -> Any: ...
 def _open(path: str, timeout: float, uri: bool) -> Any: ...
 
 
-@cpp("snakehead::sqlite3::close", raises=False, waits=True, allocates=None)
+@cpp("snakehead::sqlite3::close", waits=True, allocates=None)
 def _close(connection: Any) -> None: ...
 
 
-@cpp("snakehead::sqlite3::exec", raises=False, waits=True, allocates="allocates a reply")
+@cpp("snakehead::sqlite3::exec", waits=True, allocates="allocates a reply")
 def _exec(connection: Any, sql: str) -> Any: ...
 
 
-@cpp("snakehead::sqlite3::script", raises=False, waits=True, allocates="allocates a reply")
+@cpp("snakehead::sqlite3::script", waits=True, allocates="allocates a reply")
 def _script(connection: Any, sql: str) -> Any: ...
 
 
-@cpp("snakehead::sqlite3::prepare", raises=False, waits=True, allocates="allocates a statement")
+@cpp("snakehead::sqlite3::prepare", waits=True, allocates="allocates a statement")
 def _prepare(connection: Any, sql: str) -> Any: ...
 
 
-@cpp("snakehead::sqlite3::step", raises=False, waits=True, allocates=None)
+@cpp("snakehead::sqlite3::step", waits=True, allocates=None)
 def _step(statement: Any) -> int: ...
 
 
-@cpp("snakehead::sqlite3::error", raises=False, waits=True, allocates="allocates a reply")
+@cpp("snakehead::sqlite3::error", waits=True, allocates="allocates a reply")
 def _error(statement: Any) -> Any: ...
 
 
-@cpp("snakehead::sqlite3::reset", raises=False, waits=True, allocates=None)
+@cpp("snakehead::sqlite3::reset", waits=True, allocates=None)
 def _reset(statement: Any) -> None: ...
 
 
-@cpp("snakehead::sqlite3::bind", raises=False, waits=True, allocates=None)
+@cpp("snakehead::sqlite3::bind", waits=True, allocates=None)
 def _bind(statement: Any, position: int, value: Any) -> int: ...
 
 
-@cpp("snakehead::sqlite3::row", raises=False, waits=True, allocates="allocates a row")
+@cpp("snakehead::sqlite3::row", waits=True, allocates="allocates a row")
 def _row(statement: Any) -> Any: ...
 
 
-@cpp("snakehead::sqlite3::undecodable", raises=False, waits=True, allocates="allocates a str")
+@cpp("snakehead::sqlite3::undecodable", waits=True, allocates="allocates a str")
 def _undecodable(statement: Any) -> str: ...
 
 
-@cpp("snakehead::sqlite3::column_count", raises=False, waits=True, allocates=None)
+@cpp("snakehead::sqlite3::column_count", waits=True, allocates=None)
 def _column_count(statement: Any) -> int: ...
 
 
-@cpp("snakehead::sqlite3::parameter_count", raises=False, waits=True, allocates=None)
+@cpp("snakehead::sqlite3::parameter_count", waits=True, allocates=None)
 def _parameter_count(statement: Any) -> int: ...
 
 
-@cpp("snakehead::sqlite3::column_name", raises=False, waits=True, allocates="allocates a str")
+@cpp("snakehead::sqlite3::column_name", waits=True, allocates="allocates a str")
 def _column_name(statement: Any, i: int) -> str: ...
 
 
-@cpp("snakehead::sqlite3::parameter_name", raises=False, waits=True, allocates="allocates a str")
+@cpp("snakehead::sqlite3::parameter_name", waits=True, allocates="allocates a str")
 def _parameter_name(statement: Any, i: int) -> str: ...
 
 
-@cpp("snakehead::sqlite3::figure", raises=False, waits=True, allocates=None)
+@cpp("snakehead::sqlite3::figure", waits=True, allocates=None)
 def _figure(connection: Any, which: int) -> int: ...
 
 
-@cpp("snakehead::sqlite3::limit", raises=False, waits=True, allocates=None)
+@cpp("snakehead::sqlite3::limit", waits=True, allocates=None)
 def _limit(connection: Any, category: int, value: int) -> int: ...
 
 
-@cpp("snakehead::sqlite3::interrupt", raises=False, allocates=None)
+@cpp("snakehead::sqlite3::interrupt", allocates=None)
 def _interrupt(connection: Any) -> None: ...
 
 

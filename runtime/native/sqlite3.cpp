@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <memory>
 #include <mutex>
+#include <new>
 #include <string>
 #include <string_view>
 #include <unordered_set>
@@ -88,7 +89,6 @@ void release_statement(void* p) noexcept
     delete s;   // (with the connection, where this was the last of it)
 }
 
-Resource* resource_of(const Any& a) { return static_cast<Resource*>(a.object()); }
 
 constexpr const char* closed_message = "Cannot operate on a closed database.";
 
@@ -134,38 +134,48 @@ Any reply(const Outcome& o, void* made = nullptr, void (*release)(void*) noexcep
 }
 
 // f(the connection or the statement) in a call that may be long: the object kept, the others free to
-// stop the world, the connection's lock held.
+// stop the world, the connection's lock held. False: it is another object, a TypeError raised.
 template <class F>
-void in_connection(const Any& connection, F&& f)
+bool in_connection(const Any& connection, F&& f)
 {
-    Resource* const resource = resource_of(connection);
+    Resource* const resource = native::resource_of(connection, &release_connection);
+    if (resource == nullptr)
+        return false;
     const shadow::Kept<Resource*> kept(resource);
     Connection& c = **static_cast<Held*>(resource->p);
     const threading::Blocked waiting;
     const std::lock_guard<os::mutex> hold(c.lock);
     c.finalize_dropped();
     f(c);
+    return true;
 }
 template <class F>
-void in_statement(const Any& statement, F&& f)
+bool in_statement(const Any& statement, F&& f)
 {
-    Resource* const resource = resource_of(statement);
+    Resource* const resource = native::resource_of(statement, &release_statement);
+    if (resource == nullptr)
+        return false;
     const shadow::Kept<Resource*> kept(resource);
     auto& s = *static_cast<Statement*>(resource->p);
     const threading::Blocked waiting;
     const std::lock_guard<os::mutex> hold(s.of->lock);
     f(s);
+    return true;
 }
 
 // The same for a call that is never long: the lock taken without telling the collector, where it is free.
 template <class F>
-void in_statement_briefly(const Any& statement, F&& f)
+bool in_statement_briefly(const Any& statement, F&& f)
 {
-    auto& s = *static_cast<Statement*>(resource_of(statement)->p);
+    Resource* const resource = native::resource_of(statement, &release_statement);
+    if (resource == nullptr)
+        return false;
+    auto& s = *static_cast<Statement*>(resource->p);
     std::unique_lock<os::mutex> hold(s.of->lock, std::try_to_lock);
     if (!hold.owns_lock())
         return in_statement(statement, f);
     f(s);
+    return true;
 }
 
 // What went wrong in a statement's call, kept for error(); -1.
@@ -234,8 +244,10 @@ Any open(const str& path, double timeout, bool uri)
 {
     Outcome o;
     const std::string name(path.view());
-    auto c = std::make_shared<Connection>();
-    {
+    const Held c(new (std::nothrow) Connection);
+    if (c == nullptr)
+        o.fail(SQLITE_NOMEM, "");
+    else {
         const threading::Blocked waiting;
         const int rc = sqlite3_open_v2(name.c_str(), &c->db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | (uri ? SQLITE_OPEN_URI : 0), nullptr);
         if (rc == SQLITE_OK)
@@ -245,7 +257,12 @@ Any open(const str& path, double timeout, bool uri)
         else
             o.fail(c->db);
     }
-    return o.failure == Failure::none ? reply(o, new Held(std::move(c)), &release_connection, 64 * 1024) : reply(o);
+    auto* const held = o.failure == Failure::none ? new (std::nothrow) Held(c) : nullptr;
+    if (held != nullptr)
+        return reply(o, held, &release_connection, 64 * 1024);
+    if (o.failure == Failure::none)
+        o.fail(SQLITE_NOMEM, "");
+    return reply(o);
 }
 
 void close(const Any& connection)
@@ -270,7 +287,7 @@ Any exec(const Any& connection, const str& sql)
 {
     Outcome o;
     const std::string text(sql.view());
-    in_connection(connection, [&](Connection& c) {
+    if (!in_connection(connection, [&](Connection& c) {
         sqlite3_stmt* st = nullptr;
         int rc = c.db == nullptr ? SQLITE_MISUSE : sqlite3_prepare_v2(c.db, text.c_str(), static_cast<int>(text.size()) + 1, &st, nullptr);
         if (rc == SQLITE_OK) {
@@ -279,7 +296,8 @@ Any exec(const Any& connection, const str& sql)
         }
         if (rc != SQLITE_OK)
             o.fail(c.db);
-    });
+    }))
+        return Any();
     return reply(o);
 }
 
@@ -287,7 +305,7 @@ Any script(const Any& connection, const str& sql)
 {
     Outcome o;
     const std::string text(sql.view());
-    in_connection(connection, [&](Connection& c) {
+    if (!in_connection(connection, [&](Connection& c) {
         const char* at = text.c_str();
         while (o.failure == Failure::none) {
             sqlite3_stmt* st = nullptr;
@@ -306,14 +324,18 @@ Any script(const Any& connection, const str& sql)
                 break;
             at = tail;
         }
-    });
+    }))
+        return Any();
     return reply(o);
 }
 
 // Stops the connection's call that another thread is in, whose lock it does not wait for.
 void interrupt(const Any& connection)
 {
-    Connection& c = **static_cast<Held*>(resource_of(connection)->p);
+    Resource* const resource = native::resource_of(connection, &release_connection);
+    if (resource == nullptr)
+        return;
+    Connection& c = **static_cast<Held*>(resource->p);
     const std::lock_guard<os::mutex> hold(c.statements_lock);
     if (c.db != nullptr)
         sqlite3_interrupt(c.db);
@@ -336,9 +358,15 @@ Any prepare(const Any& connection, const str& sql)
 {
     Outcome o;
     const std::string text(sql.view());
-    Resource* const resource = resource_of(connection);
+    Resource* const resource = native::resource_of(connection, &release_connection);
+    if (resource == nullptr)
+        return Any();
     const shadow::Kept<Resource*> kept(resource);
-    auto s = std::make_unique<Statement>();
+    std::unique_ptr<Statement> s(new (std::nothrow) Statement);
+    if (s == nullptr) {
+        o.fail(SQLITE_NOMEM, "");
+        return reply(o);
+    }
     s->of = *static_cast<Held*>(resource->p);
     in_connection(connection, [&](Connection& c) {
         const char* tail = nullptr;
@@ -378,7 +406,8 @@ Int step(const Any& statement)
 Any error(const Any& statement)
 {
     Outcome o;
-    in_statement_briefly(statement, [&](Statement& s) { o.fail(s.code, s.message.c_str()); });
+    if (!in_statement_briefly(statement, [&](Statement& s) { o.fail(s.code, s.message.c_str()); }))
+        return Any();
     return reply(o);
 }
 
@@ -448,7 +477,7 @@ Any row(const Any& statement)
     };
     std::vector<Cell> cells;
     bool decodable = true;
-    in_statement_briefly(statement, [&](Statement& s) {
+    if (!in_statement_briefly(statement, [&](Statement& s) {
         cells.resize(static_cast<std::size_t>(sqlite3_data_count(s.st)));
         for (std::size_t i = 0; i < cells.size(); ++i) {
             Cell& c = cells[i];
@@ -470,7 +499,8 @@ Any row(const Any& statement)
                 }
             }
         }
-    });
+    }))
+        return Any();
     if (!decodable)
         return Any();
     tuple_of<Any> out;

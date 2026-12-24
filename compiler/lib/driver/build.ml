@@ -1144,6 +1144,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     let native_jobs = List.concat_map (fun (n : Native.found) -> n.jobs) natives in
     (* a WebAssembly build links the libraries of snakehead.ffi statically (their web= entries) *)
     let libraries = project.libraries @ List.concat_map (fun (n : Native.found) -> n.libs) natives @ (if !Semantic.Ffi.web then Semantic.Ffi.files () else []) in
+    (* the archives found by -l, which another version may replace *)
+    let archives = List.concat_map (fun (n : Native.found) -> n.archives) natives in
     (* the looked-up functions, pulled from a static archive of the project's libraries when one
        defines them (Toolchain.link ~undefined) *)
     let undefined = List.sort_uniq compare (List.concat_map (fun (m : Semantic.Ffi.cmod) ->
@@ -1163,7 +1165,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     Syntax.Timing.phase "link" (fun () ->
         let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t ~libraries ~undefined :: String.concat " " undefined
                                                              :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
-                                                             @ List.map (fun l -> l ^ " " ^ file_digest l) libraries)) in
+                                                             @ List.map (fun l -> l ^ " " ^ file_digest l) (libraries @ archives))) in
         if compiled || not (up_to_date exe link_key) then begin
           if explain then print_endline ("link " ^ Filename.basename exe);
           unmark exe;
@@ -1177,7 +1179,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         (module_files @ Option.to_list project.pfile @ project.sources @ traces @ Option.to_list project.main
          @ List.concat_map (fun (sp : Semantic.Project.stubspec) -> [ sp.output; sp.spfile ]) project.stubs
          (* the record of written hints: which of them are inferred again *)
-         @ List.filter Sys.file_exists project.libraries
+         @ List.filter Sys.file_exists project.libraries @ archives
          (* snakehead.ffi's build files and library files *)
          @ project.cffi_modules @ List.filter Sys.file_exists (Semantic.Ffi.files ())
          @ List.concat_map (fun o -> List.map fst (dep_files o)) !all_objs
@@ -1189,7 +1191,10 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     facts := g.facts;
     exe
   end in
-  let natives = if Sys.file_exists natives_file then Native.words (String.concat " " (String.split_on_char '\n' (Syntax.Parse.read_file natives_file))) else [] in
+  (* the libraries of every program of this directory: the notices file is one for all of them *)
+  let natives = List.sort_uniq compare (List.concat_map (fun f ->
+      if Filename.check_suffix f ".natives" then Native.words (String.concat " " (String.split_on_char '\n' (Syntax.Parse.read_file (Filename.concat dir f)))) else [])
+      (Array.to_list (Sys.readdir dir))) in
   write_notices ~runtime ~natives ~project dir;
   copy_ffi_libraries dir;
   if !Syntax.Timing.enabled then

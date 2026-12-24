@@ -62,55 +62,55 @@ _Shared._next: noraise; may allocate: line 546 makes an int that has no range (`
 _Shared.random: noraise; noalloc
 $init: may raise ValueError, IndexError; may allocate: line 551 allocates a _Shared object (its field _gauss_next is a float | None)
 [../../stdlib/zlib.py]
-_failure: noraise; may allocate: line 44 makes an int that has no range (`def _failure(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_message: noraise; noalloc
-_data: noraise; noalloc
-_ended: noraise; noalloc
-_left: noraise; may allocate: line 60 makes an int that has no range (`def _left(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_made: noraise; noalloc
+_failure: may raise Exception; may allocate: line 44 makes an int that has no range (`def _failure(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_message: may raise Exception; noalloc
+_data: may raise Exception; noalloc
+_ended: may raise Exception; noalloc
+_left: may raise Exception; may allocate: line 60 makes an int that has no range (`def _left(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_made: may raise Exception; noalloc
 _compress: noraise; may allocate: line 68 allocates bytes
 _decompress: noraise; may allocate: line 72 allocates bytes
 _open_deflate: noraise; may allocate: line 76 allocates a stream
 _open_inflate: noraise; may allocate: line 80 allocates a stream
-_deflate: noraise; may allocate: line 84 allocates bytes
-_inflate: noraise; may allocate: line 88 allocates bytes
-_copy: noraise; may allocate: line 92 allocates a stream
+_deflate: may raise Exception; may allocate: line 84 allocates bytes
+_inflate: may raise Exception; may allocate: line 88 allocates bytes
+_copy: may raise Exception; may allocate: line 92 allocates a stream
 _crc32: noraise; may allocate: line 96 makes an int that has no range (`def _crc32(data: bytes, value: int) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _adler32: noraise; may allocate: line 100 makes an int that has no range (`def _adler32(data: bytes, value: int) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _version: noraise; may allocate: line 104 allocates a str
-_check: may raise error, ValueError, MemoryError; may allocate: line 141 makes an int that has no range (`_failure(reply)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_check: may raise Exception, error, ValueError, MemoryError; may allocate: line 141 makes an int that has no range (`_failure(reply)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _c_int: may raise OverflowError; noalloc
 _c_ssize_t: may raise OverflowError; noalloc
 _check_zdict: may raise OverflowError; noalloc
 _Compress.__init__: noraise; noalloc
-_Compress.compress: may raise error, ValueError, MemoryError; may allocate: line 181 allocates bytes
-_Compress.flush: may raise OverflowError, error, ValueError, MemoryError; may allocate: line 198 allocates bytes
-_Compress.copy: may raise error, ValueError, MemoryError; may allocate: line 204 allocates a stream
-_Compress.__copy__: may raise error, ValueError, MemoryError; may allocate: line 209 calls _Compress.copy, which allocates a stream (line 204)
-_Compress.__deepcopy__: may raise error, ValueError, MemoryError; may allocate: line 212 calls _Compress.copy, which allocates a stream (line 204)
+_Compress.compress: may raise Exception, error, ValueError, MemoryError; may allocate: line 181 allocates bytes
+_Compress.flush: may raise OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 198 allocates bytes
+_Compress.copy: may raise Exception, error, ValueError, MemoryError; may allocate: line 204 allocates a stream
+_Compress.__copy__: may raise Exception, error, ValueError, MemoryError; may allocate: line 209 calls _Compress.copy, which allocates a stream (line 204)
+_Compress.__deepcopy__: may raise Exception, error, ValueError, MemoryError; may allocate: line 212 calls _Compress.copy, which allocates a stream (line 204)
 _Decompress.__init__: noraise; noalloc
-_Decompress._save: noraise; may allocate: line 225 makes an int that has no range (`_left(reply)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_Decompress.decompress: may raise OverflowError, ValueError, error, MemoryError; may allocate: line 255 allocates bytes
-_Decompress.flush: may raise OverflowError, ValueError, error, MemoryError; may allocate: line 271 allocates bytes
-_Decompress.copy: may raise error, ValueError, MemoryError; may allocate: line 280 allocates a stream
-_Decompress.__copy__: may raise error, ValueError, MemoryError; may allocate: line 289 calls _Decompress.copy, which allocates a stream (line 280)
-_Decompress.__deepcopy__: may raise error, ValueError, MemoryError; may allocate: line 292 calls _Decompress.copy, which allocates a stream (line 280)
-compress: may raise OverflowError, error, ValueError, MemoryError; may allocate: line 360 allocates bytes
-decompress: may raise OverflowError, ValueError, error, MemoryError; may allocate: line 378 allocates bytes
-compressobj: may raise OverflowError, error, ValueError, MemoryError; may allocate: line 410 allocates a stream
-decompressobj: may raise OverflowError, error, ValueError, MemoryError; may allocate: line 425 allocates a stream
-crc32: noraise; may allocate: line 438 makes an int that has no range (`_crc32(data, value & 0xFFFFFFFF)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-adler32: noraise; may allocate: line 449 makes an int that has no range (`_adler32(data, value & 0xFFFFFFFF)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Decompress._save: may raise Exception; may allocate: line 225 makes an int that has no range (`_left(reply)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Decompress.decompress: may raise OverflowError, ValueError, Exception, error, MemoryError; may allocate: line 257 allocates bytes
+_Decompress.flush: may raise OverflowError, ValueError, Exception, error, MemoryError; may allocate: line 273 allocates bytes
+_Decompress.copy: may raise Exception, error, ValueError, MemoryError; may allocate: line 282 allocates a stream
+_Decompress.__copy__: may raise Exception, error, ValueError, MemoryError; may allocate: line 291 calls _Decompress.copy, which allocates a stream (line 282)
+_Decompress.__deepcopy__: may raise Exception, error, ValueError, MemoryError; may allocate: line 294 calls _Decompress.copy, which allocates a stream (line 282)
+compress: may raise OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 362 allocates bytes
+decompress: may raise OverflowError, ValueError, Exception, error, MemoryError; may allocate: line 380 allocates bytes
+compressobj: may raise OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 412 allocates a stream
+decompressobj: may raise OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 427 allocates a stream
+crc32: noraise; may allocate: line 440 makes an int that has no range (`_crc32(data, value & 0xFFFFFFFF)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+adler32: noraise; may allocate: line 451 makes an int that has no range (`_adler32(data, value & 0xFFFFFFFF)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 $init: noraise; may allocate: line 127 allocates a str
 [std_zlib.py]
 noise: may raise TypeError, ValueError, IndexError, ZeroDivisionError; may allocate: line 35 allocates a list
-round_trips: may raise TypeError, ValueError, IndexError, ZeroDivisionError, OverflowError, error, MemoryError; may allocate: line 39 allocates a Random object (its field _gauss_next is a float | None)
-pieces: may raise TypeError, ValueError, IndexError, ZeroDivisionError, OverflowError, error, MemoryError; may allocate: line 55 allocates a Random object (its field _gauss_next is a float | None)
-outcome: may raise OverflowError, ValueError, MemoryError; may allocate: line 87 calls decompress, which allocates bytes (line 378)
-damaged: may raise OverflowError, ValueError, MemoryError, TypeError, IndexError, ZeroDivisionError; may allocate: line 93 allocates a Random object (its field _gauss_next is a float | None)
-objects: may raise OverflowError, error, ValueError, MemoryError; may allocate: line 108 calls decompressobj, which allocates a stream (line 425)
-errors: may raise MemoryError; may allocate: line 152 calls compress, which allocates bytes (line 360)
-checksums: may raise TypeError, ValueError, IndexError, ZeroDivisionError; may allocate: line 191 allocates a Random object (its field _gauss_next is a float | None)
-many: may raise OverflowError, error, ValueError, MemoryError; may allocate: line 205 calls compressobj, which allocates a stream (line 410)
-$init: may raise ValueError, TypeError, IndexError, ZeroDivisionError, OverflowError, error, MemoryError; may allocate: line 4 calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 551)
-$start: may raise ValueError, TypeError, IndexError, ZeroDivisionError, OverflowError, error, MemoryError; may allocate: line 4 calls $init, which calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 551)
+round_trips: may raise TypeError, ValueError, IndexError, ZeroDivisionError, OverflowError, Exception, error, MemoryError; may allocate: line 39 allocates a Random object (its field _gauss_next is a float | None)
+pieces: may raise TypeError, ValueError, IndexError, ZeroDivisionError, OverflowError, Exception, error, MemoryError; may allocate: line 55 allocates a Random object (its field _gauss_next is a float | None)
+outcome: may raise OverflowError, ValueError, Exception, MemoryError; may allocate: line 87 calls decompress, which allocates bytes (line 380)
+damaged: may raise OverflowError, ValueError, Exception, MemoryError, TypeError, IndexError, ZeroDivisionError; may allocate: line 93 allocates a Random object (its field _gauss_next is a float | None)
+objects: may raise OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 108 calls decompressobj, which allocates a stream (line 427)
+errors: may raise Exception, MemoryError; may allocate: line 161 calls compress, which allocates bytes (line 362)
+checksums: may raise TypeError, ValueError, IndexError, ZeroDivisionError; may allocate: line 200 allocates a Random object (its field _gauss_next is a float | None)
+many: may raise OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 214 calls compressobj, which allocates a stream (line 412)
+$init: may raise ValueError, TypeError, IndexError, ZeroDivisionError, OverflowError, Exception, error, MemoryError; may allocate: line 4 calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 551)
+$start: may raise ValueError, TypeError, IndexError, ZeroDivisionError, OverflowError, Exception, error, MemoryError; may allocate: line 4 calls $init, which calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 551)

@@ -70,6 +70,7 @@ type found = {
   libs : string list;  (** the link's flags *)
   objects : string list;  (** the library's own objects, of its sources *)
   jobs : Jobs.t list;  (** the compiles of those not up to date *)
+  archives : string list;  (** the static libraries the system's link takes, whose text the program depends on *)
   inside : bool;  (** the library's code is in the program, which then carries its licence *)
   identity : string;  (** what the binding's object is keyed by *)
 }
@@ -86,15 +87,34 @@ let pkg_config l args =
     (* (it writes to stderr what it does not know: asked first) *)
     if Toolchain.run ~quiet:true ~silent:true exe [ "--exists"; l.pkg ] <> 0 then None else Some (words (quiet exe (args @ [ l.pkg ])))
 
+(* The files a link took, of the linker's trace (-Wl,-t: a path a line; an archive with the member after it,
+   or before it in older ones): the shared libraries and the archives. *)
+let traced text =
+  let files = List.filter_map (fun line ->
+      let line = String.trim line in
+      let line = if String.starts_with ~prefix:"(" line then String.sub line 1 (String.length line - 1) else line in
+      match Str.search_forward (Str.regexp "\\.a\\($\\|[()]\\)") line 0 with
+      | i -> Some (String.sub line 0 (i + 2))
+      | exception Not_found -> if line = "" then None else Some line) (String.split_on_char '\n' text) in
+  List.partition (fun f -> not (Filename.check_suffix f ".a")) (List.sort_uniq compare files)
+
+(* MSVC's NAME.lib, in the directories of LIB: its link has no trace *)
+let msvc_library env name =
+  let dirs = List.concat_map (fun l -> match String.index_opt l '=' with
+      | Some k when String.uppercase_ascii (String.sub l 0 k) = "LIB" -> String.split_on_char ';' (String.sub l (k + 1) (String.length l - k - 1))
+      | _ -> []) (Array.to_list env) in
+  Option.to_list (List.find_opt Sys.file_exists (List.filter_map (fun d -> if d = "" then None else Some (Filename.concat d name)) dirs))
+
 (* The system's library: its flags, once the test program has been compiled and linked with them. *)
 let system (toolchain : Toolchain.t) l ~static ~dir =
   let src = Filename.concat dir ("native-" ^ l.name ^ ".c") in
   let exe = Filename.concat dir ("native-" ^ l.name ^ ".exe") in
   let deps = src ^ ".d" in
   Toolchain.write_file src l.test;
+  let output = ref "" in
   let builds (cflags, libs) =
-    let step = Toolchain.c_program_step toolchain ~cflags ~libs ~deps src exe in
-    Toolchain.run ?env:step.Toolchain.env ~quiet:true ~silent:true step.prog step.args = 0 in
+    let step = Toolchain.c_program_step ~trace:true toolchain ~cflags ~libs ~deps src exe in
+    Toolchain.run ?env:step.Toolchain.env ~quiet:true ~silent:true ~output step.prog step.args = 0 in
   let as_static libs = if static then ("-Wl,-Bstatic" :: libs) @ [ "-Wl,-Bdynamic" ] else libs in
   let plain = match toolchain.kind with
     | Toolchain.Msvc _ -> [ l.windows ^ ".lib" ]
@@ -119,7 +139,14 @@ let system (toolchain : Toolchain.t) l ~static ~dir =
                            (Toolchain.read_deps ~system:true toolchain deps)) in
   List.iter (fun f -> try Sys.remove f with Sys_error _ -> ()) [ src; exe; deps ];
   Option.map (fun (cflags, libs) ->
-      { lib = l; cflags; libs; objects = []; jobs = []; inside = static; identity = String.concat " " ([ "system" ] @ cflags @ libs @ [ header ]) }) result
+      (* whether its code is in the program is what the link took, not what was asked: a libz.pc may name libz.a.
+         Where it cannot be told (MSVC: a .lib is an import library or a static one) the notice is added. *)
+      let shared, archives = match toolchain.kind with
+        | Toolchain.Msvc { env; _ } -> ([], msvc_library env (l.windows ^ ".lib"))
+        | _ -> traced !output in
+      let named f = String.starts_with ~prefix:("lib" ^ l.link) (Filename.basename f) in
+      let inside = static || not (List.exists named shared) || List.exists named archives in
+      { lib = l; cflags; libs; objects = []; archives = List.filter Sys.file_exists archives; jobs = []; inside; identity = String.concat " " ([ "system" ] @ cflags @ libs @ [ header ]) }) result
 
 exception Not_fetched of string
 
@@ -127,18 +154,21 @@ exception Not_fetched of string
    fetched into it. Its SHA-256 is the table's, or it is an error. *)
 let archive l ~store =
   let s = l.sources in
+  let digest file = Sha256.hex (In_channel.with_open_bin file In_channel.input_all) in
   let check file =
-    let got = Sha256.hex (In_channel.with_open_bin file In_channel.input_all) in
+    let got = digest file in
     if got <> s.sha256 then
       failwith (Printf.sprintf "%s is not the archive of %s %s that Snakehead knows: its SHA-256 is %s, not %s" file l.name s.version got s.sha256) in
   let given = match Sys.getenv_opt "SNAKEHEAD_NATIVE_SOURCES" with
     | Some d when d <> "" -> Some (Filename.concat d s.archive)
     | _ -> None in
   let kept = Filename.concat store s.archive in
+  (* (a damaged one in the cache is fetched again) *)
+  if given = None && Sys.file_exists kept && digest kept <> s.sha256 then (try Sys.remove kept with Sys_error _ -> ());
   match given with
   | Some f when Sys.file_exists f -> check f; f
   | Some f -> raise (Not_fetched (f ^ " does not exist"))
-  | None when Sys.file_exists kept -> check kept; kept
+  | None when Sys.file_exists kept -> kept
   | None ->
     let curl = match Toolchain.find_on_path (Option.value (Sys.getenv_opt "PATH") ~default:"") (if Sys.win32 then "curl.exe" else "curl") with
       | Some c -> c
@@ -151,7 +181,7 @@ let archive l ~store =
       | [] -> raise (Not_fetched why)
       | url :: rest ->
         prerr_endline (Printf.sprintf "note: fetching %s %s (%s)" l.name s.version url);
-        if Toolchain.run ~quiet:true ~silent:true curl [ "--fail"; "--silent"; "--show-error"; "--location"; "--proto"; "=https"; "--connect-timeout"; "20"; "--stderr"; errors; "-o"; tmp; url ] = 0
+        if Toolchain.run ~quiet:true ~silent:true curl [ "-q"; "--fail"; "--silent"; "--show-error"; "--location"; "--proto"; "=https"; "--connect-timeout"; "20"; "--speed-limit"; "1000"; "--speed-time"; "30"; "--stderr"; errors; "-o"; tmp; url ] = 0
         then ()
         else fetch (match String.split_on_char '\n' (try Syntax.Parse.read_file errors with Sys_error _ -> "") with e :: _ when e <> "" -> e | _ -> "curl failed") rest in
     Fun.protect ~finally:(fun () -> remove tmp; remove errors) (fun () ->
@@ -191,6 +221,7 @@ let from_sources (toolchain : Toolchain.t) l ~cache ~dir =
   let units = List.map (fun f ->
       let name = Filename.remove_extension f ^ Toolchain.obj_ext toolchain in
       let obj = Filename.concat own name and there = Filename.concat shared name in
+      Toolchain.mkdir_p (Filename.dirname obj);   (* (a C file in a subdirectory) *)
       if not (current obj) && current there then begin copy there obj; copy (there ^ ".key") (obj ^ ".key") end;
       if current obj then (obj, [])
       else
@@ -201,7 +232,7 @@ let from_sources (toolchain : Toolchain.t) l ~cache ~dir =
                    Toolchain.write_file_atomic (obj ^ ".key") key;
                    if cache <> None then (try copy obj there; copy (obj ^ ".key") (there ^ ".key") with Sys_error _ -> ()))) steps)) s.files in
   { lib = l; cflags = [ (match toolchain.kind with Toolchain.Msvc _ -> "/I" | _ -> "-I") ^ src ]; libs = []; objects = List.map fst units;
-    jobs = List.concat_map snd units; inside = true; identity = "sources " ^ key }
+    archives = []; jobs = List.concat_map snd units; inside = true; identity = "sources " ^ key }
 
 (* The error of a library that is not there, at the import that needs it. *)
 let missing l why =
@@ -219,8 +250,9 @@ let find (toolchain : Toolchain.t) ~mode ~cache ~dir l =
     with Not_fetched why -> missing l (Printf.sprintf ", and its sources could not be fetched (%s)" why) in
   match toolchain.kind, mode with
   | _, Source -> sources ()
-  | Toolchain.Emscripten _, _ when l.port <> [] ->
-    { lib = l; cflags = l.port; libs = l.port; objects = []; jobs = []; inside = true; identity = "port " ^ String.concat " " l.port }
+  (* (a port is fetched by em++: not for --libs=system, nor where SNAKEHEAD_NATIVE_SOURCES says no network) *)
+  | Toolchain.Emscripten _, (Auto | Static) when l.port <> [] && (match Sys.getenv_opt "SNAKEHEAD_NATIVE_SOURCES" with Some d -> d = "" | None -> true) ->
+    { lib = l; cflags = l.port; libs = l.port; objects = []; archives = []; jobs = []; inside = true; identity = "port " ^ String.concat " " l.port }
   | _, System -> (match system toolchain l ~static:false ~dir with Some f -> f | None -> missing l "")
   | _, Auto -> (match system toolchain l ~static:false ~dir with Some f -> f | None -> sources ())
   | _, Static -> (match system toolchain l ~static:true ~dir with Some f -> f | None -> sources ())

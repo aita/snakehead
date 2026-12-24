@@ -143,6 +143,15 @@ def objects() -> None:
                 print(zlib.decompressobj(wbits, zdict).decompress(packed) == TEXT)
             except zlib.error as err:
                 print(str(err)[:40] if wbits > 0 else "raw")
+    # what a call that failed keeps of its input
+    c = zlib.compressobj(zdict=words)
+    packed = c.compress(TEXT) + c.flush()
+    wrong = zlib.decompressobj(zdict=b"other words")
+    for data in (packed, b"\0" * 9):
+        try:
+            wrong.decompress(data)
+        except zlib.error:
+            print(wrong.unconsumed_tail, wrong.unused_data, wrong.eof)
 
 
 def errors() -> None:

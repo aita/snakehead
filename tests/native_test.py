@@ -61,6 +61,51 @@ import zlib
 for row in sqlite3.connect(":memory:").execute("select 6 * 7"):
     print([v for v in row if isinstance(v, int)], zlib.crc32(b"both"))
 '''
+# what is no handle of the library's in a module's private field: an error, not a crash
+HANDLES = '''import sqlite3
+import zlib
+from typing import Any
+
+
+def tried(handle: Any) -> None:
+    c = zlib.compressobj()
+    c._stream = handle
+    con = sqlite3.connect(":memory:")
+    con._handle = handle
+    for step in range(5):
+        try:
+            if step == 0:
+                c.compress(b"x")
+            elif step == 1:
+                c.copy()
+            elif step == 2:
+                con.execute("select 1")
+            elif step == 3:
+                con.interrupt()
+            else:
+                con.commit()
+            print("no error")
+        except TypeError:
+            print("TypeError")
+
+
+tried(12345678901234)
+tried("a str that is long enough to be an object")
+tried(None)
+tried(sqlite3.connect(":memory:"))
+try:
+    zlib._Compress(sqlite3.connect(":memory:")._handle).flush()
+except TypeError:
+    print("TypeError")
+# (typeshed has no such class: tests/cases/std_zlib.py cannot name it) an argument is looked at before the stream's end is
+z = zlib._ZlibDecompressor()
+z.decompress(zlib.compress(b"x"))
+for limit in (5, 2**70):
+    try:
+        z.decompress(b"", limit)
+    except (EOFError, OverflowError) as e:
+        print(type(e).__name__)
+'''
 ARCHIVE = "zlib-1.3.2.tar.gz"
 
 
@@ -72,6 +117,8 @@ class Checks:
         self.program.write_text(PROGRAM)
         (tmp / "db.py").write_text(DATABASE)
         (tmp / "both.py").write_text(BOTH)
+        (tmp / "handles.py").write_text(HANDLES)
+        (tmp / "plain.py").write_text('print("plain")\n')
         # no C library to be found: an empty pkg-config path and an empty system (the search comes
         # before anything is compiled for the program)
         self.nothing = {"PKG_CONFIG_LIBDIR": str(tmp / "none"), "PKG_CONFIG_PATH": "", "SNAKEHEAD_CLANG_FLAGS": f"--sysroot={tmp / 'none'}"}
@@ -109,6 +156,53 @@ class Checks:
                    and (exe.parent / "THIRD-PARTY-NOTICES.txt").read_text() == notices, again.stdout + again.stderr)
 
 
+    def static_by_pkg_config(self) -> None:
+        """A libz.pc that names a libz.a: the library's code is in the program, whatever was asked; and
+        another libz.a put there is linked."""
+        real = subprocess.run([self.cc, "-print-file-name=libz.a"], capture_output=True, text=True).stdout.strip()
+        here = self.tmp / "own"
+        here.mkdir()
+        archive = here / "libz.a"
+        archive.write_bytes(Path(real).read_bytes())
+        env = {"PKG_CONFIG_LIBDIR": str(here)}
+        for libs in (str(archive), f"-L{here} -lz"):
+            (here / "zlib.pc").write_text(f"Name: zlib\nDescription: zlib\nVersion: 1\nLibs: {libs}\nCflags:\n")
+            for mode in ("auto", "system"):
+                out = self.tmp / "build-pc"
+                r = self.run("run", "app.py", "--cc", self.cc, f"--libs={mode}", "-o", str(out), env=env)
+                notices = "".join(f.read_text() for f in out.rglob("THIRD-PARTY-NOTICES.txt"))
+                self.check(f"--libs={mode} with a zlib.pc of {libs.split()[-1][-6:]}, a static library: its notice is in the program and beside it",
+                           r.stdout.split()[-1:] == ["True"] and "Jean-loup Gailly" in notices, r.stdout + r.stderr)
+        build = ("build", "app.py", "--cc", self.cc, "-o", str(out), "--explain")
+        self.run(*build, env=env)
+        same = self.run(*build, env=env).stdout
+        (self.tmp / "extra.c").write_text("int another_version;\n")
+        subprocess.run([self.cc, "-c", "extra.c"], cwd=self.tmp, check=True)
+        subprocess.run(["ar", "r", str(archive), "extra.o"], cwd=self.tmp, check=True, capture_output=True)
+        again = self.run(*build, env=env).stdout
+        self.check("another libz.a in its place: linked again", "link" not in same and "link app.exe" in again, same + again)
+
+    def one_directory(self) -> None:
+        """Programs built into one directory have one notices file."""
+        for program in ("app.py", "plain.py", "db.py", "plain.py"):
+            self.run("build", program, "--cc", self.cc, "--libs=static", "-o", "build-one")
+        notices = "".join(f.read_text() for f in (self.tmp / "build-one").rglob("THIRD-PARTY-NOTICES.txt"))
+        self.check("programs in one directory: the notices of all of them", "Jean-loup Gailly" in notices and "May you find forgiveness" in notices)
+
+    def handles(self) -> None:
+        for argv in (("run", "handles.py", "--cc", self.cc), ("vm", "handles.py", "--run")):
+            r = self.run(*argv)
+            self.check(f"{argv[0]}: no handle of the library's in a private field is a TypeError", r.returncode == 0 and r.stdout.split() == ["TypeError"] * 21 + ["EOFError", "OverflowError"],
+                       r.stdout + r.stderr)
+
+    def damaged_cache(self) -> None:
+        store = self.tmp / "cache-damaged"
+        (store / "native").mkdir(parents=True)
+        (store / "native" / ARCHIVE).write_bytes(b"half of it")
+        r = self.run("run", "app.py", "--cc", self.cc, "--libs=source", "-o", "b5", env={"SNAKEHEAD_CACHE_DIR": str(store), "SNAKEHEAD_NATIVE_SOURCES": ""})
+        self.check("a damaged archive in the cache is fetched again", r.returncode == 0 and "note: fetching zlib" in r.stderr, r.stdout + r.stderr)
+
+
 def zlib_crc() -> int:
     return zlib.crc32(b"one library, from anywhere " * 50)
 
@@ -137,6 +231,12 @@ def main() -> int:
             print("ALL OK" if c.failures == 0 else f"{c.failures} failure(s)")
             return 1 if c.failures else 0
 
+        c.static_by_pkg_config()
+        c.one_directory()
+        c.handles()
+        if args.fetch:
+            c.damaged_cache()
+
         # nothing there
         r = c.run("build", "app.py", "--cc", args.cc, "--libs=system", "-o", "b1", env=c.nothing)
         c.check("no library: an error at the import, that says what to install",
@@ -155,7 +255,6 @@ def main() -> int:
         c.check("check needs no library", r.returncode == 0, r.stderr)
 
         # a program without the module: no word of zlib
-        (Path(tmp) / "plain.py").write_text('print("plain")\n')
         r = c.run("run", "plain.py", "--cc", args.cc, "-o", "b4", "--explain", env={"PKG_CONFIG_LIBDIR": str(empty)})
         c.check("a program without zlib is built without it", r.returncode == 0 and "plain" in r.stdout and "zlib" not in r.stdout + r.stderr,
                 r.stdout + r.stderr)

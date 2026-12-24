@@ -321,22 +321,34 @@ void snk_h_top()
     snakehead::Int snk_u = snakehead::len(snakehead::load_global(::snk::threads_zlib::results));
     snakehead::shadow::root<12>(snk_roots_, snk_u);
     bool snk_h_comp_50_20 = true;
-    {
-        auto snk_held_7 = snakehead::load_global(::snk::threads_zlib::results);
-        snakehead::shadow::root<13>(snk_roots_, snk_held_7);
-        for (snakehead::bytes snk_h_v_r_50_20 : snk_held_7) {
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_r_50_20);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(50);
-            // L50: all(len(zlib.decompress(r)) == 120000 for r in results))
-            snakehead::bytes decompress_1 = ::snk::zlib::decompress(snk_h_v_r_50_20, 15, 16384);
-            SNK_CHECK(50);
-            if (!(snakehead::len(decompress_1) == 120000)) {
-                snk_h_comp_50_20 = false;
-                break;
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            {
+                auto snk_held_7 = snakehead::load_global(::snk::threads_zlib::results);
+                snakehead::shadow::root<13>(snk_roots_, snk_held_7);
+                for (snakehead::bytes snk_h_v_r_50_20 : snk_held_7) {
+                    snakehead::shadow::root<14>(snk_roots_, snk_h_v_r_50_20);
+                    snakehead::shadow::safe_point();
+                    SNK_SAFEPOINT(50);
+                    // L50: all(len(zlib.decompress(r)) == 120000 for r in results))
+                    snakehead::bytes decompress_1 = ::snk::zlib::decompress(snk_h_v_r_50_20, 15,
+                                                                            16384);
+                    SNK_CHECK(50);
+                    if (!(snakehead::len(decompress_1) == 120000)) {
+                        snk_h_comp_50_20 = false;
+                        break;
+                    }
+                }
             }
-        }
-    }
+        },
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_50_20) {
+            SNK_FRAME(void);
+            // L50: all(len(zlib.decompress(r)) == 120000 for r in results))
+            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_50_20),
+                      50);
+        }));
+    SNK_PASS
     snakehead::print(snk_u, snk_h_comp_50_20);
     snakehead::shadow::root<12>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
