@@ -351,6 +351,7 @@ generator_handling
 generator_in_method
 generator_kinds
 generator_local_rename_collision
+generator_method_later
 generator_nested
 generator_over_enum
 generator_regions
