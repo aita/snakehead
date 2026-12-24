@@ -234,6 +234,8 @@ PROGRAMS += [
     # statistics from stdlib/statistics.py: in a directory of its own, since CPython's statistics
     # imports fractions and numbers, and tests/cases/numbers.py would shadow numbers for a case
     ("std_statistics", "tests/modules/std_statistics/std_statistics.py", "tests/modules/std_statistics/std_statistics.py", []),
+    ("std_statistics_spread", "tests/modules/std_statistics_spread/std_statistics_spread.py",
+     "tests/modules/std_statistics_spread/std_statistics_spread.py", []),
     # division and gcd of large integers: in a directory of its own, since CPython's division past
     # its threshold (_pylong) imports decimal, and tests/cases/numbers.py would shadow numbers
     ("int_divide_big", "tests/modules/int_divide_big/int_divide_big.py", "tests/modules/int_divide_big/int_divide_big.py", []),

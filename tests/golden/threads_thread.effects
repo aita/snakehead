@@ -55,7 +55,7 @@ $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stor
 run (line 489): may raise ValueError, OverflowError, IndexError; may allocate: line 490 calls a function value, which may do anything
 run (line 495): may raise ValueError, IndexError; may allocate: line 496 calls a function value, which may do anything
 [../../stdlib/textwrap.py]
-dedent: may raise ValueError, IndexError; may allocate: line 39 allocates a list
+dedent: may raise ValueError, IndexError; may allocate: line 350 allocates a list
 [threads_thread.py]
 Selfish.__init__: may raise RuntimeError; may allocate: line 8 calls Thread.__init__, which calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
 Selfish.run: may raise ValueError, OverflowError; may allocate: line 12 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
