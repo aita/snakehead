@@ -44,7 +44,11 @@ let rec flat (t : ty) = match t with
   | TOptional t | TUnion [ TNone; t ] | TUnion [ t; TNone ] -> flat t
   | _ -> false
 
-let new_local x role = Semantic.Context.new_var (Semantic.Names.hidden (Printf.sprintf "%s%d_%d" role x.loc.line x.loc.col)) 
+(* (numbered in each body: a default argument has the place of its call) *)
+let locals = ref 0
+let new_local x role =
+  incr locals;
+  Semantic.Context.new_var (Semantic.Names.hidden (Printf.sprintf "%s%d_%d_%d" role x.loc.line x.loc.col !locals))
 
 (* What a call's callee does with its arguments *)
 let summaries callee =
@@ -116,6 +120,7 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
   if not !any then b
   else begin
     cx.changed <- true;
+    locals := 0;
     let uses = G.of_body b in
     let changes (y : expr) = Semantic.Levels.expr_level y <> Pure || Semantic.Effects.expr_raises y <> [] in
     (* the arguments of a call as they are lent; and whether it needs statements of its own *)

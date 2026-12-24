@@ -158,6 +158,7 @@ BUILTIN_BASES = [
     ("KeyError", "LookupError"),
     ("MemoryError", "Exception"),
     ("NameError", "Exception"),
+    ("UnboundLocalError", "NameError"),
     ("RuntimeError", "Exception"),
     ("NotImplementedError", "RuntimeError"),
     ("RecursionError", "RuntimeError"),
@@ -1170,8 +1171,8 @@ class Effects:
             case Call(CBuiltin(Builtin("generator_op", "throw")) as throw, [_, Expr(ty=TClass() as t)] as xs):
                 # (the exception thrown may come back)
                 rest = union(self.exprs_raise(xs), union(self.callee_raises(throw), [self.cls(t)]))
-            case Call(CBuiltin(Builtin(writes_receiver=True)) as c, [r, *_] as xs) if len(self.change_raises(r.ty)) > 0:
-                rest = union(self.exprs_raise(xs), union(self.change_raises(r.ty), self.callee_raises(c)))
+            case Call(CBuiltin(Builtin(writes_receiver=True)) as change, [r, *_] as xs) if len(self.change_raises(r.ty)) > 0:
+                rest = union(self.exprs_raise(xs), union(self.change_raises(r.ty), self.callee_raises(change)))
             case Call(c, xs):
                 rest = union(self.exprs_raise(xs), [] if self.cannot_raise(c, xs) else self.callee_raises(c))
             case Operator(m, a, b):

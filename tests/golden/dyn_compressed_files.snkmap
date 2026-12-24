@@ -4137,13 +4137,13 @@ l 519 987
 988 31 with tempfile.TemporaryDirectory() as folder:
 f 182 989 20 main
 996 33 for open_ in (gzip.open, bz2.open, lzma.open):
-1279 4 import bz2
-1285 5 import gzip
-1288 6 import io
-1289 7 import lzma
-1290 8 import os
-1292 9 import tempfile
-1294 10 from compression import zstd
-1295 58 main()
-f 1280 1297 1 <module>
-1300 4 import bz2
+1284 4 import bz2
+1290 5 import gzip
+1293 6 import io
+1294 7 import lzma
+1295 8 import os
+1297 9 import tempfile
+1299 10 from compression import zstd
+1300 58 main()
+f 1285 1302 1 <module>
+1305 4 import bz2

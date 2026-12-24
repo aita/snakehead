@@ -1163,9 +1163,14 @@ snakehead::Any snk_h_called_open_of_lzma(snakehead::Any filename, snakehead::Any
     SNK_ROOTS(snakehead::ctx(), decltype(filename), decltype(mode), decltype(format),
               decltype(check), decltype(preset), decltype(filters), decltype(encoding),
               decltype(errors), decltype(newline), snakehead::Any,
-              std::variant<::snk::io::BinaryBase_*, snakehead::str>, snakehead::shadow::Erased,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, std::variant<snakehead::list<snakehead::Any>, std::monostate>,
+              std::variant<::snk::io::BinaryBase_*, snakehead::str>,
+              std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+              snakehead::str>, snakehead::str, snakehead::Any, std::variant<snakehead::Int,
+              std::monostate>, snakehead::Int, snakehead::Any, std::variant<snakehead::Int,
+              std::monostate>, snakehead::Any, snakehead::Any, std::variant<snakehead::str,
+              std::monostate>, snakehead::Any, std::variant<snakehead::str, std::monostate>,
+              snakehead::Any, std::variant<snakehead::str, std::monostate>,
+              std::variant<snakehead::list<snakehead::Any>, std::monostate>,
               std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*>,
               std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*>);
     snakehead::shadow::root<0>(snk_roots_, filename);
@@ -1186,89 +1191,89 @@ snakehead::Any snk_h_called_open_of_lzma(snakehead::Any filename, snakehead::Any
     snakehead::shadow::root<10>(snk_roots_, tmp_2);
     snakehead::shadow::root<9>(snk_roots_, tmp_1);
     SNK_CHECK(33);
-    std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str> snk_h_arg33_43 = std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                                                                                                                         tmp_2);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_arg33_43);
+    std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str> snk_h_arg33_43_2 = std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
+                                                                                                                           tmp_2);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_arg33_43_2);
     snakehead::shadow::root<10>(snk_roots_, tmp_2);
-    snakehead::str snk_h_arg33_43 = snakehead::dyn::to_str(mode);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_arg33_43);
+    snakehead::str snk_h_arg33_43_3 = snakehead::dyn::to_str(mode);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_arg33_43_3);
     SNK_CHECK(33);
     // L33: lzma.open):
     snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                                                {format, snakehead::box(snakehead::str("int | None")), snakehead::box(&snakehead::int_type), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<12>(snk_roots_, tmp_3);
+    snakehead::shadow::root<13>(snk_roots_, tmp_3);
     SNK_CHECK(33);
-    std::variant<snakehead::Int, std::monostate> snk_h_arg33_43 = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(tmp_3,
-                                                                                                                                         "int | None");
-    snakehead::shadow::root<11>(snk_roots_, snk_h_arg33_43);
-    snakehead::shadow::root<12>(snk_roots_, tmp_3);
+    std::variant<snakehead::Int, std::monostate> snk_h_arg33_43_4 = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(tmp_3,
+                                                                                                                                           "int | None");
+    snakehead::shadow::root<14>(snk_roots_, snk_h_arg33_43_4);
+    snakehead::shadow::root<13>(snk_roots_, tmp_3);
     SNK_CHECK(33);
-    snakehead::Int snk_h_arg33_43 = snakehead::dyn::to_int(check);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_arg33_43);
+    snakehead::Int snk_h_arg33_43_5 = snakehead::dyn::to_int(check);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_arg33_43_5);
     SNK_CHECK(33);
     // L33: lzma.open):
     snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                                                {preset, snakehead::box(snakehead::str("int | None")), snakehead::box(&snakehead::int_type), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<13>(snk_roots_, tmp_4);
+    snakehead::shadow::root<16>(snk_roots_, tmp_4);
     SNK_CHECK(33);
-    std::variant<snakehead::Int, std::monostate> snk_h_arg33_43 = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(tmp_4,
-                                                                                                                                         "int | None");
-    snakehead::shadow::root<11>(snk_roots_, snk_h_arg33_43);
-    snakehead::shadow::root<13>(snk_roots_, tmp_4);
+    std::variant<snakehead::Int, std::monostate> snk_h_arg33_43_6 = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(tmp_4,
+                                                                                                                                           "int | None");
+    snakehead::shadow::root<17>(snk_roots_, snk_h_arg33_43_6);
+    snakehead::shadow::root<16>(snk_roots_, tmp_4);
     SNK_CHECK(33);
-    snakehead::Any snk_h_from33_43 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-                                                         {filters, snakehead::box(snakehead::str("list[Any] | None")), snakehead::box(&snakehead::list_type), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<14>(snk_roots_, snk_h_from33_43);
+    snakehead::Any snk_h_from33_43_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                                           {filters, snakehead::box(snakehead::str("list[Any] | None")), snakehead::box(&snakehead::list_type), snakehead::box(&snakehead::none_type)});
+    snakehead::shadow::root<18>(snk_roots_, snk_h_from33_43_7);
     SNK_CHECK(33);
     // L33: lzma.open):
     snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                                                {encoding, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<15>(snk_roots_, tmp_5);
+    snakehead::shadow::root<19>(snk_roots_, tmp_5);
     SNK_CHECK(33);
-    std::variant<snakehead::str, std::monostate> snk_h_arg33_43 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_5,
-                                                                                                                                         "str | None");
-    snakehead::shadow::root<11>(snk_roots_, snk_h_arg33_43);
-    snakehead::shadow::root<15>(snk_roots_, tmp_5);
+    std::variant<snakehead::str, std::monostate> snk_h_arg33_43_8 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_5,
+                                                                                                                                           "str | None");
+    snakehead::shadow::root<20>(snk_roots_, snk_h_arg33_43_8);
+    snakehead::shadow::root<19>(snk_roots_, tmp_5);
     SNK_CHECK(33);
     // L33: lzma.open):
     snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                                                {errors, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<16>(snk_roots_, tmp_6);
+    snakehead::shadow::root<21>(snk_roots_, tmp_6);
     SNK_CHECK(33);
-    std::variant<snakehead::str, std::monostate> snk_h_arg33_43 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_6,
-                                                                                                                                         "str | None");
-    snakehead::shadow::root<11>(snk_roots_, snk_h_arg33_43);
-    snakehead::shadow::root<16>(snk_roots_, tmp_6);
+    std::variant<snakehead::str, std::monostate> snk_h_arg33_43_9 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_6,
+                                                                                                                                           "str | None");
+    snakehead::shadow::root<22>(snk_roots_, snk_h_arg33_43_9);
+    snakehead::shadow::root<21>(snk_roots_, tmp_6);
     SNK_CHECK(33);
     // L33: lzma.open):
     snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                                                {newline, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<17>(snk_roots_, tmp_7);
+    snakehead::shadow::root<23>(snk_roots_, tmp_7);
     SNK_CHECK(33);
-    std::variant<snakehead::str, std::monostate> snk_h_arg33_43 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_7,
-                                                                                                                                         "str | None");
-    snakehead::shadow::root<11>(snk_roots_, snk_h_arg33_43);
-    snakehead::shadow::root<17>(snk_roots_, tmp_7);
+    std::variant<snakehead::str, std::monostate> snk_h_arg33_43_10 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_7,
+                                                                                                                                            "str | None");
+    snakehead::shadow::root<24>(snk_roots_, snk_h_arg33_43_10);
+    snakehead::shadow::root<23>(snk_roots_, tmp_7);
     SNK_CHECK(33);
-    std::variant<snakehead::list<snakehead::Any>, std::monostate> snk_h_list33_43 = snakehead::dyn::to_union<std::variant<snakehead::list<snakehead::Any>, std::monostate>>(snk_h_from33_43,
-                                                                                                                                                                            "list[Any] | None");
-    snakehead::shadow::root<18>(snk_roots_, snk_h_list33_43);
-    snakehead::shadow::root<14>(snk_roots_, snk_h_from33_43);
+    std::variant<snakehead::list<snakehead::Any>, std::monostate> snk_h_list33_43_11 = snakehead::dyn::to_union<std::variant<snakehead::list<snakehead::Any>, std::monostate>>(snk_h_from33_43_7,
+                                                                                                                                                                               "list[Any] | None");
+    snakehead::shadow::root<25>(snk_roots_, snk_h_list33_43_11);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_from33_43_7);
     SNK_CHECK(33);
-    std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> snk_h_gives33_43 = ::snk::lzma::open(snk_h_arg33_43,
-                                                                                                         snk_h_arg33_43,
-                                                                                                         snk_h_arg33_43,
-                                                                                                         snk_h_arg33_43,
-                                                                                                         snk_h_arg33_43,
-                                                                                                         snk_h_list33_43,
-                                                                                                         snk_h_arg33_43,
-                                                                                                         snk_h_arg33_43,
-                                                                                                         snk_h_arg33_43);
-    snakehead::shadow::root<19>(snk_roots_, snk_h_gives33_43);
+    std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> snk_h_gives33_43_1 = ::snk::lzma::open(snk_h_arg33_43_2,
+                                                                                                           snk_h_arg33_43_3,
+                                                                                                           snk_h_arg33_43_4,
+                                                                                                           snk_h_arg33_43_5,
+                                                                                                           snk_h_arg33_43_6,
+                                                                                                           snk_h_list33_43_11,
+                                                                                                           snk_h_arg33_43_8,
+                                                                                                           snk_h_arg33_43_9,
+                                                                                                           snk_h_arg33_43_10);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_gives33_43_1);
     SNK_CHECK(33);
-    std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> snk_h_gave33_43 = snk_h_gives33_43;
-    snakehead::shadow::root<20>(snk_roots_, snk_h_gave33_43);
-    return std::visit([](const auto& v) { return snakehead::box(v); }, snk_h_gave33_43);
+    std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> snk_h_gave33_43_12 = snk_h_gives33_43_1;
+    snakehead::shadow::root<27>(snk_roots_, snk_h_gave33_43_12);
+    return std::visit([](const auto& v) { return snakehead::box(v); }, snk_h_gave33_43_12);
 }
 
 }  // namespace snk::dyn_compressed_files
