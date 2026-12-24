@@ -13878,7 +13878,9 @@ let import_names menv modname (names : A.alias list) =
       let aliased = a.asname <> None && not own in
       if not ok || aliased then begin
         let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
-        if modname = "snakehead" || modname = "snakehead.pragma" then
+        if aliased && ok then
+          error a.alias_loc "from %s import %s as %s is not supported yet: import %s by its own name" modname a.aname (Option.get a.asname) a.aname
+        else if modname = "snakehead" || modname = "snakehead.pragma" then
           if List.mem a.aname [ "cpp"; "virtual"; "reenters"; "allocates"; "not_overridable" ] then
             error a.alias_loc "from %s import %s: %s is for a standard module's own code only (a program's host functions come from snakehead.build)" modname a.aname a.aname
           else if modname = "snakehead" then error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
