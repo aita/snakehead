@@ -119,11 +119,13 @@ def lent() -> None:
 def make_new(n: int) -> int:
     # the memory is ffi.new's: it lives until the destructor returned
     p = ffi.gc(ffi.new("res *", [n]), lib.res_fini)
-    return p.id
+    id: int = p.id
+    return id
 
 
 def make_opened(n: int) -> int:
-    return Resource(n).p.id
+    id: int = Resource(n).p.id
+    return id
 
 
 def dropped() -> None:

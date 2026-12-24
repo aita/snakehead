@@ -877,7 +877,7 @@ let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) (m : Ffi.cmod
             error d.loc "%s.%s takes a '%s', not %s" l name (Cdef.show (pointer_to b)) (describe x.ty);
           let size = Option.map (fun (s : A.expr) -> expect_ty s.loc ~target:TInt (chk ~expected:TInt s)) size in
           let args = x :: Option.to_list size in
-          rt ~fails:true ~allocates (Ffi.destructor_cpp lm (Option.get f)) [] x.ty loc args (seq (List.length args))
+          rt ~allocates (Ffi.destructor_cpp lm (Option.get f)) [] x.ty loc args (seq (List.length args))
         | Some _ -> error d.loc "%s: the destructor takes one pointer and returns nothing, a number or a pointer" what)
       (* ffi.gc(p, None): p's destructor taken away *)
       | A.Constant A.None_ -> rt ~allocates:nothing ~fails:true ~writes:true "no_destructor" [] TNone loc [ x ] [ 0 ]

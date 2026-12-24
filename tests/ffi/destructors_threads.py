@@ -22,7 +22,8 @@ SHARED = ffi.gc(lib.res_open(100000), lib.res_close)
 def use(n: int) -> int:
     p = ffi.gc(ffi.new("res *", [n]), lib.res_fini)
     q = ffi.cast("res *", p)
-    return q.id
+    id: int = q.id
+    return id
 
 
 def work(k: int, out: list[int]) -> None:

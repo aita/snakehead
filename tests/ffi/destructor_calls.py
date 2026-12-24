@@ -33,12 +33,15 @@ def lengths(xs: list[int]) -> int:
     ffi.release(p)
     total += len(closed) * 100
     with open_one(2) as q:
-        total += q.id * 1000 + len(closed) * 10000
-    return total + len(closed) * 100000 + len(xs)
+        id: int = q.id
+        total += id * 1000 + len(closed) * 10000
+    total += len(closed) * 100000 + len(xs)
+    return total
 
 
 def drop(n: int) -> int:
-    return open_one(n).id
+    id: int = open_one(n).id
+    return id
 
 
 def main() -> None:

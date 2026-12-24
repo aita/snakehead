@@ -433,7 +433,7 @@ CData* Destructor::operator()(const CData* c, Int size) const
     d->guard = true;
     Guarded* r = new (std::nothrow) Guarded;
     if (r == nullptr) [[unlikely]]
-        return raise_kind(FaultKind::MemoryError, ""), nullptr;
+        gc_failed(snakehead::gc::Status::out_of_memory);   // (as for the cdata itself)
     r->run = &run_guarded;
     r->calls_script = runs == Runs::program;
     r->destroy = *this;
