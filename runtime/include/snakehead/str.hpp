@@ -957,14 +957,19 @@ std::string to_text(const std::tuple<Ts...>& t)
 template <class T>
 std::string to_text(const list<T>& given)
 {
-    const list<T> xs = given.stable();
+    // (an element's own __repr__ may change the list, as CPython's repr sees)
+    constexpr bool runs = !std::is_arithmetic_v<T> && !std::is_same_v<T, Int> && !std::is_same_v<T, str>;
+    const list<T> xs = given.template walked<runs>();
+    const shadow::Kept<list<T>> kept(xs);
     std::string out = "[";
-    bool first = true;
-    for (const T& x : xs) {
-        if (!first)
+    for (std::int64_t i = 0;; ++i) {
+        const std::optional<T> x = xs.at_now(i);
+        if (!x)
+            break;
+        const shadow::Kept<T> kept_x(*x);
+        if (i > 0)
             out += ", ";
-        out += repr_text(x);
-        first = false;
+        out += repr_text(*x);
     }
     return out + "]";
 }
