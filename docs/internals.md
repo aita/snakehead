@@ -184,6 +184,7 @@ python3 tests/corpus_test.py --cc wasm              # the same under node (where
 python tests/runtime_test.py [--sanitize | --tsan] [--store-entry]  # the runtime's C++ tests (tests/runtime); --store-entry
                                                     # also runs store_entry.cpp's containers and its raw-store control
 python tests/int_fuzz_test.py [--release] [--count N] [--seed S]  # int arithmetic of random programs against CPython (docs/design/integers.md section 9)
+python tests/int_word_fuzz_test.py [--int big|64|32] [--count N] [--seed S]  # the same at the edges of a machine integer, with conversions (docs/design/int-size.md)
 python tests/memory_test.py                         # the peak memory of loops that make and drop 1 MB a step, each way a value is made
 python tests/memory_rounds_test.py                  # the peak memory of programs that make one large object after another
 python bench/host_frames/speed.py [--update]        # instructions a frame of loads a host drives, against stored figures and the

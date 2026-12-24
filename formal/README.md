@@ -447,7 +447,7 @@ assignment expression (`x := e`), which gives a local a value in the middle of a
 functions). Taken as given: the bridge; that
 a value read by its type (a fixed width, a `bool`, `len()`, `ord()`) is in the type's range; that a
 container has at most 2^60 elements. A comprehension's loops are placed before the statement that
-has it, whose locals they do not touch. What the C++ then does with a range is not modelled.
+has it, whose locals they do not touch. What the C++ then does with a range is not modelled (`tests/int_word_fuzz_test.py` tests it, on random programs).
 
 `theories/Linear.v` checks a proof that one inequality between ints follows from others (`i < len(xs)` from
 `i <= mid` and `mid < len(xs)`): a list of sums of earlier lines, each divided and rounded down, that ends in a
