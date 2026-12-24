@@ -46,18 +46,18 @@ void Record::init_(snakehead::Int time_ns, snakehead::Int level, snakehead::str 
     this->span_id = snakehead::stored<snakehead::str>(this, span_id);
 }
 
-// L137: def with_values(self) -> Record:
+// L145: def with_values(self) -> Record:
 // r.with_values(key=value, ...): a copy with these values, which win over the ones it has.
 SNK_SMALL Record* Record::with_values()
 {
     SNK_LIB_FRAME(Record*);
-    // L139: return self._with_values({})
+    // L147: return self._with_values({})
     Record* _with_values_1 = _with_values(snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(139);
+    SNK_CHECK(147);
     return _with_values_1;
 }
 
-// L141: def _with_values(self, values: dict[str, Any]) -> Record:
+// L149: def _with_values(self, values: dict[str, Any]) -> Record:
 Record* Record::_with_values(snakehead::dict<snakehead::str, snakehead::Any> values)
 {
     snakehead::dict<snakehead::str, snakehead::Any> merged;
@@ -74,9 +74,9 @@ Record* Record::_with_values(snakehead::dict<snakehead::str, snakehead::Any> val
     {
         auto&& snk_held_1 = values.items();
         snakehead::shadow::root<5>(snk_roots_, snk_held_1);
-        for (std::pair<snakehead::str, snakehead::Any> snk_h_item143_12 : snk_held_1) {
-            // L143: for k, v in values.items():
-            std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item143_12;
+        for (std::pair<snakehead::str, snakehead::Any> snk_h_item151_12 : snk_held_1) {
+            // L151: for k, v in values.items():
+            std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item151_12;
             snakehead::shadow::root<3>(snk_roots_, k = values_1.first);
             snakehead::shadow::root<4>(snk_roots_, v = values_1.second);
             merged.set(k, v);
@@ -85,10 +85,10 @@ Record* Record::_with_values(snakehead::dict<snakehead::str, snakehead::Any> val
     {
         auto&& snk_held_2 = this->values.items();
         snakehead::shadow::root<6>(snk_roots_, snk_held_2);
-        for (std::pair<snakehead::str, snakehead::Any> snk_h_item145_12 : snk_held_2) {
-            snakehead::shadow::root<7>(snk_roots_, snk_h_item145_12);
-            // L145: for k, v in self.values.items():
-            std::pair<snakehead::str, snakehead::Any> values_2 = snk_h_item145_12;
+        for (std::pair<snakehead::str, snakehead::Any> snk_h_item153_12 : snk_held_2) {
+            snakehead::shadow::root<7>(snk_roots_, snk_h_item153_12);
+            // L153: for k, v in self.values.items():
+            std::pair<snakehead::str, snakehead::Any> values_2 = snk_h_item153_12;
             snakehead::shadow::root<3>(snk_roots_, k = values_2.first);
             snakehead::shadow::root<4>(snk_roots_, v = values_2.second);
             if (!merged.contains(k)) {
@@ -104,7 +104,7 @@ Record* Record::_with_values(snakehead::dict<snakehead::str, snakehead::Any> val
     return _holding(merged);
 }
 
-// L150: def _holding(self, values: dict[str, Any]) -> Record:
+// L158: def _holding(self, values: dict[str, Any]) -> Record:
 SNK_SMALL Record* Record::_holding(snakehead::dict<snakehead::str, snakehead::Any> values)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(values));
@@ -141,7 +141,7 @@ const snakehead::Descriptor Record::descriptor{"_snakehead_log.Record", nullptr,
 
 namespace snk::_snakehead_log {
 
-// L168: def __init__(self, sink: Sink, plan: int, low: int) -> None:
+// L176: def __init__(self, sink: Sink, plan: int, low: int) -> None:
 SNK_SMALL void BuiltIn_::init_(snakehead::fn<void(Record*)> sink, snakehead::Int plan,
                                snakehead::Int low)
 {
@@ -165,13 +165,13 @@ const snakehead::Descriptor BuiltIn_::descriptor{"_snakehead_log._BuiltIn", null
                                                  snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<BuiltIn_>};
 
-// L200: def __init__(self, plan: int) -> None:
+// L208: def __init__(self, plan: int) -> None:
 SNK_SMALL void Planned_::init_(snakehead::Int plan)
 {
     this->plan = snakehead::stored<snakehead::Int>(this, plan);
 }
 
-// L203: def write(self, r: Record) -> None:
+// L211: def write(self, r: Record) -> None:
 SNK_SMALL void Planned_::write(Record* r)
 {
     snakehead::log::write(plan, r->time_ns, r->level, r->logger, r->msg, r->values, r->file,
@@ -191,7 +191,7 @@ const snakehead::Descriptor Planned_::descriptor{"_snakehead_log._Planned", null
                                                  snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<Planned_>};
 
-// L216: def __init__(self, stream: SupportsWrite, kind: int, color: bool, time: bool) -> None:
+// L227: def __init__(self, stream: SupportsWrite, kind: int, color: bool, time: bool) -> None:
 SNK_SMALL void Streamed_::init_(SupportsWrite* stream, snakehead::Int kind, bool color, bool time)
 {
     this->stream = stream;
@@ -200,7 +200,7 @@ SNK_SMALL void Streamed_::init_(SupportsWrite* stream, snakehead::Int kind, bool
     this->time = time;
 }
 
-// L222: def write(self, r: Record) -> None:
+// L233: def write(self, r: Record) -> None:
 SNK_SMALL void Streamed_::write(Record* r)
 {
     SNK_LIB_FRAME(void);
@@ -208,7 +208,7 @@ SNK_SMALL void Streamed_::write(Record* r)
     snakehead::shadow::root<0>(snk_roots_, r);
     stream->write(snakehead::log::format(kind, color, time, r->time_ns, r->level, r->logger, r->msg, r->values, r->file, r->line, r->func,
             snakehead::line_arg(r->thread), r->span, r->trace_id, r->span_id));
-    SNK_CHECK(224);
+    SNK_CHECK(235);
 }
 
 void Streamed_::trace_fields(snakehead::Tracer& t) const
@@ -231,13 +231,13 @@ const snakehead::Descriptor Streamed_::descriptor{"_snakehead_log._Streamed", nu
 
 namespace snk::_snakehead_log {
 
-// L230: def __init__(self, number: int) -> None:
+// L241: def __init__(self, number: int) -> None:
 SNK_SMALL void Std_::init_(snakehead::Int number)
 {
     this->number = snakehead::stored<snakehead::Int>(this, number);
 }
 
-// L233: def write(self, s: str, /) -> int:
+// L244: def write(self, s: str, /) -> int:
 SNK_SMALL snakehead::Int Std_::write(snakehead::str s)
 {
     return 0;
@@ -260,16 +260,16 @@ const snakehead::Descriptor Std_::descriptor{"_snakehead_log._Std", nullptr, &St
 
 namespace snk::_snakehead_log {
 
-// L319: def __init__(self) -> None:
+// L343: def __init__(self) -> None:
 SNK_SMALL void State_::init_()
 {
     SNK_LIB_FRAME(void);
-    // L320: self.sink: Sink = stderr()
+    // L344: self.sink: Sink = stderr()
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::fn<void(Record*)>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::fn<void(Record*)> stderr_1 = ::snk::_snakehead_log::stderr_();
     snakehead::shadow::root<1>(snk_roots_, stderr_1);
-    SNK_CHECK(320);
+    SNK_CHECK(344);
     sink = snakehead::stored<snakehead::fn<void(Record*)>>(this, stderr_1);
     stacks = snakehead::stored<snakehead::dict<snakehead::Int, snakehead::list<snakehead::fn<void(Record*)>>>>(this,
                                                                                                                snakehead::dict<snakehead::Int,
@@ -294,7 +294,7 @@ const snakehead::Descriptor State_::descriptor{"_snakehead_log._State", nullptr,
 
 namespace snk::_snakehead_log {
 
-// L448: def __init__(self, name: str, values: dict[str, Any]) -> None:
+// L472: def __init__(self, name: str, values: dict[str, Any]) -> None:
 SNK_SMALL void Logger::init_(snakehead::str name, snakehead::dict<snakehead::str,
                              snakehead::Any> values)
 {
@@ -302,66 +302,66 @@ SNK_SMALL void Logger::init_(snakehead::str name, snakehead::dict<snakehead::str
     _values = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Any>>(this, values);
 }
 
-// L453: def name(self) -> str:
+// L477: def name(self) -> str:
 SNK_SMALL snakehead::str Logger::name()
 {
     return _name;
 }
 
-// L456: def debug(self, msg: str, /) -> None:
+// L480: def debug(self, msg: str, /) -> None:
 SNK_SMALL void Logger::debug(snakehead::str msg)
 {
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
-    SNK_CHECK(457);
+    SNK_CHECK(481);
     SNK_ROOTS(snakehead::ctx(), decltype(msg));
     snakehead::shadow::root<0>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(), _name, DEBUG,
                                     msg, "", 0, "");
 }
 
-// L460: def info(self, msg: str, /) -> None:
+// L484: def info(self, msg: str, /) -> None:
 SNK_SMALL void Logger::info(snakehead::str msg)
 {
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
-    SNK_CHECK(461);
+    SNK_CHECK(485);
     SNK_ROOTS(snakehead::ctx(), decltype(msg));
     snakehead::shadow::root<0>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(), _name, INFO,
                                     msg, "", 0, "");
 }
 
-// L464: def warning(self, msg: str, /) -> None:
+// L488: def warning(self, msg: str, /) -> None:
 SNK_SMALL void Logger::warning(snakehead::str msg)
 {
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
-    SNK_CHECK(465);
+    SNK_CHECK(489);
     SNK_ROOTS(snakehead::ctx(), decltype(msg));
     snakehead::shadow::root<0>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(), _name,
                                     WARNING, msg, "", 0, "");
 }
 
-// L468: def error(self, msg: str, /) -> None:
+// L492: def error(self, msg: str, /) -> None:
 SNK_SMALL void Logger::error(snakehead::str msg)
 {
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
-    SNK_CHECK(469);
+    SNK_CHECK(493);
     SNK_ROOTS(snakehead::ctx(), decltype(msg));
     snakehead::shadow::root<0>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(), _name,
                                     ERROR_, msg, "", 0, "");
 }
 
-// L472: def log(self, level: int, msg: str, /) -> None:
+// L496: def log(self, level: int, msg: str, /) -> None:
 SNK_SMALL void Logger::log(snakehead::Int level, snakehead::str msg)
 {
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
-    SNK_CHECK(473);
+    SNK_CHECK(497);
     SNK_ROOTS(snakehead::ctx(), decltype(level), decltype(msg));
     snakehead::shadow::root<0>(snk_roots_, level);
     snakehead::shadow::root<1>(snk_roots_, msg);
@@ -369,24 +369,24 @@ SNK_SMALL void Logger::log(snakehead::Int level, snakehead::str msg)
                                     msg, "", 0, "");
 }
 
-// L476: def enabled(self, level: int, /) -> bool:
+// L500: def enabled(self, level: int, /) -> bool:
 SNK_SMALL bool Logger::enabled(snakehead::Int level)
 {
     return snakehead::log::wanted(_name, level);
 }
 
-// L479: def bind(self) -> Logger:
+// L503: def bind(self) -> Logger:
 // log.bind(key=value, ...): a logger with these values too.
 SNK_SMALL Logger* Logger::bind()
 {
     SNK_LIB_FRAME(Logger*);
-    // L481: return self._bind({})
+    // L505: return self._bind({})
     Logger* _bind_1 = _bind(snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(481);
+    SNK_CHECK(505);
     return _bind_1;
 }
 
-// L483: def _bind(self, values: dict[str, Any]) -> Logger:
+// L507: def _bind(self, values: dict[str, Any]) -> Logger:
 Logger* Logger::_bind(snakehead::dict<snakehead::str, snakehead::Any> values)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(values), snakehead::shadow::ErasedWide,
@@ -462,13 +462,13 @@ SNK_SMALL snakehead::Int _plan(snakehead::Int kind, snakehead::Int stream, bool 
     return snakehead::log::plan(kind, stream, color, time);
 }
 
-// L67: def _set_route(plan: int, low: int) -> None:
+// L75: def _set_route(plan: int, low: int) -> None:
 SNK_SMALL void _set_route(snakehead::Int plan, snakehead::Int low)
 {
     snakehead::log::set_route(plan, low);
 }
 
-// L71: def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None:
+// L79: def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None:
 SNK_SMALL void _set_deliver(snakehead::fn<void(snakehead::dict<snakehead::str, snakehead::Any>,
                                                snakehead::str, snakehead::Int, snakehead::str,
                                                snakehead::str, snakehead::Int, snakehead::str)> f)
@@ -476,43 +476,43 @@ SNK_SMALL void _set_deliver(snakehead::fn<void(snakehead::dict<snakehead::str, s
     snakehead::log::set_deliver(f);
 }
 
-// L83: def _enter_sink() -> bool:
+// L91: def _enter_sink() -> bool:
 SNK_SMALL bool _enter_sink()
 {
     return snakehead::log::enter_sink();
 }
 
-// L87: def _leave_sink() -> None:
+// L95: def _leave_sink() -> None:
 SNK_SMALL void _leave_sink()
 {
     snakehead::log::leave_sink();
 }
 
-// L91: def _complain(kind: int, text: str) -> None:
+// L99: def _complain(kind: int, text: str) -> None:
 SNK_SMALL void _complain(snakehead::Int kind, snakehead::str text)
 {
     snakehead::log::complain(kind, text);
 }
 
-// L95: def _wanted(name: str, level: int) -> bool:
+// L103: def _wanted(name: str, level: int) -> bool:
 SNK_SMALL bool _wanted(snakehead::str name, snakehead::Int level)
 {
     return snakehead::log::wanted(name, level);
 }
 
-// L99: def _now() -> int:
+// L107: def _now() -> int:
 SNK_SMALL snakehead::Int _now()
 {
     return snakehead::log::now();
 }
 
-// L103: def _thread() -> int:
+// L111: def _thread() -> int:
 SNK_SMALL snakehead::Int _thread()
 {
     return snakehead::log::thread();
 }
 
-// L107: def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str, thread: int, span: str, trace_id: str, span_id: str) -> None:
+// L115: def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str, thread: int, span: str, trace_id: str, span_id: str) -> None:
 SNK_SMALL void _write(snakehead::Int plan, snakehead::Int time_ns, snakehead::Int level,
                       snakehead::str logger, snakehead::str msg, snakehead::dict<snakehead::str,
                       snakehead::Any> values, snakehead::str file, snakehead::Int line,
@@ -523,7 +523,7 @@ SNK_SMALL void _write(snakehead::Int plan, snakehead::Int time_ns, snakehead::In
                           trace_id, span_id);
 }
 
-// L112: def _format(kind: int, color: bool, time: bool, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str, thread: int, span: str, trace_id: str, span_id: str) -> str:
+// L120: def _format(kind: int, color: bool, time: bool, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str, thread: int, span: str, trace_id: str, span_id: str) -> str:
 SNK_SMALL snakehead::str _format(snakehead::Int kind, bool color, bool time, snakehead::Int time_ns,
                                  snakehead::Int level, snakehead::str logger, snakehead::str msg,
                                  snakehead::dict<snakehead::str, snakehead::Any> values,
@@ -535,19 +535,19 @@ SNK_SMALL snakehead::str _format(snakehead::Int kind, bool color, bool time, sna
                                   line, func, thread, span, trace_id, span_id);
 }
 
-// L117: def _safe_str(exc: BaseException, /) -> str:
+// L125: def _safe_str(exc: BaseException, /) -> str:
 SNK_SMALL snakehead::str _safe_str(snakehead::BaseException* exc)
 {
     return snakehead::exception_report_str(exc);
 }
 
-// L182: def _same(a: Sink, b: Sink) -> bool:
+// L190: def _same(a: Sink, b: Sink) -> bool:
 SNK_SMALL bool _same(snakehead::fn<void(Record*)> a, snakehead::fn<void(Record*)> b)
 {
     return snakehead::log::same_function(a, b);
 }
 
-// L185: def _known(sink: Sink) -> _BuiltIn:
+// L193: def _known(sink: Sink) -> _BuiltIn:
 BuiltIn_* _known(snakehead::fn<void(Record*)> sink)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(sink), snakehead::shadow::ErasedWide, BuiltIn_*);
@@ -569,7 +569,7 @@ BuiltIn_* _known(snakehead::fn<void(Record*)> sink)
                            snakehead::int_constant<std::int64_t{-9223372036854775807}>());
 }
 
-// L192: def _remember(sink: Sink, plan: int, low: int) -> Sink:
+// L200: def _remember(sink: Sink, plan: int, low: int) -> Sink:
 SNK_SMALL snakehead::fn<void(Record*)> _remember(snakehead::fn<void(Record*)> sink,
                                                  snakehead::Int plan, snakehead::Int low)
 {
@@ -580,31 +580,48 @@ SNK_SMALL snakehead::fn<void(Record*)> _remember(snakehead::fn<void(Record*)> si
     snakehead::shadow::root<2>(snk_roots_, low);
     if (snakehead::len(::snk::_snakehead_log::_made) >= KEPT_) {
         ::snk::_snakehead_log::_made.erase(0);
-        SNK_CHECK(194);
+        SNK_CHECK(202);
     }
     ::snk::_snakehead_log::_made.append(snakehead::init(snakehead::make<BuiltIn_>(), sink, plan,
                                                         low));
     return sink;
 }
 
-// L207: def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
-snakehead::fn<void(Record*)> _planned(snakehead::Int kind, snakehead::Int stream, bool color,
-                                      bool time)
+// L215: def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
+SNK_SMALL snakehead::fn<void(Record*)> _planned(snakehead::Int kind, snakehead::Int stream,
+                                                bool color, bool time)
 {
     SNK_LIB_FRAME(snakehead::fn<void(Record*)>);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
-    snakehead::Int plan = snakehead::log::plan(kind, stream, color, time);
-    snakehead::shadow::root<0>(snk_roots_, plan);
+    // L216: return _sink_of(_plan(kind, stream, color, time))
+    SNK_ROOTS(snakehead::ctx(), decltype(kind), decltype(stream));
+    snakehead::shadow::root<0>(snk_roots_, kind);
+    snakehead::shadow::root<1>(snk_roots_, stream);
+    snakehead::fn<void(Record*)> _sink_of_1 = ::snk::_snakehead_log::_sink_of(snakehead::log::plan(kind,
+                                                                                                   stream,
+                                                                                                   color,
+                                                                                                   time));
+    snakehead::shadow::root<0>(snk_roots_, kind);
+    snakehead::shadow::root<1>(snk_roots_, stream);
+    SNK_CHECK(216);
+    return _sink_of_1;
+}
+
+// L219: def _sink_of(plan: int) -> Sink:
+snakehead::fn<void(Record*)> _sink_of(snakehead::Int plan)
+{
+    SNK_LIB_FRAME(snakehead::fn<void(Record*)>);
     for (BuiltIn_* b : ::snk::_snakehead_log::_made) {
         if (b->plan == plan && b->low == NEVER_) {
             return b->sink;
         }
     }
-    // L212: return _remember(_Planned(plan).write, plan, _NEVER)
+    // L223: return _remember(_Planned(plan).write, plan, _NEVER)
+    SNK_ROOTS(snakehead::ctx(), decltype(plan));
+    snakehead::shadow::root<0>(snk_roots_, plan);
     snakehead::fn<void(Record*)> _remember_1 = ::snk::_snakehead_log::_remember(snakehead::bind_method(snakehead::init(snakehead::make<Planned_>(), plan), &Planned_::write),
                                                                                 plan,
                                                                                 snakehead::int_constant<NEVER_>());
-    SNK_CHECK(212);
+    SNK_CHECK(223);
     return _remember_1;
 }
 
@@ -612,18 +629,18 @@ snakehead::fn<void(Record*)> _planned(snakehead::Int kind, snakehead::Int stream
 
 namespace snk::_snakehead_log {
 
-// L237: def stderr() -> Sink:
+// L248: def stderr() -> Sink:
 // What a program has before any configure(): text where stderr is a terminal, JSON lines elsewhere.
 SNK_SMALL snakehead::fn<void(Record*)> stderr_()
 {
     SNK_LIB_FRAME(snakehead::fn<void(Record*)>);
-    // L239: return _planned(1, 2, False, True)
+    // L250: return _planned(1, 2, False, True)
     snakehead::fn<void(Record*)> _planned_1 = ::snk::_snakehead_log::_planned(1, 2, false, true);
-    SNK_CHECK(239);
+    SNK_CHECK(250);
     return _planned_1;
 }
 
-// L249: def Json(stream: SupportsWrite, /) -> Sink:
+// L260: def Json(stream: SupportsWrite, /) -> Sink:
 // JSON lines, each given to stream.write() whole.
 SNK_SMALL snakehead::fn<void(Record*)> Json(SupportsWrite* stream)
 {
@@ -632,12 +649,12 @@ SNK_SMALL snakehead::fn<void(Record*)> Json(SupportsWrite* stream)
     snakehead::shadow::root<0>(snk_roots_, stream);
     if (snakehead::is<Std_>(snakehead::proto_object(stream))) {
         snakehead::shadow::root<0>(snk_roots_, stream);
-        // L252: return _planned(3, stream.number, False, True)
+        // L263: return _planned(3, stream.number, False, True)
         snakehead::fn<void(Record*)> _planned_1 = ::snk::_snakehead_log::_planned(3,
                                                                                   static_cast<Std_*>(snakehead::proto_object(stream))->number,
                                                                                   false, true);
         snakehead::shadow::root<0>(snk_roots_, stream);
-        SNK_CHECK(252);
+        SNK_CHECK(263);
         return _planned_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, stream);
@@ -650,7 +667,7 @@ SNK_SMALL snakehead::fn<void(Record*)> Json(SupportsWrite* stream)
 
 namespace snk::_snakehead_log {
 
-// L256: def _said(e: Exception) -> str:
+// L280: def _said(e: Exception) -> str:
 SNK_SMALL snakehead::str _said(snakehead::Exception* e)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(e), snakehead::shadow::ErasedWide);
@@ -664,7 +681,7 @@ SNK_SMALL snakehead::str _said(snakehead::Exception* e)
     return snakehead::len(text) != 0 ? snakehead::format(name, ": ", text) : name;
 }
 
-// L261: def _sink_raised(e: Exception) -> None:
+// L285: def _sink_raised(e: Exception) -> None:
 SNK_SMALL void _sink_raised(snakehead::Exception* e)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(e));
@@ -677,7 +694,7 @@ SNK_SMALL void _sink_raised(snakehead::Exception* e)
 
 namespace snk::_snakehead_log {
 
-// L328: def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None, values: dict[str, Any] | None = None) -> None:
+// L352: def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None, values: dict[str, Any] | None = None) -> None:
 // Changes the settings of the process; what is left out stays as it is.
 void configure(std::variant<snakehead::Int, std::monostate> level,
                std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> levels,
@@ -705,9 +722,9 @@ void configure(std::variant<snakehead::Int, std::monostate> level,
                 snakehead::shadow::root<6>(snk_roots_, k);
                 if (snakehead::py_contains(::snk::_snakehead_log::OWN_KEYS_, k)) {
                     snakehead::shadow::root<6>(snk_roots_, k);
-                    // L334: raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
+                    // L358: raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
                     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("log.configure(values=): ", k, " is a key of every record's own; name the value otherwise"))),
-                              334);
+                              358);
                 } else {
                     snakehead::shadow::root<6>(snk_roots_, k);
                 }
@@ -715,20 +732,20 @@ void configure(std::variant<snakehead::Int, std::monostate> level,
         }
     }
     if (redact.index() != 1) {
-        // L336: _set_redact("".join([k.lower() + "\n" for k in redact]))
-        snakehead::list<snakehead::str> snk_h_comp_336_28;
-        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_336_28);
+        // L360: _set_redact("".join([k.lower() + "\n" for k in redact]))
+        snakehead::list<snakehead::str> snk_h_comp_360_28;
+        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_360_28);
         {
             auto&& snk_held_8 = *std::get_if<0>(&redact);
             snakehead::shadow::root<8>(snk_roots_, snk_held_8);
             snakehead::shadow::root<3>(snk_roots_, redact);
-            for (snakehead::str snk_h_v_k_336_28 : snk_held_8) {
-                snakehead::shadow::root<9>(snk_roots_, snk_h_v_k_336_28);
-                snk_h_comp_336_28.append(snk_h_v_k_336_28.lower() + "\n");
+            for (snakehead::str snk_h_v_k_360_28 : snk_held_8) {
+                snakehead::shadow::root<9>(snk_roots_, snk_h_v_k_360_28);
+                snk_h_comp_360_28.append(snk_h_v_k_360_28.lower() + "\n");
             }
         }
-        snakehead::log::set_redact(snakehead::str("").join(snk_h_comp_336_28));
-        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_336_28);
+        snakehead::log::set_redact(snakehead::str("").join(snk_h_comp_360_28));
+        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_360_28);
         snakehead::shadow::unroot<7>(snk_roots_);
     }
     if (values.index() != 1) {
@@ -740,22 +757,22 @@ void configure(std::variant<snakehead::Int, std::monostate> level,
         snakehead::shadow::root<0>(snk_roots_, level);
     }
     if (levels.index() != 1) {
-        // L342: _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-        snakehead::list<snakehead::str> snk_h_comp_342_28;
-        snakehead::shadow::root<10>(snk_roots_, snk_h_comp_342_28);
+        // L366: _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
+        snakehead::list<snakehead::str> snk_h_comp_366_28;
+        snakehead::shadow::root<10>(snk_roots_, snk_h_comp_366_28);
         {
             auto&& snk_held_10 = (*std::get_if<0>(&levels)).items();
             snakehead::shadow::root<11>(snk_roots_, snk_held_10);
             snakehead::shadow::root<1>(snk_roots_, levels);
             for (auto snk_held_9 : snk_held_10) {
                 snakehead::shadow::root<12>(snk_roots_, snk_held_9);
-                auto& [snk_h_v_name_342_28, snk_h_v_n_342_28] = snk_held_9;
-                snk_h_comp_342_28.append(snakehead::format(::snk::_snakehead_log::_level(snk_h_v_n_342_28),
-                                                           "=", snk_h_v_name_342_28, "\000"));
+                auto& [snk_h_v_name_366_28, snk_h_v_n_366_28] = snk_held_9;
+                snk_h_comp_366_28.append(snakehead::format(::snk::_snakehead_log::_level(snk_h_v_n_366_28),
+                                                           "=", snk_h_v_name_366_28, "\000"));
             }
         }
-        snakehead::log::set_levels(snakehead::str("").join(snk_h_comp_342_28));
-        snakehead::shadow::root<10>(snk_roots_, snk_h_comp_342_28);
+        snakehead::log::set_levels(snakehead::str("").join(snk_h_comp_366_28));
+        snakehead::shadow::root<10>(snk_roots_, snk_h_comp_366_28);
         snakehead::shadow::unroot<10>(snk_roots_);
     }
     if (sink != nullptr) {
@@ -768,7 +785,7 @@ void configure(std::variant<snakehead::Int, std::monostate> level,
     }
 }
 
-// L350: def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
+// L374: def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
 void _deliver(snakehead::dict<snakehead::str, snakehead::Any> values, snakehead::str logger,
               snakehead::Int level, snakehead::str msg, snakehead::str file, snakehead::Int line,
               snakehead::str func)
@@ -801,7 +818,7 @@ void _deliver(snakehead::dict<snakehead::str, snakehead::Any> values, snakehead:
                                             logger, msg, values, file, line, func, thread, "", "",
                                             ""));
                 snakehead::shadow::unroot<9>(snk_roots_);
-                SNK_CHECK(356);
+                SNK_CHECK(380);
             },
             snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
                 ::snk::_snakehead_log::_sink_raised(e);
@@ -817,57 +834,57 @@ void _deliver(snakehead::dict<snakehead::str, snakehead::Any> values, snakehead:
 
 namespace snk::_snakehead_log {
 
-// L440: def _untyped() -> None:
+// L464: def _untyped() -> None:
 void _untyped()
 {
     SNK_LIB_FRAME(void);
-    // L441: raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+    // L465: raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
     SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)"))),
-              441);
+              465);
 }
 
 }  // namespace snk::_snakehead_log
 
 namespace snk::_snakehead_log {
 
-// L491: def _logger(name: str, values: dict[str, Any]) -> Logger:
+// L515: def _logger(name: str, values: dict[str, Any]) -> Logger:
 SNK_SMALL Logger* _logger(snakehead::str name, snakehead::dict<snakehead::str,
                           snakehead::Any> values)
 {
     return snakehead::init(snakehead::make<Logger>(), name, values);
 }
 
-// L500: def info(msg: str, /) -> None:
+// L524: def info(msg: str, /) -> None:
 SNK_SMALL void info(snakehead::str msg)
 {
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
-    SNK_CHECK(501);
+    SNK_CHECK(525);
     SNK_ROOTS(snakehead::ctx(), decltype(msg));
     snakehead::shadow::root<0>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(), "", INFO,
                                     msg, "", 0, "");
 }
 
-// L510: def error(msg: str, /) -> None:
+// L534: def error(msg: str, /) -> None:
 SNK_SMALL void error(snakehead::str msg)
 {
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
-    SNK_CHECK(511);
+    SNK_CHECK(535);
     SNK_ROOTS(snakehead::ctx(), decltype(msg));
     snakehead::shadow::root<0>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(), "", ERROR_,
                                     msg, "", 0, "");
 }
 
-// L524: def bind() -> Logger:
+// L548: def bind() -> Logger:
 SNK_SMALL Logger* bind()
 {
     return ::snk::_snakehead_log::_logger("", snakehead::dict<snakehead::str, snakehead::Any>());
 }
 
-// L528: def logger(name: str, /) -> Logger:
+// L552: def logger(name: str, /) -> Logger:
 SNK_SMALL Logger* logger(snakehead::str name)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(name));
@@ -880,11 +897,11 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_made = snakehead::stored_global<snakehead::list<BuiltIn_*>>(snakehead::list<BuiltIn_*>());
-    // L324: _state: Final = _State()
+    // L348: _state: Final = _State()
     State_* _state_1 = snakehead::init_rooted(snakehead::make<State_>());
-    SNK_CHECK(324);
+    SNK_CHECK(348);
     ::snk::_snakehead_log::_state = snakehead::stored_global<State_*>(_state_1);
-    SNK_CHECK(324);
+    SNK_CHECK(348);
     ::snk::_snakehead_log::OWN_KEYS_ = snakehead::stored_global<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str>>(std::tuple<snakehead::str,
                                                                                                                                                                                                                                                                             snakehead::str,
                                                                                                                                                                                                                                                                             snakehead::str,

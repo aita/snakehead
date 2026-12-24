@@ -9,5 +9,5 @@ def main() -> None: may raise RecursionError, IndexError, KeyError, ValueError, 
 def short_texts() -> None: may raise RecursionError, IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, TypeError; may allocate
 def ascii_only(s: str) -> str: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
-def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError, KeyboardInterrupt, TypeError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, IndexError, KeyError, RuntimeError, KeyboardInterrupt, TypeError; may allocate
 cpp-interface ab595576dbf0b7821605f4fbb2a38796

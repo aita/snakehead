@@ -59,6 +59,7 @@ class _Planned: heap
   def __init__(plan: int) -> None: noalloc; escapes plan
   def write(r: Record) -> None: noalloc
 def _planned(kind: int, stream: int, color: bool, time: bool) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate
+def _sink_of(plan: int) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate; escapes plan
 class _Streamed: heap
   field stream: SupportsWrite
   field kind: int
@@ -126,4 +127,4 @@ def error(msg: str) -> None: may raise TypeError, RecursionError, KeyboardInterr
 def bind() -> Logger: may allocate
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError, ValueError; may allocate
-cpp-interface 93b194d310b85cf591d89b0d54714593
+cpp-interface 76e3b4ce4a855f8d385e2cf2ddb5de9b

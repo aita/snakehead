@@ -13,59 +13,60 @@ _enter_sink: noraise; noalloc
 _leave_sink: noraise; noalloc
 _complain: noraise; noalloc
 _wanted: noraise; noalloc
-_now: noraise; may allocate: line 99 makes an int that has no range (`def _now() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_thread: noraise; may allocate: line 103 makes an int that has no range (`def _thread() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_now: noraise; may allocate: line 107 makes an int that has no range (`def _now() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_thread: noraise; may allocate: line 111 makes an int that has no range (`def _thread() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _write: noraise; noalloc
-_format: noraise; may allocate: line 112 allocates a str
-_safe_str: noraise; may allocate: line 117 allocates a str
-Record.with_values: may raise RuntimeError; may allocate: line 139 allocates a dict
-Record._with_values: may raise RuntimeError; may allocate: line 142 allocates a dict
-Record._holding: noraise; may allocate: line 151 allocates a Record object (it escapes: returned at line 151)
+_format: noraise; may allocate: line 120 allocates a str
+_safe_str: noraise; may allocate: line 125 allocates a str
+Record.with_values: may raise RuntimeError; may allocate: line 147 allocates a dict
+Record._with_values: may raise RuntimeError; may allocate: line 150 allocates a dict
+Record._holding: noraise; may allocate: line 159 allocates a Record object (it escapes: returned at line 159)
 SupportsWrite.write: noraise; noalloc
 _BuiltIn.__init__: noraise; noalloc
 _same: noraise; noalloc
-_known: noraise; may allocate: line 189 allocates a _BuiltIn object (it escapes: returned at line 189)
-_remember: may raise IndexError, KeyError, ValueError; may allocate: line 195 allocates a _BuiltIn object (it escapes: stored in a list at line 195)
+_known: noraise; may allocate: line 197 allocates a _BuiltIn object (it escapes: returned at line 197)
+_remember: may raise IndexError, KeyError, ValueError; may allocate: line 203 allocates a _BuiltIn object (it escapes: stored in a list at line 203)
 _Planned.__init__: noraise; noalloc
 _Planned.write: noraise; noalloc
-_planned: may raise IndexError, KeyError, ValueError; may allocate: line 208 makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_planned: may raise IndexError, KeyError, ValueError; may allocate: line 216 makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_sink_of: may raise IndexError, KeyError, ValueError; may allocate: line 223 allocates a _Planned object (it escapes: kept by a bound method at line 223)
 _Streamed.__init__: noraise; noalloc
-_Streamed.write: noraise; may allocate: line 223 allocates a str
+_Streamed.write: noraise; may allocate: line 234 allocates a str
 _Std.__init__: noraise; noalloc
 _Std.write: noraise; noalloc
-stderr: may raise IndexError, KeyError, ValueError; may allocate: line 239 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 208)
-Text: may raise IndexError, KeyError, ValueError; may allocate: line 245 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 208)
-_said: noraise; may allocate: line 257 allocates a str
-_sink_raised: noraise; may allocate: line 262 calls _said, which allocates a str (line 257)
-_State.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 320 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 208)
-configure: may raise ValueError, RuntimeError; may allocate: line 336 allocates a list
-_deliver: noraise; may allocate: line 353 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_push: noraise; may allocate: line 364 calls _known, which allocates a _BuiltIn object (it escapes: returned at line 189) (line 189)
-_pop: may raise IndexError, KeyError, ValueError; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-Capture.__init__: noraise; may allocate: line 407 allocates a list
-Capture.messages: noraise; may allocate: line 410 allocates a list
-Capture._keep: noraise; may allocate: line 413 appends to a list, which can allocate
-_Capturing.__init__: noraise; may allocate: line 419 allocates a Capture object (it escapes: stored in a field at line 419)
-_Capturing.__enter__: noraise; may allocate: line 422 makes a function value, which allocates
-_Capturing.__exit__: may raise IndexError, KeyError, ValueError; may allocate: line 426 calls _pop, which makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 377)
-capture: noraise; may allocate: line 431 allocates a _Capturing object (it escapes: returned at line 431)
+stderr: may raise IndexError, KeyError, ValueError; may allocate: line 250 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
+Text: may raise IndexError, KeyError, ValueError; may allocate: line 256 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
+_said: noraise; may allocate: line 281 allocates a str
+_sink_raised: noraise; may allocate: line 286 calls _said, which allocates a str (line 281)
+_State.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
+configure: may raise ValueError, RuntimeError; may allocate: line 360 allocates a list
+_deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_push: noraise; may allocate: line 388 calls _known, which allocates a _BuiltIn object (it escapes: returned at line 197) (line 197)
+_pop: may raise IndexError, KeyError, ValueError; may allocate: line 401 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Capture.__init__: noraise; may allocate: line 431 allocates a list
+Capture.messages: noraise; may allocate: line 434 allocates a list
+Capture._keep: noraise; may allocate: line 437 appends to a list, which can allocate
+_Capturing.__init__: noraise; may allocate: line 443 allocates a Capture object (it escapes: stored in a field at line 443)
+_Capturing.__enter__: noraise; may allocate: line 446 makes a function value, which allocates
+_Capturing.__exit__: may raise IndexError, KeyError, ValueError; may allocate: line 450 calls _pop, which makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 401)
+capture: noraise; may allocate: line 455 allocates a _Capturing object (it escapes: returned at line 455)
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
 Logger.name: noraise; noalloc
-Logger.debug: may raise TypeError; may allocate: line 458 allocates a dict
-Logger.info: may raise TypeError; may allocate: line 462 allocates a dict
-Logger.warning: may raise TypeError; may allocate: line 466 allocates a dict
-Logger.error: may raise TypeError; may allocate: line 470 allocates a dict
-Logger.log: may raise TypeError; may allocate: line 474 allocates a dict
+Logger.debug: may raise TypeError; may allocate: line 482 allocates a dict
+Logger.info: may raise TypeError; may allocate: line 486 allocates a dict
+Logger.warning: may raise TypeError; may allocate: line 490 allocates a dict
+Logger.error: may raise TypeError; may allocate: line 494 allocates a dict
+Logger.log: may raise TypeError; may allocate: line 498 allocates a dict
 Logger.enabled: noraise; noalloc
-Logger.bind: may raise RuntimeError; may allocate: line 481 allocates a dict
-Logger._bind: may raise RuntimeError; may allocate: line 487 stores into a dict, which can allocate
-_logger: noraise; may allocate: line 492 allocates a Logger object (it escapes: returned at line 492)
-debug: may raise TypeError; may allocate: line 497 allocates a dict
-info: may raise TypeError; may allocate: line 502 allocates a dict
-bind: noraise; may allocate: line 525 allocates a dict
-logger: noraise; may allocate: line 529 allocates a dict
-$init: may raise IndexError, KeyError, ValueError; may allocate: line 177 allocates a list
+Logger.bind: may raise RuntimeError; may allocate: line 505 allocates a dict
+Logger._bind: may raise RuntimeError; may allocate: line 511 stores into a dict, which can allocate
+_logger: noraise; may allocate: line 516 allocates a Logger object (it escapes: returned at line 516)
+debug: may raise TypeError; may allocate: line 521 allocates a dict
+info: may raise TypeError; may allocate: line 526 allocates a dict
+bind: noraise; may allocate: line 549 allocates a dict
+logger: noraise; may allocate: line 553 allocates a dict
+$init: may raise IndexError, KeyError, ValueError; may allocate: line 185 allocates a list
 [log_claims.py]
 Node.__init__: noraise; noalloc
 Node.__repr__: noraise; may allocate: line 16 makes an int that has no range (`self.shown` is a field of plain int), which may be a big int, which allocates
@@ -73,5 +74,5 @@ quiet: noraise; may allocate: line 23 writes a log record, which allocates and m
 job: noraise; may allocate: line 28 writes a log record, which allocates and may run a sink
 walk: noraise; may allocate: line 33 is a generator, whose call allocates its frame
 main: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 43 allocates a _Std object (it escapes: passed to SupportsWrite_of(), which keeps it at line 43)
-$init: may raise IndexError, KeyError, ValueError; may allocate: line 7 calls $init, which allocates a list (line 177)
-$start: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 42 calls $init, which calls $init, which allocates a list (line 177)
+$init: may raise IndexError, KeyError, ValueError; may allocate: line 7 calls $init, which allocates a list (line 185)
+$start: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 42 calls $init, which calls $init, which allocates a list (line 185)
