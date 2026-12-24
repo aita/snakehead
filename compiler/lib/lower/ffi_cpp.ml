@@ -158,6 +158,7 @@ let module_decls cname (m : F.cmod) : C.decl list =
       C.DText (Printf.sprintf "extern \"C\" %s;" (F.fn_type ~cpp:true f ("const " ^ F.slot_c m f)))) m.fns in
   let consts = List.filter_map (fun (c : D.const) ->
       if c.value <> None then None
+      else if c.ctype <> None then Some (C.DText (Printf.sprintf "extern \"C\" void %s(void*);" (F.const_c m c)))
       else Some (C.DText (Printf.sprintf "extern \"C\" unsigned long long %s(int*);" (F.const_c m c)))) m.consts in
   let consts = consts @ List.concat_map (fun (c : D.callback) ->
       [ C.DText (Printf.sprintf "extern \"C\" const void* const %s;" (F.python_address_c m c.cfn));
@@ -176,8 +177,10 @@ let module_decls cname (m : F.cmod) : C.decl list =
           let rec chain i =
             let one = Printf.sprintf "snakehead::ffi::symbol(%s, %s)" (F.lib_cpp m i) (Cnames.c_string f.name) in
             if i = n - 1 then one else Printf.sprintf "snakehead::ffi::either(%s, %s)" one (chain (i + 1)) in
-          C.DText (Printf.sprintf "void* const %s = %s;" (F.sym_cpp m f) (chain 0))) m.fns in
-      libs @ syms @ slots
+          (* (a macro of the header's: the C translation unit's function that calls it) *)
+          C.DText (Printf.sprintf "void* const %s = %s != 0 ? nullptr : %s;" (F.sym_cpp m f) (F.is_macro_c m f) (chain 0))) m.fns in
+      let macros = List.map (fun (f : D.fn) -> C.DText (Printf.sprintf "extern \"C\" const unsigned char %s;" (F.is_macro_c m f))) m.fns in
+      libs @ macros @ syms @ slots
     end
     else slots in
   [ C.DComment [ Printf.sprintf "snakehead.ffi: the C functions of %s (%s), %s" m.mname (Filename.basename m.build_file)

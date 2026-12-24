@@ -489,6 +489,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     | Some (GAlias t) -> t
     | Some (GTyping "TracebackType") -> TTraceback
     | Some (GTyping "Any") -> TAny
+    | None when n = Syntax.Exit_args.traceback -> TTraceback
     | None when n = "object" -> TAny   (* SPEC.md 8.1 item 30: the Any-like top type *)
     | _ when List.mem_assoc n bare_generics ->
       (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)

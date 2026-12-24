@@ -263,6 +263,7 @@ exit_arguments
 exit_literal
 exit_object_parameters
 exit_returns_int
+exit_star_args
 exit_super
 expandtabs_overflow
 factory_inherited
@@ -539,6 +540,7 @@ next_default_order
 next_genexp
 next_genexp_order
 none_again_attribute
+none_in_displays
 none_yielded
 nonlocal_narrowed
 nonlocal_narrowed_lazily
