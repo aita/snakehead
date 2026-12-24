@@ -50,6 +50,8 @@ def main() -> None:
     h = ffi.new_handle(items)
     lib.tiny_each(3, lib.on_visit, h)
     print(len(items), sum([x for x in items if isinstance(x, int)]))
+    first_items = ffi.from_handle(ffi.new_handle([1, "two"]))
+    print(isinstance(first_items, list), isinstance(ffi.from_handle(ffi.new_handle([])), list))
     text = ffi.new_handle("text")
     lib.tiny_each(1, lib.on_visit, text)
     attempt("NULL", ffi.NULL)

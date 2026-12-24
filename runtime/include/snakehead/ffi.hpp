@@ -295,6 +295,7 @@ struct Buffer : Object {
     unsigned char* data = nullptr;
     std::int64_t size = 0;
     Object* owner = nullptr;
+    bool lent = false;   // as a cdata's
     inline void trace_fields(Tracer& t) const
     {
         t.edge(owner);
@@ -465,8 +466,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool store(unsigned char* p, const python_t<T>
 }
 
 // Whether c's memory was a buffer lent (ffi.from_buffer) that ffi.release() has given back: c is one made
-// from the released cdata, a p[i], a p + n, a member.
+// from the released cdata, a p[i], a p + n, a p[a:b], a member. Asked by all that reads or writes the memory.
 SNAKEHEAD_INLINE bool released(const CData* c) { return c->lent && static_cast<const Lent*>(c->owner)->array == nullptr; }
+SNAKEHEAD_INLINE bool released(const Buffer* b) { return b->lent && static_cast<const Lent*>(b->owner)->array == nullptr; }
 
 // The address of item i of a pointer or an array, its items of `size` bytes: null with cffi's
 // error pending where cffi raises (an index out of an array, any but 0 of an owning pointer,
@@ -479,8 +481,11 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE unsigned char* at(const CData* c, Int i, std::
 #endif
     const std::int64_t k = i.value();
     if (c->length >= 0 ? static_cast<std::uint64_t>(k) >= static_cast<std::uint64_t>(c->length)
-                       : (c->data == nullptr || (c->owns && k != 0)) || released(c)) [[unlikely]]
+                       : (c->data == nullptr || (c->owns && k != 0)))
+        [[unlikely]]
         return detail::raise_bad_index(c, i), nullptr;
+    if (released(c)) [[unlikely]]
+        return detail::raise_released(), nullptr;
     return reinterpret_cast<unsigned char*>(reinterpret_cast<std::uintptr_t>(c->data) + static_cast<std::uintptr_t>(k) * size);
 }
 
@@ -656,8 +661,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_field_pointer(CData* c, const CData
     return c;
 }
 // A whole struct or array stored over another of its type
-SNAKEHEAD_INLINE CData* copy(CData* to, const CData* from)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* copy(CData* to, const CData* from)
 {
+    if (released(to) || released(from)) [[unlikely]]
+        return detail::raise_released(), to;
     std::memmove(to->data, from->data, to->size());
     return to;
 }
@@ -1058,17 +1065,32 @@ SNAKEHEAD_INLINE const void* bytes_of(const Buffer* b) { return b->data; }
 SNAKEHEAD_INLINE const void* bytes_of(const ByteView& b) { return b.data; }
 template <class T>
 SNAKEHEAD_INLINE const void* bytes_of(const array<T>& a) { return a.data(); }
+template <class T>
+SNAKEHEAD_INLINE bool gone(const T& x)
+{
+    if constexpr (requires { released(x); })
+        return released(x);
+    else
+        return false;
+}
 template <class A, class B>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE void memmove(const A& to, const B& from, Int n)
 {
+    if (gone(to) || gone(from)) [[unlikely]]
+        return detail::raise_released();
     move_bytes(const_cast<void*>(bytes_of(to)), bytes_of(from), n);
 }
 
 // ffi.buffer(c, size) (size < 0: the whole of what c points to or is), its bytes and items
-Buffer* buffer(const CData* c, Int size);
+SNAKEHEAD_RAISES Buffer* buffer(const CData* c, Int size);
 SNAKEHEAD_INLINE Int buffer_length(const Buffer* b) { return Int(b->size); }
-SNAKEHEAD_INLINE bytes buffer_bytes(const Buffer* b) { return bytes(std::string_view(reinterpret_cast<const char*>(b->data), static_cast<std::size_t>(b->size))); }
-bytes buffer_slice(const Buffer* b, Int start, Int stop);
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytes buffer_bytes(const Buffer* b)
+{
+    if (released(b)) [[unlikely]]
+        return detail::raise_released(), bytes();
+    return bytes(std::string_view(reinterpret_cast<const char*>(b->data), static_cast<std::size_t>(b->size)));
+}
+SNAKEHEAD_RAISES bytes buffer_slice(const Buffer* b, Int start, Int stop);
 SNAKEHEAD_RAISES bytes buffer_item(const Buffer* b, Int i);
 SNAKEHEAD_RAISES void set_buffer_item(const Buffer* b, Int i, const bytes& v);
 SNAKEHEAD_RAISES void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v);

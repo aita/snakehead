@@ -2,13 +2,13 @@
 (* `def __exit__(self, *exc: object)`: an __exit__ whose three arguments are taken as one tuple, as
    much Python is written, rewritten in typed code to the parameters the checker knows,
 
-       def __exit__(self, exc_type_: type[BaseException] | None, exc_value_: BaseException | None,
-                    exc_tb_: TracebackType | None)
+       def __exit__(self, $exc_type: type[BaseException] | None, $exc_value: BaseException | None,
+                    $exc_tb: TracebackType | None)
 
    where its body does no more with the tuple than read exc[0], exc[1] or exc[2] and pass it on
    whole (`self.file.__exit__( *exc)`), each written as those parameters. Any other use of it is an
    error that says so: a tuple of these is no value of typed code. The annotation is `object`, `Any`
-   or left out. (Dynamic code's __exit__ takes any parameters as it is: Types.is_dyn_exit.) *)
+   or left out. No program can write the names: a local of its own is another. (Dynamic code's __exit__ takes any parameters as it is: Types.is_dyn_exit.) *)
 
 module A = Ast
 module W = Ast_walk
@@ -19,7 +19,7 @@ let traceback = "$TracebackType"
 (* The functions whose `*exc` had no hint, by file and place *)
 let unhinted : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 
-let names tuple = [ tuple ^ "_type_"; tuple ^ "_value_"; tuple ^ "_tb_" ]
+let names tuple = [ "$" ^ tuple ^ "_type"; "$" ^ tuple ^ "_value"; "$" ^ tuple ^ "_tb" ]
 
 let rewritten (fd : A.funcdef) : A.funcdef =
   let plain (a : A.arg) = match a.annotation with
@@ -56,7 +56,7 @@ let original (a : A.arguments) : A.arguments =
   match List.rev a.args with
   | ({ annotation = Some { desc = A.BinOp ({ desc = A.Name n; _ }, _, _); _ }; name; aloc } : A.arg) :: _ :: _ :: before when n = traceback ->
     { a with args = List.rev before;
-             vararg = Some { name = String.sub name 0 (String.length name - String.length "_tb_"); annotation = Some (A.mk (A.Name "object") aloc); aloc } }
+             vararg = Some { name = String.sub name 1 (String.length name - String.length "$_tb"); annotation = Some (A.mk (A.Name "object") aloc); aloc } }
   | _ -> a
 
 let rec stmt (s : A.stmt) : A.stmt =

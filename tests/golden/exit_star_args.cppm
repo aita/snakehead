@@ -41,45 +41,45 @@ struct Told : Quiet {
     static const snakehead::Descriptor descriptor;
 
     // L20: def __exit__(self, *exc: object) -> None:
-    SNK_SMALL bool exit_(const snakehead::Descriptor* exc_type_,
-                         snakehead::BaseException* exc_value_,
-                         snakehead::Traceback* exc_tb_) override;
+    SNK_SMALL bool exit_(const snakehead::Descriptor* snk_h_exc_type,
+                         snakehead::BaseException* snk_h_exc_value,
+                         snakehead::Traceback* snk_h_exc_tb) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L25: class Swallows:
+// L26: class Swallows:
 struct Swallows : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L26: def __enter__(self) -> None:
+    // L27: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L29: def __exit__(self, *args: Any) -> bool:
-    SNK_SMALL bool exit_(snakehead::BaseException* args_value_);
+    // L30: def __exit__(self, *args: Any) -> bool:
+    SNK_SMALL bool exit_(snakehead::BaseException* snk_h_args_value);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L33: class Outer:
+// L34: class Outer:
 struct Outer : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L34: def __enter__(self) -> None:
+    // L35: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L37: def done(self, e: BaseException | None) -> bool:
+    // L38: def done(self, e: BaseException | None) -> bool:
     SNK_SMALL bool done(snakehead::BaseException* e);
 
-    // L41: def __exit__(self, *exc: Any) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException* exc_value_);
+    // L42: def __exit__(self, *exc: Any) -> None:
+    SNK_SMALL bool exit_(snakehead::BaseException* snk_h_exc_value);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L45: def main() -> None:
+// L46: def main() -> None:
 void main();
 
 // exit_star_args.py's top, which the initialisation runs.
@@ -88,7 +88,7 @@ void snk_h_top();
 // The module's initialisation (exit_star_args.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L69: main()
+// L70: main()
 void snk_h_start();
 
 }  // namespace snk::exit_star_args

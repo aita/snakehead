@@ -36,6 +36,10 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
 - words.py, intptr_t, uintptr_t, intmax_t and uintmax_t alone: the same as CPython;
 - macros.py, functions the header defines as macros, and set_source's code that calls the library: the
   same as CPython (a WebAssembly build, and on desktop Linux);
+- handles.py and handles_threads.py, ffi.new_handle and ffi.from_handle: the same as CPython, and with
+  collections as above (handles.py and slices.py with the mini collector too);
+- stale.py, an address that is no live handle's: a RuntimeError, and with collections as above, by either
+  collector, the handles that nothing keeps are collected;
 - shared_lists.py, C arrays made of a list that another thread changes: the same as CPython;
 - apart/apart.py, which calls C through another module's functions without hints: the same as
   CPython;
@@ -102,11 +106,11 @@ def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "macros", "handles", "lend", "slices", "lend_threads", "untyped", "apart", "shared_lists")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "macros", "handles", "handles_threads", "lend", "slices", "lend_threads", "untyped", "apart", "shared_lists")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "lend", "slices", "lend_threads")
+STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "handles_threads", "lend", "slices", "lend_threads")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
 STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 
@@ -369,8 +373,8 @@ def main() -> int:
                 r = run([str(args.snakehead), "run", str(src), "--cc", cc, "-o", str(out), *form, "--", *pargs])
             return r
 
-        for program in (*COMPARED, "args", "missing", "overflow", "released", "drift", "archive"):
-            if program == "shared_lists" and wasm:   # no threads there (SPEC.md 5.3)
+        for program in (*COMPARED, "args", "missing", "overflow", "released", "stale", "drift", "archive"):
+            if program in ("shared_lists", "lend_threads", "handles_threads") and wasm:   # no threads there (SPEC.md 5.3)
                 continue
             if program == "macros" and not wasm and not sys.platform.startswith("linux"):   # (looked up: on ELF alone)
                 continue
@@ -425,6 +429,11 @@ def main() -> int:
                     want = with_enums(program, want, signed=True)
                     row(f"{program} (stress)", cc, s == want, "same, collecting at every safe point" if s == want else "DIFFERENT",
                         f"--- stress: {s}\n{b.stderr}")
+                    if program in ("handles", "slices"):
+                        b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress-mini", "--gc", "mini", *form], env=env)
+                        s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
+                        row(f"{program} (stress, mini)", cc, s == want, "same, with the mini collector" if s == want else "DIFFERENT",
+                            f"--- stress, mini: {s}\n{b.stderr}")
             elif program == "args":
                 bad = []
                 for what, n in ARGS:
@@ -443,7 +452,23 @@ def main() -> int:
                 good = got["status"] == 0 and str(got["stdout"]).splitlines()[-8:] == [
                     gone, gone, *(f"{what} RuntimeError {gone}" for what in ("kept", "kept =", "p", "p[1]")),
                     "ps IndexError index too large for cdata 'tiny_rgb[]' (expected 0 < 0)", "bytearray(b'')"]
+                # what a slice and a buffer made before the release are asked: every line but the first and the last two
+                asked = [l for l in str(got["stdout"]).splitlines()[1:18]]
+                good = good and len(asked) == 17 and all(l.endswith(f" RuntimeError {gone}") for l in asked)
                 row(program, cc, good, "refused, what was made from the buffer too" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+            elif program == "stale":
+                got = outcome(run_exe(exe, src), program)
+                none = "ffi.from_handle(): the address is no handle's: the cdata that ffi.new_handle() gave has to be kept while C has it"
+                good = got["status"] == 0 and str(got["stdout"]).splitlines()[:3] == ["alive", none, none]
+                row(program, cc, good, "refused, an address that is no handle's" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+                if cc == "clang":
+                    # a handle that nothing keeps is collected, by either collector
+                    for name, gc in (("stress", []), ("stress, mini", ["--gc", "mini"])):
+                        env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + STRESS).strip()}
+                        b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress" + ("-mini" if gc else ""), *gc, *form], env=env)
+                        s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
+                        good = str(s.get("stdout")).splitlines() == ["alive", none, none, "collected alive"]
+                        row(f"stale ({name})", cc, good, "the dead handles collected" if good else "DIFFERENT", f"--- {s}\n{b.stderr}")
             elif program == "missing":
                 got = outcome(run_exe(exe, src), program)
                 good = (got["status"] == 1 and got["stdout"] == "0\n" and got["line"] == 9

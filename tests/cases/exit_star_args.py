@@ -18,7 +18,8 @@ class Quiet:
 
 class Told(Quiet):
     def __exit__(self, *exc: object) -> None:
-        print("told", exc[0] is None, repr(exc[1]), exc[2] is None)
+        exc_type_ = exc_value_ = "a local"  # (no name of the three arguments)
+        print("told", exc_type_, exc_value_, exc[0] is None, repr(exc[1]), exc[2] is None)
         super().__exit__(*exc)
 
 

@@ -425,7 +425,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
           (* (an object of a subclass, or None, is that pointer) *)
           (match t with TClass _ | TOptional _ when not (equal_ty y.ty t) -> { y with ty = t } | _ -> y)
         | None -> unwiden (check_expr fs x)) elts slots in   (* (u8(1), u8(2)): a tuple[u8, u8], as mypy infers *)
-    List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in a tuple is not supported") es;
+    List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in this tuple needs a type: annotate the variable, with T | None in its place (x: tuple[str, int | None] = ...)") es;
     mk (TupleLit es) (TTuple (List.map (fun (x : expr) -> x.ty) es)) loc
   | A.JoinedStr parts -> fstring fs loc parts
   (* a dict comprehension of dynamic code: dict() of its (key, value) pairs *)
@@ -4459,7 +4459,7 @@ and builtin_zip fs loc args kws =
   if kws <> [] then error loc "zip() takes no keyword arguments here (strict= is not supported yet)";
   if args = [] then error loc "zip() takes at least one iterable here";
   let sources = List.map (fun a -> iter_source fs (check_expr fs a)) args in
-  List.iter (fun ((x : expr), t) -> if t = TNone then error x.loc "None in a tuple is not supported") sources;
+  List.iter (fun ((x : expr), t) -> if t = TNone then error x.loc "None in this tuple needs a type: annotate the variable, with T | None in its place (x: tuple[str, int | None] = ...)") sources;
   call_builtin (IterOp "zip") (TIter (TTuple (List.map snd sources))) loc (List.map fst sources)
 
 (* enumerate(xs, start=0): an iterator of (count, element) pairs. A for loop over it (and a

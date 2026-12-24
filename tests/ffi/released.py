@@ -25,7 +25,58 @@ def attempt(what: str, f: Callable[[], None]) -> None:
         print(what, type(e).__name__, e)
 
 
+def slices() -> None:
+    """A slice and a buffer made before the release: each way to read and to write them."""
+    raw = bytearray(b"0123456789" * 10)
+    p = ffi.from_buffer(raw)
+    q = ffi.from_buffer("unsigned char[]", raw)
+    s, t, b = p[2:6], q[2:6], ffi.buffer(p, 8)
+    print(ffi.string(s), list(t), b[:3], s[1])
+    ffi.release(p)
+    ffi.release(q)
+    del raw[4:]
+    raw.extend(b"x" * 100000)
+    junk = [bytearray(b"J" * 100) for _ in range(100)]
+    fresh = ffi.new("unsigned char[4]")
+
+    def store() -> None:
+        t[0] = 1
+
+    def store_slice() -> None:
+        t[0:2] = b"ab"
+
+    def store_buffer() -> None:
+        b[0:2] = b"ab"
+
+    def store_byte() -> None:
+        b[0] = b"a"
+
+    def copied() -> None:
+        fresh[0:4] = t
+
+    attempt("s[i]", lambda: print(t[0]))
+    attempt("s[i] =", store)
+    attempt("list", lambda: print(list(t)))
+    attempt("string", lambda: print(ffi.string(s)))
+    attempt("buffer", lambda: print(ffi.buffer(s)[:]))
+    attempt("s[a:b]", lambda: print(t[0:1]))
+    attempt("s[a:b] =", store_slice)
+    attempt("= s", copied)
+    attempt("unpack", lambda: print(ffi.unpack(t, 2)))
+    attempt("b[:]", lambda: print(b[:]))
+    attempt("b[a:b]", lambda: print(b[1:3]))
+    attempt("b[i]", lambda: print(b[0]))
+    attempt("bytes(b)", lambda: print(bytes(b)))
+    attempt("b[a:b] =", store_buffer)
+    attempt("b[i] =", store_byte)
+    attempt("memmove from", lambda: ffi.memmove(fresh, t, 4))
+    attempt("memmove to", lambda: ffi.memmove(b, fresh, 4))
+    attempt("past the end", lambda: print(t[4]))
+    print(raw[:6], len(junk), list(fresh))
+
+
 def main() -> None:
+    slices()
     raw = bytearray(9)
     ps = ffi.from_buffer("tiny_rgb[]", raw)
     paint(ps, 3)

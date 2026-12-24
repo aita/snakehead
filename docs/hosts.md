@@ -968,7 +968,7 @@ print(lib.tiny_add(1, 2))
     tuple, a `bytes` for the char types), `ffi.NULL`, `ffi.string(p[, maxlen])`,
     `ffi.cast("T", x)`, `ffi.addressof(x, "member", i...)`, `ffi.offsetof("T", "member")`,
     `ffi.from_buffer("T[]", b)` of a bytes, a bytearray or an `array.array` (its own bytes, not copied; those of a
-    bytes are not to be written) and `ffi.release(p)`, `ffi.unpack(p, n)` (a list; a bytes of `char`s), `ffi.new_handle(x)` and `ffi.from_handle(p)`,
+    bytes are not to be written) and `ffi.release(p)`, `ffi.unpack(p, n)` (a list; a bytes of `char`s; past the end of an array too, unchecked as in cffi), `ffi.new_handle(x)` and `ffi.from_handle(p)`,
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
     `p[a:b]`, an array in the same memory, and `p[a:b] = v` from a list, an array cdata of the same items or
@@ -1032,17 +1032,19 @@ print(lib.tiny_add(1, 2))
     would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
     Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
     calls `ffi.release(p)`. A released cdata's items raise IndexError, and what was made from it
-    (`p[i]`, `p + n`) RuntimeError (cffi reads the memory still).
+    (`p[i]`, `p + n`, `p[a:b]`, an `ffi.buffer`) RuntimeError wherever the program reads or writes through it
+    (cffi reads the memory still). A C function is given the address as it is.
     A list of a fixed width (`list[u32]`) initializes an array of that C type in one copy.
   - *Handles*. `ffi.new_handle(x)` takes what an `Any` holds (an object of a script class, a list[Any],
     a str...) and gives a `void *` that keeps it alive; `ffi.from_handle(p)` gives it back as an `Any`,
     which the program narrows (`state: object = ffi.from_handle(p)`, then `isinstance`). As with cffi, the
     cdata has to be kept as long as C has the address. What keeps x alive is the cdata's owner, a
     heap object that refers to it as any field does; the runtime knows the handles alive by their address
-    (a hash set, which `ffi.new_handle`, `ffi.from_handle` and the handle's finalizer each look in under one
+    (a hash set of their complements, which the mini collector takes for no references, and which `ffi.new_handle`, `ffi.from_handle` and the handle's finalizer each look in under one
     lock of the process's):
     of any other (one collected, a pointer that never was one) `from_handle` raises a RuntimeError, where
-    cffi ends the process. A handle's `repr()` shows a class's own `__repr__` only where the program may
+    cffi ends the process, unless a later handle has come to be at a collected one's address: it gives that
+    one's object. A handle's `repr()` shows a class's own `__repr__` only where the program may
     hold its objects in an exception's `args`, and else `<__main__.C object at 0x...>`.
   - *A `bytes` argument* passes the address of the bytes object's own bytes (a literal's, of a
     constant of the program, which a pointer C gives back may point into for good, as under

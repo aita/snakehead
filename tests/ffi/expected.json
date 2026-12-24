@@ -112,7 +112,13 @@
   "error": "",
   "line": 0,
   "status": 0,
-  "stdout": "16 3 False\nFalse True True\n3 3\nvisited text 0\nNULL cannot use from_handle() on NULL pointer\n44850\n"
+  "stdout": "16 3 False\nFalse True True\n3 3\nTrue True\nvisited text 0\nNULL cannot use from_handle() on NULL pointer\n44850\n"
+ },
+ "handles_threads": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "[1800, 1800, 1800, 1800] 3600\n"
  },
  "helper": {
   "error": "",

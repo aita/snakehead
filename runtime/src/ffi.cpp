@@ -307,10 +307,12 @@ void Lent::finalize(Object* o) noexcept
 
 namespace {
 // The handles alive, by address: a `void *` that C gives back is told from any other. A program's threads
-// and its jobs' workers share it.
+// and its jobs' workers share it. The addresses are kept complemented: the mini collector scans C's
+// memory for what looks like a reference, which none of these is.
 struct Handles {
     std::mutex lock;
-    std::unordered_set<const void*> alive;
+    std::unordered_set<std::uintptr_t> alive;
+    static std::uintptr_t key(const void* handle) { return ~reinterpret_cast<std::uintptr_t>(handle); }
 };
 Handles& handles()
 {
@@ -323,7 +325,7 @@ void Handle::finalize(Object* o) noexcept
 {
     Handles& all = handles();
     const std::lock_guard<std::mutex> hold(all.lock);
-    all.alive.erase(static_cast<Handle*>(o));
+    all.alive.erase(Handles::key(o));
 }
 
 CData* new_handle(const Any& x)
@@ -334,7 +336,7 @@ CData* new_handle(const Any& x)
     {
         Handles& all = handles();
         const std::lock_guard<std::mutex> hold(all.lock);
-        all.alive.insert(h);
+        all.alive.insert(Handles::key(h));
     }
     return make_cdata(void_pointer_type, h, -1, h);
 }
@@ -345,7 +347,7 @@ Any from_handle(const CData* c)
         return raise_kind(FaultKind::RuntimeError, "cannot use from_handle() on NULL pointer"), Any();
     Handles& all = handles();
     const std::lock_guard<std::mutex> hold(all.lock);
-    if (!all.alive.contains(c->data))
+    if (!all.alive.contains(Handles::key(c->data)))
         return raise_kind(FaultKind::RuntimeError, "ffi.from_handle(): the address is no handle's: the cdata that ffi.new_handle() gave has to be kept while C has it"), Any();
     return reinterpret_cast<const Handle*>(c->data)->value;
 }
@@ -787,6 +789,8 @@ bytes string(const CData* c, Int maxlen)
         raise_text(FaultKind::RuntimeError, std::string("cannot use string() on <cdata '") + c->type->name + "' NULL>");
         return bytes();
     }
+    if (released(c))
+        return detail::raise_released(), bytes();
     std::int64_t limit = maxlen.sign() < 0 ? -1 : maxlen.value();
     if (c->length >= 0 && (limit < 0 || limit > c->length))
         limit = c->length;
@@ -810,8 +814,11 @@ void move_bytes(void* to, const void* from, Int n)
 
 Buffer* buffer(const CData* c, Int size)
 {
+    if (released(c) && c->data != nullptr)   // (of the released cdata itself: no bytes)
+        return detail::raise_released(), nullptr;
     Buffer* b = make<Buffer>();
     b->data = c->data;
+    b->lent = c->lent;
     b->size = size.sign() < 0 ? static_cast<std::int64_t>(c->target_size()) : size.value();
     b->owner = snakehead::stored_new(b, c->owner);
     return b;
@@ -854,6 +861,8 @@ unsigned char* buffer_at(const Buffer* b, Int i)
         k += b->size;
     if (k < 0 || k >= b->size)
         return raise_kind(FaultKind::IndexError, "buffer index out of range"), nullptr;
+    if (released(b))
+        return detail::raise_released(), nullptr;
     return b->data + k;
 }
 
@@ -863,6 +872,8 @@ bytes buffer_slice(const Buffer* b, Int start, Int stop)
 {
     std::int64_t i = bound(start), j = bound(stop);
     clamp(b, i, j);
+    if (released(b))
+        return detail::raise_released(), bytes();
     return bytes(std::string_view(reinterpret_cast<const char*>(b->data) + i, static_cast<std::size_t>(j - i)));
 }
 
@@ -888,6 +899,8 @@ void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v)
     clamp(b, i, j);
     if (static_cast<std::int64_t>(v.size) != j - i)
         return raise_kind(FaultKind::ValueError, "right operand length must match slice length");
+    if (released(b))
+        return detail::raise_released();
     if (v.size != 0)
         std::memmove(b->data + i, v.data, v.size);
 }

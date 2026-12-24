@@ -362,8 +362,8 @@ let index (chk : chk) loc (v : expr) (i : A.expr) : expr =
   match (data_of v.ty, i.desc) with
   | Some Buffer, A.Slice (lo, hi, None) ->
     (match (lo, hi) with
-     | None, None -> rt ~allocates:(Some "allocates a bytes") "buffer_bytes" [] TBytes loc [ v ] [ 0 ]
-     | _ -> rt ~allocates:(Some "allocates a bytes") "buffer_slice" [] TBytes loc [ v; bound 0L lo; bound Int64.max_int hi ] (seq 3))
+     | None, None -> rt ~fails:true ~allocates:(Some "allocates a bytes") "buffer_bytes" [] TBytes loc [ v ] [ 0 ]
+     | _ -> rt ~fails:true ~allocates:(Some "allocates a bytes") "buffer_slice" [] TBytes loc [ v; bound 0L lo; bound Int64.max_int hi ] (seq 3))
   | Some Buffer, A.Slice _ -> error loc "an ffi.buffer's slice takes no step"
   | Some Buffer, _ -> rt ~fails:true ~allocates:(Some "allocates a bytes") "buffer_item" [] TBytes loc [ v; subscript_int chk i ] (seq 2)
   | Some (Data (m, ({ d = Cdef.Ptr b | Cdef.Arr (b, _); _ } as t))), A.Slice (lo, hi, st) ->
@@ -739,7 +739,7 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
         (match t.d with
          | Cdef.Ptr b when opaque b && n = None -> error a.loc "don't know the size pointed to by '%s': give ffi.buffer() a size" (Cdef.show t)
          | _ -> ());
-        rt ~allocates "buffer" [] (TClass (buffer_class ())) loc [ x; maxlen n ] (seq 2)
+        rt ~fails:true ~allocates "buffer" [] (TClass (buffer_class ())) loc [ x; maxlen n ] (seq 2)
       | _ -> error a.loc "expected a pointer or array cdata, got %s" (describe x.ty))
     | _ -> error loc "%s takes a cdata" what)
   | "sizeof" -> (
@@ -820,7 +820,7 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
   | "new_handle" -> (
     match args, kws with
     | [ a ], [] ->
-      let x = expect_ty a.loc ~target:TAny (chk a) in
+      let x = expect_ty a.loc ~target:TAny (chk ~expected:TAny a) in
       rt ~allocates ~escape:ArgsPassed "new_handle" [] (ty_of m (pointer_to Cdef.void)) loc [ x ] [ 0 ]
     | _ -> error loc "%s takes one value" what)
   | "from_handle" -> (
@@ -931,7 +931,7 @@ let builtin loc n (x : expr) : expr option =
   | "len", Some (Data (_, { d = Cdef.Arr _; _ })) -> Some (rt ~allocates:nothing "length" [] TInt loc [ x ] [ 0 ])
   | "len", Some Buffer -> Some (rt ~allocates:nothing "buffer_length" [] TInt loc [ x ] [ 0 ])
   | "len", Some _ -> error loc "%s has no len()" (describe x.ty)
-  | "bytes", Some Buffer -> Some (rt ~allocates:(Some "allocates a bytes") "buffer_bytes" [] TBytes loc [ x ] [ 0 ])
+  | "bytes", Some Buffer -> Some (rt ~fails:true ~allocates:(Some "allocates a bytes") "buffer_bytes" [] TBytes loc [ x ] [ 0 ])
   | "bytes", Some _ -> error loc "bytes() of %s is not supported: write ffi.string(p) or ffi.buffer(p, n)[:]" (describe x.ty)
   | "list", Some (Data (m, { d = Cdef.Arr (b, _); _ })) ->
     let name, targs, _ = reader b in
