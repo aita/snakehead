@@ -1,7 +1,7 @@
 // A fault leaves by longjmp, which runs no destructor: a std::string that holds memory where the
 // fault starts is lost (SPEC.md 4.3; errors.hpp's fault_built). The allocations of the faults of
 // format() and of the padding refused are counted here: each is freed. Built and run by
-// tests/runtime_test.py.
+// tests/runtime_test.py. And ord()'s fault, whose message the runtime makes, is located at the caller.
 #include "snakehead/snakehead.hpp"
 
 #include <cstdio>
@@ -52,10 +52,25 @@ void frees(const char* what, F f)
     }
 }
 
+// ord()'s fault is located where ord() is called, not in the runtime: two callers, two places
+void ord_located()
+{
+    const str two("ab");
+    std::int64_t sum = 0;
+    const bool first = guarded_call([&] { sum += ord(two).value(); });
+    const void* const a = ctx().fault.address;
+    const bool second = guarded_call([&] { sum -= 3 * ord(two).value(); });
+    if (!first || !second || a == nullptr || a == ctx().fault.address) {
+        std::printf("FAIL ord(): the fault's place is not the caller's\n");
+        ++failures;
+    }
+}
+
 }  // namespace
 
 int main()
 {
+    ord_located();
     frees("a bad specifier", [] { (void)format_float(1.5, str("Qxxxxxxxxxxxxxxxxxxxxxxxxxxxx")); });
     frees("an int's", [] { (void)format_int(Int(3), str("Qxxxxxxxxxxxxxxxxxxxxxxxxxxxx")); });
     frees("a bool's", [] { (void)format_bool(true, str("Qxxxxxxxxxxxxxxxxxxxxxxxxxxxx")); });

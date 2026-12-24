@@ -323,6 +323,10 @@ SNAKEHEAD_INLINE bool text_has(const char (&text)[N], const str& c)
     return std::string_view(text, N - 1).find(v) != std::string_view::npos;
 }
 bool text_has_code(std::string_view text, char32_t c);
+namespace detail {
+std::string address_text(const void* p);   // an object's address as CPython's repr() writes it: 0x7f...
+SNAKEHEAD_COLD void stage_ord(std::int64_t length);   // the message of ord() of a str of another length than 1 (fault_stage)
+}  // namespace detail
 template <std::size_t N>
 SNAKEHEAD_INLINE bool text_has(const char (&text)[N], char32_t c)
 {
@@ -460,11 +464,8 @@ SNAKEHEAD_INLINE Int ord(const str& c)
 {
     const std::int32_t code = detail::single_code_point(c);
     if (code < 0) [[unlikely]] {
-        char message[96];
-        const int n = std::snprintf(message, sizeof message,
-                                    "ord() expected a character, but string of length %ld found",
-                                    static_cast<long>(c.size().value()));
-        fault_message(FaultKind::TypeError, message, static_cast<std::size_t>(n));
+        detail::stage_ord(c.size().value());
+        fault_staged(FaultKind::TypeError);   // here, so the fault is located at the caller
     }
     return code;
 }

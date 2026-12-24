@@ -24,6 +24,8 @@
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/message.hpp"
 #include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #if defined(SNAKEHEAD_HOST_TRACE)
@@ -32,6 +34,8 @@
 #include "snakehead/bigint.hpp"
 #include "snakehead/core/number.hpp"
 #endif
+
+#include "message.hpp"
 
 namespace snakehead {
 
@@ -175,9 +179,8 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
                 text += piece[at];
                 continue;
             }
-            char esc[8];
-            std::snprintf(esc, sizeof esc, "\\u%04x", static_cast<unsigned>(surrogate_value(piece, at)));
-            text += esc;
+            char esc[snk_escape_max];
+            text.append(esc, snk_escape_hex(esc, surrogate_value(piece, at)));
             at += 2;
         }
         return;
@@ -195,15 +198,13 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
     if (!text.empty())
         write_text(stream, text);
     char message[160];
-    const int n = count == 1
-        ? std::snprintf(message, sizeof message,
-              "'utf-8' codec can't encode character '\\u%04x' in position %lu: surrogates not allowed",
-              static_cast<unsigned>(surrogate_value(piece, at)), static_cast<unsigned long>(position))
-        : std::snprintf(message, sizeof message,
-              "'utf-8' codec can't encode characters in position %lu-%lu: surrogates not allowed",
-              static_cast<unsigned long>(position), static_cast<unsigned long>(position + count - 1));
+    const std::size_t n = count == 1
+        ? detail::message(message, "'utf-8' codec can't encode character '\\u", detail::Hex{surrogate_value(piece, at), 4},
+                          "' in position ", position, ": surrogates not allowed")
+        : detail::message(message, "'utf-8' codec can't encode characters in position ", position, "-", position + count - 1,
+                          ": surrogates not allowed");
     detail::stage_unicode_error("utf-8", piece, position, position + count, "surrogates not allowed");
-    fault_message(FaultKind::UnicodeEncodeError, message, static_cast<std::size_t>(n));
+    fault_message(FaultKind::UnicodeEncodeError, message, n);
 }
 
 std::atomic<bool> detail::output_errors_raise{false};
