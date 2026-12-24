@@ -46,6 +46,7 @@ struct Item : tree::TreeNode {
     snakehead::str name{};
     snakehead::list<snakehead::str> tags{};
     snakehead::member<Payload> payload{};
+    using snk_host_ = tree::TreeNode;
 
     // L24: def __init__(self, name: str, seed: int) -> None:
     SNK_SMALL void init_(snakehead::str name, snakehead::Int seed);
@@ -64,6 +65,7 @@ struct Item : tree::TreeNode {
 struct Marker : tree::TreeNode {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    using snk_host_ = tree::TreeNode;
 
     // L40: def __init__(self) -> None:
     SNK_SMALL void init_();

@@ -53,6 +53,6 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
         while at in makers:
             at = makers[at]
             parts.append(owns[at])
-        if at in outers:
+        if at in outers and outers[at] != "$init":  # (one made at the module's top, in no function: by its name alone)
             parts.append(outers[at])
         out[f.index] = ".<locals>.".join(reversed(parts))

@@ -31,6 +31,7 @@ struct Mover : host::Node {
     double vy{};
     snakehead::Int hits{};
     snakehead::list<snakehead::Int> slots{};
+    using snk_host_ = host::Node;
 
     // L12: def __init__(self, i: int) -> None:
     SNK_SMALL void init_(snakehead::Int i);

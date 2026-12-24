@@ -1,0 +1,106 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct Light
+{
+    float4 position_reach;
+    float4 color;
+};
+
+struct Lights
+{
+    Light lights[1];
+};
+
+struct Clusters
+{
+    uint clusters[1];
+};
+
+constant uint3 gl_WorkGroupSize [[maybe_unused]] = uint3(16u, 9u, 1u);
+
+static inline __attribute__((always_inline))
+float slice_start(thread const uint& k, constant Frame& _42)
+{
+    float _66;
+    if (k == 0u)
+    {
+        _66 = _42.eye.w;
+    }
+    else
+    {
+        _66 = 1.0 * powr(160.0, float(k) / 24.0);
+    }
+    return _66;
+}
+
+static inline __attribute__((always_inline))
+float3 view_point(thread const float2& uv, thread const float& along, constant Frame& _42)
+{
+    float2 clip = float2((uv.x * 2.0) - 1.0, 1.0 - (uv.y * 2.0)) - _42.lens.zw;
+    return float3(clip / _42.lens.xy, -1.0) * along;
+}
+
+kernel void main0(constant Frame& _42 [[buffer(0)]], device Lights& _200 [[buffer(1)]], device Clusters& _241 [[buffer(2)]], uint3 gl_GlobalInvocationID [[thread_position_in_grid]])
+{
+    uint3 c = gl_GlobalInvocationID;
+    uint param = c.z;
+    float near = slice_start(param, _42);
+    uint param_1 = c.z + 1u;
+    float far = slice_start(param_1, _42);
+    float2 above_left = float2(c.xy) / float2(16.0, 9.0);
+    float2 below_right = float2(c.xy + uint2(1u)) / float2(16.0, 9.0);
+    float2 param_2 = above_left;
+    float param_3 = near;
+    float3 a = view_point(param_2, param_3, _42);
+    float2 param_4 = above_left;
+    float param_5 = far;
+    float3 b = view_point(param_4, param_5, _42);
+    float2 param_6 = below_right;
+    float param_7 = near;
+    float3 d = view_point(param_6, param_7, _42);
+    float2 param_8 = below_right;
+    float param_9 = far;
+    float3 e = view_point(param_8, param_9, _42);
+    float3 low = fast::min(fast::min(a, b), fast::min(d, e));
+    float3 high = fast::max(fast::max(a, b), fast::max(d, e));
+    uint first = (c.x + (16u * (c.y + (9u * c.z)))) * 64u;
+    uint found = 0u;
+    uint total = uint(_42.counts.x);
+    for (uint i = 0u; (i < total) && (found < 63u); i++)
+    {
+        float4 light = _200.lights[i].position_reach;
+        float3 p = (_42.view * float4(light.xyz, 1.0)).xyz;
+        float3 off = p - fast::clamp(p, low, high);
+        if (dot(off, off) < (light.w * light.w))
+        {
+            found++;
+            _241.clusters[first + found] = i;
+        }
+    }
+    _241.clusters[first] = found;
+}
+

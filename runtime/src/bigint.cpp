@@ -1848,10 +1848,8 @@ std::string to_decimal(word w)
     // the quick bound before the work: 10/3 > log2(10), so this many digits is too many
     constexpr std::int64_t threshold = 640;   // _PY_LONG_MAX_STR_DIGITS_THRESHOLD
     if (static_cast<std::int64_t>(size_a) >= 10 * threshold / (3 * shift) + 2
-        && max_str_digits / (3 * shift) <= (static_cast<std::int64_t>(size_a) - 11) / 10) {
-        const std::string text = exceeds_to_str();
-        fault_message(FaultKind::ValueError, text.data(), text.size());
-    }
+        && max_str_digits / (3 * shift) <= (static_cast<std::int64_t>(size_a) - 11) / 10)
+        fault_built(FaultKind::ValueError, exceeds_to_str);
     // base 10**9 digits (Knuth 4.4, method 1b)
     constexpr int d = (33 * decimal_shift) / (10 * shift - 33 * decimal_shift);
     Mag pout(1 + size_a + size_a / d, 0);
@@ -1875,8 +1873,8 @@ std::string to_decimal(word w)
     for (digit tenpow = 10, rem = pout[size - 1]; rem >= tenpow && tenpow < decimal_base; tenpow *= 10)
         ++length;
     if (length > max_str_digits) {
-        const std::string text = exceeds_to_str();
-        fault_message(FaultKind::ValueError, text.data(), text.size());
+        Mag().swap(pout);   // (a fault jumps over the destructors)
+        fault_built(FaultKind::ValueError, exceeds_to_str);
     }
     std::string out(static_cast<std::size_t>(length) + (v.sign < 0 ? 1 : 0), '0');
     char* p = out.data() + out.size();

@@ -120,7 +120,7 @@ inline Word wraw(std::int64_t v) { Word w; w.u = 0; w.i = v; return w; }
 inline Int iv(Word w) { return Int::of_word(w.i); }
 inline Word wI(Int v) { return wraw(v.word()); }
 #else
-inline Int iv(Word w) { return iv(w); }
+inline Int iv(Word w) { return Int(w.i); }
 inline Word wI(Int v) { return wraw(v.value()); }
 #endif
 // the word of an int (a bool: 0 or 1) given as a machine integer

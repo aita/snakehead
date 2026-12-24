@@ -1,0 +1,4 @@
+# SDL as get_sdl.py installs it, and what cffi makes for CPython
+/sdl3
+/_sdl.*
+/shots/
