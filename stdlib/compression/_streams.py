@@ -82,7 +82,7 @@ class DecompressReader:
         self._at = 0
 
     def more(self, size: int) -> bytes:
-        """At most size bytes (more than 0) from the streams; none at the end of the last."""
+        """At most size bytes (-1: any number, never 0) from the streams; none at the end of the last."""
         if self._finished:
             return b""
         while True:
@@ -143,7 +143,7 @@ class DecompressReader:
         self._data = b""
         self._at = 0
         while size < 0 or have < size:
-            more = self.more(9223372036854775807 if size < 0 else max(size - have, io.DEFAULT_BUFFER_SIZE))
+            more = self.more(-1 if size < 0 else max(size - have, io.DEFAULT_BUFFER_SIZE))
             if not more:
                 break
             if 0 <= size < have + len(more):

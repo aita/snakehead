@@ -104,7 +104,7 @@ SNK_SMALL void DecompressReader::init_(::snk::io::BinaryBase_* fp, Decoder* deco
 }
 
 // L84: def more(self, size: int) -> bytes:
-// At most size bytes (more than 0) from the streams; none at the end of the last.
+// At most size bytes (-1: any number, never 0) from the streams; none at the end of the last.
 snakehead::bytes DecompressReader::more(snakehead::Int size)
 {
     SNK_LIB_FRAME(snakehead::bytes);
@@ -273,8 +273,8 @@ snakehead::bytes DecompressReader::read(snakehead::Int size)
     while (size < 0 || have < size) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(145);
-        snakehead::bytes more = this->more(size < 0 ? snakehead::int_constant<std::int64_t{9223372036854775807}>() : snakehead::max_of<snakehead::Int>(size - have,
-                                                                                                                                                       ::snk::io::DEFAULT_BUFFER_SIZE));
+        snakehead::bytes more = this->more(size < 0 ? snakehead::Int(-1) : snakehead::max_of<snakehead::Int>(size - have,
+                                                                                                             ::snk::io::DEFAULT_BUFFER_SIZE));
         snakehead::shadow::root<4>(snk_roots_, more);
         SNK_CHECK(146);
         if (snakehead::len(more) == 0) {

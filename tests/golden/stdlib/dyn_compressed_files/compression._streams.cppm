@@ -76,7 +76,7 @@ struct DecompressReader : snakehead::Object {
     SNK_SMALL void init_(::snk::io::BinaryBase_* fp, Decoder* decoder);
 
     // L84: def more(self, size: int) -> bytes:
-    // At most size bytes (more than 0) from the streams; none at the end of the last.
+    // At most size bytes (-1: any number, never 0) from the streams; none at the end of the last.
     virtual snakehead::bytes more(snakehead::Int size);
 
     // L114: def rewind(self) -> None:

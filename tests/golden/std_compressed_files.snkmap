@@ -1883,7 +1883,7 @@ file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 270 143 self._data = b""
 272 144 self._at = 0
 273 145 while size < 0 or have < size:
-276 146 more = self.more(9223372036854775807 if size < 0 else max(size - have, io.DEFAULT_BUFFER_SIZE))
+276 146 more = self.more(-1 if size < 0 else max(size - have, io.DEFAULT_BUFFER_SIZE))
 280 147 if not more:
 281 148 break
 283 149 if 0 <= size < have + len(more):
@@ -5168,37 +5168,37 @@ l 2166 2176
 2264 142 elif turn == 5:
 2265 143 lzma.LZMAFile(path, "w", format=lzma.FORMAT_RAW)
 2276 144 elif turn == 6:
-2278 145 lzma.open(path, "r", format=lzma.FORMAT_RAW)
-2305 146 elif turn == 7:
-2306 147 zstd.ZstdFile(path, "x")
-2318 149 zstd.ZstdFile(path, "w", level=300)
-2330 150 print("no error")
-l 2190 2331
-2335 152 print(turn, type(e).__name__, str(e).split(": ")[0])
-l 2332 2344
-2345 131 try:
-2349 153 print(os.path.getsize(path) == size, os.listdir(folder))
-2363 154 with bz2.BZ2File(path, "w") as closed:
-2375 155 closed.write(b"x")
-l 2371 2378
-2379 154 with bz2.BZ2File(path, "w") as closed:
-2383 156 with zstd.ZstdFile(path, "w") as closed_zstd:
-2402 157 closed_zstd.write(b"x")
-l 2398 2405
-2406 156 with zstd.ZstdFile(path, "w") as closed_zstd:
-2408 158 print(closed.mode, closed_zstd.mode)
-l 1655 2414
-2415 95 with tempfile.TemporaryDirectory() as folder:
-f 1049 2416 56 main
-2419 3 import bz2
-2426 4 import gzip
-2429 5 import io
-2430 6 import lzma
-2431 7 import os
-2433 8 import pathlib
-2435 9 import tempfile
-2437 11 from compression import zstd
-2439 13 TEXT = b"".join([f"line {i}: {'x' * (i % 90)}\n".encode() for i in range(6000)])
-2465 161 main()
-f 2420 2467 1 <module>
-2470 3 import bz2
+2277 145 lzma.LZMAFile(path, "x")
+2288 146 elif turn == 7:
+2289 147 zstd.ZstdFile(path, "x")
+2301 149 zstd.ZstdFile(path, "w", level=300)
+2313 150 print("no error")
+l 2190 2314
+2318 152 print(turn, type(e).__name__, str(e).split(": ")[0])
+l 2315 2327
+2328 131 try:
+2332 153 print(os.path.getsize(path) == size, os.listdir(folder))
+2346 154 with bz2.BZ2File(path, "w") as closed:
+2358 155 closed.write(b"x")
+l 2354 2361
+2362 154 with bz2.BZ2File(path, "w") as closed:
+2366 156 with zstd.ZstdFile(path, "w") as closed_zstd:
+2385 157 closed_zstd.write(b"x")
+l 2381 2388
+2389 156 with zstd.ZstdFile(path, "w") as closed_zstd:
+2391 158 print(closed.mode, closed_zstd.mode)
+l 1655 2397
+2398 95 with tempfile.TemporaryDirectory() as folder:
+f 1049 2399 56 main
+2402 3 import bz2
+2409 4 import gzip
+2412 5 import io
+2413 6 import lzma
+2414 7 import os
+2416 8 import pathlib
+2418 9 import tempfile
+2420 11 from compression import zstd
+2422 13 TEXT = b"".join([f"line {i}: {'x' * (i % 90)}\n".encode() for i in range(6000)])
+2448 161 main()
+f 2403 2450 1 <module>
+2453 3 import bz2

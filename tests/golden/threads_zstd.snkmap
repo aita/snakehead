@@ -1698,7 +1698,7 @@ file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 279 143 self._data = b""
 282 144 self._at = 0
 283 145 while size < 0 or have < size:
-286 146 more = self.more(9223372036854775807 if size < 0 else max(size - have, io.DEFAULT_BUFFER_SIZE))
+286 146 more = self.more(-1 if size < 0 else max(size - have, io.DEFAULT_BUFFER_SIZE))
 290 147 if not more:
 291 148 break
 293 149 if 0 <= size < have + len(more):

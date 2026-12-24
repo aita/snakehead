@@ -142,7 +142,7 @@ def main() -> None:
                 elif turn == 5:
                     lzma.LZMAFile(path, "w", format=lzma.FORMAT_RAW)
                 elif turn == 6:
-                    lzma.open(path, "r", format=lzma.FORMAT_RAW)
+                    lzma.LZMAFile(path, "x")
                 elif turn == 7:
                     zstd.ZstdFile(path, "x")
                 else:
