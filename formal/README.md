@@ -756,7 +756,8 @@ the ranges; one it does not prove is taken on the compiler's word, and the verdi
 walk's statements, `raises_sound` and `ranges_sound` of theirs, all three made from the same HIR.
 For a place the walk does not prove, and for every one of a program with threads, there are the compiler's certificates, which
 `tests/certificates.py --programs`, a checker that shares nothing with the compiler and is not itself proved, checks in
-CI at every push: a removal without one fails it. What a certificate does not say (that a fact holds where it is used) is then tested,
+CI at every push: a removal without one fails it. It counts them again in the 1130 programs of the corpus test: 2761 checks removed
+(2274 of an index, 152 of a divisor, 250 of a shift's count, 85 of a `pop()`) and 6389 ranges narrowed, each with its certificate. What a certificate does not say (that a fact holds where it is used) is then tested,
 not proved: `tests/relations_test.py`, and `tests/corpus_test.py --assert-ranges`.
 
 How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 884 programs of
