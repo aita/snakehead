@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "tests" / "model"
 BUILD = ROOT / "build" / "model"
 SANITIZE = "-fsanitize=address,undefined -fno-sanitize-recover=undefined"
-STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1"
+STRESS = "-DSNAKEHEAD_GC_STRESS -ftrivial-auto-var-init=pattern -DSNAKEHEAD_GC_POISON=1"
 TIMEOUT = 300
 
 

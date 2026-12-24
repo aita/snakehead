@@ -226,7 +226,7 @@ struct doubles<snakehead::Int, U> final : snakehead::Generator<snakehead::Int, s
     using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::Int x_1;
-    U y;
+    U y{};
 
     doubles(snakehead::Int x_1, U y);
 
@@ -346,7 +346,7 @@ struct doubles<double, U> final : snakehead::Generator<double, snakehead::NoneTy
     using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::returned;
     double x_2;
-    U y;
+    U y{};
 
     doubles(double x_2, U y);
 

@@ -104,7 +104,7 @@ struct _batched final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     snakehead::Int n;
     bool strict;
     snakehead::list<T> batch;
-    T element;
+    T element{};
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -922,10 +922,10 @@ struct starmap final : snakehead::Generator<R, snakehead::NoneType, snakehead::N
     snakehead::fn<R(A, B)> function;
     snakehead::Iterator<std::pair<A, B>>* iterable = nullptr;
     std::pair<A, B> snk_h_item580_8;
-    A a;
-    B b;
+    A a{};
+    B b{};
     std::pair<A, B> values_1;
-    R result_1;
+    R result_1{};
     snakehead::Iterator<std::pair<A, B>>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -1218,7 +1218,7 @@ namespace snk::itertools {
 template <class T> bool _advance(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(bool);
-    T _;
+    T _{};
     // L359: for _ in it:
     //           return True
     snakehead::Iterator<T>* generator_1 = it;
@@ -1238,7 +1238,7 @@ template <class T> bool _advance(snakehead::Iterator<T>* it)
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    T x;
+    T x{};
     // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
@@ -1271,7 +1271,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     snakehead::list<T> snk_h_comp_477_11;
-    T snk_h_v_x_477_11;
+    T snk_h_v_x_477_11{};
     // L477: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
     SNK_ROOTS(snakehead::ctx(), decltype(r), snakehead::list<T>, T, snakehead::Iterator<T>*,
@@ -1323,7 +1323,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(sna
     // L522: return _combinations([x for x in iterable], r)
     snakehead::list<T> snk_h_comp_522_25;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_522_25);
-    T snk_h_v_x_522_25;
+    T snk_h_v_x_522_25{};
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_522_25);
     // L522: [x for x in iterable], r)
     snakehead::Iterator<T>* generator_1 = iterable;

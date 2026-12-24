@@ -269,7 +269,7 @@ struct names final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
-    Color c;
+    Color c{};
     decltype(enum_members_(Color{})) c_seq_1;
     snakehead::iterator_of<decltype(enum_members_(Color{}))> c_it_1;
     int tstate_1 = 0;
@@ -307,8 +307,8 @@ struct pairs final : snakehead::Generator<std::pair<Color, snakehead::Int>, snak
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Color c;
-    Level level;
+    Color c{};
+    Level level{};
     decltype(enum_members_(Color{})) c_seq_1;
     snakehead::iterator_of<decltype(enum_members_(Color{}))> c_it_1;
     decltype(enum_members_(Level{})) level_seq_1;
@@ -335,7 +335,7 @@ struct perms final : snakehead::Generator<Perm, snakehead::NoneType, snakehead::
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Perm p;
+    Perm p{};
     decltype(enum_members_(Perm{})) p_seq_1;
     snakehead::iterator_of<decltype(enum_members_(Perm{}))> p_it_1;
     snakehead::list<Perm> p_seq_2;

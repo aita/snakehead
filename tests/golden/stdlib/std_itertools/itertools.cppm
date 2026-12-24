@@ -192,7 +192,7 @@ struct cycle final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::Iterator<T>* iterable = nullptr;
     snakehead::list<T> saved;
-    T element;
+    T element{};
     snakehead::list<T> element_seq_1;
     snakehead::iterator_of<snakehead::list<T>> element_it_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
@@ -356,7 +356,7 @@ struct repeat final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
-    T object;
+    T object{};
     std::variant<snakehead::Int, std::monostate> times;
     snakehead::Int _;
     snakehead::Int _from_1;
@@ -485,9 +485,9 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     snakehead::fn<T(T, T)> func;
     std::variant<T, std::monostate> initial;
     snakehead::Iterator<T>* it = nullptr;
-    T total;
+    T total{};
     snakehead::list<T> first;
-    T element;
+    T element{};
     snakehead::list<T> _take_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -677,7 +677,7 @@ struct _batched final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     snakehead::Int n;
     bool strict;
     snakehead::list<T> batch;
-    T element;
+    T element{};
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -856,7 +856,7 @@ struct chain final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::tuple_of<snakehead::Iterator<T>*> iterables;
     snakehead::Iterator<T>* it = nullptr;
-    T element;
+    T element{};
     snakehead::list<snakehead::Iterator<T>*> it_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Iterator<T>*>> it_it_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
@@ -1016,7 +1016,7 @@ struct compress final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     snakehead::Iterator<T>* data = nullptr;
     snakehead::Iterator<bool>* selectors = nullptr;
     snakehead::Iterator<bool>* flags = nullptr;
-    T d;
+    T d{};
     std::variant<bool, std::monostate> s;
     std::variant<bool, std::monostate> tmp_1;
     bool returning = false;
@@ -1205,7 +1205,7 @@ struct dropwhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     snakehead::fn<bool(T)> predicate;
     snakehead::Iterator<T>* iterable = nullptr;
     snakehead::Iterator<T>* it = nullptr;
-    T x;
+    T x{};
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -1408,7 +1408,7 @@ struct filterfalse final : snakehead::Generator<T, snakehead::NoneType, snakehea
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::fn<bool(T)> predicate;
     snakehead::Iterator<T>* iterable = nullptr;
-    T x;
+    T x{};
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -1900,8 +1900,8 @@ struct pairwise final : snakehead::Generator<std::pair<T, T>, snakehead::NoneTyp
     snakehead::Iterator<T>* iterable = nullptr;
     snakehead::Iterator<T>* it = nullptr;
     snakehead::list<T> first;
-    T a;
-    T b;
+    T a{};
+    T b{};
     snakehead::list<T> _take_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -2062,7 +2062,7 @@ struct takewhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::fn<bool(T)> predicate;
     snakehead::Iterator<T>* iterable = nullptr;
-    T x;
+    T x{};
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -2223,7 +2223,7 @@ struct _product final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     snakehead::list<T> pool;
     snakehead::list<snakehead::list<T>> grown;
     snakehead::list<T> x;
-    T y;
+    T y{};
     snakehead::list<T> prod;
     snakehead::Int _from_1;
     snakehead::Int _to_1;
@@ -3102,7 +3102,7 @@ struct GroupBy_Zugroups final : snakehead::Generator<std::pair<T, snakehead::Ite
     bool and_1;
     bool same_key_1;
     bool advance_1;
-    T tmp_1;
+    T tmp_1{};
     snakehead::Iterator<T>* grouper_1 = nullptr;
 
     explicit GroupBy_Zugroups(GroupBy_<T>* self);
@@ -3244,7 +3244,7 @@ struct GroupBy_Zugrouper final : snakehead::Generator<T, snakehead::NoneType, sn
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     GroupBy_<T>* self = nullptr;
     snakehead::Int id;
-    T v;
+    T v{};
     bool and_1;
     bool advance_1;
     bool same_key_1;
@@ -3714,7 +3714,7 @@ namespace snk::itertools {
 template <class T> bool _advance(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(bool);
-    T _;
+    T _{};
     // L359: for _ in it:
     //           return True
     snakehead::Iterator<T>* generator_1 = it;
@@ -3734,7 +3734,7 @@ template <class T> bool _advance(snakehead::Iterator<T>* it)
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    T x;
+    T x{};
     // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
@@ -3850,7 +3850,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* product(snakehea
         // L452: pools.append([x for x in it])
         snakehead::list<T> snk_h_comp_452_21;
         snakehead::shadow::root<4>(snk_roots_, snk_h_comp_452_21);
-        T snk_h_v_x_452_21;
+        T snk_h_v_x_452_21{};
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_x_452_21);
         // L452: [x for x in it])
         snakehead::Iterator<T>* generator_1 = it;
@@ -3880,7 +3880,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     snakehead::list<T> snk_h_comp_477_11;
-    T snk_h_v_x_477_11;
+    T snk_h_v_x_477_11{};
     // L477: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
     SNK_ROOTS(snakehead::ctx(), decltype(r), snakehead::list<T>, T, snakehead::Iterator<T>*,
@@ -3932,7 +3932,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(sna
     // L522: return _combinations([x for x in iterable], r)
     snakehead::list<T> snk_h_comp_522_25;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_522_25);
-    T snk_h_v_x_522_25;
+    T snk_h_v_x_522_25{};
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_522_25);
     // L522: [x for x in iterable], r)
     snakehead::Iterator<T>* generator_1 = iterable;
@@ -3967,7 +3967,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations_wit
     // L552: return _combinations_with_replacement([x for x in iterable], r)
     snakehead::list<T> snk_h_comp_552_42;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_552_42);
-    T snk_h_v_x_552_42;
+    T snk_h_v_x_552_42{};
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_552_42);
     // L552: [x for x in iterable], r)
     snakehead::Iterator<T>* generator_1 = iterable;
