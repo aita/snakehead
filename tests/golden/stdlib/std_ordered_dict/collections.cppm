@@ -264,6 +264,7 @@ struct OrderedDict : snakehead::Object {
     snakehead::member<Link_<K>> _last{};
     snakehead::Int _state{};
     bool _in_repr{};
+    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // (object.__str__: its __repr__)
     snakehead::str str_();
@@ -1505,7 +1506,7 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     if (!true) {
-        return false;
+        return snakehead::decline();
     }
     // L739: return self._d == other._d and list(self) == list(other)
     SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::list<K>, K, snakehead::Iterator<K>*,

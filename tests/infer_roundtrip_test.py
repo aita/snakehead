@@ -135,6 +135,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/heapq_raising.py::Job.__init__": INIT_CALLED_LATER,
     "tests/cases/overload_shadowed.py::count.told": NARROWED_UNIONS,
     "tests/cases/eq_declined.py::Draft.__init__": PARTIAL_TYPES,
+    "tests/cases/eq_declined_super.py::Draft.__init__": PARTIAL_TYPES,
     "tests/cases/dynamic_typed_place_keeps.py::keep": DYNAMIC_MODULE,
     "tests/cases/star_args_derived.py::chorus": STAR_ARGUMENT,
     "tests/cases/star_args_derived.py::kept": STAR_ARGUMENT,

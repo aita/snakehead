@@ -65,6 +65,7 @@ struct deque : snakehead::Object {
     snakehead::Int _limit{};
     snakehead::Int _state{};
     bool _in_repr{};
+    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // (object.__str__: its __repr__)
     snakehead::str str_();
@@ -186,6 +187,7 @@ struct defaultdict : snakehead::Object {
     snakehead::str _shown{};
     bool _in_repr{};
     snakehead::dict<K, V> _d{};
+    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // (object.__str__: its __repr__)
     snakehead::str str_();
@@ -451,7 +453,7 @@ template <class K, class V> bool defaultdict<K, V>::eq_(defaultdict<K, V>* other
 {
     snakehead::Unrooted unrooted_;
     if (!true) {
-        return false;
+        return snakehead::decline();
     }
     SNK_ROOTS(snakehead::ctx(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
@@ -699,6 +701,7 @@ struct OrderedDict : snakehead::Object {
     snakehead::member<Link_<K>> _last{};
     snakehead::Int _state{};
     bool _in_repr{};
+    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // (object.__str__: its __repr__)
     snakehead::str str_();
@@ -820,6 +823,7 @@ struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::dict<K, snakehead::Int> _d{};
+    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // (object.__str__: its __repr__)
     snakehead::str str_();
@@ -2787,7 +2791,7 @@ template <class T> bool deque<T>::eq_(deque<T>* other)
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
     if (!true) {
-        return false;
+        return snakehead::decline();
     }
     // L349: return self._items() == other._items()
     SNK_ROOTS(depth_.context(), decltype(other), snakehead::list<T>);
@@ -3411,7 +3415,7 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     if (!true) {
-        return false;
+        return snakehead::decline();
     }
     // L739: return self._d == other._d and list(self) == list(other)
     SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::list<K>, K, snakehead::Iterator<K>*,
@@ -3805,7 +3809,7 @@ template <class K> bool Counter<K>::eq_(Counter<K>* other)
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     if (!true) {
-        return false;
+        return snakehead::decline();
     }
     // L868: return self <= other and other <= self
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other));
@@ -3882,7 +3886,8 @@ template <class K> bool Counter<K>::snk_u_ZuZult_Zu(Counter<K>* other)
     SNK_CHECK(882);
     bool and_1 = _le_1;
     if (and_1) {
-        bool ne_1 = !this->eq_(other);
+        bool ne_1 = snakehead::asked<true>(this, other,
+                                           [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
         snakehead::shadow::root<1>(snk_roots_, other);
         SNK_CHECK(882);
         and_1 = ne_1;
@@ -3916,7 +3921,8 @@ template <class K> bool Counter<K>::snk_u_ZuZugt_Zu(Counter<K>* other)
     SNK_CHECK(890);
     bool and_1 = _ge_1;
     if (and_1) {
-        bool ne_1 = !this->eq_(other);
+        bool ne_1 = snakehead::asked<true>(this, other,
+                                           [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
         snakehead::shadow::root<1>(snk_roots_, other);
         SNK_CHECK(890);
         and_1 = ne_1;

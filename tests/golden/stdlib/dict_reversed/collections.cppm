@@ -53,6 +53,7 @@ struct defaultdict : snakehead::Object {
     snakehead::str _shown{};
     bool _in_repr{};
     snakehead::dict<K, V> _d{};
+    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L367: def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None, _shown: str = "<function>") -> None:
     void init_(snakehead::fn<V()> default_factory = nullptr, snakehead::Iterator<std::pair<K,
@@ -305,7 +306,7 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy
 template <class K, class V> bool defaultdict<K, V>::eq_(defaultdict<K, V>* other)
 {
     if (!true) {
-        return false;
+        return snakehead::decline();
     }
     return snakehead::py_eq(_d, other->_d);
 }
