@@ -1,7 +1,7 @@
 snakehead-interface 1
 module threading (../../stdlib/threading.py)
 imports 
-def get_ident() -> int: noalloc
+def get_ident() -> int: may allocate
 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _lock_release(lock: Lock) -> None: may raise RuntimeError; noalloc
 def _lock_locked(lock: Lock) -> bool: noalloc

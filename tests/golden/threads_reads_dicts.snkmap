@@ -399,9 +399,9 @@ f 549 649 98 read
 f 653 736 137 main
 739 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
 747 24 BIG = 1 << 80
-751 25 ALL = Dicts()
-759 26 DONE = Event()
-f 740 762 1 <module>
-765 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
-781 137 def main() -> None:
-786 150 main()
+750 25 ALL = Dicts()
+758 26 DONE = Event()
+f 740 761 1 <module>
+764 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
+780 137 def main() -> None:
+785 150 main()

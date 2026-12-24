@@ -1319,6 +1319,9 @@ public:
             const_cast<HeapVec*>(this)->data_ = reinterpret_cast<T*>(reinterpret_cast<char*>(buffer_) + buffer_header);
     }
 
+    // the block shaded, where another's storage was taken in (swap) while a mark is under way
+    void shade_buffer() const { snakehead::gc::shade(buffer_); }
+
     // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
     void swap(HeapVec& other) noexcept
     {

@@ -1,12 +1,12 @@
 snakehead-interface 1
 module threading (../../stdlib/threading.py)
 imports 
-def get_ident() -> int: noalloc
+def get_ident() -> int: may allocate
 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _lock_release(lock: Lock) -> None: may raise RuntimeError; noalloc
 def _lock_locked(lock: Lock) -> bool: noalloc
 def _lock_restore(lock: Lock) -> None: noalloc
-def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; noalloc; escapes thread, name, run
+def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate; escapes thread, name, run
 def _thread_join(thread: Thread, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _thread_done(thread: Thread) -> bool: noalloc
 def _isnan(x: float) -> bool: noalloc
@@ -32,7 +32,7 @@ class RLock: heap
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError; may allocate
   def _acquire_restore(count: int, owner: int) -> None: noalloc; escapes count, owner
   def _release_save() -> int: may raise RuntimeError; noalloc
-  def _is_owned() -> bool: noalloc
+  def _is_owned() -> bool: may allocate
 class Condition: heap
   field _lock: Lock | None
   field _rlock: RLock | None
@@ -43,7 +43,7 @@ class Condition: heap
   def locked() -> bool: may raise AssertionError; noalloc
   def __enter__() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError; may allocate
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError, AssertionError; may allocate
-  def _is_owned() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError; noalloc
+  def _is_owned() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError; may allocate
   def wait(timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, TypeError, KeyError; may allocate
   def wait_for(predicate: Callable[[], bool], timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, TypeError, KeyError; may allocate
   def notify(n: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, IndexError, KeyError; may allocate
@@ -67,7 +67,7 @@ class Thread: heap
   def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError; may allocate; escapes target, name
   def start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate; escapes self
   def run() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate
-  def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; noalloc; escapes timeout
+  def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate; escapes timeout
   def ident() -> int | None: noalloc
   def is_alive() -> bool: noalloc
 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]: may allocate; escapes function, a, b

@@ -4,7 +4,7 @@ imports
 class GetoptError(Exception): heap
   field msg: str
   field opt: str
-  def __init__(msg: str, opt: str) -> None: noalloc; escapes msg, opt
+  def __init__(msg: str, opt: str) -> None: may allocate; escapes msg, opt
 def getopt(args: list[str], shortopts: str, longopts: list[str] | None) -> tuple[list[tuple[str, str]], list[str]]: may raise IndexError, getopt.GetoptError; may allocate; escapes args, longopts
 def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None) -> tuple[list[tuple[str, str]], list[str]]: may raise ValueError, IndexError, getopt.GetoptError; may allocate; escapes args, shortopts, longopts
 def _do_longs(opts: list[tuple[str, str]], opt: str, longopts: list[str], args: list[str], at: int) -> int: may raise getopt.GetoptError, IndexError; may allocate; escapes opt, at

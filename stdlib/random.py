@@ -68,21 +68,21 @@ _BPF: Final = 53  # Number of bits in a float
 _RECIP_BPF: Final = 1.0 / 9007199254740992.0  # 2 ** -_BPF
 
 
-@cpp("snakehead::random::seed", raises=False)
+@cpp("snakehead::random::seed", raises=False, allocates="makes big ints of a seed past the small ints")
 def _seed(n: int, /) -> None: ...
 
 
-@cpp("snakehead::random::random", raises=False)
+@cpp("snakehead::random::random", raises=False, allocates=None)
 def random() -> float:
     """random() -> x in the interval [0, 1)."""
     ...
 
 
-@cpp("snakehead::random::word", raises=False)
+@cpp("snakehead::random::word", raises=False, allocates=None)
 def _word() -> int: ...
 
 
-@cpp("snakehead::random::entropy", raises=False)
+@cpp("snakehead::random::entropy", raises=False, allocates=None)
 def _entropy() -> int:
     """a seed for seed() without one: no two calls give the same"""
     ...

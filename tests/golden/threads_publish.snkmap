@@ -46,26 +46,26 @@ f 24 35 8 __init__
 54 17 def churn(n: int) -> int:
 59 18 total = 0
 63 19 for i in range(n):
-88 20 xs = [str(i), str(i + 1), str(i + 2)]
-93 21 total += len(xs[1]) + ((1 << 90) + i) % 3
-101 19 for i in range(n):
-105 20 xs = [str(i), str(i + 1), str(i + 2)]
-109 21 total += len(xs[1]) + ((1 << 90) + i) % 3
-115 22 return total
-f 55 116 17 churn
-119 25 def main(number: str, text: str) -> None:
-124 26 bad = 0
-125 27 total = 0
-130 28 for i in range(60):
-136 29 setattr(BOX, number, (1 << 200) + i)
-140 30 setattr(BOX, text, "text-" + str(i))
-145 31 total += churn(400)
-149 32 if BOX.n != (1 << 200) + i or BOX.s != "text-" + str(i):
-153 33 bad += 1
-159 34 print(bad, total > 0, threading.get_ident() > 0)
-f 120 161 25 main
-164 4 import threading
-173 14 BOX = Box()
-180 37 main("n", "s")
-f 165 182 1 <module>
-185 4 import threading
+87 20 xs = [str(i), str(i + 1), str(i + 2)]
+91 21 total += len(xs[1]) + ((1 << 90) + i) % 3
+98 19 for i in range(n):
+102 20 xs = [str(i), str(i + 1), str(i + 2)]
+105 21 total += len(xs[1]) + ((1 << 90) + i) % 3
+110 22 return total
+f 55 111 17 churn
+114 25 def main(number: str, text: str) -> None:
+119 26 bad = 0
+120 27 total = 0
+125 28 for i in range(60):
+131 29 setattr(BOX, number, (1 << 200) + i)
+135 30 setattr(BOX, text, "text-" + str(i))
+140 31 total += churn(400)
+143 32 if BOX.n != (1 << 200) + i or BOX.s != "text-" + str(i):
+147 33 bad += 1
+153 34 print(bad, total > 0, threading.get_ident() > 0)
+f 115 155 25 main
+158 4 import threading
+167 14 BOX = Box()
+174 37 main("n", "s")
+f 159 176 1 <module>
+179 4 import threading

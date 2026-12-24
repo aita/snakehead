@@ -503,7 +503,7 @@ void snk_h_top()
                                                                                                                             2147483647,
                                                                                                                             std::int64_t{2147483648},
                                                                                                                             -std::int64_t{2147483648},
-                                                                                                                            std::int64_t{4611686018427387904},
+                                                                                                                            snakehead::int_constant<std::int64_t{4611686018427387904}>(),
                                                                                                                             std::int64_t{9223372036854775807},
                                                                                                                             (-std::int64_t{9223372036854775807} - 1)});
     snakehead::shadow::safe_point();
@@ -517,7 +517,6 @@ void snk_h_top()
                                                                                                                            8,
                                                                                                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
                                                                                                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())});
-    snakehead::shadow::safe_point();
     ::snk::display_tables::RATIOS = snakehead::stored_global<snakehead::list<double>>([] {
         static constexpr double snk_rows_[] = {
             0.5,

@@ -513,19 +513,19 @@ file random.impl.cpp ../../stdlib/random.py
 1442 532 return k
 1469 538 def _start(self, x: int | None) -> None:
 1472 541 def seed(self, a: int | None = None) -> None:
-1474 542 _seed(_entropy() if a is None else a)
-1475 543 self._gauss_next = None
-1479 545 def _next(self) -> int:
-1481 546 return _word()
-1485 548 def random(self) -> float:
-1487 549 return random()
-1509 72 def _seed(n: int, /) -> None: ...
-1520 76 def random() -> float:
-1530 82 def _word() -> int: ...
-1537 86 def _entropy() -> int:
-1547 56 import math as _math
-1553 551 _inst: _Shared = _Shared()
-1562 56 import math as _math
+1476 542 _seed(_entropy() if a is None else a)
+1478 543 self._gauss_next = None
+1482 545 def _next(self) -> int:
+1484 546 return _word()
+1488 548 def random(self) -> float:
+1490 549 return random()
+1512 72 def _seed(n: int, /) -> None: ...
+1523 76 def random() -> float:
+1533 82 def _word() -> int: ...
+1540 86 def _entropy() -> int:
+1550 56 import math as _math
+1556 551 _inst: _Shared = _Shared()
+1565 56 import math as _math
 file threads_random.cppm threads_random.py
 file threads_random.impl.cpp threads_random.py
 24 8 def draw(rng: random.Random, out: list[bool]) -> None:

@@ -57,11 +57,12 @@ T = TypeVar("T")
 
 # -- decorators -------------------------------------------------------------------------
 
-def cpp(name: str, *, raises: bool = True, pure: bool = False, keeps: bool = False) -> Callable[[T], T]:
+def cpp(name: str, *, raises: bool = True, pure: bool = False, keeps: bool = False,
+        allocates: str | None = None) -> Callable[[T], T]:
     """@cpp("host::emit"): the C++ name of a host function or class (in stubs). In a standard
     module (snakehead/stdlib), a function whose body is the runtime's C++: `raises` says whether
     it may raise, `pure` that its result depends on its arguments alone, `keeps` that the runtime
-    keeps its arguments after the call."""
+    keeps its arguments after the call, `allocates` what it allocates (None: nothing)."""
 
     def mark(obj: T) -> T:
         return obj

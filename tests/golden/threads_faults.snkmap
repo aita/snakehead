@@ -116,36 +116,36 @@ file threads_faults.impl.cpp threads_faults.py
 98 40 LIST.remove(1000)
 f 24 102 9 refuse
 105 43 def work(out: list[str]) -> None:
-112 44 big = 1 << 80
-117 45 for k in range(15):
-123 46 try:
-126 47 refuse(k)
-128 48 out.append(f"{k} went on")
-l 124 129
-131 50 out.append(f"{k} refused")
-l 130 132
-133 46 try:
-134 51 LIST.append(k)
-135 52 BYTES.append(k)
-137 53 if len(LIST[big:]) != 0 or len(BYTES[-big:]) == 0:
-140 54 out.append("a slice")
-f 106 146 43 work
-149 57 def main() -> None:
-154 58 outs: list[list[str]] = [[] for _ in range(3)]
-170 59 ts = [Thread(target=work, args=(out,)) for out in outs]
-189 60 for t in ts:
-194 61 t.start()
-197 62 for t in ts:
-202 63 t.join()
-207 64 print(outs[0])
-214 65 print(
-215 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
-218 65 print(
-f 150 228 57 main
-231 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-238 5 LIST: list[int] = [1, 2, 3]
-240 6 BYTES = bytearray(b"abc")
-f 232 243 1 <module>
-246 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-262 57 def main() -> None:
-267 73 main()
+110 44 big = 1 << 80
+116 45 for k in range(15):
+122 46 try:
+125 47 refuse(k)
+127 48 out.append(f"{k} went on")
+l 123 128
+130 50 out.append(f"{k} refused")
+l 129 131
+132 46 try:
+133 51 LIST.append(k)
+134 52 BYTES.append(k)
+136 53 if len(LIST[big:]) != 0 or len(BYTES[-big:]) == 0:
+139 54 out.append("a slice")
+f 106 145 43 work
+148 57 def main() -> None:
+153 58 outs: list[list[str]] = [[] for _ in range(3)]
+169 59 ts = [Thread(target=work, args=(out,)) for out in outs]
+188 60 for t in ts:
+193 61 t.start()
+196 62 for t in ts:
+201 63 t.join()
+206 64 print(outs[0])
+213 65 print(
+214 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+217 65 print(
+f 149 227 57 main
+230 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+237 5 LIST: list[int] = [1, 2, 3]
+239 6 BYTES = bytearray(b"abc")
+f 231 242 1 <module>
+245 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+261 57 def main() -> None:
+266 73 main()

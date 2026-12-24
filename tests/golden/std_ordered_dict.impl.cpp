@@ -101,7 +101,6 @@ void show(::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o)
     snakehead::list<snakehead::str> snk_h_comp_7_26;
     snakehead::str snk_h_elt_7_26;
     // L7: o), list(reversed(o)))
-    snakehead::Iterator<snakehead::str>* generator_1 = o->snk_u_ZuZuiter_Zu();
     SNK_ROOTS(depth_.context(), decltype(o), snakehead::Int, snakehead::list<snakehead::str>,
               snakehead::str, snakehead::Iterator<snakehead::str>*, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::Iterator<snakehead::str>*,
@@ -111,7 +110,9 @@ void show(::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o)
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_7_4);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_7_26);
     snakehead::shadow::root<3>(snk_roots_, snk_h_elt_7_26);
+    snakehead::Iterator<snakehead::str>* generator_1 = o->snk_u_ZuZuiter_Zu();
     snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -122,7 +123,6 @@ void show(::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o)
                 snk_h_comp_7_26.append(snk_h_elt_7_26);
             }
             snakehead::shadow::root<3>(snk_roots_, snk_h_elt_7_26);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
@@ -153,7 +153,6 @@ void show(::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o)
                 snk_h_comp_7_35.append(snk_h_elt_7_35);
             }
             snakehead::shadow::root<7>(snk_roots_, snk_h_elt_7_35);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_2);

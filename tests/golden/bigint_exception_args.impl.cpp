@@ -42,7 +42,6 @@ void snk_h_top()
                                                                                                                3,
                                                                                                                {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
             SNK_CHECK(8);
-            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print(snakehead::exception_str(e));
@@ -53,7 +52,6 @@ void snk_h_top()
     SNK_PASS
     ::snk::bigint_exception_args::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()),
                                                                                                                                  ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, -4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }())});
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::bigint_exception_args::xs, std::pair<snakehead::Int,
                      snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()), 1},
                      snakehead::dict<snakehead::Int,
@@ -61,14 +59,12 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::bigint_exception_args::d = snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::Int>>(snakehead::dict<snakehead::Int,
                                                                                                                 snakehead::Int>{{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()), 1}});
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             ::snk::bigint_exception_args::d[([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                                3,
                                                                                                                3,
                                                                                                                {0u, 0u, 2097152u}}; return snakehead::bigint::constant_int(k); }())];
-            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             snakehead::print(snakehead::exception_str(e));

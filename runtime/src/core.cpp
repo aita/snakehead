@@ -206,6 +206,13 @@ void detail::check_store_entry()
 }
 #endif
 
+void shadow::not_quiet(const char* function, int line) noexcept
+{
+    static char text[256];
+    std::snprintf(text, sizeof text, "%s allocates in the C++ statement before line %d, which is said to allocate nothing (Shadow.no_room, Builtin_facts)", function, line);
+    fatal(Fatal::host_contract, text);
+}
+
 void shadow::NoStep::collected_under(const char* name) noexcept
 {
     static char text[256];

@@ -420,9 +420,9 @@ f 442 568 109 read
 f 572 655 151 main
 658 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
 666 24 BIG = 1 << 80
-670 25 ALL = Lists()
-677 26 DONE = Event()
-f 659 680 1 <module>
-683 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
-699 151 def main() -> None:
-704 164 main()
+669 25 ALL = Lists()
+676 26 DONE = Event()
+f 659 679 1 <module>
+682 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
+698 151 def main() -> None:
+703 164 main()

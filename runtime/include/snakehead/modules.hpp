@@ -694,6 +694,24 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
     return static_cast<std::int64_t>(f);
 }
 
+// The low 64 bits of the int floor(x), ceil(x), trunc(x) or round(x) gives, computed on the float: what
+// i32(math.floor(x)) and the other widths take, with no big int made (Builtins.float_bits). Past 64
+// bits a float is a multiple of 2**11 at least, so its remainder by 2**64 is exact.
+namespace detail {
+SNAKEHEAD_RAISES SNAKEHEAD_COLD std::int64_t whole_bits_past(double r);
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t whole_bits(double r)
+{
+    expect_clear();
+    if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) [[unlikely]]
+        return whole_bits_past(r);
+    return static_cast<std::int64_t>(r);
+}
+}  // namespace detail
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t floor_bits(double x) { return detail::whole_bits(std::floor(x)); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t ceil_bits(double x) { return detail::whole_bits(std::ceil(x)); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t trunc_bits(double x) { return detail::whole_bits(x); }   // (the conversion truncates)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t round_bits(double x) { return detail::whole_bits(std::nearbyint(x)); }
+
 // abs(x) for a float
 inline double abs(double x) { return std::fabs(x); }
 

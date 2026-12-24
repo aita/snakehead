@@ -1,5 +1,5 @@
 [../../stdlib/getopt.py]
-GetoptError.__init__: noraise; noalloc
+GetoptError.__init__: noraise; may allocate: line 27 allocates the exception's args
 getopt: may raise IndexError, GetoptError; may allocate: line 53 allocates a list
 gnu_getopt: may raise ValueError, IndexError, GetoptError; may allocate: line 79 allocates a list
 _do_longs: may raise GetoptError, IndexError; may allocate: line 119 allocates a str

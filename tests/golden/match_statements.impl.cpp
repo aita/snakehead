@@ -420,7 +420,8 @@ snakehead::str command(snakehead::list<snakehead::str> words)
         snakehead::shadow::root<2>(snk_roots_, item);
         return "taking " + item;
     } else if (snakehead::len(words) >= 1 && words[0] == "drop") {
-        snakehead::list<snakehead::str> items = words.slice(1, std::int64_t{9223372036854775807});
+        snakehead::list<snakehead::str> items = words.slice(1,
+                                                            snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<3>(snk_roots_, items);
         snakehead::shadow::safe_point();
         return "dropping " + snakehead::str(", ").join(items);
@@ -510,7 +511,8 @@ snakehead::str nested(snakehead::list<Point*> points)
         Point* snk_h_part_item_166_14 = points[0];
         snakehead::shadow::root<1>(snk_roots_, snk_h_part_item_166_14);
         if (snk_h_part_item_166_14->x == 0 && snk_h_part_item_166_14->y == 0) {
-            snakehead::list<Point*> rest = points.slice(1, std::int64_t{9223372036854775807});
+            snakehead::list<Point*> rest = points.slice(1,
+                                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
             snakehead::shadow::root<2>(snk_roots_, rest);
             snakehead::shadow::safe_point();
             snk_h_matched_165_4 = true;

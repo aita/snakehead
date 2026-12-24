@@ -1443,7 +1443,10 @@ SNK_SMALL void Shared_::_start(std::variant<snakehead::Int, std::monostate> x) {
 // L541: def seed(self, a: int | None = None) -> None:
 SNK_SMALL void Shared_::seed(std::variant<snakehead::Int, std::monostate> a)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(a));
+    snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::random::seed(a.index() == 1 ? snakehead::random::entropy() : *std::get_if<0>(&a));
+    snakehead::shadow::root<0>(snk_roots_, a);
     _gauss_next = std::variant<double, std::monostate>{std::in_place_index<1>};
 }
 

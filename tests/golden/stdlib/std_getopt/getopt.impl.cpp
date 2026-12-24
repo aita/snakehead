@@ -38,7 +38,12 @@ namespace snk::getopt {
 // L26: def __init__(self, msg: str, opt: str = "") -> None:
 SNK_SMALL void GetoptError::init_(snakehead::str msg, snakehead::str opt)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(opt));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
+    snakehead::shadow::root<2>(snk_roots_, opt);
     snakehead::set_exception_args(this, snakehead::box(msg));
+    snakehead::shadow::root<1>(snk_roots_, msg);
     this->msg = snakehead::stored<snakehead::str>(this, msg);
     this->opt = snakehead::stored<snakehead::str>(this, opt);
 }
@@ -112,17 +117,17 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead:
         }
         if (args[at].startswith("--")) {
             snakehead::shadow::root<5>(snk_roots_,
-                                       at = ::snk::getopt::_do_longs(opts, args[at].slice(2, std::int64_t{9223372036854775807}), names, args, at + 1));
+                                       at = ::snk::getopt::_do_longs(opts, args[at].slice(2, snakehead::int_constant<std::int64_t{9223372036854775807}>()), names, args, at + 1));
             SNK_CHECK(63);
         } else {
             snakehead::shadow::root<5>(snk_roots_,
-                                       at = ::snk::getopt::_do_shorts(opts, args[at].slice(1, std::int64_t{9223372036854775807}), shortopts, args, at + 1));
+                                       at = ::snk::getopt::_do_shorts(opts, args[at].slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()), shortopts, args, at + 1));
             SNK_CHECK(65);
         }
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    return {opts, args.slice(at, std::int64_t{9223372036854775807})};
+    return {opts, args.slice(at, snakehead::int_constant<std::int64_t{9223372036854775807}>())};
 }
 
 // L69: def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) -> tuple[list[tuple[str, str]], list[str]]:
@@ -176,7 +181,8 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead:
         snakehead::str arg = args[at];
         snakehead::shadow::root<7>(snk_roots_, arg);
         if (arg == "--") {
-            prog_args.extend(args.slice(at + 1, std::int64_t{9223372036854775807}));
+            prog_args.extend(args.slice(at + 1,
+                                        snakehead::int_constant<std::int64_t{9223372036854775807}>()));
             break;
         }
         if (arg.slice(0, 2) == "--") {
@@ -188,7 +194,8 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead:
                                        at = ::snk::getopt::_do_shorts(opts, arg.slice(1, snakehead::len(arg)), shortopts, args, at + 1));
             SNK_CHECK(99);
         } else if (all_options_first) {
-            prog_args.extend(args.slice(at, std::int64_t{9223372036854775807}));
+            prog_args.extend(args.slice(at,
+                                        snakehead::int_constant<std::int64_t{9223372036854775807}>()));
             snakehead::shadow::root<6>(snk_roots_, at);
             break;
         } else {
@@ -243,7 +250,7 @@ snakehead::Int _do_longs(snakehead::list<std::pair<snakehead::str, snakehead::st
         if (!given && has_arg != ::snk::getopt::MAYBE_) {
             if (at >= snakehead::len(args)) {
                 // L124: raise GetoptError(f"option --{opt} requires argument", opt)
-                SNK_RAISE(snakehead::init(snakehead::make<GetoptError>(), snakehead::format("option --", opt, " requires argument"), opt),
+                SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(), snakehead::format("option --", opt, " requires argument"), opt),
                           124);
             }
             snakehead::shadow::root<6>(snk_roots_, optarg = args[at]);
@@ -251,7 +258,7 @@ snakehead::Int _do_longs(snakehead::list<std::pair<snakehead::str, snakehead::st
         }
     } else if (given) {
         // L128: raise GetoptError(f"option --{opt} must not have an argument", opt)
-        SNK_RAISE(snakehead::init(snakehead::make<GetoptError>(), snakehead::format("option --", opt, " must not have an argument"), opt),
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(), snakehead::format("option --", opt, " must not have an argument"), opt),
                   128);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -286,7 +293,7 @@ std::pair<snakehead::Int, snakehead::str> _long_has_args(snakehead::str opt,
     snakehead::shadow::unroot<2>(snk_roots_);
     if (snakehead::len(possibilities) == 0) {
         // L137: raise GetoptError(f"option --{opt} not recognized", opt)
-        SNK_RAISE(snakehead::init(snakehead::make<GetoptError>(), snakehead::format("option --", opt, " not recognized"), opt),
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(), snakehead::format("option --", opt, " not recognized"), opt),
                   137);
     }
     if (possibilities.contains(opt)) {
@@ -302,7 +309,7 @@ std::pair<snakehead::Int, snakehead::str> _long_has_args(snakehead::str opt,
     }
     if (snakehead::len(possibilities) > 1) {
         // L147: raise GetoptError(f"option --{opt} not a unique prefix; possible options: {', '.join(possibilities)}", opt)
-        SNK_RAISE(snakehead::init(snakehead::make<GetoptError>(), snakehead::format("option --", opt, " not a unique prefix; possible options: ", snakehead::str(", ").join(possibilities)), opt),
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(), snakehead::format("option --", opt, " not a unique prefix; possible options: ", snakehead::str(", ").join(possibilities)), opt),
                   147);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -348,7 +355,7 @@ snakehead::Int _do_shorts(snakehead::list<std::pair<snakehead::str, snakehead::s
             if (optstring == "" && has_arg != ::snk::getopt::MAYBE_) {
                 if (at >= snakehead::len(args)) {
                     // L165: raise GetoptError(f"option -{opt} requires argument", opt)
-                    SNK_RAISE(snakehead::init(snakehead::make<GetoptError>(), snakehead::format("option -", opt, " requires argument"), opt),
+                    SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(), snakehead::format("option -", opt, " requires argument"), opt),
                               165);
                 }
                 snakehead::shadow::root<1>(snk_roots_, optstring = args[at]);
@@ -425,7 +432,7 @@ snakehead::Int _short_has_arg(snakehead::str opt, snakehead::str shortopts)
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L181: raise GetoptError(f"option -{opt} not recognized", opt)
-    SNK_RAISE(snakehead::init(snakehead::make<GetoptError>(), snakehead::format("option -", opt, " not recognized"), opt),
+    SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(), snakehead::format("option -", opt, " not recognized"), opt),
               181);
 }
 

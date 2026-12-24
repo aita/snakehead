@@ -39,26 +39,26 @@ f 29 35 8 __repr__
 61 14 raise KeyError("in repr")
 f 55 63 13 __repr__
 79 18 def __init__(self, e: Exception, n: int) -> None:
-84 19 super().__init__(e, n)
-85 20 self.n = n
-f 80 86 18 __init__
-104 23 def show(e: Exception) -> None:
-112 24 try:
-116 25 print(str(e), "|", repr(e), "|", f"{e}")
-l 113 173
-175 27 print("KeyError", k)
-l 174 177
-178 24 try:
-f 105 179 23 show
-182 1 import traceback
-196 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
-244 33 for x in errors:
-253 34 show(x)
-257 35 try:
-261 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
-l 258 269
-273 38 print("".join(traceback.format_exception_only(v)), end="")
-l 270 280
-281 35 try:
-f 183 282 1 <module>
-285 1 import traceback
+88 19 super().__init__(e, n)
+93 20 self.n = n
+f 80 94 18 __init__
+112 23 def show(e: Exception) -> None:
+120 24 try:
+124 25 print(str(e), "|", repr(e), "|", f"{e}")
+l 121 181
+183 27 print("KeyError", k)
+l 182 185
+186 24 try:
+f 113 187 23 show
+190 1 import traceback
+204 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
+252 33 for x in errors:
+261 34 show(x)
+265 35 try:
+269 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
+l 266 277
+281 38 print("".join(traceback.format_exception_only(v)), end="")
+l 278 288
+289 35 try:
+f 191 290 1 <module>
+293 1 import traceback

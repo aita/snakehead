@@ -1,4 +1,4 @@
-ops: noraise; may allocate: line 9 allocates a set
+ops: noraise; may allocate: line 8 makes the text it prints, which allocates
 main: may raise Exception, ValueError, RuntimeError; may allocate: line 22 allocates a set
 $init: may raise Exception, ValueError, RuntimeError; may allocate: line 68 calls main, which allocates a set (line 22)
 $start: may raise Exception, ValueError, RuntimeError; may allocate: line 68 calls $init, which calls main, which allocates a set (line 22)

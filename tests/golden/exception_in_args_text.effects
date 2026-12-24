@@ -8,7 +8,7 @@ $init: noraise; noalloc
 Loud.__str__: noraise; noalloc
 Loud.__repr__: noraise; noalloc
 Bad.__repr__: may raise KeyError; noalloc
-Wrap.__init__: noraise; noalloc
+Wrap.__init__: noraise; may allocate: line 19 allocates the exception's args
 show: may raise TypeError, AttributeError, KeyError; may allocate: line 25 allocates a str
 $init: may raise TypeError, AttributeError, KeyError, ValueError; may allocate: line 30 allocates a Loud object (an exception)
 $start: may raise TypeError, AttributeError, KeyError, ValueError; may allocate: line 1 calls $init, which allocates a Loud object (an exception) (line 30)

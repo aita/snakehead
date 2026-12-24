@@ -8,5 +8,5 @@ Clock.__init__: noraise; noalloc
 Clock.tick: noraise; may allocate: line 89 makes an int that has no range (`self.ticks` is a field of plain int), which may be a big int, which allocates
 drip: noraise; may allocate: line 97 is a generator, whose call allocates its frame
 main: noraise; may allocate: line 106 makes an int that has no range (`EDGE` is a module variable), which may be a big int, which allocates
-$init: noraise; may allocate: line 20 may make an int outside the small range ([2**62, 2**62]), a big int, which allocates
-$start: noraise; may allocate: line 105 calls $init, which may make an int outside the small range ([2**62, 2**62]), a big int, which allocates (line 20)
+$init: noraise; noalloc
+$start: noraise; may allocate: line 123 calls main, which makes an int that has no range (`EDGE` is a module variable), which may be a big int, which allocates (line 106)

@@ -89,6 +89,8 @@ void Tree::init_(snakehead::str name, Tree* up)
     b = snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("ab", 2)));
     snakehead::shadow::safe_point();
     f = snakehead::stored<snakehead::fn<snakehead::Int()>>(this, ::snk::std_deepcopy_fields::hello);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     any = snakehead::stored<snakehead::Any>(this,
                                             snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"k", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})}}));
     snakehead::shadow::safe_point();
@@ -100,9 +102,6 @@ void Tree::init_(snakehead::str name, Tree* up)
                                                                                           snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "x"}, std::pair<snakehead::Int, snakehead::str>{2, "y"}});
     big = snakehead::stored<snakehead::Int>(this,
                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
     fl = snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>{1.5});
     bs = snakehead::stored<snakehead::list<bool>>(this, snakehead::list<bool>{true});
     d = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Any>>(this,

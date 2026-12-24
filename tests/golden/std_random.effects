@@ -13,22 +13,22 @@ sin: may raise ValueError, OverflowError; noalloc
 cos: may raise ValueError, OverflowError; noalloc
 acos: may raise ValueError, OverflowError; noalloc
 lgamma: may raise ValueError, OverflowError; noalloc
-_floor: may raise ValueError, OverflowError; noalloc
-_ceil: may raise ValueError, OverflowError; noalloc
-floor: may raise ValueError, OverflowError; noalloc
-ceil: may raise ValueError, OverflowError; noalloc
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+_ceil: may raise ValueError, OverflowError; may allocate: line 384 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+ceil: may raise ValueError, OverflowError; may allocate: line 420 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
 fabs: noraise; noalloc
 isfinite: noraise; noalloc
 _bit_length: noraise; noalloc
 $init: may raise ValueError; noalloc
 [../../stdlib/random.py]
-_seed: noraise; noalloc
+_seed: noraise; may allocate: line 72 makes big ints of a seed past the small ints
 random: noraise; noalloc
-_word: noraise; noalloc
-_entropy: noraise; noalloc
+_word: noraise; may allocate: line 82 makes an int that has no range (`def _word() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_entropy: noraise; may allocate: line 86 makes an int that has no range (`def _entropy() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Random.__init__: may raise IndexError; may allocate: line 95 allocates a list
-Random._start: may raise IndexError; may allocate: line 101 calls Random.seed, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 105)
-Random.seed: may raise IndexError; may allocate: line 105 makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates
+Random._start: may raise IndexError; may allocate: line 101 calls Random.seed, which makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 105)
+Random.seed: may raise IndexError; may allocate: line 105 makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Random._init_by_array: may raise IndexError; may allocate: line 116 allocates a list
 Random._next: may raise IndexError; may allocate: line 149 makes an int that has no range (`y` has no range), which may be a big int, which allocates
 Random.random: may raise IndexError, OverflowError; may allocate: line 161 calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 149)
@@ -57,10 +57,10 @@ Random.paretovariate: may raise IndexError, OverflowError, ZeroDivisionError; ma
 Random.weibullvariate: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate: line 451 calls Random.random, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 149)
 Random.binomialvariate: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 474 calls Random.random, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 149)
 _Shared._start: noraise; noalloc
-_Shared.seed: noraise; noalloc
-_Shared._next: noraise; noalloc
+_Shared.seed: noraise; may allocate: line 542 makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Shared._next: noraise; may allocate: line 546 makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _Shared.random: noraise; noalloc
-seed: noraise; noalloc
+seed: noraise; may allocate: line 556 calls _Shared.seed, which makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 542)
 getrandbits: may raise ValueError, IndexError; may allocate: line 561 calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 149)
 randbytes: may raise ValueError, IndexError; may allocate: line 566 calls Random.randbytes, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 188)
 randrange: may raise TypeError, ValueError, IndexError, ZeroDivisionError; may allocate: line 571 calls Random.randrange, which calls Random._randbelow, which calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 149)
@@ -85,9 +85,9 @@ $init: may raise ValueError, IndexError; may allocate: line 551 allocates a _Sha
 [std_random.py]
 Card.__init__: noraise; noalloc
 floats: noraise; may allocate: line 13 allocates a list
-shared: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError; may allocate: line 18 allocates a list
-binomial: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 45 allocates a list
+shared: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError; may allocate: line 17 calls seed, which calls _Shared.seed, which makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 542)
+binomial: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 44 calls seed, which calls _Shared.seed, which makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 542)
 own: may raise IndexError, OverflowError, ValueError, TypeError, ZeroDivisionError; may allocate: line 55 allocates a Random object (its field _gauss_next is a float | None)
-errors: may raise TypeError, IndexError, ZeroDivisionError, OverflowError, KeyError, ValueError; may allocate: line 77 calls randrange, which calls Random.randrange, which calls Random._randbelow, which calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 149)
+errors: may raise TypeError, IndexError, ZeroDivisionError, OverflowError, KeyError, ValueError; may allocate: line 73 calls seed, which calls _Shared.seed, which makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 542)
 $init: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError, KeyError; may allocate: line 3 calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 551)
 $start: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError, KeyError; may allocate: line 3 calls $init, which calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 551)

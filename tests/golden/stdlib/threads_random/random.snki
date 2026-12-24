@@ -2,10 +2,10 @@ snakehead-interface 1
 module random (../../stdlib/random.py)
 imports math
 const _RECIP_BPF: float
-def _seed(n: int) -> None: noalloc
+def _seed(n: int) -> None: may allocate
 def random() -> float: noalloc
-def _word() -> int: noalloc
-def _entropy() -> int: noalloc
+def _word() -> int: may allocate
+def _entropy() -> int: may allocate
 class Random: heap
   field _state: list[int]
   field _index: int
@@ -42,8 +42,8 @@ class Random: heap
   def binomialvariate(n: int, p: float) -> int: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate; escapes n
 class _Shared(Random): heap
   def _start(x: int | None) -> None: noalloc
-  def seed(a: int | None) -> None: noalloc
-  def _next() -> int: noalloc
+  def seed(a: int | None) -> None: may allocate
+  def _next() -> int: may allocate
   def random() -> float: noalloc
 def $init() -> None: may raise ValueError, IndexError; may allocate
 cpp-interface a33350640d03c5db15e44ed6458102f7

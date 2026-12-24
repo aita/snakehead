@@ -37,16 +37,16 @@ f 139 167 53 bounded
 185 43 fixed(i64(3), True, 1.5),
 190 44 ranged(7),
 193 45 ranged(10**5000),
-200 46 caught(10**5000),
-207 47 caught(4),
-210 48 counted(i64(2)),
-213 42 print(
-214 43 fixed(i64(3), True, 1.5),
-215 44 ranged(7),
-216 45 ranged(10**5000),
-217 46 caught(10**5000),
-218 47 caught(4),
-219 48 counted(i64(2)),
-221 59 bounded(10**5000, [1, 2], "ab")
-f 171 230 1 <module>
-233 42 print(
+199 46 caught(10**5000),
+205 47 caught(4),
+208 48 counted(i64(2)),
+211 42 print(
+212 43 fixed(i64(3), True, 1.5),
+213 44 ranged(7),
+214 45 ranged(10**5000),
+215 46 caught(10**5000),
+216 47 caught(4),
+217 48 counted(i64(2)),
+224 59 bounded(10**5000, [1, 2], "ab")
+f 171 227 1 <module>
+230 42 print(

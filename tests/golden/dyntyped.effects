@@ -14,7 +14,7 @@ $init: noraise; noalloc
 [loose.py]
 use: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, BaseException; may allocate: line 8 runs a dynamic operation, which may do anything
 make: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 16 allocates a list
-show: noraise; noalloc
+show: noraise; may allocate: line 20 makes the text it prints, which allocates
 reads: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 24 runs a dynamic operation, which may do anything
 [dyntyped.py]
 Guard.__init__: noraise; noalloc

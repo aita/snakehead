@@ -433,21 +433,21 @@ file random.cpp ../../stdlib/random.py
 1414 532 return k
 1441 538 def _start(self, x: int | None) -> None:
 1444 541 def seed(self, a: int | None = None) -> None:
-1446 542 _seed(_entropy() if a is None else a)
-1447 543 self._gauss_next = None
-1451 545 def _next(self) -> int:
-1453 546 return _word()
-1457 548 def random(self) -> float:
-1459 549 return random()
-1481 72 def _seed(n: int, /) -> None: ...
-1492 76 def random() -> float:
-1502 82 def _word() -> int: ...
-1509 86 def _entropy() -> int:
-1520 554 def seed(a: int | None = None) -> None:
-1522 556 _inst.seed(a)
-1526 56 import math as _math
-1532 551 _inst: _Shared = _Shared()
-1541 56 import math as _math
+1448 542 _seed(_entropy() if a is None else a)
+1450 543 self._gauss_next = None
+1454 545 def _next(self) -> int:
+1456 546 return _word()
+1460 548 def random(self) -> float:
+1462 549 return random()
+1484 72 def _seed(n: int, /) -> None: ...
+1495 76 def random() -> float:
+1505 82 def _word() -> int: ...
+1512 86 def _entropy() -> int:
+1523 554 def seed(a: int | None = None) -> None:
+1525 556 _inst.seed(a)
+1529 56 import math as _math
+1535 551 _inst: _Shared = _Shared()
+1544 56 import math as _math
 file mixed.hpp mixed.py
 0 107 main()
 27 14 class Item:

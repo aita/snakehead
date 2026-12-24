@@ -186,7 +186,7 @@ void look(::snk::threading::Event* done, snakehead::list<snakehead::str> torn)
                                                                                                     snakehead::len(snakehead::load_global(::snk::threads_whole_reads::ONES).copy())};
         snakehead::shadow::root<7>(snk_roots_, tmp_2);
         std::pair<snakehead::str, snakehead::Int> tmp_3 = std::pair<snakehead::str, snakehead::Int>{"slice",
-                                                                                                    snakehead::len(snakehead::load_global(::snk::threads_whole_reads::ONES).slice(0, std::int64_t{9223372036854775807}))};
+                                                                                                    snakehead::len(snakehead::load_global(::snk::threads_whole_reads::ONES).slice(0, snakehead::int_constant<std::int64_t{9223372036854775807}>()))};
         snakehead::shadow::root<8>(snk_roots_, tmp_3);
         snakehead::Int count_1 = ::snk::threads_whole_reads::count(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(snakehead::load_global(::snk::threads_whole_reads::ONES))));
         SNK_CHECK(47);

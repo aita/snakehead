@@ -1181,7 +1181,7 @@ let classvar_member (k : const) : C.member =
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
     C.MText (Printf.sprintf "static inline const snakehead::Int %s = %s;" name (Cppgen.Emit.expr e))
   | _ ->
-  let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  let pre, e = lexpr_const (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a ClassVar's value" pre;
   let t = match k.kty with
     | TInt -> need "cstdint"; "std::int64_t"
@@ -1514,7 +1514,7 @@ let lower_const (k : const) : C.decl =
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
     C.DText (Printf.sprintf "inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
   | _ ->
-  let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  let pre, e = lexpr_const (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a constant's value" pre;
   let t = match k.kty with
     | TInt -> need "cstdint"; "std::int64_t"

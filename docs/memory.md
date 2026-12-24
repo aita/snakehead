@@ -144,7 +144,7 @@ every heap class
   object, its UTF-8 bytes and a NUL after the header, then, where it was grown in place, room to
   spare, and in a long str that is not all ASCII the offsets of every 64th character, filled when
   first needed. Its text never changes while two places hold it. The empty str, those of one ASCII
-  character and a program's short literals are made once and lie outside the heap. The collector counts it
+  character and a program's literals are made once and lie outside the heap, as an int constant past the small ints does. The collector counts it
   all for pacing, and none of them needs a finalizer: only host classes may have one.
 - Finalizers (host classes only: their `gc_type`'s `finalize`). An object whose type has one
   is recorded when made; after a mark, at depth 0 and before the sweep, the unreached ones are
@@ -514,12 +514,16 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   (`b.n -= 1`), which allocates only when its result is a big int, it follows the statement, for a big one
   (`safe_point_big(x)`). Otherwise it is at the step's head. So every allocation of a step has a safe point of that step
   before it, or right after it, which is what bounds the bytes allocated between two (`tests/memory_test.py`:
-  garbage made in forty-three ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
-  A function with such a try steps, for its callers too.
-  **Not collected yet: garbage made under a frame of the runtime that runs script code** (`sorted(xs, key=f)`, `min(xs, key=f)`): that
-  frame holds references in no root, so every safe point in `f` declines, and what the calls make is freed after the last of
-  them: 661 MB for 3000 items whose key makes 100 KB each.
-  Tried and taken back: a safe point once a block of 4096 steps of a `range()` loop; 4096 values of 1 MB are 4 GB.
+  garbage made in fifty-one ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
+  A function with such a try steps, for its callers too. What `Effects` says rests on what each built-in is registered
+  with: `Builtin_facts.fact` has no default for what it allocates, nor has a standard module's `@cpp`
+  (`allocates=`), and an int it gives may be a big one unless `Effects.int_held_or_small` lists it.
+  Two ints are made where there is no operator: one past 2**62 of a machine integer, where a store or a call takes it
+  (`Effects.boxed_local`), and those of a loop over a range past 2**62 (`Effects.range_makes`).
+  The claim is tested: in the code `SNAKEHEAD_SHADOW_STACK=check` makes, each statement said to allocate nothing is put
+  between two readings of the count of allocations (`Shadow.quiet_checks`, `shadow::said_quiet`), and the stress mode
+  ends the program where it moved with no exception pending. It covers what the corpus runs: not a generator's body, nor what
+  a `return` gives or a loop's own condition evaluates.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated
@@ -585,10 +589,16 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   compiled code calls from a loop that holds the generator in its frame, runs the body rooted;
   `next()`, the runtime's way in (`list(g)`, `sum(...)`, `yield from`), counts as an unrooted
   frame, as a frame of the runtime may hold what it made in no root.
+- **A key function runs rooted** (`sort(key=)`, `sorted(key=)`, `min` and `max(key=)`, `list.hpp`): the runtime's frame there
+  is one of slots, so a safe point in the key collects. Before, what 3000 calls of a key made (100 KB each) was all freed after
+  the last: 661 MB. The elements set aside and the keys are in a heap object (`SortScratch`), traced in pieces; a key is
+  shaded as it goes in, and every element as it goes back into the list, since the mark under way may have traced
+  either already (`tests/runtime/key_steps.cpp`). A million elements sort in the time they did. A host's
+  C++ lambda with captures, which nothing can trace, still counts as an unrooted frame.
 - **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
   runs script code while it holds references in no root counts as an unrooted frame while it
   lives, so the safe points under it do nothing; a jump past it puts the count back, as for a
-  host entry. On: `sort(key=)`, `sorted(key=)`, `min`/`max(key=)`, the iterators of `map`,
+  host entry. On: the iterators of `map`,
   `zip` and `filter`, a generator's close and `yield from`'s close, a generator resumed by
   `next()`; and, written by the compiler, a method the
   runtime calls by name that may allocate (`__eq__`, `__hash__`, `__repr__`, `__str__`,
