@@ -53,7 +53,7 @@ SNK_SMALL double f(double a, double b, double c)
 {
     static constexpr snakehead::Function fn_{"f", "constant_divisions.py", 19};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a + b + c;
 }
 

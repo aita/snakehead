@@ -323,7 +323,7 @@ snakehead::str turn_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"turn", "opt_concat.py", 54};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     a->value = snakehead::stored<snakehead::str>(a, a->value + "b" + a->value);
     snakehead::shadow::safe_point();
     return "|";

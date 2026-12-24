@@ -24,7 +24,7 @@ SNK_SMALL void W::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_first_start_hash.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 

@@ -21,7 +21,7 @@ snakehead::Int Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "shapes_a.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 

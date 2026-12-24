@@ -28,7 +28,7 @@ SNK_SMALL void Node::init_(snakehead::str name, snakehead::list<snakehead::str> 
 {
     static constexpr snakehead::Function fn_{"__init__", "std_copy.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
     next = nullptr;
@@ -88,7 +88,7 @@ SNK_SMALL void Counted::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_copy.py", 30};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

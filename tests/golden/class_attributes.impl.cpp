@@ -74,7 +74,7 @@ void Counter::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "class_attributes.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     ::snk::class_attributes::snk_h_class_Counter_made += 1;
     ::snk::class_attributes::snk_h_class_Counter_made = snakehead::stored_global<snakehead::Int>(::snk::class_attributes::snk_h_class_Counter_made);
@@ -111,7 +111,7 @@ snakehead::str Counter::snk_h_get0_label()
 {
     static constexpr snakehead::Function fn_{"$get0_label", "class_attributes.py", 7};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_attributes::snk_h_class_Counter_label;
 }
 
@@ -120,7 +120,7 @@ snakehead::Int Counter::snk_h_get0_made()
 {
     static constexpr snakehead::Function fn_{"$get0_made", "class_attributes.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_attributes::snk_h_class_Counter_made;
 }
 
@@ -141,7 +141,7 @@ snakehead::Int Own::snk_h_get0_made()
 {
     static constexpr snakehead::Function fn_{"$get0_made", "class_attributes.py", 36};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_attributes::snk_h_class_Own_made;
 }
 
@@ -162,7 +162,7 @@ snakehead::str Low::snk_h_get0_label()
 {
     static constexpr snakehead::Function fn_{"$get0_label", "class_attributes.py", 70};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_attributes::snk_h_class_Low_label;
 }
 
@@ -171,7 +171,7 @@ SNK_SMALL void clear()
 {
     static constexpr snakehead::Function fn_{"clear", "class_attributes.py", 77};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::class_attributes::snk_h_class_Counter_last = snakehead::stored_global<Counter*>(nullptr);
     ::snk::class_attributes::snk_h_class_Low_label = snakehead::stored_global<snakehead::str>("changed");
 }

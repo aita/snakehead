@@ -37,7 +37,7 @@ SNK_SMALL void Base::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_reflected.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -47,7 +47,7 @@ snakehead::Int Base::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "eq_reflected.py", 18};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -100,7 +100,7 @@ SNK_SMALL snakehead::Int Sub::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "eq_reflected.py", 31};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -158,7 +158,7 @@ SNK_SMALL void Left::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_reflected.py", 46};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 

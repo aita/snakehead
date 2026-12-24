@@ -99,7 +99,7 @@ SNK_SMALL std::variant<double, snakehead::Int> back(std::variant<double, snakehe
 {
     static constexpr snakehead::Function fn_{"back", "dynamic_int_or_float.py", 31};
     SNK_FRAME(std::variant<double, snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

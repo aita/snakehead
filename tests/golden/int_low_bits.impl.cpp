@@ -25,7 +25,7 @@ SNK_SMALL void Rng::init_(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"__init__", "int_low_bits.py", 12};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     state_ = snakehead::small(static_cast<std::int64_t>(seed.low_bits() & 2147483647ULL));
 }
 
@@ -34,7 +34,7 @@ SNK_SMALL snakehead::Int Rng::below(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"below", "int_low_bits.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     state_ = snakehead::small(static_cast<std::int64_t>(state_.low_bits() * 1103515245ULL + 12345ULL & 2147483647ULL));
     // L17: return self.state % n
     snakehead::Int mod_1{};
@@ -111,7 +111,7 @@ SNK_SMALL snakehead::Int shifted(snakehead::Int a, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"shifted", "int_low_bits.py", 47};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L48: return (a << n) & 0xFFFFFFFF
     snakehead::Int lshift_masked_1{};
     SNK_REQUIRE(snakehead::lshift_masked(a, n, std::int64_t{4294967295}, lshift_masked_1), 48);
@@ -124,7 +124,7 @@ SNK_SMALL snakehead::Int one_value(snakehead::Int a)
 {
     static constexpr snakehead::Function fn_{"one_value", "int_low_bits.py", 51};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     std::int64_t low = static_cast<std::int64_t>(a.low_bits() & 255ULL);
     std::int64_t high = static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(a,
                                                                                              snakehead::Int(8))) & 255ULL);

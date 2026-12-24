@@ -58,7 +58,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(std::variant<snak
 {
     static constexpr snakehead::Function fn_{"double", "overloads.py", 19};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 0) {
@@ -89,7 +89,7 @@ SNK_SMALL std::variant<double, snakehead::Int> scale(std::variant<double, snakeh
 {
     static constexpr snakehead::Function fn_{"scale", "overloads.py", 39};
     SNK_FRAME(std::variant<double, snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (x.index() == 1) {
         return std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                     *std::get_if<1>(&x) * by};

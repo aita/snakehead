@@ -22,7 +22,7 @@ SNK_SMALL void Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "except_as_paths.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L10: def __exit__(self, t: object, v: object, tb: object) -> None:
@@ -49,7 +49,7 @@ SNK_SMALL void Swallow::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "except_as_paths.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L18: def __exit__(self, t: object, v: object, tb: object) -> bool:
@@ -57,7 +57,7 @@ SNK_SMALL bool Swallow::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "except_as_paths.py", 18};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -75,7 +75,7 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "except_as_paths.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 

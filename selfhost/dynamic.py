@@ -644,15 +644,43 @@ def is_none(x: Expr) -> bool:
             return False
 
 
+def binds(name: str, s: Stmt) -> bool:
+    """Whether a statement of the module's top binds the name."""
+    match s.s:
+        case FunctionDef() as f:
+            return f.name == name
+        case ClassDef() as c:
+            return c.name == name
+        case AnnAssign(Expr(e=Name(n)), _, _, _) if n == name:
+            return True
+        case Assign([Expr(e=Name(n))], _) if n == name:
+            return True
+        case Import(names) | ImportFrom(_, names, _):
+            return any(a.name == "*" or (a.name if a.asname is None else a.asname) == name for a in names)
+        case _:
+            return any(any(binds(name, t) for t in b) for b in blocks(s))
+
+
+def reads_own(cname: str, seen: Names, x: Expr) -> bool:
+    """Whether a class attribute's value reads the class's own name, outside a function in it, which runs later."""
+    match x.e:
+        case Lambda() | GeneratorExp():
+            return False
+        case Name(n):
+            return n == cname and n not in seen
+        case _:
+            return any(reads_own(cname, seen, y) for y in children(x))
+
+
 def class_attrs(ss: list[Stmt]) -> list[Stmt]:
     out: list[Stmt] = []
-    for s in ss:
+    for i, s in enumerate(ss):
         match s.s:
             # (an Enum's assignments are its members)
             case ClassDef() as c if not any(base_name(b) in ENUMS for b in c.bases):
                 rest: list[Stmt] = []
                 after: list[Stmt] = []
-                values = Attributes(c.name)
+                attrs: list[tuple[str, Expr, Loc]] = []
                 for t in c.body:
                     match t.s:
                         case Assign([Expr(e=Name(n))], v):
@@ -660,11 +688,16 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                                 # (looked up as a method it would not be found, and the operation go on without it)
                                 what = "in a class (the operation taken away) is not supported yet"
                                 raise SourceError(t.loc, f"{n} = None {what}")
-                            value = Mapper(values.expr).expr(v)
-                            after.append(Stmt(Assign([name_expr(class_attr(c.name, n), t.loc)], value), t.loc))
-                            values.seen[n] = True
+                            attrs.append((n, v, t.loc))
                         case _:
                             rest.append(t)
+                values = Attributes(c.name)
+                for n, v, loc in attrs:
+                    if reads_own(c.name, values.seen, v) and not any(binds(c.name, t) for t in ss[:i]):
+                        when = "is bound only when its class statement ends: CPython raises NameError here"
+                        raise SourceError(loc, f"{c.name} {when} (set {c.name}.{n} after the class)")
+                    after.append(Stmt(Assign([name_expr(class_attr(c.name, n), loc)], Mapper(values.expr).expr(v)), loc))
+                    values.seen[n] = True
                 if len(after) == 0:
                     out.append(s)
                     continue

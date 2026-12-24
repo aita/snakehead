@@ -195,7 +195,7 @@ bool lambda_closure_1::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "filter_none_generator.py", 16};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v > 0;
 }
 

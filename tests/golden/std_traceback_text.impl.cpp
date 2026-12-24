@@ -24,7 +24,7 @@ SNK_SMALL void Temp::init_(double c)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_traceback_text.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->c = c;
 }
 
@@ -147,7 +147,7 @@ snakehead::Int inner_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"inner", "std_traceback_text.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L47: return 10 // (x - k)
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(10), x - k, floordiv_1), 47);

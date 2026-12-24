@@ -31,14 +31,14 @@ namespace {
 // errors, then the typecode's
 const char* signed_error(Int v, long long low, long long high, const char* less, const char* greater)
 {
-    if (v < Int(static_cast<std::int64_t>(low)))
+    if (v < static_cast<std::int64_t>(low))
         return less;
-    if (v > Int(static_cast<std::int64_t>(high)))
+    if (v > static_cast<std::int64_t>(high))
         return greater;
     return nullptr;
 }
 
-bool fits_long(Int v) { return v >= Int(static_cast<std::int64_t>(LONG_MIN)) && v <= Int(static_cast<std::int64_t>(LONG_MAX)); }
+bool fits_long(Int v) { return v >= static_cast<std::int64_t>(LONG_MIN) && v <= static_cast<std::int64_t>(LONG_MAX); }
 
 }  // namespace
 
@@ -75,15 +75,15 @@ const char* array_range_error(char code, Int value)
     case 'L':
         if (value < Int(0))
             return negative;
-        if (value > u64_max || (sizeof(long) == 4 && value > Int(static_cast<std::int64_t>(0xffffffffLL))))
+        if (value > u64_max || (sizeof(long) == 4 && value > static_cast<std::int64_t>(0xffffffffLL)))
             return too_ulong;
-        if (code == 'I' && value > Int(static_cast<std::int64_t>(0xffffffffLL)))
+        if (code == 'I' && value > static_cast<std::int64_t>(0xffffffffLL))
             return "unsigned int is greater than maximum";
         return nullptr;
     case 'l':
         return fits_long(value) ? nullptr : too_long;
     case 'q':
-        return value >= Int(INT64_MIN) && value <= Int(INT64_MAX) ? nullptr : "int too big to convert";
+        return value >= INT64_MIN && value <= INT64_MAX ? nullptr : "int too big to convert";
     default:   // 'Q'
         if (value < Int(0))
             return "can't convert negative int to unsigned";

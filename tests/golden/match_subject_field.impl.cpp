@@ -80,7 +80,7 @@ SNK_SMALL void Y::init_(X* x)
 {
     static constexpr snakehead::Function fn_{"__init__", "match_subject_field.py", 83};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = x;
 }
 
@@ -140,7 +140,7 @@ SNK_SMALL snakehead::Int h(A* a)
 {
     static constexpr snakehead::Function fn_{"h", "match_subject_field.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a->n;
 }
 
@@ -170,7 +170,7 @@ SNK_SMALL snakehead::Int g(X* x)
 {
     static constexpr snakehead::Function fn_{"g", "match_subject_field.py", 37};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     std::variant<snakehead::Int, snakehead::str> snk_h_subject_38_4 = x->v;
     if (snk_h_subject_38_4.index() == 0) {
         // L40: return x.v + 1
@@ -188,7 +188,7 @@ SNK_SMALL snakehead::Int k(X* x)
 {
     static constexpr snakehead::Function fn_{"k", "match_subject_field.py", 45};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     A* snk_h_subject_46_4 = x->o;
     if (snk_h_subject_46_4 == nullptr) {
         return 0;

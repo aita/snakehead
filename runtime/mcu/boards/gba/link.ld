@@ -36,6 +36,7 @@ SECTIONS
         *libgcc.a:_clzdi2.o(.text .text.*)
         *libgcc.a:_muldi3.o(.text .text.*)
         *libgcc.a:_udivsi3.o(.text .text.*)
+        *libgcc.a:_divsi3.o(.text .text.*)
         *libgcc.a:_arm_addsubdf3.o(.text .text.*)
         *libgcc.a:_arm_muldivdf3.o(.text .text.*)
         *(.time_critical*)              /* the VM's dispatch loop, with --hot-sram on */

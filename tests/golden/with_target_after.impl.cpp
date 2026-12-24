@@ -22,7 +22,7 @@ SNK_SMALL void Res::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "with_target_after.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 1;
 }
 
@@ -31,7 +31,7 @@ SNK_SMALL Res* Res::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "with_target_after.py", 13};
     SNK_FRAME(Res*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -40,7 +40,7 @@ SNK_SMALL bool Res::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "with_target_after.py", 16};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -61,7 +61,7 @@ SNK_SMALL snakehead::Int N::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "with_target_after.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -70,7 +70,7 @@ SNK_SMALL bool N::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "with_target_after.py", 25};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -268,7 +268,7 @@ snakehead::Int get_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"get", "with_target_after.py", 51};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return r->n * 3;
 }
 

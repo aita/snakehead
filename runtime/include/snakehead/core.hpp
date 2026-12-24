@@ -1756,14 +1756,22 @@ private:
 };
 
 // A u64 read as an int, where an int is needed (u64 arithmetic, comparisons and printing keep
-// the u64): one above 2**63 - 1 does not fit in today's 64-bit int, an OverflowError fault
-// where it is read, until int has arbitrary precision (specification 3.3).
+// the u64): one above the largest int of a fixed size is an OverflowError where it is read
+// (specification 3.3).
 // fits_int is the test the generated code makes before the cast (SNK_REQUIRE): false with the
 // OverflowError pending; widen_u64 the same as one call (0 with it pending).
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fits_int(std::uint64_t v)
 {
-    if (v > 0x7fffffffffffffffULL) [[unlikely]]
-        return raise_kind(FaultKind::OverflowError, "a u64 value above 2**63 - 1 does not fit in an int"), false;
+    if (v > static_cast<std::uint64_t>(detail::word_max)) [[unlikely]]
+        return raise_kind(FaultKind::OverflowError, detail::word_bits == 32 ? "a value above 2**31 - 1 does not fit in an int"
+                                                                            : "a u64 value above 2**63 - 1 does not fit in an int"), false;
+    return true;
+}
+// (an i64, with an int of 32 bits)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fits_int(std::int64_t v)
+{
+    if (!detail::word_holds(v)) [[unlikely]]
+        return raise_kind(FaultKind::OverflowError, "a value past 32 bits does not fit in an int"), false;
     return true;
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t widen_u64(std::uint64_t v)

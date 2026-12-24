@@ -35,7 +35,7 @@ SNK_SMALL void Manager::init_(snakehead::str name, bool swallow)
 {
     static constexpr snakehead::Function fn_{"__init__", "catch_builtin.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->swallow = swallow;
 }
@@ -99,7 +99,7 @@ SNK_SMALL snakehead::Int element(snakehead::list<snakehead::Int> xs, snakehead::
 {
     static constexpr snakehead::Function fn_{"element", "catch_builtin.py", 34};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[i];
 }
 

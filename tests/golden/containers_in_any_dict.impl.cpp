@@ -30,7 +30,7 @@ SNK_SMALL std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int
     static constexpr snakehead::Function fn_{"t", "containers_in_any_dict.py", 12};
     SNK_FRAME(std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
               std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n != 0 ? std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate>{std::in_place_index<0>,
                                                                                                              std::pair<snakehead::list<snakehead::Int>,
                                                                                                              snakehead::Int>{xs, n}} : std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate>{std::in_place_index<1>};

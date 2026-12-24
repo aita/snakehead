@@ -60,7 +60,7 @@ SNK_SMALL void Node::init_(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"__init__", "mixed.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Int>(this, value);
     next = nullptr;
 }
@@ -171,7 +171,7 @@ SNK_SMALL Item* make(snakehead::Int n, double weight, snakehead::Int tag)
 {
     static constexpr snakehead::Function fn_{"make", "mixed.py", 31};
     SNK_FRAME(Item*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(n), decltype(tag));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, tag);
@@ -328,16 +328,16 @@ void main()
     snakehead::print(length_1, length_2);
     snakehead::shadow::root<5>(snk_roots_, length_1);
     snakehead::shadow::safe_point();
-    auto snk_held_3 = ::snk::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
-    snakehead::shadow::root<6>(snk_roots_, snk_held_3);
-    auto& [lo, hi] = snk_held_3;
+    auto snk_held_5 = ::snk::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
+    snakehead::shadow::root<6>(snk_roots_, snk_held_5);
+    auto& [lo, hi] = snk_held_5;
     SNK_CHECK(79);
     snakehead::print("minmax", lo, hi);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7};
-        snakehead::shadow::root<7>(snk_roots_, snk_held_4);
-        for (snakehead::Int x : snk_held_4) {
+        auto&& snk_held_6 = snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7};
+        snakehead::shadow::root<7>(snk_roots_, snk_held_6);
+        for (snakehead::Int x : snk_held_6) {
             snakehead::shadow::root<8>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(81);

@@ -22,7 +22,7 @@ SNK_SMALL void V::init_(snakehead::Int x, snakehead::Int h)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_dunder_calls.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
     this->h = snakehead::stored<snakehead::Int>(this, h);
 }
@@ -115,7 +115,7 @@ void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_dunder_calls.py", 116};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -136,7 +136,7 @@ bool K::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "dict_dunder_calls.py", 122};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::dict_dunder_calls::LOG.set(0,
                                       snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::own::add<1>(::snk::dict_dunder_calls::LOG[0] * 31, x), snakehead::Int(1)), snakehead::Int(1000003)));
     ::snk::dict_dunder_calls::LOG.set(1, ::snk::dict_dunder_calls::LOG[1] + 1);
@@ -149,7 +149,7 @@ snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dict_dunder_calls.py", 127};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::dict_dunder_calls::LOG.set(0,
                                       snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::own::add<1>(::snk::dict_dunder_calls::LOG[0] * 37, x), snakehead::Int(1)), snakehead::Int(1000003)));
     ::snk::dict_dunder_calls::LOG.set(1, ::snk::dict_dunder_calls::LOG[1] + 1);
@@ -161,7 +161,7 @@ void M::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_dunder_calls.py", 168};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
     act = 0;
 }
@@ -211,7 +211,7 @@ snakehead::Int M::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dict_dunder_calls.py", 184};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x % 10;
 }
 

@@ -23,7 +23,7 @@ SNK_SMALL void A::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_match_field.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
@@ -44,7 +44,7 @@ SNK_SMALL void B::init_(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_match_field.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->s, snakehead::stored<snakehead::str>(this, s));
 }
 
@@ -65,7 +65,7 @@ SNK_SMALL void X::init_(std::variant<A*, B*> e)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_match_field.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->e, snakehead::stored<std::variant<A*, B*>>(this, e));
 }
 
@@ -86,7 +86,7 @@ SNK_SMALL void Y::init_(X* x)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_match_field.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->x, x);
 }
 

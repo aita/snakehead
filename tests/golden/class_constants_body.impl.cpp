@@ -42,7 +42,7 @@ snakehead::list<snakehead::Int> A::snk_h_get0_c()
 {
     static constexpr snakehead::Function fn_{"$get0_c", "class_constants_body.py", 4};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_constants_body::snk_h_class_A_c;
 }
 
@@ -51,7 +51,7 @@ bool A::snk_h_get0_t()
 {
     static constexpr snakehead::Function fn_{"$get0_t", "class_constants_body.py", 4};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return A::t;
 }
 
@@ -60,7 +60,7 @@ snakehead::list<snakehead::Int> B::snk_h_get0_c()
 {
     static constexpr snakehead::Function fn_{"$get0_c", "class_constants_body.py", 18};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_constants_body::snk_h_class_B_c;
 }
 
@@ -69,7 +69,7 @@ bool B::snk_h_get0_t()
 {
     static constexpr snakehead::Function fn_{"$get0_t", "class_constants_body.py", 18};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return B::t;
 }
 

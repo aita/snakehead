@@ -759,8 +759,8 @@ let of_string s : string * program =
       Array.iteri (fun i _ -> ignore (ty r (`Int i))) r.types.rows;
       Array.iteri (fun i _ -> ignore (entry r.builtins (builtin_row r) i)) r.builtins.rows;
       let cls = cls r in
-      Syntax.Int_mode.bigint := get o "int" (fun j -> match text j with
-          | "big" -> true | "wrap64" -> false | k -> unknown "meaning of int" k);
+      Syntax.Int_mode.set (get o "int" (fun j -> match text j with
+          | "big" -> Syntax.Int_mode.Big | "wrap64" -> Bits 64 | "wrap32" -> Bits 32 | k -> unknown "meaning of int" k));
       program_reflects := get o "reflects" bool;
       all_classes := List.rev (get o "declared_classes" (list cls));
       get o "protocol_params" (fun j -> ignore (list (fun j -> obj j (fun o ->

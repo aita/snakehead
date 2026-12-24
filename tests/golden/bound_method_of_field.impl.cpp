@@ -68,7 +68,7 @@ SNK_SMALL bool Quiet::ask(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"ask", "bound_method_of_field.py", 21};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n <= limit;
 }
 
@@ -90,7 +90,7 @@ SNK_SMALL void Outer::init_(Inner* inner)
 {
     static constexpr snakehead::Function fn_{"__init__", "bound_method_of_field.py", 26};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->inner = inner;
 }
 
@@ -148,7 +148,7 @@ SNK_SMALL void Around::init_(Outer* outer)
 {
     static constexpr snakehead::Function fn_{"__init__", "bound_method_of_field.py", 38};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->outer = outer;
 }
 

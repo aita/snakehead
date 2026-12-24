@@ -208,7 +208,7 @@ let write path s = Out_channel.with_open_bin path (fun oc -> output_string oc s)
 let one source out =
   log := []; stack := [];
   let project = Project.load source in
-  Syntax.Int_mode.bigint := project.bigint;
+  Syntax.Int_mode.set (Option.value project.int_size ~default:Syntax.Int_mode.Big);
   let p, result = match Front.load_program ~project source with
     | p -> (p, None)
     | exception Syntax.Diag.Error (l, m) -> (program !cur_mod, Some (l, m)) in

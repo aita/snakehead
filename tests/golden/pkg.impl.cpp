@@ -19,7 +19,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "pkg/__init__.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::pkg::SPEED = snakehead::stored_global<snakehead::str>("slow");
 }
 
