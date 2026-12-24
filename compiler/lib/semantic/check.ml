@@ -6397,7 +6397,9 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       let pt = pt_of i how in
       (* an open type guides only a lambda (its parameter types); other values give theirs *)
       let x = match (a.desc, how) with
-        | _ when (ctor || method_) && how = `One && Dunders.iterable_param pt <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+        (* (and a standard module's function given a range or a tuple display: random.sample(range(100), 5)) *)
+        | _ when (ctor || method_ || (match a.desc with A.Call ({ desc = A.Name "range"; _ }, _, []) -> builtin_name fs "range" | A.Tuple _ -> true | _ -> false))
+                 && how = `One && Dunders.iterable_param pt <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           let t = Option.get (Dunders.iterable_param pt) in
           iterable_arg fs ~whole:ctor ~open_:(open_ t) t a
         | A.Lambda _, _ -> check_expr fs ~expected:pt a
@@ -6409,7 +6411,10 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       let x = match (pt, x.ty) with
         | TIter TAny, (TList t | TTupleOf t) when dynamic_now () && how <> `Spread && t <> TAny -> any_items a.loc (to_any a.loc x)
         | TIter TAny, (TTuple _ | TStr) when dynamic_now () && how <> `Spread -> any_items a.loc (to_any a.loc x)
-        | TIter _, (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+        | TOptional (TIter TFloat), TList (TInt | TBool) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+          (* (random.choices' weights given as ints: a copy of them as floats) *)
+          fst (iter_source fs (call_rt (runtime ~allocates:"allocates a list" ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
+        | (TIter _ | TOptional (TIter _)), (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           fst (iter_source fs x)
         | TIter _, TAny when dynamic_now () && how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           any_items a.loc x
@@ -11735,7 +11740,7 @@ let import_names menv modname (names : A.alias list) =
          are bound to, GTyping) *)
       let aliased = a.asname <> None && modname <> "concurrent.futures" in
       if not ok || aliased then begin
-        let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
+        let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
         if modname = "snakehead" then
           if a.aname = "cpp" then
             error a.alias_loc "from snakehead import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)"

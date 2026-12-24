@@ -327,34 +327,24 @@ f 179 237 63 fail
 305 87 out.append(str(wrong))
 f 242 308 74 work
 311 90 def main() -> None:
-319 92 Key(0)
-321 91 D[
-322 92 Key(0)
-323 94 T[0] = "zero"
-334 95 start = Event()
-337 96 outs: list[list[str]] = [[] for _ in range(4)]
-352 98 Thread(target=fail, args=(start, outs[0])),
-361 99 Thread(target=fail, args=(start, outs[1])),
-370 97 ts = [
-371 98 Thread(target=fail, args=(start, outs[0])),
-372 99 Thread(target=fail, args=(start, outs[1])),
-380 102 Thread(target=work, args=(start, 10_000, outs[2])),
-390 103 Thread(target=work, args=(start, 20_000, outs[3])),
-400 101 ts += [
-401 102 Thread(target=work, args=(start, 10_000, outs[2])),
-402 103 Thread(target=work, args=(start, 20_000, outs[3])),
-407 105 for t in ts:
-412 106 t.start()
-415 107 start.set()
-418 108 for t in ts:
-423 109 t.join()
-428 110 for line in outs[0]:
-436 111 print(line)
-441 112 print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
-f 312 458 90 main
-461 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
-468 32 D: dict[Key, int] = {}
-472 33 T: dict[int | Pair, str] = {}
-477 115 main()
-f 462 479 1 <module>
-482 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
+317 91 D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
+320 92 T[0] = "zero"
+331 93 start = Event()
+334 94 outs: list[list[str]] = [[] for _ in range(4)]
+346 95 ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
+369 96 ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
+395 97 for t in ts:
+400 98 t.start()
+403 99 start.set()
+406 100 for t in ts:
+411 101 t.join()
+416 102 for line in outs[0]:
+424 103 print(line)
+429 104 print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
+f 312 446 90 main
+449 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
+456 32 D: dict[Key, int] = {}
+460 33 T: dict[int | Pair, str] = {}
+465 107 main()
+f 450 467 1 <module>
+470 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the

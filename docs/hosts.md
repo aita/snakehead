@@ -2,6 +2,304 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
 
+## Writing a host
+
+A host is a C++ program that runs scripts: it describes some of its classes and functions to them, and the
+script's module is compiled into it. This section builds a small one from end to end. Its files are
+`tests/hosts/stage`, a test that is built and run as shown, so everything here compiles. The sections after
+this one are the reference.
+
+The host has a vector `Vec`, a `Node` with a position, and a `Scene` of nodes that it updates every frame. The
+script writes nodes of its own:
+
+```python
+# bounce.py
+from stage import Node, Scene, Vec, show
+
+class Ball(Node):
+    def __init__(self, name: str, pos: Vec, vel: Vec) -> None:
+        super().__init__(pos.x, pos.y)
+        self.name = name
+        self.vel = vel
+
+    def update(self, dt: float) -> None:
+        self.pos += self.vel * dt
+        x, y = self.pos
+        if y < 0.0:
+            self.pos = Vec(x, -y)
+            self.vel = Vec(self.vel.x, -self.vel.y)
+            print(self.name, "bounced at", x)
+```
+
+| File | Written by | What it is |
+|---|---|---|
+| `stage.hpp` | you | the host's classes and functions |
+| `stage.snkstub` | you | what the C++ does not say: which functions allocate, which methods are properties |
+| `stage.pyi`, `stage_trace.cpp` | `snakehead stubgen` | the API as Python sees it, and the collector's tables; checked in, not edited |
+| `stage.py` | you | the same API in Python, so that a script also runs under CPython |
+| `snakehead.build` | you | how the program is built |
+
+### A class with operators
+
+```cpp
+#include "snakehead/host.h"
+#include "snakehead/snakehead.hpp"
+
+struct Vec : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool snakehead_operators = true;
+
+    double x = 0.0;
+    double y = 0.0;
+
+    Vec(double x = 0.0, double y = 0.0) noexcept : x(x), y(y) {}
+    void init(double x_, double y_) noexcept
+    {
+        x = x_;
+        y = y_;
+    }
+
+    Vec* add(Vec* o) const noexcept { return snakehead::make<Vec>(x + o->x, y + o->y); }
+    Vec* sub(Vec* o) const noexcept { return snakehead::make<Vec>(x - o->x, y - o->y); }
+    Vec* mul(double k) const noexcept { return snakehead::make<Vec>(x * k, y * k); }
+    Vec* rmul(double k) const noexcept { return mul(k); }
+    Vec* neg() const noexcept { return snakehead::make<Vec>(-x, -y); }
+    bool eq(Vec* o) const noexcept { return x == o->x && y == o->y; }
+
+    std::int64_t len() const noexcept { return 2; }
+    double at(std::int64_t i) const noexcept { return i == 0 ? x : y; }
+};
+```
+
+- A class scripts see derives from `snakehead::Object` and is made with `snakehead::make`. Its objects live on the script
+  heap and nobody deletes them. It declares `gc_type` and `descriptor`; stubgen defines both.
+- Everything a script may call is `noexcept`. Stubgen leaves out what is not, and says so at the end of the stub.
+- The constructor is the script's `Vec(1.0, 2.0)`, and `init`, with the same parameters, is what a script subclass's
+  `super().__init__(...)` calls. Give the constructor's parameters defaults: a script class with an `__init__` of its own
+  is made with none, then initialised. **`init` and the constructor may not make script objects**: `allocates=True`
+  has no effect on them, and an `init` that allocates stops the program when a subclass calls it.
+- **`snakehead_operators = true` makes methods with these names operators**, and only that: a script writes
+  `a + b`, and `a.add(b)` does not exist.
+
+  | C++ | Python |
+  |---|---|
+  | `add`, `sub`, `mul`, `neg` | `a + b`, `a - b`, `a * b`, `-a`; `a += b` is `a = a + b` |
+  | `radd`, `rsub`, `rmul` | `2.0 * v`, where the left operand's class does not know `Vec` |
+  | `eq` | `==`, `!=`, `in`, and `==` of lists that hold it |
+  | `hash` (with `eq`) | a dict's key, a set's element. Without it the class is unhashable, as in Python |
+  | `len` | `len(v)`, `if v:` |
+  | `at` (with `len`) | `v[i]`, `for x in v`, `x, y = v` |
+
+  `eq` and `hash` may neither raise nor allocate, since they run inside a list's or a dict's own search.
+
+### A class that scripts derive from
+
+```cpp
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    snakehead::Int layer = 0;
+
+    Node(double x = 0.0, double y = 0.0) noexcept : x_(x), y_(y) {}
+    void init(double x, double y) noexcept
+    {
+        x_ = x;
+        y_ = y;
+    }
+
+    Vec* pos() const noexcept { return snakehead::make<Vec>(x_, y_); }
+    void set_pos(Vec* v) noexcept { init(v->x, v->y); }
+    virtual void update(double dt) { static_cast<void>(dt); }
+
+private:
+    double x_ = 0.0;
+    double y_ = 0.0;
+};
+```
+
+- `layer` is a public field, which a script reads and writes directly. `pos` and `set_pos` become the property `node.pos`
+  (the `.snkstub` below says so). Each read makes a new `Vec`, so `node.pos.x = 1.0` changes a copy; a script writes
+  `node.pos = Vec(1.0, node.pos.y)`.
+- A script class overrides **virtual** methods, and the host calls them as any virtual: `node->update(dt)`. An override may
+  raise, so call one through a host entry ("The frame loop" below).
+
+### A container, and `*args`
+
+```cpp
+struct Scene : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool snakehead_operators = true;
+
+    std::int64_t len() const noexcept { return static_cast<std::int64_t>(nodes_.size()); }
+    Node* at(std::int64_t i) const noexcept { return nodes_[static_cast<std::size_t>(i)]; }
+
+    void place(std::span<Node* const> nodes, std::int64_t layer = 0) noexcept
+    {
+        for (Node* n : nodes) {
+            n->layer = layer;
+            nodes_.push_back(n);
+        }
+    }
+
+    void trace_fields(snakehead::Tracer& t) const;   // generated by snakehead stubgen
+
+private:
+    snakehead::member_vec<Node> nodes_;
+};
+```
+
+- `len` and `at` make it a container: `len(scene)`, `scene[0]`, `scene[-1]`, `for node in scene`, `node in scene`. The
+  compiler tests the index first, and an index out of range is an `IndexError`, so `at(i)` is only asked for
+  0 <= i < `len()` and must serve every one of those. A loop asks `len()` again at each step, so the scene may
+  change inside it. There is no slice, `scene[i] = node` or `del scene[i]`; write methods for those.
+- A class holds other script objects in `snakehead::member<T>` (one) or `snakehead::member_vec<T>` (many) and declares
+  `trace_fields`, which stubgen defines. That is what keeps the nodes alive. Stubgen leaves out a class with a raw pointer to
+  a script object in a field, because the collector would not see it.
+- A `std::span<const T>` parameter takes several values (for objects, `std::span<Node* const>`). Named with `args=` in the
+  `.snkstub` it is Python's `*nodes`, and the parameters after it are keyword-only: `scene.place(a, b, layer=1)`. Without
+  `args=` it is `T | list[T]`, one value or a list of them. The span is valid during the call only.
+- The method is `place`, not `add`, because the class has the marker, so `add` would have to be `+`. Stubgen says so:
+  "in a class with snakehead_operators this is `__add__` ... give a method that is something else another name".
+
+### The stub
+
+```python
+# stage.snkstub
+stubgen(
+    header="stage.hpp",
+    namespace="stage",
+    output="stage.pyi",
+    trace_output="stage_trace.cpp",
+    descriptors=True,
+    attributes=True,
+    module="stage",
+    exclude=["stage::shown", "stage::run_frames", "stage::run_program"],
+    functions={
+        "stage::Node::pos": function(property=True, setter="set_pos", allocates=True),
+        "stage::Scene::place": function(args="nodes", allocates=True),
+    },
+)
+```
+
+`snakehead stubgen stage.snkstub` writes the stub (it needs clang). For `Scene`:
+
+```python
+@cpp("stage::Scene")
+class Scene:
+    @cpp("stage::Scene::len")
+    def __len__(self) -> int: ...
+
+    @cpp("stage::Scene::at")
+    def __getitem__(self, index: int) -> Node: ...
+
+    def __iter__(self) -> Iterator[Node]: ...
+
+    @allocates
+    def place(self, *nodes: Node, layer: int = 0) -> None: ...
+```
+
+- `attributes=True` gives scripts the constructors, public fields and default values; `descriptors=True` defines
+  `gc_type` and `descriptor`.
+- **A function that makes a script object, or grows a `member_vec`, needs `allocates=True`.** An operator that returns an
+  object has it without being asked. One that is missing stops the program at the first call that allocates, with "a host function
+  allocated on the script heap but its stub does not mark it @allocates".
+- Read the end of the stub after a change: a comment there lists what was left out, and why.
+- `snakehead stubgen --check` fails where the header and the stub no longer agree. Run it in CI.
+
+mypy and editors read the same stub, so a script is checked against the host's real API.
+
+### A script's object, to the host and back
+
+```python
+def main() -> None:
+    scene = Scene()
+    start = Vec(0.0, 4.0)
+    right = Vec(1.0, 0.0)
+    scene.place(Ball("red", start, Vec(0.5, -2.0)), Ball("blue", start + 2.0 * right, Vec(0.5, -4.0)))
+    scene.place(Fuse(100), Node(0.0, -4.0), layer=1)
+    for node in scene:
+        if isinstance(node, Ball):
+            print(node.name, "at", list(node.pos))   # the script's own object, as it gave it
+        else:
+            print("on layer", node.layer, node.pos == start)
+    print(len(scene), "nodes, the last at", list(scene[-1].pos))
+    show(scene)
+```
+
+The host sees each `Ball` as a `Node*`. What it gives back is the same object, with the script's fields: the stub's type is
+`Node`, and `isinstance` narrows it to `Ball`. A list is spread into `*nodes` too, but it must be a
+`list[Node]`: spreading a `list[Ball]` is a compile error.
+
+### The frame loop
+
+```cpp
+// The scene on show, which the script gives the host: a Handle keeps it alive outside the heap.
+inline snakehead::Handle<Scene*>& shown() noexcept
+{
+    static snakehead::Handle<Scene*> scene(nullptr);
+    return scene;
+}
+inline void show(Scene* scene) noexcept { shown() = scene; }
+
+// The host's frame loop: every node's update(), which may be a script's. One that raises is reported,
+// and the loop goes on with the next node.
+inline void run_frames(int frames)
+{
+    for (int frame = 0; frame < frames; frame++) {
+        Scene* scene = shown().get();
+        if (scene == nullptr)
+            return;
+        snakehead::enter_each(
+            scene->len(), [&](std::int64_t i) { scene->at(i)->update(1.0 / 64.0); },
+            [&](std::int64_t i, snakehead::BaseException*) {
+                snakehead::print("node", snakehead::Int(i), "in frame", snakehead::Int(frame), snakehead::str(snakehead::fault_name()));
+            });
+        snakehead::collect_step();
+    }
+}
+
+// The program's main: the script's, then the frames (snakehead.build: runner=).
+inline int run_program(void (*entry)(), int argc, char** argv, const char*) noexcept
+{
+    const int status = snakehead::run_main(entry, argc, argv);
+    if (status == 0)
+        run_frames(300);
+    return status;
+}
+```
+
+- **The host keeps a script object in a `snakehead::Handle`**, or in a `member` of another object. The collector does not see a
+  plain pointer in a C++ variable. One is safe until the next collection, so take it from the handle again each frame.
+- **The host runs script code through an entry**: `snakehead::enter(f)` for one call (false where it raised),
+  `snakehead::enter_each(n, body, on_raised)` for a loop. The script has a node whose `update` raises once; the host prints
+  "node 2 in frame 99 RuntimeError" and the others go on.
+- **The host collects between frames**, with `snakehead::collect_step()`, and never while script code runs.
+- A host function reports an error of its own with `snakehead_host_fault("ValueError", text, size)` and returns; the
+  script gets the exception at the line of the call.
+
+### Building it, and the CPython twin
+
+```python
+# snakehead.build
+build(runner="stage::run_program")
+stubgen_files("stage.snkstub")
+```
+
+```
+snakehead stubgen stage.snkstub
+snakehead run bounce.py
+```
+
+`runner=` names the host's function that the generated `main` calls. A host with a `main` of its own uses `main=`, and
+one that is a library links it with `libraries=` (below).
+
+`stage.py` is the same API as ordinary Python classes, with `__add__`, `__len__` and the rest written out. Under CPython
+`from stage import Vec` finds it, so a script can be run and debugged without the C++, and the two outputs
+compared: `tests/hosts/stage/run.py` does that for this example. The twin must raise and round as the C++ does.
+
 ## The host API and the project file
 
 Script code meets the host (an application's C++, or a mock of it) only through the host's API. The rules
@@ -26,7 +324,8 @@ implemented and tested.
   members), clang 21 and later (which with libstdc++ 15 fails to merge the standard headers'
   functions) and MSVC (not measured), `snakehead build --modules` builds it in the header form,
   with a note, as it does for `--cc gcc`; `snakehead cpp --modules` reports it
-  (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS).
+  (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). A program whose host has `main` (`runner=` or `main=`) is
+  built so with every compiler: its `main` is in no module, where clang 19 does not merge the two (`tests/hosts/stage`).
 - **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
   call stands, after every argument is evaluated and before the host function is entered
   (`snakehead::host_int`): an int past 64 bits is `OverflowError: int too big to convert`

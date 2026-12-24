@@ -192,6 +192,21 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
       (deprecated) are left out.
     Tests: `tests/cases/std_datetime.py`; 193 of the 507 tests of `datetimetester.py` that run
     (`tests/cpython_lib_test.py datetime`, the others named with their reasons).
+  - `random` (CPython 3.14's `random.py`, typed): the module's functions use the runtime's
+    MT19937 (`random()` is the C++ function's call itself, as before), a `Random` of one's own
+    keeps its state in the module. `seed(n)` takes an int of any size; without a seed the runtime
+    seeds from the clocks, so two runs differ. `choice`, `shuffle`, `sample`, `choices` are
+    generic over a list's items; a `range(...)` or a tuple given to `sample` is a list first
+    (CPython takes a range as it is, so a huge one costs memory here). Tests:
+    `tests/cases/std_random.py`; 18 of the 74 tests of `test_random.py`
+    (`tests/cpython_lib_test.py random`, the others named with their reasons).
+  - `struct` (the layout, checks and messages of CPython 3.14's `_struct.c`): `calcsize`, `error`
+    and `Struct`'s `format` and `size`, every format code and byte order, native sizes and
+    alignment the target's. The reads and writes of one item are the runtime's
+    (`snakehead::structs`), for the calls a constant format is compiled to: `pack`, `unpack`,
+    `unpack_from`, `pack_into`, `iter_unpack` are not there yet (the compiler's part). A format
+    that is not a constant is not supported; dynamic code has none of them (a bytes cannot be an
+    Any yet). Tests: `tests/cases/std_struct.py`.
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -432,8 +447,9 @@ module was the root.
 |---|---|---|---|---|
 | `typing`, `dataclasses`, `enum`, `collections.abc` | the language-support parts (their own sections), `Flag` | `replace`, `asdict`, `astuple` (of a variable, of a class without subclasses; `asdict` of fields of one type, `astuple` of no lists, dicts or other objects: Dataclasses, beyond the supported part) | `types.SimpleNamespace` (no class for it) | |
 | `math` | every function and constant but `prod` and `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats); `factorial`, `comb`, `perm`, `gcd`, `lcm` (64-bit results) | `prod`, `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
-| `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (the checker's module still: it moves to `stdlib/` as `math` did, its Mersenne Twister core through `@cpp`; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
+| `random` | the module's functions and `Random`: `seed(int)`, `random`, `getrandbits`, `randbytes`, `randint`, `randrange`, `choice`, `shuffle`, `sample`, `choices` and the distributions (a `stdlib/` module; the same sequences as CPython's for an int seed) | `choice`, `shuffle` and `choices` take a list (`random.choice(list(s))` for a str), `sample` any iterable (a range is made into a list first) | `choice` of a str (generic overloads), `sample`, `choice` from dynamic code (generic methods) | `seed()` of a str or bytes (it needs SHA-512), `getstate`/`setstate`, `SystemRandom`, `counts=` of `sample` |
 | `datetime` | `date`, `time`, `datetime`, `timedelta`, `timezone`, `tzinfo`, `UTC` (a `stdlib/` module; 193 of the 507 tests that run) | `datetime` is no subclass of `date`; `d - delta` is `d + -delta` (no overloaded methods, no reflected operators); no order for `sorted()` without `key=`; no `abs()` of a timedelta | overloaded methods, reflected operators, overrides with another signature, order of objects | `strptime` (`re`), `timetuple`, pickling |
+| `struct` | `calcsize`, `error`, `Struct(format).size` (a `stdlib/` module) | constant formats only, once the calls below are there | `pack`, `unpack`, `unpack_from`, `pack_into`, `iter_unpack` (the compiler writes a constant format's reads and writes) | formats known only when running |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |

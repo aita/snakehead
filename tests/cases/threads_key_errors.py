@@ -88,20 +88,12 @@ def work(start: Event, first: int, out: list[str]) -> None:
 
 
 def main() -> None:
-    D[
-        Key(0)
-    ] = 0  # (the one key that the bad ones are compared with: it is never removed)
+    D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
     T[0] = "zero"
     start = Event()
     outs: list[list[str]] = [[] for _ in range(4)]
-    ts = [
-        Thread(target=fail, args=(start, outs[0])),
-        Thread(target=fail, args=(start, outs[1])),
-    ]
-    ts += [
-        Thread(target=work, args=(start, 10_000, outs[2])),
-        Thread(target=work, args=(start, 20_000, outs[3])),
-    ]
+    ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
+    ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
     for t in ts:
         t.start()
     start.set()
