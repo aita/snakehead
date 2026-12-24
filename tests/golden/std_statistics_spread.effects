@@ -1,0 +1,56 @@
+[../../stdlib/math.py]
+sqrt: may raise ValueError, OverflowError; noalloc
+exp: may raise ValueError, OverflowError; noalloc
+_log: may raise ValueError, OverflowError; noalloc
+_ln: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 94 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+_log2: may raise ValueError, OverflowError; noalloc
+_log10: may raise ValueError, OverflowError; noalloc
+_log_by: may raise ValueError, OverflowError; noalloc
+_log_int: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 117 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+log: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 145 calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+fabs: noraise; noalloc
+ldexp: may raise ValueError, OverflowError; noalloc
+_frexp_mantissa: noraise; noalloc
+_frexp_exponent: noraise; noalloc
+frexp: noraise; noalloc
+isnan: noraise; noalloc
+isinf: noraise; noalloc
+isfinite: noraise; noalloc
+fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 603 allocates a list
+_bit_length: noraise; noalloc
+isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 721 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
+$init: may raise ValueError; noalloc
+[../../stdlib/statistics.py]
+fmean: may raise StatisticsError, ZeroDivisionError, ValueError, IndexError, OverflowError; may allocate: line 158 calls _floats, which allocates a list (line 175)
+_floats: may raise ValueError; may allocate: line 175 allocates a list
+_Sum.__init__: noraise; noalloc
+_Sum.add: may raise ValueError, OverflowError; may allocate: line 197 makes an int that has no range (`int(math.ldexp(mantissa, 53))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Sum.add_product: may raise ValueError, OverflowError; may allocate: line 206 makes an int that has no range (`int(math.ldexp(a, 53))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Sum.add_scaled: may raise ValueError; may allocate: line 215 makes an int that has no range (`exponent` is a parameter of plain int), which may be a big int, which allocates
+_Sum.over: may raise ZeroDivisionError, OverflowError, ValueError; may allocate: line 224 calls _ratio, which makes an int that has no range (`numerator` is a parameter of plain int), which may be a big int, which allocates (line 230)
+_ratio: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 230 makes an int that has no range (`numerator` is a parameter of plain int), which may be a big int, which allocates
+_dot: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 238 calls _Sum.add_product, which makes an int that has no range (`int(math.ldexp(a, 53))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 206)
+mean: may raise ValueError, OverflowError, StatisticsError, ZeroDivisionError; may allocate: line 254 resumes a generator, which may do anything
+median: may raise ValueError, StatisticsError, IndexError; may allocate: line 276 allocates a list
+geometric_mean: may raise ValueError, OverflowError, ZeroDivisionError, StatisticsError, IndexError; may allocate: line 299 allocates a list
+harmonic_mean: may raise ValueError, StatisticsError, IndexError, ZeroDivisionError, OverflowError; may allocate: line 332 calls _floats, which allocates a list (line 175)
+_squares: may raise ValueError, OverflowError; may allocate: line 380 resumes a generator, which may do anything
+variance: may raise ValueError, StatisticsError, ZeroDivisionError, OverflowError; may allocate: line 414 calls _squares, which resumes a generator, which may do anything (line 380)
+pvariance: may raise ValueError, StatisticsError, ZeroDivisionError, OverflowError; may allocate: line 429 calls _squares, which resumes a generator, which may do anything (line 380)
+stdev: may raise ValueError, OverflowError, StatisticsError, ZeroDivisionError; may allocate: line 443 calls _squares, which resumes a generator, which may do anything (line 380)
+pstdev: may raise ValueError, OverflowError, StatisticsError, ZeroDivisionError; may allocate: line 457 calls _squares, which resumes a generator, which may do anything (line 380)
+_sqrt_of_ratio: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 470 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+_isqrt_rto: may raise ZeroDivisionError, ValueError; may allocate: line 482 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+covariance: may raise StatisticsError, ZeroDivisionError, ValueError, IndexError, OverflowError; may allocate: line 502 allocates an iterator
+_rank: may raise ValueError, MemoryError, IndexError, OverflowError; may allocate: line 509 allocates a list
+_sqrtprod: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 530 calls _sqrtprod, which allocates a list (line 539)
+correlation: may raise StatisticsError, ValueError, MemoryError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 563 calls _rank, which allocates a list (line 509)
+linear_regression: may raise StatisticsError, ZeroDivisionError, ValueError, IndexError, OverflowError; may allocate: line 608 allocates an iterator
+quantiles: may raise StatisticsError, ValueError, MemoryError, ZeroDivisionError, IndexError, OverflowError; may allocate: line 639 allocates a list
+$init: may raise ValueError; noalloc
+lambda (line 509): may raise IndexError; noalloc
+[std_statistics_spread.py]
+spread: may raise ValueError, StatisticsError, IndexError, ZeroDivisionError, OverflowError, MemoryError; may allocate: line 13 allocates an iterator
+errors: may raise IndexError, ZeroDivisionError, OverflowError, MemoryError; may allocate: line 42 allocates an iterator
+$init: may raise ValueError, StatisticsError, IndexError, ZeroDivisionError, OverflowError, MemoryError, KeyError; may allocate: line 6 allocates a list
+$start: may raise ValueError, StatisticsError, IndexError, ZeroDivisionError, OverflowError, MemoryError, KeyError; may allocate: line 2 calls $init, which allocates a list (line 6)

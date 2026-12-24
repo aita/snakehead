@@ -167,6 +167,17 @@ def of_str(text: str) -> str:
     return ast.unparse(ast.Module([*head, tests, *main], []))
 
 
+def of_floats(text: str) -> str:
+    """test_statistics' classes of the functions that are there, which need no Fraction and no
+    Decimal; the file's other classes test private helpers, number types or NormalDist."""
+    tree = ast.parse(text)
+    kept = {"TestFMean", "TestGeometricMean", "TestQuantiles", "TestCorrelationAndCovariance", "TestLinearRegression"}
+    head = [ast.parse(line).body[0] for line in ("import math", "import random", "import unittest", "import statistics")]
+    body = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name in kept]
+    main = ast.parse('if __name__ == "__main__":\n    unittest.main()').body
+    return ast.unparse(ast.Module([*head, *body, *main], []))
+
+
 def inlined(text: str) -> str:
     """Each class with a mixin of the file (a base that is no TestCase) among two bases given the
     mixin's methods itself: one base a class."""
@@ -317,6 +328,20 @@ SUITES: dict[str, Suite] = {
     }),
     "html": Suite(["test_html.py"]),
     "colorsys": Suite(["test_colorsys.py"]),
+    "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
+        **{name: "dynamic code cannot pass a list to a typed Iterable[float] parameter" for name in (
+            "TestFMean.test_error_cases", "TestFMean.test_special_values", "TestFMean.test_weights",
+            "TestGeometricMean.test_big_and_small", "TestGeometricMean.test_error_cases",
+            "TestGeometricMean.test_special_values", "TestGeometricMean.test_mixed_int_and_float",
+            "TestQuantiles.test_equal_inputs", "TestQuantiles.test_error_cases")},
+        **{name: "Decimal or Fraction data" for name in (
+            "TestFMean.test_basics", "TestGeometricMean.test_various_input_types",
+            "TestLinearRegression.test_float_output")},
+        "TestGeometricMean.test_basics": "math.prod",
+        **{f"TestQuantiles.test_{name}": "uses random in the file's way" for name in (
+            "specific_cases", "specific_cases_inclusive", "equal_sized_groups")},
+        **{f"TestCorrelationAndCovariance.test_sqrtprod_helper_function_{name}": "a private function" for name in (
+            "fundamentals", "improved_accuracy")}}),
     "posixpath": Suite(["test_posixpath.py"], rewrite=of_str),
     "getopt": Suite(["test_getopt.py"], changes=[
         # a program has no environment, and no option string of the module begins with '-'
