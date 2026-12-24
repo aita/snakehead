@@ -1,7 +1,0 @@
-snakehead-interface 1
-module std_hmac_zlib (std_hmac_zlib.py)
-imports hmac zlib
-def data(n: int) -> bytes: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
-def $init() -> None: may raise IndexError, KeyboardInterrupt, ValueError, RecursionError, TypeError, NotImplementedError, ZeroDivisionError, MemoryError, OverflowError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise IndexError, KeyboardInterrupt, ValueError, RecursionError, TypeError, NotImplementedError, ZeroDivisionError, MemoryError, OverflowError, UnicodeEncodeError; may allocate
-cpp-interface 0df6bc52dd10df64ad2d192a402f7fa4

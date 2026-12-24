@@ -1,8 +1,0 @@
-snakehead-interface 1
-module binascii (../../stdlib/binascii.py)
-imports 
-def _values(alphabet: bytes) -> list[int]: may raise IndexError; may allocate
-def _crc_table() -> list[int]: may allocate
-def crc32(data: bytes, value: int) -> int: may raise IndexError; may allocate
-def $init() -> None: may raise IndexError; may allocate
-cpp-interface 67ae4f25239d298a81c5d459b3109729

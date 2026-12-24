@@ -178,15 +178,6 @@ def of_floats(text: str) -> str:
     return ast.unparse(ast.Module([*head, *body, *main], []))
 
 
-def checksums(text: str) -> str:
-    """test_zlib's tests of the checksums; the rest compresses."""
-    tree = ast.parse(text)
-    head = [ast.parse(line).body[0] for line in ("import unittest", "import binascii", "import zlib")]
-    body = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "ChecksumTestCase"]
-    main = ast.parse('if __name__ == "__main__":\n    unittest.main()').body
-    return typed_asserts(ast.unparse(ast.Module([*head, *body, *main], [])))
-
-
 def inlined(text: str) -> str:
     """Each class with a mixin of the file (a base that is no TestCase) among two bases given the
     mixin's methods itself: one base a class."""
@@ -442,7 +433,6 @@ SUITES: dict[str, Suite] = {
             "UrlParseTestCase.test_urlsplit_normalization",
         ], "needs unicodedata"),
     }),
-    "zlib": Suite(["test_zlib.py"], rewrite=checksums),
     "posixpath": Suite(["test_posixpath.py"], rewrite=of_str),
     "getopt": Suite(["test_getopt.py"], changes=[
         # a program has no environment, and no option string of the module begins with '-'
