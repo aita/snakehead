@@ -464,7 +464,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
             slots.assign(8, Slot{unused, 0});
         const std::int64_t at = place(key);
         used += 1;
-        if (s.dummy_slot >= 0) {
+        if (s.dummy_slot >= 0 && slots[static_cast<std::size_t>(s.dummy_slot)].at == dummy) {   // (an __eq__ after it may have filled it)
             slots.in_place(static_cast<std::size_t>(s.dummy_slot)) = Slot{at, h};
             changed();
             return;
@@ -644,7 +644,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     // f(where key is or an element added goes, its hash), under the set's lock, key's __hash__ and
     // the __eq__ of the elements it meets run without it; not called with an exception pending.
     template <class F>
-    SNAKEHEAD_INLINE void locked(const K& key, F&& f)
+    SNAKEHEAD_INLINE void locked(const K& key, F&& f, [[maybe_unused]] bool adding = false)
     {
         const std::int64_t h = element_hash(key);
         if constexpr (plain_key<K>) {
@@ -652,7 +652,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
             f(slots.empty() ? Seek{Seek::Free, static_cast<std::size_t>(static_cast<std::uint64_t>(h) & 7), -1} : seek(key, h), h);
         } else {
             if (!failed())
-                locked_by_own_keys(key, h, f);
+                locked_by_own_keys(key, h, f, adding);
         }
     }
 
@@ -668,63 +668,69 @@ private:
         std::uint64_t perturb, i, j;
         std::int64_t last_dummy = -1;
     };
+    // seek() with the lock let go for each comparison, after which the search goes on, starts again or ends by
+    // the same rules: from the start where the table was made anew or the slot has another key.
     template <class F>
-    void locked_by_own_keys(const K& key, std::int64_t h, F& f)
+    void locked_by_own_keys(const K& key, std::int64_t h, F& f, bool adding)
     {
-        for (;;) {   // (again from the start when the table changed while a key was compared)
-            std::uint64_t seen = 0;
-            Probe p{};
-            for (bool first = true;; first = false) {
-                std::optional<K> held;
-                {
-                    const Locked hold(this);
-                    if (first) {
-                        seen = this->version;
-                        p.perturb = static_cast<std::uint64_t>(h);
-                        p.i = p.j = p.perturb & mask();
-                    } else if (this->version != seen) {
-                        break;
-                    } else {
-                        step(p);
-                    }
-                    if (slots.empty()) {
-                        f(Seek{Seek::Free, static_cast<std::size_t>(p.i), -1}, h);
+        Probe p{};
+        std::optional<K> held;   // the element compared last, of slot p.j; none: from the start
+        std::int64_t held_at = -1;
+        std::uint32_t made = 0;
+        bool same = false;
+        for (;;) {
+            {
+                const Locked hold(this);
+                if (held) {
+                    const Slot now = tables == made && !slots.empty() ? slots[p.j] : Slot{unused, 0};
+                    bool there = now.at >= 0 && now.hash == h;
+                    if constexpr (std::is_pointer_v<K>)
+                        there = there && entries[static_cast<std::size_t>(now.at)].key == *held;
+                    else
+                        there = there && now.at == held_at;
+                    if (!there)
+                        held.reset();
+                }
+                if (held && same) {
+                    f(Seek{Seek::Found, static_cast<std::size_t>(p.j), -1}, h);
+                    return;
+                }
+                if (held) {
+                    step(p);
+                } else {
+                    p = Probe{};
+                    p.perturb = static_cast<std::uint64_t>(h);
+                    p.i = p.j = p.perturb & mask();
+                }
+                made = tables;
+                if (slots.empty()) {
+                    f(Seek{Seek::Free, static_cast<std::size_t>(p.i), -1}, h);
+                    return;
+                }
+                for (;; step(p)) {
+                    const Slot s = slots[p.j];
+                    if (s.at == unused) {
+                        f(Seek{Seek::Free, static_cast<std::size_t>(p.j), p.last_dummy}, h);
                         return;
                     }
-                    for (;; step(p)) {
-                        const Slot s = slots[p.j];
-                        if (s.at == unused) {
-                            f(Seek{Seek::Free, static_cast<std::size_t>(p.j), p.last_dummy}, h);
-                            return;
-                        }
-                        if (s.at == dummy) {
-                            p.last_dummy = static_cast<std::int64_t>(p.j);
-                        } else if (s.hash == h) {
-                            held = entries[static_cast<std::size_t>(s.at)].key;
-                            break;
-                        }
+                    if (s.at == dummy) {
+                        p.last_dummy = static_cast<std::int64_t>(p.j);
+                    } else if (s.hash == h) {
+                        held = entries[static_cast<std::size_t>(s.at)].key;
+                        held_at = s.at;
+                        break;
                     }
-                    if constexpr (std::is_pointer_v<K>)
-                        if (*held == key) {   // the same object: no __eq__
-                            f(Seek{Seek::Found, static_cast<std::size_t>(p.j), -1}, h);
-                            return;
-                        }
                 }
-                bool same;
-                {
-                    const shadow::Kept<K> kept(*held);   // (another thread may drop it meanwhile)
-                    same = key_equal(*held, key);
-                }
-                if (failed())
-                    return;
-                if (!same)
-                    continue;
-                const Locked hold(this);
-                if (this->version != seen)
-                    break;
-                f(Seek{Seek::Found, static_cast<std::size_t>(p.j), -1}, h);
-                return;
+                if constexpr (std::is_pointer_v<K>)
+                    if (*held == key) {   // the same object: no __eq__
+                        f(Seek{Seek::Found, static_cast<std::size_t>(p.j), -1}, h);
+                        return;
+                    }
             }
+            const shadow::Kept<K> kept(*held);   // (another thread may drop it meanwhile)
+            same = key_equal(*held, key);
+            if (failed() || (adding && same))   // (an equal element met: nothing to add, whatever the table is now)
+                return;
         }
     }
     void step(Probe& p) const
@@ -1695,7 +1701,7 @@ public:
     {
         check_lookup(key);
         if constexpr (atomic_operations) {
-            if (!take_out(key) && !failed()) [[unlikely]]
+            if (!take_out(key, false) && !failed()) [[unlikely]]
                 detail::fault_key(key);
             return;
         }
@@ -2033,11 +2039,11 @@ private:
             o_->table.put(at, h, key, std::move(value));
         }, asked);
     }
-    std::optional<V> take_out(const K& key) const
+    std::optional<V> take_out(const K& key, bool popped = true) const
     {
         std::optional<V> v;
         if constexpr (!detail::plain_key<K>)
-            if (size() == Int(0))   // (an empty dict's hashes no key, as CPython's)
+            if (popped && size() == Int(0))   // (an empty dict's pop() hashes no key, its del does, as CPython's)
                 return v;
         o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
             if (at < 0)
@@ -2364,7 +2370,7 @@ public:
                         (void)stored(o_, item);   // (its __eq__ may have shared the set)
                     o_->table.add_at(s, item, h);
                 }
-            });
+            }, true);
         } else {
             o_->table.add(item);
         }
@@ -2960,7 +2966,7 @@ bool py_eq(const member<T>& a, const member<T>& b)
 template <class T>
 bool py_eq(const list<T>& given_a, const list<T>& given_b)
 {
-    const list<T> a = given_a.stable(), b = given_b.stable();
+    const list<T> a = given_a.template walked<!detail::plain_key<T>>(), b = given_b.template walked<!detail::plain_key<T>>();
     const shadow::Kept<list<T>> kept_a(a), kept_b(b);
     if (a.size() != b.size())
         return false;
@@ -2990,7 +2996,7 @@ enum class ListOrder { Lt, Le, Gt, Ge };
 template <class T>
 bool list_order(const list<T>& given_a, const list<T>& given_b, ListOrder op)
 {
-    const list<T> a = given_a.stable(), b = given_b.stable();
+    const list<T> a = given_a.template walked<!detail::plain_key<T>>(), b = given_b.template walked<!detail::plain_key<T>>();
     const shadow::Kept<list<T>> kept_a(a), kept_b(b);
     std::optional<T> at_a, at_b;
     for (std::int64_t i = 0;; ++i) {
@@ -3047,7 +3053,9 @@ bool operator>=(const list<T>& a, const list<T>& b)
 template <class K, class V>
 bool py_eq(const dict<K, V>& given_a, const dict<K, V>& given_b)
 {
-    const dict<K, V> a = given_a.stable(), b = given_b.stable();
+    // (one step for the other threads, unless a key's or a value's own __eq__ runs, which may change either)
+    constexpr bool runs = !detail::plain_key<K> || !detail::plain_key<V>;
+    const dict<K, V> a = runs ? given_a : given_a.stable(), b = runs ? given_b : given_b.stable();
     const shadow::Kept<dict<K, V>> kept_a(a), kept_b(b);
     if (a.size() != b.size())
         return false;
@@ -3166,7 +3174,7 @@ std::int64_t first_equal(const list<T>& xs, std::int64_t i, const T& x)
 template <class T>
 bool py_contains(const list<T>& given, const std::type_identity_t<T>& x)
 {
-    const list<T> xs = given.stable();
+    const list<T> xs = given.template walked<!detail::plain_key<T>>();
     const shadow::Kept<list<T>> kept(xs);
     return detail::first_equal(xs, 0, x) >= 0;
 }
@@ -3174,7 +3182,7 @@ bool py_contains(const list<T>& given, const std::type_identity_t<T>& x)
 template <class T>
 SNAKEHEAD_INLINE Int py_index(const list<T>& given, const std::type_identity_t<T>& x)
 {
-    const list<T> xs = given.stable();
+    const list<T> xs = given.template walked<!detail::plain_key<T>>();
     const shadow::Kept<list<T>> kept(xs);
     const std::int64_t i = detail::first_equal(xs, 0, x);
     if (i >= 0)
@@ -3185,7 +3193,7 @@ SNAKEHEAD_INLINE Int py_index(const list<T>& given, const std::type_identity_t<T
 template <class T>
 Int py_count(const list<T>& given, const std::type_identity_t<T>& x)
 {
-    const list<T> xs = given.stable();
+    const list<T> xs = given.template walked<!detail::plain_key<T>>();
     const shadow::Kept<list<T>> kept(xs);
     std::int64_t n = 0;
     for (std::int64_t i = 0; (i = detail::first_equal(xs, i, x)) >= 0; i++)
@@ -3196,7 +3204,16 @@ Int py_count(const list<T>& given, const std::type_identity_t<T>& x)
 template <class T>
 SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>& x)
 {
-    if constexpr (atomic_operations) {
+    if constexpr (atomic_operations && !detail::plain_key<T>) {
+        // (its __eq__ may change the list: what is at the place goes then, as CPython's list.remove does)
+        const shadow::Kept<list<T>> kept(xs);
+        const std::int64_t i = detail::first_equal(xs, 0, x);
+        if (i >= 0) {
+            xs.erase_at(i);
+            return;
+        }
+        fault(FaultKind::ValueError, "list.remove(x): x not in list");
+    } else if constexpr (atomic_operations) {
         for (;;) {
             const list<T> now = xs.stable();
             const shadow::Kept<list<T>> kept(now);
@@ -3212,7 +3229,7 @@ SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>
     }
     for (std::int64_t i = 0; i < xs.size().value(); i++)
         if (py_eq(xs.unchecked(i), x)) {
-            xs.erase(i);
+            xs.erase_at(i);
             return;
         }
     fault(FaultKind::ValueError, "list.remove(x): x not in list");

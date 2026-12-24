@@ -644,6 +644,7 @@ ALL_THREADS_NOT_RUN = {
 # Under --no-bigint: the programs with threads that use ints past 64 bits
 NO_BIGINT_NOT_RUN = {
     "threads_faults": "its errors are those of an index past 64 bits",
+    "threads_top_targets": "one of its module variables is an int past 64 bits",
 }
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {

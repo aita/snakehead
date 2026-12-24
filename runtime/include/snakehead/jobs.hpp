@@ -275,6 +275,8 @@ struct Future final : Object {
     {
         if (!taken) {
 #if defined(SNAKEHEAD_THREADS)
+            // (in a frame while it waits, as what a thread waits on is: threads.hpp, WaitedOn)
+            const shadow::Kept<Future*> kept(this);
             if (!threading::detail::claim(claim))
                 return R();   // (KeyboardInterrupt pending)
             if (!taken)
