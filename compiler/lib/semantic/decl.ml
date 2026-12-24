@@ -378,7 +378,7 @@ let generator_of loc (f : A.funcdef) (fsig : signature) =
   else (fsig, None)
 
 (* The decorators a function or method may carry besides those of its kind: the claims @noalloc
-   and @noraise (from snakehead import noalloc, noraise; SPEC.md 4.5), checked by the effects pass,
+   and @noraise (from snakehead.pragma import noalloc, noraise; SPEC.md 4.5), checked by the effects pass,
    not run at import time, and typing's @final and @override, checked as mypy checks them
    (Decl.overrides). *)
 let claim_names = [ "noalloc"; "noraise"; "final"; "override" ]
@@ -393,7 +393,7 @@ let claims_of menv what (ds : A.expr list) =
   List.fold_left (fun c (d : A.expr) ->
       match d.desc with
       | A.Name n when List.mem n claim_names ->
-        let from = if n = "final" || n = "override" then "typing" else "snakehead" in
+        let from = if n = "final" || n = "override" then "typing" else "snakehead.pragma" in
         if Hashtbl.find_opt menv.globals n <> Some (GTyping n) then error d.loc "@%s needs `from %s import %s`" n from n;
         let again = function Some _ -> error d.loc "@%s twice" n | None -> Some d.loc in
         (match n with

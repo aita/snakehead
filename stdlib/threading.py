@@ -22,7 +22,7 @@ condition's waiters a list; no weak references, daemons, hooks or names of the n
 
 from collections.abc import Callable
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["Condition", "Event", "Lock", "RLock", "TIMEOUT_MAX", "Thread", "get_ident",
            "_call0", "_call1", "_call2", "_call3", "_call4", "_call5", "_call6"]

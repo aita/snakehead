@@ -16,7 +16,15 @@ COMPAT = Path(__file__).resolve().parents[2] / "cpython-compat"
 sys.path.insert(0, str(COMPAT))
 
 import snakehead  # noqa: E402
-from snakehead import futures  # noqa: E402
+from snakehead import futures, pragma, runtime, types  # noqa: E402
+
+
+class Modules(unittest.TestCase):
+    def test_old_names_are_the_same_objects(self) -> None:
+        for module in (pragma, runtime, types):
+            for name in module.__all__:
+                self.assertIs(getattr(snakehead, name), getattr(module, name), name)
+        self.assertEqual(snakehead.__all__, [])
 
 
 class FixedWidth(unittest.TestCase):

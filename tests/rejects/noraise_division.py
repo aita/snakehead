@@ -1,5 +1,5 @@
 # error: 7:12: ratio is claimed @noraise (line 5), but this may raise ZeroDivisionError
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 @noraise

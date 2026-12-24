@@ -35,7 +35,7 @@ and the others of a generator expression build its list first. `min`, `max` and 
 own C++. A host function marked `@allocates` in its stub does count (it allocates on the script
 heap), and so does one returning a `str`, which is copied into a new `snakehead::str`.
 
-`from snakehead import noalloc, noraise` and `@noalloc` / `@noraise` on a function or method
+`from snakehead.pragma import noalloc, noraise` and `@noalloc` / `@noraise` on a function or method
 claim it (either, or both, in any order). The build fails at the first site that breaks a claim,
 naming the call path down to the cause (`total is claimed @noraise (line 9), but this calls
 lookup, which may raise KeyError (line 6)`). Every override of a claimed method, and theirs, must

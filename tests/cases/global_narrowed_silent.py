@@ -1,7 +1,7 @@
 """@noraise functions that read a module variable after its test, with only forms between that run no code of
 the program: loops over ranges and lists, len(), str(), f-strings, print() of basic values."""
 
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 class N:

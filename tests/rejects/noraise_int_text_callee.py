@@ -1,5 +1,5 @@
 # error: 7:16: f is claimed @noraise (line 14), and calls h, which calls g, but this makes the text of an int of any size
-from snakehead import noraise
+from snakehead.pragma import noraise
 from dataclasses import dataclass
 
 

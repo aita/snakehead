@@ -1,5 +1,5 @@
 # error: 7:21: f is claimed @noalloc (line 5), but this allocates a list
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 @noalloc

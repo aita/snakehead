@@ -57,7 +57,7 @@ import math as _math
 from collections.abc import Iterable
 from typing import Final
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["Random", "betavariate", "binomialvariate", "choice", "choices", "expovariate", "gammavariate", "gauss",
            "getrandbits", "lognormvariate", "normalvariate", "paretovariate", "randbytes",

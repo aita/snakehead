@@ -3576,7 +3576,7 @@ and typing_cast fs loc args kws =
   let target = ann_ty fs.menv t in
   let x = check_expr fs a in
   let src = x.ty in
-  let narrow = "narrow it instead: isinstance(), or snakehead.narrow(T, x), which raises TypeError where it is not one" in
+  let narrow = "narrow it instead: isinstance(), or snakehead.types.narrow(T, x), which raises TypeError where it is not one" in
   if (match src with TAny -> true | _ -> false) then error a.loc "cast() of an Any is not supported (it would not be checked): %s" narrow;
   if (match target with TAny -> true | _ -> false) then error t.A.loc "cast() to Any is not supported: annotate the variable as Any instead";
   if equal_ty src target then
@@ -12545,6 +12545,8 @@ let import_names menv modname (names : A.alias list) =
         (* (what stands in annotations; `from snakehead import` gives the same) *)
         | "snakehead.types", n -> n = "Ordered" || n = "narrow" || fixed_of_name n <> None
         | "snakehead.runtime", n -> n = "third_party_notices"
+        | "snakehead.pragma", ("noalloc" | "noraise") -> true
+        | "snakehead.pragma", "cpp" when Stdmods.in_std_module () -> true
         | _, n when lang -> fixed_of_name n <> None || wrap_of_name n <> None
         | _ -> false in
       if modname = "enum" && not ok then
@@ -12555,10 +12557,11 @@ let import_names menv modname (names : A.alias list) =
       let aliased = a.asname <> None && not own in
       if not ok || aliased then begin
         let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
-        if modname = "snakehead" then
-          if a.aname = "cpp" then
-            error a.alias_loc "from snakehead import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)"
-          else error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
+        if modname = "snakehead" || modname = "snakehead.pragma" then
+          if List.mem a.aname [ "cpp"; "virtual"; "reenters"; "allocates"; "not_overridable" ] then
+            error a.alias_loc "from %s import %s: %s is for a standard module's own code only (a program's host functions come from snakehead.build)" modname a.aname a.aname
+          else if modname = "snakehead" then error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
+          else error a.alias_loc "from snakehead.pragma import %s: the module has no %s (it has noalloc and noraise)" a.aname a.aname
         else if modname = "snakehead.types" && not ok then
           error a.alias_loc "from snakehead.types import %s: the module has no %s (it has the fixed-width types i8 ... u64, f32, f64, Ordered and narrow)" a.aname a.aname
         else if modname = "snakehead.runtime" && not ok then

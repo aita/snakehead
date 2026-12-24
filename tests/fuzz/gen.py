@@ -1837,7 +1837,7 @@ from enum import Enum, IntEnum
 from types import TracebackType
 from typing import Any, Final, NamedTuple, Protocol, TypedDict
 
-from snakehead import i8, i32, i64, u64
+from snakehead.types import i8, i32, i64, u64
 
 LOG: list[int] = []
 KEEP: list[Callable[[], None]] = []        # closes the generators a unit leaves suspended

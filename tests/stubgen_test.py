@@ -207,6 +207,16 @@ def main() -> None:
         for declared, says, expected in PARAMETERS:
             code, log, text = stub(args.snakehead, clangs[0], tmp, PARAMETER_HEADER % declared, f'"api::f": function({says})')
             report(f"parameters: {declared} {says}", "" if expected in log + text else f"exit {code}, {log!r}, {text!r}, expected {expected!r}")
+        # a stub and a program of 0.2, whose names all came from the package itself
+        old = tmp / "old"
+        shutil.copytree(ROOT / "tests" / "hosts" / "counter", old, ignore=shutil.ignore_patterns("build", "__pycache__"))
+        for f in [*old.glob("*.py"), *old.glob("*.pyi")]:
+            text = re.sub(r"^import snakehead\.types$", "import snakehead", f.read_text(encoding="utf-8"), flags=re.M)
+            text = re.sub(r"from snakehead\.(pragma|types|runtime) import", "from snakehead import", text)
+            f.write_text(text.replace("snakehead.types.", "snakehead."), encoding="utf-8")
+        for name in ("report.py", "tally.py"):
+            r = subprocess.run([str(args.snakehead), "check", str(old / name)], capture_output=True, text=True, check=False)
+            report(f"the names of 0.2: {name}", r.stderr if r.returncode else "")
         if os.name == "posix":
             for mode in ("json", "mute"):
                 fake = tmp / f"clang-{mode}"

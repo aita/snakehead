@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 @dataclass

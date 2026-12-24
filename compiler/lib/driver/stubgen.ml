@@ -22,14 +22,14 @@ let strip s =
   if String.length s > 0 && s.[String.length s - 1] = '&' then String.trim (String.sub s 0 (String.length s - 1)) else s
 
 let fixed_width = [
-  ("int", "snakehead.i32"); ("std::int32_t", "snakehead.i32"); ("int32_t", "snakehead.i32");
-  ("std::int16_t", "snakehead.i16"); ("int16_t", "snakehead.i16"); ("short", "snakehead.i16");
-  ("std::int8_t", "snakehead.i8"); ("int8_t", "snakehead.i8");
-  ("std::uint8_t", "snakehead.u8"); ("uint8_t", "snakehead.u8"); ("unsigned char", "snakehead.u8");
-  ("std::uint16_t", "snakehead.u16"); ("uint16_t", "snakehead.u16");
-  ("std::uint32_t", "snakehead.u32"); ("uint32_t", "snakehead.u32"); ("unsigned int", "snakehead.u32");
-  ("std::uint64_t", "snakehead.u64"); ("uint64_t", "snakehead.u64");
-  ("float", "snakehead.f32") ]
+  ("int", "snakehead.types.i32"); ("std::int32_t", "snakehead.types.i32"); ("int32_t", "snakehead.types.i32");
+  ("std::int16_t", "snakehead.types.i16"); ("int16_t", "snakehead.types.i16"); ("short", "snakehead.types.i16");
+  ("std::int8_t", "snakehead.types.i8"); ("int8_t", "snakehead.types.i8");
+  ("std::uint8_t", "snakehead.types.u8"); ("uint8_t", "snakehead.types.u8"); ("unsigned char", "snakehead.types.u8");
+  ("std::uint16_t", "snakehead.types.u16"); ("uint16_t", "snakehead.types.u16");
+  ("std::uint32_t", "snakehead.types.u32"); ("uint32_t", "snakehead.types.u32"); ("unsigned int", "snakehead.types.u32");
+  ("std::uint64_t", "snakehead.types.u64"); ("uint64_t", "snakehead.types.u64");
+  ("float", "snakehead.types.f32") ]
 
 let is_int64 t = List.mem (strip t) [ "std::int64_t"; "int64_t"; "long long" ]
 
@@ -103,13 +103,13 @@ let rec value_type ~classes (t : string) : (string, string) result =
   | "double" -> Ok "float"
   | "bool" -> Ok "bool"
   | "snakehead::str" -> Ok "str"
-  | "float" -> Ok "snakehead.f32"
-  | "std::int8_t" -> Ok "snakehead.i8"
-  | "std::int16_t" -> Ok "snakehead.i16"
-  | "std::int32_t" -> Ok "snakehead.i32"
-  | "std::uint8_t" -> Ok "snakehead.u8"
-  | "std::uint16_t" -> Ok "snakehead.u16"
-  | "std::uint32_t" -> Ok "snakehead.u32"
+  | "float" -> Ok "snakehead.types.f32"
+  | "std::int8_t" -> Ok "snakehead.types.i8"
+  | "std::int16_t" -> Ok "snakehead.types.i16"
+  | "std::int32_t" -> Ok "snakehead.types.i32"
+  | "std::uint8_t" -> Ok "snakehead.types.u8"
+  | "std::uint16_t" -> Ok "snakehead.types.u16"
+  | "std::uint32_t" -> Ok "snakehead.types.u32"
   | _ -> container_type ~classes t ~inner:true
 
 (* A dict's key or a set's element (SPEC.md 5.2 B14): a value the language hashes (an int, a
@@ -561,7 +561,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
 
     (* a virtual method's std::int64_t is i64 (generated code's spelling of it, which a script
        override's C++ signature then has; docs/design/integers.md section 6) *)
-    let ty t = if virtual_ && is_int64 t then (Hashtbl.replace uses "snakehead" (); Ok "snakehead.i64") else ty t in
+    let ty t = if virtual_ && is_int64 t then (Hashtbl.replace uses "snakehead" (); Ok "snakehead.types.i64") else ty t in
     (* with attributes=True, a parameter's default value (None for a null class pointer, whose
        type then admits None) *)
     let default_of i = if spec.attributes then Option.join (List.nth_opt defaults i) else None in
@@ -902,7 +902,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
    | [] -> ()
    | names -> add "from collections.abc import %s\n" (String.concat ", " names));
   add "from typing import %sFinal\n\n" (if Hashtbl.mem uses "Annotated" then "Annotated, " else "");
-  add "%sfrom snakehead import allocates, cpp, %s%sreenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead\n" else "")
+  add "%sfrom snakehead.pragma import allocates, cpp, %s%sreenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead.types\n" else "")
     (if Hashtbl.mem uses "noraise" then "noraise, " else "")
     (if Hashtbl.mem uses "not_overridable" then "not_overridable, " else "");
   (match (spec.header, spec.module_interface) with

@@ -38,7 +38,7 @@ let left_out : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 (* The modules whose decorators the compiler knows, and those decorators' names, which stay known
    where the module does not import them (the checker's error asks for the import) *)
-let known_modules = [ "snakehead"; "typing"; "abc"; "dataclasses"; "contextlib"; "functools"; "enum"; "warnings" ]
+let known_modules = [ "snakehead"; "snakehead.pragma"; "snakehead.types"; "snakehead.runtime"; "typing"; "abc"; "dataclasses"; "contextlib"; "functools"; "enum"; "warnings" ]
 
 let known_names =
   [ "noalloc"; "noraise"; "final"; "override"; "overload"; "cpp"; "contextmanager"; "dataclass"; "abstractmethod";

@@ -3,7 +3,7 @@ hold is the fatal error, tests/expect/memory). CPython's own size check raises
 OverflowError (a str or bytes repeated past 2**63 - 1); a single request above 2**60 bytes, as
 64-bit CPython would ask for them, raises MemoryError (with no message) on every machine. Sizes
 near the 64-bit wrap (4 * 2**62 is 0 modulo 2**64) are refused, not wrapped."""
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 @noraise

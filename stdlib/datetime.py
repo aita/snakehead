@@ -40,7 +40,7 @@ import math as _math
 import time as _clock
 from typing import ClassVar, Final, NamedTuple
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["date", "datetime", "time", "timedelta", "timezone", "tzinfo", "MINYEAR", "MAXYEAR",
            "UTC", "IsoCalendarDate"]

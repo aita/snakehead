@@ -1,5 +1,5 @@
 # error: 7:12: joined is claimed @noalloc (line 5), but this allocates a str
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 @noalloc

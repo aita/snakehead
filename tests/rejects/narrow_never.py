@@ -1,5 +1,5 @@
 # error: 14:12: narrow(Circle, x) of a Square always raises TypeError
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 class Circle:

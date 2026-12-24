@@ -1,5 +1,5 @@
 # error: 9:12: first is claimed @noraise (line 7), but this calls the host method Names.__getitem__, which may raise
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 from pads import Names
 

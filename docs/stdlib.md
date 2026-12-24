@@ -38,7 +38,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   int overload before the float one (`stdlib/math.py` says so where the first is): the other
   way round every int would take the float one.
 - **Functions of the runtime's** (`Stdmods.externs`). A standard module declares a function
-  whose body is C++ of the runtime's with `@cpp` (`from snakehead import cpp`, the decorator of
+  whose body is C++ of the runtime's with `@cpp` (`from snakehead.pragma import cpp`, the decorator of
   host stubs) and a body of `...` (mypy's `empty-body` is disabled in such a module):
 
   ```python
@@ -121,7 +121,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the
   runtime's `runtime/THIRD-PARTY-NOTICES.txt` followed by the project file's `notices(...)`
-  files (a host's own). `from snakehead import third_party_notices`
+  files (a host's own). `from snakehead.runtime import third_party_notices`
   gives a program the same text for a credits screen (compiled: the runtime's part, then what
   each host added with `snakehead::add_third_party_notices`; under CPython: the runtime's part,
   the copy in the `snakehead` package). The files and `runtime/src/notices.cpp` are generated

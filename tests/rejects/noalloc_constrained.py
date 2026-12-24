@@ -1,5 +1,5 @@
 # error: 11:9: joined is claimed @noalloc (line 9), but this calls add, which allocates a str where T is str (line 6)
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 def add[T: (int, str)](a: T, b: T) -> T:

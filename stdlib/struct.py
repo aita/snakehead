@@ -36,7 +36,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["Struct", "calcsize", "error", "_exact", "_start", "_into_start", "_multiple", "_count",
            "_int", "_char", "_read_uint", "_read_int", "_read_bool", "_read_float",

@@ -1,5 +1,5 @@
 # error: 18:25: narrow() of a A | B | int with Base, which several of its members may hold
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 class Base:
