@@ -44,6 +44,8 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   a `with`, once the collector finds the cdata, one that calls the program, in several threads: the same as
   CPython, and with collections as above (the first two with the mini collector too);
 - destructors_end.py, the destructors of what is left at the program's end, the last made first;
+- waits_threads.py, threads that are in C while the others work and collect: the same as CPython, and with
+  collections as above;
 - shared_lists.py, C arrays made of a list that another thread changes: the same as CPython;
 - apart/apart.py, which calls C through another module's functions without hints: the same as
   CPython;
@@ -109,14 +111,15 @@ def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
 
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
-                       "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py", "destructors_build.py", "destructor_calls_build.py")
+                       "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py", "destructors_build.py", "destructor_calls_build.py",
+                       "waits_build.py")
 COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "macros", "handles", "handles_threads", "lend", "slices", "lend_threads", "untyped", "apart", "shared_lists",
-            "destructors", "destructor_calls", "destructors_threads")
+            "destructors", "destructor_calls", "destructors_threads", "waits_threads")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
 STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "handles_threads", "lend", "slices", "lend_threads",
-            "destructors", "destructor_calls", "destructors_threads")
+            "destructors", "destructor_calls", "destructors_threads", "waits_threads")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
 STRESS = "-DSNAKEHEAD_GC_STRESS -ftrivial-auto-var-init=pattern -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 
@@ -380,7 +383,7 @@ def main() -> int:
             return r
 
         for program in (*COMPARED, "args", "missing", "overflow", "released", "stale", "destructors_end", "drift", "archive"):
-            if program in ("shared_lists", "lend_threads", "handles_threads", "destructors_threads") and wasm:   # no threads there (SPEC.md 5.3)
+            if program in ("shared_lists", "lend_threads", "handles_threads", "destructors_threads", "waits_threads") and wasm:   # no threads there (SPEC.md 5.3)
                 continue
             if program == "macros" and not wasm and not sys.platform.startswith("linux"):   # (looked up: on ELF alone)
                 continue
