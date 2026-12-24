@@ -48,7 +48,7 @@ def main() -> None:
     con.execute("create table t (n int)")
     con.executemany("insert into t values (?)", [(n,) for n in range(100)])
     for row in con.execute("select sum(n) = 4950 from t"):
-        print([v == 1 for v in row if isinstance(v, int)] == [True])
+        print(isinstance(row, tuple) and [v == 1 for v in row if isinstance(v, int)] == [True])
     print("May you find forgiveness" in third_party_notices())
 
 
@@ -59,7 +59,8 @@ BOTH = '''import sqlite3
 import zlib
 
 for row in sqlite3.connect(":memory:").execute("select 6 * 7"):
-    print([v for v in row if isinstance(v, int)], zlib.crc32(b"both"))
+    if isinstance(row, tuple):
+        print([v for v in row if isinstance(v, int)], zlib.crc32(b"both"))
 '''
 # what is no handle of the library's in a module's private field: an error, not a crash
 HANDLES = '''import sqlite3

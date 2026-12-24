@@ -117,7 +117,7 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
    `compress()` and `decompress()`; `GzipFile` and `zipfile` are written over file objects, and wait for those.
 2. **`sqlite3`**: `connect` (a path or `:memory:`), `execute`, `executemany`, `executescript`, parameters from a
    tuple, a list or a dict, the `fetch` methods and iteration, `description`, `rowcount`, `lastrowid`, `commit`,
-   `rollback`, the context manager, `getlimit`, `setlimit`, `interrupt`, the exceptions with their codes. A row is a `tuple[Any, ...]`. Not
+   `rollback`, the context manager, `getlimit`, `setlimit`, `interrupt`, the exceptions with their codes. A row is an `Any`: a tuple, or what `row_factory` makes (`Row`). Not
    planned: what has SQLite call Python (`create_function`, hooks), adapters, `iterdump`. Later: `backup`, `Blob`.
    From the sources it is built as CPython's Windows build has it: `SQLITE_ENABLE_MATH_FUNCTIONS`, `_FTS4`, `_FTS5`, `_RTREE`, and
    `SQLITE_THREADSAFE=1`, SQLite's default; without `load_extension`. The system's has its own options, as under CPython.
@@ -136,5 +136,6 @@ its security updates must be the system's), and the system's certificates.
 
 - **D1.** `auto` may fetch, saying so in one line; with `SNAKEHEAD_NATIVE_SOURCES` set, never.
 - **D2.** A `bytes` goes into an `Any` and out of it in typed code too, before `sqlite3`: BLOBs.
-- **D3.** `sqlite3`'s rows are `tuple[Any, ...]`; `row_factory` is left out at first, an error when compiling.
+- **D3.** `sqlite3`'s rows are `Any`, as typeshed has them, so that `row_factory` and `Row` work: typed code tests
+  `isinstance(row, tuple)` or `isinstance(row, sqlite3.Row)` first. (They were `tuple[Any, ...]` at first.)
 - **D4.** The HACL* files are kept in the repository.

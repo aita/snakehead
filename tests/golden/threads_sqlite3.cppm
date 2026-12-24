@@ -29,22 +29,22 @@ inline ::snk::threading::Event* stopped{};
 inline snakehead::list<::snk::threading::Thread*> threads = snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
-inline snakehead::tuple_of<snakehead::Any> row = snakehead::tuple_of<snakehead::Any>(snakehead::list<snakehead::Any>::of_object(nullptr));
+inline snakehead::Any row{};
 inline bool snk_h_set_row{};
 
 // L12: def own(seed: int) -> None:
 void own(snakehead::Int seed);
 
-// L29: def churn(rounds: int) -> None:
+// L30: def churn(rounds: int) -> None:
 void churn(snakehead::Int rounds);
 
-// L40: def add(who: int) -> None:
+// L41: def add(who: int) -> None:
 void add(snakehead::Int who);
 
-// L55: def refused() -> None:
+// L57: def refused() -> None:
 void refused();
 
-// L66: def stop() -> None:
+// L68: def stop() -> None:
 void stop();
 
 // The module variables that hold references: roots of the collector.

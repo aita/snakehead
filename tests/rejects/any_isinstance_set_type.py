@@ -1,9 +1,9 @@
-# error: 6:26: isinstance() of an Any takes int, float, bool, str, list, dict or a class
+# error: 6:26: isinstance() of an Any takes int, float, bool, str, list, tuple, dict or a class
 from typing import Any
 
 
 def f(x: Any) -> bool:
-    return isinstance(x, tuple)
+    return isinstance(x, set)
 
 
 def main() -> None:

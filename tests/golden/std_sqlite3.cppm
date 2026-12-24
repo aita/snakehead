@@ -52,31 +52,49 @@ export namespace snk::std_sqlite3 {
 // a value of a row, with its type
 snakehead::str show(snakehead::Any v);
 
-// L22: def rows(cur: sqlite3.Cursor) -> str:
+// L22: def values_of(row: Any) -> list[str]:
+// a row's values shown: an Any, which is a tuple where there is no row_factory
+snakehead::list<snakehead::str> values_of(snakehead::Any row);
+
+// L29: def rows(cur: sqlite3.Cursor) -> str:
 snakehead::str rows(::snk::sqlite3::Cursor* cur);
 
-// L26: def values(con: sqlite3.Connection) -> None:
+// L33: def values(con: sqlite3.Connection) -> None:
 void values(::snk::sqlite3::Connection* con);
 
-// L38: def parameters(con: sqlite3.Connection) -> None:
+// L45: def parameters(con: sqlite3.Connection) -> None:
 void parameters(::snk::sqlite3::Connection* con);
 
-// L70: def cursors(con: sqlite3.Connection) -> None:
+// L77: def cursors(con: sqlite3.Connection) -> None:
 void cursors(::snk::sqlite3::Connection* con);
 
-// L116: def errors(con: sqlite3.Connection) -> None:
+// L120: def errors(con: sqlite3.Connection) -> None:
 void errors(::snk::sqlite3::Connection* con);
 
-// L144: def transactions() -> None:
+// L148: def transactions() -> None:
 void transactions();
 
-// L189: def shared() -> None:
+// L193: def shared() -> None:
 void shared();
 
-// L209: def many() -> None:
+// L213: def many() -> None:
 void many();
 
-// L229: def main() -> None:
+// L233: def lengths(cursor: sqlite3.Cursor, row: tuple[Any, ...]) -> Any:
+SNK_SMALL snakehead::Any lengths(::snk::sqlite3::Cursor* cursor,
+                                 snakehead::tuple_of<snakehead::Any> row);
+
+// L262: lambda cursor, row:
+struct lambda_closure_0 {
+    snakehead::Any operator()(snakehead::Any cursor, snakehead::Any row);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L237: def factories() -> None:
+void factories();
+
+// L270: def main() -> None:
 void main();
 
 // std_sqlite3.py's top, which the initialisation runs.

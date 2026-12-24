@@ -648,6 +648,7 @@ let any_form prefix (t : ty) =
   | TBool -> prefix ^ "_bool"
   | TStr -> prefix ^ "_str"
   | TList _ -> prefix ^ "_list"
+  | TTupleOf TAny -> prefix ^ "_tuple"
   | TDict _ -> prefix ^ "_dict"
   | TClass _ ->
     let p = cty t in

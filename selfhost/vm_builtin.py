@@ -582,7 +582,7 @@ def any_what(g: Gen, line: int, t: Ty) -> tuple[int, int]:
     match base_ty(t):
         case TClass(i):
             return (1, classref(g, g.program.classes[i]))
-        case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TList() | TDict() | TNone():
+        case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TList() | TTupleOf(TAny()) | TDict() | TNone():
             return (0, type_index(g, t, line))
         case _:
             raise Unsupported("an Any narrowed to this in the VM", line)

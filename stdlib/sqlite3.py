@@ -767,6 +767,15 @@ class Connection:
         self._check_open()
         return _figure(self._handle, _TOTAL_CHANGES)
 
+    # (attributes that CPython's has and that cannot be set here: a store says so)
+    @property
+    def autocommit(self) -> int:
+        return LEGACY_TRANSACTION_CONTROL
+
+    @property
+    def text_factory(self) -> Any:
+        return str
+
     def cursor(self) -> Cursor:
         """Return a cursor for the connection."""
         self._check_thread()

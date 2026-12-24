@@ -234,6 +234,7 @@ inline bool any_is_float(const Any& a) { return a.kind() == Kind::Float; }
 inline bool any_is_bool(const Any& a) { return a.kind() == Kind::Bool; }
 inline bool any_is_str(const Any& a) { return a.kind() == Kind::Str; }
 inline bool any_is_list(const Any& a) { return a.kind() == Kind::List; }
+inline bool any_is_tuple(const Any& a) { return a.type() == &tuple_type; }
 inline bool any_is_dict(const Any& a) { return a.kind() == Kind::Dict; }
 template <class T>
 bool any_is_object(const Any& a)
@@ -289,6 +290,12 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char*
         return detail::raise_unbox(a, "list", where), list<Any>{};
     }
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> unbox_tuple(const Any& a, const char* where = nullptr)
+{
+    if (a.type() != &tuple_type) [[unlikely]]
+        return detail::raise_unbox(a, "tuple", where), tuple_of<Any>{};
+    return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())));
 }
 // A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
 // all strs (dynamic.cpp sets the hook when such a dict can be); false for another value

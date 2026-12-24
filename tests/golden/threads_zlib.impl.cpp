@@ -56,7 +56,7 @@ void pack(snakehead::Int seed)
             snakehead::shadow::root<4>(snk_roots_, packed);
             SNK_CHECK(14);
             ::snk::zlib::Decompress_* d = ::snk::zlib::decompressobj(15,
-                                                                     snakehead::bytes(std::string_view("", 0)));
+                                                                     snakehead::bytes_literal<"">());
             snakehead::shadow::root<5>(snk_roots_, d);
             SNK_CHECK(15);
             snakehead::bytes out_ = d->decompress(packed, 50000);
@@ -84,8 +84,7 @@ void pack(snakehead::Int seed)
                         snakehead::Int crc32_2 = ::snk::zlib::crc32(out_, 0);
                         and_1 = crc32_1 == crc32_2;
                     }
-                    snakehead::load_global(::snk::threads_zlib::results).append(and_1 ? packed : snakehead::bytes(std::string_view("",
-                                                                                                                                   0)));
+                    snakehead::load_global(::snk::threads_zlib::results).append(and_1 ? packed : snakehead::bytes_literal<"">());
                 });
             }
             snakehead::shadow::unroot<3>(snk_roots_);
@@ -167,8 +166,7 @@ void feed(snakehead::Int n)
         const std::int64_t _end_1 = snakehead::range_block_end(_, 200, 1);
         for (; _ < _end_1; _++) {
             snakehead::shadow::safe_point();
-            snakehead::bytes part = snakehead::load_global(::snk::threads_zlib::shared)->compress(snakehead::bytes(std::string_view("%",
-                                                                                                                                    1)));
+            snakehead::bytes part = snakehead::load_global(::snk::threads_zlib::shared)->compress(snakehead::bytes_literal<"%">());
             snakehead::shadow::root<0>(snk_roots_, part);
             SNK_CHECK(38);
             snakehead::load_global(::snk::threads_zlib::shared)->copy();
@@ -212,7 +210,7 @@ void snk_h_top()
                             snakehead::stored_global<::snk::threading::Lock*>(snakehead::init(snakehead::make<::snk::threading::Lock>())));
     // L30: shared = zlib.compressobj()
     ::snk::zlib::Compress_* compressobj_1 = ::snk::zlib::compressobj(-1, 8, 15, 8, 0,
-                                                                     snakehead::bytes(std::string_view("", 0)));
+                                                                     snakehead::bytes_literal<"">());
     snakehead::shadow::root<0>(snk_roots_, compressobj_1);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
@@ -361,12 +359,12 @@ void snk_h_top()
     // L52: print(len(pieces), zlib.decompress(b"".join(pieces) + last) == b"%" * 600)
     snakehead::Int snk_u_1 = snakehead::len(snakehead::load_global(::snk::threads_zlib::pieces));
     snakehead::shadow::root<15>(snk_roots_, snk_u_1);
-    snakehead::bytes decompress_2 = ::snk::zlib::decompress(snakehead::bytes(std::string_view("", 0)).join(snakehead::load_global(::snk::threads_zlib::pieces)) + snakehead::load_global(::snk::threads_zlib::last),
+    snakehead::bytes decompress_2 = ::snk::zlib::decompress(snakehead::bytes_literal<"">().join(snakehead::load_global(::snk::threads_zlib::pieces)) + snakehead::load_global(::snk::threads_zlib::last),
                                                             15, 16384);
     snakehead::shadow::root<16>(snk_roots_, decompress_2);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
-    bool snk_u_2 = decompress_2 == snakehead::bytes(std::string_view("%", 1)) * 600;
+    bool snk_u_2 = decompress_2 == snakehead::bytes_literal<"%">() * 600;
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_1, snk_u_2);

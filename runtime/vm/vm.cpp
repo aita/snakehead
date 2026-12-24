@@ -4060,6 +4060,7 @@ const char* any_expected(const Image* im, bool cls, std::uint32_t what)
     case T_BOOL: return "bool";
     case T_STR: return "str";
     case T_LIST: return "list";
+    case T_TUPLE: case T_TUPOF: return "tuple";
     case T_DICT: return "dict";
     case T_ANY: return im->types[what].a == 1 ? "bytes" : im->types[what].a == 2 ? "bytearray" : "object";
     default: return "object";

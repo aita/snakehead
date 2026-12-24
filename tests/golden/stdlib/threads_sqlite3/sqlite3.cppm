@@ -7,14 +7,22 @@
 // DB-API 2.0 interface for SQLite databases.
 //
 // Snakehead: the C library SQLite itself, which snakehead build links into a program that imports this
-// module (docs/design/native-libs.md; runtime/native/sqlite3.cpp calls it). A row is a tuple. Parameters
+// module (docs/design/native-libs.md; runtime/native/sqlite3.cpp calls it). Parameters
 // are a tuple, a list or a dict of ints, floats, strs, bytes, bytearrays, bools and None. The database is a
-// str. Not there: row_factory, text_factory, detect_types, autocommit=, factory= and uri paths of other
+// str. Not there: text_factory, detect_types, autocommit=, factory= and uri paths of other
 // types; what has SQLite call Python (create_function(), collations, hooks); adapters and converters;
 // backup(), blobs, iterdump() and serialize().
 //
+// A row is an Any, as typeshed has it, so that typed code says first what the row is, then what each column is:
+//
+// for row in con.execute("select name, age from people"):
+// if isinstance(row, tuple):   # (with con.row_factory = sqlite3.Row: isinstance(row, sqlite3.Row))
+// name, age = row[0], row[1]
+// if isinstance(name, str) and isinstance(age, int):
+// print(name, age + 1)
+//
 // The logic, the errors and the docstrings are those of CPython 3.14's Modules/_sqlite (module.c,
-// connection.c, cursor.c, statement.c, util.c).
+// connection.c, cursor.c, row.c, statement.c, util.c).
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: in
 // Python, over functions of the runtime's that make one SQLite call each; the statement cache a dict.
@@ -33,6 +41,7 @@ import snakehead;
 
 export namespace snk::sqlite3 {
 
+struct Row;
 struct Cursor;
 struct Connection;
 
@@ -177,7 +186,7 @@ constexpr std::int64_t SQLITE_LIMIT_WORKER_THREADS = 11;
 constexpr std::int64_t LEGACY_TRANSACTION_CONTROL = -1;
 constexpr std::int64_t threadsafety = 3;
 
-// L336: class Warning(Exception):
+// L344: class Warning(Exception):
 struct Warning : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -185,20 +194,20 @@ struct Warning : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L340: class Error(Exception):
+// L348: class Error(Exception):
 struct Error : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int sqlite_errorcode{};
     snakehead::str sqlite_errorname{};
 
-    // L341: def __init__(self, message: str = "") -> None:
+    // L349: def __init__(self, message: str = "") -> None:
     SNK_SMALL void init_(snakehead::str message = "");
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L348: class InterfaceError(Error):
+// L356: class InterfaceError(Error):
 struct InterfaceError : Error {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -206,7 +215,7 @@ struct InterfaceError : Error {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L352: class DatabaseError(Error):
+// L360: class DatabaseError(Error):
 struct DatabaseError : Error {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -214,7 +223,7 @@ struct DatabaseError : Error {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L356: class InternalError(DatabaseError):
+// L364: class InternalError(DatabaseError):
 struct InternalError : DatabaseError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -222,7 +231,7 @@ struct InternalError : DatabaseError {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L360: class OperationalError(DatabaseError):
+// L368: class OperationalError(DatabaseError):
 struct OperationalError : DatabaseError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -230,7 +239,7 @@ struct OperationalError : DatabaseError {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L364: class ProgrammingError(DatabaseError):
+// L372: class ProgrammingError(DatabaseError):
 struct ProgrammingError : DatabaseError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -238,7 +247,7 @@ struct ProgrammingError : DatabaseError {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L368: class IntegrityError(DatabaseError):
+// L376: class IntegrityError(DatabaseError):
 struct IntegrityError : DatabaseError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -246,7 +255,7 @@ struct IntegrityError : DatabaseError {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L372: class DataError(DatabaseError):
+// L380: class DataError(DatabaseError):
 struct DataError : DatabaseError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -254,7 +263,7 @@ struct DataError : DatabaseError {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L376: class NotSupportedError(DatabaseError):
+// L384: class NotSupportedError(DatabaseError):
 struct NotSupportedError : DatabaseError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -266,7 +275,7 @@ struct NotSupportedError : DatabaseError {
 
 namespace snk::sqlite3 {
 
-// L411: class _Statement:
+// L419: class _Statement:
 struct Statement_ : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -277,7 +286,7 @@ struct Statement_ : snakehead::Object {
     bool readonly{};
     snakehead::Any dyn_attrs_{};
 
-    // L412: def __init__(self, sql: str, handle: Any, flags: int) -> None:
+    // L420: def __init__(self, sql: str, handle: Any, flags: int) -> None:
     void init_(snakehead::str sql, snakehead::Any handle, snakehead::Int flags);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -287,7 +296,34 @@ struct Statement_ : snakehead::Object {
 
 export namespace snk::sqlite3 {
 
-// L421: class Cursor:
+// L429: class Row:
+struct Row : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Any _data{};
+    snakehead::list<snakehead::str> _names{};
+    snakehead::Any dyn_attrs_{};
+
+    void init_(Cursor* cursor, snakehead::tuple_of<snakehead::Any> data);
+
+    SNK_SMALL snakehead::list<snakehead::str> keys();
+
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
+
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* snk_u_ZuZuiter_Zu();
+
+    snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any key);
+
+    SNK_SMALL bool eq_(snakehead::Any other);
+
+    SNK_SMALL snakehead::Int hash_();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+inline std::uint64_t hash_key(Row* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Row* a, Row* b) { return snakehead::py_eq(a, b); }
+
+// L469: class Cursor:
 // SQLite database cursor class.
 struct Cursor : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -297,6 +333,7 @@ struct Cursor : snakehead::Object {
     snakehead::Int rowcount{};
     std::variant<snakehead::Int, std::monostate> lastrowid{};
     std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> description{};
+    snakehead::Any row_factory{};
     snakehead::member<Statement_> _statement{};
     bool _closed{};
     snakehead::Any dyn_attrs_{};
@@ -319,17 +356,17 @@ struct Cursor : snakehead::Object {
 
     Cursor* executescript(snakehead::str sql_script);
 
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> fetchone();
+    snakehead::Any fetchone();
 
-    snakehead::list<snakehead::tuple_of<snakehead::Any>> fetchmany(std::variant<snakehead::Int,
-                                                                   std::monostate> size = std::variant<snakehead::Int,
-                                                                   std::monostate>{std::in_place_index<1>});
+    snakehead::list<snakehead::Any> fetchmany(std::variant<snakehead::Int,
+                                              std::monostate> size = std::variant<snakehead::Int,
+                                              std::monostate>{std::in_place_index<1>});
 
-    snakehead::list<snakehead::tuple_of<snakehead::Any>> fetchall();
+    snakehead::list<snakehead::Any> fetchall();
 
-    SNK_SMALL snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* snk_u_ZuZuiter_Zu();
 
-    snakehead::tuple_of<snakehead::Any> snk_u_ZuZunext_Zu();
+    snakehead::Any snk_u_ZuZunext_Zu();
 
     void close();
 
@@ -340,7 +377,7 @@ struct Cursor : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L642: class Connection:
+// L694: class Connection:
 // SQLite database connection object.
 struct Connection : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -351,92 +388,99 @@ struct Connection : snakehead::Object {
     snakehead::Int _thread{};
     snakehead::dict<snakehead::str, snakehead::Any> _cache{};
     snakehead::Int _cache_size{};
+    snakehead::Any row_factory{};
     snakehead::Any _handle{};
     bool _is_open{};
     snakehead::Any dyn_attrs_{};
 
-    // L645: def __init__(self, database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True, cached_statements: int = 128, uri: bool = False) -> None:
+    // L697: def __init__(self, database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True, cached_statements: int = 128, uri: bool = False) -> None:
     void init_(snakehead::str database, double timeout = 5.0, std::variant<snakehead::str,
                std::monostate> isolation_level = std::variant<snakehead::str,
                std::monostate>{std::in_place_index<0>, ""}, bool check_same_thread = true,
                snakehead::Int cached_statements = 128, bool uri = false);
 
-    // L660: def _check_thread(self) -> None:
+    // L713: def _check_thread(self) -> None:
     void _check_thread();
 
-    // L666: def _check_open(self) -> None:
+    // L719: def _check_open(self) -> None:
     void _check_open();
 
-    // L670: def _statement_of(self, sql: str) -> _Statement:
+    // L723: def _statement_of(self, sql: str) -> _Statement:
     Statement_* _statement_of(snakehead::str sql);
 
-    // L686: def _give_back(self, statement: _Statement) -> None:
+    // L739: def _give_back(self, statement: _Statement) -> None:
     void _give_back(Statement_* statement);
 
-    // L698: def _see_level(self) -> None:
+    // L751: def _see_level(self) -> None:
     void _see_level();
 
-    // L708: def in_transaction(self) -> bool:
+    // L761: def in_transaction(self) -> bool:
     SNK_SMALL bool in_transaction();
 
-    // L713: def total_changes(self) -> int:
+    // L766: def total_changes(self) -> int:
     SNK_SMALL snakehead::Int total_changes();
 
-    // L717: def cursor(self) -> Cursor:
+    // L772: def autocommit(self) -> int:
+    SNK_SMALL snakehead::Int autocommit();
+
+    // L776: def text_factory(self) -> Any:
+    SNK_SMALL snakehead::Any text_factory();
+
+    // L779: def cursor(self) -> Cursor:
     // Return a cursor for the connection.
     SNK_SMALL Cursor* cursor();
 
-    // L723: def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+    // L785: def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
     // Executes an SQL statement.
     SNK_SMALL Cursor* execute(snakehead::str sql, snakehead::Any parameters);
 
-    // L727: def executemany(self, sql: str, parameters: Any, /) -> Cursor:
+    // L789: def executemany(self, sql: str, parameters: Any, /) -> Cursor:
     // Repeatedly executes an SQL statement.
     SNK_SMALL Cursor* executemany(snakehead::str sql, snakehead::Any parameters);
 
-    // L731: def executescript(self, sql_script: str, /) -> Cursor:
+    // L793: def executescript(self, sql_script: str, /) -> Cursor:
     // Executes multiple SQL statements at once.
     SNK_SMALL Cursor* executescript(snakehead::str sql_script);
 
-    // L735: def commit(self) -> None:
+    // L797: def commit(self) -> None:
     // Commit any pending transaction to the database.
     //
     // If there is no open transaction, this method is a no-op.
     SNK_SMALL void commit();
 
-    // L744: def rollback(self) -> None:
+    // L806: def rollback(self) -> None:
     // Roll back to the start of any pending transaction.
     //
     // If there is no open transaction, this method is a no-op.
     SNK_SMALL void rollback();
 
-    // L753: def close(self) -> None:
+    // L815: def close(self) -> None:
     // Close the database connection.
     //
     // Any pending transaction is not committed implicitly.
     SNK_SMALL void close();
 
-    // L764: def interrupt(self) -> None:
+    // L826: def interrupt(self) -> None:
     // Abort any pending database operation.
     SNK_SMALL void interrupt();
 
-    // L769: def getlimit(self, category: int, /) -> int:
+    // L831: def getlimit(self, category: int, /) -> int:
     // Get connection run-time limits.
     //
     // category
     // The limit category to be queried.
     SNK_SMALL snakehead::Int getlimit(snakehead::Int category);
 
-    // L777: def setlimit(self, category: int, limit: int, /) -> int:
+    // L839: def setlimit(self, category: int, limit: int, /) -> int:
     snakehead::Int setlimit(snakehead::Int category, snakehead::Int limit);
 
-    // L797: def __enter__(self) -> Connection:
+    // L859: def __enter__(self) -> Connection:
     // Called when the connection is used as a context manager.
     //
     // Returns itself as a convenience to the caller.
     SNK_SMALL Connection* enter_();
 
-    // L805: def __exit__(self, exc_type: Any, exc_value: Any, exc_tb: Any, /) -> bool:
+    // L867: def __exit__(self, exc_type: Any, exc_value: Any, exc_tb: Any, /) -> bool:
     // Called when the connection is used as a context manager.
     //
     // If there was any exception, a rollback takes place; otherwise we commit.
@@ -452,27 +496,64 @@ inline snakehead::dict<snakehead::Int, snakehead::str> ERROR_NAMES_ = snakehead:
 inline snakehead::Any snk_h_default_Cursor_execute_parameters{};
 inline snakehead::Any snk_h_default_Connection_execute_parameters{};
 
-// L606: def __iter__(self) -> Iterator[tuple[Any, ...]]:
+// L442: def __iter__(self) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Cursor_ZuZuiter_Zu final : snakehead::Generator<snakehead::tuple_of<snakehead::Any>, snakehead::NoneType, snakehead::NoneType> {
+struct Row_ZuZuiter_Zu final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
+    Row* self = nullptr;
+    snakehead::Any value;
+    snakehead::Any _dyn_value_443_8;
+    snakehead::Any tmp_1;
+    snakehead::Iterator<snakehead::Any>* tmp_2 = nullptr;
+    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
+
+    explicit Row_ZuZuiter_Zu(Row* self);
+
+    // L443: for: the body, to its next yield (false when it ends)
+    bool body_1(snakehead::Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(snakehead::Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L658: def __iter__(self) -> Iterator[Any]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct Cursor_ZuZuiter_Zu final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Cursor* self = nullptr;
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> row;
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> fetchone_1;
+    snakehead::Any row;
+    snakehead::Any fetchone_1;
 
     explicit Cursor_ZuZuiter_Zu(Cursor* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::tuple_of<snakehead::Any>& out);
+    bool snk_h_step(snakehead::Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::tuple_of<snakehead::Any>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::tuple_of<snakehead::Any>& out) override;
+    bool next(snakehead::Any& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -481,90 +562,90 @@ struct Cursor_ZuZuiter_Zu final : snakehead::Generator<snakehead::tuple_of<snake
 
 namespace snk::sqlite3 {
 
-// L70: def _failure(reply: Any) -> int:
+// L78: def _failure(reply: Any) -> int:
 SNK_SMALL snakehead::Int _failure(snakehead::Any reply);
 
-// L74: def _message(reply: Any) -> str:
+// L82: def _message(reply: Any) -> str:
 SNK_SMALL snakehead::str _message(snakehead::Any reply);
 
-// L78: def _number(reply: Any) -> int:
+// L86: def _number(reply: Any) -> int:
 SNK_SMALL snakehead::Int _number(snakehead::Any reply);
 
-// L82: def _made(reply: Any) -> Any:
+// L90: def _made(reply: Any) -> Any:
 SNK_SMALL snakehead::Any _made(snakehead::Any reply);
 
-// L86: def _open(path: str, timeout: float, uri: bool) -> Any:
+// L94: def _open(path: str, timeout: float, uri: bool) -> Any:
 SNK_SMALL snakehead::Any _open(snakehead::str path, double timeout, bool uri);
 
-// L90: def _close(connection: Any) -> None:
+// L98: def _close(connection: Any) -> None:
 SNK_SMALL void _close(snakehead::Any connection);
 
-// L94: def _exec(connection: Any, sql: str) -> Any:
+// L102: def _exec(connection: Any, sql: str) -> Any:
 SNK_SMALL snakehead::Any _exec(snakehead::Any connection, snakehead::str sql);
 
-// L98: def _script(connection: Any, sql: str) -> Any:
+// L106: def _script(connection: Any, sql: str) -> Any:
 SNK_SMALL snakehead::Any _script(snakehead::Any connection, snakehead::str sql);
 
-// L102: def _prepare(connection: Any, sql: str) -> Any:
+// L110: def _prepare(connection: Any, sql: str) -> Any:
 SNK_SMALL snakehead::Any _prepare(snakehead::Any connection, snakehead::str sql);
 
-// L106: def _step(statement: Any) -> int:
+// L114: def _step(statement: Any) -> int:
 SNK_SMALL snakehead::Int _step(snakehead::Any statement);
 
-// L110: def _error(statement: Any) -> Any:
+// L118: def _error(statement: Any) -> Any:
 SNK_SMALL snakehead::Any _error(snakehead::Any statement);
 
-// L114: def _reset(statement: Any) -> None:
+// L122: def _reset(statement: Any) -> None:
 SNK_SMALL void _reset(snakehead::Any statement);
 
-// L118: def _bind(statement: Any, position: int, value: Any) -> int:
+// L126: def _bind(statement: Any, position: int, value: Any) -> int:
 SNK_SMALL snakehead::Int _bind(snakehead::Any statement, snakehead::Int position,
                                snakehead::Any value);
 
-// L122: def _row(statement: Any) -> Any:
+// L130: def _row(statement: Any) -> Any:
 SNK_SMALL snakehead::Any _row(snakehead::Any statement);
 
-// L126: def _undecodable(statement: Any) -> str:
+// L134: def _undecodable(statement: Any) -> str:
 SNK_SMALL snakehead::str _undecodable(snakehead::Any statement);
 
-// L130: def _column_count(statement: Any) -> int:
+// L138: def _column_count(statement: Any) -> int:
 SNK_SMALL snakehead::Int _column_count(snakehead::Any statement);
 
-// L134: def _parameter_count(statement: Any) -> int:
+// L142: def _parameter_count(statement: Any) -> int:
 SNK_SMALL snakehead::Int _parameter_count(snakehead::Any statement);
 
-// L138: def _column_name(statement: Any, i: int) -> str:
+// L146: def _column_name(statement: Any, i: int) -> str:
 SNK_SMALL snakehead::str _column_name(snakehead::Any statement, snakehead::Int i);
 
-// L142: def _parameter_name(statement: Any, i: int) -> str:
+// L150: def _parameter_name(statement: Any, i: int) -> str:
 SNK_SMALL snakehead::str _parameter_name(snakehead::Any statement, snakehead::Int i);
 
-// L146: def _figure(connection: Any, which: int) -> int:
+// L154: def _figure(connection: Any, which: int) -> int:
 SNK_SMALL snakehead::Int _figure(snakehead::Any connection, snakehead::Int which);
 
-// L150: def _limit(connection: Any, category: int, value: int) -> int:
+// L158: def _limit(connection: Any, category: int, value: int) -> int:
 SNK_SMALL snakehead::Int _limit(snakehead::Any connection, snakehead::Int category,
                                 snakehead::Int value);
 
-// L154: def _interrupt(connection: Any) -> None:
+// L162: def _interrupt(connection: Any) -> None:
 SNK_SMALL void _interrupt(snakehead::Any connection);
 
-// L158: def _version() -> str:
+// L166: def _version() -> str:
 SNK_SMALL snakehead::str _version();
 
-// L162: def _complete(sql: str) -> bool:
+// L170: def _complete(sql: str) -> bool:
 SNK_SMALL bool _complete(snakehead::str sql);
 
-// L166: def _get_ident() -> int:
+// L174: def _get_ident() -> int:
 SNK_SMALL snakehead::Int _get_ident();
 
-// L380: def _error_of(code: int, message: str) -> Error:
+// L388: def _error_of(code: int, message: str) -> Error:
 Error* _error_of(snakehead::Int code, snakehead::str message);
 
-// L397: def _check(reply: Any) -> None:
+// L405: def _check(reply: Any) -> None:
 void _check(snakehead::Any reply);
 
-// L633: def _level_of(level: str | None) -> str | None:
+// L685: def _level_of(level: str | None) -> str | None:
 std::variant<snakehead::str, std::monostate> _level_of(std::variant<snakehead::str,
                                                        std::monostate> level);
 
@@ -572,7 +653,7 @@ std::variant<snakehead::str, std::monostate> _level_of(std::variant<snakehead::s
 
 export namespace snk::sqlite3 {
 
-// L822: def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True, cached_statements: int = 128, uri: bool = False) -> Connection:
+// L884: def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True, cached_statements: int = 128, uri: bool = False) -> Connection:
 // Open a connection to the SQLite database file 'database'.
 //
 // You can use ":memory:" to open a database connection to a database that
@@ -584,7 +665,7 @@ SNK_SMALL Connection* connect(snakehead::str database, double timeout = 5.0,
                               bool check_same_thread = true, snakehead::Int cached_statements = 128,
                               bool uri = false);
 
-// L833: def complete_statement(statement: str) -> bool:
+// L895: def complete_statement(statement: str) -> bool:
 // Checks if a string contains a complete SQL statement.
 SNK_SMALL bool complete_statement(snakehead::str statement);
 
@@ -670,6 +751,25 @@ inline const snakehead::dyn::Param snk_dyn_Statement_p_init_[] = {{"sql", 0, fal
 inline const snakehead::dyn::ClassTable snk_dyn_Statement_p_{&Statement_::descriptor, snk_dyn_Statement_p_fields_, 5, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Statement_*>(o)->dyn_attrs_; }, snk_dyn_Statement_p_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Statement_>(), snakehead::dyn::to_str(a[0]), a[1], snakehead::dyn::to_int(a[2])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Statement_>};
 inline const bool snk_dyn_Statement_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Statement_p_);
 
+// the names of class Row for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_Row_fields_[] = {
+    {"_data", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Row*>(o)->_data; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Row*>(o)->_data = snakehead::stored<snakehead::Any>(o, v); }},
+    {"_names", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_field_list(static_cast<Row*>(o)->_names); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Row*>(o)->_names = snakehead::stored<snakehead::list<snakehead::str>>(o, snakehead::dyn::to_list_str(v)); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Row*>(o)->_names, set, fill); }},
+};
+inline const snakehead::dyn::Param snk_dyn_Row_params3_[] = {{"key", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_Row_params4_[] = {{"other", 1, false}};
+inline const snakehead::dyn::Method snk_dyn_Row_methods_[] = {
+    {"keys", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<Row*>(o)->keys()); }},
+    {"__len__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Row*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__iter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Row*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__getitem__", snk_dyn_Row_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Row*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+    {"__eq__", snk_dyn_Row_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Row*>(o)->eq_(a[0])); }},
+    {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Row*>(o)->hash_()); }},
+};
+inline const snakehead::dyn::Param snk_dyn_Row_init_[] = {{"cursor", 1, false}, {"data", 1, false}};
+inline const snakehead::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 2, snk_dyn_Row_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, snk_dyn_Row_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Row>(), snakehead::dyn::to_object<Cursor>(a[0], false), snakehead::dyn::to_tuple(a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Row>};
+inline const bool snk_dyn_Row_registered_ = snakehead::dyn::register_class(&snk_dyn_Row_);
+
 // the names of class Cursor for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Cursor_fields_[] = {
     {"connection", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Connection*>(static_cast<Cursor*>(o)->connection)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Cursor*>(o)->connection = snakehead::dyn::to_object<Connection>(v, false); }},
@@ -677,6 +777,7 @@ inline const snakehead::dyn::Field snk_dyn_Cursor_fields_[] = {
     {"rowcount", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->rowcount); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Cursor*>(o)->rowcount = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
     {"lastrowid", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->lastrowid); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Cursor*>(o)->lastrowid = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(o, snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(v, "int | None")); }, true},
     {"description", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->description); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Cursor*>(o)->description = snakehead::stored<std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>>(o, snakehead::dyn::to_union<std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>>(v, "tuple[Any, ...] | None")); }},
+    {"row_factory", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Cursor*>(o)->row_factory; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Cursor*>(o)->row_factory = snakehead::stored<snakehead::Any>(o, v); }},
     {"_statement", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Statement_*>(static_cast<Cursor*>(o)->_statement)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Cursor*>(o)->_statement = snakehead::dyn::to_object<Statement_>(v, true); }},
     {"_closed", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->_closed); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Cursor*>(o)->_closed = snakehead::dyn::to_bool(v); }, true},
 };
@@ -698,17 +799,17 @@ inline const snakehead::dyn::Method snk_dyn_Cursor_methods_[] = {
     {"execute", snk_dyn_Cursor_params5_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->execute(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::load_global(::snk::sqlite3::snk_h_default_Cursor_execute_parameters)) : a[1]))); }},
     {"executemany", snk_dyn_Cursor_params6_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->executemany(snakehead::dyn::to_str(a[0]), a[1])); }},
     {"executescript", snk_dyn_Cursor_params7_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->executescript(snakehead::dyn::to_str(a[0]))); }},
-    {"fetchone", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->fetchone()); }},
-    {"fetchmany", snk_dyn_Cursor_params9_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<Cursor*>(o)->fetchmany((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
-    {"fetchall", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<Cursor*>(o)->fetchall()); }},
+    {"fetchone", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Cursor*>(o)->fetchone(); }},
+    {"fetchmany", snk_dyn_Cursor_params9_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->fetchmany((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"fetchall", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->fetchall()); }},
     {"__iter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Cursor*>(o)->snk_u_ZuZuiter_Zu()); }},
-    {"__next__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Cursor*>(o)->snk_u_ZuZunext_Zu()); }},
+    {"__next__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Cursor*>(o)->snk_u_ZuZunext_Zu(); }},
     {"close", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Cursor*>(o)->close(); return snakehead::Any(); }},
     {"setinputsizes", snk_dyn_Cursor_params14_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Cursor*>(o)->setinputsizes(a[0]); return snakehead::Any(); }},
     {"setoutputsize", snk_dyn_Cursor_params15_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Cursor*>(o)->setoutputsize(a[0], (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1])); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Cursor_init_[] = {{"connection", 1, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Cursor_{&Cursor::descriptor, snk_dyn_Cursor_fields_, 7, snk_dyn_Cursor_methods_, 16, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Cursor*>(o)->dyn_attrs_; }, snk_dyn_Cursor_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Cursor>(), snakehead::dyn::to_object<Connection>(a[0], false)))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Cursor>};
+inline const snakehead::dyn::ClassTable snk_dyn_Cursor_{&Cursor::descriptor, snk_dyn_Cursor_fields_, 8, snk_dyn_Cursor_methods_, 16, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Cursor*>(o)->dyn_attrs_; }, snk_dyn_Cursor_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Cursor>(), snakehead::dyn::to_object<Connection>(a[0], false)))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Cursor>};
 inline const bool snk_dyn_Cursor_registered_ = snakehead::dyn::register_class(&snk_dyn_Cursor_);
 
 // the names of class Connection for dynamic code (snakehead::dyn::ClassTable)
@@ -719,6 +820,7 @@ inline const snakehead::dyn::Field snk_dyn_Connection_fields_[] = {
     {"_thread", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Connection*>(o)->_thread); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Connection*>(o)->_thread = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
     {"_cache", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Connection*>(o)->_cache); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Connection*>(o)->_cache = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Any>>(o, snakehead::dyn::to_dict(v)); }},
     {"_cache_size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Connection*>(o)->_cache_size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Connection*>(o)->_cache_size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"row_factory", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Connection*>(o)->row_factory; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Connection*>(o)->row_factory = snakehead::stored<snakehead::Any>(o, v); }},
     {"_handle", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Connection*>(o)->_handle; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Connection*>(o)->_handle = snakehead::stored<snakehead::Any>(o, v); }},
     {"_is_open", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Connection*>(o)->_is_open); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Connection*>(o)->_is_open = snakehead::dyn::to_bool(v); }, true},
 };
@@ -752,9 +854,11 @@ inline const snakehead::dyn::Method snk_dyn_Connection_methods_[] = {
 inline const snakehead::dyn::Field snk_dyn_Connection_attrs_[] = {
     {"in_transaction", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Connection*>(o)->in_transaction()); }, &snakehead::dyn::property_set},
     {"total_changes", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Connection*>(o)->total_changes()); }, &snakehead::dyn::property_set},
+    {"autocommit", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Connection*>(o)->autocommit()); }, &snakehead::dyn::property_set},
+    {"text_factory", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Connection*>(o)->text_factory(); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_Connection_init_[] = {{"database", 0, false}, {"timeout", 2, true}, {"isolation_level", 2, true}, {"check_same_thread", 2, true}, {"cached_statements", 2, true}, {"uri", 2, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Connection_{&Connection::descriptor, snk_dyn_Connection_fields_, 8, snk_dyn_Connection_methods_, 17, snk_dyn_Connection_attrs_, 2, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Connection*>(o)->dyn_attrs_; }, snk_dyn_Connection_init_, 6, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Connection>(), snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<double>(5.0) : snakehead::dyn::to_float(a[1])), (snakehead::dyn::missing(a[2]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2], "str | None")), (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Int>(128) : snakehead::dyn::to_int(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[5]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Connection>};
+inline const snakehead::dyn::ClassTable snk_dyn_Connection_{&Connection::descriptor, snk_dyn_Connection_fields_, 9, snk_dyn_Connection_methods_, 17, snk_dyn_Connection_attrs_, 4, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Connection*>(o)->dyn_attrs_; }, snk_dyn_Connection_init_, 6, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Connection>(), snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<double>(5.0) : snakehead::dyn::to_float(a[1])), (snakehead::dyn::missing(a[2]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2], "str | None")), (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Int>(128) : snakehead::dyn::to_int(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[5]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Connection>};
 inline const bool snk_dyn_Connection_registered_ = snakehead::dyn::register_class(&snk_dyn_Connection_);
 
 }  // namespace snk::sqlite3

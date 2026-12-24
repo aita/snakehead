@@ -2855,15 +2855,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
     | _ -> conv ty (check_expr fs ~expected:(guide ty) a) in
   (* the argument of parameter p *)
   let arg (p : param) (a : A.expr) =
-    if is_dynamic_any p && not (dynamic_now ()) then
-      let x = match a.desc with
-        | A.Lambda (ps, _) -> check_expr fs ~expected:(TFunc (List.map (fun _ -> TAny) ps.args, TAny)) a
-        (* a list of tuples ([(1, "a"), (2, "b")]): each boxed as a tuple passed alone is *)
-        | A.List ((_ :: _) as elts) when List.for_all (fun (e : A.expr) -> match e.desc with A.Tuple _ -> true | _ -> false) elts ->
-          mk (ListLit (List.map (fun (e : A.expr) -> let y = check_expr fs e in for_dynamic (fun () -> to_any e.loc y)) elts)) (TList TAny) a.loc
-        | A.List _ | A.Dict _ -> check_expr fs ~expected:TAny a
-        | _ -> as_bound (check_expr fs a) in
-      for_dynamic (fun () -> to_any a.loc x)
+    if is_dynamic_any p && not (dynamic_now ()) then given_to_dynamic fs a
     else expect_ty a.loc ~target:p.pty (std_arg p.pty a) in
   let n = List.length params in
   let positional = List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params in
@@ -4682,13 +4674,14 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
         | A.Name "str" -> TStr
         | A.Name "list" -> TList TAny
         | A.Name "dict" -> TDict (TStr, TAny)
+        | A.Name "tuple" when builtin_name fs "tuple" && not (dynamic_now ()) -> TTupleOf TAny
         | A.Name n when (match global_of fs n with Some (GClass _) -> true | _ -> false) -> (
           let c = match global_of fs n with Some (GClass c) -> c | _ -> assert false in
           match unboxable (TClass c) with
           | Some why -> error t.A.loc "isinstance() of an Any with %s: %s" n why
           | None -> TClass c)
         | A.Name (("tuple" | "object" | "range" | "type" | "set" | "frozenset" | "bytes" | "bytearray") as n) when dynamic_now () && builtin_name fs n -> TNone
-        | _ -> error t.A.loc "isinstance() of an Any takes int, float, bool, str, list, dict or a class here" in
+        | _ -> error t.A.loc "isinstance() of an Any takes int, float, bool, str, list, tuple, dict or a class here" in
       match t.A.desc with
       | A.Name n when nt = TNone -> dyn "builtin:isinstance_builtin" TBool loc [ x; mk (Str n) TStr loc ]
       | _ -> call_builtin (AnyIs nt) TBool loc [ x ]
@@ -11048,6 +11041,17 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
     (hold :: text) @ held @ set @ set_text
   | _ -> assign_field_ fs loc target f value
 
+(* what typed code gives to an Any of dynamic code (a parameter, an object's field): boxed as that code boxes it *)
+and given_to_dynamic fs (a : A.expr) =
+  let x = match a.desc with
+    | A.Lambda (ps, _) -> check_expr fs ~expected:(TFunc (List.map (fun _ -> TAny) ps.args, TAny)) a
+    (* a list of tuples ([(1, "a"), (2, "b")]): each boxed as a tuple passed alone is *)
+    | A.List ((_ :: _) as elts) when List.for_all (fun (e : A.expr) -> match e.desc with A.Tuple _ -> true | _ -> false) elts ->
+      mk (ListLit (List.map (fun (e : A.expr) -> let y = check_expr fs e in for_dynamic (fun () -> to_any e.loc y)) elts)) (TList TAny) a.loc
+    | A.List _ | A.Dict _ -> check_expr fs ~expected:TAny a
+    | _ -> as_bound (check_expr fs a) in
+  for_dynamic (fun () -> to_any a.loc x)
+
 and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let t = match target.desc with
@@ -11079,7 +11083,8 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
     if c.frozen then error loc "%s is frozen" c.cname;
     let fty = member_ty c fld.fty in
     (* the value first, under what holds before the assignment (`self.n = self.n + 1`) *)
-    let x = check_expr fs ~expected:fty value in
+    let x = if fty = TAny && not (dynamic_now ()) && Hashtbl.mem dynamic_mods c.cmod then given_to_dynamic fs value
+      else check_expr fs ~expected:fty value in
     fs.narrowed <- drop_field f fs.narrowed;
     let given = x.ty in
     let x = expect_ty value.loc ~target:fty x in
