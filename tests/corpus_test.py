@@ -690,6 +690,12 @@ def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:
     return {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + RESERVED_FLAGS).strip()}
 
 
+def limit_memory() -> None:
+    import resource
+
+    resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+
+
 def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard) -> int:
     """Each program with 64-bit ints that wrap, every proven range checked where it runs: a wrong proof stops it with
     its own message. What the program prints is not CPython's where its numbers pass 64 bits, so it is not looked at."""
@@ -709,7 +715,9 @@ def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard) -> int:
                 continue
             try:
                 r = subprocess.run([b.stdout.strip().splitlines()[-1], *pargs], capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                   env={**os.environ, **extra_env}, stdin=subprocess.DEVNULL, timeout=60)
+                                   env={**os.environ, **extra_env}, stdin=subprocess.DEVNULL, timeout=60,
+                                   # (a range that wraps may ask for a list of 2**63 elements: a MemoryError then)
+                                   preexec_fn=None if sys.platform == "win32" else limit_memory)
             except subprocess.TimeoutExpired:
                 slow += 1      # a loop that ends only where its numbers do not wrap
                 continue
