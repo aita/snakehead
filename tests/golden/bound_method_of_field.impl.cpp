@@ -68,11 +68,7 @@ SNK_SMALL bool Quiet::ask(snakehead::Int n)
     static constexpr snakehead::Function fn_{"ask", "bound_method_of_field.py", 21};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L22: return not super().ask(n)
-    bool ask_1 = Inner::ask(n);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    return !ask_1;
+    return n <= limit;
 }
 
 void Quiet::trace_fields(snakehead::Tracer& t) const

@@ -1,6 +1,6 @@
 Inner.__init__: noraise; may allocate: line 10 allocates a dict
 Inner.ask: noraise; may allocate: line 16 stores into a dict, which can allocate
-Quiet.ask: noraise; may allocate: line 22 calls Inner.ask, which stores into a dict, which can allocate (line 16)
+Quiet.ask: noraise; noalloc
 Outer.__init__: noraise; noalloc
 Outer.count: noraise; may allocate: line 30 makes a function value, which allocates
 Outer.test: noraise; may allocate: line 34 makes a function value, which allocates

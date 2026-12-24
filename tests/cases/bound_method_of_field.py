@@ -19,7 +19,7 @@ class Inner:
 
 class Quiet(Inner):
     def ask(self, n: int) -> bool:
-        return not super().ask(n)
+        return n <= self.limit
 
 
 class Outer:
