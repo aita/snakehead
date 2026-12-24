@@ -1301,7 +1301,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "concrete_parser different_parsers_unequal different_parsers_unordered"
         ).split()},
         **{f"PureWindowsPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "constructor_nested_foreign_flavour fspath_common"
+            "fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -1375,7 +1375,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "copy_file_preserve_metadata_xattrs copy_link_preserve_metadata copy_dir_preserve_metadata_xattrs delete_on_named_pipe is_fifo_true"
         ).split()},
         **{f"PathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "resolve_nonexist_relative_issue38671 glob_pathlike glob_dot rglob_pathlike fspath_common"
+            "glob_pathlike glob_dot rglob_pathlike fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
