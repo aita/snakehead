@@ -267,6 +267,8 @@ PROGRAMS += [
      "tests/modules/std_decimal_random/std_decimal_random.py", []),
     ("std_decimal_math", "tests/modules/std_decimal_math/std_decimal_math.py",
      "tests/modules/std_decimal_math/std_decimal_math.py", []),
+    ("std_fraction_typed", "tests/modules/std_fraction_typed/std_fraction_typed.py",
+     "tests/modules/std_fraction_typed/std_fraction_typed.py", []),
     ("std_decimal_ops", "tests/modules/std_decimal_ops/std_decimal_ops.py",
      "tests/modules/std_decimal_ops/std_decimal_ops.py", []),
     ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",

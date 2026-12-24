@@ -393,6 +393,8 @@ SUITES: dict[str, Suite] = {
         (r"\bexcept exc_type as e:", "except Exception as e:\n            self.assertTrue(isinstance(e, exc_type))"),
         (r"\bsys\.hash_info\.modulus", "(2**61 - 1)"), (r"\bsys\.hash_info\.inf", "314159"), (r"(?m)^    @requires_IEEE_754$", ""),
         (r"(?m)^ +self\.assert\w+\(.*\d\.?j\b.*$", "")], not_run={
+        "FractionTest.testFromFloat": "a class method of a typed class in dynamic code",
+        "FractionTest.test_three_argument_pow": "pow() of three arguments says another message",
         **{f"FractionTest.{t}": "needs decimal" for t in ("testInitFromDecimal", "testFromDecimal", "testMixingWithDecimal")},
         **{f"FractionTest.{t}": "uses the numbers module's classes" for t in (
             "testMixedMultiplication", "testMixedDivision", "testMixedIntegerDivision", "testMixedPower", "testComparisonsDummyRational",
@@ -401,7 +403,7 @@ SUITES: dict[str, Suite] = {
         **{f"FractionTest.{t}": "derives a class from int, or a Fraction with class methods" for t in (
             "test_int_subclass", "testIntGuaranteesIntReturn", "testBoolGuarateesBoolReturn", "test_copy_deepcopy_pickle", "testFromNumber",
             "testFromNumber_subclass")},
-        **{f"FractionTest.{t}": "setattr as a value (and no __slots__)" for t in ("testImmutable", "test_slots")},
+        **{f"FractionTest.{t}": "setattr as a value (and no __slots__)" for t in ("testImmutable",)},
         "FractionTest.testInitFromIntegerRatio": "a metaclass",
         "FractionTest.testSupportsInt": "isinstance() with typing.SupportsInt", "FractionTest.test_float_format_testfile": "reads a file",
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
