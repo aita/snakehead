@@ -35,6 +35,8 @@ struct Named : snakehead::Object {
 
     // L22: def name(self) -> str:
     virtual snakehead::str name() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -47,6 +49,8 @@ struct Named_of final : Named {
     explicit Named_of(T obj);
 
     snakehead::str name() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -92,6 +96,8 @@ struct Sized2 : snakehead::Object {
 
     // L31: def size(self) -> int:
     virtual snakehead::Int size() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Sized2, stored as a Sized2 (type erasure): its functions call the object's
@@ -104,6 +110,8 @@ struct Sized2_of final : Sized2 {
     explicit Sized2_of(T obj);
 
     snakehead::Int size() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

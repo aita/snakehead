@@ -1,0 +1,16 @@
+Tag.__init__: noraise; noalloc
+Tag.__eq__: noraise; noalloc
+K.__init__: noraise; may allocate: line 23 allocates a Tag object (it escapes: stored in a field at line 23)
+K.__eq__: may raise TypeError; noalloc
+L.__eq__: may raise TypeError; noalloc
+Tried.__eq__: may raise TypeError; noalloc
+Told.__eq__: noraise; noalloc
+Raising.__eq__: may raise ValueError; noalloc
+Caught.__init__: noraise; may allocate: line 64 calls K.__init__, which allocates a Tag object (it escapes: stored in a field at line 23) (line 23)
+Caught.__eq__: noraise; may allocate: line 71 allocates a str
+Branch.__eq__: may raise TypeError; may allocate: line 78 calls Caught.__eq__, which allocates a str (line 71)
+Late.__eq__: may raise TypeError; may allocate: line 87 calls Caught.__eq__, which allocates a str (line 71)
+Late.checked: may raise TypeError; may allocate: line 91 calls Caught.__eq__, which allocates a str (line 71)
+main: may raise TypeError, ValueError, IndexError; may allocate: line 99 allocates a L object (its field n is a int | None)
+$init: may raise TypeError, ValueError, IndexError; may allocate: line 113 calls main, which allocates a L object (its field n is a int | None) (line 99)
+$start: may raise TypeError, ValueError, IndexError; may allocate: line 113 calls $init, which calls main, which allocates a L object (its field n is a int | None) (line 99)

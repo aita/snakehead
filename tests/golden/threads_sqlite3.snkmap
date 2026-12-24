@@ -265,10 +265,10 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 269 404 class NotSupportedError(DatabaseError):
 281 456 class _Statement:
 302 466 class Row:
-330 506 class Cursor:
-393 783 class Connection:
-513 479 def __iter__(self) -> Iterator[Any]:
-550 745 def __iter__(self) -> Iterator[Any]:
+331 506 class Cursor:
+394 783 class Connection:
+514 479 def __iter__(self) -> Iterator[Any]:
+551 745 def __iter__(self) -> Iterator[Any]:
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 369 def __init__(self, message: str = "") -> None:
 63 370 super().__init__(message)

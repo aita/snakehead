@@ -1996,10 +1996,12 @@ void factories()
     // L355: print(len(again), again[0] == kept[0], again[1] == kept[0], hash(again[0]) == hash(kept[0]))
     snakehead::Int snk_u_2 = snakehead::len(again);
     snakehead::shadow::root<33>(snk_roots_, snk_u_2);
-    bool eq_1 = again[0]->eq_(snakehead::box(kept[0]));
+    bool eq_1 = snakehead::asked<false>(again[0], kept[0],
+                                        [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snakehead::box(snk_r)); });
     SNK_CHECK(355);
     snakehead::shadow::safe_point();
-    bool eq_2 = again[1]->eq_(snakehead::box(kept[0]));
+    bool eq_2 = snakehead::asked<false>(again[1], kept[0],
+                                        [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snakehead::box(snk_r)); });
     SNK_CHECK(355);
     snakehead::shadow::safe_point();
     snakehead::Int _hash_1 = again[0]->hash_();

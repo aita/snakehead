@@ -45,6 +45,7 @@
 #include <memory>
 #endif
 
+#include "snakehead/core/message.hpp"
 #include "snakehead/gc/mini.hpp"
 #if defined(SNAKEHEAD_VM_MODULES)
 // the module form (a VM linked with hosts given as C++ modules, which import the runtime): the
@@ -652,6 +653,17 @@ struct Func {
         return l;
     }
 };
+
+// The length of the method's name in the hidden name of one behind a bridge (`$own_4_plus_B`: 4), 0 for another name
+std::size_t own_name_length(std::string_view n)
+{
+    if (!n.starts_with("$own_"))
+        return 0;
+    std::size_t len = 0;
+    for (std::size_t i = 5; i < n.size() && n[i] != '_'; i++)
+        len = len * 10 + static_cast<std::size_t>(n[i] - '0');
+    return len;
+}
 
 // A script class: its runtime descriptor (isinstance, exceptions, type names) and the
 // collector's type of its objects.
@@ -1394,6 +1406,64 @@ void sort_by(Object* o, Word key, Less less, bool reverse)
         raise_text<ValueError>("list modified during sort");
 }
 
+// sort() of objects ordered by a method of their class, less(a, b) a function value: as
+// snakehead::list's sort_less
+void sort_less(Object* o, Word less, bool reverse)
+{
+    list<Word> elems;
+    hold_raw(elems);
+    list_each(o, [&](Word w) { elems.append(w); });
+    visit_list(o, [&](auto l) { decltype(l.object()->items)().swap(l.object()->items); });
+    bool modified = false;
+    {
+        const std::size_t n = static_cast<std::size_t>(elems.size().value());
+        std::vector<std::uint32_t> idx(n);
+        for (std::size_t i = 0; i < n; i++)
+            idx[i] = static_cast<std::uint32_t>(reverse ? n - 1 - i : i);
+        if (n > 1)
+            snakehead::detail::listsort(idx.data(), static_cast<std::ptrdiff_t>(n), [&](std::uint32_t x, std::uint32_t y) {
+                if (raised())
+                    return false;   // (one before raised: nothing is compared after it)
+                const Word two[2] = {elems.unchecked(x), elems.unchecked(y)};
+                const Word r = call_value_pending(less, two, 2);
+                return !raised() && r.i != 0;
+            });
+        const bool failed = raised();
+        if (reverse && !failed)
+            std::reverse(idx.begin(), idx.end());
+        modified = !failed && visit_list(o, [&](auto l) { return l.object()->items.capacity() != 0; });
+        visit_list(o, [&](auto l) {
+            using T = std::remove_cvref_t<decltype(l.pop())>;
+            decltype(l.object()->items)().swap(l.object()->items);
+            for (std::size_t i = 0; i < n; i++)
+                l.append(from_w<T>(elems.unchecked(failed ? static_cast<std::int64_t>(i) : idx[i])));
+        });
+    }
+    if (raised())
+        raise_onward();
+    if (modified)
+        raise_text<ValueError>("list modified during sort");
+}
+
+// min(xs) or max(xs) of such objects: a later element replaces the best where first(it, best)
+Word extreme_less(Object* o, Word first, bool max, const Word* dflt)
+{
+    if (list_size(o) == 0) {
+        if (dflt != nullptr)
+            return *dflt;
+        return raise_text<ValueError>(max ? "max() iterable argument is empty" : "min() iterable argument is empty"), wi(0);
+    }
+    list<Word> best;   // (rooted: first() may change the list)
+    hold_raw(best);
+    best.append(list_get(o, 0));
+    for (std::int64_t i = 1; i < list_size(o); i++) {
+        const Word two[2] = {list_get(o, i), best.unchecked(0)};
+        if (call_value(first, two, 2).i != 0)
+            best.set_unchecked(0, two[0]);
+    }
+    return best.unchecked(0);
+}
+
 // min(xs, key=...) or max: the first element whose key is least (greatest); with no element,
 // the default when there is one
 template <class Less>
@@ -1979,6 +2049,10 @@ const NativeEntry native_table[] = {
     {"max_by_f", NV(x) *r = extreme_by(a[0].p, a[1], less_f, true, n > 2 ? &a[2] : nullptr); NE},
     {"sorted_by_s", NV(x) Object* c = list_copy(a[0].p); sort_by(c, a[1], less_s, n > 2 && a[2].i != 0); *r = wp(c); NE},
     {"list.sort_by_s", NV(x) sort_by(a[0].p, a[1], less_s, n > 2 && a[2].i != 0); *r = wi(0); NE},
+    {"list.sort_less", NV(x) sort_less(a[0].p, a[1], n > 2 && a[2].i != 0); *r = wi(0); NE},
+    {"sorted_less", NV(x) Object* c = list_copy(a[0].p); sort_less(c, a[1], n > 2 && a[2].i != 0); *r = wp(c); NE},
+    {"min_less", NV(x) *r = extreme_less(a[0].p, a[1], false, n > 2 ? &a[2] : nullptr); NE},
+    {"max_less", NV(x) *r = extreme_less(a[0].p, a[1], true, n > 2 ? &a[2] : nullptr); NE},
     // (a key of a tuple's or a list's type: ORD's order, the type the last argument)
     {"sorted_by_t", NV(x)
         const std::uint32_t t = static_cast<std::uint32_t>(iv(a[n - 1]).value());
@@ -2501,6 +2575,11 @@ const NativeEntry native_table[] = {
         if (iv(a[0]) < Int(0))
             return raise_text<ValueError>("__len__() should return >= 0");
         *r = a[0]; NE},
+    {"decline", NV(x) *r = wi(snakehead::decline() ? 1 : 0); NE},   // `return NotImplemented` of a __eq__
+    {"put_aside", NV(x) *r = wi(snakehead::put_aside() ? 1 : 0); NE},
+    {"put_back", NV(x) *r = wi(snakehead::put_back(a[0].i != 0) ? 1 : 0); NE},
+    {"undeclined", NV(x) *r = wi(snakehead::undeclined(a[0].i != 0) ? 1 : 0); NE},
+    {"reflected_first", NV(x) *r = wi(snakehead::reflected_first(a[0].p, a[1].p) ? 1 : 0); NE},
     {"reflect.tag", NV(x) reflect_native(7, a, r); NE},
     {"reflect.tags", NV(x) reflect_native(8, a, r); NE},
     {"reflect.get", NV(x) reflect_native(9, a, r); NE},
@@ -2875,9 +2954,7 @@ std::string object_text(Object* o, bool as_str)
         }
         return s + ")";
     }
-    char buf[64];
-    std::snprintf(buf, sizeof buf, " object at %p>", static_cast<void*>(o));
-    return "<" + c->module + "." + c->name + buf;
+    return "<" + c->module + "." + c->name + " object at " + snakehead::detail::address_text(o) + ">";
 }
 
 }  // namespace
@@ -3031,7 +3108,8 @@ bool is_script_object(const Object* o) { return o->type->trace == trace_vobj && 
 // a == b (name "__eq__") or a != b ("__ne__") of objects by a class's own method: a's, or b's
 // first where b's class is a proper subclass of a's (CPython's reflected order, which asks the
 // subclass first whether it overrides the method or inherits it), or b's where a's class has
-// none. 1 or 0; -1 where neither class has the method.
+// none. The other's where the first returns NotImplemented (snakehead::declined), and identity where
+// both do. 1 or 0; -1 where neither class has the method.
 //
 // A typed __eq__'s `other: object` is the class (SPEC.md 8.1 item 28): it is not asked about an
 // object of another one, or None.
@@ -3048,6 +3126,7 @@ int user_compare(Object* a, Object* b, const char* name)
     const Func* fb = b_obj ? find_method(class_of(b), name) : nullptr;
     if (fb != nullptr && !eq_takes(fb, wp(a)))
         fb = nullptr;
+    bool any = false;   // (one was asked, and declined)
     auto call = [](const Func* f, Object* self, Object* other) {
         Word args[2] = {wp(self), wp(other)};
         const Word r = call_function(f, args, 2);
@@ -3055,15 +3134,23 @@ int user_compare(Object* a, Object* b, const char* name)
             return 0;
         return (f->rtype != 0 && f->image->types[f->rtype - 1].tag == T_ANY ? any_truth(r) : r.i != 0) ? 1 : 0;
     };
-    if (fb != nullptr && class_of(b) != ca && is_instance(b, ca->descp))
-        return call(fb, b, a);
-    if (fa != nullptr)
-        return call(fa, a, b);
+    const bool eq = name[2] == 'e';
+    const bool b_first = fb != nullptr && class_of(b) != ca && is_instance(b, ca->descp);
     // (b's __eq__ reflected where a's class has none; a __ne__ is not: object's __ne__ is a's
     // __eq__ negated, which the caller makes)
-    if (fb != nullptr && name[2] == 'e')
-        return call(fb, b, a);
-    return -1;
+    if (!b_first && fa == nullptr && !eq)
+        return -1;
+    snakehead::Asking asking;
+    for (const bool of_b : {b_first, !b_first}) {
+        const Func* f = of_b ? fb : fa;
+        if (f == nullptr)
+            continue;
+        const int r = of_b ? call(f, b, a) : call(f, a, b);
+        if (!asking.no())
+            return r;
+        any = true;
+    }
+    return any ? ((a == b) == eq ? 1 : 0) : -1;
 }
 
 // two objects of script classes (or None): by the class's __eq__, the same one, or dataclasses
@@ -4290,9 +4377,7 @@ void handling_leave(Word prev)
 
 std::string gen_text(Object* o)
 {
-    char addr[32];
-    std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
-    return "<generator object " + std::string(static_cast<GenObj*>(o)->fn->qualname) + " at " + addr + ">";
+    return "<generator object " + std::string(static_cast<GenObj*>(o)->fn->qualname) + " at " + snakehead::detail::address_text(o) + ">";
 }
 
 // -- function values -------------------------------------------------------------------------
@@ -4378,12 +4463,10 @@ Object* function_value(const Func* f)
 
 std::string fn_text(Object* o)
 {
-    char addr[32];
-    std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
     auto* f = static_cast<FnObj*>(o);
     if (f->self_ != nullptr)   // as CPython shows it: the object's repr
         return "<bound method " + std::string(f->fn->qualname) + " of " + any_text(wp(f->self_), false) + ">";
-    return "<function " + std::string(f->fn->qualname) + " at " + addr + ">";
+    return "<function " + std::string(f->fn->qualname) + " at " + snakehead::detail::address_text(o) + ">";
 }
 
 // -- verifying a function's registers at load ----------------------------------------------
@@ -4485,15 +4568,15 @@ const char* verify_registers(const Func* f, const Image* im)
             got = kinds[b];
         // (a reference is an Any as it is: an object's Any is its address, None's is 0)
         if (got != RK_UNKNOWN && got != want && !(got == RK_REF && want == RK_ANY)) {
-            static char text[160];   // (the loader's error: read before the next load)
+            static std::string text;   // (the loader's error: read before the next load)
             static const char* const names[] = {
 #define OP(name) #name,
 #include "opcodes.def"
 #undef OP
             };
-            std::snprintf(text, sizeof text, "%s: the instruction at %u (%s) writes a value of another kind than its register's type",
-                          f->name.data(), pc - 1 - words_after(op), names[op]);
-            return text;
+            text = std::string(f->name.data()) + ": the instruction at " + std::to_string(pc - 1 - words_after(op)) + " (" + names[op]
+                   + ") writes a value of another kind than its register's type";
+            return text.c_str();
         }
     }
     return nullptr;
@@ -5023,8 +5106,13 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         // its own methods: the image's functions named link.m
         for (const Func* f : im->funcs)
             if (f->name.size() > link.size() + 1 && f->name.compare(0, link.size(), link) == 0 && f->name[link.size()] == '.'
-                && f->name.find_first_of(".@", link.size() + 1) == std::string::npos)
+                && f->name.find_first_of(".@", link.size() + 1) == std::string::npos) {
                 c->methods.emplace_back(f->name.substr(link.size() + 1), f);
+                // the method behind a bridge (`$own_4_plus_B`: Hir.own_prefix): found by name before the bridge
+                const std::string_view own = c->methods.back().first;
+                if (const std::size_t n = own_name_length(own); n != 0)
+                    c->methods.emplace(c->methods.begin(), own.substr(own.find('_', 5) + 1, n), f);
+            }
         // the base: a built-in exception class, or a script class loaded before
         const Descriptor* base_desc = nullptr;
         bool host_base = false;
@@ -7591,7 +7679,7 @@ std::uint64_t call_method(const Object* self, const char* name, const std::uint6
     const Func* f = nullptr;
     for (const VClass* c = class_of(self); c != nullptr && f == nullptr; c = c->base_vc)
         for (const auto& [mn, mf] : c->methods)
-            if (mn == name) {
+            if (mn == name && mf->name.find(".$own_") == std::string::npos) {   // (a bridge, not the method behind it)
                 f = mf;
                 break;
             }

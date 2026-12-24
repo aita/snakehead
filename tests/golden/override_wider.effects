@@ -1,0 +1,41 @@
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[override_wider.py]
+Shape.__init__: noraise; noalloc
+Shape.grown: may raise NotImplementedError; noalloc
+Shape.parent: noraise; noalloc
+Shape.__add__: may raise NotImplementedError; may allocate: line 20 calls Square.grown, which calls Square.$own_5_grown_Square, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 34)
+Shape.label: noraise; may allocate: line 23 allocates a str
+Shape.find: noraise; noalloc
+Shape.note: noraise; noalloc
+Shape.$dflt_label: noraise; may allocate: line 22 calls Shape.label, which allocates a str (line 23)
+Square.grown: noraise; may allocate: line 33 calls Square.$own_5_grown_Square, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 34)
+Square.$own_5_grown_Square: noraise; may allocate: line 34 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Square.parent: noraise; may allocate: line 37 calls Square.$own_6_parent_Square, which allocates a Square object (it escapes: returned at line 38) (line 38)
+Square.$own_6_parent_Square: noraise; may allocate: line 38 allocates a Square object (it escapes: returned at line 38)
+Square.__add__: noraise; may allocate: line 40 calls Square.$own_7___add___Square, which calls Square.$own_5_grown_Square, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 34)
+Square.$own_7___add___Square: noraise; may allocate: line 41 calls Square.$own_5_grown_Square, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 34)
+Square.label: noraise; may allocate: line 43 calls Square.$dflt_own_5_label_Square, which calls Square.$own_5_label_Square, which calls Shape.label, which allocates a str (line 23)
+Square.$own_5_label_Square: noraise; may allocate: line 44 calls Shape.label, which allocates a str (line 23)
+Square.find: noraise; may allocate: line 46 calls Square.$own_4_find_Square, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 47)
+Square.$own_4_find_Square: noraise; may allocate: line 47 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Square.note: noraise; may allocate: line 49 calls Square.$own_4_note_Square, which calls Shape.$dflt_label, which calls Shape.label, which allocates a str (line 23)
+Square.$own_4_note_Square: noraise; may allocate: line 50 calls Shape.$dflt_label, which calls Shape.label, which allocates a str (line 23)
+Square.side: noraise; noalloc
+Square.$dflt_label: noraise; may allocate: line 43 calls Square.$dflt_own_5_label_Square, which calls Square.$own_5_label_Square, which calls Shape.label, which allocates a str (line 23)
+Square.$dflt_own_5_label_Square: noraise; may allocate: line 43 calls Square.$own_5_label_Square, which calls Shape.label, which allocates a str (line 23)
+Tile.$own_5_grown_Square: noraise; may allocate: line 59 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Tile.$own_4_find_Square: noraise; may allocate: line 61 calls Tile.$own_4_find_Tile, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 62)
+Tile.$own_4_find_Tile: noraise; may allocate: line 62 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Tile.label: noraise; may allocate: line 64 calls Tile.$own_5_label_Square, which allocates a str (line 65)
+Tile.$own_5_label_Square: noraise; may allocate: line 65 allocates a str
+Tile.$dflt_label: noraise; may allocate: line 64 calls Tile.$own_5_label_Square, which allocates a str (line 65)
+Tile.$dflt_own_5_label_Square: noraise; may allocate: line 64 calls Tile.$own_5_label_Square, which allocates a str (line 65)
+Mosaic.$own_5_grown_Square: noraise; may allocate: line 69 calls Mosaic.$own_5_grown_Mosaic, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 70)
+Mosaic.$own_5_grown_Mosaic: noraise; may allocate: line 70 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Mosaic.$own_7___add___Square: noraise; may allocate: line 72 calls Mosaic.$own_7___add___Mosaic, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 73)
+Mosaic.$own_7___add___Mosaic: noraise; may allocate: line 73 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+through_shape: may raise NotImplementedError; may allocate: line 77 calls Square.grown, which calls Square.$own_5_grown_Square, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 34)
+through_square: noraise; may allocate: line 86 calls Square.$own_5_grown_Square, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 34)
+$init: may raise NotImplementedError; may allocate: line 96 allocates a Square object (it escapes: stored in a literal at line 96)
+$start: may raise NotImplementedError; may allocate: line 5 calls $init, which allocates a Square object (it escapes: stored in a literal at line 96) (line 96)

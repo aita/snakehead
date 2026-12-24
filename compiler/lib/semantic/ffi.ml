@@ -340,6 +340,12 @@ let may_call_back () = !read_called_by_c <> None || List.exists defines_callback
 let wrapper_calls_back cpp = is_wrapper_cpp cpp && may_call_back ()
 let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
 
+(* Whether the header defines [f]'s name as a macro (a constant of the C translation unit's): then a call
+   goes through a function of that unit's, [macro_c], which calls it by its name, as cffi's C does,
+   and not to what a library has under the name *)
+let is_macro_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_is_macro_%s_%s" (mangle m) f.name
+let macro_c (f : Cdef.fn) = "snakehead_ffi_macro_" ^ f.name
+
 (* The C function that gives a constant's value, where the cdef leaves it to the header *)
 let const_c (m : cmod) (c : Cdef.const) = Printf.sprintf "snakehead_ffi_const_%s_%s" (mangle m) c.cname
 
@@ -432,18 +438,22 @@ let absent_owner (m : cmod) (f : Cdef.fn) =
    cdef that writes `char *` where the header has `const char *` (or the other way round) builds
    with cffi, whose own C calls the function, so it does here. Only the cdef's own spelling for
    one with many pointers. *)
-let rec type_variants (t : Cdef.ctype) : Cdef.ctype list =
+let rec type_variants (m : cmod) (t : Cdef.ctype) : Cdef.ctype list =
+  (* (a typedef that is const itself, `typedef const int c;`: const c is the same type) *)
+  let const_alias (b : Cdef.ctype) = match b.alias with
+    | Some n -> (match Hashtbl.find_opt m.env.typedefs n with Some (t : Cdef.ctype) -> t.const | None -> true)
+    | None -> false in
   match (t.alias, t.d) with
   | None, Cdef.Ptr b ->
-    let bs = type_variants b in
+    let bs = type_variants m b in
     let bs = match b.d with
-      | (Cdef.Void | Cdef.Scalar _ | Cdef.Rec _ | Cdef.Ptr _) when not (b.const && b.alias <> None) ->
+      | (Cdef.Void | Cdef.Scalar _ | Cdef.Rec _ | Cdef.Ptr _) when not (b.const && const_alias b) ->
         List.concat_map (fun (b : Cdef.ctype) -> [ b; { b with const = not b.const } ]) bs
       | _ -> bs in
     List.map (fun b -> { t with d = Cdef.Ptr b }) bs
   | _ -> [ t ]
-let const_variants (f : Cdef.fn) : Cdef.fn list =
-  let variants = type_variants in
+let const_variants (m : cmod) (f : Cdef.fn) : Cdef.fn list =
+  let variants = type_variants m in
   let all = List.fold_right (fun t acc -> List.concat_map (fun v -> List.map (fun r -> v :: r) acc) (variants t)) (f.ret :: f.args) [ [] ] in
   if List.length all > 64 then [ f ]
   else List.map (function ret :: args -> { f with ret; args } | [] -> f) all
@@ -500,7 +510,7 @@ let c_unit (m : cmod) =
           let one (t : Cdef.ctype) =
             let pointer t = spell (Cdef.plain (Cdef.Ptr t)) in
             pointer t :: (match t.d with Cdef.Arr _ -> [] | _ when t.const && t.alias <> None -> [] | _ -> [ pointer { t with const = not t.const } ]) in
-          let types = List.concat_map one (type_variants f.mty) in
+          let types = List.concat_map one (type_variants m f.mty) in
           p "_Static_assert(_Generic(&((%s*)0)->%s, %s, default: 0), \"%s:%d: the cdef declares %s in %s, which the header declares otherwise\");
 "
             r.rname f.mname (String.concat ", " (List.map (fun t -> t ^ ": 1") types)) file f.mloc.line
@@ -532,15 +542,38 @@ _Static_assert(((%s)-1 < 0) == %d, \"%s:%d: %s\");
 "
           c.cname (if v = Int64.min_int then "(-9223372036854775807LL - 1)" else Printf.sprintf "(%LdLL)" v) c.cname (if Int64.compare v 0L < 0 then 1 else 0)
           file c.cloc.line c.cname v
+      | None when c.ctype <> None ->
+        let t = Option.get c.ctype in
+        p "void %s(void* to) { *(%s)to = (%s); }
+" (const_c m c) (spell (Cdef.plain (Cdef.Ptr t))) c.cname
       | None ->
         (* (| 0: an integer, or it does not compile, as cffi checks it) *)
         p "unsigned long long %s(int* negative) { *negative = (%s) < 0; return (unsigned long long)((%s) | 0); }
 "
           (const_c m c) c.cname c.cname) m.consts;
-  List.iter (fun (f : Cdef.fn) ->
-      p "_Static_assert(_Generic(&%s, %s, default: 0), \"%s:%d: the cdef declares %s, which the header declares otherwise\");
+  (* a function the header defines as a macro (deflateInit): called by its name. In a looked-up
+     module on ELF alone, where the link takes the library for what the macro calls (Build) *)
+  if looked_up m then p "#if !defined(_WIN32) && !defined(__APPLE__)
+#define SNAKEHEAD_FFI_MACROS
+#endif
 "
-        f.name (String.concat ", " (List.map (fun v -> fn_type ~cpp:false v "" ^ ": 1") (const_variants f)))
+  else p "#define SNAKEHEAD_FFI_MACROS
+";
+  List.iter (fun (f : Cdef.fn) ->
+      let params = List.mapi (fun i t -> Cdef.declare_as ~cpp:false t (Printf.sprintf "a%d" i)) f.args in
+      p "#if defined(SNAKEHEAD_FFI_MACROS) && defined(%s)
+static %s(%s) { %s%s(%s); }
+const unsigned char %s = 1;
+#else
+const unsigned char %s = 0;
+" f.name (Cdef.declare_as ~cpp:false f.ret (macro_c f))
+        (match params with [] -> "void" | ps -> String.concat ", " ps)
+        (if f.ret.d = Cdef.Void then "" else "return ") f.name
+        (String.concat ", " (List.mapi (fun i _ -> Printf.sprintf "a%d" i) f.args)) (is_macro_c m f) (is_macro_c m f);
+      p "_Static_assert(_Generic(&%s, %s, default: 0), \"%s:%d: the cdef declares %s, which the header declares otherwise\");
+#endif
+"
+        f.name (String.concat ", " (List.map (fun v -> fn_type ~cpp:false v "" ^ ": 1") (const_variants m f)))
         file f.floc.line (fn_type ~cpp:false f f.name)) m.fns;
   List.iter (fun (f : Cdef.fn) ->
       if by_value f then begin
@@ -588,8 +621,14 @@ const void* const %s = (const void*)&%s;
     p "
 /* the functions, linked */
 ";
-    List.iter (fun (f : Cdef.fn) -> p "%s = (%s)&%s;
-" (fn_type ~cpp:false f ("const " ^ slot_c m f)) (fn_type ~cpp:false f "") f.name) m.fns
+    List.iter (fun (f : Cdef.fn) ->
+        let slot = fn_type ~cpp:false f ("const " ^ slot_c m f) in
+        p "#if defined(%s)
+%s = &%s;
+#else
+%s = (%s)&%s;
+#endif
+" f.name slot (macro_c f) slot (fn_type ~cpp:false f "") f.name) m.fns
   end
   else begin
     p "
@@ -633,10 +672,16 @@ const void* const %s = (const void*)&%s;
     List.iter (fun (f : Cdef.fn) ->
         let r = "snakehead_ffi_ref_" ^ f.name in
         let args = match f.args with [] -> "void" | ts -> String.concat ", " (List.map spell ts) in
+        let slot = fn_type ~cpp:false f ("const " ^ slot_c m f) in
+        p "#if defined(SNAKEHEAD_FFI_MACROS) && defined(%s)
+%s = &%s;
+#else
+" f.name slot (macro_c f);
         p "static %s %s(%s) __attribute__((weakref(\"%s\")));
 " (spell f.ret) r args f.name;
         p "%s = &%s;
-" (fn_type ~cpp:false f ("const " ^ slot_c m f)) r) m.fns;
+#endif
+" slot r) m.fns;
     p "#endif
 "
   end;

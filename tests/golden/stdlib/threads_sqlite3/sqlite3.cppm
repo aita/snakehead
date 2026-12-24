@@ -305,6 +305,7 @@ struct Row : snakehead::Object {
     snakehead::Any _data{};
     snakehead::list<snakehead::str> _names{};
     snakehead::Any dyn_attrs_{};
+    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     void init_(Cursor* cursor, snakehead::tuple_of<snakehead::Any> data);
 

@@ -12,10 +12,10 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 269 404 class NotSupportedError(DatabaseError):
 281 456 class _Statement:
 302 466 class Row:
-330 506 class Cursor:
-393 783 class Connection:
-513 479 def __iter__(self) -> Iterator[Any]:
-550 745 def __iter__(self) -> Iterator[Any]:
+331 506 class Cursor:
+394 783 class Connection:
+514 479 def __iter__(self) -> Iterator[Any]:
+551 745 def __iter__(self) -> Iterator[Any]:
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 369 def __init__(self, message: str = "") -> None:
 63 370 super().__init__(message)
@@ -861,38 +861,38 @@ l 1956 1958
 1967 342 for row in con.execute(sql):
 1968 354 again = [row for row in con.execute(sql).fetchall() if isinstance(row, sqlite3.Row)]
 1997 355 print(len(again), again[0] == kept[0], again[1] == kept[0], hash(again[0]) == hash(kept[0]))
-2023 356 print(values_of(before.execute(sql).fetchone()))   # (made before the store)
-2036 357 before.row_factory = lengths
-2041 358 got = before.execute(sql).fetchone()
-2048 359 if isinstance(got, list):
-2051 360 print([show(v) for v in got])
-2077 361 con.row_factory = lambda cursor, row: [row, "made"]
-2097 362 for row in con.execute("select 5"):
-2106 363 if isinstance(row, list):
-2109 364 print(values_of(row[0]), show(row[1]))
-2134 362 for row in con.execute("select 5"):
-2135 365 con.row_factory = None
-2138 366 print(rows(con.execute("select 6")))
-f 1746 2146 336 factories
-2149 369 def main() -> None:
-2155 370 con = sqlite3.connect(":memory:")
-2162 371 values(con)
-2164 372 parameters(con)
-2166 373 cursors(con)
-2168 374 errors(con)
-2170 375 con.close()
-2173 376 factories()
-2175 377 nones()
-2177 378 levels()
-2179 379 recursion()
-2181 380 dropped()
-2183 381 transactions()
-2185 382 shared()
-2187 383 many()
-2190 384 print(sqlite3.complete_statement("select 1;"), sqlite3.complete_statement("select 1"))
-2194 385 print(sqlite3.apilevel, sqlite3.paramstyle, sqlite3.sqlite_version != "", sqlite3.SQLITE_CONSTRAINT_UNIQUE)
-f 2150 2197 369 main
-2200 3 import sqlite3
-2208 388 main()
-f 2201 2210 1 <module>
-2213 3 import sqlite3
+2025 356 print(values_of(before.execute(sql).fetchone()))   # (made before the store)
+2038 357 before.row_factory = lengths
+2043 358 got = before.execute(sql).fetchone()
+2050 359 if isinstance(got, list):
+2053 360 print([show(v) for v in got])
+2079 361 con.row_factory = lambda cursor, row: [row, "made"]
+2099 362 for row in con.execute("select 5"):
+2108 363 if isinstance(row, list):
+2111 364 print(values_of(row[0]), show(row[1]))
+2136 362 for row in con.execute("select 5"):
+2137 365 con.row_factory = None
+2140 366 print(rows(con.execute("select 6")))
+f 1746 2148 336 factories
+2151 369 def main() -> None:
+2157 370 con = sqlite3.connect(":memory:")
+2164 371 values(con)
+2166 372 parameters(con)
+2168 373 cursors(con)
+2170 374 errors(con)
+2172 375 con.close()
+2175 376 factories()
+2177 377 nones()
+2179 378 levels()
+2181 379 recursion()
+2183 380 dropped()
+2185 381 transactions()
+2187 382 shared()
+2189 383 many()
+2192 384 print(sqlite3.complete_statement("select 1;"), sqlite3.complete_statement("select 1"))
+2196 385 print(sqlite3.apilevel, sqlite3.paramstyle, sqlite3.sqlite_version != "", sqlite3.SQLITE_CONSTRAINT_UNIQUE)
+f 2152 2199 369 main
+2202 3 import sqlite3
+2210 388 main()
+f 2203 2212 1 <module>
+2215 3 import sqlite3

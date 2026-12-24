@@ -47,6 +47,7 @@ let rec const_same (a : expr) (b : expr) =
     Call (Builtin { bk = WrapFixed w2; _ }, [ y ], _) -> w1 = w2 && const_same x y
   | Call (Builtin { bk = StoreFixed w1; _ }, [ x ], _),
     Call (Builtin { bk = StoreFixed w2; _ }, [ y ], _) -> w1 = w2 && const_same x y
+  | Call (Builtin { bk = AnyBox; _ }, [ x ], _), Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> const_same x y
   | TupleLit xs, TupleLit ys -> List.length xs = List.length ys && List.for_all2 const_same xs ys
   | _ -> false
 
@@ -293,7 +294,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
         ty
       | None, _ when !Implicit.active -> Implicit.param_placeholder   (* an implicit template (Implicit) *)
       | None, _ -> error x.aloc "parameter %s needs a type annotation" x.name in
-    if ty = TNone && not none_params then error x.aloc "a parameter of type None is not supported";
+    if ty = TNone && not none_params && not (Hashtbl.mem Syntax.Overloads.none_params (!Syntax.Diag.file, x.aloc)) then error x.aloc "a parameter of type None is not supported";
     ty in
   let make (x : A.arg) ty kind (d : A.expr option) =
     (* `[]` in a host's stub, a std::span's `{}`: no list is made (Host_spans) *)
@@ -420,7 +421,7 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
       match type_alias body s with
       | Some (n, v) when List.memq s ordered || (match v.desc with A.Subscript ({ desc = A.Name "Literal"; _ }, _) -> true | _ -> false) ->
         (match s.s with
-         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") ->
+         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") && ann.loc <> A.no_loc ->
            error ann.loc "TypeAlias needs `from typing import TypeAlias`"
          | _ -> ());
         (* the names it reads when CPython runs it: a class or an alias defined below is a
@@ -450,7 +451,7 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
       | _ -> ()) body
 
 (* @overload (from typing) *)
-let is_overload_dec (d : A.expr) = match d.desc with A.Name "overload" | A.Attribute ({ desc = A.Name "typing"; _ }, "overload") -> true | _ -> false
+let is_overload_dec = Syntax.Overloads.is_overload
 
 (* What CPython runs when it imports the module, of every definition (reachable or not):
    module-level statements, class bodies, decorators, defaults. Only imports, definitions,
@@ -554,7 +555,6 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
                        | _ -> error st.sloc "a property's setter takes self and one value")
                     | A.Attribute ({ desc = A.Name _; _ }, "deleter") -> error d.loc "a property's deleter is not supported yet"
                     | _ -> ()) f.decorators;
-              List.iter (fun d -> if is_overload_dec d then error d.A.loc "overloaded methods are not supported yet (overloaded module functions are)") f.decorators;
               let setter (d : A.expr) = (not enum) && (match d.desc with A.Attribute ({ desc = A.Name _; _ }, "setter") -> true | _ -> false) in
               List.iter (fun d -> if not (is_claim d) && not (known d) && not (setter d) then error d.A.loc "method decorators are not supported yet") f.decorators;
               (* CPython evaluates a method's default in the class body, where the class's own
@@ -968,6 +968,67 @@ let sure_cls_calls (f : A.funcdef) =
    Lifetime: the process; a program's classes set theirs as they are declared. *)
 let class_method_calls : (string, (int * string list) list) Hashtbl.t = Hashtbl.create 8
 
+(* One overload [f] of a function or a method whose implementation has the signature [impl]: its
+   signature, its `...` defaults as defaults, checked against the implementation's, which takes
+   every call: each parameter is one of the implementation's by name, of a type it accepts, and
+   the result is the implementation's or part of it (a member of its union, its object where it
+   may be None), which a call converts it to (COMPILER.md, "Overloads"). *)
+let overload_signature menv ~const ~is_method (s : A.stmt) (f : A.funcdef) (impl : signature) : signature =
+  let nd = List.length f.fargs.defaults in
+  let sg = signature ~const ~loc:s.sloc ~none_params:true menv { f with fargs = { f.fargs with defaults = [] } } ~is_method in
+  let n = List.length sg.params in
+  let params = List.mapi (fun i p ->
+      if i >= n - nd then { p with pdefault = Some (mk None_ TNone s.sloc) } else p) sg.params in
+  List.iter (fun p ->
+      match List.find_opt (fun (q : param) -> q.pname = p.pname) impl.params with
+      | None -> error s.sloc "parameter %s of this overload is not a parameter of the implementation of %s" p.pname f.fname
+      | Some q ->
+        let probe = mk (Local p.pvar) p.pty s.sloc in
+        (try Syntax.Diag.quietly (fun () -> ignore (expect_ty s.sloc ~target:q.pty probe)) with Syntax.Diag.Error _ ->
+           error s.sloc "parameter %s of this overload is a %s, which the implementation's (%s) does not take" p.pname
+             (ty_name p.pty) (ty_name q.pty))) params;
+  List.iter (fun (q : param) ->
+      if q.pdefault = None && not (List.exists (fun p -> p.pname = q.pname) params) then
+        error s.sloc "this overload has no parameter %s, which the implementation needs" q.pname) impl.params;
+  let ok_ret = equal_ty sg.ret impl.ret
+               || (match impl.ret with
+                   | TUnion ts -> List.exists (equal_ty sg.ret) ts
+                                  || (match sg.ret with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us | _ -> false)
+                   | TOptional t -> equal_ty t sg.ret
+                   (* an implementation giving Any: its box read as the overload's type,
+                      its tag checked (a TypeError if it holds another) *)
+                   | TAny -> any_reads_as sg.ret
+                   | _ -> false) in
+  if not ok_ret && impl.ret = TAny then
+    error s.sloc "this overload gives a %s, which an Any the implementation returns cannot be read back as (int, float, bool, str, list[Any], dict[str, Any], a class or Any can)" (ty_name sg.ret);
+  if not ok_ret then
+    error s.sloc "this overload gives a %s, which is not the implementation's result (%s) nor part of it" (ty_name sg.ret) (ty_name impl.ret);
+  { params; ret = sg.ret }
+
+(* The overloads of method [m] (Syntax.Overloads), its def [f] *)
+let declare_method_overloads menv ~const (m : meth) (f : A.funcdef) (stubs : A.stmt list) =
+  let one (s : A.stmt) =
+    match s.s with
+    | A.FunctionDef o ->
+      if Hashtbl.find_opt menv.globals "overload" <> Some (GTyping "overload") then
+        error s.sloc "@overload needs `from typing import overload`";
+      let kind = List.find_map (fun (d : A.expr) ->
+          match d.desc with
+          | A.Name ("staticmethod" | "classmethod" | "property" as k) -> Some ("@" ^ k)
+          | _ -> None) (o.decorators @ f.decorators) in
+      Option.iter (fun k -> error s.sloc "overloads of a %s are not supported yet" k) kind;
+      List.iter (fun (d : A.expr) -> if not (is_overload_dec d) then error d.loc "an overload takes only the @overload decorator") o.decorators;
+      if m.mname = "__init__" then error s.sloc "overloads of __init__ are not supported yet";
+      if m.mcls.ckind = CKProtocol then error s.sloc "overloads in a Protocol are not supported yet";
+      if o.type_params <> [] || f.type_params <> [] then error s.sloc "generic overloads are not supported yet";
+      if W.contains_yield f.body then error s.sloc "overloads of a generator or coroutine are not supported yet";
+      if o.is_async || f.is_async then error s.sloc "async overloads are not supported";
+      let sg = overload_signature menv ~const ~is_method:true s o m.msig in
+      if signature_names_self sg then error s.sloc "an overload that names Self is not supported yet: write %s" m.mcls.cname;
+      (sg, s.sloc)
+    | _ -> assert false in
+  Hashtbl.replace overloads (meth_key m) (List.map one stubs)
+
 (* A method of [cls], declared (its signature). A generator or async method becomes the
    generator function Class_method (self first), which the method calls: that function's
    class, statement, definition and name come back. *)
@@ -1058,6 +1119,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let of_self = not (is_class_level m) && signature_names_self msig in
   if is_class_method m || of_self then Hashtbl.replace class_method_calls (meth_key m) (cls_calls ~of_self whole);
   cls.methods <- cls.methods @ [ m ];
+  if not (Hashtbl.mem Types.dynamic_mods cls.cmod) then
+    Option.iter (declare_method_overloads menv ~const m whole) (Hashtbl.find_opt Syntax.Overloads.of_methods (cls.cmod, s.sloc));
   !gen
 
 (* A property's setter (`@x.setter`), a method under a hidden name (Hir.property_setter): one
@@ -1435,15 +1498,14 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         error s.sloc "a TypedDict has no methods"
       | A.FunctionDef f ->
         (* a method defined again (CPython keeps the later def; mypy --strict rejects it,
-           [no-redef]); overloads are answered below *)
-        let overload (g : A.funcdef) = List.exists is_overload_dec g.decorators in
+           [no-redef]); its overloads were taken out (Syntax.Overloads) *)
         let setter (g : A.funcdef) = List.exists (fun (d : A.expr) -> match d.desc with A.Attribute ({ desc = A.Name _; _ }, "setter") -> true | _ -> false) g.decorators in
         (match List.find_opt (fun (t : A.stmt) ->
-             t.sloc.line < s.sloc.line && (match t.s with A.FunctionDef g -> g.fname = f.fname && not (overload g) && setter g = setter f | _ -> false)) c.cbody with
-         | Some first when not (overload f) ->
+             t.sloc.line < s.sloc.line && (match t.s with A.FunctionDef g -> g.fname = f.fname && setter g = setter f | _ -> false)) c.cbody with
+         | Some first ->
            error s.sloc "%s is defined twice in class %s (first on line %d): CPython keeps the later def, and mypy --strict rejects it too (no-redef); rename one, or remove the earlier"
              f.fname c.cname first.sloc.line
-         | _ -> ());
+         | None -> ());
         if setter f then declare_setter menv ~const cls s f;
         if setter f then [] else Option.to_list (declare_method menv ~const cls s f)
       | _ -> error s.sloc "unsupported statement in a class body") c.cbody) in
@@ -1494,6 +1556,122 @@ let check_bases classes =
       | Some b when b.frozen && b.dataclass && not cls.frozen && not cls.dataclass ->
         error cls.cloc "deriving from the frozen dataclass %s is not supported yet (a frozen dataclass is a C++ value struct)" b.cname
       | _ -> ()) classes
+
+(* The default value of each parameter of [f] (a method's, without self) as written, in the
+   signature's order (by position, *args, keyword-only). *)
+let default_exprs (f : A.funcdef) =
+  let a = f.fargs in
+  let static = List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators in
+  let positional = match a.posonlyargs @ a.args with ps when static -> ps | _self :: rest -> rest | [] -> [] in
+  let npos = List.length positional and nd = List.length a.defaults in
+  List.mapi (fun i _ -> if i >= npos - nd then Some (List.nth a.defaults (i - (npos - nd))) else None) positional
+  @ (match a.vararg with Some _ -> [ None ] | None -> [])
+  @ a.kw_defaults
+
+(* Whether a method of signature [m] may stand for one of signature [b] (what a class above gives
+   it) through a bridge, as mypy takes it: the parameters of [b], each of a type [m]'s takes, then
+   others with defaults, and a result that is one of [b]'s (an object of a subclass, a member of its
+   union). [dynamic]: [m] is a method of dynamic code, whose Any parameters take what can be boxed
+   and whose Any result is read as [b]'s when it comes back (Types.dyn_to) *)
+let widens ?(dynamic = false) (b : signature) (m : signature) =
+  let n = List.length b.params in
+  let fits ~target ty =
+    let probe = mk (Local (new_var "probe" ty)) ty A.no_loc in
+    equal_ty target ty
+    || (dynamic && ((target = TAny && unboxable ty = None) || (ty = TAny && dyn_reads_as target)))
+    || (not (target = TFloat || ty = TAny || target = TAny))
+       && (try Syntax.Diag.quietly (fun () -> ignore (expect_ty A.no_loc ~target probe)); true with Syntax.Diag.Error _ -> false) in
+  let plain (p : param) = p.pkind = Positional || p.pkind = PosOnly in
+  List.length m.params >= n
+  && List.for_all plain b.params
+  && List.for_all2 (fun (x : param) (y : param) ->
+      plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
+    b.params (List.filteri (fun i _ -> i < n) m.params)
+  && List.for_all (fun (p : param) -> p.pdefault <> None && p.pkind <> VarArgs) (List.filteri (fun i _ -> i >= n) m.params)
+  && (if dynamic && (b.ret = TNone || (m.ret = TNone && dyn_reads_as b.ret)) then true
+      else if b.ret = TNone || m.ret = TNone then b.ret = m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
+
+(* The default of [p], a parameter of dynamic code, as one of type [ty], where it is one *)
+let default_as ty (p : param) =
+  match p.pdefault with
+  | Some { e = Call (Builtin { bk = AnyBox; _ }, [ d ], _); _ } when equal_ty ty d.ty -> Some d
+  | Some ({ e = None_; _ } as d) when (match ty with TOptional _ -> true | _ -> false) -> Some { d with ty }
+  | Some ({ e = None_; _ } as d) when ty = TAny && d.ty <> TAny -> Some (to_any d.loc { d with ty = TNone })
+  | d -> d
+
+let moved_facts ~from ~into =
+  let move table = Option.iter (fun v -> Hashtbl.replace table (meth_key into) v) (Hashtbl.find_opt table (meth_key from)) in
+  move class_method_calls;
+  move overloads
+
+(* The method [name] of signature [seen], its defaults [m]'s, that calls [target] of self: a bridge
+   to [m]'s body, which is there *)
+let bridge_to (seen : signature) name ~target (m : meth) =
+  let loc = m.mloc in
+  let e d = A.mk d loc in
+  let first k xs = List.filteri (fun i _ -> i < k) xs in
+  let n = List.length seen.params in
+  let own = first n m.msig.params in
+  let it = e (A.Attribute (e (A.Name "self"), target)) in
+  let call = if is_user_property m then it else e (A.Call (it, List.map (fun (p : param) -> e (A.Name p.pname)) own, [])) in
+  let self = List.hd (m.mast.fargs.posonlyargs @ m.mast.fargs.args) in
+  let fargs = { A.posonlyargs = []; args = { self with annotation = None } :: List.map (fun (p : param) -> { A.name = p.pname; annotation = None; aloc = loc }) own;
+                vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = List.filter_map Fun.id (first n (default_exprs m.mast)) } in
+  let body = [ { A.s = (if seen.ret = TNone then A.Expr call else A.Return (Some call)); sloc = loc } ] in
+  { m with mname = name; mast = { m.mast with fname = name; fargs; body; returns = None };
+           msig = { params = List.map2 (fun (b : param) (p : param) -> { b with pname = p.pname; pdefault = default_as b.pty p; pvar = new_var p.pname b.pty }) seen.params own;
+                    ret = seen.ret };
+           mbody = []; moverrides = []; mdoc = None }
+
+(* Method [m] of [cls], which overrides one of signature [seen] with another that widens it, made two
+   (Hir.bridges): the bridge comes back. *)
+let make_bridge (cls : cls) (seen : signature) (m : meth) =
+  let shown = shown_own m.mname in
+  let name = Printf.sprintf "%s%d_%s_%s" own_prefix (String.length shown) shown cls.cname in
+  (* (one of dynamic code that returns nothing where the base's gives a value: its None is read as one) *)
+  let msig, mast =
+    if m.msig.ret = TNone && seen.ret <> TNone && Hashtbl.mem dynamic_mods cls.cmod then
+      ({ m.msig with ret = TAny },
+       { m.mast with body = m.mast.body @ [ { A.s = A.Return (Some (A.mk (A.Constant A.None_) m.mloc)); sloc = m.mloc } ] })
+    else (m.msig, m.mast) in
+  let wide = { m with mname = name; msig; mast } in
+  let bridge = bridge_to seen m.mname ~target:name m in
+  moved_facts ~from:m ~into:wide;
+  Hashtbl.remove overloads (meth_key bridge);
+  Hashtbl.replace Syntax.Diag.shown_names name shown;
+  bridges := (bridge, wide) :: !bridges;
+  cls.methods <- List.concat_map (fun x -> if x == m then [ bridge; wide ] else [ x ]) cls.methods;
+  bridge
+
+let same_default (a : param) (b : param) =
+  match (a.pdefault, default_as a.pty b) with
+  | None, None -> true
+  | Some d, Some d' -> const_same d d'
+  | _ -> false
+
+(* Method [m] of [cls], which overrides the one behind the bridges of the classes above, [b] the
+   nearest: under that one's name, with a bridge of its own for each of theirs whose defaults are
+   not [m]'s (a call through the base that leaves an argument out takes the object's class's) *)
+let behind_bridges (cls : cls) (b : cls) (bm : meth) (m : meth) =
+  let renamed = { m with mname = bm.mname } in
+  moved_facts ~from:m ~into:renamed;
+  let rec own name =
+    match plain_method b name with
+    | Some br when List.mem_assq br !bridges ->
+      let w = List.assq br !bridges in
+      let same = List.for_all2 same_default br.msig.params (List.filteri (fun i _ -> i < List.length br.msig.params) m.msig.params) in
+      if same then own w.mname
+      else begin
+        let x = bridge_to br.msig name ~target:w.mname m in
+        bridges := (x, renamed) :: !bridges;
+        br.mvirtual <- true;
+        br.moverrides <- br.moverrides @ [ x ];
+        x :: own w.mname
+      end
+    | _ -> [] in
+  let made = own m.mname in
+  cls.methods <- List.concat_map (fun x -> if x == m then made @ [ renamed ] else [ x ]) cls.methods;
+  renamed
 
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
@@ -1555,7 +1733,15 @@ let overrides classes =
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
                 let seen = { params = List.map (fun p -> { p with pty = member_ty b p.pty }) bm.msig.params; ret = member_ty b bm.msig.ret } in
                 let seen = if signature_names_self bm.msig then bm.msig else seen in
-                if not (overrides_signature seen m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                (* one that overrides the method behind a bridge has its name *)
+                let m =
+                  if bm.mname = m.mname then m
+                  else behind_bridges cls b bm m in
+                let m =
+                  if overrides_signature seen m.msig || implicit bm.msig || implicit m.msig then m
+                  else if (not (is_class_level m)) && m.mast.type_params = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
+                          && not (Hashtbl.mem overloads (meth_key bm)) && cls.tparams = [] && widens ~dynamic:(Hashtbl.mem dynamic_mods cls.cmod) seen m.msig then make_bridge cls seen m
+                  else error m.mloc "%s overrides %s.%s with a different signature" (shown_own m.mname) bm.mcls.cname (shown_own m.mname) in
                 (* Self in an override: C++ takes another class's pointer as a result only *)
                 if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then
                   error m.mloc "%s overrides %s.%s, one of whose parameters is a Self: not supported yet" m.mname bm.mcls.cname m.mname;
@@ -1582,6 +1768,54 @@ let overrides classes =
                 | _ -> ())
               | _ -> ()) cls.methods
       | _ -> ()) classes
+
+(* The generic methods of a standard module's classes for dynamic code, which looks a method up by name
+   when it runs (r.sample(xs, 2)): each with Any for its type parameters, under the hidden name whose
+   shown one the engines' tables have (Hir.shown_own), calling the generic one. Of a method that takes
+   or gives what dynamic code does not pass yet, none. *)
+let dynamic_instances classes =
+  if Hashtbl.length dynamic_mods > 0 then
+    List.iter (fun ((cls : cls), _, _) ->
+        if Stdmods.is_std_module cls.cmod && cls.tparams = [] then
+          cls.methods <- List.concat_map (fun (m : meth) ->
+              let tparams = m.mast.type_params in
+              let rec any (t : ty) = match t with
+                | TVar n when List.exists (fun (p : A.type_param) -> p.tname = n) tparams -> TAny
+                | t -> map_ty any t in
+              let kind (p : param) = match any p.pty with
+                | TIter t when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items t)
+                | TOptional (TIter t) when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items_or_none t)
+                | t when dyn_reads_as t -> Some (t, `Same)
+                | _ -> None in
+              let kinds = List.map kind m.msig.params in
+              if tparams = [] || List.exists (fun (p : A.type_param) -> p.tbound <> None) tparams || is_class_level m || is_user_property m
+                 || List.exists (fun (p : param) -> p.pkind = VarArgs || p.pkind = KwArgs) m.msig.params
+                 || List.mem None kinds || not (any m.msig.ret = TNone || dyn_reads_as (any m.msig.ret)) then [ m ]
+              else begin
+                let loc = m.mloc in
+                let e d = A.mk d loc in
+                let params = List.map2 (fun (p : param) k -> (p, Option.get k)) m.msig.params kinds in
+                let given ((p : param), (_, how)) =
+                  let x = e (A.Name p.pname) in
+                  let call n = e (A.Call (e (A.Name n), [ x ], [])) in
+                  match how with
+                  | `Same -> x
+                  | `Items t -> call (List.assoc t Dynamic.items_names)
+                  | `Items_or_none t ->
+                    let items = e (A.Call (e (A.Name (Hidden.builtin "iter")), [ call (List.assoc t Dynamic.items_names) ], [])) in
+                    e (A.IfExp (e (A.Compare (x, [ A.Is ], [ e (A.Constant A.None_) ])), e (A.Constant A.None_), items)) in
+                let by_name, positional = List.partition (fun ((p : param), _) -> p.pkind = KwOnly) params in
+                let call = e (A.Call (e (A.Attribute (e (A.Name "self"), m.mname)), List.map given positional,
+                                      List.map (fun ((p : param), k) -> { A.arg = Some p.pname; value = given (p, k); kloc = loc }) by_name)) in
+                let name = Printf.sprintf "%s%d_%s_%s" own_prefix (String.length m.mname) m.mname cls.cname in
+                Hashtbl.replace Syntax.Diag.shown_names name m.mname;
+                [ m;
+                  { m with mname = name;
+                           mast = { m.mast with fname = name; type_params = []; returns = None;
+                                                body = [ { A.s = (if m.msig.ret = TNone then A.Expr call else A.Return (Some call)); sloc = loc } ] };
+                           msig = { params = List.map (fun ((p : param), (t, _)) -> { p with pty = t; pdefault = default_as t p; pvar = new_var p.pname t }) params; ret = any m.msig.ret };
+                           mbody = []; moverrides = []; mdoc = None } ]
+              end) cls.methods) classes
 
 (* What a maker that always raises says, by its Hir.meth_key: its class's __init__ takes an
    argument of the shape in another type. Lifetime: the process. *)
@@ -1615,13 +1849,25 @@ let maker_prefix = Names.hidden "new_"
 (* a method the compiler made between a call and what it calls, which no traceback shows *)
 let trampoline_of_name n = String.starts_with ~prefix:trampoline_prefix n || String.starts_with ~prefix:maker_prefix n
 
-let rec family_members (m : meth) = m :: List.concat_map family_members m.moverrides
-
-let same_default (a : param) (b : param) =
-  match (a.pdefault, b.pdefault) with
-  | None, None -> true
-  | Some d, Some d' -> const_same d d'
+(* Whether [m] is a bridge (Hir.bridges), read from its checked body, which a program read from HIR
+   JSON has too: a call of the method behind it *)
+let is_bridge (m : meth) =
+  let behind (x : expr) = match x.e with
+    | Call (Method w, { e = Self; _ } :: _, _) when String.starts_with ~prefix:trampoline_prefix w.mname ->
+      (* (through the trampoline of defaults the overrides disagree on) *)
+      let k = String.length trampoline_prefix in
+      shown_own ("$" ^ String.sub w.mname k (String.length w.mname - k)) = shown_own m.mname
+    | Call (Method w, { e = Self; _ } :: _, _) -> String.starts_with ~prefix:own_prefix w.mname && w.mname <> m.mname && shown_own w.mname = shown_own m.mname
+    | _ -> false in
+  match m.mbody with
+  | [ { s = Return (Some x) | ExprStmt x; _ } ] ->
+    let rec any (x : expr) = behind x || List.exists any (children x) in
+    any x
   | _ -> false
+
+let hidden_frame (m : meth) = trampoline_of_name m.mname || is_bridge m
+
+let rec family_members (m : meth) = m :: List.concat_map family_members m.moverrides
 
 (* For each parameter of [m]: whether an override below [m] gives it another default or none, so
    that a call through [m] leaving it out must take the receiver's (the trampoline). *)
@@ -1631,17 +1877,6 @@ let varying_defaults (m : meth) =
       p.pdefault <> None
       && List.exists (fun (o : meth) -> match List.nth_opt o.msig.params i with Some q -> not (same_default p q) | None -> true) below)
     m.msig.params
-
-(* The default value of each parameter of [f] (a method's, without self) as written, in the
-   signature's order (by position, *args, keyword-only). *)
-let default_exprs (f : A.funcdef) =
-  let a = f.fargs in
-  let static = List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators in
-  let positional = match a.posonlyargs @ a.args with ps when static -> ps | _self :: rest -> rest | [] -> [] in
-  let npos = List.length positional and nd = List.length a.defaults in
-  List.mapi (fun i _ -> if i >= npos - nd then Some (List.nth a.defaults (i - (npos - nd))) else None) positional
-  @ (match a.vararg with Some _ -> [ None ] | None -> [])
-  @ a.kw_defaults
 
 (* CPython's TypeError for arguments missing from a call of [qual] (Python/ceval.c
    missing_arguments): "C.f() missing 2 required positional arguments: 'a' and 'b'". *)
@@ -1701,7 +1936,7 @@ let make_trampoline (m : meth) =
   let call = e (A.Call (e (A.Attribute (name "self", m.mname)), pos_args, kw_args)) in
   let last = if m.msig.ret = TNone then [ st (A.Expr call) ] else [ st (A.Return (Some call)) ] in
   let arg n = { A.name = n; annotation = None; aloc = loc } in
-  let tname = trampoline_prefix ^ m.mname in
+  let tname = trampoline_prefix ^ (if Names.is_hidden m.mname then String.sub m.mname 1 (String.length m.mname - 1) else m.mname) in
   let fargs = { A.posonlyargs = []; args = List.map arg ("self" :: mask :: List.filter_map (fun (p : param) -> if p.pkind = Positional || p.pkind = PosOnly then Some p.pname else None) params);
                 vararg = List.find_map (fun (p : param) -> if p.pkind = VarArgs then Some (arg p.pname) else None) params;
                 kwonlyargs = List.filter_map (fun (p : param) -> if p.pkind = KwOnly then Some (arg p.pname) else None) params;
@@ -1720,7 +1955,7 @@ let make_trampoline (m : meth) =
 let add_default_trampolines classes =
   let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
   let script_base (x : meth) = match x.mcls.base with
-    | Some b -> (match find_method b x.mname with Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin -> Some bm | _ -> None)
+    | Some b -> (match plain_method b x.mname with Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin -> Some bm | _ -> None)
     | None -> None in
   let same_defaults (a : meth) (b : meth) =
     List.length a.msig.params = List.length b.msig.params && List.for_all2 same_default a.msig.params b.msig.params in
@@ -1735,13 +1970,13 @@ let add_default_trampolines classes =
               let r = root m in
               if r.mcls.cmod <> cls.cmod && not (same_defaults bm m) then
                 error m.mloc "%s overrides %s.%s with different default argument values, %s being defined in another module: not supported by Snakehead yet (CPython uses the override's default; define the override in %s's module, or give it the same defaults)"
-                  m.mname bm.mcls.cname m.mname r.mcls.cname r.mcls.cname
+                  (shown_own m.mname) bm.mcls.cname (shown_own m.mname) r.mcls.cname r.mcls.cname
             | None ->
               let members = family_members m in
               if m.moverrides <> [] && trampoline_of m = None && List.exists (fun o -> not (same_defaults m o)) members then begin
                 List.iter (fun (o : meth) ->
                     if implicit o.msig then
-                      error o.mloc "%s overrides %s.%s with different default argument values in a method without type hints: not supported by Snakehead yet (annotate it)" o.mname m.mcls.cname m.mname) members;
+                      error o.mloc "%s overrides %s.%s with different default argument values in a method without type hints: not supported by Snakehead yet (annotate it)" (shown_own o.mname) m.mcls.cname (shown_own m.mname)) members;
                 let pairs = List.map (fun (o : meth) -> (o, make_trampoline o)) members in
                 default_trampolines := pairs @ !default_trampolines;
                 List.iter (fun ((o : meth), t) ->
@@ -2010,16 +2245,23 @@ let two_phase_classes classes =
 (* A module function's parameters of a Protocol type, each a type parameter of its own bounded by
    the Protocol: the function is a template, which a call instantiates with the argument's class
    (static dispatch, no wrapper). Not for a generator or coroutine, nor a parameter with a
-   default; those keep the Protocol type (a wrapper, Types.erase). *)
+   default, nor one whose class the body asks (isinstance(x, C), a class pattern: the instances would
+   be of different types there); those keep the Protocol type (a wrapper, Types.erase). *)
 let protocol_params menv (f : A.funcdef) =
   if f.is_async || W.contains_yield f.body then f
   else begin
     let a = f.fargs in
     let nd = List.length a.defaults and n = List.length a.args in
     let extra = ref [] in
+    let rec asks n (s : A.stmt) =
+      List.exists (W.exists_expr (fun (e : A.expr) -> match e.desc with
+          | A.Call ({ desc = A.Name "isinstance"; _ }, { desc = A.Name m; _ } :: _, _) -> m = n
+          | _ -> false)) (W.stmt_exprs s)
+      || (match s.s with A.Match ({ desc = A.Name m; _ }, _) -> m = n | A.FunctionDef f -> List.exists (asks n) f.body | _ -> false)
+      || List.exists (List.exists (asks n)) (W.blocks s) in
     let args = List.mapi (fun i (x : A.arg) ->
         match x.annotation with
-        | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd -> (
+        | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd && not (List.exists (asks x.name) f.body) -> (
           match Hashtbl.find_opt menv.globals pn with
           | Some (GClass p) when is_protocol p ->
             let tname = pn ^ "_" ^ x.name in
@@ -2128,10 +2370,7 @@ let generator_method_functions menv ~const mod_name gen_methods =
 
 (* The overloads of the module's functions: each @overload def before its implementation (the
    last def of the name, which the module's own definitions hold), its signature read with its
-   `...` defaults as defaults, and checked against the implementation's, which takes every
-   call: each parameter is one of the implementation's by name, of a type it accepts, and the
-   result is the implementation's or part of it (a member of its union, its object where it may
-   be None), which a call converts it to (COMPILER.md, "Overloads"). *)
+   `...` defaults as defaults, and checked against the implementation's (overload_signature). *)
 let declare_overloads menv ~const (body : A.stmt list) =
   let last = Hashtbl.create 8 in
   List.iter (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> Hashtbl.replace last f.fname s | _ -> ()) body;
@@ -2150,36 +2389,8 @@ let declare_overloads menv ~const (body : A.stmt list) =
           if f.type_params <> [] || fn.fast.type_params <> [] then error s.sloc "generic overloads are not supported yet";
           if fn.generator <> None then error s.sloc "overloads of a generator or coroutine are not supported yet";
           if f.is_async then error s.sloc "async overloads are not supported";
-          let nd = List.length f.fargs.defaults in
-          let sg = signature ~const ~loc:s.sloc ~none_params:true menv { f with fargs = { f.fargs with defaults = [] } } ~is_method:false in
-          let n = List.length sg.params in
-          let params = List.mapi (fun i p ->
-              if i >= n - nd then { p with pdefault = Some (mk None_ TNone s.sloc) } else p) sg.params in
-          List.iter (fun p ->
-              match List.find_opt (fun (q : param) -> q.pname = p.pname) fn.fsig.params with
-              | None -> error s.sloc "parameter %s of this overload is not a parameter of the implementation of %s" p.pname f.fname
-              | Some q ->
-                let probe = mk (Local p.pvar) p.pty s.sloc in
-                (try Syntax.Diag.quietly (fun () -> ignore (expect_ty s.sloc ~target:q.pty probe)) with Syntax.Diag.Error _ ->
-                   error s.sloc "parameter %s of this overload is a %s, which the implementation's (%s) does not take" p.pname
-                     (ty_name p.pty) (ty_name q.pty))) params;
-          List.iter (fun (q : param) ->
-              if q.pdefault = None && not (List.exists (fun p -> p.pname = q.pname) params) then
-                error s.sloc "this overload has no parameter %s, which the implementation needs" q.pname) fn.fsig.params;
-          let ok_ret = equal_ty sg.ret fn.fsig.ret
-                       || (match fn.fsig.ret with
-                           | TUnion ts -> List.exists (equal_ty sg.ret) ts
-                                          || (match sg.ret with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us | _ -> false)
-                           | TOptional t -> equal_ty t sg.ret
-                           (* an implementation giving Any: its box read as the overload's type,
-                              its tag checked (a TypeError if it holds another) *)
-                           | TAny -> any_reads_as sg.ret
-                           | _ -> false) in
-          if not ok_ret && fn.fsig.ret = TAny then
-            error s.sloc "this overload gives a %s, which an Any the implementation returns cannot be read back as (int, float, bool, str, list[Any], dict[str, Any], a class or Any can)" (ty_name sg.ret);
-          if not ok_ret then
-            error s.sloc "this overload gives a %s, which is not the implementation's result (%s) nor part of it" (ty_name sg.ret) (ty_name fn.fsig.ret);
+          let sg = overload_signature menv ~const ~is_method:false s f fn.fsig in
           let k = func_key fn in
-          Hashtbl.replace overloads k ((match Hashtbl.find_opt overloads k with Some l -> l | None -> []) @ [ ({ params; ret = sg.ret }, s.sloc) ])
+          Hashtbl.replace overloads k ((match Hashtbl.find_opt overloads k with Some l -> l | None -> []) @ [ (sg, s.sloc) ])
         | _ -> ())
       | _ -> ()) body
