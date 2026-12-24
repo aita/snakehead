@@ -43,9 +43,9 @@ class Suite:
     files: list[str]
     # Class.test (or Class.*, or *.test): why it is not run
     not_run: dict[str, str] = field(default_factory=dict)
-    # changes of the files' text (a regular expression and what replaces it), and modules of
+    # changes of the files' text (a regular expression, what replaces it and how often), and modules of
     # tests/cpython_lib put beside the programs, for what a test package shares
-    changes: list[tuple[str, str]] = field(default_factory=list)
+    changes: list[tuple[str, str] | tuple[str, str, int]] = field(default_factory=list)
     beside: list[str] = field(default_factory=list)
     # a change the patterns cannot say, made after them
     rewrite: Callable[[str], str] | None = None
@@ -63,6 +63,52 @@ OPERATORS = "class _Operators:\n    pass\n\n\noperator = _Operators()\n" + "".jo
     f"operator.{name} = lambda a, b: a {op} b\n" for name, op in (
         ("add", "+"), ("sub", "-"), ("mul", "*"), ("truediv", "/"), ("floordiv", "//"), ("mod", "%"), ("pow", "**"),
         ("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">="))) + "\n\n"
+
+# test_sqlite3/util.py's
+MEMORY_DATABASE = """import time
+
+
+class memory_database:
+    def __init__(self, **kwargs):
+        self.con = sqlite.connect(":memory:", **kwargs)
+
+    def __enter__(self):
+        return self.con
+
+    def __exit__(self, kind, e, tb):
+        self.con.close()
+        return False
+
+
+class cx_limit:
+    def __init__(self, cx, category=sqlite.SQLITE_LIMIT_SQL_LENGTH, limit=128):
+        self.cx = cx
+        self.category = category
+        self.limit = limit
+
+    def __enter__(self):
+        self.before = self.cx.setlimit(self.category, self.limit)
+        return self.limit
+
+    def __exit__(self, kind, e, tb):
+        self.cx.setlimit(self.category, self.before)
+        return False
+
+
+class MemoryDatabaseMixin(unittest.TestCase):
+    def setUp(self):
+        self.con = sqlite.connect(":memory:")
+        self.cur = self.con.cursor()
+        self.cx = self.con
+        self.cu = self.cur
+
+    def tearDown(self):
+        self.cur.close()
+        self.con.close()
+
+
+"""
+
 
 class _Typed(ast.NodeTransformer):
     """The assertions of bytes as statements of the subset (a bytes cannot be an Any, which
@@ -353,6 +399,59 @@ SUITES: dict[str, Suite] = {
             "CompressObjectTestCase.test_compresspickle", "CompressObjectTestCase.test_decompresspickle", "ZlibDecompressorTest.testPickle")},
         "ExceptionTestCase.test_disallow_instantiation": "the classes are Python's here",
         "ZlibDecompressorTest.test_refleaks_in___init__": "counts references",
+    }),
+    "sqlite3": Suite([f"test_sqlite3/test_{name}.py" for name in ("dbapi", "transactions", "types", "regression")], changes=[
+        (r"(?m)^from \.util import .*\n", ""), (r"(?m)^try:\n    import zlib\n.*\n    zlib = None$", ""), (r"(?m)^class ", MEMORY_DATABASE + "class ", 1),
+        (r"(?m)^    @threading_helper\..*\n|^@.*(?:\n    .*)*\n(?=class )", ""),
+        (r"\(MemoryDatabaseMixin, unittest\.TestCase\)", "(MemoryDatabaseMixin)"), (r"\bis sqlite\.PrepareProtocol", "is None"),
+        (r"self\.assertIsSubclass\((.*)\)", r"self.assertTrue(issubclass(\1))"),
+        (r",?\s*\bdetect_types=sqlite\.PARSE_\w+", ""),
+        # (the setUp()s that register one; the tests of converters are not run)
+        (r"(?m)^( +)(del )?sqlite\.(converters|adapters|register_adapter|register_converter)\b.*$", r"\1pass"),
+        # (a file of its own for each test, which the runner removes)
+        (r"(?m)^from test\.support\.os_helper import .*$", ""), (r"\bTESTFN\b", "self.path"), (r"(?m)^( +)self\.con1 = ", r'\1self.path = f"{time.time_ns()}.db"\n\1self.con1 = '),
+        (r"(?m)^( +)unlink\(self\.path\)$", r"\1pass")], not_run={
+        **{f"{t}": "needs what has SQLite call Python: functions, collations, hooks, a trace" for t in (
+            "ConnectionTests.test_use_after_close", "ClosedConTests.test_closed_create_function", "ClosedConTests.test_closed_create_aggregate",
+            "ClosedConTests.test_closed_set_authorizer", "ClosedConTests.test_closed_set_progress_callback", "RegressionTests.test_collation",
+            "RegressionTests.test_executescript_step_through_select", "IsolationLevelFromInit.*", "IsolationLevelPostInit.*")},
+        **{f"{t}": "needs adapters, converters or detect_types" for t in (
+            "DeclTypesTests.*", "ColNamesTests.test_col_name", "ColNamesTests.test_case_in_converter_name", "ObjectAdaptationTests.*",
+            "BinaryConverterTests.*", "DateTimeTests.*", "ConstructorTests.*", "RegressionTests.test_type_map_usage",
+            "RegressionTests.test_register_adapter", "RegressionTests.test_convert_timestamp_microsecond_padding", "RecursiveUseOfCursors.*")},
+        **{f"{t}": "needs row_factory and Row" for t in ("RowTests.*", "ConnectionTests.test_connection_reinit")},
+        "BlobTests.*": "needs blobopen()", "SerializeTests.*": "needs serialize()", "AutocommitAttribute.*": "needs autocommit=",
+        "ConnectionTests.test_connection_config": "needs setconfig()",
+        "TransactionTests.test_toggle_auto_commit": "a store of None into isolation_level commits at the connection's next use",
+        "ConnectionTests.test_connection_init_bad_isolation_level": "a store into isolation_level is checked at the connection's next use",
+        **{f"{t}": "a connection as a function, or the exceptions as its attributes" for t in (
+            "ConnectionTests.test_exceptions", "ClosedConTests.test_closed_call", "RegressionTests.test_surrogates", "RegressionTests.test_large_sql")},
+        **{f"{t}": "a module as a value" for t in ("ModuleTests.test_module_constants", "ConnectionTests.test_connection_exceptions")},
+        "ModuleTests.test_disallow_instantiation": "the classes are Python's here",
+        **{f"{t}": "a class made without its __init__()" for t in (
+            "UninitialisedConnectionTests.*", "RegressionTests.test_cursor_constructor_call_check", "RegressionTests.test_connection_constructor_call_check")},
+        **{f"{t}": "a database's path that is no str, or files of os" for t in (
+            "ModuleTests.test_error_code_on_exception", "ConnectionTests.test_connection_bad_reinit", "OpenTests.test_open_with_bytes_path",
+            "OpenTests.test_open_with_path_like_object", "OpenTests.test_open_with_undecodable_path", "OpenTests.test_open_uri",
+            "OpenTests.test_open_unquoted_uri", "OpenTests.test_open_uri_readonly", "OpenTests.test_open_undecodable_uri",
+            "OpenTests.test_factory_database_arg")},
+        **{f"{t}": "expects a warning" for t in (
+            "ConnectionTests.test_connect_positional_arguments", "ConnectionTests.test_connection_resource_warning",
+            "CursorTests.test_execute_indexed_nameless_params")},
+        "ConnectionTests.test_connection_signature": "needs inspect", "MultiprocessTests.*": "needs subprocess",
+        "ThreadTests.*": "Thread's kwargs= (tests/cases/threads_sqlite3.py has these)",
+        **{f"{t}": "parameters of a class of its own" for t in (
+            "CursorTests.test_execute_param_sequence", "CursorTests.test_execute_param_sequence_bad_len", "CursorTests.test_execute_dict_mapping_mapping")},
+        "CursorTests.test_execute_named_param_and_sequence": RE,
+        **{f"{t}": "functools.partial" for t in ("CursorTests.test_invalid_array_size", "RegressionTests.test_bpo37347")},
+        **{f"{t}": "del of a name" for t in (
+            "RollbackTests.test_no_duplicate_rows_after_rollback_del_cursor", "RegressionTests.test_del_isolation_level_segfault",
+            "RegressionTests.test_table_lock_cursor_dealloc", "RegressionTests.test_table_lock_cursor_non_readonly_select")},
+        **{f"SqliteTypeTests.{t}": "makes a str or a bytes of 2 GiB" for t in ("test_too_large_string", "test_too_large_blob")},
+        "SqliteTypeTests.test_blob": "memoryview",
+        **{f"RegressionTests.{t}": "a form of the test's own code: a nested class, a class of str, a weak reference" for t in (
+            "test_bind_mutating_list", "test_set_isolation_level", "test_str_subclass", "test_recursive_cursor_use",
+            "test_invalid_isolation_level_type", "test_bpo31770")},
     }),
     "colorsys": Suite(["test_colorsys.py"]),
     "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
@@ -863,7 +962,7 @@ DROPPED = {"os", "io", "test", "pickle", "doctest", "copyreg", "locale", "weakre
 
 
 # the modules over a C library, which a shvm of their own has (runtime/vm/build.py --native)
-NATIVE = {"zlib"}
+NATIVE = {"sqlite3", "zlib"}
 
 
 def lib_file(lib: Path | None, name: str) -> Path:
@@ -883,8 +982,8 @@ def test_source(lib: Path | None, suite: Suite, name: str) -> str:
     text = re.sub(r"(?m)^from io import StringIO$", "from unittest import StringIO", text)
     text = re.sub(r"(?m)^from test import support$", "import support", text)
     text = re.sub(r"\\N\{([A-Z0-9 -]+)\}", lambda m: f"\\U{ord(unicodedata.lookup(m[1])):08x}", text)
-    for pattern, new in suite.changes:
-        text = re.sub(pattern, new, text)
+    for pattern, new, *times in suite.changes:
+        text = re.sub(pattern, new, text, count=times[0] if times else 0)
     if suite.rewrite is not None:
         text = suite.rewrite(text)
     return hoisted(text)
@@ -1113,6 +1212,8 @@ def main() -> int:
 
         def one(job: tuple[Case, Path, str]) -> tuple[str, str]:
             c, d, _ = job
+            for made_before in d.glob("*.db*"):
+                made_before.unlink()
             py = outcome(*run([sys.executable, "t.py"], d), c.name)
             made = run([exe, "vm", "t.py"], d)
             return py, outcome(*(run([shvm, "t.shbc"], d) if made[0] == 0 else made), c.name)

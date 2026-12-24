@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 """The C libraries of standard modules (docs/design/native-libs.md): where a build takes one from.
 
-A program that imports zlib is built with each --libs mode: the system's library, its static one,
-the pinned sources; it must run alike, need the shared library or not, and carry zlib's licence
-when zlib's code is in it. Then what goes wrong: no library and no sources, an archive that is not
+A program that imports zlib, and one that imports sqlite3, is built with each --libs mode: the system's library, its static one,
+the pinned sources; it must run alike, need the shared library or not, and carry the library's
+notice when its code is in it. Then what goes wrong: no library and no sources, an archive that is not
 the one known, a shvm without the module. A program without the module must build where nothing of
 the library is there.
 
@@ -20,6 +20,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,6 +38,29 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 '''
+DATABASE = '''import sqlite3
+
+from snakehead import third_party_notices
+
+
+def main() -> None:
+    con = sqlite3.connect(":memory:")
+    con.execute("create table t (n int)")
+    con.executemany("insert into t values (?)", [(n,) for n in range(100)])
+    for row in con.execute("select sum(n) = 4950 from t"):
+        print([v == 1 for v in row if isinstance(v, int)] == [True])
+    print("May you find forgiveness" in third_party_notices())
+
+
+if __name__ == "__main__":
+    main()
+'''
+BOTH = '''import sqlite3
+import zlib
+
+for row in sqlite3.connect(":memory:").execute("select 6 * 7"):
+    print([v for v in row if isinstance(v, int)], zlib.crc32(b"both"))
+'''
 ARCHIVE = "zlib-1.3.2.tar.gz"
 
 
@@ -46,6 +70,8 @@ class Checks:
         self.failures = 0
         self.program = tmp / "app.py"
         self.program.write_text(PROGRAM)
+        (tmp / "db.py").write_text(DATABASE)
+        (tmp / "both.py").write_text(BOTH)
         # no C library to be found: an empty pkg-config path and an empty system (the search comes
         # before anything is compiled for the program)
         self.nothing = {"PKG_CONFIG_LIBDIR": str(tmp / "none"), "PKG_CONFIG_PATH": "", "SNAKEHEAD_CLANG_FLAGS": f"--sysroot={tmp / 'none'}"}
@@ -61,26 +87,29 @@ class Checks:
             print(shown)
 
     def mode(self, mode: str, shared: bool, inside: bool) -> None:
-        out = self.tmp / ("build-" + mode)
-        r = self.run("build", "app.py", "--cc", self.cc, f"--libs={mode}", "-o", str(out))
+        self.built("app.py", mode, "libz.so", "Jean-loup Gailly", ["True", str(zlib_crc()), str(inside)], shared, inside)
+        self.built("db.py", mode, "libsqlite3.so", "May you find forgiveness", ["True", str(inside)], shared, inside)
+
+    def built(self, program: str, mode: str, library: str, licence: str, output: list[str], shared: bool, inside: bool) -> None:
+        out = self.tmp / ("build-" + program + "-" + mode)
+        r = self.run("build", program, "--cc", self.cc, f"--libs={mode}", "-o", str(out))
         if r.returncode != 0:
-            self.check(f"--libs={mode} builds", False, r.stdout + r.stderr)
+            self.check(f"{program} --libs={mode} builds", False, r.stdout + r.stderr)
             return
         exe = self.tmp / r.stdout.strip().splitlines()[-1]
         ran = subprocess.run([str(exe)], capture_output=True, text=True)
-        self.check(f"--libs={mode}: the program's output, zlib's licence {'in' if inside else 'not in'} it",
-                   ran.stdout.split() == ["True", str(zlib_crc()), str(inside)], ran.stdout + ran.stderr)
+        self.check(f"{program} --libs={mode}: the program's output, the library's notice {'in' if inside else 'not in'} it",
+                   ran.stdout.split() == output, ran.stdout + ran.stderr)
         needed = "" if self.cc == "msvc" else subprocess.run(["readelf", "-d", str(exe)], capture_output=True, text=True).stdout
-        self.check(f"--libs={mode}: {'needs' if shared else 'does not need'} libz.so", ("libz.so" in needed) == shared, needed)
+        self.check(f"{program} --libs={mode}: {'needs' if shared else 'does not need'} {library}", (library in needed) == shared, needed)
         notices = (exe.parent / "THIRD-PARTY-NOTICES.txt").read_text()
-        self.check(f"--libs={mode}: THIRD-PARTY-NOTICES.txt", ("Jean-loup Gailly" in notices) == inside)
-        again = self.run("build", "app.py", "--cc", self.cc, f"--libs={mode}", "-o", str(out), "--explain")
-        self.check(f"--libs={mode}: a second build does nothing", "compile" not in again.stdout and "link" not in again.stdout
+        self.check(f"{program} --libs={mode}: THIRD-PARTY-NOTICES.txt", (licence in notices) == inside)
+        again = self.run("build", program, "--cc", self.cc, f"--libs={mode}", "-o", str(out), "--explain")
+        self.check(f"{program} --libs={mode}: a second build does nothing", "compile" not in again.stdout and "link" not in again.stdout
                    and (exe.parent / "THIRD-PARTY-NOTICES.txt").read_text() == notices, again.stdout + again.stderr)
 
 
 def zlib_crc() -> int:
-    import zlib
     return zlib.crc32(b"one library, from anywhere " * 50)
 
 
@@ -134,6 +163,8 @@ def main() -> int:
         # the register VM: shvm built with the module, and one without
         r = c.run("vm", "app.py", "--run")
         c.check("the VM runs it", r.returncode == 0 and r.stdout.split()[:2] == ["True", str(zlib_crc())], r.stdout + r.stderr)
+        r = c.run("vm", "both.py", "--run")
+        c.check("the VM runs a program with two such modules", r.returncode == 0 and r.stdout.split() == ["[42]", str(zlib.crc32(b"both"))], r.stdout + r.stderr)
         plain = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True).stdout.strip()
         r = subprocess.run([plain, str(Path(tmp) / "app.shbc")], capture_output=True, text=True)
         c.check("a shvm without zlib refuses the image", r.returncode != 0

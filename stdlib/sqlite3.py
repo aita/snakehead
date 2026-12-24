@@ -46,7 +46,11 @@ __all__ = ["Connection", "Cursor", "DataError", "DatabaseError", "Error", "Integ
            "SQLITE_IOERR_ROLLBACK_ATOMIC", "SQLITE_IOERR_SEEK", "SQLITE_IOERR_SHMLOCK",
            "SQLITE_IOERR_SHMMAP", "SQLITE_IOERR_SHMOPEN", "SQLITE_IOERR_SHMSIZE",
            "SQLITE_IOERR_SHORT_READ", "SQLITE_IOERR_TRUNCATE", "SQLITE_IOERR_UNLOCK",
-           "SQLITE_IOERR_VNODE", "SQLITE_IOERR_WRITE", "SQLITE_LOCKED", "SQLITE_LOCKED_SHAREDCACHE",
+           "SQLITE_IOERR_VNODE", "SQLITE_IOERR_WRITE", "SQLITE_LIMIT_ATTACHED", "SQLITE_LIMIT_COLUMN",
+           "SQLITE_LIMIT_COMPOUND_SELECT", "SQLITE_LIMIT_EXPR_DEPTH", "SQLITE_LIMIT_FUNCTION_ARG",
+           "SQLITE_LIMIT_LENGTH", "SQLITE_LIMIT_LIKE_PATTERN_LENGTH", "SQLITE_LIMIT_SQL_LENGTH",
+           "SQLITE_LIMIT_TRIGGER_DEPTH", "SQLITE_LIMIT_VARIABLE_NUMBER", "SQLITE_LIMIT_VDBE_OP",
+           "SQLITE_LIMIT_WORKER_THREADS", "SQLITE_LOCKED", "SQLITE_LOCKED_SHAREDCACHE",
            "SQLITE_LOCKED_VTAB", "SQLITE_MISMATCH", "SQLITE_MISUSE", "SQLITE_NOLFS", "SQLITE_NOMEM",
            "SQLITE_NOTADB", "SQLITE_NOTFOUND", "SQLITE_NOTICE", "SQLITE_NOTICE_RECOVER_ROLLBACK",
            "SQLITE_NOTICE_RECOVER_WAL", "SQLITE_OK", "SQLITE_OK_LOAD_PERMANENTLY", "SQLITE_OK_SYMLINK",
@@ -98,28 +102,28 @@ def _script(connection: Any, sql: str) -> Any: ...
 def _prepare(connection: Any, sql: str) -> Any: ...
 
 
-@cpp("snakehead::sqlite3::step", raises=False, waits=True, allocates="allocates a reply")
-def _step(statement: Any) -> Any: ...
+@cpp("snakehead::sqlite3::step", raises=False, waits=True, allocates=None)
+def _step(statement: Any) -> int: ...
+
+
+@cpp("snakehead::sqlite3::error", raises=False, waits=True, allocates="allocates a reply")
+def _error(statement: Any) -> Any: ...
 
 
 @cpp("snakehead::sqlite3::reset", raises=False, waits=True, allocates=None)
 def _reset(statement: Any) -> None: ...
 
 
-@cpp("snakehead::sqlite3::bind", raises=False, waits=True, allocates="allocates a reply")
-def _bind(statement: Any, position: int, value: Any) -> Any: ...
+@cpp("snakehead::sqlite3::bind", raises=False, waits=True, allocates=None)
+def _bind(statement: Any, position: int, value: Any) -> int: ...
 
 
-@cpp("snakehead::sqlite3::column", raises=False, waits=True, allocates="allocates a value")
-def _column(statement: Any, i: int) -> Any: ...
+@cpp("snakehead::sqlite3::row", raises=False, waits=True, allocates="allocates a row")
+def _row(statement: Any) -> Any: ...
 
 
 @cpp("snakehead::sqlite3::undecodable", raises=False, waits=True, allocates="allocates a str")
 def _undecodable(statement: Any) -> str: ...
-
-
-@cpp("snakehead::sqlite3::busy", raises=False, waits=True, allocates=None)
-def _busy(statement: Any) -> bool: ...
 
 
 @cpp("snakehead::sqlite3::column_count", raises=False, waits=True, allocates=None)
@@ -142,6 +146,14 @@ def _parameter_name(statement: Any, i: int) -> str: ...
 def _figure(connection: Any, which: int) -> int: ...
 
 
+@cpp("snakehead::sqlite3::limit", raises=False, waits=True, allocates=None)
+def _limit(connection: Any, category: int, value: int) -> int: ...
+
+
+@cpp("snakehead::sqlite3::interrupt", raises=False, allocates=None)
+def _interrupt(connection: Any) -> None: ...
+
+
 @cpp("snakehead::sqlite3::version", raises=False, allocates="allocates a str")
 def _version() -> str: ...
 
@@ -159,7 +171,6 @@ _CHANGES: Final = 0
 _TOTAL_CHANGES: Final = 1
 _LAST_ROWID: Final = 2
 _NO_TRANSACTION: Final = 3
-_SQL_LENGTH: Final = 4
 
 SQLITE_ABORT: Final = 4
 SQLITE_AUTH: Final = 23
@@ -266,6 +277,18 @@ SQLITE_BUSY_TIMEOUT: Final = 773
 SQLITE_CORRUPT_INDEX: Final = 779
 SQLITE_IOERR_DATA: Final = 8202
 SQLITE_IOERR_CORRUPTFS: Final = 8458
+SQLITE_LIMIT_ATTACHED: Final = 7
+SQLITE_LIMIT_COLUMN: Final = 2
+SQLITE_LIMIT_COMPOUND_SELECT: Final = 4
+SQLITE_LIMIT_EXPR_DEPTH: Final = 3
+SQLITE_LIMIT_FUNCTION_ARG: Final = 6
+SQLITE_LIMIT_LENGTH: Final = 0
+SQLITE_LIMIT_LIKE_PATTERN_LENGTH: Final = 8
+SQLITE_LIMIT_SQL_LENGTH: Final = 1
+SQLITE_LIMIT_TRIGGER_DEPTH: Final = 10
+SQLITE_LIMIT_VARIABLE_NUMBER: Final = 9
+SQLITE_LIMIT_VDBE_OP: Final = 5
+SQLITE_LIMIT_WORKER_THREADS: Final = 11
 
 LEGACY_TRANSACTION_CONTROL: Final = -1
 apilevel: Final = "2.0"
@@ -386,8 +409,11 @@ def _check(reply: Any) -> None:
 
 
 class _Statement:
-    def __init__(self, handle: Any, flags: int) -> None:
+    def __init__(self, sql: str, handle: Any, flags: int) -> None:
+        self.sql: str = sql
         self.handle: Any = handle
+        # each parameter's name, "" for a "?"
+        self.names: list[str] = [_parameter_name(handle, i) for i in range(1, _parameter_count(handle) + 1)]
         self.is_dml: bool = flags & 1 != 0
         self.readonly: bool = flags & 2 != 0
 
@@ -414,27 +440,29 @@ class Cursor:
     def _drop(self) -> None:
         statement = self._statement
         if statement is not None:
-            _reset(statement.handle)
             self._statement = None
+            self.connection._give_back(statement)
 
     def _bind_one(self, statement: _Statement, position: int, value: Any) -> None:
-        reply = _bind(statement.handle, position, value)
-        _check(reply)
-        trouble = _number(reply)
+        trouble = _bind(statement.handle, position, value)
         if trouble == 0:
             return
+        if trouble < 0:
+            _check(_error(statement.handle))
         if trouble == 1:
             raise ProgrammingError(f"Error binding parameter {position}: type '{type(value).__name__}' is not supported")
         if trouble == 2:
             raise OverflowError("Python int too large to convert to SQLite INTEGER")
+        if trouble == 5:
+            str(value).encode()   # (raises: a surrogate)
         raise OverflowError("string longer than INT_MAX bytes" if trouble == 3 else "BLOB longer than INT_MAX bytes")
 
     def _bind_all(self, statement: _Statement, parameters: Any) -> None:
-        handle = statement.handle
-        needed = _parameter_count(handle)
+        needed = len(statement.names)
         if isinstance(parameters, dict):
-            for i in range(1, needed + 1):
-                name = _parameter_name(handle, i)
+            i = 0
+            for name in statement.names:
+                i += 1
                 if not name:
                     raise ProgrammingError(f"Binding {i} has no name, but you supplied a "
                                            "dictionary (which has only names).")
@@ -442,6 +470,8 @@ class Cursor:
                     raise ProgrammingError(f"You did not supply a value for binding parameter :{name[1:]}.")
                 self._bind_one(statement, i, parameters[name[1:]])
             return
+        if isinstance(parameters, str):
+            parameters = list(parameters)
         if not isinstance(parameters, (tuple, list)):
             raise ProgrammingError("parameters are of unsupported type")
         supplied = len(parameters)
@@ -451,7 +481,7 @@ class Cursor:
         i = 0
         for value in parameters:
             i += 1
-            name = _parameter_name(handle, i)
+            name = statement.names[i - 1]
             if name and name[0] != "?":
                 raise ProgrammingError(f"Binding {i} ('{name}') is a named parameter, but you "
                                        "supplied a sequence which requires nameless (qmark) placeholders.")
@@ -464,10 +494,9 @@ class Cursor:
         self._drop()
         try:
             statement = connection._statement_of(sql)
+            self._statement = statement
             if many and statement.readonly:
                 raise ProgrammingError("executemany() can only execute DML statements.")
-            self._statement = statement
-            _reset(statement.handle)
             self.rowcount = 0 if statement.is_dml else -1
             # We start a transaction implicitly before a DML statement.
             # SELECT is the only exception. See #9924.
@@ -478,9 +507,10 @@ class Cursor:
             row = False
             for parameters in sets:
                 self._bind_all(statement, parameters)
-                reply = _step(statement.handle)
-                _check(reply)
-                row = _number(reply) == 1
+                status = _step(statement.handle)
+                if status < 0:
+                    _check(_error(statement.handle))
+                row = status > 0
                 if self.description is None:
                     columns = _column_count(statement.handle)
                     if columns > 0:
@@ -493,7 +523,7 @@ class Cursor:
             if not many:
                 self.lastrowid = _figure(connection._handle, _LAST_ROWID)
             if not row:
-                self._statement = None
+                self._drop()
         except BaseException:
             self._drop()
             self.rowcount = -1
@@ -515,7 +545,7 @@ class Cursor:
         if "\0" in sql_script:
             raise ValueError("embedded null character")
         connection = self.connection
-        if len(sql_script.encode()) > _figure(connection._handle, _SQL_LENGTH):
+        if len(sql_script.encode()) > _limit(connection._handle, SQLITE_LIMIT_SQL_LENGTH, -1):
             raise DataError("query string is too large")
         # Commit if needed
         if connection.in_transaction:
@@ -530,15 +560,15 @@ class Cursor:
         if statement is None:
             return None
         handle = statement.handle
-        row: tuple[Any, ...] = tuple([_column(handle, i) for i in range(_column_count(handle))])
-        trouble = _undecodable(handle)
-        if trouble:
-            raise OperationalError(trouble)
-        reply = _step(handle)
-        if _failure(reply) != 0:
+        row: Any = _row(handle)
+        if row is None:
+            raise OperationalError(_undecodable(handle))
+        status = _step(handle)
+        if status < 0:
+            reply = _error(handle)
             self._drop()
             _check(reply)
-        if _number(reply) == 0:
+        if status == 0:
             if statement.is_dml:
                 self.rowcount = _figure(self.connection._handle, _CHANGES)
             self._drop()
@@ -551,6 +581,10 @@ class Cursor:
             The default value is set by the Cursor.arraysize attribute.
         """
         left = self.arraysize if size is None else size
+        if left < 0:
+            raise ValueError("Cannot convert negative int")
+        if left > 0xFFFFFFFF:
+            raise OverflowError("Python int too large for C uint32_t")
         rows: list[tuple[Any, ...]] = []
         while left > 0:
             row: tuple[Any, ...] | None = self.fetchone()
@@ -634,13 +668,11 @@ class Connection:
             raise ProgrammingError("Cannot operate on a closed database.")
 
     def _statement_of(self, sql: str) -> _Statement:
-        """the statement of an SQL text: the one kept, unless another cursor is in the middle of it"""
+        """a statement of an SQL text that no other cursor uses: out of the cache, or a new one"""
         kept = self._cache.pop(sql, None)
         if kept is not None:
-            self._cache[sql] = kept   # (the one used last is the last)
-            if not _busy(kept.handle):
-                return kept
-        if len(sql.encode()) > _figure(self._handle, _SQL_LENGTH):
+            return kept
+        if len(sql.encode()) > _limit(self._handle, SQLITE_LIMIT_SQL_LENGTH, -1):
             raise DataError("query string is too large")
         if "\0" in sql:
             raise ProgrammingError("the query contains a null character")
@@ -649,14 +681,19 @@ class Connection:
         flags = _number(reply)
         if flags < 0:
             raise ProgrammingError("You can only execute one statement at a time.")
-        statement = _Statement(_made(reply), flags)
-        if kept is None and self._cache_size > 0:
+        return _Statement(sql, _made(reply), flags)
+
+    def _give_back(self, statement: _Statement) -> None:
+        """a cursor is done with a statement: into the cache, as the one used last. (One of a cursor that was
+        dropped in the middle of its rows is in no cache, so the collector finalizes it.)"""
+        _reset(statement.handle)
+        if self._cache_size > 0 and self._is_open:
+            self._cache.pop(statement.sql, None)
             if len(self._cache) >= self._cache_size:
                 for oldest in self._cache:
                     break
                 del self._cache[oldest]
-            self._cache[sql] = statement
-        return statement
+            self._cache[statement.sql] = statement
 
     def _see_level(self) -> None:
         """what a store into isolation_level does in CPython, done at the connection's next use"""
@@ -723,6 +760,39 @@ class Connection:
         if self._is_open:
             self._is_open = False
             _close(self._handle)
+
+    def interrupt(self) -> None:
+        """Abort any pending database operation."""
+        self._check_open()
+        _interrupt(self._handle)
+
+    def getlimit(self, category: int, /) -> int:
+        """Get connection run-time limits.
+
+          category
+            The limit category to be queried.
+        """
+        return self.setlimit(category, -1)
+
+    def setlimit(self, category: int, limit: int, /) -> int:
+        """Set connection run-time limits.
+
+          category
+            The limit category to be set.
+          limit
+            The new limit. If the new limit is a negative number, the limit is
+            unchanged.
+
+        Attempts to increase a limit above its hard upper bound are silently truncated
+        to the hard upper bound. Regardless of whether or not the limit was changed,
+        the prior value of the limit is returned.
+        """
+        self._check_thread()
+        self._check_open()
+        old = _limit(self._handle, category, max(-1, min(limit, 0x7FFFFFFF))) if 0 <= category <= 0xFFFF else -1
+        if old < 0:
+            raise ProgrammingError("'category' is out of bounds")
+        return old
 
     def __enter__(self) -> Connection:
         """Called when the connection is used as a context manager.

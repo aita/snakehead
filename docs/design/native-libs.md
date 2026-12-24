@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Decided**, and built for `zlib`. Modules that CPython writes over a C library
+A design note for Snakehead 0.3. **Decided**, and built for `zlib` and `sqlite3`. Modules that CPython writes over a C library
 (`zlib`, `sqlite3`, ...) use that library here too, and are not ported to Python. A program that imports none
 of them pays nothing: no code, no link flag, nothing to install.
 
@@ -88,6 +88,10 @@ checks and exceptions are Python in `stdlib/zlib.py`.
   memory; the result becomes a `bytes` afterwards. A checksum of less than 64 KiB runs without it.
 - **That a function waits** is said by `@cpp(..., waits=True)`, so that its callers have frames.
 - **Two threads with one stream**: a mutex beside it, taken inside `Blocked` and let go before its end.
+- **SQLite** is one call a function. A statement is in the connection's cache or a cursor's, never both, so no two
+  cursors share one, and one whose cursor was dropped in the middle of its rows is finalized once the collector finds
+  it; the finalizer only lists it, as it may wait for no lock. `Connection.close()` finalizes them all.
+- **`stdlib/sqlite3.py` is dynamic code** (`# snakehead: dynamic`), so that parameters may be any tuple, list or dict.
 - **Ctrl+C** is seen when the call returns, as in CPython.
 
 ## 5. The modules
@@ -109,8 +113,8 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
    `max_length`, `copy()`, `zdict`), `_ZlibDecompressor`, `crc32`, `adler32`, the constants, `error`. Data is `bytes`. Then `gzip`
    and `zipfile`, which are Python over it and files.
 2. **`sqlite3`**: `connect` (a path or `:memory:`), `execute`, `executemany`, `executescript`, parameters from a
-   sequence or a dict, the `fetch` methods and iteration, `description`, `rowcount`, `lastrowid`, `commit`,
-   `rollback`, the context manager, the exceptions with their codes. A row is a `tuple[Any, ...]`. Not
+   tuple, a list or a dict, the `fetch` methods and iteration, `description`, `rowcount`, `lastrowid`, `commit`,
+   `rollback`, the context manager, `getlimit`, `setlimit`, `interrupt`, the exceptions with their codes. A row is a `tuple[Any, ...]`. Not
    planned: what has SQLite call Python (`create_function`, hooks), adapters, `iterdump`. Later: `backup`, `Blob`.
    From the sources it is built as CPython's Windows build has it: `SQLITE_ENABLE_MATH_FUNCTIONS`, `_FTS4`, `_FTS5`, `_RTREE`, and
    `SQLITE_THREADSAFE=1`, SQLite's default; without `load_extension`. The system's has its own options, as under CPython.
@@ -129,5 +133,5 @@ its security updates must be the system's), and the system's certificates.
 
 - **D1.** `auto` may fetch, saying so in one line; with `SNAKEHEAD_NATIVE_SOURCES` set, never.
 - **D2.** A `bytes` goes into an `Any` and out of it in typed code too, before `sqlite3`: BLOBs.
-- **D3.** `sqlite3`'s rows are `tuple[Any, ...]`; `row_factory` is left out at first, with an error that says so.
+- **D3.** `sqlite3`'s rows are `tuple[Any, ...]`; `row_factory` is left out at first, an error when compiling.
 - **D4.** The HACL* files are kept in the repository.
