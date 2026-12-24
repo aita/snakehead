@@ -240,6 +240,8 @@ struct HasDist : snakehead::Object {
 
     // L66: def dist(self, o: P2, /) -> int:
     virtual snakehead::Int dist(P2* o) = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to HasDist, stored as a HasDist (type erasure): its functions call the object's
@@ -252,6 +254,8 @@ struct HasDist_of final : HasDist {
     explicit HasDist_of(T obj);
 
     snakehead::Int dist(P2* o) override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

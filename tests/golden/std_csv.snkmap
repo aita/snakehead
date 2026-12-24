@@ -222,113 +222,113 @@ file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 385 0 
 389 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 file csv.cppm ../../stdlib/csv/__init__.py
-126 43 class _Parser:
-154 283 class DictWriter:
-189 334 def writerows[V: (str, int, float, bool)](self, rowdicts: list[dict[str, V]]) -> None:
-194 335 for d in rowdicts:
-196 336 self.writerow(d)
-219 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-228 308 if self.extrasaction == "raise":
-229 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-244 310 if wrong:
-246 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-251 312 how = self._dialect.quoting
-253 313 fields: list[str] = []
-255 314 quoted: list[bool] = []
-257 315 nulls: list[bool] = []
-259 316 for name in self.fieldnames:
-261 317 is_str = True
-262 318 text = self.restval
-264 319 if name in rowdict:
-266 320 value = rowdict[name]
-268 321 text = str(value)
-269 322 is_str = _is_str(value)
-276 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-277 324 wrap = True
-278 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-280 326 wrap = is_str
-282 328 wrap = False
-284 329 fields.append(text)
-286 330 quoted.append(wrap)
-287 331 nulls.append(False)
-291 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-303 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-312 308 if self.extrasaction == "raise":
-313 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-328 310 if wrong:
-330 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-335 312 how = self._dialect.quoting
-337 313 fields: list[str] = []
-339 314 quoted: list[bool] = []
-341 315 nulls: list[bool] = []
-343 316 for name in self.fieldnames:
-345 317 is_str = True
-346 318 text = self.restval
-348 319 if name in rowdict:
-350 320 value = rowdict[name]
-352 321 text = str(value)
-354 322 is_str = _is_str(value)
-360 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-361 324 wrap = True
-362 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-364 326 wrap = is_str
-366 328 wrap = False
-368 329 fields.append(text)
-370 330 quoted.append(wrap)
-371 331 nulls.append(False)
-375 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-387 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-396 308 if self.extrasaction == "raise":
-397 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-412 310 if wrong:
-414 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-419 312 how = self._dialect.quoting
-421 313 fields: list[str] = []
-423 314 quoted: list[bool] = []
-425 315 nulls: list[bool] = []
-427 316 for name in self.fieldnames:
-429 317 is_str = True
-430 318 text = self.restval
-432 319 if name in rowdict:
-434 320 value = rowdict[name]
-435 321 text = str(value)
-436 322 is_str = _is_str(value)
-441 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-442 324 wrap = True
-443 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-445 326 wrap = is_str
-447 328 wrap = False
-449 329 fields.append(text)
-451 330 quoted.append(wrap)
-452 331 nulls.append(False)
-456 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-468 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-477 308 if self.extrasaction == "raise":
-478 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-493 310 if wrong:
-495 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-500 312 how = self._dialect.quoting
-502 313 fields: list[str] = []
-504 314 quoted: list[bool] = []
-506 315 nulls: list[bool] = []
-508 316 for name in self.fieldnames:
-510 317 is_str = True
-511 318 text = self.restval
-513 319 if name in rowdict:
-515 320 value = rowdict[name]
-516 321 text = str(value)
-517 322 is_str = _is_str(value)
-522 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-523 324 wrap = True
-524 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-526 326 wrap = is_str
-528 328 wrap = False
-530 329 fields.append(text)
-532 330 quoted.append(wrap)
-533 331 nulls.append(False)
-537 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-555 208 def _rows(lines: Iterable[str], parser: _Parser) -> Iterator[list[str]]:
-596 255 def _dict_rows(rows: Iterator[list[str]], names: list[str], named: bool,
+130 43 class _Parser:
+158 283 class DictWriter:
+193 334 def writerows[V: (str, int, float, bool)](self, rowdicts: list[dict[str, V]]) -> None:
+198 335 for d in rowdicts:
+200 336 self.writerow(d)
+223 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+232 308 if self.extrasaction == "raise":
+233 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+248 310 if wrong:
+250 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+255 312 how = self._dialect.quoting
+257 313 fields: list[str] = []
+259 314 quoted: list[bool] = []
+261 315 nulls: list[bool] = []
+263 316 for name in self.fieldnames:
+265 317 is_str = True
+266 318 text = self.restval
+268 319 if name in rowdict:
+270 320 value = rowdict[name]
+272 321 text = str(value)
+273 322 is_str = _is_str(value)
+280 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+281 324 wrap = True
+282 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+284 326 wrap = is_str
+286 328 wrap = False
+288 329 fields.append(text)
+290 330 quoted.append(wrap)
+291 331 nulls.append(False)
+295 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+307 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+316 308 if self.extrasaction == "raise":
+317 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+332 310 if wrong:
+334 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+339 312 how = self._dialect.quoting
+341 313 fields: list[str] = []
+343 314 quoted: list[bool] = []
+345 315 nulls: list[bool] = []
+347 316 for name in self.fieldnames:
+349 317 is_str = True
+350 318 text = self.restval
+352 319 if name in rowdict:
+354 320 value = rowdict[name]
+356 321 text = str(value)
+358 322 is_str = _is_str(value)
+364 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+365 324 wrap = True
+366 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+368 326 wrap = is_str
+370 328 wrap = False
+372 329 fields.append(text)
+374 330 quoted.append(wrap)
+375 331 nulls.append(False)
+379 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+391 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+400 308 if self.extrasaction == "raise":
+401 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+416 310 if wrong:
+418 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+423 312 how = self._dialect.quoting
+425 313 fields: list[str] = []
+427 314 quoted: list[bool] = []
+429 315 nulls: list[bool] = []
+431 316 for name in self.fieldnames:
+433 317 is_str = True
+434 318 text = self.restval
+436 319 if name in rowdict:
+438 320 value = rowdict[name]
+439 321 text = str(value)
+440 322 is_str = _is_str(value)
+445 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+446 324 wrap = True
+447 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+449 326 wrap = is_str
+451 328 wrap = False
+453 329 fields.append(text)
+455 330 quoted.append(wrap)
+456 331 nulls.append(False)
+460 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+472 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+481 308 if self.extrasaction == "raise":
+482 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+497 310 if wrong:
+499 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+504 312 how = self._dialect.quoting
+506 313 fields: list[str] = []
+508 314 quoted: list[bool] = []
+510 315 nulls: list[bool] = []
+512 316 for name in self.fieldnames:
+514 317 is_str = True
+515 318 text = self.restval
+517 319 if name in rowdict:
+519 320 value = rowdict[name]
+520 321 text = str(value)
+521 322 is_str = _is_str(value)
+526 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+527 324 wrap = True
+528 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+530 326 wrap = is_str
+532 328 wrap = False
+534 329 fields.append(text)
+536 330 quoted.append(wrap)
+537 331 nulls.append(False)
+541 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+559 208 def _rows(lines: Iterable[str], parser: _Parser) -> Iterator[list[str]]:
+600 255 def _dict_rows(rows: Iterator[list[str]], names: list[str], named: bool,
 file csv.impl.cpp ../../stdlib/csv/__init__.py
 61 286 def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "", extrasaction: str = "raise",
 87 291 self.fieldnames = list(fieldnames)

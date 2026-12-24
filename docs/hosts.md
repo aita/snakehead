@@ -607,7 +607,11 @@ implemented and tested.
   (`Effects.claims_and_rules`; `tests/rejects/host/override_host_raises.py`,
   `override_host_noraise_call.py`; a host function claimed `@noraise` in a stub is rejected,
   `host_noraise_function.py`). The effects count what a host function or method may raise
-  as `Exception` and the host's own classes under `BaseException` (its stubs').
+  as `Exception` and the host's own classes under `BaseException` (its stubs'). A host class's
+  constructor and its `init()` are such methods too: what they report is raised where the object is
+  made (`Lexpr.host_make`; `Tag` in tests/hosts/attrs), unless the stub claims `@noraise` on
+  `__init__`. A class whose stub has no `__init__` is made with its default constructor, which must
+  report nothing.
 - **Host code never faults by `longjmp`** (SPEC.md 5.2 B4, B6, B7). **A host function raises any
   exception class** through the C API in `snakehead/host.h` (which needs no module import):
   `snakehead_host_fault("PermissionError", text, size)` names a built-in class (any of
@@ -848,7 +852,8 @@ print(lib.tiny_add(1, 2))
   box;`, and `FILE`, which cffi knows); comments are dropped. An array parameter is a pointer,
   as in C. Integer constants are `#define NAME value` (a number, as cffi reads it), `#define NAME
   ...`, `static const int NAME;` and the enumerators of an `enum` (named, anonymous, or a
-  typedef's; `NAME = ...` and a last `...` leave values to the header). A `struct` or a `union`
+  typedef's; `NAME = ...` and a last `...` leave values to the header). A constant of another number
+  type or a pointer is `static const double NAME;` or `static char *const NAME;`, its value the header's. A `struct` or a `union`
   gives its members, of any type read here but a flexible array, a bit field or an anonymous
   struct; `...;` as its last line leaves the others to the header. `extern "Python"` (and
   `"Python+C"`), alone or with a block, declares the functions of the program that C calls.
@@ -890,7 +895,7 @@ print(lib.tiny_add(1, 2))
   uint32_t: 1, default: 0)`) and per function that the header declares it as the cdef does
   (`_Generic` on its address, which is not evaluated: no reference to the symbol; `const` on
   what a pointer points to may be left out or added, as cffi's own C lets it), per struct member
-  that its type is the header's, and per struct without `...;` that its size and offsets are
+  that its type is the header's (with the same freedom of `const`), and per struct without `...;` that its size and offsets are
   those of a struct of the cdef's members alone, so a cdef
   that drifts from the library does not build, and the error names the line of the build file
   (`tiny_build.py:7: the cdef declares typedef uint64_t tiny_flags, which the header declares
@@ -931,10 +936,18 @@ print(lib.tiny_add(1, 2))
   `/alternatename` pulls it from a `.lib` already. One stand-in per function name in
   a program (the linker takes one `/alternatename` per symbol), defined by the first looked-up
   module that declares it, whose name its message carries. x64 only (x86 decorates C names).
-  `set_source`'s code calling a library function is not supported in a looked-up module: the
-  library is not linked. On Linux that does not link; on Windows (a follow-up) the call reaches
-  the stand-in, which reports the AttributeError but returns 0, so the C code goes on with 0
-  until the wrapper returns and the fault is raised. A failed check of the C translation unit is
+- **A function the header defines as a macro** (zlib's `deflateInit`) is called by its name, as cffi's
+  C does: the C translation unit has a function of its own that calls it (`macro_c`), and the
+  library is not asked for the name. For what the macro calls, and for `set_source`'s own code that
+  calls the library, the link is given each library with `--as-needed` (`Toolchain.link_command`): a
+  program that has no such call depends on none of them, as before. A program that has one is linked
+  with the library, so the system's loader finds it before the program starts: a file copied next to
+  the executable by the library's own name (its `SONAME`, which has to be the file's), and a name where
+  the C compiler found it. ELF only: elsewhere a macro is not callable in a looked-up module (its C
+  does not compile), and `set_source`'s code that calls the library does not link; on Windows (a
+  follow-up) the call reaches the stand-in, which reports the AttributeError but returns 0, so the C
+  code goes on with 0 until the wrapper returns and the fault is raised. A linked module (WebAssembly,
+  or no `libraries=`) calls macros everywhere. A failed check of the C translation unit is
   reported as the C compiler's failure (`clang++ failed`), after its errors, which name the
   build file's line (a follow-up: say so in the build's own words).
 - **The C++** (`compiler/lib/lower/ffi_cpp.ml`), in the importing module's namespace before its
@@ -973,9 +986,12 @@ print(lib.tiny_add(1, 2))
     `ffi.new("T[n]", init)`, `ffi.new("T[]", n or init)` (an initializer is a value, a list or a
     tuple, a `bytes` for the char types), `ffi.NULL`, `ffi.string(p[, maxlen])`,
     `ffi.cast("T", x)`, `ffi.addressof(x, "member", i...)`, `ffi.offsetof("T", "member")`,
-    `ffi.from_buffer("T[]", b)` of a bytearray or an `array.array` (its own bytes, not copied) and `ffi.release(p)`,
+    `ffi.from_buffer("T[]", b)` of a bytes, a bytearray or an `array.array` (its own bytes, not copied; those of a
+    bytes are not to be written) and `ffi.release(p)`, `ffi.unpack(p, n)` (a list; a bytes of `char`s; past the end of an array too, unchecked as in cffi), `ffi.new_handle(x)` and `ffi.from_handle(p)`,
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
+    `p[a:b]`, an array in the same memory, and `p[a:b] = v` from a list, an array cdata of the same items or
+    the bytes of a bytes or a bytearray (cffi asks for both bounds);
     `p.name` of a struct or a pointer to one, read and written the same way;
     `p[i].name` of an array of structs reads and writes the member in place, and so does `o = p[i]`,
     then `o.name` (`for o in ps` too), where the function only uses `o`'s members: no cdata is made
@@ -1035,8 +1051,20 @@ print(lib.tiny_add(1, 2))
     would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
     Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
     calls `ffi.release(p)`. A released cdata's items raise IndexError, and what was made from it
-    (`p[i]`, `p + n`) RuntimeError (cffi reads the memory still).
+    (`p[i]`, `p + n`, `p[a:b]`, an `ffi.buffer`) RuntimeError wherever the program reads or writes through it
+    (cffi reads the memory still), or gives it to a C function.
     A list of a fixed width (`list[u32]`) initializes an array of that C type in one copy.
+  - *Handles*. `ffi.new_handle(x)` takes what an `Any` holds (an object of a script class, a list[Any],
+    a str...) and gives a `void *` that keeps it alive; `ffi.from_handle(p)` gives it back as an `Any`,
+    which the program narrows (`state: object = ffi.from_handle(p)`, then `isinstance`). As with cffi, the
+    cdata has to be kept as long as C has the address. What keeps x alive is the cdata's owner, a
+    heap object that refers to it as any field does; the runtime knows the handles alive by their address
+    (a hash set of their complements, which the mini collector takes for no references, and which `ffi.new_handle`, `ffi.from_handle` and the handle's finalizer each look in under one
+    lock of the process's):
+    of any other (one collected, a pointer that never was one) `from_handle` raises a RuntimeError, where
+    cffi ends the process, unless a later handle has come to be at a collected one's address: it gives that
+    one's object. A handle's `repr()` shows a class's own `__repr__` only where the program may
+    hold its objects in an exception's `args`, and else `<__main__.C object at 0x...>`.
   - *A `bytes` argument* passes the address of the bytes object's own bytes (a literal's, of a
     constant of the program, which a pointer C gives back may point into for good, as under
     CPython). The collector does
@@ -1048,8 +1076,8 @@ print(lib.tiny_add(1, 2))
     outside the heap and `owner` is traced as an edge; the finalizer of a moved CMemory needs
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
-    temporary array: write `ffi.new("int[]", xs)`); slices of a cdata, `ffi.typeof`, `ffi.gc`,
-    `ffi.from_buffer` of anything but a bytearray or an `array.array`, `ffi.new_handle` and a function pointer called from Python are errors that
+    temporary array: write `ffi.new("int[]", xs)`); `ffi.typeof`, `ffi.gc`,
+    `ffi.from_buffer` of anything but a bytes, a bytearray or an `array.array` and a function pointer called from Python are errors that
     say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
     from then on, as under CPython, but not the literal elsewhere (`print(b"hello")`).
@@ -1083,7 +1111,7 @@ print(lib.tiny_add(1, 2))
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
-  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, slices of a cdata, calls of a
+  `ffi.errno`, `ffi.gc`, calls of a
   function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs
@@ -1101,7 +1129,7 @@ print(lib.tiny_add(1, 2))
   above, looked up) print the same as CPython; `tiny.py` still runs after it is moved with its
   library; `args.py` (ten arguments that do and do not fit) gives CPython's error line at
   CPython's line; `helper.py` (a looked-up module's `static` function of `set_source` and the
-  C runtime's `abs`) prints the same as CPython; `pointers.py` and `pointer_errors.py` (cdata,
+  C runtime's `abs`) prints the same as CPython; `macros.py` (macros, and C code that calls the library) too; `pointers.py` and `pointer_errors.py` (cdata,
   and what it raises), `constants.py`, `structs.py`, `hints.py` (a cdata's hint in
   every place) and `callbacks.py` (with what its exceptions print) too, all but
   the errors and the constants again with a collection at every safe point and freed

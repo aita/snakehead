@@ -1,16 +1,16 @@
 [../../stdlib/binascii.py]
-_values: noraise; may allocate: line 33 allocates a list
-b2a_hex: may raise ValueError, TypeError, IndexError; may allocate: line 44 allocates a bytearray
-hexlify: may raise ValueError, TypeError, IndexError; may allocate: line 67 calls b2a_hex, which allocates a bytearray (line 44)
+_values: noraise; may allocate: line 36 allocates a list
+b2a_hex: may raise ValueError, TypeError, IndexError; may allocate: line 47 allocates a bytearray
+hexlify: may raise ValueError, TypeError, IndexError; may allocate: line 70 calls b2a_hex, which allocates a bytearray (line 47)
 _digit: may raise Error; noalloc
-a2b_hex: may raise Error, IndexError, ValueError; may allocate: line 84 allocates a bytearray
-unhexlify: may raise Error, IndexError, ValueError; may allocate: line 92 calls a2b_hex, which allocates a bytearray (line 84)
-b2a_base64: may raise IndexError, ValueError; may allocate: line 97 allocates a bytearray
-a2b_base64: may raise Error, IndexError, ValueError; may allocate: line 124 allocates a bytearray
-_crc_table: noraise; may allocate: line 171 allocates a list
-crc32: may raise IndexError; may allocate: line 187 makes an int that has no range (`crc` has no range), which may be a big int, which allocates
-$init: noraise; may allocate: line 39 calls _values, which allocates a list (line 33)
+a2b_hex: may raise Error, IndexError, ValueError; may allocate: line 87 allocates a bytearray
+unhexlify: may raise Error, IndexError, ValueError; may allocate: line 95 calls a2b_hex, which allocates a bytearray (line 87)
+b2a_base64: may raise IndexError, ValueError; may allocate: line 100 allocates a bytearray
+a2b_base64: may raise Error, IndexError, ValueError; may allocate: line 127 allocates a bytearray
+_crc_table: noraise; may allocate: line 174 allocates a list
+crc32: may raise IndexError; may allocate: line 190 makes an int that has no range (`crc` has no range), which may be a big int, which allocates
+$init: noraise; may allocate: line 42 calls _values, which allocates a list (line 36)
 [std_binascii.py]
 show: may raise IndexError, ValueError; may allocate: line 6 allocates a list
-$init: may raise ValueError, IndexError, Error, TypeError; may allocate: line 2 calls $init, which calls _values, which allocates a list (line 33)
-$start: may raise ValueError, IndexError, Error, TypeError; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 33)
+$init: may raise ValueError, IndexError, Error, TypeError; may allocate: line 2 calls $init, which calls _values, which allocates a list (line 36)
+$start: may raise ValueError, IndexError, Error, TypeError; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 36)

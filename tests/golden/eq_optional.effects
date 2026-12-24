@@ -1,0 +1,10 @@
+T.__init__: noraise; noalloc
+T.__eq__: noraise; noalloc
+V.__eq__: noraise; noalloc
+Holder.__init__: noraise; noalloc
+Holder.same: noraise; noalloc
+make: noraise; may allocate: line 42 allocates a T object (it escapes: returned at line 42)
+compare: noraise; noalloc
+values: noraise; noalloc
+$init: noraise; may allocate: line 56 calls make, which allocates a T object (it escapes: returned at line 42) (line 42)
+$start: noraise; may allocate: line 50 calls $init, which calls make, which allocates a T object (it escapes: returned at line 42) (line 42)

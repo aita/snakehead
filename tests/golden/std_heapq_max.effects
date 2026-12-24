@@ -1,10 +1,10 @@
 [../../stdlib/heapq.py]
-heappush_max: may raise IndexError; may allocate: line 236 appends to a list, which can allocate
-heappop_max: may raise IndexError; may allocate: line 248 calls _siftup_max, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 335)
-heapreplace_max: may raise IndexError; may allocate: line 259 calls _siftup_max, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 335)
-heappushpop_max: may raise IndexError; may allocate: line 272 calls _siftup_max, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 335)
-heapify_max: may raise IndexError; may allocate: line 281 calls _siftup_max, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 335)
+heappush_max: may raise IndexError; may allocate: line 238 appends to a list, which can allocate
+heappop_max: may raise IndexError; may allocate: line 250 calls _siftup_max, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 337)
+heapreplace_max: may raise IndexError; may allocate: line 261 calls _siftup_max, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 337)
+heappushpop_max: may raise IndexError; may allocate: line 274 calls _siftup_max, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 337)
+heapify_max: may raise IndexError; may allocate: line 283 calls _siftup_max, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 337)
 _siftdown_max: may raise IndexError; noalloc
-_siftup_max: may raise IndexError; may allocate: line 335 makes an int that has no range (`childpos` has no range), which may be a big int, which allocates
+_siftup_max: may raise IndexError; may allocate: line 337 makes an int that has no range (`childpos` has no range), which may be a big int, which allocates
 [std_heapq_max.py]
 main: may raise IndexError; may allocate: line 9 allocates a list

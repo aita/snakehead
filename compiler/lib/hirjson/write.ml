@@ -570,8 +570,10 @@ let sorted_keys t = List.sort compare (Hashtbl.fold (fun k _ acc -> k :: acc) t 
 let rec index_of p i = function [] -> failwith "Hirjson: the root is not among the modules" | x :: r -> if p x then i else index_of p (i + 1) r
 
 (* The text: a line for each key, and for each entry of a table, so that two versions of a
-   program compare line by line. [source]: the file it was compiled from, as given. *)
-let to_string ~source ({ name = pname; root; modules } as p : program) =
+   program compare line by line. [source]: the file it was compiled from, as given. [beside]: more
+   keys, whose records join the tables (the tests of the checker's port; no reader of this format
+   sees them). *)
+let to_string ?(beside : w -> (string * json) list = fun _ -> []) ~source ({ name = pname; root; modules } as p : program) =
   let by_loc n (l : loc) = Hashtbl.hash (n, l.line, l.col) in
   let w = {
     classes = table (fun c -> by_loc c.cname c.cloc); enums = table (fun e -> by_loc e.ename e.eloc);
@@ -608,6 +610,7 @@ let to_string ~source ({ name = pname; root; modules } as p : program) =
   key false "tuple_orders" (rows (fun (md, c, m) -> obj [ ("module", str md); ("class", str c); ("method", str m) ])
                               (sorted_keys nt_order_used));
   key false "type_arguments" (list (cls w) !Semantic.Type_args.classes);
+  List.iter (fun (k, v) -> key false k v) (beside w);
   while not (Queue.is_empty w.todo) do (Queue.pop w.todo) () done;
   let table k t = key false k (rows raw (List.map snd (List.sort (fun (a, _) (b, _) -> compare (a : int) b) t.rows))) in
   let values k seen =

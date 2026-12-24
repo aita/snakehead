@@ -3,13 +3,14 @@
 // object, then jumps), the returning raises, the recovery jump, fatal errors, and what the collector
 // reports as a status. (The report of a fault is report.cpp's.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/os.hpp"
+#include "snakehead/core/message.hpp"
 #include "snakehead/bytes.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/bigint.hpp"
 #include "snakehead/any.hpp"
 #include "snakehead/list.hpp"
 #include "snakehead/modules.hpp"
-#include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #if defined(SNAKEHEAD_HOST_TRACE)
 #include "snakehead/trace.hpp"
@@ -73,6 +74,8 @@
 #else
 #define SNAKEHEAD_RETURN_ADDRESS() __builtin_return_address(0)
 #endif
+
+#include "message.hpp"
 
 namespace snakehead {
 
@@ -381,8 +384,7 @@ void fatal_exit(Fatal kind)
 void detail::pending_where_none_may(const char* where)
 {
     char text[200];
-    std::snprintf(text, sizeof text, "an exception (%s) is pending %s: a test after the operation that raised it is missing",
-                  descriptor_of(ctx().raised)->name, where);
+    detail::message(text, "an exception (", descriptor_of(ctx().raised)->name, ") is pending ", where, ": a test after the operation that raised it is missing");
     fatal(Fatal::host_contract, text);
 }
 
@@ -410,7 +412,7 @@ void object_layout_fatal()
 void finalizer_misuse(const char* what)
 {
     char text[200];
-    std::snprintf(text, sizeof text, "a finalizer %s: it may only free what its object owns outside the heap", what);
+    detail::message(text, "a finalizer ", what, ": it may only free what its object owns outside the heap");
     fatal(Fatal::host_contract, text);
 }
 
@@ -440,7 +442,7 @@ void gc_failed(snakehead::gc::Status status)
         break;
     }
     char text[200];
-    std::snprintf(text, sizeof text, "the collector failed: %s", snakehead::gc::status_text(status));
+    detail::message(text, "the collector failed: ", snakehead::gc::status_text(status));
     fatal(Fatal::host_contract, text);
 }
 
@@ -794,8 +796,7 @@ bool any_repr_into(std::string& out, const Any& a)
         std::string_view name = d->name;
         if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
             name.remove_prefix(dot + 1);
-        char address[32];
-        std::snprintf(address, sizeof address, "%p", static_cast<const void*>(a.object()));
+        const std::string address = detail::address_text(a.object());
         out += '<';
         out += d->module != nullptr ? d->module : "builtins";
         out += '.';
@@ -924,9 +925,8 @@ list<str> exception_notes(BaseException* e)
         if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
             name.remove_prefix(dot + 1);
         char text[200];
-        const int n = std::snprintf(text, sizeof text, "'%.*s' object has no attribute '__notes__'",
-                                    static_cast<int>(std::min<std::size_t>(name.size(), 120)), name.data());
-        raise_text<AttributeError>(text, static_cast<std::size_t>(n));
+        const std::size_t n = detail::message(text, "'", detail::Start{name, 120}, "' object has no attribute '__notes__'");
+        raise_text<AttributeError>(text, n);
         return list<str>::of_object(make<ListObject<str>>());
     }
     return list<str>::of_object(static_cast<ListObject<str>*>(e->notes_));
@@ -950,9 +950,9 @@ std::variant<Int, str, std::monostate> exception_code(const BaseException* e)
     }
     // on the stack: nothing with a destructor is live while the raise allocates (5.2 I1)
     char text[200];
-    const int size = std::snprintf(text, sizeof text,
-                                   "SystemExit.code holds a %.80s, which int | str | None (typeshed's sys._ExitCode) cannot hold here", held);
-    raise_text<TypeError>(text, static_cast<std::size_t>(size));
+    const std::size_t size = detail::message(text, "SystemExit.code holds a ", detail::Start{held, 80},
+                                             ", which int | str | None (typeshed's sys._ExitCode) cannot hold here");
+    raise_text<TypeError>(text, size);
     return std::monostate{};
 }
 
@@ -981,8 +981,8 @@ int system_exit_status(const BaseException* e)
 void detail::narrow_failed(const char* expected, const char* got)
 {
     char text[240];
-    const int size = std::snprintf(text, sizeof text, "expected %.100s, got %.100s", expected, got);
-    raise_text<TypeError>(text, static_cast<std::size_t>(size));
+    const std::size_t size = detail::message(text, "expected ", detail::Start{expected, 100}, ", got ", detail::Start{got, 100});
+    raise_text<TypeError>(text, size);
 }
 
 void detail::narrow_any_failed(const char* expected, const Any& a)
@@ -1060,9 +1060,8 @@ void detail::already_executing() { raise_text<ValueError>("generator already exe
 void detail::sent_none(const char* type_name)
 {
     char text[200];
-    std::snprintf(text, sizeof text,
-                  "a yield whose value is a %s (the generator's send type) was resumed with None, by next(), a for loop or send(None)",
-                  type_name);
+    detail::message(text, "a yield whose value is a ", type_name,
+                    " (the generator's send type) was resumed with None, by next(), a for loop or send(None)");
     raise_text<TypeError>(text);
 }
 
@@ -1288,8 +1287,8 @@ void locate(BaseException* e, [[maybe_unused]] void* address)
 #if defined(__EMSCRIPTEN__)
     if (e->raised_at == nullptr) {
         e->raised_at = e;   // marked as located
-        std::snprintf(e->raised_in, sizeof e->raised_in, "%s", wasm_file.c_str());
-        std::snprintf(e->raised_offset, sizeof e->raised_offset, "%s", wasm_offset.c_str());
+        detail::message(e->raised_in, wasm_file);
+        detail::message(e->raised_offset, wasm_offset);
     }
 #else
     if (load(e->raised_at) == nullptr)
@@ -1421,9 +1420,8 @@ void raise(BaseException* e)
             r = r->outer;
         if (r == nullptr || r->host_calls != c.host_calls) {
             char text[200];
-            std::snprintf(text, sizeof text, "an exception (%s) was raised where nothing can test for it: %s",
-                          descriptor_of(e)->name,
-                          r == nullptr ? "no host entry is under way" : "inside a host function called from script code");
+            detail::message(text, "an exception (", descriptor_of(e)->name, ") was raised where nothing can test for it: ",
+                            r == nullptr ? "no host entry is under way" : "inside a host function called from script code");
             fatal(Fatal::host_contract, text);
         }
     }
@@ -1437,8 +1435,8 @@ void raise(BaseException* e)
     // finally, a generator's close()) may raise during: kept as they were
     std::string fault_file = std::move(wasm_file), fault_offset = std::move(wasm_offset);
     wasm_location();
-    std::snprintf(e->raised_in, sizeof e->raised_in, "%s", wasm_file.c_str());
-    std::snprintf(e->raised_offset, sizeof e->raised_offset, "%s", wasm_offset.c_str());
+    detail::message(e->raised_in, wasm_file);
+    detail::message(e->raised_offset, wasm_offset);
     wasm_file = std::move(fault_file);
     wasm_offset = std::move(fault_offset);
 #else
@@ -1533,7 +1531,7 @@ void detail::noraise_host_raised()
 {
     const BaseException* e = take_host_exception();
     char text[200];
-    std::snprintf(text, sizeof text, "a @noraise host method raised %s", descriptor_of(e)->name);
+    detail::message(text, "a @noraise host method raised ", descriptor_of(e)->name);
     fatal(Fatal::host_contract, text);
 }
 
@@ -1719,9 +1717,8 @@ void detail::unset_fault_in_caller(const Object* o, const char* attr)
 void fault_slice_size(std::int64_t given, std::int64_t positions)
 {
     char text[120];
-    const int n = std::snprintf(text, sizeof text, "attempt to assign sequence of size %ld to extended slice of size %ld",
-                                static_cast<long>(given), static_cast<long>(positions));
-    staged_text.assign(text, static_cast<std::size_t>(n));
+    const std::size_t n = detail::message(text, "attempt to assign sequence of size ", given, " to extended slice of size ", positions);
+    staged_text.assign(text, n);
     fault_at_sized(FaultKind::ValueError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
@@ -1759,8 +1756,8 @@ void fault_float_range()
     const char* why = std::strerror(ERANGE);
 #endif
     char text[128];
-    const int n = std::snprintf(text, sizeof text, "(%d, '%s')", ERANGE, why);
-    fault_at_sized(FaultKind::OverflowError, text, static_cast<std::size_t>(n), SNAKEHEAD_RETURN_ADDRESS(), true);
+    const std::size_t n = detail::message(text, "(", ERANGE, ", '", why, "')");
+    fault_at_sized(FaultKind::OverflowError, text, n, SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 void raise_float_range()
@@ -1772,8 +1769,8 @@ void raise_float_range()
     const char* why = std::strerror(ERANGE);
 #endif
     char text[128];
-    const int n = std::snprintf(text, sizeof text, "(%d, '%s')", ERANGE, why);
-    raise_kind(FaultKind::OverflowError, text, static_cast<std::size_t>(n));
+    const std::size_t n = detail::message(text, "(", ERANGE, ", '", why, "')");
+    raise_kind(FaultKind::OverflowError, text, n);
 }
 
 // -- the native stack and the recursion limit (SPEC.md 4.3) ----------------------------------
@@ -1963,10 +1960,9 @@ void sys::set_limit_at(Int n, std::uint32_t depth)
         return raise_kind(FaultKind::ValueError, "recursion limit must be greater or equal than 1");
     if (depth >= limit) {
         char text[128];
-        const int size = std::snprintf(text, sizeof text,
-                                       "cannot set the recursion limit to %d at the recursion depth %u: the limit is too low",
-                                       static_cast<int>(limit), static_cast<unsigned>(depth));
-        return raise_kind(FaultKind::RecursionError, text, static_cast<std::size_t>(size));
+        const std::size_t size = detail::message(text, "cannot set the recursion limit to ", static_cast<int>(limit), " at the recursion depth ",
+                                                 static_cast<unsigned>(depth), ": the limit is too low");
+        return raise_kind(FaultKind::RecursionError, text, size);
     }
     const auto set = static_cast<std::uint32_t>(limit);
     limit_set.store(set, std::memory_order_relaxed);
