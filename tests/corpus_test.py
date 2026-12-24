@@ -235,6 +235,13 @@ PROGRAMS += [
     # statistics from stdlib/statistics.py: in a directory of its own, since CPython's statistics
     # imports fractions and numbers, and tests/cases/numbers.py would shadow numbers for a case
     ("std_statistics", "tests/modules/std_statistics/std_statistics.py", "tests/modules/std_statistics/std_statistics.py", []),
+    # (decimal imports CPython's numbers, which tests/cases/numbers.py would shadow)
+    ("std_decimal", "tests/modules/std_decimal/std_decimal.py",
+     "tests/modules/std_decimal/std_decimal.py", []),
+    ("std_decimal_random", "tests/modules/std_decimal_random/std_decimal_random.py",
+     "tests/modules/std_decimal_random/std_decimal_random.py", []),
+    ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",
+     "tests/modules/std_decimal_threads/std_decimal_threads.py", []),
     ("std_statistics_normal", "tests/modules/std_statistics_normal/std_statistics_normal.py",
      "tests/modules/std_statistics_normal/std_statistics_normal.py", []),
     ("std_statistics_spread", "tests/modules/std_statistics_spread/std_statistics_spread.py",

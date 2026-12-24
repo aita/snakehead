@@ -62,6 +62,7 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/quopri.py: Lib/quopri.py. Changes: type annotations; encodestring() and decodestring() over binascii alone.
 - snakehead/stdlib/logging/__init__.py: a part of Lib/logging/__init__.py's behaviour, with its docstrings. Changes: written for the Snakehead subset; no filters, files or configuration modules.
 - snakehead/stdlib/http/__init__.py: Lib/http/__init__.py. Changes: HTTPStatus and HTTPMethod only, as plain enum classes, the phrases and descriptions in tables.
+- snakehead/stdlib/decimal.py: Lib/_pydecimal.py. Changes: written with types; no regular expressions; the conditions of an operation raised when it is done, as libmpdec does.
 - snakehead/stdlib/difflib.py: Lib/difflib.py. Changes: dynamic code with typeshed's types on the public signatures; Match as a class; no regular expressions; _mdiff's inner functions at the module's top; no color; diff_bytes() reads latin-1.
 - snakehead/stdlib/fractions.py: Lib/fractions.py. Changes: dynamic code with typeshed's types on the public signatures; strings and format specifications read by hand, with no regular expressions; the operators written out; no complex numbers and no pickling.
 - snakehead/stdlib/calendar.py: Lib/calendar.py. Changes: dynamic code with typeshed's types on the public signatures; weekdays computed without datetime; no locales and no command line.
@@ -81,9 +82,9 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
 - snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; NormalDist typed, without reflected operators; a Snakehead note where the module is narrower.
 - snakehead/stdlib/time.py: Modules/timemodule.c (the functions' docstrings). Changes: none.
-- snakehead/runtime/src/math.cpp: Modules/mathmodule.c (vector_norm with DoubleLength, dl_mul and dl_fast_sum; math_nextafter_impl's steps; math_ulp). Changes: C++ over a std::vector<double>; the steps a uint64_t already checked; std::fma and std::nextafter.
 )notice",
-R"notice(- snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; libm's results (std::tgamma, std::lgamma), not CPython's m_tgamma and m_lgamma; frexp and modf as two functions each.
+R"notice(- snakehead/runtime/src/math.cpp: Modules/mathmodule.c (vector_norm with DoubleLength, dl_mul and dl_fast_sum; math_nextafter_impl's steps; math_ulp). Changes: C++ over a std::vector<double>; the steps a uint64_t already checked; std::fma and std::nextafter.
+- snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; libm's results (std::tgamma, std::lgamma), not CPython's m_tgamma and m_lgamma; frexp and modf as two functions each.
 - snakehead/runtime/src/core_hash.cpp: Python/pyhash.c (_Py_HashDouble, siphash13). Changes: a float by its bits, without a loop; words read whole; a key of zeros.
 - snakehead/runtime/include/snakehead/core/hash.hpp: Python/pyhash.c, Objects/tupleobject.c (tuple_hash), Include/internal/pycore_tuple.h, Objects/setobject.c (frozenset_hash). Changes: functions of one element's hash; 64-bit constants only; live entries alone.
 - snakehead/runtime/include/snakehead/listsort.hpp: Objects/listobject.c of CPython 3.14.0 (binarysort, count_run, gallop_left, gallop_right, merge_lo, merge_hi, merge_at, powerloop, found_new_run, merge_force_collapse, merge_compute_minrun, the run loop of list_sort_impl). Changes: C++ templates over the key type, an optional value type and a less-than callable; elements moved; the merge area a std::vector; no error paths; the emptied list, the keys and the reversals for reverse=True in list.hpp.
@@ -256,12 +257,12 @@ breach of its terms and conditions.
 6. This License Agreement shall be governed by and interpreted in all
 respects by the law of the State of California, excluding conflict of
 law provisions.  Nothing in this License Agreement shall be deemed to
-create any relationship of agency, partnership, or joint venture
+)notice",
+R"notice(create any relationship of agency, partnership, or joint venture
 between BeOpen and Licensee.  This License Agreement does not grant
 permission to use BeOpen trademarks or trade names in a trademark
 sense to endorse or promote products or services of Licensee, or any
-)notice",
-R"notice(third party.  As an exception, the "BeOpen Python" logos available at
+third party.  As an exception, the "BeOpen Python" logos available at
 http://www.pythonlabs.com/logos.html may be used according to the
 permissions granted on that web page.
 
@@ -495,13 +496,13 @@ do so, all subject to the following:
 The copyright notices in the Software and this entire statement, including
 the above license grant, this restriction and the following disclaimer,
 must be included in all copies of the Software, in whole or in part, and
-all derivative works of the Software, unless such copies or derivative
+)notice",
+R"notice(all derivative works of the Software, unless such copies or derivative
 works are solely in the form of machine-executable object code generated by
 a source language processor.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-)notice",
-R"notice(IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. IN NO EVENT
 SHALL THE COPYRIGHT HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE
 FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,

@@ -352,6 +352,12 @@ Int entropy();               // a seed no other call of the run has given (seed(
 
 }  // namespace snakehead::random
 
+SNAKEHEAD_EXPORT namespace snakehead::decimal {
+
+Int thread_number();         // a number of the calling thread's own, given to no other (getcontext())
+
+}  // namespace snakehead::decimal
+
 // struct (snakehead/stdlib/struct.py): the typed reads and writes of one item of a format. The
 // offsets are checked before (once for a whole format, by the module), so these check nothing but
 // a float too large for its format.

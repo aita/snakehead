@@ -322,6 +322,7 @@ NATIVES_KNOWN = {
     "random.seed": True,
     "random.word": True,
     "random.entropy": True,
+    "decimal.thread_number": True,
     "range_count": True,
     "range_last": True,
     "reflect.fields": True,

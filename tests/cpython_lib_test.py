@@ -182,6 +182,30 @@ def of_floats(text: str) -> str:
     return ast.unparse(ast.Module([*head, *body, normal, *main], [])).replace("self.module.", "statistics.")
 
 
+def of_decimal(text: str) -> str:
+    """test_decimal's mixin classes, which CPython runs once for its C module and once for the
+    Python one, made TestCases of this module: self.decimal.name is decimal.name. The classes of
+    the decTest files, threads and CPython's own modules are left out."""
+    tree = ast.parse(text)
+    kept = {"ExplicitConstructionTest", "ImplicitConstructionTest", "FormatTest", "ArithmeticOperatorsTest",
+            "UsabilityTest", "ContextAPITests", "ContextWithStatement", "ContextFlags", "SpecialContexts",
+            "ContextInputValidation", "ContextSubclassing", "Coverage", "PythonAPItests"}
+    head = [ast.parse(line).body[0] for line in (
+        "import math", "import operator", "import random", "import unittest", "import decimal",
+        "from decimal import (Clamped, Context, Decimal, DivisionByZero, Inexact, InvalidOperation, Overflow, "
+        "ROUND_05UP, ROUND_CEILING, ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, "
+        "ROUND_UP, Rounded, Subnormal, Underflow, FloatOperation, DecimalException, getcontext, localcontext)")]
+    body = []
+    for n in tree.body:
+        if isinstance(n, ast.FunctionDef) and n.name == "assert_signals":
+            body.append(n)
+        elif isinstance(n, ast.ClassDef) and n.name in kept:
+            n.bases = [ast.parse("unittest.TestCase").body[0].value]
+            body.append(n)
+    main = ast.parse('if __name__ == "__main__":\n    unittest.main()').body
+    return ast.unparse(ast.Module([*head, *body, *main], [])).replace("self.decimal", "decimal")
+
+
 def inlined(text: str) -> str:
     """Each class with a mixin of the file (a base that is no TestCase) among two bases given the
     mixin's methods itself: one base a class."""
@@ -332,6 +356,34 @@ SUITES: dict[str, Suite] = {
     }),
     "html": Suite(["test_html.py"]),
     "colorsys": Suite(["test_colorsys.py"]),
+    "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
+        "ExplicitConstructionTest.test_explicit_from_string": "the str of a test",
+        "ExplicitConstructionTest.test_explicit_from_tuples": "Decimal() of a tuple",
+        **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
+        "ExplicitConstructionTest.test_explicit_from_bool": "Decimal(True) in dynamic code",
+        **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_float", "FormatTest.test_wide_char_separator_decimal_point", "PythonAPItests.test_small_ints", "ContextFlags.test_float_operation"], "a test decorator of CPython's test support"),
+        **dict.fromkeys(["ExplicitConstructionTest.test_explicit_context_create_decimal", "ExplicitConstructionTest.test_explicit_context_create_from_float", "UsabilityTest.test_comparison_operators", "UsabilityTest.test_copy_and_deepcopy_methods"], "the file's imports of copy and random"),
+        **dict.fromkeys(["ExplicitConstructionTest.test_from_number", "ExplicitConstructionTest.test_from_number_subclass", "UsabilityTest.test_decimal_complex_comparison", "PythonAPItests.test_complex"], "complex numbers"),
+        **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_None", "ImplicitConstructionTest.test_implicit_from_string", "ImplicitConstructionTest.test_implicit_from_float", "UsabilityTest.test_eval_round_trip"], "eval()"),
+        **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_int", "UsabilityTest.test_decimal_float_comparison", "UsabilityTest.test_nan_to_float", "Coverage.test_canonical"], "dynamic code's == of a Decimal and another type"),
+        **dict.fromkeys(["ImplicitConstructionTest.test_rop", "Coverage.test_rop"], "assertTrue of a str"),
+        **dict.fromkeys(["FormatTest.test_formatting", "FormatTest.test_negative_zero_bad_format"], "format(), __format__"),
+        "FormatTest.test_negative_zero_format_directed_rounding": "__format__",
+        "FormatTest.test_n_format": "an import inside a with",
+        **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
+        **dict.fromkeys(["FormatTest.test_decimal_from_float_argument_type", "UsabilityTest.test_as_tuple", "UsabilityTest.test_as_integer_ratio", "UsabilityTest.test_implicit_context", "UsabilityTest.test_conversions_from_int", "PythonAPItests.test_create_decimal_from_float", "Coverage.test_radix"], "a method that is not there yet"),
+        "ArithmeticOperatorsTest.test_powering": "** is not there yet",
+        "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
+        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize", "Coverage.test_round", "Coverage.test_int"], "dynamic code cannot pass a signal class to a typed parameter"),
+        **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
+        "UsabilityTest.test_tonum_methods": "math.floor as a value",
+        **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
+        "PythonAPItests.test_trunc": "math.trunc",
+        **dict.fromkeys(["PythonAPItests.test_named_parameters", "Coverage.test_copy"], "dynamic code cannot set a typed property (ctx.prec)"),
+        **dict.fromkeys(["ContextWithStatement.test_nested_with_statements", "ContextWithStatement.test_with_statements_gc1", "ContextWithStatement.test_with_statements_gc2", "ContextWithStatement.test_with_statements_gc3"], "del of a name"),
+        **dict.fromkeys(["SpecialContexts.test_context_templates", "SpecialContexts.test_default_context"], "a context attribute set to a signal dict"),
+        "ContextInputValidation.test_invalid_context": "setattr()",
+    }),
     "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
         **{name: "dynamic code cannot pass a list to a typed Iterable[float] parameter" for name in (
             "TestFMean.test_error_cases", "TestFMean.test_special_values", "TestFMean.test_weights",
