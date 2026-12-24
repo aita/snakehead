@@ -72,7 +72,7 @@ inline Box<snakehead::Int>* b{};
 inline Box<double>* half{};
 
 // L19: def f(b: Box[int] | None) -> str:
-snakehead::str f(Box<snakehead::Int>* b);
+SNK_SMALL snakehead::str f(Box<snakehead::Int>* b);
 
 // L33: def g(i: IntBox) -> int:
 SNK_SMALL snakehead::Int g(IntBox* i);

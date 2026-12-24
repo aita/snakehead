@@ -1,0 +1,47 @@
+snakehead-sourcemap 1
+file bound_method_of_field.cppm bound_method_of_field.py
+18 8 class Inner:
+34 20 class Quiet(Inner):
+45 25 class Outer:
+63 37 class Around:
+file bound_method_of_field.impl.cpp bound_method_of_field.py
+19 9 def __init__(self, limit: int) -> None:
+27 10 self.seen: dict[int, bool] = {}
+31 11 self.limit = limit
+f 20 32 9 __init__
+35 13 def ask(self, n: int) -> bool:
+42 14 if n in self.seen:
+44 15 return False
+49 16 self.seen[n] = True
+50 17 return n > self.limit
+f 36 51 13 ask
+67 21 def ask(self, n: int) -> bool:
+72 22 return n <= self.limit
+f 68 73 21 ask
+89 26 def __init__(self, inner: Inner) -> None:
+94 27 self.inner = inner
+f 90 95 26 __init__
+98 29 def count(self, xs: list[int]) -> int:
+105 30 ask = self.inner.ask
+109 31 return len([x for x in xs if ask(x)])
+f 99 123 29 count
+126 33 def test(self) -> Callable[[int], bool]:
+131 34 return self.inner.ask
+f 127 132 33 test
+147 38 def __init__(self, outer: Outer) -> None:
+152 39 self.outer = outer
+f 148 153 38 __init__
+168 42 def main() -> None:
+187 43 for inner in (Inner(2), Quiet(2)):
+203 44 around = Around(Outer(inner))
+211 45 print(around.outer.count([1, 3, 4, 3]))
+215 46 ask = around.outer.inner.ask
+219 48 around.outer.inner = Inner(100)
+223 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
+239 50 inners = [Inner(0), Quiet(0)]
+252 51 named = {"a": Inner(1)}
+260 52 of_item, of_value = inners[1].ask, named["a"].ask
+267 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
+f 169 293 42 main
+296 56 main()
+f 297 304 1 <module>

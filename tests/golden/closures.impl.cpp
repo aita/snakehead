@@ -185,7 +185,7 @@ snakehead::str lambda_closure_13::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 88};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return prefix + name + "=" + snakehead::to_str(self_->total);
+    return snakehead::format(prefix, name, "=", self_->total);
 }
 
 // L87: def show(name: str) -> str:
@@ -352,7 +352,7 @@ snakehead::str inner_closure_3::operator()(snakehead::Int j)
     static constexpr snakehead::Function fn_{"inner", "closures.py", 53};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return prefix + sep + snakehead::to_str(j);
+    return snakehead::format(prefix, sep, j);
 }
 
 void inner_closure_3::trace_fields(snakehead::Tracer& t) const

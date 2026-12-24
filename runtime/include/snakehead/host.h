@@ -78,7 +78,8 @@ struct snakehead_heap_info {
 };
 void snakehead_heap_info(struct snakehead_heap_info* out);
 // The collector's work for about ns nanoseconds at most, for what is left of a frame
-// (snakehead::collect_within()); call it between frames. 0, and nothing done, while script code runs. It is
+// (snakehead::collect_within()); call it between frames. 0, and nothing done, while script code runs (but for the mini collector's, which
+// may collect at any time). It is
 // a goal, not a guarantee: some pieces are not cut, such as the end of a mark. Of the thread's own heap, not of
 // the one its threads share.
 int snakehead_collect_within(long long ns);

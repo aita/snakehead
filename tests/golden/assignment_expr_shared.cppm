@@ -50,7 +50,7 @@ struct chain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::list<Node*> snk_h_comp_57_12;
     snakehead::list<Node*> items;
     Node* snk_h_v_it_58_13 = nullptr;
-    snakehead::list<snakehead::Int> snk_h_comp_58_13;
+    snakehead::Int snk_h_sum_of_comp_58_13;
     bool and_1;
     Node* node_1 = nullptr;
     Node* node_2 = nullptr;

@@ -106,7 +106,7 @@ void snk_h_top()
                                         snakehead::Int>{std::in_place_index<0>, 1000.0});
     SNK_CHECK(9);
     double log2_3 = ::snk::math::log2(std::variant<double,
-                                      snakehead::Int>{std::in_place_index<1>, true ? snakehead::Int(1) : snakehead::Int(0)});
+                                      snakehead::Int>{std::in_place_index<1>, 1});
     SNK_CHECK(9);
     snakehead::print(log2_2, log10_2, log2_3);
     snakehead::shadow::safe_point();

@@ -13,52 +13,50 @@ f 23 29 8 __init__
 44 16 return self.h
 f 33 45 12 __hash__
 48 18 def __eq__(self, other: object) -> bool:
-54 19 if not isinstance(other, K):
-55 20 return False
-57 21 print("eq", self.n, other.n)
-58 22 if self.n + other.n == 100:
-60 23 raise KeyError("no eq")
-63 24 return self.n == other.n
-f 49 64 18 __eq__
-80 27 def main() -> None:
-95 28 s: set[K] = set()
-98 29 a, b, c = K(1, 5), K(2, 5), K(3, 13)
-110 30 for k in [a, b, c, a, K(1, 5)]:
-120 31 s.add(k)
-122 32 print(len(s))
-126 33 print(a in s, K(2, 5) in s, K(7, 7) in s)
-146 34 s.discard(b)
-149 35 s.discard(K(3, 13))
-153 36 print(len(s))
-155 37 try:
-159 38 s.add(K(4, 99))
-l 156 163
-165 40 print("VE", e)
-l 164 167
-168 37 try:
-169 41 print(len(s))
-171 42 try:
-175 43 s.add(K(99, 5))
-l 172 179
-181 45 print("KE", e)
-l 180 183
-184 42 try:
-185 46 print(len(s))
-187 47 try:
-191 48 s.remove(K(5, 5))
-l 188 196
-198 50 print("gone", type(e).__name__)
-l 197 200
-201 47 try:
-202 51 try:
-206 52 print(K(99, 5) in s)
-l 203 214
-216 54 print("KE", e)
-l 215 218
-219 51 try:
-221 55 t = {a, K(8, 6)}
-225 56 u = s | t
-229 57 print(len(u), len(s & t), len(t - s), len(s ^ t))
-f 81 249 27 main
-252 60 main()
-f 253 260 1 <module>
+54 21 print("eq", self.n, other.n)
+55 22 if self.n + other.n == 100:
+57 23 raise KeyError("no eq")
+60 24 return self.n == other.n
+f 49 61 18 __eq__
+77 27 def main() -> None:
+92 28 s: set[K] = set()
+95 29 a, b, c = K(1, 5), K(2, 5), K(3, 13)
+107 30 for k in [a, b, c, a, K(1, 5)]:
+117 31 s.add(k)
+119 32 print(len(s))
+123 33 print(a in s, K(2, 5) in s, K(7, 7) in s)
+143 34 s.discard(b)
+146 35 s.discard(K(3, 13))
+150 36 print(len(s))
+152 37 try:
+156 38 s.add(K(4, 99))
+l 153 160
+162 40 print("VE", e)
+l 161 164
+165 37 try:
+166 41 print(len(s))
+168 42 try:
+172 43 s.add(K(99, 5))
+l 169 176
+178 45 print("KE", e)
+l 177 180
+181 42 try:
+182 46 print(len(s))
+184 47 try:
+188 48 s.remove(K(5, 5))
+l 185 193
+195 50 print("gone", type(e).__name__)
+l 194 197
+198 47 try:
+199 51 try:
+203 52 print(K(99, 5) in s)
+l 200 211
+213 54 print("KE", e)
+l 212 215
+216 51 try:
+218 55 t = {a, K(8, 6)}
+222 56 u = s | t
+226 57 print(len(u), len(s & t), len(t - s), len(s ^ t))
+f 78 246 27 main
+249 60 main()
+f 250 257 1 <module>

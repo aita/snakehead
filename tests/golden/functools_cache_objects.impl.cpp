@@ -78,7 +78,7 @@ SNK_SMALL bool Q::eq_(Q* o)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && o->k == k;
+    return o->k == k;
 }
 
 // L23: def twice(self) -> int:

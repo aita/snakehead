@@ -56,9 +56,6 @@ bool K::eq_(K* o)
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
     ::snk::set_eq_changes_table::LOG.append(n);
-    if (!true) {
-        return false;
-    }
     SNK_ROOTS(depth_.context(), decltype(this), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, o);

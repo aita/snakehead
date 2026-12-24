@@ -14,7 +14,8 @@ class _Parser: heap
   def _add(c: str) -> None: may raise IndexError, csv._core.Error; may allocate; escapes c
   def save() -> None: may allocate
   def process(c: str) -> None: may raise IndexError, csv._core.Error; may allocate; escapes c
-def _rows(lines: Iterator[str], parser: _Parser) -> Iterator[list[str]]: generator; may raise ValueError, csv._core.Error, IndexError; may allocate; escapes lines, parser
+def _whole_line(line: str, d: Dialect) -> list[str] | None: may raise IndexError, ValueError; may allocate; escapes line
+def _rows(lines: Iterator[str], parser: _Parser) -> Iterator[list[str]]: generator; may raise ValueError, IndexError, csv._core.Error; may allocate; escapes lines, parser
 def reader(csvfile: Iterator[str], dialect: str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Iterator[list[str]]: may raise csv._core.Error, KeyError, TypeError, ValueError; may allocate; escapes csvfile, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 def DictReader(f: Iterator[str], fieldnames: list[str] | None, restval: str | None, dialect: str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Iterator[dict[str, str]]: may raise csv._core.Error, KeyError, TypeError, ValueError; may allocate; escapes f, restval, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 def _dict_rows(rows: Iterator[list[str]], names: list[str], named: bool, restval: str | None) -> Iterator[dict[str, str]]: generator; may raise ValueError, csv._core.Error, IndexError; may allocate; escapes rows, names, named, restval
@@ -30,4 +31,4 @@ class DictWriter: heap
   def writerow(rowdict: dict[str, V]) -> int: may raise ValueError, KeyError, IndexError, csv._core.Error, RecursionError; may allocate
   def writerows(rowdicts: list[dict[str, V]]) -> None: may raise ValueError, KeyError, IndexError, csv._core.Error, RecursionError; may allocate
 def $init() -> None: may allocate
-cpp-interface f357e99359dba74a70dbef64c35c52bb
+cpp-interface b68b6d1840a3858681a910bf15c5b2f1

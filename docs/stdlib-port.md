@@ -37,7 +37,8 @@ Of the modules that need neither `re` nor files:
 | `cmath` | there is no complex type |
 | `numbers` | it is abstract classes to register against, which the type system does not take |
 | `secrets` | left out on purpose: it promises a cryptographic random source |
-| `ipaddress` | objects ordered and compared across classes, and reflected operators |
+| `hashlib`, `hmac` | the digests in plain code would be many times slower than CPython's C; they wait for a decision to write them in the runtime |
+| `ipaddress`'s networks and interfaces | objects ordered and compared across classes, reflected operators (the addresses are ported) |
 | `reprlib` | it dispatches on the name of a value's type |
 | `errno`, `stat` | what a program has no use for without an operating system; CPython's own `stat` is frozen into it |
 

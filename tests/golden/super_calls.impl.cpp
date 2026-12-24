@@ -103,7 +103,8 @@ snakehead::list<snakehead::str> Player::lines()
             snakehead::str describe_1 = Entity::describe();
             snakehead::shadow::root<1>(snk_roots_, describe_1);
             SNK_CHECK(62);
-            snk_h_comp_62_12.append(describe_1 + snakehead::to_str(snakehead::Int(snk_h_v_i_62_12)));
+            snk_h_comp_62_12.append(snakehead::format(describe_1, snk_h_v_i_62_12));
+            snakehead::shadow::root<1>(snk_roots_, describe_1);
             snakehead::shadow::unroot<1>(snk_roots_);
         }
     }
@@ -142,11 +143,11 @@ snakehead::list<snakehead::str> Player::lines()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(63);
-    snakehead::list<snakehead::str> b = snakehead::sorted(snk_h_comp_63_18, false);
-    snakehead::shadow::root<7>(snk_roots_, b);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_63_18);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snk_h_comp_63_18.sort(false);
     snakehead::shadow::safe_point();
+    snakehead::list<snakehead::str> b = snk_h_comp_63_18;
+    snakehead::shadow::root<7>(snk_roots_, b);
+    snakehead::shadow::unroot<3>(snk_roots_);
     return a + b;
 }
 

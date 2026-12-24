@@ -36,7 +36,7 @@ struct Writer : snakehead::Object {
     // L24: def writerow(self, row: Any) -> Any:
     snakehead::Any writerow(snakehead::Any row);
 
-    // L48: def writerows(self, rows: list[list[str]]) -> None:
+    // L51: def writerows(self, rows: list[list[str]]) -> None:
     void writerows(snakehead::list<snakehead::list<snakehead::str>> rows);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -44,7 +44,7 @@ struct Writer : snakehead::Object {
 
 inline snakehead::Any snk_u_ZuZuall_Zu{};
 
-// L54: def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
+// L59: def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
 // Return a writer object that writes rows of data to f.
 SNK_SMALL Writer* writer(snakehead::Any f, snakehead::str dialect = "excel",
                          std::variant<snakehead::str,

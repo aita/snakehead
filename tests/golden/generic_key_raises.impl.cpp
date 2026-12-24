@@ -53,7 +53,7 @@ bool Key::eq_(Key* o)
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("three"))),
                   16);
     }
-    return true && n == o->n;
+    return n == o->n;
 }
 
 void Key::trace_fields(snakehead::Tracer& t) const

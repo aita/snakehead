@@ -51,9 +51,6 @@ bool K::eq_(K* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     snakehead::print("eq", n, other->n);
     if (n + other->n == 100) {
         // L23: raise KeyError("no eq")

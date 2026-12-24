@@ -51,8 +51,8 @@ snakehead::str Base::describe()
     SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 15);
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "base " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
-                                                            "n"));
+    return snakehead::format("base ",
+                             snakehead::get_field(this, &Base::n, &Base::fields_set_, 0, "n"));
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -95,8 +95,9 @@ SNK_SMALL snakehead::str Maybe::describe()
     SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 25);
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "maybe " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
-                                                             "n")) + " " + snakehead::to_str(ready);
+    return snakehead::format("maybe ",
+                             snakehead::get_field(this, &Base::n, &Base::fields_set_, 0, "n"), " ",
+                             ready);
 }
 
 void Maybe::trace_fields(snakehead::Tracer& t) const
@@ -173,8 +174,8 @@ SNK_SMALL snakehead::str Retry::describe()
     SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 35);
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "retry " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
-                                                             "n"));
+    return snakehead::format("retry ",
+                             snakehead::get_field(this, &Base::n, &Base::fields_set_, 0, "n"));
 }
 
 void Retry::trace_fields(snakehead::Tracer& t) const
@@ -244,14 +245,13 @@ SNK_SMALL snakehead::str show(Base* b)
     SNK_ENTER();
     // L49: return b.label + " / " + str(b.n)
     SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 1, "label"), 49);
+    snakehead::str tmp_1 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label");
+    SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 49);
     SNK_ROOTS(depth_.context(), decltype(b), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::str tmp_1 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1,
-                                                "label") + " / ";
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 49);
-    snakehead::shadow::safe_point();
-    return tmp_1 + snakehead::to_str(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
+    return snakehead::format(tmp_1, " / ",
+                             snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
 }
 
 // L52: def main() -> None:

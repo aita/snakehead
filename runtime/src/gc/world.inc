@@ -625,6 +625,7 @@ void hand_over(Heap &heap) noexcept
         r.root_list.next = r.root_list.prev = &r.root_list;
         unlock_space(s);
     }
+    count_promoted(r);
     take_back_unreached(heap);
     /* the finalizers: of the unpromoted now, of the promoted at a shared cycle */
     state.in_finalizer = true;
