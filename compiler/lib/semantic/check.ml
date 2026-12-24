@@ -1534,7 +1534,9 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
   | Some (TOptional (TFunc _ as f)) -> check_lambda fs ~expected:f loc args body   (* a `Callable[...] | None` *)
   | Some (TFunc (pts, r) as ty) ->
     let a = args in
-    if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None || (a.defaults <> [] && not (dynamic_now ())) then
+    if a.defaults <> [] && not (dynamic_now ()) then
+      error loc "a lambda with default values where a %s is expected: mypy --strict rejects it too (Cannot infer type of lambda); write a def with the defaults (`def f(i: int = i) -> int: ...`) and pass its name" (ty_name ty);
+    if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None then
       error loc "a lambda with only plain parameters is supported";
     if List.length a.args <> List.length pts then
       error loc "this lambda takes %d argument(s), where a %s is expected" (List.length a.args) (ty_name ty);
