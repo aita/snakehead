@@ -1189,6 +1189,7 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   list it is of, by which `is` and `id()` compare and a change is refused; two more built-ins keep
   two fields that hold one list so: `__alias__(y, f, z, g)` gives y's field f the list of z's g,
   and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it).
+  `__put__(y, f, x)` is `setattr` for the copy being made, whose class may be frozen.
   A view that shares the field's list instead is a proposal. Reading through one is close: the VM's
   operations already read lists of every storage. Writing needs the type of the element, which a
   list of references does not carry (a `list[str]` and a `list[Node]` are stored alike), so the view
