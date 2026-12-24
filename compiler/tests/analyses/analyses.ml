@@ -4,7 +4,9 @@
 
      analyses LIST              lines "DOCUMENT OUTPUT": the fields that may be unset, the levels, the small functions,
                                 what escapes
-     analyses --instances LIST  only whether the generic functions' instances have an end *)
+     analyses --instances LIST  only whether the generic functions' instances have an end
+     analyses --rejected LIST   lines "SOURCE DOCUMENT": the HIR of the programs that the analyses reject
+     analyses --restrictions LIST  what the lowering cannot write of each definition *)
 
 open Hir
 module U = Semantic.Unset
@@ -118,14 +120,55 @@ let instances (p : program) =
   | () -> "an end\n"
   | exception Syntax.Diag.Error (l, msg) -> Printf.sprintf "%s:%d:%d %s\n" (Filename.basename !Syntax.Diag.file) l.line l.col msg
 
+(* The HIR as it was where the error came: some of the analyses have marked it *)
+let rejected source out =
+  Semantic.Passes.given := None;
+  match Semantic.Front.load_program ~project:(Semantic.Project.load source) source with
+  | _ -> ()
+  | exception Syntax.Diag.Error _ ->
+    Option.iter (fun p -> enter_mod p.root.mod_name; write out (Hirjson.Write.to_string ~source p)) !Semantic.Passes.given
+
+let restrictions (p : program) =
+  let module R = Semantic.Restrictions in
+  let out = Buffer.create 4096 in
+  let ask what name f x =
+    let said = match f x with () -> "fine" | exception Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d %s" l.line l.col m in
+    Printf.bprintf out "%s %s: %s\n" what name said in
+  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false) (program_funcs p);
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false) (program_meths p);
+  Semantic.Unset.classes p;
+  Semantic.Effects.raises_and_fails p;
+  Semantic.Levels.compute p;
+  List.iter (fun (m : module_) ->
+      enter_mod m.mod_name;
+      ask "value classes" m.mod_name R.value_classes m;
+      List.iter (fun ((f : func), _) -> ask "closure" (func_key f) (R.closure ~out_of_line:false) f) (m.closures @ List.map (fun (f, _) -> (f, f)) m.method_closures);
+      List.iter (function
+          | IConst k -> ask "const" k.kname R.const k; ask "constant" k.kname R.constants { m with items = [ IConst k ] }
+          | IClass c -> ask "class" (named c) R.cls c
+          | IFunc f -> ask "function" (func_key f) R.func f
+          | IEnum _ -> ()) m.items;
+      ask "None" m.mod_name Semantic.Passes.none_values m) p.modules;
+  Buffer.contents out
+
 let () =
   let each f list = List.iter (fun job -> match String.split_on_char ' ' job with
       | [ json; out ] -> write out (f (snd (Hirjson.Read.of_string (read json))))
       | _ -> failwith job) (lines (read list)) in
   match List.tl (Array.to_list Sys.argv) with
   | [ "--instances"; list ] -> each instances list
+  | [ "--restrictions"; list ] ->
+    (* (an analysis before them may reject the program) *)
+    each (fun p -> try restrictions p with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d %s\n" l.line l.col m) list
+  | [ "--rejected"; list ] ->
+    Syntax.Diag.diff_mode := Off;
+    Syntax.Diag.may_diff_mode := Off;
+    Syntax.Diag.raises_mode := Off;
+    List.iter (fun job -> match String.split_on_char ' ' job with
+        | [ source; out ] -> (try rejected source out with Failure _ | Sys_error _ -> ())
+        | _ -> failwith job) (lines (read list))
   | [ list ] -> each (fun p ->
       Hashtbl.reset Semantic.Defassign.maybe_unbound;   (* (the last program's: the compiler has one) *)
       Hirjson.Read.analyse p;
       analyses p) list
-  | _ -> prerr_endline "usage: analyses [--instances] LIST"; exit 2
+  | _ -> prerr_endline "usage: analyses [--instances | --rejected | --restrictions] LIST"; exit 2

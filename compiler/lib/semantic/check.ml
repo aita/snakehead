@@ -271,7 +271,8 @@ let endless fkey (tys : ty list) =
     | i :: rest -> let e = deepest (List.map snd i.Implicit.args) in e < d && (n = 1 || chain (n - 1) e rest) in
   chain 10 (deepest tys) !Implicit.stack
 
-let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
+(* (Crossing.ask: where the parts of this knot ask one another) *)
+let rec check_expr fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) (fun () -> widen (check_expr_ fs ?expected e))
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
   let loc = e.loc in
@@ -1319,7 +1320,9 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
     error loc "a lambda needs a known type: assign it to an annotated variable (f: Callable[[int], int] = lambda x: ...) or pass it as an argument"
 
 (* A condition: any value Python takes as true or false. *)
-and check_cond fs (e : A.expr) : expr =
+and check_cond fs (e : A.expr) : expr = Crossing.ask fs (Cond e) (fun () -> check_cond_ fs e)
+
+and check_cond_ fs (e : A.expr) : expr =
   match e.desc with
   | A.BoolOp (A.And, vs) ->
     (* a later operand sees what the earlier ones narrow: isinstance(x, int) and x > 0 *)
@@ -3451,6 +3454,9 @@ and ordered_pop (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
   | _ -> None
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
+  Crossing.ask fs (Call (loc, f, args, kws, expected)) (fun () -> check_any_call fs ?expected loc f args kws)
+
+and check_any_call fs ?expected loc (f : A.expr) args kws : expr =
   if dynamic_now () then mark_used_up f args;
   match f.desc with
   (* a Thread's target and args= (Syntax.Threads) *)
@@ -8153,7 +8159,10 @@ and factory_value (c : cls) ty (fx : A.expr) =
 
 and ensure_fields menv (c : cls) ~reader =
   let c = generic_of c in
-  if not c.fields_done then begin
+  if not c.fields_done then Crossing.ask reader (Fields c) (fun () -> find_fields menv c ~reader)
+
+and find_fields menv (c : cls) ~reader =
+  begin
     (* a base's first: a field its __init__ assigns is one of c's too (`class C(B): pass`,
        C(5).n at the module's top, read before any function made a B) *)
     (match c.base with
@@ -8287,7 +8296,7 @@ and declare_var fs (loc : A.loc) name ty =
     if Hashtbl.mem fs.cells name then box fs loc v;
     v
 
-and check_block fs (body : A.stmt list) = List.concat_map (check_stmt_flagged fs) body
+and check_block fs (body : A.stmt list) = Crossing.ask fs (Block body) (fun () -> List.concat_map (check_stmt_flagged fs) body)
 
 (* A statement, then the set of the flag of the local it assigns that a closure reads before
    it is assigned (forward_ref) *)
@@ -8686,7 +8695,9 @@ and mixed_literal fs (value : A.expr) ~(stmt : A.loc) ~target : expr option =
     | _ -> None)
   | _ -> None
 
-and check_stmt fs (st : A.stmt) : stmt list =
+and check_stmt fs (st : A.stmt) : stmt list = Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
+
+and check_unit fs (st : A.stmt) : stmt list =
   (* a unit for Literal fields' narrowings (Narrow.code_ran): a simple statement, or a compound
      one's head (its blocks are units of their own, counted as they are checked) *)
   let head = match st.s with
@@ -10259,6 +10270,9 @@ and dyn_with fs loc (it : A.withitem) rest body m =
    subject out before testing it further, sets a flag that the later cases test instead (CPython
    binds the captures before it runs the guard). *)
 and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
+  Crossing.ask fs (Match (loc, subject, cases)) (fun () -> check_match_ fs loc subject cases)
+
+and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
   let captured = List.concat_map (fun (c : A.match_case) -> W.pattern_names c.pattern) cases in
   (* the class patterns (their places) with a field that may not be set (item 6): such a
      pattern does not match where it is not set, so it covers no member of the subject's type *)
